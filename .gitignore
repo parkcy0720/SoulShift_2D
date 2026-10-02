@@ -111,4 +111,6 @@ InitTestScene*.unity*
 # Personal agent notes & skills (not shared)
 AGENT.md
 AGENT.md.meta
+CLAUDE.local.md
+CLAUDE.local.md.meta
 .claude/skills/
