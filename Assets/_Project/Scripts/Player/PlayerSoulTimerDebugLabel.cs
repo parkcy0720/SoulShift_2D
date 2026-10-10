@@ -16,6 +16,12 @@ namespace SoulShift.Player
             GUI.Label(new Rect(10, 10, 300, 20), $"Form: {player.Form}");
             GUI.Label(new Rect(10, 30, 300, 20), $"Soul time left: {player.SoulTimeRemaining:0.0}s");
             GUI.Label(new Rect(10, 50, 300, 20), $"timeScale: {Time.timeScale}");
+
+            if (player.TryGetComponent(out PlayerMovement movement))
+            {
+                GUI.Label(new Rect(10, 70, 300, 20), $"MoveInput: {movement.MoveInput}");
+                GUI.Label(new Rect(10, 90, 300, 20), $"Facing: {movement.FacingDirection}");
+            }
         }
     }
 }

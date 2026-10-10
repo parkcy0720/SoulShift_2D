@@ -1,3 +1,4 @@
+using SoulShift.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -54,6 +55,13 @@ namespace SoulShift.Player
         {
             if (moveAction == null) return;
 
+            // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
+            if (IsGamePaused())
+            {
+                moveInput = Vector2.zero;
+                return;
+            }
+
             // 키보드 대각선 입력은 (1,1)이 되므로 길이를 1로 제한해 직선과 같은 속도로 맞춘다.
             moveInput = Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f);
 
@@ -66,6 +74,18 @@ namespace SoulShift.Player
         private void FixedUpdate()
         {
             body.linearVelocity = moveInput * moveSpeed;
+        }
+
+        /// <summary>
+        /// 정지 판정은 이 함수 한 곳에서만 한다. GameFlow가 있으면 PLAY가 아닐 때 정지로 보고,
+        /// GameFlow가 없는 테스트 Scene에서는 timeScale 0을 정지로 본다.
+        /// </summary>
+        private static bool IsGamePaused()
+        {
+            var flow = GameFlow.Instance;
+            if (flow != null && !flow.IsPlaying) return true;
+
+            return Time.timeScale <= 0f;
         }
 
         public void SetMoveSpeed(float speed)
