@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad91c9a2bfa690b47ba1d56ee171ed0b, type: 3}
+  m_Name: ForestMapSettings
+  m_EditorClassIdentifier: 
+  width: 80
+  height: 56
+  forestBorder: 5
+  seed: 1006
+  spawnClearRadius: 7
+  darkEdgeWidth: 2
+  darkEdgeNoise: 4
+  darkNoiseScale: 6
+  darkPatchScale: 9
+  darkPatchThreshold: 0.74
+  flowerNoiseScale: 5
+  flowerThreshold: 0.7
+  flowerEdgeMargin: 1
+  dirtNoiseScale: 6
+  dirtThreshold: 0.66
+  dirtEdgeMargin: 3
+  borderTreeRadius: 0.95
+  borderTreeAttemptsPerTile: 6
+  twistedTreeRatio: 0.45
+  globalLightColor: {r: 0.86, g: 0.95, b: 0.9, a: 1}
+  globalLightIntensity: 0.85
+  props:
+  - id: Tree_Oak
+    radius: 1.5
+    tilesPerProp: 520
+    colliders:
+    - offset: {x: 0, y: 0.3}
+      size: {x: 0.8, y: 0.45}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Tree_Twisted
+    radius: 1.5
+    tilesPerProp: 520
+    colliders:
+    - offset: {x: 0, y: 0.3}
+      size: {x: 0.8, y: 0.45}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Rock_Mossy
+    radius: 1.3
+    tilesPerProp: 220
+    colliders:
+    - offset: {x: 0, y: 0.42}
+      size: {x: 1.9, y: 0.75}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Bush_Mushroom
+    radius: 1
+    tilesPerProp: 140
+    colliders: []
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Flowers
+    radius: 0.8
+    tilesPerProp: 110
+    colliders: []
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Log_Stump
+    radius: 1.6
+    tilesPerProp: 900
+    colliders:
+    - offset: {x: 0, y: 0.4}
+      size: {x: 2.2, y: 0.65}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Ruins_Column
+    radius: 1.4
+    tilesPerProp: 1100
+    colliders:
+    - offset: {x: 0, y: 0.4}
+      size: {x: 1.6, y: 0.7}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: Ruins_Arch
+    radius: 2.2
+    tilesPerProp: 0
+    colliders:
+    - offset: {x: -0.9, y: 0.35}
+      size: {x: 0.75, y: 0.55}
+    - offset: {x: 0.9, y: 0.35}
+      size: {x: 0.75, y: 0.55}
+    hasLight: 1
+    lightOffset: {x: -0.81, y: 1.42}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  landmarks:
+  - propId: Ruins_Arch
+    normalizedPosition: {x: 0.086, y: 0.91}
+  - propId: Ruins_Column
+    normalizedPosition: {x: 0.914, y: 0.11}
+  - propId: Log_Stump
+    normalizedPosition: {x: 0.07, y: 0.43}
