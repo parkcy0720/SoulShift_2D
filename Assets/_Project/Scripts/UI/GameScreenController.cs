@@ -1,0 +1,81 @@
+using SoulShift.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SoulShift.UI
+{
+    /// <summary>
+    /// GameFlow 상태에 맞는 패널만 보여주고, 버튼 입력을 GameFlow 명령으로 전달한다.
+    /// 게임 데이터는 직접 바꾸지 않는다.
+    /// </summary>
+    public class GameScreenController : MonoBehaviour
+    {
+        [SerializeField] private GameFlow gameFlow;
+
+        [Header("Panels")]
+        [SerializeField] private UIPanel startPanel;
+        [SerializeField] private UIPanel shopPanel;
+
+        [Header("START Buttons")]
+        [SerializeField] private Button startGameButton;
+        [SerializeField] private Button openShopButton;
+        [SerializeField] private Button quitButton;
+
+        [Header("SHOP Buttons")]
+        [SerializeField] private Button shopBackButton;
+
+        private void OnEnable()
+        {
+            if (gameFlow == null)
+            {
+                Debug.LogError("[GameScreenController] GameFlow 참조가 없습니다.", this);
+                return;
+            }
+
+            startGameButton.onClick.AddListener(OnStartGameClicked);
+            openShopButton.onClick.AddListener(OnOpenShopClicked);
+            quitButton.onClick.AddListener(OnQuitClicked);
+            shopBackButton.onClick.AddListener(OnShopBackClicked);
+
+            gameFlow.StateChanged += OnStateChanged;
+            Refresh(gameFlow.State);
+        }
+
+        private void OnDisable()
+        {
+            if (gameFlow == null)
+            {
+                return;
+            }
+
+            startGameButton.onClick.RemoveListener(OnStartGameClicked);
+            openShopButton.onClick.RemoveListener(OnOpenShopClicked);
+            quitButton.onClick.RemoveListener(OnQuitClicked);
+            shopBackButton.onClick.RemoveListener(OnShopBackClicked);
+
+            gameFlow.StateChanged -= OnStateChanged;
+        }
+
+        private void OnStateChanged(GameState previous, GameState next) => Refresh(next);
+
+        // 상태에 맞는 패널 하나만 보인다. PAUSE·GAME_OVER·CLEAR 패널은 이후 이슈에서 추가한다.
+        private void Refresh(GameState state)
+        {
+            startPanel.SetVisible(state == GameState.Start);
+            shopPanel.SetVisible(state == GameState.Shop);
+        }
+
+        private void OnStartGameClicked() => gameFlow.StartGame();
+        private void OnOpenShopClicked() => gameFlow.OpenShop();
+        private void OnShopBackClicked() => gameFlow.BackToStart();
+
+        private void OnQuitClicked()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}
