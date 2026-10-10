@@ -158,6 +158,146 @@ namespace SoulShift.Skills.Tests
             Assert.That(inventory.TryStore(skill, 1, out _), Is.False);
         }
 
+        [Test]
+        public void Acquire_NewSkillStartsAtLevelOne_AndNotifiesCommittedStateOnce()
+        {
+            var skill = CreateSkill("new");
+            var calls = 0;
+            inventory.Changed += () =>
+            {
+                calls++;
+                Assert.That(inventory.Count, Is.EqualTo(1));
+                Assert.That(inventory.Slots[0].Definition, Is.SameAs(skill));
+                Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+            };
+            Assert.That(inventory.Acquire(skill, out var index), Is.EqualTo(SkillAcquisitionResult.Acquired));
+            Assert.That(index, Is.Zero);
+            Assert.That(calls, Is.EqualTo(1));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void Acquire_OwnedIdLevelsUpInSameSlot_EvenWithFullInventory(int level)
+        {
+            for (var i = 0; i < SkillInventory.Capacity; i++)
+                inventory.TryStore(CreateSkill($"test-{i}"), i == 6 ? level : 1, out _);
+            var original = inventory.Slots[6];
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            // Different asset, same stable ID: preserve the original definition.
+            var result = inventory.Acquire(CreateSkill("test-6"), out var index);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.LeveledUp));
+            Assert.That(index, Is.EqualTo(6));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(inventory.Slots[6].Definition, Is.SameAs(original.Definition));
+            Assert.That(inventory.Slots[6].Level, Is.EqualTo(level + 1));
+            Assert.That(original.Level, Is.EqualTo(level));
+            Assert.That(calls, Is.EqualTo(1));
+            for (var i = 0; i < SkillInventory.Capacity; i++)
+                if (i != 6) Assert.That(inventory.Slots[i].Level, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Acquire_FullInventoryRequestsReplacement_WithoutMutationOrNotification()
+        {
+            for (var i = 0; i < SkillInventory.Capacity; i++)
+                inventory.TryStore(CreateSkill($"test-{i}"), 1, out _);
+            var before = new List<SkillSlot>(inventory.Slots);
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.Acquire(CreateSkill("new"), out var index),
+                Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
+            Assert.That(index, Is.EqualTo(-1));
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(calls, Is.Zero);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Acquire_MaxLevelRequestsPolicy_WithoutMutationOrNotification(bool full)
+        {
+            var skill = CreateSkill("max");
+            inventory.TryStore(skill, 5, out _);
+            if (full)
+                for (var i = 1; i < SkillInventory.Capacity; i++)
+                    inventory.TryStore(CreateSkill($"test-{i}"), 1, out _);
+            var before = new List<SkillSlot>(inventory.Slots);
+            var count = inventory.Count;
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.Acquire(skill, out var index),
+                Is.EqualTo(SkillAcquisitionResult.MaxLevelPolicyRequired));
+            Assert.That(index, Is.Zero);
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(inventory.Count, Is.EqualTo(count));
+            Assert.That(calls, Is.Zero);
+        }
+
+        [Test]
+        public void Acquire_InvalidDefinitionsLeaveExistingSkillsUntouched()
+        {
+            inventory.Acquire(CreateSkill("owned"), out _);
+            var invalidEffects = CreateSkill("invalid-effects");
+            var serialized = new SerializedObject(invalidEffects);
+            var effects = serialized.FindProperty("levels").GetArrayElementAtIndex(0)
+                .FindPropertyRelative("effects");
+            effects.arraySize = 1; // Empty effect ID is invalid.
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            foreach (var invalid in new[] { null, CreateSkill(" "), invalidEffects })
+            {
+                Assert.That(inventory.Acquire(invalid, out var index),
+                    Is.EqualTo(SkillAcquisitionResult.InvalidDefinition));
+                Assert.That(index, Is.EqualTo(-1));
+            }
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition.Id, Is.EqualTo("owned"));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+            Assert.That(calls, Is.Zero);
+        }
+
+        [Test]
+        public void Acquire_InvalidOwnedDefinitionCannotBeUpgradedBySameIdAsset()
+        {
+            var skill = CreateSkill("owned");
+            inventory.Acquire(skill, out _);
+            var serialized = new SerializedObject(skill);
+            var effects = serialized.FindProperty("levels").GetArrayElementAtIndex(1)
+                .FindPropertyRelative("effects");
+            effects.arraySize = 1;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.Acquire(CreateSkill("owned"), out var index),
+                Is.EqualTo(SkillAcquisitionResult.InvalidDefinition));
+            Assert.That(index, Is.EqualTo(-1));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(skill));
+            Assert.That(calls, Is.Zero);
+        }
+
+        [Test]
+        public void Acquire_LevelUpIsLocalToRun_AndResetAllowsFreshAcquisition()
+        {
+            var skill = CreateSkill("shared");
+            var owner = new GameObject("OtherRun");
+            created.Add(owner);
+            var other = owner.AddComponent<SkillInventory>();
+            inventory.Acquire(skill, out _);
+            other.Acquire(skill, out _);
+            inventory.Acquire(skill, out _);
+            Assert.That(other.Slots[0].Level, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(2));
+            inventory.ResetInventory();
+            Assert.That(inventory.Acquire(skill, out var index), Is.EqualTo(SkillAcquisitionResult.Acquired));
+            Assert.That(index, Is.Zero);
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+        }
+
         private SkillDefinition CreateSkill(string id)
         {
             var skill = ScriptableObject.CreateInstance<SkillDefinition>();
