@@ -115,3 +115,37 @@
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 (동일 코드의 임시 복사본) | Unity 6000.0.82f1 Skills EditMode 기존 10개 + 신규 11개 | `PASS` | 총 21개 통과, 실패·스킵 0개. 신규 획득, 1~4레벨 재획득, 가득 찬 상태의 레벨업/교체 필요 결과, 5레벨 정책 보류, 입력 거부, 변경 알림, 개별 런 상태와 초기화 확인. 보고서: `/private/tmp/soulshift-skills-acquisition-editmode.xml`. 최초 라이선스 연결 지연 해소 후 실행. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 | 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합 | `NOT_RUN` | C 획득 API만 구현. A 빙의 이벤트 및 D UI/정지 연결 후 팀 검증 필요. 교체·취소·상실·효과 적용은 이번 범위 밖. |
 | 2026-10-10 | #11 / feat/11-skill-acquisition-levelup / develop 0d04d73 + 기능 변경 | 최신 develop 통합 Skills EditMode 21개 | `PASS` | Unity 6000.0.82f1 임시 복사본에서 21개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-acquisition-develop-editmode.xml`. 실제 A/D Play 모드 통합은 NOT_RUN. |
+
+### PR #12 EditMode 검증 요약 (2026-10-10)
+
+로컬 XML을 열 수 없는 팀원을 위해 실행 결과를 아래에 기록한다. 기존 보고서를 확인한 문서 보완이며, 이번 문서 수정에서 Unity 테스트를 재실행하지 않았다.
+
+- 검증 대상: `fd8ee6a`의 스킬 획득·레벨업 코드 (develop `0d04d73` + #11 기능 변경).
+- 환경: Unity 6000.0.82f1, Assets/Packages/ProjectSettings를 복사한 임시 프로젝트, EditMode `SoulShift.Skills.Tests`.
+- 실행 시각: 2026-10-10 15:28:08 KST. 총 21개, 통과 21개, 실패 0개, 스킵 0개, 판정 불가 0개.
+- 재현: 해당 커밋을 열고 Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests`를 실행한다. 기대 결과는 아래 21개 사례 모두 PASS다.
+- 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합: `NOT_RUN`. A/D 연결 후 별도 검증해야 한다.
+
+| 테스트 사례 | 실제 결과 |
+| --- | --- |
+| `Acquire_FullInventoryRequestsReplacement_WithoutMutationOrNotification` | `PASS` |
+| `Acquire_InvalidDefinitionsLeaveExistingSkillsUntouched` | `PASS` |
+| `Acquire_InvalidOwnedDefinitionCannotBeUpgradedBySameIdAsset` | `PASS` |
+| `Acquire_LevelUpIsLocalToRun_AndResetAllowsFreshAcquisition` | `PASS` |
+| `Acquire_MaxLevelRequestsPolicy_WithoutMutationOrNotification(False)` | `PASS` |
+| `Acquire_MaxLevelRequestsPolicy_WithoutMutationOrNotification(True)` | `PASS` |
+| `Acquire_NewSkillStartsAtLevelOne_AndNotifiesCommittedStateOnce` | `PASS` |
+| `Acquire_OwnedIdLevelsUpInSameSlot_EvenWithFullInventory(1)` | `PASS` |
+| `Acquire_OwnedIdLevelsUpInSameSlot_EvenWithFullInventory(2)` | `PASS` |
+| `Acquire_OwnedIdLevelsUpInSameSlot_EvenWithFullInventory(3)` | `PASS` |
+| `Acquire_OwnedIdLevelsUpInSameSlot_EvenWithFullInventory(4)` | `PASS` |
+| `Changes_NotifyOnlyAfterSuccessfulMutation_AndResetClearsAllSlots` | `PASS` |
+| `Definition_MapsFiveLevels_AndRejectsInvalidEffectId` | `PASS` |
+| `FullInventory_RejectsEleventhSkillWithoutChangingSlots` | `PASS` |
+| `InvalidLevel_DoesNotChangeInventory(0)` | `PASS` |
+| `InvalidLevel_DoesNotChangeInventory(6)` | `PASS` |
+| `NullOrMissingId_IsRejected` | `PASS` |
+| `SeparateAssetsWithSameId_DoNotCreateDuplicateOrLevelUp` | `PASS` |
+| `SharedDefinition_HasIndependentRuntimeLevels_AndDisableKeepsInventory` | `PASS` |
+| `Store_FindsByStableId_AndReturnsReadOnlySnapshot` | `PASS` |
+| `TenSlots_StartEmpty_AndInvalidIndicesAreRejected` | `PASS` |
