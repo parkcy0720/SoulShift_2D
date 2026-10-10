@@ -29,6 +29,9 @@ namespace SoulShift.Player
         private bool soulTimeExpired;
         private bool gameOverRequested;
 
+        // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
+        private string pendingGameOverReason;
+
         public PlayerForm Form { get; private set; }
 
         /// <summary>영혼은 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
@@ -70,6 +73,8 @@ namespace SoulShift.Player
 
         private void Update()
         {
+            RetryPendingGameOver();
+
             if (Form != PlayerForm.Soul || soulTimeExpired) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
@@ -88,6 +93,7 @@ namespace SoulShift.Player
         public void ResetForNewRun()
         {
             gameOverRequested = false;
+            pendingGameOverReason = null;
             EnterSoul();
         }
 
@@ -116,12 +122,15 @@ namespace SoulShift.Player
         }
 
         /// <summary>
-        /// 육체 HP를 줄인다. 영혼 상태이거나 이미 게임 오버를 요청했다면 무시하고 false를 반환한다.
+        /// 육체 HP를 줄인다. 영혼 상태, 일시정지 중, 이미 게임 오버를 요청한 뒤라면 무시하고 false를 반환한다.
         /// HP가 0이 되면 영혼으로 전환하지 않고 게임 오버를 요청한다.
         /// </summary>
         public bool TakeDamage(float amount)
         {
             if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested) return false;
+
+            // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
+            if (PlayerPauseRule.IsGamePaused()) return false;
 
             CurrentHp = Mathf.Max(0f, CurrentHp - amount);
             HpChanged?.Invoke(CurrentHp, MaxHp);
@@ -162,8 +171,34 @@ namespace SoulShift.Player
             Debug.Log($"{name}: 게임 오버 요청({reason})", this);
             if (!flow.GameOver())
             {
-                // PLAY가 아닐 때(예: 정지 중) 들어온 요청을 어떻게 처리할지는 아직 미정이다.
-                Debug.LogWarning($"{name}: GameFlow가 게임 오버 요청을 거부했습니다. 현재 상태: {flow.State}", this);
+                // 거부된 요청을 완료로 두면 HP 0인 채로 진행이 막히므로, 보류했다가 PLAY로 돌아오면 다시 요청한다.
+                pendingGameOverReason = reason;
+                Debug.LogWarning($"{name}: GameFlow가 게임 오버 요청을 거부해 보류합니다. 현재 상태: {flow.State}", this);
+            }
+        }
+
+        private void RetryPendingGameOver()
+        {
+            if (pendingGameOverReason == null) return;
+
+            var flow = GameFlow.Instance;
+            if (flow == null) return;
+
+            switch (flow.State)
+            {
+                case GameState.Play:
+                    if (flow.GameOver())
+                    {
+                        Debug.Log($"{name}: 보류한 게임 오버 요청({pendingGameOverReason}) 확정", this);
+                        pendingGameOverReason = null;
+                    }
+                    break;
+                case GameState.Pause:
+                    break; // 재개를 기다린다.
+                default:
+                    // 타이틀 복귀·클리어 등으로 이 런이 이미 끝났다면 다음 런에 넘기지 않는다.
+                    pendingGameOverReason = null;
+                    break;
             }
         }
     }
