@@ -103,3 +103,7 @@
 | 날짜 | 빌드·커밋 | 검사 항목 | 결과 | 문제와 조치 |
 | --- | --- | --- | --- | --- |
 |  |  |  | `PASS / FAIL / BLOCKED / NOT_RUN` |  |
+| 2026-10-10 | #6 / feat/6-skill-data-inventory (로컬 변경) | 스킬 정의·10슬롯 런타임/테스트 코드 별도 C# 컴파일 | `PASS` | Unity 6000.0.82f1 제공 컴파일러, 실제 Unity/NUnit 및 .NET Standard 2.1 참조 사용. 에디터 import·테스트 실행 통과를 의미하지 않는다. |
+| 2026-10-10 | #6 / feat/6-skill-data-inventory (로컬 변경) | 스킬 기본 구조 EditMode 10개 테스트 사례 | `BLOCKED` | Unity CLI 실행 시 Rosetta 2 미설치로 에디터 시작 실패, 테스트 보고서 미생성. Rosetta 2가 준비된 환경에서 Test Runner 재실행 필요. |
+| 2026-10-10 | #6 / feat/6-skill-data-inventory (로컬 변경) | 스킬 기본 구조 플레이 모드, 실제 육체 전환·재시작 통합 | `NOT_RUN` | 개인 확인용 Scene 및 A/D 연결 후 실행 필요. 기본 저장·조회만 구현했으며 획득·교체·상실·실제 패시브 적용은 후속 범위. |
+| 2026-10-10 | #6 / feat/6-skill-data-inventory (동일 코드의 임시 복사본) | 스킬 기본 구조 Unity EditMode 10개 테스트 사례 재검증 | `PASS` | Rosetta 2 설치 후 Unity 6000.0.82f1에서 실행. 10개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-editmode.xml`. 열린 원본 에디터 보존을 위해 Assets/Packages/ProjectSettings 복사본 사용. 이전 EditMode BLOCKED 해소, 플레이 모드 통합은 여전히 NOT_RUN. |
