@@ -1,0 +1,21 @@
+using UnityEngine;
+
+namespace SoulShift.Player
+{
+    /// <summary>
+    /// 테스트 Scene 전용. 화면 왼쪽 위에 상태와 영혼 남은 시간을 표시한다. 실제 HUD는 D 담당.
+    /// </summary>
+    public class PlayerSoulTimerDebugLabel : MonoBehaviour
+    {
+        [SerializeField] private PlayerStateController player;
+
+        private void OnGUI()
+        {
+            if (player == null) return;
+
+            GUI.Label(new Rect(10, 10, 300, 20), $"Form: {player.Form}");
+            GUI.Label(new Rect(10, 30, 300, 20), $"Soul time left: {player.SoulTimeRemaining:0.0}s");
+            GUI.Label(new Rect(10, 50, 300, 20), $"timeScale: {Time.timeScale}");
+        }
+    }
+}
