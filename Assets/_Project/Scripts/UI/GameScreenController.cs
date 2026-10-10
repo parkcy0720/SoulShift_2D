@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SoulShift.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,11 +25,12 @@ namespace SoulShift.UI
         [Header("SHOP Buttons")]
         [SerializeField] private Button shopBackButton;
 
+        private bool subscribed;
+
         private void OnEnable()
         {
-            if (gameFlow == null)
+            if (!HasAllReferences())
             {
-                Debug.LogError("[GameScreenController] GameFlow 참조가 없습니다.", this);
                 return;
             }
 
@@ -38,16 +40,47 @@ namespace SoulShift.UI
             shopBackButton.onClick.AddListener(OnShopBackClicked);
 
             gameFlow.StateChanged += OnStateChanged;
+            subscribed = true;
             Refresh(gameFlow.State);
+        }
+
+        // Inspector 연결이 빠졌을 때 어떤 항목이 비었는지 알려준다.
+        private bool HasAllReferences()
+        {
+            var missing = new List<string>();
+            Check(gameFlow, nameof(gameFlow), missing);
+            Check(startPanel, nameof(startPanel), missing);
+            Check(shopPanel, nameof(shopPanel), missing);
+            Check(startGameButton, nameof(startGameButton), missing);
+            Check(openShopButton, nameof(openShopButton), missing);
+            Check(quitButton, nameof(quitButton), missing);
+            Check(shopBackButton, nameof(shopBackButton), missing);
+
+            if (missing.Count == 0)
+            {
+                return true;
+            }
+
+            Debug.LogError($"[GameScreenController] Inspector 참조가 없습니다: {string.Join(", ", missing)}", this);
+            return false;
+        }
+
+        private static void Check(Object reference, string fieldName, List<string> missing)
+        {
+            if (reference == null)
+            {
+                missing.Add(fieldName);
+            }
         }
 
         private void OnDisable()
         {
-            if (gameFlow == null)
+            if (!subscribed)
             {
                 return;
             }
 
+            subscribed = false;
             startGameButton.onClick.RemoveListener(OnStartGameClicked);
             openShopButton.onClick.RemoveListener(OnOpenShopClicked);
             quitButton.onClick.RemoveListener(OnQuitClicked);
