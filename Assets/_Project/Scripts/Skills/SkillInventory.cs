@@ -58,6 +58,49 @@ namespace SoulShift.Skills
             return false;
         }
 
+        /// <summary>
+        /// Acquires a new skill at level 1 or upgrades an owned skill in place.
+        /// An owned ID keeps its original definition. Replacement and max-level
+        /// decisions are returned to the caller without consuming the offered skill.
+        /// slotIndex is the affected/owned slot, or -1 when no slot is selected.
+        /// </summary>
+        public SkillAcquisitionResult Acquire(SkillDefinition definition, out int slotIndex)
+        {
+            slotIndex = -1;
+            if (definition == null || !definition.IsValid)
+                return SkillAcquisitionResult.InvalidDefinition;
+
+            var ownedIndex = FindSlotIndex(definition.Id);
+            if (ownedIndex >= 0)
+            {
+                var owned = slots[ownedIndex];
+                // Shared assets may be edited while playing. Do not mutate invalid data.
+                if (!owned.Definition.TryGetLevelData(owned.Level, out _))
+                    return SkillAcquisitionResult.InvalidDefinition;
+
+                slotIndex = ownedIndex;
+                if (owned.Level == SkillDefinition.MaxLevel)
+                    return EvaluateMaxLevelReacquisition();
+
+                slots[ownedIndex] = new SkillSlot(owned.Definition, owned.Level + 1);
+                Changed?.Invoke();
+                return SkillAcquisitionResult.LeveledUp;
+            }
+
+            if (IsFull) return SkillAcquisitionResult.ReplacementRequired;
+
+            return TryStore(definition, 1, out slotIndex)
+                ? SkillAcquisitionResult.Acquired
+                : SkillAcquisitionResult.InvalidDefinition;
+        }
+
+        // Team decision pending: no automatic discard, replacement or compensation.
+        // Keep max-level reacquisition policy isolated here until it is agreed.
+        private static SkillAcquisitionResult EvaluateMaxLevelReacquisition()
+        {
+            return SkillAcquisitionResult.MaxLevelPolicyRequired;
+        }
+
         /// <summary>D calls this when starting a new run; body changes do not reset slots.</summary>
         public void ResetInventory()
         {
