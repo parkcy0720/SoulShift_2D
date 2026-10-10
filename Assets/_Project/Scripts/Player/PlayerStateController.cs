@@ -1,4 +1,5 @@
 using System;
+using SoulShift.Core;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -10,14 +11,14 @@ namespace SoulShift.Player
     }
 
     /// <summary>
-    /// 플레이어의 육체·영혼 상태를 소유한다. 상태 전환은 이 컴포넌트에서만 수행한다.
-    /// 1단계에서는 영혼 상태(시작, 무적, 제한 시간)만 다루고, 육체 전환은 빙의 작업에서 추가한다.
+    /// 플레이어의 육체·영혼 상태와 육체 HP를 소유한다. 상태 전환은 이 컴포넌트에서만 수행한다.
+    /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
     public class PlayerStateController : MonoBehaviour
     {
         [Header("영혼")]
-        [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 SoulTimeExpired가 발생한다.")]
+        [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]
         [SerializeField, Min(1f)] private float soulTimeLimit = 60f;
 
         [Tooltip("영혼 이동속도(유닛/초). 기획 수치 미정이라 임시값.")]
@@ -26,6 +27,10 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
+        private bool gameOverRequested;
+
+        // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
+        private string pendingGameOverReason;
 
         public PlayerForm Form { get; private set; }
 
@@ -37,24 +42,39 @@ namespace SoulShift.Player
 
         public float SoulTimeLimit => soulTimeLimit;
 
+        /// <summary>영혼 제한 시간이 이미 끝났는지. 이벤트를 놓친 쪽도 이 값으로 확인할 수 있다.</summary>
+        public bool IsSoulTimeExpired => soulTimeExpired;
+
+        /// <summary>현재 육체 데이터. 영혼 상태면 null.</summary>
+        public BodyDefinition CurrentBody { get; private set; }
+
+        public float CurrentHp { get; private set; }
+
+        public float MaxHp => CurrentBody != null ? CurrentBody.MaxHp : 0f;
+
         /// <summary>상태가 바뀐 뒤 한 번 호출된다.</summary>
         public event Action<PlayerForm> FormChanged;
 
-        /// <summary>영혼 제한 시간이 끝났을 때 한 번만 호출된다. 게임 오버 처리는 GameFlow가 맡는다.</summary>
+        /// <summary>영혼 제한 시간이 끝났을 때 한 번만 호출된다.</summary>
         public event Action SoulTimeExpired;
+
+        /// <summary>(현재 HP, 최대 HP). 육체 진입과 피해 후에 호출된다. HUD는 읽기만 한다.</summary>
+        public event Action<float, float> HpChanged;
+
+        /// <summary>육체 HP가 0이 되었을 때 한 번 호출된다. 영혼으로 전환하지 않는다.</summary>
+        public event Action BodyDied;
 
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
-        }
-
-        private void Start()
-        {
+            // 다른 컴포넌트가 Start에서 Form을 읽어도 올바른 시작 상태가 보이도록 Awake에서 정한다.
             ResetForNewRun();
         }
 
         private void Update()
         {
+            RetryPendingGameOver();
+
             if (Form != PlayerForm.Soul || soulTimeExpired) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
@@ -65,22 +85,121 @@ namespace SoulShift.Player
                 soulTimeExpired = true;
                 Debug.Log($"{name}: 영혼 제한 시간 만료", this);
                 SoulTimeExpired?.Invoke();
+                RequestGameOver("영혼 제한 시간 만료");
             }
         }
 
         /// <summary>런 시작·재시작 시 영혼 상태로 초기화한다.</summary>
         public void ResetForNewRun()
         {
+            gameOverRequested = false;
+            pendingGameOverReason = null;
             EnterSoul();
+        }
+
+        /// <summary>
+        /// 육체로 전환한다. HP는 최대치로 시작한다.
+        /// 영혼→육체, 육체→육체 직접 전환 모두 이 함수를 통한다. 시체 유효 검사는 호출하는 쪽(빙의)이 맡는다.
+        /// </summary>
+        public bool EnterBody(BodyDefinition body)
+        {
+            if (body == null)
+            {
+                Debug.LogError($"{name}: EnterBody에 BodyDefinition이 비어 있습니다.", this);
+                return false;
+            }
+
+            if (gameOverRequested) return false;
+
+            CurrentBody = body;
+            CurrentHp = body.MaxHp;
+            Form = PlayerForm.Body;
+            movement.SetMoveSpeed(body.MoveSpeed);
+
+            FormChanged?.Invoke(Form);
+            HpChanged?.Invoke(CurrentHp, MaxHp);
+            return true;
+        }
+
+        /// <summary>
+        /// 육체 HP를 줄인다. 영혼 상태, 일시정지 중, 이미 게임 오버를 요청한 뒤라면 무시하고 false를 반환한다.
+        /// HP가 0이 되면 영혼으로 전환하지 않고 게임 오버를 요청한다.
+        /// </summary>
+        public bool TakeDamage(float amount)
+        {
+            if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested) return false;
+
+            // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
+            if (PlayerPauseRule.IsGamePaused()) return false;
+
+            CurrentHp = Mathf.Max(0f, CurrentHp - amount);
+            HpChanged?.Invoke(CurrentHp, MaxHp);
+
+            if (CurrentHp <= 0f)
+            {
+                BodyDied?.Invoke();
+                RequestGameOver("육체 HP 0");
+            }
+
+            return true;
         }
 
         private void EnterSoul()
         {
+            CurrentBody = null;
+            CurrentHp = 0f;
             Form = PlayerForm.Soul;
             soulTimeRemaining = soulTimeLimit;
             soulTimeExpired = false;
             movement.SetMoveSpeed(soulMoveSpeed);
             FormChanged?.Invoke(Form);
+        }
+
+        /// <summary>플레이어 쪽 게임 오버 요청은 이 함수 한 곳에서만 보낸다. 같은 런에서 한 번만 보낸다.</summary>
+        private void RequestGameOver(string reason)
+        {
+            if (gameOverRequested) return;
+            gameOverRequested = true;
+
+            var flow = GameFlow.Instance;
+            if (flow == null)
+            {
+                Debug.LogWarning($"{name}: 게임 오버 요청({reason}) — GameFlow가 없어 전달하지 못했습니다.", this);
+                return;
+            }
+
+            Debug.Log($"{name}: 게임 오버 요청({reason})", this);
+            if (!flow.GameOver())
+            {
+                // 거부된 요청을 완료로 두면 HP 0인 채로 진행이 막히므로, 보류했다가 PLAY로 돌아오면 다시 요청한다.
+                pendingGameOverReason = reason;
+                Debug.LogWarning($"{name}: GameFlow가 게임 오버 요청을 거부해 보류합니다. 현재 상태: {flow.State}", this);
+            }
+        }
+
+        private void RetryPendingGameOver()
+        {
+            if (pendingGameOverReason == null) return;
+
+            var flow = GameFlow.Instance;
+            if (flow == null) return;
+
+            switch (flow.State)
+            {
+                case GameState.Play:
+                    if (flow.GameOver())
+                    {
+                        Debug.Log($"{name}: 보류한 게임 오버 요청({pendingGameOverReason}) 확정", this);
+                        pendingGameOverReason = null;
+                    }
+                    break;
+                case GameState.Pause:
+                    break; // 재개를 기다린다.
+                default:
+                    // 타이틀 복귀·클리어 등으로 이 런이 이미 끝났다면 다음 런에 넘기지 않는다.
+                    pendingGameOverReason = null;
+                    break;
+            }
         }
     }
 }
