@@ -45,7 +45,7 @@ namespace SoulShift.Core
                 return;
             }
 
-            gameFlow.StateChanged += OnStateChanged;
+            gameFlow.RunResetRequested += ResetRun;
             subscribed = true;
         }
 
@@ -57,7 +57,7 @@ namespace SoulShift.Core
             }
 
             subscribed = false;
-            gameFlow.StateChanged -= OnStateChanged;
+            gameFlow.RunResetRequested -= ResetRun;
         }
 
         private void Update()
@@ -80,21 +80,14 @@ namespace SoulShift.Core
             }
         }
 
-        /// <summary>새 런 시작 시 0으로 되돌린다.</summary>
+        /// <summary>
+        /// 새 런 시작 시 0으로 되돌린다. GameFlow.RunResetRequested(START·GAME_OVER → PLAY)에서 호출되며,
+        /// 계속하기(PAUSE → PLAY)에서는 호출되지 않아 시간이 유지된다.
+        /// </summary>
         public void ResetRun()
         {
             Elapsed = 0f;
             NextBossIndex = 0;
-        }
-
-        // 계속하기(PAUSE → PLAY)를 뺀 PLAY 진입은 새 런이다.
-        // PR #30의 GameFlow.RunResetRequested가 병합되면 그 이벤트로 옮긴다.
-        private void OnStateChanged(GameState previous, GameState next)
-        {
-            if (next == GameState.Play && previous != GameState.Pause)
-            {
-                ResetRun();
-            }
         }
 
         /// <summary>초를 m:ss로 표시한다. HUD와 로그가 같은 형식을 쓴다.</summary>
