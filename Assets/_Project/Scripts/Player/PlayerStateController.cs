@@ -10,6 +10,12 @@ namespace SoulShift.Player
         Body
     }
 
+    public enum BodyLeaveReason
+    {
+        Collapse,
+        Voluntary
+    }
+
     /// <summary>
     /// 플레이어의 육체·영혼 상태와 육체 HP를 소유한다. 상태 전환은 이 컴포넌트에서만 수행한다.
     /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
@@ -33,6 +39,9 @@ namespace SoulShift.Player
         private string pendingGameOverReason;
 
         public PlayerForm Form { get; private set; }
+
+        /// <summary>게임 오버 확정 또는 전달 보류 상태. 재시작 시 해제된다.</summary>
+        public bool IsGameOverRequested => gameOverRequested;
 
         /// <summary>영혼은 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
         public bool IsInvincible => Form == PlayerForm.Soul;
@@ -65,10 +74,10 @@ namespace SoulShift.Player
         public event Action BodyDied;
 
         /// <summary>
-        /// 붕괴 0·자발 이탈로 육체가 소멸해 영혼이 된 직후 한 번 호출된다. 인자는 사유.
+        /// 붕괴 0·자발 이탈로 육체가 소멸해 영혼이 된 직후 한 번 호출된다. 인자는 사라진 육체와 사유.
         /// 스킬 1개 상실 처리(C)는 이 이벤트를 쓴다. 재시작 초기화·HP 0에서는 호출되지 않는다.
         /// </summary>
-        public event Action<string> BodyDissolved;
+        public event Action<BodyDefinition, BodyLeaveReason> BodyDissolved;
 
         private void Awake()
         {
@@ -152,15 +161,17 @@ namespace SoulShift.Player
 
         /// <summary>
         /// 육체를 소멸시키고 영혼으로 전환한다. 붕괴 0·자발 이탈이 이 함수를 통한다.
-        /// 육체 상태가 아니거나 이미 게임 오버를 요청했다면(HP 0 우선) 무시하고 false를 반환한다.
+        /// 정지 중이거나 육체 상태가 아니거나 이미 사망했다면(HP 0 우선) false를 반환한다.
         /// </summary>
-        public bool LeaveBody(string reason)
+        public bool LeaveBody(BodyLeaveReason reason)
         {
-            if (Form != PlayerForm.Body || gameOverRequested) return false;
+            if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
+            if (PlayerPauseRule.IsGamePaused()) return false;
 
+            var dissolvedBody = CurrentBody;
             Debug.Log($"{name}: 육체 소멸({reason})", this);
             EnterSoul();
-            BodyDissolved?.Invoke(reason);
+            BodyDissolved?.Invoke(dissolvedBody, reason);
             return true;
         }
 
