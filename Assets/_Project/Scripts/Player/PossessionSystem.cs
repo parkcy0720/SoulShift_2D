@@ -12,9 +12,9 @@ namespace SoulShift.Player
     }
 
     /// <summary>
-    /// E 입력으로 가장 가까운 유효 시체에 빙의한다. 육체 전환 자체는 PlayerStateController.EnterBody가 수행하고,
-    /// 이 컴포넌트는 시체 선택·유효 여부 재검사·소비만 맡는다.
-    /// 유효 시체가 없을 때의 E(자발 이탈)와 E 우선순위는 미정이라 이 컴포넌트에서 처리하지 않는다.
+    /// E 입력을 처리한다. 가장 가까운 유효 시체에 빙의하고, 육체 상태에서 시체가 없으면 자발 이탈한다(HandleInteract).
+    /// 육체 전환·소멸 자체는 PlayerStateController(EnterBody·LeaveBody)가 수행하고,
+    /// 이 컴포넌트는 시체 선택·유효 여부 재검사·소비와 E 판정 순서만 맡는다.
     /// </summary>
     [RequireComponent(typeof(PlayerStateController))]
     public class PossessionSystem : MonoBehaviour
@@ -58,20 +58,42 @@ namespace SoulShift.Player
             if (possessAction == null) return;
             if (!possessAction.action.WasPressedThisFrame()) return;
 
-            TryPossess();
+            HandleInteract();
         }
 
         /// <summary>
-        /// 가장 가까운 유효 시체에 빙의한다. 정지 중·게임 오버 요청 뒤·유효 시체가 없으면 false.
+        /// E 입력의 판정 순서(확정 2026-10-26, #53). 입력 분기는 이 함수 한 곳에서만 처리한다.
+        /// 1) 범위 안에 유효 시체가 있으면 빙의한다. 영혼은 새 육체로, 육체는 직접 전환한다.
+        /// 2) 시체가 없고 육체 상태면 자발 이탈한다(몸 소멸, 스킬 1개 상실은 BodyDissolved를 받은 쪽이 처리).
+        /// 3) 시체가 없고 영혼 상태면 아무 동작도 하지 않는다.
+        /// 정지 중·게임 오버 요청 뒤에는 모두 무시한다. 한 번의 호출에서 한 동작만 실행한다.
+        /// </summary>
+        public bool HandleInteract()
+        {
+            if (PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested) return false;
+
+            var corpse = FindNearestCorpse();
+            if (corpse != null) return PossessCorpse(corpse);
+
+            return player.Form == PlayerForm.Body && player.LeaveBody(BodyLeaveReason.Voluntary);
+        }
+
+        /// <summary>
+        /// 가장 가까운 유효 시체에 빙의한다(자발 이탈은 하지 않는다).
+        /// 정지 중·게임 오버 요청 뒤·유효 시체가 없으면 false.
         /// </summary>
         public bool TryPossess()
         {
             if (PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested) return false;
 
             var corpse = FindNearestCorpse();
-            if (corpse == null) return false;
+            return corpse != null && PossessCorpse(corpse);
+        }
 
+        private bool PossessCorpse(IPossessableCorpse corpse)
+        {
             // 시체가 만료되기 직전의 입력을 위해 소비 시점에 시체 쪽에서 다시 검사한다.
+            // 소비에 실패해도 같은 입력으로 자발 이탈하지 않는다.
             var body = corpse.Body;
             if (!corpse.TryConsume()) return false;
 
