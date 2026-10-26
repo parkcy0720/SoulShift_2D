@@ -7,6 +7,12 @@ namespace SoulShift.Core
     {
         [SerializeField] private GameFlow gameFlow;
 
+        [Tooltip("패널 위치와 크기(화면 픽셀). HUD 등 다른 UI를 가리지 않게 옮길 때 쓴다.")]
+        [SerializeField] private Rect area = new Rect(10, 10, 260, 400);
+
+        [Tooltip("켜면 area.x를 화면 오른쪽 끝에서부터 잰다.")]
+        [SerializeField] private bool alignRight;
+
         private float scaledSeconds;
 
         private void Update()
@@ -22,7 +28,13 @@ namespace SoulShift.Core
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(10, 10, 260, 400));
+            var rect = area;
+            if (alignRight)
+            {
+                rect.x = Screen.width - area.width - area.x;
+            }
+
+            GUILayout.BeginArea(rect);
             GUILayout.Label($"State: {gameFlow.State}");
             GUILayout.Label($"timeScale: {Time.timeScale}");
             GUILayout.Label($"게임 시간(scaled): {scaledSeconds:F1}s");
