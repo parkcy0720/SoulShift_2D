@@ -1,0 +1,14 @@
+namespace SoulShift.Core
+{
+    /// <summary>
+    /// 일시정지를 건 이유. 이유가 하나라도 남아 있으면 PAUSE를 유지한다(TEAM_ROLES 정지 사유별 관리).
+    /// </summary>
+    public enum PauseReason
+    {
+        /// <summary>ESC로 연 Pause 메뉴.</summary>
+        Menu,
+
+        /// <summary>능력 선택·교체 화면(FR-G04).</summary>
+        Selection
+    }
+}
