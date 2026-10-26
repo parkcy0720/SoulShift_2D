@@ -150,7 +150,15 @@ namespace SoulShift.Core
             if (pauseReasons.Count == 0)
             {
                 // 계속하기(PAUSE → PLAY)는 새 런이 아니므로 RunResetRequested가 오지 않는다.
-                TryChangeState(GameState.Play);
+                if (!TryChangeState(GameState.Play))
+                {
+                    pauseReasons.Add(reason);
+                    return false;
+                }
+
+                // 사유는 이미 비웠으므로 TryChangeState 안에서는 사유 변경으로 보지 않는다.
+                // 상태·timeScale이 바뀐 뒤 마지막 해제를 여기서 한 번 알린다.
+                PauseReasonsChanged?.Invoke();
                 return true;
             }
 
@@ -167,6 +175,18 @@ namespace SoulShift.Core
                 if (logTransitions)
                 {
                     Debug.LogWarning($"[GameFlow] 허용되지 않은 전이: {State} → {next}");
+                }
+
+                return false;
+            }
+
+            // 정지 사유가 남은 PAUSE에서 바로 PLAY로 가면 "모든 사유가 풀려야 PLAY" 규칙을 우회한다.
+            // 계속하기는 Resume(reason)으로 사유를 하나씩 풀어야 한다. 타이틀(PAUSE → START)은 그대로 허용한다.
+            if (State == GameState.Pause && next == GameState.Play && pauseReasons.Count > 0)
+            {
+                if (logTransitions)
+                {
+                    Debug.LogWarning($"[GameFlow] 정지 사유가 남아 있어 PLAY로 바꾸지 않습니다: {string.Join(", ", pauseReasons)}. Resume(reason)으로 해제하세요.");
                 }
 
                 return false;
