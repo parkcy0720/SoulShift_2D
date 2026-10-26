@@ -1,6 +1,6 @@
 # 스킬 데이터와 10슬롯 기본 구조
 
-C 담당 작업이다. 구현 계획 단계 5 중 데이터·저장 구조, 신규 획득·재획득 레벨업, 무작위 스킬 상실 API를 구현한다.
+C 담당 작업이다. 구현 계획 단계 5 중 데이터·저장 구조, 신규 획득·재획득 레벨업, 교체·취소, 무작위 스킬 상실 API를 구현한다.
 
 ## Inspector 설정
 
@@ -30,7 +30,7 @@ int found = inventory.FindSlotIndex(definition.Id); // 미보유: -1
 - `Capacity`: 10, `Count`: 보유 개수, `IsFull`: 가득 찼는지, `Slots`: 읽기 전용 조회 목록. SkillSlot은 읽기 전용 값 스냅샷이다.
 - 저장 실패는 false와 slotIndex = -1을 반환하며 기존 데이터는 유지한다. null, 유효하지 않은 정의·레벨, 동일 ID, 가득 찬 인벤토리를 거부한다.
 - `TryStore`는 초기 데이터 저장용 API로, 중복 ID를 거부한다. 실제 획득에는 아래 `Acquire`를 사용한다.
-- `Changed`는 성공적인 저장·획득·레벨업·상실 및 비어 있지 않은 인벤토리 초기화 후 한 번 발생한다. D는 값을 읽어 표시하고, 구독 해제도 관리한다.
+- `Changed`는 성공적인 저장·획득·레벨업·교체·상실 및 비어 있지 않은 인벤토리 초기화 후 한 번 발생한다. D는 값을 읽어 표시하고, 구독 해제도 관리한다.
 - D의 새 런 시작/재시작 요청에서 `ResetInventory()`를 호출한다. 육체 교체나 컴포넌트 비활성화로 자동 초기화하지 않는다. A/B는 스킬 정의를 읽어 효과 적용을 연결한다.
 - 런 데이터는 에셋에 기록하지 않으며 저장 게임 기능은 없다. SkillInventory는 육체와 별개로 유지되는 플레이어/런 오브젝트에 둔다. 오브젝트를 파괴하면 인벤토리도 사라진다.
 - Inspector에 런 슬롯을 편집 가능한 데이터로 노출하지 않는다. 컴포넌트 메뉴의 `Log Skill Slots`로 10슬롯을 Console에서 확인한다.
@@ -57,6 +57,31 @@ SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotInd
 - A(박채연)가 빙의 성공 정보를 전달하고, C가 선택된 스킬로 `Acquire`를 호출한다. D(박서현)는 결과와 `Changed`를 이용해 UI를 표시하고 공통 정지를 관리한다. `ReplacementRequired` 자체로 화면이 열리지는 않는다.
 - Inspector 추가 설정은 없다. 기존 Skill Definition의 고유 ID와 5개 레벨을 설정한다.
 
+## 10슬롯 교체와 취소
+
+```csharp
+// Acquire가 ReplacementRequired를 반환한 뒤, 같은 selectedSkill로 시작한다.
+if (inventory.TryBeginReplacement(selectedSkill))
+{
+    // D: PendingReplacement와 Slots를 읽어 교체 화면을 표시한다.
+}
+
+// D의 슬롯 선택 확정 시(0~9). 성공한 경우에만 선택 완료로 처리한다.
+bool confirmed = inventory.TryConfirmReplacement(selectedSlotIndex, out SkillSlot replacedSkill);
+
+// 위 확정과 별개인 취소 버튼 경로:
+inventory.CancelReplacement();
+```
+
+- `Acquire`의 기존 계약은 유지한다. `ReplacementRequired`는 슬롯·대기 상태를 변경하지 않으며 자동으로 교체를 시작하지 않는다.
+- `TryBeginReplacement`는 만석·유효한 미보유 스킬·기존 대기 없음 조건에서만 true를 반환한다. 슬롯과 Count는 유지하고 `PendingReplacement`만 보관한다. 다른 스킬로 바꾸려면 먼저 취소한다.
+- `TryConfirmReplacement`는 현재 대기 스킬의 유효성·중복 ID·슬롯 범위·만석을 다시 검사한다. 성공 시 선택한 슬롯만 레벨 1로 교체하고 제거 전 스냅샷을 반환한다. Count는 10을 유지하며, 대기를 비운 뒤 `Changed`가 1회 발생한다. 재확정은 실패한다.
+- 잘못된 확정은 false와 빈 `replacedSkill`을 반환한다. 기존 슬롯과 대기는 그대로 유지하므로 잘못된 슬롯 선택은 다시 시도할 수 있다. 에셋 자체가 잘못되었다면 취소하고 데이터를 수정한다.
+- `CancelReplacement`는 새 스킬 대기만 버린다. 기존 슬롯·레벨·Count에 변화가 없으며 `Changed`도 발생하지 않는다. 여러 번 취소해도 안전하다. 빙의는 A의 소유이므로 되돌리는 호출을 하지 않는다.
+- 대기 중 성공적인 저장·획득·레벨업·상실 또는 초기화가 발생하면 대기를 해제한다. 오래된 화면 선택으로 다른 상태를 덮어쓰지 않도록 D는 확정 반환값을 확인하고 화면을 갱신한다. 실패한 획득은 대기를 지우지 않는다.
+- 대기 시작·취소에는 `Changed`가 발생하지 않으므로 D가 해당 명령의 결과로 화면을 열고 닫는다. 정지는 D의 사유별 공통 정지를 이용하며, 취소 시 다른 정지 사유까지 해제하지 않는다. A/D 코드와 공용 Scene/Prefab은 이번 변경에 포함하지 않는다.
+- Inspector 추가 설정은 없다. 실제 효과의 제거·적용은 A/B 연결 후 검증한다.
+
 ## 무작위 스킬 상실
 
 ```csharp
@@ -82,8 +107,9 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 4. 개인 연결 코드에서 `Acquire`를 호출한 뒤 동일 메뉴로 ID·레벨을 확인한다. 처음에는 1레벨, 같은 스킬을 4번 더 획득하면 같은 슬롯에서 5레벨이 되는지 확인한다.
 5. 5레벨에서 한 번 더 호출하면 `MaxLevelPolicyRequired`이며 슬롯이 유지되는지 확인한다. 10개를 채운 뒤 신규 스킬은 `ReplacementRequired`, 보유한 1~4레벨 스킬은 `LeveledUp`인지 확인한다.
 6. 비활성화 후 재활성화해도 유지되고 `ResetInventory` 후에는 비는지 확인한다. 이후 다시 획득하면 1레벨로 시작해야 한다.
+7. 10슬롯을 채운 뒤 신규 스킬로 `TryBeginReplacement`를 호출한다. 취소 시 기존 ID·레벨이 유지되는지, 다시 시작하고 `TryConfirmReplacement(선택한 0~9 슬롯, out ...)`를 호출하면 그 슬롯만 신규 스킬 1레벨이 되는지 확인한다. 인덱스 -1·10 또는 대기 없는 확정은 실패해야 한다.
 
-교체·영혼 전환 이벤트 연결·실제 패시브 적용·UI·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
+교체 UI·영혼 전환 이벤트 연결·실제 패시브 적용·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
 
 ## 이번 검증 결과 (2026-10-10)
 
@@ -105,3 +131,11 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 - Unity Test Runner 실행: BLOCKED. Assets/Packages/ProjectSettings 임시 복사본에서 실행했으나 Package Manager 소켓 생성이 `EPERM`으로 차단되어 결과 XML을 생성하지 못했다. 이번 테스트는 PASS로 처리하지 않는다.
 - 직접 검증: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests` 실행(기존 21 + 신규 7 = 28개 사례). A 연결 후 PlayMode에서 영혼 전환 1회에 1개 상실, 0개일 때 생략, 육체 간 직접 전환 시 유지, 재시작 후 빈 상태를 확인한다.
 - 실제 A/D 연결·PlayMode·빌드: NOT_RUN.
+
+## 교체·취소 검증 결과 (2026-10-26)
+
+- 런타임 및 테스트 코드: Unity 6000.0.82f1의 Roslyn 컴파일러와 실제 Unity/NUnit/.NET Standard 참조로 별도 컴파일 성공. 기존 Inspector 직렬화 필드 CS0649 경고 외 오류 없음.
+- 신규 EditMode 10개 사례 추가(기존 28개와 총 38개): 선택 슬롯만 레벨 1로 교체·10개 유지·제거 전 데이터 반환·변경 후 알림 1회, 중복 확정 방지, 취소 및 재시도, 인덱스 -1/10, 만석·유효성·중복 ID 검사, 대기 덮어쓰기 거부, 확정 시 재검사, 레벨업·초기화·상실에 따른 대기 무효화를 다룬다.
+- Unity Test Runner: BLOCKED. 원본 Assets/Packages/ProjectSettings의 임시 복사본에서 Unity CLI로 실행했지만 라이선스 IPC 연결이 실패했고 90초 제한으로 종료됐다. 결과 XML 없음. 38개 테스트를 PASS로 처리하지 않는다.
+- 직접 검증: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests` 실행. UI 연결 후 취소 시 빙의와 기존 스킬 유지, 확정 시 선택한 슬롯만 변경, 공통 정지 사유 유지, 재시작 시 슬롯·교체 대기 초기화를 확인한다.
+- 실제 A/D UI·정지·빙의 연결, PlayMode·빌드: NOT_RUN. 추가 Inspector 설정 없음.
