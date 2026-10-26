@@ -168,3 +168,12 @@
 - `Docs/Checks/PossessionSearchChecks.cs`: Editor의 임시 additive Scene에서 실제 Physics2D 탐색으로 8개 검사 `PASS`. 빈 탐색, 중심 거리 2.4/범위 2 거부, 정확한 거리 2 허용, 무효 시체 제외와 최근접 선택, 레이어 필터, 64개 Collider에서 원래 32칸 결과에 없던 시체 탐색, 유효 시체 64개 중 최근접 선택, 결과 목록 재사용 후 잔존 항목 제거를 확인했다.
 - 재현: 프로젝트를 Unity Edit mode로 열고 `unity command script run Docs/Checks/PossessionSearchChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
 - 이번 회귀 검증은 Editor 물리 쿼리 검사다. 실제 Play mode E 입력, B의 실제 시체, 능력 선택 HUD 및 빌드: `NOT_RUN`.
+
+### 영혼 전환·스킬 상실 연결 (2026-10-26, 로컬 변경)
+
+- C 소유 `Scripts/SkillsIntegration/PlayerSkillLossBinding`에서 A의 `BodyDissolved` → `TryLoseRandomSkill()`을 연결했다. A 코드와 공용 Scene/Prefab은 수정하지 않았다. Skills asmdef에서 기본 Assembly-CSharp의 Player를 참조할 수 없어 연결만 별도 폴더에 둔다.
+- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1 제공 컴파일러와 실제 Unity/InputSystem/.NET Standard 참조로 스킬 데이터·A/C 연결 런타임·Editor 회귀 검사 코드를 컴파일했다. 기존 Inspector 직렬화 필드의 CS0649 경고만 발생했다. 에디터 import 또는 검사 실행 통과를 의미하지 않는다.
+- Editor 회귀 검사 9개 항목: `BLOCKED`. Assets/Packages/ProjectSettings 임시 복사본에서 실행했다. 최초 실행은 Package Manager 로컬 IPC 소켓 생성 EPERM으로 중단됐다. 해당 실행 권한 적용 후 UPM 연결은 성공했으나 Unity Licensing Client 채널 연결·초기화가 실패하여 120초 제한 시간 종료, 검사 결과 미생성. 로그: `/private/tmp/soulshift-binding-check/editor.log`, `/private/tmp/soulshift-binding-check/editor-unsandboxed.log`.
+- 재현: 활성 GameFlow가 없는 Edit mode에서 `Tools → Soul Shift → Check Player Skill Loss Binding`. 임시 Preview Scene과 실제 A/C API를 사용하며 생명주기 메서드는 명시적으로 호출한다. 정상 결과는 `9 checks PASS`이며, 이번에는 실행 통과를 확인하지 못했다.
+- 검사 항목: 초기 영혼·직접 육체 교체 유지, A 초기화에서 무상실, 정지 중 이탈 거부, 자발 이탈 슬롯째 1개 상실·중복 이탈 거부, 비활성 중 붕괴·재활성화 중복 구독 방지, 빈 인벤토리 생략, HP 0 유지, D의 명시적 슬롯 초기화 후 새 런, 연결 파괴 후 구독 해제.
+- 실제 Scene 배치·PlayMode 입력/붕괴 타이머/HUD/재시작 통합·빌드: `NOT_RUN`. 개인 확인용 Scene의 기존 PlayerStateController 오브젝트에 연결 컴포넌트를 추가한 뒤 검증한다. 같은 오브젝트의 SkillInventory를 사용하며, 메인 Scene 배치는 D와 협의한다. 기존 수동 상실 호출과 중복 연결하지 않는다.

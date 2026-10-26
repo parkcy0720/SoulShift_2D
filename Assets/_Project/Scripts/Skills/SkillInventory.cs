@@ -15,6 +15,7 @@ namespace SoulShift.Skills
         public int Count { get; private set; }
         public bool IsFull => Count == Capacity;
         public IReadOnlyList<SkillSlot> Slots => Array.AsReadOnly(slots);
+        public SkillDefinition PendingReplacement { get; private set; }
         public event Action Changed;
 
         public bool TryGetSlot(int slotIndex, out SkillSlot slot)
@@ -52,7 +53,7 @@ namespace SoulShift.Skills
                 slots[i] = new SkillSlot(definition, level);
                 Count++;
                 slotIndex = i;
-                Changed?.Invoke();
+                NotifyInventoryChanged();
                 return true;
             }
             return false;
@@ -83,7 +84,7 @@ namespace SoulShift.Skills
                     return EvaluateMaxLevelReacquisition();
 
                 slots[ownedIndex] = new SkillSlot(owned.Definition, owned.Level + 1);
-                Changed?.Invoke();
+                NotifyInventoryChanged();
                 return SkillAcquisitionResult.LeveledUp;
             }
 
@@ -99,6 +100,52 @@ namespace SoulShift.Skills
         private static SkillAcquisitionResult EvaluateMaxLevelReacquisition()
         {
             return SkillAcquisitionResult.MaxLevelPolicyRequired;
+        }
+
+        /// <summary>
+        /// Holds an unowned offer while D shows the replacement UI. No slot changes
+        /// until confirmation. Cancel the current offer before starting another one.
+        /// </summary>
+        public bool TryBeginReplacement(SkillDefinition definition)
+        {
+            if (PendingReplacement != null || !IsFull || definition == null
+                || !definition.IsValid || FindSlotIndex(definition.Id) >= 0)
+                return false;
+
+            PendingReplacement = definition;
+            return true;
+        }
+
+        /// <summary>
+        /// Replaces one occupied slot with the pending skill at level 1 and returns
+        /// the removed snapshot. Invalid requests preserve slots and the pending offer.
+        /// Any successful inventory mutation invalidates the pending offer.
+        /// </summary>
+        public bool TryConfirmReplacement(int slotIndex, out SkillSlot replacedSkill)
+        {
+            replacedSkill = default;
+            var definition = PendingReplacement;
+            if (!IsFull || slotIndex < 0 || slotIndex >= Capacity
+                || slots[slotIndex].IsEmpty || definition == null
+                || !definition.IsValid || FindSlotIndex(definition.Id) >= 0)
+                return false;
+
+            replacedSkill = slots[slotIndex];
+            slots[slotIndex] = new SkillSlot(definition, 1);
+            NotifyInventoryChanged();
+            return true;
+        }
+
+        /// <summary>Discards only the offered skill; does not undo possession or notify the HUD.</summary>
+        public void CancelReplacement()
+        {
+            PendingReplacement = null;
+        }
+
+        private void NotifyInventoryChanged()
+        {
+            CancelReplacement();
+            Changed?.Invoke();
         }
 
         /// <summary>
@@ -123,7 +170,7 @@ namespace SoulShift.Skills
                 lostSkill = slots[i];
                 slots[i] = default;
                 Count--;
-                Changed?.Invoke();
+                NotifyInventoryChanged();
                 return true;
             }
             return false;
@@ -132,10 +179,11 @@ namespace SoulShift.Skills
         /// <summary>D calls this when starting a new run; body changes do not reset slots.</summary>
         public void ResetInventory()
         {
+            CancelReplacement();
             if (Count == 0) return;
             Array.Clear(slots, 0, Capacity);
             Count = 0;
-            Changed?.Invoke();
+            NotifyInventoryChanged();
         }
 
         [ContextMenu("Log Skill Slots")]
