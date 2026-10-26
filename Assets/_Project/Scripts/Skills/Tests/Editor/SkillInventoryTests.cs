@@ -298,6 +298,98 @@ namespace SoulShift.Skills.Tests
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
         }
 
+        [Test]
+        public void LoseRandom_EmptyInventoryDoesNotNotifyOrUseRandom()
+        {
+            var state = Random.state;
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.TryLoseRandomSkill(out var index, out var lost), Is.False);
+            Assert.That(index, Is.EqualTo(-1));
+            Assert.That(lost.IsEmpty, Is.True);
+            Assert.That(lost.Level, Is.Zero);
+            Assert.That(inventory.Count, Is.Zero);
+            Assert.That(calls, Is.Zero);
+            Assert.That(Random.state, Is.EqualTo(state));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void LoseRandom_OnlySkillIsRemovedEntirely_AndCanBeReacquired(int level)
+        {
+            var state = Random.state;
+            try
+            {
+                var skill = CreateSkill("lost");
+                inventory.TryStore(skill, level, out _);
+                var calls = 0;
+                System.Action onChanged = () =>
+                {
+                    calls++;
+                    Assert.That(inventory.Count, Is.Zero);
+                    Assert.That(inventory.Slots[0].IsEmpty, Is.True);
+                    Assert.That(inventory.FindSlotIndex("lost"), Is.EqualTo(-1));
+                };
+                inventory.Changed += onChanged;
+                Assert.That(inventory.TryLoseRandomSkill(out var index, out var lost), Is.True);
+                Assert.That(index, Is.Zero);
+                Assert.That(lost.Definition, Is.SameAs(skill));
+                Assert.That(lost.Level, Is.EqualTo(level));
+                Assert.That(calls, Is.EqualTo(1));
+                inventory.Changed -= onChanged;
+                Assert.That(inventory.TryLoseRandomSkill(out _, out _), Is.False);
+                Assert.That(inventory.Acquire(skill, out index), Is.EqualTo(SkillAcquisitionResult.Acquired));
+                Assert.That(index, Is.Zero);
+                Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+                Assert.That(lost.Level, Is.EqualTo(level));
+            }
+            finally { Random.state = state; }
+        }
+
+        [Test]
+        public void LoseRandom_RepeatedLossHandlesHoles_PreservesOtherSlots_AndAllowsRefill()
+        {
+            var state = Random.state;
+            try
+            {
+                Random.InitState(426);
+                for (var i = 0; i < SkillInventory.Capacity; i++)
+                    inventory.TryStore(CreateSkill($"test-{i}"), i % 5 + 1, out _);
+                var calls = 0;
+                inventory.Changed += () => calls++;
+                var removed = new HashSet<int>();
+                for (var remaining = SkillInventory.Capacity; remaining > 0; remaining--)
+                {
+                    var before = new List<SkillSlot>(inventory.Slots);
+                    Assert.That(inventory.TryLoseRandomSkill(out var index, out var lost), Is.True);
+                    Assert.That(removed.Add(index), Is.True, "An empty slot must never be selected.");
+                    Assert.That(lost, Is.EqualTo(before[index]));
+                    Assert.That(inventory.Slots[index].IsEmpty, Is.True);
+                    Assert.That(inventory.Slots[index].Level, Is.Zero);
+                    Assert.That(inventory.Count, Is.EqualTo(remaining - 1));
+                    Assert.That(inventory.IsFull, Is.False);
+                    for (var i = 0; i < SkillInventory.Capacity; i++)
+                        if (i != index) Assert.That(inventory.Slots[i], Is.EqualTo(before[i]));
+                }
+                Assert.That(calls, Is.EqualTo(10));
+                Assert.That(inventory.TryLoseRandomSkill(out _, out _), Is.False);
+                Assert.That(calls, Is.EqualTo(10));
+                for (var i = 0; i < SkillInventory.Capacity; i++)
+                {
+                    Assert.That(inventory.Acquire(CreateSkill($"refill-{i}"), out var index),
+                        Is.EqualTo(SkillAcquisitionResult.Acquired));
+                    Assert.That(index, Is.EqualTo(i));
+                }
+                Assert.That(inventory.IsFull, Is.True);
+                inventory.ResetInventory();
+                Assert.That(inventory.TryLoseRandomSkill(out _, out _), Is.False);
+            }
+            finally { Random.state = state; }
+        }
+
         private SkillDefinition CreateSkill(string id)
         {
             var skill = ScriptableObject.CreateInstance<SkillDefinition>();
