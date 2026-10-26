@@ -56,6 +56,71 @@ namespace SoulShift.UI.EditorTools
             rect.offsetMax = new Vector2(-padding, -padding);
         }
 
+        /// <summary>
+        /// 화면 전체를 덮는 선택 화면(PAUSE·결과 등)의 뼈대. 반투명 배경이 클릭을 막고, 숨긴 상태로 만든다.
+        /// HUD가 다른 Canvas에 있어도 위에 오도록 자체 정렬 순서를 갖는다.
+        /// 정렬을 덮어쓴 Canvas는 자기 GraphicRaycaster가 있어야 버튼 클릭을 받는다.
+        /// </summary>
+        public static RectTransform CreateScreenPanel(string name, Transform canvas, Color dimColor, int sortingOrder)
+        {
+            var root = CreateRect(name, canvas);
+            Stretch(root);
+
+            var sorting = root.gameObject.AddComponent<Canvas>();
+            sorting.overrideSorting = true;
+            sorting.sortingOrder = sortingOrder;
+            root.gameObject.AddComponent<GraphicRaycaster>();
+
+            var background = root.gameObject.AddComponent<Image>();
+            background.color = dimColor;
+            root.gameObject.AddComponent<CanvasGroup>();
+
+            // 숨긴 상태로 저장해, 컨트롤러가 없거나 연결이 빠진 Scene에서 화면을 덮지 않게 한다.
+            root.gameObject.AddComponent<UIPanel>().SetVisible(false);
+            return root;
+        }
+
+        /// <summary>화면 가운데 기준 세로 위치 y에 놓는 글자 버튼.</summary>
+        public static Button CreateCenterButton(string name, Transform parent, string label, Font font, int fontSize,
+            Vector2 size, Color color, float y)
+        {
+            var rect = CreateRect(name, parent);
+            Place(rect, new Vector2(0.5f, 0.5f), new Vector2(0f, y), size);
+
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+
+            var text = CreateText("Label", rect, label, font, fontSize, TextAnchor.MiddleCenter, Color.white);
+            Stretch(text.rectTransform);
+            return button;
+        }
+
+        /// <summary>
+        /// GameScreenController의 startPanel이 들어 있는 Canvas. 아무 Canvas나 고르면 HUD Canvas에 붙을 수 있다.
+        /// </summary>
+        public static Canvas FindScreenCanvas(SerializedObject controller)
+        {
+            var startPanel = controller.FindProperty("startPanel").objectReferenceValue as UIPanel;
+            return startPanel != null ? startPanel.GetComponentInParent<Canvas>()?.rootCanvas : null;
+        }
+
+        /// <summary>이전에 만든 패널을 연결된 참조와 이름 두 경로로 찾아 지워 중복을 막는다.</summary>
+        public static void RemoveOldPanel(SerializedObject controller, string panelField, Transform canvas, string panelName)
+        {
+            if (controller.FindProperty(panelField).objectReferenceValue is UIPanel linked)
+            {
+                Object.DestroyImmediate(linked.gameObject);
+            }
+
+            var named = canvas.Find(panelName);
+            if (named != null)
+            {
+                Object.DestroyImmediate(named.gameObject);
+            }
+        }
+
         public static void SetSerialized(Object target, string field, Object value)
         {
             var so = new SerializedObject(target);
