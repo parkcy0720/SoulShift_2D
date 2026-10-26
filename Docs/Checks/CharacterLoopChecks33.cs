@@ -16,8 +16,10 @@ public static class CharacterLoopChecks33
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Edit mode required.");
         var type = AppDomain.CurrentDomain.GetAssemblies()
-            .Select(a => a.GetType("SoulShift.EditorTools.CharacterSpriteSetup")).First(t => t != null);
-        var configure = type.GetMethod("ConfigureLoopClip", BindingFlags.Static | BindingFlags.NonPublic);
+            .Select(a => a.GetType("SoulShift.EditorTools.CharacterSpriteSetup")).FirstOrDefault(t => t != null)
+            ?? throw new Exception("SoulShift.EditorTools.CharacterSpriteSetup 타입을 찾지 못했습니다. 이름·네임스페이스가 바뀌었다면 이 검사를 함께 고치세요.");
+        var configure = type.GetMethod("ConfigureLoopClip", BindingFlags.Static | BindingFlags.NonPublic)
+            ?? throw new Exception("CharacterSpriteSetup.ConfigureLoopClip(internal static)을 찾지 못했습니다. 이름·접근자가 바뀌었다면 이 검사를 함께 고치세요.");
         int clips = 0;
         foreach (var form in Forms)
         foreach (var motion in new[] { "idle", "walk" })

@@ -158,7 +158,7 @@
 
 - Unity 6000.0.82f1 실행 중인 Editor에서 재컴파일 완료: 오류 0개.
 - `Docs/Checks/CollapseReviewChecks.cs`: 임시 Preview Scene에서 12개 검사 PASS. 초기값·재활성화 시 20 유지·감소 재개·비활성 중 실제 전환·피해와 붕괴 분리·GameFlow 없는 HP 0 이후 정지·정지 중 이탈 거부·사라진 육체/enum 이벤트·중복 이탈·붕괴 0·직접 교체/런 초기화·실행 순서 속성 및 충돌하는 override 없음·최대값 고정·GameFlow 정지/재개를 검사한다.
-- 재현: Unity에서 프로젝트를 열고 Edit mode에서 `unity command script run Docs/Checks/CollapseReviewChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. GameFlow.Instance가 없는 Edit mode에서 실행한다.
+- 재현: Unity에서 프로젝트를 Edit mode로 열고, 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CollapseReviewChecks.cs`를 실행한다. GameFlow.Instance가 없는 Edit mode에서 실행한다.
 - 검사는 생명주기 메서드와 LateUpdate를 명시적으로 호출하는 Editor 회귀 검사다. 실제 PlayerLoop의 LateUpdate 순서, Play mode 입력·시야 연동, 120초 실시간 진행 및 빌드: `NOT_RUN`.
 - `PlayerTest` Scene을 Editor에서 다시 저장하고 플레이어의 CollapseSystem 연결을 확인했다. 기존에 열려 있던 미저장 ForestMapTest Scene은 그대로 보존했다.
 
@@ -168,7 +168,7 @@
 - Collider 가장자리가 탐색 원과 겹쳐도 `IPossessableCorpse.Position`의 중심 거리가 `possessRange`를 넘으면 제외한다. 경계값은 포함한다.
 - Unity 6000.0.82f1 Editor 재컴파일: `PASS`, 오류 0개. 관련 파일 `git diff --check`: `PASS`.
 - `Docs/Checks/PossessionSearchChecks.cs`: Editor의 임시 additive Scene에서 실제 Physics2D 탐색으로 8개 검사 `PASS`. 빈 탐색, 중심 거리 2.4/범위 2 거부, 정확한 거리 2 허용, 무효 시체 제외와 최근접 선택, 레이어 필터, 64개 Collider에서 원래 32칸 결과에 없던 시체 탐색, 유효 시체 64개 중 최근접 선택, 결과 목록 재사용 후 잔존 항목 제거를 확인했다.
-- 재현: 프로젝트를 Unity Edit mode로 열고 `unity command script run Docs/Checks/PossessionSearchChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
+- 재현: 프로젝트를 Unity Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/PossessionSearchChecks.cs`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
 - 이번 회귀 검증은 Editor 물리 쿼리 검사다. 실제 Play mode E 입력, B의 실제 시체, 능력 선택 HUD 및 빌드: `NOT_RUN`.
 
 ### 영혼 전환·스킬 상실 연결 (2026-10-26, 로컬 변경)
@@ -186,5 +186,5 @@
 - 기존 영혼·기사·마법사·암살자·골렘의 Idle/Walk 8방향 클립 80개를 같은 공통 생성 함수로 재생성했다. 기사 Walk_S는 키 0·0.125·0.25·0.375초, 종료 0.5초다. 에셋 GUID는 유지했다.
 - Unity 6000.0.82f1 재컴파일 `PASS`, 오류 0개. 80개 클립의 키 수·프레임 시각·동일한 유지 시간·반복 설정·clip.length 검사 `PASS`.
 - Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
-- 재현: 프로젝트를 Edit mode로 열고 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
+- 재현: 프로젝트를 Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
 - 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.

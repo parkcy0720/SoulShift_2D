@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -18,6 +19,7 @@ namespace SoulShift.Player
         private static readonly string[] DirectionNames = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
         [SerializeField] private Animator targetAnimator;
         [SerializeField] private FormVisual[] forms = Array.Empty<FormVisual>();
+        private readonly Dictionary<string, RuntimeAnimatorController> controllers = new Dictionary<string, RuntimeAnimatorController>();
         private PlayerMovement movement;
         private PlayerStateController state;
         private string selectedForm;
@@ -31,7 +33,13 @@ namespace SoulShift.Player
         {
             movement = GetComponent<PlayerMovement>();
             state = GetComponent<PlayerStateController>();
+            foreach (var visual in forms)
+                if (visual != null && !string.IsNullOrEmpty(visual.bodyId) && visual.controller != null)
+                    controllers[visual.bodyId] = visual.controller;
         }
+
+        private bool TryGetController(string form, out RuntimeAnimatorController controller) =>
+            controllers.TryGetValue(form, out controller);
 
         private void LateUpdate()
         {
@@ -39,13 +47,18 @@ namespace SoulShift.Player
             string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
             if (selectedForm != form || targetAnimator.runtimeAnimatorController == null)
             {
-                RuntimeAnimatorController controller = null;
-                foreach (var visual in forms)
-                    if (visual != null && visual.bodyId == form) { controller = visual.controller; break; }
-                if (controller == null) return;
-                targetAnimator.runtimeAnimatorController = controller;
                 selectedForm = form;
-                hasState = false;
+                if (TryGetController(form, out var controller))
+                {
+                    targetAnimator.runtimeAnimatorController = controller;
+                    hasState = false;
+                }
+                else
+                {
+                    // 매핑이 없으면 이전 외형을 유지하되, 원인을 알 수 있도록 형태가 바뀔 때 한 번만 경고한다.
+                    Debug.LogWarning($"{name}: PlayerSpriteAnimator의 Forms에 '{form}'(BodyDefinition.Id)에 맞는 외형이 없어 이전 외형을 유지합니다.", this);
+                    if (targetAnimator.runtimeAnimatorController == null) return;
+                }
             }
 
             bool paused = PlayerPauseRule.IsGamePaused() || state.IsGameOverRequested;

@@ -8,6 +8,7 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SoulShift.EditorTools
 {
@@ -19,7 +20,10 @@ namespace SoulShift.EditorTools
         private static readonly string[] Forms = { "soul", "knight", "mage", "assassin", "golem" };
         private static readonly string[] Directions = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
 
-        [MenuItem("SoulShift/Art/Apply Character Sprites")]
+        // 플레이어 연결은 이 기능 전용 테스트 Scene에만 적용한다. 열려 있는 다른(통합) Scene은 수정하지 않는다.
+        public const string PlayerTestScenePath = "Assets/Scenes/Test/PlayerTest.unity";
+
+        [MenuItem("Tools/SoulShift/Art/Apply Character Sprites (PlayerTest)")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before applying sprite assets.");
@@ -59,10 +63,20 @@ namespace SoulShift.EditorTools
                 CreateVisualPrefab(form, controller);
             }
 
-            int players = 0;
-            foreach (var player in UnityEngine.Object.FindObjectsByType<PlayerMovement>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            // PlayerTest가 이미 열려 있으면 그대로 쓰고(저장은 검토 후 직접), 닫혀 있으면 겹쳐 열어 적용·저장한 뒤 닫는다.
+            var scene = SceneManager.GetSceneByPath(PlayerTestScenePath);
+            bool openedByTool = false;
+            if (!scene.isLoaded)
             {
-                if (!player.gameObject.scene.IsValid() || player.GetComponent<PlayerStateController>() == null) continue;
+                scene = EditorSceneManager.OpenScene(PlayerTestScenePath, OpenSceneMode.Additive);
+                openedByTool = true;
+            }
+
+            int players = 0;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var player in root.GetComponentsInChildren<PlayerMovement>(true))
+            {
+                if (player.GetComponent<PlayerStateController>() == null) continue;
                 var go = player.gameObject;
                 var renderer = go.GetComponent<SpriteRenderer>();
                 if (renderer == null) renderer = Undo.AddComponent<SpriteRenderer>(go);
@@ -98,8 +112,14 @@ namespace SoulShift.EditorTools
                 EditorSceneManager.MarkSceneDirty(go.scene);
                 players++;
             }
+            if (openedByTool)
+            {
+                EditorSceneManager.SaveScene(scene);
+                EditorSceneManager.CloseScene(scene, true);
+            }
             AssetDatabase.SaveAssets();
-            Debug.Log($"Character sprites applied: 10 sheets, 80 clips, 5 controllers, 5 visual prefabs, {players} player(s). Save the scene after reviewing.");
+            Debug.Log($"Character sprites applied: 10 sheets, 80 clips, 5 controllers, 5 visual prefabs, {players} player(s) in {PlayerTestScenePath}."
+                + (openedByTool ? " Scene saved." : " Save the scene after reviewing."));
         }
 
         // 각 Sprite를 정확히 한 프레임씩 유지한다. 첫 Sprite를 종료 키로 중복 추가하지 않는다.
