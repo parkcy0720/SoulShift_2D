@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using static SoulShift.UI.EditorTools.UIBuildUtil;
 
 namespace SoulShift.UI.EditorTools
 {
@@ -49,7 +50,7 @@ namespace SoulShift.UI.EditorTools
             // 새 Scene을 먼저 열어, Prefab을 만드는 임시 오브젝트가 기존 Scene에 남지 않게 한다.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = LoadDefaultFont();
             white = LoadOrCreateWhiteSprite();
 
             CreateCamera();
@@ -315,13 +316,6 @@ namespace SoulShift.UI.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(WhiteSpritePath);
         }
 
-        private static RectTransform CreateRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            return (RectTransform)go.transform;
-        }
-
         private static RectTransform CreateImage(string name, Transform parent, Color color)
         {
             var rect = CreateRect(name, parent);
@@ -345,61 +339,10 @@ namespace SoulShift.UI.EditorTools
             return image;
         }
 
+        // HUD 글자 크기로 공통 텍스트를 만들고, 배치에 쓰도록 RectTransform을 돌려준다.
         private static RectTransform CreateText(string name, Transform parent, string value, TextAnchor alignment, Color color)
         {
-            var rect = CreateRect(name, parent);
-            var text = rect.gameObject.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = FontSize;
-            text.text = value;
-            text.alignment = alignment;
-            text.color = color;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.raycastTarget = false;
-            return rect;
-        }
-
-        /// <summary>anchor 한 점 기준으로 배치한다. pivot도 같은 점에 둬서 offset이 화면 가장자리로부터의 거리가 된다.</summary>
-        private static void Place(RectTransform rect, Vector2 anchor, Vector2 offset, Vector2 size)
-        {
-            rect.anchorMin = anchor;
-            rect.anchorMax = anchor;
-            rect.pivot = anchor;
-            rect.anchoredPosition = offset;
-            rect.sizeDelta = size;
-        }
-
-        private static void Stretch(RectTransform rect, float padding = 0f)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(padding, padding);
-            rect.offsetMax = new Vector2(-padding, -padding);
-        }
-
-        private static void SetSerialized(Object target, string field, Object value)
-        {
-            var so = new SerializedObject(target);
-            var property = so.FindProperty(field);
-            if (property == null)
-            {
-                Debug.LogWarning($"[HUD] {target.GetType().Name}.{field} 필드를 찾지 못했습니다.");
-                return;
-            }
-
-            property.objectReferenceValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            path = path.Replace('\\', '/');
-            if (AssetDatabase.IsValidFolder(path)) return;
-
-            var parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
-            if (!string.IsNullOrEmpty(parent)) EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+            return UIBuildUtil.CreateText(name, parent, value, font, FontSize, alignment, color).rectTransform;
         }
     }
 }
