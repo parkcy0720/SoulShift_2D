@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,7 +28,8 @@ namespace SoulShift.Player
         [Tooltip("시체 Trigger가 속한 레이어. 기본은 전체를 검사하고 IPossessableCorpse가 있는 것만 쓴다.")]
         [SerializeField] private LayerMask corpseLayers = ~0;
 
-        private readonly Collider2D[] hits = new Collider2D[32];
+        // List 오버로드가 결과 수에 맞춰 확장한다. 매 탐색마다 재사용한다.
+        private readonly List<Collider2D> hits = new List<Collider2D>(32);
         private PlayerStateController player;
         private ContactFilter2D filter;
 
@@ -97,13 +99,16 @@ namespace SoulShift.Player
 
             IPossessableCorpse nearest = null;
             float nearestSqr = float.MaxValue;
+            float rangeSqr = possessRange * possessRange;
 
             for (int i = 0; i < count; i++)
             {
                 if (!hits[i].TryGetComponent(out IPossessableCorpse corpse)) continue;
                 if (!corpse.IsPossessable || corpse.Body == null) continue;
 
+                // OverlapCircle은 Collider 가장자리로도 검출하므로 중심 거리를 다시 검사한다.
                 float sqr = (corpse.Position - origin).sqrMagnitude;
+                if (sqr > rangeSqr) continue;
                 if (sqr < nearestSqr)
                 {
                     nearestSqr = sqr;

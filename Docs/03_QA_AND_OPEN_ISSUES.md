@@ -159,3 +159,12 @@
 - 재현: Unity에서 프로젝트를 열고 Edit mode에서 `unity command script run Docs/Checks/CollapseReviewChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. GameFlow.Instance가 없는 Edit mode에서 실행한다.
 - 검사는 생명주기 메서드와 LateUpdate를 명시적으로 호출하는 Editor 회귀 검사다. 실제 PlayerLoop의 LateUpdate 순서, Play mode 입력·시야 연동, 120초 실시간 진행 및 빌드: `NOT_RUN`.
 - `PlayerTest` Scene을 Editor에서 다시 저장하고 플레이어의 CollapseSystem 연결을 확인했다. 기존에 열려 있던 미저장 ForestMapTest Scene은 그대로 보존했다.
+
+### PR #25 시체 탐색 리뷰 수정 검증 (2026-10-26)
+
+- 기존 32칸 배열을 재사용하는 `List<Collider2D>`로 바꿨다. `OverlapCircle`의 List 오버로드가 결과 수에 따라 확장하므로 일반 Collider가 많아도 뒤쪽 유효 시체를 누락하지 않는다.
+- Collider 가장자리가 탐색 원과 겹쳐도 `IPossessableCorpse.Position`의 중심 거리가 `possessRange`를 넘으면 제외한다. 경계값은 포함한다.
+- Unity 6000.0.82f1 Editor 재컴파일: `PASS`, 오류 0개. 관련 파일 `git diff --check`: `PASS`.
+- `Docs/Checks/PossessionSearchChecks.cs`: Editor의 임시 additive Scene에서 실제 Physics2D 탐색으로 8개 검사 `PASS`. 빈 탐색, 중심 거리 2.4/범위 2 거부, 정확한 거리 2 허용, 무효 시체 제외와 최근접 선택, 레이어 필터, 64개 Collider에서 원래 32칸 결과에 없던 시체 탐색, 유효 시체 64개 중 최근접 선택, 결과 목록 재사용 후 잔존 항목 제거를 확인했다.
+- 재현: 프로젝트를 Unity Edit mode로 열고 `unity command script run Docs/Checks/PossessionSearchChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
+- 이번 회귀 검증은 Editor 물리 쿼리 검사다. 실제 Play mode E 입력, B의 실제 시체, 능력 선택 HUD 및 빌드: `NOT_RUN`.
