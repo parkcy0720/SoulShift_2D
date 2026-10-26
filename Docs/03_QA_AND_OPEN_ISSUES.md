@@ -186,20 +186,23 @@
 - 실제 Scene 배치·PlayMode 입력/붕괴 타이머/HUD/재시작 통합·빌드: `NOT_RUN`. 개인 확인용 Scene의 기존 PlayerStateController 오브젝트에 연결 컴포넌트를 추가한 뒤 검증한다. 같은 오브젝트의 SkillInventory를 사용하며, 메인 Scene 배치는 D와 협의한다. 기존 수동 상실 호출과 중복 연결하지 않는다.
 
 
-### 육체별 스킬 후보 조회 검증 (2026-10-26)
+### 육체별 스킬 후보 조회 검증 (2026-10-26, PR #32 리뷰 수정)
 
-- 대상: `codex/body-skill-candidates`의 `BodySkillCandidateCatalog` 및 신규 EditMode 13개 사례.
-- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1의 Roslyn·실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임 전체와 기존 38개 + 신규 13개 테스트 코드를 컴파일했다. Inspector 직렬화 필드의 CS0649 경고 외 오류 없음. 어셈블리·응답 파일: `/private/tmp/soulshift-candidates-check/`.
-- 신규 검사 범위: 육체 ID 정확 일치·순서·육체 간 스킬 공유, 잘못된 ID와 미등록 구분, 명시적 빈 목록·난수 미소비, 중복 육체/스킬 ID, null·잘못된 정의·다른 육체의 오류, 읽기 전용 목록·Inspector 편집과 분리, 보유 5레벨·만석·교체 대기·알림 유지, 조회 시 재검증, null 직렬화 컨테이너 거부.
-- Unity Test Runner: `BLOCKED`. 원본 Assets/Packages/ProjectSettings를 임시 복사한 프로젝트에서 CLI로 EditMode 51개 실행을 시도했다. 최초 실행과 실행 권한을 적용한 재시도 모두 Licensing Client IPC 연결·초기화 문제로 90초 제한 시간 종료. XML 미생성으로 51개 PASS를 확인하지 못했다. 재시도 CLI 로그: `/private/tmp/soulshift-candidates-check/editor-retry.log`.
-- 공백 검사·Assets GUID 중복 검사: `PASS`.
-- 직접 재현: Test Runner → EditMode → `BodySkillCandidateCatalogTests`(신규 13개), 또는 `SoulShift.Skills.Tests`(전체 51개)를 실행한다. Create → Soul Shift → Skills → Body Skill Candidate Catalog에서 Body Id·Candidates를 설정하고 `GetCandidates` 결과를 확인한다.
-- A 빙의 이벤트·D 선택 UI/정지/재시작 연결·PlayMode·빌드: `NOT_RUN`. 실제 콘텐츠 에셋·후보 개수·밸런스·후보 부족 정책은 확정하지 않았다. A/D 코드·공용 Scene·Prefab 변경 없음.
+**현재 상태: 구현·별도 컴파일 완료, Unity 실행 검증 미완료. 테스트 통과로 처리하지 않는다.**
+
+- 대상: `BodySkillCandidateCatalog`, 후보 EditMode 20개 사례(기존 13개에서 7개 추가), 인벤토리 기존 38개. 총 58개는 실행할 테스트 수이며 PASS 개수가 아니다.
+- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1 Roslyn·실제 Unity/NUnit/TestRunner/.NET Standard 참조로 Skills 런타임과 전체 테스트 코드 컴파일 성공. Inspector 직렬화 필드 CS0649 경고 외 오류 없음. 이 결과는 Unity import·Test Runner 실행 통과를 뜻하지 않는다.
+- 후보 검사 범위: 정확한 육체 ID·목록 순서, 공백/앞뒤 공백 입력 거부, 미등록 구분, 빈 목록·난수 보존, 요청 육체의 중복/잘못된 후보 거부, 다른 육체 오류·중복 격리, Inspector 경고의 항목/후보 인덱스, 읽기 전용 스냅샷, 보유 5레벨·만석·교체 대기·알림 보존, 참조 스킬 변경 후 재검증, null 배열·항목 처리.
+- Unity Test Runner: `BLOCKED`. 최초 PR의 51개 실행 시도는 Licensing Client IPC 연결·초기화 실패로 XML을 생성하지 못했다. 리뷰 수정본 58개를 새 임시 프로젝트에서 Unity CLI로 재시도했으나, 라이선스 초기화 대기 시간 초과·Licensing Client 연결 소실 후 90초 제한으로 종료됐다(`TEST_TIMED_OUT`, 결과 XML 미생성). 이번에도 실행 PASS 수는 확인하지 못했다.
+- 정적 검사: `PASS`. 공백 오류 없음, Assets GUID 중복 없음. 샘플 이동 전후 에셋·meta 내용과 GUID 참조가 동일함을 확인했다.
+- 직접 재현: Test Runner → EditMode → `SoulShift.Skills.Tests`를 실행한다. 후보 `BodySkillCandidateCatalogTests` 20개와 인벤토리 38개가 대상이다. PR과 이 문서에 결과 요약을 남기며, 개인 PC 임시 경로를 검증 근거로 사용하지 않는다.
+- A 빙의 이벤트·D 선택 UI/정지/재시작 연결·PlayMode·빌드: `NOT_RUN`. 후보가 비거나 조회가 실패했을 때 선택 화면 생략·자동 보상을 임의로 확정하지 않는다. C는 상태와 목록을 제공하고 D(박서현)와 UI 처리·정지 정책을 후속 협의한다.
+- 리뷰의 공통 검사 함수 제안: 육체 ID 규칙과 후보 유효성 검사를 각각 단일 함수로 모아 `IsValid`·조회·Inspector 경고가 공유한다. 효과 값 검사는 NaN/Infinity 등 별도 규칙을 가지므로 `SkillLevelData`의 기존 검사를 유지한다.
 
 
 ### 후보 카탈로그 테스트 에셋 설정 (2026-10-26)
 
-- 사용자 설정 대행 요청으로 `Skills/Samples/BodySkillCandidates_TestKnight.asset`를 생성했다. 기존 `Assets/Scenes/Test/Body__TestKnight.asset`의 실제 ID `test_knight`를 사용한다.
+- 사용자 설정 대행 요청으로 `Assets/_Project/ScriptableObjects/Skills/Samples/BodySkillCandidates_TestKnight.asset`를 생성했다. 기존 `Assets/Scenes/Test/Body__TestKnight.asset`의 실제 ID `test_knight`를 사용한다.
 - 현재 저장소에 실제 SkillDefinition 에셋이 없어 `Skill_TestPlaceholder.asset`를 생성해 후보로 연결했다. ID는 `test.candidate.placeholder`, 이름은 `연결 확인용 (효과 없음)`, 5개 레벨은 설명만 있고 Effects는 모두 비어 있다. 후보 1개는 테스트용 예시이며 MVP 개수·종류·효과·밸런스 결정이 아니다. 다른 육체 ID는 추정 등록하지 않았다.
-- 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). Unity import·Inspector 표시·실행: `NOT_RUN`. 앞선 테스트 실행의 라이선스 IPC 차단 상태에서 에디터 재시도는 반복하지 않았다.
+- 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). Unity import·Inspector 표시·실행: `NOT_RUN`. 리뷰 수정에서 에셋·meta GUID를 보존해 ScriptableObjects 폴더로 옮겼다. 에디터 import 성공은 아직 확인하지 못했다.
 - Project 창에서 `BodySkillCandidates_TestKnight`를 선택하면 Bodies[0]의 ID·후보 참조가 채워져 있어야 한다. 후보 스킬을 열면 레벨 1~5와 빈 Effects를 확인할 수 있다. 실제 빙의 이벤트·선택 UI 연결과 Scene/Prefab 배치는 별도 작업이다.

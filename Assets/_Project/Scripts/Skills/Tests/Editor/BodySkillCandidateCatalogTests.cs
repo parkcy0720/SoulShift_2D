@@ -38,6 +38,9 @@ namespace SoulShift.Skills.Tests
         [TestCase(null)]
         [TestCase("")]
         [TestCase(" ")]
+        [TestCase("knight ")]
+        [TestCase(" knight")]
+        [TestCase("\tknight")]
         public void InvalidBodyId_IsDistinctFromMissingBody(string bodyId)
         {
             var catalog = Catalog(Array.Empty<string>());
@@ -78,10 +81,51 @@ namespace SoulShift.Skills.Tests
         }
 
         [Test]
-        public void InvalidOtherBody_RejectsEntireCatalog()
+        public void InvalidOtherBody_DoesNotBlockValidEntry()
         {
-            AssertInvalid(Catalog(new[] { "knight", " " },
-                new[] { Skill("valid") }, Array.Empty<SkillDefinition>()));
+            var valid = Skill("valid");
+            var catalog = Catalog(new[] { "knight", "mage", " " },
+                new[] { valid }, new SkillDefinition[] { null }, Array.Empty<SkillDefinition>());
+            Assert.That(catalog.IsValid, Is.False);
+            Assert.That(catalog.GetCandidates("knight", out var result), Is.EqualTo(SkillCandidateLookupResult.Success));
+            CollectionAssert.AreEqual(new[] { valid }, result);
+            Assert.That(catalog.GetCandidates("mage", out result), Is.EqualTo(SkillCandidateLookupResult.InvalidConfiguration));
+            Assert.That(result, Is.Empty);
+        }
+
+        [TestCase("knight ")]
+        [TestCase(" knight")]
+        public void PaddedConfiguredBodyId_IsInvalid(string bodyId)
+        {
+            var catalog = Catalog(new[] { bodyId }, Array.Empty<SkillDefinition>());
+            Assert.That(catalog.IsValid, Is.False);
+            Assert.That(catalog.GetCandidates(bodyId, out var result), Is.EqualTo(SkillCandidateLookupResult.InvalidBodyId));
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void DuplicateOtherBodyId_DoesNotBlockValidEntry()
+        {
+            var catalog = Catalog(new[] { "knight", "mage", "mage" },
+                Array.Empty<SkillDefinition>(), Array.Empty<SkillDefinition>(), Array.Empty<SkillDefinition>());
+            Assert.That(catalog.IsValid, Is.False);
+            Assert.That(catalog.GetCandidates("knight", out _), Is.EqualTo(SkillCandidateLookupResult.Success));
+            Assert.That(catalog.GetCandidates("mage", out var result), Is.EqualTo(SkillCandidateLookupResult.InvalidConfiguration));
+            Assert.That(result, Is.Empty);
+        }
+
+        [Test]
+        public void OnValidate_IdentifiesInvalidEntryAndCandidateIndex()
+        {
+            var catalog = Catalog(new[] { "knight" }, Array.Empty<SkillDefinition>());
+            var entries = (BodySkillCandidates[])typeof(BodySkillCandidateCatalog)
+                .GetField("bodies", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(catalog);
+            typeof(BodySkillCandidates).GetField("candidates", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(entries[0], new SkillDefinition[] { null });
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning,
+                new System.Text.RegularExpressions.Regex(@"Bodies\[0\] \(knight\): Candidates\[0\]"));
+            typeof(BodySkillCandidateCatalog).GetMethod("OnValidate", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(catalog, null);
         }
 
         [Test]
@@ -145,7 +189,9 @@ namespace SoulShift.Skills.Tests
                 .SetValue(entries[0], null);
             AssertInvalid(catalog);
             entries[0] = null;
-            AssertInvalid(catalog);
+            Assert.That(catalog.IsValid, Is.False);
+            Assert.That(catalog.GetCandidates("knight", out var missing), Is.EqualTo(SkillCandidateLookupResult.BodyNotConfigured));
+            Assert.That(missing, Is.Empty);
             field.SetValue(catalog, null);
             AssertInvalid(catalog);
         }
