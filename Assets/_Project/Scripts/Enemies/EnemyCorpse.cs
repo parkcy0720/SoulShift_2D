@@ -5,7 +5,7 @@ namespace SoulShift.Enemies
 {
     /// <summary>사망한 일반 적을 설정된 시간 동안 빙의 가능한 Trigger로 제공한다.</summary>
     [DisallowMultipleComponent]
-    public sealed class EnemyCorpse : MonoBehaviour, IPossessableCorpse
+    public sealed class EnemyCorpse : MonoBehaviour
     {
         [SerializeField] private Collider2D interactionTrigger;
 
@@ -14,7 +14,6 @@ namespace SoulShift.Enemies
 
         public string BodyId => definition == null ? string.Empty : definition.Id;
         public EnemyDefinition Definition => definition;
-        public Transform Transform => transform;
         public bool IsAvailable { get; private set; }
         public float RemainingLifetime => Mathf.Max(0f, remainingLifetime);
 

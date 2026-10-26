@@ -139,6 +139,11 @@ namespace SoulShift.Enemies.Tests
             Assert.That(prefab.GetComponent<EnemyBrain2D>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<EnemyCorpse>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<Collider2D>().isTrigger, Is.False);
+
+            var adapter = prefab.GetComponent("EnemyPossessableCorpseAdapter");
+            Assert.That(adapter, Is.Not.Null);
+            var adapterData = new SerializedObject(adapter);
+            Assert.That(adapterData.FindProperty("body").objectReferenceValue, Is.Not.Null);
         }
 
         private static GameObject CreateActor(

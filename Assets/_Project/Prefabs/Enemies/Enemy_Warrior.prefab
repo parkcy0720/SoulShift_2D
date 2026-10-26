@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 7973263724923721438}
   - component: {fileID: 7354413690176697836}
   - component: {fileID: 8463758386532288510}
+  - component: {fileID: 1226509806782481009}
   m_Layer: 0
   m_Name: Enemy_Warrior
   m_TagString: Untagged
@@ -220,3 +221,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   definition: {fileID: 11400000, guid: 398a6eb2a129b9144b321e8497071a02, type: 2}
   initialTarget: {fileID: 0}
+--- !u!114 &1226509806782481009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b79ce7ce50138e2489c91c7d209dc2b8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  body: {fileID: 11400000, guid: 32d3d12798741c1408d1461f04f9d886, type: 2}
