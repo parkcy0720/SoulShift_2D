@@ -38,6 +38,42 @@ int found = inventory.FindSlotIndex(definition.Id); // 미보유: -1
 
 ## 획득과 레벨업
 
+### 육체별 원본 후보 조회
+
+`BodySkillCandidateCatalog`은 C가 관리하는 육체 ID → 스킬 후보 목록 데이터다.
+
+`Samples/BodySkillCandidates_TestKnight.asset`에 기존 테스트 육체 `test_knight`와
+`Samples/Skill_TestPlaceholder.asset`의 연결을 준비했다. Project 창에서 카탈로그를 선택하면
+Bodies와 Candidates가 이미 채워져 있다. 스킬은 `test.candidate.placeholder` ID와
+효과 없는 레벨 1~5 설명만 가진 연결 확인용 데이터다. 후보 1개는 테스트 예시이며,
+MVP 후보 개수나 실제 기사 패시브를 확정한 것이 아니다. 실제 콘텐츠가 합의되면 교체한다.
+다른 육체 ID는 아직 에셋으로 확인되지 않아 등록하지 않았다. Scene·Prefab에는 자동 배치되지 않는다.
+
+1. Create → Soul Shift → Skills → Body Skill Candidate Catalog로 에셋을 만든다.
+2. Bodies에 육체별 항목을 추가하고 Body Id에 A의 `BodyDefinition.Id`를 정확히 입력한다. 표시 이름이 아니라 대소문자까지 같은 ID를 사용한다.
+3. Candidates에 기존 Skill Definition 에셋을 원하는 순서대로 연결한다. 실제 패시브 종류·수치·후보 개수는 합의된 데이터로 설정한다.
+
+```csharp
+// A의 빙의 정보에서 받은 body.Id를 전달한다. 이 카탈로그는 A 어셈블리에 의존하지 않는다.
+SkillCandidateLookupResult lookup = catalog.GetCandidates(body.Id, out var candidates);
+// D는 Success를 확인한 뒤 이름·아이콘·레벨 데이터를 읽는다.
+// 실제 선택 확정 시 기존 inventory.Acquire(selectedSkill, out slotIndex)를 사용한다.
+```
+
+| 조회 결과 | 의미 |
+| --- | --- |
+| `Success` | 설정된 원본 후보 전체를 Inspector 순서대로 반환 |
+| `InvalidBodyId` | null·빈 문자열·공백 ID 입력 |
+| `BodyNotConfigured` | ID에 대응하는 육체 항목 없음 |
+| `InvalidConfiguration` | 카탈로그 어딘가에 중복 육체 ID, 빈 ID, null 항목·배열, 잘못된 스킬 또는 동일 목록 내 중복 스킬 ID 존재 |
+
+- 잘못된 설정은 부분 후보를 반환하지 않는다. 모든 실패 결과의 목록은 비어 있다. 같은 스킬을 서로 다른 육체 목록에 넣는 것은 허용한다.
+- 반환 목록은 배열 복사본을 감싼 읽기 전용 목록이다. 이후 Inspector 목록 편집은 이전 조회 결과에 영향을 주지 않는다. 내부 SkillDefinition은 공유 에셋 참조이므로 런타임에 수정하지 않는다. 다음 조회에서는 데이터 유효성을 다시 검사한다.
+- 명시적으로 빈 Candidates는 `Success`와 빈 목록을 반환한다. 이는 후보 부족을 전달하는 데이터 상태이며, 선택 생략·자동 보상·다른 육체 후보 대체를 허가하는 게임 규칙이 아니다. 미등록·실패·후보 부족을 자동 선택 완료로 처리하지 않는다.
+- 보유 스킬·5레벨 스킬도 원본 목록에 남는다. 자동 제외·추첨·정해진 개수로 자르기·부족분 채우기는 구현하지 않았다. 획득 시 기존 `MaxLevelPolicyRequired` 정책을 따른다.
+- 조회는 슬롯·교체 대기·난수·정지 상태를 변경하지 않는다. 빙의 이벤트 구독, 선택 세션과 오래된 선택 무효화, D의 UI·공통 정지는 다음 연결 작업이다. 이번 에셋은 Scene에 자동 연결되지 않는다.
+- 직접 확인: Test Runner → EditMode → `BodySkillCandidateCatalogTests` 실행. 설정한 두 육체 ID로 각각 조회하고 목록 순서, 미등록 ID, 빈 목록, 중복 ID 오류를 확인한다.
+
 ```csharp
 SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotIndex);
 ```

@@ -95,6 +95,13 @@
 - 5레벨 재획득은 `SkillInventory.EvaluateMaxLevelReacquisition`에 격리했다. 현재 `MaxLevelPolicyRequired`를 반환하고 슬롯·레벨·변경 알림을 변경하지 않는다. 이는 게임 규칙 확정이 아니라 호출자에게 결정을 요청하는 보류 상태다. 자동 포기·보상은 구현하지 않았다.
 - 슬롯이 가득 찬 신규 스킬은 `ReplacementRequired`를 반환한다. 교체·취소 화면 및 공통 정지는 D 연결 작업으로 남는다. 후보 부족 처리도 여전히 미정이다.
 
+### 육체별 스킬 후보 데이터 (2026-10-26)
+
+- C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
+- Inspector에서 육체별 스킬 목록을 설정한다. 중복 육체 ID, 같은 목록 내 중복 스킬 ID, 잘못된 스킬·누락 참조는 `InvalidConfiguration`으로 전체 카탈로그 조회를 거부한다. 미등록 육체는 `BodyNotConfigured`, 명시적 빈 목록은 `Success`와 빈 목록으로 구분한다.
+- 후보 개수·추첨·부족분 대체·5레벨 후보 제외 정책은 확정하지 않았다. 설정된 순서대로 전체 후보를 제공하며, 빈 목록·조회 실패를 자동 선택 완료나 보상으로 처리하지 않는다. 5레벨 재획득은 기존 `MaxLevelPolicyRequired`를 유지한다.
+- 다음 연결 계약: A의 `PossessionSystem.Possessed`에서 새 육체 ID를 전달하고, C가 선택 세션·획득 처리를 담당한다. D는 후보 표시·교체 화면·공통 정지를 담당한다. 이벤트 구독·선택 세션·실제 UI·Scene 배치는 이번 구현에 포함하지 않는다.
+
 ## 3. 현재 확인된 문서 충돌
 
 - 기획서 v2.1에는 최종 보스전에서 일반 적·잡몹 추가 생성을 중단한다고 적혀 있다.
@@ -177,3 +184,22 @@
 - 재현: 활성 GameFlow가 없는 Edit mode에서 `Tools → Soul Shift → Check Player Skill Loss Binding`. 임시 Preview Scene과 실제 A/C API를 사용하며 생명주기 메서드는 명시적으로 호출한다. 정상 결과는 `9 checks PASS`이며, 이번에는 실행 통과를 확인하지 못했다.
 - 검사 항목: 초기 영혼·직접 육체 교체 유지, A 초기화에서 무상실, 정지 중 이탈 거부, 자발 이탈 슬롯째 1개 상실·중복 이탈 거부, 비활성 중 붕괴·재활성화 중복 구독 방지, 빈 인벤토리 생략, HP 0 유지, D의 명시적 슬롯 초기화 후 새 런, 연결 파괴 후 구독 해제.
 - 실제 Scene 배치·PlayMode 입력/붕괴 타이머/HUD/재시작 통합·빌드: `NOT_RUN`. 개인 확인용 Scene의 기존 PlayerStateController 오브젝트에 연결 컴포넌트를 추가한 뒤 검증한다. 같은 오브젝트의 SkillInventory를 사용하며, 메인 Scene 배치는 D와 협의한다. 기존 수동 상실 호출과 중복 연결하지 않는다.
+
+
+### 육체별 스킬 후보 조회 검증 (2026-10-26)
+
+- 대상: `codex/body-skill-candidates`의 `BodySkillCandidateCatalog` 및 신규 EditMode 13개 사례.
+- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1의 Roslyn·실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임 전체와 기존 38개 + 신규 13개 테스트 코드를 컴파일했다. Inspector 직렬화 필드의 CS0649 경고 외 오류 없음. 어셈블리·응답 파일: `/private/tmp/soulshift-candidates-check/`.
+- 신규 검사 범위: 육체 ID 정확 일치·순서·육체 간 스킬 공유, 잘못된 ID와 미등록 구분, 명시적 빈 목록·난수 미소비, 중복 육체/스킬 ID, null·잘못된 정의·다른 육체의 오류, 읽기 전용 목록·Inspector 편집과 분리, 보유 5레벨·만석·교체 대기·알림 유지, 조회 시 재검증, null 직렬화 컨테이너 거부.
+- Unity Test Runner: `BLOCKED`. 원본 Assets/Packages/ProjectSettings를 임시 복사한 프로젝트에서 CLI로 EditMode 51개 실행을 시도했다. 최초 실행과 실행 권한을 적용한 재시도 모두 Licensing Client IPC 연결·초기화 문제로 90초 제한 시간 종료. XML 미생성으로 51개 PASS를 확인하지 못했다. 재시도 CLI 로그: `/private/tmp/soulshift-candidates-check/editor-retry.log`.
+- 공백 검사·Assets GUID 중복 검사: `PASS`.
+- 직접 재현: Test Runner → EditMode → `BodySkillCandidateCatalogTests`(신규 13개), 또는 `SoulShift.Skills.Tests`(전체 51개)를 실행한다. Create → Soul Shift → Skills → Body Skill Candidate Catalog에서 Body Id·Candidates를 설정하고 `GetCandidates` 결과를 확인한다.
+- A 빙의 이벤트·D 선택 UI/정지/재시작 연결·PlayMode·빌드: `NOT_RUN`. 실제 콘텐츠 에셋·후보 개수·밸런스·후보 부족 정책은 확정하지 않았다. A/D 코드·공용 Scene·Prefab 변경 없음.
+
+
+### 후보 카탈로그 테스트 에셋 설정 (2026-10-26)
+
+- 사용자 설정 대행 요청으로 `Skills/Samples/BodySkillCandidates_TestKnight.asset`를 생성했다. 기존 `Assets/Scenes/Test/Body__TestKnight.asset`의 실제 ID `test_knight`를 사용한다.
+- 현재 저장소에 실제 SkillDefinition 에셋이 없어 `Skill_TestPlaceholder.asset`를 생성해 후보로 연결했다. ID는 `test.candidate.placeholder`, 이름은 `연결 확인용 (효과 없음)`, 5개 레벨은 설명만 있고 Effects는 모두 비어 있다. 후보 1개는 테스트용 예시이며 MVP 개수·종류·효과·밸런스 결정이 아니다. 다른 육체 ID는 추정 등록하지 않았다.
+- 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). Unity import·Inspector 표시·실행: `NOT_RUN`. 앞선 테스트 실행의 라이선스 IPC 차단 상태에서 에디터 재시도는 반복하지 않았다.
+- Project 창에서 `BodySkillCandidates_TestKnight`를 선택하면 Bodies[0]의 ID·후보 참조가 채워져 있어야 한다. 후보 스킬을 열면 레벨 1~5와 빈 Effects를 확인할 수 있다. 실제 빙의 이벤트·선택 UI 연결과 Scene/Prefab 배치는 별도 작업이다.

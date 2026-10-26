@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_TestPlaceholder
+  m_EditorClassIdentifier:
+  id: test.candidate.placeholder
+  displayName: "연결 확인용 (효과 없음)"
+  icon: {fileID: 0}
+  levels:
+  - description: "테스트 전용 레벨 1. 효과와 밸런스 수치 미설정."
+    effects: []
+  - description: "테스트 전용 레벨 2. 효과와 밸런스 수치 미설정."
+    effects: []
+  - description: "테스트 전용 레벨 3. 효과와 밸런스 수치 미설정."
+    effects: []
+  - description: "테스트 전용 레벨 4. 효과와 밸런스 수치 미설정."
+    effects: []
+  - description: "테스트 전용 레벨 5. 효과와 밸런스 수치 미설정."
+    effects: []
