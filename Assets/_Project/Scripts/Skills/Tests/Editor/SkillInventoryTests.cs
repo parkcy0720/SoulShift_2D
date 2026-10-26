@@ -390,6 +390,163 @@ namespace SoulShift.Skills.Tests
             finally { Random.state = state; }
         }
 
+        [Test]
+        public void Replacement_ConfirmReplacesOnlySelectedSlot_AtLevelOne_AndNotifiesCommittedState()
+        {
+            FillForReplacement();
+            var before = new List<SkillSlot>(inventory.Slots);
+            var offered = CreateSkill("offered");
+            var calls = 0;
+            inventory.Changed += () =>
+            {
+                calls++;
+                Assert.That(inventory.PendingReplacement, Is.Null);
+                Assert.That(inventory.Count, Is.EqualTo(10));
+                Assert.That(inventory.Slots[6].Definition, Is.SameAs(offered));
+                Assert.That(inventory.Slots[6].Level, Is.EqualTo(1));
+            };
+            Assert.That(inventory.Acquire(offered, out _), Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            Assert.That(inventory.PendingReplacement, Is.SameAs(offered));
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(calls, Is.Zero);
+            Assert.That(inventory.TryConfirmReplacement(6, out var removed), Is.True);
+            Assert.That(removed, Is.EqualTo(before[6]));
+            Assert.That(inventory.FindSlotIndex(removed.Definition.Id), Is.EqualTo(-1));
+            Assert.That(inventory.FindSlotIndex(offered.Id), Is.EqualTo(6));
+            Assert.That(calls, Is.EqualTo(1));
+            Assert.That(inventory.IsFull, Is.True);
+            for (var i = 0; i < SkillInventory.Capacity; i++)
+                if (i != 6) Assert.That(inventory.Slots[i], Is.EqualTo(before[i]));
+            Assert.That(inventory.TryConfirmReplacement(6, out removed), Is.False);
+            Assert.That(removed.IsEmpty, Is.True);
+            Assert.That(calls, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Replacement_CancelPreservesAllSlots_AndCannotConfirmCancelledOffer()
+        {
+            FillForReplacement();
+            var before = new List<SkillSlot>(inventory.Slots);
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            var offered = CreateSkill("offered");
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            inventory.CancelReplacement();
+            inventory.CancelReplacement();
+            Assert.That(inventory.PendingReplacement, Is.Null);
+            Assert.That(inventory.TryConfirmReplacement(0, out var removed), Is.False);
+            Assert.That(removed.IsEmpty, Is.True);
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(calls, Is.Zero);
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+        }
+
+        [TestCase(-1)]
+        [TestCase(10)]
+        public void Replacement_InvalidIndexPreservesPendingOffer_AndAllowsRetry(int index)
+        {
+            FillForReplacement();
+            var offered = CreateSkill("offered");
+            inventory.TryBeginReplacement(offered);
+            var before = new List<SkillSlot>(inventory.Slots);
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.TryConfirmReplacement(index, out var removed), Is.False);
+            Assert.That(removed.IsEmpty, Is.True);
+            Assert.That(inventory.PendingReplacement, Is.SameAs(offered));
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(calls, Is.Zero);
+            Assert.That(inventory.TryConfirmReplacement(0, out _), Is.True);
+        }
+
+        [Test]
+        public void Replacement_RequiresFullInventory_AndUnownedValidDefinition()
+        {
+            var offered = CreateSkill("offered");
+            Assert.That(inventory.TryBeginReplacement(offered), Is.False);
+            FillForReplacement();
+            var before = new List<SkillSlot>(inventory.Slots);
+            var invalidEffects = CreateSkill("invalid-effects");
+            var serialized = new SerializedObject(invalidEffects);
+            serialized.FindProperty("levels").GetArrayElementAtIndex(0)
+                .FindPropertyRelative("effects").arraySize = 1;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            foreach (var invalid in new[] { null, CreateSkill(" "), invalidEffects, CreateSkill("replace-0") })
+                Assert.That(inventory.TryBeginReplacement(invalid), Is.False);
+            Assert.That(inventory.PendingReplacement, Is.Null);
+            Assert.That(inventory.TryConfirmReplacement(0, out _), Is.False);
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(calls, Is.Zero);
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            Assert.That(inventory.TryBeginReplacement(CreateSkill("another")), Is.False);
+            Assert.That(inventory.PendingReplacement, Is.SameAs(offered));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Replacement_RevalidatesOfferAtConfirmation(bool duplicateId)
+        {
+            FillForReplacement();
+            var offered = CreateSkill("offered");
+            inventory.TryBeginReplacement(offered);
+            var serialized = new SerializedObject(offered);
+            serialized.FindProperty("id").stringValue = duplicateId ? "replace-0" : " ";
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var before = new List<SkillSlot>(inventory.Slots);
+            var calls = 0;
+            inventory.Changed += () => calls++;
+            Assert.That(inventory.TryConfirmReplacement(0, out var removed), Is.False);
+            Assert.That(removed.IsEmpty, Is.True);
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+            Assert.That(calls, Is.Zero);
+            inventory.CancelReplacement();
+            Assert.That(inventory.PendingReplacement, Is.Null);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Replacement_InventoryMutationInvalidatesOffer_BeforeNotification(bool reset)
+        {
+            FillForReplacement();
+            inventory.TryBeginReplacement(CreateSkill("offered"));
+            inventory.Changed += () => Assert.That(inventory.PendingReplacement, Is.Null);
+            if (reset) inventory.ResetInventory();
+            else inventory.Acquire(inventory.Slots[0].Definition, out _);
+            var before = new List<SkillSlot>(inventory.Slots);
+            Assert.That(inventory.TryConfirmReplacement(0, out _), Is.False);
+            Assert.That(inventory.Slots, Is.EqualTo(before));
+        }
+
+        [Test]
+        public void Replacement_LossInvalidatesOffer_AndNewSkillCanUseVacancy()
+        {
+            var state = Random.state;
+            try
+            {
+                FillForReplacement();
+                var offered = CreateSkill("offered");
+                inventory.TryBeginReplacement(offered);
+                Assert.That(inventory.TryLoseRandomSkill(out var index, out _), Is.True);
+                Assert.That(inventory.PendingReplacement, Is.Null);
+                Assert.That(inventory.TryConfirmReplacement(0, out _), Is.False);
+                Assert.That(inventory.Count, Is.EqualTo(9));
+                Assert.That(inventory.Acquire(offered, out var acquired), Is.EqualTo(SkillAcquisitionResult.Acquired));
+                Assert.That(acquired, Is.EqualTo(index));
+                Assert.That(inventory.Count, Is.EqualTo(10));
+            }
+            finally { Random.state = state; }
+        }
+
+        private void FillForReplacement()
+        {
+            for (var i = 0; i < SkillInventory.Capacity; i++)
+                Assert.That(inventory.TryStore(CreateSkill($"replace-{i}"), i % 5 + 1, out _), Is.True);
+        }
+
         private SkillDefinition CreateSkill(string id)
         {
             var skill = ScriptableObject.CreateInstance<SkillDefinition>();
