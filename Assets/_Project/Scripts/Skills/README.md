@@ -1,6 +1,6 @@
 # 스킬 데이터와 10슬롯 기본 구조
 
-C 담당 작업이다. 구현 계획 단계 5 중 데이터·저장 구조와 신규 획득·재획득 레벨업을 구현한다.
+C 담당 작업이다. 구현 계획 단계 5 중 데이터·저장 구조, 신규 획득·재획득 레벨업, 무작위 스킬 상실 API를 구현한다.
 
 ## Inspector 설정
 
@@ -30,7 +30,7 @@ int found = inventory.FindSlotIndex(definition.Id); // 미보유: -1
 - `Capacity`: 10, `Count`: 보유 개수, `IsFull`: 가득 찼는지, `Slots`: 읽기 전용 조회 목록. SkillSlot은 읽기 전용 값 스냅샷이다.
 - 저장 실패는 false와 slotIndex = -1을 반환하며 기존 데이터는 유지한다. null, 유효하지 않은 정의·레벨, 동일 ID, 가득 찬 인벤토리를 거부한다.
 - `TryStore`는 초기 데이터 저장용 API로, 중복 ID를 거부한다. 실제 획득에는 아래 `Acquire`를 사용한다.
-- `Changed`는 성공적인 저장·획득·레벨업 및 비어 있지 않은 인벤토리 초기화 후 한 번 발생한다. D는 값을 읽어 표시하고, 구독 해제도 관리한다.
+- `Changed`는 성공적인 저장·획득·레벨업·상실 및 비어 있지 않은 인벤토리 초기화 후 한 번 발생한다. D는 값을 읽어 표시하고, 구독 해제도 관리한다.
 - D의 새 런 시작/재시작 요청에서 `ResetInventory()`를 호출한다. 육체 교체나 컴포넌트 비활성화로 자동 초기화하지 않는다. A/B는 스킬 정의를 읽어 효과 적용을 연결한다.
 - 런 데이터는 에셋에 기록하지 않으며 저장 게임 기능은 없다. SkillInventory는 육체와 별개로 유지되는 플레이어/런 오브젝트에 둔다. 오브젝트를 파괴하면 인벤토리도 사라진다.
 - Inspector에 런 슬롯을 편집 가능한 데이터로 노출하지 않는다. 컴포넌트 메뉴의 `Log Skill Slots`로 10슬롯을 Console에서 확인한다.
@@ -57,6 +57,23 @@ SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotInd
 - A(박채연)가 빙의 성공 정보를 전달하고, C가 선택된 스킬로 `Acquire`를 호출한다. D(박서현)는 결과와 `Changed`를 이용해 UI를 표시하고 공통 정지를 관리한다. `ReplacementRequired` 자체로 화면이 열리지는 않는다.
 - Inspector 추가 설정은 없다. 기존 Skill Definition의 고유 ID와 5개 레벨을 설정한다.
 
+## 무작위 스킬 상실
+
+```csharp
+// A가 육체 → 영혼 전환을 확정한 지점에서 한 번만 호출한다.
+if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
+{
+    Debug.Log($"Slot {slotIndex}: {lostSkill.Definition.Id} Lv.{lostSkill.Level} 상실");
+}
+```
+
+- 보유 중인 슬롯만 동일한 확률로 선택하며, 레벨 1~5 모두 슬롯째 제거한다. 나머지 슬롯의 위치·레벨은 유지한다.
+- 성공하면 true, 제거된 슬롯 번호와 제거 전 스냅샷을 반환한다. Count를 줄이고 슬롯을 비운 뒤 `Changed`를 한 번 발생시킨다. D는 갱신된 슬롯을 읽어 HUD에 반영한다.
+- 보유 스킬이 없으면 false, slotIndex = -1, 빈 lostSkill을 반환하고 변경 알림과 난수 소비를 생략한다.
+- 빈 슬롯은 다음 신규 획득 때 다시 사용한다. 잃은 스킬을 재획득하면 레벨 1부터 시작한다. 공유 SkillDefinition 에셋은 변경하지 않는다.
+- 추가 Inspector 설정은 없다. A(박채연)는 붕괴 0·자발 이탈 등 **확정된 육체 → 영혼 전환마다 한 번만** 호출한다. 초기 영혼 시작·육체 간 직접 전환·매 프레임 상태 조회에서는 호출하지 않는다. 이 API는 매 호출마다 상실을 처리하므로 중복 전환 방지는 A의 확정 지점이 담당한다.
+- 이번 구현에는 A 이벤트 구독이나 공용 Scene/Prefab 수정이 없다. 실제 효과 해제는 A/B 효과 적용 시스템 연결 후 확인해야 한다.
+
 ## 직접 확인
 
 1. Window → General → Test Runner → EditMode에서 SoulShift.Skills.Tests를 실행한다.
@@ -66,7 +83,7 @@ SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotInd
 5. 5레벨에서 한 번 더 호출하면 `MaxLevelPolicyRequired`이며 슬롯이 유지되는지 확인한다. 10개를 채운 뒤 신규 스킬은 `ReplacementRequired`, 보유한 1~4레벨 스킬은 `LeveledUp`인지 확인한다.
 6. 비활성화 후 재활성화해도 유지되고 `ResetInventory` 후에는 비는지 확인한다. 이후 다시 획득하면 1레벨로 시작해야 한다.
 
-교체·영혼 전환 상실·실제 패시브 적용·UI·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
+교체·영혼 전환 이벤트 연결·실제 패시브 적용·UI·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
 
 ## 이번 검증 결과 (2026-10-10)
 
@@ -80,3 +97,11 @@ SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotInd
 - 최초 실행의 라이선스 연결 지연은 테스트용 프로세스 정리와 실행 권한 조정 후 해소됐다. 결과 보고서: `/private/tmp/soulshift-skills-acquisition-editmode.xml`.
 - 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합: NOT_RUN.
 - PR 준비 시 최신 develop `0d04d73` + #11 기능 변경으로 EditMode 21개 재검증 PASS(실패·스킵 0개). 보고서: `/private/tmp/soulshift-skills-acquisition-develop-editmode.xml`.
+
+## 무작위 상실 검증 결과 (2026-10-26)
+
+- 런타임·테스트 코드: Unity 6000.0.82f1의 C# 컴파일러 및 실제 Unity/NUnit/.NET Standard 참조로 별도 컴파일 성공. 런타임 컴파일의 CS0649는 기존 Inspector 직렬화 필드 경고다.
+- 신규 EditMode 테스트 7개 사례: 빈 상태의 무변경·알림 없음·난수 미소비, 레벨 1~5 슬롯 전체 제거·변경 후 알림·재획득, 10슬롯부터 반복 상실 중 빈 슬롯 제외·나머지 슬롯 유지·빈 자리 재사용·초기화 후 상실을 검사한다.
+- Unity Test Runner 실행: BLOCKED. Assets/Packages/ProjectSettings 임시 복사본에서 실행했으나 Package Manager 소켓 생성이 `EPERM`으로 차단되어 결과 XML을 생성하지 못했다. 이번 테스트는 PASS로 처리하지 않는다.
+- 직접 검증: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests` 실행(기존 21 + 신규 7 = 28개 사례). A 연결 후 PlayMode에서 영혼 전환 1회에 1개 상실, 0개일 때 생략, 육체 간 직접 전환 시 유지, 재시작 후 빈 상태를 확인한다.
+- 실제 A/D 연결·PlayMode·빌드: NOT_RUN.

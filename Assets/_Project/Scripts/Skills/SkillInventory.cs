@@ -101,6 +101,34 @@ namespace SoulShift.Skills
             return SkillAcquisitionResult.MaxLevelPolicyRequired;
         }
 
+        /// <summary>
+        /// Removes one uniformly selected occupied slot, regardless of its level.
+        /// A calls this once after confirming a body-to-soul transition, never for
+        /// direct body changes. Returns the removed snapshot and its former index.
+        /// An empty inventory returns false, -1 and an empty snapshot without notification.
+        /// </summary>
+        public bool TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill)
+        {
+            slotIndex = -1;
+            lostSkill = default;
+            if (Count == 0) return false;
+
+            var occupiedIndex = UnityEngine.Random.Range(0, Count);
+            for (var i = 0; i < Capacity; i++)
+            {
+                if (slots[i].IsEmpty) continue;
+                if (occupiedIndex-- != 0) continue;
+
+                slotIndex = i;
+                lostSkill = slots[i];
+                slots[i] = default;
+                Count--;
+                Changed?.Invoke();
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>D calls this when starting a new run; body changes do not reset slots.</summary>
         public void ResetInventory()
         {

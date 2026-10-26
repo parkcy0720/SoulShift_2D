@@ -82,6 +82,15 @@ Assets/_Project/
 
 E 입력의 빙의·자발 이탈 우선순위는 아직 미정이므로 실제 입력 분기는 확정 전까지 한 곳에 격리한다.
 
+### 붕괴·육체 이탈 연동 (PR #22 리뷰 반영)
+
+- `CollapseSystem.Max`는 100 고정이다. `Value`는 FR-D05의 절대값 단계 판정(100~51, 50~31, 30~11, 10~1, 0)에, `Normalized`(0~1)는 연속 시야·게이지 보간에 사용한다. 지속 시간만 Inspector에서 조정한다.
+- 재활성화는 남은 붕괴 값을 유지한다. 비활성 중에도 `FormChanged`를 구독해 실제 새 육체 진입·런 초기화를 반영하며, 파괴 시 구독을 해제한다.
+- HP 0 이후에는 `IsGameOverRequested`를 확인해 붕괴 감소·변경 알림을 중단한다.
+- `CollapseSystem`은 `DefaultExecutionOrder(10000)`의 `LateUpdate`에서 처리한다. 전투 피해를 주는 스크립트의 실행 순서는 반드시 10000 미만이어야 하며, 별도 Script Execution Order 설정으로 뒤집지 않는다. 이 순서 안의 Update/LateUpdate 피해가 붕괴 0보다 먼저 확정된다. 이후 단계에서 피해를 적용하는 시스템은 통합 시 상태 전이 중재가 필요하다.
+- 자발 이탈은 `player.LeaveBody(BodyLeaveReason.Voluntary)`를 사용한다. 붕괴는 `BodyLeaveReason.Collapse`를 사용한다. 정지·사망·영혼 상태에서는 두 요청 모두 거부된다.
+- `BodyDissolved`의 형식은 `Action<BodyDefinition, BodyLeaveReason>`이다. 구독 예: `player.BodyDissolved += (lostBody, reason) => { /* C: 스킬 1개 상실 */ };`. 이벤트 시점에는 영혼 전환이 끝나 `CurrentBody`가 null이므로 사라진 육체는 `lostBody` 인자를 읽는다. 초기화·직접 육체 교체·HP 0에서는 이벤트가 발생하지 않는다.
+
 ## 6. 단계별 구현
 
 ### 단계 1. 프로젝트 기반

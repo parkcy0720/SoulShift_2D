@@ -8,6 +8,15 @@ namespace SoulShift.Player
     public class PlayerSoulTimerDebugLabel : MonoBehaviour
     {
         [SerializeField] private PlayerStateController player;
+        private CollapseSystem collapse;
+        private PlayerMovement movement;
+
+        private void Awake()
+        {
+            if (player == null) return;
+            player.TryGetComponent(out collapse);
+            player.TryGetComponent(out movement);
+        }
 
         private void OnGUI()
         {
@@ -18,7 +27,12 @@ namespace SoulShift.Player
             GUI.Label(new Rect(10, 50, 300, 20), $"timeScale: {Time.timeScale}");
             GUI.Label(new Rect(10, 110, 300, 20), $"Body: {(player.CurrentBody != null ? player.CurrentBody.Id : "-")}  HP: {player.CurrentHp}/{player.MaxHp}");
 
-            if (player.TryGetComponent(out PlayerMovement movement))
+            if (collapse != null)
+            {
+                GUI.Label(new Rect(10, 130, 300, 20), $"Collapse: {collapse.Value:0.0}/{collapse.Max}");
+            }
+
+            if (movement != null)
             {
                 GUI.Label(new Rect(10, 70, 300, 20), $"MoveInput: {movement.MoveInput}");
                 GUI.Label(new Rect(10, 90, 300, 20), $"Facing: {movement.FacingDirection}");
