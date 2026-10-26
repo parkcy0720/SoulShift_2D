@@ -23,6 +23,7 @@ public static class PlayerKnightAutoAttackChecks
         var original = SceneManager.GetActiveScene();
         bool originalDirty = original.isDirty;
         CheckAuthoredAssets();
+        CheckAttackSpeedConversion();
         var temporary = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         var body = CreateBodyDefinition();
         var enemyDefinition = CreateEnemyDefinition();
@@ -34,7 +35,7 @@ public static class PlayerKnightAutoAttackChecks
             CheckPauseDoesNotAttack(body, enemyDefinition);
             CheckCorpseIsIgnored(body, enemyDefinition);
             CheckGameOverDoesNotAttack(body, enemyDefinition);
-            return "Player knight auto attack: 11 checks PASS";
+            return "Player knight auto attack: 12 checks PASS";
         }
         finally
         {
@@ -55,6 +56,7 @@ public static class PlayerKnightAutoAttackChecks
         Check(body != null
               && body.BasicAttackKind == BodyBasicAttackKind.MeleeCone
               && body.AttackDamage == 10f
+              && body.AttackSpeed == 10f
               && body.AttackIntervalSeconds == 1f
               && body.AttackRange == 1.5f
               && body.AttackArcDegrees == 90f,
@@ -77,6 +79,41 @@ public static class PlayerKnightAutoAttackChecks
         finally
         {
             EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+
+    private static void CheckAttackSpeedConversion()
+    {
+        var body = CreateBodyDefinition();
+        try
+        {
+            var data = new SerializedObject(body);
+            var speed = data.FindProperty("attackSpeed");
+
+            speed.floatValue = 10f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Check(Mathf.Approximately(body.AttackIntervalSeconds, 1f), "Attack speed 10 is not 1 second.");
+
+            speed.floatValue = 5f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Check(Mathf.Approximately(body.AttackIntervalSeconds, 2f), "Attack speed 5 is not 2 seconds.");
+
+            speed.floatValue = 13f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Check(Mathf.Approximately(body.AttackIntervalSeconds, 10f / 13f),
+                "Attack speed 13 did not convert with the shared formula.");
+
+            var baseValue = data.FindProperty("attackIntervalBase");
+            baseValue.floatValue = 20f;
+            speed.floatValue = 10f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Check(Mathf.Approximately(body.AttackIntervalSeconds, 2f)
+                  && body.HasUsableBasicAttack,
+                "Inspector base value did not change the converted interval.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(body);
         }
     }
 
@@ -236,7 +273,8 @@ public static class PlayerKnightAutoAttackChecks
         data.FindProperty("moveSpeed").floatValue = 3f;
         data.FindProperty("basicAttackKind").enumValueIndex = (int)BodyBasicAttackKind.MeleeCone;
         data.FindProperty("attackDamage").floatValue = 10f;
-        data.FindProperty("attackIntervalSeconds").floatValue = 1f;
+        data.FindProperty("attackSpeed").floatValue = 10f;
+        data.FindProperty("attackIntervalBase").floatValue = 10f;
         data.FindProperty("attackRange").floatValue = 1.5f;
         data.FindProperty("attackArcDegrees").floatValue = 90f;
         data.ApplyModifiedPropertiesWithoutUndo();
