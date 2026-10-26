@@ -1,0 +1,1163 @@
+{
+  "generator": "built-in image_gen",
+  "columns": 4,
+  "rows": 8,
+  "framesPerDirection": 4,
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "suggestedFps": 8,
+  "ppu": 32,
+  "assets": [
+    {
+      "name": "knight",
+      "file": "knight_walk_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "width": 50,
+          "height": 59
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "width": 48,
+          "height": 60
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "width": 48,
+          "height": 60
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "width": 47,
+          "height": 60
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "width": 52,
+          "height": 59
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "width": 49,
+          "height": 57
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "width": 48,
+          "height": 58
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "width": 49,
+          "height": 57
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "width": 50,
+          "height": 55
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "width": 51,
+          "height": 53
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "width": 49,
+          "height": 56
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "width": 50,
+          "height": 55
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "width": 49,
+          "height": 54
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "width": 47,
+          "height": 54
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "width": 46,
+          "height": 55
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "width": 49,
+          "height": 55
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "width": 49,
+          "height": 58
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "width": 50,
+          "height": 58
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "width": 48,
+          "height": 58
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "width": 49,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "width": 53,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "width": 51,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "width": 51,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "width": 50,
+          "height": 57
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "width": 54,
+          "height": 59
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "width": 53,
+          "height": 60
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "width": 54,
+          "height": 61
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "width": 53,
+          "height": 60
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "width": 53,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "width": 53,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "width": 54,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "width": 53,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "assassin",
+      "file": "assassin_walk_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "width": 62,
+          "height": 60
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "width": 57,
+          "height": 60
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "width": 60,
+          "height": 60
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "width": 62,
+          "height": 60
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "width": 60,
+          "height": 60
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "width": 60,
+          "height": 58
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "width": 60,
+          "height": 60
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "width": 61,
+          "height": 59
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "width": 59,
+          "height": 60
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "width": 52,
+          "height": 60
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "width": 58,
+          "height": 60
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "width": 56,
+          "height": 59
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "width": 62,
+          "height": 59
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "width": 58,
+          "height": 59
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "width": 62,
+          "height": 59
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "width": 62,
+          "height": 59
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "width": 64,
+          "height": 61
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "width": 62,
+          "height": 61
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "width": 63,
+          "height": 60
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "width": 65,
+          "height": 60
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "width": 57,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "width": 58,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "width": 57,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "width": 57,
+          "height": 58
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "width": 61,
+          "height": 62
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "width": 56,
+          "height": 62
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "width": 61,
+          "height": 62
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "width": 57,
+          "height": 61
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "width": 61,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "width": 61,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "width": 62,
+          "height": 62
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "width": 62,
+          "height": 62
+        }
+      ]
+    },
+    {
+      "name": "mage",
+      "file": "mage_walk_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "width": 55,
+          "height": 59
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "width": 54,
+          "height": 59
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "width": 53,
+          "height": 59
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "width": 53,
+          "height": 59
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "width": 57,
+          "height": 58
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "width": 55,
+          "height": 58
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "width": 54,
+          "height": 58
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "width": 54,
+          "height": 58
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "width": 59,
+          "height": 59
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "width": 60,
+          "height": 59
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "width": 61,
+          "height": 58
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "width": 59,
+          "height": 59
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "width": 54,
+          "height": 57
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "width": 53,
+          "height": 58
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "width": 55,
+          "height": 58
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "width": 54,
+          "height": 58
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "width": 52,
+          "height": 59
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "width": 51,
+          "height": 58
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "width": 53,
+          "height": 57
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "width": 51,
+          "height": 58
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "width": 59,
+          "height": 54
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "width": 60,
+          "height": 54
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "width": 57,
+          "height": 54
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "width": 57,
+          "height": 54
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "width": 60,
+          "height": 58
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "width": 61,
+          "height": 59
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "width": 59,
+          "height": 59
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "width": 59,
+          "height": 59
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "width": 59,
+          "height": 61
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "width": 57,
+          "height": 61
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "width": 57,
+          "height": 61
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "width": 58,
+          "height": 62
+        }
+      ]
+    },
+    {
+      "name": "golem",
+      "file": "golem_walk_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "width": 88,
+          "height": 71
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "width": 82,
+          "height": 68
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "width": 85,
+          "height": 71
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "width": 88,
+          "height": 72
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "width": 87,
+          "height": 71
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "width": 85,
+          "height": 71
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "width": 81,
+          "height": 70
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "width": 87,
+          "height": 71
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "width": 62,
+          "height": 72
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "width": 60,
+          "height": 72
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "width": 71,
+          "height": 71
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "width": 63,
+          "height": 72
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "width": 81,
+          "height": 67
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "width": 85,
+          "height": 68
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "width": 78,
+          "height": 69
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "width": 79,
+          "height": 68
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "width": 89,
+          "height": 75
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "width": 88,
+          "height": 76
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "width": 87,
+          "height": 72
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "width": 89,
+          "height": 75
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "width": 85,
+          "height": 76
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "width": 79,
+          "height": 75
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "width": 80,
+          "height": 75
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "width": 81,
+          "height": 74
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "width": 67,
+          "height": 76
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "width": 71,
+          "height": 76
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "width": 64,
+          "height": 76
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "width": 65,
+          "height": 76
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "width": 82,
+          "height": 72
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "width": 80,
+          "height": 74
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "width": 82,
+          "height": 75
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "width": 88,
+          "height": 74
+        }
+      ]
+    },
+    {
+      "name": "soul",
+      "file": "soul_walk_8dir.png",
+      "cellSize": 64,
+      "width": 256,
+      "height": 512,
+      "frames": 32,
+      "bounds": [
+        {
+          "row": 0,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 6,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 6,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 6,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 6,
+          "column": 3,
+          "height": 32
+        },
+        {
+          "row": 7,
+          "column": 0,
+          "height": 32
+        },
+        {
+          "row": 7,
+          "column": 1,
+          "height": 32
+        },
+        {
+          "row": 7,
+          "column": 2,
+          "height": 32
+        },
+        {
+          "row": 7,
+          "column": 3,
+          "height": 32
+        }
+      ],
+      "motion": "fixed body, lower tail only",
+      "silhouetteHeight": 32,
+      "tailShiftPixels": 1,
+      "suggestedFps": 6
+    },
+    {
+      "name": "soul_idle",
+      "file": "soul_idle_8dir.png",
+      "cellSize": 64,
+      "width": 256,
+      "height": 512,
+      "frames": 32,
+      "framesPerDirection": 4,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "suggestedFps": 4,
+      "loop": true,
+      "verticalOffsetsPixels": [
+        0,
+        -1,
+        0,
+        1
+      ],
+      "motion": "gentle whole-body vertical float plus existing subtle tail motion",
+      "silhouetteHeight": 32,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "knight_idle",
+      "file": "knight_idle_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "framesPerDirection": 4,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "suggestedFps": 4,
+      "loop": true,
+      "motion": "same idle pose with subtle whole-body vertical movement",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "verticalOffsetsPixels": [
+        0,
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "mage_idle",
+      "file": "mage_idle_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "framesPerDirection": 4,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "suggestedFps": 4,
+      "loop": true,
+      "motion": "same idle pose with subtle whole-body vertical movement",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "verticalOffsetsPixels": [
+        0,
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "assassin_idle",
+      "file": "assassin_idle_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "framesPerDirection": 4,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "suggestedFps": 4,
+      "loop": true,
+      "motion": "same idle pose with subtle whole-body vertical movement",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "verticalOffsetsPixels": [
+        0,
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "golem_idle",
+      "file": "golem_idle_8dir.png",
+      "cellSize": 128,
+      "width": 512,
+      "height": 1024,
+      "frames": 32,
+      "framesPerDirection": 4,
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "suggestedFps": 4,
+      "loop": true,
+      "motion": "same idle pose with subtle whole-body vertical movement",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "verticalOffsetsPixels": [
+        0,
+        -1,
+        0,
+        1
+      ]
+    }
+  ]
+}
