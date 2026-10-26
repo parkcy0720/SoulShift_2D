@@ -97,7 +97,7 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 - 보유 스킬이 없으면 false, slotIndex = -1, 빈 lostSkill을 반환하고 변경 알림과 난수 소비를 생략한다.
 - 빈 슬롯은 다음 신규 획득 때 다시 사용한다. 잃은 스킬을 재획득하면 레벨 1부터 시작한다. 공유 SkillDefinition 에셋은 변경하지 않는다.
 - 추가 Inspector 설정은 없다. A(박채연)는 붕괴 0·자발 이탈 등 **확정된 육체 → 영혼 전환마다 한 번만** 호출한다. 초기 영혼 시작·육체 간 직접 전환·매 프레임 상태 조회에서는 호출하지 않는다. 이 API는 매 호출마다 상실을 처리하므로 중복 전환 방지는 A의 확정 지점이 담당한다.
-- 이번 구현에는 A 이벤트 구독이나 공용 Scene/Prefab 수정이 없다. 실제 효과 해제는 A/B 효과 적용 시스템 연결 후 확인해야 한다.
+- A 이벤트 연결은 C의 별도 [PlayerSkillLossBinding](../SkillsIntegration/README.md)으로 제공한다. 기존 호출 코드와 중복 연결하지 않는다. 공용 Scene/Prefab 배치는 D와 협의하며, 실제 효과 해제는 A/B 효과 적용 시스템 연결 후 확인해야 한다.
 
 ## 직접 확인
 
@@ -109,7 +109,7 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 6. 비활성화 후 재활성화해도 유지되고 `ResetInventory` 후에는 비는지 확인한다. 이후 다시 획득하면 1레벨로 시작해야 한다.
 7. 10슬롯을 채운 뒤 신규 스킬로 `TryBeginReplacement`를 호출한다. 취소 시 기존 ID·레벨이 유지되는지, 다시 시작하고 `TryConfirmReplacement(선택한 0~9 슬롯, out ...)`를 호출하면 그 슬롯만 신규 스킬 1레벨이 되는지 확인한다. 인덱스 -1·10 또는 대기 없는 확정은 실패해야 한다.
 
-교체 UI·영혼 전환 이벤트 연결·실제 패시브 적용·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
+영혼 전환 이벤트 연결은 `SkillsIntegration/`에서 제공하며, Scene 배치와 PlayMode 검증은 별도다. 교체 UI·실제 패시브 적용·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
 
 ## 이번 검증 결과 (2026-10-10)
 
