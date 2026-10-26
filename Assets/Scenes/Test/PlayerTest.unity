@@ -272,6 +272,7 @@ GameObject:
   - component: {fileID: 1438662590}
   - component: {fileID: 1438662589}
   - component: {fileID: 1438662592}
+  - component: {fileID: 1438662593}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -444,6 +445,19 @@ MonoBehaviour:
   player: {fileID: 1438662591}
   testBody: {fileID: 11400000, guid: 5f9ba1a219e9e2a4d964728196c0a8b8, type: 2}
   testDamage: 10
+--- !u!114 &1438662593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1438662584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33d7b624252e0b8429614314242c2491, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  durationSeconds: 120
 --- !u!1 &1898142284
 GameObject:
   m_ObjectHideFlags: 0

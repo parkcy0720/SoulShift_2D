@@ -151,3 +151,11 @@
 | `SharedDefinition_HasIndependentRuntimeLevels_AndDisableKeepsInventory` | `PASS` |
 | `Store_FindsByStableId_AndReturnsReadOnlySnapshot` | `PASS` |
 | `TenSlots_StartEmpty_AndInvalidIndicesAreRejected` | `PASS` |
+
+### PR #22 리뷰 수정 검증 (2026-10-26)
+
+- Unity 6000.0.82f1 실행 중인 Editor에서 재컴파일 완료: 오류 0개.
+- `Docs/Checks/CollapseReviewChecks.cs`: 임시 Preview Scene에서 12개 검사 PASS. 초기값·재활성화 시 20 유지·감소 재개·비활성 중 실제 전환·피해와 붕괴 분리·GameFlow 없는 HP 0 이후 정지·정지 중 이탈 거부·사라진 육체/enum 이벤트·중복 이탈·붕괴 0·직접 교체/런 초기화·실행 순서 속성 및 충돌하는 override 없음·최대값 고정·GameFlow 정지/재개를 검사한다.
+- 재현: Unity에서 프로젝트를 열고 Edit mode에서 `unity command script run Docs/Checks/CollapseReviewChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. GameFlow.Instance가 없는 Edit mode에서 실행한다.
+- 검사는 생명주기 메서드와 LateUpdate를 명시적으로 호출하는 Editor 회귀 검사다. 실제 PlayerLoop의 LateUpdate 순서, Play mode 입력·시야 연동, 120초 실시간 진행 및 빌드: `NOT_RUN`.
+- `PlayerTest` Scene을 Editor에서 다시 저장하고 플레이어의 CollapseSystem 연결을 확인했다. 기존에 열려 있던 미저장 ForestMapTest Scene은 그대로 보존했다.
