@@ -98,7 +98,7 @@
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
 - C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
-- Inspector에서 육체별 스킬 목록을 설정한다. 중복 육체 ID, 같은 목록 내 중복 스킬 ID, 잘못된 스킬·누락 참조는 `InvalidConfiguration`으로 전체 카탈로그 조회를 거부한다. 미등록 육체는 `BodyNotConfigured`, 명시적 빈 목록은 `Success`와 빈 목록으로 구분한다.
+- Inspector에서 육체별 스킬 목록을 설정한다. 조회 시 요청한 육체 항목만 검사하며, 해당 육체 ID가 중복되거나 그 목록에 중복 스킬 ID·잘못된 스킬·누락 참조가 있으면 `InvalidConfiguration`을 반환한다. 다른 육체 항목의 오류는 정상 육체 조회를 막지 않는다. 전체 설정 검사는 `IsValid`와 `OnValidate`에서 수행한다. 미등록 육체는 `BodyNotConfigured`, 명시적 빈 목록은 `Success`와 빈 목록으로 구분한다.
 - 후보 개수·추첨·부족분 대체·5레벨 후보 제외 정책은 확정하지 않았다. 설정된 순서대로 전체 후보를 제공하며, 빈 목록·조회 실패를 자동 선택 완료나 보상으로 처리하지 않는다. 5레벨 재획득은 기존 `MaxLevelPolicyRequired`를 유지한다.
 - 다음 연결 계약: A의 `PossessionSystem.Possessed`에서 새 육체 ID를 전달하고, C가 선택 세션·획득 처리를 담당한다. D는 후보 표시·교체 화면·공통 정지를 담당한다. 이벤트 구독·선택 세션·실제 UI·Scene 배치는 이번 구현에 포함하지 않는다.
 
@@ -188,14 +188,15 @@
 
 ### 육체별 스킬 후보 조회 검증 (2026-10-26, PR #32 리뷰 수정)
 
-**현재 상태: 구현·별도 컴파일 완료, Unity 실행 검증 미완료. 테스트 통과로 처리하지 않는다.**
+**현재 상태: 구현·별도 컴파일 완료. 리뷰어가 Unity EditMode 58개 PASS와 샘플 import 오류 없음을 보고했다. 작성자 환경의 실행 차단 이력과 구분하며, 이번 문서 수정에서 독립 재실행하지 않았다.**
 
-- 대상: `BodySkillCandidateCatalog`, 후보 EditMode 20개 사례(기존 13개에서 7개 추가), 인벤토리 기존 38개. 총 58개는 실행할 테스트 수이며 PASS 개수가 아니다.
+- 대상: `BodySkillCandidateCatalog`, 후보 EditMode 20개 사례(기존 13개에서 7개 추가), 인벤토리 기존 38개. 리뷰어 보고 기준 총 58개 PASS(실패·스킵 0개).
 - 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1 Roslyn·실제 Unity/NUnit/TestRunner/.NET Standard 참조로 Skills 런타임과 전체 테스트 코드 컴파일 성공. Inspector 직렬화 필드 CS0649 경고 외 오류 없음. 이 결과는 Unity import·Test Runner 실행 통과를 뜻하지 않는다.
 - 후보 검사 범위: 정확한 육체 ID·목록 순서, 공백/앞뒤 공백 입력 거부, 미등록 구분, 빈 목록·난수 보존, 요청 육체의 중복/잘못된 후보 거부, 다른 육체 오류·중복 격리, Inspector 경고의 항목/후보 인덱스, 읽기 전용 스냅샷, 보유 5레벨·만석·교체 대기·알림 보존, 참조 스킬 변경 후 재검증, null 배열·항목 처리.
-- Unity Test Runner: `BLOCKED`. 최초 PR의 51개 실행 시도는 Licensing Client IPC 연결·초기화 실패로 XML을 생성하지 못했다. 리뷰 수정본 58개를 새 임시 프로젝트에서 Unity CLI로 재시도했으나, 라이선스 초기화 대기 시간 초과·Licensing Client 연결 소실 후 90초 제한으로 종료됐다(`TEST_TIMED_OUT`, 결과 XML 미생성). 이번에도 실행 PASS 수는 확인하지 못했다.
+- Unity Test Runner: `PASS`(리뷰어 실행 보고). heosyeon-cloud가 커밋 `982078b6227a0322b4387da8182cf14e503801f7`을 새로 체크아웃해 Unity 6000.0.82f1 batch mode에서 `SoulShift.Skills.EditorTests`를 실행했으며, 후보 20개 + 인벤토리 38개 = **58/58 PASS**, 실패·스킵 0개와 샘플 에셋 import 오류 없음을 보고했다. 출처: [PR #32 재리뷰](https://github.com/parkcy0720/SoulShift_2D/pull/32#pullrequestreview-5651844074). 이번 문서 수정에서 결과 XML 확인·독립 재실행은 하지 않았다.
+- 작성자 환경 실행 이력: `BLOCKED`. 최초 51개 및 수정본 58개 실행 시도는 Licensing Client IPC 연결·초기화 실패 또는 90초 제한 종료(`TEST_TIMED_OUT`)로 XML을 생성하지 못했다. 이 이력은 위 리뷰어 실행 결과와 별개다.
 - 정적 검사: `PASS`. 공백 오류 없음, Assets GUID 중복 없음. 샘플 이동 전후 에셋·meta 내용과 GUID 참조가 동일함을 확인했다.
-- 직접 재현: Test Runner → EditMode → `SoulShift.Skills.Tests`를 실행한다. 후보 `BodySkillCandidateCatalogTests` 20개와 인벤토리 38개가 대상이다. PR과 이 문서에 결과 요약을 남기며, 개인 PC 임시 경로를 검증 근거로 사용하지 않는다.
+- 직접 재현: Test Runner → EditMode → `SoulShift.Skills.EditorTests` 어셈블리(`SoulShift.Skills.Tests` 네임스페이스)를 실행한다. 후보 `BodySkillCandidateCatalogTests` 20개와 인벤토리 38개가 대상이다. PR과 이 문서에 결과 요약을 남기며, 개인 PC 임시 경로를 검증 근거로 사용하지 않는다.
 - A 빙의 이벤트·D 선택 UI/정지/재시작 연결·PlayMode·빌드: `NOT_RUN`. 후보가 비거나 조회가 실패했을 때 선택 화면 생략·자동 보상을 임의로 확정하지 않는다. C는 상태와 목록을 제공하고 D(박서현)와 UI 처리·정지 정책을 후속 협의한다.
 - 리뷰의 공통 검사 함수 제안: 육체 ID 규칙과 후보 유효성 검사를 각각 단일 함수로 모아 `IsValid`·조회·Inspector 경고가 공유한다. 효과 값 검사는 NaN/Infinity 등 별도 규칙을 가지므로 `SkillLevelData`의 기존 검사를 유지한다.
 
@@ -204,5 +205,5 @@
 
 - 사용자 설정 대행 요청으로 `Assets/_Project/ScriptableObjects/Skills/Samples/BodySkillCandidates_TestKnight.asset`를 생성했다. 기존 `Assets/Scenes/Test/Body__TestKnight.asset`의 실제 ID `test_knight`를 사용한다.
 - 현재 저장소에 실제 SkillDefinition 에셋이 없어 `Skill_TestPlaceholder.asset`를 생성해 후보로 연결했다. ID는 `test.candidate.placeholder`, 이름은 `연결 확인용 (효과 없음)`, 5개 레벨은 설명만 있고 Effects는 모두 비어 있다. 후보 1개는 테스트용 예시이며 MVP 개수·종류·효과·밸런스 결정이 아니다. 다른 육체 ID는 추정 등록하지 않았다.
-- 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). Unity import·Inspector 표시·실행: `NOT_RUN`. 리뷰 수정에서 에셋·meta GUID를 보존해 ScriptableObjects 폴더로 옮겼다. 에디터 import 성공은 아직 확인하지 못했다.
+- 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). 리뷰 수정에서 에셋·meta GUID를 보존해 ScriptableObjects 폴더로 옮겼다. Unity import 오류 없음은 위 PR #32 재리뷰의 `982078b` 실행 보고 기준이며, 이번 문서 수정에서 독립 재확인하지 않았다. Inspector 표시·PlayMode 실행: `NOT_RUN`.
 - Project 창에서 `BodySkillCandidates_TestKnight`를 선택하면 Bodies[0]의 ID·후보 참조가 채워져 있어야 한다. 후보 스킬을 열면 레벨 1~5와 빈 Effects를 확인할 수 있다. 실제 빙의 이벤트·선택 UI 연결과 Scene/Prefab 배치는 별도 작업이다.
