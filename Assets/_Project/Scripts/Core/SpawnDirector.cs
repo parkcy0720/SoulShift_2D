@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using SoulShift.Enemies;
+using UnityEngine;
+
+namespace SoulShift.Core
+{
+    /// <summary>
+    /// 진행 시간 구간에 따라 일반 적을 카메라 밖·맵 경계 안 유효 위치에 생성한다(FR-E02, FR-E03).
+    /// 보스 등장과 무관하게 계속 생성한다(FR-B04). 적의 행동·사망·시체는 B 담당 컴포넌트가 처리한다.
+    /// </summary>
+    public class SpawnDirector : MonoBehaviour
+    {
+        [SerializeField] private GameFlow gameFlow;
+        [SerializeField] private RunClock runClock;
+        [SerializeField] private MapBounds mapBounds;
+        [SerializeField] private SpawnSettings settings;
+
+        [Tooltip("화면 밖 판정 기준 카메라. 비우면 Main Camera를 쓴다.")]
+        [SerializeField] private Camera viewCamera;
+
+        [Tooltip("생성한 적을 모아 둘 부모. 비우면 Scene 최상단에 만든다.")]
+        [SerializeField] private Transform enemyParent;
+
+        [Tooltip("새 런(재시작)에서 이 Director가 만든 적과 남은 시체를 지운다(FR-G07).")]
+        [SerializeField] private bool clearOnRunReset = true;
+
+        // 이 Director가 만든 적. 파괴된 항목은 셀 때 정리한다.
+        private readonly List<GameObject> spawned = new List<GameObject>();
+        private bool subscribed;
+        private float timer;
+        private int phaseIndex = -1;
+
+        /// <summary>현재 구간 번호(0부터). 아직 시작 전이면 -1.</summary>
+        public int PhaseIndex => phaseIndex;
+
+        /// <summary>적을 하나 생성한 뒤 호출된다. 확인·디버그용.</summary>
+        public event Action<GameObject> EnemySpawned;
+
+        private void OnEnable()
+        {
+            if (!HasAllReferences())
+            {
+                return;
+            }
+
+            gameFlow.RunResetRequested += OnRunResetRequested;
+            subscribed = true;
+        }
+
+        private void OnDisable()
+        {
+            if (!subscribed)
+            {
+                return;
+            }
+
+            subscribed = false;
+            gameFlow.RunResetRequested -= OnRunResetRequested;
+        }
+
+        private bool HasAllReferences()
+        {
+            if (viewCamera == null)
+            {
+                viewCamera = Camera.main;
+            }
+
+            var missing = new List<string>();
+            if (gameFlow == null) missing.Add(nameof(gameFlow));
+            if (runClock == null) missing.Add(nameof(runClock));
+            if (mapBounds == null) missing.Add(nameof(mapBounds));
+            if (settings == null) missing.Add(nameof(settings));
+            if (viewCamera == null) missing.Add(nameof(viewCamera));
+
+            if (missing.Count == 0)
+            {
+                return true;
+            }
+
+            Debug.LogError($"[SpawnDirector] Inspector 참조가 없습니다: {string.Join(", ", missing)}", this);
+            return false;
+        }
+
+        private void Update()
+        {
+            // PLAY가 아니면 생성하지 않는다(FR-G03). Pause 사유와 무관하게 IsPlaying 하나로 판단한다.
+            if (!subscribed || !gameFlow.IsPlaying)
+            {
+                return;
+            }
+
+            var index = settings.GetPhaseIndex(runClock.Elapsed);
+            if (index < 0)
+            {
+                return;
+            }
+
+            if (index != phaseIndex)
+            {
+                phaseIndex = index;
+                var p = settings.GetPhase(index);
+                Debug.Log($"[SpawnDirector] 구간 {index} 시작 ({RunClock.FormatTime(p.startTime)}): 간격 {p.spawnInterval}초, 최대 {p.maxAlive}마리", this);
+            }
+
+            var phase = settings.GetPhase(phaseIndex);
+            timer += Time.deltaTime;
+            if (timer < phase.spawnInterval)
+            {
+                return;
+            }
+
+            // 프레임이 길어도 한 번에 몰아서 만들지 않도록 남은 시간은 한 간격까지만 넘긴다.
+            timer = Mathf.Min(timer - phase.spawnInterval, phase.spawnInterval);
+
+            if (CountAlive() >= phase.maxAlive)
+            {
+                return;
+            }
+
+            TrySpawn(phase);
+        }
+
+        /// <summary>살아 있는 적 수. 시체(사망한 적)는 세지 않는다.</summary>
+        public int CountAlive()
+        {
+            var alive = 0;
+            for (var i = spawned.Count - 1; i >= 0; i--)
+            {
+                var enemy = spawned[i];
+                if (enemy == null)
+                {
+                    spawned.RemoveAt(i);
+                    continue;
+                }
+
+                var health = enemy.GetComponent<EnemyHealth>();
+                if (health == null || health.IsAlive)
+                {
+                    alive++;
+                }
+            }
+
+            return alive;
+        }
+
+        private bool TrySpawn(SpawnSettings.Phase phase)
+        {
+            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value);
+            if (prefab == null)
+            {
+                return false;
+            }
+
+            if (!TryFindSpawnPosition(out var position))
+            {
+                return false;
+            }
+
+            var enemy = Instantiate(prefab, position, Quaternion.identity, enemyParent);
+            spawned.Add(enemy);
+            EnemySpawned?.Invoke(enemy);
+            return true;
+        }
+
+        /// <summary>
+        /// 카메라 화면을 둘러싼 띠 안에서 무작위 위치를 고른다.
+        /// 맵 이동 가능 범위 안이고 장애물·경계와 겹치지 않는 첫 위치를 쓴다.
+        /// </summary>
+        public bool TryFindSpawnPosition(out Vector2 position)
+        {
+            var view = GetCameraRect();
+            var playable = mapBounds.PlayableArea;
+            var mask = settings.BlockingLayers;
+
+            for (var attempt = 0; attempt < settings.MaxPositionAttempts; attempt++)
+            {
+                var candidate = RandomPointInBand(view, settings.OffscreenMargin, settings.SpawnBandWidth);
+                if (!IsValidSpawnPosition(candidate, view, playable, mask))
+                {
+                    continue;
+                }
+
+                position = candidate;
+                return true;
+            }
+
+            position = default;
+            return false;
+        }
+
+        /// <summary>생성 위치 규칙(FR-E02). 테스트에서도 같은 규칙으로 확인한다.</summary>
+        public bool IsValidSpawnPosition(Vector2 candidate, Rect view, Rect playable, LayerMask mask)
+        {
+            // 화면 안(여유선 포함)이면 생성 모습이 보이므로 제외한다.
+            var margin = settings.OffscreenMargin;
+            var visible = new Rect(view.xMin - margin, view.yMin - margin, view.width + margin * 2f, view.height + margin * 2f);
+            if (visible.Contains(candidate))
+            {
+                return false;
+            }
+
+            // 경계 충돌체에 걸리지 않게 반경만큼 안쪽이어야 한다.
+            var radius = settings.ClearanceRadius;
+            var inner = new Rect(playable.xMin + radius, playable.yMin + radius, playable.width - radius * 2f, playable.height - radius * 2f);
+            if (!inner.Contains(candidate))
+            {
+                return false;
+            }
+
+            return Physics2D.OverlapCircle(candidate, radius, mask) == null;
+        }
+
+        /// <summary>정사영 카메라가 지금 비추는 월드 범위.</summary>
+        public Rect GetCameraRect()
+        {
+            var height = viewCamera.orthographicSize * 2f;
+            var width = height * viewCamera.aspect;
+            var center = (Vector2)viewCamera.transform.position;
+            return new Rect(center.x - width / 2f, center.y - height / 2f, width, height);
+        }
+
+        // 화면 바깥 여유선(margin)에서 band만큼 더 바깥까지의 사각 띠에서 한 점을 고른다.
+        private static Vector2 RandomPointInBand(Rect view, float margin, float band)
+        {
+            var inner = new Rect(view.xMin - margin, view.yMin - margin, view.width + margin * 2f, view.height + margin * 2f);
+            var outer = new Rect(inner.xMin - band, inner.yMin - band, inner.width + band * 2f, inner.height + band * 2f);
+
+            // 띠를 위·아래·왼쪽·오른쪽 네 조각으로 나눠 넓이에 비례해 고른다.
+            var top = new Rect(outer.xMin, inner.yMax, outer.width, band);
+            var bottom = new Rect(outer.xMin, outer.yMin, outer.width, band);
+            var left = new Rect(outer.xMin, inner.yMin, band, inner.height);
+            var right = new Rect(inner.xMax, inner.yMin, band, inner.height);
+
+            var areas = new[] { top, bottom, left, right };
+            var total = 0f;
+            foreach (var r in areas) total += r.width * r.height;
+
+            var pick = UnityEngine.Random.value * total;
+            foreach (var r in areas)
+            {
+                pick -= r.width * r.height;
+                if (pick <= 0f)
+                {
+                    return new Vector2(UnityEngine.Random.Range(r.xMin, r.xMax), UnityEngine.Random.Range(r.yMin, r.yMax));
+                }
+            }
+
+            return new Vector2(UnityEngine.Random.Range(right.xMin, right.xMax), UnityEngine.Random.Range(right.yMin, right.yMax));
+        }
+
+        // 새 런 직전(시간 정지 중)에 이전 런의 적·시체를 지우고 처음 구간부터 다시 센다.
+        private void OnRunResetRequested()
+        {
+            timer = 0f;
+            phaseIndex = -1;
+
+            if (!clearOnRunReset)
+            {
+                return;
+            }
+
+            foreach (var enemy in spawned)
+            {
+                if (enemy != null)
+                {
+                    Destroy(enemy);
+                }
+            }
+
+            spawned.Clear();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (settings == null || viewCamera == null)
+            {
+                return;
+            }
+
+            var view = GetCameraRect();
+            var m = settings.OffscreenMargin;
+            var b = settings.SpawnBandWidth;
+            Gizmos.color = new Color(1f, 0.8f, 0.2f, 0.9f);
+            Gizmos.DrawWireCube(view.center, new Vector3(view.width + m * 2f, view.height + m * 2f));
+            Gizmos.DrawWireCube(view.center, new Vector3(view.width + (m + b) * 2f, view.height + (m + b) * 2f));
+        }
+    }
+}
