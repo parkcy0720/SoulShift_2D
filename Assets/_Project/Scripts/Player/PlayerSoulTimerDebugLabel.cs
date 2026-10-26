@@ -18,6 +18,11 @@ namespace SoulShift.Player
             GUI.Label(new Rect(10, 50, 300, 20), $"timeScale: {Time.timeScale}");
             GUI.Label(new Rect(10, 110, 300, 20), $"Body: {(player.CurrentBody != null ? player.CurrentBody.Id : "-")}  HP: {player.CurrentHp}/{player.MaxHp}");
 
+            if (player.TryGetComponent(out CollapseSystem collapse))
+            {
+                GUI.Label(new Rect(10, 130, 300, 20), $"Collapse: {collapse.Value:0.0}/{collapse.Max}");
+            }
+
             if (player.TryGetComponent(out PlayerMovement movement))
             {
                 GUI.Label(new Rect(10, 70, 300, 20), $"MoveInput: {movement.MoveInput}");

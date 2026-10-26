@@ -64,6 +64,12 @@ namespace SoulShift.Player
         /// <summary>육체 HP가 0이 되었을 때 한 번 호출된다. 영혼으로 전환하지 않는다.</summary>
         public event Action BodyDied;
 
+        /// <summary>
+        /// 붕괴 0·자발 이탈로 육체가 소멸해 영혼이 된 직후 한 번 호출된다. 인자는 사유.
+        /// 스킬 1개 상실 처리(C)는 이 이벤트를 쓴다. 재시작 초기화·HP 0에서는 호출되지 않는다.
+        /// </summary>
+        public event Action<string> BodyDissolved;
+
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
@@ -141,6 +147,20 @@ namespace SoulShift.Player
                 RequestGameOver("육체 HP 0");
             }
 
+            return true;
+        }
+
+        /// <summary>
+        /// 육체를 소멸시키고 영혼으로 전환한다. 붕괴 0·자발 이탈이 이 함수를 통한다.
+        /// 육체 상태가 아니거나 이미 게임 오버를 요청했다면(HP 0 우선) 무시하고 false를 반환한다.
+        /// </summary>
+        public bool LeaveBody(string reason)
+        {
+            if (Form != PlayerForm.Body || gameOverRequested) return false;
+
+            Debug.Log($"{name}: 육체 소멸({reason})", this);
+            EnterSoul();
+            BodyDissolved?.Invoke(reason);
             return true;
         }
 
