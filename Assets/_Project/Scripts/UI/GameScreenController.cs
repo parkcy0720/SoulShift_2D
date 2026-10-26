@@ -19,6 +19,10 @@ namespace SoulShift.UI
         [SerializeField] private UIPanel shopPanel;
         [Tooltip("비워 두면 PAUSE 화면 없이 START·SHOP만 동작한다.")]
         [SerializeField] private UIPanel pausePanel;
+        [Tooltip("비워 두면 GAME_OVER 화면 없이 동작한다.")]
+        [SerializeField] private UIPanel gameOverPanel;
+        [Tooltip("비워 두면 CLEAR 화면 없이 동작한다.")]
+        [SerializeField] private UIPanel clearPanel;
 
         [Header("START Buttons")]
         [SerializeField] private Button startGameButton;
@@ -36,8 +40,17 @@ namespace SoulShift.UI
         [Tooltip("설정 항목이 미정(TBD-12)이라 기본은 꺼 둔다. 확정되면 켜고 설정 화면 연결을 추가한다.")]
         [SerializeField] private bool settingsEnabled;
 
+        [Header("GAME_OVER Buttons")]
+        [SerializeField] private Button gameOverRestartButton;
+        [SerializeField] private Button gameOverTitleButton;
+
+        [Header("CLEAR Buttons")]
+        [SerializeField] private Button clearTitleButton;
+
         private bool subscribed;
         private bool hasPause;
+        private bool hasGameOver;
+        private bool hasClear;
 
         private void OnEnable()
         {
@@ -46,8 +59,19 @@ namespace SoulShift.UI
                 return;
             }
 
-            // PAUSE 참조가 일부만 빠졌을 때 START·SHOP까지 막지 않도록 PAUSE는 따로 판단한다.
-            hasPause = HasPauseReferences();
+            // 선택 화면은 참조가 일부만 빠져도 START·SHOP까지 막지 않도록 화면별로 따로 판단한다.
+            hasPause = HasOptionalReferences("PAUSE",
+                (pausePanel, nameof(pausePanel)),
+                (resumeButton, nameof(resumeButton)),
+                (pauseSettingsButton, nameof(pauseSettingsButton)),
+                (pauseTitleButton, nameof(pauseTitleButton)));
+            hasGameOver = HasOptionalReferences("GAME_OVER",
+                (gameOverPanel, nameof(gameOverPanel)),
+                (gameOverRestartButton, nameof(gameOverRestartButton)),
+                (gameOverTitleButton, nameof(gameOverTitleButton)));
+            hasClear = HasOptionalReferences("CLEAR",
+                (clearPanel, nameof(clearPanel)),
+                (clearTitleButton, nameof(clearTitleButton)));
 
             startGameButton.onClick.AddListener(OnStartGameClicked);
             openShopButton.onClick.AddListener(OnOpenShopClicked);
@@ -61,6 +85,17 @@ namespace SoulShift.UI
 
                 // 설정 버튼의 사용 여부는 여기 한 곳에서만 정한다(Prefab에는 기본값으로 둔다).
                 pauseSettingsButton.interactable = settingsEnabled;
+            }
+
+            if (hasGameOver)
+            {
+                gameOverRestartButton.onClick.AddListener(OnRestartClicked);
+                gameOverTitleButton.onClick.AddListener(OnResultTitleClicked);
+            }
+
+            if (hasClear)
+            {
+                clearTitleButton.onClick.AddListener(OnResultTitleClicked);
             }
 
             gameFlow.StateChanged += OnStateChanged;
@@ -89,23 +124,23 @@ namespace SoulShift.UI
             return false;
         }
 
-        // PAUSE 연결. 모두 비어 있으면 PAUSE 화면을 쓰지 않는 Scene으로 보고, 일부만 비면 경고 후 PAUSE만 끈다.
-        private bool HasPauseReferences()
+        // 선택 화면 연결. 모두 비어 있으면 그 화면을 쓰지 않는 Scene으로 보고, 일부만 비면 경고 후 그 화면만 끈다.
+        private bool HasOptionalReferences(string screen, params (Object reference, string fieldName)[] references)
         {
             var missing = new List<string>();
-            Check(pausePanel, nameof(pausePanel), missing);
-            Check(resumeButton, nameof(resumeButton), missing);
-            Check(pauseSettingsButton, nameof(pauseSettingsButton), missing);
-            Check(pauseTitleButton, nameof(pauseTitleButton), missing);
+            foreach (var (reference, fieldName) in references)
+            {
+                Check(reference, fieldName, missing);
+            }
 
             if (missing.Count == 0)
             {
                 return true;
             }
 
-            if (missing.Count < 4)
+            if (missing.Count < references.Length)
             {
-                Debug.LogWarning($"[GameScreenController] PAUSE 참조가 일부 없어 PAUSE 화면을 끕니다: {string.Join(", ", missing)}", this);
+                Debug.LogWarning($"[GameScreenController] {screen} 참조가 일부 없어 {screen} 화면을 끕니다: {string.Join(", ", missing)}", this);
             }
 
             return false;
@@ -138,36 +173,55 @@ namespace SoulShift.UI
                 pauseTitleButton.onClick.RemoveListener(OnPauseTitleClicked);
             }
 
+            if (hasGameOver)
+            {
+                gameOverRestartButton.onClick.RemoveListener(OnRestartClicked);
+                gameOverTitleButton.onClick.RemoveListener(OnResultTitleClicked);
+            }
+
+            if (hasClear)
+            {
+                clearTitleButton.onClick.RemoveListener(OnResultTitleClicked);
+            }
+
             gameFlow.StateChanged -= OnStateChanged;
         }
 
         private void OnStateChanged(GameState previous, GameState next) => Refresh(next);
 
-        // 상태에 맞는 패널 하나만 보인다. GAME_OVER·CLEAR 패널은 이후 이슈에서 추가한다.
+        // 상태에 맞는 패널 하나만 보인다.
         private void Refresh(GameState state)
         {
             startPanel.SetVisible(state == GameState.Start);
             shopPanel.SetVisible(state == GameState.Shop);
 
-            if (!hasPause)
-            {
-                // PAUSE 참조가 일부만 빠진 경우 남아 있는 패널이 START·SHOP 버튼을 덮지 않게 숨긴다.
-                if (pausePanel != null)
-                {
-                    pausePanel.SetVisible(false);
-                }
+            // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
+            // 상태는 하나뿐이라 많아야 한 화면만 버튼을 돌려준다.
+            var selected = ShowOptional(pausePanel, hasPause, state == GameState.Pause, resumeButton);
+            selected = ShowOptional(gameOverPanel, hasGameOver, state == GameState.GameOver, gameOverRestartButton) ?? selected;
+            selected = ShowOptional(clearPanel, hasClear, state == GameState.Clear, clearTitleButton) ?? selected;
 
-                return;
+            // 숨긴 패널의 버튼에 선택이 남아 다음 화면의 키보드 조작을 막지 않게 한다.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(selected);
+            }
+        }
+
+        /// <summary>
+        /// 선택 화면 하나를 보이거나 숨기고, 보일 때 선택할 버튼을 돌려준다.
+        /// 참조가 일부만 빠진 화면은 남은 패널이 START·SHOP 버튼을 덮지 않게 항상 숨긴다.
+        /// </summary>
+        private static GameObject ShowOptional(UIPanel panel, bool enabled, bool visible, Button firstButton)
+        {
+            if (panel == null)
+            {
+                return null;
             }
 
-            var paused = state == GameState.Pause;
-            pausePanel.SetVisible(paused);
-
-            // 키보드·게임패드로도 바로 고를 수 있게 RESUME에 선택을 둔다.
-            if (paused && EventSystem.current != null)
-            {
-                EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
-            }
+            var show = enabled && visible;
+            panel.SetVisible(show);
+            return show ? firstButton.gameObject : null;
         }
 
         private void OnStartGameClicked() => gameFlow.StartGame();
@@ -177,6 +231,12 @@ namespace SoulShift.UI
 
         // 런 초기화는 다음 START에서 GameFlow.RunResetRequested로 요청한다(TC-20).
         private void OnPauseTitleClicked() => gameFlow.BackToStart();
+
+        // GAME_OVER → PLAY는 새 런이라 GameFlow가 RunResetRequested를 먼저 보낸다(TC-20).
+        private void OnRestartClicked() => gameFlow.StartGame();
+
+        // CLEAR에는 재시작이 없다(전이표: CLEAR → START만 허용).
+        private void OnResultTitleClicked() => gameFlow.BackToStart();
 
         private void OnQuitClicked()
         {
