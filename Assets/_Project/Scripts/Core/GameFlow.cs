@@ -18,6 +18,13 @@ namespace SoulShift.Core
         /// <summary>(이전 상태, 새 상태). 상태가 실제로 바뀐 뒤에 호출된다.</summary>
         public event Action<GameState, GameState> StateChanged;
 
+        /// <summary>
+        /// 새 런이 시작되기 직전(START → PLAY, GAME_OVER → PLAY)에 호출된다.
+        /// 각 담당은 자기 시스템의 런 상태·오브젝트를 여기서 초기화한다(TEAM_ROLES 재시작 규칙, FR-G07).
+        /// PAUSE → PLAY(계속하기)에서는 호출되지 않는다.
+        /// </summary>
+        public event Action RunResetRequested;
+
         public GameState State { get; private set; }
         public bool IsPlaying => State == GameState.Play;
 
@@ -86,6 +93,18 @@ namespace SoulShift.Core
             }
 
             var previous = State;
+
+            // 상태를 바꾸기 전(시간 정지 중)에 초기화해 새 런의 첫 프레임에 이전 런 값이 보이지 않게 한다.
+            if (IsNewRun(previous, next))
+            {
+                if (logTransitions)
+                {
+                    Debug.Log("[GameFlow] 런 초기화 요청");
+                }
+
+                RunResetRequested?.Invoke();
+            }
+
             State = next;
             ApplyTimeScale();
 
@@ -118,6 +137,12 @@ namespace SoulShift.Core
                 default:
                     return false;
             }
+        }
+
+        /// <summary>PLAY로 들어가는 전이 중 계속하기(PAUSE → PLAY)를 뺀 나머지는 새 런의 시작이다.</summary>
+        public static bool IsNewRun(GameState from, GameState to)
+        {
+            return to == GameState.Play && from != GameState.Pause;
         }
 
         // PLAY 외 상태에서는 이동·공격·스폰·타이머·붕괴가 모두 멈춰야 한다.
