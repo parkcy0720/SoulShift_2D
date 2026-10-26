@@ -120,6 +120,8 @@
 | 2026-10-10 | #6 / feat/6-skill-data-inventory (로컬 변경) | 스킬 기본 구조 EditMode 10개 테스트 사례 | `BLOCKED` | Unity CLI 실행 시 Rosetta 2 미설치로 에디터 시작 실패, 테스트 보고서 미생성. Rosetta 2가 준비된 환경에서 Test Runner 재실행 필요. |
 | 2026-10-10 | #6 / feat/6-skill-data-inventory (로컬 변경) | 스킬 기본 구조 플레이 모드, 실제 육체 전환·재시작 통합 | `NOT_RUN` | 개인 확인용 Scene 및 A/D 연결 후 실행 필요. 기본 저장·조회만 구현했으며 획득·교체·상실·실제 패시브 적용은 후속 범위. |
 | 2026-10-10 | #6 / feat/6-skill-data-inventory (동일 코드의 임시 복사본) | 스킬 기본 구조 Unity EditMode 10개 테스트 사례 재검증 | `PASS` | Rosetta 2 설치 후 Unity 6000.0.82f1에서 실행. 10개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-editmode.xml`. 열린 원본 에디터 보존을 위해 Assets/Packages/ProjectSettings 복사본 사용. 이전 EditMode BLOCKED 해소, 플레이 모드 통합은 여전히 NOT_RUN. |
+| 2026-10-26 | #9 / feat/9-enemy-corpse-base | 적 1종 탐지·추적·공격 요청·피해·사망 1회·Trigger 시체와 10초 유효 시간 | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 전체 EditMode 47개와 적 시체 PlayMode 3개 통과, 실제 `PossessionSystem` 탐색·소비 연동 8개 점검 통과. 실패·스킵 0개, 컴파일 성공, Console 오류·경고 0. 실제 E 키 수동 입력과 플레이어 피해 적용은 후속 통합 범위다. |
+| 2026-10-26 | #38 / feat/38-enemy-melee-damage | 기사 적 공격 요청을 실제 플레이어 육체 HP 피해로 연결 | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 전체 EditMode 48개와 적 시체 PlayMode 3개 통과. 실제 `PlayerStateController` 대상 정상 피해·동일 주기 중복 방지·범위 밖·영혼·일시정지·재구독 6개 통합 점검 통과. 실패·스킵 0개, 컴파일 성공, 최종 Console 오류·경고 0. 애니메이션·이펙트·사운드·넉백은 제외 범위다. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 (동일 코드의 임시 복사본) | Unity 6000.0.82f1 Skills EditMode 기존 10개 + 신규 11개 | `PASS` | 총 21개 통과, 실패·스킵 0개. 신규 획득, 1~4레벨 재획득, 가득 찬 상태의 레벨업/교체 필요 결과, 5레벨 정책 보류, 입력 거부, 변경 알림, 개별 런 상태와 초기화 확인. 보고서: `/private/tmp/soulshift-skills-acquisition-editmode.xml`. 최초 라이선스 연결 지연 해소 후 실행. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 | 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합 | `NOT_RUN` | C 획득 API만 구현. A 빙의 이벤트 및 D UI/정지 연결 후 팀 검증 필요. 교체·취소·상실·효과 적용은 이번 범위 밖. |
 | 2026-10-10 | #11 / feat/11-skill-acquisition-levelup / develop 0d04d73 + 기능 변경 | 최신 develop 통합 Skills EditMode 21개 | `PASS` | Unity 6000.0.82f1 임시 복사본에서 21개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-acquisition-develop-editmode.xml`. 실제 A/D Play 모드 통합은 NOT_RUN. |
@@ -163,7 +165,7 @@
 
 - Unity 6000.0.82f1 실행 중인 Editor에서 재컴파일 완료: 오류 0개.
 - `Docs/Checks/CollapseReviewChecks.cs`: 임시 Preview Scene에서 12개 검사 PASS. 초기값·재활성화 시 20 유지·감소 재개·비활성 중 실제 전환·피해와 붕괴 분리·GameFlow 없는 HP 0 이후 정지·정지 중 이탈 거부·사라진 육체/enum 이벤트·중복 이탈·붕괴 0·직접 교체/런 초기화·실행 순서 속성 및 충돌하는 override 없음·최대값 고정·GameFlow 정지/재개를 검사한다.
-- 재현: Unity에서 프로젝트를 열고 Edit mode에서 `unity command script run Docs/Checks/CollapseReviewChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. GameFlow.Instance가 없는 Edit mode에서 실행한다.
+- 재현: Unity에서 프로젝트를 Edit mode로 열고, 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CollapseReviewChecks.cs`를 실행한다. GameFlow.Instance가 없는 Edit mode에서 실행한다.
 - 검사는 생명주기 메서드와 LateUpdate를 명시적으로 호출하는 Editor 회귀 검사다. 실제 PlayerLoop의 LateUpdate 순서, Play mode 입력·시야 연동, 120초 실시간 진행 및 빌드: `NOT_RUN`.
 - `PlayerTest` Scene을 Editor에서 다시 저장하고 플레이어의 CollapseSystem 연결을 확인했다. 기존에 열려 있던 미저장 ForestMapTest Scene은 그대로 보존했다.
 
@@ -173,7 +175,7 @@
 - Collider 가장자리가 탐색 원과 겹쳐도 `IPossessableCorpse.Position`의 중심 거리가 `possessRange`를 넘으면 제외한다. 경계값은 포함한다.
 - Unity 6000.0.82f1 Editor 재컴파일: `PASS`, 오류 0개. 관련 파일 `git diff --check`: `PASS`.
 - `Docs/Checks/PossessionSearchChecks.cs`: Editor의 임시 additive Scene에서 실제 Physics2D 탐색으로 8개 검사 `PASS`. 빈 탐색, 중심 거리 2.4/범위 2 거부, 정확한 거리 2 허용, 무효 시체 제외와 최근접 선택, 레이어 필터, 64개 Collider에서 원래 32칸 결과에 없던 시체 탐색, 유효 시체 64개 중 최근접 선택, 결과 목록 재사용 후 잔존 항목 제거를 확인했다.
-- 재현: 프로젝트를 Unity Edit mode로 열고 `unity command script run Docs/Checks/PossessionSearchChecks.cs --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
+- 재현: 프로젝트를 Unity Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/PossessionSearchChecks.cs`. 성공 결과는 `Possession search: 8 checks PASS`다. 임시 Scene은 저장하지 않고 닫으며 원래 활성 Scene과 미저장 상태를 보존한다.
 - 이번 회귀 검증은 Editor 물리 쿼리 검사다. 실제 Play mode E 입력, B의 실제 시체, 능력 선택 HUD 및 빌드: `NOT_RUN`.
 
 ### 영혼 전환·스킬 상실 연결 (2026-10-26, 로컬 변경)
@@ -207,3 +209,12 @@
 - 현재 저장소에 실제 SkillDefinition 에셋이 없어 `Skill_TestPlaceholder.asset`를 생성해 후보로 연결했다. ID는 `test.candidate.placeholder`, 이름은 `연결 확인용 (효과 없음)`, 5개 레벨은 설명만 있고 Effects는 모두 비어 있다. 후보 1개는 테스트용 예시이며 MVP 개수·종류·효과·밸런스 결정이 아니다. 다른 육체 ID는 추정 등록하지 않았다.
 - 육체 ID 일치, 스크립트·스킬 GUID 참조 존재, GUID 중복 없음, 5개 레벨·빈 효과, 공백 검사: `PASS`(텍스트 정적 검사). 리뷰 수정에서 에셋·meta GUID를 보존해 ScriptableObjects 폴더로 옮겼다. Unity import 오류 없음은 위 PR #32 재리뷰의 `982078b` 실행 보고 기준이며, 이번 문서 수정에서 독립 재확인하지 않았다. Inspector 표시·PlayMode 실행: `NOT_RUN`.
 - Project 창에서 `BodySkillCandidates_TestKnight`를 선택하면 Bodies[0]의 ID·후보 참조가 채워져 있어야 한다. 후보 스킬을 열면 레벨 1~5와 빈 Effects를 확인할 수 있다. 실제 빙의 이벤트·선택 UI 연결과 Scene/Prefab 배치는 별도 작업이다.
+
+### PR #33 반복 애니메이션 경계 수정 (2026-10-26)
+
+- 생성 키를 5개(첫 Sprite 중복)에서 4개로 변경하고, 반복 구간을 `0 ~ 4 / fps`로 명시했다. 첫 프레임·나머지 프레임 모두 정확히 `1 / fps` 동안 표시한다.
+- 기존 영혼·기사·마법사·암살자·골렘의 Idle/Walk 8방향 클립 80개를 같은 공통 생성 함수로 재생성했다. 기사 Walk_S는 키 0·0.125·0.25·0.375초, 종료 0.5초다. 에셋 GUID는 유지했다.
+- Unity 6000.0.82f1 재컴파일 `PASS`, 오류 0개. 80개 클립의 키 수·프레임 시각·동일한 유지 시간·반복 설정·clip.length 검사 `PASS`.
+- Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
+- 재현: 프로젝트를 Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
+- 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.

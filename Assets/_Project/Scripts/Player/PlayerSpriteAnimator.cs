@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SoulShift.Player
+{
+    /// <summary>빙의 상태, 이동 입력과 마지막 방향을 8방향 대기/이동 애니메이션에 연결한다.</summary>
+    [RequireComponent(typeof(PlayerMovement), typeof(PlayerStateController))]
+    [DisallowMultipleComponent]
+    public sealed class PlayerSpriteAnimator : MonoBehaviour
+    {
+        [Serializable]
+        public sealed class FormVisual
+        {
+            public string bodyId;
+            public RuntimeAnimatorController controller;
+        }
+
+        private static readonly string[] DirectionNames = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
+        [SerializeField] private Animator targetAnimator;
+        [SerializeField] private FormVisual[] forms = Array.Empty<FormVisual>();
+        private readonly Dictionary<string, RuntimeAnimatorController> controllers = new Dictionary<string, RuntimeAnimatorController>();
+        private PlayerMovement movement;
+        private PlayerStateController state;
+        private string selectedForm;
+        private int selectedState;
+        private bool hasState;
+
+        public string SelectedForm => selectedForm;
+        public string SelectedAnimation { get; private set; }
+
+        private void Awake()
+        {
+            movement = GetComponent<PlayerMovement>();
+            state = GetComponent<PlayerStateController>();
+            foreach (var visual in forms)
+                if (visual != null && !string.IsNullOrEmpty(visual.bodyId) && visual.controller != null)
+                    controllers[visual.bodyId] = visual.controller;
+        }
+
+        private bool TryGetController(string form, out RuntimeAnimatorController controller) =>
+            controllers.TryGetValue(form, out controller);
+
+        private void LateUpdate()
+        {
+            if (targetAnimator == null) return;
+            string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
+            if (selectedForm != form || targetAnimator.runtimeAnimatorController == null)
+            {
+                selectedForm = form;
+                if (TryGetController(form, out var controller))
+                {
+                    targetAnimator.runtimeAnimatorController = controller;
+                    hasState = false;
+                }
+                else
+                {
+                    // 매핑이 없으면 이전 외형을 유지하되, 원인을 알 수 있도록 형태가 바뀔 때 한 번만 경고한다.
+                    Debug.LogWarning($"{name}: PlayerSpriteAnimator의 Forms에 '{form}'(BodyDefinition.Id)에 맞는 외형이 없어 이전 외형을 유지합니다.", this);
+                    if (targetAnimator.runtimeAnimatorController == null) return;
+                }
+            }
+
+            bool paused = PlayerPauseRule.IsGamePaused() || state.IsGameOverRequested;
+            targetAnimator.speed = paused ? 0f : 1f;
+            if (paused && hasState) return;
+            bool moving = movement.MoveInput.sqrMagnitude > 0.01f;
+            int direction = DirectionIndex(movement.FacingDirection);
+            string animationName = (moving ? "Walk_" : "Idle_") + DirectionNames[direction];
+            int hash = Animator.StringToHash(animationName);
+            if (hasState && hash == selectedState) return;
+            targetAnimator.Play(hash, 0, 0f);
+            selectedState = hash;
+            SelectedAnimation = animationName;
+            hasState = true;
+        }
+
+        /// <summary>아래부터 시계방향으로 S, SW, W, NW, N, NE, E, SE.</summary>
+        public static int DirectionIndex(Vector2 direction)
+        {
+            if (direction.sqrMagnitude < 0.0001f) return 0;
+            float angle = Mathf.Atan2(-direction.x, -direction.y) * Mathf.Rad2Deg;
+            return (Mathf.RoundToInt(angle / 45f) + 8) % 8;
+        }
+
+        private void OnDisable()
+        {
+            hasState = false;
+            if (targetAnimator != null) targetAnimator.speed = 0f;
+        }
+    }
+}
