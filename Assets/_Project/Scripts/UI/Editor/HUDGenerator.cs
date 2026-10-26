@@ -27,6 +27,7 @@ namespace SoulShift.UI.EditorTools
 
         private const int PassiveSlotCount = 10; // FR-U02
         private const int FontSize = 10;
+        private const float TestCollapseSeconds = 10f;
 
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color BarBackColor = new Color(0.15f, 0.15f, 0.15f, 1f);
@@ -245,6 +246,11 @@ namespace SoulShift.UI.EditorTools
             }
 
             var state = go.AddComponent<PlayerStateController>();
+
+            // 육체 → 영혼 전환을 HUD에서 빨리 보도록 테스트 Scene에서만 붕괴 시간을 줄인다(기본 120초).
+            var collapse = new SerializedObject(go.AddComponent<CollapseSystem>());
+            collapse.FindProperty("durationSeconds").floatValue = TestCollapseSeconds;
+            collapse.ApplyModifiedPropertiesWithoutUndo();
 
             var keys = go.AddComponent<PlayerTestBodyKeys>();
             SetSerialized(keys, "player", state);
