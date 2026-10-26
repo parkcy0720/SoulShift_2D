@@ -69,36 +69,21 @@ namespace SoulShift.UI.EditorTools
                 return;
             }
 
-            // 아무 Canvas가 아니라 START 패널이 있는 Canvas에 붙인다(HUD Canvas에 붙지 않게).
             var so = new SerializedObject(controller);
-            var startPanel = so.FindProperty("startPanel").objectReferenceValue as UIPanel;
-            var canvas = startPanel != null ? startPanel.GetComponentInParent<Canvas>()?.rootCanvas : null;
+            var canvas = FindScreenCanvas(so);
             if (canvas == null)
             {
                 Debug.LogError("[PausePanel] GameScreenController의 startPanel이 들어 있는 Canvas를 찾지 못했습니다.");
                 return;
             }
 
-            // 이전에 만든 패널은 연결된 참조와 이름 두 경로로 찾아 지워 중복을 막는다.
-            if (so.FindProperty("pausePanel").objectReferenceValue is UIPanel oldLinked)
-            {
-                Object.DestroyImmediate(oldLinked.gameObject);
-            }
-
-            var oldNamed = canvas.transform.Find(PanelName);
-            if (oldNamed != null)
-            {
-                Object.DestroyImmediate(oldNamed.gameObject);
-            }
+            RemoveOldPanel(so, "pausePanel", canvas.transform, PanelName);
 
             font = LoadDefaultFont();
             var panel = BuildPanel(canvas.transform, out var resume, out var settings, out var title);
 
             // 같은 Canvas 안에서도 다른 패널 위에 그려지게 마지막 자식으로 둔다.
             panel.transform.SetAsLastSibling();
-
-            // 숨긴 상태로 저장해, 컨트롤러가 없거나 연결이 빠진 Scene에서 화면을 덮지 않게 한다.
-            panel.GetComponent<UIPanel>().SetVisible(false);
 
             EnsureFolder(Path.GetDirectoryName(PrefabPath));
             PrefabUtility.SaveAsPrefabAssetAndConnect(panel, PrefabPath, InteractionMode.AutomatedAction);
@@ -120,27 +105,10 @@ namespace SoulShift.UI.EditorTools
         /// <summary>화면 전체를 덮는 반투명 배경 + 제목 + 버튼 3개(계속·설정·타이틀).</summary>
         private static GameObject BuildPanel(Transform canvas, out Button resume, out Button settings, out Button title)
         {
-            var root = CreateRect(PanelName, canvas);
-            Stretch(root);
-
-            // HUD가 다른 Canvas에 있어도 PAUSE가 위에 오도록 정렬 순서를 따로 둔다.
-            // 정렬을 덮어쓴 Canvas는 자기 GraphicRaycaster가 있어야 버튼 클릭을 받는다.
-            var sorting = root.gameObject.AddComponent<Canvas>();
-            sorting.overrideSorting = true;
-            sorting.sortingOrder = PauseSortingOrder;
-            root.gameObject.AddComponent<GraphicRaycaster>();
-
-            // 배경이 클릭을 막아 PAUSE 중 뒤쪽 UI가 눌리지 않게 한다.
-            var background = root.gameObject.AddComponent<Image>();
-            background.color = DimColor;
-            root.gameObject.AddComponent<CanvasGroup>();
-            root.gameObject.AddComponent<UIPanel>();
+            var root = CreateScreenPanel(PanelName, canvas, DimColor, PauseSortingOrder);
 
             var heading = CreateText("Title", root, "PAUSED", font, FontSize * 2, TextAnchor.MiddleCenter, Color.white);
-            heading.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            heading.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            heading.rectTransform.anchoredPosition = new Vector2(0f, 80f);
-            heading.rectTransform.sizeDelta = new Vector2(300f, 40f);
+            Place(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(300f, 40f));
 
             // 버튼 글자는 START·SHOP 화면과 같이 임시 영문. 한글 폰트·디자인은 별도 이슈에서 적용한다.
             // 설정 버튼 사용 여부는 GameScreenController가 정한다(TBD-12).
@@ -151,22 +119,7 @@ namespace SoulShift.UI.EditorTools
             return root.gameObject;
         }
 
-        private static Button CreateButton(string name, Transform parent, string label, float y)
-        {
-            var rect = CreateRect(name, parent);
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = ButtonSize;
-
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = ButtonColor;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-
-            var text = CreateText("Label", rect, label, font, FontSize, TextAnchor.MiddleCenter, Color.white);
-            Stretch(text.rectTransform);
-            return button;
-        }
+        private static Button CreateButton(string name, Transform parent, string label, float y) =>
+            CreateCenterButton(name, parent, label, font, FontSize, ButtonSize, ButtonColor, y);
     }
 }
