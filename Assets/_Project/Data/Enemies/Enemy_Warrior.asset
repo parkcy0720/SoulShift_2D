@@ -18,6 +18,7 @@ MonoBehaviour:
   moveSpeed: 2
   detectionRange: 6
   attackRange: 1.25
+  attackDamage: 10
   attackInterval: 1
   leavesPossessableCorpse: 1
   corpseLifetime: 10

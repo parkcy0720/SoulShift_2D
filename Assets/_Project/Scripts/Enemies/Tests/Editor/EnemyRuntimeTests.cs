@@ -19,6 +19,7 @@ namespace SoulShift.Enemies.Tests
             Assert.That(definition.IsValid, Is.True);
             Assert.That(definition.Id, Is.EqualTo("enemy.test"));
             Assert.That(definition.CorpseLifetime, Is.EqualTo(10f));
+            Assert.That(definition.AttackDamage, Is.EqualTo(10f));
 
             Object.DestroyImmediate(definition);
         }
@@ -96,6 +97,33 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
+        public void Brain_AttackCooldown_PreventsDuplicateRequestInSameInterval()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = new GameObject("Enemy");
+            var targetObject = new GameObject("Target");
+            enemyObject.SetActive(false);
+            enemyObject.AddComponent<Rigidbody2D>();
+            var health = enemyObject.AddComponent<EnemyHealth>();
+            var brain = enemyObject.AddComponent<EnemyBrain2D>();
+            health.Initialize(definition);
+            brain.Configure(definition, targetObject.transform);
+            enemyObject.SetActive(true);
+            targetObject.transform.position = new Vector3(0.5f, 0f, 0f);
+
+            var attackCount = 0;
+            brain.AttackRequested += _ => attackCount++;
+            InvokeFixedUpdate(brain);
+            InvokeFixedUpdate(brain);
+
+            Assert.That(attackCount, Is.EqualTo(1));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
         public void Lifecycle_LethalDamage_ConvertsEnemyToTriggerCorpse()
         {
             var definition = CreateDefinition();
@@ -129,6 +157,7 @@ namespace SoulShift.Enemies.Tests
             Assert.That(definition.IsValid, Is.True);
             Assert.That(definition.Id, Is.EqualTo("enemy.warrior"));
             Assert.That(definition.CorpseLifetime, Is.EqualTo(10f));
+            Assert.That(definition.AttackDamage, Is.EqualTo(10f));
             Assert.That(prefab, Is.Not.Null);
             Assert.That(scene, Is.Not.Null);
 
@@ -144,6 +173,7 @@ namespace SoulShift.Enemies.Tests
             Assert.That(adapter, Is.Not.Null);
             var adapterData = new SerializedObject(adapter);
             Assert.That(adapterData.FindProperty("body").objectReferenceValue, Is.Not.Null);
+            Assert.That(prefab.GetComponent("EnemyMeleeDamageAdapter"), Is.Not.Null);
         }
 
         private static GameObject CreateActor(
@@ -181,6 +211,7 @@ namespace SoulShift.Enemies.Tests
             serialized.FindProperty("moveSpeed").floatValue = 2f;
             serialized.FindProperty("detectionRange").floatValue = 6f;
             serialized.FindProperty("attackRange").floatValue = 1f;
+            serialized.FindProperty("attackDamage").floatValue = 10f;
             serialized.FindProperty("attackInterval").floatValue = 1f;
             serialized.FindProperty("leavesPossessableCorpse").boolValue = true;
             serialized.FindProperty("corpseLifetime").floatValue = corpseLifetime;

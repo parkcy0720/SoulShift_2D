@@ -13,6 +13,8 @@ namespace SoulShift.Enemies
         [SerializeField, Min(0f)] private float moveSpeed = 2f;
         [SerializeField, Min(0f)] private float detectionRange = 6f;
         [SerializeField, Min(0f)] private float attackRange = 1.25f;
+        [SerializeField, Min(0f), Tooltip("한 번의 기본 공격으로 적용할 피해량.")]
+        private float attackDamage = 10f;
         [SerializeField, Min(0.01f), Tooltip("공격 요청 사이의 시간(초). 실제 피해 적용은 공격 시스템 담당.")]
         private float attackInterval = 1f;
         [SerializeField] private bool leavesPossessableCorpse = true;
@@ -24,6 +26,7 @@ namespace SoulShift.Enemies
         public float MoveSpeed => moveSpeed;
         public float DetectionRange => detectionRange;
         public float AttackRange => attackRange;
+        public float AttackDamage => attackDamage;
         public float AttackInterval => attackInterval;
         public bool LeavesPossessableCorpse => leavesPossessableCorpse;
         public float CorpseLifetime => corpseLifetime;
@@ -33,6 +36,7 @@ namespace SoulShift.Enemies
                                && moveSpeed >= 0f
                                && detectionRange >= attackRange
                                && attackRange >= 0f
+                               && attackDamage >= 0f
                                && attackInterval > 0f
                                && corpseLifetime > 0f;
 
@@ -42,6 +46,7 @@ namespace SoulShift.Enemies
             moveSpeed = Mathf.Max(0f, moveSpeed);
             attackRange = Mathf.Max(0f, attackRange);
             detectionRange = Mathf.Max(attackRange, detectionRange);
+            attackDamage = Mathf.Max(0f, attackDamage);
             attackInterval = Mathf.Max(0.01f, attackInterval);
             corpseLifetime = Mathf.Max(0.1f, corpseLifetime);
         }
