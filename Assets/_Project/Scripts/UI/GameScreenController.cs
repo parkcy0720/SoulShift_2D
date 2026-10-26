@@ -151,6 +151,12 @@ namespace SoulShift.UI
 
             if (!hasPause)
             {
+                // PAUSE 참조가 일부만 빠진 경우 남아 있는 패널이 START·SHOP 버튼을 덮지 않게 숨긴다.
+                if (pausePanel != null)
+                {
+                    pausePanel.SetVisible(false);
+                }
+
                 return;
             }
 
