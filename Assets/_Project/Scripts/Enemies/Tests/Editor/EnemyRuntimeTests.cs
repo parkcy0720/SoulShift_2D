@@ -1,0 +1,191 @@
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Combat;
+using UnityEditor;
+using UnityEngine;
+
+namespace SoulShift.Enemies.Tests
+{
+    public sealed class EnemyRuntimeTests
+    {
+        [SetUp]
+        public void SetUp() => Time.timeScale = 1f;
+
+        [Test]
+        public void Definition_WithExpectedValues_IsValid()
+        {
+            var definition = CreateDefinition();
+
+            Assert.That(definition.IsValid, Is.True);
+            Assert.That(definition.Id, Is.EqualTo("enemy.test"));
+            Assert.That(definition.CorpseLifetime, Is.EqualTo(10f));
+
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Health_LethalDamage_RaisesDeathOnce()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = new GameObject("Enemy");
+            var health = enemyObject.AddComponent<EnemyHealth>();
+            health.Initialize(definition);
+            var deathCount = 0;
+            health.Died += _ => deathCount++;
+
+            Assert.That(health.TryTakeDamage(new DamageInfo(40f)), Is.True);
+            Assert.That(health.CurrentHealth, Is.EqualTo(60f));
+            Assert.That(health.TryTakeDamage(new DamageInfo(60f)), Is.True);
+            Assert.That(health.IsAlive, Is.False);
+            Assert.That(deathCount, Is.EqualTo(1));
+            Assert.That(health.TryTakeDamage(new DamageInfo(1f)), Is.False);
+            Assert.That(deathCount, Is.EqualTo(1));
+
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void Health_InvalidDamage_IsIgnored(float amount)
+        {
+            var definition = CreateDefinition();
+            var enemyObject = new GameObject("Enemy");
+            var health = enemyObject.AddComponent<EnemyHealth>();
+            health.Initialize(definition);
+
+            Assert.That(health.TryTakeDamage(new DamageInfo(amount)), Is.False);
+            Assert.That(health.CurrentHealth, Is.EqualTo(100f));
+
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Brain_TargetInDetectionRange_ChasesThenRequestsAttack()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = new GameObject("Enemy");
+            var targetObject = new GameObject("Target");
+            enemyObject.SetActive(false);
+            var body = enemyObject.AddComponent<Rigidbody2D>();
+            var health = enemyObject.AddComponent<EnemyHealth>();
+            var brain = enemyObject.AddComponent<EnemyBrain2D>();
+            health.Initialize(definition);
+            brain.Configure(definition, targetObject.transform);
+            enemyObject.SetActive(true);
+
+            targetObject.transform.position = new Vector3(3f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+            Assert.That(body.linearVelocity.x, Is.EqualTo(2f).Within(0.001f));
+
+            var attackCount = 0;
+            brain.AttackRequested += _ => attackCount++;
+            targetObject.transform.position = new Vector3(0.5f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Attacking));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+            Assert.That(attackCount, Is.EqualTo(1));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Lifecycle_LethalDamage_ConvertsEnemyToTriggerCorpse()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateActor(definition, out var lifecycle, out var collider);
+
+            Assert.That(lifecycle.ApplyDamage(100f), Is.True);
+
+            Assert.That(lifecycle.Health.IsAlive, Is.False);
+            Assert.That(lifecycle.Brain.State, Is.EqualTo(EnemyAiState.Dead));
+            Assert.That(lifecycle.Brain.enabled, Is.False);
+            Assert.That(lifecycle.Corpse.IsAvailable, Is.True);
+            Assert.That(lifecycle.Corpse.RemainingLifetime, Is.EqualTo(10f));
+            Assert.That(collider.isTrigger, Is.True);
+            Assert.That(enemyObject.GetComponent<Rigidbody2D>().bodyType, Is.EqualTo(RigidbodyType2D.Kinematic));
+
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void AuthoredAssets_HaveExpectedReferences()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+                "Assets/_Project/Data/Enemies/Enemy_Warrior.asset");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(
+                "Assets/Scenes/Test/EnemyCorpseTest.unity");
+
+            Assert.That(definition, Is.Not.Null);
+            Assert.That(definition.IsValid, Is.True);
+            Assert.That(definition.Id, Is.EqualTo("enemy.warrior"));
+            Assert.That(definition.CorpseLifetime, Is.EqualTo(10f));
+            Assert.That(prefab, Is.Not.Null);
+            Assert.That(scene, Is.Not.Null);
+
+            var lifecycle = prefab.GetComponent<EnemyLifecycle2D>();
+            Assert.That(lifecycle, Is.Not.Null);
+            Assert.That(lifecycle.Definition, Is.SameAs(definition));
+            Assert.That(prefab.GetComponent<EnemyHealth>(), Is.Not.Null);
+            Assert.That(prefab.GetComponent<EnemyBrain2D>(), Is.Not.Null);
+            Assert.That(prefab.GetComponent<EnemyCorpse>(), Is.Not.Null);
+            Assert.That(prefab.GetComponent<Collider2D>().isTrigger, Is.False);
+
+            var adapter = prefab.GetComponent("EnemyPossessableCorpseAdapter");
+            Assert.That(adapter, Is.Not.Null);
+            var adapterData = new SerializedObject(adapter);
+            Assert.That(adapterData.FindProperty("body").objectReferenceValue, Is.Not.Null);
+        }
+
+        private static GameObject CreateActor(
+            EnemyDefinition definition,
+            out EnemyLifecycle2D lifecycle,
+            out BoxCollider2D collider)
+        {
+            var enemyObject = new GameObject("Enemy");
+            enemyObject.SetActive(false);
+            enemyObject.AddComponent<Rigidbody2D>();
+            collider = enemyObject.AddComponent<BoxCollider2D>();
+            enemyObject.AddComponent<EnemyHealth>();
+            enemyObject.AddComponent<EnemyBrain2D>();
+            enemyObject.AddComponent<EnemyCorpse>();
+            lifecycle = enemyObject.AddComponent<EnemyLifecycle2D>();
+            lifecycle.Configure(definition);
+            enemyObject.SetActive(true);
+            return enemyObject;
+        }
+
+        private static void InvokeFixedUpdate(EnemyBrain2D brain)
+        {
+            typeof(EnemyBrain2D)
+                .GetMethod("FixedUpdate", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.Invoke(brain, null);
+        }
+
+        private static EnemyDefinition CreateDefinition(float corpseLifetime = 10f)
+        {
+            var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+            var serialized = new SerializedObject(definition);
+            serialized.FindProperty("id").stringValue = "enemy.test";
+            serialized.FindProperty("displayName").stringValue = "Test Enemy";
+            serialized.FindProperty("maxHealth").floatValue = 100f;
+            serialized.FindProperty("moveSpeed").floatValue = 2f;
+            serialized.FindProperty("detectionRange").floatValue = 6f;
+            serialized.FindProperty("attackRange").floatValue = 1f;
+            serialized.FindProperty("attackInterval").floatValue = 1f;
+            serialized.FindProperty("leavesPossessableCorpse").boolValue = true;
+            serialized.FindProperty("corpseLifetime").floatValue = corpseLifetime;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return definition;
+        }
+    }
+}
