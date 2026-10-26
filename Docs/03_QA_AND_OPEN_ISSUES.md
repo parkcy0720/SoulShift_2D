@@ -177,3 +177,12 @@
 - 재현: 활성 GameFlow가 없는 Edit mode에서 `Tools → Soul Shift → Check Player Skill Loss Binding`. 임시 Preview Scene과 실제 A/C API를 사용하며 생명주기 메서드는 명시적으로 호출한다. 정상 결과는 `9 checks PASS`이며, 이번에는 실행 통과를 확인하지 못했다.
 - 검사 항목: 초기 영혼·직접 육체 교체 유지, A 초기화에서 무상실, 정지 중 이탈 거부, 자발 이탈 슬롯째 1개 상실·중복 이탈 거부, 비활성 중 붕괴·재활성화 중복 구독 방지, 빈 인벤토리 생략, HP 0 유지, D의 명시적 슬롯 초기화 후 새 런, 연결 파괴 후 구독 해제.
 - 실제 Scene 배치·PlayMode 입력/붕괴 타이머/HUD/재시작 통합·빌드: `NOT_RUN`. 개인 확인용 Scene의 기존 PlayerStateController 오브젝트에 연결 컴포넌트를 추가한 뒤 검증한다. 같은 오브젝트의 SkillInventory를 사용하며, 메인 Scene 배치는 D와 협의한다. 기존 수동 상실 호출과 중복 연결하지 않는다.
+
+### PR #33 반복 애니메이션 경계 수정 (2026-10-26)
+
+- 생성 키를 5개(첫 Sprite 중복)에서 4개로 변경하고, 반복 구간을 `0 ~ 4 / fps`로 명시했다. 첫 프레임·나머지 프레임 모두 정확히 `1 / fps` 동안 표시한다.
+- 기존 영혼·기사·마법사·암살자·골렘의 Idle/Walk 8방향 클립 80개를 같은 공통 생성 함수로 재생성했다. 기사 Walk_S는 키 0·0.125·0.25·0.375초, 종료 0.5초다. 에셋 GUID는 유지했다.
+- Unity 6000.0.82f1 재컴파일 `PASS`, 오류 0개. 80개 클립의 키 수·프레임 시각·동일한 유지 시간·반복 설정·clip.length 검사 `PASS`.
+- Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
+- 재현: 프로젝트를 Edit mode로 열고 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify --project-path C:/Unity/SoulShift_2D --caller plugin --skill unity-cli --format json`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
+- 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.

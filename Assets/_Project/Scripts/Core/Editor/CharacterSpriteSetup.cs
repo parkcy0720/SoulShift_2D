@@ -45,17 +45,9 @@ namespace SoulShift.EditorTools
                         string clipPath = folder + "/" + stateName + ".anim";
                         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
                         if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, clipPath); }
-                        clip.frameRate = fps;
-                        var keys = new ObjectReferenceKeyframe[5];
-                        for (int frame = 0; frame < 5; frame++)
-                            keys[frame] = new ObjectReferenceKeyframe { time = frame / fps,
-                                value = sprites[form + "_" + motion + "_8dir_" + (row * 4 + frame % 4)] };
-                        AnimationUtility.SetObjectReferenceCurve(clip,
-                            new EditorCurveBinding { path = "", type = typeof(SpriteRenderer), propertyName = "m_Sprite" }, keys);
-                        var settings = AnimationUtility.GetAnimationClipSettings(clip);
-                        settings.loopTime = true;
-                        AnimationUtility.SetAnimationClipSettings(clip, settings);
-                        EditorUtility.SetDirty(clip);
+                        var frames = Enumerable.Range(0, 4)
+                            .Select(frame => sprites[form + "_" + motion + "_8dir_" + (row * 4 + frame)]).ToArray();
+                        ConfigureLoopClip(clip, frames, fps);
                         var state = machine.states.Select(s => s.state).FirstOrDefault(s => s.name == stateName);
                         if (state == null) state = machine.AddState(stateName);
                         state.motion = clip;
@@ -108,6 +100,28 @@ namespace SoulShift.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"Character sprites applied: 10 sheets, 80 clips, 5 controllers, 5 visual prefabs, {players} player(s). Save the scene after reviewing.");
+        }
+
+        // 각 Sprite를 정확히 한 프레임씩 유지한다. 첫 Sprite를 종료 키로 중복 추가하지 않는다.
+        internal static void ConfigureLoopClip(AnimationClip clip, Sprite[] frames, float fps)
+        {
+            if (frames == null || frames.Length != 4 || frames.Any(frame => frame == null))
+                throw new ArgumentException("A character loop requires four valid sprites.", nameof(frames));
+            if (fps <= 0f || float.IsNaN(fps) || float.IsInfinity(fps))
+                throw new ArgumentOutOfRangeException(nameof(fps));
+
+            clip.frameRate = fps;
+            var keys = new ObjectReferenceKeyframe[frames.Length];
+            for (int frame = 0; frame < frames.Length; frame++)
+                keys[frame] = new ObjectReferenceKeyframe { time = frame / fps, value = frames[frame] };
+            AnimationUtility.SetObjectReferenceCurve(clip,
+                new EditorCurveBinding { path = "", type = typeof(SpriteRenderer), propertyName = "m_Sprite" }, keys);
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.startTime = 0f;
+            settings.stopTime = frames.Length / fps;
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
         }
 
         private static string SheetPath(string form, string motion) => ArtRoot + "/" + form + "_" + motion + "_8dir.png";
