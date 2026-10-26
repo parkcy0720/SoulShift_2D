@@ -28,6 +28,7 @@ namespace SoulShift.UI.EditorTools
         private const int PassiveSlotCount = 10; // FR-U02
         private const int FontSize = 10;
         private const float TestCollapseSeconds = 10f;
+        private const float TestRunClockScale = 60f;
 
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color BarBackColor = new Color(0.15f, 0.15f, 0.15f, 1f);
@@ -65,6 +66,7 @@ namespace SoulShift.UI.EditorTools
             var controller = hud.GetComponent<HUDController>();
             SetSerialized(controller, "gameFlow", gameFlow);
             SetSerialized(controller, "player", player);
+            SetSerialized(controller, "runClock", gameFlow.GetComponent<RunClock>());
 
             EnsureFolder(Path.GetDirectoryName(TestScenePath));
             EditorSceneManager.SaveScene(scene, TestScenePath);
@@ -85,7 +87,7 @@ namespace SoulShift.UI.EditorTools
             var controller = root.gameObject.AddComponent<HUDController>();
 
             BuildPlayerStatus(root, controller);
-            BuildRunTime(root);
+            BuildRunTime(root, controller);
             BuildKillCoin(root);
             BuildBottomCenter(root);
 
@@ -136,17 +138,20 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "soulTimeText", soulTime.GetComponent<Text>());
         }
 
-        /// <summary>상단 중앙: 진행 시간·다음 보스. RunClock 연결 전까지 자리만 둔다.</summary>
-        private static void BuildRunTime(RectTransform root)
+        /// <summary>상단 중앙: 진행 시간·다음 보스. RunClock은 Scene 오브젝트라 배치한 Scene에서 연결한다.</summary>
+        private static void BuildRunTime(RectTransform root, HUDController controller)
         {
             var area = CreateImage("RunTime", root, PanelColor);
             Place(area, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(110f, 32f));
 
-            var time = CreateText("PlayTime", area, "--:--", TextAnchor.UpperCenter, PlaceholderColor);
+            var time = CreateText("PlayTime", area, "--:--", TextAnchor.UpperCenter, Color.white);
             Place(time, new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(106f, 14f));
 
-            var boss = CreateText("NextBoss", area, "다음 보스 --:--", TextAnchor.UpperCenter, PlaceholderColor);
+            var boss = CreateText("NextBoss", area, "다음 보스 --:--", TextAnchor.UpperCenter, Color.white);
             Place(boss, new Vector2(0.5f, 1f), new Vector2(0f, -17f), new Vector2(106f, 14f));
+
+            SetSerialized(controller, "playTimeText", time.GetComponent<Text>());
+            SetSerialized(controller, "nextBossText", boss.GetComponent<Text>());
         }
 
         /// <summary>우상단: 처치 수·코인. 데이터 연결 전까지 자리만 둔다.</summary>
@@ -219,6 +224,12 @@ namespace SoulShift.UI.EditorTools
             so.FindProperty("area").rectValue = new Rect(10, 80, 240, 400);
             so.FindProperty("alignRight").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 5·10·15분 보스 시각을 15초 안에 확인하도록 테스트 Scene에서만 시간을 빠르게 돌린다.
+            var clock = new SerializedObject(go.AddComponent<RunClock>());
+            clock.FindProperty("gameFlow").objectReferenceValue = flow;
+            clock.FindProperty("debugTimeScale").floatValue = TestRunClockScale;
+            clock.ApplyModifiedPropertiesWithoutUndo();
             return flow;
         }
 
