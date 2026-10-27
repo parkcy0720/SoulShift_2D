@@ -30,9 +30,10 @@
 C 소유 `PlayerSkillSelectionBinding`을 기존 플레이어와 동일한 GameObject에 추가하고 **Catalog**에
 `Assets/_Project/ScriptableObjects/Skills/Samples/BodySkillCandidates_TestKnight.asset`을 연결한다.
 `PossessionSystem`과 `SkillInventory`가 필요하며, 획득·상실·HUD는 모두 같은 인벤토리를 사용한다.
-샘플은 `test_knight`만 등록되어 있고 실제 패시브 효과는 없다. 다른 육체는 실제 ID와 합의한 후보로 카탈로그를 설정해야 한다.
+샘플은 `test_knight`만 등록되어 있고 실제 패시브 효과는 없다. 다른 육체는 `BodyNotConfigured` → `LookupFailed`가 된다. 메인 Scene 통합(#66) 전에 B(최호석)가 전달하는 실제 `BodyDefinition.Id`와 합의한 후보로 카탈로그를 설정해야 한다. 실제 ID·후보를 받기 전에는 샘플에 임의로 추가하지 않는다.
 
 - A(박채연): 기존 `PossessionSystem.Possessed`의 새 육체 ID를 사용한다. 영혼→육체·육체→육체 모두 새 선택 세션을 연다. A 코드 수정 없음.
+- 이벤트 순서 전제: `PossessionSystem.PossessCorpse`가 `player.EnterBody`를 먼저 호출하여 `FormChanged`로 이전 세션을 무효화한 뒤 `Possessed`를 발행해 새 세션을 연다. A가 이 순서를 바꾸면 새 세션이 즉시 무효화될 수 있으므로 연결을 재검증해야 한다.
 - C: `Awake`에서 1회 구독, `OnDestroy`에서 해제·세션 Dispose. 최초 Awake 이후 비활성 중에도 확정 이벤트를 받는다. 아직 Awake가 실행되지 않은 비활성 GameObject는 연결되지 않는다.
 - C: `FormChanged`·`BodyDied`로 남아 있는 선택을 무효화한다. 스킬이 0개라 상실 알림이 없어도 이전 선택을 실행할 수 없다. 직접 육체 전환 후에는 뒤이어 오는 Possessed가 새 제안을 연다.
 - D(박서현): `Start` 이후 `binding.Session.Changed`를 구독하고 현재 상태도 읽는다. 후보·교체 UI, `PauseReason.Selection` 추가/해제는 D가 소유한다. C 연결만 추가하면 화면이나 정지가 생기지는 않는다.
