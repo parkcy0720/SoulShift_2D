@@ -33,6 +33,7 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
+        private float invincibleRemaining;
         private bool gameOverRequested;
 
         // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
@@ -43,8 +44,8 @@ namespace SoulShift.Player
         /// <summary>게임 오버 확정 또는 전달 보류 상태. 재시작 시 해제된다.</summary>
         public bool IsGameOverRequested => gameOverRequested;
 
-        /// <summary>영혼은 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
-        public bool IsInvincible => Form == PlayerForm.Soul;
+        /// <summary>영혼과 빙의 연출 중에는 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
+        public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f;
 
         /// <summary>영혼 상태의 남은 시간(초). 육체 상태에서는 의미 없다.</summary>
         public float SoulTimeRemaining => soulTimeRemaining;
@@ -90,6 +91,9 @@ namespace SoulShift.Player
         {
             RetryPendingGameOver();
 
+            // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 무적 시간도 줄지 않는다.
+            if (invincibleRemaining > 0f) invincibleRemaining = Mathf.Max(0f, invincibleRemaining - Time.deltaTime);
+
             if (Form != PlayerForm.Soul || soulTimeExpired) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
@@ -127,6 +131,7 @@ namespace SoulShift.Player
             if (gameOverRequested) return false;
 
             CurrentBody = body;
+            invincibleRemaining = 0f; // 직접 전환에서 이전 몸의 무적이 새 몸에 남지 않게 한다.
             CurrentHp = body.MaxHp;
             Form = PlayerForm.Body;
             movement.SetMoveSpeed(body.MoveSpeed);
@@ -142,7 +147,7 @@ namespace SoulShift.Player
         /// </summary>
         public bool TakeDamage(float amount)
         {
-            if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested) return false;
+            if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested || invincibleRemaining > 0f) return false;
 
             // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
             if (PlayerPauseRule.IsGamePaused()) return false;
@@ -175,9 +180,23 @@ namespace SoulShift.Player
             return true;
         }
 
+        /// <summary>
+        /// 육체 상태에서 이 시간(초) 동안 피해를 받지 않는다. 빙의 연출이 호출한다. 이미 더 긴 무적이 남아 있으면 유지한다.
+        /// 영혼 전환·재시작이면 해제된다. 육체가 아니면 무시한다.
+        /// </summary>
+        public void GrantInvincibility(float seconds)
+        {
+            if (Form != PlayerForm.Body) return;
+            invincibleRemaining = Mathf.Max(invincibleRemaining, seconds);
+        }
+
+        /// <summary>연출이 중간에 끊길 때 남은 무적을 즉시 해제한다.</summary>
+        public void ClearInvincibility() => invincibleRemaining = 0f;
+
         private void EnterSoul()
         {
             CurrentBody = null;
+            invincibleRemaining = 0f;
             CurrentHp = 0f;
             Form = PlayerForm.Soul;
             soulTimeRemaining = soulTimeLimit;

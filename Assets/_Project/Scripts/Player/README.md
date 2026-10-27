@@ -11,6 +11,7 @@
 | `CollapseSystem` | 붕괴 100→0 (기본 120초), 0이 되면 영혼 전환 요청 |
 | `PossessionSystem` | E(`Player/Interact`)로 가장 가까운 유효 시체에 빙의 |
 | `PlayerSpriteAnimator` | 이동·빙의 상태에 맞춰 8방향 대기/이동 애니메이션 |
+| `PossessionEffect` | 빙의 성공 시 8방향 일어서기 연출과 청록 이펙트를 재생하고, 연출 시간(프레임 수 ÷ fps, 기본 0.75초) 동안 무적. 아트가 등록된 육체(현재 기사)만 재생하며, 나머지는 Inspector의 Visuals에 추가 |
 | `Rigidbody2D`, `BoxCollider2D(0.85)` | 맵 경계·장애물과 충돌. 임시값이라 Inspector에서 조정 가능 |
 
 테스트 전용 컴포넌트(`PlayerTestBodyKeys`, `PlayerSoulTimerDebugLabel`, `PlayerTestPauseToggle`)는 Prefab에 없다. 필요하면 Scene의 인스턴스에만 추가한다. 예: `PlayerTest` Scene.
