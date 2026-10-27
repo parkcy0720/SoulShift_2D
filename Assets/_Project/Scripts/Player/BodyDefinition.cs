@@ -7,7 +7,10 @@ namespace SoulShift.Player
         None,
         MeleeCone,
         CircleArea,
-        Stab
+        Stab,
+
+        // 에셋에는 정수로 저장되므로 값을 명시해 고정한다. (CircleArea = 2 골렘, Stab = 3 암살자)
+        RandomProjectile = 4
     }
 
     /// <summary>

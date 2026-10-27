@@ -26,7 +26,7 @@ namespace SoulShift.Integration
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerStateController))]
-    public sealed class PlayerAutoAttackController : MonoBehaviour
+    public sealed partial class PlayerAutoAttackController : MonoBehaviour
     {
         [SerializeField] private PlayerStateController player;
         [SerializeField] private LayerMask targetLayers = ~0;
@@ -90,6 +90,8 @@ namespace SoulShift.Integration
                     return TryCircleArea(body);
                 case BodyBasicAttackKind.Stab:
                     return TryStab(body);
+                case BodyBasicAttackKind.RandomProjectile:
+                    return TryRandomProjectile(body);
                 default:
                     return false;
             }

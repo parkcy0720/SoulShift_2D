@@ -1,0 +1,634 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using SoulShift.Combat;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Integration;
+using SoulShift.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class PlayerMageProjectileChecks
+{
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    private const float Step = 0.02f;
+    private static readonly Vector2 Origin = new Vector2(15000f, 15000f);
+    private static int passed;
+
+    public static string Main()
+    {
+        Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit mode required.");
+        Check(Time.timeScale > 0f, "A paused Editor cannot run projectile checks.");
+        Check(GameFlow.Instance == null, "Run in Edit mode without a GameFlow instance.");
+
+        passed = 0;
+        var original = SceneManager.GetActiveScene();
+        bool originalDirty = original.isDirty;
+        CheckAuthoredAssets();
+        var temporary = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+        var body = CreateBodyDefinition();
+        var enemyDefinition = CreateEnemyDefinition();
+
+        try
+        {
+            CheckFireAndHitOnce(body, enemyDefinition);
+            CheckRandomPickerChoosesTarget(body, enemyDefinition);
+            CheckOutOfRangeDoesNotFire(body, enemyDefinition);
+            CheckBoundaryRemovesProjectile(body);
+            CheckLifetimeRemovesProjectile(body);
+            CheckNoHitBeyondRemainingLifetime(body, enemyDefinition);
+            CheckNoHitBeyondBoundary(body, enemyDefinition);
+            CheckHitInsideEffectiveSegmentOnce(body, enemyDefinition);
+            CheckObstacleDoesNotBlock(body, enemyDefinition);
+            CheckPauseStopsProjectile(body, enemyDefinition);
+            CheckRunResetClearsProjectiles(body);
+            CheckPoolDoesNotGrow(body, enemyDefinition);
+            CheckBlockedStates(body, enemyDefinition);
+            return $"Player mage projectile: {passed} checks PASS";
+        }
+        finally
+        {
+            Time.timeScale = 1f;
+            UnityEngine.Object.DestroyImmediate(body);
+            UnityEngine.Object.DestroyImmediate(enemyDefinition);
+            SceneManager.SetActiveScene(original);
+            EditorSceneManager.CloseScene(temporary, true);
+            Physics2D.SyncTransforms();
+            Check(original.isDirty == originalDirty, "User Scene dirty state changed.");
+        }
+    }
+
+    private static void CheckAuthoredAssets()
+    {
+        var body = AssetDatabase.LoadAssetAtPath<BodyDefinition>(
+            "Assets/_Project/Data/Enemies/Body_Mage.asset");
+        Check(body != null
+              && body.Id == "mage"
+              && body.BasicAttackKind == BodyBasicAttackKind.RandomProjectile
+              && body.AttackDamage == 7f
+              && body.AttackSpeed == 13f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 13f)
+              && body.AttackRange > 0f
+              && body.HasUsableBasicAttack,
+            "Authored mage attack data is incomplete.");
+        Pass();
+
+        var scene = EditorSceneManager.OpenScene(
+            "Assets/Scenes/Test/PlayerCombatTest.unity",
+            OpenSceneMode.Additive);
+        try
+        {
+            var player = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Player");
+            var hotkey = player != null ? player.GetComponent<PlayerTestBodyHotkey>() : null;
+            var hotkeyBody = hotkey != null ? new SerializedObject(hotkey).FindProperty("body").objectReferenceValue : null;
+            Check(player != null
+                  && player.GetComponent<PlayerAutoAttackController>() != null
+                  && player.GetComponent<PlayerProjectileLauncher>() != null
+                  && hotkeyBody == body,
+                "PlayerCombatTest scene is not wired for the mage body.");
+            Pass();
+        }
+        finally
+        {
+            EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+
+    private static void CheckFireAndHitOnce(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        int events = 0;
+        attack.AttackPerformed += _ => events++;
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(attack.TryAttack() && launcher.ActiveCount == 1 && events == 1,
+                "Mage did not fire at an enemy in range.");
+            Check(attack.LastAttackDirection.x > 0.99f, "Projectile was not aimed at the target.");
+            Check(enemy.Health.CurrentHealth == 100f, "Damage was applied before the projectile arrived.");
+            Pass();
+
+            Check(!attack.TryAttack() && launcher.ActiveCount == 1, "Cooldown allowed a second projectile.");
+            Pass();
+
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+            Check(enemy.Health.CurrentHealth == 93f, "Projectile hit did not apply 7 damage exactly once.");
+            Pass();
+
+            StepFor(launcher, 0.5f);
+            Check(enemy.Health.CurrentHealth == 93f, "Projectile damaged the enemy again after release.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckRandomPickerChoosesTarget(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var right = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        var up = CreateEnemy(definition, Origin + new Vector2(0f, 2f), objects);
+        CreateEnemy(definition, Origin + new Vector2(-30f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            int seenCount = -1;
+            attack.SetProjectileTargetPicker(count =>
+            {
+                seenCount = count;
+                return count - 1;
+            });
+            Check(attack.TryAttack() && seenCount == 2, "Picker did not receive only in-range targets.");
+            var firstDirection = attack.LastAttackDirection;
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+
+            SetField(attack, "nextAttackAt", 0f);
+            attack.SetProjectileTargetPicker(_ => 0);
+            Check(attack.TryAttack(), "Second shot did not fire.");
+            var secondDirection = attack.LastAttackDirection;
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+
+            Check(Vector2.Dot(firstDirection, secondDirection) < 0.1f
+                  && right.Health.CurrentHealth == 93f && up.Health.CurrentHealth == 93f,
+                "Different picker results did not hit different targets.");
+            Pass();
+        }
+        finally
+        {
+            attack.SetProjectileTargetPicker(null);
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckOutOfRangeDoesNotFire(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(body.AttackRange + 1f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(!attack.TryAttack() && launcher.ActiveCount == 0, "Mage fired at an out-of-range enemy.");
+
+            enemy.transform.position = Origin + new Vector2(2f, 0f);
+            Physics2D.SyncTransforms();
+            Check(attack.TryAttack(), "A shot without a target started the cooldown.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckBoundaryRemovesProjectile(BodyDefinition body)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        CreateBounds(launcher, objects);
+        try
+        {
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, 0.1f);
+            Check(launcher.ActiveCount == 1, "Projectile was removed inside the playable area.");
+            StepFor(launcher, 0.1f);
+            Check(launcher.ActiveCount == 0, "Projectile outside the map boundary was not removed.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckLifetimeRemovesProjectile(BodyDefinition body)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        float lifetime = GetField<float>(launcher, "maxLifetime");
+        try
+        {
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, lifetime + Step);
+            Check(launcher.ActiveCount == 0, "Projectile outlived its max lifetime.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckNoHitBeyondRemainingLifetime(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(0.6f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        SetField(launcher, "maxLifetime", 0.01f);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0, "Projectile outlived its remaining lifetime.");
+            Check(enemy.Health.CurrentHealth == 100f,
+                "Projectile hit a target beyond the distance its remaining lifetime allows.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckNoHitBeyondBoundary(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var bounds = CreateBounds(launcher, objects);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(1.4f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        try
+        {
+            Check(bounds.PlayableArea.xMax == Origin.x + 1f, "Check boundary is not at x = 1.");
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin + new Vector2(0.8f, 0f), Vector2.right, new DamageInfo(7f)),
+                "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0, "Projectile that reached the boundary was not removed.");
+            Check(enemy.Health.CurrentHealth == 100f, "Projectile hit a target beyond the map boundary.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckHitInsideEffectiveSegmentOnce(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        CreateBounds(launcher, objects);
+        var byLifetime = CreateEnemy(definition, Origin + new Vector2(0.35f, 0f), objects);
+        var byBoundary = CreateEnemy(definition, Origin + new Vector2(0.95f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        try
+        {
+            Physics2D.SyncTransforms();
+
+            // 수명이 짧아 0.08유닛만 날 수 있어도 그 안에 닿는 대상은 맞힌다.
+            SetField(launcher, "maxLifetime", 0.01f);
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0 && byLifetime.Health.CurrentHealth == 93f,
+                "Target inside the lifetime segment was not hit exactly once.");
+
+            // 경계까지 0.2유닛만 남아도 그 안에 닿는 대상은 맞힌다.
+            SetField(launcher, "maxLifetime", 1f);
+            Check(launcher.Launch(Origin + new Vector2(0.8f, 0f), Vector2.right, new DamageInfo(7f)),
+                "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0 && byBoundary.Health.CurrentHealth == 93f,
+                "Target inside the boundary segment was not hit exactly once.");
+
+            launcher.Step(0.5f);
+            Check(byLifetime.Health.CurrentHealth == 93f && byBoundary.Health.CurrentHealth == 93f,
+                "A target was damaged again after its projectile was released.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static MapBounds CreateBounds(PlayerProjectileLauncher launcher, List<GameObject> objects)
+    {
+        var map = new GameObject("Projectile check map bounds");
+        objects.Add(map);
+        var bounds = map.AddComponent<MapBounds>();
+        bounds.Configure(
+            new Rect(Origin.x - 20f, Origin.y - 20f, 40f, 40f),
+            new Rect(Origin.x - 1f, Origin.y - 1f, 2f, 2f));
+        SetField(launcher, "mapBounds", bounds);
+        return bounds;
+    }
+
+    private static void CheckObstacleDoesNotBlock(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var obstacle = new GameObject("Projectile check obstacle");
+        objects.Add(obstacle);
+        obstacle.transform.position = Origin + new Vector2(1f, 0f);
+        obstacle.AddComponent<BoxCollider2D>().size = new Vector2(0.4f, 2f);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(2.5f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(attack.TryAttack(), "Mage did not fire past an obstacle.");
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+            Check(enemy.Health.CurrentHealth == 93f, "Obstacle blocked the projectile.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckPauseStopsProjectile(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(3f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(attack.TryAttack(), "Mage did not fire before pause.");
+            StepFor(launcher, 0.04f);
+            var before = launcher.GetActivePosition(0);
+
+            Time.timeScale = 0f;
+            for (int i = 0; i < 10; i++) Invoke(launcher, "Update");
+            Check(launcher.ActiveCount == 1 && launcher.GetActivePosition(0) == before
+                  && enemy.Health.CurrentHealth == 100f,
+                "Projectile moved or hit while paused.");
+            Check(!attack.TryAttack(), "Paused mage fired a projectile.");
+            Pass();
+
+            Time.timeScale = 1f;
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+            Check(enemy.Health.CurrentHealth == 93f, "Projectile did not resume after pause.");
+            Pass();
+        }
+        finally
+        {
+            Time.timeScale = 1f;
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckRunResetClearsProjectiles(BodyDefinition body)
+    {
+        var objects = new List<GameObject>();
+        var flowObject = new GameObject("Projectile check GameFlow");
+        objects.Add(flowObject);
+        flowObject.SetActive(false);
+        var flow = flowObject.AddComponent<GameFlow>();
+        SetField(flow, "logTransitions", false);
+        Invoke(flow, "Awake");
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        try
+        {
+            Invoke(launcher, "OnEnable");
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f))
+                  && launcher.Launch(Origin, Vector2.up, new DamageInfo(7f))
+                  && launcher.ActiveCount == 2,
+                "Launch failed before run reset.");
+            Check(flow.StartGame() && launcher.ActiveCount == 0, "Run reset left projectiles behind.");
+            Pass();
+        }
+        finally
+        {
+            Invoke(launcher, "OnDisable");
+            Invoke(flow, "OnDestroy");
+            Time.timeScale = 1f;
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckPoolDoesNotGrow(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out var attack, out var launcher);
+        var definitionHealth = 100f;
+        var enemy = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            for (int shot = 0; shot < 12; shot++)
+            {
+                SetField(attack, "nextAttackAt", 0f);
+                Check(attack.TryAttack(), "Repeated shot did not fire.");
+                StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+            }
+
+            Check(enemy.Health.CurrentHealth == definitionHealth - 7f * 12f, "Repeated shots did not each hit once.");
+            Check(launcher.CreatedCount == 1, "Projectile pool kept creating objects.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckBlockedStates(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, false, objects, out _, out var soulAttack, out var soulLauncher);
+        CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(!soulAttack.TryAttack() && soulLauncher.ActiveCount == 0, "Soul form fired a projectile.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, soulLauncher);
+        }
+
+        objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out var state, out var attack, out var launcher);
+        CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        try
+        {
+            SetField(state, "gameOverRequested", true);
+            Physics2D.SyncTransforms();
+            Check(!attack.TryAttack() && launcher.ActiveCount == 0, "Game-over player fired a projectile.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+
+        objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out attack, out launcher);
+        var corpse = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        try
+        {
+            Check(corpse.ApplyDamage(100f), "Failed to create corpse for projectile check.");
+            Physics2D.SyncTransforms();
+            Check(!attack.TryAttack() && launcher.ActiveCount == 0, "Mage targeted a corpse.");
+
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, 0.5f);
+            Check(corpse.Health.CurrentHealth == 0f && !corpse.Health.IsAlive,
+                "Projectile damaged a corpse.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CreatePlayer(
+        BodyDefinition body,
+        bool enterBody,
+        List<GameObject> objects,
+        out PlayerStateController state,
+        out PlayerAutoAttackController attack,
+        out PlayerProjectileLauncher launcher)
+    {
+        var player = new GameObject("Mage projectile check player");
+        objects.Add(player);
+        player.SetActive(false);
+        player.transform.position = Origin;
+        player.AddComponent<Rigidbody2D>();
+        player.AddComponent<CircleCollider2D>().radius = 0.3f;
+        var movement = player.AddComponent<PlayerMovement>();
+        state = player.AddComponent<PlayerStateController>();
+        attack = player.AddComponent<PlayerAutoAttackController>();
+        launcher = player.AddComponent<PlayerProjectileLauncher>();
+        SetField(launcher, "mapBoundsSearched", true);
+        Invoke(movement, "Awake");
+        Invoke(state, "Awake");
+        Invoke(attack, "Awake");
+        Invoke(attack, "OnEnable");
+        if (enterBody)
+        {
+            Check(state.EnterBody(body), "Failed to enter mage body.");
+        }
+    }
+
+    private static EnemyLifecycle2D CreateEnemy(
+        EnemyDefinition definition,
+        Vector2 position,
+        List<GameObject> objects)
+    {
+        var enemy = new GameObject("Mage projectile check enemy");
+        objects.Add(enemy);
+        enemy.SetActive(false);
+        enemy.transform.position = position;
+        enemy.AddComponent<Rigidbody2D>();
+        enemy.AddComponent<CircleCollider2D>().radius = 0.2f;
+        enemy.AddComponent<EnemyHealth>();
+        enemy.AddComponent<EnemyBrain2D>();
+        enemy.AddComponent<EnemyCorpse>();
+        var lifecycle = enemy.AddComponent<EnemyLifecycle2D>();
+        lifecycle.Configure(definition);
+        enemy.SetActive(true);
+        return lifecycle;
+    }
+
+    private static BodyDefinition CreateBodyDefinition()
+    {
+        var definition = ScriptableObject.CreateInstance<BodyDefinition>();
+        var data = new SerializedObject(definition);
+        data.FindProperty("id").stringValue = "mage.check";
+        data.FindProperty("displayName").stringValue = "Mage Check";
+        data.FindProperty("maxHp").floatValue = 100f;
+        data.FindProperty("moveSpeed").floatValue = 2f;
+        data.FindProperty("basicAttackKind").intValue = (int)BodyBasicAttackKind.RandomProjectile;
+        data.FindProperty("attackDamage").floatValue = 7f;
+        data.FindProperty("attackSpeed").floatValue = 13f;
+        data.FindProperty("attackIntervalBase").floatValue = 10f;
+        data.FindProperty("attackRange").floatValue = 5f;
+        data.ApplyModifiedPropertiesWithoutUndo();
+        Check(definition.BasicAttackKind == BodyBasicAttackKind.RandomProjectile, "Check body kind not applied.");
+        return definition;
+    }
+
+    private static EnemyDefinition CreateEnemyDefinition()
+    {
+        var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
+        var data = new SerializedObject(definition);
+        data.FindProperty("id").stringValue = "enemy.projectile-check";
+        data.FindProperty("displayName").stringValue = "Projectile Check";
+        data.FindProperty("maxHealth").floatValue = 100f;
+        data.FindProperty("moveSpeed").floatValue = 0f;
+        data.FindProperty("detectionRange").floatValue = 6f;
+        data.FindProperty("attackRange").floatValue = 0.1f;
+        data.FindProperty("attackDamage").floatValue = 10f;
+        data.FindProperty("attackInterval").floatValue = 1f;
+        data.FindProperty("leavesPossessableCorpse").boolValue = true;
+        data.FindProperty("corpseLifetime").floatValue = 10f;
+        data.ApplyModifiedPropertiesWithoutUndo();
+        return definition;
+    }
+
+    private static void StepFor(PlayerProjectileLauncher launcher, float seconds)
+    {
+        for (float t = 0f; t < seconds - 0.0001f; t += Step)
+        {
+            launcher.Step(Step);
+            Physics2D.SyncTransforms();
+        }
+    }
+
+    private static void StepUntil(PlayerProjectileLauncher launcher, Func<bool> done, float maxSeconds)
+    {
+        for (float t = 0f; t < maxSeconds && !done(); t += Step)
+        {
+            launcher.Step(Step);
+            Physics2D.SyncTransforms();
+        }
+
+        Check(done(), "Projectile did not resolve in time.");
+    }
+
+    private static void DestroyAll(List<GameObject> objects, PlayerProjectileLauncher launcher)
+    {
+        if (launcher != null)
+        {
+            var root = GetField<Transform>(launcher, "poolRoot");
+            if (root != null) UnityEngine.Object.DestroyImmediate(root.gameObject);
+        }
+
+        for (int i = objects.Count - 1; i >= 0; i--)
+        {
+            if (objects[i] != null) UnityEngine.Object.DestroyImmediate(objects[i]);
+        }
+
+        Physics2D.SyncTransforms();
+    }
+
+    private static void Pass() => passed++;
+
+    private static void Invoke(object target, string method)
+    {
+        target.GetType().GetMethod(method, Private)?.Invoke(target, null);
+    }
+
+    private static void SetField(object target, string name, object value)
+    {
+        var field = target.GetType().GetField(name, Private);
+        Check(field != null, $"Field {name} not found.");
+        field.SetValue(target, value);
+    }
+
+    private static T GetField<T>(object target, string name)
+    {
+        return (T)target.GetType().GetField(name, Private).GetValue(target);
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+}
