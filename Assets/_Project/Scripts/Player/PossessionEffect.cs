@@ -24,6 +24,9 @@ namespace SoulShift.Player
 
             [Tooltip("방향 순서 S, SW, W, NW, N, NE, E, SE로 방향당 Frames Per Direction개씩, 위에서 아래 순서로 넣는다.")]
             public Sprite[] riseFrames = Array.Empty<Sprite>();
+
+            [Tooltip("연출 스프라이트의 발바닥이 오브젝트 기준 어디에 오는지(유닛, 아래쪽이 음수). 평소 걷기 스프라이트의 발 위치에 맞춘다.")]
+            public float feetOffsetY = -0.9f;
         }
 
         [Header("몸이 일어나는 연출")]
@@ -35,8 +38,6 @@ namespace SoulShift.Player
         [Tooltip("초당 프레임. 연출 시간(= 프레임 수 ÷ 이 값)이 곧 무적 시간이다.")]
         [SerializeField, Min(1f)] private float riseFps = 8f;
 
-        [Tooltip("연출 스프라이트의 발바닥이 오브젝트 기준 어디에 오는지(유닛, 아래쪽이 음수). 평소 걷기 스프라이트의 발 위치에 맞춘다.")]
-        [SerializeField] private float feetOffsetY = -0.85f;
 
         [Tooltip("연출 중 무적으로 만든다. 확정 규칙이라 기본값은 켜짐.")]
         [SerializeField] private bool invincibleDuringEffect = true;
@@ -169,7 +170,7 @@ namespace SoulShift.Player
 
             // 시트 스프라이트는 프레임마다 크기가 달라서 발바닥을 기준선에 맞춰 놓는다.
             var bounds = sprite.bounds;
-            bodyRenderer.transform.localPosition = new Vector3(-bounds.center.x, feetOffsetY - bounds.min.y, 0f);
+            bodyRenderer.transform.localPosition = new Vector3(-bounds.center.x, active.feetOffsetY - bounds.min.y, 0f);
 
             ShowFx(suctionRenderer, suctionFrames, suctionFps, elapsed, suctionOffset);
             ShowFx(flashRenderer, flashFrames, flashFps, elapsed - flashDelay, flashOffset);

@@ -176,3 +176,57 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 - Unity Test Runner: BLOCKED. 원본 Assets/Packages/ProjectSettings의 임시 복사본에서 Unity CLI로 실행했지만 라이선스 IPC 연결이 실패했고 90초 제한으로 종료됐다. 결과 XML 없음. 38개 테스트를 PASS로 처리하지 않는다.
 - 직접 검증: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests` 실행. UI 연결 후 취소 시 빙의와 기존 스킬 유지, 확정 시 선택한 슬롯만 변경, 공통 정지 사유 유지, 재시작 시 슬롯·교체 대기 초기화를 확인한다.
 - 실제 A/D UI·정지·빙의 연결, PlayMode·빌드: NOT_RUN. 추가 Inspector 설정 없음.
+
+## 빙의 후 선택 세션 (#64)
+
+`SkillSelectionSession`은 C의 후보 조회·선택·획득·교체 진행을 관리한다. 생성자에 기존 `SkillInventory` 하나를 전달한다.
+실제 빙의 연결은 `SkillsIntegration/PlayerSkillSelectionBinding`을 사용한다. A/D 코드나 공용 Scene/Prefab을 자동 변경하지 않는다.
+
+```csharp
+// D: Start 이후 binding.Session을 가져와 Changed를 구독하고 현재 상태도 즉시 읽는다.
+var session = binding.Session;
+// 화면을 열 때 ID를 저장한다. 버튼을 누를 때 최신 ID를 다시 읽으면 오래된 입력을 막을 수 없다.
+long displayedSessionId = session.SessionId;
+
+bool processed = session.TrySelect(displayedSessionId, candidateIndex, out var result, out int slotIndex);
+bool replaced = session.TryConfirmReplacement(displayedSessionId, slotIndexToReplace, out var removed);
+bool cancelled = session.TryCancelReplacement(displayedSessionId);
+// 위 세 명령은 각각 선택·교체 확정·교체 취소 버튼의 별도 경로다.
+
+// D: 새 런의 RunResetRequested에서 호출. 빈 인벤토리여도 반드시 호출한다.
+bool reset = session.TryResetForNewRun();
+```
+
+- `SessionId`, `BodyId`, `Candidates`는 현재 제안의 정보다. 후보는 카탈로그 전체 목록과 순서를 유지하며, 보유·5레벨 후보를 자동 제외하거나 추첨하지 않는다. 에셋 참조 자체는 공유하므로 런 중 ID·정의를 변경하지 않는다.
+- `Changed`는 세션 상태 변경 뒤 발생한다. HUD의 슬롯 갱신은 기존 `inventory.Changed`를 사용한다. D는 구독 해제도 담당한다. `inventory.Changed` 처리 도중에는 세션 명령이 false를 반환하므로 그 안에서 선택·초기화를 중첩 실행하지 않는다.
+- `TrySelect`는 후보 인덱스만 받는다. 제안 밖의 스킬, 범위를 벗어난 인덱스, 이전 세션 ID, 완료 후 재클릭은 거부한다. 반환값 true는 처리 성공이며, 획득 완료 여부는 아래 상태와 result로 판정한다.
+
+| State | D의 처리 |
+| --- | --- |
+| `Choosing` | 후보 화면 표시, Selection 정지 사유 유지 |
+| `Replacing` | 기존 10슬롯·PendingReplacement 표시, Selection 정지 사유 유지 |
+| `Completed` | 획득/레벨업/교체 완료. 화면 닫기, Selection 사유만 해제 |
+| `Cancelled` | 교체 취소 완료. 빙의·기존 슬롯 유지, Selection 사유만 해제 |
+| `LookupFailed` | `LookupResult`의 미등록/잘못된 ID/설정 오류 표시. 자동 완료·보상 없음 |
+| `EmptyCandidatesPolicyRequired` | 명시적 빈 후보. 처리 정책 합의 필요, 자동 완료 없음 |
+| `MaxLevelPolicyRequired` | 5레벨 재획득 보류. 다른 후보 선택은 가능, 자동 포기·보상 없음 |
+| `Invalidated` | 오래된 화면/입력 폐기. 소유 스킬에는 추가 변경 없음 |
+| `Idle` | 새 런 초기화 상태. 후보 화면 없음 |
+
+조회 실패·빈 후보·5레벨 보류에서도 C가 정지를 풀거나 선택 완료를 선언하지 않는다. D는 오류/보류 안내와 복구 동선을 연결해야 한다.
+일반 후보 화면의 취소·자동 건너뛰기는 미정이므로 제공하지 않는다. 확정된 교체 취소 규칙만 제공한다.
+
+`TryBegin(bodyId, catalog)`은 확정된 다음 빙의의 새 제안으로 기존 선택·교체 대기를 대체한다. 보유 슬롯은 유지한다.
+외부 인벤토리 변경은 진행 중 선택을 `Invalidated`로 만든다. 다른 호출자가 만든 교체 대기는 덮어쓰거나 취소하지 않는다.
+교체 요청마다 증가하는 `inventory.ReplacementRequestVersion`을 저장해 소유권을 확인한다. 같은 스킬 참조로 취소·재요청해도 새 요청으로 구분하며, 이전 세션의 확정·취소는 false와 `Invalidated`를 반환한다. Dispose·상태 무효화도 외부 요청을 보존한다. 요청 번호는 새 런에서도 초기화하지 않는다. 직접 `SkillInventory` API를 쓰는 호출자는 자기 요청만 확정·취소하도록 관리하고, 선택 UI는 `SkillSelectionSession` 명령을 사용한다.
+`TryInvalidate(id)`는 소유 플레이어 상태 변경으로 화면을 폐기할 때 사용하며 획득·상실을 실행하지 않는다.
+`TryResetForNewRun()`은 세션과 인벤토리를 함께 초기화한다. 직접 육체 전환에서 호출하지 않는다.
+세션을 직접 생성한 소유자는 파괴 시 `Dispose()`를 호출한다. UI를 숨기거나 비활성화했다는 이유로 Dispose하지 않는다.
+
+직접 검사: Test Runner → EditMode → `SkillSelectionSessionTests`. 실제 빙의·선택 UI·정지는 아래 연결 README에 따라 D 통합 후 PlayMode에서 별도 확인한다.
+
+### PR #69 교체 요청 소유권 회귀 검사 (2026-10-27)
+
+- 동일 스킬 취소·재요청 후 이전 세션의 확정·취소·Dispose·무효화·새 제안에서 외부 요청과 기존 10슬롯 보존, 새 요청 정상 확정, 새 런 이후 요청 번호 재사용 방지 6개 사례를 추가했다.
+- Test Runner → EditMode → `SkillSelectionSessionTests` 27개 또는 전체 Skills 85개를 실행한다. Inspector 설정 변경은 없다.
+- 별도 런타임·전체 테스트 코드·A/C 연결 컴파일 및 공백 검사 PASS. 임시 Unity EditMode는 라이선스 초기화 실패로 90초 타임아웃(BLOCKED, 결과 XML 없음). PlayMode·빌드 NOT_RUN. 실행 PASS와 구분한다.

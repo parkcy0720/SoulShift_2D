@@ -12,6 +12,8 @@ namespace SoulShift.Enemies
         [SerializeField, Min(1f)] private float maxHealth = 100f;
         [SerializeField, Min(0f)] private float moveSpeed = 2f;
         [SerializeField, Min(0f)] private float detectionRange = 6f;
+        [SerializeField, Tooltip("켜면 탐지 범위와 무관하게 대상이 있는 동안 계속 추적한다. 끄면 탐지 범위 밖에서는 Idle.")]
+        private bool alwaysChase;
         [SerializeField, Min(0f)] private float attackRange = 1.25f;
         [SerializeField, Min(0f), Tooltip("한 번의 기본 공격으로 적용할 피해량.")]
         private float attackDamage = 10f;
@@ -25,6 +27,7 @@ namespace SoulShift.Enemies
         public float MaxHealth => maxHealth;
         public float MoveSpeed => moveSpeed;
         public float DetectionRange => detectionRange;
+        public bool AlwaysChase => alwaysChase;
         public float AttackRange => attackRange;
         public float AttackDamage => attackDamage;
         public float AttackInterval => attackInterval;
