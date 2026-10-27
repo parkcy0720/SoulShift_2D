@@ -36,6 +36,7 @@ namespace SoulShift.Core
 
             GUILayout.BeginArea(rect);
             GUILayout.Label($"State: {gameFlow.State}");
+            GUILayout.Label($"정지 사유: 메뉴={gameFlow.IsPausedFor(PauseReason.Menu)}, 선택={gameFlow.IsPausedFor(PauseReason.Selection)}");
             GUILayout.Label($"timeScale: {Time.timeScale}");
             GUILayout.Label($"게임 시간(scaled): {scaledSeconds:F1}s");
             GUILayout.Label($"실제 시간(unscaled): {Time.unscaledTime:F1}s");
@@ -45,10 +46,14 @@ namespace SoulShift.Core
             if (GUILayout.Button("OpenShop (START→SHOP)")) gameFlow.OpenShop();
             if (GUILayout.Button("Pause (PLAY→PAUSE)")) gameFlow.Pause();
             if (GUILayout.Button("Resume (PAUSE→PLAY)")) gameFlow.Resume();
+
+            // 능력 선택 화면이 아직 없어서 선택 사유 정지를 손으로 걸고 푼다.
+            if (GUILayout.Button("Selection Pause")) gameFlow.Pause(PauseReason.Selection);
+            if (GUILayout.Button("Selection Resume")) gameFlow.Resume(PauseReason.Selection);
             if (GUILayout.Button("BackToStart")) gameFlow.BackToStart();
             if (GUILayout.Button("GameOver (PLAY→GAME_OVER)")) gameFlow.GameOver();
             if (GUILayout.Button("Clear (PLAY→CLEAR)")) gameFlow.Clear();
-            GUILayout.Label("ESC: PLAY ↔ PAUSE");
+            GUILayout.Label("ESC: Pause 메뉴 열기·닫기");
             GUILayout.EndArea();
         }
     }

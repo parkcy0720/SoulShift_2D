@@ -16,3 +16,9 @@ MonoBehaviour:
   displayName: "\uAE30\uC0AC"
   maxHp: 100
   moveSpeed: 3
+  basicAttackKind: 1
+  attackDamage: 10
+  attackSpeed: 10
+  attackIntervalBase: 10
+  attackRange: 1.5
+  attackArcDegrees: 90

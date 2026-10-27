@@ -16,3 +16,9 @@ MonoBehaviour:
   displayName: "\uD14C\uC2A4\uD2B8 \uAE30\uC0AC"
   maxHp: 30
   moveSpeed: 2
+  basicAttackKind: 1
+  attackDamage: 10
+  attackSpeed: 10
+  attackIntervalBase: 10
+  attackRange: 1.5
+  attackArcDegrees: 90

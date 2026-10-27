@@ -99,6 +99,7 @@ namespace SoulShift.UI
             }
 
             gameFlow.StateChanged += OnStateChanged;
+            gameFlow.PauseReasonsChanged += OnPauseReasonsChanged;
             subscribed = true;
             Refresh(gameFlow.State);
         }
@@ -185,9 +186,13 @@ namespace SoulShift.UI
             }
 
             gameFlow.StateChanged -= OnStateChanged;
+            gameFlow.PauseReasonsChanged -= OnPauseReasonsChanged;
         }
 
         private void OnStateChanged(GameState previous, GameState next) => Refresh(next);
+
+        // PAUSE가 유지된 채 사유만 바뀌면(선택 화면 위로 메뉴 열기 등) StateChanged가 오지 않는다.
+        private void OnPauseReasonsChanged() => Refresh(gameFlow.State);
 
         // 상태에 맞는 패널 하나만 보인다.
         private void Refresh(GameState state)
@@ -197,7 +202,9 @@ namespace SoulShift.UI
 
             // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
             // 상태는 하나뿐이라 많아야 한 화면만 버튼을 돌려준다.
-            var selected = ShowOptional(pausePanel, hasPause, state == GameState.Pause, resumeButton);
+            // PAUSE 메뉴는 ESC 메뉴 사유일 때만 보인다. 능력 선택 때문에 멈춘 동안에는 선택 화면이 대신 보인다.
+            var menuPaused = state == GameState.Pause && gameFlow.IsPausedFor(PauseReason.Menu);
+            var selected = ShowOptional(pausePanel, hasPause, menuPaused, resumeButton);
             selected = ShowOptional(gameOverPanel, hasGameOver, state == GameState.GameOver, gameOverRestartButton) ?? selected;
             selected = ShowOptional(clearPanel, hasClear, state == GameState.Clear, clearTitleButton) ?? selected;
 
