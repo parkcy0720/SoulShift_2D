@@ -1,0 +1,7 @@
+{
+  "name": "SoulShift.Enemies",
+  "rootNamespace": "SoulShift.Enemies",
+  "references": [
+    "SoulShift.Combat"
+  ]
+}
