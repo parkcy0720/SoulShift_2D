@@ -177,6 +177,40 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 - 직접 검증: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests` 실행. UI 연결 후 취소 시 빙의와 기존 스킬 유지, 확정 시 선택한 슬롯만 변경, 공통 정지 사유 유지, 재시작 시 슬롯·교체 대기 초기화를 확인한다.
 - 실제 A/D UI·정지·빙의 연결, PlayMode·빌드: NOT_RUN. 추가 Inspector 설정 없음.
 
+## 런 단위 코인 관리
+
+`CoinWallet`은 C가 소유하는 런타임 코인 잔액이다. 스킬 선택 세션과 독립적이며 시작 잔액은 0이다.
+
+| API | 계약 |
+| --- | --- |
+| `Balance` | 현재 잔액 읽기 전용 조회 |
+| `TryAdd(int amount)` | 양수 전체를 더하면 true. 0·음수·int 범위 초과는 false이며 잔액과 알림에 변화 없음 |
+| `Changed` | 잔액을 변경한 뒤 1회 발생. HUD는 `Balance`를 다시 읽음 |
+| `ResetForNewRun()` | 새 런에서 0으로 초기화. 이미 0이면 알림 생략. 비활성 중 직접 호출 가능 |
+
+### 배치와 D 연결
+
+1. 플레이어 수명과 육체 교체에 걸쳐 유지되는 오브젝트 하나에 `CoinWallet`을 추가한다. 육체·드롭마다 별도 지갑을 만들지 않는다. 별도 Inspector 수치 설정은 없다.
+2. D의 HUD와 이후 C의 드롭 수집기에 **같은 인스턴스**를 연결한다. HUD는 활성화 때 `Changed`를 구독하고 즉시 `Balance`를 읽어 표시하며, 비활성화 때 구독을 해제한다. 비활성 중 놓친 알림은 재활성 시 현재 잔액 조회로 복구한다.
+3. D의 `GameFlow.RunResetRequested` 처리에서 `ResetForNewRun()`을 호출한다. 새 런을 시작할 때 지갑 오브젝트가 비활성이어도 호출해야 한다. 비활성인 지갑의 `OnEnable`에만 초기화를 맡기지 않는다.
+4. 육체 교체·영혼 전환·정지·컴포넌트/오브젝트 비활성화는 잔액을 초기화하지 않는다. 지갑 자체를 파괴하면 런타임 잔액도 사라지므로 동일 인스턴스를 유지한다.
+
+```csharp
+// 이후 드롭 수집기에서 육체 상태와 획득 가능 여부를 먼저 판정한다.
+if (wallet.TryAdd(coinAmount))
+{
+    // 성공한 드롭만 획득 완료 처리하고 풀로 반환한다.
+}
+
+// D의 새 런 시작/재시작 처리
+wallet.ResetForNewRun();
+```
+
+- `int.MaxValue`는 저장 형식의 한계이며 게임상의 코인 상한을 정한 것이 아니다. 범위를 넘는 요청은 일부만 더하거나 수량을 자르지 않고 전체 거부한다.
+- 지갑은 육체·영혼 상태를 판정하지 않는다. 영혼 상태 획득 차단은 이후 드롭 수집기가 A의 상태를 조회해 처리한다. 드롭 확률·수량은 아직 정하지 않았다.
+- 이번 범위는 잔액·획득·알림·명시적 초기화 API까지다. 상점 소비·영구 저장·실제 드롭·HUD 표시·GameFlow 구독 배선은 포함하지 않는다. 공용 Scene·Prefab 및 A/D 코드는 수정하지 않았다.
+- 직접 확인: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests.CoinWalletTests` 실행(10개 사례). 실제 D 연결 후에는 획득 즉시 HUD 갱신, HUD 재활성 시 현재 잔액 표시, 육체 교체 시 유지, 재시작 시 0, 지갑 비활성 중 재시작 후에도 0을 확인한다.
+
 ## 빙의 후 선택 세션 (#64)
 
 `SkillSelectionSession`은 C의 후보 조회·선택·획득·교체 진행을 관리한다. 생성자에 기존 `SkillInventory` 하나를 전달한다.

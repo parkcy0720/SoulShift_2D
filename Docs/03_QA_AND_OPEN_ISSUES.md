@@ -2,6 +2,16 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 코인 관리 API 구현·검증 (2026-10-27)
+
+- 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
+- 수량 0·음수·int 범위 초과는 전체 거부하며 잔액과 알림을 보존한다. 저장 범위를 게임상의 코인 상한으로 정한 것은 아니다. 육체/영혼 획득 가능 판정은 후속 드롭 수집기가 A의 상태를 확인한다. 확률·수량·상점 소비·영구 저장 정책은 추가하지 않았다.
+- 신규 EditMode 10개 사례: 초기 0, 누적/변경 후 알림, 0·음수·int.MinValue 거부, 저장 경계/오버플로 거부, 새 런 초기화·반복 초기화·재획득, 비활성/재활성 유지, 비활성 중 명시적 초기화, 인스턴스별 상태 격리를 다룬다.
+- 별도 C# 컴파일 `PASS`: Unity 6000.0.82f1 Roslyn과 실제 Unity/NUnit/TestRunner 참조로 Skills 런타임·전체 테스트 코드(기존 58 + 신규 10) 컴파일 성공. 기존 Inspector 필드 CS0649 경고 외 오류 없음. 공백·Assets GUID 중복 검사 `PASS`.
+- Unity Test Runner `BLOCKED`: Skills 폴더 복사본과 로컬 캐시 Test Framework/NUnit을 사용하는 별도 임시 프로젝트에서 전체 Skills EditMode를 시도했다. 권한 적용 실행에서도 라이선스 초기화 대기·연결 소실 후 90초 `TEST_TIMED_OUT`, 결과 XML 없음. 68개 테스트의 실행 PASS를 확인하지 못했다. CLI 업데이트 확인도 CDN DNS 오류로 실패해 설치된 1.0.0-beta.12를 사용했다.
+- D(박서현) 후속: HUD가 동일한 지갑의 `Changed`를 구독하고 활성화 즉시 `Balance`를 조회한다. `GameFlow.RunResetRequested`에서 비활성 지갑에도 `ResetForNewRun()`을 호출한다. 자동 배선은 이번 범위에 포함하지 않는다.
+- 직접 확인: Test Runner → EditMode → `SoulShift.Skills.Tests.CoinWalletTests`(10개). D 연결 후 획득 즉시 HUD 갱신, 재활성 시 현재 잔액 표시, 육체 전환 시 유지, 일반/비활성 중 재시작 시 0을 확인한다. 실제 Scene/HUD/재시작 통합·PlayMode·빌드 `NOT_RUN`. 공용 Scene·Prefab 및 A/B/D 코드는 수정하지 않았다.
+
 ## 1. 반드시 통과할 MVP 검사
 
 ### 게임 흐름
