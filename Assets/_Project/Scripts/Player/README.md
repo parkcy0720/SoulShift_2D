@@ -17,6 +17,7 @@
 | `Rigidbody2D`, `BoxCollider2D(0.85)` | 맵 경계·장애물과 충돌. 임시값이라 Inspector에서 조정 가능 |
 
 테스트 전용 컴포넌트(`PlayerTestBodyKeys`, `PlayerSoulTimerDebugLabel`, `PlayerTestPauseToggle`)는 Prefab에 없다. 필요하면 Scene의 인스턴스에만 추가한다. 예: `PlayerTest` Scene.
+Play 중 4종 테스트 시체는 메뉴 `Tools/SoulShift/테스트 시체 소환`(Ctrl+Alt+1~4: 기사·마법사·암살자·골렘)으로 플레이어 옆에 소환한다. 씬 파일은 바뀌지 않는다.
 
 ## 다른 담당이 읽는 값과 이벤트
 
