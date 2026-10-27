@@ -80,7 +80,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            player.TakeDamage(definition.AttackDamage);
+            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier);
         }
     }
 }

@@ -31,7 +31,8 @@ public static class EnemyMeleeDamageIntegrationChecks
             CheckSoulInvincibility(body, enemyDefinition);
             CheckPause(body, enemyDefinition);
             CheckResubscribe(body, enemyDefinition);
-            return "Enemy melee damage integration: 6 checks PASS";
+            CheckDamageMultiplier(body, enemyDefinition);
+            return "Enemy melee damage integration: 7 checks PASS";
         }
         finally
         {
@@ -128,6 +129,24 @@ public static class EnemyMeleeDamageIntegrationChecks
             Invoke(adapter, "OnEnable");
             Invoke(brain, "FixedUpdate");
             Check(state.CurrentHp == 90f, "Re-enabled adapter subscribed more than once.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(enemy);
+            UnityEngine.Object.DestroyImmediate(player);
+        }
+    }
+
+    private static void CheckDamageMultiplier(BodyDefinition body, EnemyDefinition definition)
+    {
+        var player = CreatePlayer(body, true, out var state);
+        var enemy = CreateEnemy(definition, player.transform, Origin + Vector2.right * 0.5f, out var brain, out _);
+        try
+        {
+            Check(enemy.GetComponent<EnemyLifecycle2D>().ApplyDifficulty(1f, 1.5f), "Valid difficulty was rejected.");
+            Invoke(brain, "FixedUpdate");
+            Check(state.CurrentHp == 85f, "Damage multiplier was not applied to melee damage.");
+            Check(definition.AttackDamage == 10f, "Damage multiplier changed the shared EnemyDefinition.");
         }
         finally
         {

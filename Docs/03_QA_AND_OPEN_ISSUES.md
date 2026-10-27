@@ -89,7 +89,7 @@
 | 높음 | 생성 위치가 적 탐지 범위(6) 밖이라 생성된 적이 추적하지 않는 문제 — 탐지 정책 합의 필요 | 적 생성 작업 전 |
 | 중간 | 육체 HP·이속의 실제 단위 (기사 에셋은 HP 100·이속 3, 골렘 에셋은 기획서 수치 HP 15·이속 5를 그대로 사용해 서로 기준이 다름, TBD-13) | 육체 4종 데이터 확정 전 |
 | 중간 | 붕괴 단계별 시야 반경과 암전 강도 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율 | 첫 플레이 빌드 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율 (TBD-09, 배율 값은 미정이며 API만 제공 — #59) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 중간 | 보스 패턴과 중간 보스 보상의 영혼 상태 처리·회복 상한 | 보스 프로토타입 후 |
 | 낮음 | 상점 상품·가격·영구 재화 | MVP 이후 |
@@ -128,6 +128,14 @@
 - "좁은 범위"의 사거리 1유닛과 각도 30°는 **제안값(팀 합의 대기)** 이며 Inspector에서 바꾼다.
 - 기획서 §8은 공격 중 대상 방향을 바라보게 하고, 찌르기는 그 대상 1명만 맞힌다. 그래서 현재 각도는 판정에 쓰이지 않는다. 각도를 이동 방향(`PlayerMovement.FacingDirection`) 기준으로 적용할지는 팀 합의 후 정한다.
 
+### 적 구간별 난이도 배율 API (2026-10-27, #59)
+
+- **배율 값은 미정(TBD-09)이며 API만 제공한다.** 구간별 체력·공격력 배율 값은 확정하지 않았다.
+- `EnemyLifecycle2D.ApplyDifficulty(float healthMultiplier, float damageMultiplier)`로 개체별 배율을 적용한다. 공유 원본인 `EnemyDefinition` 값은 바꾸지 않고 런타임 값에만 곱한다. 배율은 누적되지 않고 원본 기준으로 덮어쓰며 기본값은 1이다.
+- 체력 배율은 `EnemyHealth`의 최대·현재 체력에 적용한다(생성 직후 호출 가정, 그 외에는 현재 체력 비율 유지). 공격력 배율은 `EnemyMeleeDamageAdapter`가 `definition.AttackDamage × DamageMultiplier`로 적용한다.
+- 0 이하·NaN·무한대 값이 하나라도 있거나 사망한 적이면 아무것도 바꾸지 않고 `false`를 반환한다. `Configure`로 정의를 다시 적용하면 배율은 1로 돌아간다.
+- 호출 연결은 D(박서현) 담당이다. `SpawnSettings`의 구간 항목에 배율(기본 1)을 추가하고 `SpawnDirector`가 `Instantiate` 직후 호출하면 된다. B는 `Scripts/Core/`를 수정하지 않았다.
+
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
 - C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
@@ -159,6 +167,7 @@
 | 2026-10-26 | #46 / feat/46-attack-speed | 육체 공속 수치의 공격 주기 환산과 기사 기존 동작 유지 | `PASS` | Unity 6000.0.82f1 전체 EditMode 68개 통과. 기사 자동 공격 점검 12개(공속 10→1초·5→2초·13→10/13초·기준값 변경 환산 1개 추가) 통과, 기사 데이터의 공속 10·공격 주기 1초 유지 확인. 실패·스킵 0개, 컴파일 성공. 환산식(주기 = 10 ÷ 공속)은 팀 합의 대기 제안값이다. |
 | 2026-10-27 | #47 / feat/47-golem-area | 골렘 육체의 원형 범위 자동 기본 공격과 기사 회귀 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 68개 통과(실패·스킵 0). `Docs/Checks/PlayerGolemAutoAttackChecks.cs` 15개 점검 통과: 골렘 데이터(HP 15·이속 5·공격력 15·공속 5→2초)와 `PlayerCombatTest` G 키 연결, 사방 4명 동시 피해·이벤트 1회, 최근접 방향, 사거리 밖 제외, 2초 쿨타임과 동일 주기 중복 방지, 대상 없음 시 쿨타임 미시작, 시체 제외, 영혼·일시정지·게임 오버 미공격. 기존 `PlayerKnightAutoAttackChecks.cs` 12개 그대로 통과. 사거리 2유닛은 제안값이다. Play mode 수동 확인(G 키 전환 후 실제 적 처치)은 `NOT_RUN`. |
 | 2026-10-27 | #48 / feat/48-assassin-stab (#47 위에 작업) | 암살자 육체의 최근접 1명 찌르기 자동 기본 공격과 기사·골렘 회귀 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 68개 통과(실패·스킵 0). `Docs/Checks/PlayerAssassinAutoAttackChecks.cs` 16개 점검 통과: 암살자 데이터(HP 7·이속 13·공격력 15·공속 5→2초)와 `PlayerCombatTest` H 키 연결, 최근접 1명만 피해·이벤트 1회, 대상 방향, 같은 방향·뒤쪽·사거리 밖 적 미피해, 2초 쿨타임과 동일 주기 중복 방지, 같은 거리에서 생성 순서와 무관한 선택, 대상 없음 시 쿨타임 미시작, 더 가까운 시체 건너뛰기, 영혼·일시정지·게임 오버 미공격. 기사 12개·골렘 15개 점검 그대로 통과. 사거리 1유닛·각도 30°는 제안값이다. Play mode 수동 확인(H 키 전환 후 실제 적 처치)은 `NOT_RUN`. |
+| 2026-10-27 | #59 / feat/59-enemy-difficulty | 적 구간별 난이도 배율 API (체력·공격력 배율, 잘못된 값 거부, 사망 후 무시, 배율 1 회귀) | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 batch mode 전체 EditMode 80개 통과(신규 난이도 사례 12개 포함), 실패·스킵 0개, 프로젝트 스크립트 컴파일 오류 0. 실제 `PlayerStateController` 대상 적 근접 피해 통합 점검 7개(공격력 배율 1.5 → 피해 15, 원본 공격력 유지 1개 추가) 통과. 배율 값은 미정(TBD-09)이며 API만 제공한다. `SpawnDirector` 호출 연결·PlayMode는 D 후속 범위라 `NOT_RUN`이다. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 (동일 코드의 임시 복사본) | Unity 6000.0.82f1 Skills EditMode 기존 10개 + 신규 11개 | `PASS` | 총 21개 통과, 실패·스킵 0개. 신규 획득, 1~4레벨 재획득, 가득 찬 상태의 레벨업/교체 필요 결과, 5레벨 정책 보류, 입력 거부, 변경 알림, 개별 런 상태와 초기화 확인. 보고서: `/private/tmp/soulshift-skills-acquisition-editmode.xml`. 최초 라이선스 연결 지연 해소 후 실행. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 | 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합 | `NOT_RUN` | C 획득 API만 구현. A 빙의 이벤트 및 D UI/정지 연결 후 팀 검증 필요. 교체·취소·상실·효과 적용은 이번 범위 밖. |
 | 2026-10-10 | #11 / feat/11-skill-acquisition-levelup / develop 0d04d73 + 기능 변경 | 최신 develop 통합 Skills EditMode 21개 | `PASS` | Unity 6000.0.82f1 임시 복사본에서 21개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-acquisition-develop-editmode.xml`. 실제 A/D Play 모드 통합은 NOT_RUN. |
