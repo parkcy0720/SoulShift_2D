@@ -57,14 +57,15 @@ public static class PlayerAssassinAutoAttackChecks
         Check(body != null
               && body.Id == "assassin"
               && body.BasicAttackKind == BodyBasicAttackKind.Stab
-              && body.MaxHp == 7f
-              && body.MoveSpeed == 13f
+              && body.MaxHp == 70f
+              && Mathf.Approximately(body.MoveSpeed, 3.9f)
               && body.AttackDamage == 15f
               && body.AttackSpeed == 5f
               && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored assassin data does not match spec §8 (HP 7, move 13, damage 15, speed 5 → 2s).");
+            "Authored assassin data does not match spec §8 with the proposed scale "
+            + "(HP 7×10 = 70, move 13×0.3 = 3.9, damage 15, speed 5 → 2s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",
@@ -321,8 +322,8 @@ public static class PlayerAssassinAutoAttackChecks
         var data = new SerializedObject(definition);
         data.FindProperty("id").stringValue = "assassin.check";
         data.FindProperty("displayName").stringValue = "Assassin Check";
-        data.FindProperty("maxHp").floatValue = 7f;
-        data.FindProperty("moveSpeed").floatValue = 13f;
+        data.FindProperty("maxHp").floatValue = 70f;
+        data.FindProperty("moveSpeed").floatValue = 3.9f;
         data.FindProperty("basicAttackKind").enumValueIndex = (int)BodyBasicAttackKind.Stab;
         data.FindProperty("attackDamage").floatValue = 15f;
         data.FindProperty("attackSpeed").floatValue = 5f;
