@@ -17,6 +17,7 @@ MonoBehaviour:
   maxHealth: 100
   moveSpeed: 2
   detectionRange: 6
+  alwaysChase: 1
   attackRange: 1.25
   attackDamage: 10
   attackInterval: 1
