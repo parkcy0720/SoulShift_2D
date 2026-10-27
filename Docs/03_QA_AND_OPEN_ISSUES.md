@@ -258,3 +258,11 @@
 - Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
 - 재현: 프로젝트를 Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
 - 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.
+
+### #66 메인 Scene 통합 (2026-10-27)
+
+- `Tools > SoulShift > Main > Create Main Scene`으로 `Assets/Scenes/Main.unity`와 START·SHOP Prefab을 재현 가능하게 생성한다. `Main.unity`는 Build Settings의 활성 첫 Scene이다.
+- ForestMap, Player, GameFlow, RunClock, SpawnDirector, Pixel Perfect Camera, HUD, Pause, GAME_OVER, CLEAR, EventSystem을 배치했다. 공격·스킬 상실 연결은 Player Prefab 원본을 바꾸지 않고 Scene 인스턴스에 추가했다.
+- 생성 직후 필수 컴포넌트와 SpawnDirector·카메라·HUD·화면 컨트롤러의 모든 직렬화 참조를 다시 열어 검사한다. 누락 시 생성 명령이 실패한다.
+- Unity 6000.0.82f1 깨끗한 임시 프로젝트에서 생성·정적 연결 검사 `PASS`. 전체 EditMode **68/68 PASS**, 실패·스킵 0개. `git diff --check` 오류 없음.
+- 실제 키보드 입력으로 START→전투→시체→E 빙의, ESC Pause, 게임 오버·클리어·타이틀 복귀를 연속 수행하는 수동 PlayMode QA와 실행 빌드 산출은 `NOT_RUN`이다.
