@@ -6,7 +6,8 @@ namespace SoulShift.Player
     {
         None,
         MeleeCone,
-        CircleArea
+        CircleArea,
+        Stab
     }
 
     /// <summary>
