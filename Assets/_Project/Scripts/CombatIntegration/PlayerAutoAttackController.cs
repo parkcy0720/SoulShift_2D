@@ -22,7 +22,7 @@ namespace SoulShift.Integration
 
     /// <summary>
     /// 현재 육체 데이터로 주변 적을 자동 선택하고 기본 공격을 실행한다.
-    /// 이번 단계에서는 부채꼴 근접 공격만 처리하며 다른 공격 방식은 후속 구현이 확장한다.
+    /// 부채꼴 근접(기사)과 원형 범위(골렘) 공격을 처리하며 다른 공격 방식은 후속 구현이 확장한다.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerStateController))]
@@ -86,6 +86,8 @@ namespace SoulShift.Integration
             {
                 case BodyBasicAttackKind.MeleeCone:
                     return TryMeleeCone(body);
+                case BodyBasicAttackKind.CircleArea:
+                    return TryCircleArea(body);
                 default:
                     return false;
             }
@@ -100,19 +102,7 @@ namespace SoulShift.Integration
             }
 
             var origin = (Vector2)transform.position;
-            var primary = candidates[0];
-            for (int i = 1; i < candidates.Count; i++)
-            {
-                if (candidates[i].SqrDistance < primary.SqrDistance)
-                {
-                    primary = candidates[i];
-                }
-            }
-
-            var primaryOffset = primary.Position - origin;
-            LastAttackDirection = primaryOffset.sqrMagnitude > 0.0001f
-                ? primaryOffset.normalized
-                : Vector2.down;
+            AimAtNearestCandidate(origin);
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
             int hitCount = 0;
@@ -138,6 +128,54 @@ namespace SoulShift.Integration
                 }
             }
 
+            return CompleteAttack(body, hitCount);
+        }
+
+        /// <summary>사거리 원 안의 모든 적에게 한 번씩 피해를 준다. 방향은 표시용으로 가장 가까운 적을 바라본다.</summary>
+        private bool TryCircleArea(BodyDefinition body)
+        {
+            CollectCandidates(body.AttackRange);
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            AimAtNearestCandidate((Vector2)transform.position);
+
+            int hitCount = 0;
+            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                var candidate = candidates[i];
+                if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
+                {
+                    hitCount++;
+                }
+            }
+
+            return CompleteAttack(body, hitCount);
+        }
+
+        private void AimAtNearestCandidate(Vector2 origin)
+        {
+            var primary = candidates[0];
+            for (int i = 1; i < candidates.Count; i++)
+            {
+                if (candidates[i].SqrDistance < primary.SqrDistance)
+                {
+                    primary = candidates[i];
+                }
+            }
+
+            var primaryOffset = primary.Position - origin;
+            LastAttackDirection = primaryOffset.sqrMagnitude > 0.0001f
+                ? primaryOffset.normalized
+                : Vector2.down;
+        }
+
+        /// <summary>맞힌 적이 있을 때만 쿨타임을 시작하고 공격 이벤트를 알린다.</summary>
+        private bool CompleteAttack(BodyDefinition body, int hitCount)
+        {
             if (hitCount == 0)
             {
                 return false;
