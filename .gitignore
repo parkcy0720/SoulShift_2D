@@ -114,3 +114,9 @@ AGENT.md.meta
 CLAUDE.local.md
 CLAUDE.local.md.meta
 .claude/skills/
+
+# 숲 아트 키트 중 저장소에 올리지 않는 부분 (#56)
+# 바닥 4096장·제작 원본은 별도 보관. 게임에 쓰는 바닥은 Assets/_Project/Art/Map/Forest/Ground에 복사돼 있다.
+/Docs/Images/SOUL_SHIFT_Forest_Kit_Final_v6/SOUL_SHIFT_Forest_Kit_Final_v6/Assets/SoulShiftForest/Tiles/Ground/
+/Docs/Images/SOUL_SHIFT_Forest_Kit_Final_v6/SOUL_SHIFT_Forest_Kit_Final_v6/Authoring/
+/Docs/Images/SOUL_SHIFT_Forest_Kit_Final_v6/SOUL_SHIFT_Forest_Kit_Final_v6/Integration/
