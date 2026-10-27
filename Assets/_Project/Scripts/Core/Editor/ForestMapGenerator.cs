@@ -763,6 +763,9 @@ namespace SoulShift.Core.EditorTools
             //    나무 사이를 좁혀 수관이 2~3겹으로 겹치게 하고, 크기·좌우·밝기를 섞어 벽지처럼 반복돼 보이지 않게 한다.
             //    안쪽 경계는 노이즈로 들쭉날쭉하게 해서 숲이 공터로 조금씩 밀려 나온 것처럼 보이게 한다.
             var floorShade = AssetDatabase.LoadAssetAtPath<Sprite>($"{PropArtRoot}/{ShadowTree}.png");
+            var treeSprite = prefabs.TryGetValue("forest_tree", out var treePrefab) ? treePrefab.GetComponent<SpriteRenderer>().sprite : null;
+            var treeCanopy = treeSprite != null ? (Vector2)treeSprite.bounds.size : new Vector2(5.5f, 5f);
+            // 가장자리 나무는 수관이 위로 높게 솟아 바로 위쪽 소품을 덮는다. 그 범위를 아래 랜드마크·무작위 소품 배치에서 피한다.
             var borderTrees = new List<Vector3>(); // (x, y, 크기 배수). 소품이 수관 뒤에 묻히지 않게 확인한다.
             var shadeParent = CreateChild(root, "Props/ForestFloorShade");
             var bandArea = 2f * (s.width + s.height) * (s.forestBorder + s.borderRaggedness);
@@ -776,6 +779,14 @@ namespace SoulShift.Core.EditorTools
                 if (edge > limit) continue;
 
                 var scale = Range(s.borderTreeScale.x, s.borderTreeScale.y);
+
+                // 아래·옆 숲의 수관이 이동 범위 안으로 들어오면 그 끝을 걷는 플레이어가 수관에 통째로 가려진다.
+                // 아래쪽은 수관 높이, 옆쪽은 수관 가로 절반만큼 바깥에 둔다. 위쪽은 플레이어 뒤에 그려지므로 그대로 둔다.
+                var halfCanopy = treeCanopy.x * 0.5f * scale;
+                if (y < x && y < s.width - x && y + treeCanopy.y * scale > playable.yMin + s.edgeCanopyOverlap) continue;
+                if (x < y && x < s.height - y && x + halfCanopy > playable.xMin + s.edgeCanopyOverlap) continue;
+                if (s.width - x < y && s.width - x < s.height - y && x - halfCanopy < playable.xMax - s.edgeCanopyOverlap) continue;
+
                 var radius = s.borderTreeRadius * scale;
                 if (!IsFree(x, y, radius)) continue;
 
@@ -797,11 +808,8 @@ namespace SoulShift.Core.EditorTools
                 }
             }
 
-            // 가장자리 나무는 수관이 위로 높게 솟아 바로 위쪽 소품을 덮는다. 그 범위를 소품 배치에서 피한다.
-            var treeSprite = prefabs.TryGetValue("forest_tree", out var treePrefab) ? treePrefab.GetComponent<SpriteRenderer>().sprite : null;
-            var treeCanopy = treeSprite != null ? (Vector2)treeSprite.bounds.size : new Vector2(5.5f, 5f);
-
             // 2. 고정 랜드마크. 수관에 가려지면 보일 때까지 맵 안쪽(위)으로 조금씩 옮긴다.
+            var landmarkSpots = new List<(string id, Vector2 pos)>();
             foreach (var landmark in s.landmarks)
             {
                 var def = s.FindProp(landmark.propId);
@@ -812,6 +820,18 @@ namespace SoulShift.Core.EditorTools
                 }
 
                 Spawn(landmark.propId, pos.x, pos.y, def != null ? def.radius : 1f, interiorParent);
+                landmarkSpots.Add((landmark.propId, pos));
+            }
+
+            // 같은 종류의 랜드마크 근처면 무작위 소품을 두지 않는다(랜턴 두 개가 붙어 보이는 문제).
+            bool IsNearSameLandmark(string id, float x, float y)
+            {
+                foreach (var spot in landmarkSpots)
+                {
+                    if (spot.id == id && (spot.pos - new Vector2(x, y)).sqrMagnitude < s.landmarkKindSpacing * s.landmarkKindSpacing) return true;
+                }
+
+                return false;
             }
 
             // 3. 이동 가능 범위 안 무작위 소품. 시작 위치 주변과 수관 뒤 자리는 비워 둔다.
@@ -833,6 +853,7 @@ namespace SoulShift.Core.EditorTools
 
                     if (!IsFree(x, y, def.radius)) continue;
                     if (IsUnderCanopy(borderTrees, treeCanopy, x, y)) continue;
+                    if (IsNearSameLandmark(def.id, x, y)) continue;
 
                     var prop = Spawn(def.id, x, y, def.radius, interiorParent);
                     if (prop != null && def.colliders.Length == 0)

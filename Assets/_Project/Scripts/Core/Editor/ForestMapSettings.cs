@@ -71,6 +71,8 @@ namespace SoulShift.Core.EditorTools
         public Vector2 borderTreeScale = new Vector2(0.85f, 1.25f);
         [Tooltip("숲 안쪽 경계가 이동 범위 쪽으로 들쭉날쭉 들어오는 최대 깊이(타일).")]
         [Min(0f)] public float borderRaggedness = 1.5f;
+        [Tooltip("아래·왼쪽·오른쪽 가장자리 나무의 수관이 이동 범위 안으로 들어와도 되는 깊이(유닛). 0이면 이동 범위 끝에서도 플레이어가 수관에 가려지지 않는다. 위쪽 나무는 플레이어보다 뒤에 그려져 제한하지 않는다.")]
+        [Min(0f)] public float edgeCanopyOverlap = 0f;
         [Tooltip("맵 바깥쪽 나무에 곱하는 색. 바깥으로 갈수록 어두워져 숲이 깊어 보인다.")]
         public Color borderOuterTint = new Color(0.4f, 0.47f, 0.52f);
         [Tooltip("가장자리 나무 밑 바닥 그늘 크기(나무 그림자 배수). 숲 바닥을 어둡게 한다.")]
@@ -88,6 +90,8 @@ namespace SoulShift.Core.EditorTools
         [Header("소품")]
         public List<PropDefinition> props = DefaultProps();
         public List<Landmark> landmarks = DefaultLandmarks();
+        [Tooltip("고정 랜드마크와 같은 종류의 무작위 소품을 이 거리(유닛) 안에 두지 않는다. 랜턴 두 개가 붙어 보이지 않게 한다.")]
+        [Min(0f)] public float landmarkKindSpacing = 10f;
 
         [Header("고정 모듈 (연못·흙 단차·낮은 벽)")]
         public List<DepthModule> modules = DefaultModules();
