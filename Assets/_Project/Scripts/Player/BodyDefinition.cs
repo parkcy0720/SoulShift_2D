@@ -14,6 +14,9 @@ namespace SoulShift.Player
     [CreateAssetMenu(fileName = "Body_", menuName = "SoulShift/Body Definition")]
     public class BodyDefinition : ScriptableObject
     {
+        public const float DefaultAttackSpeed = 10f;
+        public const float DefaultAttackIntervalBase = 10f;
+
         [Tooltip("런타임 판정에 쓰는 고유 ID. 예: knight, mage, assassin, golem")]
         [SerializeField] private string id;
 
@@ -30,8 +33,11 @@ namespace SoulShift.Player
 
         [SerializeField, Min(0f)] private float attackDamage;
 
-        [Tooltip("공속 수치 환산 전까지 초 단위로 직접 설정한다.")]
-        [SerializeField, Min(0.01f)] private float attackIntervalSeconds = 1f;
+        [Tooltip("기획서 §8의 육체 공속 수치. 높을수록 빠르게 공격한다. 공격 주기(초) = 환산 기준값 ÷ 공속")]
+        [SerializeField, Min(0.01f)] private float attackSpeed = DefaultAttackSpeed;
+
+        [Tooltip("공속 환산 기준값(초). 공속 수치가 이 값과 같으면 1초에 1회 공격한다. 팀 합의 전 제안값이다.")]
+        [SerializeField, Min(0.01f)] private float attackIntervalBase = DefaultAttackIntervalBase;
 
         [SerializeField, Min(0f)] private float attackRange;
 
@@ -44,13 +50,19 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
         public BodyBasicAttackKind BasicAttackKind => basicAttackKind;
         public float AttackDamage => attackDamage;
-        public float AttackIntervalSeconds => attackIntervalSeconds;
+        public float AttackSpeed => attackSpeed;
+
+        /// <summary>
+        /// 공속 수치를 공격 주기(초)로 환산한 값. 환산식은 이 속성 한 곳에만 둔다.
+        /// </summary>
+        public float AttackIntervalSeconds =>
+            attackSpeed > 0f && attackIntervalBase > 0f ? attackIntervalBase / attackSpeed : 0f;
         public float AttackRange => attackRange;
         public float AttackArcDegrees => attackArcDegrees;
 
         public bool HasUsableBasicAttack => basicAttackKind != BodyBasicAttackKind.None
                                             && attackDamage > 0f
-                                            && attackIntervalSeconds > 0f
+                                            && AttackIntervalSeconds > 0f
                                             && attackRange > 0f;
 
         private void OnValidate()
@@ -58,7 +70,8 @@ namespace SoulShift.Player
             maxHp = Mathf.Max(1f, maxHp);
             moveSpeed = Mathf.Max(0f, moveSpeed);
             attackDamage = Mathf.Max(0f, attackDamage);
-            attackIntervalSeconds = Mathf.Max(0.01f, attackIntervalSeconds);
+            attackSpeed = Mathf.Max(0.01f, attackSpeed);
+            attackIntervalBase = Mathf.Max(0.01f, attackIntervalBase);
             attackRange = Mathf.Max(0f, attackRange);
             attackArcDegrees = Mathf.Clamp(attackArcDegrees, 1f, 360f);
         }
