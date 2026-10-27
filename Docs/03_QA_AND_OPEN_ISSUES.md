@@ -341,3 +341,14 @@
 - B가 실제 육체 ID를 전달했다: 기사 `knight`, 골렘 `golem`, 암살자 `assassin`, 마법사 `mage`. ID 전달은 완료됐고, 후보 구성 합의와 실제 카탈로그 설정은 #66 메인 Scene 통합 전 후속이다. 샘플 `test_knight`를 실제 카탈로그로 대체하지 않았으며 후보·수치를 임의로 정하지 않았다.
 - D(박서현)는 `Session.Changed` 구독, `PauseReason.Selection`, `RunResetRequested` → `TryResetForNewRun()` 연결 계약을 확인해야 한다.
 - PlayMode·실제 빙의/UI/정지/재시작 통합·빌드 및 병합 후 실행 검증은 `NOT_RUN`이다.
+
+### 드롭 데이터·생성 기반 (2026-10-27, 로컬 변경)
+
+- C의 `DropDefinition`에 코인/물약 종류·1개당 지급/회복 요청량·Sprite를 분리하고, `DropSettings`에 코인 확률 p와 코인/물약 정의를 둔다. 물약 확률은 1-p다. 수량 0·확률 -1 기본값은 미설정이며 생성이 거부된다. 실제 수치·확률은 팀 합의 전까지 에셋으로 확정하지 않는다.
+- `DropSystem.TrySpawn`/`TrySpawnFromSettings`는 명시적 위치에 드롭 하나를 생성한다. 후자는 외부 sample [0,1)을 사용하며 코인 또는 물약 중 하나를 선택한다. 보스 보상·최대 HP 물약 소비·회복 상한·자석 수치는 결정하지 않았다.
+- 외부 참조 없이 Skills 내부에서 동작하며 #69/#70 미병합 상태에서 개발했다. 생성된 종류·수량은 스냅샷이고, 시간 만료/자동 소비는 없다. `ResetForNewRun`은 비활성 중에도 자신의 생성물을 정리한다.
+- B(최호석)의 사망 위치·종류 전달과 중복 방지, D(박서현)의 Scene/재시작 배선, A(박채연)의 물약 회복 인터페이스, C의 #70 코인 지급 연결은 후속이다. 자석 획득·풀링·화면 밖 Sleep도 이번 범위 밖이므로 TC-12/13 전체 완료로 표시하지 않는다.
+- 전용 Prefab/실제 콘텐츠 에셋·공용 Scene은 만들거나 수정하지 않았다. 설정 및 직접 확인 순서는 `Scripts/Skills/README.md`의 드롭 절차를 따른다.
+- 검증: Unity 6000.0.82f1 실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임과 전체 74개 테스트 사례 코드(신규 드롭 16개 포함) 별도 C# 컴파일 `PASS`. Inspector 직렬화 필드 CS0649 경고만 발생했다. 신규 파일 포함 공백·충돌 마커·Assets GUID 중복 검사 `PASS`.
+- 실행: Unity CLI 1.0.0-beta.14 최신 확인 후 Skills만 복사한 임시 프로젝트에서 EditMode를 시도했다. 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 `TEST_TIMED_OUT`, 결과 XML 없음(`BLOCKED`). 컴파일/테스트 실행 통과와 구분한다. 로그: `/private/tmp/soulshift-drop-spawn-check/editor.log`. 원본 프로젝트·열린 에디터 제어 없음. PlayMode·실제 이미지/장기 잔존·적 사망/재시작 통합·빌드 `NOT_RUN`.
+- PR 준비 시 최신 develop `cc006f3`(#69 병합 포함) 기준으로 별도 임시 저장소에 적용했다. 드롭 코드/meta 10개 파일이 최초 컴파일·Unity 실행 시도 복사본과 바이트 일치함을 확인했고, 기존 develop 문서를 보존한 채 드롭 섹션만 추가했다. 해당 통합 기준 Skills 런타임·전체 101개 테스트 사례 코드(기존 85+신규 16) 별도 C# 컴파일 `PASS`. 이번 PR 준비 중 Unity 재실행은 하지 않았으며 기존 라이선스 `BLOCKED`와 PlayMode/빌드 `NOT_RUN`을 유지한다.
