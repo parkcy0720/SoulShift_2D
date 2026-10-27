@@ -177,7 +177,7 @@ namespace SoulShift.Player
         private void UpdateWarningState()
         {
             Visual wanted = null;
-            if (player.Form == PlayerForm.Body && player.CurrentBody != null && !player.IsGameOverRequested
+            if (IsRunActive() && player.Form == PlayerForm.Body && player.CurrentBody != null && !player.IsGameOverRequested
                 && collapse.Value > 0f && collapse.Value <= warningThreshold
                 && (possessionEffect == null || !possessionEffect.IsPlaying))
             {
@@ -195,6 +195,13 @@ namespace SoulShift.Player
             warningVisual = wanted;
             warningElapsed = 0f;
             spriteAnimator.SetVisualOverride(true);
+        }
+
+        // 타이틀·상점·게임 오버·클리어에서는 육체와 붕괴 수치가 그대로여도 경고를 다시 켜지 않는다. GameFlow가 없으면(테스트 Scene) 허용한다.
+        private static bool IsRunActive()
+        {
+            var flow = GameFlow.Instance;
+            return flow == null || flow.State == GameState.Play || flow.State == GameState.Pause;
         }
 
         private void StopWarning()
