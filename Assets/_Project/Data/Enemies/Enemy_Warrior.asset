@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Warrior
   maxHealth: 100
   moveSpeed: 2
-  detectionRange: 6
+  detectionRange: 25
   attackRange: 1.25
   attackDamage: 10
   attackInterval: 1
