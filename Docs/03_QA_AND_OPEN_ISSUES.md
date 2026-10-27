@@ -266,5 +266,15 @@
 - 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#issuecomment-6436125899
 - `SkillsIntegration/README.md`에 `EnterBody` → `FormChanged` → `Possessed` 순서 전제와 A 변경 시 재검증 필요성을 명시했다. QA 첫 블록과 직접 재현 절차는 현재 선택 세션 27개·전체 Skills 85개를 기준으로 안내하고, 최초 21/79개 기록은 이력으로 보존했다.
 - 실제 카탈로그: 샘플은 `test_knight` 전용이다. 미등록 육체의 `BodyNotConfigured` → `LookupFailed`를 명시했다. #66 메인 Scene 통합 전 B의 실제 `BodyDefinition.Id` 전달과 합의한 스킬 후보 설정이 필요하다. ID·후보·수치는 임의로 확정하지 않았다.
-- Unity EditMode 재시도 `BLOCKED`: 최신 Unity CLI 1.0.0-beta.14와 Unity 6000.0.82f1을 사용했다. PR `9205e38`의 Skills C# 원문 9개와 바이트 일치하는 임시 프로젝트에서 `SoulShift.Skills.Tests` 전체 85개(선택 27개)를 요청했으나, 라이선스 초기화 60초 대기 오류 후 90초 `TEST_TIMED_OUT`으로 종료됐다. 결과 XML 없음, 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/review-retry-editor.log`. 병합 전 팀원의 Test Runner 실행 결과가 여전히 필요하다.
+- Unity EditMode 재시도 `BLOCKED`: 최신 Unity CLI 1.0.0-beta.14와 Unity 6000.0.82f1을 사용했다. PR `9205e38`의 Skills C# 원문 9개와 바이트 일치하는 임시 프로젝트에서 `SoulShift.Skills.Tests` 전체 85개(선택 27개)를 요청했으나, 라이선스 초기화 60초 대기 오류 후 90초 `TEST_TIMED_OUT`으로 종료됐다. 결과 XML 없음, 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/review-retry-editor.log`. 당시에는 팀원 실행 결과가 필요했으며, 이후 B의 실행 보고는 아래 최신 기록을 따른다.
 - 공백 검사 `PASS`. 이번 변경은 README·QA 문서만이며 런타임 코드·Inspector·공용 Scene/Prefab 변경 없음. PlayMode·UI/정지/재시작 통합·빌드 `NOT_RUN`. D 리뷰어 추가는 별도 요청이 필요하며 이번에는 리뷰 요청·댓글을 보내지 않았다.
+
+
+### PR #69 B 실행 보고·실제 육체 ID 전달 (2026-10-27)
+
+- 출처: https://github.com/parkcy0720/SoulShift_2D/pull/69#issuecomment-6436423921
+- B(최호석/hosuck1012)가 PR head `d3eb970b9550847227f8fffd6e5955c65e3f84d1`을 detached로 받아 Unity 6000.0.82f1 batch mode(EditMode)에서 `SoulShift.Skills.EditorTests`를 실행했다고 보고했다. 전체 85개 통과, 실패·스킵·inconclusive 0, 선택 세션 27개 실행, 종료 코드 0, 컴파일 오류 0이다.
+- 위 PASS는 B의 실행 보고다. 작성자 환경의 라이선스 BLOCKED 이력은 보존하며, 이번 문서 보완에서 독립 재실행·결과 XML 확인은 하지 않았다. 최신 보완은 문서만 변경한다.
+- B가 실제 육체 ID를 전달했다: 기사 `knight`, 골렘 `golem`, 암살자 `assassin`, 마법사 `mage`. ID 전달은 완료됐고, 후보 구성 합의와 실제 카탈로그 설정은 #66 메인 Scene 통합 전 후속이다. 샘플 `test_knight`를 실제 카탈로그로 대체하지 않았으며 후보·수치를 임의로 정하지 않았다.
+- D(박서현)는 `Session.Changed` 구독, `PauseReason.Selection`, `RunResetRequested` → `TryResetForNewRun()` 연결 계약을 확인해야 한다.
+- PlayMode·실제 빙의/UI/정지/재시작 통합·빌드 및 병합 후 실행 검증은 `NOT_RUN`이다.
