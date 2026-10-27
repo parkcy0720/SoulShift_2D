@@ -138,4 +138,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 11400000, guid: 5f9ba1a219e9e2a4d964728196c0a8b8, type: 2}
+  visuals:
+  - bodyId: knight
+    sprite: {fileID: 3522773578172478025, guid: d254456edd1316440b92e2829b2c6aeb, type: 3}
+  - bodyId: test_knight
+    sprite: {fileID: 3522773578172478025, guid: d254456edd1316440b92e2829b2c6aeb, type: 3}
+  - bodyId: mage
+    sprite: {fileID: -645976278122479954, guid: 69111ef1a7de5ac46bee6c508b52e472, type: 3}
+  - bodyId: assassin
+    sprite: {fileID: -7954168550486510792, guid: f74a0e4b6262bb444b242915fb12b446, type: 3}
+  - bodyId: golem
+    sprite: {fileID: -6681702354940920682, guid: 38508d4697a99b3418597e18496915da, type: 3}
   lifetime: 10
