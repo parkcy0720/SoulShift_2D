@@ -12,6 +12,7 @@
 | `PossessionSystem` | E(`Player/Interact`) 한 키로 처리. 범위 안 시체가 있으면 빙의(육체면 직접 전환), 육체인데 시체가 없으면 자발 이탈 |
 | `PlayerRunReset` | `GameFlow.RunResetRequested`를 받아 영혼 상태·시작 위치·이동 입력을 초기화 |
 | `PlayerSpriteAnimator` | 이동·빙의 상태에 맞춰 8방향 대기/이동 애니메이션 |
+| `PossessionEffect` | 빙의 성공 시 8방향 일어서기 연출과 청록 이펙트를 재생하고, 연출 시간(프레임 수 ÷ fps, 기본 0.75초) 동안 무적. 기사·마법사·암살자·골렘 모두 연결됨. 발 위치는 육체별(Visuals의 Feet Offset Y). 아트가 없는 육체는 연출 없이 전환 |
 | `PlayerCollisionByForm` | 영혼은 `Obstacle`·`Enemy` 레이어를 통과하고 육체는 모두에 막힘. `MapBoundary`는 항상 막음. 통과 레이어는 Inspector 값 |
 | `Rigidbody2D`, `BoxCollider2D(0.85)` | 맵 경계·장애물과 충돌. 임시값이라 Inspector에서 조정 가능 |
 

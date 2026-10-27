@@ -29,6 +29,9 @@ namespace SoulShift.Player
         public string SelectedForm => selectedForm;
         public string SelectedAnimation { get; private set; }
 
+        /// <summary>빙의 연출 등이 외형을 직접 그리는 동안 true. 이 동안 기본 대기·이동 애니메이션은 멈춘다.</summary>
+        public bool IsVisualOverridden { get; private set; }
+
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
@@ -43,7 +46,7 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
-            if (targetAnimator == null) return;
+            if (targetAnimator == null || IsVisualOverridden) return;
             string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
             if (selectedForm != form || targetAnimator.runtimeAnimatorController == null)
             {
@@ -75,6 +78,17 @@ namespace SoulShift.Player
             hasState = true;
         }
 
+        /// <summary>
+        /// 외형을 다른 컴포넌트가 직접 그리는 동안 기본 애니메이션을 끈다. 끝나면 다시 켜며 현재 방향의 애니메이션을 처음부터 재생한다.
+        /// </summary>
+        public void SetVisualOverride(bool overridden)
+        {
+            if (IsVisualOverridden == overridden) return;
+            IsVisualOverridden = overridden;
+            hasState = false;
+            if (targetAnimator != null) targetAnimator.enabled = !overridden;
+        }
+
         /// <summary>아래부터 시계방향으로 S, SW, W, NW, N, NE, E, SE.</summary>
         public static int DirectionIndex(Vector2 direction)
         {
@@ -86,6 +100,8 @@ namespace SoulShift.Player
         private void OnDisable()
         {
             hasState = false;
+            IsVisualOverridden = false;
+            if (targetAnimator != null) targetAnimator.enabled = true;
             if (targetAnimator != null) targetAnimator.speed = 0f;
         }
     }
