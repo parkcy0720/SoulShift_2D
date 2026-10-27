@@ -1,0 +1,5121 @@
+fileFormatVersion: 2
+guid: faa34364cc3092645b47c2dd31e256ea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4348815841078829518
+    second: assassin_collapse_8dir_0
+  - first:
+      213: -3566018501444199186
+    second: assassin_collapse_8dir_1
+  - first:
+      213: 8873466103988563786
+    second: assassin_collapse_8dir_2
+  - first:
+      213: 2126882851331892115
+    second: assassin_collapse_8dir_3
+  - first:
+      213: 186795782918278260
+    second: assassin_collapse_8dir_4
+  - first:
+      213: 1839122522599078510
+    second: assassin_collapse_8dir_5
+  - first:
+      213: -575173243981680457
+    second: assassin_collapse_8dir_6
+  - first:
+      213: -9050191637224990256
+    second: assassin_collapse_8dir_7
+  - first:
+      213: -5428050817693005256
+    second: assassin_collapse_8dir_8
+  - first:
+      213: 3930848243125578203
+    second: assassin_collapse_8dir_9
+  - first:
+      213: 5505409816491271622
+    second: assassin_collapse_8dir_10
+  - first:
+      213: -8190175789223538343
+    second: assassin_collapse_8dir_11
+  - first:
+      213: 4938907087379932410
+    second: assassin_collapse_8dir_12
+  - first:
+      213: 7017822422738825823
+    second: assassin_collapse_8dir_13
+  - first:
+      213: -1663775563524773011
+    second: assassin_collapse_8dir_14
+  - first:
+      213: 7684952756622193108
+    second: assassin_collapse_8dir_15
+  - first:
+      213: 5147794994979214809
+    second: assassin_collapse_8dir_16
+  - first:
+      213: -4493599126224687561
+    second: assassin_collapse_8dir_17
+  - first:
+      213: -785874038874814632
+    second: assassin_collapse_8dir_18
+  - first:
+      213: -9082211925723346214
+    second: assassin_collapse_8dir_19
+  - first:
+      213: -5634257369705362682
+    second: assassin_collapse_8dir_20
+  - first:
+      213: 1163291036740664853
+    second: assassin_collapse_8dir_21
+  - first:
+      213: -2345299008126539829
+    second: assassin_collapse_8dir_22
+  - first:
+      213: -3664773375060130377
+    second: assassin_collapse_8dir_23
+  - first:
+      213: -7304274708254163071
+    second: assassin_collapse_8dir_24
+  - first:
+      213: -8477173018962931920
+    second: assassin_collapse_8dir_25
+  - first:
+      213: -7597757131823866051
+    second: assassin_collapse_8dir_26
+  - first:
+      213: 4252709371692919639
+    second: assassin_collapse_8dir_27
+  - first:
+      213: 2337869340315197716
+    second: assassin_collapse_8dir_28
+  - first:
+      213: 4428638670364121919
+    second: assassin_collapse_8dir_29
+  - first:
+      213: -3626726119083930117
+    second: assassin_collapse_8dir_30
+  - first:
+      213: -3369760024320709563
+    second: assassin_collapse_8dir_31
+  - first:
+      213: -2271604717953454122
+    second: assassin_collapse_8dir_32
+  - first:
+      213: -7374945548247806892
+    second: assassin_collapse_8dir_33
+  - first:
+      213: -6923186002671300731
+    second: assassin_collapse_8dir_34
+  - first:
+      213: 9013068838810905669
+    second: assassin_collapse_8dir_35
+  - first:
+      213: 7480831241429282977
+    second: assassin_collapse_8dir_36
+  - first:
+      213: 9089482267418975748
+    second: assassin_collapse_8dir_37
+  - first:
+      213: 1817475493562569195
+    second: assassin_collapse_8dir_38
+  - first:
+      213: -1480635817566134360
+    second: assassin_collapse_8dir_39
+  - first:
+      213: 5659750761657381089
+    second: assassin_collapse_8dir_40
+  - first:
+      213: -8565371547401157481
+    second: assassin_collapse_8dir_41
+  - first:
+      213: 1225095438471329641
+    second: assassin_collapse_8dir_42
+  - first:
+      213: -7490651108221914560
+    second: assassin_collapse_8dir_43
+  - first:
+      213: -4066962304307781699
+    second: assassin_collapse_8dir_44
+  - first:
+      213: -1189439400778923960
+    second: assassin_collapse_8dir_45
+  - first:
+      213: 8360945817273045106
+    second: assassin_collapse_8dir_46
+  - first:
+      213: -6278429304311999527
+    second: assassin_collapse_8dir_47
+  - first:
+      213: 7641927052808683427
+    second: assassin_collapse_8dir_48
+  - first:
+      213: -2947997352026807855
+    second: assassin_collapse_8dir_49
+  - first:
+      213: 3805501471026588195
+    second: assassin_collapse_8dir_50
+  - first:
+      213: 6573487639243278881
+    second: assassin_collapse_8dir_51
+  - first:
+      213: -931075775888067653
+    second: assassin_collapse_8dir_52
+  - first:
+      213: -7404109879614161048
+    second: assassin_collapse_8dir_53
+  - first:
+      213: -112354596721214519
+    second: assassin_collapse_8dir_54
+  - first:
+      213: -3639057684254570972
+    second: assassin_collapse_8dir_55
+  - first:
+      213: -1491674767477696049
+    second: assassin_collapse_8dir_56
+  - first:
+      213: -4093619170529798982
+    second: assassin_collapse_8dir_57
+  - first:
+      213: -4113308613245560983
+    second: assassin_collapse_8dir_58
+  - first:
+      213: 7967773577701235391
+    second: assassin_collapse_8dir_59
+  - first:
+      213: 5286862187895200179
+    second: assassin_collapse_8dir_60
+  - first:
+      213: 7537460476358152281
+    second: assassin_collapse_8dir_61
+  - first:
+      213: 8520842399747131462
+    second: assassin_collapse_8dir_62
+  - first:
+      213: 552305992521202300
+    second: assassin_collapse_8dir_63
+  - first:
+      213: 4986166609419730187
+    second: assassin_collapse_8dir_64
+  - first:
+      213: 304502981022009919
+    second: assassin_collapse_8dir_65
+  - first:
+      213: 3773562008844852291
+    second: assassin_collapse_8dir_66
+  - first:
+      213: -4881764245901152803
+    second: assassin_collapse_8dir_67
+  - first:
+      213: -9101043889077945833
+    second: assassin_collapse_8dir_68
+  - first:
+      213: 7445301114945094847
+    second: assassin_collapse_8dir_69
+  - first:
+      213: 9176646789411265194
+    second: assassin_collapse_8dir_70
+  - first:
+      213: -493310637847525848
+    second: assassin_collapse_8dir_71
+  - first:
+      213: 3643039331837317792
+    second: assassin_collapse_8dir_72
+  - first:
+      213: 9059049148469779435
+    second: assassin_collapse_8dir_73
+  - first:
+      213: -6653585117239993346
+    second: assassin_collapse_8dir_74
+  - first:
+      213: -3612916265686283443
+    second: assassin_collapse_8dir_75
+  - first:
+      213: 5715988224443887636
+    second: assassin_collapse_8dir_76
+  - first:
+      213: 3608881226509007216
+    second: assassin_collapse_8dir_77
+  - first:
+      213: 1964857182499243325
+    second: assassin_collapse_8dir_78
+  - first:
+      213: -2037445013953306884
+    second: assassin_collapse_8dir_79
+  - first:
+      213: 1675103520272867645
+    second: assassin_collapse_8dir_80
+  - first:
+      213: -4251032414199505974
+    second: assassin_collapse_8dir_81
+  - first:
+      213: 8358847650880284262
+    second: assassin_collapse_8dir_82
+  - first:
+      213: -2650891434745961620
+    second: assassin_collapse_8dir_83
+  - first:
+      213: -8437593041726659282
+    second: assassin_collapse_8dir_84
+  - first:
+      213: -6761213518242446231
+    second: assassin_collapse_8dir_85
+  - first:
+      213: 3394200581769800765
+    second: assassin_collapse_8dir_86
+  - first:
+      213: 9112772588143263779
+    second: assassin_collapse_8dir_87
+  - first:
+      213: 5009541371006976274
+    second: assassin_collapse_8dir_88
+  - first:
+      213: -9135514608268425922
+    second: assassin_collapse_8dir_89
+  - first:
+      213: 4868814273497321086
+    second: assassin_collapse_8dir_90
+  - first:
+      213: 4043318528490423246
+    second: assassin_collapse_8dir_91
+  - first:
+      213: -1828066825008025275
+    second: assassin_collapse_8dir_92
+  - first:
+      213: 5333860136479046999
+    second: assassin_collapse_8dir_93
+  - first:
+      213: 8203401627843163340
+    second: assassin_collapse_8dir_94
+  - first:
+      213: -3560225345322465831
+    second: assassin_collapse_8dir_95
+  - first:
+      213: 2274882056867808834
+    second: assassin_collapse_8dir_96
+  - first:
+      213: 7363957313010080271
+    second: assassin_collapse_8dir_97
+  - first:
+      213: 5090729051686758282
+    second: assassin_collapse_8dir_98
+  - first:
+      213: 8028819550994133737
+    second: assassin_collapse_8dir_99
+  - first:
+      213: 6206389464758245662
+    second: assassin_collapse_8dir_100
+  - first:
+      213: 1682479050941683101
+    second: assassin_collapse_8dir_101
+  - first:
+      213: 6831927187212711423
+    second: assassin_collapse_8dir_102
+  - first:
+      213: 8991389593223475931
+    second: assassin_collapse_8dir_103
+  - first:
+      213: -5258082464702551756
+    second: assassin_collapse_8dir_104
+  - first:
+      213: -8049005425205877416
+    second: assassin_collapse_8dir_105
+  - first:
+      213: 4349900959068166752
+    second: assassin_collapse_8dir_106
+  - first:
+      213: -8838833609471749862
+    second: assassin_collapse_8dir_107
+  - first:
+      213: -6495042795943976787
+    second: assassin_collapse_8dir_108
+  - first:
+      213: 164673895869008639
+    second: assassin_collapse_8dir_109
+  - first:
+      213: -4191691535255332657
+    second: assassin_collapse_8dir_110
+  - first:
+      213: 1561649060589382354
+    second: assassin_collapse_8dir_111
+  - first:
+      213: 2722269331552264027
+    second: assassin_collapse_8dir_112
+  - first:
+      213: -8313371738467721029
+    second: assassin_collapse_8dir_113
+  - first:
+      213: -7881633188457728871
+    second: assassin_collapse_8dir_114
+  - first:
+      213: -2294706443994201833
+    second: assassin_collapse_8dir_115
+  - first:
+      213: -8360786939892759110
+    second: assassin_collapse_8dir_116
+  - first:
+      213: 1789210065948406409
+    second: assassin_collapse_8dir_117
+  - first:
+      213: -1138337754845732975
+    second: assassin_collapse_8dir_118
+  - first:
+      213: -3630998532326127903
+    second: assassin_collapse_8dir_119
+  - first:
+      213: 7825987465350845436
+    second: assassin_collapse_8dir_120
+  - first:
+      213: 4282225154882362432
+    second: assassin_collapse_8dir_121
+  - first:
+      213: -1309910741902597154
+    second: assassin_collapse_8dir_122
+  - first:
+      213: -666781384199447561
+    second: assassin_collapse_8dir_123
+  - first:
+      213: 7796476630817299224
+    second: assassin_collapse_8dir_124
+  - first:
+      213: 5974001052238251209
+    second: assassin_collapse_8dir_125
+  - first:
+      213: -7894169521086579533
+    second: assassin_collapse_8dir_126
+  - first:
+      213: -6894010088965145286
+    second: assassin_collapse_8dir_127
+  - first:
+      213: -8134640538271849759
+    second: assassin_collapse_8dir_128
+  - first:
+      213: -7369061524493263815
+    second: assassin_collapse_8dir_129
+  - first:
+      213: 3883556812351686583
+    second: assassin_collapse_8dir_130
+  - first:
+      213: 8767516974657441626
+    second: assassin_collapse_8dir_131
+  - first:
+      213: -7707038971023949792
+    second: assassin_collapse_8dir_132
+  - first:
+      213: -6708339554140945479
+    second: assassin_collapse_8dir_133
+  - first:
+      213: -2732203134766836469
+    second: assassin_collapse_8dir_134
+  - first:
+      213: -4129744036973225449
+    second: assassin_collapse_8dir_135
+  - first:
+      213: -5604089276415354477
+    second: assassin_collapse_8dir_136
+  - first:
+      213: 3445959796164880093
+    second: assassin_collapse_8dir_137
+  - first:
+      213: -8819217644563132488
+    second: assassin_collapse_8dir_138
+  - first:
+      213: 452650761675380482
+    second: assassin_collapse_8dir_139
+  - first:
+      213: -4124762806094838074
+    second: assassin_collapse_8dir_140
+  - first:
+      213: -1903743511730012334
+    second: assassin_collapse_8dir_141
+  - first:
+      213: 1136057593353217308
+    second: assassin_collapse_8dir_142
+  - first:
+      213: 727375488572452583
+    second: assassin_collapse_8dir_143
+  - first:
+      213: -6011907359552756067
+    second: assassin_collapse_8dir_144
+  - first:
+      213: -8814520588988069140
+    second: assassin_collapse_8dir_145
+  - first:
+      213: 994807561620832814
+    second: assassin_collapse_8dir_146
+  - first:
+      213: 3052200013510483263
+    second: assassin_collapse_8dir_147
+  - first:
+      213: 2088780045361996306
+    second: assassin_collapse_8dir_148
+  - first:
+      213: 8514448071915198892
+    second: assassin_collapse_8dir_149
+  - first:
+      213: 4625510866473140553
+    second: assassin_collapse_8dir_150
+  - first:
+      213: -5809149848363403750
+    second: assassin_collapse_8dir_151
+  - first:
+      213: -1275000995401326095
+    second: assassin_collapse_8dir_152
+  - first:
+      213: 3670379385933669619
+    second: assassin_collapse_8dir_153
+  - first:
+      213: -3210081779717600282
+    second: assassin_collapse_8dir_154
+  - first:
+      213: -7852182143466720802
+    second: assassin_collapse_8dir_155
+  - first:
+      213: 3567303485430225707
+    second: assassin_collapse_8dir_156
+  - first:
+      213: -3443776379688389046
+    second: assassin_collapse_8dir_157
+  - first:
+      213: 8692996896989832230
+    second: assassin_collapse_8dir_158
+  - first:
+      213: -5272448582809073684
+    second: assassin_collapse_8dir_159
+  - first:
+      213: -951574077400871256
+    second: assassin_collapse_8dir_160
+  - first:
+      213: 7417227679536776192
+    second: assassin_collapse_8dir_161
+  - first:
+      213: 4135932343086664989
+    second: assassin_collapse_8dir_162
+  - first:
+      213: -1796306005220172583
+    second: assassin_collapse_8dir_163
+  - first:
+      213: 5559786908849223783
+    second: assassin_collapse_8dir_164
+  - first:
+      213: 8578116960354386637
+    second: assassin_collapse_8dir_165
+  - first:
+      213: -4626445914135444986
+    second: assassin_collapse_8dir_166
+  - first:
+      213: 5402504884697060112
+    second: assassin_collapse_8dir_167
+  - first:
+      213: -5000653055636800821
+    second: assassin_collapse_8dir_168
+  - first:
+      213: -8337973088122658430
+    second: assassin_collapse_8dir_169
+  - first:
+      213: 5563874070096092408
+    second: assassin_collapse_8dir_170
+  - first:
+      213: 6238488009599233602
+    second: assassin_collapse_8dir_171
+  - first:
+      213: 1545913474670560357
+    second: assassin_collapse_8dir_172
+  - first:
+      213: -5701370384524920678
+    second: assassin_collapse_8dir_173
+  - first:
+      213: -7965426034756903423
+    second: assassin_collapse_8dir_174
+  - first:
+      213: 9082359499171370532
+    second: assassin_collapse_8dir_175
+  - first:
+      213: -5864660670688459007
+    second: assassin_collapse_8dir_176
+  - first:
+      213: 2290723584139343068
+    second: assassin_collapse_8dir_177
+  - first:
+      213: -4184780672485957026
+    second: assassin_collapse_8dir_178
+  - first:
+      213: -6148281870597716002
+    second: assassin_collapse_8dir_179
+  - first:
+      213: -5668503485245061651
+    second: assassin_collapse_8dir_180
+  - first:
+      213: -8643129614612619731
+    second: assassin_collapse_8dir_181
+  - first:
+      213: -8517617199857096520
+    second: assassin_collapse_8dir_182
+  - first:
+      213: -5814040329701989940
+    second: assassin_collapse_8dir_183
+  - first:
+      213: 328605392135035136
+    second: assassin_collapse_8dir_184
+  - first:
+      213: 8530319211494891255
+    second: assassin_collapse_8dir_185
+  - first:
+      213: 5541627420562685813
+    second: assassin_collapse_8dir_186
+  - first:
+      213: 5115498041168960135
+    second: assassin_collapse_8dir_187
+  - first:
+      213: -5034272749497277366
+    second: assassin_collapse_8dir_188
+  - first:
+      213: -4869182578423709188
+    second: assassin_collapse_8dir_189
+  - first:
+      213: -8732624957545532581
+    second: assassin_collapse_8dir_190
+  - first:
+      213: 2648093561530536702
+    second: assassin_collapse_8dir_191
+  - first:
+      213: -3040507790115174963
+    second: assassin_collapse_8dir_192
+  - first:
+      213: 7913836663815803970
+    second: assassin_collapse_8dir_193
+  - first:
+      213: -4545209615205831928
+    second: assassin_collapse_8dir_194
+  - first:
+      213: 7712990436877045882
+    second: assassin_collapse_8dir_195
+  - first:
+      213: 8965992190614424465
+    second: assassin_collapse_8dir_196
+  - first:
+      213: -5562364836940058508
+    second: assassin_collapse_8dir_197
+  - first:
+      213: 8016210761407735205
+    second: assassin_collapse_8dir_198
+  - first:
+      213: 2610075002464959113
+    second: assassin_collapse_8dir_199
+  - first:
+      213: 4462545152026618248
+    second: assassin_collapse_8dir_200
+  - first:
+      213: -6143319683120613320
+    second: assassin_collapse_8dir_201
+  - first:
+      213: 8549696275264538099
+    second: assassin_collapse_8dir_202
+  - first:
+      213: -2685872942748292952
+    second: assassin_collapse_8dir_203
+  - first:
+      213: 5280273610524890439
+    second: assassin_collapse_8dir_204
+  - first:
+      213: -622271986118594331
+    second: assassin_collapse_8dir_205
+  - first:
+      213: -7828026681355710204
+    second: assassin_collapse_8dir_206
+  - first:
+      213: -6876888642079133923
+    second: assassin_collapse_8dir_207
+  - first:
+      213: -604022952919137872
+    second: assassin_collapse_8dir_208
+  - first:
+      213: 2876868971262484657
+    second: assassin_collapse_8dir_209
+  - first:
+      213: -8040845796734814106
+    second: assassin_collapse_8dir_210
+  - first:
+      213: 7867129035384368041
+    second: assassin_collapse_8dir_211
+  - first:
+      213: 3028671064100060785
+    second: assassin_collapse_8dir_212
+  - first:
+      213: 347790693624546415
+    second: assassin_collapse_8dir_213
+  - first:
+      213: 3302411389846227149
+    second: assassin_collapse_8dir_214
+  - first:
+      213: 5131246801283323285
+    second: assassin_collapse_8dir_215
+  - first:
+      213: -1023996448977813879
+    second: assassin_collapse_8dir_216
+  - first:
+      213: -1813400299769131521
+    second: assassin_collapse_8dir_217
+  - first:
+      213: 396141581550549486
+    second: assassin_collapse_8dir_218
+  - first:
+      213: -3541554142137447465
+    second: assassin_collapse_8dir_219
+  - first:
+      213: 6239147990496816082
+    second: assassin_collapse_8dir_220
+  - first:
+      213: 3900210129697598270
+    second: assassin_collapse_8dir_221
+  - first:
+      213: -1554434179589323377
+    second: assassin_collapse_8dir_222
+  - first:
+      213: 8423118162655712977
+    second: assassin_collapse_8dir_223
+  - first:
+      213: 4631297416164884614
+    second: assassin_collapse_8dir_224
+  - first:
+      213: 3235207972252560359
+    second: assassin_collapse_8dir_225
+  - first:
+      213: -6240757383602392294
+    second: assassin_collapse_8dir_226
+  - first:
+      213: 270478291154967978
+    second: assassin_collapse_8dir_227
+  - first:
+      213: 277219151211314813
+    second: assassin_collapse_8dir_228
+  - first:
+      213: 8905520370488725332
+    second: assassin_collapse_8dir_229
+  - first:
+      213: -8327986409571349304
+    second: assassin_collapse_8dir_230
+  - first:
+      213: 5826590485345605632
+    second: assassin_collapse_8dir_231
+  - first:
+      213: 2503351643006262083
+    second: assassin_collapse_8dir_232
+  - first:
+      213: -536341096886984738
+    second: assassin_collapse_8dir_233
+  - first:
+      213: 4382539368827914009
+    second: assassin_collapse_8dir_234
+  - first:
+      213: 6956315756862075916
+    second: assassin_collapse_8dir_235
+  - first:
+      213: -8881541371566186252
+    second: assassin_collapse_8dir_236
+  - first:
+      213: 591723027578967488
+    second: assassin_collapse_8dir_237
+  - first:
+      213: -1503994327747210003
+    second: assassin_collapse_8dir_238
+  - first:
+      213: 1058241543471555160
+    second: assassin_collapse_8dir_239
+  - first:
+      213: -4346517104984005774
+    second: assassin_collapse_8dir_240
+  - first:
+      213: 4132877762086541175
+    second: assassin_collapse_8dir_241
+  - first:
+      213: 5552853319889226490
+    second: assassin_collapse_8dir_242
+  - first:
+      213: 2762537266446098739
+    second: assassin_collapse_8dir_243
+  - first:
+      213: 5519492136799990768
+    second: assassin_collapse_8dir_244
+  - first:
+      213: 8482150967501534512
+    second: assassin_collapse_8dir_245
+  - first:
+      213: -1469662367526259635
+    second: assassin_collapse_8dir_246
+  - first:
+      213: -895058723941405376
+    second: assassin_collapse_8dir_247
+  - first:
+      213: 3084304763739721870
+    second: assassin_collapse_8dir_248
+  - first:
+      213: -7732511783362986420
+    second: assassin_collapse_8dir_249
+  - first:
+      213: 3554064353491388611
+    second: assassin_collapse_8dir_250
+  - first:
+      213: 4261386322932332881
+    second: assassin_collapse_8dir_251
+  - first:
+      213: -2932441277155871879
+    second: assassin_collapse_8dir_252
+  - first:
+      213: 1279675246648912553
+    second: assassin_collapse_8dir_253
+  - first:
+      213: -2843431408438920978
+    second: assassin_collapse_8dir_254
+  - first:
+      213: -1149446443082961050
+    second: assassin_collapse_8dir_255
+  - first:
+      213: 4335344756062969864
+    second: assassin_collapse_8dir_256
+  - first:
+      213: -8471532396237579227
+    second: assassin_collapse_8dir_257
+  - first:
+      213: 9082376198348283756
+    second: assassin_collapse_8dir_258
+  - first:
+      213: -2269935127231923473
+    second: assassin_collapse_8dir_259
+  - first:
+      213: -4552854801104853360
+    second: assassin_collapse_8dir_260
+  - first:
+      213: -281925822959482144
+    second: assassin_collapse_8dir_261
+  - first:
+      213: -5089153409376598771
+    second: assassin_collapse_8dir_262
+  - first:
+      213: 8949645573199994477
+    second: assassin_collapse_8dir_263
+  - first:
+      213: 728474831566293600
+    second: assassin_collapse_8dir_264
+  - first:
+      213: 4490609864894102488
+    second: assassin_collapse_8dir_265
+  - first:
+      213: 4320880292747576898
+    second: assassin_collapse_8dir_266
+  - first:
+      213: -6798073432877549462
+    second: assassin_collapse_8dir_267
+  - first:
+      213: -3124117726745353833
+    second: assassin_collapse_8dir_268
+  - first:
+      213: 8302484549100393230
+    second: assassin_collapse_8dir_269
+  - first:
+      213: 7182701022116408935
+    second: assassin_collapse_8dir_270
+  - first:
+      213: -1736557590479240181
+    second: assassin_collapse_8dir_271
+  - first:
+      213: 1263334664780124427
+    second: assassin_collapse_8dir_272
+  - first:
+      213: 1384804525882947711
+    second: assassin_collapse_8dir_273
+  - first:
+      213: -4056524303260971905
+    second: assassin_collapse_8dir_274
+  - first:
+      213: -5346997120709470518
+    second: assassin_collapse_8dir_275
+  - first:
+      213: -2010884129016838163
+    second: assassin_collapse_8dir_276
+  - first:
+      213: 6800482289172512707
+    second: assassin_collapse_8dir_277
+  - first:
+      213: -1090632257390941452
+    second: assassin_collapse_8dir_278
+  - first:
+      213: -1324649112700099395
+    second: assassin_collapse_8dir_279
+  - first:
+      213: 3168912444325597214
+    second: assassin_collapse_8dir_280
+  - first:
+      213: -5859131179515407172
+    second: assassin_collapse_8dir_281
+  - first:
+      213: 1877448341845889234
+    second: assassin_collapse_8dir_282
+  - first:
+      213: 4058863155001599753
+    second: assassin_collapse_8dir_283
+  - first:
+      213: -3739689478474941885
+    second: assassin_collapse_8dir_284
+  - first:
+      213: -1197324973664619980
+    second: assassin_collapse_8dir_285
+  - first:
+      213: -7096992009664192223
+    second: assassin_collapse_8dir_286
+  - first:
+      213: -8174577380150995212
+    second: assassin_collapse_8dir_287
+  - first:
+      213: 3849475907479136605
+    second: assassin_collapse_8dir_288
+  - first:
+      213: -7262816473929213521
+    second: assassin_collapse_8dir_289
+  - first:
+      213: -2012886548921798127
+    second: assassin_collapse_8dir_290
+  - first:
+      213: 791070185001269778
+    second: assassin_collapse_8dir_291
+  - first:
+      213: -687756620797981400
+    second: assassin_collapse_8dir_292
+  - first:
+      213: 5284149456669328599
+    second: assassin_collapse_8dir_293
+  - first:
+      213: -423664983798493674
+    second: assassin_collapse_8dir_294
+  - first:
+      213: 5819972429693605946
+    second: assassin_collapse_8dir_295
+  - first:
+      213: 5035716514857523379
+    second: assassin_collapse_8dir_296
+  - first:
+      213: -5901426170276030880
+    second: assassin_collapse_8dir_297
+  - first:
+      213: -3836259664941311740
+    second: assassin_collapse_8dir_298
+  - first:
+      213: -7875034511139223505
+    second: assassin_collapse_8dir_299
+  - first:
+      213: -448938187768898325
+    second: assassin_collapse_8dir_300
+  - first:
+      213: -1872466741702313268
+    second: assassin_collapse_8dir_301
+  - first:
+      213: 6236223731650254280
+    second: assassin_collapse_8dir_302
+  - first:
+      213: 2601985555704129520
+    second: assassin_collapse_8dir_303
+  - first:
+      213: 3221183746060886799
+    second: assassin_collapse_8dir_304
+  - first:
+      213: 4213305235922554439
+    second: assassin_collapse_8dir_305
+  - first:
+      213: 6325256850022916375
+    second: assassin_collapse_8dir_306
+  - first:
+      213: -7770934418033245033
+    second: assassin_collapse_8dir_307
+  - first:
+      213: -1293934009437801227
+    second: assassin_collapse_8dir_308
+  - first:
+      213: -2489613910205200793
+    second: assassin_collapse_8dir_309
+  - first:
+      213: 3800202936876416033
+    second: assassin_collapse_8dir_310
+  - first:
+      213: -2562508594215814099
+    second: assassin_collapse_8dir_311
+  - first:
+      213: 8640625450479160709
+    second: assassin_collapse_8dir_312
+  - first:
+      213: 5420950243827851505
+    second: assassin_collapse_8dir_313
+  - first:
+      213: 6717987643369796782
+    second: assassin_collapse_8dir_314
+  - first:
+      213: 933705115896458885
+    second: assassin_collapse_8dir_315
+  - first:
+      213: -1033185062861638234
+    second: assassin_collapse_8dir_316
+  - first:
+      213: 2891812595857803367
+    second: assassin_collapse_8dir_317
+  - first:
+      213: 6784291484930131640
+    second: assassin_collapse_8dir_318
+  - first:
+      213: -5161652428200083853
+    second: assassin_collapse_8dir_319
+  - first:
+      213: -4207592092458805595
+    second: assassin_collapse_8dir_320
+  - first:
+      213: -7439893992365325527
+    second: assassin_collapse_8dir_321
+  - first:
+      213: -140223986802173897
+    second: assassin_collapse_8dir_322
+  - first:
+      213: 9076452232837788959
+    second: assassin_collapse_8dir_323
+  - first:
+      213: -7603282831837479000
+    second: assassin_collapse_8dir_324
+  - first:
+      213: 2789930908554824209
+    second: assassin_collapse_8dir_325
+  - first:
+      213: -6395541108722955748
+    second: assassin_collapse_8dir_326
+  - first:
+      213: -9164792715420933405
+    second: assassin_collapse_8dir_327
+  - first:
+      213: -508504701366986640
+    second: assassin_collapse_8dir_328
+  - first:
+      213: -5044954179016531013
+    second: assassin_collapse_8dir_329
+  - first:
+      213: -2003714085341268544
+    second: assassin_collapse_8dir_330
+  - first:
+      213: -255157710458017754
+    second: assassin_collapse_8dir_331
+  - first:
+      213: 7123930022800911978
+    second: assassin_collapse_8dir_332
+  - first:
+      213: 5636083906190232093
+    second: assassin_collapse_8dir_333
+  - first:
+      213: 6423505595522297037
+    second: assassin_collapse_8dir_334
+  - first:
+      213: 5671451061471986109
+    second: assassin_collapse_8dir_335
+  - first:
+      213: 2472773093789632837
+    second: assassin_collapse_8dir_336
+  - first:
+      213: 118025864801061745
+    second: assassin_collapse_8dir_337
+  - first:
+      213: 4537080615584269375
+    second: assassin_collapse_8dir_338
+  - first:
+      213: 5253524450842441259
+    second: assassin_collapse_8dir_339
+  - first:
+      213: -3712691822972618665
+    second: assassin_collapse_8dir_340
+  - first:
+      213: 1592617290260492741
+    second: assassin_collapse_8dir_341
+  - first:
+      213: -328332821550655743
+    second: assassin_collapse_8dir_342
+  - first:
+      213: -6151607216854009943
+    second: assassin_collapse_8dir_343
+  - first:
+      213: -6047717777922503233
+    second: assassin_collapse_8dir_344
+  - first:
+      213: -3245252437295169662
+    second: assassin_collapse_8dir_345
+  - first:
+      213: 5315439039551357128
+    second: assassin_collapse_8dir_346
+  - first:
+      213: -3753607768838204170
+    second: assassin_collapse_8dir_347
+  - first:
+      213: -8110516304208758312
+    second: assassin_collapse_8dir_348
+  - first:
+      213: 5120342811369725202
+    second: assassin_collapse_8dir_349
+  - first:
+      213: 3934295037261852732
+    second: assassin_collapse_8dir_350
+  - first:
+      213: 7393098332150800240
+    second: assassin_collapse_8dir_351
+  - first:
+      213: 2088326935371854664
+    second: assassin_collapse_8dir_352
+  - first:
+      213: 4542536004709251561
+    second: assassin_collapse_8dir_353
+  - first:
+      213: -3139364000145848364
+    second: assassin_collapse_8dir_354
+  - first:
+      213: -3557537978879244631
+    second: assassin_collapse_8dir_355
+  - first:
+      213: -2795302585014812933
+    second: assassin_collapse_8dir_356
+  - first:
+      213: -689965852741735211
+    second: assassin_collapse_8dir_357
+  - first:
+      213: -9005964918373475103
+    second: assassin_collapse_8dir_358
+  - first:
+      213: 3985010332169934601
+    second: assassin_collapse_8dir_359
+  - first:
+      213: 4450428920098808822
+    second: assassin_collapse_8dir_360
+  - first:
+      213: -5148987043184680649
+    second: assassin_collapse_8dir_361
+  - first:
+      213: -121151324474919707
+    second: assassin_collapse_8dir_362
+  - first:
+      213: -6829856335561810180
+    second: assassin_collapse_8dir_363
+  - first:
+      213: -2616178540462043673
+    second: assassin_collapse_8dir_364
+  - first:
+      213: -4130996795485101901
+    second: assassin_collapse_8dir_365
+  - first:
+      213: 5961306483632976600
+    second: assassin_collapse_8dir_366
+  - first:
+      213: 1784731193066080119
+    second: assassin_collapse_8dir_367
+  - first:
+      213: 4222551950727193778
+    second: assassin_collapse_8dir_368
+  - first:
+      213: 4249619497754848606
+    second: assassin_collapse_8dir_369
+  - first:
+      213: -1720533819608487420
+    second: assassin_collapse_8dir_370
+  - first:
+      213: -1446262083350293233
+    second: assassin_collapse_8dir_371
+  - first:
+      213: 5396956850535332808
+    second: assassin_collapse_8dir_372
+  - first:
+      213: 5920588572469520045
+    second: assassin_collapse_8dir_373
+  - first:
+      213: 410132646289596859
+    second: assassin_collapse_8dir_374
+  - first:
+      213: -3049596213680795856
+    second: assassin_collapse_8dir_375
+  - first:
+      213: -4337751801087593004
+    second: assassin_collapse_8dir_376
+  - first:
+      213: 7657818277410412997
+    second: assassin_collapse_8dir_377
+  - first:
+      213: -7767218422855082661
+    second: assassin_collapse_8dir_378
+  - first:
+      213: 774871608856244358
+    second: assassin_collapse_8dir_379
+  - first:
+      213: 730656500714101754
+    second: assassin_collapse_8dir_380
+  - first:
+      213: 7093556969423204713
+    second: assassin_collapse_8dir_381
+  - first:
+      213: -6041170404313801394
+    second: assassin_collapse_8dir_382
+  - first:
+      213: 7664382138666930616
+    second: assassin_collapse_8dir_383
+  - first:
+      213: -1070449602389866625
+    second: assassin_collapse_8dir_384
+  - first:
+      213: 5515920609222426299
+    second: assassin_collapse_8dir_385
+  - first:
+      213: -3094058327936570014
+    second: assassin_collapse_8dir_386
+  - first:
+      213: -5702497034126029573
+    second: assassin_collapse_8dir_387
+  - first:
+      213: 6110407546130171899
+    second: assassin_collapse_8dir_388
+  - first:
+      213: 5426702644846712249
+    second: assassin_collapse_8dir_389
+  - first:
+      213: -5367791836482199715
+    second: assassin_collapse_8dir_390
+  - first:
+      213: -1753119074493217929
+    second: assassin_collapse_8dir_391
+  - first:
+      213: 2190885086911304040
+    second: assassin_collapse_8dir_392
+  - first:
+      213: -7564851426597966721
+    second: assassin_collapse_8dir_393
+  - first:
+      213: 7481243895147597139
+    second: assassin_collapse_8dir_394
+  - first:
+      213: -6558473050400418384
+    second: assassin_collapse_8dir_395
+  - first:
+      213: -6140455146535042408
+    second: assassin_collapse_8dir_396
+  - first:
+      213: -6181945396899333888
+    second: assassin_collapse_8dir_397
+  - first:
+      213: 8619723995524304301
+    second: assassin_collapse_8dir_398
+  - first:
+      213: 8759812427606461888
+    second: assassin_collapse_8dir_399
+  - first:
+      213: -4427892563283675355
+    second: assassin_collapse_8dir_400
+  - first:
+      213: -235361453454752708
+    second: assassin_collapse_8dir_401
+  - first:
+      213: 1905884378190475128
+    second: assassin_collapse_8dir_402
+  - first:
+      213: -6977626505088364815
+    second: assassin_collapse_8dir_403
+  - first:
+      213: -1331501962979508832
+    second: assassin_collapse_8dir_404
+  - first:
+      213: -1362935985761560352
+    second: assassin_collapse_8dir_405
+  - first:
+      213: -2704867943373128205
+    second: assassin_collapse_8dir_406
+  - first:
+      213: -6319278501099566289
+    second: assassin_collapse_8dir_407
+  - first:
+      213: 3535526076936628771
+    second: assassin_collapse_8dir_408
+  - first:
+      213: 7249794222508443659
+    second: assassin_collapse_8dir_409
+  - first:
+      213: -93119132189633860
+    second: assassin_collapse_8dir_410
+  - first:
+      213: -2906601966931887231
+    second: assassin_collapse_8dir_411
+  - first:
+      213: -8881601485084318
+    second: assassin_collapse_8dir_412
+  - first:
+      213: -1716607025535204584
+    second: assassin_collapse_8dir_413
+  - first:
+      213: 1472083908789573808
+    second: assassin_collapse_8dir_414
+  - first:
+      213: -3129078637034456730
+    second: assassin_collapse_8dir_415
+  - first:
+      213: -757078893487906832
+    second: assassin_collapse_8dir_416
+  - first:
+      213: -1166465492017608690
+    second: assassin_collapse_8dir_417
+  - first:
+      213: 177810817641686372
+    second: assassin_collapse_8dir_418
+  - first:
+      213: 2929326120230139825
+    second: assassin_collapse_8dir_419
+  - first:
+      213: -7895839590837832999
+    second: assassin_collapse_8dir_420
+  - first:
+      213: 7371234203068887568
+    second: assassin_collapse_8dir_421
+  - first:
+      213: 1046714897377962210
+    second: assassin_collapse_8dir_422
+  - first:
+      213: 6088698555656574909
+    second: assassin_collapse_8dir_423
+  - first:
+      213: 8283261339507814005
+    second: assassin_collapse_8dir_424
+  - first:
+      213: -8693571109022675310
+    second: assassin_collapse_8dir_425
+  - first:
+      213: -5085203602938697700
+    second: assassin_collapse_8dir_426
+  - first:
+      213: -2495342773511856667
+    second: assassin_collapse_8dir_427
+  - first:
+      213: -5148774054083936180
+    second: assassin_collapse_8dir_428
+  - first:
+      213: -4607209507672502508
+    second: assassin_collapse_8dir_429
+  - first:
+      213: -4635306353296899950
+    second: assassin_collapse_8dir_430
+  - first:
+      213: -4697512404884024027
+    second: assassin_collapse_8dir_431
+  - first:
+      213: 4751938972978341334
+    second: assassin_collapse_8dir_432
+  - first:
+      213: 8424227725291263538
+    second: assassin_collapse_8dir_433
+  - first:
+      213: -4631109480320063678
+    second: assassin_collapse_8dir_434
+  - first:
+      213: 183068165286219719
+    second: assassin_collapse_8dir_435
+  - first:
+      213: 8897685633101992317
+    second: assassin_collapse_8dir_436
+  - first:
+      213: -6506237716553242790
+    second: assassin_collapse_8dir_437
+  - first:
+      213: -3258203635492086103
+    second: assassin_collapse_8dir_438
+  - first:
+      213: 9155758189760905750
+    second: assassin_collapse_8dir_439
+  - first:
+      213: 6053655207779553851
+    second: assassin_collapse_8dir_440
+  - first:
+      213: 725070678283622739
+    second: assassin_collapse_8dir_441
+  - first:
+      213: 2395301485170057508
+    second: assassin_collapse_8dir_442
+  - first:
+      213: -8249560643308202356
+    second: assassin_collapse_8dir_443
+  - first:
+      213: -5013856861110498003
+    second: assassin_collapse_8dir_444
+  - first:
+      213: 4093245097593577822
+    second: assassin_collapse_8dir_445
+  - first:
+      213: 3734562930566552846
+    second: assassin_collapse_8dir_446
+  - first:
+      213: -2755730932622030413
+    second: assassin_collapse_8dir_447
+  - first:
+      213: 6115255402088811271
+    second: assassin_collapse_8dir_448
+  - first:
+      213: 8377806101260172911
+    second: assassin_collapse_8dir_449
+  - first:
+      213: -1041852080677738636
+    second: assassin_collapse_8dir_450
+  - first:
+      213: 5773553814293278965
+    second: assassin_collapse_8dir_451
+  - first:
+      213: -2718731728742492044
+    second: assassin_collapse_8dir_452
+  - first:
+      213: 7466704954004326624
+    second: assassin_collapse_8dir_453
+  - first:
+      213: -8714815844126036649
+    second: assassin_collapse_8dir_454
+  - first:
+      213: 2985008337448032156
+    second: assassin_collapse_8dir_455
+  - first:
+      213: -3423781716927174101
+    second: assassin_collapse_8dir_456
+  - first:
+      213: 7875125483315639939
+    second: assassin_collapse_8dir_457
+  - first:
+      213: -3334757459342286949
+    second: assassin_collapse_8dir_458
+  - first:
+      213: 6111410644069904599
+    second: assassin_collapse_8dir_459
+  - first:
+      213: -9162180654789204083
+    second: assassin_collapse_8dir_460
+  - first:
+      213: 4096753874552875988
+    second: assassin_collapse_8dir_461
+  - first:
+      213: 429846191618330996
+    second: assassin_collapse_8dir_462
+  - first:
+      213: 7128845868638643495
+    second: assassin_collapse_8dir_463
+  - first:
+      213: -2245844994187076371
+    second: assassin_collapse_8dir_464
+  - first:
+      213: 6129350668837708094
+    second: assassin_collapse_8dir_465
+  - first:
+      213: -91852696404728128
+    second: assassin_collapse_8dir_466
+  - first:
+      213: -1393863706565774429
+    second: assassin_collapse_8dir_467
+  - first:
+      213: -2608291651759754319
+    second: assassin_collapse_8dir_468
+  - first:
+      213: -6882168020419593546
+    second: assassin_collapse_8dir_469
+  - first:
+      213: 8799157479613064250
+    second: assassin_collapse_8dir_470
+  - first:
+      213: 3881354264143347158
+    second: assassin_collapse_8dir_471
+  - first:
+      213: 824174523359335274
+    second: assassin_collapse_8dir_472
+  - first:
+      213: 2759910152040847548
+    second: assassin_collapse_8dir_473
+  - first:
+      213: 4878221268125499445
+    second: assassin_collapse_8dir_474
+  - first:
+      213: -3209865655467797828
+    second: assassin_collapse_8dir_475
+  - first:
+      213: 792578720349369883
+    second: assassin_collapse_8dir_476
+  - first:
+      213: 4830229322117506064
+    second: assassin_collapse_8dir_477
+  - first:
+      213: -4357369282411446377
+    second: assassin_collapse_8dir_478
+  - first:
+      213: 9109776153580922785
+    second: assassin_collapse_8dir_479
+  - first:
+      213: -5455292347031133428
+    second: assassin_collapse_8dir_480
+  - first:
+      213: -968628961167397224
+    second: assassin_collapse_8dir_481
+  - first:
+      213: 2506918177124348960
+    second: assassin_collapse_8dir_482
+  - first:
+      213: -5906359428267363913
+    second: assassin_collapse_8dir_483
+  - first:
+      213: 7192715730630252922
+    second: assassin_collapse_8dir_484
+  - first:
+      213: 4520780747052014204
+    second: assassin_collapse_8dir_485
+  - first:
+      213: -4213390734743974179
+    second: assassin_collapse_8dir_486
+  - first:
+      213: 5486909626431159078
+    second: assassin_collapse_8dir_487
+  - first:
+      213: 8163568493307626386
+    second: assassin_collapse_8dir_488
+  - first:
+      213: 2573624802450394478
+    second: assassin_collapse_8dir_489
+  - first:
+      213: 4745177719519310813
+    second: assassin_collapse_8dir_490
+  - first:
+      213: -4392252050208999117
+    second: assassin_collapse_8dir_491
+  - first:
+      213: 6403743955481669858
+    second: assassin_collapse_8dir_492
+  - first:
+      213: -5921335341922477759
+    second: assassin_collapse_8dir_493
+  - first:
+      213: -5565355205295282175
+    second: assassin_collapse_8dir_494
+  - first:
+      213: -6552422774997684323
+    second: assassin_collapse_8dir_495
+  - first:
+      213: 3246879594840569821
+    second: assassin_collapse_8dir_496
+  - first:
+      213: 2103196947256586148
+    second: assassin_collapse_8dir_497
+  - first:
+      213: 3627890841235018232
+    second: assassin_collapse_8dir_498
+  - first:
+      213: 3199426962054615533
+    second: assassin_collapse_8dir_499
+  - first:
+      213: 6073097150371451518
+    second: assassin_collapse_8dir_500
+  - first:
+      213: 7547414301764631864
+    second: assassin_collapse_8dir_501
+  - first:
+      213: -8095524640644741426
+    second: assassin_collapse_8dir_502
+  - first:
+      213: -742778302843493608
+    second: assassin_collapse_8dir_503
+  - first:
+      213: -8887045490634117955
+    second: assassin_collapse_8dir_504
+  - first:
+      213: 4053665525646459517
+    second: assassin_collapse_8dir_505
+  - first:
+      213: 6417477419510710610
+    second: assassin_collapse_8dir_506
+  - first:
+      213: -2549106499370548912
+    second: assassin_collapse_8dir_507
+  - first:
+      213: 4885285952972664074
+    second: assassin_collapse_8dir_508
+  - first:
+      213: -2081145756548677641
+    second: assassin_collapse_8dir_509
+  - first:
+      213: -2892973593334465121
+    second: assassin_collapse_8dir_510
+  - first:
+      213: -300610676995965078
+    second: assassin_collapse_8dir_511
+  - first:
+      213: 2274729445635751790
+    second: assassin_collapse_8dir_512
+  - first:
+      213: 5272949987327177728
+    second: assassin_collapse_8dir_513
+  - first:
+      213: -95369727209875052
+    second: assassin_collapse_8dir_514
+  - first:
+      213: -6665933084959734702
+    second: assassin_collapse_8dir_515
+  - first:
+      213: -73049748244715010
+    second: assassin_collapse_8dir_516
+  - first:
+      213: 1250405745884002881
+    second: assassin_collapse_8dir_517
+  - first:
+      213: 8576716316786381089
+    second: assassin_collapse_8dir_518
+  - first:
+      213: 131351907498444896
+    second: assassin_collapse_8dir_519
+  - first:
+      213: 7200062616131931715
+    second: assassin_collapse_8dir_520
+  - first:
+      213: 7992374266917482907
+    second: assassin_collapse_8dir_521
+  - first:
+      213: 3657794767483809455
+    second: assassin_collapse_8dir_522
+  - first:
+      213: -8136920411397375013
+    second: assassin_collapse_8dir_523
+  - first:
+      213: 5246991614738842660
+    second: assassin_collapse_8dir_524
+  - first:
+      213: 5538152805405115113
+    second: assassin_collapse_8dir_525
+  - first:
+      213: -5554001152949061773
+    second: assassin_collapse_8dir_526
+  - first:
+      213: 5271072292268566736
+    second: assassin_collapse_8dir_527
+  - first:
+      213: -4328712679844202918
+    second: assassin_collapse_8dir_528
+  - first:
+      213: -3966093305594940021
+    second: assassin_collapse_8dir_529
+  - first:
+      213: -7104537678748728020
+    second: assassin_collapse_8dir_530
+  - first:
+      213: -8785374288670169327
+    second: assassin_collapse_8dir_531
+  - first:
+      213: 4460243100843959918
+    second: assassin_collapse_8dir_532
+  - first:
+      213: -4130562724833799480
+    second: assassin_collapse_8dir_533
+  - first:
+      213: -3266503051141757120
+    second: assassin_collapse_8dir_534
+  - first:
+      213: -8574348043199931575
+    second: assassin_collapse_8dir_535
+  - first:
+      213: 9151544537960551593
+    second: assassin_collapse_8dir_536
+  - first:
+      213: -6513149577519980430
+    second: assassin_collapse_8dir_537
+  - first:
+      213: 1709587739562295054
+    second: assassin_collapse_8dir_538
+  - first:
+      213: -4612378705749945982
+    second: assassin_collapse_8dir_539
+  - first:
+      213: -9101525291499722055
+    second: assassin_collapse_8dir_540
+  - first:
+      213: -682652606434900821
+    second: assassin_collapse_8dir_541
+  - first:
+      213: -3726942629858227246
+    second: assassin_collapse_8dir_542
+  - first:
+      213: -5248757137817347958
+    second: assassin_collapse_8dir_543
+  - first:
+      213: -5878266670097596191
+    second: assassin_collapse_8dir_544
+  - first:
+      213: -9062606785280579795
+    second: assassin_collapse_8dir_545
+  - first:
+      213: 422117104913504308
+    second: assassin_collapse_8dir_546
+  - first:
+      213: 463645346481087132
+    second: assassin_collapse_8dir_547
+  - first:
+      213: -6705079854235622421
+    second: assassin_collapse_8dir_548
+  - first:
+      213: 149503764894504392
+    second: assassin_collapse_8dir_549
+  - first:
+      213: 5182831008833496185
+    second: assassin_collapse_8dir_550
+  - first:
+      213: 1462633293423546933
+    second: assassin_collapse_8dir_551
+  - first:
+      213: -4489536138124769999
+    second: assassin_collapse_8dir_552
+  - first:
+      213: 5681348241790716679
+    second: assassin_collapse_8dir_553
+  - first:
+      213: -8514784615307117454
+    second: assassin_collapse_8dir_554
+  - first:
+      213: -2138042136108668887
+    second: assassin_collapse_8dir_555
+  - first:
+      213: -4515159140125513574
+    second: assassin_collapse_8dir_556
+  - first:
+      213: -6156559188068784876
+    second: assassin_collapse_8dir_557
+  - first:
+      213: 5784694909601522695
+    second: assassin_collapse_8dir_558
+  - first:
+      213: -977585316390306277
+    second: assassin_collapse_8dir_559
+  - first:
+      213: -2496675556924838467
+    second: assassin_collapse_8dir_560
+  - first:
+      213: -2968540289074703359
+    second: assassin_collapse_8dir_561
+  - first:
+      213: -7896497565095639031
+    second: assassin_collapse_8dir_562
+  - first:
+      213: 6690302237588141616
+    second: assassin_collapse_8dir_563
+  - first:
+      213: 2080598978535036188
+    second: assassin_collapse_8dir_564
+  - first:
+      213: -7704794084892050719
+    second: assassin_collapse_8dir_565
+  - first:
+      213: -2668359691159026555
+    second: assassin_collapse_8dir_566
+  - first:
+      213: -4329036682497031383
+    second: assassin_collapse_8dir_567
+  - first:
+      213: 2700002126540833215
+    second: assassin_collapse_8dir_568
+  - first:
+      213: -3872743039617264265
+    second: assassin_collapse_8dir_569
+  - first:
+      213: -5147911553979339685
+    second: assassin_collapse_8dir_570
+  - first:
+      213: -7381492954476090956
+    second: assassin_collapse_8dir_571
+  - first:
+      213: -3239129791003843024
+    second: assassin_collapse_8dir_572
+  - first:
+      213: 4652696271457047593
+    second: assassin_collapse_8dir_573
+  - first:
+      213: 2952123854196820322
+    second: assassin_collapse_8dir_574
+  - first:
+      213: 7530428634218742184
+    second: assassin_collapse_8dir_575
+  - first:
+      213: -5542707290227313613
+    second: assassin_collapse_8dir_576
+  - first:
+      213: -1342609847195277656
+    second: assassin_collapse_8dir_577
+  - first:
+      213: 109311062508693977
+    second: assassin_collapse_8dir_578
+  - first:
+      213: 4953665882211177861
+    second: assassin_collapse_8dir_579
+  - first:
+      213: 5284911448963269261
+    second: assassin_collapse_8dir_580
+  - first:
+      213: 2468606562723099155
+    second: assassin_collapse_8dir_581
+  - first:
+      213: 687939005819042770
+    second: assassin_collapse_8dir_582
+  - first:
+      213: 4307307392928354021
+    second: assassin_collapse_8dir_583
+  - first:
+      213: 6158310988864002036
+    second: assassin_collapse_8dir_584
+  - first:
+      213: -957709552399908573
+    second: assassin_collapse_8dir_585
+  - first:
+      213: -4453036118617471280
+    second: assassin_collapse_8dir_586
+  - first:
+      213: 7321875140082342581
+    second: assassin_collapse_8dir_587
+  - first:
+      213: 5109351247148140744
+    second: assassin_collapse_8dir_588
+  - first:
+      213: 8797628359679489720
+    second: assassin_collapse_8dir_589
+  - first:
+      213: -7725943611173132545
+    second: assassin_collapse_8dir_590
+  - first:
+      213: 6296898857542185189
+    second: assassin_collapse_8dir_591
+  - first:
+      213: 4268981273094699201
+    second: assassin_collapse_8dir_592
+  - first:
+      213: -4847854664045014429
+    second: assassin_collapse_8dir_593
+  - first:
+      213: -6609144061726375927
+    second: assassin_collapse_8dir_594
+  - first:
+      213: -485735242478231202
+    second: assassin_collapse_8dir_595
+  - first:
+      213: 6827891517889300051
+    second: assassin_collapse_8dir_596
+  - first:
+      213: 861568206528838858
+    second: assassin_collapse_8dir_597
+  - first:
+      213: 4228587644987236712
+    second: assassin_collapse_8dir_598
+  - first:
+      213: 2446476072774925831
+    second: assassin_collapse_8dir_599
+  - first:
+      213: -48396748149490317
+    second: assassin_collapse_8dir_600
+  - first:
+      213: -2690838972451952769
+    second: assassin_collapse_8dir_601
+  - first:
+      213: 4486816188558043426
+    second: assassin_collapse_8dir_602
+  - first:
+      213: -1090928641446211782
+    second: assassin_collapse_8dir_603
+  - first:
+      213: -4949807618882019318
+    second: assassin_collapse_8dir_604
+  - first:
+      213: 2130193856587063307
+    second: assassin_collapse_8dir_605
+  - first:
+      213: -4915462572857855519
+    second: assassin_collapse_8dir_606
+  - first:
+      213: 7428461538151764144
+    second: assassin_collapse_8dir_607
+  - first:
+      213: 3293411181924440383
+    second: assassin_collapse_8dir_608
+  - first:
+      213: 1659763580797092660
+    second: assassin_collapse_8dir_609
+  - first:
+      213: -2579503090516897215
+    second: assassin_collapse_8dir_610
+  - first:
+      213: -3264259673916055578
+    second: assassin_collapse_8dir_611
+  - first:
+      213: 6495256929129961598
+    second: assassin_collapse_8dir_612
+  - first:
+      213: 6103357633179781052
+    second: assassin_collapse_8dir_613
+  - first:
+      213: -1646079483652711287
+    second: assassin_collapse_8dir_614
+  - first:
+      213: -4529554387860507247
+    second: assassin_collapse_8dir_615
+  - first:
+      213: -1648514305752145110
+    second: assassin_collapse_8dir_616
+  - first:
+      213: -9105828709179491233
+    second: assassin_collapse_8dir_617
+  - first:
+      213: -3003241008443947905
+    second: assassin_collapse_8dir_618
+  - first:
+      213: 8520915458151857151
+    second: assassin_collapse_8dir_619
+  - first:
+      213: -8890353295684348383
+    second: assassin_collapse_8dir_620
+  - first:
+      213: 5660025064219988406
+    second: assassin_collapse_8dir_621
+  - first:
+      213: -5985684040877363825
+    second: assassin_collapse_8dir_622
+  - first:
+      213: 3930499653052394054
+    second: assassin_collapse_8dir_623
+  - first:
+      213: 1026200475422210535
+    second: assassin_collapse_8dir_624
+  - first:
+      213: 5375417001447733673
+    second: assassin_collapse_8dir_625
+  - first:
+      213: -2385637194335761627
+    second: assassin_collapse_8dir_626
+  - first:
+      213: -8429232711872939632
+    second: assassin_collapse_8dir_627
+  - first:
+      213: -4854784299227908055
+    second: assassin_collapse_8dir_628
+  - first:
+      213: -7173422366298370414
+    second: assassin_collapse_8dir_629
+  - first:
+      213: 8903058180686996405
+    second: assassin_collapse_8dir_630
+  - first:
+      213: 5149992208983555500
+    second: assassin_collapse_8dir_631
+  - first:
+      213: -5629329595233854109
+    second: assassin_collapse_8dir_632
+  - first:
+      213: 7449204490691822357
+    second: assassin_collapse_8dir_633
+  - first:
+      213: 1539011457424087821
+    second: assassin_collapse_8dir_634
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1422eb57253324d428438bf43b8f97e3
+      internalID: -4348815841078829518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb510fbccfe59124aaac2bf53b7e8e5f
+      internalID: -3566018501444199186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72e57e852ccda624d80915ea4c27a43c
+      internalID: 8873466103988563786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf3921a9b3b95b4a8c37b47876a18da
+      internalID: 2126882851331892115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4490f41b86e753046b4031478b164efa
+      internalID: 186795782918278260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9884dee4d6af424194e916ed23aee6b
+      internalID: 1839122522599078510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94cacb80f4f56104e85698864fe612b6
+      internalID: -575173243981680457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c1fdb8e202456d41b4b87a1ab14b580
+      internalID: -9050191637224990256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: daa6de712820c624ab55d96a6be9cf57
+      internalID: -5428050817693005256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67a5f3836e77516468a6aeb16f2c3bc9
+      internalID: 3930848243125578203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9960f496bc8b720459349df5e6ff120f
+      internalID: 5505409816491271622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c54f920695552ff47978fe3b832ba067
+      internalID: -8190175789223538343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69eb36c3633ab9d41aa1aebd944666fe
+      internalID: 4938907087379932410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b735104c1a33a45a7ba0b873994e65
+      internalID: 7017822422738825823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b903441c39528247adccc4848f28e2f
+      internalID: -1663775563524773011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013ad4b09f0953345a989b15131a7a44
+      internalID: 7684952756622193108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9eecbbd9a6d00864c84748319249c854
+      internalID: 5147794994979214809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5531c0c5c71a6b4f97287c1afe5f520
+      internalID: -4493599126224687561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b8ba3f31ee24684080deb5a6f7dec2f
+      internalID: -785874038874814632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1bc5723c70811a498cc261e10487da2
+      internalID: -9082211925723346214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb965335d89f39640830afb7b5a35c2e
+      internalID: -5634257369705362682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7b638e547389fb4baca37aae884ee79
+      internalID: 1163291036740664853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4de901926bc7154ea96de49cabf0faa
+      internalID: -2345299008126539829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17af5593e989d674397ec72f68b5b924
+      internalID: -3664773375060130377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b8f7791c730a64e8460fa4fda0e5bf
+      internalID: -7304274708254163071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 202b751628cf5024a87f977e2d730aa0
+      internalID: -8477173018962931920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f86995149f56c14b904891b246eb0e4
+      internalID: -7597757131823866051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5fa6acd3aaa9fd4f8186a43e85fff4f
+      internalID: 4252709371692919639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf731674f42d954eb3aeaeaf26eda3b
+      internalID: 2337869340315197716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc6349a6c164af4a8de78c50ed99579
+      internalID: 4428638670364121919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5097d4c32cf7e946b285222ebee16b0
+      internalID: -3626726119083930117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 994a8d0d03e53a947bbc6e053984f67e
+      internalID: -3369760024320709563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99c71bf512f46c647b1986eadf027283
+      internalID: -2271604717953454122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68ad30272d080fb4db6b007b105c413d
+      internalID: -7374945548247806892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b71d58e2a827ade47beada16da42711c
+      internalID: -6923186002671300731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 634c794f27d58014a9d9f78af5aa5560
+      internalID: 9013068838810905669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18a88be10f595d64a8c1bb724e4a51fd
+      internalID: 7480831241429282977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d80ceeeb52e48524b86c68c4ea25ce00
+      internalID: 9089482267418975748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c9d8c8e8c0994642a96c53bc33d6fe2
+      internalID: 1817475493562569195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31868f85319fc114fbee9064cb17ae02
+      internalID: -1480635817566134360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffd8e83789d50d94ab1c309b8750455b
+      internalID: 5659750761657381089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e6db35b0cbf7ca4f946901058476321
+      internalID: -8565371547401157481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69c390a740485d64dbc6e44d22f0dada
+      internalID: 1225095438471329641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17e40bcfd17e3454b931104b75f642c0
+      internalID: -7490651108221914560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92dbfa275d17a2a419abc8969eec9194
+      internalID: -4066962304307781699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7bab8e8fe3783a42bc8ebe0e645f52b
+      internalID: -1189439400778923960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 846053b5f583f534ba1954601f19aaa0
+      internalID: 8360945817273045106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cabe63a8daff0d45b0bbe2e07f5519e
+      internalID: -6278429304311999527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eacb9a014dd52504c9d64377b40b8fc4
+      internalID: 7641927052808683427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_49
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e34daf8ae176a6846a77951c92c41ec8
+      internalID: -2947997352026807855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_50
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55b3426749bb3ed44a5248d02c4c92c5
+      internalID: 3805501471026588195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_51
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef6d751281836244b92622376fe1effc
+      internalID: 6573487639243278881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_52
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ba61bf28b0363d429fa098d6ed8e3f4
+      internalID: -931075775888067653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_53
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97afca0e1b4b31b4cae17b34afe8cee3
+      internalID: -7404109879614161048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_54
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49d85db6e2c0be04b8d8f5f2ad631bad
+      internalID: -112354596721214519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_55
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1790410523b3d84580278466dfe4bdd
+      internalID: -3639057684254570972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c942e4afa9e463146afb3b0010877019
+      internalID: -1491674767477696049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_57
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9874cc4e46aceb5478b48225ef1fdec6
+      internalID: -4093619170529798982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_58
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 526dd795eb0ec6544b0d696f014f3fef
+      internalID: -4113308613245560983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_59
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c622c39f4b1dc30418ab05962928b13e
+      internalID: 7967773577701235391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_60
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9925485aefecdae499f7eae45ac96778
+      internalID: 5286862187895200179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_61
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baf1a4d64705a0c41ba5f1da6b29f851
+      internalID: 7537460476358152281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_62
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5be21317a3df2945a4757b7b2e97c57
+      internalID: 8520842399747131462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_63
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f292d0d6c3e7dd440a29abc0f3df4d6b
+      internalID: 552305992521202300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_64
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f6e6e6426b23e548abc6383b7dda789
+      internalID: 4986166609419730187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_65
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10c68a38d6558b049a0a27633cbb6eaf
+      internalID: 304502981022009919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_66
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84445c3835084ce48a26470d4fba258e
+      internalID: 3773562008844852291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_67
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3ab933142f4dfb44bcf7cb4971eaa2c
+      internalID: -4881764245901152803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_68
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5346170d4c4221a469bafe1fbc663038
+      internalID: -9101043889077945833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_69
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74ab547c10ca0d846b06c3b025ab6fc0
+      internalID: 7445301114945094847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f79559d72ed146949b68e2fb24422761
+      internalID: 9176646789411265194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_71
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e72cccf6aa2dff347b2f43bc872731cc
+      internalID: -493310637847525848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_72
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07390a0d1833b51409995178bd13765b
+      internalID: 3643039331837317792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_73
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7eb6112bc63be04695ef482a0a4caa6
+      internalID: 9059049148469779435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_74
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30aecebcac666394fb26109b31db0a09
+      internalID: -6653585117239993346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_75
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2a43f7ca9b3c664dbd1684767bbc58f
+      internalID: -3612916265686283443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_76
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a506aee2033979c4d911dd680cd9a210
+      internalID: 5715988224443887636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_77
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13ab19f23d19ff74f8b0d6086cd0dea3
+      internalID: 3608881226509007216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_78
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ffcd4c7e3d7c9a4ab912f7ab0c9d814
+      internalID: 1964857182499243325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_79
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fc0ce7dfd1db034fadb60db2ae3982d
+      internalID: -2037445013953306884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_80
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb05d0eef294bf14cb3b9dcd7928fa7f
+      internalID: 1675103520272867645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_81
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da0f847b0bd93774eaab6d1d013ae948
+      internalID: -4251032414199505974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_82
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52d6a272f01756943b7b2a193c816630
+      internalID: 8358847650880284262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_83
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a335965101cd09743b4a710a08a7a5da
+      internalID: -2650891434745961620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e20f0647834f24c40b5de76a8e1f7b99
+      internalID: -8437593041726659282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_85
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b21fc05b785dbb4b83a63fc32b29556
+      internalID: -6761213518242446231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_86
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb3aff5eb61567f41ac5fde141e5ad7b
+      internalID: 3394200581769800765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_87
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9fb87775c58fcd41aa6f9830df1cd0a
+      internalID: 9112772588143263779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_88
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84dd5ef32ae020643b316ff48985d5bb
+      internalID: 5009541371006976274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_89
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3abfdcdc55255c84cbf6ea877c7a25a7
+      internalID: -9135514608268425922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_90
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 764e9f207b7d609428c96e55dee2b981
+      internalID: 4868814273497321086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_91
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 414f86d620229b843a4ccebe3ba97979
+      internalID: 4043318528490423246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_92
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31f49bbec9df2694e88d7510c1955a7a
+      internalID: -1828066825008025275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_93
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed0ee982024a38a46948064cc1a652ad
+      internalID: 5333860136479046999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_94
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa3c3a537f8794f4f9bb980ee128f426
+      internalID: 8203401627843163340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_95
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e710bf23dbef7474f89fb6c4917b178e
+      internalID: -3560225345322465831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_96
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27fadccff36f5a84b87e35230ffb32b7
+      internalID: 2274882056867808834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_97
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f2cb72afc34d1c4b8a816b8870e34ac
+      internalID: 7363957313010080271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_98
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cffe00743c0b0f749b4fd20fd903a912
+      internalID: 5090729051686758282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_99
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 781f91dfae8d65a4dbc80e291e1284bd
+      internalID: 8028819550994133737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_100
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 059e706f8b82fb24c8019336198f7172
+      internalID: 6206389464758245662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_101
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 137051dc20030f94585e1555eee0d046
+      internalID: 1682479050941683101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_102
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be4d321111e2f124fb03c2da1be16269
+      internalID: 6831927187212711423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_103
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4acb14c768f01fe41b48c7077faddf5f
+      internalID: 8991389593223475931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_104
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 642683e80082ba842ba2b6883f8fee38
+      internalID: -5258082464702551756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_105
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eccfeb8ef73202e4f9417fef8e3d281d
+      internalID: -8049005425205877416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_106
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a79831ed488228049b4ef1122c222844
+      internalID: 4349900959068166752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_107
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ed4fbf7149c0f04f9b7a5016dcf5e01
+      internalID: -8838833609471749862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_108
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a980bc3a17383e49b5c2c1170e91660
+      internalID: -6495042795943976787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_109
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: addb70e9cfb316749ab5db399be69a74
+      internalID: 164673895869008639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_110
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ccec9716958fcb429453fb493b9d9f8
+      internalID: -4191691535255332657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_collapse_8dir_111
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e60e4a1b4516fdb44be5257a93654436
+      internalID: 1561649060589382354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c8ab4dcade132d04caa1da6f08f1c36e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      assassin_collapse_8dir_0: -4348815841078829518
+      assassin_collapse_8dir_1: -3566018501444199186
+      assassin_collapse_8dir_10: 5505409816491271622
+      assassin_collapse_8dir_100: 6206389464758245662
+      assassin_collapse_8dir_101: 1682479050941683101
+      assassin_collapse_8dir_102: 6831927187212711423
+      assassin_collapse_8dir_103: 8991389593223475931
+      assassin_collapse_8dir_104: -5258082464702551756
+      assassin_collapse_8dir_105: -8049005425205877416
+      assassin_collapse_8dir_106: 4349900959068166752
+      assassin_collapse_8dir_107: -8838833609471749862
+      assassin_collapse_8dir_108: -6495042795943976787
+      assassin_collapse_8dir_109: 164673895869008639
+      assassin_collapse_8dir_11: -8190175789223538343
+      assassin_collapse_8dir_110: -4191691535255332657
+      assassin_collapse_8dir_111: 1561649060589382354
+      assassin_collapse_8dir_112: 2722269331552264027
+      assassin_collapse_8dir_113: -8313371738467721029
+      assassin_collapse_8dir_114: -7881633188457728871
+      assassin_collapse_8dir_115: -2294706443994201833
+      assassin_collapse_8dir_116: -8360786939892759110
+      assassin_collapse_8dir_117: 1789210065948406409
+      assassin_collapse_8dir_118: -1138337754845732975
+      assassin_collapse_8dir_119: -3630998532326127903
+      assassin_collapse_8dir_12: 4938907087379932410
+      assassin_collapse_8dir_120: 7825987465350845436
+      assassin_collapse_8dir_121: 4282225154882362432
+      assassin_collapse_8dir_122: -1309910741902597154
+      assassin_collapse_8dir_123: -666781384199447561
+      assassin_collapse_8dir_124: 7796476630817299224
+      assassin_collapse_8dir_125: 5974001052238251209
+      assassin_collapse_8dir_126: -7894169521086579533
+      assassin_collapse_8dir_127: -6894010088965145286
+      assassin_collapse_8dir_128: -8134640538271849759
+      assassin_collapse_8dir_129: -7369061524493263815
+      assassin_collapse_8dir_13: 7017822422738825823
+      assassin_collapse_8dir_130: 3883556812351686583
+      assassin_collapse_8dir_131: 8767516974657441626
+      assassin_collapse_8dir_132: -7707038971023949792
+      assassin_collapse_8dir_133: -6708339554140945479
+      assassin_collapse_8dir_134: -2732203134766836469
+      assassin_collapse_8dir_135: -4129744036973225449
+      assassin_collapse_8dir_136: -5604089276415354477
+      assassin_collapse_8dir_137: 3445959796164880093
+      assassin_collapse_8dir_138: -8819217644563132488
+      assassin_collapse_8dir_139: 452650761675380482
+      assassin_collapse_8dir_14: -1663775563524773011
+      assassin_collapse_8dir_140: -4124762806094838074
+      assassin_collapse_8dir_141: -1903743511730012334
+      assassin_collapse_8dir_142: 1136057593353217308
+      assassin_collapse_8dir_143: 727375488572452583
+      assassin_collapse_8dir_144: -6011907359552756067
+      assassin_collapse_8dir_145: -8814520588988069140
+      assassin_collapse_8dir_146: 994807561620832814
+      assassin_collapse_8dir_147: 3052200013510483263
+      assassin_collapse_8dir_148: 2088780045361996306
+      assassin_collapse_8dir_149: 8514448071915198892
+      assassin_collapse_8dir_15: 7684952756622193108
+      assassin_collapse_8dir_150: 4625510866473140553
+      assassin_collapse_8dir_151: -5809149848363403750
+      assassin_collapse_8dir_152: -1275000995401326095
+      assassin_collapse_8dir_153: 3670379385933669619
+      assassin_collapse_8dir_154: -3210081779717600282
+      assassin_collapse_8dir_155: -7852182143466720802
+      assassin_collapse_8dir_156: 3567303485430225707
+      assassin_collapse_8dir_157: -3443776379688389046
+      assassin_collapse_8dir_158: 8692996896989832230
+      assassin_collapse_8dir_159: -5272448582809073684
+      assassin_collapse_8dir_16: 5147794994979214809
+      assassin_collapse_8dir_160: -951574077400871256
+      assassin_collapse_8dir_161: 7417227679536776192
+      assassin_collapse_8dir_162: 4135932343086664989
+      assassin_collapse_8dir_163: -1796306005220172583
+      assassin_collapse_8dir_164: 5559786908849223783
+      assassin_collapse_8dir_165: 8578116960354386637
+      assassin_collapse_8dir_166: -4626445914135444986
+      assassin_collapse_8dir_167: 5402504884697060112
+      assassin_collapse_8dir_168: -5000653055636800821
+      assassin_collapse_8dir_169: -8337973088122658430
+      assassin_collapse_8dir_17: -4493599126224687561
+      assassin_collapse_8dir_170: 5563874070096092408
+      assassin_collapse_8dir_171: 6238488009599233602
+      assassin_collapse_8dir_172: 1545913474670560357
+      assassin_collapse_8dir_173: -5701370384524920678
+      assassin_collapse_8dir_174: -7965426034756903423
+      assassin_collapse_8dir_175: 9082359499171370532
+      assassin_collapse_8dir_176: -5864660670688459007
+      assassin_collapse_8dir_177: 2290723584139343068
+      assassin_collapse_8dir_178: -4184780672485957026
+      assassin_collapse_8dir_179: -6148281870597716002
+      assassin_collapse_8dir_18: -785874038874814632
+      assassin_collapse_8dir_180: -5668503485245061651
+      assassin_collapse_8dir_181: -8643129614612619731
+      assassin_collapse_8dir_182: -8517617199857096520
+      assassin_collapse_8dir_183: -5814040329701989940
+      assassin_collapse_8dir_184: 328605392135035136
+      assassin_collapse_8dir_185: 8530319211494891255
+      assassin_collapse_8dir_186: 5541627420562685813
+      assassin_collapse_8dir_187: 5115498041168960135
+      assassin_collapse_8dir_188: -5034272749497277366
+      assassin_collapse_8dir_189: -4869182578423709188
+      assassin_collapse_8dir_19: -9082211925723346214
+      assassin_collapse_8dir_190: -8732624957545532581
+      assassin_collapse_8dir_191: 2648093561530536702
+      assassin_collapse_8dir_192: -3040507790115174963
+      assassin_collapse_8dir_193: 7913836663815803970
+      assassin_collapse_8dir_194: -4545209615205831928
+      assassin_collapse_8dir_195: 7712990436877045882
+      assassin_collapse_8dir_196: 8965992190614424465
+      assassin_collapse_8dir_197: -5562364836940058508
+      assassin_collapse_8dir_198: 8016210761407735205
+      assassin_collapse_8dir_199: 2610075002464959113
+      assassin_collapse_8dir_2: 8873466103988563786
+      assassin_collapse_8dir_20: -5634257369705362682
+      assassin_collapse_8dir_200: 4462545152026618248
+      assassin_collapse_8dir_201: -6143319683120613320
+      assassin_collapse_8dir_202: 8549696275264538099
+      assassin_collapse_8dir_203: -2685872942748292952
+      assassin_collapse_8dir_204: 5280273610524890439
+      assassin_collapse_8dir_205: -622271986118594331
+      assassin_collapse_8dir_206: -7828026681355710204
+      assassin_collapse_8dir_207: -6876888642079133923
+      assassin_collapse_8dir_208: -604022952919137872
+      assassin_collapse_8dir_209: 2876868971262484657
+      assassin_collapse_8dir_21: 1163291036740664853
+      assassin_collapse_8dir_210: -8040845796734814106
+      assassin_collapse_8dir_211: 7867129035384368041
+      assassin_collapse_8dir_212: 3028671064100060785
+      assassin_collapse_8dir_213: 347790693624546415
+      assassin_collapse_8dir_214: 3302411389846227149
+      assassin_collapse_8dir_215: 5131246801283323285
+      assassin_collapse_8dir_216: -1023996448977813879
+      assassin_collapse_8dir_217: -1813400299769131521
+      assassin_collapse_8dir_218: 396141581550549486
+      assassin_collapse_8dir_219: -3541554142137447465
+      assassin_collapse_8dir_22: -2345299008126539829
+      assassin_collapse_8dir_220: 6239147990496816082
+      assassin_collapse_8dir_221: 3900210129697598270
+      assassin_collapse_8dir_222: -1554434179589323377
+      assassin_collapse_8dir_223: 8423118162655712977
+      assassin_collapse_8dir_224: 4631297416164884614
+      assassin_collapse_8dir_225: 3235207972252560359
+      assassin_collapse_8dir_226: -6240757383602392294
+      assassin_collapse_8dir_227: 270478291154967978
+      assassin_collapse_8dir_228: 277219151211314813
+      assassin_collapse_8dir_229: 8905520370488725332
+      assassin_collapse_8dir_23: -3664773375060130377
+      assassin_collapse_8dir_230: -8327986409571349304
+      assassin_collapse_8dir_231: 5826590485345605632
+      assassin_collapse_8dir_232: 2503351643006262083
+      assassin_collapse_8dir_233: -536341096886984738
+      assassin_collapse_8dir_234: 4382539368827914009
+      assassin_collapse_8dir_235: 6956315756862075916
+      assassin_collapse_8dir_236: -8881541371566186252
+      assassin_collapse_8dir_237: 591723027578967488
+      assassin_collapse_8dir_238: -1503994327747210003
+      assassin_collapse_8dir_239: 1058241543471555160
+      assassin_collapse_8dir_24: -7304274708254163071
+      assassin_collapse_8dir_240: -4346517104984005774
+      assassin_collapse_8dir_241: 4132877762086541175
+      assassin_collapse_8dir_242: 5552853319889226490
+      assassin_collapse_8dir_243: 2762537266446098739
+      assassin_collapse_8dir_244: 5519492136799990768
+      assassin_collapse_8dir_245: 8482150967501534512
+      assassin_collapse_8dir_246: -1469662367526259635
+      assassin_collapse_8dir_247: -895058723941405376
+      assassin_collapse_8dir_248: 3084304763739721870
+      assassin_collapse_8dir_249: -7732511783362986420
+      assassin_collapse_8dir_25: -8477173018962931920
+      assassin_collapse_8dir_250: 3554064353491388611
+      assassin_collapse_8dir_251: 4261386322932332881
+      assassin_collapse_8dir_252: -2932441277155871879
+      assassin_collapse_8dir_253: 1279675246648912553
+      assassin_collapse_8dir_254: -2843431408438920978
+      assassin_collapse_8dir_255: -1149446443082961050
+      assassin_collapse_8dir_256: 4335344756062969864
+      assassin_collapse_8dir_257: -8471532396237579227
+      assassin_collapse_8dir_258: 9082376198348283756
+      assassin_collapse_8dir_259: -2269935127231923473
+      assassin_collapse_8dir_26: -7597757131823866051
+      assassin_collapse_8dir_260: -4552854801104853360
+      assassin_collapse_8dir_261: -281925822959482144
+      assassin_collapse_8dir_262: -5089153409376598771
+      assassin_collapse_8dir_263: 8949645573199994477
+      assassin_collapse_8dir_264: 728474831566293600
+      assassin_collapse_8dir_265: 4490609864894102488
+      assassin_collapse_8dir_266: 4320880292747576898
+      assassin_collapse_8dir_267: -6798073432877549462
+      assassin_collapse_8dir_268: -3124117726745353833
+      assassin_collapse_8dir_269: 8302484549100393230
+      assassin_collapse_8dir_27: 4252709371692919639
+      assassin_collapse_8dir_270: 7182701022116408935
+      assassin_collapse_8dir_271: -1736557590479240181
+      assassin_collapse_8dir_272: 1263334664780124427
+      assassin_collapse_8dir_273: 1384804525882947711
+      assassin_collapse_8dir_274: -4056524303260971905
+      assassin_collapse_8dir_275: -5346997120709470518
+      assassin_collapse_8dir_276: -2010884129016838163
+      assassin_collapse_8dir_277: 6800482289172512707
+      assassin_collapse_8dir_278: -1090632257390941452
+      assassin_collapse_8dir_279: -1324649112700099395
+      assassin_collapse_8dir_28: 2337869340315197716
+      assassin_collapse_8dir_280: 3168912444325597214
+      assassin_collapse_8dir_281: -5859131179515407172
+      assassin_collapse_8dir_282: 1877448341845889234
+      assassin_collapse_8dir_283: 4058863155001599753
+      assassin_collapse_8dir_284: -3739689478474941885
+      assassin_collapse_8dir_285: -1197324973664619980
+      assassin_collapse_8dir_286: -7096992009664192223
+      assassin_collapse_8dir_287: -8174577380150995212
+      assassin_collapse_8dir_288: 3849475907479136605
+      assassin_collapse_8dir_289: -7262816473929213521
+      assassin_collapse_8dir_29: 4428638670364121919
+      assassin_collapse_8dir_290: -2012886548921798127
+      assassin_collapse_8dir_291: 791070185001269778
+      assassin_collapse_8dir_292: -687756620797981400
+      assassin_collapse_8dir_293: 5284149456669328599
+      assassin_collapse_8dir_294: -423664983798493674
+      assassin_collapse_8dir_295: 5819972429693605946
+      assassin_collapse_8dir_296: 5035716514857523379
+      assassin_collapse_8dir_297: -5901426170276030880
+      assassin_collapse_8dir_298: -3836259664941311740
+      assassin_collapse_8dir_299: -7875034511139223505
+      assassin_collapse_8dir_3: 2126882851331892115
+      assassin_collapse_8dir_30: -3626726119083930117
+      assassin_collapse_8dir_300: -448938187768898325
+      assassin_collapse_8dir_301: -1872466741702313268
+      assassin_collapse_8dir_302: 6236223731650254280
+      assassin_collapse_8dir_303: 2601985555704129520
+      assassin_collapse_8dir_304: 3221183746060886799
+      assassin_collapse_8dir_305: 4213305235922554439
+      assassin_collapse_8dir_306: 6325256850022916375
+      assassin_collapse_8dir_307: -7770934418033245033
+      assassin_collapse_8dir_308: -1293934009437801227
+      assassin_collapse_8dir_309: -2489613910205200793
+      assassin_collapse_8dir_31: -3369760024320709563
+      assassin_collapse_8dir_310: 3800202936876416033
+      assassin_collapse_8dir_311: -2562508594215814099
+      assassin_collapse_8dir_312: 8640625450479160709
+      assassin_collapse_8dir_313: 5420950243827851505
+      assassin_collapse_8dir_314: 6717987643369796782
+      assassin_collapse_8dir_315: 933705115896458885
+      assassin_collapse_8dir_316: -1033185062861638234
+      assassin_collapse_8dir_317: 2891812595857803367
+      assassin_collapse_8dir_318: 6784291484930131640
+      assassin_collapse_8dir_319: -5161652428200083853
+      assassin_collapse_8dir_32: -2271604717953454122
+      assassin_collapse_8dir_320: -4207592092458805595
+      assassin_collapse_8dir_321: -7439893992365325527
+      assassin_collapse_8dir_322: -140223986802173897
+      assassin_collapse_8dir_323: 9076452232837788959
+      assassin_collapse_8dir_324: -7603282831837479000
+      assassin_collapse_8dir_325: 2789930908554824209
+      assassin_collapse_8dir_326: -6395541108722955748
+      assassin_collapse_8dir_327: -9164792715420933405
+      assassin_collapse_8dir_328: -508504701366986640
+      assassin_collapse_8dir_329: -5044954179016531013
+      assassin_collapse_8dir_33: -7374945548247806892
+      assassin_collapse_8dir_330: -2003714085341268544
+      assassin_collapse_8dir_331: -255157710458017754
+      assassin_collapse_8dir_332: 7123930022800911978
+      assassin_collapse_8dir_333: 5636083906190232093
+      assassin_collapse_8dir_334: 6423505595522297037
+      assassin_collapse_8dir_335: 5671451061471986109
+      assassin_collapse_8dir_336: 2472773093789632837
+      assassin_collapse_8dir_337: 118025864801061745
+      assassin_collapse_8dir_338: 4537080615584269375
+      assassin_collapse_8dir_339: 5253524450842441259
+      assassin_collapse_8dir_34: -6923186002671300731
+      assassin_collapse_8dir_340: -3712691822972618665
+      assassin_collapse_8dir_341: 1592617290260492741
+      assassin_collapse_8dir_342: -328332821550655743
+      assassin_collapse_8dir_343: -6151607216854009943
+      assassin_collapse_8dir_344: -6047717777922503233
+      assassin_collapse_8dir_345: -3245252437295169662
+      assassin_collapse_8dir_346: 5315439039551357128
+      assassin_collapse_8dir_347: -3753607768838204170
+      assassin_collapse_8dir_348: -8110516304208758312
+      assassin_collapse_8dir_349: 5120342811369725202
+      assassin_collapse_8dir_35: 9013068838810905669
+      assassin_collapse_8dir_350: 3934295037261852732
+      assassin_collapse_8dir_351: 7393098332150800240
+      assassin_collapse_8dir_352: 2088326935371854664
+      assassin_collapse_8dir_353: 4542536004709251561
+      assassin_collapse_8dir_354: -3139364000145848364
+      assassin_collapse_8dir_355: -3557537978879244631
+      assassin_collapse_8dir_356: -2795302585014812933
+      assassin_collapse_8dir_357: -689965852741735211
+      assassin_collapse_8dir_358: -9005964918373475103
+      assassin_collapse_8dir_359: 3985010332169934601
+      assassin_collapse_8dir_36: 7480831241429282977
+      assassin_collapse_8dir_360: 4450428920098808822
+      assassin_collapse_8dir_361: -5148987043184680649
+      assassin_collapse_8dir_362: -121151324474919707
+      assassin_collapse_8dir_363: -6829856335561810180
+      assassin_collapse_8dir_364: -2616178540462043673
+      assassin_collapse_8dir_365: -4130996795485101901
+      assassin_collapse_8dir_366: 5961306483632976600
+      assassin_collapse_8dir_367: 1784731193066080119
+      assassin_collapse_8dir_368: 4222551950727193778
+      assassin_collapse_8dir_369: 4249619497754848606
+      assassin_collapse_8dir_37: 9089482267418975748
+      assassin_collapse_8dir_370: -1720533819608487420
+      assassin_collapse_8dir_371: -1446262083350293233
+      assassin_collapse_8dir_372: 5396956850535332808
+      assassin_collapse_8dir_373: 5920588572469520045
+      assassin_collapse_8dir_374: 410132646289596859
+      assassin_collapse_8dir_375: -3049596213680795856
+      assassin_collapse_8dir_376: -4337751801087593004
+      assassin_collapse_8dir_377: 7657818277410412997
+      assassin_collapse_8dir_378: -7767218422855082661
+      assassin_collapse_8dir_379: 774871608856244358
+      assassin_collapse_8dir_38: 1817475493562569195
+      assassin_collapse_8dir_380: 730656500714101754
+      assassin_collapse_8dir_381: 7093556969423204713
+      assassin_collapse_8dir_382: -6041170404313801394
+      assassin_collapse_8dir_383: 7664382138666930616
+      assassin_collapse_8dir_384: -1070449602389866625
+      assassin_collapse_8dir_385: 5515920609222426299
+      assassin_collapse_8dir_386: -3094058327936570014
+      assassin_collapse_8dir_387: -5702497034126029573
+      assassin_collapse_8dir_388: 6110407546130171899
+      assassin_collapse_8dir_389: 5426702644846712249
+      assassin_collapse_8dir_39: -1480635817566134360
+      assassin_collapse_8dir_390: -5367791836482199715
+      assassin_collapse_8dir_391: -1753119074493217929
+      assassin_collapse_8dir_392: 2190885086911304040
+      assassin_collapse_8dir_393: -7564851426597966721
+      assassin_collapse_8dir_394: 7481243895147597139
+      assassin_collapse_8dir_395: -6558473050400418384
+      assassin_collapse_8dir_396: -6140455146535042408
+      assassin_collapse_8dir_397: -6181945396899333888
+      assassin_collapse_8dir_398: 8619723995524304301
+      assassin_collapse_8dir_399: 8759812427606461888
+      assassin_collapse_8dir_4: 186795782918278260
+      assassin_collapse_8dir_40: 5659750761657381089
+      assassin_collapse_8dir_400: -4427892563283675355
+      assassin_collapse_8dir_401: -235361453454752708
+      assassin_collapse_8dir_402: 1905884378190475128
+      assassin_collapse_8dir_403: -6977626505088364815
+      assassin_collapse_8dir_404: -1331501962979508832
+      assassin_collapse_8dir_405: -1362935985761560352
+      assassin_collapse_8dir_406: -2704867943373128205
+      assassin_collapse_8dir_407: -6319278501099566289
+      assassin_collapse_8dir_408: 3535526076936628771
+      assassin_collapse_8dir_409: 7249794222508443659
+      assassin_collapse_8dir_41: -8565371547401157481
+      assassin_collapse_8dir_410: -93119132189633860
+      assassin_collapse_8dir_411: -2906601966931887231
+      assassin_collapse_8dir_412: -8881601485084318
+      assassin_collapse_8dir_413: -1716607025535204584
+      assassin_collapse_8dir_414: 1472083908789573808
+      assassin_collapse_8dir_415: -3129078637034456730
+      assassin_collapse_8dir_416: -757078893487906832
+      assassin_collapse_8dir_417: -1166465492017608690
+      assassin_collapse_8dir_418: 177810817641686372
+      assassin_collapse_8dir_419: 2929326120230139825
+      assassin_collapse_8dir_42: 1225095438471329641
+      assassin_collapse_8dir_420: -7895839590837832999
+      assassin_collapse_8dir_421: 7371234203068887568
+      assassin_collapse_8dir_422: 1046714897377962210
+      assassin_collapse_8dir_423: 6088698555656574909
+      assassin_collapse_8dir_424: 8283261339507814005
+      assassin_collapse_8dir_425: -8693571109022675310
+      assassin_collapse_8dir_426: -5085203602938697700
+      assassin_collapse_8dir_427: -2495342773511856667
+      assassin_collapse_8dir_428: -5148774054083936180
+      assassin_collapse_8dir_429: -4607209507672502508
+      assassin_collapse_8dir_43: -7490651108221914560
+      assassin_collapse_8dir_430: -4635306353296899950
+      assassin_collapse_8dir_431: -4697512404884024027
+      assassin_collapse_8dir_432: 4751938972978341334
+      assassin_collapse_8dir_433: 8424227725291263538
+      assassin_collapse_8dir_434: -4631109480320063678
+      assassin_collapse_8dir_435: 183068165286219719
+      assassin_collapse_8dir_436: 8897685633101992317
+      assassin_collapse_8dir_437: -6506237716553242790
+      assassin_collapse_8dir_438: -3258203635492086103
+      assassin_collapse_8dir_439: 9155758189760905750
+      assassin_collapse_8dir_44: -4066962304307781699
+      assassin_collapse_8dir_440: 6053655207779553851
+      assassin_collapse_8dir_441: 725070678283622739
+      assassin_collapse_8dir_442: 2395301485170057508
+      assassin_collapse_8dir_443: -8249560643308202356
+      assassin_collapse_8dir_444: -5013856861110498003
+      assassin_collapse_8dir_445: 4093245097593577822
+      assassin_collapse_8dir_446: 3734562930566552846
+      assassin_collapse_8dir_447: -2755730932622030413
+      assassin_collapse_8dir_448: 6115255402088811271
+      assassin_collapse_8dir_449: 8377806101260172911
+      assassin_collapse_8dir_45: -1189439400778923960
+      assassin_collapse_8dir_450: -1041852080677738636
+      assassin_collapse_8dir_451: 5773553814293278965
+      assassin_collapse_8dir_452: -2718731728742492044
+      assassin_collapse_8dir_453: 7466704954004326624
+      assassin_collapse_8dir_454: -8714815844126036649
+      assassin_collapse_8dir_455: 2985008337448032156
+      assassin_collapse_8dir_456: -3423781716927174101
+      assassin_collapse_8dir_457: 7875125483315639939
+      assassin_collapse_8dir_458: -3334757459342286949
+      assassin_collapse_8dir_459: 6111410644069904599
+      assassin_collapse_8dir_46: 8360945817273045106
+      assassin_collapse_8dir_460: -9162180654789204083
+      assassin_collapse_8dir_461: 4096753874552875988
+      assassin_collapse_8dir_462: 429846191618330996
+      assassin_collapse_8dir_463: 7128845868638643495
+      assassin_collapse_8dir_464: -2245844994187076371
+      assassin_collapse_8dir_465: 6129350668837708094
+      assassin_collapse_8dir_466: -91852696404728128
+      assassin_collapse_8dir_467: -1393863706565774429
+      assassin_collapse_8dir_468: -2608291651759754319
+      assassin_collapse_8dir_469: -6882168020419593546
+      assassin_collapse_8dir_47: -6278429304311999527
+      assassin_collapse_8dir_470: 8799157479613064250
+      assassin_collapse_8dir_471: 3881354264143347158
+      assassin_collapse_8dir_472: 824174523359335274
+      assassin_collapse_8dir_473: 2759910152040847548
+      assassin_collapse_8dir_474: 4878221268125499445
+      assassin_collapse_8dir_475: -3209865655467797828
+      assassin_collapse_8dir_476: 792578720349369883
+      assassin_collapse_8dir_477: 4830229322117506064
+      assassin_collapse_8dir_478: -4357369282411446377
+      assassin_collapse_8dir_479: 9109776153580922785
+      assassin_collapse_8dir_48: 7641927052808683427
+      assassin_collapse_8dir_480: -5455292347031133428
+      assassin_collapse_8dir_481: -968628961167397224
+      assassin_collapse_8dir_482: 2506918177124348960
+      assassin_collapse_8dir_483: -5906359428267363913
+      assassin_collapse_8dir_484: 7192715730630252922
+      assassin_collapse_8dir_485: 4520780747052014204
+      assassin_collapse_8dir_486: -4213390734743974179
+      assassin_collapse_8dir_487: 5486909626431159078
+      assassin_collapse_8dir_488: 8163568493307626386
+      assassin_collapse_8dir_489: 2573624802450394478
+      assassin_collapse_8dir_49: -2947997352026807855
+      assassin_collapse_8dir_490: 4745177719519310813
+      assassin_collapse_8dir_491: -4392252050208999117
+      assassin_collapse_8dir_492: 6403743955481669858
+      assassin_collapse_8dir_493: -5921335341922477759
+      assassin_collapse_8dir_494: -5565355205295282175
+      assassin_collapse_8dir_495: -6552422774997684323
+      assassin_collapse_8dir_496: 3246879594840569821
+      assassin_collapse_8dir_497: 2103196947256586148
+      assassin_collapse_8dir_498: 3627890841235018232
+      assassin_collapse_8dir_499: 3199426962054615533
+      assassin_collapse_8dir_5: 1839122522599078510
+      assassin_collapse_8dir_50: 3805501471026588195
+      assassin_collapse_8dir_500: 6073097150371451518
+      assassin_collapse_8dir_501: 7547414301764631864
+      assassin_collapse_8dir_502: -8095524640644741426
+      assassin_collapse_8dir_503: -742778302843493608
+      assassin_collapse_8dir_504: -8887045490634117955
+      assassin_collapse_8dir_505: 4053665525646459517
+      assassin_collapse_8dir_506: 6417477419510710610
+      assassin_collapse_8dir_507: -2549106499370548912
+      assassin_collapse_8dir_508: 4885285952972664074
+      assassin_collapse_8dir_509: -2081145756548677641
+      assassin_collapse_8dir_51: 6573487639243278881
+      assassin_collapse_8dir_510: -2892973593334465121
+      assassin_collapse_8dir_511: -300610676995965078
+      assassin_collapse_8dir_512: 2274729445635751790
+      assassin_collapse_8dir_513: 5272949987327177728
+      assassin_collapse_8dir_514: -95369727209875052
+      assassin_collapse_8dir_515: -6665933084959734702
+      assassin_collapse_8dir_516: -73049748244715010
+      assassin_collapse_8dir_517: 1250405745884002881
+      assassin_collapse_8dir_518: 8576716316786381089
+      assassin_collapse_8dir_519: 131351907498444896
+      assassin_collapse_8dir_52: -931075775888067653
+      assassin_collapse_8dir_520: 7200062616131931715
+      assassin_collapse_8dir_521: 7992374266917482907
+      assassin_collapse_8dir_522: 3657794767483809455
+      assassin_collapse_8dir_523: -8136920411397375013
+      assassin_collapse_8dir_524: 5246991614738842660
+      assassin_collapse_8dir_525: 5538152805405115113
+      assassin_collapse_8dir_526: -5554001152949061773
+      assassin_collapse_8dir_527: 5271072292268566736
+      assassin_collapse_8dir_528: -4328712679844202918
+      assassin_collapse_8dir_529: -3966093305594940021
+      assassin_collapse_8dir_53: -7404109879614161048
+      assassin_collapse_8dir_530: -7104537678748728020
+      assassin_collapse_8dir_531: -8785374288670169327
+      assassin_collapse_8dir_532: 4460243100843959918
+      assassin_collapse_8dir_533: -4130562724833799480
+      assassin_collapse_8dir_534: -3266503051141757120
+      assassin_collapse_8dir_535: -8574348043199931575
+      assassin_collapse_8dir_536: 9151544537960551593
+      assassin_collapse_8dir_537: -6513149577519980430
+      assassin_collapse_8dir_538: 1709587739562295054
+      assassin_collapse_8dir_539: -4612378705749945982
+      assassin_collapse_8dir_54: -112354596721214519
+      assassin_collapse_8dir_540: -9101525291499722055
+      assassin_collapse_8dir_541: -682652606434900821
+      assassin_collapse_8dir_542: -3726942629858227246
+      assassin_collapse_8dir_543: -5248757137817347958
+      assassin_collapse_8dir_544: -5878266670097596191
+      assassin_collapse_8dir_545: -9062606785280579795
+      assassin_collapse_8dir_546: 422117104913504308
+      assassin_collapse_8dir_547: 463645346481087132
+      assassin_collapse_8dir_548: -6705079854235622421
+      assassin_collapse_8dir_549: 149503764894504392
+      assassin_collapse_8dir_55: -3639057684254570972
+      assassin_collapse_8dir_550: 5182831008833496185
+      assassin_collapse_8dir_551: 1462633293423546933
+      assassin_collapse_8dir_552: -4489536138124769999
+      assassin_collapse_8dir_553: 5681348241790716679
+      assassin_collapse_8dir_554: -8514784615307117454
+      assassin_collapse_8dir_555: -2138042136108668887
+      assassin_collapse_8dir_556: -4515159140125513574
+      assassin_collapse_8dir_557: -6156559188068784876
+      assassin_collapse_8dir_558: 5784694909601522695
+      assassin_collapse_8dir_559: -977585316390306277
+      assassin_collapse_8dir_56: -1491674767477696049
+      assassin_collapse_8dir_560: -2496675556924838467
+      assassin_collapse_8dir_561: -2968540289074703359
+      assassin_collapse_8dir_562: -7896497565095639031
+      assassin_collapse_8dir_563: 6690302237588141616
+      assassin_collapse_8dir_564: 2080598978535036188
+      assassin_collapse_8dir_565: -7704794084892050719
+      assassin_collapse_8dir_566: -2668359691159026555
+      assassin_collapse_8dir_567: -4329036682497031383
+      assassin_collapse_8dir_568: 2700002126540833215
+      assassin_collapse_8dir_569: -3872743039617264265
+      assassin_collapse_8dir_57: -4093619170529798982
+      assassin_collapse_8dir_570: -5147911553979339685
+      assassin_collapse_8dir_571: -7381492954476090956
+      assassin_collapse_8dir_572: -3239129791003843024
+      assassin_collapse_8dir_573: 4652696271457047593
+      assassin_collapse_8dir_574: 2952123854196820322
+      assassin_collapse_8dir_575: 7530428634218742184
+      assassin_collapse_8dir_576: -5542707290227313613
+      assassin_collapse_8dir_577: -1342609847195277656
+      assassin_collapse_8dir_578: 109311062508693977
+      assassin_collapse_8dir_579: 4953665882211177861
+      assassin_collapse_8dir_58: -4113308613245560983
+      assassin_collapse_8dir_580: 5284911448963269261
+      assassin_collapse_8dir_581: 2468606562723099155
+      assassin_collapse_8dir_582: 687939005819042770
+      assassin_collapse_8dir_583: 4307307392928354021
+      assassin_collapse_8dir_584: 6158310988864002036
+      assassin_collapse_8dir_585: -957709552399908573
+      assassin_collapse_8dir_586: -4453036118617471280
+      assassin_collapse_8dir_587: 7321875140082342581
+      assassin_collapse_8dir_588: 5109351247148140744
+      assassin_collapse_8dir_589: 8797628359679489720
+      assassin_collapse_8dir_59: 7967773577701235391
+      assassin_collapse_8dir_590: -7725943611173132545
+      assassin_collapse_8dir_591: 6296898857542185189
+      assassin_collapse_8dir_592: 4268981273094699201
+      assassin_collapse_8dir_593: -4847854664045014429
+      assassin_collapse_8dir_594: -6609144061726375927
+      assassin_collapse_8dir_595: -485735242478231202
+      assassin_collapse_8dir_596: 6827891517889300051
+      assassin_collapse_8dir_597: 861568206528838858
+      assassin_collapse_8dir_598: 4228587644987236712
+      assassin_collapse_8dir_599: 2446476072774925831
+      assassin_collapse_8dir_6: -575173243981680457
+      assassin_collapse_8dir_60: 5286862187895200179
+      assassin_collapse_8dir_600: -48396748149490317
+      assassin_collapse_8dir_601: -2690838972451952769
+      assassin_collapse_8dir_602: 4486816188558043426
+      assassin_collapse_8dir_603: -1090928641446211782
+      assassin_collapse_8dir_604: -4949807618882019318
+      assassin_collapse_8dir_605: 2130193856587063307
+      assassin_collapse_8dir_606: -4915462572857855519
+      assassin_collapse_8dir_607: 7428461538151764144
+      assassin_collapse_8dir_608: 3293411181924440383
+      assassin_collapse_8dir_609: 1659763580797092660
+      assassin_collapse_8dir_61: 7537460476358152281
+      assassin_collapse_8dir_610: -2579503090516897215
+      assassin_collapse_8dir_611: -3264259673916055578
+      assassin_collapse_8dir_612: 6495256929129961598
+      assassin_collapse_8dir_613: 6103357633179781052
+      assassin_collapse_8dir_614: -1646079483652711287
+      assassin_collapse_8dir_615: -4529554387860507247
+      assassin_collapse_8dir_616: -1648514305752145110
+      assassin_collapse_8dir_617: -9105828709179491233
+      assassin_collapse_8dir_618: -3003241008443947905
+      assassin_collapse_8dir_619: 8520915458151857151
+      assassin_collapse_8dir_62: 8520842399747131462
+      assassin_collapse_8dir_620: -8890353295684348383
+      assassin_collapse_8dir_621: 5660025064219988406
+      assassin_collapse_8dir_622: -5985684040877363825
+      assassin_collapse_8dir_623: 3930499653052394054
+      assassin_collapse_8dir_624: 1026200475422210535
+      assassin_collapse_8dir_625: 5375417001447733673
+      assassin_collapse_8dir_626: -2385637194335761627
+      assassin_collapse_8dir_627: -8429232711872939632
+      assassin_collapse_8dir_628: -4854784299227908055
+      assassin_collapse_8dir_629: -7173422366298370414
+      assassin_collapse_8dir_63: 552305992521202300
+      assassin_collapse_8dir_630: 8903058180686996405
+      assassin_collapse_8dir_631: 5149992208983555500
+      assassin_collapse_8dir_632: -5629329595233854109
+      assassin_collapse_8dir_633: 7449204490691822357
+      assassin_collapse_8dir_634: 1539011457424087821
+      assassin_collapse_8dir_64: 4986166609419730187
+      assassin_collapse_8dir_65: 304502981022009919
+      assassin_collapse_8dir_66: 3773562008844852291
+      assassin_collapse_8dir_67: -4881764245901152803
+      assassin_collapse_8dir_68: -9101043889077945833
+      assassin_collapse_8dir_69: 7445301114945094847
+      assassin_collapse_8dir_7: -9050191637224990256
+      assassin_collapse_8dir_70: 9176646789411265194
+      assassin_collapse_8dir_71: -493310637847525848
+      assassin_collapse_8dir_72: 3643039331837317792
+      assassin_collapse_8dir_73: 9059049148469779435
+      assassin_collapse_8dir_74: -6653585117239993346
+      assassin_collapse_8dir_75: -3612916265686283443
+      assassin_collapse_8dir_76: 5715988224443887636
+      assassin_collapse_8dir_77: 3608881226509007216
+      assassin_collapse_8dir_78: 1964857182499243325
+      assassin_collapse_8dir_79: -2037445013953306884
+      assassin_collapse_8dir_8: -5428050817693005256
+      assassin_collapse_8dir_80: 1675103520272867645
+      assassin_collapse_8dir_81: -4251032414199505974
+      assassin_collapse_8dir_82: 8358847650880284262
+      assassin_collapse_8dir_83: -2650891434745961620
+      assassin_collapse_8dir_84: -8437593041726659282
+      assassin_collapse_8dir_85: -6761213518242446231
+      assassin_collapse_8dir_86: 3394200581769800765
+      assassin_collapse_8dir_87: 9112772588143263779
+      assassin_collapse_8dir_88: 5009541371006976274
+      assassin_collapse_8dir_89: -9135514608268425922
+      assassin_collapse_8dir_9: 3930848243125578203
+      assassin_collapse_8dir_90: 4868814273497321086
+      assassin_collapse_8dir_91: 4043318528490423246
+      assassin_collapse_8dir_92: -1828066825008025275
+      assassin_collapse_8dir_93: 5333860136479046999
+      assassin_collapse_8dir_94: 8203401627843163340
+      assassin_collapse_8dir_95: -3560225345322465831
+      assassin_collapse_8dir_96: 2274882056867808834
+      assassin_collapse_8dir_97: 7363957313010080271
+      assassin_collapse_8dir_98: 5090729051686758282
+      assassin_collapse_8dir_99: 8028819550994133737
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

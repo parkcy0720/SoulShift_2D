@@ -1,0 +1,5229 @@
+fileFormatVersion: 2
+guid: ab6b7a1d1fc40c748af0c8413e18d857
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4630491951813101642
+    second: mage_collapse_8dir_0
+  - first:
+      213: -5862029681057232911
+    second: mage_collapse_8dir_1
+  - first:
+      213: -5317773834038254310
+    second: mage_collapse_8dir_2
+  - first:
+      213: -8475125946828478641
+    second: mage_collapse_8dir_3
+  - first:
+      213: 3178882384223000205
+    second: mage_collapse_8dir_4
+  - first:
+      213: 1350181763239238494
+    second: mage_collapse_8dir_5
+  - first:
+      213: -3827219997502831555
+    second: mage_collapse_8dir_6
+  - first:
+      213: 5330554766267393102
+    second: mage_collapse_8dir_7
+  - first:
+      213: -7360373917125633243
+    second: mage_collapse_8dir_8
+  - first:
+      213: 4745977578794345869
+    second: mage_collapse_8dir_9
+  - first:
+      213: 8252461222469759485
+    second: mage_collapse_8dir_10
+  - first:
+      213: -6611269815682121332
+    second: mage_collapse_8dir_11
+  - first:
+      213: -7917665508469738413
+    second: mage_collapse_8dir_12
+  - first:
+      213: 6253751365324257132
+    second: mage_collapse_8dir_13
+  - first:
+      213: -6846806638076902213
+    second: mage_collapse_8dir_14
+  - first:
+      213: 8049458225188655828
+    second: mage_collapse_8dir_15
+  - first:
+      213: -8036966488291156079
+    second: mage_collapse_8dir_16
+  - first:
+      213: 6264031038018626360
+    second: mage_collapse_8dir_17
+  - first:
+      213: 7736465622531753374
+    second: mage_collapse_8dir_18
+  - first:
+      213: -8490080919016498462
+    second: mage_collapse_8dir_19
+  - first:
+      213: -2856572853873427556
+    second: mage_collapse_8dir_20
+  - first:
+      213: 4778881335856202320
+    second: mage_collapse_8dir_21
+  - first:
+      213: -3060764276630911354
+    second: mage_collapse_8dir_22
+  - first:
+      213: 3045297695098579007
+    second: mage_collapse_8dir_23
+  - first:
+      213: 6522341457498205145
+    second: mage_collapse_8dir_24
+  - first:
+      213: 1214016113003598740
+    second: mage_collapse_8dir_25
+  - first:
+      213: 5179835922837930718
+    second: mage_collapse_8dir_26
+  - first:
+      213: -7765325610663215013
+    second: mage_collapse_8dir_27
+  - first:
+      213: 5929551403160255100
+    second: mage_collapse_8dir_28
+  - first:
+      213: 2929983615722347606
+    second: mage_collapse_8dir_29
+  - first:
+      213: -1108040542913126829
+    second: mage_collapse_8dir_30
+  - first:
+      213: 1683723505550913423
+    second: mage_collapse_8dir_31
+  - first:
+      213: 2988716955349404408
+    second: mage_collapse_8dir_32
+  - first:
+      213: -3020271796506327201
+    second: mage_collapse_8dir_33
+  - first:
+      213: -6560186310762542168
+    second: mage_collapse_8dir_34
+  - first:
+      213: 5892452838260885233
+    second: mage_collapse_8dir_35
+  - first:
+      213: -6338438652224262071
+    second: mage_collapse_8dir_36
+  - first:
+      213: 4061981577441134124
+    second: mage_collapse_8dir_37
+  - first:
+      213: -3690566065296580006
+    second: mage_collapse_8dir_38
+  - first:
+      213: 23487094299688005
+    second: mage_collapse_8dir_39
+  - first:
+      213: -798892260148039268
+    second: mage_collapse_8dir_40
+  - first:
+      213: 5022329591582381348
+    second: mage_collapse_8dir_41
+  - first:
+      213: 6528053380405355751
+    second: mage_collapse_8dir_42
+  - first:
+      213: 2357408533051798253
+    second: mage_collapse_8dir_43
+  - first:
+      213: 8154392753580420590
+    second: mage_collapse_8dir_44
+  - first:
+      213: 8475313665533581262
+    second: mage_collapse_8dir_45
+  - first:
+      213: 2918327416006141421
+    second: mage_collapse_8dir_46
+  - first:
+      213: -5275084630932811475
+    second: mage_collapse_8dir_47
+  - first:
+      213: 7689271855713212906
+    second: mage_collapse_8dir_48
+  - first:
+      213: -897276886199605119
+    second: mage_collapse_8dir_49
+  - first:
+      213: 3174675015131252677
+    second: mage_collapse_8dir_50
+  - first:
+      213: -6800240979237319862
+    second: mage_collapse_8dir_51
+  - first:
+      213: 5032753727318450220
+    second: mage_collapse_8dir_52
+  - first:
+      213: 5569942229305342821
+    second: mage_collapse_8dir_53
+  - first:
+      213: 1867410991209454118
+    second: mage_collapse_8dir_54
+  - first:
+      213: -7262153544155898977
+    second: mage_collapse_8dir_55
+  - first:
+      213: -8758196494939957201
+    second: mage_collapse_8dir_56
+  - first:
+      213: 4822181918628542169
+    second: mage_collapse_8dir_57
+  - first:
+      213: -3248057507676099341
+    second: mage_collapse_8dir_58
+  - first:
+      213: 7840547311755501450
+    second: mage_collapse_8dir_59
+  - first:
+      213: 4370618258759003258
+    second: mage_collapse_8dir_60
+  - first:
+      213: -5025095135260133520
+    second: mage_collapse_8dir_61
+  - first:
+      213: 3032199014665925504
+    second: mage_collapse_8dir_62
+  - first:
+      213: 2342991895810210827
+    second: mage_collapse_8dir_63
+  - first:
+      213: 6822929760297895316
+    second: mage_collapse_8dir_64
+  - first:
+      213: 5297655595712426309
+    second: mage_collapse_8dir_65
+  - first:
+      213: 708242414494745375
+    second: mage_collapse_8dir_66
+  - first:
+      213: -2533394355610933202
+    second: mage_collapse_8dir_67
+  - first:
+      213: 6898014889158375302
+    second: mage_collapse_8dir_68
+  - first:
+      213: -8173437810801921416
+    second: mage_collapse_8dir_69
+  - first:
+      213: 27207021554081339
+    second: mage_collapse_8dir_70
+  - first:
+      213: 6931185530899914800
+    second: mage_collapse_8dir_71
+  - first:
+      213: -462264055787548159
+    second: mage_collapse_8dir_72
+  - first:
+      213: 2740066418529863167
+    second: mage_collapse_8dir_73
+  - first:
+      213: -9155257592457706309
+    second: mage_collapse_8dir_74
+  - first:
+      213: -6508156099034109472
+    second: mage_collapse_8dir_75
+  - first:
+      213: -7840841772316513648
+    second: mage_collapse_8dir_76
+  - first:
+      213: 5991078887709212514
+    second: mage_collapse_8dir_77
+  - first:
+      213: 8033153636134691923
+    second: mage_collapse_8dir_78
+  - first:
+      213: -7291101205105141596
+    second: mage_collapse_8dir_79
+  - first:
+      213: -7381021151820529471
+    second: mage_collapse_8dir_80
+  - first:
+      213: -8522781666959452984
+    second: mage_collapse_8dir_81
+  - first:
+      213: -7349603474756839121
+    second: mage_collapse_8dir_82
+  - first:
+      213: 9121946123197929892
+    second: mage_collapse_8dir_83
+  - first:
+      213: -5245967837701670425
+    second: mage_collapse_8dir_84
+  - first:
+      213: -2392408693784467351
+    second: mage_collapse_8dir_85
+  - first:
+      213: -112030493118394757
+    second: mage_collapse_8dir_86
+  - first:
+      213: -2386223652744111929
+    second: mage_collapse_8dir_87
+  - first:
+      213: 3351575159080794741
+    second: mage_collapse_8dir_88
+  - first:
+      213: -4749173929278745675
+    second: mage_collapse_8dir_89
+  - first:
+      213: -3736510447711217987
+    second: mage_collapse_8dir_90
+  - first:
+      213: 2358605364325619396
+    second: mage_collapse_8dir_91
+  - first:
+      213: -1398050308120959355
+    second: mage_collapse_8dir_92
+  - first:
+      213: 920423675406711963
+    second: mage_collapse_8dir_93
+  - first:
+      213: -4437565220223043348
+    second: mage_collapse_8dir_94
+  - first:
+      213: 3103411286567539720
+    second: mage_collapse_8dir_95
+  - first:
+      213: -7600537356820413072
+    second: mage_collapse_8dir_96
+  - first:
+      213: 3879307976994512956
+    second: mage_collapse_8dir_97
+  - first:
+      213: 8880673088741981063
+    second: mage_collapse_8dir_98
+  - first:
+      213: -8699401045196263458
+    second: mage_collapse_8dir_99
+  - first:
+      213: -1809302327307317203
+    second: mage_collapse_8dir_100
+  - first:
+      213: -3382213300446138040
+    second: mage_collapse_8dir_101
+  - first:
+      213: 5800948989778104509
+    second: mage_collapse_8dir_102
+  - first:
+      213: 2743332089283028758
+    second: mage_collapse_8dir_103
+  - first:
+      213: -2845320573147931659
+    second: mage_collapse_8dir_104
+  - first:
+      213: 4779444631665801897
+    second: mage_collapse_8dir_105
+  - first:
+      213: 36124746229946393
+    second: mage_collapse_8dir_106
+  - first:
+      213: -7476223928238763604
+    second: mage_collapse_8dir_107
+  - first:
+      213: 407458069204890779
+    second: mage_collapse_8dir_108
+  - first:
+      213: -1433380714993729891
+    second: mage_collapse_8dir_109
+  - first:
+      213: 358357223526578787
+    second: mage_collapse_8dir_110
+  - first:
+      213: -1681952571720168627
+    second: mage_collapse_8dir_111
+  - first:
+      213: -3487132341934444002
+    second: mage_collapse_8dir_112
+  - first:
+      213: -6972049631671143606
+    second: mage_collapse_8dir_113
+  - first:
+      213: 897684814545409044
+    second: mage_collapse_8dir_114
+  - first:
+      213: -5264236747805924957
+    second: mage_collapse_8dir_115
+  - first:
+      213: -5833803115949882692
+    second: mage_collapse_8dir_116
+  - first:
+      213: -1509351056905732041
+    second: mage_collapse_8dir_117
+  - first:
+      213: -4153452884475401995
+    second: mage_collapse_8dir_118
+  - first:
+      213: -759091151283394234
+    second: mage_collapse_8dir_119
+  - first:
+      213: -7150329287668999913
+    second: mage_collapse_8dir_120
+  - first:
+      213: 8352204597354523786
+    second: mage_collapse_8dir_121
+  - first:
+      213: -585163901346059291
+    second: mage_collapse_8dir_122
+  - first:
+      213: 1545230720987972204
+    second: mage_collapse_8dir_123
+  - first:
+      213: 8104721350525802402
+    second: mage_collapse_8dir_124
+  - first:
+      213: 5504058547399173360
+    second: mage_collapse_8dir_125
+  - first:
+      213: 4140774424243129829
+    second: mage_collapse_8dir_126
+  - first:
+      213: -2630492736869439065
+    second: mage_collapse_8dir_127
+  - first:
+      213: -8510711965222194942
+    second: mage_collapse_8dir_128
+  - first:
+      213: -3298339214664990091
+    second: mage_collapse_8dir_129
+  - first:
+      213: 3604892709720098
+    second: mage_collapse_8dir_130
+  - first:
+      213: 2934841466156225341
+    second: mage_collapse_8dir_131
+  - first:
+      213: -6112393235516966924
+    second: mage_collapse_8dir_132
+  - first:
+      213: 1761341648062743498
+    second: mage_collapse_8dir_133
+  - first:
+      213: -1199714819875955118
+    second: mage_collapse_8dir_134
+  - first:
+      213: -6434251800308359646
+    second: mage_collapse_8dir_135
+  - first:
+      213: 5123141291096469455
+    second: mage_collapse_8dir_136
+  - first:
+      213: -744245911386427990
+    second: mage_collapse_8dir_137
+  - first:
+      213: -295322861345511628
+    second: mage_collapse_8dir_138
+  - first:
+      213: 5957713411355137706
+    second: mage_collapse_8dir_139
+  - first:
+      213: 387127227155669248
+    second: mage_collapse_8dir_140
+  - first:
+      213: -802390291358044029
+    second: mage_collapse_8dir_141
+  - first:
+      213: 6286889347900904822
+    second: mage_collapse_8dir_142
+  - first:
+      213: 5184218266962114395
+    second: mage_collapse_8dir_143
+  - first:
+      213: -1349630652089534845
+    second: mage_collapse_8dir_144
+  - first:
+      213: -2217458166240714829
+    second: mage_collapse_8dir_145
+  - first:
+      213: -7777197166572214662
+    second: mage_collapse_8dir_146
+  - first:
+      213: 9210645072350155685
+    second: mage_collapse_8dir_147
+  - first:
+      213: -4648506001905600405
+    second: mage_collapse_8dir_148
+  - first:
+      213: -5430140032002306950
+    second: mage_collapse_8dir_149
+  - first:
+      213: -6563857630527456748
+    second: mage_collapse_8dir_150
+  - first:
+      213: 4563367923507860781
+    second: mage_collapse_8dir_151
+  - first:
+      213: -4535200988474298149
+    second: mage_collapse_8dir_152
+  - first:
+      213: -3010702659921096069
+    second: mage_collapse_8dir_153
+  - first:
+      213: -8472866871214577046
+    second: mage_collapse_8dir_154
+  - first:
+      213: -8842542176639958607
+    second: mage_collapse_8dir_155
+  - first:
+      213: 2500872986886652246
+    second: mage_collapse_8dir_156
+  - first:
+      213: -4494014452207414768
+    second: mage_collapse_8dir_157
+  - first:
+      213: -4208917521457923317
+    second: mage_collapse_8dir_158
+  - first:
+      213: -7447681703061737197
+    second: mage_collapse_8dir_159
+  - first:
+      213: 1409984658554936532
+    second: mage_collapse_8dir_160
+  - first:
+      213: 3557946964590615559
+    second: mage_collapse_8dir_161
+  - first:
+      213: -3454691165392205188
+    second: mage_collapse_8dir_162
+  - first:
+      213: -5200447307194192059
+    second: mage_collapse_8dir_163
+  - first:
+      213: 8597393453407143385
+    second: mage_collapse_8dir_164
+  - first:
+      213: -1087965601896050187
+    second: mage_collapse_8dir_165
+  - first:
+      213: -6017142555296065931
+    second: mage_collapse_8dir_166
+  - first:
+      213: 8722580023685122418
+    second: mage_collapse_8dir_167
+  - first:
+      213: 8590778821018606293
+    second: mage_collapse_8dir_168
+  - first:
+      213: 7588839668833455728
+    second: mage_collapse_8dir_169
+  - first:
+      213: -4940424519900152634
+    second: mage_collapse_8dir_170
+  - first:
+      213: 1019710535789726002
+    second: mage_collapse_8dir_171
+  - first:
+      213: -5154076027090208137
+    second: mage_collapse_8dir_172
+  - first:
+      213: -4228561071964347906
+    second: mage_collapse_8dir_173
+  - first:
+      213: 2542351197381112029
+    second: mage_collapse_8dir_174
+  - first:
+      213: 9017015560285359547
+    second: mage_collapse_8dir_175
+  - first:
+      213: -8781931844977483602
+    second: mage_collapse_8dir_176
+  - first:
+      213: 6187615083064685042
+    second: mage_collapse_8dir_177
+  - first:
+      213: 2536791174227251914
+    second: mage_collapse_8dir_178
+  - first:
+      213: 8035133518319412933
+    second: mage_collapse_8dir_179
+  - first:
+      213: -1409975909425108323
+    second: mage_collapse_8dir_180
+  - first:
+      213: -1783449765153871801
+    second: mage_collapse_8dir_181
+  - first:
+      213: -4126236235149255137
+    second: mage_collapse_8dir_182
+  - first:
+      213: 8815593917365857529
+    second: mage_collapse_8dir_183
+  - first:
+      213: 7344264500191177030
+    second: mage_collapse_8dir_184
+  - first:
+      213: 776303196731945810
+    second: mage_collapse_8dir_185
+  - first:
+      213: 1058156516785432803
+    second: mage_collapse_8dir_186
+  - first:
+      213: 116749825400228859
+    second: mage_collapse_8dir_187
+  - first:
+      213: 2689296164342670821
+    second: mage_collapse_8dir_188
+  - first:
+      213: 7478430128332726497
+    second: mage_collapse_8dir_189
+  - first:
+      213: -2514641554632074172
+    second: mage_collapse_8dir_190
+  - first:
+      213: 8032845854973646648
+    second: mage_collapse_8dir_191
+  - first:
+      213: 637443340395025912
+    second: mage_collapse_8dir_192
+  - first:
+      213: -7701515633415625345
+    second: mage_collapse_8dir_193
+  - first:
+      213: -6871841918368940
+    second: mage_collapse_8dir_194
+  - first:
+      213: 8615908806226033778
+    second: mage_collapse_8dir_195
+  - first:
+      213: -5927581233371689363
+    second: mage_collapse_8dir_196
+  - first:
+      213: -4361058524814464503
+    second: mage_collapse_8dir_197
+  - first:
+      213: -7272896914757755418
+    second: mage_collapse_8dir_198
+  - first:
+      213: 5367196705762278086
+    second: mage_collapse_8dir_199
+  - first:
+      213: 2994886846990906371
+    second: mage_collapse_8dir_200
+  - first:
+      213: 6922313566546784504
+    second: mage_collapse_8dir_201
+  - first:
+      213: -5327812278055850316
+    second: mage_collapse_8dir_202
+  - first:
+      213: 139455705384350012
+    second: mage_collapse_8dir_203
+  - first:
+      213: -8998277902633760913
+    second: mage_collapse_8dir_204
+  - first:
+      213: 5692763286389447323
+    second: mage_collapse_8dir_205
+  - first:
+      213: -5912751324731087853
+    second: mage_collapse_8dir_206
+  - first:
+      213: -7918566883598928474
+    second: mage_collapse_8dir_207
+  - first:
+      213: 8520838644837479910
+    second: mage_collapse_8dir_208
+  - first:
+      213: -3250396547762874327
+    second: mage_collapse_8dir_209
+  - first:
+      213: -4452676338722005180
+    second: mage_collapse_8dir_210
+  - first:
+      213: 3813825535736021700
+    second: mage_collapse_8dir_211
+  - first:
+      213: 2966917443761876580
+    second: mage_collapse_8dir_212
+  - first:
+      213: -3960863764599392083
+    second: mage_collapse_8dir_213
+  - first:
+      213: -8572522031431715250
+    second: mage_collapse_8dir_214
+  - first:
+      213: 6515252790205355139
+    second: mage_collapse_8dir_215
+  - first:
+      213: -5196088274722045065
+    second: mage_collapse_8dir_216
+  - first:
+      213: -2518682933428442621
+    second: mage_collapse_8dir_217
+  - first:
+      213: 3031669037505254210
+    second: mage_collapse_8dir_218
+  - first:
+      213: 6848717257130414611
+    second: mage_collapse_8dir_219
+  - first:
+      213: 5820557330607954353
+    second: mage_collapse_8dir_220
+  - first:
+      213: -7135148643879679657
+    second: mage_collapse_8dir_221
+  - first:
+      213: -6527667370186289343
+    second: mage_collapse_8dir_222
+  - first:
+      213: 2661359779111803913
+    second: mage_collapse_8dir_223
+  - first:
+      213: 193497704067378383
+    second: mage_collapse_8dir_224
+  - first:
+      213: -9021982067664040844
+    second: mage_collapse_8dir_225
+  - first:
+      213: 7929774808832044231
+    second: mage_collapse_8dir_226
+  - first:
+      213: 1138363874201604251
+    second: mage_collapse_8dir_227
+  - first:
+      213: -4665191604165168861
+    second: mage_collapse_8dir_228
+  - first:
+      213: -3688602893393072812
+    second: mage_collapse_8dir_229
+  - first:
+      213: -5924660784359981845
+    second: mage_collapse_8dir_230
+  - first:
+      213: 7924179924061149869
+    second: mage_collapse_8dir_231
+  - first:
+      213: 3792242536624107854
+    second: mage_collapse_8dir_232
+  - first:
+      213: -3921264824847898015
+    second: mage_collapse_8dir_233
+  - first:
+      213: -4701596571150825175
+    second: mage_collapse_8dir_234
+  - first:
+      213: 4894928043074638992
+    second: mage_collapse_8dir_235
+  - first:
+      213: 5935384250533343721
+    second: mage_collapse_8dir_236
+  - first:
+      213: -1917559344985858891
+    second: mage_collapse_8dir_237
+  - first:
+      213: 2291865677795980913
+    second: mage_collapse_8dir_238
+  - first:
+      213: -827035580219833632
+    second: mage_collapse_8dir_239
+  - first:
+      213: -6094914638775677133
+    second: mage_collapse_8dir_240
+  - first:
+      213: -4935431467777408765
+    second: mage_collapse_8dir_241
+  - first:
+      213: 7796029332973145295
+    second: mage_collapse_8dir_242
+  - first:
+      213: 6587516216011582591
+    second: mage_collapse_8dir_243
+  - first:
+      213: 7297945709641325685
+    second: mage_collapse_8dir_244
+  - first:
+      213: 6773775880019109051
+    second: mage_collapse_8dir_245
+  - first:
+      213: 2789714734896081191
+    second: mage_collapse_8dir_246
+  - first:
+      213: 1167641588543920176
+    second: mage_collapse_8dir_247
+  - first:
+      213: 4172440449198293235
+    second: mage_collapse_8dir_248
+  - first:
+      213: 8781190607053470850
+    second: mage_collapse_8dir_249
+  - first:
+      213: 3048766438865281823
+    second: mage_collapse_8dir_250
+  - first:
+      213: 4052192037906663681
+    second: mage_collapse_8dir_251
+  - first:
+      213: -5743315800850471691
+    second: mage_collapse_8dir_252
+  - first:
+      213: 7741827929226856269
+    second: mage_collapse_8dir_253
+  - first:
+      213: 9000152025342243099
+    second: mage_collapse_8dir_254
+  - first:
+      213: 6945110781457576380
+    second: mage_collapse_8dir_255
+  - first:
+      213: 6569454682953286982
+    second: mage_collapse_8dir_256
+  - first:
+      213: 4377677666220467791
+    second: mage_collapse_8dir_257
+  - first:
+      213: 4542031755708681966
+    second: mage_collapse_8dir_258
+  - first:
+      213: -2931415686781977077
+    second: mage_collapse_8dir_259
+  - first:
+      213: -3116810166424084713
+    second: mage_collapse_8dir_260
+  - first:
+      213: -7864640182758675408
+    second: mage_collapse_8dir_261
+  - first:
+      213: -6440753429111407427
+    second: mage_collapse_8dir_262
+  - first:
+      213: 8736751915183729322
+    second: mage_collapse_8dir_263
+  - first:
+      213: 4123393419934073361
+    second: mage_collapse_8dir_264
+  - first:
+      213: -2963358672098578795
+    second: mage_collapse_8dir_265
+  - first:
+      213: -6046339968989117188
+    second: mage_collapse_8dir_266
+  - first:
+      213: 6523913750723787818
+    second: mage_collapse_8dir_267
+  - first:
+      213: 4036529762854993660
+    second: mage_collapse_8dir_268
+  - first:
+      213: -489295249852143368
+    second: mage_collapse_8dir_269
+  - first:
+      213: 829833536868947525
+    second: mage_collapse_8dir_270
+  - first:
+      213: 8554619876342892033
+    second: mage_collapse_8dir_271
+  - first:
+      213: 8250418745844495669
+    second: mage_collapse_8dir_272
+  - first:
+      213: -509089837107205259
+    second: mage_collapse_8dir_273
+  - first:
+      213: -3919527572119287387
+    second: mage_collapse_8dir_274
+  - first:
+      213: -3032176892484797097
+    second: mage_collapse_8dir_275
+  - first:
+      213: 5230300894370818439
+    second: mage_collapse_8dir_276
+  - first:
+      213: 7862303084647044190
+    second: mage_collapse_8dir_277
+  - first:
+      213: -7049852958497482125
+    second: mage_collapse_8dir_278
+  - first:
+      213: -5993870356914468079
+    second: mage_collapse_8dir_279
+  - first:
+      213: -2448045587013839738
+    second: mage_collapse_8dir_280
+  - first:
+      213: 2842976798250169206
+    second: mage_collapse_8dir_281
+  - first:
+      213: -3527111043986538120
+    second: mage_collapse_8dir_282
+  - first:
+      213: 6386589241711536592
+    second: mage_collapse_8dir_283
+  - first:
+      213: -8480886275768719365
+    second: mage_collapse_8dir_284
+  - first:
+      213: -5810643444141537943
+    second: mage_collapse_8dir_285
+  - first:
+      213: 7196316893518852940
+    second: mage_collapse_8dir_286
+  - first:
+      213: -719656026502050153
+    second: mage_collapse_8dir_287
+  - first:
+      213: -8286224770303307640
+    second: mage_collapse_8dir_288
+  - first:
+      213: -3153129704413925576
+    second: mage_collapse_8dir_289
+  - first:
+      213: 1226492162396179337
+    second: mage_collapse_8dir_290
+  - first:
+      213: -3786415338300905661
+    second: mage_collapse_8dir_291
+  - first:
+      213: -8585791573441433619
+    second: mage_collapse_8dir_292
+  - first:
+      213: 890925207392133969
+    second: mage_collapse_8dir_293
+  - first:
+      213: 1168909011031511277
+    second: mage_collapse_8dir_294
+  - first:
+      213: 8583276688447195592
+    second: mage_collapse_8dir_295
+  - first:
+      213: -5754524191490381908
+    second: mage_collapse_8dir_296
+  - first:
+      213: 4785405433254064632
+    second: mage_collapse_8dir_297
+  - first:
+      213: -6424032293143383058
+    second: mage_collapse_8dir_298
+  - first:
+      213: -584355755817537187
+    second: mage_collapse_8dir_299
+  - first:
+      213: 6303003172652573813
+    second: mage_collapse_8dir_300
+  - first:
+      213: -3504110644943519374
+    second: mage_collapse_8dir_301
+  - first:
+      213: 7739177934262524359
+    second: mage_collapse_8dir_302
+  - first:
+      213: -8012060160273246668
+    second: mage_collapse_8dir_303
+  - first:
+      213: 8699976207088211173
+    second: mage_collapse_8dir_304
+  - first:
+      213: 8236511947991279436
+    second: mage_collapse_8dir_305
+  - first:
+      213: 7390277190769488478
+    second: mage_collapse_8dir_306
+  - first:
+      213: -4477004717771583954
+    second: mage_collapse_8dir_307
+  - first:
+      213: 4695768935712700986
+    second: mage_collapse_8dir_308
+  - first:
+      213: -7764812948222939476
+    second: mage_collapse_8dir_309
+  - first:
+      213: 3121724787435759649
+    second: mage_collapse_8dir_310
+  - first:
+      213: 1215879957452785786
+    second: mage_collapse_8dir_311
+  - first:
+      213: 2248120310586450092
+    second: mage_collapse_8dir_312
+  - first:
+      213: 2861571842684105043
+    second: mage_collapse_8dir_313
+  - first:
+      213: 7954558191119280925
+    second: mage_collapse_8dir_314
+  - first:
+      213: -4169828895214997872
+    second: mage_collapse_8dir_315
+  - first:
+      213: -6213277420340879664
+    second: mage_collapse_8dir_316
+  - first:
+      213: 6995188965283280005
+    second: mage_collapse_8dir_317
+  - first:
+      213: -2399777392716635517
+    second: mage_collapse_8dir_318
+  - first:
+      213: 243078115536286424
+    second: mage_collapse_8dir_319
+  - first:
+      213: -8947418144683663491
+    second: mage_collapse_8dir_320
+  - first:
+      213: 6750650031542021344
+    second: mage_collapse_8dir_321
+  - first:
+      213: -5110787557172275249
+    second: mage_collapse_8dir_322
+  - first:
+      213: -2619380234100273042
+    second: mage_collapse_8dir_323
+  - first:
+      213: -929773979908378921
+    second: mage_collapse_8dir_324
+  - first:
+      213: 6826761859569073181
+    second: mage_collapse_8dir_325
+  - first:
+      213: 1121354585471544659
+    second: mage_collapse_8dir_326
+  - first:
+      213: -6088794338661991367
+    second: mage_collapse_8dir_327
+  - first:
+      213: 8065171252443482847
+    second: mage_collapse_8dir_328
+  - first:
+      213: -2478054876553329246
+    second: mage_collapse_8dir_329
+  - first:
+      213: 194667406340502485
+    second: mage_collapse_8dir_330
+  - first:
+      213: 5656808056621745485
+    second: mage_collapse_8dir_331
+  - first:
+      213: -3158053389474718957
+    second: mage_collapse_8dir_332
+  - first:
+      213: -8872429961571352319
+    second: mage_collapse_8dir_333
+  - first:
+      213: 1248628698855717524
+    second: mage_collapse_8dir_334
+  - first:
+      213: 5766779825522502046
+    second: mage_collapse_8dir_335
+  - first:
+      213: 4227720659498601939
+    second: mage_collapse_8dir_336
+  - first:
+      213: 5245704639947605888
+    second: mage_collapse_8dir_337
+  - first:
+      213: -2181770376804411524
+    second: mage_collapse_8dir_338
+  - first:
+      213: -8255889150096353861
+    second: mage_collapse_8dir_339
+  - first:
+      213: 3895242277005626567
+    second: mage_collapse_8dir_340
+  - first:
+      213: 6441231836489482869
+    second: mage_collapse_8dir_341
+  - first:
+      213: 7212764126270079566
+    second: mage_collapse_8dir_342
+  - first:
+      213: -6527860721650549088
+    second: mage_collapse_8dir_343
+  - first:
+      213: 4788658477565412713
+    second: mage_collapse_8dir_344
+  - first:
+      213: -677636228256173353
+    second: mage_collapse_8dir_345
+  - first:
+      213: 3395038165254329868
+    second: mage_collapse_8dir_346
+  - first:
+      213: 7134685403235181751
+    second: mage_collapse_8dir_347
+  - first:
+      213: 8109000135678017371
+    second: mage_collapse_8dir_348
+  - first:
+      213: -5845472873497127624
+    second: mage_collapse_8dir_349
+  - first:
+      213: 2077046064385833134
+    second: mage_collapse_8dir_350
+  - first:
+      213: 7541321508248416852
+    second: mage_collapse_8dir_351
+  - first:
+      213: -828237455389187155
+    second: mage_collapse_8dir_352
+  - first:
+      213: 3370975322682580932
+    second: mage_collapse_8dir_353
+  - first:
+      213: 9220597368738884624
+    second: mage_collapse_8dir_354
+  - first:
+      213: 565324202982143955
+    second: mage_collapse_8dir_355
+  - first:
+      213: -2867189858829751902
+    second: mage_collapse_8dir_356
+  - first:
+      213: -2714959192579002725
+    second: mage_collapse_8dir_357
+  - first:
+      213: -906053869073968507
+    second: mage_collapse_8dir_358
+  - first:
+      213: 3009045974892692737
+    second: mage_collapse_8dir_359
+  - first:
+      213: -5814410527226438711
+    second: mage_collapse_8dir_360
+  - first:
+      213: -4605498886973423894
+    second: mage_collapse_8dir_361
+  - first:
+      213: 6069167270182498779
+    second: mage_collapse_8dir_362
+  - first:
+      213: 5897252900851908499
+    second: mage_collapse_8dir_363
+  - first:
+      213: -4560755645028003010
+    second: mage_collapse_8dir_364
+  - first:
+      213: 1760187815275823214
+    second: mage_collapse_8dir_365
+  - first:
+      213: -490894280083739621
+    second: mage_collapse_8dir_366
+  - first:
+      213: 3484309628233059065
+    second: mage_collapse_8dir_367
+  - first:
+      213: -1771278252966433970
+    second: mage_collapse_8dir_368
+  - first:
+      213: 6822423821237686515
+    second: mage_collapse_8dir_369
+  - first:
+      213: 1250196712928539484
+    second: mage_collapse_8dir_370
+  - first:
+      213: 2665150258561928583
+    second: mage_collapse_8dir_371
+  - first:
+      213: -1018678188009572598
+    second: mage_collapse_8dir_372
+  - first:
+      213: 628367657610315875
+    second: mage_collapse_8dir_373
+  - first:
+      213: -2180847405050301842
+    second: mage_collapse_8dir_374
+  - first:
+      213: 8642625544092916120
+    second: mage_collapse_8dir_375
+  - first:
+      213: 4590145025833397372
+    second: mage_collapse_8dir_376
+  - first:
+      213: -2951379616215739931
+    second: mage_collapse_8dir_377
+  - first:
+      213: -1468683484998602351
+    second: mage_collapse_8dir_378
+  - first:
+      213: 6243082826637117057
+    second: mage_collapse_8dir_379
+  - first:
+      213: -2683086453375510796
+    second: mage_collapse_8dir_380
+  - first:
+      213: -8039068316024008911
+    second: mage_collapse_8dir_381
+  - first:
+      213: 8644163998626173274
+    second: mage_collapse_8dir_382
+  - first:
+      213: -7972861730346642095
+    second: mage_collapse_8dir_383
+  - first:
+      213: 1474343928189521946
+    second: mage_collapse_8dir_384
+  - first:
+      213: 6704462044515392815
+    second: mage_collapse_8dir_385
+  - first:
+      213: -4337713641028580758
+    second: mage_collapse_8dir_386
+  - first:
+      213: 6874864817614575331
+    second: mage_collapse_8dir_387
+  - first:
+      213: 644892121250616505
+    second: mage_collapse_8dir_388
+  - first:
+      213: -3390995702395293239
+    second: mage_collapse_8dir_389
+  - first:
+      213: 8060575638392514729
+    second: mage_collapse_8dir_390
+  - first:
+      213: -8309304605250782670
+    second: mage_collapse_8dir_391
+  - first:
+      213: 3730071991125691150
+    second: mage_collapse_8dir_392
+  - first:
+      213: -611769403173961108
+    second: mage_collapse_8dir_393
+  - first:
+      213: 1039604027576533034
+    second: mage_collapse_8dir_394
+  - first:
+      213: -7688451836394690556
+    second: mage_collapse_8dir_395
+  - first:
+      213: -4913543792814217999
+    second: mage_collapse_8dir_396
+  - first:
+      213: -9135131323533956225
+    second: mage_collapse_8dir_397
+  - first:
+      213: 3510193999517400521
+    second: mage_collapse_8dir_398
+  - first:
+      213: -1661620184570761016
+    second: mage_collapse_8dir_399
+  - first:
+      213: 361499465321750406
+    second: mage_collapse_8dir_400
+  - first:
+      213: -7144605641946605793
+    second: mage_collapse_8dir_401
+  - first:
+      213: -2981734135520316309
+    second: mage_collapse_8dir_402
+  - first:
+      213: -188988171488569666
+    second: mage_collapse_8dir_403
+  - first:
+      213: 7887540765548031257
+    second: mage_collapse_8dir_404
+  - first:
+      213: -5797715097905214209
+    second: mage_collapse_8dir_405
+  - first:
+      213: -5618487743287658277
+    second: mage_collapse_8dir_406
+  - first:
+      213: 8601916703230595659
+    second: mage_collapse_8dir_407
+  - first:
+      213: -8886580703586923787
+    second: mage_collapse_8dir_408
+  - first:
+      213: -2861642322149563295
+    second: mage_collapse_8dir_409
+  - first:
+      213: 655281056848502450
+    second: mage_collapse_8dir_410
+  - first:
+      213: -8790384905422388973
+    second: mage_collapse_8dir_411
+  - first:
+      213: -7494625163779376624
+    second: mage_collapse_8dir_412
+  - first:
+      213: -3645768938325682433
+    second: mage_collapse_8dir_413
+  - first:
+      213: 7823857283291132735
+    second: mage_collapse_8dir_414
+  - first:
+      213: -4474867722446888641
+    second: mage_collapse_8dir_415
+  - first:
+      213: -3194072238004553003
+    second: mage_collapse_8dir_416
+  - first:
+      213: -3338487740759631153
+    second: mage_collapse_8dir_417
+  - first:
+      213: 3581671933793621123
+    second: mage_collapse_8dir_418
+  - first:
+      213: -2218286412775477548
+    second: mage_collapse_8dir_419
+  - first:
+      213: 872159450320307488
+    second: mage_collapse_8dir_420
+  - first:
+      213: -1104951424912810818
+    second: mage_collapse_8dir_421
+  - first:
+      213: 8700809351217782264
+    second: mage_collapse_8dir_422
+  - first:
+      213: 374879383447577321
+    second: mage_collapse_8dir_423
+  - first:
+      213: 5377922237042342014
+    second: mage_collapse_8dir_424
+  - first:
+      213: 3712476584921881310
+    second: mage_collapse_8dir_425
+  - first:
+      213: -8957218114709739532
+    second: mage_collapse_8dir_426
+  - first:
+      213: 2654323715565655596
+    second: mage_collapse_8dir_427
+  - first:
+      213: -499399359140751834
+    second: mage_collapse_8dir_428
+  - first:
+      213: -5901238306779402679
+    second: mage_collapse_8dir_429
+  - first:
+      213: -606685413213358282
+    second: mage_collapse_8dir_430
+  - first:
+      213: -20043753500796421
+    second: mage_collapse_8dir_431
+  - first:
+      213: 6983619415724905791
+    second: mage_collapse_8dir_432
+  - first:
+      213: -2746965385118181035
+    second: mage_collapse_8dir_433
+  - first:
+      213: 6677989736224961262
+    second: mage_collapse_8dir_434
+  - first:
+      213: -3928746587653852891
+    second: mage_collapse_8dir_435
+  - first:
+      213: -6338781275455511322
+    second: mage_collapse_8dir_436
+  - first:
+      213: -2095146979019244352
+    second: mage_collapse_8dir_437
+  - first:
+      213: 2197790360186255094
+    second: mage_collapse_8dir_438
+  - first:
+      213: -3524588044442713943
+    second: mage_collapse_8dir_439
+  - first:
+      213: -4515874293999292720
+    second: mage_collapse_8dir_440
+  - first:
+      213: -2796552333446219249
+    second: mage_collapse_8dir_441
+  - first:
+      213: -965298742872048159
+    second: mage_collapse_8dir_442
+  - first:
+      213: 8011698105740090660
+    second: mage_collapse_8dir_443
+  - first:
+      213: -2526341406592222116
+    second: mage_collapse_8dir_444
+  - first:
+      213: -7745920878137963296
+    second: mage_collapse_8dir_445
+  - first:
+      213: 4921182855376425603
+    second: mage_collapse_8dir_446
+  - first:
+      213: 3780156816114594439
+    second: mage_collapse_8dir_447
+  - first:
+      213: -4718346065767172587
+    second: mage_collapse_8dir_448
+  - first:
+      213: 6432734683238407081
+    second: mage_collapse_8dir_449
+  - first:
+      213: -2510161240436959858
+    second: mage_collapse_8dir_450
+  - first:
+      213: 7683856274576856978
+    second: mage_collapse_8dir_451
+  - first:
+      213: -3463006930782406982
+    second: mage_collapse_8dir_452
+  - first:
+      213: -6030402125985295148
+    second: mage_collapse_8dir_453
+  - first:
+      213: -540944484541575799
+    second: mage_collapse_8dir_454
+  - first:
+      213: -104126883687470844
+    second: mage_collapse_8dir_455
+  - first:
+      213: -1577437368977793945
+    second: mage_collapse_8dir_456
+  - first:
+      213: -3863053391811327245
+    second: mage_collapse_8dir_457
+  - first:
+      213: -3965249297611069228
+    second: mage_collapse_8dir_458
+  - first:
+      213: 7105483785516009463
+    second: mage_collapse_8dir_459
+  - first:
+      213: 678750546971153366
+    second: mage_collapse_8dir_460
+  - first:
+      213: 6020118035742249192
+    second: mage_collapse_8dir_461
+  - first:
+      213: 1450680220640932287
+    second: mage_collapse_8dir_462
+  - first:
+      213: -9021490283091546018
+    second: mage_collapse_8dir_463
+  - first:
+      213: -6674752219140485187
+    second: mage_collapse_8dir_464
+  - first:
+      213: 8440519074415606152
+    second: mage_collapse_8dir_465
+  - first:
+      213: -3495551514873586527
+    second: mage_collapse_8dir_466
+  - first:
+      213: -2163885641786142752
+    second: mage_collapse_8dir_467
+  - first:
+      213: -8973372296965780692
+    second: mage_collapse_8dir_468
+  - first:
+      213: 5229031229781501400
+    second: mage_collapse_8dir_469
+  - first:
+      213: -3644281811218430103
+    second: mage_collapse_8dir_470
+  - first:
+      213: 8119872145442428488
+    second: mage_collapse_8dir_471
+  - first:
+      213: 7695604270137221909
+    second: mage_collapse_8dir_472
+  - first:
+      213: 7637499867786087817
+    second: mage_collapse_8dir_473
+  - first:
+      213: -1300532067693937983
+    second: mage_collapse_8dir_474
+  - first:
+      213: -725496876997697627
+    second: mage_collapse_8dir_475
+  - first:
+      213: 6884811436927944545
+    second: mage_collapse_8dir_476
+  - first:
+      213: 8680547930181025769
+    second: mage_collapse_8dir_477
+  - first:
+      213: 9073620980370346200
+    second: mage_collapse_8dir_478
+  - first:
+      213: -3625191513403410866
+    second: mage_collapse_8dir_479
+  - first:
+      213: -7727068846069412217
+    second: mage_collapse_8dir_480
+  - first:
+      213: 7356886043684676314
+    second: mage_collapse_8dir_481
+  - first:
+      213: 3969265333396629104
+    second: mage_collapse_8dir_482
+  - first:
+      213: 4093346898778232117
+    second: mage_collapse_8dir_483
+  - first:
+      213: -7539650344275777782
+    second: mage_collapse_8dir_484
+  - first:
+      213: 5977109835184712085
+    second: mage_collapse_8dir_485
+  - first:
+      213: -1263251681052707637
+    second: mage_collapse_8dir_486
+  - first:
+      213: -8419453528185770758
+    second: mage_collapse_8dir_487
+  - first:
+      213: 3090764729904029784
+    second: mage_collapse_8dir_488
+  - first:
+      213: 4955970603063358935
+    second: mage_collapse_8dir_489
+  - first:
+      213: -2397928195957111301
+    second: mage_collapse_8dir_490
+  - first:
+      213: 1276073324386766876
+    second: mage_collapse_8dir_491
+  - first:
+      213: 4526116190435991577
+    second: mage_collapse_8dir_492
+  - first:
+      213: -3148638207611777238
+    second: mage_collapse_8dir_493
+  - first:
+      213: 524427194616808091
+    second: mage_collapse_8dir_494
+  - first:
+      213: 2387407225695321216
+    second: mage_collapse_8dir_495
+  - first:
+      213: -1860237917651790806
+    second: mage_collapse_8dir_496
+  - first:
+      213: 1905350952544991058
+    second: mage_collapse_8dir_497
+  - first:
+      213: -8967823750429237357
+    second: mage_collapse_8dir_498
+  - first:
+      213: 8773525970535307660
+    second: mage_collapse_8dir_499
+  - first:
+      213: -1441591301567314021
+    second: mage_collapse_8dir_500
+  - first:
+      213: 5257232506928067050
+    second: mage_collapse_8dir_501
+  - first:
+      213: -5548403194497264102
+    second: mage_collapse_8dir_502
+  - first:
+      213: 779421387652209493
+    second: mage_collapse_8dir_503
+  - first:
+      213: 3422817388877672676
+    second: mage_collapse_8dir_504
+  - first:
+      213: -2694138728649071963
+    second: mage_collapse_8dir_505
+  - first:
+      213: 5132709797996873481
+    second: mage_collapse_8dir_506
+  - first:
+      213: -3900240023745496049
+    second: mage_collapse_8dir_507
+  - first:
+      213: -6215613141115460440
+    second: mage_collapse_8dir_508
+  - first:
+      213: 7750737821470678935
+    second: mage_collapse_8dir_509
+  - first:
+      213: 8244562386595720812
+    second: mage_collapse_8dir_510
+  - first:
+      213: 3557796346761621811
+    second: mage_collapse_8dir_511
+  - first:
+      213: -6383289471439231804
+    second: mage_collapse_8dir_512
+  - first:
+      213: 6909542419299558421
+    second: mage_collapse_8dir_513
+  - first:
+      213: -2794902026143409525
+    second: mage_collapse_8dir_514
+  - first:
+      213: -3350180642291037943
+    second: mage_collapse_8dir_515
+  - first:
+      213: 2079767000709976745
+    second: mage_collapse_8dir_516
+  - first:
+      213: 6585161079578792343
+    second: mage_collapse_8dir_517
+  - first:
+      213: -169041279885865382
+    second: mage_collapse_8dir_518
+  - first:
+      213: -2679814678385519641
+    second: mage_collapse_8dir_519
+  - first:
+      213: 8744342748930985484
+    second: mage_collapse_8dir_520
+  - first:
+      213: 530705822733363704
+    second: mage_collapse_8dir_521
+  - first:
+      213: 7962581369321997597
+    second: mage_collapse_8dir_522
+  - first:
+      213: -4847196439101755489
+    second: mage_collapse_8dir_523
+  - first:
+      213: -7151690524663995119
+    second: mage_collapse_8dir_524
+  - first:
+      213: 9211574844991955653
+    second: mage_collapse_8dir_525
+  - first:
+      213: -7103855282629690736
+    second: mage_collapse_8dir_526
+  - first:
+      213: -3289602713456317829
+    second: mage_collapse_8dir_527
+  - first:
+      213: -6798580117933851425
+    second: mage_collapse_8dir_528
+  - first:
+      213: -3191759251378585005
+    second: mage_collapse_8dir_529
+  - first:
+      213: -2030190515345387150
+    second: mage_collapse_8dir_530
+  - first:
+      213: 7800214539596044078
+    second: mage_collapse_8dir_531
+  - first:
+      213: 6613285509019339348
+    second: mage_collapse_8dir_532
+  - first:
+      213: -2434115139773896120
+    second: mage_collapse_8dir_533
+  - first:
+      213: -5505629398295618913
+    second: mage_collapse_8dir_534
+  - first:
+      213: 1852013956275085601
+    second: mage_collapse_8dir_535
+  - first:
+      213: 421301590238889229
+    second: mage_collapse_8dir_536
+  - first:
+      213: 9114397769932311344
+    second: mage_collapse_8dir_537
+  - first:
+      213: -2224804030457641611
+    second: mage_collapse_8dir_538
+  - first:
+      213: -3475133648424427145
+    second: mage_collapse_8dir_539
+  - first:
+      213: -5473923437089381747
+    second: mage_collapse_8dir_540
+  - first:
+      213: -3851016456238830574
+    second: mage_collapse_8dir_541
+  - first:
+      213: 4295212948704306113
+    second: mage_collapse_8dir_542
+  - first:
+      213: -3621735203661091085
+    second: mage_collapse_8dir_543
+  - first:
+      213: -3185688708372580046
+    second: mage_collapse_8dir_544
+  - first:
+      213: -6750313716871925462
+    second: mage_collapse_8dir_545
+  - first:
+      213: 7299593046563290728
+    second: mage_collapse_8dir_546
+  - first:
+      213: -8493095061135035396
+    second: mage_collapse_8dir_547
+  - first:
+      213: 3553598418014680314
+    second: mage_collapse_8dir_548
+  - first:
+      213: -4148357498827796029
+    second: mage_collapse_8dir_549
+  - first:
+      213: -7452881175421427623
+    second: mage_collapse_8dir_550
+  - first:
+      213: -5996410396785196209
+    second: mage_collapse_8dir_551
+  - first:
+      213: 7878281043379192912
+    second: mage_collapse_8dir_552
+  - first:
+      213: -3166789286075152425
+    second: mage_collapse_8dir_553
+  - first:
+      213: 7202747454539525058
+    second: mage_collapse_8dir_554
+  - first:
+      213: -5358791565114488271
+    second: mage_collapse_8dir_555
+  - first:
+      213: -1078154174938467643
+    second: mage_collapse_8dir_556
+  - first:
+      213: 4116437554785594346
+    second: mage_collapse_8dir_557
+  - first:
+      213: 6980173641889012902
+    second: mage_collapse_8dir_558
+  - first:
+      213: 771370216003318308
+    second: mage_collapse_8dir_559
+  - first:
+      213: -8746531244654894955
+    second: mage_collapse_8dir_560
+  - first:
+      213: 5487394294267176958
+    second: mage_collapse_8dir_561
+  - first:
+      213: -897537301335275436
+    second: mage_collapse_8dir_562
+  - first:
+      213: -8429608948824854632
+    second: mage_collapse_8dir_563
+  - first:
+      213: -7604484369916506909
+    second: mage_collapse_8dir_564
+  - first:
+      213: 3517883810055335626
+    second: mage_collapse_8dir_565
+  - first:
+      213: -1628926125420001266
+    second: mage_collapse_8dir_566
+  - first:
+      213: 4016003154068310603
+    second: mage_collapse_8dir_567
+  - first:
+      213: 6475244918753362118
+    second: mage_collapse_8dir_568
+  - first:
+      213: -6413810169702818631
+    second: mage_collapse_8dir_569
+  - first:
+      213: -1218635079763620673
+    second: mage_collapse_8dir_570
+  - first:
+      213: 7252315519629987313
+    second: mage_collapse_8dir_571
+  - first:
+      213: -8089195436563451073
+    second: mage_collapse_8dir_572
+  - first:
+      213: 5360901734770752597
+    second: mage_collapse_8dir_573
+  - first:
+      213: 706228859611122739
+    second: mage_collapse_8dir_574
+  - first:
+      213: 1602938911683787351
+    second: mage_collapse_8dir_575
+  - first:
+      213: 2124534680576747014
+    second: mage_collapse_8dir_576
+  - first:
+      213: 1149638743642938680
+    second: mage_collapse_8dir_577
+  - first:
+      213: 5858058292046587600
+    second: mage_collapse_8dir_578
+  - first:
+      213: 9199718215111833030
+    second: mage_collapse_8dir_579
+  - first:
+      213: 4159122004512866254
+    second: mage_collapse_8dir_580
+  - first:
+      213: -5214799140874529482
+    second: mage_collapse_8dir_581
+  - first:
+      213: 4239338126256675223
+    second: mage_collapse_8dir_582
+  - first:
+      213: 6201451450632602710
+    second: mage_collapse_8dir_583
+  - first:
+      213: 2964734624039004625
+    second: mage_collapse_8dir_584
+  - first:
+      213: 4334364447151776475
+    second: mage_collapse_8dir_585
+  - first:
+      213: 6223942633720738644
+    second: mage_collapse_8dir_586
+  - first:
+      213: 1336333068907809698
+    second: mage_collapse_8dir_587
+  - first:
+      213: -570124839804396999
+    second: mage_collapse_8dir_588
+  - first:
+      213: -3025587220560495502
+    second: mage_collapse_8dir_589
+  - first:
+      213: -9098577652234635470
+    second: mage_collapse_8dir_590
+  - first:
+      213: -8427833082742153632
+    second: mage_collapse_8dir_591
+  - first:
+      213: -8889809700433624805
+    second: mage_collapse_8dir_592
+  - first:
+      213: -8748383554353978746
+    second: mage_collapse_8dir_593
+  - first:
+      213: -6966528182330135625
+    second: mage_collapse_8dir_594
+  - first:
+      213: 4521095654544595883
+    second: mage_collapse_8dir_595
+  - first:
+      213: -4081101801059483904
+    second: mage_collapse_8dir_596
+  - first:
+      213: 250730349060118330
+    second: mage_collapse_8dir_597
+  - first:
+      213: -6399971764413494514
+    second: mage_collapse_8dir_598
+  - first:
+      213: -7712447001712007473
+    second: mage_collapse_8dir_599
+  - first:
+      213: -2638385704942267283
+    second: mage_collapse_8dir_600
+  - first:
+      213: 3331343255040300863
+    second: mage_collapse_8dir_601
+  - first:
+      213: 9123509975694250373
+    second: mage_collapse_8dir_602
+  - first:
+      213: -3611231198119414876
+    second: mage_collapse_8dir_603
+  - first:
+      213: 3325132164034739006
+    second: mage_collapse_8dir_604
+  - first:
+      213: -1430828689489216545
+    second: mage_collapse_8dir_605
+  - first:
+      213: 1874665852812882732
+    second: mage_collapse_8dir_606
+  - first:
+      213: 4351954239260079066
+    second: mage_collapse_8dir_607
+  - first:
+      213: -7580371459868243323
+    second: mage_collapse_8dir_608
+  - first:
+      213: -2588843578331052010
+    second: mage_collapse_8dir_609
+  - first:
+      213: -3745209891389748235
+    second: mage_collapse_8dir_610
+  - first:
+      213: -351409554413154781
+    second: mage_collapse_8dir_611
+  - first:
+      213: -4972791681029792115
+    second: mage_collapse_8dir_612
+  - first:
+      213: 7633845800844383985
+    second: mage_collapse_8dir_613
+  - first:
+      213: 414518440159942395
+    second: mage_collapse_8dir_614
+  - first:
+      213: -8752352660817545104
+    second: mage_collapse_8dir_615
+  - first:
+      213: -7260531017041396092
+    second: mage_collapse_8dir_616
+  - first:
+      213: -2162924550740593239
+    second: mage_collapse_8dir_617
+  - first:
+      213: -4798737123326917065
+    second: mage_collapse_8dir_618
+  - first:
+      213: 8254894588283943765
+    second: mage_collapse_8dir_619
+  - first:
+      213: -6983490275367369528
+    second: mage_collapse_8dir_620
+  - first:
+      213: 282078572488990608
+    second: mage_collapse_8dir_621
+  - first:
+      213: 5327568179580198988
+    second: mage_collapse_8dir_622
+  - first:
+      213: -6709892879326364038
+    second: mage_collapse_8dir_623
+  - first:
+      213: 8882099891815910715
+    second: mage_collapse_8dir_624
+  - first:
+      213: 817352535143497878
+    second: mage_collapse_8dir_625
+  - first:
+      213: 3264908749676459578
+    second: mage_collapse_8dir_626
+  - first:
+      213: -6713107786334668464
+    second: mage_collapse_8dir_627
+  - first:
+      213: 1548371348791360695
+    second: mage_collapse_8dir_628
+  - first:
+      213: 5651201952747014482
+    second: mage_collapse_8dir_629
+  - first:
+      213: -1462034815344796215
+    second: mage_collapse_8dir_630
+  - first:
+      213: 2536267271540589593
+    second: mage_collapse_8dir_631
+  - first:
+      213: -5104238150237561093
+    second: mage_collapse_8dir_632
+  - first:
+      213: 1615931463416080692
+    second: mage_collapse_8dir_633
+  - first:
+      213: -8319065181404926685
+    second: mage_collapse_8dir_634
+  - first:
+      213: 6076777230964087535
+    second: mage_collapse_8dir_635
+  - first:
+      213: -1605131323737136108
+    second: mage_collapse_8dir_636
+  - first:
+      213: 5311982078890848488
+    second: mage_collapse_8dir_637
+  - first:
+      213: -6147566746338629061
+    second: mage_collapse_8dir_638
+  - first:
+      213: -1279564110917944945
+    second: mage_collapse_8dir_639
+  - first:
+      213: -1407707228455613041
+    second: mage_collapse_8dir_640
+  - first:
+      213: -2898830022105142959
+    second: mage_collapse_8dir_641
+  - first:
+      213: 4697626426116694154
+    second: mage_collapse_8dir_642
+  - first:
+      213: 7093012788559037332
+    second: mage_collapse_8dir_643
+  - first:
+      213: 2405310548731561930
+    second: mage_collapse_8dir_644
+  - first:
+      213: -4439761634786921535
+    second: mage_collapse_8dir_645
+  - first:
+      213: 1711402698722276917
+    second: mage_collapse_8dir_646
+  - first:
+      213: 8750446246517069341
+    second: mage_collapse_8dir_647
+  - first:
+      213: -8665014945308314764
+    second: mage_collapse_8dir_648
+  - first:
+      213: -8032605963438766481
+    second: mage_collapse_8dir_649
+  - first:
+      213: 2017807831786227737
+    second: mage_collapse_8dir_650
+  - first:
+      213: -774744792278720021
+    second: mage_collapse_8dir_651
+  - first:
+      213: 1383447821669824057
+    second: mage_collapse_8dir_652
+  - first:
+      213: -6918589930133953416
+    second: mage_collapse_8dir_653
+  - first:
+      213: -1548416924255399740
+    second: mage_collapse_8dir_654
+  - first:
+      213: -4062720912877881377
+    second: mage_collapse_8dir_655
+  - first:
+      213: 2030979841897053089
+    second: mage_collapse_8dir_656
+  - first:
+      213: 3679283302891916866
+    second: mage_collapse_8dir_657
+  - first:
+      213: -4453629945726463198
+    second: mage_collapse_8dir_658
+  - first:
+      213: -8723488438557963550
+    second: mage_collapse_8dir_659
+  - first:
+      213: -3122836879776931624
+    second: mage_collapse_8dir_660
+  - first:
+      213: -3107048360641756726
+    second: mage_collapse_8dir_661
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: mage_collapse_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9428e8d9222480488b5d993fa5b004f
+      internalID: 4630491951813101642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c47ab074880d914449d5fbd6da3686af
+      internalID: -5862029681057232911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4edd647f3313864ba05405071e610f8
+      internalID: -5317773834038254310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3206dc891308004a8902862de17f973
+      internalID: -8475125946828478641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1310066bcd9f134c97d25ca9a4ae010
+      internalID: 3178882384223000205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f61bd66a1d091684b955d433527a68d2
+      internalID: 1350181763239238494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42627bf4d4fa392469afd78913c0a8a5
+      internalID: -3827219997502831555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2631fc5812489aa44aa3c44bec8c2a29
+      internalID: 5330554766267393102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 914e88918ec459a43a27bdc1cb1393cf
+      internalID: -7360373917125633243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f705de27f453a074a9ac9d0781d8ab8d
+      internalID: 4745977578794345869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bacc60adc271ed244aca6db607e65593
+      internalID: 8252461222469759485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8fae1bc2ce32f944bb8154e5ad3b9bd
+      internalID: -6611269815682121332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d70d37fc06b046a41ab4af55445d7852
+      internalID: -7917665508469738413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e87c14aefa6aa1c4eade73de5d5f2e3b
+      internalID: 6253751365324257132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 563f6355b3e78494591f94ab82a4b65f
+      internalID: -6846806638076902213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 240e50ad619d7ec4297a92429e3bcc3c
+      internalID: 8049458225188655828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edbeb429cf8dbe14f85f2cc63cb01723
+      internalID: -8036966488291156079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d8dc8c64b91ddd45a3325bfb853a42a
+      internalID: 6264031038018626360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 625d40a76913afa4b9fc34d143143e47
+      internalID: 7736465622531753374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f53f0b7331e624044998131fd6c22a9c
+      internalID: -8490080919016498462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb14084bff91ff43909a10f9342c76c
+      internalID: -2856572853873427556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcc72ff89dd0d194aa684d3e73de7397
+      internalID: 4778881335856202320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c9d766063eba52439c82500908c989e
+      internalID: -3060764276630911354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2695a177e7a1b2d48a1ddb9017bfee1b
+      internalID: 3045297695098579007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ddd7bcfc81e9f94b9ca91dfe6371e67
+      internalID: 6522341457498205145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1502b8d9ee2713b4fa1061479e4ec37c
+      internalID: 1214016113003598740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ffc93abc00ec048a272c129eddfc0a
+      internalID: 5179835922837930718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 890e89359cb083348b85be9513475353
+      internalID: -7765325610663215013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 442563996262f0e4cae30be995109007
+      internalID: 5929551403160255100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3abf62f4958825d4585179fb53556e6e
+      internalID: 2929983615722347606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbbfac481ee54a94c83c690ef5739d26
+      internalID: -1108040542913126829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52fb2addcf751734ca9be0338c8978a2
+      internalID: 1683723505550913423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60d666952a00b164db3889f278817294
+      internalID: 2988716955349404408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a32c3f7e3ed296479e7429750ac401b
+      internalID: -3020271796506327201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59f19aeb77ded0f4eabed3d7d19a86ea
+      internalID: -6560186310762542168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a67c29c866875ef4d9e704c9db37bf58
+      internalID: 5892452838260885233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 490cb7ba6733d8345ac4e4f737196c64
+      internalID: -6338438652224262071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29a6f027b8930444b96c553de7297900
+      internalID: 4061981577441134124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc1302d1955b51b4fa9499f4c37958f0
+      internalID: -3690566065296580006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd9a4e54a234dba42a5163c229446872
+      internalID: 23487094299688005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63e015bffb4c032418184f28a9c0ff3f
+      internalID: -798892260148039268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df4febf604a296949811bf8fdd352bc2
+      internalID: 5022329591582381348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4946b08c4cb3fef45955d4d2298a4377
+      internalID: 6528053380405355751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06c3d02012059eb4087c0d4c5e43437c
+      internalID: 2357408533051798253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b06375f7194a90e43a2e2cf75c160b7d
+      internalID: 8154392753580420590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a79eb750b4fb544daaec959b5b8d4d5
+      internalID: 8475313665533581262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eee5e42907b44474591d28599dcf41bd
+      internalID: 2918327416006141421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca4326373de7be04ea1f98cd8d3f1ff1
+      internalID: -5275084630932811475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a366398cfdb9f8548b7c3c5773f7e72c
+      internalID: 7689271855713212906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_49
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a7e76817bdda894faf906af4ba9426d
+      internalID: -897276886199605119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_50
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a841b369ee41ff4c9579da398f141f6
+      internalID: 3174675015131252677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_51
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb872716b139c9f4ba51662f16ea0808
+      internalID: -6800240979237319862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_52
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7ffd2f5cfeb13d4e8c554de0f1e514a
+      internalID: 5032753727318450220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_53
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a52ee111fdb8d1445b69737af6f11a6b
+      internalID: 5569942229305342821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_54
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09a46a73e6723aa48a683218dd31bd12
+      internalID: 1867410991209454118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_55
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6d79f97c55e0e44b9b1deebdac67ddb
+      internalID: -7262153544155898977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cc8fa2d2b82ec64190c00af26d5993d
+      internalID: -8758196494939957201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_57
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b18e7bf1b631acb48960b48c2b1ef7f5
+      internalID: 4822181918628542169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_58
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d2e868d9ce2eb04da8ee4ceb13f6dd5
+      internalID: -3248057507676099341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_59
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62dca17e74e59c14f9149b1a0c6b13ff
+      internalID: 7840547311755501450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_60
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f3061d029d73d14e9466524bfd047e7
+      internalID: 4370618258759003258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_61
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eeedc3cd3ccf58747b2405197cf1c888
+      internalID: -5025095135260133520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_62
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3db8a6886dacbf44b9bd5396735aaf8f
+      internalID: 3032199014665925504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_63
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20ca1ddc4fc4feb43949f53d2933f00b
+      internalID: 2342991895810210827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_64
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4992a68bb220354cb8bc9722661e901
+      internalID: 6822929760297895316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_65
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d61cf0f2f09bca543b9101408a666bd9
+      internalID: 5297655595712426309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_66
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57b277a4039cfb44289c0230970fa024
+      internalID: 708242414494745375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_67
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce7a06bd46cb5b648838116e6e01194c
+      internalID: -2533394355610933202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_68
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e69a4250c094874dac60ede63d6c286
+      internalID: 6898014889158375302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_69
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b42877c7358b1640ae19df9469dff57
+      internalID: -8173437810801921416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11d50713fe3bf7642b71b90855f9d617
+      internalID: 27207021554081339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_71
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 017fc2c7688b6ee448d0120add401005
+      internalID: 6931185530899914800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_72
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76cc284fafd2ed9478dc0956db5fd6c1
+      internalID: -462264055787548159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_73
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c4090fa2aa2c6049a792ea26196f338
+      internalID: 2740066418529863167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_74
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f0f582e7179dd44988905fd4466e0c
+      internalID: -9155257592457706309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_75
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9b90ff3f54cded4b8e4380b9fba50b4
+      internalID: -6508156099034109472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_76
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2175a5017f22adb40bfa7c7c69eb126d
+      internalID: -7840841772316513648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_77
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28d6df667d576234cafc0ced52166994
+      internalID: 5991078887709212514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_78
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0333833ff590a14285ce679115baf40
+      internalID: 8033153636134691923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_79
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf693118255ae45439d83eb609538b23
+      internalID: -7291101205105141596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_80
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85fc17da808449746be7849e25eba89b
+      internalID: -7381021151820529471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_81
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a18b91f4098b2a46be07fb2afba0f25
+      internalID: -8522781666959452984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_82
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 586676513bd207c41ba8ae2280d65fc7
+      internalID: -7349603474756839121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_83
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab94c09bf4a065a4aac2bc79baa8e5cd
+      internalID: 9121946123197929892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0039a552497b0a48bf3cebf6cceb131
+      internalID: -5245967837701670425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_85
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba543189759bcee42b8b9f51b5d3c91d
+      internalID: -2392408693784467351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_86
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35c2b09f2a0e01741908e55188ef7f68
+      internalID: -112030493118394757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_87
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12e607b579d942641a9986e765a13bbe
+      internalID: -2386223652744111929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_88
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4d2ddc127a547f42819aa68acde0797
+      internalID: 3351575159080794741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_89
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f4cfffba11905d48947ea3a21d0d28d
+      internalID: -4749173929278745675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_90
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b35d305a9740e849985a5dcee17de06
+      internalID: -3736510447711217987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_91
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 913ffbdbcbc910344be1e1627d03af04
+      internalID: 2358605364325619396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_92
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71a85be1798805a4fb556a6a5168752a
+      internalID: -1398050308120959355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_93
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca064388df0a952438ca0cb28bd8612f
+      internalID: 920423675406711963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_94
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c4792d76ba5037429a974a261199ef2
+      internalID: -4437565220223043348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_95
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7895b0a39f1a9f944a1b2dd4c9c056ba
+      internalID: 3103411286567539720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_96
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 850bfa41306ec7a4db76965136fd1c25
+      internalID: -7600537356820413072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_97
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63a8e03175d8c40498484680ac38f529
+      internalID: 3879307976994512956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_98
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7cb282007871da40ada309ca6085320
+      internalID: 8880673088741981063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_99
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7594fa939a386cc43aa8d192e99bceca
+      internalID: -8699401045196263458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_100
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97adea853a9cf7e4d8b0c9f1a2b1eb19
+      internalID: -1809302327307317203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_101
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8c4aa3f39024d54da40178b7300a2f2
+      internalID: -3382213300446138040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_102
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6837ff861430c19429263fed690e6eaf
+      internalID: 5800948989778104509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_103
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f167bb635fc9a0b4b98f9f759e5912a6
+      internalID: 2743332089283028758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_104
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 188cac7abca188244a1583b99021c207
+      internalID: -2845320573147931659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_105
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f1d2753157b75645974b6c116740643
+      internalID: 4779444631665801897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_106
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab2c65575452d324ca9c4f2aa1468bb3
+      internalID: 36124746229946393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_107
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7650f8bf72453b045984541e36ce6d59
+      internalID: -7476223928238763604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_108
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c94bbc19d66fe0488c9494a3f030611
+      internalID: 407458069204890779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_109
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 091c1b25a4d7f8740a9f72bd9d96bee5
+      internalID: -1433380714993729891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_110
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7544172f5be225f4582edacff97e12fc
+      internalID: 358357223526578787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_collapse_8dir_111
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96514f45c4d62c14d9b41793a8d1cdf5
+      internalID: -1681952571720168627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1660a92ee5aeaeb478c75652850b4454
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      mage_collapse_8dir_0: 4630491951813101642
+      mage_collapse_8dir_1: -5862029681057232911
+      mage_collapse_8dir_10: 8252461222469759485
+      mage_collapse_8dir_100: -1809302327307317203
+      mage_collapse_8dir_101: -3382213300446138040
+      mage_collapse_8dir_102: 5800948989778104509
+      mage_collapse_8dir_103: 2743332089283028758
+      mage_collapse_8dir_104: -2845320573147931659
+      mage_collapse_8dir_105: 4779444631665801897
+      mage_collapse_8dir_106: 36124746229946393
+      mage_collapse_8dir_107: -7476223928238763604
+      mage_collapse_8dir_108: 407458069204890779
+      mage_collapse_8dir_109: -1433380714993729891
+      mage_collapse_8dir_11: -6611269815682121332
+      mage_collapse_8dir_110: 358357223526578787
+      mage_collapse_8dir_111: -1681952571720168627
+      mage_collapse_8dir_112: -3487132341934444002
+      mage_collapse_8dir_113: -6972049631671143606
+      mage_collapse_8dir_114: 897684814545409044
+      mage_collapse_8dir_115: -5264236747805924957
+      mage_collapse_8dir_116: -5833803115949882692
+      mage_collapse_8dir_117: -1509351056905732041
+      mage_collapse_8dir_118: -4153452884475401995
+      mage_collapse_8dir_119: -759091151283394234
+      mage_collapse_8dir_12: -7917665508469738413
+      mage_collapse_8dir_120: -7150329287668999913
+      mage_collapse_8dir_121: 8352204597354523786
+      mage_collapse_8dir_122: -585163901346059291
+      mage_collapse_8dir_123: 1545230720987972204
+      mage_collapse_8dir_124: 8104721350525802402
+      mage_collapse_8dir_125: 5504058547399173360
+      mage_collapse_8dir_126: 4140774424243129829
+      mage_collapse_8dir_127: -2630492736869439065
+      mage_collapse_8dir_128: -8510711965222194942
+      mage_collapse_8dir_129: -3298339214664990091
+      mage_collapse_8dir_13: 6253751365324257132
+      mage_collapse_8dir_130: 3604892709720098
+      mage_collapse_8dir_131: 2934841466156225341
+      mage_collapse_8dir_132: -6112393235516966924
+      mage_collapse_8dir_133: 1761341648062743498
+      mage_collapse_8dir_134: -1199714819875955118
+      mage_collapse_8dir_135: -6434251800308359646
+      mage_collapse_8dir_136: 5123141291096469455
+      mage_collapse_8dir_137: -744245911386427990
+      mage_collapse_8dir_138: -295322861345511628
+      mage_collapse_8dir_139: 5957713411355137706
+      mage_collapse_8dir_14: -6846806638076902213
+      mage_collapse_8dir_140: 387127227155669248
+      mage_collapse_8dir_141: -802390291358044029
+      mage_collapse_8dir_142: 6286889347900904822
+      mage_collapse_8dir_143: 5184218266962114395
+      mage_collapse_8dir_144: -1349630652089534845
+      mage_collapse_8dir_145: -2217458166240714829
+      mage_collapse_8dir_146: -7777197166572214662
+      mage_collapse_8dir_147: 9210645072350155685
+      mage_collapse_8dir_148: -4648506001905600405
+      mage_collapse_8dir_149: -5430140032002306950
+      mage_collapse_8dir_15: 8049458225188655828
+      mage_collapse_8dir_150: -6563857630527456748
+      mage_collapse_8dir_151: 4563367923507860781
+      mage_collapse_8dir_152: -4535200988474298149
+      mage_collapse_8dir_153: -3010702659921096069
+      mage_collapse_8dir_154: -8472866871214577046
+      mage_collapse_8dir_155: -8842542176639958607
+      mage_collapse_8dir_156: 2500872986886652246
+      mage_collapse_8dir_157: -4494014452207414768
+      mage_collapse_8dir_158: -4208917521457923317
+      mage_collapse_8dir_159: -7447681703061737197
+      mage_collapse_8dir_16: -8036966488291156079
+      mage_collapse_8dir_160: 1409984658554936532
+      mage_collapse_8dir_161: 3557946964590615559
+      mage_collapse_8dir_162: -3454691165392205188
+      mage_collapse_8dir_163: -5200447307194192059
+      mage_collapse_8dir_164: 8597393453407143385
+      mage_collapse_8dir_165: -1087965601896050187
+      mage_collapse_8dir_166: -6017142555296065931
+      mage_collapse_8dir_167: 8722580023685122418
+      mage_collapse_8dir_168: 8590778821018606293
+      mage_collapse_8dir_169: 7588839668833455728
+      mage_collapse_8dir_17: 6264031038018626360
+      mage_collapse_8dir_170: -4940424519900152634
+      mage_collapse_8dir_171: 1019710535789726002
+      mage_collapse_8dir_172: -5154076027090208137
+      mage_collapse_8dir_173: -4228561071964347906
+      mage_collapse_8dir_174: 2542351197381112029
+      mage_collapse_8dir_175: 9017015560285359547
+      mage_collapse_8dir_176: -8781931844977483602
+      mage_collapse_8dir_177: 6187615083064685042
+      mage_collapse_8dir_178: 2536791174227251914
+      mage_collapse_8dir_179: 8035133518319412933
+      mage_collapse_8dir_18: 7736465622531753374
+      mage_collapse_8dir_180: -1409975909425108323
+      mage_collapse_8dir_181: -1783449765153871801
+      mage_collapse_8dir_182: -4126236235149255137
+      mage_collapse_8dir_183: 8815593917365857529
+      mage_collapse_8dir_184: 7344264500191177030
+      mage_collapse_8dir_185: 776303196731945810
+      mage_collapse_8dir_186: 1058156516785432803
+      mage_collapse_8dir_187: 116749825400228859
+      mage_collapse_8dir_188: 2689296164342670821
+      mage_collapse_8dir_189: 7478430128332726497
+      mage_collapse_8dir_19: -8490080919016498462
+      mage_collapse_8dir_190: -2514641554632074172
+      mage_collapse_8dir_191: 8032845854973646648
+      mage_collapse_8dir_192: 637443340395025912
+      mage_collapse_8dir_193: -7701515633415625345
+      mage_collapse_8dir_194: -6871841918368940
+      mage_collapse_8dir_195: 8615908806226033778
+      mage_collapse_8dir_196: -5927581233371689363
+      mage_collapse_8dir_197: -4361058524814464503
+      mage_collapse_8dir_198: -7272896914757755418
+      mage_collapse_8dir_199: 5367196705762278086
+      mage_collapse_8dir_2: -5317773834038254310
+      mage_collapse_8dir_20: -2856572853873427556
+      mage_collapse_8dir_200: 2994886846990906371
+      mage_collapse_8dir_201: 6922313566546784504
+      mage_collapse_8dir_202: -5327812278055850316
+      mage_collapse_8dir_203: 139455705384350012
+      mage_collapse_8dir_204: -8998277902633760913
+      mage_collapse_8dir_205: 5692763286389447323
+      mage_collapse_8dir_206: -5912751324731087853
+      mage_collapse_8dir_207: -7918566883598928474
+      mage_collapse_8dir_208: 8520838644837479910
+      mage_collapse_8dir_209: -3250396547762874327
+      mage_collapse_8dir_21: 4778881335856202320
+      mage_collapse_8dir_210: -4452676338722005180
+      mage_collapse_8dir_211: 3813825535736021700
+      mage_collapse_8dir_212: 2966917443761876580
+      mage_collapse_8dir_213: -3960863764599392083
+      mage_collapse_8dir_214: -8572522031431715250
+      mage_collapse_8dir_215: 6515252790205355139
+      mage_collapse_8dir_216: -5196088274722045065
+      mage_collapse_8dir_217: -2518682933428442621
+      mage_collapse_8dir_218: 3031669037505254210
+      mage_collapse_8dir_219: 6848717257130414611
+      mage_collapse_8dir_22: -3060764276630911354
+      mage_collapse_8dir_220: 5820557330607954353
+      mage_collapse_8dir_221: -7135148643879679657
+      mage_collapse_8dir_222: -6527667370186289343
+      mage_collapse_8dir_223: 2661359779111803913
+      mage_collapse_8dir_224: 193497704067378383
+      mage_collapse_8dir_225: -9021982067664040844
+      mage_collapse_8dir_226: 7929774808832044231
+      mage_collapse_8dir_227: 1138363874201604251
+      mage_collapse_8dir_228: -4665191604165168861
+      mage_collapse_8dir_229: -3688602893393072812
+      mage_collapse_8dir_23: 3045297695098579007
+      mage_collapse_8dir_230: -5924660784359981845
+      mage_collapse_8dir_231: 7924179924061149869
+      mage_collapse_8dir_232: 3792242536624107854
+      mage_collapse_8dir_233: -3921264824847898015
+      mage_collapse_8dir_234: -4701596571150825175
+      mage_collapse_8dir_235: 4894928043074638992
+      mage_collapse_8dir_236: 5935384250533343721
+      mage_collapse_8dir_237: -1917559344985858891
+      mage_collapse_8dir_238: 2291865677795980913
+      mage_collapse_8dir_239: -827035580219833632
+      mage_collapse_8dir_24: 6522341457498205145
+      mage_collapse_8dir_240: -6094914638775677133
+      mage_collapse_8dir_241: -4935431467777408765
+      mage_collapse_8dir_242: 7796029332973145295
+      mage_collapse_8dir_243: 6587516216011582591
+      mage_collapse_8dir_244: 7297945709641325685
+      mage_collapse_8dir_245: 6773775880019109051
+      mage_collapse_8dir_246: 2789714734896081191
+      mage_collapse_8dir_247: 1167641588543920176
+      mage_collapse_8dir_248: 4172440449198293235
+      mage_collapse_8dir_249: 8781190607053470850
+      mage_collapse_8dir_25: 1214016113003598740
+      mage_collapse_8dir_250: 3048766438865281823
+      mage_collapse_8dir_251: 4052192037906663681
+      mage_collapse_8dir_252: -5743315800850471691
+      mage_collapse_8dir_253: 7741827929226856269
+      mage_collapse_8dir_254: 9000152025342243099
+      mage_collapse_8dir_255: 6945110781457576380
+      mage_collapse_8dir_256: 6569454682953286982
+      mage_collapse_8dir_257: 4377677666220467791
+      mage_collapse_8dir_258: 4542031755708681966
+      mage_collapse_8dir_259: -2931415686781977077
+      mage_collapse_8dir_26: 5179835922837930718
+      mage_collapse_8dir_260: -3116810166424084713
+      mage_collapse_8dir_261: -7864640182758675408
+      mage_collapse_8dir_262: -6440753429111407427
+      mage_collapse_8dir_263: 8736751915183729322
+      mage_collapse_8dir_264: 4123393419934073361
+      mage_collapse_8dir_265: -2963358672098578795
+      mage_collapse_8dir_266: -6046339968989117188
+      mage_collapse_8dir_267: 6523913750723787818
+      mage_collapse_8dir_268: 4036529762854993660
+      mage_collapse_8dir_269: -489295249852143368
+      mage_collapse_8dir_27: -7765325610663215013
+      mage_collapse_8dir_270: 829833536868947525
+      mage_collapse_8dir_271: 8554619876342892033
+      mage_collapse_8dir_272: 8250418745844495669
+      mage_collapse_8dir_273: -509089837107205259
+      mage_collapse_8dir_274: -3919527572119287387
+      mage_collapse_8dir_275: -3032176892484797097
+      mage_collapse_8dir_276: 5230300894370818439
+      mage_collapse_8dir_277: 7862303084647044190
+      mage_collapse_8dir_278: -7049852958497482125
+      mage_collapse_8dir_279: -5993870356914468079
+      mage_collapse_8dir_28: 5929551403160255100
+      mage_collapse_8dir_280: -2448045587013839738
+      mage_collapse_8dir_281: 2842976798250169206
+      mage_collapse_8dir_282: -3527111043986538120
+      mage_collapse_8dir_283: 6386589241711536592
+      mage_collapse_8dir_284: -8480886275768719365
+      mage_collapse_8dir_285: -5810643444141537943
+      mage_collapse_8dir_286: 7196316893518852940
+      mage_collapse_8dir_287: -719656026502050153
+      mage_collapse_8dir_288: -8286224770303307640
+      mage_collapse_8dir_289: -3153129704413925576
+      mage_collapse_8dir_29: 2929983615722347606
+      mage_collapse_8dir_290: 1226492162396179337
+      mage_collapse_8dir_291: -3786415338300905661
+      mage_collapse_8dir_292: -8585791573441433619
+      mage_collapse_8dir_293: 890925207392133969
+      mage_collapse_8dir_294: 1168909011031511277
+      mage_collapse_8dir_295: 8583276688447195592
+      mage_collapse_8dir_296: -5754524191490381908
+      mage_collapse_8dir_297: 4785405433254064632
+      mage_collapse_8dir_298: -6424032293143383058
+      mage_collapse_8dir_299: -584355755817537187
+      mage_collapse_8dir_3: -8475125946828478641
+      mage_collapse_8dir_30: -1108040542913126829
+      mage_collapse_8dir_300: 6303003172652573813
+      mage_collapse_8dir_301: -3504110644943519374
+      mage_collapse_8dir_302: 7739177934262524359
+      mage_collapse_8dir_303: -8012060160273246668
+      mage_collapse_8dir_304: 8699976207088211173
+      mage_collapse_8dir_305: 8236511947991279436
+      mage_collapse_8dir_306: 7390277190769488478
+      mage_collapse_8dir_307: -4477004717771583954
+      mage_collapse_8dir_308: 4695768935712700986
+      mage_collapse_8dir_309: -7764812948222939476
+      mage_collapse_8dir_31: 1683723505550913423
+      mage_collapse_8dir_310: 3121724787435759649
+      mage_collapse_8dir_311: 1215879957452785786
+      mage_collapse_8dir_312: 2248120310586450092
+      mage_collapse_8dir_313: 2861571842684105043
+      mage_collapse_8dir_314: 7954558191119280925
+      mage_collapse_8dir_315: -4169828895214997872
+      mage_collapse_8dir_316: -6213277420340879664
+      mage_collapse_8dir_317: 6995188965283280005
+      mage_collapse_8dir_318: -2399777392716635517
+      mage_collapse_8dir_319: 243078115536286424
+      mage_collapse_8dir_32: 2988716955349404408
+      mage_collapse_8dir_320: -8947418144683663491
+      mage_collapse_8dir_321: 6750650031542021344
+      mage_collapse_8dir_322: -5110787557172275249
+      mage_collapse_8dir_323: -2619380234100273042
+      mage_collapse_8dir_324: -929773979908378921
+      mage_collapse_8dir_325: 6826761859569073181
+      mage_collapse_8dir_326: 1121354585471544659
+      mage_collapse_8dir_327: -6088794338661991367
+      mage_collapse_8dir_328: 8065171252443482847
+      mage_collapse_8dir_329: -2478054876553329246
+      mage_collapse_8dir_33: -3020271796506327201
+      mage_collapse_8dir_330: 194667406340502485
+      mage_collapse_8dir_331: 5656808056621745485
+      mage_collapse_8dir_332: -3158053389474718957
+      mage_collapse_8dir_333: -8872429961571352319
+      mage_collapse_8dir_334: 1248628698855717524
+      mage_collapse_8dir_335: 5766779825522502046
+      mage_collapse_8dir_336: 4227720659498601939
+      mage_collapse_8dir_337: 5245704639947605888
+      mage_collapse_8dir_338: -2181770376804411524
+      mage_collapse_8dir_339: -8255889150096353861
+      mage_collapse_8dir_34: -6560186310762542168
+      mage_collapse_8dir_340: 3895242277005626567
+      mage_collapse_8dir_341: 6441231836489482869
+      mage_collapse_8dir_342: 7212764126270079566
+      mage_collapse_8dir_343: -6527860721650549088
+      mage_collapse_8dir_344: 4788658477565412713
+      mage_collapse_8dir_345: -677636228256173353
+      mage_collapse_8dir_346: 3395038165254329868
+      mage_collapse_8dir_347: 7134685403235181751
+      mage_collapse_8dir_348: 8109000135678017371
+      mage_collapse_8dir_349: -5845472873497127624
+      mage_collapse_8dir_35: 5892452838260885233
+      mage_collapse_8dir_350: 2077046064385833134
+      mage_collapse_8dir_351: 7541321508248416852
+      mage_collapse_8dir_352: -828237455389187155
+      mage_collapse_8dir_353: 3370975322682580932
+      mage_collapse_8dir_354: 9220597368738884624
+      mage_collapse_8dir_355: 565324202982143955
+      mage_collapse_8dir_356: -2867189858829751902
+      mage_collapse_8dir_357: -2714959192579002725
+      mage_collapse_8dir_358: -906053869073968507
+      mage_collapse_8dir_359: 3009045974892692737
+      mage_collapse_8dir_36: -6338438652224262071
+      mage_collapse_8dir_360: -5814410527226438711
+      mage_collapse_8dir_361: -4605498886973423894
+      mage_collapse_8dir_362: 6069167270182498779
+      mage_collapse_8dir_363: 5897252900851908499
+      mage_collapse_8dir_364: -4560755645028003010
+      mage_collapse_8dir_365: 1760187815275823214
+      mage_collapse_8dir_366: -490894280083739621
+      mage_collapse_8dir_367: 3484309628233059065
+      mage_collapse_8dir_368: -1771278252966433970
+      mage_collapse_8dir_369: 6822423821237686515
+      mage_collapse_8dir_37: 4061981577441134124
+      mage_collapse_8dir_370: 1250196712928539484
+      mage_collapse_8dir_371: 2665150258561928583
+      mage_collapse_8dir_372: -1018678188009572598
+      mage_collapse_8dir_373: 628367657610315875
+      mage_collapse_8dir_374: -2180847405050301842
+      mage_collapse_8dir_375: 8642625544092916120
+      mage_collapse_8dir_376: 4590145025833397372
+      mage_collapse_8dir_377: -2951379616215739931
+      mage_collapse_8dir_378: -1468683484998602351
+      mage_collapse_8dir_379: 6243082826637117057
+      mage_collapse_8dir_38: -3690566065296580006
+      mage_collapse_8dir_380: -2683086453375510796
+      mage_collapse_8dir_381: -8039068316024008911
+      mage_collapse_8dir_382: 8644163998626173274
+      mage_collapse_8dir_383: -7972861730346642095
+      mage_collapse_8dir_384: 1474343928189521946
+      mage_collapse_8dir_385: 6704462044515392815
+      mage_collapse_8dir_386: -4337713641028580758
+      mage_collapse_8dir_387: 6874864817614575331
+      mage_collapse_8dir_388: 644892121250616505
+      mage_collapse_8dir_389: -3390995702395293239
+      mage_collapse_8dir_39: 23487094299688005
+      mage_collapse_8dir_390: 8060575638392514729
+      mage_collapse_8dir_391: -8309304605250782670
+      mage_collapse_8dir_392: 3730071991125691150
+      mage_collapse_8dir_393: -611769403173961108
+      mage_collapse_8dir_394: 1039604027576533034
+      mage_collapse_8dir_395: -7688451836394690556
+      mage_collapse_8dir_396: -4913543792814217999
+      mage_collapse_8dir_397: -9135131323533956225
+      mage_collapse_8dir_398: 3510193999517400521
+      mage_collapse_8dir_399: -1661620184570761016
+      mage_collapse_8dir_4: 3178882384223000205
+      mage_collapse_8dir_40: -798892260148039268
+      mage_collapse_8dir_400: 361499465321750406
+      mage_collapse_8dir_401: -7144605641946605793
+      mage_collapse_8dir_402: -2981734135520316309
+      mage_collapse_8dir_403: -188988171488569666
+      mage_collapse_8dir_404: 7887540765548031257
+      mage_collapse_8dir_405: -5797715097905214209
+      mage_collapse_8dir_406: -5618487743287658277
+      mage_collapse_8dir_407: 8601916703230595659
+      mage_collapse_8dir_408: -8886580703586923787
+      mage_collapse_8dir_409: -2861642322149563295
+      mage_collapse_8dir_41: 5022329591582381348
+      mage_collapse_8dir_410: 655281056848502450
+      mage_collapse_8dir_411: -8790384905422388973
+      mage_collapse_8dir_412: -7494625163779376624
+      mage_collapse_8dir_413: -3645768938325682433
+      mage_collapse_8dir_414: 7823857283291132735
+      mage_collapse_8dir_415: -4474867722446888641
+      mage_collapse_8dir_416: -3194072238004553003
+      mage_collapse_8dir_417: -3338487740759631153
+      mage_collapse_8dir_418: 3581671933793621123
+      mage_collapse_8dir_419: -2218286412775477548
+      mage_collapse_8dir_42: 6528053380405355751
+      mage_collapse_8dir_420: 872159450320307488
+      mage_collapse_8dir_421: -1104951424912810818
+      mage_collapse_8dir_422: 8700809351217782264
+      mage_collapse_8dir_423: 374879383447577321
+      mage_collapse_8dir_424: 5377922237042342014
+      mage_collapse_8dir_425: 3712476584921881310
+      mage_collapse_8dir_426: -8957218114709739532
+      mage_collapse_8dir_427: 2654323715565655596
+      mage_collapse_8dir_428: -499399359140751834
+      mage_collapse_8dir_429: -5901238306779402679
+      mage_collapse_8dir_43: 2357408533051798253
+      mage_collapse_8dir_430: -606685413213358282
+      mage_collapse_8dir_431: -20043753500796421
+      mage_collapse_8dir_432: 6983619415724905791
+      mage_collapse_8dir_433: -2746965385118181035
+      mage_collapse_8dir_434: 6677989736224961262
+      mage_collapse_8dir_435: -3928746587653852891
+      mage_collapse_8dir_436: -6338781275455511322
+      mage_collapse_8dir_437: -2095146979019244352
+      mage_collapse_8dir_438: 2197790360186255094
+      mage_collapse_8dir_439: -3524588044442713943
+      mage_collapse_8dir_44: 8154392753580420590
+      mage_collapse_8dir_440: -4515874293999292720
+      mage_collapse_8dir_441: -2796552333446219249
+      mage_collapse_8dir_442: -965298742872048159
+      mage_collapse_8dir_443: 8011698105740090660
+      mage_collapse_8dir_444: -2526341406592222116
+      mage_collapse_8dir_445: -7745920878137963296
+      mage_collapse_8dir_446: 4921182855376425603
+      mage_collapse_8dir_447: 3780156816114594439
+      mage_collapse_8dir_448: -4718346065767172587
+      mage_collapse_8dir_449: 6432734683238407081
+      mage_collapse_8dir_45: 8475313665533581262
+      mage_collapse_8dir_450: -2510161240436959858
+      mage_collapse_8dir_451: 7683856274576856978
+      mage_collapse_8dir_452: -3463006930782406982
+      mage_collapse_8dir_453: -6030402125985295148
+      mage_collapse_8dir_454: -540944484541575799
+      mage_collapse_8dir_455: -104126883687470844
+      mage_collapse_8dir_456: -1577437368977793945
+      mage_collapse_8dir_457: -3863053391811327245
+      mage_collapse_8dir_458: -3965249297611069228
+      mage_collapse_8dir_459: 7105483785516009463
+      mage_collapse_8dir_46: 2918327416006141421
+      mage_collapse_8dir_460: 678750546971153366
+      mage_collapse_8dir_461: 6020118035742249192
+      mage_collapse_8dir_462: 1450680220640932287
+      mage_collapse_8dir_463: -9021490283091546018
+      mage_collapse_8dir_464: -6674752219140485187
+      mage_collapse_8dir_465: 8440519074415606152
+      mage_collapse_8dir_466: -3495551514873586527
+      mage_collapse_8dir_467: -2163885641786142752
+      mage_collapse_8dir_468: -8973372296965780692
+      mage_collapse_8dir_469: 5229031229781501400
+      mage_collapse_8dir_47: -5275084630932811475
+      mage_collapse_8dir_470: -3644281811218430103
+      mage_collapse_8dir_471: 8119872145442428488
+      mage_collapse_8dir_472: 7695604270137221909
+      mage_collapse_8dir_473: 7637499867786087817
+      mage_collapse_8dir_474: -1300532067693937983
+      mage_collapse_8dir_475: -725496876997697627
+      mage_collapse_8dir_476: 6884811436927944545
+      mage_collapse_8dir_477: 8680547930181025769
+      mage_collapse_8dir_478: 9073620980370346200
+      mage_collapse_8dir_479: -3625191513403410866
+      mage_collapse_8dir_48: 7689271855713212906
+      mage_collapse_8dir_480: -7727068846069412217
+      mage_collapse_8dir_481: 7356886043684676314
+      mage_collapse_8dir_482: 3969265333396629104
+      mage_collapse_8dir_483: 4093346898778232117
+      mage_collapse_8dir_484: -7539650344275777782
+      mage_collapse_8dir_485: 5977109835184712085
+      mage_collapse_8dir_486: -1263251681052707637
+      mage_collapse_8dir_487: -8419453528185770758
+      mage_collapse_8dir_488: 3090764729904029784
+      mage_collapse_8dir_489: 4955970603063358935
+      mage_collapse_8dir_49: -897276886199605119
+      mage_collapse_8dir_490: -2397928195957111301
+      mage_collapse_8dir_491: 1276073324386766876
+      mage_collapse_8dir_492: 4526116190435991577
+      mage_collapse_8dir_493: -3148638207611777238
+      mage_collapse_8dir_494: 524427194616808091
+      mage_collapse_8dir_495: 2387407225695321216
+      mage_collapse_8dir_496: -1860237917651790806
+      mage_collapse_8dir_497: 1905350952544991058
+      mage_collapse_8dir_498: -8967823750429237357
+      mage_collapse_8dir_499: 8773525970535307660
+      mage_collapse_8dir_5: 1350181763239238494
+      mage_collapse_8dir_50: 3174675015131252677
+      mage_collapse_8dir_500: -1441591301567314021
+      mage_collapse_8dir_501: 5257232506928067050
+      mage_collapse_8dir_502: -5548403194497264102
+      mage_collapse_8dir_503: 779421387652209493
+      mage_collapse_8dir_504: 3422817388877672676
+      mage_collapse_8dir_505: -2694138728649071963
+      mage_collapse_8dir_506: 5132709797996873481
+      mage_collapse_8dir_507: -3900240023745496049
+      mage_collapse_8dir_508: -6215613141115460440
+      mage_collapse_8dir_509: 7750737821470678935
+      mage_collapse_8dir_51: -6800240979237319862
+      mage_collapse_8dir_510: 8244562386595720812
+      mage_collapse_8dir_511: 3557796346761621811
+      mage_collapse_8dir_512: -6383289471439231804
+      mage_collapse_8dir_513: 6909542419299558421
+      mage_collapse_8dir_514: -2794902026143409525
+      mage_collapse_8dir_515: -3350180642291037943
+      mage_collapse_8dir_516: 2079767000709976745
+      mage_collapse_8dir_517: 6585161079578792343
+      mage_collapse_8dir_518: -169041279885865382
+      mage_collapse_8dir_519: -2679814678385519641
+      mage_collapse_8dir_52: 5032753727318450220
+      mage_collapse_8dir_520: 8744342748930985484
+      mage_collapse_8dir_521: 530705822733363704
+      mage_collapse_8dir_522: 7962581369321997597
+      mage_collapse_8dir_523: -4847196439101755489
+      mage_collapse_8dir_524: -7151690524663995119
+      mage_collapse_8dir_525: 9211574844991955653
+      mage_collapse_8dir_526: -7103855282629690736
+      mage_collapse_8dir_527: -3289602713456317829
+      mage_collapse_8dir_528: -6798580117933851425
+      mage_collapse_8dir_529: -3191759251378585005
+      mage_collapse_8dir_53: 5569942229305342821
+      mage_collapse_8dir_530: -2030190515345387150
+      mage_collapse_8dir_531: 7800214539596044078
+      mage_collapse_8dir_532: 6613285509019339348
+      mage_collapse_8dir_533: -2434115139773896120
+      mage_collapse_8dir_534: -5505629398295618913
+      mage_collapse_8dir_535: 1852013956275085601
+      mage_collapse_8dir_536: 421301590238889229
+      mage_collapse_8dir_537: 9114397769932311344
+      mage_collapse_8dir_538: -2224804030457641611
+      mage_collapse_8dir_539: -3475133648424427145
+      mage_collapse_8dir_54: 1867410991209454118
+      mage_collapse_8dir_540: -5473923437089381747
+      mage_collapse_8dir_541: -3851016456238830574
+      mage_collapse_8dir_542: 4295212948704306113
+      mage_collapse_8dir_543: -3621735203661091085
+      mage_collapse_8dir_544: -3185688708372580046
+      mage_collapse_8dir_545: -6750313716871925462
+      mage_collapse_8dir_546: 7299593046563290728
+      mage_collapse_8dir_547: -8493095061135035396
+      mage_collapse_8dir_548: 3553598418014680314
+      mage_collapse_8dir_549: -4148357498827796029
+      mage_collapse_8dir_55: -7262153544155898977
+      mage_collapse_8dir_550: -7452881175421427623
+      mage_collapse_8dir_551: -5996410396785196209
+      mage_collapse_8dir_552: 7878281043379192912
+      mage_collapse_8dir_553: -3166789286075152425
+      mage_collapse_8dir_554: 7202747454539525058
+      mage_collapse_8dir_555: -5358791565114488271
+      mage_collapse_8dir_556: -1078154174938467643
+      mage_collapse_8dir_557: 4116437554785594346
+      mage_collapse_8dir_558: 6980173641889012902
+      mage_collapse_8dir_559: 771370216003318308
+      mage_collapse_8dir_56: -8758196494939957201
+      mage_collapse_8dir_560: -8746531244654894955
+      mage_collapse_8dir_561: 5487394294267176958
+      mage_collapse_8dir_562: -897537301335275436
+      mage_collapse_8dir_563: -8429608948824854632
+      mage_collapse_8dir_564: -7604484369916506909
+      mage_collapse_8dir_565: 3517883810055335626
+      mage_collapse_8dir_566: -1628926125420001266
+      mage_collapse_8dir_567: 4016003154068310603
+      mage_collapse_8dir_568: 6475244918753362118
+      mage_collapse_8dir_569: -6413810169702818631
+      mage_collapse_8dir_57: 4822181918628542169
+      mage_collapse_8dir_570: -1218635079763620673
+      mage_collapse_8dir_571: 7252315519629987313
+      mage_collapse_8dir_572: -8089195436563451073
+      mage_collapse_8dir_573: 5360901734770752597
+      mage_collapse_8dir_574: 706228859611122739
+      mage_collapse_8dir_575: 1602938911683787351
+      mage_collapse_8dir_576: 2124534680576747014
+      mage_collapse_8dir_577: 1149638743642938680
+      mage_collapse_8dir_578: 5858058292046587600
+      mage_collapse_8dir_579: 9199718215111833030
+      mage_collapse_8dir_58: -3248057507676099341
+      mage_collapse_8dir_580: 4159122004512866254
+      mage_collapse_8dir_581: -5214799140874529482
+      mage_collapse_8dir_582: 4239338126256675223
+      mage_collapse_8dir_583: 6201451450632602710
+      mage_collapse_8dir_584: 2964734624039004625
+      mage_collapse_8dir_585: 4334364447151776475
+      mage_collapse_8dir_586: 6223942633720738644
+      mage_collapse_8dir_587: 1336333068907809698
+      mage_collapse_8dir_588: -570124839804396999
+      mage_collapse_8dir_589: -3025587220560495502
+      mage_collapse_8dir_59: 7840547311755501450
+      mage_collapse_8dir_590: -9098577652234635470
+      mage_collapse_8dir_591: -8427833082742153632
+      mage_collapse_8dir_592: -8889809700433624805
+      mage_collapse_8dir_593: -8748383554353978746
+      mage_collapse_8dir_594: -6966528182330135625
+      mage_collapse_8dir_595: 4521095654544595883
+      mage_collapse_8dir_596: -4081101801059483904
+      mage_collapse_8dir_597: 250730349060118330
+      mage_collapse_8dir_598: -6399971764413494514
+      mage_collapse_8dir_599: -7712447001712007473
+      mage_collapse_8dir_6: -3827219997502831555
+      mage_collapse_8dir_60: 4370618258759003258
+      mage_collapse_8dir_600: -2638385704942267283
+      mage_collapse_8dir_601: 3331343255040300863
+      mage_collapse_8dir_602: 9123509975694250373
+      mage_collapse_8dir_603: -3611231198119414876
+      mage_collapse_8dir_604: 3325132164034739006
+      mage_collapse_8dir_605: -1430828689489216545
+      mage_collapse_8dir_606: 1874665852812882732
+      mage_collapse_8dir_607: 4351954239260079066
+      mage_collapse_8dir_608: -7580371459868243323
+      mage_collapse_8dir_609: -2588843578331052010
+      mage_collapse_8dir_61: -5025095135260133520
+      mage_collapse_8dir_610: -3745209891389748235
+      mage_collapse_8dir_611: -351409554413154781
+      mage_collapse_8dir_612: -4972791681029792115
+      mage_collapse_8dir_613: 7633845800844383985
+      mage_collapse_8dir_614: 414518440159942395
+      mage_collapse_8dir_615: -8752352660817545104
+      mage_collapse_8dir_616: -7260531017041396092
+      mage_collapse_8dir_617: -2162924550740593239
+      mage_collapse_8dir_618: -4798737123326917065
+      mage_collapse_8dir_619: 8254894588283943765
+      mage_collapse_8dir_62: 3032199014665925504
+      mage_collapse_8dir_620: -6983490275367369528
+      mage_collapse_8dir_621: 282078572488990608
+      mage_collapse_8dir_622: 5327568179580198988
+      mage_collapse_8dir_623: -6709892879326364038
+      mage_collapse_8dir_624: 8882099891815910715
+      mage_collapse_8dir_625: 817352535143497878
+      mage_collapse_8dir_626: 3264908749676459578
+      mage_collapse_8dir_627: -6713107786334668464
+      mage_collapse_8dir_628: 1548371348791360695
+      mage_collapse_8dir_629: 5651201952747014482
+      mage_collapse_8dir_63: 2342991895810210827
+      mage_collapse_8dir_630: -1462034815344796215
+      mage_collapse_8dir_631: 2536267271540589593
+      mage_collapse_8dir_632: -5104238150237561093
+      mage_collapse_8dir_633: 1615931463416080692
+      mage_collapse_8dir_634: -8319065181404926685
+      mage_collapse_8dir_635: 6076777230964087535
+      mage_collapse_8dir_636: -1605131323737136108
+      mage_collapse_8dir_637: 5311982078890848488
+      mage_collapse_8dir_638: -6147566746338629061
+      mage_collapse_8dir_639: -1279564110917944945
+      mage_collapse_8dir_64: 6822929760297895316
+      mage_collapse_8dir_640: -1407707228455613041
+      mage_collapse_8dir_641: -2898830022105142959
+      mage_collapse_8dir_642: 4697626426116694154
+      mage_collapse_8dir_643: 7093012788559037332
+      mage_collapse_8dir_644: 2405310548731561930
+      mage_collapse_8dir_645: -4439761634786921535
+      mage_collapse_8dir_646: 1711402698722276917
+      mage_collapse_8dir_647: 8750446246517069341
+      mage_collapse_8dir_648: -8665014945308314764
+      mage_collapse_8dir_649: -8032605963438766481
+      mage_collapse_8dir_65: 5297655595712426309
+      mage_collapse_8dir_650: 2017807831786227737
+      mage_collapse_8dir_651: -774744792278720021
+      mage_collapse_8dir_652: 1383447821669824057
+      mage_collapse_8dir_653: -6918589930133953416
+      mage_collapse_8dir_654: -1548416924255399740
+      mage_collapse_8dir_655: -4062720912877881377
+      mage_collapse_8dir_656: 2030979841897053089
+      mage_collapse_8dir_657: 3679283302891916866
+      mage_collapse_8dir_658: -4453629945726463198
+      mage_collapse_8dir_659: -8723488438557963550
+      mage_collapse_8dir_66: 708242414494745375
+      mage_collapse_8dir_660: -3122836879776931624
+      mage_collapse_8dir_661: -3107048360641756726
+      mage_collapse_8dir_67: -2533394355610933202
+      mage_collapse_8dir_68: 6898014889158375302
+      mage_collapse_8dir_69: -8173437810801921416
+      mage_collapse_8dir_7: 5330554766267393102
+      mage_collapse_8dir_70: 27207021554081339
+      mage_collapse_8dir_71: 6931185530899914800
+      mage_collapse_8dir_72: -462264055787548159
+      mage_collapse_8dir_73: 2740066418529863167
+      mage_collapse_8dir_74: -9155257592457706309
+      mage_collapse_8dir_75: -6508156099034109472
+      mage_collapse_8dir_76: -7840841772316513648
+      mage_collapse_8dir_77: 5991078887709212514
+      mage_collapse_8dir_78: 8033153636134691923
+      mage_collapse_8dir_79: -7291101205105141596
+      mage_collapse_8dir_8: -7360373917125633243
+      mage_collapse_8dir_80: -7381021151820529471
+      mage_collapse_8dir_81: -8522781666959452984
+      mage_collapse_8dir_82: -7349603474756839121
+      mage_collapse_8dir_83: 9121946123197929892
+      mage_collapse_8dir_84: -5245967837701670425
+      mage_collapse_8dir_85: -2392408693784467351
+      mage_collapse_8dir_86: -112030493118394757
+      mage_collapse_8dir_87: -2386223652744111929
+      mage_collapse_8dir_88: 3351575159080794741
+      mage_collapse_8dir_89: -4749173929278745675
+      mage_collapse_8dir_9: 4745977578794345869
+      mage_collapse_8dir_90: -3736510447711217987
+      mage_collapse_8dir_91: 2358605364325619396
+      mage_collapse_8dir_92: -1398050308120959355
+      mage_collapse_8dir_93: 920423675406711963
+      mage_collapse_8dir_94: -4437565220223043348
+      mage_collapse_8dir_95: 3103411286567539720
+      mage_collapse_8dir_96: -7600537356820413072
+      mage_collapse_8dir_97: 3879307976994512956
+      mage_collapse_8dir_98: 8880673088741981063
+      mage_collapse_8dir_99: -8699401045196263458
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
