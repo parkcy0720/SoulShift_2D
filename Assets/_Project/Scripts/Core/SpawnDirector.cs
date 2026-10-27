@@ -27,7 +27,13 @@ namespace SoulShift.Core
 
         // 이 Director가 만든 적. 파괴된 항목은 셀 때 정리한다.
         private readonly List<GameObject> spawned = new List<GameObject>();
+
+        // 탐지 범위 경고를 이미 남긴 적 Prefab. 같은 경고를 반복하지 않는다.
+        private readonly HashSet<GameObject> rangeWarned = new HashSet<GameObject>();
+
         private bool subscribed;
+        private bool ready;
+        private bool cameraWarned;
         private float timer;
         private int phaseIndex = -1;
 
@@ -37,9 +43,11 @@ namespace SoulShift.Core
         /// <summary>적을 하나 생성한 뒤 호출된다. 확인·디버그용.</summary>
         public event Action<GameObject> EnemySpawned;
 
-        private void OnEnable()
+        // 초기화 요청은 컴포넌트가 꺼져 있어도 받아야 한다. 꺼진 동안 새 런이 시작되면 이전 런의 적·시체·구간이 남기 때문이다.
+        // 그래서 OnEnable/OnDisable이 아니라 생성~파괴 동안 구독을 유지한다(RunClock과 같은 방식). 같은 런에서 껐다 켜는 것만으로는 정리하지 않는다.
+        private void Awake()
         {
-            if (!HasAllReferences())
+            if (gameFlow == null)
             {
                 return;
             }
@@ -48,7 +56,7 @@ namespace SoulShift.Core
             subscribed = true;
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             if (!subscribed)
             {
@@ -56,22 +64,25 @@ namespace SoulShift.Core
             }
 
             subscribed = false;
-            gameFlow.RunResetRequested -= OnRunResetRequested;
+            if (gameFlow != null)
+            {
+                gameFlow.RunResetRequested -= OnRunResetRequested;
+            }
         }
 
-        private bool HasAllReferences()
+        private void OnEnable()
         {
-            if (viewCamera == null)
-            {
-                viewCamera = Camera.main;
-            }
+            ready = HasRequiredReferences();
+        }
 
+        // 카메라는 늦게 생기는 Scene도 있어 여기서 검사하지 않고 Update에서 다시 찾는다(TryResolveCamera).
+        private bool HasRequiredReferences()
+        {
             var missing = new List<string>();
             if (gameFlow == null) missing.Add(nameof(gameFlow));
             if (runClock == null) missing.Add(nameof(runClock));
             if (mapBounds == null) missing.Add(nameof(mapBounds));
             if (settings == null) missing.Add(nameof(settings));
-            if (viewCamera == null) missing.Add(nameof(viewCamera));
 
             if (missing.Count == 0)
             {
@@ -82,10 +93,33 @@ namespace SoulShift.Core
             return false;
         }
 
+        // 지정한 카메라가 없으면 Main Camera를 찾는다. 찾을 때까지 생성하지 않고, 경고는 한 번만 남긴다.
+        private bool TryResolveCamera()
+        {
+            if (viewCamera != null)
+            {
+                return true;
+            }
+
+            viewCamera = Camera.main;
+            if (viewCamera != null)
+            {
+                return true;
+            }
+
+            if (!cameraWarned)
+            {
+                cameraWarned = true;
+                Debug.LogWarning("[SpawnDirector] 카메라를 찾지 못해 생성을 미룹니다. viewCamera를 연결하거나 Main Camera 태그를 확인하세요.", this);
+            }
+
+            return false;
+        }
+
         private void Update()
         {
             // PLAY가 아니면 생성하지 않는다(FR-G03). Pause 사유와 무관하게 IsPlaying 하나로 판단한다.
-            if (!subscribed || !gameFlow.IsPlaying)
+            if (!ready || !gameFlow.IsPlaying || !TryResolveCamera())
             {
                 return;
             }
@@ -157,10 +191,44 @@ namespace SoulShift.Core
                 return false;
             }
 
+            WarnIfOutsideDetection(prefab);
+
             var enemy = Instantiate(prefab, position, Quaternion.identity, enemyParent);
             spawned.Add(enemy);
             EnemySpawned?.Invoke(enemy);
             return true;
+        }
+
+        /// <summary>화면 중심(플레이어)에서 가장 가까운 생성 위치까지의 거리. 화면 반높이·반너비 중 짧은 쪽 + 여유선.</summary>
+        public float GetMinSpawnDistance()
+        {
+            var view = GetCameraRect();
+            return Mathf.Min(view.width, view.height) / 2f + settings.OffscreenMargin;
+        }
+
+        // 생성 위치가 적 탐지 범위보다 멀면 적이 제자리에 멈춰 다가오지 않는다.
+        // 탐지 범위를 넓힐지, 생성 후 항상 추적할지는 미정(B 담당 AI)이라 여기서는 동작을 바꾸지 않고 알리기만 한다.
+        private void WarnIfOutsideDetection(GameObject prefab)
+        {
+            if (!rangeWarned.Add(prefab))
+            {
+                return;
+            }
+
+            var lifecycle = prefab.GetComponent<EnemyLifecycle2D>();
+            var definition = lifecycle != null ? lifecycle.Definition : null;
+            if (definition == null)
+            {
+                return;
+            }
+
+            var minDistance = GetMinSpawnDistance();
+            if (minDistance > definition.DetectionRange)
+            {
+                Debug.LogWarning(
+                    $"[SpawnDirector] {prefab.name}: 최소 생성 거리 {minDistance:0.0}이 탐지 범위 {definition.DetectionRange:0.0}보다 멀어 " +
+                    "플레이어가 다가가기 전까지 적이 움직이지 않을 수 있습니다. 탐지·추적 정책은 B와 결정이 필요합니다.", this);
+            }
         }
 
         /// <summary>
