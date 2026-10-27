@@ -243,6 +243,69 @@ namespace SoulShift.Skills.Tests
             Assert.That(inventory.PendingReplacement, Is.SameAs(foreign));
         }
 
+        [TestCase("confirm")]
+        [TestCase("cancel")]
+        [TestCase("dispose")]
+        [TestCase("invalidate")]
+        [TestCase("begin")]
+        public void SameSkillReplacementRecreatedExternally_PreservesForeignRequest(string command)
+        {
+            Fill();
+            var offered = Skill("a");
+            Begin(offered);
+            var id = session.SessionId;
+            Assert.That(session.TrySelect(id, 0, out _, out _), Is.True);
+            var oldVersion = inventory.ReplacementRequestVersion;
+            inventory.CancelReplacement();
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            var foreignVersion = inventory.ReplacementRequestVersion;
+            Assert.That(foreignVersion, Is.GreaterThan(oldVersion));
+            int inventoryEvents = 0;
+            inventory.Changed += () => inventoryEvents++;
+
+            switch (command)
+            {
+                case "confirm":
+                    Assert.That(session.TryConfirmReplacement(id, 0, out var removed), Is.False);
+                    Assert.That(removed.IsEmpty, Is.True);
+                    Assert.That(session.State, Is.EqualTo(SkillSelectionState.Invalidated));
+                    break;
+                case "cancel":
+                    Assert.That(session.TryCancelReplacement(id), Is.False);
+                    Assert.That(session.State, Is.EqualTo(SkillSelectionState.Invalidated));
+                    break;
+                case "dispose": session.Dispose(); break;
+                case "invalidate": Assert.That(session.TryInvalidate(id), Is.True); break;
+                case "begin": Assert.That(session.TryBegin("knight", Catalog(offered)), Is.False); break;
+            }
+
+            Assert.That(inventory.PendingReplacement, Is.SameAs(offered));
+            Assert.That(inventory.ReplacementRequestVersion, Is.EqualTo(foreignVersion));
+            Assert.That(inventoryEvents, Is.Zero);
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            for (int i = 0; i < 10; i++)
+            {
+                Assert.That(inventory.Slots[i].Definition.Id, Is.EqualTo("owned" + i));
+                Assert.That(inventory.Slots[i].Level, Is.EqualTo(1));
+            }
+            // The owner of the new request can still complete it.
+            Assert.That(inventory.TryConfirmReplacement(0, out _), Is.True);
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(offered));
+        }
+
+        [Test]
+        public void ReplacementVersion_IsNotReusedAfterNewRunReset()
+        {
+            Fill();
+            var offered = Skill("a");
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            var oldVersion = inventory.ReplacementRequestVersion;
+            inventory.ResetInventory();
+            Fill();
+            Assert.That(inventory.TryBeginReplacement(offered), Is.True);
+            Assert.That(inventory.ReplacementRequestVersion, Is.GreaterThan(oldVersion));
+        }
+
         [Test]
         public void InventoryNotification_CannotReenterSelectionOrReset()
         {

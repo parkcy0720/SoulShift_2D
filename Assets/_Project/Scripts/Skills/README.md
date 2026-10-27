@@ -218,8 +218,15 @@ bool reset = session.TryResetForNewRun();
 
 `TryBegin(bodyId, catalog)`은 확정된 다음 빙의의 새 제안으로 기존 선택·교체 대기를 대체한다. 보유 슬롯은 유지한다.
 외부 인벤토리 변경은 진행 중 선택을 `Invalidated`로 만든다. 다른 호출자가 만든 교체 대기는 덮어쓰거나 취소하지 않는다.
+교체 요청마다 증가하는 `inventory.ReplacementRequestVersion`을 저장해 소유권을 확인한다. 같은 스킬 참조로 취소·재요청해도 새 요청으로 구분하며, 이전 세션의 확정·취소는 false와 `Invalidated`를 반환한다. Dispose·상태 무효화도 외부 요청을 보존한다. 요청 번호는 새 런에서도 초기화하지 않는다. 직접 `SkillInventory` API를 쓰는 호출자는 자기 요청만 확정·취소하도록 관리하고, 선택 UI는 `SkillSelectionSession` 명령을 사용한다.
 `TryInvalidate(id)`는 소유 플레이어 상태 변경으로 화면을 폐기할 때 사용하며 획득·상실을 실행하지 않는다.
 `TryResetForNewRun()`은 세션과 인벤토리를 함께 초기화한다. 직접 육체 전환에서 호출하지 않는다.
 세션을 직접 생성한 소유자는 파괴 시 `Dispose()`를 호출한다. UI를 숨기거나 비활성화했다는 이유로 Dispose하지 않는다.
 
 직접 검사: Test Runner → EditMode → `SkillSelectionSessionTests`. 실제 빙의·선택 UI·정지는 아래 연결 README에 따라 D 통합 후 PlayMode에서 별도 확인한다.
+
+### PR #69 교체 요청 소유권 회귀 검사 (2026-10-27)
+
+- 동일 스킬 취소·재요청 후 이전 세션의 확정·취소·Dispose·무효화·새 제안에서 외부 요청과 기존 10슬롯 보존, 새 요청 정상 확정, 새 런 이후 요청 번호 재사용 방지 6개 사례를 추가했다.
+- Test Runner → EditMode → `SkillSelectionSessionTests` 27개 또는 전체 Skills 85개를 실행한다. Inspector 설정 변경은 없다.
+- 별도 런타임·전체 테스트 코드·A/C 연결 컴파일 및 공백 검사 PASS. 임시 Unity EditMode는 라이선스 초기화 실패로 90초 타임아웃(BLOCKED, 결과 XML 없음). PlayMode·빌드 NOT_RUN. 실행 PASS와 구분한다.

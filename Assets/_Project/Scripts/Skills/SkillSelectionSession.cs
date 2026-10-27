@@ -26,7 +26,7 @@ namespace SoulShift.Skills
         private static readonly IReadOnlyList<SkillDefinition> Empty =
             Array.AsReadOnly(Array.Empty<SkillDefinition>());
         private readonly SkillInventory inventory;
-        private SkillDefinition replacement;
+        private long replacementRequestVersion;
         private bool executing;
         private bool disposed;
 
@@ -87,7 +87,7 @@ namespace SoulShift.Skills
                         break;
                     case SkillAcquisitionResult.ReplacementRequired:
                         if (!inventory.TryBeginReplacement(selected)) return false;
-                        replacement = selected;
+                        replacementRequestVersion = inventory.ReplacementRequestVersion;
                         State = SkillSelectionState.Replacing;
                         break;
                     case SkillAcquisitionResult.MaxLevelPolicyRequired:
@@ -106,7 +106,7 @@ namespace SoulShift.Skills
         {
             removed = default;
             if (!CanCommand(sessionId) || State != SkillSelectionState.Replacing) return false;
-            if (replacement == null || inventory.PendingReplacement != replacement)
+            if (!OwnsPendingReplacement())
             {
                 Invalidate();
                 return false;
@@ -115,7 +115,7 @@ namespace SoulShift.Skills
             try
             {
                 if (!inventory.TryConfirmReplacement(slotIndex, out removed)) return false;
-                replacement = null;
+                replacementRequestVersion = 0;
                 State = SkillSelectionState.Completed;
             }
             finally { executing = false; }
@@ -127,7 +127,7 @@ namespace SoulShift.Skills
         public bool TryCancelReplacement(long sessionId)
         {
             if (!CanCommand(sessionId) || State != SkillSelectionState.Replacing) return false;
-            if (replacement == null || inventory.PendingReplacement != replacement)
+            if (!OwnsPendingReplacement())
             {
                 Invalidate();
                 return false;
@@ -169,14 +169,17 @@ namespace SoulShift.Skills
         }
 
         private bool CanCommand(long sessionId) => !disposed && !executing && SessionId == sessionId;
+        private bool OwnsPendingReplacement() => replacementRequestVersion != 0
+            && inventory.PendingReplacement != null
+            && inventory.ReplacementRequestVersion == replacementRequestVersion;
         private bool HasForeignReplacement() => inventory.PendingReplacement != null
-            && inventory.PendingReplacement != replacement;
+            && !OwnsPendingReplacement();
 
         private void ClearOwnedReplacement()
         {
-            if (replacement != null && inventory.PendingReplacement == replacement)
+            if (OwnsPendingReplacement())
                 inventory.CancelReplacement();
-            replacement = null;
+            replacementRequestVersion = 0;
         }
 
         private void OnInventoryChanged()

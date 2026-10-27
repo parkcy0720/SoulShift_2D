@@ -247,3 +247,13 @@
 - Unity EditMode 실행: `BLOCKED`. 원본 Assets/Packages/ProjectSettings의 임시 복사본에서 검사했다. 기본 권한은 UPM 소켓 생성 EPERM, 권한 적용 재시도는 Licensing Client 초기화 대기·연결 소실로 90초 타임아웃. 결과 XML 없음. 신규/기존 사례 실행 PASS 미확인. 기존 #32의 리뷰어 58/58 PASS 기록과 이번 결과는 별개다.
 - 공백·Assets GUID 중복·신규 C# meta 동반 검사: `PASS`(정적 검사). 실제 빙의 이벤트 구독의 PlayMode 검증·UI·정지·재시작 통합·빌드: `NOT_RUN`.
 - 직접 재현: Test Runner → EditMode → `SoulShift.Skills.EditorTests`(총 79개). 신규 세션만 실행하려면 `SkillSelectionSessionTests`(21개)를 선택한다. A/C 이벤트 연결의 실제 플레이 검증은 SkillsIntegration/README의 절차를 따른다.
+
+
+### PR #69 리뷰 반영: 교체 요청 소유권 (2026-10-27)
+
+- 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#discussion_r4385944758
+- 스킬 참조 대신 성공한 요청마다 증가하는 `ReplacementRequestVersion`으로 세션 소유권을 확인한다. 외부가 같은 스킬을 취소·재요청해도 이전 세션의 확정·취소를 거부하고 외부 대기를 보존한다. Dispose·무효화·새 제안도 외부 대기를 취소하지 않는다. 새 런에서도 번호는 재사용하지 않는다.
+- 회귀 테스트 6개 추가: 동일 참조 외부 재요청 후 확정·취소·Dispose·무효화·새 제안에서 슬롯/대기 보존과 외부 요청 정상 확정, 새 런 후 번호 증가. 세션 27개, 전체 Skills 85개.
+- 별도 C# 컴파일 `PASS`: Unity 6000.0.82f1 실제 Unity/NUnit 참조로 Skills 런타임·전체 85개 테스트 코드·A/C 연결 코드. Inspector 주입 필드 CS0649 경고만 발생. diff 공백 검사 `PASS`.
+- Unity EditMode `BLOCKED`: 수정 코드의 임시 프로젝트에서 CLI로 실행했으나 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 타임아웃. 결과 XML 없음, 테스트 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/editor.log`.
+- PlayMode·실제 UI/정지/재시작 통합·빌드 `NOT_RUN`. Inspector와 A/D 인터페이스 변경 없음.
