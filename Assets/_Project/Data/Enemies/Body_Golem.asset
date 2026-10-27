@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: golem
   displayName: "\uACE8\uB818"
-  maxHp: 15
-  moveSpeed: 5
+  maxHp: 150
+  moveSpeed: 1.5
   basicAttackKind: 2
   attackDamage: 15
   attackSpeed: 5

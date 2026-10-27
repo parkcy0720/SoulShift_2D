@@ -56,14 +56,15 @@ public static class PlayerGolemAutoAttackChecks
         Check(body != null
               && body.Id == "golem"
               && body.BasicAttackKind == BodyBasicAttackKind.CircleArea
-              && body.MaxHp == 15f
-              && body.MoveSpeed == 5f
+              && body.MaxHp == 150f
+              && Mathf.Approximately(body.MoveSpeed, 1.5f)
               && body.AttackDamage == 15f
               && body.AttackSpeed == 5f
               && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored golem data does not match spec §8 (HP 15, move 5, damage 15, speed 5 → 2s).");
+            "Authored golem data does not match spec §8 with the proposed scale "
+            + "(HP 15×10 = 150, move 5×0.3 = 1.5, damage 15, speed 5 → 2s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",
@@ -281,8 +282,8 @@ public static class PlayerGolemAutoAttackChecks
         var data = new SerializedObject(definition);
         data.FindProperty("id").stringValue = "golem.check";
         data.FindProperty("displayName").stringValue = "Golem Check";
-        data.FindProperty("maxHp").floatValue = 15f;
-        data.FindProperty("moveSpeed").floatValue = 5f;
+        data.FindProperty("maxHp").floatValue = 150f;
+        data.FindProperty("moveSpeed").floatValue = 1.5f;
         data.FindProperty("basicAttackKind").enumValueIndex = (int)BodyBasicAttackKind.CircleArea;
         data.FindProperty("attackDamage").floatValue = 15f;
         data.FindProperty("attackSpeed").floatValue = 5f;
