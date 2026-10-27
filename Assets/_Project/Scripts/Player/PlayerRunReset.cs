@@ -7,6 +7,7 @@ namespace SoulShift.Player
     /// 새 런이 시작될 때(GameFlow.RunResetRequested) 플레이어를 처음 상태로 되돌린다.
     /// 상태 값은 PlayerStateController.ResetForNewRun이 정하고, 이 컴포넌트는 이동·위치까지 함께 맞춘다.
     /// 붕괴 수치와 애니메이션은 FormChanged(Soul)을 따라가므로 여기서 건드리지 않는다.
+    /// 플레이어나 이 컴포넌트가 꺼져 있는 동안 시작한 새 런도 놓치지 않도록, 구독은 Start에서 한 번 하고 OnDestroy에서만 해제한다.
     /// </summary>
     [RequireComponent(typeof(PlayerStateController), typeof(PlayerMovement), typeof(Rigidbody2D))]
     [DisallowMultipleComponent]
@@ -17,7 +18,6 @@ namespace SoulShift.Player
         private Rigidbody2D body;
         private Vector2 startPosition;
         private GameFlow subscribedFlow;
-        private bool started;
 
         private void Awake()
         {
@@ -30,24 +30,6 @@ namespace SoulShift.Player
         // GameFlow는 Awake에서 Instance를 정하므로 모든 Awake가 끝난 Start에서 구독한다.
         private void Start()
         {
-            started = true;
-            Subscribe();
-        }
-
-        private void OnEnable()
-        {
-            // 비활성화 뒤 다시 켜진 경우. 최초 활성화는 Start가 구독한다.
-            if (started) Subscribe();
-        }
-
-        private void OnDisable()
-        {
-            if (subscribedFlow != null) subscribedFlow.RunResetRequested -= ResetRun;
-            subscribedFlow = null;
-        }
-
-        private void Subscribe()
-        {
             var flow = GameFlow.Instance;
             if (flow == null)
             {
@@ -55,13 +37,17 @@ namespace SoulShift.Player
                 return;
             }
 
-            if (subscribedFlow == flow) return;
-            if (subscribedFlow != null) subscribedFlow.RunResetRequested -= ResetRun;
             subscribedFlow = flow;
             flow.RunResetRequested += ResetRun;
         }
 
-        /// <summary>플레이어 상태·이동·위치를 새 런 기준으로 되돌린다.</summary>
+        private void OnDestroy()
+        {
+            if (subscribedFlow != null) subscribedFlow.RunResetRequested -= ResetRun;
+            subscribedFlow = null;
+        }
+
+        /// <summary>플레이어 상태·이동·위치를 새 런 기준으로 되돌린다. 꺼진 상태에서도 호출될 수 있다.</summary>
         public void ResetRun()
         {
             player.ResetForNewRun();
