@@ -5,7 +5,10 @@ namespace SoulShift.Player
     public enum BodyBasicAttackKind
     {
         None,
-        MeleeCone
+        MeleeCone,
+
+        // 에셋에는 정수로 저장되므로 병행 작업(#47 골렘, #48 암살자)과 값이 겹치지 않게 고정한다.
+        RandomProjectile = 4
     }
 
     /// <summary>
