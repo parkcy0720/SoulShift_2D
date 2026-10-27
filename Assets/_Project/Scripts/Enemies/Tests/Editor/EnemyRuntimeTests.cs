@@ -97,6 +97,128 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
+        public void Brain_AlwaysChaseOff_TargetBeyondDetectionRange_StaysIdle()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateBrain(definition, 100f, out var brain, out var body, out var targetObject);
+
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Idle));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+
+            targetObject.transform.position = new Vector3(6.5f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Idle));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+
+            targetObject.transform.position = new Vector3(5.5f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+
+            targetObject.transform.position = new Vector3(100f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Idle));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Brain_AlwaysChaseOn_FarTarget_KeepsChasingAtAnyDistance()
+        {
+            var definition = CreateDefinition(alwaysChase: true);
+            var enemyObject = CreateBrain(definition, 100f, out var brain, out var body, out var targetObject);
+
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+            Assert.That(body.linearVelocity.x, Is.EqualTo(2f).Within(0.001f));
+
+            targetObject.transform.position = new Vector3(-5000f, 3000f, 0f);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+            Assert.That(body.linearVelocity.magnitude, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(body.linearVelocity.x, Is.LessThan(0f));
+            Assert.That(body.linearVelocity.y, Is.GreaterThan(0f));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Brain_AlwaysChaseOn_KeepsAttackRangeAndInterval()
+        {
+            var definition = CreateDefinition(alwaysChase: true);
+            var enemyObject = CreateBrain(definition, 1.5f, out var brain, out var body, out var targetObject);
+            var attackCount = 0;
+            brain.AttackRequested += _ => attackCount++;
+
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+            Assert.That(attackCount, Is.EqualTo(0));
+
+            targetObject.transform.position = new Vector3(0.5f, 0f, 0f);
+            InvokeFixedUpdate(brain);
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Attacking));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+            Assert.That(attackCount, Is.EqualTo(1));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Brain_AlwaysChaseOn_PauseStopsAndResumeChasesAgain()
+        {
+            var definition = CreateDefinition(alwaysChase: true);
+            var enemyObject = CreateBrain(definition, 100f, out var brain, out var body, out var targetObject);
+
+            InvokeFixedUpdate(brain);
+            Assert.That(body.linearVelocity.x, Is.EqualTo(2f).Within(0.001f));
+
+            Time.timeScale = 0f;
+            InvokeFixedUpdate(brain);
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+
+            Time.timeScale = 1f;
+            InvokeFixedUpdate(brain);
+            Assert.That(brain.State, Is.EqualTo(EnemyAiState.Chasing));
+            Assert.That(body.linearVelocity.x, Is.EqualTo(2f).Within(0.001f));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Brain_AlwaysChaseOn_DeathStopsChasing()
+        {
+            var definition = CreateDefinition(alwaysChase: true);
+            var enemyObject = CreateActor(definition, out var lifecycle, out _);
+            var targetObject = new GameObject("Target");
+            targetObject.transform.position = new Vector3(100f, 0f, 0f);
+            lifecycle.SetTarget(targetObject.transform);
+            var body = enemyObject.GetComponent<Rigidbody2D>();
+
+            InvokeFixedUpdate(lifecycle.Brain);
+            Assert.That(lifecycle.Brain.State, Is.EqualTo(EnemyAiState.Chasing));
+
+            Assert.That(lifecycle.ApplyDamage(100f), Is.True);
+            InvokeFixedUpdate(lifecycle.Brain);
+
+            Assert.That(lifecycle.Brain.State, Is.EqualTo(EnemyAiState.Dead));
+            Assert.That(body.linearVelocity, Is.EqualTo(Vector2.zero));
+
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
         public void Brain_AttackCooldown_PreventsDuplicateRequestInSameInterval()
         {
             var definition = CreateDefinition();
@@ -158,6 +280,8 @@ namespace SoulShift.Enemies.Tests
             Assert.That(definition.Id, Is.EqualTo("enemy.warrior"));
             Assert.That(definition.CorpseLifetime, Is.EqualTo(10f));
             Assert.That(definition.AttackDamage, Is.EqualTo(10f));
+            Assert.That(definition.DetectionRange, Is.EqualTo(6f));
+            Assert.That(definition.AlwaysChase, Is.True);
             Assert.That(prefab, Is.Not.Null);
             Assert.That(scene, Is.Not.Null);
 
@@ -194,6 +318,26 @@ namespace SoulShift.Enemies.Tests
             return enemyObject;
         }
 
+        private static GameObject CreateBrain(
+            EnemyDefinition definition,
+            float targetDistance,
+            out EnemyBrain2D brain,
+            out Rigidbody2D body,
+            out GameObject targetObject)
+        {
+            var enemyObject = new GameObject("Enemy");
+            targetObject = new GameObject("Target");
+            enemyObject.SetActive(false);
+            body = enemyObject.AddComponent<Rigidbody2D>();
+            var health = enemyObject.AddComponent<EnemyHealth>();
+            brain = enemyObject.AddComponent<EnemyBrain2D>();
+            health.Initialize(definition);
+            brain.Configure(definition, targetObject.transform);
+            enemyObject.SetActive(true);
+            targetObject.transform.position = new Vector3(targetDistance, 0f, 0f);
+            return enemyObject;
+        }
+
         private static void InvokeFixedUpdate(EnemyBrain2D brain)
         {
             typeof(EnemyBrain2D)
@@ -201,7 +345,7 @@ namespace SoulShift.Enemies.Tests
                 ?.Invoke(brain, null);
         }
 
-        private static EnemyDefinition CreateDefinition(float corpseLifetime = 10f)
+        private static EnemyDefinition CreateDefinition(float corpseLifetime = 10f, bool alwaysChase = false)
         {
             var definition = ScriptableObject.CreateInstance<EnemyDefinition>();
             var serialized = new SerializedObject(definition);
@@ -210,6 +354,7 @@ namespace SoulShift.Enemies.Tests
             serialized.FindProperty("maxHealth").floatValue = 100f;
             serialized.FindProperty("moveSpeed").floatValue = 2f;
             serialized.FindProperty("detectionRange").floatValue = 6f;
+            serialized.FindProperty("alwaysChase").boolValue = alwaysChase;
             serialized.FindProperty("attackRange").floatValue = 1f;
             serialized.FindProperty("attackDamage").floatValue = 10f;
             serialized.FindProperty("attackInterval").floatValue = 1f;
