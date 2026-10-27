@@ -572,6 +572,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   player: {fileID: 1438662591}
   testBody: {fileID: 11400000, guid: 5f9ba1a219e9e2a4d964728196c0a8b8, type: 2}
+  alternateTestBody: {fileID: 11400000, guid: 7ab2a0b77a5cb8949b14701c39292dab, type: 2}
   testDamage: 10
 --- !u!114 &1438662593
 MonoBehaviour:

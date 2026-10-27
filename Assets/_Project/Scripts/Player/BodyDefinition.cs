@@ -5,7 +5,8 @@ namespace SoulShift.Player
     public enum BodyBasicAttackKind
     {
         None,
-        MeleeCone
+        MeleeCone,
+        CircleArea
     }
 
     /// <summary>
@@ -39,6 +40,7 @@ namespace SoulShift.Player
         [Tooltip("공속 환산 기준값(초). 공속 수치가 이 값과 같으면 1초에 1회 공격한다. 팀 합의 전 제안값이다.")]
         [SerializeField, Min(0.01f)] private float attackIntervalBase = DefaultAttackIntervalBase;
 
+        [Tooltip("공격 사거리(유닛). CircleArea는 이 반지름 안의 모든 적에게 피해를 준다.")]
         [SerializeField, Min(0f)] private float attackRange;
 
         [Tooltip("MeleeCone 공격의 전체 부채꼴 각도")]
