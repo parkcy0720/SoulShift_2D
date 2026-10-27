@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SoulShift.Core;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -64,6 +65,7 @@ namespace SoulShift.Player
         private SpriteRenderer bodyRenderer;
         private SpriteRenderer suctionRenderer;
         private SpriteRenderer flashRenderer;
+        private GameFlow subscribedFlow;
 
         private Visual active;
         private int direction;
@@ -96,6 +98,22 @@ namespace SoulShift.Player
             bodyRenderer = CreateRenderer("PossessionBody", 0);
             suctionRenderer = CreateRenderer("PossessionSuctionFx", 1);
             flashRenderer = CreateRenderer("PossessionFlashFx", 2);
+        }
+
+        // GameFlow는 Awake에서 Instance를 정하므로 모든 Awake가 끝난 Start에서 구독한다. 해제는 OnDestroy에서 한다.
+        private void Start()
+        {
+            var flow = GameFlow.Instance;
+            if (flow == null) return;
+
+            subscribedFlow = flow;
+            flow.StateChanged += OnGameStateChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (subscribedFlow != null) subscribedFlow.StateChanged -= OnGameStateChanged;
+            subscribedFlow = null;
         }
 
         private void OnEnable()
@@ -144,6 +162,13 @@ namespace SoulShift.Player
         private void OnFormChanged(PlayerForm form)
         {
             if (form == PlayerForm.Soul) Stop(clearInvincibility: false);
+        }
+
+        // 게임 오버·클리어·타이틀 복귀처럼 런이 끝나면 연출과 남은 무적을 정리한다. PLAY↔PAUSE는 시간을 그대로 보존한다.
+        private void OnGameStateChanged(GameState previous, GameState next)
+        {
+            if (next == GameState.Play || next == GameState.Pause) return;
+            Stop(clearInvincibility: true);
         }
 
         private void Update()
