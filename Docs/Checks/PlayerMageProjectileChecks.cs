@@ -40,6 +40,9 @@ public static class PlayerMageProjectileChecks
             CheckOutOfRangeDoesNotFire(body, enemyDefinition);
             CheckBoundaryRemovesProjectile(body);
             CheckLifetimeRemovesProjectile(body);
+            CheckNoHitBeyondRemainingLifetime(body, enemyDefinition);
+            CheckNoHitBeyondBoundary(body, enemyDefinition);
+            CheckHitInsideEffectiveSegmentOnce(body, enemyDefinition);
             CheckObstacleDoesNotBlock(body, enemyDefinition);
             CheckPauseStopsProjectile(body, enemyDefinition);
             CheckRunResetClearsProjectiles(body);
@@ -191,13 +194,7 @@ public static class PlayerMageProjectileChecks
     {
         var objects = new List<GameObject>();
         CreatePlayer(body, true, objects, out _, out _, out var launcher);
-        var map = new GameObject("Projectile check map bounds");
-        objects.Add(map);
-        var bounds = map.AddComponent<MapBounds>();
-        bounds.Configure(
-            new Rect(Origin.x - 20f, Origin.y - 20f, 40f, 40f),
-            new Rect(Origin.x - 1f, Origin.y - 1f, 2f, 2f));
-        SetField(launcher, "mapBounds", bounds);
+        CreateBounds(launcher, objects);
         try
         {
             Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
@@ -229,6 +226,103 @@ public static class PlayerMageProjectileChecks
         {
             DestroyAll(objects, launcher);
         }
+    }
+
+    private static void CheckNoHitBeyondRemainingLifetime(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(0.6f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        SetField(launcher, "maxLifetime", 0.01f);
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0, "Projectile outlived its remaining lifetime.");
+            Check(enemy.Health.CurrentHealth == 100f,
+                "Projectile hit a target beyond the distance its remaining lifetime allows.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckNoHitBeyondBoundary(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var bounds = CreateBounds(launcher, objects);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(1.4f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        try
+        {
+            Check(bounds.PlayableArea.xMax == Origin.x + 1f, "Check boundary is not at x = 1.");
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin + new Vector2(0.8f, 0f), Vector2.right, new DamageInfo(7f)),
+                "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0, "Projectile that reached the boundary was not removed.");
+            Check(enemy.Health.CurrentHealth == 100f, "Projectile hit a target beyond the map boundary.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckHitInsideEffectiveSegmentOnce(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        CreateBounds(launcher, objects);
+        var byLifetime = CreateEnemy(definition, Origin + new Vector2(0.35f, 0f), objects);
+        var byBoundary = CreateEnemy(definition, Origin + new Vector2(0.95f, 0f), objects);
+        SetField(launcher, "projectileSpeed", 8f);
+        try
+        {
+            Physics2D.SyncTransforms();
+
+            // 수명이 짧아 0.08유닛만 날 수 있어도 그 안에 닿는 대상은 맞힌다.
+            SetField(launcher, "maxLifetime", 0.01f);
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0 && byLifetime.Health.CurrentHealth == 93f,
+                "Target inside the lifetime segment was not hit exactly once.");
+
+            // 경계까지 0.2유닛만 남아도 그 안에 닿는 대상은 맞힌다.
+            SetField(launcher, "maxLifetime", 1f);
+            Check(launcher.Launch(Origin + new Vector2(0.8f, 0f), Vector2.right, new DamageInfo(7f)),
+                "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0 && byBoundary.Health.CurrentHealth == 93f,
+                "Target inside the boundary segment was not hit exactly once.");
+
+            launcher.Step(0.5f);
+            Check(byLifetime.Health.CurrentHealth == 93f && byBoundary.Health.CurrentHealth == 93f,
+                "A target was damaged again after its projectile was released.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static MapBounds CreateBounds(PlayerProjectileLauncher launcher, List<GameObject> objects)
+    {
+        var map = new GameObject("Projectile check map bounds");
+        objects.Add(map);
+        var bounds = map.AddComponent<MapBounds>();
+        bounds.Configure(
+            new Rect(Origin.x - 20f, Origin.y - 20f, 40f, 40f),
+            new Rect(Origin.x - 1f, Origin.y - 1f, 2f, 2f));
+        SetField(launcher, "mapBounds", bounds);
+        return bounds;
     }
 
     private static void CheckObstacleDoesNotBlock(BodyDefinition body, EnemyDefinition definition)

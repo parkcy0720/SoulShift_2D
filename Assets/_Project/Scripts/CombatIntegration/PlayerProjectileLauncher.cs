@@ -135,25 +135,61 @@ namespace SoulShift.Integration
             {
                 var projectile = active[i];
                 var from = (Vector2)projectile.Transform.position;
-                float travel = projectileSpeed * deltaTime;
 
-                if (TryFindHit(from, projectile.Direction, travel, out var target))
+                // 이번 프레임에 실제로 날아갈 수 있는 구간만 명중을 검사한다.
+                // 수명이 다하거나 경계에 닿는 지점 너머의 대상은 맞히지 않고, 그 구간 안의 대상은 그대로 맞힌다.
+                float frameTravel = projectileSpeed * deltaTime;
+                float lifetimeTravel = Mathf.Max(0f, projectile.RemainingLifetime) * projectileSpeed;
+                float boundaryTravel = DistanceToBoundary(from, projectile.Direction);
+                float travel = Mathf.Min(frameTravel, Mathf.Min(lifetimeTravel, boundaryTravel));
+
+                if (travel > 0f && TryFindHit(from, projectile.Direction, travel, out var target))
                 {
                     target.TryTakeDamage(projectile.Damage);
                     Release(i);
                     continue;
                 }
 
-                var to = from + projectile.Direction * travel;
                 projectile.RemainingLifetime -= deltaTime;
-                if (projectile.RemainingLifetime <= 0f || (mapBounds != null && !mapBounds.IsInsidePlayable(to)))
+                bool lifetimeEnded = projectile.RemainingLifetime <= 0f;
+                bool reachedBoundary = boundaryTravel <= frameTravel;
+                if (lifetimeEnded || reachedBoundary)
                 {
                     Release(i);
                     continue;
                 }
 
-                projectile.Transform.position = to;
+                projectile.Transform.position = from + projectile.Direction * travel;
             }
+        }
+
+        /// <summary>이동 방향으로 이동 가능 범위 끝까지 남은 거리. 경계 정보가 없으면 제한이 없다.</summary>
+        private float DistanceToBoundary(Vector2 from, Vector2 direction)
+        {
+            if (mapBounds == null)
+            {
+                return float.MaxValue;
+            }
+
+            var area = mapBounds.PlayableArea;
+            if (from.x < area.xMin || from.x > area.xMax || from.y < area.yMin || from.y > area.yMax)
+            {
+                return 0f;
+            }
+
+            float distanceX = AxisDistance(from.x, direction.x, area.xMin, area.xMax);
+            float distanceY = AxisDistance(from.y, direction.y, area.yMin, area.yMax);
+            return Mathf.Min(distanceX, distanceY);
+        }
+
+        private static float AxisDistance(float position, float direction, float min, float max)
+        {
+            if (direction > 0f)
+            {
+                return (max - position) / direction;
+            }
+
+            return direction < 0f ? (min - position) / direction : float.MaxValue;
         }
 
         private bool TryFindHit(Vector2 from, Vector2 direction, float distance, out IDamageable target)
