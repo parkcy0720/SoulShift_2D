@@ -76,14 +76,26 @@ namespace SoulShift.Core.EditorTools
                                  "바닥 모양을 바꿔서 새 타일이 필요하면 Forest Kit v6의 Tiles/Ground 폴더를 그 위치에 넣으세요.");
             }
 
+            // 바닥 계획은 계산만 하므로 먼저 해 두고, 필요한 그림이 하나라도 없으면 아무것도 지우거나 저장하지 않고 멈춘다.
+            // 키트 바닥 폴더는 저장소에 없어서, 이 검사 없이 바닥 설정을 바꾸면 기존 PNG를 지운 뒤 빈 바닥 맵을 저장하게 된다.
+            var dirt = BuildDirtField(settings);
+            var groundCells = PlanGround(settings, dirt);
+            var missing = RequiredArt(settings, groundCells.Values.Distinct())
+                .Where(a => !File.Exists(a.source) && !File.Exists(a.destination))
+                .Select(a => a.source)
+                .ToList();
+            if (missing.Count > 0)
+            {
+                Debug.LogError($"[ForestMap] 필요한 그림 {missing.Count}개가 키트에도 기존 복사본에도 없어 생성을 중단했습니다. 기존 에셋·Prefab·Scene은 바꾸지 않았습니다. " +
+                               $"바닥 설정을 바꿨다면 Forest Kit v6의 Tiles/Ground 폴더를 {settings.kitRoot}/Tiles/Ground에 넣으세요. " +
+                               $"예: {string.Join(", ", missing.Take(5))}");
+                return;
+            }
+
             try
             {
                 // 새 Scene을 먼저 열어, Prefab을 만들 때 쓰는 임시 오브젝트가 기존 Scene에 남지 않게 한다.
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-                ShowProgress("바닥 계획", 0.05f);
-                var dirt = BuildDirtField(settings);
-                var groundCells = PlanGround(settings, dirt);
 
                 ShowProgress("이미지 가져오기", 0.15f);
                 ImportArt(settings, groundCells.Values.Distinct());
@@ -343,21 +355,11 @@ namespace SoulShift.Core.EditorTools
                 }
             }
 
-            foreach (var name in ground)
-            {
-                copied.Add((CopyFromKit($"{kit}/Tiles/Ground/{name}.png", $"{GroundArtRoot}/{name}.png"), false, new Vector2(0.5f, 0.5f)));
-            }
-
-            foreach (var name in ModuleTileNames(settings))
-            {
-                copied.Add((CopyFromKit($"{kit}/Tiles/Depth/{name}.png", $"{DepthArtRoot}/{name}.png"), false, new Vector2(0.5f, 0.5f)));
-            }
-
             var pivots = LoadPropPivots(kit);
-            foreach (var id in settings.props.Select(p => p.id).Concat(new[] { ShadowSmall, ShadowTree }).Distinct())
+            foreach (var art in RequiredArt(settings, ground))
             {
-                var pivot = pivots.TryGetValue(id, out var p) ? p : new Vector2(0.5f, 0f);
-                copied.Add((CopyFromKit($"{kit}/Props/{id}.png", $"{PropArtRoot}/{id}.png"), true, pivot));
+                var pivot = !art.prop ? new Vector2(0.5f, 0.5f) : pivots.TryGetValue(art.id, out var p) ? p : new Vector2(0.5f, 0f);
+                copied.Add((CopyFromKit(art.source, art.destination), art.prop, pivot));
             }
 
             AssetDatabase.Refresh();
@@ -376,6 +378,28 @@ namespace SoulShift.Core.EditorTools
             finally
             {
                 AssetDatabase.StopAssetEditing();
+            }
+        }
+
+        /// <summary>
+        /// 맵 하나에 필요한 그림 목록(바닥·고정 모듈·소품·그림자). 생성 전 누락 검사와 ImportArt가 같은 목록을 쓴다.
+        /// </summary>
+        private static IEnumerable<(string id, string source, string destination, bool prop)> RequiredArt(ForestMapSettings settings, IEnumerable<string> groundNames)
+        {
+            var kit = settings.kitRoot.TrimEnd('/', '\\');
+            foreach (var name in groundNames)
+            {
+                yield return (name, $"{kit}/Tiles/Ground/{name}.png", $"{GroundArtRoot}/{name}.png", false);
+            }
+
+            foreach (var name in ModuleTileNames(settings))
+            {
+                yield return (name, $"{kit}/Tiles/Depth/{name}.png", $"{DepthArtRoot}/{name}.png", false);
+            }
+
+            foreach (var id in settings.props.Select(p => p.id).Concat(new[] { ShadowSmall, ShadowTree }).Distinct())
+            {
+                yield return (id, $"{kit}/Props/{id}.png", $"{PropArtRoot}/{id}.png", true);
             }
         }
 
