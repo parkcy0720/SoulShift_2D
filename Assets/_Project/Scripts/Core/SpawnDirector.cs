@@ -207,7 +207,8 @@ namespace SoulShift.Core
         }
 
         // 생성 위치가 적 탐지 범위보다 멀면 적이 제자리에 멈춰 다가오지 않는다.
-        // 탐지 범위를 넓힐지, 생성 후 항상 추적할지는 미정(B 담당 AI)이라 여기서는 동작을 바꾸지 않고 알리기만 한다.
+        // 정책은 "생성 즉시 추적"으로 정해졌지만(03 미정 사항), 추적 시작 API는 B의 EnemyBrain2D에 추가될 예정이라
+        // 그 전까지는 동작을 바꾸지 않고 알리기만 한다. API가 생기면 생성 직후 호출하도록 바꾼다.
         private void WarnIfOutsideDetection(GameObject prefab)
         {
             if (!rangeWarned.Add(prefab))
@@ -227,7 +228,7 @@ namespace SoulShift.Core
             {
                 Debug.LogWarning(
                     $"[SpawnDirector] {prefab.name}: 최소 생성 거리 {minDistance:0.0}이 탐지 범위 {definition.DetectionRange:0.0}보다 멀어 " +
-                    "플레이어가 다가가기 전까지 적이 움직이지 않을 수 있습니다. 탐지·추적 정책은 B와 결정이 필요합니다.", this);
+                    "플레이어가 다가가기 전까지 적이 움직이지 않을 수 있습니다. 생성 즉시 추적은 B의 EnemyBrain2D 추적 API 연결 후 적용됩니다.", this);
             }
         }
 
