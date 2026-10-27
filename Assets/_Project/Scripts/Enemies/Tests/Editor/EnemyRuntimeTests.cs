@@ -144,6 +144,122 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
+        public void Difficulty_HealthMultiplier_ScalesRuntimeHealthOnly()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateActor(definition, out var lifecycle, out _);
+            var otherObject = CreateActor(definition, out var other, out _);
+
+            Assert.That(lifecycle.ApplyDifficulty(1.5f, 1f), Is.True);
+
+            Assert.That(lifecycle.HealthMultiplier, Is.EqualTo(1.5f));
+            Assert.That(lifecycle.Health.MaxHealth, Is.EqualTo(150f));
+            Assert.That(lifecycle.Health.CurrentHealth, Is.EqualTo(150f));
+            Assert.That(definition.MaxHealth, Is.EqualTo(100f));
+            Assert.That(other.Health.MaxHealth, Is.EqualTo(100f));
+
+            Assert.That(lifecycle.ApplyDamage(100f), Is.True);
+            Assert.That(lifecycle.Health.IsAlive, Is.True);
+            Assert.That(lifecycle.Health.CurrentHealth, Is.EqualTo(50f));
+
+            Object.DestroyImmediate(otherObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Difficulty_DamageMultiplier_ScalesRuntimeDamageOnly()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateActor(definition, out var lifecycle, out _);
+            var otherObject = CreateActor(definition, out var other, out _);
+
+            Assert.That(lifecycle.ApplyDifficulty(1f, 2f), Is.True);
+
+            Assert.That(lifecycle.DamageMultiplier, Is.EqualTo(2f));
+            Assert.That(definition.AttackDamage * lifecycle.DamageMultiplier, Is.EqualTo(20f));
+            Assert.That(definition.AttackDamage, Is.EqualTo(10f));
+            Assert.That(other.DamageMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.Health.MaxHealth, Is.EqualTo(100f));
+
+            Object.DestroyImmediate(otherObject);
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [TestCase(0f, 1f)]
+        [TestCase(-1f, 1f)]
+        [TestCase(float.NaN, 1f)]
+        [TestCase(float.PositiveInfinity, 1f)]
+        [TestCase(1f, 0f)]
+        [TestCase(1f, -1f)]
+        [TestCase(1f, float.NaN)]
+        [TestCase(1f, float.PositiveInfinity)]
+        public void Difficulty_InvalidMultiplier_IsRejectedWithoutChanges(float healthMultiplier, float damageMultiplier)
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateActor(definition, out var lifecycle, out _);
+
+            Assert.That(lifecycle.ApplyDifficulty(healthMultiplier, damageMultiplier), Is.False);
+
+            Assert.That(lifecycle.HealthMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.DamageMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.Health.MaxHealth, Is.EqualTo(100f));
+            Assert.That(lifecycle.Health.CurrentHealth, Is.EqualTo(100f));
+
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Difficulty_AfterDeath_IsIgnored()
+        {
+            var definition = CreateDefinition();
+            var enemyObject = CreateActor(definition, out var lifecycle, out _);
+            Assert.That(lifecycle.ApplyDamage(100f), Is.True);
+
+            Assert.That(lifecycle.ApplyDifficulty(2f, 2f), Is.False);
+
+            Assert.That(lifecycle.Health.IsAlive, Is.False);
+            Assert.That(lifecycle.Health.CurrentHealth, Is.EqualTo(0f));
+            Assert.That(lifecycle.HealthMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.DamageMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.Corpse.IsAvailable, Is.True);
+
+            Object.DestroyImmediate(enemyObject);
+            Object.DestroyImmediate(definition);
+        }
+
+        [Test]
+        public void Difficulty_MultiplierOne_KeepsWarriorBehavior()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+                "Assets/_Project/Data/Enemies/Enemy_Warrior.asset");
+            Assert.That(definition, Is.Not.Null);
+            var maxHealth = definition.MaxHealth;
+            var attackDamage = definition.AttackDamage;
+            var enemyObject = CreateActor(definition, out var lifecycle, out var collider);
+
+            Assert.That(lifecycle.HealthMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.DamageMultiplier, Is.EqualTo(1f));
+            Assert.That(lifecycle.ApplyDifficulty(1f, 1f), Is.True);
+
+            Assert.That(lifecycle.Health.MaxHealth, Is.EqualTo(maxHealth));
+            Assert.That(lifecycle.Health.CurrentHealth, Is.EqualTo(maxHealth));
+            Assert.That(definition.AttackDamage * lifecycle.DamageMultiplier, Is.EqualTo(attackDamage));
+            Assert.That(definition.MaxHealth, Is.EqualTo(maxHealth));
+            Assert.That(definition.AttackDamage, Is.EqualTo(attackDamage));
+
+            Assert.That(lifecycle.ApplyDamage(maxHealth), Is.True);
+            Assert.That(lifecycle.Health.IsAlive, Is.False);
+            Assert.That(lifecycle.Corpse.IsAvailable, Is.True);
+            Assert.That(lifecycle.Corpse.RemainingLifetime, Is.EqualTo(definition.CorpseLifetime));
+            Assert.That(collider.isTrigger, Is.True);
+
+            Object.DestroyImmediate(enemyObject);
+        }
+
+        [Test]
         public void AuthoredAssets_HaveExpectedReferences()
         {
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
