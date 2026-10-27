@@ -37,7 +37,9 @@ namespace SoulShift.Core
 
         public float GetBossTime(int index) => bossTimes[index];
 
-        private void OnEnable()
+        // 초기화 요청은 컴포넌트가 꺼져 있어도 받아야 한다. 꺼진 동안 새 런이 시작되면 다시 켰을 때 이전 런 시간이 이어지기 때문이다.
+        // 그래서 OnEnable/OnDisable이 아니라 생성~파괴 동안 구독을 유지한다. 같은 런에서 껐다 켜는 것만으로는 시간이 유지된다.
+        private void Awake()
         {
             if (gameFlow == null)
             {
@@ -49,7 +51,7 @@ namespace SoulShift.Core
             subscribed = true;
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             if (!subscribed)
             {
@@ -57,7 +59,10 @@ namespace SoulShift.Core
             }
 
             subscribed = false;
-            gameFlow.RunResetRequested -= ResetRun;
+            if (gameFlow != null)
+            {
+                gameFlow.RunResetRequested -= ResetRun;
+            }
         }
 
         private void Update()
