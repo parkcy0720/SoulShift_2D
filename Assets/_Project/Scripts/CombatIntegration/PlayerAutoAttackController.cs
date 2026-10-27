@@ -22,7 +22,7 @@ namespace SoulShift.Integration
 
     /// <summary>
     /// 현재 육체 데이터로 주변 적을 자동 선택하고 기본 공격을 실행한다.
-    /// 이번 단계에서는 부채꼴 근접 공격만 처리하며 다른 공격 방식은 후속 구현이 확장한다.
+    /// 부채꼴 근접(기사), 원형 범위(골렘), 단일 찌르기(암살자) 공격을 처리하며 다른 공격 방식은 후속 구현이 확장한다.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerStateController))]
@@ -86,6 +86,10 @@ namespace SoulShift.Integration
             {
                 case BodyBasicAttackKind.MeleeCone:
                     return TryMeleeCone(body);
+                case BodyBasicAttackKind.CircleArea:
+                    return TryCircleArea(body);
+                case BodyBasicAttackKind.Stab:
+                    return TryStab(body);
                 case BodyBasicAttackKind.RandomProjectile:
                     return TryRandomProjectile(body);
                 default:
@@ -102,19 +106,7 @@ namespace SoulShift.Integration
             }
 
             var origin = (Vector2)transform.position;
-            var primary = candidates[0];
-            for (int i = 1; i < candidates.Count; i++)
-            {
-                if (candidates[i].SqrDistance < primary.SqrDistance)
-                {
-                    primary = candidates[i];
-                }
-            }
-
-            var primaryOffset = primary.Position - origin;
-            LastAttackDirection = primaryOffset.sqrMagnitude > 0.0001f
-                ? primaryOffset.normalized
-                : Vector2.down;
+            AimAtNearestCandidate(origin);
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
             int hitCount = 0;
@@ -140,6 +132,72 @@ namespace SoulShift.Integration
                 }
             }
 
+            return CompleteAttack(body, hitCount);
+        }
+
+        /// <summary>사거리 원 안의 모든 적에게 한 번씩 피해를 준다. 방향은 표시용으로 가장 가까운 적을 바라본다.</summary>
+        private bool TryCircleArea(BodyDefinition body)
+        {
+            CollectCandidates(body.AttackRange);
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            AimAtNearestCandidate((Vector2)transform.position);
+
+            int hitCount = 0;
+            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                var candidate = candidates[i];
+                if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
+                {
+                    hitCount++;
+                }
+            }
+
+            return CompleteAttack(body, hitCount);
+        }
+
+        /// <summary>가장 가까운 후보를 바라보고 그 후보를 돌려준다. 선택 기준은 <see cref="IsPreferredTarget"/> 한 곳에만 둔다.</summary>
+        private TargetCandidate AimAtNearestCandidate(Vector2 origin)
+        {
+            var primary = candidates[0];
+            for (int i = 1; i < candidates.Count; i++)
+            {
+                if (IsPreferredTarget(candidates[i], primary))
+                {
+                    primary = candidates[i];
+                }
+            }
+
+            var primaryOffset = primary.Position - origin;
+            LastAttackDirection = primaryOffset.sqrMagnitude > 0.0001f
+                ? primaryOffset.normalized
+                : Vector2.down;
+            return primary;
+        }
+
+        /// <summary>더 가까운 쪽을 고른다. 거리가 정확히 같으면 Physics2D 결과 순서와 무관하게 x, y가 작은 쪽을 고른다.</summary>
+        private static bool IsPreferredTarget(TargetCandidate candidate, TargetCandidate current)
+        {
+            if (candidate.SqrDistance != current.SqrDistance)
+            {
+                return candidate.SqrDistance < current.SqrDistance;
+            }
+
+            if (candidate.Position.x != current.Position.x)
+            {
+                return candidate.Position.x < current.Position.x;
+            }
+
+            return candidate.Position.y < current.Position.y;
+        }
+
+        /// <summary>맞힌 적이 있을 때만 쿨타임을 시작하고 공격 이벤트를 알린다.</summary>
+        private bool CompleteAttack(BodyDefinition body, int hitCount)
+        {
             if (hitCount == 0)
             {
                 return false;
@@ -149,6 +207,21 @@ namespace SoulShift.Integration
             nextAttackAt = Time.time + body.AttackIntervalSeconds;
             AttackPerformed?.Invoke(new PlayerBasicAttackInfo(body, LastAttackDirection, hitCount));
             return true;
+        }
+
+        /// <summary>사거리 안 가장 가까운 적 1명만 찌른다. 방향은 그 대상을 바라본다.</summary>
+        private bool TryStab(BodyDefinition body)
+        {
+            CollectCandidates(body.AttackRange);
+            if (candidates.Count == 0)
+            {
+                return false;
+            }
+
+            var target = AimAtNearestCandidate((Vector2)transform.position);
+            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            int hitCount = target.Damageable.IsAlive && target.Damageable.TryTakeDamage(damage) ? 1 : 0;
+            return CompleteAttack(body, hitCount);
         }
 
         private void CollectCandidates(float range)

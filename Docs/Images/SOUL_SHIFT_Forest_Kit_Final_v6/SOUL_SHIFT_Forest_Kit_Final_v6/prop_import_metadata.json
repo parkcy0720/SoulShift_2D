@@ -1,0 +1,215 @@
+{
+  "ppu": 32,
+  "props": [
+    {
+      "name": "lantern_post",
+      "width": 64,
+      "height": 96,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.052083333333333336,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        10,
+        5,
+        53,
+        91
+      ]
+    },
+    {
+      "name": "flower_grass",
+      "width": 32,
+      "height": 32,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.15625,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        5,
+        6,
+        27,
+        27
+      ]
+    },
+    {
+      "name": "tree_stump",
+      "width": 64,
+      "height": 48,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.08333333333333333,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        4,
+        4,
+        58,
+        44
+      ]
+    },
+    {
+      "name": "wooden_fence",
+      "width": 80,
+      "height": 64,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.078125,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        5,
+        24,
+        75,
+        59
+      ]
+    },
+    {
+      "name": "orange_mushrooms",
+      "width": 32,
+      "height": 32,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.125,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        5,
+        4,
+        27,
+        28
+      ]
+    },
+    {
+      "name": "stone_steps",
+      "width": 96,
+      "height": 80,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.0625,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        5,
+        8,
+        91,
+        75
+      ]
+    },
+    {
+      "name": "fallen_log",
+      "width": 80,
+      "height": 48,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.10416666666666667,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        4,
+        20,
+        76,
+        43
+      ]
+    },
+    {
+      "name": "forest_shrub",
+      "width": 64,
+      "height": 48,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.08333333333333333,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        8,
+        4,
+        56,
+        44
+      ]
+    },
+    {
+      "name": "ruined_arch_torch",
+      "width": 180,
+      "height": 164,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.03048780487804878,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        6,
+        5,
+        174,
+        159
+      ]
+    },
+    {
+      "name": "contact_shadow_tree",
+      "width": 128,
+      "height": 48,
+      "shadow": true,
+      "pivotX": 0.5,
+      "pivotY": 0.5,
+      "alpha_policy": "preserved",
+      "alpha_bbox": [
+        1,
+        1,
+        127,
+        47
+      ]
+    },
+    {
+      "name": "mossy_pillar",
+      "width": 96,
+      "height": 128,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.0390625,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        23,
+        5,
+        72,
+        123
+      ]
+    },
+    {
+      "name": "contact_shadow_small",
+      "width": 48,
+      "height": 16,
+      "shadow": true,
+      "pivotX": 0.5,
+      "pivotY": 0.5,
+      "alpha_policy": "preserved",
+      "alpha_bbox": [
+        1,
+        1,
+        47,
+        15
+      ]
+    },
+    {
+      "name": "mossy_rock",
+      "width": 48,
+      "height": 32,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.125,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        4,
+        5,
+        43,
+        28
+      ]
+    },
+    {
+      "name": "forest_tree",
+      "width": 176,
+      "height": 160,
+      "shadow": false,
+      "pivotX": 0.5,
+      "pivotY": 0.03125,
+      "alpha_policy": "binary_threshold_128",
+      "alpha_bbox": [
+        9,
+        5,
+        167,
+        155
+      ]
+    }
+  ]
+}
