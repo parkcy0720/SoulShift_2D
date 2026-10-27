@@ -210,3 +210,97 @@ wallet.ResetForNewRun();
 - 지갑은 육체·영혼 상태를 판정하지 않는다. 영혼 상태 획득 차단은 이후 드롭 수집기가 A의 상태를 조회해 처리한다. 드롭 확률·수량은 아직 정하지 않았다.
 - 이번 범위는 잔액·획득·알림·명시적 초기화 API까지다. 상점 소비·영구 저장·실제 드롭·HUD 표시·GameFlow 구독 배선은 포함하지 않는다. 공용 Scene·Prefab 및 A/D 코드는 수정하지 않았다.
 - 직접 확인: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests.CoinWalletTests` 실행(10개 사례). 실제 D 연결 후에는 획득 즉시 HUD 갱신, HUD 재활성 시 현재 잔액 표시, 육체 교체 시 유지, 재시작 시 0, 지갑 비활성 중 재시작 후에도 0을 확인한다.
+
+## 빙의 후 선택 세션 (#64)
+
+`SkillSelectionSession`은 C의 후보 조회·선택·획득·교체 진행을 관리한다. 생성자에 기존 `SkillInventory` 하나를 전달한다.
+실제 빙의 연결은 `SkillsIntegration/PlayerSkillSelectionBinding`을 사용한다. A/D 코드나 공용 Scene/Prefab을 자동 변경하지 않는다.
+
+```csharp
+// D: Start 이후 binding.Session을 가져와 Changed를 구독하고 현재 상태도 즉시 읽는다.
+var session = binding.Session;
+// 화면을 열 때 ID를 저장한다. 버튼을 누를 때 최신 ID를 다시 읽으면 오래된 입력을 막을 수 없다.
+long displayedSessionId = session.SessionId;
+
+bool processed = session.TrySelect(displayedSessionId, candidateIndex, out var result, out int slotIndex);
+bool replaced = session.TryConfirmReplacement(displayedSessionId, slotIndexToReplace, out var removed);
+bool cancelled = session.TryCancelReplacement(displayedSessionId);
+// 위 세 명령은 각각 선택·교체 확정·교체 취소 버튼의 별도 경로다.
+
+// D: 새 런의 RunResetRequested에서 호출. 빈 인벤토리여도 반드시 호출한다.
+bool reset = session.TryResetForNewRun();
+```
+
+- `SessionId`, `BodyId`, `Candidates`는 현재 제안의 정보다. 후보는 카탈로그 전체 목록과 순서를 유지하며, 보유·5레벨 후보를 자동 제외하거나 추첨하지 않는다. 에셋 참조 자체는 공유하므로 런 중 ID·정의를 변경하지 않는다.
+- `Changed`는 세션 상태 변경 뒤 발생한다. HUD의 슬롯 갱신은 기존 `inventory.Changed`를 사용한다. D는 구독 해제도 담당한다. `inventory.Changed` 처리 도중에는 세션 명령이 false를 반환하므로 그 안에서 선택·초기화를 중첩 실행하지 않는다.
+- `TrySelect`는 후보 인덱스만 받는다. 제안 밖의 스킬, 범위를 벗어난 인덱스, 이전 세션 ID, 완료 후 재클릭은 거부한다. 반환값 true는 처리 성공이며, 획득 완료 여부는 아래 상태와 result로 판정한다.
+
+| State | D의 처리 |
+| --- | --- |
+| `Choosing` | 후보 화면 표시, Selection 정지 사유 유지 |
+| `Replacing` | 기존 10슬롯·PendingReplacement 표시, Selection 정지 사유 유지 |
+| `Completed` | 획득/레벨업/교체 완료. 화면 닫기, Selection 사유만 해제 |
+| `Cancelled` | 교체 취소 완료. 빙의·기존 슬롯 유지, Selection 사유만 해제 |
+| `LookupFailed` | `LookupResult`의 미등록/잘못된 ID/설정 오류 표시. 자동 완료·보상 없음 |
+| `EmptyCandidatesPolicyRequired` | 명시적 빈 후보. 처리 정책 합의 필요, 자동 완료 없음 |
+| `MaxLevelPolicyRequired` | 5레벨 재획득 보류. 다른 후보 선택은 가능, 자동 포기·보상 없음 |
+| `Invalidated` | 오래된 화면/입력 폐기. 소유 스킬에는 추가 변경 없음 |
+| `Idle` | 새 런 초기화 상태. 후보 화면 없음 |
+
+조회 실패·빈 후보·5레벨 보류에서도 C가 정지를 풀거나 선택 완료를 선언하지 않는다. D는 오류/보류 안내와 복구 동선을 연결해야 한다.
+일반 후보 화면의 취소·자동 건너뛰기는 미정이므로 제공하지 않는다. 확정된 교체 취소 규칙만 제공한다.
+
+`TryBegin(bodyId, catalog)`은 확정된 다음 빙의의 새 제안으로 기존 선택·교체 대기를 대체한다. 보유 슬롯은 유지한다.
+외부 인벤토리 변경은 진행 중 선택을 `Invalidated`로 만든다. 다른 호출자가 만든 교체 대기는 덮어쓰거나 취소하지 않는다.
+교체 요청마다 증가하는 `inventory.ReplacementRequestVersion`을 저장해 소유권을 확인한다. 같은 스킬 참조로 취소·재요청해도 새 요청으로 구분하며, 이전 세션의 확정·취소는 false와 `Invalidated`를 반환한다. Dispose·상태 무효화도 외부 요청을 보존한다. 요청 번호는 새 런에서도 초기화하지 않는다. 직접 `SkillInventory` API를 쓰는 호출자는 자기 요청만 확정·취소하도록 관리하고, 선택 UI는 `SkillSelectionSession` 명령을 사용한다.
+`TryInvalidate(id)`는 소유 플레이어 상태 변경으로 화면을 폐기할 때 사용하며 획득·상실을 실행하지 않는다.
+`TryResetForNewRun()`은 세션과 인벤토리를 함께 초기화한다. 직접 육체 전환에서 호출하지 않는다.
+세션을 직접 생성한 소유자는 파괴 시 `Dispose()`를 호출한다. UI를 숨기거나 비활성화했다는 이유로 Dispose하지 않는다.
+
+직접 검사: Test Runner → EditMode → `SkillSelectionSessionTests`. 실제 빙의·선택 UI·정지는 아래 연결 README에 따라 D 통합 후 PlayMode에서 별도 확인한다.
+
+### PR #69 교체 요청 소유권 회귀 검사 (2026-10-27)
+
+- 동일 스킬 취소·재요청 후 이전 세션의 확정·취소·Dispose·무효화·새 제안에서 외부 요청과 기존 10슬롯 보존, 새 요청 정상 확정, 새 런 이후 요청 번호 재사용 방지 6개 사례를 추가했다.
+- Test Runner → EditMode → `SkillSelectionSessionTests` 27개 또는 전체 Skills 85개를 실행한다. Inspector 설정 변경은 없다.
+- 별도 런타임·전체 테스트 코드·A/C 연결 컴파일 및 공백 검사 PASS. 임시 Unity EditMode는 라이선스 초기화 실패로 90초 타임아웃(BLOCKED, 결과 XML 없음). PlayMode·빌드 NOT_RUN. 실행 PASS와 구분한다.
+
+## 드롭 데이터와 명시적 생성 API (2026-10-27)
+
+`DropDefinition`, `DropSettings`, `DropItem`, `DropSystem`은 #69 선택 세션과 #70 CoinWallet을 참조하지 않는다.
+이번 범위는 월드 드롭 생성까지다. 획득·코인 지급·HP 회복·자석·풀링·화면 밖 Sleep·적 사망 이벤트 구독은 후속 구현이다.
+`DropItem`에는 시간 만료·자동 소비·이동 코드가 없다. 장기 잔존 시 성능 완료를 의미하지 않으며, 대량 배치 전 풀링·Sleep을 구현해야 한다.
+
+### 개인 확인용 설정
+
+1. Create → Soul Shift → Skills → Drop Definition으로 코인·물약 정의를 각각 만든다. Kind를 Coin/Potion으로 지정한다.
+2. Amount는 드롭 오브젝트 **한 개**가 갖는 코인 지급량 또는 물약 회복 요청량(양의 정수)이다. 오브젝트 생성 개수가 아니다.
+   초기 0은 미설정이므로 생성이 거부된다. 회복 상한·최대 HP 물약 소비 정책을 의미하지 않는다. Sprite는 비워도 생성되지만 화면에는 보이지 않는다.
+3. Drop Settings를 생성해 Coin/Potion에 각 정의를 연결하고 Coin Probability를 팀 합의 값 0~1로 설정한다.
+   초기 -1은 미설정이다. 코인 확률 p, 물약 확률 1-p로 **둘 중 하나**를 고른다. 무드롭·동시 드롭·보스 보상 정책은 추가하지 않았다.
+4. 개인 확인용 GameObject에 SpriteRenderer와 DropItem을 붙이고 전용 Prefab으로 저장한다.
+   **Prefab 루트를 비활성화**해 저장한다. SpriteRenderer의 정렬·크기 등은 해당 Prefab에서 설정한다.
+5. 개인 확인용 빈 GameObject에 DropSystem을 추가하고 Item Prefab을 연결한다. 루트는 이동·회전하지 않고 Scale (1,1,1)로 둔다.
+   생성된 드롭은 이 오브젝트의 자식이다. 육체가 바뀌어도 유지되는 월드 오브젝트에 배치한다. 공용 Scene/Prefab 배치는 D와 협의한다.
+
+```csharp
+// 이미 결정한 종류·수량의 정의로 지정된 월드 위치에 하나 생성한다.
+bool created = drops.TrySpawn(coinDefinition, deathPosition, out DropItem item);
+// 잡몹용 설정에서 외부 난수 sample [0,1)로 코인/물약 중 하나를 고른 뒤 하나 생성한다.
+// UnityEngine.Random.value는 1을 포함하므로 그대로 전달하면 드물게 거부된다.
+float sample = UnityEngine.Random.Range(0, 1 << 24) / (float)(1 << 24);
+bool rolled = drops.TrySpawnFromSettings(settings, sample, deathPosition, out item);
+// 명시적 새 런 요청에서 D가 호출한다. 비활성 상태에서도 호출 가능하다.
+drops.ResetForNewRun();
+```
+
+- `TryChoose(sample, out definition)`은 전역 난수를 소비하지 않고 정의만 고른다. sample은 유한한 0 이상 1 미만이다.
+- null·0 이하 수량·알 수 없는 종류·잘못 연결된 설정·미설정/범위 밖 확률·NaN/무한대 좌표·비활성 시스템·미지정/활성 Prefab은 false와 null을 반환한다. 기존 드롭은 유지한다.
+- 정의의 종류·수량·Sprite는 생성 시 복사한다. 에셋을 나중에 바꿔도 이미 생성된 보상은 바뀌지 않는다.
+- `Count`는 시스템이 생성해 아직 파괴되지 않은 드롭 개수다. 시스템 비활성화만으로 보상을 지우지 않는다.
+- `ResetForNewRun()`은 자신이 생성한 드롭만 즉시 비활성화하고 제거한다. PlayMode의 실제 Destroy는 프레임 끝에 완료된다. 연속 호출은 안전하다.
+- B(최호석): 사망 위치·적 종류를 전달하고 중복 사망 요청을 막는다. 일반 적·잡몹·보스 중 적용 대상은 연결 시 명시한다. 이 API는 적 종류를 추측하거나 사망 중복을 판별하지 않는다.
+- D(박서현): Scene 배치·재시작 배선 담당. A(박채연): 물약 회복 API·소비 정책 협의. C: #70 병합 후 코인 지급 및 획득 연결. 이번에는 상대 시스템을 수정하지 않았다.
+- 직접 확인: Test Runner → EditMode → `DropSystemTests` 실행. 이후 개인 Scene의 별도 호출 스크립트에서 위 API를 호출해 지정 위치·이미지·Count를 확인한다.
+  오브젝트를 기다려도 유지되는지, 시스템을 껐다 켜도 보상이 유지되는지, 비활성 중 ResetForNewRun 후 재활성화하면 이전 드롭이 없는지 확인한다.
+  현재 영혼/육체 모두 획득 기능이 없으며 자석·회복 검증은 아직 할 수 없다.

@@ -96,7 +96,8 @@ namespace SoulShift.Enemies
 
             var offset = (Vector2)(target.position - transform.position);
             var distanceSquared = offset.sqrMagnitude;
-            if (distanceSquared > definition.DetectionRange * definition.DetectionRange)
+            if (!definition.AlwaysChase
+                && distanceSquared > definition.DetectionRange * definition.DetectionRange)
             {
                 SetState(EnemyAiState.Idle);
                 StopMoving();

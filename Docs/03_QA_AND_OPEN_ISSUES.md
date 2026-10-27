@@ -93,14 +93,16 @@
 | 높음 | 자석 반경·속도, 최대 HP에서 물약 소비 여부 | 드롭 작업 전 |
 | 높음 | 10:00·15:00에 보스 생성과 기존 보스 타임아웃이 같은 프레임에 발생할 때 처리 순서 | 보스 작업 전 |
 | 높음 | 육체 공속 수치를 공격 주기(초)로 바꾸는 환산식 (제안: 주기 = 10 ÷ 공속, 팀 합의 대기) | 육체 3종 공격 구현 전 |
+| 중간 | 마법사 사거리·투사체 속도·최대 수명·명중 반지름 (제안: 사거리 5, 속도 8유닛/초, 수명 1초, 반지름 0.15, 팀 합의 대기) | 마법사 플레이 테스트 후 |
 | 높음 | 골렘 원형 범위 공격 사거리 (제안: 반지름 2유닛 Inspector 임시값, 팀 합의 대기) | 골렘 밸런스 확인 전 |
 | 높음 | 암살자 찌르기 사거리·각도 (제안: 사거리 1유닛, 각도 30° Inspector 임시값, 팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 암살자 "좁은 각도"의 기준 방향 (현재 대상 방향 기준이라 각도가 판정에 쓰이지 않음, 제안·팀 합의 대기) | 암살자 밸런스 확인 전 |
-| 높음 | 생성 위치가 적 탐지 범위(6) 밖이라 생성된 적이 추적하지 않는 문제 — 탐지 정책 합의 필요 | 적 생성 작업 전 |
-| 중간 | 육체 HP·이속의 실제 단위 (기사 에셋은 HP 100·이속 3, 골렘 에셋은 기획서 수치 HP 15·이속 5를 그대로 사용해 서로 기준이 다름, TBD-13) | 육체 4종 데이터 확정 전 |
+| 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
+| 높음 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. 구현 대기: B `EnemyBrain2D` 추적 시작 API → D `SpawnDirector` 생성 직후 호출 | B API 추가 후 / 적 생성 연결 전 |
 | 중간 | 붕괴 단계별 시야 반경과 암전 강도 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율 | 첫 플레이 빌드 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율 (TBD-09, 배율 값은 미정이며 API만 제공 — #59) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
+| 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 구현 완료, SpawnDirector 연결 확인만 남음 |
 | 중간 | 보스 패턴과 중간 보스 보상의 영혼 상태 처리·회복 상한 | 보스 프로토타입 후 |
 | 낮음 | 상점 상품·가격·영구 재화 | MVP 이후 |
 | 낮음 | 최종 BGM·효과음·연출 강도 | 기능 완성 후 |
@@ -111,6 +113,14 @@
 - 육체 상태에서 범위 안에 유효 시체가 있으면 직접 빙의하고(몸 소멸 알림·스킬 상실 없음), 없으면 자발 이탈한다.
 - 시체가 없을 때 E를 잘못 눌러도 바로 이탈한다. 오입력 방지 장치(별도 키·길게 누르기)는 두지 않기로 했다.
 - 입력 분기는 `PossessionSystem`의 한 곳에서만 처리한다. 팀 확인은 PR 리뷰로 한다.
+
+### 적 탐지·추적 정책 (2026-10-27, #67)
+
+- 문제: `SpawnDirector`는 카메라 화면 밖(여유 2 + 띠 4)에서 적을 생성한다. 가장 먼 생성 위치는 카메라 중심에서 약 20유닛인데, `Enemy_Warrior`의 `detectionRange`가 6이라 `EnemyBrain2D`가 생성 직후 Idle로 남아 플레이어가 6 안에 들어오기 전에는 추적하지 않았다(PR #50 리뷰에서 확인).
+- **박채연 결정: 생성 즉시 추적·유지(1안).** 일반 적은 화면 밖에서 생성된 직후부터 플레이어를 추적하고, 거리와 무관하게 추적을 유지한다. 탐지 범위 안에 들어오기를 기다리지 않는다. 결정 출처: [PR #50 코멘트](https://github.com/parkcy0720/SoulShift_2D/pull/50#discussion_r4385872281).
+- 구현: `EnemyDefinition.AlwaysChase`(기본 꺼짐)를 켜면 `EnemyBrain2D`가 탐지 범위 검사를 건너뛰고 대상이 있는 동안 계속 추적한다. 옵션이 꺼진 적은 기존 탐지 범위 동작 그대로다. `Enemy_Warrior`만 켰고 `detectionRange`는 원래 값 6을 유지한다.
+- 유지되는 동작: 공격은 기존 `AttackRange`와 공격 주기를 따르고, 일시정지·사망 시 정지한다. 대상이 없으면 여전히 Idle이다.
+- D(박서현) 확인 필요: `AlwaysChase`가 켜진 적에게는 #50의 "최소 생성 거리 > 탐지 범위" 경고가 의미 없다. 경고 조건 정리는 D가 `Scripts/Core/`에서 처리한다. B는 `Scripts/Core/`를 수정하지 않았다.
 
 ### 스킬 획득 구현의 미정 정책 분리 (2026-10-10)
 
@@ -126,17 +136,40 @@
 
 ### 골렘 원형 범위 공격의 미정 값 분리 (2026-10-27, #47)
 
-- `Body_Golem`은 기획서 §8의 HP 15·이속 5·공격력 15·공속 5를 그대로 사용한다. 공격 주기는 #46 환산식으로 2초다.
+- `Body_Golem`의 공격력 15·공속 5는 기획서 §8 수치를 그대로 쓴다. 공격 주기는 #46 환산식으로 2초다.
+- HP·이속: 기획 §8 원본 수치는 HP 15·이속 5이고, 에셋에는 임시 환산 수치(HP×10, 이속×0.3)인 **HP 150·이속 1.5**를 넣었다(#75). 환산 비율은 제안값이며 팀 합의를 기다린다(TBD-13).
 - 원형 공격 사거리는 기획서에 수치가 없다. `Body_Golem.attackRange`를 반지름 2유닛으로 둔 것은 **제안값(팀 합의 대기)** 이며 Inspector에서 바꾼다. 판정은 기사와 같이 적 Collider가 원과 겹치면 사거리 안으로 본다.
-- 기사 에셋(`Body_Warrior`)은 HP 100·이속 3으로 기획서 수치(10·10)와 다른 기준을 쓴다. 골렘은 기획서 수치를 그대로 넣었으므로 현재 두 육체의 HP·이속 단위가 맞지 않는다(골렘이 기사보다 빠르고 HP가 낮다). 단위 환산(TBD-13)이 정해지면 두 에셋을 같은 기준으로 다시 맞춘다.
-- 생성 위치가 적 탐지 범위(6)보다 멀어 생성된 적이 플레이어를 추적하지 않는 문제가 보고됐다. 탐지 범위 확대·생성 직후 추적 등 탐지 정책은 팀 합의 후 정한다.
+- 생성 위치가 적 탐지 범위(6)보다 멀어 생성된 적이 플레이어를 추적하지 않는 문제가 보고됐다. 2026-10-27 PR #50 리뷰에서 **1안: 생성 즉시 플레이어 추적**으로 정했다(A 박채연). 화면 밖에 생성된 일반 적은 플레이어가 탐지 범위 안으로 들어오기를 기다리지 않고 바로 접근하며, 멀어져도 추적을 유지한다. 공격은 기존 `AttackRange`·공격 주기를 쓰고, 일시정지·사망 시 멈추는 동작은 그대로다.
+  - 구현 분담: B가 `EnemyBrain2D`에 탐지 거리 검사를 건너뛰는 추적 시작 API를 추가하고, D의 `SpawnDirector`가 생성 직후 이 API를 호출한다(Inspector 토글로 끌 수 있게). 대상 Transform만 지정하는 `SetTarget`은 탐지 거리 검사에서 다시 Idle이 되므로 부족하다.
+  - 그 전까지 B의 #67(`Enemy_Warrior` 탐지 범위 6 → 25 임시 조정)으로 생성 직후 추적은 되지만, 25보다 멀어지면 추적이 멈춘다. `SpawnDirector`는 최소 생성 거리가 탐지 범위보다 멀면 Prefab별로 한 번 경고한다.
+  - 검증 기준: 플레이어를 맵 중앙에 세워 둔 채 화면 밖에 생성된 적이 스스로 화면 안으로 들어와 접근하는지, 일시정지 시 멈추고 재개 시 다시 추적하는지 확인한다.
 
 ### 암살자 찌르기 공격의 미정 값 분리 (2026-10-27, #48)
 
-- `Body_Assassin`은 기획서 §8의 HP 7·이속 13·공격력 15·공속 5를 그대로 사용한다. 공격 주기는 #46 환산식으로 2초다. 기사 에셋과의 HP·이속 단위 차이는 위 미정 사항 표의 "육체 HP·이속의 실제 단위(TBD-13)" 항목을 따른다.
+- `Body_Assassin`의 공격력 15·공속 5는 기획서 §8 수치를 그대로 쓴다. 공격 주기는 #46 환산식으로 2초다.
+- HP·이속: 기획 §8 원본 수치는 HP 7·이속 13이고, 에셋에는 임시 환산 수치(HP×10, 이속×0.3)인 **HP 70·이속 3.9**를 넣었다(#75). 환산 비율은 제안값이며 팀 합의를 기다린다(TBD-13).
 - 사거리 안에서 가장 가까운 살아 있는 적 1명만 찌르고 그 대상을 바라본다. 거리가 정확히 같으면 Physics2D 결과 순서와 무관하게 x, 그다음 y가 작은 적을 고른다. 이 기준은 `PlayerAutoAttackController.IsPreferredTarget` 한 곳에만 있고, 기사·골렘의 방향 선택도 같은 기준을 쓴다. 이전에는 거리가 같을 때 결과 순서에 따라 정해졌다.
 - "좁은 범위"의 사거리 1유닛과 각도 30°는 **제안값(팀 합의 대기)** 이며 Inspector에서 바꾼다.
 - 기획서 §8은 공격 중 대상 방향을 바라보게 하고, 찌르기는 그 대상 1명만 맞힌다. 그래서 현재 각도는 판정에 쓰이지 않는다. 각도를 이동 방향(`PlayerMovement.FacingDirection`) 기준으로 적용할지는 팀 합의 후 정한다.
+
+### 마법사 투사체 구현의 미정 정책 분리 (2026-10-27, #49)
+
+- 기획서 §8의 마법사 수치(공격력 7, 공속 13)는 `Body_Mage` 에셋에 그대로 넣었다. 공격 주기는 #46 환산 제안값으로 10 ÷ 13 ≈ 0.77초다.
+- 기획서에 없는 값은 **제안값(팀 합의 대기)** 이다. 사거리 5는 `Body_Mage.attackRange`, 투사체 속도 8유닛/초·최대 수명 1초·명중 반지름 0.15는 플레이어의 `PlayerProjectileLauncher` Inspector 값이다.
+- HP·이속: 기획 §8 원본 수치는 HP 10·이속 7이고, 에셋에는 임시 환산 수치(HP×10, 이속×0.3)인 **HP 100·이속 2.1**을 넣었다. 기사 에셋(기획 10·10 → 100·3)과 같은 비율이며, #75에서 골렘·암살자도 이 비율로 맞췄다. 환산 비율은 제안값이며 팀 합의를 기다린다(TBD-13).
+- 무작위 대상 선택은 `PlayerAutoAttackController.SetProjectileTargetPicker` 한 곳에서 바꿀 수 있다. 기본은 사거리 안 살아 있는 후보 중 균등 무작위다.
+- 투사체는 발사 시점 대상 방향으로 직진하며 추적하지 않는다. 진행 경로에서 처음 닿은 살아 있는 적에게 한 번 피해를 주고 사라진다(선택한 대상이 아니어도 먼저 닿은 적이 맞는다). 일반 장애물은 무시한다.
+- 투사체는 프레임마다 유효 이동 거리 = min(속도×deltaTime, 남은 수명×속도, 이동 방향의 이동 가능 범위 끝까지 남은 거리)만 명중 검사한다. 그 구간 안의 대상은 그대로 한 번 맞고, 구간 끝에서 수명이 다했거나 경계에 닿으면 회수한다. 수명·경계 너머의 대상은 맞히지 않는다.
+- `BodyBasicAttackKind.RandomProjectile`은 에셋 정수값 충돌을 피하려고 4로 고정했다. `CircleArea`(2, 골렘 #47)와 `Stab`(3, 암살자 #48)은 develop에 병합됐고 값은 그대로 유지한다.
+- 재현: 프로젝트를 Edit mode로 열고 `unity command script run Docs/Checks/PlayerMageProjectileChecks.cs`를 실행한다. 정상 결과는 `Player mage projectile: 21 checks PASS`다. 저장된 Scene이 열려 있고 GameFlow.Instance가 없는 Edit mode여야 한다. 테스트 Scene에서는 M 키로 마법사 육체로 전환한다.
+
+### 적 구간별 난이도 배율 API (2026-10-27, #59)
+
+- **배율 값은 미정(TBD-09)이며 API만 제공한다.** 구간별 체력·공격력 배율 값은 확정하지 않았다.
+- `EnemyLifecycle2D.ApplyDifficulty(float healthMultiplier, float damageMultiplier)`로 개체별 배율을 적용한다. 공유 원본인 `EnemyDefinition` 값은 바꾸지 않고 런타임 값에만 곱한다. 배율은 누적되지 않고 원본 기준으로 덮어쓰며 기본값은 1이다.
+- 체력 배율은 `EnemyHealth`의 최대·현재 체력에 적용한다(생성 직후 호출 가정, 그 외에는 현재 체력 비율 유지). 공격력 배율은 `EnemyMeleeDamageAdapter`가 `definition.AttackDamage × DamageMultiplier`로 적용한다.
+- 0 이하·NaN·무한대 값이 하나라도 있거나 사망한 적이면 아무것도 바꾸지 않고 `false`를 반환한다. `Configure`로 정의를 다시 적용하면 배율은 1로 돌아간다.
+- 호출 연결은 D(박서현) 담당이다. `SpawnSettings`의 구간 항목에 배율(기본 1)을 추가하고 `SpawnDirector`가 `Instantiate` 직후 호출하면 된다. B는 `Scripts/Core/`를 수정하지 않았다.
 
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
@@ -165,14 +198,24 @@
 | 2026-10-10 | #6 / feat/6-skill-data-inventory (동일 코드의 임시 복사본) | 스킬 기본 구조 Unity EditMode 10개 테스트 사례 재검증 | `PASS` | Rosetta 2 설치 후 Unity 6000.0.82f1에서 실행. 10개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-editmode.xml`. 열린 원본 에디터 보존을 위해 Assets/Packages/ProjectSettings 복사본 사용. 이전 EditMode BLOCKED 해소, 플레이 모드 통합은 여전히 NOT_RUN. |
 | 2026-10-26 | #9 / feat/9-enemy-corpse-base | 적 1종 탐지·추적·공격 요청·피해·사망 1회·Trigger 시체와 10초 유효 시간 | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 전체 EditMode 47개와 적 시체 PlayMode 3개 통과, 실제 `PossessionSystem` 탐색·소비 연동 8개 점검 통과. 실패·스킵 0개, 컴파일 성공, Console 오류·경고 0. 실제 E 키 수동 입력과 플레이어 피해 적용은 후속 통합 범위다. |
 | 2026-10-26 | #38 / feat/38-enemy-melee-damage | 기사 적 공격 요청을 실제 플레이어 육체 HP 피해로 연결 | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 전체 EditMode 48개와 적 시체 PlayMode 3개 통과. 실제 `PlayerStateController` 대상 정상 피해·동일 주기 중복 방지·범위 밖·영혼·일시정지·재구독 6개 통합 점검 통과. 실패·스킵 0개, 컴파일 성공, 최종 Console 오류·경고 0. 애니메이션·이펙트·사운드·넉백은 제외 범위다. |
+| 2026-10-27 | #67 / fix/67-enemy-detection | 생성 즉시 추적·유지 정책(`EnemyDefinition.AlwaysChase`, `Enemy_Warrior`만 켬) | `PASS` | Unity 6000.0.82f1 batch mode 전체 EditMode 73개 통과(신규 5개: 거리 100·극단 거리 추적 유지, 옵션 꺼짐 시 기존 탐지 범위 동작, 일시정지·재개, 사망 정지, `AttackRange`·공격 주기 유지), 실패·스킵 0개, 컴파일 오류 0. 적 근접 피해 6개·빙의 연동 8개·기사 자동 공격 12개 점검 통과. 박채연 결정(PR #50)이며 임시 탐지 범위 25 조정은 되돌려 6으로 복원했다. 정지한 플레이어 대상 실제 접근·일시정지·재개 확인은 `SpawnDirector`(PR #50) 병합 후 가능해 `NOT_RUN`. |
 | 2026-10-26 | #40 / feat/40-knight-auto-attack | 기사 육체의 자동 대상 선택과 부채꼴 근접 기본 공격 | `PASS` | Unity 6000.0.82f1 전체 EditMode 48개와 적 시체 PlayMode 3개 통과. 기사 데이터·전용 Scene, 최근접 방향, 부채꼴 다중 피해, 범위·각도 제외, 쿨타임, 영혼·일시정지·게임 오버·시체 제외 11개 점검 통과. 기존 빙의 8개와 적 근접 피해 6개 회귀 점검도 통과. 실패·스킵 0개, 컴파일 성공, 최종 Console 오류·경고 0. 영혼과 나머지 육체 3종의 공격은 후속 범위다. |
 | 2026-10-26 | #46 / feat/46-attack-speed | 육체 공속 수치의 공격 주기 환산과 기사 기존 동작 유지 | `PASS` | Unity 6000.0.82f1 전체 EditMode 68개 통과. 기사 자동 공격 점검 12개(공속 10→1초·5→2초·13→10/13초·기준값 변경 환산 1개 추가) 통과, 기사 데이터의 공속 10·공격 주기 1초 유지 확인. 실패·스킵 0개, 컴파일 성공. 환산식(주기 = 10 ÷ 공속)은 팀 합의 대기 제안값이다. |
 | 2026-10-27 | #47 / feat/47-golem-area | 골렘 육체의 원형 범위 자동 기본 공격과 기사 회귀 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 68개 통과(실패·스킵 0). `Docs/Checks/PlayerGolemAutoAttackChecks.cs` 15개 점검 통과: 골렘 데이터(HP 15·이속 5·공격력 15·공속 5→2초)와 `PlayerCombatTest` G 키 연결, 사방 4명 동시 피해·이벤트 1회, 최근접 방향, 사거리 밖 제외, 2초 쿨타임과 동일 주기 중복 방지, 대상 없음 시 쿨타임 미시작, 시체 제외, 영혼·일시정지·게임 오버 미공격. 기존 `PlayerKnightAutoAttackChecks.cs` 12개 그대로 통과. 사거리 2유닛은 제안값이다. Play mode 수동 확인(G 키 전환 후 실제 적 처치)은 `NOT_RUN`. |
 | 2026-10-27 | #48 / feat/48-assassin-stab (#47 위에 작업) | 암살자 육체의 최근접 1명 찌르기 자동 기본 공격과 기사·골렘 회귀 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 68개 통과(실패·스킵 0). `Docs/Checks/PlayerAssassinAutoAttackChecks.cs` 16개 점검 통과: 암살자 데이터(HP 7·이속 13·공격력 15·공속 5→2초)와 `PlayerCombatTest` H 키 연결, 최근접 1명만 피해·이벤트 1회, 대상 방향, 같은 방향·뒤쪽·사거리 밖 적 미피해, 2초 쿨타임과 동일 주기 중복 방지, 같은 거리에서 생성 순서와 무관한 선택, 대상 없음 시 쿨타임 미시작, 더 가까운 시체 건너뛰기, 영혼·일시정지·게임 오버 미공격. 기사 12개·골렘 15개 점검 그대로 통과. 사거리 1유닛·각도 30°는 제안값이다. Play mode 수동 확인(H 키 전환 후 실제 적 처치)은 `NOT_RUN`. |
+| 2026-10-27 | #49 / feat/49-mage-projectile (develop 61b76bc 병합 후, #60 골렘·#63 암살자 포함) | 마법사 육체의 무작위 대상 투사체 기본 공격 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 68개 통과(실패·스킵 0). `Docs/Checks/PlayerMageProjectileChecks.cs` 21개 통과(리뷰 [P2] 반영으로 수명이 0.01초일 때 0.6유닛 앞 대상 제외, 경계 x=1에서 x=0.8 발사 시 x=1.4 대상 제외, 유효 구간 안 대상은 한 번만 피해를 받는 점검 3개 추가): 마법사 데이터(공격력 7·공속 13·주기 10/13초)와 `PlayerCombatTest` 연결, 사거리 안 발사·명중 시 피해 7을 한 번만 적용, 쿨타임, 무작위 선택 고정 함수와 후보가 사거리 안 대상뿐임, 사거리 밖은 발사·쿨타임 시작 없음, 맵 경계·최대 수명 제거, 일반 장애물 무시, 일시정지 중 이동·명중 정지 후 재개, `RunResetRequested`로 투사체 정리, 12회 발사 후 생성 오브젝트 1개(풀링), 영혼·게임 오버·시체 제외. 회귀: 기사 자동 공격 12개, 골렘 15개, 암살자 16개, 빙의 탐색 8개, 적 빙의 8개, 적 근접 피해 6개 통과. `BodyBasicAttackKind`는 None 0·MeleeCone 1·CircleArea 2·Stab 3·RandomProjectile 4로 양쪽 변경을 모두 유지했다. 투사체 속도·수명·사거리·HP·이속은 제안값(팀 합의 대기). |
+| 2026-10-27 | #49 / feat/49-mage-projectile | #49 점검 중 실행하지 못한 항목 | `NOT_RUN` | 적 시체 PlayMode 3개, `CollapseReviewChecks`(batch mode에는 프레임 루프가 없어 `deltaTime`이 0이라 "Need nonzero deltaTime" 점검이 성립하지 않음), Play 모드 육안 확인(M 키 마법사 전환 후 발사·피격·경계 제거). 새 점검 3개를 수정 전 코드에 돌려 실패하는지는 확인하지 않았다. 임포트 로그에 `com.unity.2d.pixel-perfect` 5.0.3 Editor 변환기의 CS0234 8건이 있었으나 프로젝트 코드 오류는 없고 이 PR이 패키지를 바꾸지 않았다. |
+| 2026-10-27 | #75 / feat/75-body-stat-scale | 육체 HP·이속 임시 단위 통일(HP×10, 이속×0.3, 제안값·팀 합의 대기) | `PASS` | `Body_Golem` HP 15→150·이속 5→1.5, `Body_Assassin` HP 7→70·이속 13→3.9. 기사·마법사와 공격력·공속·사거리는 그대로다. Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 85개 통과(실패·스킵 0). 기사 12개, 골렘 15개(에셋 기대값 150·1.5로 수정), 암살자 16개(70·3.9로 수정), 마법사 21개, 적 근접 피해 7개 점검 통과. Play 모드 체감 확인(이속·생존 시간)은 `NOT_RUN`. |
+| 2026-10-27 | #59 / feat/59-enemy-difficulty | 적 구간별 난이도 배율 API (체력·공격력 배율, 잘못된 값 거부, 사망 후 무시, 배율 1 회귀) | `PASS` | 최신 `develop` 기준 Unity 6000.0.82f1 batch mode 전체 EditMode 80개 통과(신규 난이도 사례 12개 포함), 실패·스킵 0개, 프로젝트 스크립트 컴파일 오류 0. 실제 `PlayerStateController` 대상 적 근접 피해 통합 점검 7개(공격력 배율 1.5 → 피해 15, 원본 공격력 유지 1개 추가) 통과. 배율 값은 미정(TBD-09)이며 API만 제공한다. `SpawnDirector` 호출 연결·PlayMode는 D 후속 범위라 `NOT_RUN`이다. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 (동일 코드의 임시 복사본) | Unity 6000.0.82f1 Skills EditMode 기존 10개 + 신규 11개 | `PASS` | 총 21개 통과, 실패·스킵 0개. 신규 획득, 1~4레벨 재획득, 가득 찬 상태의 레벨업/교체 필요 결과, 5레벨 정책 보류, 입력 거부, 변경 알림, 개별 런 상태와 초기화 확인. 보고서: `/private/tmp/soulshift-skills-acquisition-editmode.xml`. 최초 라이선스 연결 지연 해소 후 실행. |
 | 2026-10-10 | 스킬 획득·레벨업 로컬 변경 | 실제 빙의·선택 UI·공통 정지·재시작 Play 모드 통합 | `NOT_RUN` | C 획득 API만 구현. A 빙의 이벤트 및 D UI/정지 연결 후 팀 검증 필요. 교체·취소·상실·효과 적용은 이번 범위 밖. |
 | 2026-10-10 | #11 / feat/11-skill-acquisition-levelup / develop 0d04d73 + 기능 변경 | 최신 develop 통합 Skills EditMode 21개 | `PASS` | Unity 6000.0.82f1 임시 복사본에서 21개 통과, 실패·스킵 0개. 보고서: `/private/tmp/soulshift-skills-acquisition-develop-editmode.xml`. 실제 A/D Play 모드 통합은 NOT_RUN. |
 | 2026-10-10 | #16 / feat/16-forest-map | TC-21 맵 경계 이동과 카메라 (숲 맵 확인용 Scene) | `PASS` | 작성자가 Play 모드에서 육안 확인: 경계 이동 차단, 카메라 추적·맵 끝 정지, 소품 충돌, 정렬, 픽셀 표시. 항목별 수치 기록은 없음. 시야 마스크 중심 추적(FR-D04)은 마스크 미구현으로 `NOT_RUN`. 플레이어 충돌은 A의 PlayerMovement 연결 상태에서만 확인. |
+| 2026-10-27 | #58 / feat/58-run-reset (60fa91a) | TC-03·04·05·06·07·10·11·16 플레이어 담당 QA (`PlayerTest` Play 모드, 테스트 육체 `test_knight`) | `PASS` | 피격 시 HP 30→25·붕괴 100 유지(03), HP 0 즉시 GameOver·영혼 전환·소멸 알림 없음(04), 붕괴 0에서 영혼 전환(05), 시체 없이 E로 자발 이탈·소멸 알림 1회·영혼 60초(06), 영혼 피해 미적용(07), 시체 E로 육체·HP 최대·이동속도 적용(10), 육체에서 다른 시체 E로 직접 전환·소멸 알림 없음(11), 영혼 시간 만료 GameOver(16). 적 피격은 `TakeDamage` 호출로 대체, 붕괴·영혼 시간은 내부 값을 줄여 확인(실제 2분·60초 대기 아님). 기본 공격 적용과 스킬 유지는 B·C 범위라 확인하지 않음. 콘솔 오류 0. |
+| 2026-10-27 | #58 / feat/58-run-reset (60fa91a) | TC-20 플레이어 부분: 게임 오버 후 재시작·일시정지 후 계속·비활성 중 재시작 | `PASS` | 재시작 시 영혼 상태·영혼 60초·붕괴 0·시작 위치·속도 0·게임 오버 표시 해제, 다시 빙의 가능. 계속하기는 상태 유지. 플레이어·컴포넌트를 끈 채 재시작해도 초기화, 같은 런에서 껐다 켜기는 초기화하지 않음. 적·시체·아이템 등 월드 초기화는 각 담당 범위. |
+| 2026-10-27 | #73 / feat/73-soul-collision (bc987ba) | TC-08 영혼 장애물·적 통과, 맵 경계 차단 | `PASS` | 임시 벽(Obstacle·Enemy·MapBoundary 레이어)과 실제 `Enemy_Warrior` 프리팹으로 Play 모드 확인. 영혼: 장애물·적 통과, 경계 앞에서 정지. 육체: 장애물·적·경계 모두 앞에서 정지. 재시작 후 영혼 충돌 재적용, 콘솔 오류 0. `Enemy` 레이어(10번) 신설 팀 합의. |
+| 2026-10-27 | #58 / develop | TC-02 WASD 8방향 이동·방향 애니메이션 | `PASS` | 박채연이 `PlayerTest`에서 키보드로 직접 확인(자연스러움). |
+| 2026-10-27 | #71 / feat/71-possession-effect (d042f7e) | 빙의 연출(8방향 일어서기 + 이펙트)과 연출 중 무적 | `PASS` | Play 모드 확인: 빙의 직후 연출·무적·피해 없음, 종료 후 기본 애니메이션 복귀·피해 적용, 육체→육체 직접 전환에서 재생, 일시정지 중 연출·무적 정지, 연출 중 이탈 시 끊김·무적 미잔존, 콘솔 오류 0. 화면 자연스러움은 박채연이 직접 확인. 기사만 연출(나머지 육체는 아트 대기). |
 
 ### PR #12 EditMode 검증 요약 (2026-10-10)
 
@@ -265,3 +308,58 @@
 - Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
 - 재현: 프로젝트를 Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
 - 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.
+
+### 빙의 후 스킬 선택 세션 (#64, 2026-10-27)
+
+- 현재 기준: PR #69 `9205e38`의 선택 세션 27개, 전체 Skills 85개다. 아래 21/79개는 최초 구현 당시의 컴파일·실행 시도 이력이며, 교체 요청 소유권 회귀 6개를 추가한 현재 결과는 다음 블록을 따른다.
+
+- `SkillSelectionSession`은 원본 후보 전체를 제안하고 선택·획득·레벨업·만석 교체·취소를 연결한다. 후보 개수·추첨·부족분 대체·5레벨 제외는 결정하지 않는다.
+- 조회 오류는 `LookupFailed`와 `LookupResult`, 명시적 빈 후보는 `EmptyCandidatesPolicyRequired`, 5레벨 재획득은 `MaxLevelPolicyRequired`로 보류한다. 자동 완료·포기·보상·일반 선택 취소는 구현하지 않는다. D와 안내·복구·정지 처리를 협의해야 한다.
+- C 소유 `PlayerSkillSelectionBinding`이 A의 Possessed를 구독한다. D가 UI/공통 정지와 RunResetRequested → Session.TryResetForNewRun을 연결한다. 빈 인벤토리에서도 세션 초기화를 호출해야 한다.
+- 세션 ID로 이전 화면·중복 확정을 거부한다. 외부 인벤토리 변경·육체 상태 변경·사망은 진행 중 화면을 무효화한다. 교체 취소는 기존 슬롯·빙의를 유지한다.
+- 공용 Scene·Prefab, A/D 코드 변경 없음. 실제 패시브 효과·UI·정지·재시작 배선·PlayMode·빌드는 별도 검증 대상이다.
+- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1의 실제 Unity/NUnit 참조로 Skills 런타임·기존 58개+신규 선택 세션 21개(총 79개) 테스트 코드·현재 A API와 C 연결 코드를 컴파일했다. Inspector 주입 필드의 CS0649 경고만 발생했다. Unity Test Runner 실행 PASS를 의미하지 않는다.
+- 신규 21개 사례: 신규 획득·중복 클릭·만석 중 레벨업·선택 슬롯 교체·취소 보존·잘못된 슬롯/후보·새 빙의의 이전 입력·5레벨 보류·빈 후보·조회 오류·정의 변경·외부 상실·빈/만석 초기화·다른 교체 대기 보존·재진입 거부·Dispose·소유 상태 무효화.
+- Unity EditMode 실행: `BLOCKED`. 원본 Assets/Packages/ProjectSettings의 임시 복사본에서 검사했다. 기본 권한은 UPM 소켓 생성 EPERM, 권한 적용 재시도는 Licensing Client 초기화 대기·연결 소실로 90초 타임아웃. 결과 XML 없음. 신규/기존 사례 실행 PASS 미확인. 기존 #32의 리뷰어 58/58 PASS 기록과 이번 결과는 별개다.
+- 공백·Assets GUID 중복·신규 C# meta 동반 검사: `PASS`(정적 검사). 실제 빙의 이벤트 구독의 PlayMode 검증·UI·정지·재시작 통합·빌드: `NOT_RUN`.
+- 직접 재현(현재 기준): Test Runner → EditMode → `SoulShift.Skills.EditorTests`(총 85개). 신규 세션만 실행하려면 `SkillSelectionSessionTests`(27개)를 선택한다. A/C 이벤트 연결의 실제 플레이 검증은 SkillsIntegration/README의 절차를 따른다.
+
+
+### PR #69 리뷰 반영: 교체 요청 소유권 (2026-10-27)
+
+- 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#discussion_r4385944758
+- 스킬 참조 대신 성공한 요청마다 증가하는 `ReplacementRequestVersion`으로 세션 소유권을 확인한다. 외부가 같은 스킬을 취소·재요청해도 이전 세션의 확정·취소를 거부하고 외부 대기를 보존한다. Dispose·무효화·새 제안도 외부 대기를 취소하지 않는다. 새 런에서도 번호는 재사용하지 않는다.
+- 회귀 테스트 6개 추가: 동일 참조 외부 재요청 후 확정·취소·Dispose·무효화·새 제안에서 슬롯/대기 보존과 외부 요청 정상 확정, 새 런 후 번호 증가. 세션 27개, 전체 Skills 85개.
+- 별도 C# 컴파일 `PASS`: Unity 6000.0.82f1 실제 Unity/NUnit 참조로 Skills 런타임·전체 85개 테스트 코드·A/C 연결 코드. Inspector 주입 필드 CS0649 경고만 발생. diff 공백 검사 `PASS`.
+- Unity EditMode `BLOCKED`: 수정 코드의 임시 프로젝트에서 CLI로 실행했으나 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 타임아웃. 결과 XML 없음, 테스트 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/editor.log`.
+- PlayMode·실제 UI/정지/재시작 통합·빌드 `NOT_RUN`. Inspector와 A/D 인터페이스 변경 없음.
+
+
+### PR #69 B 리뷰 반영·테스트 재시도 (2026-10-27)
+
+- 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#issuecomment-6436125899
+- `SkillsIntegration/README.md`에 `EnterBody` → `FormChanged` → `Possessed` 순서 전제와 A 변경 시 재검증 필요성을 명시했다. QA 첫 블록과 직접 재현 절차는 현재 선택 세션 27개·전체 Skills 85개를 기준으로 안내하고, 최초 21/79개 기록은 이력으로 보존했다.
+- 실제 카탈로그: 샘플은 `test_knight` 전용이다. 미등록 육체의 `BodyNotConfigured` → `LookupFailed`를 명시했다. #66 메인 Scene 통합 전 B의 실제 `BodyDefinition.Id` 전달과 합의한 스킬 후보 설정이 필요하다. ID·후보·수치는 임의로 확정하지 않았다.
+- Unity EditMode 재시도 `BLOCKED`: 최신 Unity CLI 1.0.0-beta.14와 Unity 6000.0.82f1을 사용했다. PR `9205e38`의 Skills C# 원문 9개와 바이트 일치하는 임시 프로젝트에서 `SoulShift.Skills.Tests` 전체 85개(선택 27개)를 요청했으나, 라이선스 초기화 60초 대기 오류 후 90초 `TEST_TIMED_OUT`으로 종료됐다. 결과 XML 없음, 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/review-retry-editor.log`. 당시에는 팀원 실행 결과가 필요했으며, 이후 B의 실행 보고는 아래 최신 기록을 따른다.
+- 공백 검사 `PASS`. 이번 변경은 README·QA 문서만이며 런타임 코드·Inspector·공용 Scene/Prefab 변경 없음. PlayMode·UI/정지/재시작 통합·빌드 `NOT_RUN`. D 리뷰어 추가는 별도 요청이 필요하며 이번에는 리뷰 요청·댓글을 보내지 않았다.
+
+
+### PR #69 B 실행 보고·실제 육체 ID 전달 (2026-10-27)
+
+- 출처: https://github.com/parkcy0720/SoulShift_2D/pull/69#issuecomment-6436423921
+- B(최호석/hosuck1012)가 PR head `d3eb970b9550847227f8fffd6e5955c65e3f84d1`을 detached로 받아 Unity 6000.0.82f1 batch mode(EditMode)에서 `SoulShift.Skills.EditorTests`를 실행했다고 보고했다. 전체 85개 통과, 실패·스킵·inconclusive 0, 선택 세션 27개 실행, 종료 코드 0, 컴파일 오류 0이다.
+- 위 PASS는 B의 실행 보고다. 작성자 환경의 라이선스 BLOCKED 이력은 보존하며, 이번 문서 보완에서 독립 재실행·결과 XML 확인은 하지 않았다. 최신 보완은 문서만 변경한다.
+- B가 실제 육체 ID를 전달했다: 기사 `knight`, 골렘 `golem`, 암살자 `assassin`, 마법사 `mage`. ID 전달은 완료됐고, 후보 구성 합의와 실제 카탈로그 설정은 #66 메인 Scene 통합 전 후속이다. 샘플 `test_knight`를 실제 카탈로그로 대체하지 않았으며 후보·수치를 임의로 정하지 않았다.
+- D(박서현)는 `Session.Changed` 구독, `PauseReason.Selection`, `RunResetRequested` → `TryResetForNewRun()` 연결 계약을 확인해야 한다.
+- PlayMode·실제 빙의/UI/정지/재시작 통합·빌드 및 병합 후 실행 검증은 `NOT_RUN`이다.
+
+### 드롭 데이터·생성 기반 (2026-10-27, 로컬 변경)
+
+- C의 `DropDefinition`에 코인/물약 종류·1개당 지급/회복 요청량·Sprite를 분리하고, `DropSettings`에 코인 확률 p와 코인/물약 정의를 둔다. 물약 확률은 1-p다. 수량 0·확률 -1 기본값은 미설정이며 생성이 거부된다. 실제 수치·확률은 팀 합의 전까지 에셋으로 확정하지 않는다.
+- `DropSystem.TrySpawn`/`TrySpawnFromSettings`는 명시적 위치에 드롭 하나를 생성한다. 후자는 외부 sample [0,1)을 사용하며 코인 또는 물약 중 하나를 선택한다. 보스 보상·최대 HP 물약 소비·회복 상한·자석 수치는 결정하지 않았다.
+- 외부 참조 없이 Skills 내부에서 동작하며 #69/#70 미병합 상태에서 개발했다. 생성된 종류·수량은 스냅샷이고, 시간 만료/자동 소비는 없다. `ResetForNewRun`은 비활성 중에도 자신의 생성물을 정리한다.
+- B(최호석)의 사망 위치·종류 전달과 중복 방지, D(박서현)의 Scene/재시작 배선, A(박채연)의 물약 회복 인터페이스, C의 #70 코인 지급 연결은 후속이다. 자석 획득·풀링·화면 밖 Sleep도 이번 범위 밖이므로 TC-12/13 전체 완료로 표시하지 않는다.
+- 전용 Prefab/실제 콘텐츠 에셋·공용 Scene은 만들거나 수정하지 않았다. 설정 및 직접 확인 순서는 `Scripts/Skills/README.md`의 드롭 절차를 따른다.
+- 검증: Unity 6000.0.82f1 실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임과 전체 74개 테스트 사례 코드(신규 드롭 16개 포함) 별도 C# 컴파일 `PASS`. Inspector 직렬화 필드 CS0649 경고만 발생했다. 신규 파일 포함 공백·충돌 마커·Assets GUID 중복 검사 `PASS`.
+- 실행: Unity CLI 1.0.0-beta.14 최신 확인 후 Skills만 복사한 임시 프로젝트에서 EditMode를 시도했다. 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 `TEST_TIMED_OUT`, 결과 XML 없음(`BLOCKED`). 컴파일/테스트 실행 통과와 구분한다. 로그: `/private/tmp/soulshift-drop-spawn-check/editor.log`. 원본 프로젝트·열린 에디터 제어 없음. PlayMode·실제 이미지/장기 잔존·적 사망/재시작 통합·빌드 `NOT_RUN`.
+- PR 준비 시 최신 develop `cc006f3`(#69 병합 포함) 기준으로 별도 임시 저장소에 적용했다. 드롭 코드/meta 10개 파일이 최초 컴파일·Unity 실행 시도 복사본과 바이트 일치함을 확인했고, 기존 develop 문서를 보존한 채 드롭 섹션만 추가했다. 해당 통합 기준 Skills 런타임·전체 101개 테스트 사례 코드(기존 85+신규 16) 별도 C# 컴파일 `PASS`. 이번 PR 준비 중 Unity 재실행은 하지 않았으며 기존 라이선스 `BLOCKED`와 PlayMode/빌드 `NOT_RUN`을 유지한다.

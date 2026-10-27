@@ -75,6 +75,13 @@ namespace SoulShift.Player
             body.linearVelocity = moveInput * moveSpeed;
         }
 
+        /// <summary>재시작 시 입력과 방향을 처음 상태로 되돌린다. 이동 속도는 PlayerStateController가 정한다.</summary>
+        public void ResetForNewRun()
+        {
+            moveInput = Vector2.zero;
+            FacingDirection = Vector2.down;
+        }
+
         public void SetMoveSpeed(float speed)
         {
             moveSpeed = Mathf.Max(0f, speed);
