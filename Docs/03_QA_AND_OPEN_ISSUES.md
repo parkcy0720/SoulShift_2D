@@ -234,3 +234,16 @@
 - Editor 임시 Preview Scene에서 실제 Animator를 수동 평가해 두 번의 반복 구간, 각 프레임의 앞/뒤 지점 총 1,280개 Sprite 표본 검사 `PASS`. 첫 프레임 중복 유지 없음.
 - 재현: 프로젝트를 Edit mode로 열고 프로젝트 폴더에서 Unity CLI로 `unity command script run Docs/Checks/CharacterLoopChecks33.cs --entry CharacterLoopChecks33.Verify`. 정상 결과는 `PASS: 80 clips ... 1280 Animator samples`다. 기존 80개 클립만 재생성하려면 같은 파일의 `CharacterLoopChecks33.Regenerate`를 실행한다.
 - 이번 검증은 Editor에서 Animator를 명시적으로 평가한 결과다. 실제 Play mode 프레임 진행·입력·일시정지·빌드의 재검증은 `NOT_RUN`이다.
+
+### 빙의 후 스킬 선택 세션 (#64, 2026-10-27)
+
+- `SkillSelectionSession`은 원본 후보 전체를 제안하고 선택·획득·레벨업·만석 교체·취소를 연결한다. 후보 개수·추첨·부족분 대체·5레벨 제외는 결정하지 않는다.
+- 조회 오류는 `LookupFailed`와 `LookupResult`, 명시적 빈 후보는 `EmptyCandidatesPolicyRequired`, 5레벨 재획득은 `MaxLevelPolicyRequired`로 보류한다. 자동 완료·포기·보상·일반 선택 취소는 구현하지 않는다. D와 안내·복구·정지 처리를 협의해야 한다.
+- C 소유 `PlayerSkillSelectionBinding`이 A의 Possessed를 구독한다. D가 UI/공통 정지와 RunResetRequested → Session.TryResetForNewRun을 연결한다. 빈 인벤토리에서도 세션 초기화를 호출해야 한다.
+- 세션 ID로 이전 화면·중복 확정을 거부한다. 외부 인벤토리 변경·육체 상태 변경·사망은 진행 중 화면을 무효화한다. 교체 취소는 기존 슬롯·빙의를 유지한다.
+- 공용 Scene·Prefab, A/D 코드 변경 없음. 실제 패시브 효과·UI·정지·재시작 배선·PlayMode·빌드는 별도 검증 대상이다.
+- 별도 C# 컴파일: `PASS`. Unity 6000.0.82f1의 실제 Unity/NUnit 참조로 Skills 런타임·기존 58개+신규 선택 세션 21개(총 79개) 테스트 코드·현재 A API와 C 연결 코드를 컴파일했다. Inspector 주입 필드의 CS0649 경고만 발생했다. Unity Test Runner 실행 PASS를 의미하지 않는다.
+- 신규 21개 사례: 신규 획득·중복 클릭·만석 중 레벨업·선택 슬롯 교체·취소 보존·잘못된 슬롯/후보·새 빙의의 이전 입력·5레벨 보류·빈 후보·조회 오류·정의 변경·외부 상실·빈/만석 초기화·다른 교체 대기 보존·재진입 거부·Dispose·소유 상태 무효화.
+- Unity EditMode 실행: `BLOCKED`. 원본 Assets/Packages/ProjectSettings의 임시 복사본에서 검사했다. 기본 권한은 UPM 소켓 생성 EPERM, 권한 적용 재시도는 Licensing Client 초기화 대기·연결 소실로 90초 타임아웃. 결과 XML 없음. 신규/기존 사례 실행 PASS 미확인. 기존 #32의 리뷰어 58/58 PASS 기록과 이번 결과는 별개다.
+- 공백·Assets GUID 중복·신규 C# meta 동반 검사: `PASS`(정적 검사). 실제 빙의 이벤트 구독의 PlayMode 검증·UI·정지·재시작 통합·빌드: `NOT_RUN`.
+- 직접 재현: Test Runner → EditMode → `SoulShift.Skills.EditorTests`(총 79개). 신규 세션만 실행하려면 `SkillSelectionSessionTests`(21개)를 선택한다. A/C 이벤트 연결의 실제 플레이 검증은 SkillsIntegration/README의 절차를 따른다.
