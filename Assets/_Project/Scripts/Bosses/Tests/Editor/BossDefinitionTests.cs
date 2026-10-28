@@ -62,6 +62,48 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(100f, warrior.MaxHealth);
         }
 
+        [TestCase("Boss_Mid1", 2f)]
+        [TestCase("Boss_Mid2", 2f)]
+        [TestCase("Boss_Final", 3f)]
+        public void Prefabs_AreWarriorVariantsScaledByDefinition(string name, float scale)
+        {
+            var boss = LoadBoss(name);
+            var prefab = boss.Prefab;
+            Assert.IsNotNull(prefab, name);
+
+            var warrior = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            Assert.AreSame(warrior, PrefabUtility.GetCorrespondingObjectFromSource(prefab), "Enemy_Warrior의 Prefab Variant여야 한다.");
+            Assert.AreEqual(scale, prefab.transform.localScale.x);
+            Assert.AreEqual(scale, prefab.transform.localScale.y);
+            Assert.IsNotNull(prefab.transform.Find("Visual"), "자식 Visual이 있어야 한다.");
+
+            var lifecycle = prefab.GetComponent<EnemyLifecycle2D>();
+            Assert.AreSame(boss.Enemy, lifecycle.Definition);
+            Assert.IsNotNull(prefab.GetComponent<EnemyCorpse>(), "EnemyCorpse는 프리팹에 남겨 둔다.");
+            Assert.IsNotNull(prefab.GetComponent<Collider2D>());
+        }
+
+        [Test]
+        public void Prefabs_ConfiguredAsBoss_DoNotActivateCorpse()
+        {
+            foreach (var name in new[] { "Boss_Mid1", "Boss_Mid2", "Boss_Final" })
+            {
+                var boss = LoadBoss(name);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(boss.Prefab);
+                try
+                {
+                    var lifecycle = instance.GetComponent<EnemyLifecycle2D>();
+                    Assert.IsTrue(lifecycle.Configure(boss.Enemy), name);
+                    Assert.IsFalse(instance.GetComponent<EnemyCorpse>().Activate(lifecycle.Definition), "보스는 시체를 활성화하면 안 된다.");
+                    Assert.AreEqual(boss.Enemy.MaxHealth, lifecycle.Health.MaxHealth);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(instance);
+                }
+            }
+        }
+
         [Test]
         public void IsValid_RejectsMissingEnemyAndPossessableCorpse()
         {

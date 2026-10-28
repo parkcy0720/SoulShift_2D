@@ -17,5 +17,5 @@ MonoBehaviour:
   isFinal: 0
   rewardCoin: 100
   rewardHp: 50
-  prefab: {fileID: 0}
+  prefab: {fileID: 3340697495528945110, guid: dfaf9013536ed2b45b26b495beac8655, type: 3}
   sizeScale: 2
