@@ -181,6 +181,23 @@
 - 사망 시 `EnemyLifecycle2D`의 회색 색칠은 `EnemyAnimator2D`가 있는 프리팹에서는 하지 않는다. 시체 빙의 가능 시간·소비·만료는 기존 `EnemyCorpse` 그대로다.
 - 재생성: `Tools > SoulShift > Enemies > Build Enemy Animations`, 이어서 `Build Enemy Prefabs` (여러 번 실행해도 결과 동일).
 
+### 보스 3종 BossDirector 임시값 (2026-10-28, #86)
+
+- 기준은 `Soul_Shift_요구사항_명세서.md` v1.1(DEC-01)이다. 01·02·03 문서의 "등장 후 5분 내 처치, 실패 시 게임 오버" 규칙은 폐기된 규칙이라 구현하지 않았고 `BossDefinition`에 제한 시간 필드를 두지 않았다. 위 문서들의 옛 규칙 정리는 별도 docs PR로 후속한다.
+- **모든 수치는 임시값(TBD)이며 팀 합의 대기다.** HP는 기획서 값에 육체와 같은 ×10 환산(TBD-13)을 쓰고 공격력은 그대로 쓴다.
+
+| 보스 | 등장 | HP(기획→에셋) | 공격력 | 이속 | 공격 범위 | 공격 주기 | 보상 | 크기 |
+|---|---|---|---|---|---|---|---|---|
+| `Boss_Mid1` | 5분 | 30→300 | 15 | 1.5 | 1.5 | 1.5초 | 코인 50·HP 30 | 2배 |
+| `Boss_Mid2` | 10분 | 50→500 | 30 | 1.8 | 2.0 | 1.2초 | 코인 100·HP 50 | 2배 |
+| `Boss_Final` | 15분 | 100→1000 | 50 | 2.0 | 2.5 | 1.0초 | 클리어 | 3배 |
+
+- 이동·공격 수치, 크기 배율, 틴트 색(연붉은/연파랑/보라), `AlwaysChase` 켬, 탐지 범위 10(미사용), 생성 거리 10·여유 반경 1.5·위치 시도 16회는 기획서에 없는 임시값이다. 보상 지급은 구현하지 않았고 `BossDirector.BossDefeated(index, coin, hp)` 이벤트만 발행한다(인스턴스당 1회). 지급은 구독하는 팀원이 처리한다.
+- 구조: `BossDefinition`(ScriptableObject, `EnemyDefinition` 참조·등장 인덱스·IsFinal·보상·프리팹·크기 배율)과 `EnemyDefinition`을 수정하지 않는 별도 에셋 3세트, `Enemy_Warrior` Prefab Variant 3종(루트 2/2/3배, `Visual` 틴트). 보스는 `EnemyDefinition.LeavesPossessableCorpse=false`로만 시체·빙의를 막고 프리팹의 `EnemyCorpse`는 남겼다. 에셋·프리팹은 `Tools > SoulShift > Bosses`로 재생성한다.
+- `RunClock.BossTimeReached(i)`와 `BossDefinition.SpawnIndex`를 1:1로 매핑해 인덱스별 1회 생성하고, 이전 보스가 살아 있어도 정시에 생성한다(FR-B05). 최종 보스 사망 시 중간 보스가 남아 있어도 `GameFlow.Clear()`를 호출한다(TC-18, 같은 런 중복 방어). 재시작(`RunResetRequested`)에서 보스·구독·기록을 정리한다.
+- 생성 위치는 `SpawnDirector.TryFindSpawnPosition`이 public이지만 카메라가 확정되기 전에 호출하면 오류가 나서 재사용하지 않고, `BossDirector`가 플레이어 기준 거리·맵 범위 클램프·겹침 검사로 정한다. `Core/`·`SpawnSettings`·`SpawnDirector`·`EnemyDefinition`은 수정하지 않았다.
+- **확인하지 못한 것:** 메인 Scene에 `BossDirector`를 배치·연결한 실제 플레이(배치는 이 작업 범위 밖), 보스 프리팹의 시각·충돌체 체감, 실전 접촉 피해(`EnemyMeleeDamageAdapter` 연결 확인), 최종 보스 패턴 3개·등장 배너·HP 바·효과음·BGM·보상 지급(후속), 보스 사망 시 일반 적 동시 처리 같은 같은 프레임 경합 사례.
+
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
 - C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
@@ -227,6 +244,7 @@
 | 2026-10-27 | #58 / develop | TC-02 WASD 8방향 이동·방향 애니메이션 | `PASS` | 박채연이 `PlayerTest`에서 키보드로 직접 확인(자연스러움). |
 | 2026-10-27 | #71 / feat/71-possession-effect (d042f7e) | 빙의 연출(8방향 일어서기 + 이펙트)과 연출 중 무적 | `PASS` | Play 모드 확인: 빙의 직후 연출·무적·피해 없음, 종료 후 기본 애니메이션 복귀·피해 적용, 육체→육체 직접 전환에서 재생, 일시정지 중 연출·무적 정지, 연출 중 이탈 시 끊김·무적 미잔존, 콘솔 오류 0. 화면 자연스러움은 박채연이 직접 확인. 기사만 연출(나머지 육체는 아트 대기). |
 | 2026-10-28 | #84 / feat/84-enemy-prefabs-animation | 적 4종 프리팹·Death/Corpse clip·적 전용 controller·`EnemyAnimator2D` | `PASS` (EditMode·PlayMode 자동 검사) | `develop` 기준선 EditMode 138개 통과 → 신규 34개 포함 172개 통과, 실패 0, 종료 코드 0. PlayMode 16개(기존 3 + 신규 13) 통과, 실패 0. 신규 검사: 4종 구성 요소·Variant·정의·Body id 연결, id 중복 없음, controller 상태 32개×4, Death 6프레임(10FPS, 반복 없음)·Corpse 1프레임·스프라이트 누락 없음, 방향 매핑, 추적 중 Walk·사거리 안 Idle, 사망→Death→Corpse 전환, 시체 빙의 가능·소비, 일시정지(timeScale 0) 중 사망 애니메이션 정지. 생성 메뉴 2회 실행 시 clip·controller·프리팹·정의 파일 해시 동일. `NOT_RUN`: 눈으로 보는 Play 확인(외형·크기·충돌체 체감), `SpawnDirector` 실제 스폰 경로(`SpawnSettings` 미수정), 실제 `PlayerStateController`로의 시체 빙의 E 입력 흐름, 마법사 투사체(범위 아님). |
+| 2026-10-28 | #86 / feat/86-boss-director (#85 브랜치 `bc63f96` merge 위) | 보스 3종 생성·사망·클리어 연결과 보스 프리팹 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 182개(기준선 develop 138 + #85·신규 포함)와 PlayMode 25개 통과, 실패·스킵 0. 신규 PlayMode 9개: 5·10·15분 각 1회 생성, 이전 보스 생존 중 다음 보스 생성, 일반 적 생성 지속, Pause 중 정지·재개, 재시작 후 잔존 보스 0과 이벤트 중복 없음, 빙의 불가·시체 없음, 보상 이벤트 1회, 최종 보스 처치 시 CLEAR(중간 보스 생존), Clear 중복 방어. 일부러 버그를 넣어 테스트 7개가 실패함을 확인했다. 메인 Scene 배치 플레이·체감 확인은 `NOT_RUN`. 수치는 모두 임시값(TBD). |
 
 ### PR #12 EditMode 검증 요약 (2026-10-10)
 
