@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a545a5b7cbfd28e4aa0cec49382d6621, type: 3}
+  m_Name: Boss_Mid1
+  m_EditorClassIdentifier: 
+  enemy: {fileID: 11400000, guid: f4ec3dd283cf6e74d8290a22ace377f7, type: 2}
+  spawnIndex: 0
+  isFinal: 0
+  rewardCoin: 50
+  rewardHp: 30
+  prefab: {fileID: 0}
+  sizeScale: 2
