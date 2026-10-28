@@ -18,4 +18,15 @@ Unity 메뉴 `SoulShift > Art > Apply Character Sprites`로 생성 과정을 다
 
 검증: 10개 시트의 셀·피벗·임포트 설정, 80개 Clip 반복·키프레임 구성 확인. Play 모드에서 실제 프레임 진행을 확인하고 5종 + 테스트 기사 별칭의 Idle/Walk × 8방향 96개 상태와 192개 프레임 표본, 일시정지·재개를 검사했습니다. 플레이 검증 구간의 신규 콘솔 오류는 없었습니다.
 
+## 적 4종 애니메이션 (#84)
+
+기사·골렘·암살자·마법사 적은 `Assets/_Project/Animations/Enemies/<knight|golem|assassin|mage>/`의 전용 Controller `Enemy_<종류>.controller`를 쓴다. 위의 플레이어용 Controller와 Visual 프리팹은 수정하지 않는다.
+
+- 상태 32개: `Idle_<방향>`, `Walk_<방향>`(위 Clip을 재사용), `Death_<방향>`, `Corpse_<방향>`. 방향은 S, SW, W, NW, N, NE, E, SE.
+- Death: 방향당 6프레임(시트 6열×8행), 10 FPS, 반복 없음. Corpse: 방향당 1프레임(1열×8행). 스프라이트 이름은 `<종류>_death_8dir_<행×6+열>`, `<종류>_corpse_8dir_<행>`.
+- `EnemyAnimator2D`(SoulShift.Enemies)가 이동 속도 벡터로 방향을 정해 Walk/Idle을 고르고, 멈추면 마지막 방향(공격 중에는 대상 방향)을 유지한다. 사망하면 Death를 재생하고 끝나면 Corpse로 전환한다. Animator가 Scaled Time이라 일시정지(timeScale 0)에서 함께 멈춘다.
+- 프리팹: `Prefabs/Enemies/Enemy_Warrior`(기사)와 그 Variant `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage`. 외형은 자식 `Visual`(SpriteRenderer·Animator·EnemyAnimator2D)에 있다.
+- 재생성: `Tools > SoulShift > Enemies > Build Enemy Animations`, `Build Enemy Prefabs`. 여러 번 실행해도 기존 GUID와 참조를 유지한다.
+- **임시값(TBD)**: 골렘·암살자·마법사 능력치(Body_*.asset 기본값), 충돌체 크기. 마법사 원거리 투사체는 미구현이며 기존 근접 피해 어댑터로 임시 처리한다. 자세한 내용은 `Docs/03_QA_AND_OPEN_ISSUES.md`.
+
 팀 공유 시 PNG와 `.meta`, Animations 폴더, 생성 Visual 프리팹, PlayerSpriteAnimator.cs, CharacterSpriteSetup.cs, PlayerTest.unity를 함께 커밋합니다.

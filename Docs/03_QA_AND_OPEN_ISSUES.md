@@ -171,6 +171,16 @@
 - 0 이하·NaN·무한대 값이 하나라도 있거나 사망한 적이면 아무것도 바꾸지 않고 `false`를 반환한다. `Configure`로 정의를 다시 적용하면 배율은 1로 돌아간다.
 - 호출 연결은 D(박서현) 담당이다. `SpawnSettings`의 구간 항목에 배율(기본 1)을 추가하고 `SpawnDirector`가 `Instantiate` 직후 호출하면 된다. B는 `Scripts/Core/`를 수정하지 않았다.
 
+### 적 4종 프리팹·애니메이션 임시값 (2026-10-28, #84)
+
+- **아래 수치는 모두 임시값(TBD)이다.** `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage` EnemyDefinition은 `Body_*.asset`의 체력·이동속도·공격력·사거리와 공격 주기(`attackIntervalBase ÷ attackSpeed`)를 그대로 옮겼고, 탐지 범위 6·항상 추적·시체 10초는 `Enemy_Warrior`와 같다. 기사는 기존 `Enemy_Warrior` 수치를 유지한다.
+- 충돌체 크기(골렘 1.2, 암살자 0.75, 마법사 0.8, 기사 0.85)도 임시값이다.
+- **마법사 적의 원거리 투사체는 이번 범위가 아니다.** 기존 `EnemyMeleeDamageAdapter`로 사거리 5 안에서 즉시 피해를 주는 임시 처리다.
+- `SpawnSettings.asset`은 수정하지 않았다. 새 프리팹 3종이 스폰되려면 D(박서현)가 `SpawnSettings`의 구간별 항목에 `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage` 프리팹과 가중치(TBD-09)를 추가해야 한다.
+- 구성: 루트는 물리·AI·시체(SpriteRenderer 없음), 자식 `Visual`에 SpriteRenderer·Animator·`EnemyAnimator2D`. 3종은 `Enemy_Warrior`의 Variant(정의, Body 연결, 충돌체 크기, controller만 override). 적 전용 controller는 `Animations/Enemies/<종류>/Enemy_<종류>.controller`이며 플레이어용 controller·Visual 프리팹은 수정하지 않았다.
+- 사망 시 `EnemyLifecycle2D`의 회색 색칠은 `EnemyAnimator2D`가 있는 프리팹에서는 하지 않는다. 시체 빙의 가능 시간·소비·만료는 기존 `EnemyCorpse` 그대로다.
+- 재생성: `Tools > SoulShift > Enemies > Build Enemy Animations`, 이어서 `Build Enemy Prefabs` (여러 번 실행해도 결과 동일).
+
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
 - C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
@@ -216,6 +226,7 @@
 | 2026-10-27 | #73 / feat/73-soul-collision (bc987ba) | TC-08 영혼 장애물·적 통과, 맵 경계 차단 | `PASS` | 임시 벽(Obstacle·Enemy·MapBoundary 레이어)과 실제 `Enemy_Warrior` 프리팹으로 Play 모드 확인. 영혼: 장애물·적 통과, 경계 앞에서 정지. 육체: 장애물·적·경계 모두 앞에서 정지. 재시작 후 영혼 충돌 재적용, 콘솔 오류 0. `Enemy` 레이어(10번) 신설 팀 합의. |
 | 2026-10-27 | #58 / develop | TC-02 WASD 8방향 이동·방향 애니메이션 | `PASS` | 박채연이 `PlayerTest`에서 키보드로 직접 확인(자연스러움). |
 | 2026-10-27 | #71 / feat/71-possession-effect (d042f7e) | 빙의 연출(8방향 일어서기 + 이펙트)과 연출 중 무적 | `PASS` | Play 모드 확인: 빙의 직후 연출·무적·피해 없음, 종료 후 기본 애니메이션 복귀·피해 적용, 육체→육체 직접 전환에서 재생, 일시정지 중 연출·무적 정지, 연출 중 이탈 시 끊김·무적 미잔존, 콘솔 오류 0. 화면 자연스러움은 박채연이 직접 확인. 기사만 연출(나머지 육체는 아트 대기). |
+| 2026-10-28 | #84 / feat/84-enemy-prefabs-animation | 적 4종 프리팹·Death/Corpse clip·적 전용 controller·`EnemyAnimator2D` | `PASS` (EditMode·PlayMode 자동 검사) | `develop` 기준선 EditMode 138개 통과 → 신규 34개 포함 172개 통과, 실패 0, 종료 코드 0. PlayMode 16개(기존 3 + 신규 13) 통과, 실패 0. 신규 검사: 4종 구성 요소·Variant·정의·Body id 연결, id 중복 없음, controller 상태 32개×4, Death 6프레임(10FPS, 반복 없음)·Corpse 1프레임·스프라이트 누락 없음, 방향 매핑, 추적 중 Walk·사거리 안 Idle, 사망→Death→Corpse 전환, 시체 빙의 가능·소비, 일시정지(timeScale 0) 중 사망 애니메이션 정지. 생성 메뉴 2회 실행 시 clip·controller·프리팹·정의 파일 해시 동일. `NOT_RUN`: 눈으로 보는 Play 확인(외형·크기·충돌체 체감), `SpawnDirector` 실제 스폰 경로(`SpawnSettings` 미수정), 실제 `PlayerStateController`로의 시체 빙의 E 입력 흐름, 마법사 투사체(범위 아님). |
 
 ### PR #12 EditMode 검증 요약 (2026-10-10)
 
