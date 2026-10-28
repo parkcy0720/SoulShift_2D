@@ -363,3 +363,21 @@
 - 검증: Unity 6000.0.82f1 실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임과 전체 74개 테스트 사례 코드(신규 드롭 16개 포함) 별도 C# 컴파일 `PASS`. Inspector 직렬화 필드 CS0649 경고만 발생했다. 신규 파일 포함 공백·충돌 마커·Assets GUID 중복 검사 `PASS`.
 - 실행: Unity CLI 1.0.0-beta.14 최신 확인 후 Skills만 복사한 임시 프로젝트에서 EditMode를 시도했다. 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 `TEST_TIMED_OUT`, 결과 XML 없음(`BLOCKED`). 컴파일/테스트 실행 통과와 구분한다. 로그: `/private/tmp/soulshift-drop-spawn-check/editor.log`. 원본 프로젝트·열린 에디터 제어 없음. PlayMode·실제 이미지/장기 잔존·적 사망/재시작 통합·빌드 `NOT_RUN`.
 - PR 준비 시 최신 develop `cc006f3`(#69 병합 포함) 기준으로 별도 임시 저장소에 적용했다. 드롭 코드/meta 10개 파일이 최초 컴파일·Unity 실행 시도 복사본과 바이트 일치함을 확인했고, 기존 develop 문서를 보존한 채 드롭 섹션만 추가했다. 해당 통합 기준 Skills 런타임·전체 101개 테스트 사례 코드(기존 85+신규 16) 별도 C# 컴파일 `PASS`. 이번 PR 준비 중 Unity 재실행은 하지 않았으며 기존 라이선스 `BLOCKED`와 PlayMode/빌드 `NOT_RUN`을 유지한다.
+
+### #66 메인 Scene 통합 (2026-10-27)
+
+- `Tools > SoulShift > Main > Create Main Scene`으로 `Assets/Scenes/Main.unity`와 START·SHOP Prefab을 재현 가능하게 생성한다. `Main.unity`는 Build Settings의 활성 첫 Scene이다.
+- ForestMap, Player, GameFlow, RunClock, SpawnDirector, Pixel Perfect Camera, HUD, Pause, GAME_OVER, CLEAR, EventSystem을 배치했다. 공격·스킬 상실 연결은 Player Prefab 원본을 바꾸지 않고 Scene 인스턴스에 추가했다.
+- 생성 직후 필수 컴포넌트와 SpawnDirector·카메라·HUD·화면 컨트롤러의 모든 직렬화 참조를 다시 열어 검사한다. 누락 시 생성 명령이 실패한다.
+- Unity 6000.0.82f1 깨끗한 임시 프로젝트에서 생성·정적 연결 검사 `PASS`. 전체 EditMode **68/68 PASS**, 실패·스킵 0개. `git diff --check` 오류 없음.
+- 실제 키보드 입력으로 START→전투→시체→E 빙의, ESC Pause, 게임 오버·클리어·타이틀 복귀를 연속 수행하는 수동 PlayMode QA와 실행 빌드 산출은 `NOT_RUN`이다.
+
+### PR #79 리뷰 반영: START/SHOP 참조 (2026-10-28)
+
+- 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/79#discussion_r4391104694
+- `RebuildPanel`이 `SaveAsPrefabAssetAndConnect`의 반환값(Prefab 에셋) 대신 Scene의 패널 인스턴스를 돌려준다. `GameScreenController`의 START/SHOP 패널·버튼 6개가 이제 `Main.unity` 내부 오브젝트를 가리킨다.
+- 정적 검사에 `RequireSceneReferences`를 추가했다. null뿐 아니라 참조가 Prefab 에셋이거나 다른 Scene 오브젝트이면 실패한다(SpawnDirector `settings`는 에셋이라 null만 검사).
+- develop 병합으로 들어온 B `PlayerProjectileLauncher`를 Player Scene 인스턴스에 추가하고 자동 공격·맵 경계와 연결했다(PlayerCombatTest와 같은 배치). 재시작 시 플레이어 초기화는 Player.prefab의 A `PlayerRunReset`이 맡는다.
+- Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 9개 `PASS`(Console 오류 0): 패널이 Scene 인스턴스, 시작 시 START 표시, SHOP·BACK·START 버튼 전환, 영혼 시간 만료 → GAME_OVER → RESTART 후 영혼 시간 초기화·PLAY 유지, Play 중 StartPanel.prefab 파일 변경 없음. 버튼은 `onClick` 호출로 눌렀고 실제 마우스·키보드 입력은 직접 확인이 필요하다.
+- 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
+- 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.
