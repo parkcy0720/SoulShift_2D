@@ -131,8 +131,9 @@ namespace SoulShift.Enemies
             body.angularVelocity = 0f;
             body.bodyType = RigidbodyType2D.Kinematic;
 
+            // 사망 애니메이션이 연결된 프리팹은 Death/Corpse 스프라이트를 그대로 보여준다.
             var sprite = GetComponentInChildren<SpriteRenderer>();
-            if (sprite != null)
+            if (sprite != null && GetComponentInChildren<EnemyAnimator2D>() == null)
             {
                 sprite.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
             }
