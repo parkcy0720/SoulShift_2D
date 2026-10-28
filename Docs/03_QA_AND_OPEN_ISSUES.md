@@ -371,3 +371,13 @@
 - 생성 직후 필수 컴포넌트와 SpawnDirector·카메라·HUD·화면 컨트롤러의 모든 직렬화 참조를 다시 열어 검사한다. 누락 시 생성 명령이 실패한다.
 - Unity 6000.0.82f1 깨끗한 임시 프로젝트에서 생성·정적 연결 검사 `PASS`. 전체 EditMode **68/68 PASS**, 실패·스킵 0개. `git diff --check` 오류 없음.
 - 실제 키보드 입력으로 START→전투→시체→E 빙의, ESC Pause, 게임 오버·클리어·타이틀 복귀를 연속 수행하는 수동 PlayMode QA와 실행 빌드 산출은 `NOT_RUN`이다.
+
+### PR #79 리뷰 반영: START/SHOP 참조 (2026-10-28)
+
+- 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/79#discussion_r4391104694
+- `RebuildPanel`이 `SaveAsPrefabAssetAndConnect`의 반환값(Prefab 에셋) 대신 Scene의 패널 인스턴스를 돌려준다. `GameScreenController`의 START/SHOP 패널·버튼 6개가 이제 `Main.unity` 내부 오브젝트를 가리킨다.
+- 정적 검사에 `RequireSceneReferences`를 추가했다. null뿐 아니라 참조가 Prefab 에셋이거나 다른 Scene 오브젝트이면 실패한다(SpawnDirector `settings`는 에셋이라 null만 검사).
+- develop 병합으로 들어온 B `PlayerProjectileLauncher`를 Player Scene 인스턴스에 추가하고 자동 공격·맵 경계와 연결했다(PlayerCombatTest와 같은 배치). 재시작 시 플레이어 초기화는 Player.prefab의 A `PlayerRunReset`이 맡는다.
+- Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 9개 `PASS`(Console 오류 0): 패널이 Scene 인스턴스, 시작 시 START 표시, SHOP·BACK·START 버튼 전환, 영혼 시간 만료 → GAME_OVER → RESTART 후 영혼 시간 초기화·PLAY 유지, Play 중 StartPanel.prefab 파일 변경 없음. 버튼은 `onClick` 호출로 눌렀고 실제 마우스·키보드 입력은 직접 확인이 필요하다.
+- 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
+- 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.

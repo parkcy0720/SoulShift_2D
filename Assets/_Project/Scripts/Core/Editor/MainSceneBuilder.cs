@@ -79,6 +79,10 @@ namespace SoulShift.Core.EditorTools
             if (state == null) throw new InvalidOperationException("Player.prefab에 PlayerStateController가 없습니다.");
             var attack = player.AddComponent<SoulShift.Integration.PlayerAutoAttackController>();
             SetSerialized(attack, "player", state);
+            // 마법사 육체의 투사체 공격은 발사기가 같은 오브젝트에 있어야 한다(PlayerCombatTest와 같은 배치).
+            var launcher = player.AddComponent<SoulShift.Integration.PlayerProjectileLauncher>();
+            SetSerialized(launcher, "mapBounds", bounds);
+            SetSerialized(attack, "projectileLauncher", launcher);
             player.AddComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
 
             var camera = CreateCamera(bounds, player.transform, start);
@@ -116,7 +120,8 @@ namespace SoulShift.Core.EditorTools
             RequireComponentInScene<RunClock>(scene, "RunClock");
             RequireComponentInScene<MapBounds>(scene, "MapBounds");
             RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController");
-            RequireComponentInScene<SoulShift.Integration.PlayerAutoAttackController>(scene, "PlayerAutoAttackController");
+            var attack = RequireComponentInScene<SoulShift.Integration.PlayerAutoAttackController>(scene, "PlayerAutoAttackController");
+            var launcher = RequireComponentInScene<SoulShift.Integration.PlayerProjectileLauncher>(scene, "PlayerProjectileLauncher");
             RequireComponentInScene<SoulShift.SkillsIntegration.PlayerSkillLossBinding>(scene, "PlayerSkillLossBinding");
             var director = RequireComponentInScene<SpawnDirector>(scene, "SpawnDirector");
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
@@ -125,10 +130,13 @@ namespace SoulShift.Core.EditorTools
             var screens = RequireComponentInScene<GameScreenController>(scene, "GameScreenController");
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
 
-            RequireReferences(director, "gameFlow", "runClock", "mapBounds", "settings", "viewCamera", "enemyParent");
-            RequireReferences(follow, "target", "bounds");
-            RequireReferences(hud, "gameFlow", "player", "runClock");
-            RequireReferences(screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
+            RequireReferences(director, "settings");
+            RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
+            RequireSceneReferences(scene, attack, "player", "projectileLauncher");
+            RequireSceneReferences(scene, launcher, "mapBounds");
+            RequireSceneReferences(scene, follow, "target", "bounds");
+            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock");
+            RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
 
@@ -218,7 +226,10 @@ namespace SoulShift.Core.EditorTools
         {
             var panel = build(parent);
             EnsureFolder(Path.GetDirectoryName(path));
-            return PrefabUtility.SaveAsPrefabAssetAndConnect(panel, path, InteractionMode.AutomatedAction);
+            // 반환값은 저장된 Prefab 에셋이다. 화면 컨트롤러는 Scene 인스턴스를 가리켜야 하므로 panel을 돌려준다.
+            if (PrefabUtility.SaveAsPrefabAssetAndConnect(panel, path, InteractionMode.AutomatedAction) == null)
+                throw new InvalidOperationException($"Prefab 저장에 실패했습니다: {path}");
+            return panel;
         }
 
         private static GameObject BuildStartPanel(Transform parent)
@@ -282,6 +293,25 @@ namespace SoulShift.Core.EditorTools
                 var property = serialized.FindProperty(field);
                 if (property == null || property.objectReferenceValue == null)
                     throw new InvalidOperationException($"{target.GetType().Name}.{field} 참조가 비었습니다.");
+            }
+        }
+
+        /// <summary>
+        /// null 검사에 더해, 참조가 Prefab 에셋이 아니라 이 Scene 안의 오브젝트인지 확인한다.
+        /// 에셋을 가리키면 버튼 리스너·패널 전환이 실제 화면에 반영되지 않는다.
+        /// </summary>
+        private static void RequireSceneReferences(UnityEngine.SceneManagement.Scene scene,
+            UnityEngine.Object target, params string[] fields)
+        {
+            RequireReferences(target, fields);
+            var serialized = new SerializedObject(target);
+            foreach (var field in fields)
+            {
+                var value = serialized.FindProperty(field).objectReferenceValue;
+                var owner = value is Component component ? component.gameObject : value as GameObject;
+                if (owner == null || EditorUtility.IsPersistent(value) || owner.scene != scene)
+                    throw new InvalidOperationException(
+                        $"{target.GetType().Name}.{field}가 Main.unity 안의 오브젝트가 아닙니다: {AssetDatabase.GetAssetPath(value)}");
             }
         }
 
