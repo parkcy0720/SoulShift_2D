@@ -24,3 +24,29 @@
 - 이 Editor 검사는 실제 PlayerLoop·입력·붕괴 타이머를 실행하는 PlayMode 검사가 아니다. Play mode에서는 스킬을 2개 이상 저장한 뒤 자발 이탈·붕괴 0에서 각각 한 슬롯만 사라지는지, 직접 빙의와 HP 0에서 유지되는지 확인한다. `Log Skill Slots` 메뉴로 슬롯을 확인할 수 있다. 스킬 0개, 일시정지, 재시작도 확인한다.
 
 실행 결과와 제한은 `Docs/03_QA_AND_OPEN_ISSUES.md`에 기록한다.
+
+## 빙의 후 스킬 선택 연결 (#64)
+
+C 소유 `PlayerSkillSelectionBinding`을 기존 플레이어와 동일한 GameObject에 추가하고 **Catalog**에
+`Assets/_Project/ScriptableObjects/Skills/Samples/BodySkillCandidates_TestKnight.asset`을 연결한다.
+`PossessionSystem`과 `SkillInventory`가 필요하며, 획득·상실·HUD는 모두 같은 인벤토리를 사용한다.
+샘플은 `test_knight`만 등록되어 있고 실제 패시브 효과는 없다. 다른 육체는 `BodyNotConfigured` → `LookupFailed`가 된다. B(최호석)가 전달한 실제 `BodyDefinition.Id`는 기사 `knight`, 골렘 `golem`, 암살자 `assassin`, 마법사 `mage`다. 메인 Scene 통합(#66) 전에 후보 구성을 합의한 뒤 실제 카탈로그를 설정해야 한다. ID 전달은 완료됐지만 후보 합의는 남아 있으므로 샘플에 임의로 추가하지 않는다.
+
+- A(박채연): 기존 `PossessionSystem.Possessed`의 새 육체 ID를 사용한다. 영혼→육체·육체→육체 모두 새 선택 세션을 연다. A 코드 수정 없음.
+- 이벤트 순서 전제: `PossessionSystem.PossessCorpse`가 `player.EnterBody`를 먼저 호출하여 `FormChanged`로 이전 세션을 무효화한 뒤 `Possessed`를 발행해 새 세션을 연다. A가 이 순서를 바꾸면 새 세션이 즉시 무효화될 수 있으므로 연결을 재검증해야 한다.
+- C: `Awake`에서 1회 구독, `OnDestroy`에서 해제·세션 Dispose. 최초 Awake 이후 비활성 중에도 확정 이벤트를 받는다. 아직 Awake가 실행되지 않은 비활성 GameObject는 연결되지 않는다.
+- C: `FormChanged`·`BodyDied`로 남아 있는 선택을 무효화한다. 스킬이 0개라 상실 알림이 없어도 이전 선택을 실행할 수 없다. 직접 육체 전환 후에는 뒤이어 오는 Possessed가 새 제안을 연다.
+- D(박서현): `Start` 이후 `binding.Session.Changed`를 구독하고 현재 상태도 읽는다. 후보·교체 UI, `PauseReason.Selection` 추가/해제는 D가 소유한다. C 연결만 추가하면 화면이나 정지가 생기지는 않는다.
+- D: `GameFlow.RunResetRequested`에서 `Session.TryResetForNewRun()`을 호출한다. 빈 인벤토리라도 선택 대기 정리가 필요하다. D의 구독 수명은 비활성 중 새 런도 놓치지 않게 구성한다. C가 GameFlow를 자동 검색하거나 별도 정지 시스템을 만들지 않는다.
+
+명령·상태 표는 `Skills/README.md`의 "빙의 후 선택 세션"을 참고한다. 공용 Scene/Player Prefab 배치는 D와 협의한다.
+
+PlayMode 직접 확인(D UI 연결 후):
+1. test_knight 시체에 빙의 → 후보 선택 → 같은 인벤토리의 첫 빈 슬롯에 Lv.1 저장.
+2. 다시 빙의해 동일 스킬 선택 → 같은 슬롯 Lv.2. 직접 전환으로 기존 스킬이 사라지지 않는지 확인.
+3. 테스트용 유효 스킬 10개를 채운 뒤 미보유 후보 선택 → 교체 확정은 선택 슬롯만 Lv.1, 취소는 기존 슬롯·빙의 유지.
+4. 화면을 열 때 저장한 세션 ID로 중복 클릭·이전 화면의 명령이 거부되는지 확인.
+5. 빈 후보·미등록 육체·5레벨에서 자동 완료되지 않는지, 안내·복구와 정지 처리가 맞는지 확인.
+6. 재시작 후 슬롯·후보·교체 대기가 비고, 다른 정지 사유가 선택 종료 때문에 해제되지 않는지 확인.
+
+실제 UI·GameFlow 초기화 배선, Scene 배치, 패시브 효과 적용은 이번 변경 범위 밖이다.

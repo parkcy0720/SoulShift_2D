@@ -18,8 +18,12 @@ namespace SoulShift.Enemies
         private EnemyBrain2D brain;
         private EnemyCorpse corpse;
         private bool subscribedToDeath;
+        private float damageMultiplier = 1f;
 
         public EnemyDefinition Definition => definition;
+        public float HealthMultiplier => health == null ? 1f : health.HealthMultiplier;
+        /// <summary>공격 시스템이 definition.AttackDamage에 곱하는 런타임 배율. 기본값 1.</summary>
+        public float DamageMultiplier => damageMultiplier;
         public EnemyHealth Health => health;
         public EnemyBrain2D Brain => brain;
         public EnemyCorpse Corpse => corpse;
@@ -68,8 +72,30 @@ namespace SoulShift.Enemies
             return health != null && health.TryTakeDamage(new DamageInfo(amount, source));
         }
 
+        /// <summary>
+        /// 시간 구간별 난이도 배율을 이 개체에만 적용한다. 생성 직후 호출을 가정하며, 공유 원본인
+        /// EnemyDefinition 값은 바꾸지 않는다. 배율은 누적되지 않고 원본 값 기준으로 덮어쓴다.
+        /// 0 이하·비정상 값이 하나라도 있거나 사망한 적이면 아무것도 바꾸지 않고 false를 반환한다.
+        /// 배율 값 자체는 미정(TBD-09)이다.
+        /// </summary>
+        public bool ApplyDifficulty(float healthMultiplier, float damageMultiplier)
+        {
+            ResolveComponents();
+            if (!EnemyHealth.IsValidMultiplier(healthMultiplier)
+                || !EnemyHealth.IsValidMultiplier(damageMultiplier)
+                || health == null
+                || !health.SetHealthMultiplier(healthMultiplier))
+            {
+                return false;
+            }
+
+            this.damageMultiplier = damageMultiplier;
+            return true;
+        }
+
         private bool ApplyDefinition()
         {
+            damageMultiplier = 1f;
             if (definition == null || !definition.IsValid || health == null || brain == null)
             {
                 return false;

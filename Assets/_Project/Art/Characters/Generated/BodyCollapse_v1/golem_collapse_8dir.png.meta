@@ -1,0 +1,6209 @@
+fileFormatVersion: 2
+guid: 5238ad088d0954f4fb7587345a946675
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8177640882060418586
+    second: golem_collapse_8dir_0
+  - first:
+      213: -4847405922171713839
+    second: golem_collapse_8dir_1
+  - first:
+      213: -3708343039911233138
+    second: golem_collapse_8dir_2
+  - first:
+      213: 4960789490043656752
+    second: golem_collapse_8dir_3
+  - first:
+      213: 2626073716339859608
+    second: golem_collapse_8dir_4
+  - first:
+      213: -7206943631683724146
+    second: golem_collapse_8dir_5
+  - first:
+      213: -3853233743120722763
+    second: golem_collapse_8dir_6
+  - first:
+      213: -485389961771777087
+    second: golem_collapse_8dir_7
+  - first:
+      213: -7229950281028738274
+    second: golem_collapse_8dir_8
+  - first:
+      213: 8771723650788467113
+    second: golem_collapse_8dir_9
+  - first:
+      213: 7140716535640707888
+    second: golem_collapse_8dir_10
+  - first:
+      213: -1766706117796987986
+    second: golem_collapse_8dir_11
+  - first:
+      213: -549426512298819329
+    second: golem_collapse_8dir_12
+  - first:
+      213: 4249080786182782366
+    second: golem_collapse_8dir_13
+  - first:
+      213: 1102683112915515513
+    second: golem_collapse_8dir_14
+  - first:
+      213: -5957783533798813650
+    second: golem_collapse_8dir_15
+  - first:
+      213: -3789997938992750904
+    second: golem_collapse_8dir_16
+  - first:
+      213: -8733450264782713906
+    second: golem_collapse_8dir_17
+  - first:
+      213: 8311264843953793043
+    second: golem_collapse_8dir_18
+  - first:
+      213: 4152416978625275629
+    second: golem_collapse_8dir_19
+  - first:
+      213: -7576151821077908191
+    second: golem_collapse_8dir_20
+  - first:
+      213: 8217861436389695372
+    second: golem_collapse_8dir_21
+  - first:
+      213: -8201567148649108415
+    second: golem_collapse_8dir_22
+  - first:
+      213: -6358418292138542684
+    second: golem_collapse_8dir_23
+  - first:
+      213: 7534093963307567399
+    second: golem_collapse_8dir_24
+  - first:
+      213: -7668892364478029753
+    second: golem_collapse_8dir_25
+  - first:
+      213: 1783556358495417903
+    second: golem_collapse_8dir_26
+  - first:
+      213: -481737240403462429
+    second: golem_collapse_8dir_27
+  - first:
+      213: -3744930379787506264
+    second: golem_collapse_8dir_28
+  - first:
+      213: 8297175395008568633
+    second: golem_collapse_8dir_29
+  - first:
+      213: 2359998466621952336
+    second: golem_collapse_8dir_30
+  - first:
+      213: 5468359804191867289
+    second: golem_collapse_8dir_31
+  - first:
+      213: 6780794594883309634
+    second: golem_collapse_8dir_32
+  - first:
+      213: -4782612870468860993
+    second: golem_collapse_8dir_33
+  - first:
+      213: -5318669219826233522
+    second: golem_collapse_8dir_34
+  - first:
+      213: 8506581472700385489
+    second: golem_collapse_8dir_35
+  - first:
+      213: 6884873777172991264
+    second: golem_collapse_8dir_36
+  - first:
+      213: -6773515792534900891
+    second: golem_collapse_8dir_37
+  - first:
+      213: -8736472828980601964
+    second: golem_collapse_8dir_38
+  - first:
+      213: -162396623430526740
+    second: golem_collapse_8dir_39
+  - first:
+      213: 3355796427141588661
+    second: golem_collapse_8dir_40
+  - first:
+      213: 9041856477946755041
+    second: golem_collapse_8dir_41
+  - first:
+      213: 7802248916795130799
+    second: golem_collapse_8dir_42
+  - first:
+      213: 7890240930158779009
+    second: golem_collapse_8dir_43
+  - first:
+      213: 5849059207000954943
+    second: golem_collapse_8dir_44
+  - first:
+      213: -1879319344586234714
+    second: golem_collapse_8dir_45
+  - first:
+      213: -296654708414385763
+    second: golem_collapse_8dir_46
+  - first:
+      213: 3083078083745251347
+    second: golem_collapse_8dir_47
+  - first:
+      213: -6772997172685534741
+    second: golem_collapse_8dir_48
+  - first:
+      213: 3586451998743863860
+    second: golem_collapse_8dir_49
+  - first:
+      213: -4955883835704779868
+    second: golem_collapse_8dir_50
+  - first:
+      213: -5508920372620003670
+    second: golem_collapse_8dir_51
+  - first:
+      213: 708161303847719382
+    second: golem_collapse_8dir_52
+  - first:
+      213: 5638621111725505178
+    second: golem_collapse_8dir_53
+  - first:
+      213: -2871444523557480144
+    second: golem_collapse_8dir_54
+  - first:
+      213: -2333883774238342855
+    second: golem_collapse_8dir_55
+  - first:
+      213: -1555017841997886862
+    second: golem_collapse_8dir_56
+  - first:
+      213: 2913749841303364362
+    second: golem_collapse_8dir_57
+  - first:
+      213: -5970081425329622699
+    second: golem_collapse_8dir_58
+  - first:
+      213: 6524228568939457898
+    second: golem_collapse_8dir_59
+  - first:
+      213: 4477481203134250753
+    second: golem_collapse_8dir_60
+  - first:
+      213: -2231278383374904313
+    second: golem_collapse_8dir_61
+  - first:
+      213: 7762023945410571570
+    second: golem_collapse_8dir_62
+  - first:
+      213: 5675834594016390810
+    second: golem_collapse_8dir_63
+  - first:
+      213: -3129102618178568034
+    second: golem_collapse_8dir_64
+  - first:
+      213: 6273091239937972086
+    second: golem_collapse_8dir_65
+  - first:
+      213: -5136014501264837666
+    second: golem_collapse_8dir_66
+  - first:
+      213: 2312041662548244514
+    second: golem_collapse_8dir_67
+  - first:
+      213: 5239225187721617215
+    second: golem_collapse_8dir_68
+  - first:
+      213: 1540026909575255570
+    second: golem_collapse_8dir_69
+  - first:
+      213: -5560481244243041952
+    second: golem_collapse_8dir_70
+  - first:
+      213: -1575030819574493145
+    second: golem_collapse_8dir_71
+  - first:
+      213: -2848728237748969830
+    second: golem_collapse_8dir_72
+  - first:
+      213: -1384083409622913422
+    second: golem_collapse_8dir_73
+  - first:
+      213: 5715225585703410839
+    second: golem_collapse_8dir_74
+  - first:
+      213: 633259177312513745
+    second: golem_collapse_8dir_75
+  - first:
+      213: 4890266141031581901
+    second: golem_collapse_8dir_76
+  - first:
+      213: -6394197947436896152
+    second: golem_collapse_8dir_77
+  - first:
+      213: 8905492800024279783
+    second: golem_collapse_8dir_78
+  - first:
+      213: -8770391869703487861
+    second: golem_collapse_8dir_79
+  - first:
+      213: -3020504409841085455
+    second: golem_collapse_8dir_80
+  - first:
+      213: 8084727572340901466
+    second: golem_collapse_8dir_81
+  - first:
+      213: -7182977480286955721
+    second: golem_collapse_8dir_82
+  - first:
+      213: 8960425877340587490
+    second: golem_collapse_8dir_83
+  - first:
+      213: 3615409927429700397
+    second: golem_collapse_8dir_84
+  - first:
+      213: 3080041435326554164
+    second: golem_collapse_8dir_85
+  - first:
+      213: 8488504502814658083
+    second: golem_collapse_8dir_86
+  - first:
+      213: 2855191614993425993
+    second: golem_collapse_8dir_87
+  - first:
+      213: 1399081653249525817
+    second: golem_collapse_8dir_88
+  - first:
+      213: -8757674513867557987
+    second: golem_collapse_8dir_89
+  - first:
+      213: -5815499441723536567
+    second: golem_collapse_8dir_90
+  - first:
+      213: -7904104935257904480
+    second: golem_collapse_8dir_91
+  - first:
+      213: 8064887498002852548
+    second: golem_collapse_8dir_92
+  - first:
+      213: 2449647726993891918
+    second: golem_collapse_8dir_93
+  - first:
+      213: 5087372283904824302
+    second: golem_collapse_8dir_94
+  - first:
+      213: 4801343190026247467
+    second: golem_collapse_8dir_95
+  - first:
+      213: -5539508499251436045
+    second: golem_collapse_8dir_96
+  - first:
+      213: 6652184593943311433
+    second: golem_collapse_8dir_97
+  - first:
+      213: -4999248954853155954
+    second: golem_collapse_8dir_98
+  - first:
+      213: 2895611967215802214
+    second: golem_collapse_8dir_99
+  - first:
+      213: -150499981724529152
+    second: golem_collapse_8dir_100
+  - first:
+      213: -5694704259274688300
+    second: golem_collapse_8dir_101
+  - first:
+      213: 4734334582101776651
+    second: golem_collapse_8dir_102
+  - first:
+      213: 3634805346485630133
+    second: golem_collapse_8dir_103
+  - first:
+      213: 5291955429394455621
+    second: golem_collapse_8dir_104
+  - first:
+      213: 6559628279251976008
+    second: golem_collapse_8dir_105
+  - first:
+      213: 1572936891267351391
+    second: golem_collapse_8dir_106
+  - first:
+      213: -4281966340279795739
+    second: golem_collapse_8dir_107
+  - first:
+      213: 4525865316180481159
+    second: golem_collapse_8dir_108
+  - first:
+      213: 7477914701283677824
+    second: golem_collapse_8dir_109
+  - first:
+      213: 7708826417656338253
+    second: golem_collapse_8dir_110
+  - first:
+      213: 4125044699955868394
+    second: golem_collapse_8dir_111
+  - first:
+      213: -2930893806303175329
+    second: golem_collapse_8dir_112
+  - first:
+      213: -265807382276969565
+    second: golem_collapse_8dir_113
+  - first:
+      213: 8101120224001278173
+    second: golem_collapse_8dir_114
+  - first:
+      213: 2541797699885876462
+    second: golem_collapse_8dir_115
+  - first:
+      213: 5171745879553997399
+    second: golem_collapse_8dir_116
+  - first:
+      213: -6816011991687721400
+    second: golem_collapse_8dir_117
+  - first:
+      213: 7219633670522049074
+    second: golem_collapse_8dir_118
+  - first:
+      213: 2245719068820742164
+    second: golem_collapse_8dir_119
+  - first:
+      213: 6408113267419745912
+    second: golem_collapse_8dir_120
+  - first:
+      213: 2740085483973711776
+    second: golem_collapse_8dir_121
+  - first:
+      213: -7984261684137023731
+    second: golem_collapse_8dir_122
+  - first:
+      213: 3833211095185570362
+    second: golem_collapse_8dir_123
+  - first:
+      213: 2749279935524250729
+    second: golem_collapse_8dir_124
+  - first:
+      213: -4073908317939122532
+    second: golem_collapse_8dir_125
+  - first:
+      213: 2263773325114343546
+    second: golem_collapse_8dir_126
+  - first:
+      213: 2997422353177732248
+    second: golem_collapse_8dir_127
+  - first:
+      213: 7611750086581303593
+    second: golem_collapse_8dir_128
+  - first:
+      213: -4171276442583097394
+    second: golem_collapse_8dir_129
+  - first:
+      213: 4741690888039140048
+    second: golem_collapse_8dir_130
+  - first:
+      213: -2271104024705110926
+    second: golem_collapse_8dir_131
+  - first:
+      213: -1987817770401604023
+    second: golem_collapse_8dir_132
+  - first:
+      213: -1445855311822512310
+    second: golem_collapse_8dir_133
+  - first:
+      213: 4931131857217657105
+    second: golem_collapse_8dir_134
+  - first:
+      213: 3855281023114699824
+    second: golem_collapse_8dir_135
+  - first:
+      213: 5148508535955470190
+    second: golem_collapse_8dir_136
+  - first:
+      213: -1957000909299778097
+    second: golem_collapse_8dir_137
+  - first:
+      213: -2256680751516085569
+    second: golem_collapse_8dir_138
+  - first:
+      213: 5779081167586368892
+    second: golem_collapse_8dir_139
+  - first:
+      213: -5741356019518159605
+    second: golem_collapse_8dir_140
+  - first:
+      213: 4098617631893687472
+    second: golem_collapse_8dir_141
+  - first:
+      213: -1947686694290028553
+    second: golem_collapse_8dir_142
+  - first:
+      213: -8840781045489340253
+    second: golem_collapse_8dir_143
+  - first:
+      213: 4263297847795004462
+    second: golem_collapse_8dir_144
+  - first:
+      213: -3547554333583123656
+    second: golem_collapse_8dir_145
+  - first:
+      213: -1395110395605732378
+    second: golem_collapse_8dir_146
+  - first:
+      213: 6149631062973980332
+    second: golem_collapse_8dir_147
+  - first:
+      213: -7236545011960749808
+    second: golem_collapse_8dir_148
+  - first:
+      213: 4647198101158168479
+    second: golem_collapse_8dir_149
+  - first:
+      213: -771232349123951958
+    second: golem_collapse_8dir_150
+  - first:
+      213: -7697657249391604390
+    second: golem_collapse_8dir_151
+  - first:
+      213: -5891182155608572781
+    second: golem_collapse_8dir_152
+  - first:
+      213: 7803041072652429340
+    second: golem_collapse_8dir_153
+  - first:
+      213: 5572387147981833927
+    second: golem_collapse_8dir_154
+  - first:
+      213: 5094925958035433351
+    second: golem_collapse_8dir_155
+  - first:
+      213: 6933374859800286699
+    second: golem_collapse_8dir_156
+  - first:
+      213: -2547109192427135812
+    second: golem_collapse_8dir_157
+  - first:
+      213: 8568095306610343746
+    second: golem_collapse_8dir_158
+  - first:
+      213: -893963339506419179
+    second: golem_collapse_8dir_159
+  - first:
+      213: 853756848947545532
+    second: golem_collapse_8dir_160
+  - first:
+      213: 878345187628302987
+    second: golem_collapse_8dir_161
+  - first:
+      213: -1685280785729719119
+    second: golem_collapse_8dir_162
+  - first:
+      213: -3630635133267095159
+    second: golem_collapse_8dir_163
+  - first:
+      213: 3624865951428727390
+    second: golem_collapse_8dir_164
+  - first:
+      213: 6758630498788793710
+    second: golem_collapse_8dir_165
+  - first:
+      213: 2114598399704240307
+    second: golem_collapse_8dir_166
+  - first:
+      213: -6770090174755011291
+    second: golem_collapse_8dir_167
+  - first:
+      213: 6811511397827565888
+    second: golem_collapse_8dir_168
+  - first:
+      213: 4809648036572103378
+    second: golem_collapse_8dir_169
+  - first:
+      213: -7790074068725318311
+    second: golem_collapse_8dir_170
+  - first:
+      213: 3555121718788851475
+    second: golem_collapse_8dir_171
+  - first:
+      213: 1555199344248400914
+    second: golem_collapse_8dir_172
+  - first:
+      213: 2675151606592194623
+    second: golem_collapse_8dir_173
+  - first:
+      213: -5008949764932459916
+    second: golem_collapse_8dir_174
+  - first:
+      213: -7490252328009248229
+    second: golem_collapse_8dir_175
+  - first:
+      213: -1693228865591361681
+    second: golem_collapse_8dir_176
+  - first:
+      213: -4727701474253930574
+    second: golem_collapse_8dir_177
+  - first:
+      213: -7994396247506828177
+    second: golem_collapse_8dir_178
+  - first:
+      213: -8328729865595507920
+    second: golem_collapse_8dir_179
+  - first:
+      213: -1027724041123783026
+    second: golem_collapse_8dir_180
+  - first:
+      213: -3777897997393456322
+    second: golem_collapse_8dir_181
+  - first:
+      213: 8040004007518098358
+    second: golem_collapse_8dir_182
+  - first:
+      213: -7326813436318208047
+    second: golem_collapse_8dir_183
+  - first:
+      213: -5143496102907450724
+    second: golem_collapse_8dir_184
+  - first:
+      213: -7724548646945128576
+    second: golem_collapse_8dir_185
+  - first:
+      213: 5420343577698649841
+    second: golem_collapse_8dir_186
+  - first:
+      213: 8950790881400331630
+    second: golem_collapse_8dir_187
+  - first:
+      213: -2232044554173859924
+    second: golem_collapse_8dir_188
+  - first:
+      213: -9187719181422719528
+    second: golem_collapse_8dir_189
+  - first:
+      213: 8804654323874667916
+    second: golem_collapse_8dir_190
+  - first:
+      213: 1658902927095850706
+    second: golem_collapse_8dir_191
+  - first:
+      213: -6029849037614558720
+    second: golem_collapse_8dir_192
+  - first:
+      213: 6470698742779753232
+    second: golem_collapse_8dir_193
+  - first:
+      213: 1268756930225589731
+    second: golem_collapse_8dir_194
+  - first:
+      213: 4642106850381936365
+    second: golem_collapse_8dir_195
+  - first:
+      213: -2160392591798370120
+    second: golem_collapse_8dir_196
+  - first:
+      213: -8278071029364495360
+    second: golem_collapse_8dir_197
+  - first:
+      213: 1593208856697443560
+    second: golem_collapse_8dir_198
+  - first:
+      213: -7972066969668073233
+    second: golem_collapse_8dir_199
+  - first:
+      213: -8572322137979972132
+    second: golem_collapse_8dir_200
+  - first:
+      213: -7164345406577383987
+    second: golem_collapse_8dir_201
+  - first:
+      213: 4650179201819881911
+    second: golem_collapse_8dir_202
+  - first:
+      213: -236274618534370734
+    second: golem_collapse_8dir_203
+  - first:
+      213: 472086113908515899
+    second: golem_collapse_8dir_204
+  - first:
+      213: 8426103649477100422
+    second: golem_collapse_8dir_205
+  - first:
+      213: -7955986424476390744
+    second: golem_collapse_8dir_206
+  - first:
+      213: -5833525457722790859
+    second: golem_collapse_8dir_207
+  - first:
+      213: -3052806997765543961
+    second: golem_collapse_8dir_208
+  - first:
+      213: -4067076996661915961
+    second: golem_collapse_8dir_209
+  - first:
+      213: 1651102863653669456
+    second: golem_collapse_8dir_210
+  - first:
+      213: -4468811959342651335
+    second: golem_collapse_8dir_211
+  - first:
+      213: 8737869201972944706
+    second: golem_collapse_8dir_212
+  - first:
+      213: -5907612911059230243
+    second: golem_collapse_8dir_213
+  - first:
+      213: 7649872474793340885
+    second: golem_collapse_8dir_214
+  - first:
+      213: 8814500434903231196
+    second: golem_collapse_8dir_215
+  - first:
+      213: -2231915626421611026
+    second: golem_collapse_8dir_216
+  - first:
+      213: 883754155549836716
+    second: golem_collapse_8dir_217
+  - first:
+      213: -5510708117325046454
+    second: golem_collapse_8dir_218
+  - first:
+      213: -8304120865533341755
+    second: golem_collapse_8dir_219
+  - first:
+      213: 4360157082586183543
+    second: golem_collapse_8dir_220
+  - first:
+      213: -9121548511515102374
+    second: golem_collapse_8dir_221
+  - first:
+      213: -9073715065771659075
+    second: golem_collapse_8dir_222
+  - first:
+      213: 2378027093604134460
+    second: golem_collapse_8dir_223
+  - first:
+      213: -2402744197360371212
+    second: golem_collapse_8dir_224
+  - first:
+      213: -3775210211142495113
+    second: golem_collapse_8dir_225
+  - first:
+      213: -109617705632567185
+    second: golem_collapse_8dir_226
+  - first:
+      213: 9047342635078260916
+    second: golem_collapse_8dir_227
+  - first:
+      213: 1516360652832461951
+    second: golem_collapse_8dir_228
+  - first:
+      213: 3367663178189326429
+    second: golem_collapse_8dir_229
+  - first:
+      213: 6746265164437826369
+    second: golem_collapse_8dir_230
+  - first:
+      213: 1566740190660324748
+    second: golem_collapse_8dir_231
+  - first:
+      213: 3591983224417055298
+    second: golem_collapse_8dir_232
+  - first:
+      213: -4416247450791322841
+    second: golem_collapse_8dir_233
+  - first:
+      213: 2748722980977737637
+    second: golem_collapse_8dir_234
+  - first:
+      213: 2983003254866278758
+    second: golem_collapse_8dir_235
+  - first:
+      213: -5399384819003049087
+    second: golem_collapse_8dir_236
+  - first:
+      213: -8410609654245178473
+    second: golem_collapse_8dir_237
+  - first:
+      213: -4555596518094813617
+    second: golem_collapse_8dir_238
+  - first:
+      213: -3610051327981656059
+    second: golem_collapse_8dir_239
+  - first:
+      213: -7159354962183523812
+    second: golem_collapse_8dir_240
+  - first:
+      213: -3017078550200833231
+    second: golem_collapse_8dir_241
+  - first:
+      213: -3784909662044274191
+    second: golem_collapse_8dir_242
+  - first:
+      213: 4378781106459820812
+    second: golem_collapse_8dir_243
+  - first:
+      213: -2719653391251077633
+    second: golem_collapse_8dir_244
+  - first:
+      213: 5482310860807022968
+    second: golem_collapse_8dir_245
+  - first:
+      213: -1084912939742016465
+    second: golem_collapse_8dir_246
+  - first:
+      213: -1035331358951736305
+    second: golem_collapse_8dir_247
+  - first:
+      213: -2578421889208508463
+    second: golem_collapse_8dir_248
+  - first:
+      213: -6098874668999976795
+    second: golem_collapse_8dir_249
+  - first:
+      213: 6000289960151449953
+    second: golem_collapse_8dir_250
+  - first:
+      213: -2008753418726419979
+    second: golem_collapse_8dir_251
+  - first:
+      213: 3426133606380141051
+    second: golem_collapse_8dir_252
+  - first:
+      213: -7307497040940972498
+    second: golem_collapse_8dir_253
+  - first:
+      213: -351103992542647169
+    second: golem_collapse_8dir_254
+  - first:
+      213: 894182710822537567
+    second: golem_collapse_8dir_255
+  - first:
+      213: -7728664641151905328
+    second: golem_collapse_8dir_256
+  - first:
+      213: 8398882068946246573
+    second: golem_collapse_8dir_257
+  - first:
+      213: 8283305793500681880
+    second: golem_collapse_8dir_258
+  - first:
+      213: 3402728766065469734
+    second: golem_collapse_8dir_259
+  - first:
+      213: 2520320483292270083
+    second: golem_collapse_8dir_260
+  - first:
+      213: -6581796978785377119
+    second: golem_collapse_8dir_261
+  - first:
+      213: -2606565038875262666
+    second: golem_collapse_8dir_262
+  - first:
+      213: 2316039699226999142
+    second: golem_collapse_8dir_263
+  - first:
+      213: -2368537356920075045
+    second: golem_collapse_8dir_264
+  - first:
+      213: -2729130602758048724
+    second: golem_collapse_8dir_265
+  - first:
+      213: 903280787679569934
+    second: golem_collapse_8dir_266
+  - first:
+      213: 6059644068692398592
+    second: golem_collapse_8dir_267
+  - first:
+      213: 729888725979130429
+    second: golem_collapse_8dir_268
+  - first:
+      213: -1803917234765786195
+    second: golem_collapse_8dir_269
+  - first:
+      213: -6673352025929932921
+    second: golem_collapse_8dir_270
+  - first:
+      213: -8358204872503548055
+    second: golem_collapse_8dir_271
+  - first:
+      213: 4515744644624530372
+    second: golem_collapse_8dir_272
+  - first:
+      213: -8866480368366726570
+    second: golem_collapse_8dir_273
+  - first:
+      213: -7747296774600604112
+    second: golem_collapse_8dir_274
+  - first:
+      213: 7044969172637623639
+    second: golem_collapse_8dir_275
+  - first:
+      213: 1025033679424801815
+    second: golem_collapse_8dir_276
+  - first:
+      213: -4881118403606796786
+    second: golem_collapse_8dir_277
+  - first:
+      213: 6826807000779740439
+    second: golem_collapse_8dir_278
+  - first:
+      213: -3162149901630534205
+    second: golem_collapse_8dir_279
+  - first:
+      213: -2550047733289836925
+    second: golem_collapse_8dir_280
+  - first:
+      213: -2250488612104114277
+    second: golem_collapse_8dir_281
+  - first:
+      213: -275369933422956549
+    second: golem_collapse_8dir_282
+  - first:
+      213: -7963865773323590712
+    second: golem_collapse_8dir_283
+  - first:
+      213: -4812412848270158115
+    second: golem_collapse_8dir_284
+  - first:
+      213: -4146627031467020340
+    second: golem_collapse_8dir_285
+  - first:
+      213: 2462936716424533565
+    second: golem_collapse_8dir_286
+  - first:
+      213: 2503217757742570223
+    second: golem_collapse_8dir_287
+  - first:
+      213: 1540183294326409958
+    second: golem_collapse_8dir_288
+  - first:
+      213: -9135221137598439422
+    second: golem_collapse_8dir_289
+  - first:
+      213: -649770697534928418
+    second: golem_collapse_8dir_290
+  - first:
+      213: 7576402420633285126
+    second: golem_collapse_8dir_291
+  - first:
+      213: -8549513497122499528
+    second: golem_collapse_8dir_292
+  - first:
+      213: 6631900868797119569
+    second: golem_collapse_8dir_293
+  - first:
+      213: -5986016384003660102
+    second: golem_collapse_8dir_294
+  - first:
+      213: -896910463007000907
+    second: golem_collapse_8dir_295
+  - first:
+      213: 9040992569449549847
+    second: golem_collapse_8dir_296
+  - first:
+      213: 60774330262826462
+    second: golem_collapse_8dir_297
+  - first:
+      213: -107941271646155034
+    second: golem_collapse_8dir_298
+  - first:
+      213: 9039102798595360787
+    second: golem_collapse_8dir_299
+  - first:
+      213: -2878804974052524851
+    second: golem_collapse_8dir_300
+  - first:
+      213: -6180975407042746265
+    second: golem_collapse_8dir_301
+  - first:
+      213: 572986640099231660
+    second: golem_collapse_8dir_302
+  - first:
+      213: -4343101440943428217
+    second: golem_collapse_8dir_303
+  - first:
+      213: 1466707482818792294
+    second: golem_collapse_8dir_304
+  - first:
+      213: -6920993786397598999
+    second: golem_collapse_8dir_305
+  - first:
+      213: 1393546097627397281
+    second: golem_collapse_8dir_306
+  - first:
+      213: -7679107564472420997
+    second: golem_collapse_8dir_307
+  - first:
+      213: 5193371391601613260
+    second: golem_collapse_8dir_308
+  - first:
+      213: 4361559196179543928
+    second: golem_collapse_8dir_309
+  - first:
+      213: 4446010245620816701
+    second: golem_collapse_8dir_310
+  - first:
+      213: 402610654357171286
+    second: golem_collapse_8dir_311
+  - first:
+      213: 2263705039603282355
+    second: golem_collapse_8dir_312
+  - first:
+      213: 4291698265032869649
+    second: golem_collapse_8dir_313
+  - first:
+      213: -8120081813532327761
+    second: golem_collapse_8dir_314
+  - first:
+      213: -7598174825632680768
+    second: golem_collapse_8dir_315
+  - first:
+      213: 1920388571716820507
+    second: golem_collapse_8dir_316
+  - first:
+      213: 3590418119294298020
+    second: golem_collapse_8dir_317
+  - first:
+      213: -8613379526632161822
+    second: golem_collapse_8dir_318
+  - first:
+      213: -1567569948532063029
+    second: golem_collapse_8dir_319
+  - first:
+      213: 2010190219219883503
+    second: golem_collapse_8dir_320
+  - first:
+      213: 3594636079361516909
+    second: golem_collapse_8dir_321
+  - first:
+      213: -4012722695353279125
+    second: golem_collapse_8dir_322
+  - first:
+      213: 1882233304605526166
+    second: golem_collapse_8dir_323
+  - first:
+      213: 3275166700349331978
+    second: golem_collapse_8dir_324
+  - first:
+      213: 3324981959588313570
+    second: golem_collapse_8dir_325
+  - first:
+      213: -4362663112197024813
+    second: golem_collapse_8dir_326
+  - first:
+      213: 2561289778421473553
+    second: golem_collapse_8dir_327
+  - first:
+      213: -2908820980947939181
+    second: golem_collapse_8dir_328
+  - first:
+      213: -3077782016770199283
+    second: golem_collapse_8dir_329
+  - first:
+      213: 8343476447258632523
+    second: golem_collapse_8dir_330
+  - first:
+      213: 1497534084632261508
+    second: golem_collapse_8dir_331
+  - first:
+      213: -4175398978047846996
+    second: golem_collapse_8dir_332
+  - first:
+      213: 6588578493227632612
+    second: golem_collapse_8dir_333
+  - first:
+      213: -49367579830328474
+    second: golem_collapse_8dir_334
+  - first:
+      213: -2075623508235510451
+    second: golem_collapse_8dir_335
+  - first:
+      213: -7380433692875001495
+    second: golem_collapse_8dir_336
+  - first:
+      213: -2982096177201300299
+    second: golem_collapse_8dir_337
+  - first:
+      213: -4183484311527263513
+    second: golem_collapse_8dir_338
+  - first:
+      213: 7448179045500524392
+    second: golem_collapse_8dir_339
+  - first:
+      213: -793692367058581236
+    second: golem_collapse_8dir_340
+  - first:
+      213: 4028817523779531622
+    second: golem_collapse_8dir_341
+  - first:
+      213: 4138392781112291216
+    second: golem_collapse_8dir_342
+  - first:
+      213: 6437498114376553192
+    second: golem_collapse_8dir_343
+  - first:
+      213: -5591356863379746539
+    second: golem_collapse_8dir_344
+  - first:
+      213: -1054578810925659420
+    second: golem_collapse_8dir_345
+  - first:
+      213: 5346773718456909466
+    second: golem_collapse_8dir_346
+  - first:
+      213: 5119318825123873771
+    second: golem_collapse_8dir_347
+  - first:
+      213: -3002496295920575177
+    second: golem_collapse_8dir_348
+  - first:
+      213: -4331830496657180909
+    second: golem_collapse_8dir_349
+  - first:
+      213: 8997137471172224308
+    second: golem_collapse_8dir_350
+  - first:
+      213: -4092285645189685123
+    second: golem_collapse_8dir_351
+  - first:
+      213: -9031018519239632526
+    second: golem_collapse_8dir_352
+  - first:
+      213: -3187022645356857155
+    second: golem_collapse_8dir_353
+  - first:
+      213: 949821213303997111
+    second: golem_collapse_8dir_354
+  - first:
+      213: -1629848087789245048
+    second: golem_collapse_8dir_355
+  - first:
+      213: -5490401264742505088
+    second: golem_collapse_8dir_356
+  - first:
+      213: 8132410338737637368
+    second: golem_collapse_8dir_357
+  - first:
+      213: -1129442375753270931
+    second: golem_collapse_8dir_358
+  - first:
+      213: -1205939709251182707
+    second: golem_collapse_8dir_359
+  - first:
+      213: -8316876994358609816
+    second: golem_collapse_8dir_360
+  - first:
+      213: -4699991967638920293
+    second: golem_collapse_8dir_361
+  - first:
+      213: -4795900437714044501
+    second: golem_collapse_8dir_362
+  - first:
+      213: 3546147849134841490
+    second: golem_collapse_8dir_363
+  - first:
+      213: 8368814964383223414
+    second: golem_collapse_8dir_364
+  - first:
+      213: -6180981510661274676
+    second: golem_collapse_8dir_365
+  - first:
+      213: 5129855993319773853
+    second: golem_collapse_8dir_366
+  - first:
+      213: -7197485734360059077
+    second: golem_collapse_8dir_367
+  - first:
+      213: -2186730794390985192
+    second: golem_collapse_8dir_368
+  - first:
+      213: 5319478043599550686
+    second: golem_collapse_8dir_369
+  - first:
+      213: -3031285919853339595
+    second: golem_collapse_8dir_370
+  - first:
+      213: 6210024956650246622
+    second: golem_collapse_8dir_371
+  - first:
+      213: 6660582124740840344
+    second: golem_collapse_8dir_372
+  - first:
+      213: -3502356671859359119
+    second: golem_collapse_8dir_373
+  - first:
+      213: 6436473498582595999
+    second: golem_collapse_8dir_374
+  - first:
+      213: 8604360518579691898
+    second: golem_collapse_8dir_375
+  - first:
+      213: -5757629274570635315
+    second: golem_collapse_8dir_376
+  - first:
+      213: -6201631961373741930
+    second: golem_collapse_8dir_377
+  - first:
+      213: 889384782671221846
+    second: golem_collapse_8dir_378
+  - first:
+      213: 4603072882742707210
+    second: golem_collapse_8dir_379
+  - first:
+      213: 7554664922001369169
+    second: golem_collapse_8dir_380
+  - first:
+      213: -6728828591696274039
+    second: golem_collapse_8dir_381
+  - first:
+      213: -7638608233646952199
+    second: golem_collapse_8dir_382
+  - first:
+      213: 5353379706168544177
+    second: golem_collapse_8dir_383
+  - first:
+      213: -3617342464020305627
+    second: golem_collapse_8dir_384
+  - first:
+      213: 9108588512983818976
+    second: golem_collapse_8dir_385
+  - first:
+      213: 2100005320977434628
+    second: golem_collapse_8dir_386
+  - first:
+      213: -1748048705480156408
+    second: golem_collapse_8dir_387
+  - first:
+      213: -3448671744471361964
+    second: golem_collapse_8dir_388
+  - first:
+      213: 96496193359139773
+    second: golem_collapse_8dir_389
+  - first:
+      213: 4371693792882667185
+    second: golem_collapse_8dir_390
+  - first:
+      213: -5645398740126571089
+    second: golem_collapse_8dir_391
+  - first:
+      213: -1102538139467532717
+    second: golem_collapse_8dir_392
+  - first:
+      213: -4953442125740716699
+    second: golem_collapse_8dir_393
+  - first:
+      213: 1843427882593261702
+    second: golem_collapse_8dir_394
+  - first:
+      213: -5993921701564288897
+    second: golem_collapse_8dir_395
+  - first:
+      213: 5960233967354686504
+    second: golem_collapse_8dir_396
+  - first:
+      213: 3631032246799080619
+    second: golem_collapse_8dir_397
+  - first:
+      213: -3928356517073657637
+    second: golem_collapse_8dir_398
+  - first:
+      213: -2649304889829149571
+    second: golem_collapse_8dir_399
+  - first:
+      213: 186858471842742379
+    second: golem_collapse_8dir_400
+  - first:
+      213: 1062255822403067779
+    second: golem_collapse_8dir_401
+  - first:
+      213: 329369951255928166
+    second: golem_collapse_8dir_402
+  - first:
+      213: -7061433632925508359
+    second: golem_collapse_8dir_403
+  - first:
+      213: -3855967784904877938
+    second: golem_collapse_8dir_404
+  - first:
+      213: -790315487580372170
+    second: golem_collapse_8dir_405
+  - first:
+      213: 5093464496091739458
+    second: golem_collapse_8dir_406
+  - first:
+      213: -7492230323950062461
+    second: golem_collapse_8dir_407
+  - first:
+      213: -8647039284034865688
+    second: golem_collapse_8dir_408
+  - first:
+      213: -9024022050759346745
+    second: golem_collapse_8dir_409
+  - first:
+      213: -4641454463949638024
+    second: golem_collapse_8dir_410
+  - first:
+      213: -2567155814712593865
+    second: golem_collapse_8dir_411
+  - first:
+      213: -3351820714312038741
+    second: golem_collapse_8dir_412
+  - first:
+      213: -8360104287821886410
+    second: golem_collapse_8dir_413
+  - first:
+      213: -6059075022210649978
+    second: golem_collapse_8dir_414
+  - first:
+      213: 2329491498469571920
+    second: golem_collapse_8dir_415
+  - first:
+      213: -9013718737337564323
+    second: golem_collapse_8dir_416
+  - first:
+      213: 7492068000329120991
+    second: golem_collapse_8dir_417
+  - first:
+      213: 5430754777729811558
+    second: golem_collapse_8dir_418
+  - first:
+      213: -7125707685780249650
+    second: golem_collapse_8dir_419
+  - first:
+      213: 6010733249349101601
+    second: golem_collapse_8dir_420
+  - first:
+      213: -7511750753683232855
+    second: golem_collapse_8dir_421
+  - first:
+      213: -4729452702786771656
+    second: golem_collapse_8dir_422
+  - first:
+      213: -4833513963096705130
+    second: golem_collapse_8dir_423
+  - first:
+      213: 2211940753301106314
+    second: golem_collapse_8dir_424
+  - first:
+      213: -7076596724689882209
+    second: golem_collapse_8dir_425
+  - first:
+      213: 4077419337080414331
+    second: golem_collapse_8dir_426
+  - first:
+      213: 6551394585127198078
+    second: golem_collapse_8dir_427
+  - first:
+      213: 5242688095984639509
+    second: golem_collapse_8dir_428
+  - first:
+      213: -1754981900659217556
+    second: golem_collapse_8dir_429
+  - first:
+      213: -4599305880706366072
+    second: golem_collapse_8dir_430
+  - first:
+      213: 8434680144430815051
+    second: golem_collapse_8dir_431
+  - first:
+      213: -2868966266323620425
+    second: golem_collapse_8dir_432
+  - first:
+      213: -7784008690359682190
+    second: golem_collapse_8dir_433
+  - first:
+      213: 7659548475144582271
+    second: golem_collapse_8dir_434
+  - first:
+      213: -2509308084042694178
+    second: golem_collapse_8dir_435
+  - first:
+      213: 8570812248894091925
+    second: golem_collapse_8dir_436
+  - first:
+      213: -1480566801616514791
+    second: golem_collapse_8dir_437
+  - first:
+      213: 2991829061477834708
+    second: golem_collapse_8dir_438
+  - first:
+      213: 8046260818721961024
+    second: golem_collapse_8dir_439
+  - first:
+      213: -1343427195031538425
+    second: golem_collapse_8dir_440
+  - first:
+      213: -3978189194225808654
+    second: golem_collapse_8dir_441
+  - first:
+      213: 2546158803476987670
+    second: golem_collapse_8dir_442
+  - first:
+      213: -5335765330853779040
+    second: golem_collapse_8dir_443
+  - first:
+      213: -6466503740103092644
+    second: golem_collapse_8dir_444
+  - first:
+      213: 4961944694912362083
+    second: golem_collapse_8dir_445
+  - first:
+      213: -492212103321099962
+    second: golem_collapse_8dir_446
+  - first:
+      213: 7764122375594744366
+    second: golem_collapse_8dir_447
+  - first:
+      213: 3614844625022263486
+    second: golem_collapse_8dir_448
+  - first:
+      213: 1327219176181666921
+    second: golem_collapse_8dir_449
+  - first:
+      213: 8725050663416743357
+    second: golem_collapse_8dir_450
+  - first:
+      213: 173017346133579632
+    second: golem_collapse_8dir_451
+  - first:
+      213: 723280289072820444
+    second: golem_collapse_8dir_452
+  - first:
+      213: -8535807576455672998
+    second: golem_collapse_8dir_453
+  - first:
+      213: 1901230473929829412
+    second: golem_collapse_8dir_454
+  - first:
+      213: 8547270049099441266
+    second: golem_collapse_8dir_455
+  - first:
+      213: -5002287658611021566
+    second: golem_collapse_8dir_456
+  - first:
+      213: -6009158469697541214
+    second: golem_collapse_8dir_457
+  - first:
+      213: 4169937531238572179
+    second: golem_collapse_8dir_458
+  - first:
+      213: 7838450279901054408
+    second: golem_collapse_8dir_459
+  - first:
+      213: 6941603408917180035
+    second: golem_collapse_8dir_460
+  - first:
+      213: -2192566439262702955
+    second: golem_collapse_8dir_461
+  - first:
+      213: -8935234395553517940
+    second: golem_collapse_8dir_462
+  - first:
+      213: 8725024469627829031
+    second: golem_collapse_8dir_463
+  - first:
+      213: 1015733625895453563
+    second: golem_collapse_8dir_464
+  - first:
+      213: -5379135181716849922
+    second: golem_collapse_8dir_465
+  - first:
+      213: 3122756130678125852
+    second: golem_collapse_8dir_466
+  - first:
+      213: 3101348897432412846
+    second: golem_collapse_8dir_467
+  - first:
+      213: 6145294272913884468
+    second: golem_collapse_8dir_468
+  - first:
+      213: 6346985768859615858
+    second: golem_collapse_8dir_469
+  - first:
+      213: 8649823123764399585
+    second: golem_collapse_8dir_470
+  - first:
+      213: 7167126213669186502
+    second: golem_collapse_8dir_471
+  - first:
+      213: -705085910938203398
+    second: golem_collapse_8dir_472
+  - first:
+      213: -3865458675035636145
+    second: golem_collapse_8dir_473
+  - first:
+      213: -8415777511528146783
+    second: golem_collapse_8dir_474
+  - first:
+      213: 5972954978651215397
+    second: golem_collapse_8dir_475
+  - first:
+      213: -825753546907840951
+    second: golem_collapse_8dir_476
+  - first:
+      213: -1987963441602604233
+    second: golem_collapse_8dir_477
+  - first:
+      213: 3316034095490880755
+    second: golem_collapse_8dir_478
+  - first:
+      213: 6744155721882716817
+    second: golem_collapse_8dir_479
+  - first:
+      213: -4836983937132090767
+    second: golem_collapse_8dir_480
+  - first:
+      213: -6648694772321152075
+    second: golem_collapse_8dir_481
+  - first:
+      213: 3345834171805646873
+    second: golem_collapse_8dir_482
+  - first:
+      213: -6169745809694545247
+    second: golem_collapse_8dir_483
+  - first:
+      213: 7932904757899977990
+    second: golem_collapse_8dir_484
+  - first:
+      213: 6009731742935797751
+    second: golem_collapse_8dir_485
+  - first:
+      213: -4426699820725808774
+    second: golem_collapse_8dir_486
+  - first:
+      213: -7338162998774277658
+    second: golem_collapse_8dir_487
+  - first:
+      213: 116739597063243294
+    second: golem_collapse_8dir_488
+  - first:
+      213: 246512543877445049
+    second: golem_collapse_8dir_489
+  - first:
+      213: -6063068462632305225
+    second: golem_collapse_8dir_490
+  - first:
+      213: -4435891436986939931
+    second: golem_collapse_8dir_491
+  - first:
+      213: -116471988543596223
+    second: golem_collapse_8dir_492
+  - first:
+      213: 1379567964418459037
+    second: golem_collapse_8dir_493
+  - first:
+      213: 1406722389869462562
+    second: golem_collapse_8dir_494
+  - first:
+      213: -3956817199585459362
+    second: golem_collapse_8dir_495
+  - first:
+      213: 2282505642825965471
+    second: golem_collapse_8dir_496
+  - first:
+      213: 4828431005915055720
+    second: golem_collapse_8dir_497
+  - first:
+      213: 4950453500581907628
+    second: golem_collapse_8dir_498
+  - first:
+      213: -4524494044220096046
+    second: golem_collapse_8dir_499
+  - first:
+      213: -8216726648631397011
+    second: golem_collapse_8dir_500
+  - first:
+      213: 360001252999557096
+    second: golem_collapse_8dir_501
+  - first:
+      213: -3119915999508024966
+    second: golem_collapse_8dir_502
+  - first:
+      213: 4864251707854696210
+    second: golem_collapse_8dir_503
+  - first:
+      213: -3420125023592725381
+    second: golem_collapse_8dir_504
+  - first:
+      213: -6975167873055419826
+    second: golem_collapse_8dir_505
+  - first:
+      213: -8819913989424711195
+    second: golem_collapse_8dir_506
+  - first:
+      213: 1820725382200555213
+    second: golem_collapse_8dir_507
+  - first:
+      213: -5809717854447229985
+    second: golem_collapse_8dir_508
+  - first:
+      213: -7961111358936133143
+    second: golem_collapse_8dir_509
+  - first:
+      213: -1093099866136181695
+    second: golem_collapse_8dir_510
+  - first:
+      213: 4751888653117656152
+    second: golem_collapse_8dir_511
+  - first:
+      213: -1227803102008211508
+    second: golem_collapse_8dir_512
+  - first:
+      213: 3106638753383595359
+    second: golem_collapse_8dir_513
+  - first:
+      213: 4365862561764052410
+    second: golem_collapse_8dir_514
+  - first:
+      213: -2566171249966512984
+    second: golem_collapse_8dir_515
+  - first:
+      213: -1640198329942696456
+    second: golem_collapse_8dir_516
+  - first:
+      213: 7693215034283009593
+    second: golem_collapse_8dir_517
+  - first:
+      213: -2828301900794754604
+    second: golem_collapse_8dir_518
+  - first:
+      213: 2489124555414985630
+    second: golem_collapse_8dir_519
+  - first:
+      213: 9150635652513824306
+    second: golem_collapse_8dir_520
+  - first:
+      213: -1557886540177383891
+    second: golem_collapse_8dir_521
+  - first:
+      213: 4934425944080983728
+    second: golem_collapse_8dir_522
+  - first:
+      213: -3634135389439531227
+    second: golem_collapse_8dir_523
+  - first:
+      213: -7555491858436392473
+    second: golem_collapse_8dir_524
+  - first:
+      213: 368264206190101565
+    second: golem_collapse_8dir_525
+  - first:
+      213: 7081431980189174110
+    second: golem_collapse_8dir_526
+  - first:
+      213: 3284738974487330252
+    second: golem_collapse_8dir_527
+  - first:
+      213: -1847158032469421648
+    second: golem_collapse_8dir_528
+  - first:
+      213: -3098928967182365993
+    second: golem_collapse_8dir_529
+  - first:
+      213: -8914195552464724724
+    second: golem_collapse_8dir_530
+  - first:
+      213: 5522756631725979700
+    second: golem_collapse_8dir_531
+  - first:
+      213: -1709134275517307433
+    second: golem_collapse_8dir_532
+  - first:
+      213: 3562804638210926145
+    second: golem_collapse_8dir_533
+  - first:
+      213: -7074656723550790156
+    second: golem_collapse_8dir_534
+  - first:
+      213: -3595466028000039663
+    second: golem_collapse_8dir_535
+  - first:
+      213: 7402613802416244076
+    second: golem_collapse_8dir_536
+  - first:
+      213: -7570168098946842489
+    second: golem_collapse_8dir_537
+  - first:
+      213: 3901901623280291004
+    second: golem_collapse_8dir_538
+  - first:
+      213: -6945378883516327346
+    second: golem_collapse_8dir_539
+  - first:
+      213: -7202306909626675254
+    second: golem_collapse_8dir_540
+  - first:
+      213: -5767559317847381391
+    second: golem_collapse_8dir_541
+  - first:
+      213: 1982886613464790972
+    second: golem_collapse_8dir_542
+  - first:
+      213: 2395309033795371337
+    second: golem_collapse_8dir_543
+  - first:
+      213: -3433035718214310930
+    second: golem_collapse_8dir_544
+  - first:
+      213: 3552042344779413903
+    second: golem_collapse_8dir_545
+  - first:
+      213: -7708309818965051032
+    second: golem_collapse_8dir_546
+  - first:
+      213: -3073748639005685905
+    second: golem_collapse_8dir_547
+  - first:
+      213: -739915368818617980
+    second: golem_collapse_8dir_548
+  - first:
+      213: -6641752757040829321
+    second: golem_collapse_8dir_549
+  - first:
+      213: -666121002284387394
+    second: golem_collapse_8dir_550
+  - first:
+      213: -3311443326556254602
+    second: golem_collapse_8dir_551
+  - first:
+      213: -5121897844799679700
+    second: golem_collapse_8dir_552
+  - first:
+      213: -8489071651303382652
+    second: golem_collapse_8dir_553
+  - first:
+      213: -5552395131697854346
+    second: golem_collapse_8dir_554
+  - first:
+      213: -3328505177126036742
+    second: golem_collapse_8dir_555
+  - first:
+      213: 3176299587208809999
+    second: golem_collapse_8dir_556
+  - first:
+      213: 4179827904376228317
+    second: golem_collapse_8dir_557
+  - first:
+      213: -5369282355231262337
+    second: golem_collapse_8dir_558
+  - first:
+      213: 3908487665347265159
+    second: golem_collapse_8dir_559
+  - first:
+      213: 1564437407527212175
+    second: golem_collapse_8dir_560
+  - first:
+      213: 3062859432942950230
+    second: golem_collapse_8dir_561
+  - first:
+      213: -1097541961587156469
+    second: golem_collapse_8dir_562
+  - first:
+      213: -7228402943287313291
+    second: golem_collapse_8dir_563
+  - first:
+      213: 8958844116224249119
+    second: golem_collapse_8dir_564
+  - first:
+      213: 4356569321847505010
+    second: golem_collapse_8dir_565
+  - first:
+      213: 1641074114532543572
+    second: golem_collapse_8dir_566
+  - first:
+      213: -4402528796775310898
+    second: golem_collapse_8dir_567
+  - first:
+      213: 5835111535618472952
+    second: golem_collapse_8dir_568
+  - first:
+      213: -6039283696474804981
+    second: golem_collapse_8dir_569
+  - first:
+      213: 7152090298369912729
+    second: golem_collapse_8dir_570
+  - first:
+      213: 69694233565901572
+    second: golem_collapse_8dir_571
+  - first:
+      213: 4985444760720193648
+    second: golem_collapse_8dir_572
+  - first:
+      213: -3224054627993073510
+    second: golem_collapse_8dir_573
+  - first:
+      213: -2306998097767634601
+    second: golem_collapse_8dir_574
+  - first:
+      213: 4906650350149012314
+    second: golem_collapse_8dir_575
+  - first:
+      213: 2977909205074873503
+    second: golem_collapse_8dir_576
+  - first:
+      213: -7405898127113934416
+    second: golem_collapse_8dir_577
+  - first:
+      213: 6877461976021756529
+    second: golem_collapse_8dir_578
+  - first:
+      213: 3103857786389932539
+    second: golem_collapse_8dir_579
+  - first:
+      213: 422533831234075310
+    second: golem_collapse_8dir_580
+  - first:
+      213: 1950904280175757220
+    second: golem_collapse_8dir_581
+  - first:
+      213: 4558188106308243803
+    second: golem_collapse_8dir_582
+  - first:
+      213: 6849337628149887964
+    second: golem_collapse_8dir_583
+  - first:
+      213: 673065599806694893
+    second: golem_collapse_8dir_584
+  - first:
+      213: 4222903676129633893
+    second: golem_collapse_8dir_585
+  - first:
+      213: 1346755707132211786
+    second: golem_collapse_8dir_586
+  - first:
+      213: -5257503191307997884
+    second: golem_collapse_8dir_587
+  - first:
+      213: 5714496672718312432
+    second: golem_collapse_8dir_588
+  - first:
+      213: 5934636885326890631
+    second: golem_collapse_8dir_589
+  - first:
+      213: -280058190885139317
+    second: golem_collapse_8dir_590
+  - first:
+      213: 6774109860198176790
+    second: golem_collapse_8dir_591
+  - first:
+      213: -4599594600103695157
+    second: golem_collapse_8dir_592
+  - first:
+      213: 2175254338266928285
+    second: golem_collapse_8dir_593
+  - first:
+      213: 5866533296336501288
+    second: golem_collapse_8dir_594
+  - first:
+      213: 4186898049930948607
+    second: golem_collapse_8dir_595
+  - first:
+      213: -2724915060860651068
+    second: golem_collapse_8dir_596
+  - first:
+      213: -9186533231311746826
+    second: golem_collapse_8dir_597
+  - first:
+      213: 5751987602753372132
+    second: golem_collapse_8dir_598
+  - first:
+      213: 2110230589947632639
+    second: golem_collapse_8dir_599
+  - first:
+      213: 597022002954611191
+    second: golem_collapse_8dir_600
+  - first:
+      213: 7014939435522648908
+    second: golem_collapse_8dir_601
+  - first:
+      213: 2945330860608200057
+    second: golem_collapse_8dir_602
+  - first:
+      213: -5352088800597459224
+    second: golem_collapse_8dir_603
+  - first:
+      213: 4770664992641895598
+    second: golem_collapse_8dir_604
+  - first:
+      213: 5604794033624299128
+    second: golem_collapse_8dir_605
+  - first:
+      213: 6167116280112395671
+    second: golem_collapse_8dir_606
+  - first:
+      213: 6807444305568447124
+    second: golem_collapse_8dir_607
+  - first:
+      213: -3335496435188105567
+    second: golem_collapse_8dir_608
+  - first:
+      213: 7565438985310526913
+    second: golem_collapse_8dir_609
+  - first:
+      213: 6841175666596866717
+    second: golem_collapse_8dir_610
+  - first:
+      213: -517610575676083133
+    second: golem_collapse_8dir_611
+  - first:
+      213: -1894207198156589560
+    second: golem_collapse_8dir_612
+  - first:
+      213: -3199541226089156269
+    second: golem_collapse_8dir_613
+  - first:
+      213: 2161049982303763833
+    second: golem_collapse_8dir_614
+  - first:
+      213: -4822952250578939886
+    second: golem_collapse_8dir_615
+  - first:
+      213: -7630845978154694879
+    second: golem_collapse_8dir_616
+  - first:
+      213: 3342369190223822979
+    second: golem_collapse_8dir_617
+  - first:
+      213: -9195922720483134801
+    second: golem_collapse_8dir_618
+  - first:
+      213: -5924014028739249471
+    second: golem_collapse_8dir_619
+  - first:
+      213: 3714710263465833830
+    second: golem_collapse_8dir_620
+  - first:
+      213: 6067787192513294541
+    second: golem_collapse_8dir_621
+  - first:
+      213: 431546645053829620
+    second: golem_collapse_8dir_622
+  - first:
+      213: -299213594712846003
+    second: golem_collapse_8dir_623
+  - first:
+      213: -3898904352628222753
+    second: golem_collapse_8dir_624
+  - first:
+      213: -174076440762515769
+    second: golem_collapse_8dir_625
+  - first:
+      213: 8749088267767320235
+    second: golem_collapse_8dir_626
+  - first:
+      213: 1849997282019121678
+    second: golem_collapse_8dir_627
+  - first:
+      213: 9061411991817693337
+    second: golem_collapse_8dir_628
+  - first:
+      213: 5313628912390679363
+    second: golem_collapse_8dir_629
+  - first:
+      213: -2708303323379441632
+    second: golem_collapse_8dir_630
+  - first:
+      213: -2298723456128021869
+    second: golem_collapse_8dir_631
+  - first:
+      213: 3778371079773560620
+    second: golem_collapse_8dir_632
+  - first:
+      213: 6329323132888676372
+    second: golem_collapse_8dir_633
+  - first:
+      213: -5289329056164120478
+    second: golem_collapse_8dir_634
+  - first:
+      213: 7945123546007694997
+    second: golem_collapse_8dir_635
+  - first:
+      213: -9035451614309973420
+    second: golem_collapse_8dir_636
+  - first:
+      213: -115288378237984461
+    second: golem_collapse_8dir_637
+  - first:
+      213: -5178366067883782011
+    second: golem_collapse_8dir_638
+  - first:
+      213: 2594443854289759279
+    second: golem_collapse_8dir_639
+  - first:
+      213: 5427911349444519144
+    second: golem_collapse_8dir_640
+  - first:
+      213: -882544142798759004
+    second: golem_collapse_8dir_641
+  - first:
+      213: -7996999237813205319
+    second: golem_collapse_8dir_642
+  - first:
+      213: -1408088777112171632
+    second: golem_collapse_8dir_643
+  - first:
+      213: 4563774540781967284
+    second: golem_collapse_8dir_644
+  - first:
+      213: 7977425539812449383
+    second: golem_collapse_8dir_645
+  - first:
+      213: 5254666732212633520
+    second: golem_collapse_8dir_646
+  - first:
+      213: 6207401982550012854
+    second: golem_collapse_8dir_647
+  - first:
+      213: 4681706840023387477
+    second: golem_collapse_8dir_648
+  - first:
+      213: -3186896583014813529
+    second: golem_collapse_8dir_649
+  - first:
+      213: 4551716530069860020
+    second: golem_collapse_8dir_650
+  - first:
+      213: -5941066867863501478
+    second: golem_collapse_8dir_651
+  - first:
+      213: -2759714506881806530
+    second: golem_collapse_8dir_652
+  - first:
+      213: 4155701980428632662
+    second: golem_collapse_8dir_653
+  - first:
+      213: 6810857987839181677
+    second: golem_collapse_8dir_654
+  - first:
+      213: -7036317230995018961
+    second: golem_collapse_8dir_655
+  - first:
+      213: 974981069905037177
+    second: golem_collapse_8dir_656
+  - first:
+      213: -7059048149060116992
+    second: golem_collapse_8dir_657
+  - first:
+      213: -6434328257921525340
+    second: golem_collapse_8dir_658
+  - first:
+      213: -9094479019862823693
+    second: golem_collapse_8dir_659
+  - first:
+      213: 7768740057051168357
+    second: golem_collapse_8dir_660
+  - first:
+      213: -7331820493696761278
+    second: golem_collapse_8dir_661
+  - first:
+      213: 4539122025875192912
+    second: golem_collapse_8dir_662
+  - first:
+      213: -3022109990490801299
+    second: golem_collapse_8dir_663
+  - first:
+      213: 8658864852775560921
+    second: golem_collapse_8dir_664
+  - first:
+      213: -3909801924694010049
+    second: golem_collapse_8dir_665
+  - first:
+      213: 7244280003927237156
+    second: golem_collapse_8dir_666
+  - first:
+      213: -5040094107449974234
+    second: golem_collapse_8dir_667
+  - first:
+      213: 8397452485182123131
+    second: golem_collapse_8dir_668
+  - first:
+      213: 3889499298436919711
+    second: golem_collapse_8dir_669
+  - first:
+      213: 972206108284638468
+    second: golem_collapse_8dir_670
+  - first:
+      213: 6391726438461680615
+    second: golem_collapse_8dir_671
+  - first:
+      213: -4874846509958058583
+    second: golem_collapse_8dir_672
+  - first:
+      213: 6503075214652193393
+    second: golem_collapse_8dir_673
+  - first:
+      213: -6000180600475221496
+    second: golem_collapse_8dir_674
+  - first:
+      213: 6026099748259141602
+    second: golem_collapse_8dir_675
+  - first:
+      213: -888956009450073604
+    second: golem_collapse_8dir_676
+  - first:
+      213: 4775807138970927192
+    second: golem_collapse_8dir_677
+  - first:
+      213: 3214166172499349156
+    second: golem_collapse_8dir_678
+  - first:
+      213: -8943900478003945852
+    second: golem_collapse_8dir_679
+  - first:
+      213: 7938683518031318809
+    second: golem_collapse_8dir_680
+  - first:
+      213: -436308832530881447
+    second: golem_collapse_8dir_681
+  - first:
+      213: -1419151014387523587
+    second: golem_collapse_8dir_682
+  - first:
+      213: -3845715166115224657
+    second: golem_collapse_8dir_683
+  - first:
+      213: 6322599708085204140
+    second: golem_collapse_8dir_684
+  - first:
+      213: -7444826883851152889
+    second: golem_collapse_8dir_685
+  - first:
+      213: -1349555172918547628
+    second: golem_collapse_8dir_686
+  - first:
+      213: -5339187354321994526
+    second: golem_collapse_8dir_687
+  - first:
+      213: -2058964395323137644
+    second: golem_collapse_8dir_688
+  - first:
+      213: 1984139964419174155
+    second: golem_collapse_8dir_689
+  - first:
+      213: -8558899300090786560
+    second: golem_collapse_8dir_690
+  - first:
+      213: -8136195641383038086
+    second: golem_collapse_8dir_691
+  - first:
+      213: -8665447384143230091
+    second: golem_collapse_8dir_692
+  - first:
+      213: 63178134163802641
+    second: golem_collapse_8dir_693
+  - first:
+      213: -6428787484726245044
+    second: golem_collapse_8dir_694
+  - first:
+      213: 5779797086213775683
+    second: golem_collapse_8dir_695
+  - first:
+      213: -5786053592578258575
+    second: golem_collapse_8dir_696
+  - first:
+      213: -7379887725621701474
+    second: golem_collapse_8dir_697
+  - first:
+      213: -8180161818231378920
+    second: golem_collapse_8dir_698
+  - first:
+      213: -2546048569643556284
+    second: golem_collapse_8dir_699
+  - first:
+      213: 7904911501549179295
+    second: golem_collapse_8dir_700
+  - first:
+      213: -364376764456744101
+    second: golem_collapse_8dir_701
+  - first:
+      213: 8655342818385973499
+    second: golem_collapse_8dir_702
+  - first:
+      213: -3135861479841657383
+    second: golem_collapse_8dir_703
+  - first:
+      213: 5764719491598940852
+    second: golem_collapse_8dir_704
+  - first:
+      213: -7842511479448933524
+    second: golem_collapse_8dir_705
+  - first:
+      213: 3384779617461093669
+    second: golem_collapse_8dir_706
+  - first:
+      213: 2369010200181388386
+    second: golem_collapse_8dir_707
+  - first:
+      213: 8774204979025579277
+    second: golem_collapse_8dir_708
+  - first:
+      213: 3966686941246374660
+    second: golem_collapse_8dir_709
+  - first:
+      213: -4278819289799520739
+    second: golem_collapse_8dir_710
+  - first:
+      213: -2854999768739130434
+    second: golem_collapse_8dir_711
+  - first:
+      213: 3406335313326249858
+    second: golem_collapse_8dir_712
+  - first:
+      213: -1639240583254926223
+    second: golem_collapse_8dir_713
+  - first:
+      213: 4566519150301466626
+    second: golem_collapse_8dir_714
+  - first:
+      213: 7834029587346354599
+    second: golem_collapse_8dir_715
+  - first:
+      213: 1933047502279250695
+    second: golem_collapse_8dir_716
+  - first:
+      213: -5389339599444315335
+    second: golem_collapse_8dir_717
+  - first:
+      213: -2756283497055767166
+    second: golem_collapse_8dir_718
+  - first:
+      213: -3767039974825461465
+    second: golem_collapse_8dir_719
+  - first:
+      213: 2693180079654788221
+    second: golem_collapse_8dir_720
+  - first:
+      213: -41379454816720124
+    second: golem_collapse_8dir_721
+  - first:
+      213: -3584709169043966803
+    second: golem_collapse_8dir_722
+  - first:
+      213: -3847881960395963054
+    second: golem_collapse_8dir_723
+  - first:
+      213: -9129251776326721855
+    second: golem_collapse_8dir_724
+  - first:
+      213: -651115613077266527
+    second: golem_collapse_8dir_725
+  - first:
+      213: 8754337677268675472
+    second: golem_collapse_8dir_726
+  - first:
+      213: -8525172910278402699
+    second: golem_collapse_8dir_727
+  - first:
+      213: 2612070153615822949
+    second: golem_collapse_8dir_728
+  - first:
+      213: 5878415899456747272
+    second: golem_collapse_8dir_729
+  - first:
+      213: -4559452767825361315
+    second: golem_collapse_8dir_730
+  - first:
+      213: 4537895544010080917
+    second: golem_collapse_8dir_731
+  - first:
+      213: -8407120421806718144
+    second: golem_collapse_8dir_732
+  - first:
+      213: 1958157099795198264
+    second: golem_collapse_8dir_733
+  - first:
+      213: -5752856851238130992
+    second: golem_collapse_8dir_734
+  - first:
+      213: -2069796932906020699
+    second: golem_collapse_8dir_735
+  - first:
+      213: 7412087839575452362
+    second: golem_collapse_8dir_736
+  - first:
+      213: -131872010988494321
+    second: golem_collapse_8dir_737
+  - first:
+      213: -3882274290478847983
+    second: golem_collapse_8dir_738
+  - first:
+      213: 5995983772431778952
+    second: golem_collapse_8dir_739
+  - first:
+      213: -8131706016245487075
+    second: golem_collapse_8dir_740
+  - first:
+      213: 2876655083692151395
+    second: golem_collapse_8dir_741
+  - first:
+      213: 5190923433267941112
+    second: golem_collapse_8dir_742
+  - first:
+      213: -2241984584615926222
+    second: golem_collapse_8dir_743
+  - first:
+      213: -9137651531199553084
+    second: golem_collapse_8dir_744
+  - first:
+      213: 2287990039602681320
+    second: golem_collapse_8dir_745
+  - first:
+      213: 3852058694328087195
+    second: golem_collapse_8dir_746
+  - first:
+      213: 2440586090566390551
+    second: golem_collapse_8dir_747
+  - first:
+      213: -8648103851175866817
+    second: golem_collapse_8dir_748
+  - first:
+      213: 1633134569785662831
+    second: golem_collapse_8dir_749
+  - first:
+      213: 8911340887596322701
+    second: golem_collapse_8dir_750
+  - first:
+      213: -127542427227342623
+    second: golem_collapse_8dir_751
+  - first:
+      213: -6430489821278959381
+    second: golem_collapse_8dir_752
+  - first:
+      213: -2248974059401758352
+    second: golem_collapse_8dir_753
+  - first:
+      213: 8629805350834300911
+    second: golem_collapse_8dir_754
+  - first:
+      213: 5594565297544013417
+    second: golem_collapse_8dir_755
+  - first:
+      213: -3342379100181323435
+    second: golem_collapse_8dir_756
+  - first:
+      213: -4442528546198550415
+    second: golem_collapse_8dir_757
+  - first:
+      213: 429121921489918663
+    second: golem_collapse_8dir_758
+  - first:
+      213: -2258180910312269404
+    second: golem_collapse_8dir_759
+  - first:
+      213: 6909539437640479800
+    second: golem_collapse_8dir_760
+  - first:
+      213: 6393227483557424086
+    second: golem_collapse_8dir_761
+  - first:
+      213: -8725605052429403249
+    second: golem_collapse_8dir_762
+  - first:
+      213: 906208531969022609
+    second: golem_collapse_8dir_763
+  - first:
+      213: 8790374907201765381
+    second: golem_collapse_8dir_764
+  - first:
+      213: 763719631184416834
+    second: golem_collapse_8dir_765
+  - first:
+      213: 8576140473072502667
+    second: golem_collapse_8dir_766
+  - first:
+      213: -6799865115509512879
+    second: golem_collapse_8dir_767
+  - first:
+      213: 7223188992322416114
+    second: golem_collapse_8dir_768
+  - first:
+      213: 3462302898146672870
+    second: golem_collapse_8dir_769
+  - first:
+      213: 2722197713031876810
+    second: golem_collapse_8dir_770
+  - first:
+      213: -754122497808411017
+    second: golem_collapse_8dir_771
+  - first:
+      213: -966658799586645628
+    second: golem_collapse_8dir_772
+  - first:
+      213: -5739839431557050287
+    second: golem_collapse_8dir_773
+  - first:
+      213: -3504121442002057911
+    second: golem_collapse_8dir_774
+  - first:
+      213: 1422229242653653454
+    second: golem_collapse_8dir_775
+  - first:
+      213: -6830817281732159183
+    second: golem_collapse_8dir_776
+  - first:
+      213: 123822552986739335
+    second: golem_collapse_8dir_777
+  - first:
+      213: 7368322678152215395
+    second: golem_collapse_8dir_778
+  - first:
+      213: -8752015842312069321
+    second: golem_collapse_8dir_779
+  - first:
+      213: 2826434973559868518
+    second: golem_collapse_8dir_780
+  - first:
+      213: -4836106919217502849
+    second: golem_collapse_8dir_781
+  - first:
+      213: -4736598641364134542
+    second: golem_collapse_8dir_782
+  - first:
+      213: -6890553263780398277
+    second: golem_collapse_8dir_783
+  - first:
+      213: 5194814826575171052
+    second: golem_collapse_8dir_784
+  - first:
+      213: -6335072350116937852
+    second: golem_collapse_8dir_785
+  - first:
+      213: -5102710301141863125
+    second: golem_collapse_8dir_786
+  - first:
+      213: -4161640969883852142
+    second: golem_collapse_8dir_787
+  - first:
+      213: -3722670949150836404
+    second: golem_collapse_8dir_788
+  - first:
+      213: -3015118779686274631
+    second: golem_collapse_8dir_789
+  - first:
+      213: 8937801613727366012
+    second: golem_collapse_8dir_790
+  - first:
+      213: -3361066949506929371
+    second: golem_collapse_8dir_791
+  - first:
+      213: 6975719107366119454
+    second: golem_collapse_8dir_792
+  - first:
+      213: -1091392723265528618
+    second: golem_collapse_8dir_793
+  - first:
+      213: -102195435289791454
+    second: golem_collapse_8dir_794
+  - first:
+      213: -8781622224518223868
+    second: golem_collapse_8dir_795
+  - first:
+      213: -2785293307895509055
+    second: golem_collapse_8dir_796
+  - first:
+      213: 6468626300607663037
+    second: golem_collapse_8dir_797
+  - first:
+      213: -6723696415322919098
+    second: golem_collapse_8dir_798
+  - first:
+      213: 3608859724190031331
+    second: golem_collapse_8dir_799
+  - first:
+      213: 7901015980789103292
+    second: golem_collapse_8dir_800
+  - first:
+      213: -4330752177825060241
+    second: golem_collapse_8dir_801
+  - first:
+      213: 503683131883549659
+    second: golem_collapse_8dir_802
+  - first:
+      213: 6970485964658400843
+    second: golem_collapse_8dir_803
+  - first:
+      213: 1748313318882642769
+    second: golem_collapse_8dir_804
+  - first:
+      213: 3079704299251825555
+    second: golem_collapse_8dir_805
+  - first:
+      213: 8473638476102626727
+    second: golem_collapse_8dir_806
+  - first:
+      213: -1867224492904172244
+    second: golem_collapse_8dir_807
+  - first:
+      213: -250930100301017371
+    second: golem_collapse_8dir_808
+  - first:
+      213: -2439583045341283062
+    second: golem_collapse_8dir_809
+  - first:
+      213: -3574616910177154346
+    second: golem_collapse_8dir_810
+  - first:
+      213: -3410740156579867953
+    second: golem_collapse_8dir_811
+  - first:
+      213: 6216699068589156501
+    second: golem_collapse_8dir_812
+  - first:
+      213: 6690140459843970341
+    second: golem_collapse_8dir_813
+  - first:
+      213: -5835057193658934224
+    second: golem_collapse_8dir_814
+  - first:
+      213: 8820910909027582802
+    second: golem_collapse_8dir_815
+  - first:
+      213: -7492642887636637234
+    second: golem_collapse_8dir_816
+  - first:
+      213: -1202277780357801003
+    second: golem_collapse_8dir_817
+  - first:
+      213: -2613419494074594084
+    second: golem_collapse_8dir_818
+  - first:
+      213: 5472818132905360365
+    second: golem_collapse_8dir_819
+  - first:
+      213: 2443604827015053972
+    second: golem_collapse_8dir_820
+  - first:
+      213: 5367508137331175840
+    second: golem_collapse_8dir_821
+  - first:
+      213: 5791608700058345488
+    second: golem_collapse_8dir_822
+  - first:
+      213: 8769553719801375184
+    second: golem_collapse_8dir_823
+  - first:
+      213: -2541252791425465339
+    second: golem_collapse_8dir_824
+  - first:
+      213: -468672815342306638
+    second: golem_collapse_8dir_825
+  - first:
+      213: -2106556132380984090
+    second: golem_collapse_8dir_826
+  - first:
+      213: -1113878474149659746
+    second: golem_collapse_8dir_827
+  - first:
+      213: -5579136035334174523
+    second: golem_collapse_8dir_828
+  - first:
+      213: -8242277466778711627
+    second: golem_collapse_8dir_829
+  - first:
+      213: -3673488170377765227
+    second: golem_collapse_8dir_830
+  - first:
+      213: -4827412648098611289
+    second: golem_collapse_8dir_831
+  - first:
+      213: 3913482084130615175
+    second: golem_collapse_8dir_832
+  - first:
+      213: 6223009281791851299
+    second: golem_collapse_8dir_833
+  - first:
+      213: 5101238415794344541
+    second: golem_collapse_8dir_834
+  - first:
+      213: 3246094614006281761
+    second: golem_collapse_8dir_835
+  - first:
+      213: 2755522610007106458
+    second: golem_collapse_8dir_836
+  - first:
+      213: 3042568889428236155
+    second: golem_collapse_8dir_837
+  - first:
+      213: 6328530771159307309
+    second: golem_collapse_8dir_838
+  - first:
+      213: -4174440132005214077
+    second: golem_collapse_8dir_839
+  - first:
+      213: -3664886770371554534
+    second: golem_collapse_8dir_840
+  - first:
+      213: 3270585658584633024
+    second: golem_collapse_8dir_841
+  - first:
+      213: 3150864110529053109
+    second: golem_collapse_8dir_842
+  - first:
+      213: -1312463463328200429
+    second: golem_collapse_8dir_843
+  - first:
+      213: -576302760738909199
+    second: golem_collapse_8dir_844
+  - first:
+      213: 2866125897397248535
+    second: golem_collapse_8dir_845
+  - first:
+      213: 5631888512386047392
+    second: golem_collapse_8dir_846
+  - first:
+      213: 7893478714716426966
+    second: golem_collapse_8dir_847
+  - first:
+      213: -6688191387744329123
+    second: golem_collapse_8dir_848
+  - first:
+      213: -2073223889681793424
+    second: golem_collapse_8dir_849
+  - first:
+      213: 5347075249451240925
+    second: golem_collapse_8dir_850
+  - first:
+      213: 3859264371744669923
+    second: golem_collapse_8dir_851
+  - first:
+      213: 5065986182590765363
+    second: golem_collapse_8dir_852
+  - first:
+      213: -8079457622221146463
+    second: golem_collapse_8dir_853
+  - first:
+      213: -5647196728628023005
+    second: golem_collapse_8dir_854
+  - first:
+      213: 4371271183566697304
+    second: golem_collapse_8dir_855
+  - first:
+      213: 8523140041140061571
+    second: golem_collapse_8dir_856
+  - first:
+      213: -5590679483050427792
+    second: golem_collapse_8dir_857
+  - first:
+      213: 7321077074538089404
+    second: golem_collapse_8dir_858
+  - first:
+      213: 4987172977065511327
+    second: golem_collapse_8dir_859
+  - first:
+      213: -1597647632813562073
+    second: golem_collapse_8dir_860
+  - first:
+      213: -7213084415313854551
+    second: golem_collapse_8dir_861
+  - first:
+      213: -7990323130538041250
+    second: golem_collapse_8dir_862
+  - first:
+      213: 2623677550492320470
+    second: golem_collapse_8dir_863
+  - first:
+      213: 6807815471574602288
+    second: golem_collapse_8dir_864
+  - first:
+      213: -2018903504015896590
+    second: golem_collapse_8dir_865
+  - first:
+      213: -9112624131219059334
+    second: golem_collapse_8dir_866
+  - first:
+      213: -3987259919537737901
+    second: golem_collapse_8dir_867
+  - first:
+      213: -7904933215955805844
+    second: golem_collapse_8dir_868
+  - first:
+      213: 486932655455617649
+    second: golem_collapse_8dir_869
+  - first:
+      213: 1689396898319731288
+    second: golem_collapse_8dir_870
+  - first:
+      213: 7228710968210341020
+    second: golem_collapse_8dir_871
+  - first:
+      213: 5097196208364766230
+    second: golem_collapse_8dir_872
+  - first:
+      213: 3642684860353022291
+    second: golem_collapse_8dir_873
+  - first:
+      213: -3204858270247360925
+    second: golem_collapse_8dir_874
+  - first:
+      213: -8937055172308864828
+    second: golem_collapse_8dir_875
+  - first:
+      213: -2011151303416681635
+    second: golem_collapse_8dir_876
+  - first:
+      213: -338839839871943870
+    second: golem_collapse_8dir_877
+  - first:
+      213: 4670720127051195823
+    second: golem_collapse_8dir_878
+  - first:
+      213: -5356534768729947060
+    second: golem_collapse_8dir_879
+  - first:
+      213: -4600194979243097785
+    second: golem_collapse_8dir_880
+  - first:
+      213: 6437047116164323232
+    second: golem_collapse_8dir_881
+  - first:
+      213: -1642604582652695183
+    second: golem_collapse_8dir_882
+  - first:
+      213: 8056304810265277736
+    second: golem_collapse_8dir_883
+  - first:
+      213: -4858081984088117949
+    second: golem_collapse_8dir_884
+  - first:
+      213: -6647763225735354603
+    second: golem_collapse_8dir_885
+  - first:
+      213: -6235563723540899224
+    second: golem_collapse_8dir_886
+  - first:
+      213: 8452931748972529091
+    second: golem_collapse_8dir_887
+  - first:
+      213: -5450747746569202436
+    second: golem_collapse_8dir_888
+  - first:
+      213: 6666823375505062622
+    second: golem_collapse_8dir_889
+  - first:
+      213: -7001803934684847811
+    second: golem_collapse_8dir_890
+  - first:
+      213: -113940583323918974
+    second: golem_collapse_8dir_891
+  - first:
+      213: -2511612350032512097
+    second: golem_collapse_8dir_892
+  - first:
+      213: 8377792107593734632
+    second: golem_collapse_8dir_893
+  - first:
+      213: -1821367628207519486
+    second: golem_collapse_8dir_894
+  - first:
+      213: -5961138100650473029
+    second: golem_collapse_8dir_895
+  - first:
+      213: -897720490654933158
+    second: golem_collapse_8dir_896
+  - first:
+      213: -197013402057532974
+    second: golem_collapse_8dir_897
+  - first:
+      213: -265089307599619155
+    second: golem_collapse_8dir_898
+  - first:
+      213: -7382374672957028891
+    second: golem_collapse_8dir_899
+  - first:
+      213: 7187780117085911653
+    second: golem_collapse_8dir_900
+  - first:
+      213: 7970622471634651587
+    second: golem_collapse_8dir_901
+  - first:
+      213: -8412259746051301828
+    second: golem_collapse_8dir_902
+  - first:
+      213: 1989648058545680575
+    second: golem_collapse_8dir_903
+  - first:
+      213: -2573294129303607396
+    second: golem_collapse_8dir_904
+  - first:
+      213: 5293651899313291271
+    second: golem_collapse_8dir_905
+  - first:
+      213: 7400333898087215036
+    second: golem_collapse_8dir_906
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: golem_collapse_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d741660a6c17e41498346e011bceb63f
+      internalID: -8177640882060418586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 553ffd7c558008c42bf6fc576a7d2108
+      internalID: -4847405922171713839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c89ab66c7afeda43ac0beaa13f5107c
+      internalID: -3708343039911233138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbd68e6a76a7cda4b8f320e00e3f1c7c
+      internalID: 4960789490043656752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b90fbe8f5e14024481f1d1af372987b
+      internalID: 2626073716339859608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa308c6c97a7b7b49b531b6fa9e25779
+      internalID: -7206943631683724146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a5e1d38d997bc14cb3a4256d802c5ce
+      internalID: -3853233743120722763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 889840afb1c1c0c43b2043c2b6aa524e
+      internalID: -485389961771777087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cbea49f3bc3b614bb264560ca52b37c
+      internalID: -7229950281028738274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d391fd5343c7574b96cc1ecb3af64db
+      internalID: 8771723650788467113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a46d733890d849848bc85fcbcd55b48b
+      internalID: 7140716535640707888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3972481ef40e17e478a9cb3db4115b57
+      internalID: -1766706117796987986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a551b69c93b0ee4ba1af6b296d378a5
+      internalID: -549426512298819329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6b409f23077d2341bc78ce1b05b3d8b
+      internalID: 4249080786182782366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6264680da73e4647a29470f6f923ff9
+      internalID: 1102683112915515513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf03f075732201847ac17b02a4df2492
+      internalID: -5957783533798813650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c65a9fd8beb455d46bbd09697f666c87
+      internalID: -3789997938992750904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5e854bca70a1394a80a5ba0b0de923e
+      internalID: -8733450264782713906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30238f1935b57d746a54fe153e79f0da
+      internalID: 8311264843953793043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ed58d967c0d3e344ac84798b30d2f00
+      internalID: 4152416978625275629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4326e07f489e5b40966b3964ae93774
+      internalID: -7576151821077908191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ea7c8baa19ad5a47b6049b997ef1e47
+      internalID: 8217861436389695372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86fac2ec3b63e2d4a886baae345c505a
+      internalID: -8201567148649108415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1185a2b942aca1745ae57b9730db9535
+      internalID: -6358418292138542684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b7178e1920b9a74390414d5e5a79274
+      internalID: 7534093963307567399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ef07d83bdd84c4e9d8ae5654dcbb8f
+      internalID: -7668892364478029753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2710b62c69722f84da64a460258eb7bd
+      internalID: 1783556358495417903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d33889089b9c17247b37c21708318bb2
+      internalID: -481737240403462429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cd71be0b48a2fa45a2b2d9b12d711dd
+      internalID: -3744930379787506264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e1f33f0a5f33bb4d9188c1fe489f431
+      internalID: 8297175395008568633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 177da271d33d1ec4683c2ad121c63aad
+      internalID: 2359998466621952336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2899d9c95207ad4ebf447b24af9ab93
+      internalID: 5468359804191867289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dd90a0e257990243b8d7bf5d62583f6
+      internalID: 6780794594883309634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d3010301030fe6408d74ef0d167ec04
+      internalID: -4782612870468860993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc30816dc7a63014ab378a5f08dbc279
+      internalID: -5318669219826233522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc738662c7424e1498103fd26992f195
+      internalID: 8506581472700385489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8659751e1fbd57e49bc2337c6749a745
+      internalID: 6884873777172991264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 390f0a18fe41c6b41b8e38dadf9ad399
+      internalID: -6773515792534900891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 362dd46f7c86feb48b1a60d5f293240a
+      internalID: -8736472828980601964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e8d30455c174e5439f652d567bf6fcb
+      internalID: -162396623430526740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41ac06060dc84394da4de2d61aa3b7f7
+      internalID: 3355796427141588661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00e2d097f414f574a879e8410585de2f
+      internalID: 9041856477946755041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7067cfbc109056b4d9b0142704a0de2c
+      internalID: 7802248916795130799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06932a5214b69bf4382422fe4f448503
+      internalID: 7890240930158779009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48b936450169df04690621a352f97cd5
+      internalID: 5849059207000954943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ac31f533e1cc974da47ee67a85ba1d5
+      internalID: -1879319344586234714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e0119d402750c48b84530513d66eea
+      internalID: -296654708414385763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cb3cadb104f1904a952f266e92fbdf2
+      internalID: 3083078083745251347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8798bc932eafdd40a6eef5f062013f7
+      internalID: -6772997172685534741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_49
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01ea418cd1518ef43823b520e3d66a80
+      internalID: 3586451998743863860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_50
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d49a3ee5392e24344b3ae82c45d4ac75
+      internalID: -4955883835704779868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_51
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 754d550c4dc6ab7459bc36ce7807503e
+      internalID: -5508920372620003670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_52
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d531c44fa2ab75c45a7341a22772cdbd
+      internalID: 708161303847719382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_53
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac72c737121cbef40ac33d54c7fd3e8a
+      internalID: 5638621111725505178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_54
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 002812449bb09084bb16b0f76b5d2417
+      internalID: -2871444523557480144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_55
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19253976ab75c9443994d3084399b1ad
+      internalID: -2333883774238342855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7277c26dceb9ddd4581d303f6d4077f5
+      internalID: -1555017841997886862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_57
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03b930deae6d33747884a4bf66bee93a
+      internalID: 2913749841303364362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_58
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c807a61ca8716784dae544da30aba37b
+      internalID: -5970081425329622699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_59
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3eef6a9a09739042924cd99b7390558
+      internalID: 6524228568939457898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_60
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 816a166e7482eb541bb57009909e391a
+      internalID: 4477481203134250753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_61
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a682c4603675dea4a871cec3f109cddb
+      internalID: -2231278383374904313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_62
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f79d1e4f26fbac64b91258d2d6e7798b
+      internalID: 7762023945410571570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_63
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00a8090c898c041458c5ac90aa92392d
+      internalID: 5675834594016390810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_64
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfb1c0a70206cb944b66f60b9fc8f1cf
+      internalID: -3129102618178568034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_65
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d86b18a38c1c93548954a9e9efb312ab
+      internalID: 6273091239937972086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_66
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4d050fdd7aa8fd4e859920c28eab058
+      internalID: -5136014501264837666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_67
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf3c9797c758dd94fa9f315d048dcb40
+      internalID: 2312041662548244514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_68
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20fb22861f606d245914a4c52791634c
+      internalID: 5239225187721617215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_69
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fd935b72593dca479c9961cc6176c6a
+      internalID: 1540026909575255570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4a31fe7964ced9409443829b04fd514
+      internalID: -5560481244243041952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_71
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0062861b7b700d4498e1c25b8728592a
+      internalID: -1575030819574493145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_72
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47fff18397d17ba4781b2bc08b262c44
+      internalID: -2848728237748969830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_73
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb8d440f434d977449e153c99beea069
+      internalID: -1384083409622913422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_74
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e72ed4e20d56724aabb24da7a8ba240
+      internalID: 5715225585703410839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_75
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a53add102e46bb240bdc4d371e5dad72
+      internalID: 633259177312513745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_76
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c503ec609446261438494308a8f9c7dd
+      internalID: 4890266141031581901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_77
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7701495c9557ae429263154eb77e766
+      internalID: -6394197947436896152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_78
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdb54e0706a0cf24fb4fb53b87946026
+      internalID: 8905492800024279783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_79
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b7885f58e879d3468a86ae9357cb96b
+      internalID: -8770391869703487861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_80
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc2071c68dd09f34f987060029ea14e8
+      internalID: -3020504409841085455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_81
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d6006d99b811ed499d99f65e23e9237
+      internalID: 8084727572340901466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_82
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f4bcde212c6c264d827a7670cbc1a03
+      internalID: -7182977480286955721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_83
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85489519c4ba54c4083fa73ba531d859
+      internalID: 8960425877340587490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87a48d1d142b2514ab0af785423cc3ae
+      internalID: 3615409927429700397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_85
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1335974c843357e49b8d4c38f19e3c53
+      internalID: 3080041435326554164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_86
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bafb92cd7d68704f99f8a266b401f3c
+      internalID: 8488504502814658083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_87
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b35336c74f9642d41be40f47d4df22de
+      internalID: 2855191614993425993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_88
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 431c14bdea0f7114dadaa595c4870637
+      internalID: 1399081653249525817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_89
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f2a9d5264bf3da47a02920a9245eb22
+      internalID: -8757674513867557987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_90
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 629a4c7f80d1fbd478a1e0b2f0aa406c
+      internalID: -5815499441723536567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_91
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6eddaadedaacde44a93c541aefc3c19
+      internalID: -7904104935257904480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_92
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19756175b1ece7c4fa2b465ca83bff44
+      internalID: 8064887498002852548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_93
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbcc536cca5352740832b2fcd298961e
+      internalID: 2449647726993891918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_94
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03d66a8747440404facacb2901515f7a
+      internalID: 5087372283904824302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_95
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f31fcb1d8664f749b7cdcda6bcb9b6b
+      internalID: 4801343190026247467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_96
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b26db9528f1a6f8449f018c6ba490710
+      internalID: -5539508499251436045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_97
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e509ed580ab7af541baf50423a6afa42
+      internalID: 6652184593943311433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_98
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01944da47bbfced4f8e487d98a1ffa13
+      internalID: -4999248954853155954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_99
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb04b72906facbc47a2176bcae938825
+      internalID: 2895611967215802214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_100
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0311349a37baeb646b02d81bc6f1f0f8
+      internalID: -150499981724529152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_101
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b03cff6b50648d469b391b7d56f6e87
+      internalID: -5694704259274688300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_102
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a979b79b0abfc434096598b753db9e5f
+      internalID: 4734334582101776651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_103
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4e8e44c21e23fd4ea49a4947a0a46b5
+      internalID: 3634805346485630133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_104
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70ff75d99e568e7419a5f80896c3bb83
+      internalID: 5291955429394455621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_105
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 168da933d521cd24f9cc0be1564f21bc
+      internalID: 6559628279251976008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_106
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2683b43a8d49594ba7c71489a48f17f
+      internalID: 1572936891267351391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_107
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c4c7239aef733844abf14882657b9a5
+      internalID: -4281966340279795739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_108
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cbddde1aeb254a4aabf249cf9d88f27
+      internalID: 4525865316180481159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_109
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 959d857f7524bff49bb305af2baccce3
+      internalID: 7477914701283677824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_110
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 071f944dbfeccad419cd6836c8374230
+      internalID: 7708826417656338253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_collapse_8dir_111
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f567d0f4817abd34e8f96c52b8ba4a56
+      internalID: 4125044699955868394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 29e5d31cc8b3f234eb4b00d5ea872dd8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      golem_collapse_8dir_0: -8177640882060418586
+      golem_collapse_8dir_1: -4847405922171713839
+      golem_collapse_8dir_10: 7140716535640707888
+      golem_collapse_8dir_100: -150499981724529152
+      golem_collapse_8dir_101: -5694704259274688300
+      golem_collapse_8dir_102: 4734334582101776651
+      golem_collapse_8dir_103: 3634805346485630133
+      golem_collapse_8dir_104: 5291955429394455621
+      golem_collapse_8dir_105: 6559628279251976008
+      golem_collapse_8dir_106: 1572936891267351391
+      golem_collapse_8dir_107: -4281966340279795739
+      golem_collapse_8dir_108: 4525865316180481159
+      golem_collapse_8dir_109: 7477914701283677824
+      golem_collapse_8dir_11: -1766706117796987986
+      golem_collapse_8dir_110: 7708826417656338253
+      golem_collapse_8dir_111: 4125044699955868394
+      golem_collapse_8dir_112: -2930893806303175329
+      golem_collapse_8dir_113: -265807382276969565
+      golem_collapse_8dir_114: 8101120224001278173
+      golem_collapse_8dir_115: 2541797699885876462
+      golem_collapse_8dir_116: 5171745879553997399
+      golem_collapse_8dir_117: -6816011991687721400
+      golem_collapse_8dir_118: 7219633670522049074
+      golem_collapse_8dir_119: 2245719068820742164
+      golem_collapse_8dir_12: -549426512298819329
+      golem_collapse_8dir_120: 6408113267419745912
+      golem_collapse_8dir_121: 2740085483973711776
+      golem_collapse_8dir_122: -7984261684137023731
+      golem_collapse_8dir_123: 3833211095185570362
+      golem_collapse_8dir_124: 2749279935524250729
+      golem_collapse_8dir_125: -4073908317939122532
+      golem_collapse_8dir_126: 2263773325114343546
+      golem_collapse_8dir_127: 2997422353177732248
+      golem_collapse_8dir_128: 7611750086581303593
+      golem_collapse_8dir_129: -4171276442583097394
+      golem_collapse_8dir_13: 4249080786182782366
+      golem_collapse_8dir_130: 4741690888039140048
+      golem_collapse_8dir_131: -2271104024705110926
+      golem_collapse_8dir_132: -1987817770401604023
+      golem_collapse_8dir_133: -1445855311822512310
+      golem_collapse_8dir_134: 4931131857217657105
+      golem_collapse_8dir_135: 3855281023114699824
+      golem_collapse_8dir_136: 5148508535955470190
+      golem_collapse_8dir_137: -1957000909299778097
+      golem_collapse_8dir_138: -2256680751516085569
+      golem_collapse_8dir_139: 5779081167586368892
+      golem_collapse_8dir_14: 1102683112915515513
+      golem_collapse_8dir_140: -5741356019518159605
+      golem_collapse_8dir_141: 4098617631893687472
+      golem_collapse_8dir_142: -1947686694290028553
+      golem_collapse_8dir_143: -8840781045489340253
+      golem_collapse_8dir_144: 4263297847795004462
+      golem_collapse_8dir_145: -3547554333583123656
+      golem_collapse_8dir_146: -1395110395605732378
+      golem_collapse_8dir_147: 6149631062973980332
+      golem_collapse_8dir_148: -7236545011960749808
+      golem_collapse_8dir_149: 4647198101158168479
+      golem_collapse_8dir_15: -5957783533798813650
+      golem_collapse_8dir_150: -771232349123951958
+      golem_collapse_8dir_151: -7697657249391604390
+      golem_collapse_8dir_152: -5891182155608572781
+      golem_collapse_8dir_153: 7803041072652429340
+      golem_collapse_8dir_154: 5572387147981833927
+      golem_collapse_8dir_155: 5094925958035433351
+      golem_collapse_8dir_156: 6933374859800286699
+      golem_collapse_8dir_157: -2547109192427135812
+      golem_collapse_8dir_158: 8568095306610343746
+      golem_collapse_8dir_159: -893963339506419179
+      golem_collapse_8dir_16: -3789997938992750904
+      golem_collapse_8dir_160: 853756848947545532
+      golem_collapse_8dir_161: 878345187628302987
+      golem_collapse_8dir_162: -1685280785729719119
+      golem_collapse_8dir_163: -3630635133267095159
+      golem_collapse_8dir_164: 3624865951428727390
+      golem_collapse_8dir_165: 6758630498788793710
+      golem_collapse_8dir_166: 2114598399704240307
+      golem_collapse_8dir_167: -6770090174755011291
+      golem_collapse_8dir_168: 6811511397827565888
+      golem_collapse_8dir_169: 4809648036572103378
+      golem_collapse_8dir_17: -8733450264782713906
+      golem_collapse_8dir_170: -7790074068725318311
+      golem_collapse_8dir_171: 3555121718788851475
+      golem_collapse_8dir_172: 1555199344248400914
+      golem_collapse_8dir_173: 2675151606592194623
+      golem_collapse_8dir_174: -5008949764932459916
+      golem_collapse_8dir_175: -7490252328009248229
+      golem_collapse_8dir_176: -1693228865591361681
+      golem_collapse_8dir_177: -4727701474253930574
+      golem_collapse_8dir_178: -7994396247506828177
+      golem_collapse_8dir_179: -8328729865595507920
+      golem_collapse_8dir_18: 8311264843953793043
+      golem_collapse_8dir_180: -1027724041123783026
+      golem_collapse_8dir_181: -3777897997393456322
+      golem_collapse_8dir_182: 8040004007518098358
+      golem_collapse_8dir_183: -7326813436318208047
+      golem_collapse_8dir_184: -5143496102907450724
+      golem_collapse_8dir_185: -7724548646945128576
+      golem_collapse_8dir_186: 5420343577698649841
+      golem_collapse_8dir_187: 8950790881400331630
+      golem_collapse_8dir_188: -2232044554173859924
+      golem_collapse_8dir_189: -9187719181422719528
+      golem_collapse_8dir_19: 4152416978625275629
+      golem_collapse_8dir_190: 8804654323874667916
+      golem_collapse_8dir_191: 1658902927095850706
+      golem_collapse_8dir_192: -6029849037614558720
+      golem_collapse_8dir_193: 6470698742779753232
+      golem_collapse_8dir_194: 1268756930225589731
+      golem_collapse_8dir_195: 4642106850381936365
+      golem_collapse_8dir_196: -2160392591798370120
+      golem_collapse_8dir_197: -8278071029364495360
+      golem_collapse_8dir_198: 1593208856697443560
+      golem_collapse_8dir_199: -7972066969668073233
+      golem_collapse_8dir_2: -3708343039911233138
+      golem_collapse_8dir_20: -7576151821077908191
+      golem_collapse_8dir_200: -8572322137979972132
+      golem_collapse_8dir_201: -7164345406577383987
+      golem_collapse_8dir_202: 4650179201819881911
+      golem_collapse_8dir_203: -236274618534370734
+      golem_collapse_8dir_204: 472086113908515899
+      golem_collapse_8dir_205: 8426103649477100422
+      golem_collapse_8dir_206: -7955986424476390744
+      golem_collapse_8dir_207: -5833525457722790859
+      golem_collapse_8dir_208: -3052806997765543961
+      golem_collapse_8dir_209: -4067076996661915961
+      golem_collapse_8dir_21: 8217861436389695372
+      golem_collapse_8dir_210: 1651102863653669456
+      golem_collapse_8dir_211: -4468811959342651335
+      golem_collapse_8dir_212: 8737869201972944706
+      golem_collapse_8dir_213: -5907612911059230243
+      golem_collapse_8dir_214: 7649872474793340885
+      golem_collapse_8dir_215: 8814500434903231196
+      golem_collapse_8dir_216: -2231915626421611026
+      golem_collapse_8dir_217: 883754155549836716
+      golem_collapse_8dir_218: -5510708117325046454
+      golem_collapse_8dir_219: -8304120865533341755
+      golem_collapse_8dir_22: -8201567148649108415
+      golem_collapse_8dir_220: 4360157082586183543
+      golem_collapse_8dir_221: -9121548511515102374
+      golem_collapse_8dir_222: -9073715065771659075
+      golem_collapse_8dir_223: 2378027093604134460
+      golem_collapse_8dir_224: -2402744197360371212
+      golem_collapse_8dir_225: -3775210211142495113
+      golem_collapse_8dir_226: -109617705632567185
+      golem_collapse_8dir_227: 9047342635078260916
+      golem_collapse_8dir_228: 1516360652832461951
+      golem_collapse_8dir_229: 3367663178189326429
+      golem_collapse_8dir_23: -6358418292138542684
+      golem_collapse_8dir_230: 6746265164437826369
+      golem_collapse_8dir_231: 1566740190660324748
+      golem_collapse_8dir_232: 3591983224417055298
+      golem_collapse_8dir_233: -4416247450791322841
+      golem_collapse_8dir_234: 2748722980977737637
+      golem_collapse_8dir_235: 2983003254866278758
+      golem_collapse_8dir_236: -5399384819003049087
+      golem_collapse_8dir_237: -8410609654245178473
+      golem_collapse_8dir_238: -4555596518094813617
+      golem_collapse_8dir_239: -3610051327981656059
+      golem_collapse_8dir_24: 7534093963307567399
+      golem_collapse_8dir_240: -7159354962183523812
+      golem_collapse_8dir_241: -3017078550200833231
+      golem_collapse_8dir_242: -3784909662044274191
+      golem_collapse_8dir_243: 4378781106459820812
+      golem_collapse_8dir_244: -2719653391251077633
+      golem_collapse_8dir_245: 5482310860807022968
+      golem_collapse_8dir_246: -1084912939742016465
+      golem_collapse_8dir_247: -1035331358951736305
+      golem_collapse_8dir_248: -2578421889208508463
+      golem_collapse_8dir_249: -6098874668999976795
+      golem_collapse_8dir_25: -7668892364478029753
+      golem_collapse_8dir_250: 6000289960151449953
+      golem_collapse_8dir_251: -2008753418726419979
+      golem_collapse_8dir_252: 3426133606380141051
+      golem_collapse_8dir_253: -7307497040940972498
+      golem_collapse_8dir_254: -351103992542647169
+      golem_collapse_8dir_255: 894182710822537567
+      golem_collapse_8dir_256: -7728664641151905328
+      golem_collapse_8dir_257: 8398882068946246573
+      golem_collapse_8dir_258: 8283305793500681880
+      golem_collapse_8dir_259: 3402728766065469734
+      golem_collapse_8dir_26: 1783556358495417903
+      golem_collapse_8dir_260: 2520320483292270083
+      golem_collapse_8dir_261: -6581796978785377119
+      golem_collapse_8dir_262: -2606565038875262666
+      golem_collapse_8dir_263: 2316039699226999142
+      golem_collapse_8dir_264: -2368537356920075045
+      golem_collapse_8dir_265: -2729130602758048724
+      golem_collapse_8dir_266: 903280787679569934
+      golem_collapse_8dir_267: 6059644068692398592
+      golem_collapse_8dir_268: 729888725979130429
+      golem_collapse_8dir_269: -1803917234765786195
+      golem_collapse_8dir_27: -481737240403462429
+      golem_collapse_8dir_270: -6673352025929932921
+      golem_collapse_8dir_271: -8358204872503548055
+      golem_collapse_8dir_272: 4515744644624530372
+      golem_collapse_8dir_273: -8866480368366726570
+      golem_collapse_8dir_274: -7747296774600604112
+      golem_collapse_8dir_275: 7044969172637623639
+      golem_collapse_8dir_276: 1025033679424801815
+      golem_collapse_8dir_277: -4881118403606796786
+      golem_collapse_8dir_278: 6826807000779740439
+      golem_collapse_8dir_279: -3162149901630534205
+      golem_collapse_8dir_28: -3744930379787506264
+      golem_collapse_8dir_280: -2550047733289836925
+      golem_collapse_8dir_281: -2250488612104114277
+      golem_collapse_8dir_282: -275369933422956549
+      golem_collapse_8dir_283: -7963865773323590712
+      golem_collapse_8dir_284: -4812412848270158115
+      golem_collapse_8dir_285: -4146627031467020340
+      golem_collapse_8dir_286: 2462936716424533565
+      golem_collapse_8dir_287: 2503217757742570223
+      golem_collapse_8dir_288: 1540183294326409958
+      golem_collapse_8dir_289: -9135221137598439422
+      golem_collapse_8dir_29: 8297175395008568633
+      golem_collapse_8dir_290: -649770697534928418
+      golem_collapse_8dir_291: 7576402420633285126
+      golem_collapse_8dir_292: -8549513497122499528
+      golem_collapse_8dir_293: 6631900868797119569
+      golem_collapse_8dir_294: -5986016384003660102
+      golem_collapse_8dir_295: -896910463007000907
+      golem_collapse_8dir_296: 9040992569449549847
+      golem_collapse_8dir_297: 60774330262826462
+      golem_collapse_8dir_298: -107941271646155034
+      golem_collapse_8dir_299: 9039102798595360787
+      golem_collapse_8dir_3: 4960789490043656752
+      golem_collapse_8dir_30: 2359998466621952336
+      golem_collapse_8dir_300: -2878804974052524851
+      golem_collapse_8dir_301: -6180975407042746265
+      golem_collapse_8dir_302: 572986640099231660
+      golem_collapse_8dir_303: -4343101440943428217
+      golem_collapse_8dir_304: 1466707482818792294
+      golem_collapse_8dir_305: -6920993786397598999
+      golem_collapse_8dir_306: 1393546097627397281
+      golem_collapse_8dir_307: -7679107564472420997
+      golem_collapse_8dir_308: 5193371391601613260
+      golem_collapse_8dir_309: 4361559196179543928
+      golem_collapse_8dir_31: 5468359804191867289
+      golem_collapse_8dir_310: 4446010245620816701
+      golem_collapse_8dir_311: 402610654357171286
+      golem_collapse_8dir_312: 2263705039603282355
+      golem_collapse_8dir_313: 4291698265032869649
+      golem_collapse_8dir_314: -8120081813532327761
+      golem_collapse_8dir_315: -7598174825632680768
+      golem_collapse_8dir_316: 1920388571716820507
+      golem_collapse_8dir_317: 3590418119294298020
+      golem_collapse_8dir_318: -8613379526632161822
+      golem_collapse_8dir_319: -1567569948532063029
+      golem_collapse_8dir_32: 6780794594883309634
+      golem_collapse_8dir_320: 2010190219219883503
+      golem_collapse_8dir_321: 3594636079361516909
+      golem_collapse_8dir_322: -4012722695353279125
+      golem_collapse_8dir_323: 1882233304605526166
+      golem_collapse_8dir_324: 3275166700349331978
+      golem_collapse_8dir_325: 3324981959588313570
+      golem_collapse_8dir_326: -4362663112197024813
+      golem_collapse_8dir_327: 2561289778421473553
+      golem_collapse_8dir_328: -2908820980947939181
+      golem_collapse_8dir_329: -3077782016770199283
+      golem_collapse_8dir_33: -4782612870468860993
+      golem_collapse_8dir_330: 8343476447258632523
+      golem_collapse_8dir_331: 1497534084632261508
+      golem_collapse_8dir_332: -4175398978047846996
+      golem_collapse_8dir_333: 6588578493227632612
+      golem_collapse_8dir_334: -49367579830328474
+      golem_collapse_8dir_335: -2075623508235510451
+      golem_collapse_8dir_336: -7380433692875001495
+      golem_collapse_8dir_337: -2982096177201300299
+      golem_collapse_8dir_338: -4183484311527263513
+      golem_collapse_8dir_339: 7448179045500524392
+      golem_collapse_8dir_34: -5318669219826233522
+      golem_collapse_8dir_340: -793692367058581236
+      golem_collapse_8dir_341: 4028817523779531622
+      golem_collapse_8dir_342: 4138392781112291216
+      golem_collapse_8dir_343: 6437498114376553192
+      golem_collapse_8dir_344: -5591356863379746539
+      golem_collapse_8dir_345: -1054578810925659420
+      golem_collapse_8dir_346: 5346773718456909466
+      golem_collapse_8dir_347: 5119318825123873771
+      golem_collapse_8dir_348: -3002496295920575177
+      golem_collapse_8dir_349: -4331830496657180909
+      golem_collapse_8dir_35: 8506581472700385489
+      golem_collapse_8dir_350: 8997137471172224308
+      golem_collapse_8dir_351: -4092285645189685123
+      golem_collapse_8dir_352: -9031018519239632526
+      golem_collapse_8dir_353: -3187022645356857155
+      golem_collapse_8dir_354: 949821213303997111
+      golem_collapse_8dir_355: -1629848087789245048
+      golem_collapse_8dir_356: -5490401264742505088
+      golem_collapse_8dir_357: 8132410338737637368
+      golem_collapse_8dir_358: -1129442375753270931
+      golem_collapse_8dir_359: -1205939709251182707
+      golem_collapse_8dir_36: 6884873777172991264
+      golem_collapse_8dir_360: -8316876994358609816
+      golem_collapse_8dir_361: -4699991967638920293
+      golem_collapse_8dir_362: -4795900437714044501
+      golem_collapse_8dir_363: 3546147849134841490
+      golem_collapse_8dir_364: 8368814964383223414
+      golem_collapse_8dir_365: -6180981510661274676
+      golem_collapse_8dir_366: 5129855993319773853
+      golem_collapse_8dir_367: -7197485734360059077
+      golem_collapse_8dir_368: -2186730794390985192
+      golem_collapse_8dir_369: 5319478043599550686
+      golem_collapse_8dir_37: -6773515792534900891
+      golem_collapse_8dir_370: -3031285919853339595
+      golem_collapse_8dir_371: 6210024956650246622
+      golem_collapse_8dir_372: 6660582124740840344
+      golem_collapse_8dir_373: -3502356671859359119
+      golem_collapse_8dir_374: 6436473498582595999
+      golem_collapse_8dir_375: 8604360518579691898
+      golem_collapse_8dir_376: -5757629274570635315
+      golem_collapse_8dir_377: -6201631961373741930
+      golem_collapse_8dir_378: 889384782671221846
+      golem_collapse_8dir_379: 4603072882742707210
+      golem_collapse_8dir_38: -8736472828980601964
+      golem_collapse_8dir_380: 7554664922001369169
+      golem_collapse_8dir_381: -6728828591696274039
+      golem_collapse_8dir_382: -7638608233646952199
+      golem_collapse_8dir_383: 5353379706168544177
+      golem_collapse_8dir_384: -3617342464020305627
+      golem_collapse_8dir_385: 9108588512983818976
+      golem_collapse_8dir_386: 2100005320977434628
+      golem_collapse_8dir_387: -1748048705480156408
+      golem_collapse_8dir_388: -3448671744471361964
+      golem_collapse_8dir_389: 96496193359139773
+      golem_collapse_8dir_39: -162396623430526740
+      golem_collapse_8dir_390: 4371693792882667185
+      golem_collapse_8dir_391: -5645398740126571089
+      golem_collapse_8dir_392: -1102538139467532717
+      golem_collapse_8dir_393: -4953442125740716699
+      golem_collapse_8dir_394: 1843427882593261702
+      golem_collapse_8dir_395: -5993921701564288897
+      golem_collapse_8dir_396: 5960233967354686504
+      golem_collapse_8dir_397: 3631032246799080619
+      golem_collapse_8dir_398: -3928356517073657637
+      golem_collapse_8dir_399: -2649304889829149571
+      golem_collapse_8dir_4: 2626073716339859608
+      golem_collapse_8dir_40: 3355796427141588661
+      golem_collapse_8dir_400: 186858471842742379
+      golem_collapse_8dir_401: 1062255822403067779
+      golem_collapse_8dir_402: 329369951255928166
+      golem_collapse_8dir_403: -7061433632925508359
+      golem_collapse_8dir_404: -3855967784904877938
+      golem_collapse_8dir_405: -790315487580372170
+      golem_collapse_8dir_406: 5093464496091739458
+      golem_collapse_8dir_407: -7492230323950062461
+      golem_collapse_8dir_408: -8647039284034865688
+      golem_collapse_8dir_409: -9024022050759346745
+      golem_collapse_8dir_41: 9041856477946755041
+      golem_collapse_8dir_410: -4641454463949638024
+      golem_collapse_8dir_411: -2567155814712593865
+      golem_collapse_8dir_412: -3351820714312038741
+      golem_collapse_8dir_413: -8360104287821886410
+      golem_collapse_8dir_414: -6059075022210649978
+      golem_collapse_8dir_415: 2329491498469571920
+      golem_collapse_8dir_416: -9013718737337564323
+      golem_collapse_8dir_417: 7492068000329120991
+      golem_collapse_8dir_418: 5430754777729811558
+      golem_collapse_8dir_419: -7125707685780249650
+      golem_collapse_8dir_42: 7802248916795130799
+      golem_collapse_8dir_420: 6010733249349101601
+      golem_collapse_8dir_421: -7511750753683232855
+      golem_collapse_8dir_422: -4729452702786771656
+      golem_collapse_8dir_423: -4833513963096705130
+      golem_collapse_8dir_424: 2211940753301106314
+      golem_collapse_8dir_425: -7076596724689882209
+      golem_collapse_8dir_426: 4077419337080414331
+      golem_collapse_8dir_427: 6551394585127198078
+      golem_collapse_8dir_428: 5242688095984639509
+      golem_collapse_8dir_429: -1754981900659217556
+      golem_collapse_8dir_43: 7890240930158779009
+      golem_collapse_8dir_430: -4599305880706366072
+      golem_collapse_8dir_431: 8434680144430815051
+      golem_collapse_8dir_432: -2868966266323620425
+      golem_collapse_8dir_433: -7784008690359682190
+      golem_collapse_8dir_434: 7659548475144582271
+      golem_collapse_8dir_435: -2509308084042694178
+      golem_collapse_8dir_436: 8570812248894091925
+      golem_collapse_8dir_437: -1480566801616514791
+      golem_collapse_8dir_438: 2991829061477834708
+      golem_collapse_8dir_439: 8046260818721961024
+      golem_collapse_8dir_44: 5849059207000954943
+      golem_collapse_8dir_440: -1343427195031538425
+      golem_collapse_8dir_441: -3978189194225808654
+      golem_collapse_8dir_442: 2546158803476987670
+      golem_collapse_8dir_443: -5335765330853779040
+      golem_collapse_8dir_444: -6466503740103092644
+      golem_collapse_8dir_445: 4961944694912362083
+      golem_collapse_8dir_446: -492212103321099962
+      golem_collapse_8dir_447: 7764122375594744366
+      golem_collapse_8dir_448: 3614844625022263486
+      golem_collapse_8dir_449: 1327219176181666921
+      golem_collapse_8dir_45: -1879319344586234714
+      golem_collapse_8dir_450: 8725050663416743357
+      golem_collapse_8dir_451: 173017346133579632
+      golem_collapse_8dir_452: 723280289072820444
+      golem_collapse_8dir_453: -8535807576455672998
+      golem_collapse_8dir_454: 1901230473929829412
+      golem_collapse_8dir_455: 8547270049099441266
+      golem_collapse_8dir_456: -5002287658611021566
+      golem_collapse_8dir_457: -6009158469697541214
+      golem_collapse_8dir_458: 4169937531238572179
+      golem_collapse_8dir_459: 7838450279901054408
+      golem_collapse_8dir_46: -296654708414385763
+      golem_collapse_8dir_460: 6941603408917180035
+      golem_collapse_8dir_461: -2192566439262702955
+      golem_collapse_8dir_462: -8935234395553517940
+      golem_collapse_8dir_463: 8725024469627829031
+      golem_collapse_8dir_464: 1015733625895453563
+      golem_collapse_8dir_465: -5379135181716849922
+      golem_collapse_8dir_466: 3122756130678125852
+      golem_collapse_8dir_467: 3101348897432412846
+      golem_collapse_8dir_468: 6145294272913884468
+      golem_collapse_8dir_469: 6346985768859615858
+      golem_collapse_8dir_47: 3083078083745251347
+      golem_collapse_8dir_470: 8649823123764399585
+      golem_collapse_8dir_471: 7167126213669186502
+      golem_collapse_8dir_472: -705085910938203398
+      golem_collapse_8dir_473: -3865458675035636145
+      golem_collapse_8dir_474: -8415777511528146783
+      golem_collapse_8dir_475: 5972954978651215397
+      golem_collapse_8dir_476: -825753546907840951
+      golem_collapse_8dir_477: -1987963441602604233
+      golem_collapse_8dir_478: 3316034095490880755
+      golem_collapse_8dir_479: 6744155721882716817
+      golem_collapse_8dir_48: -6772997172685534741
+      golem_collapse_8dir_480: -4836983937132090767
+      golem_collapse_8dir_481: -6648694772321152075
+      golem_collapse_8dir_482: 3345834171805646873
+      golem_collapse_8dir_483: -6169745809694545247
+      golem_collapse_8dir_484: 7932904757899977990
+      golem_collapse_8dir_485: 6009731742935797751
+      golem_collapse_8dir_486: -4426699820725808774
+      golem_collapse_8dir_487: -7338162998774277658
+      golem_collapse_8dir_488: 116739597063243294
+      golem_collapse_8dir_489: 246512543877445049
+      golem_collapse_8dir_49: 3586451998743863860
+      golem_collapse_8dir_490: -6063068462632305225
+      golem_collapse_8dir_491: -4435891436986939931
+      golem_collapse_8dir_492: -116471988543596223
+      golem_collapse_8dir_493: 1379567964418459037
+      golem_collapse_8dir_494: 1406722389869462562
+      golem_collapse_8dir_495: -3956817199585459362
+      golem_collapse_8dir_496: 2282505642825965471
+      golem_collapse_8dir_497: 4828431005915055720
+      golem_collapse_8dir_498: 4950453500581907628
+      golem_collapse_8dir_499: -4524494044220096046
+      golem_collapse_8dir_5: -7206943631683724146
+      golem_collapse_8dir_50: -4955883835704779868
+      golem_collapse_8dir_500: -8216726648631397011
+      golem_collapse_8dir_501: 360001252999557096
+      golem_collapse_8dir_502: -3119915999508024966
+      golem_collapse_8dir_503: 4864251707854696210
+      golem_collapse_8dir_504: -3420125023592725381
+      golem_collapse_8dir_505: -6975167873055419826
+      golem_collapse_8dir_506: -8819913989424711195
+      golem_collapse_8dir_507: 1820725382200555213
+      golem_collapse_8dir_508: -5809717854447229985
+      golem_collapse_8dir_509: -7961111358936133143
+      golem_collapse_8dir_51: -5508920372620003670
+      golem_collapse_8dir_510: -1093099866136181695
+      golem_collapse_8dir_511: 4751888653117656152
+      golem_collapse_8dir_512: -1227803102008211508
+      golem_collapse_8dir_513: 3106638753383595359
+      golem_collapse_8dir_514: 4365862561764052410
+      golem_collapse_8dir_515: -2566171249966512984
+      golem_collapse_8dir_516: -1640198329942696456
+      golem_collapse_8dir_517: 7693215034283009593
+      golem_collapse_8dir_518: -2828301900794754604
+      golem_collapse_8dir_519: 2489124555414985630
+      golem_collapse_8dir_52: 708161303847719382
+      golem_collapse_8dir_520: 9150635652513824306
+      golem_collapse_8dir_521: -1557886540177383891
+      golem_collapse_8dir_522: 4934425944080983728
+      golem_collapse_8dir_523: -3634135389439531227
+      golem_collapse_8dir_524: -7555491858436392473
+      golem_collapse_8dir_525: 368264206190101565
+      golem_collapse_8dir_526: 7081431980189174110
+      golem_collapse_8dir_527: 3284738974487330252
+      golem_collapse_8dir_528: -1847158032469421648
+      golem_collapse_8dir_529: -3098928967182365993
+      golem_collapse_8dir_53: 5638621111725505178
+      golem_collapse_8dir_530: -8914195552464724724
+      golem_collapse_8dir_531: 5522756631725979700
+      golem_collapse_8dir_532: -1709134275517307433
+      golem_collapse_8dir_533: 3562804638210926145
+      golem_collapse_8dir_534: -7074656723550790156
+      golem_collapse_8dir_535: -3595466028000039663
+      golem_collapse_8dir_536: 7402613802416244076
+      golem_collapse_8dir_537: -7570168098946842489
+      golem_collapse_8dir_538: 3901901623280291004
+      golem_collapse_8dir_539: -6945378883516327346
+      golem_collapse_8dir_54: -2871444523557480144
+      golem_collapse_8dir_540: -7202306909626675254
+      golem_collapse_8dir_541: -5767559317847381391
+      golem_collapse_8dir_542: 1982886613464790972
+      golem_collapse_8dir_543: 2395309033795371337
+      golem_collapse_8dir_544: -3433035718214310930
+      golem_collapse_8dir_545: 3552042344779413903
+      golem_collapse_8dir_546: -7708309818965051032
+      golem_collapse_8dir_547: -3073748639005685905
+      golem_collapse_8dir_548: -739915368818617980
+      golem_collapse_8dir_549: -6641752757040829321
+      golem_collapse_8dir_55: -2333883774238342855
+      golem_collapse_8dir_550: -666121002284387394
+      golem_collapse_8dir_551: -3311443326556254602
+      golem_collapse_8dir_552: -5121897844799679700
+      golem_collapse_8dir_553: -8489071651303382652
+      golem_collapse_8dir_554: -5552395131697854346
+      golem_collapse_8dir_555: -3328505177126036742
+      golem_collapse_8dir_556: 3176299587208809999
+      golem_collapse_8dir_557: 4179827904376228317
+      golem_collapse_8dir_558: -5369282355231262337
+      golem_collapse_8dir_559: 3908487665347265159
+      golem_collapse_8dir_56: -1555017841997886862
+      golem_collapse_8dir_560: 1564437407527212175
+      golem_collapse_8dir_561: 3062859432942950230
+      golem_collapse_8dir_562: -1097541961587156469
+      golem_collapse_8dir_563: -7228402943287313291
+      golem_collapse_8dir_564: 8958844116224249119
+      golem_collapse_8dir_565: 4356569321847505010
+      golem_collapse_8dir_566: 1641074114532543572
+      golem_collapse_8dir_567: -4402528796775310898
+      golem_collapse_8dir_568: 5835111535618472952
+      golem_collapse_8dir_569: -6039283696474804981
+      golem_collapse_8dir_57: 2913749841303364362
+      golem_collapse_8dir_570: 7152090298369912729
+      golem_collapse_8dir_571: 69694233565901572
+      golem_collapse_8dir_572: 4985444760720193648
+      golem_collapse_8dir_573: -3224054627993073510
+      golem_collapse_8dir_574: -2306998097767634601
+      golem_collapse_8dir_575: 4906650350149012314
+      golem_collapse_8dir_576: 2977909205074873503
+      golem_collapse_8dir_577: -7405898127113934416
+      golem_collapse_8dir_578: 6877461976021756529
+      golem_collapse_8dir_579: 3103857786389932539
+      golem_collapse_8dir_58: -5970081425329622699
+      golem_collapse_8dir_580: 422533831234075310
+      golem_collapse_8dir_581: 1950904280175757220
+      golem_collapse_8dir_582: 4558188106308243803
+      golem_collapse_8dir_583: 6849337628149887964
+      golem_collapse_8dir_584: 673065599806694893
+      golem_collapse_8dir_585: 4222903676129633893
+      golem_collapse_8dir_586: 1346755707132211786
+      golem_collapse_8dir_587: -5257503191307997884
+      golem_collapse_8dir_588: 5714496672718312432
+      golem_collapse_8dir_589: 5934636885326890631
+      golem_collapse_8dir_59: 6524228568939457898
+      golem_collapse_8dir_590: -280058190885139317
+      golem_collapse_8dir_591: 6774109860198176790
+      golem_collapse_8dir_592: -4599594600103695157
+      golem_collapse_8dir_593: 2175254338266928285
+      golem_collapse_8dir_594: 5866533296336501288
+      golem_collapse_8dir_595: 4186898049930948607
+      golem_collapse_8dir_596: -2724915060860651068
+      golem_collapse_8dir_597: -9186533231311746826
+      golem_collapse_8dir_598: 5751987602753372132
+      golem_collapse_8dir_599: 2110230589947632639
+      golem_collapse_8dir_6: -3853233743120722763
+      golem_collapse_8dir_60: 4477481203134250753
+      golem_collapse_8dir_600: 597022002954611191
+      golem_collapse_8dir_601: 7014939435522648908
+      golem_collapse_8dir_602: 2945330860608200057
+      golem_collapse_8dir_603: -5352088800597459224
+      golem_collapse_8dir_604: 4770664992641895598
+      golem_collapse_8dir_605: 5604794033624299128
+      golem_collapse_8dir_606: 6167116280112395671
+      golem_collapse_8dir_607: 6807444305568447124
+      golem_collapse_8dir_608: -3335496435188105567
+      golem_collapse_8dir_609: 7565438985310526913
+      golem_collapse_8dir_61: -2231278383374904313
+      golem_collapse_8dir_610: 6841175666596866717
+      golem_collapse_8dir_611: -517610575676083133
+      golem_collapse_8dir_612: -1894207198156589560
+      golem_collapse_8dir_613: -3199541226089156269
+      golem_collapse_8dir_614: 2161049982303763833
+      golem_collapse_8dir_615: -4822952250578939886
+      golem_collapse_8dir_616: -7630845978154694879
+      golem_collapse_8dir_617: 3342369190223822979
+      golem_collapse_8dir_618: -9195922720483134801
+      golem_collapse_8dir_619: -5924014028739249471
+      golem_collapse_8dir_62: 7762023945410571570
+      golem_collapse_8dir_620: 3714710263465833830
+      golem_collapse_8dir_621: 6067787192513294541
+      golem_collapse_8dir_622: 431546645053829620
+      golem_collapse_8dir_623: -299213594712846003
+      golem_collapse_8dir_624: -3898904352628222753
+      golem_collapse_8dir_625: -174076440762515769
+      golem_collapse_8dir_626: 8749088267767320235
+      golem_collapse_8dir_627: 1849997282019121678
+      golem_collapse_8dir_628: 9061411991817693337
+      golem_collapse_8dir_629: 5313628912390679363
+      golem_collapse_8dir_63: 5675834594016390810
+      golem_collapse_8dir_630: -2708303323379441632
+      golem_collapse_8dir_631: -2298723456128021869
+      golem_collapse_8dir_632: 3778371079773560620
+      golem_collapse_8dir_633: 6329323132888676372
+      golem_collapse_8dir_634: -5289329056164120478
+      golem_collapse_8dir_635: 7945123546007694997
+      golem_collapse_8dir_636: -9035451614309973420
+      golem_collapse_8dir_637: -115288378237984461
+      golem_collapse_8dir_638: -5178366067883782011
+      golem_collapse_8dir_639: 2594443854289759279
+      golem_collapse_8dir_64: -3129102618178568034
+      golem_collapse_8dir_640: 5427911349444519144
+      golem_collapse_8dir_641: -882544142798759004
+      golem_collapse_8dir_642: -7996999237813205319
+      golem_collapse_8dir_643: -1408088777112171632
+      golem_collapse_8dir_644: 4563774540781967284
+      golem_collapse_8dir_645: 7977425539812449383
+      golem_collapse_8dir_646: 5254666732212633520
+      golem_collapse_8dir_647: 6207401982550012854
+      golem_collapse_8dir_648: 4681706840023387477
+      golem_collapse_8dir_649: -3186896583014813529
+      golem_collapse_8dir_65: 6273091239937972086
+      golem_collapse_8dir_650: 4551716530069860020
+      golem_collapse_8dir_651: -5941066867863501478
+      golem_collapse_8dir_652: -2759714506881806530
+      golem_collapse_8dir_653: 4155701980428632662
+      golem_collapse_8dir_654: 6810857987839181677
+      golem_collapse_8dir_655: -7036317230995018961
+      golem_collapse_8dir_656: 974981069905037177
+      golem_collapse_8dir_657: -7059048149060116992
+      golem_collapse_8dir_658: -6434328257921525340
+      golem_collapse_8dir_659: -9094479019862823693
+      golem_collapse_8dir_66: -5136014501264837666
+      golem_collapse_8dir_660: 7768740057051168357
+      golem_collapse_8dir_661: -7331820493696761278
+      golem_collapse_8dir_662: 4539122025875192912
+      golem_collapse_8dir_663: -3022109990490801299
+      golem_collapse_8dir_664: 8658864852775560921
+      golem_collapse_8dir_665: -3909801924694010049
+      golem_collapse_8dir_666: 7244280003927237156
+      golem_collapse_8dir_667: -5040094107449974234
+      golem_collapse_8dir_668: 8397452485182123131
+      golem_collapse_8dir_669: 3889499298436919711
+      golem_collapse_8dir_67: 2312041662548244514
+      golem_collapse_8dir_670: 972206108284638468
+      golem_collapse_8dir_671: 6391726438461680615
+      golem_collapse_8dir_672: -4874846509958058583
+      golem_collapse_8dir_673: 6503075214652193393
+      golem_collapse_8dir_674: -6000180600475221496
+      golem_collapse_8dir_675: 6026099748259141602
+      golem_collapse_8dir_676: -888956009450073604
+      golem_collapse_8dir_677: 4775807138970927192
+      golem_collapse_8dir_678: 3214166172499349156
+      golem_collapse_8dir_679: -8943900478003945852
+      golem_collapse_8dir_68: 5239225187721617215
+      golem_collapse_8dir_680: 7938683518031318809
+      golem_collapse_8dir_681: -436308832530881447
+      golem_collapse_8dir_682: -1419151014387523587
+      golem_collapse_8dir_683: -3845715166115224657
+      golem_collapse_8dir_684: 6322599708085204140
+      golem_collapse_8dir_685: -7444826883851152889
+      golem_collapse_8dir_686: -1349555172918547628
+      golem_collapse_8dir_687: -5339187354321994526
+      golem_collapse_8dir_688: -2058964395323137644
+      golem_collapse_8dir_689: 1984139964419174155
+      golem_collapse_8dir_69: 1540026909575255570
+      golem_collapse_8dir_690: -8558899300090786560
+      golem_collapse_8dir_691: -8136195641383038086
+      golem_collapse_8dir_692: -8665447384143230091
+      golem_collapse_8dir_693: 63178134163802641
+      golem_collapse_8dir_694: -6428787484726245044
+      golem_collapse_8dir_695: 5779797086213775683
+      golem_collapse_8dir_696: -5786053592578258575
+      golem_collapse_8dir_697: -7379887725621701474
+      golem_collapse_8dir_698: -8180161818231378920
+      golem_collapse_8dir_699: -2546048569643556284
+      golem_collapse_8dir_7: -485389961771777087
+      golem_collapse_8dir_70: -5560481244243041952
+      golem_collapse_8dir_700: 7904911501549179295
+      golem_collapse_8dir_701: -364376764456744101
+      golem_collapse_8dir_702: 8655342818385973499
+      golem_collapse_8dir_703: -3135861479841657383
+      golem_collapse_8dir_704: 5764719491598940852
+      golem_collapse_8dir_705: -7842511479448933524
+      golem_collapse_8dir_706: 3384779617461093669
+      golem_collapse_8dir_707: 2369010200181388386
+      golem_collapse_8dir_708: 8774204979025579277
+      golem_collapse_8dir_709: 3966686941246374660
+      golem_collapse_8dir_71: -1575030819574493145
+      golem_collapse_8dir_710: -4278819289799520739
+      golem_collapse_8dir_711: -2854999768739130434
+      golem_collapse_8dir_712: 3406335313326249858
+      golem_collapse_8dir_713: -1639240583254926223
+      golem_collapse_8dir_714: 4566519150301466626
+      golem_collapse_8dir_715: 7834029587346354599
+      golem_collapse_8dir_716: 1933047502279250695
+      golem_collapse_8dir_717: -5389339599444315335
+      golem_collapse_8dir_718: -2756283497055767166
+      golem_collapse_8dir_719: -3767039974825461465
+      golem_collapse_8dir_72: -2848728237748969830
+      golem_collapse_8dir_720: 2693180079654788221
+      golem_collapse_8dir_721: -41379454816720124
+      golem_collapse_8dir_722: -3584709169043966803
+      golem_collapse_8dir_723: -3847881960395963054
+      golem_collapse_8dir_724: -9129251776326721855
+      golem_collapse_8dir_725: -651115613077266527
+      golem_collapse_8dir_726: 8754337677268675472
+      golem_collapse_8dir_727: -8525172910278402699
+      golem_collapse_8dir_728: 2612070153615822949
+      golem_collapse_8dir_729: 5878415899456747272
+      golem_collapse_8dir_73: -1384083409622913422
+      golem_collapse_8dir_730: -4559452767825361315
+      golem_collapse_8dir_731: 4537895544010080917
+      golem_collapse_8dir_732: -8407120421806718144
+      golem_collapse_8dir_733: 1958157099795198264
+      golem_collapse_8dir_734: -5752856851238130992
+      golem_collapse_8dir_735: -2069796932906020699
+      golem_collapse_8dir_736: 7412087839575452362
+      golem_collapse_8dir_737: -131872010988494321
+      golem_collapse_8dir_738: -3882274290478847983
+      golem_collapse_8dir_739: 5995983772431778952
+      golem_collapse_8dir_74: 5715225585703410839
+      golem_collapse_8dir_740: -8131706016245487075
+      golem_collapse_8dir_741: 2876655083692151395
+      golem_collapse_8dir_742: 5190923433267941112
+      golem_collapse_8dir_743: -2241984584615926222
+      golem_collapse_8dir_744: -9137651531199553084
+      golem_collapse_8dir_745: 2287990039602681320
+      golem_collapse_8dir_746: 3852058694328087195
+      golem_collapse_8dir_747: 2440586090566390551
+      golem_collapse_8dir_748: -8648103851175866817
+      golem_collapse_8dir_749: 1633134569785662831
+      golem_collapse_8dir_75: 633259177312513745
+      golem_collapse_8dir_750: 8911340887596322701
+      golem_collapse_8dir_751: -127542427227342623
+      golem_collapse_8dir_752: -6430489821278959381
+      golem_collapse_8dir_753: -2248974059401758352
+      golem_collapse_8dir_754: 8629805350834300911
+      golem_collapse_8dir_755: 5594565297544013417
+      golem_collapse_8dir_756: -3342379100181323435
+      golem_collapse_8dir_757: -4442528546198550415
+      golem_collapse_8dir_758: 429121921489918663
+      golem_collapse_8dir_759: -2258180910312269404
+      golem_collapse_8dir_76: 4890266141031581901
+      golem_collapse_8dir_760: 6909539437640479800
+      golem_collapse_8dir_761: 6393227483557424086
+      golem_collapse_8dir_762: -8725605052429403249
+      golem_collapse_8dir_763: 906208531969022609
+      golem_collapse_8dir_764: 8790374907201765381
+      golem_collapse_8dir_765: 763719631184416834
+      golem_collapse_8dir_766: 8576140473072502667
+      golem_collapse_8dir_767: -6799865115509512879
+      golem_collapse_8dir_768: 7223188992322416114
+      golem_collapse_8dir_769: 3462302898146672870
+      golem_collapse_8dir_77: -6394197947436896152
+      golem_collapse_8dir_770: 2722197713031876810
+      golem_collapse_8dir_771: -754122497808411017
+      golem_collapse_8dir_772: -966658799586645628
+      golem_collapse_8dir_773: -5739839431557050287
+      golem_collapse_8dir_774: -3504121442002057911
+      golem_collapse_8dir_775: 1422229242653653454
+      golem_collapse_8dir_776: -6830817281732159183
+      golem_collapse_8dir_777: 123822552986739335
+      golem_collapse_8dir_778: 7368322678152215395
+      golem_collapse_8dir_779: -8752015842312069321
+      golem_collapse_8dir_78: 8905492800024279783
+      golem_collapse_8dir_780: 2826434973559868518
+      golem_collapse_8dir_781: -4836106919217502849
+      golem_collapse_8dir_782: -4736598641364134542
+      golem_collapse_8dir_783: -6890553263780398277
+      golem_collapse_8dir_784: 5194814826575171052
+      golem_collapse_8dir_785: -6335072350116937852
+      golem_collapse_8dir_786: -5102710301141863125
+      golem_collapse_8dir_787: -4161640969883852142
+      golem_collapse_8dir_788: -3722670949150836404
+      golem_collapse_8dir_789: -3015118779686274631
+      golem_collapse_8dir_79: -8770391869703487861
+      golem_collapse_8dir_790: 8937801613727366012
+      golem_collapse_8dir_791: -3361066949506929371
+      golem_collapse_8dir_792: 6975719107366119454
+      golem_collapse_8dir_793: -1091392723265528618
+      golem_collapse_8dir_794: -102195435289791454
+      golem_collapse_8dir_795: -8781622224518223868
+      golem_collapse_8dir_796: -2785293307895509055
+      golem_collapse_8dir_797: 6468626300607663037
+      golem_collapse_8dir_798: -6723696415322919098
+      golem_collapse_8dir_799: 3608859724190031331
+      golem_collapse_8dir_8: -7229950281028738274
+      golem_collapse_8dir_80: -3020504409841085455
+      golem_collapse_8dir_800: 7901015980789103292
+      golem_collapse_8dir_801: -4330752177825060241
+      golem_collapse_8dir_802: 503683131883549659
+      golem_collapse_8dir_803: 6970485964658400843
+      golem_collapse_8dir_804: 1748313318882642769
+      golem_collapse_8dir_805: 3079704299251825555
+      golem_collapse_8dir_806: 8473638476102626727
+      golem_collapse_8dir_807: -1867224492904172244
+      golem_collapse_8dir_808: -250930100301017371
+      golem_collapse_8dir_809: -2439583045341283062
+      golem_collapse_8dir_81: 8084727572340901466
+      golem_collapse_8dir_810: -3574616910177154346
+      golem_collapse_8dir_811: -3410740156579867953
+      golem_collapse_8dir_812: 6216699068589156501
+      golem_collapse_8dir_813: 6690140459843970341
+      golem_collapse_8dir_814: -5835057193658934224
+      golem_collapse_8dir_815: 8820910909027582802
+      golem_collapse_8dir_816: -7492642887636637234
+      golem_collapse_8dir_817: -1202277780357801003
+      golem_collapse_8dir_818: -2613419494074594084
+      golem_collapse_8dir_819: 5472818132905360365
+      golem_collapse_8dir_82: -7182977480286955721
+      golem_collapse_8dir_820: 2443604827015053972
+      golem_collapse_8dir_821: 5367508137331175840
+      golem_collapse_8dir_822: 5791608700058345488
+      golem_collapse_8dir_823: 8769553719801375184
+      golem_collapse_8dir_824: -2541252791425465339
+      golem_collapse_8dir_825: -468672815342306638
+      golem_collapse_8dir_826: -2106556132380984090
+      golem_collapse_8dir_827: -1113878474149659746
+      golem_collapse_8dir_828: -5579136035334174523
+      golem_collapse_8dir_829: -8242277466778711627
+      golem_collapse_8dir_83: 8960425877340587490
+      golem_collapse_8dir_830: -3673488170377765227
+      golem_collapse_8dir_831: -4827412648098611289
+      golem_collapse_8dir_832: 3913482084130615175
+      golem_collapse_8dir_833: 6223009281791851299
+      golem_collapse_8dir_834: 5101238415794344541
+      golem_collapse_8dir_835: 3246094614006281761
+      golem_collapse_8dir_836: 2755522610007106458
+      golem_collapse_8dir_837: 3042568889428236155
+      golem_collapse_8dir_838: 6328530771159307309
+      golem_collapse_8dir_839: -4174440132005214077
+      golem_collapse_8dir_84: 3615409927429700397
+      golem_collapse_8dir_840: -3664886770371554534
+      golem_collapse_8dir_841: 3270585658584633024
+      golem_collapse_8dir_842: 3150864110529053109
+      golem_collapse_8dir_843: -1312463463328200429
+      golem_collapse_8dir_844: -576302760738909199
+      golem_collapse_8dir_845: 2866125897397248535
+      golem_collapse_8dir_846: 5631888512386047392
+      golem_collapse_8dir_847: 7893478714716426966
+      golem_collapse_8dir_848: -6688191387744329123
+      golem_collapse_8dir_849: -2073223889681793424
+      golem_collapse_8dir_85: 3080041435326554164
+      golem_collapse_8dir_850: 5347075249451240925
+      golem_collapse_8dir_851: 3859264371744669923
+      golem_collapse_8dir_852: 5065986182590765363
+      golem_collapse_8dir_853: -8079457622221146463
+      golem_collapse_8dir_854: -5647196728628023005
+      golem_collapse_8dir_855: 4371271183566697304
+      golem_collapse_8dir_856: 8523140041140061571
+      golem_collapse_8dir_857: -5590679483050427792
+      golem_collapse_8dir_858: 7321077074538089404
+      golem_collapse_8dir_859: 4987172977065511327
+      golem_collapse_8dir_86: 8488504502814658083
+      golem_collapse_8dir_860: -1597647632813562073
+      golem_collapse_8dir_861: -7213084415313854551
+      golem_collapse_8dir_862: -7990323130538041250
+      golem_collapse_8dir_863: 2623677550492320470
+      golem_collapse_8dir_864: 6807815471574602288
+      golem_collapse_8dir_865: -2018903504015896590
+      golem_collapse_8dir_866: -9112624131219059334
+      golem_collapse_8dir_867: -3987259919537737901
+      golem_collapse_8dir_868: -7904933215955805844
+      golem_collapse_8dir_869: 486932655455617649
+      golem_collapse_8dir_87: 2855191614993425993
+      golem_collapse_8dir_870: 1689396898319731288
+      golem_collapse_8dir_871: 7228710968210341020
+      golem_collapse_8dir_872: 5097196208364766230
+      golem_collapse_8dir_873: 3642684860353022291
+      golem_collapse_8dir_874: -3204858270247360925
+      golem_collapse_8dir_875: -8937055172308864828
+      golem_collapse_8dir_876: -2011151303416681635
+      golem_collapse_8dir_877: -338839839871943870
+      golem_collapse_8dir_878: 4670720127051195823
+      golem_collapse_8dir_879: -5356534768729947060
+      golem_collapse_8dir_88: 1399081653249525817
+      golem_collapse_8dir_880: -4600194979243097785
+      golem_collapse_8dir_881: 6437047116164323232
+      golem_collapse_8dir_882: -1642604582652695183
+      golem_collapse_8dir_883: 8056304810265277736
+      golem_collapse_8dir_884: -4858081984088117949
+      golem_collapse_8dir_885: -6647763225735354603
+      golem_collapse_8dir_886: -6235563723540899224
+      golem_collapse_8dir_887: 8452931748972529091
+      golem_collapse_8dir_888: -5450747746569202436
+      golem_collapse_8dir_889: 6666823375505062622
+      golem_collapse_8dir_89: -8757674513867557987
+      golem_collapse_8dir_890: -7001803934684847811
+      golem_collapse_8dir_891: -113940583323918974
+      golem_collapse_8dir_892: -2511612350032512097
+      golem_collapse_8dir_893: 8377792107593734632
+      golem_collapse_8dir_894: -1821367628207519486
+      golem_collapse_8dir_895: -5961138100650473029
+      golem_collapse_8dir_896: -897720490654933158
+      golem_collapse_8dir_897: -197013402057532974
+      golem_collapse_8dir_898: -265089307599619155
+      golem_collapse_8dir_899: -7382374672957028891
+      golem_collapse_8dir_9: 8771723650788467113
+      golem_collapse_8dir_90: -5815499441723536567
+      golem_collapse_8dir_900: 7187780117085911653
+      golem_collapse_8dir_901: 7970622471634651587
+      golem_collapse_8dir_902: -8412259746051301828
+      golem_collapse_8dir_903: 1989648058545680575
+      golem_collapse_8dir_904: -2573294129303607396
+      golem_collapse_8dir_905: 5293651899313291271
+      golem_collapse_8dir_906: 7400333898087215036
+      golem_collapse_8dir_91: -7904104935257904480
+      golem_collapse_8dir_92: 8064887498002852548
+      golem_collapse_8dir_93: 2449647726993891918
+      golem_collapse_8dir_94: 5087372283904824302
+      golem_collapse_8dir_95: 4801343190026247467
+      golem_collapse_8dir_96: -5539508499251436045
+      golem_collapse_8dir_97: 6652184593943311433
+      golem_collapse_8dir_98: -4999248954853155954
+      golem_collapse_8dir_99: 2895611967215802214
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

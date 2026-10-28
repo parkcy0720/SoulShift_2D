@@ -1,0 +1,1365 @@
+fileFormatVersion: 2
+guid: 97ad1ebf9ffb6584f97decdd2fefdc49
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2283501796658964037
+    second: knight_possession_8dir_0
+  - first:
+      213: 8303665570579714750
+    second: knight_possession_8dir_1
+  - first:
+      213: -1938997183651579049
+    second: knight_possession_8dir_2
+  - first:
+      213: 8688086409442328846
+    second: knight_possession_8dir_3
+  - first:
+      213: 3477334514724901121
+    second: knight_possession_8dir_4
+  - first:
+      213: 4510735425379005269
+    second: knight_possession_8dir_5
+  - first:
+      213: -2752653931861525119
+    second: knight_possession_8dir_6
+  - first:
+      213: 1292411583995274915
+    second: knight_possession_8dir_7
+  - first:
+      213: 2546269009791807566
+    second: knight_possession_8dir_8
+  - first:
+      213: 7413773021707364186
+    second: knight_possession_8dir_9
+  - first:
+      213: -5515696041340181618
+    second: knight_possession_8dir_10
+  - first:
+      213: 3718103019062978433
+    second: knight_possession_8dir_11
+  - first:
+      213: -8108946715872118104
+    second: knight_possession_8dir_12
+  - first:
+      213: 6967094951012265378
+    second: knight_possession_8dir_13
+  - first:
+      213: 8475804313284673338
+    second: knight_possession_8dir_14
+  - first:
+      213: -4022838321219207434
+    second: knight_possession_8dir_15
+  - first:
+      213: -8754576831130812547
+    second: knight_possession_8dir_16
+  - first:
+      213: 1018435691586534070
+    second: knight_possession_8dir_17
+  - first:
+      213: -3035839556118531779
+    second: knight_possession_8dir_18
+  - first:
+      213: 2271782048271481856
+    second: knight_possession_8dir_19
+  - first:
+      213: 8615411846750760233
+    second: knight_possession_8dir_20
+  - first:
+      213: -5700662529858929972
+    second: knight_possession_8dir_21
+  - first:
+      213: -3304265291987908972
+    second: knight_possession_8dir_22
+  - first:
+      213: -9096287574979999196
+    second: knight_possession_8dir_23
+  - first:
+      213: 1101559376368274325
+    second: knight_possession_8dir_24
+  - first:
+      213: -2457969083400115110
+    second: knight_possession_8dir_25
+  - first:
+      213: -8714746820496667956
+    second: knight_possession_8dir_26
+  - first:
+      213: -6993086495584282610
+    second: knight_possession_8dir_27
+  - first:
+      213: -6384114536972835617
+    second: knight_possession_8dir_28
+  - first:
+      213: -1401553880990757810
+    second: knight_possession_8dir_29
+  - first:
+      213: 971004350205163131
+    second: knight_possession_8dir_30
+  - first:
+      213: 6995992622422437451
+    second: knight_possession_8dir_31
+  - first:
+      213: 4857812039014201325
+    second: knight_possession_8dir_32
+  - first:
+      213: 4566650199519547461
+    second: knight_possession_8dir_33
+  - first:
+      213: 7385272306125605550
+    second: knight_possession_8dir_34
+  - first:
+      213: -8450754083594631973
+    second: knight_possession_8dir_35
+  - first:
+      213: 3641580573867788078
+    second: knight_possession_8dir_36
+  - first:
+      213: 5171256076394471712
+    second: knight_possession_8dir_37
+  - first:
+      213: -7298373308276377098
+    second: knight_possession_8dir_38
+  - first:
+      213: -8903265769077214196
+    second: knight_possession_8dir_39
+  - first:
+      213: -4786654357650219923
+    second: knight_possession_8dir_40
+  - first:
+      213: 3607961114726688554
+    second: knight_possession_8dir_41
+  - first:
+      213: 1806140870674200559
+    second: knight_possession_8dir_42
+  - first:
+      213: 2986218621244076054
+    second: knight_possession_8dir_43
+  - first:
+      213: -5899611352458620849
+    second: knight_possession_8dir_44
+  - first:
+      213: -233856047140905948
+    second: knight_possession_8dir_45
+  - first:
+      213: -7680376888786800342
+    second: knight_possession_8dir_46
+  - first:
+      213: -2524978126901702890
+    second: knight_possession_8dir_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: knight_possession_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 927
+        width: 80
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb91d26e63f5f40e0800000000000000
+      internalID: -2283501796658964037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 927
+        width: 65
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb29b0c77db8c3370800000000000000
+      internalID: 8303665570579714750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 927
+        width: 62
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75bf6ffa55c4715e0800000000000000
+      internalID: -1938997183651579049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 927
+        width: 50
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0185b4de88429870800000000000000
+      internalID: 8688086409442328846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 927
+        width: 51
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10112634159f14030800000000000000
+      internalID: 3477334514724901121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 927
+        width: 51
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5537c7178f9599e30800000000000000
+      internalID: 4510735425379005269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 799
+        width: 81
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18dbfc945db9cc9d0800000000000000
+      internalID: -2752653931861525119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 799
+        width: 68
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a663a7fc719fe110800000000000000
+      internalID: 1292411583995274915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 799
+        width: 63
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e40f9377c2a265320800000000000000
+      internalID: 2546269009791807566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 799
+        width: 52
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a57ed3c884303e660800000000000000
+      internalID: 7413773021707364186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 799
+        width: 54
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e83e3ee7caf4473b0800000000000000
+      internalID: -5515696041340181618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 799
+        width: 53
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1876e891ffa599330800000000000000
+      internalID: 3718103019062978433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 671
+        width: 81
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8aa3fd9cceb377f80800000000000000
+      internalID: -8108946715872118104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 671
+        width: 67
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ade087d1f710b060800000000000000
+      internalID: 6967094951012265378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 671
+        width: 61
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3f7e0fbd1b10a570800000000000000
+      internalID: 8475804313284673338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 671
+        width: 56
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fe76ea5cd10c28c0800000000000000
+      internalID: -4022838321219207434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 671
+        width: 53
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7f359d71ce718680800000000000000
+      internalID: -8754576831130812547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 671
+        width: 52
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ba38979dd5322e00800000000000000
+      internalID: 1018435691586534070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 543
+        width: 81
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d31b97e12088ed5d0800000000000000
+      internalID: -3035839556118531779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 543
+        width: 67
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00cb45a8cbdf68f10800000000000000
+      internalID: 2271782048271481856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 543
+        width: 57
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92d654f9d67109770800000000000000
+      internalID: 8615411846750760233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 543
+        width: 50
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccaf06be1ad23e0b0800000000000000
+      internalID: -5700662529858929972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 543
+        width: 46
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49688634934e422d0800000000000000
+      internalID: -3304265291987908972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 543
+        width: 46
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42a848e05ae73c180800000000000000
+      internalID: -9096287574979999196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 415
+        width: 75
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59b8e6f9a66894f00800000000000000
+      internalID: 1101559376368274325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 415
+        width: 57
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5c2b0b342a83edd0800000000000000
+      internalID: -2457969083400115110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 415
+        width: 51
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccac4d080fffe0780800000000000000
+      internalID: -8714746820496667956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 415
+        width: 50
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e081e1b12e093fe90800000000000000
+      internalID: -6993086495584282610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 415
+        width: 48
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4a35237a11767a0800000000000000
+      internalID: -6384114536972835617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 415
+        width: 52
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4cc9f5cb2eac8ce0800000000000000
+      internalID: -1401553880990757810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 287
+        width: 81
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b767659df43b97d00800000000000000
+      internalID: 971004350205163131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 287
+        width: 67
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4e2eb64932c61160800000000000000
+      internalID: 6995992622422437451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 287
+        width: 57
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7be0bcf4a6a6340800000000000000
+      internalID: 4857812039014201325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 287
+        width: 50
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54054db4920006f30800000000000000
+      internalID: 4566650199519547461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 287
+        width: 46
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaa85289802cd7660800000000000000
+      internalID: 7385272306125605550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 287
+        width: 46
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd4092b5fe3e8ba80800000000000000
+      internalID: -8450754083594631973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 159
+        width: 83
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e274a5eec3e798230800000000000000
+      internalID: 3641580573867788078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 159
+        width: 68
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 021a214c00ef3c740800000000000000
+      internalID: 5171256076394471712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 159
+        width: 64
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f97ef10528f6ba90800000000000000
+      internalID: -7298373308276377098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 159
+        width: 59
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04f14d54fe317480800000000000000
+      internalID: -8903265769077214196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 159
+        width: 55
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6cdea5f833629db0800000000000000
+      internalID: -4786654357650219923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 159
+        width: 51
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a27e4be948d021230800000000000000
+      internalID: 3607961114726688554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 31
+        width: 80
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe7b9d27d83b01910800000000000000
+      internalID: 1806140870674200559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 31
+        width: 73
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 610f8eca30e217920800000000000000
+      internalID: 2986218621244076054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 31
+        width: 66
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4097df7bbe502ea0800000000000000
+      internalID: -5899611352458620849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 31
+        width: 64
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42cd6950a2d21ccf0800000000000000
+      internalID: -233856047140905948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 31
+        width: 58
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a213eba79e1d96590800000000000000
+      internalID: -7680376888786800342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_possession_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 31
+        width: 57
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61f846085c975fcd0800000000000000
+      internalID: -2524978126901702890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      knight_possession_8dir_0: -2283501796658964037
+      knight_possession_8dir_1: 8303665570579714750
+      knight_possession_8dir_10: -5515696041340181618
+      knight_possession_8dir_11: 3718103019062978433
+      knight_possession_8dir_12: -8108946715872118104
+      knight_possession_8dir_13: 6967094951012265378
+      knight_possession_8dir_14: 8475804313284673338
+      knight_possession_8dir_15: -4022838321219207434
+      knight_possession_8dir_16: -8754576831130812547
+      knight_possession_8dir_17: 1018435691586534070
+      knight_possession_8dir_18: -3035839556118531779
+      knight_possession_8dir_19: 2271782048271481856
+      knight_possession_8dir_2: -1938997183651579049
+      knight_possession_8dir_20: 8615411846750760233
+      knight_possession_8dir_21: -5700662529858929972
+      knight_possession_8dir_22: -3304265291987908972
+      knight_possession_8dir_23: -9096287574979999196
+      knight_possession_8dir_24: 1101559376368274325
+      knight_possession_8dir_25: -2457969083400115110
+      knight_possession_8dir_26: -8714746820496667956
+      knight_possession_8dir_27: -6993086495584282610
+      knight_possession_8dir_28: -6384114536972835617
+      knight_possession_8dir_29: -1401553880990757810
+      knight_possession_8dir_3: 8688086409442328846
+      knight_possession_8dir_30: 971004350205163131
+      knight_possession_8dir_31: 6995992622422437451
+      knight_possession_8dir_32: 4857812039014201325
+      knight_possession_8dir_33: 4566650199519547461
+      knight_possession_8dir_34: 7385272306125605550
+      knight_possession_8dir_35: -8450754083594631973
+      knight_possession_8dir_36: 3641580573867788078
+      knight_possession_8dir_37: 5171256076394471712
+      knight_possession_8dir_38: -7298373308276377098
+      knight_possession_8dir_39: -8903265769077214196
+      knight_possession_8dir_4: 3477334514724901121
+      knight_possession_8dir_40: -4786654357650219923
+      knight_possession_8dir_41: 3607961114726688554
+      knight_possession_8dir_42: 1806140870674200559
+      knight_possession_8dir_43: 2986218621244076054
+      knight_possession_8dir_44: -5899611352458620849
+      knight_possession_8dir_45: -233856047140905948
+      knight_possession_8dir_46: -7680376888786800342
+      knight_possession_8dir_47: -2524978126901702890
+      knight_possession_8dir_5: 4510735425379005269
+      knight_possession_8dir_6: -2752653931861525119
+      knight_possession_8dir_7: 1292411583995274915
+      knight_possession_8dir_8: 2546269009791807566
+      knight_possession_8dir_9: 7413773021707364186
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

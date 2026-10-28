@@ -1,0 +1,4945 @@
+fileFormatVersion: 2
+guid: b6451e72e22167d408ca50fb9b4eb0cb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2745881832163083425
+    second: knight_collapse_8dir_0
+  - first:
+      213: 2746663030253118877
+    second: knight_collapse_8dir_1
+  - first:
+      213: 7225902683294098402
+    second: knight_collapse_8dir_2
+  - first:
+      213: -3366140655345925462
+    second: knight_collapse_8dir_3
+  - first:
+      213: 764530785494078887
+    second: knight_collapse_8dir_4
+  - first:
+      213: -4074594499904860921
+    second: knight_collapse_8dir_5
+  - first:
+      213: 2691086885954046303
+    second: knight_collapse_8dir_6
+  - first:
+      213: 5601468012740621202
+    second: knight_collapse_8dir_7
+  - first:
+      213: 4210151454179514980
+    second: knight_collapse_8dir_8
+  - first:
+      213: -6736621801745179867
+    second: knight_collapse_8dir_9
+  - first:
+      213: 946019558443804534
+    second: knight_collapse_8dir_10
+  - first:
+      213: -6204486912810046020
+    second: knight_collapse_8dir_11
+  - first:
+      213: -2776678414492885262
+    second: knight_collapse_8dir_12
+  - first:
+      213: 3468417495821354166
+    second: knight_collapse_8dir_13
+  - first:
+      213: -3623997951774309472
+    second: knight_collapse_8dir_14
+  - first:
+      213: 2862378628491201138
+    second: knight_collapse_8dir_15
+  - first:
+      213: 9219217767790810388
+    second: knight_collapse_8dir_16
+  - first:
+      213: -6658117091494391853
+    second: knight_collapse_8dir_17
+  - first:
+      213: 9197756463037137261
+    second: knight_collapse_8dir_18
+  - first:
+      213: -8752516675892264155
+    second: knight_collapse_8dir_19
+  - first:
+      213: -2728386556933500180
+    second: knight_collapse_8dir_20
+  - first:
+      213: 3046846601579828555
+    second: knight_collapse_8dir_21
+  - first:
+      213: 1010064678474052998
+    second: knight_collapse_8dir_22
+  - first:
+      213: -1956417431890618621
+    second: knight_collapse_8dir_23
+  - first:
+      213: -125560113216719277
+    second: knight_collapse_8dir_24
+  - first:
+      213: 5497021242407677010
+    second: knight_collapse_8dir_25
+  - first:
+      213: -7998230819824957807
+    second: knight_collapse_8dir_26
+  - first:
+      213: 7709126161373021416
+    second: knight_collapse_8dir_27
+  - first:
+      213: 2549269447218784397
+    second: knight_collapse_8dir_28
+  - first:
+      213: -8590848481399209232
+    second: knight_collapse_8dir_29
+  - first:
+      213: 4732832194678659277
+    second: knight_collapse_8dir_30
+  - first:
+      213: 9032431330735759063
+    second: knight_collapse_8dir_31
+  - first:
+      213: -4038983002233267855
+    second: knight_collapse_8dir_32
+  - first:
+      213: 2466855504258998893
+    second: knight_collapse_8dir_33
+  - first:
+      213: -698746609165526519
+    second: knight_collapse_8dir_34
+  - first:
+      213: 2041724861587525863
+    second: knight_collapse_8dir_35
+  - first:
+      213: 2921053863075209906
+    second: knight_collapse_8dir_36
+  - first:
+      213: -2970005713727293487
+    second: knight_collapse_8dir_37
+  - first:
+      213: 8754139958011743097
+    second: knight_collapse_8dir_38
+  - first:
+      213: -6313825369282245198
+    second: knight_collapse_8dir_39
+  - first:
+      213: 8291958540779502904
+    second: knight_collapse_8dir_40
+  - first:
+      213: -726635799928867688
+    second: knight_collapse_8dir_41
+  - first:
+      213: 3432361705968649826
+    second: knight_collapse_8dir_42
+  - first:
+      213: -2406620862317467338
+    second: knight_collapse_8dir_43
+  - first:
+      213: -3805132737058403840
+    second: knight_collapse_8dir_44
+  - first:
+      213: -2819227043273492079
+    second: knight_collapse_8dir_45
+  - first:
+      213: 6346157509207934007
+    second: knight_collapse_8dir_46
+  - first:
+      213: 1893525073114165332
+    second: knight_collapse_8dir_47
+  - first:
+      213: -4939103931490635746
+    second: knight_collapse_8dir_48
+  - first:
+      213: 1435867170718705547
+    second: knight_collapse_8dir_49
+  - first:
+      213: -8336566599980431653
+    second: knight_collapse_8dir_50
+  - first:
+      213: 1564557419074147626
+    second: knight_collapse_8dir_51
+  - first:
+      213: -7043467186865409328
+    second: knight_collapse_8dir_52
+  - first:
+      213: 1908538599564482330
+    second: knight_collapse_8dir_53
+  - first:
+      213: 4057470744050704822
+    second: knight_collapse_8dir_54
+  - first:
+      213: -529924645723997499
+    second: knight_collapse_8dir_55
+  - first:
+      213: 5171237577902749796
+    second: knight_collapse_8dir_56
+  - first:
+      213: -913614919547765873
+    second: knight_collapse_8dir_57
+  - first:
+      213: 6647240025973681742
+    second: knight_collapse_8dir_58
+  - first:
+      213: 6669774932481742187
+    second: knight_collapse_8dir_59
+  - first:
+      213: 8725356459627460903
+    second: knight_collapse_8dir_60
+  - first:
+      213: -2451327654509199376
+    second: knight_collapse_8dir_61
+  - first:
+      213: 1447957768189359820
+    second: knight_collapse_8dir_62
+  - first:
+      213: -2202667772137438436
+    second: knight_collapse_8dir_63
+  - first:
+      213: 7185224166716568797
+    second: knight_collapse_8dir_64
+  - first:
+      213: -2126816056117295228
+    second: knight_collapse_8dir_65
+  - first:
+      213: 8037272412176756446
+    second: knight_collapse_8dir_66
+  - first:
+      213: 6828934880303948667
+    second: knight_collapse_8dir_67
+  - first:
+      213: -4573373198753324717
+    second: knight_collapse_8dir_68
+  - first:
+      213: -6626232040686925605
+    second: knight_collapse_8dir_69
+  - first:
+      213: 4892353741104865593
+    second: knight_collapse_8dir_70
+  - first:
+      213: 5129075514564517287
+    second: knight_collapse_8dir_71
+  - first:
+      213: -625778645186068294
+    second: knight_collapse_8dir_72
+  - first:
+      213: 320576192630589394
+    second: knight_collapse_8dir_73
+  - first:
+      213: 6189609743285164797
+    second: knight_collapse_8dir_74
+  - first:
+      213: 3592062286958026625
+    second: knight_collapse_8dir_75
+  - first:
+      213: -4161853591939954244
+    second: knight_collapse_8dir_76
+  - first:
+      213: -7176357259910368532
+    second: knight_collapse_8dir_77
+  - first:
+      213: -6970608724723518737
+    second: knight_collapse_8dir_78
+  - first:
+      213: -6342247568828713592
+    second: knight_collapse_8dir_79
+  - first:
+      213: -4071369543930455439
+    second: knight_collapse_8dir_80
+  - first:
+      213: 8191764126239570693
+    second: knight_collapse_8dir_81
+  - first:
+      213: 8898887830775172520
+    second: knight_collapse_8dir_82
+  - first:
+      213: -3444563792238007713
+    second: knight_collapse_8dir_83
+  - first:
+      213: -9110884240720864806
+    second: knight_collapse_8dir_84
+  - first:
+      213: 8532457009542092429
+    second: knight_collapse_8dir_85
+  - first:
+      213: 6097679815104249532
+    second: knight_collapse_8dir_86
+  - first:
+      213: -3363565470491659811
+    second: knight_collapse_8dir_87
+  - first:
+      213: -6075752179292918080
+    second: knight_collapse_8dir_88
+  - first:
+      213: -4046722996464072340
+    second: knight_collapse_8dir_89
+  - first:
+      213: 7473117812401801387
+    second: knight_collapse_8dir_90
+  - first:
+      213: 6120913585171494613
+    second: knight_collapse_8dir_91
+  - first:
+      213: 1637077558226705005
+    second: knight_collapse_8dir_92
+  - first:
+      213: -5101706125960424405
+    second: knight_collapse_8dir_93
+  - first:
+      213: 7638320076510396771
+    second: knight_collapse_8dir_94
+  - first:
+      213: 4371833730917992553
+    second: knight_collapse_8dir_95
+  - first:
+      213: -9075581072623176633
+    second: knight_collapse_8dir_96
+  - first:
+      213: -594122882416602175
+    second: knight_collapse_8dir_97
+  - first:
+      213: 3114307439884051595
+    second: knight_collapse_8dir_98
+  - first:
+      213: -4358299529609572022
+    second: knight_collapse_8dir_99
+  - first:
+      213: 4471566718184924547
+    second: knight_collapse_8dir_100
+  - first:
+      213: -954535045500964005
+    second: knight_collapse_8dir_101
+  - first:
+      213: 2546091555589510581
+    second: knight_collapse_8dir_102
+  - first:
+      213: 1226427418769457316
+    second: knight_collapse_8dir_103
+  - first:
+      213: 8214357213032893549
+    second: knight_collapse_8dir_104
+  - first:
+      213: -5754089860628532446
+    second: knight_collapse_8dir_105
+  - first:
+      213: 7524978594499901851
+    second: knight_collapse_8dir_106
+  - first:
+      213: -536200907065302159
+    second: knight_collapse_8dir_107
+  - first:
+      213: 6658352272418645299
+    second: knight_collapse_8dir_108
+  - first:
+      213: -91658489403062890
+    second: knight_collapse_8dir_109
+  - first:
+      213: -1009557788078457951
+    second: knight_collapse_8dir_110
+  - first:
+      213: 1915651373961000584
+    second: knight_collapse_8dir_111
+  - first:
+      213: -1931606737276433302
+    second: knight_collapse_8dir_112
+  - first:
+      213: 8382065221462735939
+    second: knight_collapse_8dir_113
+  - first:
+      213: 1690560816382234677
+    second: knight_collapse_8dir_114
+  - first:
+      213: 1592781661175121822
+    second: knight_collapse_8dir_115
+  - first:
+      213: -1225619158220458742
+    second: knight_collapse_8dir_116
+  - first:
+      213: 8493445858092000518
+    second: knight_collapse_8dir_117
+  - first:
+      213: -8226809029177334154
+    second: knight_collapse_8dir_118
+  - first:
+      213: -9211482430775586661
+    second: knight_collapse_8dir_119
+  - first:
+      213: -4554740499935411489
+    second: knight_collapse_8dir_120
+  - first:
+      213: -8743090181227765705
+    second: knight_collapse_8dir_121
+  - first:
+      213: 4129098809965800906
+    second: knight_collapse_8dir_122
+  - first:
+      213: 5919936263498306859
+    second: knight_collapse_8dir_123
+  - first:
+      213: 5977150172715549654
+    second: knight_collapse_8dir_124
+  - first:
+      213: 127119957249767611
+    second: knight_collapse_8dir_125
+  - first:
+      213: -5142175558256507394
+    second: knight_collapse_8dir_126
+  - first:
+      213: -93249569353468610
+    second: knight_collapse_8dir_127
+  - first:
+      213: 445711790557872951
+    second: knight_collapse_8dir_128
+  - first:
+      213: -2719133365337933505
+    second: knight_collapse_8dir_129
+  - first:
+      213: 4391705135982726938
+    second: knight_collapse_8dir_130
+  - first:
+      213: 130111923738712678
+    second: knight_collapse_8dir_131
+  - first:
+      213: 6142279627165261257
+    second: knight_collapse_8dir_132
+  - first:
+      213: -1782906200436112791
+    second: knight_collapse_8dir_133
+  - first:
+      213: 6513018383156620045
+    second: knight_collapse_8dir_134
+  - first:
+      213: -7573692997993256345
+    second: knight_collapse_8dir_135
+  - first:
+      213: 8346207258936224853
+    second: knight_collapse_8dir_136
+  - first:
+      213: -6552932942408226038
+    second: knight_collapse_8dir_137
+  - first:
+      213: 7352324494323484690
+    second: knight_collapse_8dir_138
+  - first:
+      213: -3217711090368767446
+    second: knight_collapse_8dir_139
+  - first:
+      213: 4642489019066269755
+    second: knight_collapse_8dir_140
+  - first:
+      213: -3071476809555747552
+    second: knight_collapse_8dir_141
+  - first:
+      213: 5435873068721390238
+    second: knight_collapse_8dir_142
+  - first:
+      213: -6292681820810241960
+    second: knight_collapse_8dir_143
+  - first:
+      213: 6496248262146214577
+    second: knight_collapse_8dir_144
+  - first:
+      213: -4389444058531490293
+    second: knight_collapse_8dir_145
+  - first:
+      213: 4510443622978998426
+    second: knight_collapse_8dir_146
+  - first:
+      213: -412589850108353490
+    second: knight_collapse_8dir_147
+  - first:
+      213: -8195222801221945987
+    second: knight_collapse_8dir_148
+  - first:
+      213: -8009746207392933062
+    second: knight_collapse_8dir_149
+  - first:
+      213: 7632870703265313791
+    second: knight_collapse_8dir_150
+  - first:
+      213: 3620521869048901649
+    second: knight_collapse_8dir_151
+  - first:
+      213: 8307250599397870256
+    second: knight_collapse_8dir_152
+  - first:
+      213: 4985201995043470543
+    second: knight_collapse_8dir_153
+  - first:
+      213: 221000672962794010
+    second: knight_collapse_8dir_154
+  - first:
+      213: 4636995005893601865
+    second: knight_collapse_8dir_155
+  - first:
+      213: 20347019485663545
+    second: knight_collapse_8dir_156
+  - first:
+      213: -6860013808109800621
+    second: knight_collapse_8dir_157
+  - first:
+      213: -3841417747370214626
+    second: knight_collapse_8dir_158
+  - first:
+      213: 7360261898286030867
+    second: knight_collapse_8dir_159
+  - first:
+      213: -3483343708047965289
+    second: knight_collapse_8dir_160
+  - first:
+      213: -268998830704098824
+    second: knight_collapse_8dir_161
+  - first:
+      213: -1114486061786525302
+    second: knight_collapse_8dir_162
+  - first:
+      213: -983029607146392167
+    second: knight_collapse_8dir_163
+  - first:
+      213: -5930715133806714517
+    second: knight_collapse_8dir_164
+  - first:
+      213: -4375285266778905395
+    second: knight_collapse_8dir_165
+  - first:
+      213: -8048888190765533931
+    second: knight_collapse_8dir_166
+  - first:
+      213: 9017973757280213208
+    second: knight_collapse_8dir_167
+  - first:
+      213: -8430048223773648537
+    second: knight_collapse_8dir_168
+  - first:
+      213: -5845773467961100076
+    second: knight_collapse_8dir_169
+  - first:
+      213: -9138041589699904713
+    second: knight_collapse_8dir_170
+  - first:
+      213: -4318556405972826573
+    second: knight_collapse_8dir_171
+  - first:
+      213: 6725360714739581409
+    second: knight_collapse_8dir_172
+  - first:
+      213: -2553473708712902058
+    second: knight_collapse_8dir_173
+  - first:
+      213: 5252007535581039377
+    second: knight_collapse_8dir_174
+  - first:
+      213: 6217613117736240680
+    second: knight_collapse_8dir_175
+  - first:
+      213: 546913732582315099
+    second: knight_collapse_8dir_176
+  - first:
+      213: -671406522485663226
+    second: knight_collapse_8dir_177
+  - first:
+      213: 3773375272330820661
+    second: knight_collapse_8dir_178
+  - first:
+      213: -5255028413127659041
+    second: knight_collapse_8dir_179
+  - first:
+      213: -3450905455247899079
+    second: knight_collapse_8dir_180
+  - first:
+      213: 3287337861970549000
+    second: knight_collapse_8dir_181
+  - first:
+      213: 8512503368558913344
+    second: knight_collapse_8dir_182
+  - first:
+      213: -1595604909348430633
+    second: knight_collapse_8dir_183
+  - first:
+      213: -8929123592941594182
+    second: knight_collapse_8dir_184
+  - first:
+      213: 5082377334845835508
+    second: knight_collapse_8dir_185
+  - first:
+      213: -9067426908720408275
+    second: knight_collapse_8dir_186
+  - first:
+      213: 261988900714210303
+    second: knight_collapse_8dir_187
+  - first:
+      213: -7332406502723976018
+    second: knight_collapse_8dir_188
+  - first:
+      213: -1086140930520167912
+    second: knight_collapse_8dir_189
+  - first:
+      213: -1386560554581809127
+    second: knight_collapse_8dir_190
+  - first:
+      213: 3772421887344211592
+    second: knight_collapse_8dir_191
+  - first:
+      213: -2542703615761260593
+    second: knight_collapse_8dir_192
+  - first:
+      213: -7923911998140482798
+    second: knight_collapse_8dir_193
+  - first:
+      213: -7597496972061769989
+    second: knight_collapse_8dir_194
+  - first:
+      213: -566557635385792938
+    second: knight_collapse_8dir_195
+  - first:
+      213: 7894917594687321025
+    second: knight_collapse_8dir_196
+  - first:
+      213: 420910360174598574
+    second: knight_collapse_8dir_197
+  - first:
+      213: 6983998070377758790
+    second: knight_collapse_8dir_198
+  - first:
+      213: 2122518566362949157
+    second: knight_collapse_8dir_199
+  - first:
+      213: 7860807108623693402
+    second: knight_collapse_8dir_200
+  - first:
+      213: -9129470701982289069
+    second: knight_collapse_8dir_201
+  - first:
+      213: 2206853827227306965
+    second: knight_collapse_8dir_202
+  - first:
+      213: 9139673331813054784
+    second: knight_collapse_8dir_203
+  - first:
+      213: 6318098302827643468
+    second: knight_collapse_8dir_204
+  - first:
+      213: 5432522065104289173
+    second: knight_collapse_8dir_205
+  - first:
+      213: -8407930345982675735
+    second: knight_collapse_8dir_206
+  - first:
+      213: 1680277287215783397
+    second: knight_collapse_8dir_207
+  - first:
+      213: 4768805082360746824
+    second: knight_collapse_8dir_208
+  - first:
+      213: 6300845917476618218
+    second: knight_collapse_8dir_209
+  - first:
+      213: -8224214476491129538
+    second: knight_collapse_8dir_210
+  - first:
+      213: -6880714693853242208
+    second: knight_collapse_8dir_211
+  - first:
+      213: 487188481606263078
+    second: knight_collapse_8dir_212
+  - first:
+      213: -2238996212129247212
+    second: knight_collapse_8dir_213
+  - first:
+      213: 882036959199832642
+    second: knight_collapse_8dir_214
+  - first:
+      213: -4739070441359669105
+    second: knight_collapse_8dir_215
+  - first:
+      213: -2010006702071837280
+    second: knight_collapse_8dir_216
+  - first:
+      213: 6660841280964580606
+    second: knight_collapse_8dir_217
+  - first:
+      213: 3051855092629386932
+    second: knight_collapse_8dir_218
+  - first:
+      213: -417938630232753247
+    second: knight_collapse_8dir_219
+  - first:
+      213: 3201225700566448672
+    second: knight_collapse_8dir_220
+  - first:
+      213: 4804033592443016910
+    second: knight_collapse_8dir_221
+  - first:
+      213: 170449856504287578
+    second: knight_collapse_8dir_222
+  - first:
+      213: -6073216378571714829
+    second: knight_collapse_8dir_223
+  - first:
+      213: -4363126542252868393
+    second: knight_collapse_8dir_224
+  - first:
+      213: 8583256803169901036
+    second: knight_collapse_8dir_225
+  - first:
+      213: 7241799204638388775
+    second: knight_collapse_8dir_226
+  - first:
+      213: 990245838585588097
+    second: knight_collapse_8dir_227
+  - first:
+      213: -6217011954683645364
+    second: knight_collapse_8dir_228
+  - first:
+      213: -5063003767413766364
+    second: knight_collapse_8dir_229
+  - first:
+      213: -1973007054660525319
+    second: knight_collapse_8dir_230
+  - first:
+      213: -520859256555037161
+    second: knight_collapse_8dir_231
+  - first:
+      213: -6894627559342507553
+    second: knight_collapse_8dir_232
+  - first:
+      213: -4179310251605456988
+    second: knight_collapse_8dir_233
+  - first:
+      213: -3145570785950351572
+    second: knight_collapse_8dir_234
+  - first:
+      213: 5711639851557252095
+    second: knight_collapse_8dir_235
+  - first:
+      213: -8421067317293023484
+    second: knight_collapse_8dir_236
+  - first:
+      213: 7056039693091224682
+    second: knight_collapse_8dir_237
+  - first:
+      213: -5276074803291794569
+    second: knight_collapse_8dir_238
+  - first:
+      213: 4816254274449435463
+    second: knight_collapse_8dir_239
+  - first:
+      213: -1399779140017752000
+    second: knight_collapse_8dir_240
+  - first:
+      213: -3303091985555895451
+    second: knight_collapse_8dir_241
+  - first:
+      213: 4287750260338596801
+    second: knight_collapse_8dir_242
+  - first:
+      213: 5181628962206382749
+    second: knight_collapse_8dir_243
+  - first:
+      213: 6036835360698480
+    second: knight_collapse_8dir_244
+  - first:
+      213: 2138786930307557437
+    second: knight_collapse_8dir_245
+  - first:
+      213: -3162394368840322474
+    second: knight_collapse_8dir_246
+  - first:
+      213: 735501661736324212
+    second: knight_collapse_8dir_247
+  - first:
+      213: 3610344283290570527
+    second: knight_collapse_8dir_248
+  - first:
+      213: -4663841729927826761
+    second: knight_collapse_8dir_249
+  - first:
+      213: 3402736016930007250
+    second: knight_collapse_8dir_250
+  - first:
+      213: 8199861740738562410
+    second: knight_collapse_8dir_251
+  - first:
+      213: 5251765271850557841
+    second: knight_collapse_8dir_252
+  - first:
+      213: -8703294243099663647
+    second: knight_collapse_8dir_253
+  - first:
+      213: 8249262290495377872
+    second: knight_collapse_8dir_254
+  - first:
+      213: -116161247721052840
+    second: knight_collapse_8dir_255
+  - first:
+      213: 5734521019177078142
+    second: knight_collapse_8dir_256
+  - first:
+      213: -5524005519847168419
+    second: knight_collapse_8dir_257
+  - first:
+      213: -4307358071092755374
+    second: knight_collapse_8dir_258
+  - first:
+      213: 815403005327949532
+    second: knight_collapse_8dir_259
+  - first:
+      213: -2511948599466033567
+    second: knight_collapse_8dir_260
+  - first:
+      213: -4968023426507043733
+    second: knight_collapse_8dir_261
+  - first:
+      213: -4102416916755454175
+    second: knight_collapse_8dir_262
+  - first:
+      213: 3100634217401697107
+    second: knight_collapse_8dir_263
+  - first:
+      213: 3010593617097220729
+    second: knight_collapse_8dir_264
+  - first:
+      213: -8725233882802937703
+    second: knight_collapse_8dir_265
+  - first:
+      213: -5677352576737045063
+    second: knight_collapse_8dir_266
+  - first:
+      213: -3825570591793102338
+    second: knight_collapse_8dir_267
+  - first:
+      213: 4317616071542201958
+    second: knight_collapse_8dir_268
+  - first:
+      213: 8229706186399043055
+    second: knight_collapse_8dir_269
+  - first:
+      213: 2188581369749002573
+    second: knight_collapse_8dir_270
+  - first:
+      213: -5242472611933782565
+    second: knight_collapse_8dir_271
+  - first:
+      213: -3920996880246965618
+    second: knight_collapse_8dir_272
+  - first:
+      213: 281478284935024365
+    second: knight_collapse_8dir_273
+  - first:
+      213: -3040542072710001375
+    second: knight_collapse_8dir_274
+  - first:
+      213: 3682458658692382931
+    second: knight_collapse_8dir_275
+  - first:
+      213: -4779666993048418803
+    second: knight_collapse_8dir_276
+  - first:
+      213: -6176750690414107666
+    second: knight_collapse_8dir_277
+  - first:
+      213: -7488601292869084542
+    second: knight_collapse_8dir_278
+  - first:
+      213: 7303375140696869526
+    second: knight_collapse_8dir_279
+  - first:
+      213: 410969282276780274
+    second: knight_collapse_8dir_280
+  - first:
+      213: 3446427619470128518
+    second: knight_collapse_8dir_281
+  - first:
+      213: -5313876141158008941
+    second: knight_collapse_8dir_282
+  - first:
+      213: -4488554349875166273
+    second: knight_collapse_8dir_283
+  - first:
+      213: 223927856319537590
+    second: knight_collapse_8dir_284
+  - first:
+      213: -4915470441641178118
+    second: knight_collapse_8dir_285
+  - first:
+      213: -544856697693089518
+    second: knight_collapse_8dir_286
+  - first:
+      213: 5535860256983056304
+    second: knight_collapse_8dir_287
+  - first:
+      213: 8041489504819140482
+    second: knight_collapse_8dir_288
+  - first:
+      213: -5625762652983628463
+    second: knight_collapse_8dir_289
+  - first:
+      213: -181369305165581721
+    second: knight_collapse_8dir_290
+  - first:
+      213: -3728989629197842150
+    second: knight_collapse_8dir_291
+  - first:
+      213: 1390945462883583450
+    second: knight_collapse_8dir_292
+  - first:
+      213: -185149698474753720
+    second: knight_collapse_8dir_293
+  - first:
+      213: -6126369827164147295
+    second: knight_collapse_8dir_294
+  - first:
+      213: -3955616120986585273
+    second: knight_collapse_8dir_295
+  - first:
+      213: 8822038826527479035
+    second: knight_collapse_8dir_296
+  - first:
+      213: -9007729692297583107
+    second: knight_collapse_8dir_297
+  - first:
+      213: -1516757504094375661
+    second: knight_collapse_8dir_298
+  - first:
+      213: -8632120131774204960
+    second: knight_collapse_8dir_299
+  - first:
+      213: 5105045521076120798
+    second: knight_collapse_8dir_300
+  - first:
+      213: 4042216766484772134
+    second: knight_collapse_8dir_301
+  - first:
+      213: 8071011766739700261
+    second: knight_collapse_8dir_302
+  - first:
+      213: -1852134852492624991
+    second: knight_collapse_8dir_303
+  - first:
+      213: -207787039460455484
+    second: knight_collapse_8dir_304
+  - first:
+      213: 5954663577319746573
+    second: knight_collapse_8dir_305
+  - first:
+      213: -2514815834871413955
+    second: knight_collapse_8dir_306
+  - first:
+      213: -1759891161249997910
+    second: knight_collapse_8dir_307
+  - first:
+      213: 887730227742240949
+    second: knight_collapse_8dir_308
+  - first:
+      213: 5156167837171606673
+    second: knight_collapse_8dir_309
+  - first:
+      213: 555412702821330763
+    second: knight_collapse_8dir_310
+  - first:
+      213: 2693316964354244798
+    second: knight_collapse_8dir_311
+  - first:
+      213: -3250292497363396993
+    second: knight_collapse_8dir_312
+  - first:
+      213: -4141080612869960319
+    second: knight_collapse_8dir_313
+  - first:
+      213: 1173218356000733587
+    second: knight_collapse_8dir_314
+  - first:
+      213: -344872161278352418
+    second: knight_collapse_8dir_315
+  - first:
+      213: -248775581849999842
+    second: knight_collapse_8dir_316
+  - first:
+      213: 6016355569347171796
+    second: knight_collapse_8dir_317
+  - first:
+      213: 3089671739823626822
+    second: knight_collapse_8dir_318
+  - first:
+      213: 5624297184569831326
+    second: knight_collapse_8dir_319
+  - first:
+      213: 166027262038036775
+    second: knight_collapse_8dir_320
+  - first:
+      213: -2151562178571480412
+    second: knight_collapse_8dir_321
+  - first:
+      213: 7932792361431388698
+    second: knight_collapse_8dir_322
+  - first:
+      213: 2182284562459675190
+    second: knight_collapse_8dir_323
+  - first:
+      213: 3898153189977361109
+    second: knight_collapse_8dir_324
+  - first:
+      213: 8304875589731820234
+    second: knight_collapse_8dir_325
+  - first:
+      213: 3805357214562314453
+    second: knight_collapse_8dir_326
+  - first:
+      213: -8590476945606927379
+    second: knight_collapse_8dir_327
+  - first:
+      213: 8272233540814881179
+    second: knight_collapse_8dir_328
+  - first:
+      213: 908122764216770200
+    second: knight_collapse_8dir_329
+  - first:
+      213: 570138472636569705
+    second: knight_collapse_8dir_330
+  - first:
+      213: -7763891768073874400
+    second: knight_collapse_8dir_331
+  - first:
+      213: -8935774471487086465
+    second: knight_collapse_8dir_332
+  - first:
+      213: 7329212267067529960
+    second: knight_collapse_8dir_333
+  - first:
+      213: -9113580239112851428
+    second: knight_collapse_8dir_334
+  - first:
+      213: -3135459261889014735
+    second: knight_collapse_8dir_335
+  - first:
+      213: -8419188367303562951
+    second: knight_collapse_8dir_336
+  - first:
+      213: -1433501470825018273
+    second: knight_collapse_8dir_337
+  - first:
+      213: 7806056313771982788
+    second: knight_collapse_8dir_338
+  - first:
+      213: -8875997007957924262
+    second: knight_collapse_8dir_339
+  - first:
+      213: 8404056263135343896
+    second: knight_collapse_8dir_340
+  - first:
+      213: 3879768127264395861
+    second: knight_collapse_8dir_341
+  - first:
+      213: -3356840860008629259
+    second: knight_collapse_8dir_342
+  - first:
+      213: 4365440910163946728
+    second: knight_collapse_8dir_343
+  - first:
+      213: -3489553805554110563
+    second: knight_collapse_8dir_344
+  - first:
+      213: 1007986425889418841
+    second: knight_collapse_8dir_345
+  - first:
+      213: -7188851831391088387
+    second: knight_collapse_8dir_346
+  - first:
+      213: 2396360711771254676
+    second: knight_collapse_8dir_347
+  - first:
+      213: 7960601229277927995
+    second: knight_collapse_8dir_348
+  - first:
+      213: -9222026051231635615
+    second: knight_collapse_8dir_349
+  - first:
+      213: -5099200215084968905
+    second: knight_collapse_8dir_350
+  - first:
+      213: -8654794865385172251
+    second: knight_collapse_8dir_351
+  - first:
+      213: 2886999534582473896
+    second: knight_collapse_8dir_352
+  - first:
+      213: 1759013332352468737
+    second: knight_collapse_8dir_353
+  - first:
+      213: -8957609132962574921
+    second: knight_collapse_8dir_354
+  - first:
+      213: 6991691531480482960
+    second: knight_collapse_8dir_355
+  - first:
+      213: -8381710830468738711
+    second: knight_collapse_8dir_356
+  - first:
+      213: 2180351384981213774
+    second: knight_collapse_8dir_357
+  - first:
+      213: 7097371402729454792
+    second: knight_collapse_8dir_358
+  - first:
+      213: 1754109741827287082
+    second: knight_collapse_8dir_359
+  - first:
+      213: -5290566037912432678
+    second: knight_collapse_8dir_360
+  - first:
+      213: -7143734074356955862
+    second: knight_collapse_8dir_361
+  - first:
+      213: 5036221395691821289
+    second: knight_collapse_8dir_362
+  - first:
+      213: -6133829862286199599
+    second: knight_collapse_8dir_363
+  - first:
+      213: 515321181157818746
+    second: knight_collapse_8dir_364
+  - first:
+      213: 550153490223451893
+    second: knight_collapse_8dir_365
+  - first:
+      213: 9196498784893397714
+    second: knight_collapse_8dir_366
+  - first:
+      213: -9108657898760555484
+    second: knight_collapse_8dir_367
+  - first:
+      213: 335567847843199494
+    second: knight_collapse_8dir_368
+  - first:
+      213: -1906828995179405171
+    second: knight_collapse_8dir_369
+  - first:
+      213: 679844857163067340
+    second: knight_collapse_8dir_370
+  - first:
+      213: -5694273907061089809
+    second: knight_collapse_8dir_371
+  - first:
+      213: 1282686299279747799
+    second: knight_collapse_8dir_372
+  - first:
+      213: 7673900574150016053
+    second: knight_collapse_8dir_373
+  - first:
+      213: 6015144823835138907
+    second: knight_collapse_8dir_374
+  - first:
+      213: -5724795337734545498
+    second: knight_collapse_8dir_375
+  - first:
+      213: 754082810873932928
+    second: knight_collapse_8dir_376
+  - first:
+      213: 8643416353580029374
+    second: knight_collapse_8dir_377
+  - first:
+      213: -1317847935690423316
+    second: knight_collapse_8dir_378
+  - first:
+      213: 3882515783177601
+    second: knight_collapse_8dir_379
+  - first:
+      213: 7322567603994775117
+    second: knight_collapse_8dir_380
+  - first:
+      213: -3023132578203054179
+    second: knight_collapse_8dir_381
+  - first:
+      213: -8237327918141481852
+    second: knight_collapse_8dir_382
+  - first:
+      213: -8013091591701132634
+    second: knight_collapse_8dir_383
+  - first:
+      213: 156665205745410375
+    second: knight_collapse_8dir_384
+  - first:
+      213: 579616775237402103
+    second: knight_collapse_8dir_385
+  - first:
+      213: -61955468763080584
+    second: knight_collapse_8dir_386
+  - first:
+      213: 2459654266335815464
+    second: knight_collapse_8dir_387
+  - first:
+      213: -4606092212912332245
+    second: knight_collapse_8dir_388
+  - first:
+      213: 6325936540562599997
+    second: knight_collapse_8dir_389
+  - first:
+      213: 8847072957609131878
+    second: knight_collapse_8dir_390
+  - first:
+      213: 2724267210919799149
+    second: knight_collapse_8dir_391
+  - first:
+      213: -7758577700899349409
+    second: knight_collapse_8dir_392
+  - first:
+      213: -3182260578498953943
+    second: knight_collapse_8dir_393
+  - first:
+      213: 5928088953716191974
+    second: knight_collapse_8dir_394
+  - first:
+      213: -6671427780275306447
+    second: knight_collapse_8dir_395
+  - first:
+      213: 6766444162754456703
+    second: knight_collapse_8dir_396
+  - first:
+      213: 2233837970695947033
+    second: knight_collapse_8dir_397
+  - first:
+      213: 784439451292998964
+    second: knight_collapse_8dir_398
+  - first:
+      213: 3111329011272114893
+    second: knight_collapse_8dir_399
+  - first:
+      213: -59116403305469939
+    second: knight_collapse_8dir_400
+  - first:
+      213: -3997690288108115806
+    second: knight_collapse_8dir_401
+  - first:
+      213: -4515843510089290689
+    second: knight_collapse_8dir_402
+  - first:
+      213: -4304948743303380479
+    second: knight_collapse_8dir_403
+  - first:
+      213: -2651716292241154748
+    second: knight_collapse_8dir_404
+  - first:
+      213: 6025530100365137306
+    second: knight_collapse_8dir_405
+  - first:
+      213: 1353369744040734947
+    second: knight_collapse_8dir_406
+  - first:
+      213: -40663052479191594
+    second: knight_collapse_8dir_407
+  - first:
+      213: 1048224296421620257
+    second: knight_collapse_8dir_408
+  - first:
+      213: 9119913729924998924
+    second: knight_collapse_8dir_409
+  - first:
+      213: 1799700332324476686
+    second: knight_collapse_8dir_410
+  - first:
+      213: -7211211355876949318
+    second: knight_collapse_8dir_411
+  - first:
+      213: -7538737206778982476
+    second: knight_collapse_8dir_412
+  - first:
+      213: 8255547804277139676
+    second: knight_collapse_8dir_413
+  - first:
+      213: 999913948285410679
+    second: knight_collapse_8dir_414
+  - first:
+      213: -4588663655540116667
+    second: knight_collapse_8dir_415
+  - first:
+      213: 5267335617772949775
+    second: knight_collapse_8dir_416
+  - first:
+      213: 7699829485612257030
+    second: knight_collapse_8dir_417
+  - first:
+      213: 8918445078713469091
+    second: knight_collapse_8dir_418
+  - first:
+      213: -6670423242961904545
+    second: knight_collapse_8dir_419
+  - first:
+      213: 4464967322926683445
+    second: knight_collapse_8dir_420
+  - first:
+      213: -6387016342926815695
+    second: knight_collapse_8dir_421
+  - first:
+      213: -1839792674767784436
+    second: knight_collapse_8dir_422
+  - first:
+      213: 4665982059962439008
+    second: knight_collapse_8dir_423
+  - first:
+      213: -4931251219713132988
+    second: knight_collapse_8dir_424
+  - first:
+      213: 3974052225489163176
+    second: knight_collapse_8dir_425
+  - first:
+      213: 5519143484964788899
+    second: knight_collapse_8dir_426
+  - first:
+      213: 6960032405498205255
+    second: knight_collapse_8dir_427
+  - first:
+      213: -3987394253456066252
+    second: knight_collapse_8dir_428
+  - first:
+      213: -1574618314176668193
+    second: knight_collapse_8dir_429
+  - first:
+      213: 8677436330267598446
+    second: knight_collapse_8dir_430
+  - first:
+      213: -2059450068926096712
+    second: knight_collapse_8dir_431
+  - first:
+      213: 7589096819836721440
+    second: knight_collapse_8dir_432
+  - first:
+      213: 1964526640346883229
+    second: knight_collapse_8dir_433
+  - first:
+      213: -6955493588640822201
+    second: knight_collapse_8dir_434
+  - first:
+      213: -1522778885044277442
+    second: knight_collapse_8dir_435
+  - first:
+      213: 6460830430473471289
+    second: knight_collapse_8dir_436
+  - first:
+      213: 616732946821406985
+    second: knight_collapse_8dir_437
+  - first:
+      213: 2909042979692126023
+    second: knight_collapse_8dir_438
+  - first:
+      213: -1814082565205529458
+    second: knight_collapse_8dir_439
+  - first:
+      213: -5621971906655273193
+    second: knight_collapse_8dir_440
+  - first:
+      213: -2914878376897309384
+    second: knight_collapse_8dir_441
+  - first:
+      213: 6587189322673523055
+    second: knight_collapse_8dir_442
+  - first:
+      213: -8552314821784673234
+    second: knight_collapse_8dir_443
+  - first:
+      213: -5896638998316180757
+    second: knight_collapse_8dir_444
+  - first:
+      213: -630646253952251401
+    second: knight_collapse_8dir_445
+  - first:
+      213: -8024557939613764607
+    second: knight_collapse_8dir_446
+  - first:
+      213: -1683618204608063059
+    second: knight_collapse_8dir_447
+  - first:
+      213: 4504436070065943838
+    second: knight_collapse_8dir_448
+  - first:
+      213: -2663067113421984848
+    second: knight_collapse_8dir_449
+  - first:
+      213: -8180052002909387275
+    second: knight_collapse_8dir_450
+  - first:
+      213: 5152164937558764424
+    second: knight_collapse_8dir_451
+  - first:
+      213: -10495929391257572
+    second: knight_collapse_8dir_452
+  - first:
+      213: -3970883727348046786
+    second: knight_collapse_8dir_453
+  - first:
+      213: 2143507072353338388
+    second: knight_collapse_8dir_454
+  - first:
+      213: 1288040113519589286
+    second: knight_collapse_8dir_455
+  - first:
+      213: 1143846565825743413
+    second: knight_collapse_8dir_456
+  - first:
+      213: -6969628954688105081
+    second: knight_collapse_8dir_457
+  - first:
+      213: 7410999175355738304
+    second: knight_collapse_8dir_458
+  - first:
+      213: 5424176524407897043
+    second: knight_collapse_8dir_459
+  - first:
+      213: 1997818066259690281
+    second: knight_collapse_8dir_460
+  - first:
+      213: -3975370788947131636
+    second: knight_collapse_8dir_461
+  - first:
+      213: 3631027055397772222
+    second: knight_collapse_8dir_462
+  - first:
+      213: -1548387938169258264
+    second: knight_collapse_8dir_463
+  - first:
+      213: 7786608928024704008
+    second: knight_collapse_8dir_464
+  - first:
+      213: 5545010119817390998
+    second: knight_collapse_8dir_465
+  - first:
+      213: -334006935709308079
+    second: knight_collapse_8dir_466
+  - first:
+      213: 1451393476703486584
+    second: knight_collapse_8dir_467
+  - first:
+      213: -948838849073264055
+    second: knight_collapse_8dir_468
+  - first:
+      213: 2589003611280189857
+    second: knight_collapse_8dir_469
+  - first:
+      213: -8619695389377698870
+    second: knight_collapse_8dir_470
+  - first:
+      213: -2245527973663540858
+    second: knight_collapse_8dir_471
+  - first:
+      213: -4702876126180961026
+    second: knight_collapse_8dir_472
+  - first:
+      213: 4564233025166832848
+    second: knight_collapse_8dir_473
+  - first:
+      213: -4919633059492659721
+    second: knight_collapse_8dir_474
+  - first:
+      213: 184853941106178295
+    second: knight_collapse_8dir_475
+  - first:
+      213: 3691601091103093502
+    second: knight_collapse_8dir_476
+  - first:
+      213: -8556140181471577842
+    second: knight_collapse_8dir_477
+  - first:
+      213: -5191836829575468562
+    second: knight_collapse_8dir_478
+  - first:
+      213: 4955942197277212226
+    second: knight_collapse_8dir_479
+  - first:
+      213: -6352414483649196076
+    second: knight_collapse_8dir_480
+  - first:
+      213: 8712689991500458008
+    second: knight_collapse_8dir_481
+  - first:
+      213: 1664180825300966960
+    second: knight_collapse_8dir_482
+  - first:
+      213: -8143958650477211617
+    second: knight_collapse_8dir_483
+  - first:
+      213: -6246520801412923429
+    second: knight_collapse_8dir_484
+  - first:
+      213: 3278179575792297450
+    second: knight_collapse_8dir_485
+  - first:
+      213: -804723996772688252
+    second: knight_collapse_8dir_486
+  - first:
+      213: -2295805362041397305
+    second: knight_collapse_8dir_487
+  - first:
+      213: 2277744529348057501
+    second: knight_collapse_8dir_488
+  - first:
+      213: -5724795760857028058
+    second: knight_collapse_8dir_489
+  - first:
+      213: 4104747595804205840
+    second: knight_collapse_8dir_490
+  - first:
+      213: -8659225362522256804
+    second: knight_collapse_8dir_491
+  - first:
+      213: 2327410488901955258
+    second: knight_collapse_8dir_492
+  - first:
+      213: 2908452192361772025
+    second: knight_collapse_8dir_493
+  - first:
+      213: 5585519505324209647
+    second: knight_collapse_8dir_494
+  - first:
+      213: 5031333444328271595
+    second: knight_collapse_8dir_495
+  - first:
+      213: -4886843175830931970
+    second: knight_collapse_8dir_496
+  - first:
+      213: 754129327418983870
+    second: knight_collapse_8dir_497
+  - first:
+      213: 1247695101804370691
+    second: knight_collapse_8dir_498
+  - first:
+      213: -356763730033094773
+    second: knight_collapse_8dir_499
+  - first:
+      213: -189161133536433094
+    second: knight_collapse_8dir_500
+  - first:
+      213: 6311964615029755912
+    second: knight_collapse_8dir_501
+  - first:
+      213: 4316103571350439205
+    second: knight_collapse_8dir_502
+  - first:
+      213: -9011419331836987078
+    second: knight_collapse_8dir_503
+  - first:
+      213: -218871401208727551
+    second: knight_collapse_8dir_504
+  - first:
+      213: -9079135758086683585
+    second: knight_collapse_8dir_505
+  - first:
+      213: 7999046835937713219
+    second: knight_collapse_8dir_506
+  - first:
+      213: 5637583782128410956
+    second: knight_collapse_8dir_507
+  - first:
+      213: 7109696610016225253
+    second: knight_collapse_8dir_508
+  - first:
+      213: -8470820826273399285
+    second: knight_collapse_8dir_509
+  - first:
+      213: 4708347080111784503
+    second: knight_collapse_8dir_510
+  - first:
+      213: 7141626781037706666
+    second: knight_collapse_8dir_511
+  - first:
+      213: 3747134321256768152
+    second: knight_collapse_8dir_512
+  - first:
+      213: 8236007621774158786
+    second: knight_collapse_8dir_513
+  - first:
+      213: 6403692436568655859
+    second: knight_collapse_8dir_514
+  - first:
+      213: -1895888205419942057
+    second: knight_collapse_8dir_515
+  - first:
+      213: 1098430104064065721
+    second: knight_collapse_8dir_516
+  - first:
+      213: 5824471381598360617
+    second: knight_collapse_8dir_517
+  - first:
+      213: 8246265361055870110
+    second: knight_collapse_8dir_518
+  - first:
+      213: -8674793294691852903
+    second: knight_collapse_8dir_519
+  - first:
+      213: -8600823603769487661
+    second: knight_collapse_8dir_520
+  - first:
+      213: -5522296407748648286
+    second: knight_collapse_8dir_521
+  - first:
+      213: 8190639671898900749
+    second: knight_collapse_8dir_522
+  - first:
+      213: 3715258093473406590
+    second: knight_collapse_8dir_523
+  - first:
+      213: 2994337567722193419
+    second: knight_collapse_8dir_524
+  - first:
+      213: -5153444813684242049
+    second: knight_collapse_8dir_525
+  - first:
+      213: 4553159681065533726
+    second: knight_collapse_8dir_526
+  - first:
+      213: 3712406345104656946
+    second: knight_collapse_8dir_527
+  - first:
+      213: 6513842398551533528
+    second: knight_collapse_8dir_528
+  - first:
+      213: 5973388815724377387
+    second: knight_collapse_8dir_529
+  - first:
+      213: 6322964920620598979
+    second: knight_collapse_8dir_530
+  - first:
+      213: -8683975243313974960
+    second: knight_collapse_8dir_531
+  - first:
+      213: 7123223903467053915
+    second: knight_collapse_8dir_532
+  - first:
+      213: 7042149107931838263
+    second: knight_collapse_8dir_533
+  - first:
+      213: -6720635327243358208
+    second: knight_collapse_8dir_534
+  - first:
+      213: -2303263980603600939
+    second: knight_collapse_8dir_535
+  - first:
+      213: -8338119932042828699
+    second: knight_collapse_8dir_536
+  - first:
+      213: 5195930915327879811
+    second: knight_collapse_8dir_537
+  - first:
+      213: 2649049440635982564
+    second: knight_collapse_8dir_538
+  - first:
+      213: 127009244232445956
+    second: knight_collapse_8dir_539
+  - first:
+      213: -4913255856800515805
+    second: knight_collapse_8dir_540
+  - first:
+      213: 9214898235856100690
+    second: knight_collapse_8dir_541
+  - first:
+      213: 9009262526180752661
+    second: knight_collapse_8dir_542
+  - first:
+      213: 1664855114389071473
+    second: knight_collapse_8dir_543
+  - first:
+      213: 5031990011487134507
+    second: knight_collapse_8dir_544
+  - first:
+      213: 3733685390500838807
+    second: knight_collapse_8dir_545
+  - first:
+      213: 2344290150913364642
+    second: knight_collapse_8dir_546
+  - first:
+      213: -7638172483279731671
+    second: knight_collapse_8dir_547
+  - first:
+      213: -6679369283161733978
+    second: knight_collapse_8dir_548
+  - first:
+      213: -1745121637918179037
+    second: knight_collapse_8dir_549
+  - first:
+      213: -4397852765878730162
+    second: knight_collapse_8dir_550
+  - first:
+      213: -2791760209995452676
+    second: knight_collapse_8dir_551
+  - first:
+      213: -2657195314560129775
+    second: knight_collapse_8dir_552
+  - first:
+      213: 2063812843973490571
+    second: knight_collapse_8dir_553
+  - first:
+      213: -9142343124332454426
+    second: knight_collapse_8dir_554
+  - first:
+      213: 3794734025603377185
+    second: knight_collapse_8dir_555
+  - first:
+      213: 7555171084059334853
+    second: knight_collapse_8dir_556
+  - first:
+      213: 7215150327530371031
+    second: knight_collapse_8dir_557
+  - first:
+      213: 8868864831649397893
+    second: knight_collapse_8dir_558
+  - first:
+      213: 7627144225828545097
+    second: knight_collapse_8dir_559
+  - first:
+      213: -5985126184147566758
+    second: knight_collapse_8dir_560
+  - first:
+      213: -415538649100682116
+    second: knight_collapse_8dir_561
+  - first:
+      213: 8178004101512062308
+    second: knight_collapse_8dir_562
+  - first:
+      213: -5918825761420311379
+    second: knight_collapse_8dir_563
+  - first:
+      213: -6633391132930748507
+    second: knight_collapse_8dir_564
+  - first:
+      213: -4252108226722749314
+    second: knight_collapse_8dir_565
+  - first:
+      213: 3815877842141082907
+    second: knight_collapse_8dir_566
+  - first:
+      213: 102580751753413776
+    second: knight_collapse_8dir_567
+  - first:
+      213: -886909712178473162
+    second: knight_collapse_8dir_568
+  - first:
+      213: -1252930342457293039
+    second: knight_collapse_8dir_569
+  - first:
+      213: -3691633298777569972
+    second: knight_collapse_8dir_570
+  - first:
+      213: 6677862267913909594
+    second: knight_collapse_8dir_571
+  - first:
+      213: 5300002863846157406
+    second: knight_collapse_8dir_572
+  - first:
+      213: 3110387880226368914
+    second: knight_collapse_8dir_573
+  - first:
+      213: -8739685929402139614
+    second: knight_collapse_8dir_574
+  - first:
+      213: 6740037089239246390
+    second: knight_collapse_8dir_575
+  - first:
+      213: 7459454403795782432
+    second: knight_collapse_8dir_576
+  - first:
+      213: 1244116179874145374
+    second: knight_collapse_8dir_577
+  - first:
+      213: -1463980996336679449
+    second: knight_collapse_8dir_578
+  - first:
+      213: 2636168903260622231
+    second: knight_collapse_8dir_579
+  - first:
+      213: 4268640546957496370
+    second: knight_collapse_8dir_580
+  - first:
+      213: -4435484524852573149
+    second: knight_collapse_8dir_581
+  - first:
+      213: 1981603981362337986
+    second: knight_collapse_8dir_582
+  - first:
+      213: -7349483976862892407
+    second: knight_collapse_8dir_583
+  - first:
+      213: -1050082350264673908
+    second: knight_collapse_8dir_584
+  - first:
+      213: 8740110412966569263
+    second: knight_collapse_8dir_585
+  - first:
+      213: -7026191892035815327
+    second: knight_collapse_8dir_586
+  - first:
+      213: 299386383492336805
+    second: knight_collapse_8dir_587
+  - first:
+      213: 2461072842192356564
+    second: knight_collapse_8dir_588
+  - first:
+      213: 1334130480569415161
+    second: knight_collapse_8dir_589
+  - first:
+      213: 9175026086583320597
+    second: knight_collapse_8dir_590
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: knight_collapse_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 079de3ae15d86974d8d5b5abe8f29dda
+      internalID: -2745881832163083425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fae40f0c44604034ca22a89ee8fc4bf0
+      internalID: 2746663030253118877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4a65b5b06f5c4c41822369c89b44266
+      internalID: 7225902683294098402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40c82dd597ccf504184ae582f2fcb272
+      internalID: -3366140655345925462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40745dc2fc6441044866dd43a05467cd
+      internalID: 764530785494078887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7983398bee11094ea1a49934ca70cd4
+      internalID: -4074594499904860921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d92f9688eda5ce344a54b8bd314415b6
+      internalID: 2691086885954046303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca967d5e6442bf94aaeb16827097c136
+      internalID: 5601468012740621202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ee80cb6457d6f842ac47e3619e42a60
+      internalID: 4210151454179514980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 542ea2a62e891324e85084a3397fac7d
+      internalID: -6736621801745179867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e1994714eaf9f244857ba3de5a9b268
+      internalID: 946019558443804534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3d1a076ab85f924db102db424a2d5b1
+      internalID: -6204486912810046020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a45a4d43db993d46b3bf60d01a12e7e
+      internalID: -2776678414492885262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ad42b750d63335448aa865b2e702c29
+      internalID: 3468417495821354166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19e26c7a05ab0d646ba3b0134c5dc894
+      internalID: -3623997951774309472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 193581cba635cb6469133f098f1e734d
+      internalID: 2862378628491201138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 949880e7fa9645845b89ae71bb277c4b
+      internalID: 9219217767790810388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2173b55e99f6c4d4da8646306d5d9c9d
+      internalID: -6658117091494391853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 267e3c3cea59f2d47a1c3086aadff894
+      internalID: 9197756463037137261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9eb4beaf3e6fd7e4385e4f2e04e931bf
+      internalID: -8752516675892264155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e852bc442f213ef47a87eed7cceff552
+      internalID: -2728386556933500180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d2894b15646f41438e0507d07d451ca
+      internalID: 3046846601579828555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f92b7ccb5acd324f913a22806c42ac4
+      internalID: 1010064678474052998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 353a2bc46a8e0654fa15001f0b979a4e
+      internalID: -1956417431890618621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 701e809406ca23d4293458cb43666e67
+      internalID: -125560113216719277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 523cd02f05794b54eb6fb4b54dbf45c2
+      internalID: 5497021242407677010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43d409a3c57a20c488a99f0702200b8b
+      internalID: -7998230819824957807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a8d83f284db67d4791f00f437a2609d
+      internalID: 7709126161373021416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98b1ce45d7d2a2d45996b1c91c1a5931
+      internalID: 2549269447218784397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 034d66912a609b24f9d133230f2ebf75
+      internalID: -8590848481399209232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0382455fc82b48c40af5e573c363d87c
+      internalID: 4732832194678659277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb1906f2f4a6080428ef550050441ece
+      internalID: 9032431330735759063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e34060a601f35d441a5220f9ed1568a4
+      internalID: -4038983002233267855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4b467e8b0e9e8e459ba85698ecf2b02
+      internalID: 2466855504258998893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89eddca6f6f04084e9747797a0b6a707
+      internalID: -698746609165526519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 042e1f1ea5fac214c97f5ea8e4f67a44
+      internalID: 2041724861587525863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4862cbc7ddf66984c8b16745dd25d838
+      internalID: 2921053863075209906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76eb341c33ea0564b80308573be38a33
+      internalID: -2970005713727293487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d731ee5362e89804aad82d8c01813867
+      internalID: 8754139958011743097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6961e0289a6a34d4ca21425f24a44213
+      internalID: -6313825369282245198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dcc6261d75d53f48a86f8c5729b938a
+      internalID: 8291958540779502904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7744530668e2874489135813ebacd850
+      internalID: -726635799928867688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f42c216f5c230de459ef08f0ad0304e7
+      internalID: 3432361705968649826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d4f424a73d939946bd05685de048a04
+      internalID: -2406620862317467338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e5566ae1526cda4dbc2f359c3b90a21
+      internalID: -3805132737058403840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11a30d33aa1471b46aff2d0ba5c7bf28
+      internalID: -2819227043273492079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f14e3cb731f773a448be6cee1d34bcd1
+      internalID: 6346157509207934007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d11c3790be2a424409f3ef47294589d9
+      internalID: 1893525073114165332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b42993611f8f506488a1409a3ce84c4d
+      internalID: -4939103931490635746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_49
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d40ae5237c590274b8af53001047ad79
+      internalID: 1435867170718705547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_50
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5154f6be4f3dbc742b99ced631a898ec
+      internalID: -8336566599980431653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_51
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17d54aa6bddf64c4ebe3d345dfe47a49
+      internalID: 1564557419074147626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_52
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62ec6e978b7ef034aa80f30774840775
+      internalID: -7043467186865409328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_53
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee30cd66d9d38b04490195d48f411fe7
+      internalID: 1908538599564482330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_54
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0d0657edb1e7dd43a0ee6eaf95ffb2f
+      internalID: 4057470744050704822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_55
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15132c90d1f39b94cb128905790674a1
+      internalID: -529924645723997499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5760f4e4249ae4741a05f34bf71514e4
+      internalID: 5171237577902749796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_57
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afe19ab4faeb2e24bb3dbe2bb2cb54e5
+      internalID: -913614919547765873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_58
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eabc3293a1eaa494a8e80670421a6a71
+      internalID: 6647240025973681742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_59
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ad595aa8359804f93a7d8cfcbf28cc
+      internalID: 6669774932481742187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_60
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfd243f9a4ee99644af145b4aa49911c
+      internalID: 8725356459627460903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_61
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba7a872efe9a6b64a80944fb25139c11
+      internalID: -2451327654509199376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_62
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40c310b3a9ec4014a82b2e66356a1fec
+      internalID: 1447957768189359820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_63
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db3e713caf77c824cbb19ef25520190f
+      internalID: -2202667772137438436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_64
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 988aded9f3fe33244841092c8adf2f8d
+      internalID: 7185224166716568797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_65
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0271b1643a27c5e4fa8fa1c49f359767
+      internalID: -2126816056117295228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_66
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3810c3f10811d454a87140c7ef916db5
+      internalID: 8037272412176756446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_67
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45620793407e85b41ad457bbcc3904dc
+      internalID: 6828934880303948667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_68
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b9a847ef45f840449c1362d6bc6e4ef
+      internalID: -4573373198753324717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_69
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31d66d73476389740bde65ef61ed8dd0
+      internalID: -6626232040686925605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbe74341cc8d7594fb628c5bb61c4015
+      internalID: 4892353741104865593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_71
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8405fb5700a7cfc428487bfca97b2886
+      internalID: 5129075514564517287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_72
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e21e72d7a6dbfc4cb340f47d68820bc
+      internalID: -625778645186068294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_73
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50d79c020b390104f8f5e914d52502bb
+      internalID: 320576192630589394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_74
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7faeda167d5cea44c9b0835199d0fa08
+      internalID: 6189609743285164797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_75
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c082198f9270e48be1df969f7c48c5
+      internalID: 3592062286958026625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_76
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14940057af2388049b65690af7df1b95
+      internalID: -4161853591939954244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_77
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e92670b76162d6e489292731abd5f90d
+      internalID: -7176357259910368532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_78
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f48722acc666e943a0bb448f5aaeb41
+      internalID: -6970608724723518737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_79
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 130ba07f2fdddfe41ad115273ce6c355
+      internalID: -6342247568828713592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_80
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9698a8f4adb2d8843a1a7542cb65c2dc
+      internalID: -4071369543930455439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_81
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78a18c214e0609145bd811e36e5ba5a2
+      internalID: 8191764126239570693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_82
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b60c3a4b92bbbfa4981c69729e310e3c
+      internalID: 8898887830775172520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_83
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b15143d9334a5ef48aa6f264c911b386
+      internalID: -3444563792238007713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 592b110d7252016468e6dd4213c09d36
+      internalID: -9110884240720864806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_85
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4e3b699f8dce204991dd066fe1c7984
+      internalID: 8532457009542092429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_86
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcfa8d2ef7fa8e44a9172bcc297fa184
+      internalID: 6097679815104249532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_87
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be9db54facd07c948b20bb06a50872db
+      internalID: -3363565470491659811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_88
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff256afccb547e44c9a02420663f45da
+      internalID: -6075752179292918080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_89
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 155f2964221acdb41b572156dfee5d32
+      internalID: -4046722996464072340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_90
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b26743a10f879b47b2b39a695f79212
+      internalID: 7473117812401801387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_91
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd94597d1ca1ee840b4340b0f1c562c0
+      internalID: 6120913585171494613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_92
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5777b03fe8e6c0468277001e0e60d5f
+      internalID: 1637077558226705005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_93
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be21adeb121b684fbe4c136f5d5cb80
+      internalID: -5101706125960424405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_94
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7afa20d1f926d944ca907989a7022790
+      internalID: 7638320076510396771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_95
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11eeb28f952e59743abbd2e67ebb2200
+      internalID: 4371833730917992553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_96
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5607a8114920eaf4d8f25064755264bc
+      internalID: -9075581072623176633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_97
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0cb2f0bccc888cf4fb924287034dbae6
+      internalID: -594122882416602175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_98
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9523ea5c4e66df4587006ad07b33134
+      internalID: 3114307439884051595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_99
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b126412e031b17d4fa02b7a8f8818cf4
+      internalID: -4358299529609572022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_100
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21b08414d0f897e49aec33cfc22a6af9
+      internalID: 4471566718184924547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_101
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c71a3e21f622db4099a93f9ec4e49e1
+      internalID: -954535045500964005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_102
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aa49f53a04637146ae6178a78686d9a
+      internalID: 2546091555589510581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_103
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 947e13ee789915549a7461c94be45a8a
+      internalID: 1226427418769457316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_104
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 561b2246f5225bc4ab205b7e1eec5cad
+      internalID: 8214357213032893549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_105
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18e30e081e961643ab61872794886b8
+      internalID: -5754089860628532446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_106
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7baa74c78f368b147b420d685d1ffe09
+      internalID: 7524978594499901851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_107
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccc2b225eed44294b86deb7315f86ee9
+      internalID: -536200907065302159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_108
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5f5cd54bdcc098459720f7d9e9f1af8
+      internalID: 6658352272418645299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_109
+      rect:
+        serializedVersion: 2
+        x: 1408
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02b41036267d25842978cd95d51b5cba
+      internalID: -91658489403062890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_110
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7333271f095a5e043b5d5f12a2271e84
+      internalID: -1009557788078457951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_collapse_8dir_111
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b757788435854744812059011582373
+      internalID: 1915651373961000584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 61ca2b9091beca4479e0ce5f28f4432a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      knight_collapse_8dir_0: -2745881832163083425
+      knight_collapse_8dir_1: 2746663030253118877
+      knight_collapse_8dir_10: 946019558443804534
+      knight_collapse_8dir_100: 4471566718184924547
+      knight_collapse_8dir_101: -954535045500964005
+      knight_collapse_8dir_102: 2546091555589510581
+      knight_collapse_8dir_103: 1226427418769457316
+      knight_collapse_8dir_104: 8214357213032893549
+      knight_collapse_8dir_105: -5754089860628532446
+      knight_collapse_8dir_106: 7524978594499901851
+      knight_collapse_8dir_107: -536200907065302159
+      knight_collapse_8dir_108: 6658352272418645299
+      knight_collapse_8dir_109: -91658489403062890
+      knight_collapse_8dir_11: -6204486912810046020
+      knight_collapse_8dir_110: -1009557788078457951
+      knight_collapse_8dir_111: 1915651373961000584
+      knight_collapse_8dir_112: -1931606737276433302
+      knight_collapse_8dir_113: 8382065221462735939
+      knight_collapse_8dir_114: 1690560816382234677
+      knight_collapse_8dir_115: 1592781661175121822
+      knight_collapse_8dir_116: -1225619158220458742
+      knight_collapse_8dir_117: 8493445858092000518
+      knight_collapse_8dir_118: -8226809029177334154
+      knight_collapse_8dir_119: -9211482430775586661
+      knight_collapse_8dir_12: -2776678414492885262
+      knight_collapse_8dir_120: -4554740499935411489
+      knight_collapse_8dir_121: -8743090181227765705
+      knight_collapse_8dir_122: 4129098809965800906
+      knight_collapse_8dir_123: 5919936263498306859
+      knight_collapse_8dir_124: 5977150172715549654
+      knight_collapse_8dir_125: 127119957249767611
+      knight_collapse_8dir_126: -5142175558256507394
+      knight_collapse_8dir_127: -93249569353468610
+      knight_collapse_8dir_128: 445711790557872951
+      knight_collapse_8dir_129: -2719133365337933505
+      knight_collapse_8dir_13: 3468417495821354166
+      knight_collapse_8dir_130: 4391705135982726938
+      knight_collapse_8dir_131: 130111923738712678
+      knight_collapse_8dir_132: 6142279627165261257
+      knight_collapse_8dir_133: -1782906200436112791
+      knight_collapse_8dir_134: 6513018383156620045
+      knight_collapse_8dir_135: -7573692997993256345
+      knight_collapse_8dir_136: 8346207258936224853
+      knight_collapse_8dir_137: -6552932942408226038
+      knight_collapse_8dir_138: 7352324494323484690
+      knight_collapse_8dir_139: -3217711090368767446
+      knight_collapse_8dir_14: -3623997951774309472
+      knight_collapse_8dir_140: 4642489019066269755
+      knight_collapse_8dir_141: -3071476809555747552
+      knight_collapse_8dir_142: 5435873068721390238
+      knight_collapse_8dir_143: -6292681820810241960
+      knight_collapse_8dir_144: 6496248262146214577
+      knight_collapse_8dir_145: -4389444058531490293
+      knight_collapse_8dir_146: 4510443622978998426
+      knight_collapse_8dir_147: -412589850108353490
+      knight_collapse_8dir_148: -8195222801221945987
+      knight_collapse_8dir_149: -8009746207392933062
+      knight_collapse_8dir_15: 2862378628491201138
+      knight_collapse_8dir_150: 7632870703265313791
+      knight_collapse_8dir_151: 3620521869048901649
+      knight_collapse_8dir_152: 8307250599397870256
+      knight_collapse_8dir_153: 4985201995043470543
+      knight_collapse_8dir_154: 221000672962794010
+      knight_collapse_8dir_155: 4636995005893601865
+      knight_collapse_8dir_156: 20347019485663545
+      knight_collapse_8dir_157: -6860013808109800621
+      knight_collapse_8dir_158: -3841417747370214626
+      knight_collapse_8dir_159: 7360261898286030867
+      knight_collapse_8dir_16: 9219217767790810388
+      knight_collapse_8dir_160: -3483343708047965289
+      knight_collapse_8dir_161: -268998830704098824
+      knight_collapse_8dir_162: -1114486061786525302
+      knight_collapse_8dir_163: -983029607146392167
+      knight_collapse_8dir_164: -5930715133806714517
+      knight_collapse_8dir_165: -4375285266778905395
+      knight_collapse_8dir_166: -8048888190765533931
+      knight_collapse_8dir_167: 9017973757280213208
+      knight_collapse_8dir_168: -8430048223773648537
+      knight_collapse_8dir_169: -5845773467961100076
+      knight_collapse_8dir_17: -6658117091494391853
+      knight_collapse_8dir_170: -9138041589699904713
+      knight_collapse_8dir_171: -4318556405972826573
+      knight_collapse_8dir_172: 6725360714739581409
+      knight_collapse_8dir_173: -2553473708712902058
+      knight_collapse_8dir_174: 5252007535581039377
+      knight_collapse_8dir_175: 6217613117736240680
+      knight_collapse_8dir_176: 546913732582315099
+      knight_collapse_8dir_177: -671406522485663226
+      knight_collapse_8dir_178: 3773375272330820661
+      knight_collapse_8dir_179: -5255028413127659041
+      knight_collapse_8dir_18: 9197756463037137261
+      knight_collapse_8dir_180: -3450905455247899079
+      knight_collapse_8dir_181: 3287337861970549000
+      knight_collapse_8dir_182: 8512503368558913344
+      knight_collapse_8dir_183: -1595604909348430633
+      knight_collapse_8dir_184: -8929123592941594182
+      knight_collapse_8dir_185: 5082377334845835508
+      knight_collapse_8dir_186: -9067426908720408275
+      knight_collapse_8dir_187: 261988900714210303
+      knight_collapse_8dir_188: -7332406502723976018
+      knight_collapse_8dir_189: -1086140930520167912
+      knight_collapse_8dir_19: -8752516675892264155
+      knight_collapse_8dir_190: -1386560554581809127
+      knight_collapse_8dir_191: 3772421887344211592
+      knight_collapse_8dir_192: -2542703615761260593
+      knight_collapse_8dir_193: -7923911998140482798
+      knight_collapse_8dir_194: -7597496972061769989
+      knight_collapse_8dir_195: -566557635385792938
+      knight_collapse_8dir_196: 7894917594687321025
+      knight_collapse_8dir_197: 420910360174598574
+      knight_collapse_8dir_198: 6983998070377758790
+      knight_collapse_8dir_199: 2122518566362949157
+      knight_collapse_8dir_2: 7225902683294098402
+      knight_collapse_8dir_20: -2728386556933500180
+      knight_collapse_8dir_200: 7860807108623693402
+      knight_collapse_8dir_201: -9129470701982289069
+      knight_collapse_8dir_202: 2206853827227306965
+      knight_collapse_8dir_203: 9139673331813054784
+      knight_collapse_8dir_204: 6318098302827643468
+      knight_collapse_8dir_205: 5432522065104289173
+      knight_collapse_8dir_206: -8407930345982675735
+      knight_collapse_8dir_207: 1680277287215783397
+      knight_collapse_8dir_208: 4768805082360746824
+      knight_collapse_8dir_209: 6300845917476618218
+      knight_collapse_8dir_21: 3046846601579828555
+      knight_collapse_8dir_210: -8224214476491129538
+      knight_collapse_8dir_211: -6880714693853242208
+      knight_collapse_8dir_212: 487188481606263078
+      knight_collapse_8dir_213: -2238996212129247212
+      knight_collapse_8dir_214: 882036959199832642
+      knight_collapse_8dir_215: -4739070441359669105
+      knight_collapse_8dir_216: -2010006702071837280
+      knight_collapse_8dir_217: 6660841280964580606
+      knight_collapse_8dir_218: 3051855092629386932
+      knight_collapse_8dir_219: -417938630232753247
+      knight_collapse_8dir_22: 1010064678474052998
+      knight_collapse_8dir_220: 3201225700566448672
+      knight_collapse_8dir_221: 4804033592443016910
+      knight_collapse_8dir_222: 170449856504287578
+      knight_collapse_8dir_223: -6073216378571714829
+      knight_collapse_8dir_224: -4363126542252868393
+      knight_collapse_8dir_225: 8583256803169901036
+      knight_collapse_8dir_226: 7241799204638388775
+      knight_collapse_8dir_227: 990245838585588097
+      knight_collapse_8dir_228: -6217011954683645364
+      knight_collapse_8dir_229: -5063003767413766364
+      knight_collapse_8dir_23: -1956417431890618621
+      knight_collapse_8dir_230: -1973007054660525319
+      knight_collapse_8dir_231: -520859256555037161
+      knight_collapse_8dir_232: -6894627559342507553
+      knight_collapse_8dir_233: -4179310251605456988
+      knight_collapse_8dir_234: -3145570785950351572
+      knight_collapse_8dir_235: 5711639851557252095
+      knight_collapse_8dir_236: -8421067317293023484
+      knight_collapse_8dir_237: 7056039693091224682
+      knight_collapse_8dir_238: -5276074803291794569
+      knight_collapse_8dir_239: 4816254274449435463
+      knight_collapse_8dir_24: -125560113216719277
+      knight_collapse_8dir_240: -1399779140017752000
+      knight_collapse_8dir_241: -3303091985555895451
+      knight_collapse_8dir_242: 4287750260338596801
+      knight_collapse_8dir_243: 5181628962206382749
+      knight_collapse_8dir_244: 6036835360698480
+      knight_collapse_8dir_245: 2138786930307557437
+      knight_collapse_8dir_246: -3162394368840322474
+      knight_collapse_8dir_247: 735501661736324212
+      knight_collapse_8dir_248: 3610344283290570527
+      knight_collapse_8dir_249: -4663841729927826761
+      knight_collapse_8dir_25: 5497021242407677010
+      knight_collapse_8dir_250: 3402736016930007250
+      knight_collapse_8dir_251: 8199861740738562410
+      knight_collapse_8dir_252: 5251765271850557841
+      knight_collapse_8dir_253: -8703294243099663647
+      knight_collapse_8dir_254: 8249262290495377872
+      knight_collapse_8dir_255: -116161247721052840
+      knight_collapse_8dir_256: 5734521019177078142
+      knight_collapse_8dir_257: -5524005519847168419
+      knight_collapse_8dir_258: -4307358071092755374
+      knight_collapse_8dir_259: 815403005327949532
+      knight_collapse_8dir_26: -7998230819824957807
+      knight_collapse_8dir_260: -2511948599466033567
+      knight_collapse_8dir_261: -4968023426507043733
+      knight_collapse_8dir_262: -4102416916755454175
+      knight_collapse_8dir_263: 3100634217401697107
+      knight_collapse_8dir_264: 3010593617097220729
+      knight_collapse_8dir_265: -8725233882802937703
+      knight_collapse_8dir_266: -5677352576737045063
+      knight_collapse_8dir_267: -3825570591793102338
+      knight_collapse_8dir_268: 4317616071542201958
+      knight_collapse_8dir_269: 8229706186399043055
+      knight_collapse_8dir_27: 7709126161373021416
+      knight_collapse_8dir_270: 2188581369749002573
+      knight_collapse_8dir_271: -5242472611933782565
+      knight_collapse_8dir_272: -3920996880246965618
+      knight_collapse_8dir_273: 281478284935024365
+      knight_collapse_8dir_274: -3040542072710001375
+      knight_collapse_8dir_275: 3682458658692382931
+      knight_collapse_8dir_276: -4779666993048418803
+      knight_collapse_8dir_277: -6176750690414107666
+      knight_collapse_8dir_278: -7488601292869084542
+      knight_collapse_8dir_279: 7303375140696869526
+      knight_collapse_8dir_28: 2549269447218784397
+      knight_collapse_8dir_280: 410969282276780274
+      knight_collapse_8dir_281: 3446427619470128518
+      knight_collapse_8dir_282: -5313876141158008941
+      knight_collapse_8dir_283: -4488554349875166273
+      knight_collapse_8dir_284: 223927856319537590
+      knight_collapse_8dir_285: -4915470441641178118
+      knight_collapse_8dir_286: -544856697693089518
+      knight_collapse_8dir_287: 5535860256983056304
+      knight_collapse_8dir_288: 8041489504819140482
+      knight_collapse_8dir_289: -5625762652983628463
+      knight_collapse_8dir_29: -8590848481399209232
+      knight_collapse_8dir_290: -181369305165581721
+      knight_collapse_8dir_291: -3728989629197842150
+      knight_collapse_8dir_292: 1390945462883583450
+      knight_collapse_8dir_293: -185149698474753720
+      knight_collapse_8dir_294: -6126369827164147295
+      knight_collapse_8dir_295: -3955616120986585273
+      knight_collapse_8dir_296: 8822038826527479035
+      knight_collapse_8dir_297: -9007729692297583107
+      knight_collapse_8dir_298: -1516757504094375661
+      knight_collapse_8dir_299: -8632120131774204960
+      knight_collapse_8dir_3: -3366140655345925462
+      knight_collapse_8dir_30: 4732832194678659277
+      knight_collapse_8dir_300: 5105045521076120798
+      knight_collapse_8dir_301: 4042216766484772134
+      knight_collapse_8dir_302: 8071011766739700261
+      knight_collapse_8dir_303: -1852134852492624991
+      knight_collapse_8dir_304: -207787039460455484
+      knight_collapse_8dir_305: 5954663577319746573
+      knight_collapse_8dir_306: -2514815834871413955
+      knight_collapse_8dir_307: -1759891161249997910
+      knight_collapse_8dir_308: 887730227742240949
+      knight_collapse_8dir_309: 5156167837171606673
+      knight_collapse_8dir_31: 9032431330735759063
+      knight_collapse_8dir_310: 555412702821330763
+      knight_collapse_8dir_311: 2693316964354244798
+      knight_collapse_8dir_312: -3250292497363396993
+      knight_collapse_8dir_313: -4141080612869960319
+      knight_collapse_8dir_314: 1173218356000733587
+      knight_collapse_8dir_315: -344872161278352418
+      knight_collapse_8dir_316: -248775581849999842
+      knight_collapse_8dir_317: 6016355569347171796
+      knight_collapse_8dir_318: 3089671739823626822
+      knight_collapse_8dir_319: 5624297184569831326
+      knight_collapse_8dir_32: -4038983002233267855
+      knight_collapse_8dir_320: 166027262038036775
+      knight_collapse_8dir_321: -2151562178571480412
+      knight_collapse_8dir_322: 7932792361431388698
+      knight_collapse_8dir_323: 2182284562459675190
+      knight_collapse_8dir_324: 3898153189977361109
+      knight_collapse_8dir_325: 8304875589731820234
+      knight_collapse_8dir_326: 3805357214562314453
+      knight_collapse_8dir_327: -8590476945606927379
+      knight_collapse_8dir_328: 8272233540814881179
+      knight_collapse_8dir_329: 908122764216770200
+      knight_collapse_8dir_33: 2466855504258998893
+      knight_collapse_8dir_330: 570138472636569705
+      knight_collapse_8dir_331: -7763891768073874400
+      knight_collapse_8dir_332: -8935774471487086465
+      knight_collapse_8dir_333: 7329212267067529960
+      knight_collapse_8dir_334: -9113580239112851428
+      knight_collapse_8dir_335: -3135459261889014735
+      knight_collapse_8dir_336: -8419188367303562951
+      knight_collapse_8dir_337: -1433501470825018273
+      knight_collapse_8dir_338: 7806056313771982788
+      knight_collapse_8dir_339: -8875997007957924262
+      knight_collapse_8dir_34: -698746609165526519
+      knight_collapse_8dir_340: 8404056263135343896
+      knight_collapse_8dir_341: 3879768127264395861
+      knight_collapse_8dir_342: -3356840860008629259
+      knight_collapse_8dir_343: 4365440910163946728
+      knight_collapse_8dir_344: -3489553805554110563
+      knight_collapse_8dir_345: 1007986425889418841
+      knight_collapse_8dir_346: -7188851831391088387
+      knight_collapse_8dir_347: 2396360711771254676
+      knight_collapse_8dir_348: 7960601229277927995
+      knight_collapse_8dir_349: -9222026051231635615
+      knight_collapse_8dir_35: 2041724861587525863
+      knight_collapse_8dir_350: -5099200215084968905
+      knight_collapse_8dir_351: -8654794865385172251
+      knight_collapse_8dir_352: 2886999534582473896
+      knight_collapse_8dir_353: 1759013332352468737
+      knight_collapse_8dir_354: -8957609132962574921
+      knight_collapse_8dir_355: 6991691531480482960
+      knight_collapse_8dir_356: -8381710830468738711
+      knight_collapse_8dir_357: 2180351384981213774
+      knight_collapse_8dir_358: 7097371402729454792
+      knight_collapse_8dir_359: 1754109741827287082
+      knight_collapse_8dir_36: 2921053863075209906
+      knight_collapse_8dir_360: -5290566037912432678
+      knight_collapse_8dir_361: -7143734074356955862
+      knight_collapse_8dir_362: 5036221395691821289
+      knight_collapse_8dir_363: -6133829862286199599
+      knight_collapse_8dir_364: 515321181157818746
+      knight_collapse_8dir_365: 550153490223451893
+      knight_collapse_8dir_366: 9196498784893397714
+      knight_collapse_8dir_367: -9108657898760555484
+      knight_collapse_8dir_368: 335567847843199494
+      knight_collapse_8dir_369: -1906828995179405171
+      knight_collapse_8dir_37: -2970005713727293487
+      knight_collapse_8dir_370: 679844857163067340
+      knight_collapse_8dir_371: -5694273907061089809
+      knight_collapse_8dir_372: 1282686299279747799
+      knight_collapse_8dir_373: 7673900574150016053
+      knight_collapse_8dir_374: 6015144823835138907
+      knight_collapse_8dir_375: -5724795337734545498
+      knight_collapse_8dir_376: 754082810873932928
+      knight_collapse_8dir_377: 8643416353580029374
+      knight_collapse_8dir_378: -1317847935690423316
+      knight_collapse_8dir_379: 3882515783177601
+      knight_collapse_8dir_38: 8754139958011743097
+      knight_collapse_8dir_380: 7322567603994775117
+      knight_collapse_8dir_381: -3023132578203054179
+      knight_collapse_8dir_382: -8237327918141481852
+      knight_collapse_8dir_383: -8013091591701132634
+      knight_collapse_8dir_384: 156665205745410375
+      knight_collapse_8dir_385: 579616775237402103
+      knight_collapse_8dir_386: -61955468763080584
+      knight_collapse_8dir_387: 2459654266335815464
+      knight_collapse_8dir_388: -4606092212912332245
+      knight_collapse_8dir_389: 6325936540562599997
+      knight_collapse_8dir_39: -6313825369282245198
+      knight_collapse_8dir_390: 8847072957609131878
+      knight_collapse_8dir_391: 2724267210919799149
+      knight_collapse_8dir_392: -7758577700899349409
+      knight_collapse_8dir_393: -3182260578498953943
+      knight_collapse_8dir_394: 5928088953716191974
+      knight_collapse_8dir_395: -6671427780275306447
+      knight_collapse_8dir_396: 6766444162754456703
+      knight_collapse_8dir_397: 2233837970695947033
+      knight_collapse_8dir_398: 784439451292998964
+      knight_collapse_8dir_399: 3111329011272114893
+      knight_collapse_8dir_4: 764530785494078887
+      knight_collapse_8dir_40: 8291958540779502904
+      knight_collapse_8dir_400: -59116403305469939
+      knight_collapse_8dir_401: -3997690288108115806
+      knight_collapse_8dir_402: -4515843510089290689
+      knight_collapse_8dir_403: -4304948743303380479
+      knight_collapse_8dir_404: -2651716292241154748
+      knight_collapse_8dir_405: 6025530100365137306
+      knight_collapse_8dir_406: 1353369744040734947
+      knight_collapse_8dir_407: -40663052479191594
+      knight_collapse_8dir_408: 1048224296421620257
+      knight_collapse_8dir_409: 9119913729924998924
+      knight_collapse_8dir_41: -726635799928867688
+      knight_collapse_8dir_410: 1799700332324476686
+      knight_collapse_8dir_411: -7211211355876949318
+      knight_collapse_8dir_412: -7538737206778982476
+      knight_collapse_8dir_413: 8255547804277139676
+      knight_collapse_8dir_414: 999913948285410679
+      knight_collapse_8dir_415: -4588663655540116667
+      knight_collapse_8dir_416: 5267335617772949775
+      knight_collapse_8dir_417: 7699829485612257030
+      knight_collapse_8dir_418: 8918445078713469091
+      knight_collapse_8dir_419: -6670423242961904545
+      knight_collapse_8dir_42: 3432361705968649826
+      knight_collapse_8dir_420: 4464967322926683445
+      knight_collapse_8dir_421: -6387016342926815695
+      knight_collapse_8dir_422: -1839792674767784436
+      knight_collapse_8dir_423: 4665982059962439008
+      knight_collapse_8dir_424: -4931251219713132988
+      knight_collapse_8dir_425: 3974052225489163176
+      knight_collapse_8dir_426: 5519143484964788899
+      knight_collapse_8dir_427: 6960032405498205255
+      knight_collapse_8dir_428: -3987394253456066252
+      knight_collapse_8dir_429: -1574618314176668193
+      knight_collapse_8dir_43: -2406620862317467338
+      knight_collapse_8dir_430: 8677436330267598446
+      knight_collapse_8dir_431: -2059450068926096712
+      knight_collapse_8dir_432: 7589096819836721440
+      knight_collapse_8dir_433: 1964526640346883229
+      knight_collapse_8dir_434: -6955493588640822201
+      knight_collapse_8dir_435: -1522778885044277442
+      knight_collapse_8dir_436: 6460830430473471289
+      knight_collapse_8dir_437: 616732946821406985
+      knight_collapse_8dir_438: 2909042979692126023
+      knight_collapse_8dir_439: -1814082565205529458
+      knight_collapse_8dir_44: -3805132737058403840
+      knight_collapse_8dir_440: -5621971906655273193
+      knight_collapse_8dir_441: -2914878376897309384
+      knight_collapse_8dir_442: 6587189322673523055
+      knight_collapse_8dir_443: -8552314821784673234
+      knight_collapse_8dir_444: -5896638998316180757
+      knight_collapse_8dir_445: -630646253952251401
+      knight_collapse_8dir_446: -8024557939613764607
+      knight_collapse_8dir_447: -1683618204608063059
+      knight_collapse_8dir_448: 4504436070065943838
+      knight_collapse_8dir_449: -2663067113421984848
+      knight_collapse_8dir_45: -2819227043273492079
+      knight_collapse_8dir_450: -8180052002909387275
+      knight_collapse_8dir_451: 5152164937558764424
+      knight_collapse_8dir_452: -10495929391257572
+      knight_collapse_8dir_453: -3970883727348046786
+      knight_collapse_8dir_454: 2143507072353338388
+      knight_collapse_8dir_455: 1288040113519589286
+      knight_collapse_8dir_456: 1143846565825743413
+      knight_collapse_8dir_457: -6969628954688105081
+      knight_collapse_8dir_458: 7410999175355738304
+      knight_collapse_8dir_459: 5424176524407897043
+      knight_collapse_8dir_46: 6346157509207934007
+      knight_collapse_8dir_460: 1997818066259690281
+      knight_collapse_8dir_461: -3975370788947131636
+      knight_collapse_8dir_462: 3631027055397772222
+      knight_collapse_8dir_463: -1548387938169258264
+      knight_collapse_8dir_464: 7786608928024704008
+      knight_collapse_8dir_465: 5545010119817390998
+      knight_collapse_8dir_466: -334006935709308079
+      knight_collapse_8dir_467: 1451393476703486584
+      knight_collapse_8dir_468: -948838849073264055
+      knight_collapse_8dir_469: 2589003611280189857
+      knight_collapse_8dir_47: 1893525073114165332
+      knight_collapse_8dir_470: -8619695389377698870
+      knight_collapse_8dir_471: -2245527973663540858
+      knight_collapse_8dir_472: -4702876126180961026
+      knight_collapse_8dir_473: 4564233025166832848
+      knight_collapse_8dir_474: -4919633059492659721
+      knight_collapse_8dir_475: 184853941106178295
+      knight_collapse_8dir_476: 3691601091103093502
+      knight_collapse_8dir_477: -8556140181471577842
+      knight_collapse_8dir_478: -5191836829575468562
+      knight_collapse_8dir_479: 4955942197277212226
+      knight_collapse_8dir_48: -4939103931490635746
+      knight_collapse_8dir_480: -6352414483649196076
+      knight_collapse_8dir_481: 8712689991500458008
+      knight_collapse_8dir_482: 1664180825300966960
+      knight_collapse_8dir_483: -8143958650477211617
+      knight_collapse_8dir_484: -6246520801412923429
+      knight_collapse_8dir_485: 3278179575792297450
+      knight_collapse_8dir_486: -804723996772688252
+      knight_collapse_8dir_487: -2295805362041397305
+      knight_collapse_8dir_488: 2277744529348057501
+      knight_collapse_8dir_489: -5724795760857028058
+      knight_collapse_8dir_49: 1435867170718705547
+      knight_collapse_8dir_490: 4104747595804205840
+      knight_collapse_8dir_491: -8659225362522256804
+      knight_collapse_8dir_492: 2327410488901955258
+      knight_collapse_8dir_493: 2908452192361772025
+      knight_collapse_8dir_494: 5585519505324209647
+      knight_collapse_8dir_495: 5031333444328271595
+      knight_collapse_8dir_496: -4886843175830931970
+      knight_collapse_8dir_497: 754129327418983870
+      knight_collapse_8dir_498: 1247695101804370691
+      knight_collapse_8dir_499: -356763730033094773
+      knight_collapse_8dir_5: -4074594499904860921
+      knight_collapse_8dir_50: -8336566599980431653
+      knight_collapse_8dir_500: -189161133536433094
+      knight_collapse_8dir_501: 6311964615029755912
+      knight_collapse_8dir_502: 4316103571350439205
+      knight_collapse_8dir_503: -9011419331836987078
+      knight_collapse_8dir_504: -218871401208727551
+      knight_collapse_8dir_505: -9079135758086683585
+      knight_collapse_8dir_506: 7999046835937713219
+      knight_collapse_8dir_507: 5637583782128410956
+      knight_collapse_8dir_508: 7109696610016225253
+      knight_collapse_8dir_509: -8470820826273399285
+      knight_collapse_8dir_51: 1564557419074147626
+      knight_collapse_8dir_510: 4708347080111784503
+      knight_collapse_8dir_511: 7141626781037706666
+      knight_collapse_8dir_512: 3747134321256768152
+      knight_collapse_8dir_513: 8236007621774158786
+      knight_collapse_8dir_514: 6403692436568655859
+      knight_collapse_8dir_515: -1895888205419942057
+      knight_collapse_8dir_516: 1098430104064065721
+      knight_collapse_8dir_517: 5824471381598360617
+      knight_collapse_8dir_518: 8246265361055870110
+      knight_collapse_8dir_519: -8674793294691852903
+      knight_collapse_8dir_52: -7043467186865409328
+      knight_collapse_8dir_520: -8600823603769487661
+      knight_collapse_8dir_521: -5522296407748648286
+      knight_collapse_8dir_522: 8190639671898900749
+      knight_collapse_8dir_523: 3715258093473406590
+      knight_collapse_8dir_524: 2994337567722193419
+      knight_collapse_8dir_525: -5153444813684242049
+      knight_collapse_8dir_526: 4553159681065533726
+      knight_collapse_8dir_527: 3712406345104656946
+      knight_collapse_8dir_528: 6513842398551533528
+      knight_collapse_8dir_529: 5973388815724377387
+      knight_collapse_8dir_53: 1908538599564482330
+      knight_collapse_8dir_530: 6322964920620598979
+      knight_collapse_8dir_531: -8683975243313974960
+      knight_collapse_8dir_532: 7123223903467053915
+      knight_collapse_8dir_533: 7042149107931838263
+      knight_collapse_8dir_534: -6720635327243358208
+      knight_collapse_8dir_535: -2303263980603600939
+      knight_collapse_8dir_536: -8338119932042828699
+      knight_collapse_8dir_537: 5195930915327879811
+      knight_collapse_8dir_538: 2649049440635982564
+      knight_collapse_8dir_539: 127009244232445956
+      knight_collapse_8dir_54: 4057470744050704822
+      knight_collapse_8dir_540: -4913255856800515805
+      knight_collapse_8dir_541: 9214898235856100690
+      knight_collapse_8dir_542: 9009262526180752661
+      knight_collapse_8dir_543: 1664855114389071473
+      knight_collapse_8dir_544: 5031990011487134507
+      knight_collapse_8dir_545: 3733685390500838807
+      knight_collapse_8dir_546: 2344290150913364642
+      knight_collapse_8dir_547: -7638172483279731671
+      knight_collapse_8dir_548: -6679369283161733978
+      knight_collapse_8dir_549: -1745121637918179037
+      knight_collapse_8dir_55: -529924645723997499
+      knight_collapse_8dir_550: -4397852765878730162
+      knight_collapse_8dir_551: -2791760209995452676
+      knight_collapse_8dir_552: -2657195314560129775
+      knight_collapse_8dir_553: 2063812843973490571
+      knight_collapse_8dir_554: -9142343124332454426
+      knight_collapse_8dir_555: 3794734025603377185
+      knight_collapse_8dir_556: 7555171084059334853
+      knight_collapse_8dir_557: 7215150327530371031
+      knight_collapse_8dir_558: 8868864831649397893
+      knight_collapse_8dir_559: 7627144225828545097
+      knight_collapse_8dir_56: 5171237577902749796
+      knight_collapse_8dir_560: -5985126184147566758
+      knight_collapse_8dir_561: -415538649100682116
+      knight_collapse_8dir_562: 8178004101512062308
+      knight_collapse_8dir_563: -5918825761420311379
+      knight_collapse_8dir_564: -6633391132930748507
+      knight_collapse_8dir_565: -4252108226722749314
+      knight_collapse_8dir_566: 3815877842141082907
+      knight_collapse_8dir_567: 102580751753413776
+      knight_collapse_8dir_568: -886909712178473162
+      knight_collapse_8dir_569: -1252930342457293039
+      knight_collapse_8dir_57: -913614919547765873
+      knight_collapse_8dir_570: -3691633298777569972
+      knight_collapse_8dir_571: 6677862267913909594
+      knight_collapse_8dir_572: 5300002863846157406
+      knight_collapse_8dir_573: 3110387880226368914
+      knight_collapse_8dir_574: -8739685929402139614
+      knight_collapse_8dir_575: 6740037089239246390
+      knight_collapse_8dir_576: 7459454403795782432
+      knight_collapse_8dir_577: 1244116179874145374
+      knight_collapse_8dir_578: -1463980996336679449
+      knight_collapse_8dir_579: 2636168903260622231
+      knight_collapse_8dir_58: 6647240025973681742
+      knight_collapse_8dir_580: 4268640546957496370
+      knight_collapse_8dir_581: -4435484524852573149
+      knight_collapse_8dir_582: 1981603981362337986
+      knight_collapse_8dir_583: -7349483976862892407
+      knight_collapse_8dir_584: -1050082350264673908
+      knight_collapse_8dir_585: 8740110412966569263
+      knight_collapse_8dir_586: -7026191892035815327
+      knight_collapse_8dir_587: 299386383492336805
+      knight_collapse_8dir_588: 2461072842192356564
+      knight_collapse_8dir_589: 1334130480569415161
+      knight_collapse_8dir_59: 6669774932481742187
+      knight_collapse_8dir_590: 9175026086583320597
+      knight_collapse_8dir_6: 2691086885954046303
+      knight_collapse_8dir_60: 8725356459627460903
+      knight_collapse_8dir_61: -2451327654509199376
+      knight_collapse_8dir_62: 1447957768189359820
+      knight_collapse_8dir_63: -2202667772137438436
+      knight_collapse_8dir_64: 7185224166716568797
+      knight_collapse_8dir_65: -2126816056117295228
+      knight_collapse_8dir_66: 8037272412176756446
+      knight_collapse_8dir_67: 6828934880303948667
+      knight_collapse_8dir_68: -4573373198753324717
+      knight_collapse_8dir_69: -6626232040686925605
+      knight_collapse_8dir_7: 5601468012740621202
+      knight_collapse_8dir_70: 4892353741104865593
+      knight_collapse_8dir_71: 5129075514564517287
+      knight_collapse_8dir_72: -625778645186068294
+      knight_collapse_8dir_73: 320576192630589394
+      knight_collapse_8dir_74: 6189609743285164797
+      knight_collapse_8dir_75: 3592062286958026625
+      knight_collapse_8dir_76: -4161853591939954244
+      knight_collapse_8dir_77: -7176357259910368532
+      knight_collapse_8dir_78: -6970608724723518737
+      knight_collapse_8dir_79: -6342247568828713592
+      knight_collapse_8dir_8: 4210151454179514980
+      knight_collapse_8dir_80: -4071369543930455439
+      knight_collapse_8dir_81: 8191764126239570693
+      knight_collapse_8dir_82: 8898887830775172520
+      knight_collapse_8dir_83: -3444563792238007713
+      knight_collapse_8dir_84: -9110884240720864806
+      knight_collapse_8dir_85: 8532457009542092429
+      knight_collapse_8dir_86: 6097679815104249532
+      knight_collapse_8dir_87: -3363565470491659811
+      knight_collapse_8dir_88: -6075752179292918080
+      knight_collapse_8dir_89: -4046722996464072340
+      knight_collapse_8dir_9: -6736621801745179867
+      knight_collapse_8dir_90: 7473117812401801387
+      knight_collapse_8dir_91: 6120913585171494613
+      knight_collapse_8dir_92: 1637077558226705005
+      knight_collapse_8dir_93: -5101706125960424405
+      knight_collapse_8dir_94: 7638320076510396771
+      knight_collapse_8dir_95: 4371833730917992553
+      knight_collapse_8dir_96: -9075581072623176633
+      knight_collapse_8dir_97: -594122882416602175
+      knight_collapse_8dir_98: 3114307439884051595
+      knight_collapse_8dir_99: -4358299529609572022
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

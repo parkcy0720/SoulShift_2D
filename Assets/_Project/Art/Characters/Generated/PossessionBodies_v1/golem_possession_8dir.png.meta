@@ -1,0 +1,1365 @@
+fileFormatVersion: 2
+guid: c80c394c85dc2464eb04fa05456c35ec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8390152548373586064
+    second: golem_possession_8dir_0
+  - first:
+      213: -920335696013839929
+    second: golem_possession_8dir_1
+  - first:
+      213: 6603093766135506631
+    second: golem_possession_8dir_2
+  - first:
+      213: -3025044926469544508
+    second: golem_possession_8dir_3
+  - first:
+      213: -4431009969708758867
+    second: golem_possession_8dir_4
+  - first:
+      213: -7558507683488658714
+    second: golem_possession_8dir_5
+  - first:
+      213: 7304008334307061248
+    second: golem_possession_8dir_6
+  - first:
+      213: -4664904358934341010
+    second: golem_possession_8dir_7
+  - first:
+      213: -1291641603484504446
+    second: golem_possession_8dir_8
+  - first:
+      213: -1993616317683305230
+    second: golem_possession_8dir_9
+  - first:
+      213: 2226195038258471650
+    second: golem_possession_8dir_10
+  - first:
+      213: -2535994046638490785
+    second: golem_possession_8dir_11
+  - first:
+      213: -6144789388867087117
+    second: golem_possession_8dir_12
+  - first:
+      213: -4396083471753543348
+    second: golem_possession_8dir_13
+  - first:
+      213: -1739382930828614545
+    second: golem_possession_8dir_14
+  - first:
+      213: 6874436133797765027
+    second: golem_possession_8dir_15
+  - first:
+      213: -5410698646998008736
+    second: golem_possession_8dir_16
+  - first:
+      213: -7669388131825671644
+    second: golem_possession_8dir_17
+  - first:
+      213: 2763280059687603398
+    second: golem_possession_8dir_18
+  - first:
+      213: 811212727573368393
+    second: golem_possession_8dir_19
+  - first:
+      213: 9183146720819745202
+    second: golem_possession_8dir_20
+  - first:
+      213: 6002429793711007612
+    second: golem_possession_8dir_21
+  - first:
+      213: 4576660583832039265
+    second: golem_possession_8dir_22
+  - first:
+      213: 5033439583026837614
+    second: golem_possession_8dir_23
+  - first:
+      213: 2279152852530461703
+    second: golem_possession_8dir_24
+  - first:
+      213: -4070322144807677382
+    second: golem_possession_8dir_25
+  - first:
+      213: -3477508982716517518
+    second: golem_possession_8dir_26
+  - first:
+      213: -6376297481949505363
+    second: golem_possession_8dir_27
+  - first:
+      213: -8042858052260800993
+    second: golem_possession_8dir_28
+  - first:
+      213: 2767725902521679660
+    second: golem_possession_8dir_29
+  - first:
+      213: 2667889938752425341
+    second: golem_possession_8dir_30
+  - first:
+      213: -5890835062092400954
+    second: golem_possession_8dir_31
+  - first:
+      213: -1223916292633347130
+    second: golem_possession_8dir_32
+  - first:
+      213: -9002419353969046938
+    second: golem_possession_8dir_33
+  - first:
+      213: 161108181150291774
+    second: golem_possession_8dir_34
+  - first:
+      213: 577440277300699847
+    second: golem_possession_8dir_35
+  - first:
+      213: 5631499130999689830
+    second: golem_possession_8dir_36
+  - first:
+      213: 3996566591689590288
+    second: golem_possession_8dir_37
+  - first:
+      213: -2824661381134083236
+    second: golem_possession_8dir_38
+  - first:
+      213: -7581901922332963784
+    second: golem_possession_8dir_39
+  - first:
+      213: -7101206162120377889
+    second: golem_possession_8dir_40
+  - first:
+      213: 7320718066122689573
+    second: golem_possession_8dir_41
+  - first:
+      213: 8413227023649212245
+    second: golem_possession_8dir_42
+  - first:
+      213: -6136703410410725372
+    second: golem_possession_8dir_43
+  - first:
+      213: 2034725471072250700
+    second: golem_possession_8dir_44
+  - first:
+      213: 1328290756076573195
+    second: golem_possession_8dir_45
+  - first:
+      213: -6909382228088674525
+    second: golem_possession_8dir_46
+  - first:
+      213: 4809417168596987
+    second: golem_possession_8dir_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: golem_possession_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 920
+        width: 82
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07f9adec5b0309b80800000000000000
+      internalID: -8390152548373586064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 921
+        width: 79
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c1bbf48f8f4a33f0800000000000000
+      internalID: -920335696013839929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 921
+        width: 75
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c66a1dabc6e2ab50800000000000000
+      internalID: 6603093766135506631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 921
+        width: 73
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c56f20baa1e406d0800000000000000
+      internalID: -3025044926469544508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 921
+        width: 77
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da88b47b8e3e182c0800000000000000
+      internalID: -4431009969708758867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 921
+        width: 76
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ea099dfe49ca1790800000000000000
+      internalID: -7558507683488658714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 792
+        width: 79
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00e6ddab1ec0d5560800000000000000
+      internalID: 7304008334307061248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 793
+        width: 75
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6a1c86833ee24fb0800000000000000
+      internalID: -4664904358934341010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 793
+        width: 69
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28ea0371eca231ee0800000000000000
+      internalID: -1291641603484504446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 793
+        width: 72
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f4701e85804554e0800000000000000
+      internalID: -1993616317683305230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 793
+        width: 73
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e22228a79805ee10800000000000000
+      internalID: 2226195038258471650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 793
+        width: 72
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5b7b91d9d65eccd0800000000000000
+      internalID: -2535994046638490785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 664
+        width: 79
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f4dcf87b9259baa0800000000000000
+      internalID: -6144789388867087117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 665
+        width: 76
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c410a27bf59fdf2c0800000000000000
+      internalID: -4396083471753543348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 665
+        width: 60
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f642597a0787cd7e0800000000000000
+      internalID: -1739382930828614545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 665
+        width: 52
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3af102acd37e66f50800000000000000
+      internalID: 6874436133797765027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 665
+        width: 53
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c3ff66f3659e4b0800000000000000
+      internalID: -5410698646998008736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 665
+        width: 51
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4222fe5d02cd09590800000000000000
+      internalID: -7669388131825671644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 536
+        width: 81
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc8994e294295620800000000000000
+      internalID: 2763280059687603398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 537
+        width: 84
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e49408da1024b00800000000000000
+      internalID: 811212727573368393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 537
+        width: 75
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b111c6c947117f70800000000000000
+      internalID: 9183146720819745202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 537
+        width: 76
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c77ad5b581aec4350800000000000000
+      internalID: 6002429793711007612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 537
+        width: 80
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16f27d48d80938f30800000000000000
+      internalID: 4576660583832039265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 537
+        width: 75
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6874b8e1ae5ad540800000000000000
+      internalID: 5033439583026837614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 408
+        width: 80
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70c75e3a17d21af10800000000000000
+      internalID: 2279152852530461703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 409
+        width: 85
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a321555239f4387c0800000000000000
+      internalID: -4070322144807677382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 409
+        width: 75
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 273b3fd31086dbfc0800000000000000
+      internalID: -3477508982716517518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 409
+        width: 73
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da89e262937d287a0800000000000000
+      internalID: -6376297481949505363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 409
+        width: 74
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f16da10e637026090800000000000000
+      internalID: -8042858052260800993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 409
+        width: 74
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2fb3775b00f86620800000000000000
+      internalID: 2767725902521679660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 280
+        width: 81
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7d4d23a3cf360520800000000000000
+      internalID: 2667889938752425341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 281
+        width: 77
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c6f095d8bc8f3ea0800000000000000
+      internalID: -5890835062092400954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 281
+        width: 67
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cbb6cecd96c30fe0800000000000000
+      internalID: -1223916292633347130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 281
+        width: 69
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66ac29f5b4bf01380800000000000000
+      internalID: -9002419353969046938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 281
+        width: 69
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e375fd3890f5c3200800000000000000
+      internalID: 161108181150291774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 281
+        width: 71
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c2e28f6fda730800800000000000000
+      internalID: 577440277300699847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 153
+        width: 82
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66258286f9a172e40800000000000000
+      internalID: 5631499130999689830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 153
+        width: 82
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0160ad2f328a67730800000000000000
+      internalID: 3996566591689590288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 153
+        width: 64
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5b1db68079ccc8d0800000000000000
+      internalID: -2824661381134083236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 153
+        width: 65
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83c0e7d4f5ca7c690800000000000000
+      internalID: -7581901922332963784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 153
+        width: 58
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd9fffd8e92737d90800000000000000
+      internalID: -7101206162120377889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 153
+        width: 56
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52c07085b4a689560800000000000000
+      internalID: 7320718066122689573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 24
+        width: 84
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557045f1769c1c470800000000000000
+      internalID: 8413227023649212245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 25
+        width: 82
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4006a8a03cc06daa0800000000000000
+      internalID: -6136703410410725372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 25
+        width: 76
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4b63b6190ccc3c10800000000000000
+      internalID: 2034725471072250700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 25
+        width: 80
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b021162b7690f6210800000000000000
+      internalID: 1328290756076573195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 25
+        width: 74
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 327a0659871fc10a0800000000000000
+      internalID: -6909382228088674525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: golem_possession_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 25
+        width: 76
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bff29e1b326111000800000000000000
+      internalID: 4809417168596987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      golem_possession_8dir_0: -8390152548373586064
+      golem_possession_8dir_1: -920335696013839929
+      golem_possession_8dir_10: 2226195038258471650
+      golem_possession_8dir_11: -2535994046638490785
+      golem_possession_8dir_12: -6144789388867087117
+      golem_possession_8dir_13: -4396083471753543348
+      golem_possession_8dir_14: -1739382930828614545
+      golem_possession_8dir_15: 6874436133797765027
+      golem_possession_8dir_16: -5410698646998008736
+      golem_possession_8dir_17: -7669388131825671644
+      golem_possession_8dir_18: 2763280059687603398
+      golem_possession_8dir_19: 811212727573368393
+      golem_possession_8dir_2: 6603093766135506631
+      golem_possession_8dir_20: 9183146720819745202
+      golem_possession_8dir_21: 6002429793711007612
+      golem_possession_8dir_22: 4576660583832039265
+      golem_possession_8dir_23: 5033439583026837614
+      golem_possession_8dir_24: 2279152852530461703
+      golem_possession_8dir_25: -4070322144807677382
+      golem_possession_8dir_26: -3477508982716517518
+      golem_possession_8dir_27: -6376297481949505363
+      golem_possession_8dir_28: -8042858052260800993
+      golem_possession_8dir_29: 2767725902521679660
+      golem_possession_8dir_3: -3025044926469544508
+      golem_possession_8dir_30: 2667889938752425341
+      golem_possession_8dir_31: -5890835062092400954
+      golem_possession_8dir_32: -1223916292633347130
+      golem_possession_8dir_33: -9002419353969046938
+      golem_possession_8dir_34: 161108181150291774
+      golem_possession_8dir_35: 577440277300699847
+      golem_possession_8dir_36: 5631499130999689830
+      golem_possession_8dir_37: 3996566591689590288
+      golem_possession_8dir_38: -2824661381134083236
+      golem_possession_8dir_39: -7581901922332963784
+      golem_possession_8dir_4: -4431009969708758867
+      golem_possession_8dir_40: -7101206162120377889
+      golem_possession_8dir_41: 7320718066122689573
+      golem_possession_8dir_42: 8413227023649212245
+      golem_possession_8dir_43: -6136703410410725372
+      golem_possession_8dir_44: 2034725471072250700
+      golem_possession_8dir_45: 1328290756076573195
+      golem_possession_8dir_46: -6909382228088674525
+      golem_possession_8dir_47: 4809417168596987
+      golem_possession_8dir_5: -7558507683488658714
+      golem_possession_8dir_6: 7304008334307061248
+      golem_possession_8dir_7: -4664904358934341010
+      golem_possession_8dir_8: -1291641603484504446
+      golem_possession_8dir_9: -1993616317683305230
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

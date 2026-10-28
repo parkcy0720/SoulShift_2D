@@ -16,6 +16,8 @@ namespace SoulShift.Skills
         public bool IsFull => Count == Capacity;
         public IReadOnlyList<SkillSlot> Slots => Array.AsReadOnly(slots);
         public SkillDefinition PendingReplacement { get; private set; }
+        /// <summary>Increases on each successful new request, even for the same skill. Never reset per run.</summary>
+        public long ReplacementRequestVersion { get; private set; }
         public event Action Changed;
 
         public bool TryGetSlot(int slotIndex, out SkillSlot slot)
@@ -112,6 +114,7 @@ namespace SoulShift.Skills
                 || !definition.IsValid || FindSlotIndex(definition.Id) >= 0)
                 return false;
 
+            checked { ReplacementRequestVersion++; }
             PendingReplacement = definition;
             return true;
         }

@@ -1,0 +1,1365 @@
+fileFormatVersion: 2
+guid: c4405b2b0732e694894b01f63d2dd1c0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -236926289622433158
+    second: assassin_possession_8dir_0
+  - first:
+      213: 3395845965613556880
+    second: assassin_possession_8dir_1
+  - first:
+      213: -1594627011962802600
+    second: assassin_possession_8dir_2
+  - first:
+      213: 8031745796501830721
+    second: assassin_possession_8dir_3
+  - first:
+      213: 4070448457918982225
+    second: assassin_possession_8dir_4
+  - first:
+      213: 2194527552190210311
+    second: assassin_possession_8dir_5
+  - first:
+      213: 3896132640622331596
+    second: assassin_possession_8dir_6
+  - first:
+      213: -1250582215149268405
+    second: assassin_possession_8dir_7
+  - first:
+      213: -8188776918732847254
+    second: assassin_possession_8dir_8
+  - first:
+      213: -8155672665092407741
+    second: assassin_possession_8dir_9
+  - first:
+      213: 164079350401298913
+    second: assassin_possession_8dir_10
+  - first:
+      213: 1025823131420956155
+    second: assassin_possession_8dir_11
+  - first:
+      213: -5349898396666601813
+    second: assassin_possession_8dir_12
+  - first:
+      213: -7186352871919646971
+    second: assassin_possession_8dir_13
+  - first:
+      213: 9172739231571129659
+    second: assassin_possession_8dir_14
+  - first:
+      213: 3960111230573973998
+    second: assassin_possession_8dir_15
+  - first:
+      213: -3350930737556017699
+    second: assassin_possession_8dir_16
+  - first:
+      213: 5444041695073981252
+    second: assassin_possession_8dir_17
+  - first:
+      213: 6377521482592311663
+    second: assassin_possession_8dir_18
+  - first:
+      213: 5385320880112283918
+    second: assassin_possession_8dir_19
+  - first:
+      213: 6988102776221655332
+    second: assassin_possession_8dir_20
+  - first:
+      213: -7755554891273057637
+    second: assassin_possession_8dir_21
+  - first:
+      213: -5798350072438057648
+    second: assassin_possession_8dir_22
+  - first:
+      213: -4400289596748247335
+    second: assassin_possession_8dir_23
+  - first:
+      213: 2647481027680209161
+    second: assassin_possession_8dir_24
+  - first:
+      213: -2362563482209075411
+    second: assassin_possession_8dir_25
+  - first:
+      213: -7351319759947192160
+    second: assassin_possession_8dir_26
+  - first:
+      213: -3404083952459113814
+    second: assassin_possession_8dir_27
+  - first:
+      213: -7676994614036934236
+    second: assassin_possession_8dir_28
+  - first:
+      213: 1937570851664819403
+    second: assassin_possession_8dir_29
+  - first:
+      213: -7338898435751025277
+    second: assassin_possession_8dir_30
+  - first:
+      213: -8699865609654802523
+    second: assassin_possession_8dir_31
+  - first:
+      213: -5409441016589083578
+    second: assassin_possession_8dir_32
+  - first:
+      213: 8093920029570283236
+    second: assassin_possession_8dir_33
+  - first:
+      213: 7075884457322342618
+    second: assassin_possession_8dir_34
+  - first:
+      213: -8542975720101617501
+    second: assassin_possession_8dir_35
+  - first:
+      213: 804759145425249447
+    second: assassin_possession_8dir_36
+  - first:
+      213: 1247556091138620242
+    second: assassin_possession_8dir_37
+  - first:
+      213: 8791520949953913233
+    second: assassin_possession_8dir_38
+  - first:
+      213: -3777036469090048081
+    second: assassin_possession_8dir_39
+  - first:
+      213: -7903197577894053695
+    second: assassin_possession_8dir_40
+  - first:
+      213: 3915341386791116903
+    second: assassin_possession_8dir_41
+  - first:
+      213: -3250495234241168544
+    second: assassin_possession_8dir_42
+  - first:
+      213: -3465612037108987239
+    second: assassin_possession_8dir_43
+  - first:
+      213: 4748710058511191906
+    second: assassin_possession_8dir_44
+  - first:
+      213: 2814897315214721756
+    second: assassin_possession_8dir_45
+  - first:
+      213: 4426638506797217812
+    second: assassin_possession_8dir_46
+  - first:
+      213: -8020662794125061679
+    second: assassin_possession_8dir_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: assassin_possession_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 927
+        width: 81
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a728a1d7bc446bcf0800000000000000
+      internalID: -236926289622433158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 927
+        width: 68
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 094e65ce9e7702f20800000000000000
+      internalID: 3395845965613556880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 927
+        width: 59
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ee6ba6e2fbed9e0800000000000000
+      internalID: -1594627011962802600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 927
+        width: 55
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14c7ab67f3e767f60800000000000000
+      internalID: 8031745796501830721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 927
+        width: 55
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1582cca6e432d7830800000000000000
+      internalID: 4070448457918982225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 927
+        width: 55
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 701ea1e7e27847e10800000000000000
+      internalID: 2194527552190210311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 799
+        width: 76
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc6491a7ef7d11630800000000000000
+      internalID: 3896132640622331596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 799
+        width: 74
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b425b97e91a05aee0800000000000000
+      internalID: -1250582215149268405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 799
+        width: 53
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a67c20647ce9b5e80800000000000000
+      internalID: -8188776918732847254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 799
+        width: 54
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34ebdc4fbea31de80800000000000000
+      internalID: -8155672665092407741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 799
+        width: 54
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e175a3cc4de64200800000000000000
+      internalID: 164079350401298913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 799
+        width: 54
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf599b6f3b47c3e00800000000000000
+      internalID: 1025823131420956155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 671
+        width: 76
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bae5142d0c751c5b0800000000000000
+      internalID: -5349898396666601813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 671
+        width: 73
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5070f9e4322f44c90800000000000000
+      internalID: -7186352871919646971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 671
+        width: 56
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b35361b5bbd1c4f70800000000000000
+      internalID: 9172739231571129659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 671
+        width: 56
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee19561ce2425f630800000000000000
+      internalID: 3960111230573973998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 671
+        width: 47
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddd29098f3a1f71d0800000000000000
+      internalID: -3350930737556017699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 671
+        width: 47
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 443dc41f31f1d8b40800000000000000
+      internalID: 5444041695073981252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 543
+        width: 83
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f695655bff1818850800000000000000
+      internalID: 6377521482592311663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 543
+        width: 68
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e01369ccec08cba40800000000000000
+      internalID: 5385320880112283918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 543
+        width: 61
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 421ec9e437abaf060800000000000000
+      internalID: 6988102776221655332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 543
+        width: 65
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9a40a5caebbe5490800000000000000
+      internalID: -7755554891273057637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 543
+        width: 61
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05518f0845f188fa0800000000000000
+      internalID: -5798350072438057648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 543
+        width: 56
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9de49fcece70fe2c0800000000000000
+      internalID: -4400289596748247335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 415
+        width: 80
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 909077cb7fdbdb420800000000000000
+      internalID: 2647481027680209161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 415
+        width: 64
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2f3e93c70d763fd0800000000000000
+      internalID: -2362563482209075411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 415
+        width: 62
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a8a90690addaf990800000000000000
+      internalID: -7351319759947192160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 415
+        width: 62
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaa111c4ea342c0d0800000000000000
+      internalID: -3404083952459113814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 415
+        width: 60
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a1ddbfa216d57590800000000000000
+      internalID: -7676994614036934236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 415
+        width: 58
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc4f1a48c62a3ea10800000000000000
+      internalID: 1937570851664819403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 287
+        width: 80
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 385e36e71cef62a90800000000000000
+      internalID: -7338898435751025277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 287
+        width: 68
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a763e6625ed34780800000000000000
+      internalID: -8699865609654802523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 287
+        width: 61
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64c97cc4e0ecde4b0800000000000000
+      internalID: -5409441016589083578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 287
+        width: 65
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e6b4fa2261635070800000000000000
+      internalID: 8093920029570283236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 287
+        width: 61
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad8e76e9c67923260800000000000000
+      internalID: 7075884457322342618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 287
+        width: 56
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a06e8e58d0417980800000000000000
+      internalID: -8542975720101617501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 159
+        width: 82
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a4a1d0dd241b2b00800000000000000
+      internalID: 804759145425249447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 159
+        width: 75
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b31b1b7a5305110800000000000000
+      internalID: 1247556091138620242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 159
+        width: 55
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 191686979b1c10a70800000000000000
+      internalID: 8791520949953913233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 159
+        width: 54
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa7213cc755459bc0800000000000000
+      internalID: -3777036469090048081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 159
+        width: 49
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c8b5e30da3325290800000000000000
+      internalID: -7903197577894053695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 159
+        width: 50
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 760e1163f36165630800000000000000
+      internalID: 3915341386791116903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 31
+        width: 79
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06b74fa6ecbe3e2d0800000000000000
+      internalID: -3250495234241168544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 31
+        width: 76
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99a0dceb63ca7efc0800000000000000
+      internalID: -3465612037108987239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 31
+        width: 60
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26f42e273aec6e140800000000000000
+      internalID: 4748710058511191906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 31
+        width: 56
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd20398b136801720800000000000000
+      internalID: 2814897315214721756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 31
+        width: 57
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418b6b2c4449e6d30800000000000000
+      internalID: 4426638506797217812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_possession_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 31
+        width: 56
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d1dbfc1fa1e0b090800000000000000
+      internalID: -8020662794125061679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      assassin_possession_8dir_0: -236926289622433158
+      assassin_possession_8dir_1: 3395845965613556880
+      assassin_possession_8dir_10: 164079350401298913
+      assassin_possession_8dir_11: 1025823131420956155
+      assassin_possession_8dir_12: -5349898396666601813
+      assassin_possession_8dir_13: -7186352871919646971
+      assassin_possession_8dir_14: 9172739231571129659
+      assassin_possession_8dir_15: 3960111230573973998
+      assassin_possession_8dir_16: -3350930737556017699
+      assassin_possession_8dir_17: 5444041695073981252
+      assassin_possession_8dir_18: 6377521482592311663
+      assassin_possession_8dir_19: 5385320880112283918
+      assassin_possession_8dir_2: -1594627011962802600
+      assassin_possession_8dir_20: 6988102776221655332
+      assassin_possession_8dir_21: -7755554891273057637
+      assassin_possession_8dir_22: -5798350072438057648
+      assassin_possession_8dir_23: -4400289596748247335
+      assassin_possession_8dir_24: 2647481027680209161
+      assassin_possession_8dir_25: -2362563482209075411
+      assassin_possession_8dir_26: -7351319759947192160
+      assassin_possession_8dir_27: -3404083952459113814
+      assassin_possession_8dir_28: -7676994614036934236
+      assassin_possession_8dir_29: 1937570851664819403
+      assassin_possession_8dir_3: 8031745796501830721
+      assassin_possession_8dir_30: -7338898435751025277
+      assassin_possession_8dir_31: -8699865609654802523
+      assassin_possession_8dir_32: -5409441016589083578
+      assassin_possession_8dir_33: 8093920029570283236
+      assassin_possession_8dir_34: 7075884457322342618
+      assassin_possession_8dir_35: -8542975720101617501
+      assassin_possession_8dir_36: 804759145425249447
+      assassin_possession_8dir_37: 1247556091138620242
+      assassin_possession_8dir_38: 8791520949953913233
+      assassin_possession_8dir_39: -3777036469090048081
+      assassin_possession_8dir_4: 4070448457918982225
+      assassin_possession_8dir_40: -7903197577894053695
+      assassin_possession_8dir_41: 3915341386791116903
+      assassin_possession_8dir_42: -3250495234241168544
+      assassin_possession_8dir_43: -3465612037108987239
+      assassin_possession_8dir_44: 4748710058511191906
+      assassin_possession_8dir_45: 2814897315214721756
+      assassin_possession_8dir_46: 4426638506797217812
+      assassin_possession_8dir_47: -8020662794125061679
+      assassin_possession_8dir_5: 2194527552190210311
+      assassin_possession_8dir_6: 3896132640622331596
+      assassin_possession_8dir_7: -1250582215149268405
+      assassin_possession_8dir_8: -8188776918732847254
+      assassin_possession_8dir_9: -8155672665092407741
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
