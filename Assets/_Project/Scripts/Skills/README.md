@@ -304,3 +304,43 @@ drops.ResetForNewRun();
 - 직접 확인: Test Runner → EditMode → `DropSystemTests` 실행. 이후 개인 Scene의 별도 호출 스크립트에서 위 API를 호출해 지정 위치·이미지·Count를 확인한다.
   오브젝트를 기다려도 유지되는지, 시스템을 껐다 켜도 보상이 유지되는지, 비활성 중 ResetForNewRun 후 재활성화하면 이전 드롭이 없는지 확인한다.
   현재 영혼/육체 모두 획득 기능이 없으며 자석·회복 검증은 아직 할 수 없다.
+
+
+## 코인 자석 획득 (2026-10-29)
+
+`DropCollector`가 `DropSystem`의 코인만 자석 이동하고 `CoinWallet.TryAdd` 성공 시 한 번 지급한 뒤 제거한다.
+이 절은 위 생성 API 최초 구현 당시의 “자석·코인 지급 후속” 설명을 대체한다. 물약 회복·풀링·화면 밖 Sleep·사망 이벤트 구독은 여전히 후속이다.
+물약은 A의 회복 API와 최대 HP 소비 정책 합의 전까지 **이동·획득·소비 모두 하지 않는다**.
+
+### Inspector 설정 및 연결
+
+1. 기존 생성 절차대로 `DropSystem`과 비활성 `DropItem` 전용 Prefab을 준비한다. 코인 정의의 Amount와 Sprite를 설정한다.
+2. 런 동안 유지되는 월드 오브젝트에 `CoinWallet`과 `DropCollector`를 추가한다. Collector의 Drops·Wallet에 해당 컴포넌트를 연결한다.
+3. 육체를 교체해도 유지되는 `PlayerStateController` 오브젝트에 C의 `SkillsIntegration/PlayerDropCollectionSource`를 추가한다.
+   Game Flow에 D의 실제 `GameFlow`를 연결하고, Collector의 Source에는 이 컴포넌트를 연결한다.
+   GameFlow가 없으면 획득하지 않는다. A의 Form·CurrentBody·CurrentHp·IsGameOverRequested를 읽기만 하며 HP나 정지를 별도로 관리하지 않는다.
+4. Magnet Radius(월드 유닛), Magnet Speed(유닛/초), Pickup Radius(월드 유닛)를 합의한 값으로 입력한다.
+   기본값 0은 미설정으로 획득을 차단한다. 세 값 모두 유한한 양수여야 하며 Pickup Radius는 Magnet Radius 이하여야 한다.
+   자동 검사용 3·1·0.1은 테스트 데이터이며 게임 밸런스 확정값이 아니다.
+5. D는 새 런 초기화에서 `DropSystem.ResetForNewRun()`과 `CoinWallet.ResetForNewRun()`을 **각각** 호출해야 한다.
+   Collector와 Source는 런 보상을 저장하지 않는다. 비활성 중에도 위 두 초기화 API를 호출할 수 있다.
+   공용 Scene/Prefab 배치와 `RunResetRequested` 구독은 이번 변경에 포함하지 않았다.
+
+`Update`에서 scaled `Time.deltaTime`을 사용한다. `ProcessDrops(deltaTime)`은 동일한 조건 검사를 하는 명시적 처리 API이며,
+수동 호출 시에도 scaled 시간을 전달한다. 자동 Update와 동시에 별도로 호출하면 이동이 두 번 처리될 수 있으므로 한 경로만 사용한다.
+육체·살아 있는 플레이어·PLAY·활성 컴포넌트 조건이 모두 맞아야 이동/획득한다. 영혼 전환, 선택/ESC 정지, 게임 오버/클리어, 비활성화 시 현재 위치에 남고 재개하면 다시 반응한다.
+2D XY 거리로 검사하고 드롭의 Z 값은 보존한다. 범위에 들어온 후에도 범위를 벗어나면 추적하지 않는다.
+
+- 코인 지급 오버플로 시 잔액과 드롭을 보존한다. 지급 중에는 해당 드롭을 잠가 `Changed` 알림에서 다른 Collector가 재진입해도 중복 지급하지 않는다.
+- `Changed`는 잔액 반영 후 발생하므로 알림 수신자의 예외가 나도 지급된 드롭을 제거한다. 예외 자체는 호출자에게 전달한다.
+- 지급 알림에서 상태 변경/초기화가 일어나면 이전 드롭 목록을 안전하게 처리한다. 그 알림에서 새로 생성한 드롭은 해당 Collector의 다음 처리부터 검사한다.
+- 시간 만료는 추가하지 않았다. 풀링·Sleep은 미구현이며 TC-12/13과 장기 성능 전체 완료를 의미하지 않는다.
+
+### 직접 확인
+
+- Test Runner → EditMode → `DropCollectorTests` 22개, 또는 Skills 전체 133개를 실행한다.
+- D와 연결한 개인 확인 Scene에서 GameFlow가 PLAY이고 플레이어가 육체일 때 코인을 생성한다. 반경 밖에서는 멈추고, 안에서는 설정 속도로 접근한 뒤 Amount만큼 잔액이 한 번 증가해야 한다.
+- 코인이 이동 중일 때 자발 이탈한다. 드롭이 그 자리에 남고 영혼이 겹쳐도 잔액이 증가하지 않아야 한다. 다시 빙의하면 획득을 재개해야 한다.
+- ESC·선택 정지 및 게임 오버에서 겹쳐도 획득하지 않아야 한다. 물약은 육체/영혼 모두 현 위치에 남아야 한다.
+- Collector/System을 비활성화한 상태에서도 두 ResetForNewRun을 호출한 뒤 재활성화하면 이전 드롭과 코인이 없어야 한다.
+- 검증 결과와 미실행 항목은 `Docs/03_QA_AND_OPEN_ISSUES.md`의 같은 날짜 항목을 참고한다.
