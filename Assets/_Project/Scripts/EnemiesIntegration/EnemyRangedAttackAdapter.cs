@@ -39,6 +39,12 @@ namespace SoulShift.Integration
             SubscribeRunReset();
         }
 
+        private void Start()
+        {
+            // GameFlow가 이 적보다 늦게 Awake된 Scene에서도 구독되게 한다.
+            SubscribeRunReset();
+        }
+
         private void OnDisable()
         {
             brain.AttackRequested -= OnAttackRequested;
