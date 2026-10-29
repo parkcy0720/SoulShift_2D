@@ -13,6 +13,21 @@ namespace SoulShift.Skills.Tests
         public override bool CanCollect => Allowed;
     }
 
+    public sealed class TestPotionReceiver : PotionReceiver
+    {
+        public bool Accept = true;
+        public int Calls;
+        public int Recovered;
+        public Action OnRequest;
+        public override bool TryReceivePotion(int amount)
+        {
+            Calls++;
+            if (Accept) Recovered += amount;
+            OnRequest?.Invoke();
+            return Accept;
+        }
+    }
+
     public sealed class DropCollectorTests
     {
         private readonly List<Object> created = new List<Object>();
@@ -476,6 +491,160 @@ namespace SoulShift.Skills.Tests
             camera.transform.position = new Vector3(0f, 0f, -10f);
             collector.ProcessDrops(10f);
             Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        private TestPotionReceiver ConfigurePotion(DropCollector target = null)
+        {
+            var receiver = Keep(new GameObject("PotionReceiver")).AddComponent<TestPotionReceiver>();
+            Set(target == null ? collector : target, "potionReceiver", receiver);
+            return receiver;
+        }
+
+        [Test]
+        public void Potion_AcceptedRequestUsesSnapshotAndReturnsToPoolOnce()
+        {
+            var receiver = ConfigurePotion();
+            var item = Spawn(potion, new Vector3(1f, 0f, 4f));
+            Set(potion, "amount", 99);
+            collector.ProcessDrops(0.5f);
+            Assert.That(item.transform.position, Is.EqualTo(new Vector3(0.5f, 0f, 4f)));
+            Assert.That(receiver.Calls, Is.Zero);
+            collector.ProcessDrops(1f);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
+            Assert.That(receiver.Calls, Is.EqualTo(1));
+            Assert.That(drops.Count, Is.Zero);
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Assert.That(item.gameObject.activeSelf, Is.False);
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        [Test]
+        public void Potion_RejectionPreservesRewardUntilReceiverAccepts()
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = false;
+            var item = Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.Zero);
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(item.IsInitialized, Is.True);
+            receiver.Accept = true;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
+            Assert.That(drops.Count, Is.Zero);
+        }
+
+        [Test]
+        public void Potion_DisabledReceiverDoesNotMoveOrRequest()
+        {
+            var receiver = ConfigurePotion();
+            var item = Spawn(potion, Vector3.right);
+            receiver.enabled = false;
+            collector.ProcessDrops(10f);
+            Assert.That(item.transform.position, Is.EqualTo(Vector3.right));
+            Assert.That(receiver.Calls, Is.Zero);
+            receiver.enabled = true;
+            receiver.gameObject.SetActive(false);
+            collector.ProcessDrops(10f);
+            Assert.That(receiver.Calls, Is.Zero);
+        }
+
+        [Test]
+        public void Potion_SoulAndPausePreserveUntilBodyPlayReturns()
+        {
+            var receiver = ConfigurePotion();
+            Spawn(potion, Vector3.zero);
+            source.Allowed = false;
+            collector.ProcessDrops(1f);
+            source.Allowed = true;
+            Time.timeScale = 0f;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.Zero);
+            Time.timeScale = 1f;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Potion_ReentryCannotRecoverSameRewardTwice()
+        {
+            var receiver = ConfigurePotion();
+            var other = Keep(new GameObject("OtherCollector")).AddComponent<DropCollector>();
+            Configure(other);
+            Set(other, "potionReceiver", receiver);
+            Spawn(potion, Vector3.zero);
+            receiver.OnRequest = () => { collector.ProcessDrops(1f); other.ProcessDrops(1f); };
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
+            Assert.That(receiver.Calls, Is.EqualTo(1));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Potion_ResetDuringRequestDoesNotRetireNewReward(bool accepted)
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = accepted;
+            var first = Spawn(potion, Vector3.zero);
+            DropItem next = null;
+            receiver.OnRequest = () =>
+            {
+                drops.ResetForNewRun();
+                next = Spawn(potion, Vector3.zero);
+            };
+            collector.ProcessDrops(1f);
+            Assert.That(next, Is.Not.SameAs(first));
+            Assert.That(next.IsInitialized, Is.True);
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Assert.That(receiver.Calls, Is.EqualTo(1));
+            receiver.OnRequest = null;
+            receiver.Accept = true;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Potion_ThrowingRequestRetiresIndeterminateRewardAndClearsProcessing()
+        {
+            var receiver = ConfigurePotion();
+            Spawn(potion, Vector3.zero);
+            receiver.OnRequest = () => throw new InvalidOperationException("Recovery listener failed");
+            Assert.Throws<InvalidOperationException>(() => collector.ProcessDrops(1f));
+            Assert.That(drops.Count, Is.Zero);
+            receiver.OnRequest = null;
+            Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Potion_RecoveryStateChangeStopsRemainingRewards()
+        {
+            var receiver = ConfigurePotion();
+            Spawn(potion, Vector3.zero);
+            Spawn(coin, Vector3.zero);
+            receiver.OnRequest = () => source.Allowed = false;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.EqualTo(1));
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(drops.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Potion_ScreenSleepPreservesAndCameraReturnResumesRequest()
+        {
+            var receiver = ConfigurePotion();
+            var camera = ConfigureSleep();
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            var item = Spawn(potion, source.Position);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.Zero);
+            Assert.That(item.IsInitialized, Is.True);
+            camera.transform.position = new Vector3(20f, 0f, -10f);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
         }
 
         private Camera ConfigureSleep()
