@@ -16,6 +16,12 @@ namespace SoulShift.Skills
         [SerializeField, Tooltip("미설정 0. 자석 반경 이하의 획득 거리를 입력합니다.")]
         private float pickupRadius;
 
+        [SerializeField, Tooltip("선택 사항: 실제 게임 카메라. 화면 밖 드롭의 수집 검사를 생략합니다. 미지정/비활성 시 기존 방식으로 처리합니다.")]
+        private Camera sleepCamera;
+        [SerializeField, Min(0f), Tooltip("화면 가장자리에서 깨어 있을 여유 거리(월드 유닛). 드롭 중심 기준이며 팀 설정값을 사용합니다.")]
+        private float sleepMargin;
+
+        private readonly Plane[] awakePlanes = new Plane[6];
         private readonly List<DropSnapshot> snapshot = new List<DropSnapshot>();
         private bool processing;
 
@@ -36,7 +42,12 @@ namespace SoulShift.Skills
             processing = true;
             try
             {
-                drops.CopyItemsTo(snapshot);
+                // Build once per pass. No Renderer.isVisible: Scene view/other cameras must
+                // not wake drops. Sleeping objects stay active, owned, and resettable.
+                var useSleep = sleepCamera != null && sleepCamera.isActiveAndEnabled
+                    && sleepMargin >= 0f && !float.IsInfinity(sleepMargin);
+                if (useSleep) GeometryUtility.CalculateFrustumPlanes(sleepCamera, awakePlanes);
+                drops.CopyItemsTo(snapshot, useSleep ? awakePlanes : null, sleepMargin);
                 foreach (var entry in snapshot)
                 {
                     // Re-read after each payout: a Changed listener may pause/end/reset the run.
