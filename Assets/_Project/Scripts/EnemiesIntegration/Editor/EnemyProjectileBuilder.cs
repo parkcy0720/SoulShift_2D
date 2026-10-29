@@ -17,7 +17,7 @@ namespace SoulShift.EditorTools
         private const int TextureSize = 32;
         private static readonly Color ProjectileColor = new Color(0.75f, 0.4f, 1f, 1f);
 
-        [MenuItem("Soul Shift/Enemies/Build Enemy Projectile Prefab")]
+        [MenuItem("Tools/SoulShift/Enemies/Build Enemy Projectile Prefab")]
         public static void Build()
         {
             EnsureSprite();
