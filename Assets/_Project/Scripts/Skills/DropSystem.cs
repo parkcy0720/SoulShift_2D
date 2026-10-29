@@ -3,12 +3,28 @@ using UnityEngine;
 
 namespace SoulShift.Skills
 {
+    internal readonly struct DropSnapshot
+    {
+        internal readonly DropItem Item;
+        private readonly ulong version;
+        internal DropSnapshot(DropItem item) { Item = item; version = item.Version; }
+        internal bool IsCurrent => Item != null && Item.Version == version && Item.IsAvailable;
+    }
+
     [DisallowMultipleComponent]
     public sealed class DropSystem : MonoBehaviour
     {
         [SerializeField, Tooltip("루트가 비활성인 전용 DropItem Prefab. 초기화한 뒤 활성화합니다.")]
         private DropItem itemPrefab;
         private readonly List<DropItem> spawned = new List<DropItem>();
+        private readonly List<DropItem> pooled = new List<DropItem>();
+        private bool resetting;
+
+        // Inactive storage is retained across runs; destroying this owner destroys its children.
+        public int PooledCount
+        {
+            get { pooled.RemoveAll(item => item == null); return pooled.Count; }
+        }
 
         public int Count
         {
@@ -22,11 +38,15 @@ namespace SoulShift.Skills
         public bool TrySpawn(DropDefinition definition, Vector3 position, out DropItem item)
         {
             item = null;
-            if (!isActiveAndEnabled || definition == null || !definition.IsValid
+            if (resetting || !isActiveAndEnabled || definition == null || !definition.IsValid
                 || itemPrefab == null || itemPrefab.gameObject.activeSelf || !IsFinite(position))
                 return false;
 
-            item = Instantiate(itemPrefab, position, Quaternion.identity, transform);
+            item = TakeItem();
+            item.transform.SetParent(transform, false);
+            item.transform.SetPositionAndRotation(position, Quaternion.identity);
+            item.transform.localScale = itemPrefab.transform.localScale;
+            item.enabled = itemPrefab.enabled;
             item.Initialize(definition);
             spawned.Add(item);
             item.gameObject.SetActive(true);
@@ -41,10 +61,26 @@ namespace SoulShift.Skills
                 && TrySpawn(definition, position, out item);
         }
 
-        internal void CopyItemsTo(List<DropItem> destination)
+        private DropItem TakeItem()
+        {
+            for (var i = pooled.Count - 1; i >= 0; i--)
+            {
+                var candidate = pooled[i];
+                if (candidate == null) { pooled.RemoveAt(i); continue; }
+                if (candidate.Template != itemPrefab) continue;
+                pooled.RemoveAt(i);
+                return candidate;
+            }
+            var item = Instantiate(itemPrefab, transform);
+            item.Template = itemPrefab;
+            return item;
+        }
+
+        internal void CopyItemsTo(List<DropSnapshot> destination)
         {
             destination.Clear();
-            destination.AddRange(spawned);
+            foreach (var item in spawned)
+                if (item != null) destination.Add(new DropSnapshot(item));
         }
 
         internal bool TryCollectCoin(DropItem item, CoinWallet wallet)
@@ -67,30 +103,48 @@ namespace SoulShift.Skills
                 if (accepted)
                 {
                     spawned.Remove(item);
-                    RemoveItem(item);
+                    ReturnItem(item);
                 }
-                else if (item != null) item.ReleaseClaim();
+                else if (item != null)
+                {
+                    item.ReleaseClaim();
+                    // A reset can retire the item while a payout is in progress.
+                    if (!item.IsInitialized) ReturnItem(item);
+                }
             }
         }
 
         // D calls explicitly for a new run, including while this component is disabled.
         public void ResetForNewRun()
         {
-            foreach (var item in spawned)
+            if (resetting) return;
+            resetting = true;
+            try
             {
-                if (item == null) continue;
-                RemoveItem(item);
+                // Detach the list before OnDisable callbacks. Claimed items stay reserved
+                // until TryCollectCoin exits, so its finally cannot retire a reused reward.
+                var previous = spawned.ToArray();
+                spawned.Clear();
+                foreach (var item in previous)
+                {
+                    if (item == null) continue;
+                    if (item.IsClaimed)
+                    {
+                        item.Retire();
+                        item.gameObject.SetActive(false);
+                    }
+                    else ReturnItem(item);
+                }
             }
-            spawned.Clear();
+            finally { resetting = false; }
         }
 
-        private static void RemoveItem(DropItem item)
+        private void ReturnItem(DropItem item)
         {
             if (item == null) return;
             item.Retire();
             item.gameObject.SetActive(false);
-            if (Application.isPlaying) Destroy(item.gameObject);
-            else DestroyImmediate(item.gameObject);
+            if (item != null) pooled.Add(item);
         }
 
         private static bool IsFinite(Vector3 position) => IsFinite(position.x)

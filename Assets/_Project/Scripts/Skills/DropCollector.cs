@@ -16,7 +16,7 @@ namespace SoulShift.Skills
         [SerializeField, Tooltip("미설정 0. 자석 반경 이하의 획득 거리를 입력합니다.")]
         private float pickupRadius;
 
-        private readonly List<DropItem> snapshot = new List<DropItem>();
+        private readonly List<DropSnapshot> snapshot = new List<DropSnapshot>();
         private bool processing;
 
         public bool IsConfigured => drops != null && wallet != null && source != null
@@ -37,12 +37,14 @@ namespace SoulShift.Skills
             try
             {
                 drops.CopyItemsTo(snapshot);
-                foreach (var item in snapshot)
+                foreach (var entry in snapshot)
                 {
                     // Re-read after each payout: a Changed listener may pause/end/reset the run.
                     if (!isActiveAndEnabled || drops == null || !drops.isActiveAndEnabled
                         || wallet == null || Time.timeScale <= 0f || !Eligible()) break;
-                    if (item == null || !item.IsAvailable || item.Kind != DropKind.Coin) continue;
+                    if (!entry.IsCurrent) continue;
+                    var item = entry.Item;
+                    if (item.Kind != DropKind.Coin) continue;
                     var target = source.Position;
                     var position = item.transform.position;
                     if (!Finite(target) || !Finite(position)) continue;

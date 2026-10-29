@@ -10,6 +10,9 @@ namespace SoulShift.Skills
         public int Amount { get; private set; }
         public bool IsInitialized { get; private set; }
         private bool claimed;
+        internal bool IsClaimed => claimed;
+        internal ulong Version { get; private set; }
+        internal DropItem Template { get; set; }
         internal bool IsAvailable => IsInitialized && !claimed && isActiveAndEnabled;
 
         internal bool TryClaim()
@@ -24,6 +27,7 @@ namespace SoulShift.Skills
 
         internal void Initialize(DropDefinition definition)
         {
+            unchecked { Version++; }
             Kind = definition.Kind;
             Amount = definition.Amount;
             GetComponent<SpriteRenderer>().sprite = definition.Sprite;

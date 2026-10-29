@@ -58,7 +58,8 @@ namespace SoulShift.Skills.Tests
             Assert.That(item.transform.position, Is.EqualTo(new Vector3(1.5f, 0f, 4f)));
             Assert.That(wallet.Balance, Is.Zero);
             collector.ProcessDrops(2f);
-            Assert.That(item == null, Is.True);
+            Assert.That(item.IsInitialized, Is.False);
+            Assert.That(item.gameObject.activeSelf, Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(7));
             Assert.That(drops.Count, Is.Zero);
             collector.ProcessDrops(2f);
@@ -239,6 +240,88 @@ namespace SoulShift.Skills.Tests
             drops.enabled = true;
             collector.ProcessDrops(1f);
             Assert.That(drops.Count, Is.Zero);
+        }
+
+        [Test]
+        public void CollectedItem_IsPooledAndCanPayFreshAmountOnReuse()
+        {
+            var original = Spawn(coin, Vector3.zero);
+            collector.ProcessDrops(1f);
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Set(coin, "amount", 11);
+            var reused = Spawn(coin, Vector3.zero);
+            Assert.That(reused, Is.SameAs(original));
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(18));
+            Assert.That(drops.Count, Is.Zero);
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ResetDuringPayout_ReservesPaidItemUntilFinally_AndSkipsReusedSnapshot()
+        {
+            var paying = Spawn(coin, Vector3.zero);
+            var pending = Spawn(coin, Vector3.zero);
+            DropItem fresh = null;
+            Action callback = () =>
+            {
+                drops.ResetForNewRun();
+                Assert.That(drops.PooledCount, Is.EqualTo(1));
+                fresh = Spawn(coin, Vector3.right);
+                Assert.That(fresh, Is.SameAs(pending));
+                Assert.That(fresh, Is.Not.SameAs(paying));
+            };
+            wallet.Changed += callback;
+            collector.ProcessDrops(1f);
+            wallet.Changed -= callback;
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Assert.That(fresh.IsInitialized, Is.True);
+            Assert.That(fresh.transform.position, Is.EqualTo(Vector3.right));
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(14));
+            Assert.That(drops.PooledCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void NestedCollectionAndReuse_DoesNotProcessNewRewardFromOldSnapshot()
+        {
+            var other = Keep(new GameObject("OtherCollector")).AddComponent<DropCollector>();
+            Configure(other);
+            Spawn(coin, Vector3.zero);
+            var pending = Spawn(coin, Vector3.zero);
+            var entered = false;
+            DropItem fresh = null;
+            wallet.Changed += () =>
+            {
+                if (entered) return;
+                entered = true;
+                other.ProcessDrops(1f);
+                fresh = Spawn(coin, Vector3.right);
+                Assert.That(fresh, Is.SameAs(pending));
+            };
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(14));
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(fresh.transform.position, Is.EqualTo(Vector3.right));
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(21));
+        }
+
+        [Test]
+        public void ListenerException_ReturnsItemOnce_AndReuseRestoresClaim()
+        {
+            var original = Spawn(coin, Vector3.zero);
+            Action fail = () => throw new InvalidOperationException("Expected failure");
+            wallet.Changed += fail;
+            Assert.Throws<InvalidOperationException>(() => collector.ProcessDrops(1f));
+            wallet.Changed -= fail;
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Assert.That(Spawn(coin, Vector3.zero), Is.SameAs(original));
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(14));
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
         }
 
         private void Configure(DropCollector target)
