@@ -99,7 +99,7 @@
 | 중간 | 암살자 "좁은 각도"의 기준 방향 (현재 대상 방향 기준이라 각도가 판정에 쓰이지 않음, 제안·팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
 | 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
-| 중간 | 붕괴 단계별 시야 반경과 암전 강도 | 시야 테스트 후 |
+| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). `CollapseVisionMask` Inspector **임시값**(반경 유닛/암전): 100~51 9/0.55, 50~31 7/0.7, 30~11 5/0.85, 10~1 3.5/0.95, 0 2.5/1, 가장자리 폭 1.5, 전환 0.5초 — #99. 영혼 상태 시야도 미정이라 기본 암전 없음으로 분리 | 시야 테스트 후 |
 | 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 4종은 모든 구간 가중치 1(균등)인 **임시값** — #84·#66) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
@@ -411,3 +411,12 @@
 - 투사체 표시: `MainSceneBuilder`가 B `PlayerProjectileLauncher.projectileSprite`에 `Art/UI/UI_White.png`(PlayerCombatTest와 같은 **임시 sprite**, 발사기 색으로 칠함)를 연결한다. 최종 투사체 아트는 미정이다.
 - Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 16개 `PASS`(Console 오류 0): 실제 ESC 키 입력으로 SHOP → START, START·GAME_OVER 유지, 투사체에 sprite 표시, 플레이어를 멀리 옮겨 카메라가 따라간 뒤 GAME_OVER → RESTART 다음 프레임에 카메라가 시작 위치로 즉시 이동, PAUSE → RESUME은 런 초기화·즉시 이동 없음. CLEAR의 ESC는 코드 경로만 확인했다. 전체 EditMode **172/172 PASS**.
 - 참고: batch mode에서 키 입력을 넣으려면 `editorInputBehaviorInPlayMode=AllDeviceInputAlwaysGoesToGameView`와 함께 `backgroundBehavior=IgnoreFocus`도 필요하다(포커스가 없으면 키보드가 꺼짐). 둘 다 저장하지 않았다.
+
+### 붕괴 시야 마스크 (2026-10-29, #99)
+
+- `UI/CollapseVisionMask`: A `CollapseSystem.Value`로 FR-D05 단계(100~51, 50~31, 30~11, 10~1, 0)를 정하고(`StageIndex`, 02 문서 합의대로 단계 판정은 `Value`), 단계별 반경·암전으로 `transitionSeconds`(0.5초) 동안 부드럽게 바꾼다. 중심은 플레이어 월드 위치를 카메라 뷰포트로 바꾼 값이라 맵 끝에서 카메라가 멈춰도 플레이어를 따라간다(FR-D04). 붕괴 값은 읽기만 하고 다른 수치는 건드리지 않는다(FR-D06).
+- 표시: 전체 화면 UI 이미지 + 셰이더 `SoulShift/UI/VisionMask`(`Art/UI/Shaders`). 메인 Scene Canvas 첫 자식이라 HUD·화면 패널이 위에 그려진다. START·SHOP·GAME_OVER·CLEAR에서는 숨기고 PAUSE에서는 유지(전환도 멈춤). 새 런 시작 시 보간 없이 초기 시야로 맞춘다.
+- 영혼 상태: 붕괴가 없어 0단계로 보지 않고 Inspector `soulVision`(기본 암전 없음)을 쓴다. **기획 미정**.
+- 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
+- Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
+- 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
