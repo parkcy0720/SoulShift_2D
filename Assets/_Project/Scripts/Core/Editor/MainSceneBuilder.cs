@@ -53,6 +53,7 @@ namespace SoulShift.Core.EditorTools
             LoadRequired<GameObject>(UiRoot + "/PausePanel.prefab");
             LoadRequired<GameObject>(UiRoot + "/GameOverPanel.prefab");
             LoadRequired<GameObject>(UiRoot + "/ClearPanel.prefab");
+            LoadRequired<GameObject>(UiRoot + "/VisionMask.prefab");
             if (mapPrefab == null || playerPrefab == null || spawnSettings == null) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -105,7 +106,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(director, "viewCamera", camera);
             SetSerialized(director, "enemyParent", enemies.transform);
 
-            BuildUi(flow, clock, state);
+            BuildUi(flow, clock, state, camera);
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -136,6 +137,7 @@ namespace SoulShift.Core.EditorTools
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
             RequireComponentInScene<PixelPerfectCamera>(scene, "PixelPerfectCamera");
             var hud = RequireComponentInScene<HUDController>(scene, "HUDController");
+            var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
             var screens = RequireComponentInScene<GameScreenController>(scene, "GameScreenController");
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
 
@@ -148,6 +150,9 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, runReset, "gameFlow", "inventory", "wallet");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
             RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock");
+            RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
+            if (vision.transform.GetSiblingIndex() != 0)
+                throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
@@ -182,13 +187,19 @@ namespace SoulShift.Core.EditorTools
             return camera;
         }
 
-        private static void BuildUi(GameFlow flow, RunClock clock, PlayerStateController player)
+        private static void BuildUi(GameFlow flow, RunClock clock, PlayerStateController player, Camera camera)
         {
             var eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();
             eventSystem.AddComponent<InputSystemUIInputModule>();
 
             var canvas = CreateCanvas();
+            // 시야 마스크는 월드만 덮어야 하므로 Canvas 첫 자식으로 둬 HUD·화면 패널보다 먼저(뒤에) 그린다.
+            var vision = Instantiate(UiRoot + "/VisionMask.prefab", canvas.transform).GetComponent<CollapseVisionMask>();
+            SetSerialized(vision, "gameFlow", flow);
+            SetSerialized(vision, "player", player);
+            SetSerialized(vision, "collapse", player.GetComponent<CollapseSystem>());
+            SetSerialized(vision, "viewCamera", camera);
             var hud = Instantiate(UiRoot + "/HUD.prefab", canvas.transform);
             var hudController = hud.GetComponent<HUDController>();
             SetSerialized(hudController, "gameFlow", flow);
