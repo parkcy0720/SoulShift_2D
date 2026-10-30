@@ -41,17 +41,56 @@ namespace SoulShift.Skills
                 && TrySpawn(definition, position, out item);
         }
 
+        internal void CopyItemsTo(List<DropItem> destination)
+        {
+            destination.Clear();
+            destination.AddRange(spawned);
+        }
+
+        internal bool TryCollectCoin(DropItem item, CoinWallet wallet)
+        {
+            if (!isActiveAndEnabled || item == null || wallet == null
+                || !spawned.Contains(item) || item.Kind != DropKind.Coin || !item.TryClaim())
+                return false;
+
+            // Claim before Changed can call another collector. A rejected add keeps the reward.
+            // CoinWallet invokes Changed after committing the balance: even a listener exception
+            // must retire that paid reward rather than allow it to pay twice.
+            var accepted = true;
+            try
+            {
+                accepted = wallet.TryAdd(item.Amount);
+                return accepted;
+            }
+            finally
+            {
+                if (accepted)
+                {
+                    spawned.Remove(item);
+                    RemoveItem(item);
+                }
+                else if (item != null) item.ReleaseClaim();
+            }
+        }
+
         // D calls explicitly for a new run, including while this component is disabled.
         public void ResetForNewRun()
         {
             foreach (var item in spawned)
             {
                 if (item == null) continue;
-                item.gameObject.SetActive(false);
-                if (Application.isPlaying) Destroy(item.gameObject);
-                else DestroyImmediate(item.gameObject);
+                RemoveItem(item);
             }
             spawned.Clear();
+        }
+
+        private static void RemoveItem(DropItem item)
+        {
+            if (item == null) return;
+            item.Retire();
+            item.gameObject.SetActive(false);
+            if (Application.isPlaying) Destroy(item.gameObject);
+            else DestroyImmediate(item.gameObject);
         }
 
         private static bool IsFinite(Vector3 position) => IsFinite(position.x)

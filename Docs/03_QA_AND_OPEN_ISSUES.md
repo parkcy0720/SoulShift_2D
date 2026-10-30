@@ -411,6 +411,20 @@
 - 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
 - 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.
 
+
+### 코인 자석 획득 (2026-10-29, codex/drop-magnet-collection)
+
+- C의 `DropCollector`·`DropCollectionSource` 및 C 소유 연결 `PlayerDropCollectionSource`를 추가했다. 육체·HP>0·게임 오버 요청 없음·PLAY·활성 상태에서만 XY 거리 기반 자석 이동과 코인 지급을 허용한다. 드롭 Z는 보존한다.
+- A의 `PlayerStateController`와 D의 `GameFlow.IsPlaying`을 읽을 뿐 HP·상태·정지를 중복 관리하지 않는다. 영혼·정지·게임 오버/클리어·비활성에서는 이동·획득하지 않고 남겨둔다. 직접 육체 교체는 초기화를 호출하지 않는다.
+- 코인은 `CoinWallet.TryAdd` 성공 시 한 번 지급하고 제거한다. 잔액 오버플로면 소비하지 않는다. 지급 중 claim으로 재진입 중복 지급을 막으며, 잔액 반영 후 `Changed` 수신자 예외가 나도 지급된 드롭을 제거한다. 지급 알림 중 상태 변경/재시작·새 드롭 생성을 검사했다.
+- 자석 반경·속도·획득 거리는 Inspector 값으로 분리했다. 기본 0은 미설정으로 차단하며 유한 양수 및 획득 거리≤자석 반경만 허용한다. 테스트의 3/1/0.1은 검사 입력이며 게임 수치 합의가 아니다.
+- 물약은 회복 API·최대 HP 소비 정책 합의 전까지 이동·소비하지 않는다. A(박채연)의 회복 API와 정책, B(최호석)의 사망 위치·종류 전달/중복 방지, D(박서현)의 공용 Scene/Prefab 배치·GameFlow 참조·새 런 드롭/지갑 초기화 배선은 후속이다. 풀링·화면 밖 Sleep·보스 보상도 이번 범위 밖이다.
+- 별도 C# 컴파일: Unity 6000.0.82f1 실제 Unity/NUnit/.NET Standard 참조로 Skills 런타임·전체 133개 테스트 사례 코드 및 실제 A/D 소스 기반 상태 연결 컴파일 `PASS`. Inspector 직렬화 필드 CS0649 경고만 있다. 초기 검사 스크립트의 참조 누락/중복은 수정 후 통과했다.
+- Unity EditMode: Skills만 복사한 `/private/tmp/soulshift-drop-magnet-check/project`에서 Unity 6000.0.82f1 **133/133 PASS**, 신규 `DropCollectorTests` **22/22 PASS**, 실패·스킵 0. 첫 샌드박스 실행은 라이선스 IPC/초기화 실패로 90초 `TEST_TIMED_OUT`·XML 없음이었고, 권한 적용 재시도로 실행 `PASS`를 확인했다. 결과: `/private/tmp/soulshift-drop-magnet-check/editmode.xml`.
+- 검사 범위: 자석 범위·속도·Z 보존·획득 1회, 영혼을 나타내는 허용 gate 전환/접근, timeScale=0, 잘못된 시간·미설정/잘못된 값·참조, 물약 보존, 오버플로 보존/재시도, 두 Collector 재진입, 알림 예외, 지급 중 gate 변경/드롭 초기화/새 드롭 생성, 비활성 중 명시적 초기화.
+- 위 자동 검사는 테스트용 `DropCollectionSource`를 사용한다. 실제 A/D 연결의 정적 컴파일과 구분하며, 실제 육체/영혼·GameFlow·선택 UI·재시작 배선 PlayMode, 장기 잔존/성능, 빌드는 `NOT_RUN`이다. TC-12/13 전체 완료로 표시하지 않는다.
+- Unity CLI beta.14 최신 확인 완료. 개인 `.gitignore` 보존, 공용 Scene/Prefab·A/B/D 코드 변경 없음. Commit·Push·PR 없음. Inspector 설정과 직접 실행 절차는 Skills 및 SkillsIntegration README를 따른다.
+
 ### 최신 develop 반영: 메인 Scene 임시 처리 갱신 (2026-10-28, #66)
 
 - 병합된 #59·#61(난이도 API), #67·#68(항상 추적), #64·#69(스킬 선택 세션), #70(코인 지갑) 기준으로 메인 Scene의 임시 처리를 다시 확인했다. 이번 갱신 시점 develop 이후 새 병합은 없다.
