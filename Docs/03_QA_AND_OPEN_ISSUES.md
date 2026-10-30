@@ -521,3 +521,14 @@
 - 거절·미연결·영혼·정지·Sleep·초기화 정리는 알리지 않는다. 지급 예외는 기존 중복 방지 반환을 유지하되 성공 알림은 생략한다. 지급/반환/알림 중 새 런 초기화는 이전 런의 남은 알림을 억제한다. 연출 구독자 예외는 개별 로그 후 계속하며 재지급하지 않는다.
 - 미정 수치·최대 HP 물약 소비·보스 보상 정책 유지. Inspector 추가 설정 없음. C 연출 에셋/재생 구현·D Scene/구독 수명·A 실제 회복 수신기는 후속이다. 공용 Scene/Prefab·A/B/D 코드 변경 없음.
 - 검증: Unity 6000.0.82f1 임시 Skills EditMode **196/196 PASS**(신규 14, 실패·스킵 0). C# 24개 원문/복사본 바이트 일치·Assets GUID 중복·공백 검사 PASS. XML `/private/tmp/soulshift-drop-event-check/editmode.xml`. 최초 샌드박스 소켓 제한과 잔여 라이선스 프로세스 mutex 충돌은 이번 검증 프로세스만 종료 후 권한 재실행으로 해소했다. 실제 이펙트·효과음·Scene 통합·PlayMode·빌드 `NOT_RUN`. TC-12/13 전체 완료로 표시하지 않는다.
+
+## 획득 파티클·효과음 재생 연결 (2026-10-30, #114)
+
+- C `DropCollectionFeedback` 추가. #111 `DropSystem.Collected` 선행 의존이며, 스냅샷 종류·월드 위치로 전용 파티클과 코인/물약별 클립을 재생한다. 지급·HP·공통 정지 정책을 변경하지 않는다.
+- 재사용 World 공간 ParticleSystem에 설정한 개수만 Emit한다. Emitter 이동·매 획득 Instantiate 없음. Max Particles로 동시 개수를 제한한다. 비활성/Local/Custom 시스템·0 이하 방출량·누락된 오디오 참조는 해당 연출을 생략하며 획득에는 영향이 없다.
+- 활성 시 구독·비활성 시 해제 및 연출 정리. D가 새 런 정리에서 DropSystem과 함께 `ResetForNewRun`을 호출해야 한다. 전용 파티클·AudioSource만 연결한다. 공용 Scene/Prefab·A/B/D 코드 변경 없음.
+- 실제 파티클/클립 에셋·수치·믹서·Scene 배치는 미확정/미연결이다. C가 에셋을 설정하고 D가 배치·초기화·공통 Pause 오디오 정책을 연결한다. 사용법과 수동 확인은 `Skills/README.md`를 따른다. TC-12/13·전체 게임 통합 완료로 표시하지 않는다.
+- Unity `6000.0.82f1` 임시 Skills 프로젝트 최종 EditMode **196/196 PASS**, 신규 PlayMode **16/16 PASS**(실패·스킵 0). 위치/종류 분리·연속 방출/용량·구독 수명/파괴·거절/오버플로·이전 런·누락 참조·World/Local/Custom·0 이하 개수·AudioSource 클립 분기/비활성/재생/정지·실제 파티클 수명 소멸을 확인했다. 오디오는 생성한 무음 클립의 엔진 재생 상태 검사이며 실제 효과음 청취를 뜻하지 않는다.
+- 최초 샌드박스 라이선스 IPC 대기는 이번 검증 프로세스만 종료하고 권한 재실행으로 해소했다. 최초 EditMode 연출 검사 6건 실패 후 런타임 테스트를 PlayMode로 분리하고 방출 시 재생 시작을 보완했다. 추가 오디오 2건의 초기 상태 실패는 명시적 Stop 사전조건을 추가해 해소했으며 위 최종 결과를 기준으로 한다.
+- 원본/검증 복사본 C# 26개 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML `/private/tmp/soulshift-drop-feedback-check/editmode.xml`, `playmode.xml`. Unity CLI beta.15 업데이트 확인(설치 beta.14 유지).
+- **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
