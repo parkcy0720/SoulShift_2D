@@ -24,6 +24,8 @@ namespace SoulShift.Integration
 
         [Header("공통 (임시값, TBD-11)")]
         [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 4f;
+        [SerializeField, Tooltip("패턴을 돌리는 순서(반복). 기본은 돌진 → 방사형 → 충격파.")]
+        private BossPatternKind[] patternOrder = { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
         [SerializeField] private Color telegraphColor = new Color(1f, 0.2f, 0.2f, 0.4f);
         [SerializeField] private int telegraphSortingOrder = 40;
 
@@ -89,15 +91,35 @@ namespace SoulShift.Integration
             lifecycle = GetComponent<EnemyLifecycle2D>();
             body = GetComponent<Rigidbody2D>();
             bossCollider = GetComponent<Collider2D>();
-            scheduler = new BossPatternScheduler(cooldownSeconds, new[]
-            {
-                new BossPatternTiming(BossPatternKind.Charge, chargeTelegraphSeconds, chargeSeconds),
-                new BossPatternTiming(BossPatternKind.Radial, 0f, 0f),
-                new BossPatternTiming(BossPatternKind.Shockwave, shockwaveTelegraphSeconds, 0f),
-            });
+            scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
             scheduler.ActiveStarted += OnActiveStarted;
             scheduler.Finished += OnFinished;
+        }
+
+        private BossPatternTiming[] BuildTimings()
+        {
+            var order = patternOrder != null && patternOrder.Length > 0
+                ? patternOrder
+                : new[] { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
+            var timings = new BossPatternTiming[order.Length];
+            for (int i = 0; i < order.Length; i++)
+            {
+                switch (order[i])
+                {
+                    case BossPatternKind.Charge:
+                        timings[i] = new BossPatternTiming(order[i], chargeTelegraphSeconds, chargeSeconds);
+                        break;
+                    case BossPatternKind.Shockwave:
+                        timings[i] = new BossPatternTiming(order[i], shockwaveTelegraphSeconds, 0f);
+                        break;
+                    default:
+                        timings[i] = new BossPatternTiming(order[i], 0f, 0f);
+                        break;
+                }
+            }
+
+            return timings;
         }
 
         private void OnEnable()
@@ -120,7 +142,8 @@ namespace SoulShift.Integration
 
         private void OnDestroy()
         {
-            ClearVisuals();
+            // 투사체는 지우지 않는다. 사망은 OnBossDied가, 새 런은 투사체 자신(EnemyProjectileRunResetCleanup)이 정리한다.
+            ClearTelegraph();
         }
 
         private void Update()
