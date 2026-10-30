@@ -50,3 +50,16 @@ PlayMode 직접 확인(D UI 연결 후):
 6. 재시작 후 슬롯·후보·교체 대기가 비고, 다른 정지 사유가 선택 종료 때문에 해제되지 않는지 확인.
 
 실제 UI·GameFlow 초기화 배선, Scene 배치, 패시브 효과 적용은 이번 변경 범위 밖이다.
+
+
+## 코인 자석 획득 상태 연결 (2026-10-29)
+
+C 소유 `PlayerDropCollectionSource`를 육체 교체에도 유지되는 플레이어에 추가하고 D의 `GameFlow`를 Inspector에 연결한다.
+`DropCollector.Source`에 이 컴포넌트를 연결한다. A의 `PlayerStateController`는 RequireComponent로 같은 오브젝트에서 읽는다.
+이 컴포넌트는 상태를 변경하거나 이벤트를 구독하지 않는다. 활성·육체·유효 육체 데이터·HP>0·게임 오버 요청 없음·PLAY·timeScale>0일 때만 획득을 허용한다.
+GameFlow 미지정, 타이틀/상점/선택 정지/ESC 정지/종료, 영혼, 플레이어 또는 Source 비활성화에서는 허용하지 않는다.
+
+A(박채연)의 기존 읽기 API와 D(박서현)의 IsPlaying을 사용하며 상대 코드는 수정하지 않았다.
+D 후속: 메인 Scene의 Source/Collector/Wallet/System 배치와 참조 연결, 새 런 시 드롭·지갑 각각 초기화, 실제 선택 정지·재시작 통합 검증.
+A 후속: 물약 회복 요청 API·최대 HP 소비 정책 협의. 이번 Collector는 코인만 처리한다.
+전체 Inspector 설정과 직접 확인 순서는 `../Skills/README.md`의 코인 자석 획득 절을 따른다.
