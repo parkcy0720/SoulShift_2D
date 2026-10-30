@@ -10,6 +10,7 @@
 | [02_IMPLEMENTATION_PLAN.md](02_IMPLEMENTATION_PLAN.md) | 코드 구조와 구현 순서를 정할 때 |
 | [03_QA_AND_OPEN_ISSUES.md](03_QA_AND_OPEN_ISSUES.md) | 기능 완료 여부를 검사하거나 미정 사항을 확인할 때 |
 | [TEAM_ROLES.md](TEAM_ROLES.md) | 담당자·시스템 경계·개발 단계·QA 책임을 확인할 때 |
+| [Soul_Shift_게임기획서_통합개정본_v2.4.pdf](Soul_Shift_게임기획서_통합개정본_v2.4.pdf) | 원본 기획서 v2.4(캐릭터별 스킬 12종 개정). 육체별 스킬은 이 문서의 13.1장이 기준 |
 
 새 문서를 추가하기 전에 위 세 파일 중 하나에 넣을 수 있는지 먼저 확인한다. 임시 메모와 작업 일지는 이 폴더에 추가하지 않는다.
 
