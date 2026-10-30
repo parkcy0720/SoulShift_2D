@@ -28,7 +28,7 @@ namespace SoulShift.Skills.Tests
         }
     }
 
-    public sealed class DropCollectorTests
+    public sealed partial class DropCollectorTests
     {
         private readonly List<Object> created = new List<Object>();
         private DropSystem drops;
