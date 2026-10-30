@@ -32,6 +32,12 @@ namespace SoulShift.Core
             [Tooltip("동시에 살아 있을 수 있는 적 수. 시체는 세지 않는다.")]
             [Min(0)] public int maxAlive = 15;
 
+            [Tooltip("이 구간에 생성된 적의 체력 배율. 1이면 EnemyDefinition 값 그대로(배율 값 미정 TBD-09).")]
+            [Min(0.01f)] public float healthMultiplier = 1f;
+
+            [Tooltip("이 구간에 생성된 적의 공격력 배율. 1이면 EnemyDefinition 값 그대로(배율 값 미정 TBD-09).")]
+            [Min(0.01f)] public float damageMultiplier = 1f;
+
             public EnemyWeight[] enemies = Array.Empty<EnemyWeight>();
         }
 

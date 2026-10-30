@@ -20,6 +20,33 @@ namespace SoulShift.Skills
         public long ReplacementRequestVersion { get; private set; }
         public event Action Changed;
 
+        /// <summary>
+        /// Copies current-level effects in slot/definition order. Empty effect lists
+        /// contribute no entries. Invalid or destroyed owned definitions fail the
+        /// whole query with an empty result. No state, events or policies are changed.
+        /// Capture again after Changed; earlier results remain independent snapshots.
+        /// </summary>
+        public bool TryCaptureEffects(out IReadOnlyList<SkillEffectSnapshot> effects)
+        {
+            effects = Array.Empty<SkillEffectSnapshot>();
+            var result = new List<SkillEffectSnapshot>();
+            for (var i = 0; i < Capacity; i++)
+            {
+                var slot = slots[i];
+                // A destroyed Unity asset compares equal to null but is still an owned slot.
+                if (slot.Level == 0) continue;
+                if (slot.Definition == null
+                    || !slot.Definition.TryGetLevelData(slot.Level, out var data))
+                    return false;
+
+                foreach (var effect in data.Effects)
+                    result.Add(new SkillEffectSnapshot(i, slot.Definition.Id, slot.Level,
+                        effect.EffectId, effect.Value));
+            }
+            effects = result.AsReadOnly();
+            return true;
+        }
+
         public bool TryGetSlot(int slotIndex, out SkillSlot slot)
         {
             slot = default;
