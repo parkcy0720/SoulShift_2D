@@ -98,11 +98,11 @@
 | 높음 | 암살자 찌르기 사거리·각도 (제안: 사거리 1유닛, 각도 30° Inspector 임시값, 팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 암살자 "좁은 각도"의 기준 방향 (현재 대상 방향 기준이라 각도가 판정에 쓰이지 않음, 제안·팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
-| 높음 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. 구현 대기: B `EnemyBrain2D` 추적 시작 API → D `SpawnDirector` 생성 직후 호출 | B API 추가 후 / 적 생성 연결 전 |
+| 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
 | 중간 | 붕괴 단계별 시야 반경과 암전 강도 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율 (TBD-09, 배율 값은 미정이며 API만 제공 — #59) | 첫 플레이 빌드 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 4종은 모든 구간 가중치 1(균등)인 **임시값** — #84·#66) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
-| 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 구현 완료, SpawnDirector 연결 확인만 남음 |
+| 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
 | 중간 | 보스 패턴과 중간 보스 보상의 영혼 상태 처리·회복 상한 | 보스 프로토타입 후 |
 | 낮음 | 상점 상품·가격·영구 재화 | MVP 이후 |
 | 낮음 | 최종 BGM·효과음·연출 강도 | 기능 완성 후 |
@@ -410,3 +410,14 @@
 - Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 9개 `PASS`(Console 오류 0): 패널이 Scene 인스턴스, 시작 시 START 표시, SHOP·BACK·START 버튼 전환, 영혼 시간 만료 → GAME_OVER → RESTART 후 영혼 시간 초기화·PLAY 유지, Play 중 StartPanel.prefab 파일 변경 없음. 버튼은 `onClick` 호출로 눌렀고 실제 마우스·키보드 입력은 직접 확인이 필요하다.
 - 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
 - 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.
+
+### 최신 develop 반영: 메인 Scene 임시 처리 갱신 (2026-10-28, #66)
+
+- 병합된 #59·#61(난이도 API), #67·#68(항상 추적), #64·#69(스킬 선택 세션), #70(코인 지갑) 기준으로 메인 Scene의 임시 처리를 다시 확인했다. 이번 갱신 시점 develop 이후 새 병합은 없다.
+- 난이도 배율: `SpawnSettings.Phase`에 `healthMultiplier`·`damageMultiplier`(기본 1, 값은 TBD-09)를 추가하고 `SpawnDirector`가 `Instantiate` 직후 B `EnemyLifecycle2D.ApplyDifficulty`를 호출한다. 실패하면 경고한다. 기존 `SpawnSettings.asset`은 다시 저장하지 않아도 배율 1로 읽힌다.
+- 추적: `SpawnDirector`의 탐지 범위 경고는 `AlwaysChase`가 꺼진 적만 대상으로 한다. `Enemy_Warrior`는 켜져 있어 경고가 나오지 않는다.
+- 새 런 초기화: D `Core/RunInventoryReset`가 `RunResetRequested`에서 스킬 선택 세션(연결된 경우 `TryResetForNewRun`) 또는 `SkillInventory.ResetInventory()`와 `CoinWallet.ResetForNewRun()`을 호출한다. Awake~OnDestroy 동안 구독한다. 메인 Scene Player 인스턴스에 `CoinWallet`·`RunInventoryReset`를 추가했다(Player.prefab 원본은 그대로).
+- Unity 6000.0.82f1 batch mode 재생성·정적 검사 `PASS`. Play 검증 10개 `PASS`(Console 오류 0): 기존 설정 배율 1, START 후 적 생성, 체력 배율 2 적용·`EnemyDefinition` 원본 불변, 스킬 1개·코인 7 → GAME_OVER → RESTART 후 슬롯 0·코인 0·적 정리. 전체 EditMode **138/138 PASS**.
+- 적 4종 스폰(#84 병합 후): `SpawnSettings.asset`의 0·300·600초 구간 모두에 `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage`를 추가했다. 가중치는 기사 포함 4종 모두 1(균등)인 **임시값(TBD-09)** 이며 Inspector에서 바꾼다. 마법사 적은 투사체 없이 사거리 5 안 즉시 피해인 B의 임시 처리(#84)라 Play 체감이 다를 수 있다.
+- 4종 스폰 검증 `PASS`(Console 오류 0): 구간마다 4종 항목·가중치 1, `PickEnemy`가 4종을 모두 고름, Main Scene Play에서 생성 간격 0.1초로 낮춘 런타임 복사본으로 60마리 생성(기사 15·골렘 7·암살자 20·마법사 18), 4종 모두 체력 배율 2 적용·`EnemyAnimator2D` 있음, GAME_OVER → RESTART 후 적 정리. 최신 develop(#85 포함) 기준 전체 EditMode **172/172 PASS**.
+- 아직 배치하지 않음: C `PlayerSkillSelectionBinding`(선택·교체 UI와 `PauseReason.Selection`이 아직 없고, 실제 육체 후보 카탈로그가 합의 전이라 샘플 `test_knight`만 있음), `DropSystem`(B 사망 위치 전달·`DropSettings` 수치 미정), HUD 코인·슬롯·붕괴 표시(HUD 기능 작업). `RunInventoryReset`는 선택 바인딩을 선택 참조로 받아, 배치하면 바로 세션까지 초기화한다.

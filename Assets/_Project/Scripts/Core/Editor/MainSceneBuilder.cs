@@ -84,6 +84,12 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(launcher, "mapBounds", bounds);
             SetSerialized(attack, "projectileLauncher", launcher);
             player.AddComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
+            // 스킬 상실이 자동 추가한 인벤토리와 같은 오브젝트에 코인 지갑을 두고, 새 런 초기화를 D가 연결한다.
+            var wallet = player.AddComponent<SoulShift.Skills.CoinWallet>();
+            var runReset = player.AddComponent<RunInventoryReset>();
+            SetSerialized(runReset, "gameFlow", flow);
+            SetSerialized(runReset, "inventory", player.GetComponent<SoulShift.Skills.SkillInventory>());
+            SetSerialized(runReset, "wallet", wallet);
 
             var camera = CreateCamera(bounds, player.transform, start);
 
@@ -134,6 +140,8 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
             RequireSceneReferences(scene, attack, "player", "projectileLauncher");
             RequireSceneReferences(scene, launcher, "mapBounds");
+            var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
+            RequireSceneReferences(scene, runReset, "gameFlow", "inventory", "wallet");
             RequireSceneReferences(scene, follow, "target", "bounds");
             RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock");
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
