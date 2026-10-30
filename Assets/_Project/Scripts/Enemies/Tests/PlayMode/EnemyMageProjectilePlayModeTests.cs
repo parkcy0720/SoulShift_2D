@@ -194,6 +194,34 @@ namespace SoulShift.Enemies.Tests
         }
 
         [UnityTest]
+        public IEnumerator RunReset_ClearsProjectiles_EvenAfterShooterIsDestroyed()
+        {
+            var flowType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("SoulShift.Core.GameFlow")).First(t => t != null);
+            gameFlowObject = new GameObject("GameFlow");
+            var flow = gameFlowObject.AddComponent(flowType);
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+
+            var mage = SpawnEnemy("Enemy_Mage", Vector2.zero, CreateDummyTarget(new Vector2(4f, 0f)));
+            yield return new WaitForSeconds(0.4f);
+            Assert.That(EnemyProjectile2D.LiveCount, Is.GreaterThan(0));
+
+            // 발사자를 완전히 파괴한 뒤(구독자가 사라진 상태)에 재시작한다.
+            Object.Destroy(mage.gameObject);
+            yield return null;
+            Assert.That(mage == null, Is.True);
+            Assert.That(EnemyProjectile2D.LiveCount, Is.GreaterThan(0), "발사자가 사라져도 투사체는 남아 있다");
+
+            Assert.That(flowType.GetMethod("GameOver").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("BackToStart").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+            yield return null;
+
+            Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(0));
+            Assert.That(Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None), Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator OtherEnemies_StayMelee_NoProjectile([Values("Enemy_Warrior", "Enemy_Golem", "Enemy_Assassin")] string prefabName)
         {
             var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(DataRoot + prefabName + ".asset");

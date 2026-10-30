@@ -9,7 +9,7 @@ namespace SoulShift.Integration
     /// 적의 공격 요청을 투사체 발사로 바꾸고, 투사체가 맞으면 플레이어 육체 피해로 연결한다.
     /// 피해는 근접 어댑터와 같은 PlayerStateController.TakeDamage 경로를 쓰므로
     /// 영혼 상태·일시정지·무적·게임 오버 후 무시 규칙이 그대로 적용된다.
-    /// 새 런 시작(GameFlow.RunResetRequested)에는 남은 적 투사체를 모두 정리한다.
+    /// 새 런 시작 때의 투사체 정리는 발사자 수명과 무관하게 투사체의 EnemyProjectileRunResetCleanup이 맡는다.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyBrain2D), typeof(EnemyLifecycle2D))]
@@ -24,59 +24,16 @@ namespace SoulShift.Integration
 
         private EnemyBrain2D brain;
         private EnemyLifecycle2D lifecycle;
-        private GameFlow subscribedFlow;
 
         private void Awake()
         {
             brain = GetComponent<EnemyBrain2D>();
             lifecycle = GetComponent<EnemyLifecycle2D>();
-            SubscribeRunReset();
         }
 
-        private void OnEnable()
-        {
-            brain.AttackRequested += OnAttackRequested;
-            SubscribeRunReset();
-        }
+        private void OnEnable() => brain.AttackRequested += OnAttackRequested;
 
-        private void Start()
-        {
-            // GameFlow가 이 적보다 늦게 Awake된 Scene에서도 구독되게 한다.
-            SubscribeRunReset();
-        }
-
-        private void OnDisable()
-        {
-            brain.AttackRequested -= OnAttackRequested;
-        }
-
-        private void OnDestroy()
-        {
-            if (subscribedFlow != null)
-            {
-                subscribedFlow.RunResetRequested -= OnRunResetRequested;
-                subscribedFlow = null;
-            }
-        }
-
-        private void SubscribeRunReset()
-        {
-            var flow = GameFlow.Instance;
-            if (flow == null || flow == subscribedFlow)
-            {
-                return;
-            }
-
-            if (subscribedFlow != null)
-            {
-                subscribedFlow.RunResetRequested -= OnRunResetRequested;
-            }
-
-            subscribedFlow = flow;
-            subscribedFlow.RunResetRequested += OnRunResetRequested;
-        }
-
-        private static void OnRunResetRequested() => EnemyProjectile2D.DestroyAll();
+        private void OnDisable() => brain.AttackRequested -= OnAttackRequested;
 
         private void OnAttackRequested(EnemyAttackRequest request)
         {
@@ -97,6 +54,7 @@ namespace SoulShift.Integration
 
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
+            projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
                     collider => TryDamagePlayer(collider, damage), transform))
             {
