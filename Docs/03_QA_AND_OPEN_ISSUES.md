@@ -425,6 +425,20 @@
 - 위 자동 검사는 테스트용 `DropCollectionSource`를 사용한다. 실제 A/D 연결의 정적 컴파일과 구분하며, 실제 육체/영혼·GameFlow·선택 UI·재시작 배선 PlayMode, 장기 잔존/성능, 빌드는 `NOT_RUN`이다. TC-12/13 전체 완료로 표시하지 않는다.
 - Unity CLI beta.14 최신 확인 완료. 개인 `.gitignore` 보존, 공용 Scene/Prefab·A/B/D 코드 변경 없음. Commit·Push·PR 없음. Inspector 설정과 직접 실행 절차는 Skills 및 SkillsIntegration README를 따른다.
 
+
+### 드롭 풀링 (2026-10-29, codex/drop-pooling)
+
+- 코인 자석 획득 브랜치 `8f519321`을 기준으로 C 담당 드롭 생명주기만 확장했다. 코인 지급 성공·새 런 초기화 시 파괴 대신 비활성 풀 반환, 동일 Prefab의 반환 오브젝트 우선 재사용을 구현했다. 부족하면 새로 생성하며 획득 전 드롭을 개수/시간 때문에 제거하지 않는다.
+- `Count`는 월드 보상 수, `PooledCount`는 비활성 재사용 대기 수다. 반환 오브젝트의 종류·수량·Sprite·위치·회전·크기·DropItem 활성 상태를 새 생성 시 다시 설정한다. 풀은 소유 GameObject 수명 동안 유지되며, 소유 GameObject 파괴 시 자식과 함께 정리한다. 별도 수치·정책·추가 Inspector 필드는 없다.
+- 지급 알림 중 초기화될 때 지급 중인 오브젝트는 처리가 끝날 때까지 재사용하지 않는다. Collector가 생성 세대를 저장해, 다른 Collector가 획득·재생성하거나 재시작 후 재사용된 새 드롭을 오래된 목록으로 처리하지 않는다. 알림 예외 뒤 반환·다음 획득, 오버플로 보존 등 기존 동작을 유지한다.
+- 신규 테스트 9개: 보상/이미지/변환/claim 초기화, 같은 12개를 5회 생성·초기화해 최대 동시 개수만 재사용, 잘못된 입력 시 풀 보존·외부 파괴 항목 건너뛰기, Prefab 변경 시 풀 구분, 소유자 파괴 시 정리, 획득 후 새 수량 지급, 지급 중 재시작 후 재사용 목록 보호, 중첩 Collector 획득·재사용 목록 보호, 지급 알림 예외 후 1회 반환·재사용.
+- Unity 6000.0.82f1 Skills 임시 복사본 `/private/tmp/soulshift-drop-pooling-check/project` EditMode **142/142 PASS**(기존 133+신규 9), 실패·스킵 0. DropSystemTests 21/21·DropCollectorTests 26/26 PASS. 원본과 검사 복사본의 모든 C# 파일 바이트 일치, diff 공백·Assets GUID 중복 검사 PASS. 테스트 프레임워크의 기존 deprecated API 경고와 잘못된 카탈로그 입력 검사에서 발생하는 경고가 있으며 C# 컴파일 오류는 없다.
+- 최초 샌드박스 실행은 라이선스 IPC/초기화 실패로 90초 TEST_TIMED_OUT·XML 없음. 권한 적용 재시도에서 PASS를 확인했다. Unity CLI beta.14 최신 확인 완료. 보고서: `/private/tmp/soulshift-drop-pooling-check/editmode.xml`, 로그: `/private/tmp/soulshift-drop-pooling-check/editor.log`.
+- 실제 A/D 상태 연결·Scene 통합·PlayMode·장기 Profiler 성능·빌드 **NOT_RUN**. 풀의 메모리 자동 축소/최대 보관 개수·화면 밖 Sleep은 구현하지 않았으며 대량 장기 잔존 성능 완료를 의미하지 않는다. 물약 회복/최대 HP 소비 정책(A), 적 사망 전달/중복 방지(B), 공용 Scene/Prefab·재시작 배선(D), 보스 보상은 후속이다. TC-12/13 전체 완료로 표시하지 않는다.
+- 공용 Scene/Prefab·A/B/D 코드·SkillsIntegration·개인 .gitignore 보존. Commit·Push·PR·원격 최신 조회 없음. 사용법·직접 확인 순서는 Skills README의 드롭 풀링 절을 따른다.
+
+- PR 준비: 작업 이슈 #95(현재 사용자 Wanaby4751 담당)를 생성했다. 원격 develop은 `f32acd0`이며 선행 PR #91은 OPEN·head `8f519321`이다. 풀링은 이 선행 변경에 의존하므로 develop 대상 PR에 #91 변경이 함께 표시될 수 있다. #91 → 풀링 PR 순서로 검토·병합하고, #91 병합 후 풀링 diff를 다시 확인한다. 이번 게시 준비에서 Unity 테스트를 재실행하지 않았으며 기존 142/142 PASS 보고서와 C# 복사본 바이트 일치를 다시 확인했다.
+
 ### 최신 develop 반영: 메인 Scene 임시 처리 갱신 (2026-10-28, #66)
 
 - 병합된 #59·#61(난이도 API), #67·#68(항상 추적), #64·#69(스킬 선택 세션), #70(코인 지갑) 기준으로 메인 Scene의 임시 처리를 다시 확인했다. 이번 갱신 시점 develop 이후 새 병합은 없다.
