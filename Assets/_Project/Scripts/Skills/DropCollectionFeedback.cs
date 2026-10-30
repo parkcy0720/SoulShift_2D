@@ -1,0 +1,78 @@
+using UnityEngine;
+
+namespace SoulShift.Skills
+{
+    /// <summary>Optional presentation for accepted collections; owns no reward or HP state.</summary>
+    [DisallowMultipleComponent]
+    public sealed class DropCollectionFeedback : MonoBehaviour
+    {
+        [SerializeField] private DropSystem drops;
+        [SerializeField, Tooltip("전용 World 공간 파티클. 자동 Emission과 Play On Awake는 끕니다.")]
+        private ParticleSystem coinParticles;
+        [SerializeField] private ParticleSystem potionParticles;
+        [SerializeField, Min(0)] private int particlesPerCollection = 1;
+        [SerializeField, Tooltip("획득음 전용 AudioSource. Play On Awake를 끄고 D의 SFX 믹서에 연결합니다.")]
+        private AudioSource audioSource;
+        [SerializeField] private AudioClip coinClip;
+        [SerializeField] private AudioClip potionClip;
+        private DropSystem subscribedDrops;
+
+        private void OnEnable()
+        {
+            subscribedDrops = drops;
+            if (subscribedDrops != null) subscribedDrops.Collected += OnCollected;
+        }
+
+        private void OnDisable()
+        {
+            if (subscribedDrops != null) subscribedDrops.Collected -= OnCollected;
+            subscribedDrops = null;
+            ResetForNewRun();
+        }
+
+        private void OnCollected(DropCollectionSnapshot collected)
+        {
+            // Ignore an old source if Inspector references changed before re-enabling.
+            if (!isActiveAndEnabled || subscribedDrops == null || subscribedDrops != drops) return;
+            ParticleSystem particles;
+            AudioClip clip;
+            switch (collected.Kind)
+            {
+                case DropKind.Coin: particles = coinParticles; clip = coinClip; break;
+                case DropKind.Potion: particles = potionParticles; clip = potionClip; break;
+                default: return;
+            }
+
+            // Reuse a bounded emitter, without moving earlier particles or the emitter.
+            // Local/custom space is deliberately skipped instead of changing asset settings.
+            if (particles != null && particles.gameObject.activeInHierarchy
+                && particles.main.simulationSpace == ParticleSystemSimulationSpace.World
+                && particlesPerCollection > 0)
+            {
+                var emission = new ParticleSystem.EmitParams
+                {
+                    position = collected.Position,
+                    applyShapeToPosition = false
+                };
+                if (!particles.isPlaying) particles.Play(false);
+                particles.Emit(emission, particlesPerCollection);
+            }
+            if (audioSource != null && audioSource.isActiveAndEnabled && clip != null)
+                audioSource.PlayOneShot(clip);
+        }
+
+        /// <summary>D calls together with DropSystem.ResetForNewRun, including while disabled.</summary>
+        public void ResetForNewRun()
+        {
+            Clear(coinParticles);
+            if (potionParticles != coinParticles) Clear(potionParticles);
+            if (audioSource != null) audioSource.Stop();
+        }
+
+        private static void Clear(ParticleSystem particles)
+        {
+            if (particles != null)
+                particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+    }
+}

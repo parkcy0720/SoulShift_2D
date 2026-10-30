@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,6 +20,14 @@ namespace SoulShift.Skills
         private readonly List<DropItem> spawned = new List<DropItem>();
         private readonly List<DropItem> pooled = new List<DropItem>();
         private bool resetting;
+        private ulong runVersion;
+
+        /// <summary>
+        /// Raised after a successful collection and pool return. Carries copied values,
+        /// never a pooled item reference. Rejected/throwing requests and old runs do not notify.
+        /// Listener failures are logged independently and cannot undo a collection.
+        /// </summary>
+        public event Action<DropCollectionSnapshot> Collected;
 
         // Inactive storage is retained across runs; destroying this owner destroys its children.
         public int PooledCount
@@ -101,11 +110,12 @@ namespace SoulShift.Skills
             // Claim before Changed can call another collector. A rejected add keeps the reward.
             // CoinWallet invokes Changed after committing the balance: even a listener exception
             // must retire that paid reward rather than allow it to pay twice.
+            var collected = new DropCollectionSnapshot(item.Kind, item.Amount, item.transform.position);
+            var collectionRun = runVersion;
             var accepted = true;
             try
             {
                 accepted = wallet.TryAdd(item.Amount);
-                return accepted;
             }
             finally
             {
@@ -121,6 +131,8 @@ namespace SoulShift.Skills
                     if (!item.IsInitialized) ReturnItem(item);
                 }
             }
+            if (accepted) NotifyCollected(collected, collectionRun);
+            return accepted;
         }
 
         internal bool TryCollectPotion(DropItem item, PotionReceiver receiver)
@@ -132,11 +144,12 @@ namespace SoulShift.Skills
             // Reserve through recovery callbacks, including reset and another collector.
             // As with committed coin callbacks, an indeterminate throwing request must
             // not be replayed. Explicit rejection alone releases the reward for retry.
+            var collected = new DropCollectionSnapshot(item.Kind, item.Amount, item.transform.position);
+            var collectionRun = runVersion;
             var accepted = true;
             try
             {
                 accepted = receiver.TryReceivePotion(item.Amount);
-                return accepted;
             }
             finally
             {
@@ -151,6 +164,21 @@ namespace SoulShift.Skills
                     if (!item.IsInitialized) ReturnItem(item);
                 }
             }
+            if (accepted) NotifyCollected(collected, collectionRun);
+            return accepted;
+        }
+
+        private void NotifyCollected(DropCollectionSnapshot collected, ulong collectionRun)
+        {
+            var listeners = Collected;
+            if (listeners == null) return;
+            foreach (Action<DropCollectionSnapshot> listener in listeners.GetInvocationList())
+            {
+                // A payout, pool callback or earlier listener may have started a new run.
+                if (this == null || collectionRun != runVersion) break;
+                try { listener(collected); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+            }
         }
 
         // D calls explicitly for a new run, including while this component is disabled.
@@ -158,6 +186,7 @@ namespace SoulShift.Skills
         {
             if (resetting) return;
             resetting = true;
+            unchecked { runVersion++; }
             try
             {
                 // Detach the list before OnDisable callbacks. Claimed items stay reserved
