@@ -21,6 +21,21 @@ namespace SoulShift.Enemies.Tests
         private const string DataRoot = "Assets/_Project/Data/Enemies/";
         private const string AnimRoot = "Assets/_Project/Animations/Enemies/";
 
+        [Test]
+        public void MagePrefab_RangedAdapter_UsesProjectilePrefabWithTemporaryValues()
+        {
+            var adapter = LoadPrefab(3).GetComponent("EnemyRangedAttackAdapter");
+            Assert.That(adapter, Is.Not.Null);
+
+            var data = new SerializedObject(adapter);
+            var projectile = data.FindProperty("projectilePrefab").objectReferenceValue as EnemyProjectile2D;
+            Assert.That(projectile, Is.Not.Null);
+            Assert.That(projectile.gameObject, Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/EnemyProjectile.prefab")));
+            Assert.That(data.FindProperty("projectileSpeed").floatValue, Is.EqualTo(8f));
+            Assert.That(data.FindProperty("projectileLifetime").floatValue, Is.EqualTo(2f));
+        }
+
         private static GameObject LoadPrefab(int i) => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabRoot + Prefabs[i] + ".prefab");
 
         private static AnimatorController LoadController(int i) =>
@@ -50,7 +65,11 @@ namespace SoulShift.Enemies.Tests
             Assert.That(prefab.GetComponent<EnemyBrain2D>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<EnemyCorpse>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<EnemyLifecycle2D>(), Is.Not.Null);
-            Assert.That(prefab.GetComponent("EnemyMeleeDamageAdapter"), Is.Not.Null);
+            // 마법사(3)만 원거리 어댑터를 쓰고, 한 공격에 이중 피해가 나지 않도록 둘 중 하나만 있어야 한다.
+            var melee = prefab.GetComponent("EnemyMeleeDamageAdapter");
+            var ranged = prefab.GetComponent("EnemyRangedAttackAdapter");
+            Assert.That(melee != null, Is.EqualTo(i != 3), "근접 어댑터는 마법사에만 없어야 한다.");
+            Assert.That(ranged != null, Is.EqualTo(i == 3), "원거리 어댑터는 마법사에만 있어야 한다.");
             Assert.That(prefab.GetComponent("EnemyPossessableCorpseAdapter"), Is.Not.Null);
             Assert.That(prefab.GetComponent<SpriteRenderer>(), Is.Null, "외형은 Visual 자식에만 둔다.");
 
