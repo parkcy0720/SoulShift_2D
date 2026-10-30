@@ -421,3 +421,11 @@
 - 적 4종 스폰(#84 병합 후): `SpawnSettings.asset`의 0·300·600초 구간 모두에 `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage`를 추가했다. 가중치는 기사 포함 4종 모두 1(균등)인 **임시값(TBD-09)** 이며 Inspector에서 바꾼다. 마법사 적은 투사체 없이 사거리 5 안 즉시 피해인 B의 임시 처리(#84)라 Play 체감이 다를 수 있다.
 - 4종 스폰 검증 `PASS`(Console 오류 0): 구간마다 4종 항목·가중치 1, `PickEnemy`가 4종을 모두 고름, Main Scene Play에서 생성 간격 0.1초로 낮춘 런타임 복사본으로 60마리 생성(기사 15·골렘 7·암살자 20·마법사 18), 4종 모두 체력 배율 2 적용·`EnemyAnimator2D` 있음, GAME_OVER → RESTART 후 적 정리. 최신 develop(#85 포함) 기준 전체 EditMode **172/172 PASS**.
 - 아직 배치하지 않음: C `PlayerSkillSelectionBinding`(선택·교체 UI와 `PauseReason.Selection`이 아직 없고, 실제 육체 후보 카탈로그가 합의 전이라 샘플 `test_knight`만 있음), `DropSystem`(B 사망 위치 전달·`DropSettings` 수치 미정), HUD 코인·슬롯·붕괴 표시(HUD 기능 작업). `RunInventoryReset`는 선택 바인딩을 선택 참조로 받아, 배치하면 바로 세션까지 초기화한다.
+
+### 메인 Scene 플레이 보완 (2026-10-29, #92)
+
+- 재시작 카메라: `CameraFollow2D`에 선택 참조 `gameFlow`를 추가했다. `RunResetRequested`(START·GAME_OVER → PLAY)를 받으면 다음 `LateUpdate`에서 보간 없이 대상 위치(맵 경계 제한 적용)로 옮긴다. 플레이어 위치 초기화(A `PlayerRunReset`)와 구독 순서에 상관없게 한 프레임 늦춘다. PAUSE → PLAY는 새 런이 아니라 그대로 보간한다. 비워 두면 예전처럼 동작한다.
+- ESC: SHOP에서 ESC를 누르면 START로 돌아간다(01 §13 "이전 화면", FR-U04와 같은 전이). START·GAME_OVER·CLEAR에서는 아무 일도 하지 않는다.
+- 투사체 표시: `MainSceneBuilder`가 B `PlayerProjectileLauncher.projectileSprite`에 `Art/UI/UI_White.png`(PlayerCombatTest와 같은 **임시 sprite**, 발사기 색으로 칠함)를 연결한다. 최종 투사체 아트는 미정이다.
+- Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 16개 `PASS`(Console 오류 0): 실제 ESC 키 입력으로 SHOP → START, START·GAME_OVER 유지, 투사체에 sprite 표시, 플레이어를 멀리 옮겨 카메라가 따라간 뒤 GAME_OVER → RESTART 다음 프레임에 카메라가 시작 위치로 즉시 이동, PAUSE → RESUME은 런 초기화·즉시 이동 없음. CLEAR의 ESC는 코드 경로만 확인했다. 전체 EditMode **172/172 PASS**.
+- 참고: batch mode에서 키 입력을 넣으려면 `editorInputBehaviorInPlayMode=AllDeviceInputAlwaysGoesToGameView`와 함께 `backgroundBehavior=IgnoreFocus`도 필요하다(포커스가 없으면 키보드가 꺼짐). 둘 다 저장하지 않았다.

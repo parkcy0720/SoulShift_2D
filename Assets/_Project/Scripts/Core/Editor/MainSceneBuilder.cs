@@ -24,6 +24,8 @@ namespace SoulShift.Core.EditorTools
         private const string MapPrefabPath = "Assets/_Project/Prefabs/Map/ForestMap.prefab";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
         private const string SpawnSettingsPath = "Assets/_Project/ScriptableObjects/Spawn/SpawnSettings.asset";
+        // 투사체 최종 아트가 없어 PlayerCombatTest와 같은 흰 사각형을 발사기 색으로 칠해 쓴다(임시).
+        private const string ProjectileSpritePath = "Assets/_Project/Art/UI/UI_White.png";
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
@@ -82,6 +84,7 @@ namespace SoulShift.Core.EditorTools
             // 마법사 육체의 투사체 공격은 발사기가 같은 오브젝트에 있어야 한다(PlayerCombatTest와 같은 배치).
             var launcher = player.AddComponent<SoulShift.Integration.PlayerProjectileLauncher>();
             SetSerialized(launcher, "mapBounds", bounds);
+            SetSerialized(launcher, "projectileSprite", LoadRequired<Sprite>(ProjectileSpritePath));
             SetSerialized(attack, "projectileLauncher", launcher);
             player.AddComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
             // 스킬 상실이 자동 추가한 인벤토리와 같은 오브젝트에 코인 지갑을 두고, 새 런 초기화를 D가 연결한다.
@@ -91,7 +94,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(runReset, "inventory", player.GetComponent<SoulShift.Skills.SkillInventory>());
             SetSerialized(runReset, "wallet", wallet);
 
-            var camera = CreateCamera(bounds, player.transform, start);
+            var camera = CreateCamera(flow, bounds, player.transform, start);
 
             var enemies = new GameObject("Enemies");
             var director = new GameObject("SpawnDirector").AddComponent<SpawnDirector>();
@@ -140,9 +143,10 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
             RequireSceneReferences(scene, attack, "player", "projectileLauncher");
             RequireSceneReferences(scene, launcher, "mapBounds");
+            RequireReferences(launcher, "projectileSprite");
             var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
             RequireSceneReferences(scene, runReset, "gameFlow", "inventory", "wallet");
-            RequireSceneReferences(scene, follow, "target", "bounds");
+            RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
             RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock");
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
@@ -155,7 +159,7 @@ namespace SoulShift.Core.EditorTools
             Debug.Log("[MainScene] 정적 연결 검사 통과");
         }
 
-        private static Camera CreateCamera(MapBounds bounds, Transform target, Vector2 start)
+        private static Camera CreateCamera(GameFlow flow, MapBounds bounds, Transform target, Vector2 start)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             go.transform.position = new Vector3(start.x, start.y, -10f);
@@ -174,6 +178,7 @@ namespace SoulShift.Core.EditorTools
             var follow = go.AddComponent<CameraFollow2D>();
             SetSerialized(follow, "target", target);
             SetSerialized(follow, "bounds", bounds);
+            SetSerialized(follow, "gameFlow", flow);
             return camera;
         }
 

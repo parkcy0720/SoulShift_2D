@@ -65,6 +65,13 @@ namespace SoulShift.Core
                 return;
             }
 
+            // ESC는 "일시정지 또는 이전 화면"이다(01 §13). SHOP의 이전 화면은 START다(FR-U04와 같은 전이).
+            if (State == GameState.Shop)
+            {
+                BackToStart();
+                return;
+            }
+
             // ESC는 Pause 메뉴 사유만 켜고 끈다. 선택 화면 사유는 선택 화면이 직접 푼다.
             if (State == GameState.Play)
             {
