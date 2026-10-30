@@ -98,11 +98,11 @@
 | 높음 | 암살자 찌르기 사거리·각도 (제안: 사거리 1유닛, 각도 30° Inspector 임시값, 팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 암살자 "좁은 각도"의 기준 방향 (현재 대상 방향 기준이라 각도가 판정에 쓰이지 않음, 제안·팀 합의 대기) | 암살자 밸런스 확인 전 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
-| 높음 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. 구현 대기: B `EnemyBrain2D` 추적 시작 API → D `SpawnDirector` 생성 직후 호출 | B API 추가 후 / 적 생성 연결 전 |
-| 중간 | 붕괴 단계별 시야 반경과 암전 강도 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율 (TBD-09, 배율 값은 미정이며 API만 제공 — #59) | 첫 플레이 빌드 후 |
+| 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
+| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). `CollapseVisionMask` Inspector **임시값**(반경 유닛/암전): 100~51 9/0.55, 50~31 7/0.7, 30~11 5/0.85, 10~1 3.5/0.95, 0 2.5/1, 가장자리 폭 1.5, 전환 0.5초 — #99. 영혼 상태 시야도 미정이라 기본 암전 없음으로 분리 | 시야 테스트 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 4종은 모든 구간 가중치 1(균등)인 **임시값** — #84·#66) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
-| 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 구현 완료, SpawnDirector 연결 확인만 남음 |
+| 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
 | 중간 | 보스 패턴과 중간 보스 보상의 영혼 상태 처리·회복 상한 | 보스 프로토타입 후 |
 | 낮음 | 상점 상품·가격·영구 재화 | MVP 이후 |
 | 낮음 | 최종 BGM·효과음·연출 강도 | 기능 완성 후 |
@@ -181,6 +181,23 @@
 - 사망 시 `EnemyLifecycle2D`의 회색 색칠은 `EnemyAnimator2D`가 있는 프리팹에서는 하지 않는다. 시체 빙의 가능 시간·소비·만료는 기존 `EnemyCorpse` 그대로다.
 - 재생성: `Tools > SoulShift > Enemies > Build Enemy Animations`, 이어서 `Build Enemy Prefabs` (여러 번 실행해도 결과 동일).
 
+### 보스 3종 BossDirector 임시값 (2026-10-28, #86)
+
+- 기준은 `Soul_Shift_요구사항_명세서.md` v1.1(DEC-01)이다. 01·02·03 문서의 "등장 후 5분 내 처치, 실패 시 게임 오버" 규칙은 폐기된 규칙이라 구현하지 않았고 `BossDefinition`에 제한 시간 필드를 두지 않았다. 위 문서들의 옛 규칙 정리는 별도 docs PR로 후속한다.
+- **모든 수치는 임시값(TBD)이며 팀 합의 대기다.** HP는 기획서 값에 육체와 같은 ×10 환산(TBD-13)을 쓰고 공격력은 그대로 쓴다.
+
+| 보스 | 등장 | HP(기획→에셋) | 공격력 | 이속 | 공격 범위 | 공격 주기 | 보상 | 크기 |
+|---|---|---|---|---|---|---|---|---|
+| `Boss_Mid1` | 5분 | 30→300 | 15 | 1.5 | 1.5 | 1.5초 | 코인 50·HP 30 | 2배 |
+| `Boss_Mid2` | 10분 | 50→500 | 30 | 1.8 | 2.0 | 1.2초 | 코인 100·HP 50 | 2배 |
+| `Boss_Final` | 15분 | 100→1000 | 50 | 2.0 | 2.5 | 1.0초 | 클리어 | 3배 |
+
+- 이동·공격 수치, 크기 배율, 틴트 색(연붉은/연파랑/보라), `AlwaysChase` 켬, 탐지 범위 10(미사용), 생성 거리 10·여유 반경 1.5·위치 시도 16회는 기획서에 없는 임시값이다. 보상 지급은 구현하지 않았고 `BossDirector.BossDefeated(index, coin, hp)` 이벤트만 발행한다(인스턴스당 1회). 지급은 구독하는 팀원이 처리한다.
+- 구조: `BossDefinition`(ScriptableObject, `EnemyDefinition` 참조·등장 인덱스·IsFinal·보상·프리팹·크기 배율)과 `EnemyDefinition`을 수정하지 않는 별도 에셋 3세트, `Enemy_Warrior` Prefab Variant 3종(루트 2/2/3배, `Visual` 틴트). 보스는 `EnemyDefinition.LeavesPossessableCorpse=false`로만 시체·빙의를 막고 프리팹의 `EnemyCorpse`는 남겼다. 에셋·프리팹은 `Tools > SoulShift > Bosses`로 재생성한다.
+- `RunClock.BossTimeReached(i)`와 `BossDefinition.SpawnIndex`를 1:1로 매핑해 인덱스별 1회 생성하고, 이전 보스가 살아 있어도 정시에 생성한다(FR-B05). 최종 보스 사망 시 중간 보스가 남아 있어도 `GameFlow.Clear()`를 호출한다(TC-18, 같은 런 중복 방어). 재시작(`RunResetRequested`)에서 보스·구독·기록을 정리한다.
+- 생성 위치는 `SpawnDirector.TryFindSpawnPosition`이 public이지만 카메라가 확정되기 전에 호출하면 오류가 나서 재사용하지 않고, `BossDirector`가 플레이어 기준 거리·맵 범위 클램프·겹침 검사로 정한다. `Core/`·`SpawnSettings`·`SpawnDirector`·`EnemyDefinition`은 수정하지 않았다.
+- **확인하지 못한 것:** 메인 Scene에 `BossDirector`를 배치·연결한 실제 플레이(배치는 이 작업 범위 밖), 보스 프리팹의 시각·충돌체 체감, 실전 접촉 피해(`EnemyMeleeDamageAdapter` 연결 확인), 최종 보스 패턴 3개·등장 배너·HP 바·효과음·BGM·보상 지급(후속), 보스 사망 시 일반 적 동시 처리 같은 같은 프레임 경합 사례.
+
 ### 육체별 스킬 후보 데이터 (2026-10-26)
 
 - C의 `BodySkillCandidateCatalog.GetCandidates(bodyId, out candidates)`로 A의 `BodyDefinition.Id`에 대응하는 원본 후보를 조회한다. A의 데이터·어셈블리를 수정하지 않고 안정적인 ID로 연결한다.
@@ -227,6 +244,7 @@
 | 2026-10-27 | #58 / develop | TC-02 WASD 8방향 이동·방향 애니메이션 | `PASS` | 박채연이 `PlayerTest`에서 키보드로 직접 확인(자연스러움). |
 | 2026-10-27 | #71 / feat/71-possession-effect (d042f7e) | 빙의 연출(8방향 일어서기 + 이펙트)과 연출 중 무적 | `PASS` | Play 모드 확인: 빙의 직후 연출·무적·피해 없음, 종료 후 기본 애니메이션 복귀·피해 적용, 육체→육체 직접 전환에서 재생, 일시정지 중 연출·무적 정지, 연출 중 이탈 시 끊김·무적 미잔존, 콘솔 오류 0. 화면 자연스러움은 박채연이 직접 확인. 기사만 연출(나머지 육체는 아트 대기). |
 | 2026-10-28 | #84 / feat/84-enemy-prefabs-animation | 적 4종 프리팹·Death/Corpse clip·적 전용 controller·`EnemyAnimator2D` | `PASS` (EditMode·PlayMode 자동 검사) | `develop` 기준선 EditMode 138개 통과 → 신규 34개 포함 172개 통과, 실패 0, 종료 코드 0. PlayMode 16개(기존 3 + 신규 13) 통과, 실패 0. 신규 검사: 4종 구성 요소·Variant·정의·Body id 연결, id 중복 없음, controller 상태 32개×4, Death 6프레임(10FPS, 반복 없음)·Corpse 1프레임·스프라이트 누락 없음, 방향 매핑, 추적 중 Walk·사거리 안 Idle, 사망→Death→Corpse 전환, 시체 빙의 가능·소비, 일시정지(timeScale 0) 중 사망 애니메이션 정지. 생성 메뉴 2회 실행 시 clip·controller·프리팹·정의 파일 해시 동일. `NOT_RUN`: 눈으로 보는 Play 확인(외형·크기·충돌체 체감), `SpawnDirector` 실제 스폰 경로(`SpawnSettings` 미수정), 실제 `PlayerStateController`로의 시체 빙의 E 입력 흐름, 마법사 투사체(범위 아님). |
+| 2026-10-28 | #86 / feat/86-boss-director (#85 브랜치 `bc63f96` merge 위) | 보스 3종 생성·사망·클리어 연결과 보스 프리팹 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 182개(기준선 develop 138 + #85·신규 포함)와 PlayMode 25개 통과, 실패·스킵 0. 신규 PlayMode 9개: 5·10·15분 각 1회 생성, 이전 보스 생존 중 다음 보스 생성, 일반 적 생성 지속, Pause 중 정지·재개, 재시작 후 잔존 보스 0과 이벤트 중복 없음, 빙의 불가·시체 없음, 보상 이벤트 1회, 최종 보스 처치 시 CLEAR(중간 보스 생존), Clear 중복 방어. 일부러 버그를 넣어 테스트 7개가 실패함을 확인했다. 메인 Scene 배치 플레이·체감 확인은 `NOT_RUN`. 수치는 모두 임시값(TBD). |
 
 ### PR #12 EditMode 검증 요약 (2026-10-10)
 
@@ -406,3 +424,31 @@
 - 검사 범위: 자석 범위·속도·Z 보존·획득 1회, 영혼을 나타내는 허용 gate 전환/접근, timeScale=0, 잘못된 시간·미설정/잘못된 값·참조, 물약 보존, 오버플로 보존/재시도, 두 Collector 재진입, 알림 예외, 지급 중 gate 변경/드롭 초기화/새 드롭 생성, 비활성 중 명시적 초기화.
 - 위 자동 검사는 테스트용 `DropCollectionSource`를 사용한다. 실제 A/D 연결의 정적 컴파일과 구분하며, 실제 육체/영혼·GameFlow·선택 UI·재시작 배선 PlayMode, 장기 잔존/성능, 빌드는 `NOT_RUN`이다. TC-12/13 전체 완료로 표시하지 않는다.
 - Unity CLI beta.14 최신 확인 완료. 개인 `.gitignore` 보존, 공용 Scene/Prefab·A/B/D 코드 변경 없음. Commit·Push·PR 없음. Inspector 설정과 직접 실행 절차는 Skills 및 SkillsIntegration README를 따른다.
+
+### 최신 develop 반영: 메인 Scene 임시 처리 갱신 (2026-10-28, #66)
+
+- 병합된 #59·#61(난이도 API), #67·#68(항상 추적), #64·#69(스킬 선택 세션), #70(코인 지갑) 기준으로 메인 Scene의 임시 처리를 다시 확인했다. 이번 갱신 시점 develop 이후 새 병합은 없다.
+- 난이도 배율: `SpawnSettings.Phase`에 `healthMultiplier`·`damageMultiplier`(기본 1, 값은 TBD-09)를 추가하고 `SpawnDirector`가 `Instantiate` 직후 B `EnemyLifecycle2D.ApplyDifficulty`를 호출한다. 실패하면 경고한다. 기존 `SpawnSettings.asset`은 다시 저장하지 않아도 배율 1로 읽힌다.
+- 추적: `SpawnDirector`의 탐지 범위 경고는 `AlwaysChase`가 꺼진 적만 대상으로 한다. `Enemy_Warrior`는 켜져 있어 경고가 나오지 않는다.
+- 새 런 초기화: D `Core/RunInventoryReset`가 `RunResetRequested`에서 스킬 선택 세션(연결된 경우 `TryResetForNewRun`) 또는 `SkillInventory.ResetInventory()`와 `CoinWallet.ResetForNewRun()`을 호출한다. Awake~OnDestroy 동안 구독한다. 메인 Scene Player 인스턴스에 `CoinWallet`·`RunInventoryReset`를 추가했다(Player.prefab 원본은 그대로).
+- Unity 6000.0.82f1 batch mode 재생성·정적 검사 `PASS`. Play 검증 10개 `PASS`(Console 오류 0): 기존 설정 배율 1, START 후 적 생성, 체력 배율 2 적용·`EnemyDefinition` 원본 불변, 스킬 1개·코인 7 → GAME_OVER → RESTART 후 슬롯 0·코인 0·적 정리. 전체 EditMode **138/138 PASS**.
+- 적 4종 스폰(#84 병합 후): `SpawnSettings.asset`의 0·300·600초 구간 모두에 `Enemy_Golem`·`Enemy_Assassin`·`Enemy_Mage`를 추가했다. 가중치는 기사 포함 4종 모두 1(균등)인 **임시값(TBD-09)** 이며 Inspector에서 바꾼다. 마법사 적은 투사체 없이 사거리 5 안 즉시 피해인 B의 임시 처리(#84)라 Play 체감이 다를 수 있다.
+- 4종 스폰 검증 `PASS`(Console 오류 0): 구간마다 4종 항목·가중치 1, `PickEnemy`가 4종을 모두 고름, Main Scene Play에서 생성 간격 0.1초로 낮춘 런타임 복사본으로 60마리 생성(기사 15·골렘 7·암살자 20·마법사 18), 4종 모두 체력 배율 2 적용·`EnemyAnimator2D` 있음, GAME_OVER → RESTART 후 적 정리. 최신 develop(#85 포함) 기준 전체 EditMode **172/172 PASS**.
+- 아직 배치하지 않음: C `PlayerSkillSelectionBinding`(선택·교체 UI와 `PauseReason.Selection`이 아직 없고, 실제 육체 후보 카탈로그가 합의 전이라 샘플 `test_knight`만 있음), `DropSystem`(B 사망 위치 전달·`DropSettings` 수치 미정), HUD 코인·슬롯·붕괴 표시(HUD 기능 작업). `RunInventoryReset`는 선택 바인딩을 선택 참조로 받아, 배치하면 바로 세션까지 초기화한다.
+
+### 메인 Scene 플레이 보완 (2026-10-29, #92)
+
+- 재시작 카메라: `CameraFollow2D`에 선택 참조 `gameFlow`를 추가했다. `RunResetRequested`(START·GAME_OVER → PLAY)를 받으면 다음 `LateUpdate`에서 보간 없이 대상 위치(맵 경계 제한 적용)로 옮긴다. 플레이어 위치 초기화(A `PlayerRunReset`)와 구독 순서에 상관없게 한 프레임 늦춘다. PAUSE → PLAY는 새 런이 아니라 그대로 보간한다. 비워 두면 예전처럼 동작한다.
+- ESC: SHOP에서 ESC를 누르면 START로 돌아간다(01 §13 "이전 화면", FR-U04와 같은 전이). START·GAME_OVER·CLEAR에서는 아무 일도 하지 않는다.
+- 투사체 표시: `MainSceneBuilder`가 B `PlayerProjectileLauncher.projectileSprite`에 `Art/UI/UI_White.png`(PlayerCombatTest와 같은 **임시 sprite**, 발사기 색으로 칠함)를 연결한다. 최종 투사체 아트는 미정이다.
+- Unity 6000.0.82f1 batch mode에서 `Main.unity` 재생성·정적 검사 `PASS`. Play 검증 16개 `PASS`(Console 오류 0): 실제 ESC 키 입력으로 SHOP → START, START·GAME_OVER 유지, 투사체에 sprite 표시, 플레이어를 멀리 옮겨 카메라가 따라간 뒤 GAME_OVER → RESTART 다음 프레임에 카메라가 시작 위치로 즉시 이동, PAUSE → RESUME은 런 초기화·즉시 이동 없음. CLEAR의 ESC는 코드 경로만 확인했다. 전체 EditMode **172/172 PASS**.
+- 참고: batch mode에서 키 입력을 넣으려면 `editorInputBehaviorInPlayMode=AllDeviceInputAlwaysGoesToGameView`와 함께 `backgroundBehavior=IgnoreFocus`도 필요하다(포커스가 없으면 키보드가 꺼짐). 둘 다 저장하지 않았다.
+
+### 붕괴 시야 마스크 (2026-10-29, #99)
+
+- `UI/CollapseVisionMask`: A `CollapseSystem.Value`로 FR-D05 단계(100~51, 50~31, 30~11, 10~1, 0)를 정하고(`StageIndex`, 02 문서 합의대로 단계 판정은 `Value`), 단계별 반경·암전으로 `transitionSeconds`(0.5초) 동안 부드럽게 바꾼다. 중심은 플레이어 월드 위치를 카메라 뷰포트로 바꾼 값이라 맵 끝에서 카메라가 멈춰도 플레이어를 따라간다(FR-D04). 붕괴 값은 읽기만 하고 다른 수치는 건드리지 않는다(FR-D06).
+- 표시: 전체 화면 UI 이미지 + 셰이더 `SoulShift/UI/VisionMask`(`Art/UI/Shaders`). 메인 Scene Canvas 첫 자식이라 HUD·화면 패널이 위에 그려진다. START·SHOP·GAME_OVER·CLEAR에서는 숨기고 PAUSE에서는 유지(전환도 멈춤). 새 런 시작 시 보간 없이 초기 시야로 맞춘다.
+- 영혼 상태: 붕괴가 없어 0단계로 보지 않고 Inspector `soulVision`(기본 암전 없음)을 쓴다. **기획 미정**.
+- 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
+- Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
+- 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.

@@ -12,6 +12,9 @@ namespace SoulShift.Core
         [SerializeField] private Transform target;
         [SerializeField] private MapBounds bounds;
 
+        [Tooltip("선택 사항. 연결하면 새 런(START·GAME_OVER → PLAY)마다 플레이어 시작 위치로 보간 없이 옮긴다. (TC-20, TC-21)")]
+        [SerializeField] private GameFlow gameFlow;
+
         [Tooltip("추적 보간 시간(초). 요구사항 초기값 0.12, 조정 범위 0.1~0.2. 0이면 즉시 따라간다.")]
         [SerializeField, Range(0f, 0.5f)] private float smoothTime = 0.12f;
 
@@ -20,13 +23,40 @@ namespace SoulShift.Core
 
         private Camera cam;
         private Vector3 velocity;
+        private bool snapPending;
+        private bool subscribed;
 
         public Transform Target => target;
 
         private void Awake()
         {
             cam = GetComponent<Camera>();
+
+            // 꺼진 동안 시작한 새 런도 놓치지 않도록 RunClock과 같이 Awake~OnDestroy 동안 구독한다.
+            if (gameFlow != null)
+            {
+                gameFlow.RunResetRequested += OnRunResetRequested;
+                subscribed = true;
+            }
         }
+
+        private void OnDestroy()
+        {
+            if (!subscribed)
+            {
+                return;
+            }
+
+            subscribed = false;
+            if (gameFlow != null)
+            {
+                gameFlow.RunResetRequested -= OnRunResetRequested;
+            }
+        }
+
+        // 플레이어 위치 초기화(A PlayerRunReset)도 같은 이벤트를 받으므로 구독 순서에 따라 아직 옛 위치일 수 있다.
+        // 그래서 여기서 바로 옮기지 않고, 모든 초기화가 끝난 뒤인 다음 LateUpdate에서 옮긴다.
+        private void OnRunResetRequested() => snapPending = true;
 
         private void Start()
         {
@@ -57,6 +87,13 @@ namespace SoulShift.Core
         // 이동은 FixedUpdate·Update에서 끝나므로 LateUpdate에서 따라가야 떨림이 없다.
         private void LateUpdate()
         {
+            if (snapPending)
+            {
+                snapPending = false;
+                SnapToTarget();
+                return;
+            }
+
             // 일시정지(timeScale 0) 중에는 deltaTime이 0이라 카메라도 멈춘다.
             if (target == null || Time.deltaTime <= 0f) return;
 
