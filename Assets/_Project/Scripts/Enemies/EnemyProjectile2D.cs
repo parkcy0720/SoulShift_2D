@@ -21,6 +21,8 @@ namespace SoulShift.Enemies
         private float hitRadius;
         private Func<Collider2D, bool> tryHit;
         private Transform owner;
+        private bool hasBounds;
+        private Rect bounds;
 
         public static int LiveCount => Live.Count;
         public Vector2 Direction => direction;
@@ -43,6 +45,13 @@ namespace SoulShift.Enemies
             tryHit = hitHandler;
             owner = launcher;
             return true;
+        }
+
+        /// <summary>이동 가능 범위(월드). 경계에 닿으면 투사체를 제거하고 경계 너머 대상은 맞히지 않는다. 설정하지 않으면 수명으로만 제거한다.</summary>
+        public void SetBounds(Rect area)
+        {
+            hasBounds = true;
+            bounds = area;
         }
 
         /// <summary>살아 있는 적 투사체를 모두 없앤다. 새 런 시작 때 호출한다.</summary>
@@ -87,9 +96,11 @@ namespace SoulShift.Enemies
                 return;
             }
 
-            // 수명이 끝나는 지점 너머는 검사하지 않는다.
-            float travel = Mathf.Min(speed * deltaTime, remainingLifetime * speed);
+            // 수명이 끝나거나 경계에 닿는 지점 너머는 검사하지 않는다.
             var from = (Vector2)transform.position;
+            float frameTravel = speed * deltaTime;
+            float boundaryTravel = DistanceToBoundary(from);
+            float travel = Mathf.Min(frameTravel, Mathf.Min(remainingLifetime * speed, boundaryTravel));
             if (travel > 0f && TryHitAlong(from, travel))
             {
                 Destroy(gameObject);
@@ -97,13 +108,40 @@ namespace SoulShift.Enemies
             }
 
             remainingLifetime -= deltaTime;
-            if (remainingLifetime <= 0f)
+            if (remainingLifetime <= 0f || boundaryTravel <= frameTravel)
             {
                 Destroy(gameObject);
                 return;
             }
 
             transform.position = from + direction * travel;
+        }
+
+        /// <summary>진행 방향으로 경계까지 남은 거리. 경계 정보가 없으면 제한이 없고, 이미 밖이면 0이다.</summary>
+        private float DistanceToBoundary(Vector2 from)
+        {
+            if (!hasBounds)
+            {
+                return float.MaxValue;
+            }
+
+            if (from.x < bounds.xMin || from.x > bounds.xMax || from.y < bounds.yMin || from.y > bounds.yMax)
+            {
+                return 0f;
+            }
+
+            return Mathf.Min(AxisDistance(from.x, direction.x, bounds.xMin, bounds.xMax),
+                AxisDistance(from.y, direction.y, bounds.yMin, bounds.yMax));
+        }
+
+        private static float AxisDistance(float position, float axisDirection, float min, float max)
+        {
+            if (axisDirection > 0f)
+            {
+                return (max - position) / axisDirection;
+            }
+
+            return axisDirection < 0f ? (min - position) / axisDirection : float.MaxValue;
         }
 
         private bool TryHitAlong(Vector2 from, float distance)

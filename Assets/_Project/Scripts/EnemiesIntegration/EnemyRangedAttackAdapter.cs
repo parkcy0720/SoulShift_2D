@@ -24,6 +24,8 @@ namespace SoulShift.Integration
 
         private EnemyBrain2D brain;
         private EnemyLifecycle2D lifecycle;
+        private MapBounds mapBounds;
+        private bool mapBoundsSearched;
 
         private void Awake()
         {
@@ -55,11 +57,29 @@ namespace SoulShift.Integration
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            ResolveMapBounds();
+            if (mapBounds != null)
+            {
+                projectile.SetBounds(mapBounds.PlayableArea);
+            }
+
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
                     collider => TryDamagePlayer(collider, damage), transform))
             {
                 Destroy(projectile.gameObject);
             }
+        }
+
+        /// <summary>Scene의 MapBounds를 한 번 찾는다(PlayerProjectileLauncher와 같은 방식). 없으면 경계 검사 없이 수명으로만 제거한다.</summary>
+        private void ResolveMapBounds()
+        {
+            if (mapBounds != null || mapBoundsSearched)
+            {
+                return;
+            }
+
+            mapBoundsSearched = true;
+            mapBounds = FindFirstObjectByType<MapBounds>();
         }
 
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>

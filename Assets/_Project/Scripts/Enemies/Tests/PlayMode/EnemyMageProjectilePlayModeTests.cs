@@ -21,6 +21,8 @@ namespace SoulShift.Enemies.Tests
 
         private GameObject player;
         private GameObject gameFlowObject;
+        private GameObject mapBoundsObject;
+        private GameObject obstacle;
 
         [SetUp]
         public void SetUp() => Time.timeScale = 1f;
@@ -37,6 +39,8 @@ namespace SoulShift.Enemies.Tests
             EnemyProjectile2D.DestroyAll();
             if (player != null) Object.Destroy(player);
             if (gameFlowObject != null) Object.Destroy(gameFlowObject);
+            if (mapBoundsObject != null) Object.Destroy(mapBoundsObject);
+            if (obstacle != null) Object.Destroy(obstacle);
         }
 
         private static EnemyLifecycle2D SpawnEnemy(string prefabName, Vector2 position, Transform target)
@@ -219,6 +223,89 @@ namespace SoulShift.Enemies.Tests
 
             Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(0));
             Assert.That(Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None), Is.Empty);
+        }
+
+        /// <summary>플레이 가능 범위를 [-5,5]x[-5,5]로 둔 MapBounds를 만든다. Core 타입은 직접 참조할 수 없어 리플렉션을 쓴다.</summary>
+        private void CreateMapBounds()
+        {
+            var boundsType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("SoulShift.Core.MapBounds")).First(t => t != null);
+            mapBoundsObject = new GameObject("MapBounds");
+            var bounds = mapBoundsObject.AddComponent(boundsType);
+            var area = new Rect(-5f, -5f, 10f, 10f);
+            boundsType.GetMethod("Configure").Invoke(bounds, new object[] { area, area });
+        }
+
+        private IEnumerator WaitForFirstProjectile()
+        {
+            float deadline = Time.time + 1f;
+            while (EnemyProjectile2D.LiveCount == 0 && Time.time < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator MapBounds_RemovesProjectileAtBoundary_BeforeLifetime()
+        {
+            CreateMapBounds();
+            var mage = SpawnEnemy("Enemy_Mage", Vector2.zero, CreateDummyTarget(new Vector2(4f, 0f)));
+            yield return WaitForFirstProjectile();
+            mage.ApplyDamage(10000f); // 더 쏘지 않게 한다.
+
+            // 경계(x=5)까지 5유닛 / 속도 8 = 약 0.63초. 수명(2초)보다 훨씬 먼저 사라져야 한다.
+            yield return new WaitForSeconds(0.9f);
+
+            Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator MapBounds_PlayerBeyondBoundary_TakesNoDamage()
+        {
+            CreateMapBounds();
+            CreatePlayer(new Vector2(7f, 0f));
+            float maxHp = PlayerHp();
+            var mage = SpawnEnemy("Enemy_Mage", Vector2.zero, player.transform);
+            yield return WaitForFirstProjectile();
+            mage.ApplyDamage(10000f);
+
+            yield return new WaitForSeconds(1.2f);
+
+            Assert.That(PlayerHp(), Is.EqualTo(maxHp), "경계 너머 플레이어는 맞지 않는다");
+            Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator MapBounds_PlayerInsideBoundary_StillTakesDamage()
+        {
+            CreateMapBounds();
+            CreatePlayer(new Vector2(3f, 0f));
+            float maxHp = PlayerHp();
+            SpawnEnemy("Enemy_Mage", Vector2.zero, player.transform);
+
+            yield return new WaitForSeconds(0.65f);
+
+            Assert.That(PlayerHp(), Is.EqualTo(maxHp - DamageOf("Enemy_Mage")));
+            Assert.That(EnemyProjectile2D.LiveCount, Is.EqualTo(0));
+        }
+
+        [UnityTest]
+        public IEnumerator MapBounds_ObstacleIsPassedThrough()
+        {
+            CreateMapBounds();
+            obstacle = new GameObject("Obstacle") { transform = { position = new Vector3(2f, 0f, 0f) } };
+            obstacle.AddComponent<BoxCollider2D>().size = new Vector2(1f, 4f);
+            var mage = SpawnEnemy("Enemy_Mage", Vector2.zero, CreateDummyTarget(new Vector2(4f, 0f)));
+            yield return WaitForFirstProjectile();
+            mage.ApplyDamage(10000f);
+
+            yield return new WaitForSeconds(0.4f); // 약 3.2유닛: 장애물(x=1.5~2.5)을 지났다.
+
+            var projectile = Object.FindFirstObjectByType<EnemyProjectile2D>();
+            Assert.That(projectile, Is.Not.Null, "장애물에서 사라지지 않는다");
+            Assert.That(projectile.transform.position.x, Is.GreaterThan(2.5f));
         }
 
         [UnityTest]
