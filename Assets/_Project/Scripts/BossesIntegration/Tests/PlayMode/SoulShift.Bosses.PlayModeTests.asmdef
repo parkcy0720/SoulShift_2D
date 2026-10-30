@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.Bosses.PlayModeTests",
+  "rootNamespace": "SoulShift.Bosses.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
