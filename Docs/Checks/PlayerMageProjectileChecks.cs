@@ -48,6 +48,10 @@ public static class PlayerMageProjectileChecks
             CheckRunResetClearsProjectiles(body);
             CheckPoolDoesNotGrow(body, enemyDefinition);
             CheckBlockedStates(body, enemyDefinition);
+            CheckDirectionRows();
+            CheckProjectileHitEvent(body, enemyDefinition);
+            CheckProjectileEndEvents(body);
+            CheckDirectionalSprites(body);
             return $"Player mage projectile: {passed} checks PASS";
         }
         finally
@@ -479,6 +483,189 @@ public static class PlayerMageProjectileChecks
             StepFor(launcher, 0.5f);
             Check(corpse.Health.CurrentHealth == 0f && !corpse.Health.IsAlive,
                 "Projectile damaged a corpse.");
+            Pass();
+        }
+        finally
+        {
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private const string SheetPath =
+        "Assets/_Project/Art/Characters/Generated/BasicAttack_v1/mage_projectile_8dir.png";
+
+    private static Vector2 FromAngle(float degrees)
+    {
+        float radians = degrees * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+    }
+
+    private static void CheckDirectionRows()
+    {
+        // 행 순서 S,SW,W,NW,N,NE,E,SE 의 중심각(도).
+        float[] centers = { -90f, -135f, 180f, 135f, 90f, 45f, 0f, -45f };
+        for (int row = 0; row < centers.Length; row++)
+        {
+            Check(PlayerProjectileLauncher.DirectionRow(FromAngle(centers[row])) == row,
+                $"Center angle {centers[row]} did not select row {row}.");
+            Check(PlayerProjectileLauncher.DirectionRow(FromAngle(centers[row] + 22f)) == row
+                  && PlayerProjectileLauncher.DirectionRow(FromAngle(centers[row] - 22f)) == row,
+                $"Angles within 22 degrees of {centers[row]} left row {row}.");
+        }
+
+        // 경계 바로 안쪽/바깥쪽: E(0도)와 NE(45도) 사이 22.5도, S(-90)와 SE(-45) 사이 -67.5도, 180도 부근.
+        Check(PlayerProjectileLauncher.DirectionRow(FromAngle(22.4f)) == 6
+              && PlayerProjectileLauncher.DirectionRow(FromAngle(22.6f)) == 5,
+            "E/NE boundary at 22.5 degrees is wrong.");
+        Check(PlayerProjectileLauncher.DirectionRow(FromAngle(-67.4f)) == 7
+              && PlayerProjectileLauncher.DirectionRow(FromAngle(-67.6f)) == 0,
+            "SE/S boundary at -67.5 degrees is wrong.");
+        Check(PlayerProjectileLauncher.DirectionRow(FromAngle(157.6f)) == 2
+              && PlayerProjectileLauncher.DirectionRow(FromAngle(157.4f)) == 3,
+            "W/NW boundary at 157.5 degrees is wrong.");
+        Check(PlayerProjectileLauncher.DirectionRow(new Vector2(-1f, 0.0001f)) == 2
+              && PlayerProjectileLauncher.DirectionRow(new Vector2(-1f, -0.0001f)) == 2,
+            "Directions on both sides of the 180 degree seam must both be W.");
+        Check(PlayerProjectileLauncher.DirectionRow(new Vector2(0f, 5f)) == 4
+              && PlayerProjectileLauncher.DirectionRow(new Vector2(0f, -5f)) == 0,
+            "Non-unit directions selected the wrong row.");
+        Pass();
+    }
+
+    private static void CheckProjectileHitEvent(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var enemy = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
+        var positions = new List<Vector2>();
+        Action<Vector2> handler = positions.Add;
+        try
+        {
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, 0.1f);
+            Check(positions.Count == 0, "Event fired before any projectile ended (no subscriber yet).");
+
+            launcher.ProjectileHit += handler;
+            StepUntil(launcher, () => launcher.ActiveCount == 0, 2f);
+            Check(positions.Count == 1, "Hit did not raise ProjectileHit exactly once.");
+            Check(enemy.Health.CurrentHealth == 93f, "Projectile did not damage the enemy.");
+            Check(Mathf.Abs(positions[0].y - Origin.y) < 0.01f
+                  && positions[0].x > Origin.x + 1.3f && positions[0].x < Origin.x + 2f,
+                $"Hit position {positions[0]} is not at the enemy.");
+            StepFor(launcher, 0.5f);
+            Check(positions.Count == 1, "ProjectileHit fired again after the projectile was released.");
+            Pass();
+
+            // ClearAll(런 초기화)로 정리될 때는 알리지 않는다.
+            Check(launcher.Launch(Origin, Vector2.up, new DamageInfo(7f)), "Launch failed.");
+            launcher.ClearAll();
+            Check(positions.Count == 1, "ClearAll raised ProjectileHit.");
+            Pass();
+        }
+        finally
+        {
+            launcher.ProjectileHit -= handler;
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckProjectileEndEvents(BodyDefinition body)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        var positions = new List<Vector2>();
+        Action<Vector2> handler = positions.Add;
+        launcher.ProjectileHit += handler;
+        try
+        {
+            // 수명 종료: 빈 공간에서 정확히 1회, 이동한 거리만큼 떨어진 위치.
+            float lifetime = GetField<float>(launcher, "maxLifetime");
+            float speed = GetField<float>(launcher, "projectileSpeed");
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, lifetime + Step);
+            Check(launcher.ActiveCount == 0 && positions.Count == 1, "Lifetime end did not raise ProjectileHit once.");
+            Check(Mathf.Abs((positions[0] - Origin).magnitude - speed * lifetime) < 0.2f
+                  && positions[0].x < Origin.x,
+                $"Lifetime-end position {positions[0]} is wrong.");
+            StepFor(launcher, 0.5f);
+            Check(positions.Count == 1, "Lifetime end raised ProjectileHit more than once.");
+            Pass();
+
+            // 맵 경계 제거도 소멸로 1회 알린다. 위치는 경계(x = Origin.x + 1) 근처.
+            positions.Clear();
+            CreateBounds(launcher, objects);
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, 0.3f);
+            Check(launcher.ActiveCount == 0 && positions.Count == 1, "Boundary removal did not raise ProjectileHit once.");
+            Check(Mathf.Abs(positions[0].x - (Origin.x + 1f)) < 0.01f, $"Boundary position {positions[0]} is wrong.");
+            Pass();
+
+            // 구독자가 없어도 오류 없이 제거된다.
+            launcher.ProjectileHit -= handler;
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f)), "Launch failed.");
+            StepFor(launcher, lifetime + Step);
+            Check(launcher.ActiveCount == 0, "Projectile without subscribers was not removed.");
+            Pass();
+        }
+        finally
+        {
+            launcher.ProjectileHit -= handler;
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckDirectionalSprites(BodyDefinition body)
+    {
+        var sheet = AssetDatabase.LoadAllAssetsAtPath(SheetPath).OfType<Sprite>()
+            .OrderBy(sprite => int.Parse(sprite.name.Substring(sprite.name.LastIndexOf('_') + 1))).ToArray();
+        Check(sheet.Length == 32, "mage_projectile_8dir.png is not sliced into 32 sprites (4 columns x 8 rows).");
+        Pass();
+
+        var fallback = sheet[0];
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        SetField(launcher, "directionalSprites", sheet);
+        SetField(launcher, "projectileSprite", fallback);
+        float frameRate = GetField<float>(launcher, "frameRate");
+        try
+        {
+            Check(launcher.Launch(Origin, Vector2.down, new DamageInfo(7f)), "Launch failed.");
+            var renderer = GetField<Transform>(launcher, "poolRoot").GetChild(0).GetComponent<SpriteRenderer>();
+            Check(renderer.sprite == sheet[0], "Downward launch did not use row S frame 0.");
+            Check(renderer.transform.localScale.x > 0f && Mathf.Approximately(renderer.transform.localScale.x, renderer.transform.localScale.y),
+                "Sheet scale is invalid.");
+
+            // 프레임은 4칸을 순환한다(0.5/frameRate초 → 같은 프레임, 1.5/frameRate초 → 다음 프레임).
+            launcher.Step(Step);
+            Check(renderer.sprite == sheet[0], "Frame changed before one frame period.");
+            launcher.Step(1.2f / frameRate);
+            Check(renderer.sprite == sheet[1], "Frame did not advance to column 1.");
+            launcher.Step(3f / frameRate);
+            Check(renderer.sprite == sheet[0] || renderer.sprite == sheet[1] || renderer.sprite == sheet[2] || renderer.sprite == sheet[3],
+                "Frame left row S while the direction was unchanged.");
+            Pass();
+
+            // 풀에서 재사용하면 새 방향·프레임 0부터 시작한다.
+            launcher.ClearAll();
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)) && launcher.CreatedCount == 1,
+                "Pool did not reuse the projectile object.");
+            Check(renderer.sprite == sheet[6 * 4], "Reused projectile did not reset to row E frame 0.");
+            launcher.ClearAll();
+            Check(launcher.Launch(Origin, FromAngle(135f), new DamageInfo(7f)) && renderer.sprite == sheet[3 * 4],
+                "Reused projectile did not switch to row NW.");
+            Pass();
+
+            // 시트를 비우면 지금처럼 projectileSprite 한 장으로 동작한다.
+            launcher.ClearAll();
+            DestroyAll(new List<GameObject>(), launcher);
+            SetField(launcher, "poolRoot", null);
+            SetField(launcher, "directionalSprites", null);
+            Check(launcher.Launch(Origin, Vector2.up, new DamageInfo(7f)), "Launch failed.");
+            var single = GetField<Transform>(launcher, "poolRoot").GetChild(0).GetComponent<SpriteRenderer>();
+            Check(single.sprite == fallback, "Single-sprite fallback did not use projectileSprite.");
+            launcher.Step(0.5f);
+            Check(single.sprite == fallback, "Single-sprite projectile changed sprite.");
             Pass();
         }
         finally

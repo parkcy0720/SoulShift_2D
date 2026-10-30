@@ -499,3 +499,14 @@
 - 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
 - Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
 - 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
+
+
+## 마법사 투사체 8방향 스프라이트와 소멸 이벤트 (2026-10-30, #106)
+
+- `PlayerProjectileLauncher`: `directionalSprites`(32칸, 행 우선: 행 0~7 = S,SW,W,NW,N,NE,E,SE × 4열)를 지정하면 이동 방향의 행을 골라 그린다(`DirectionRow`, 각 방향 ±22.5°, 경계각은 시계 방향 쪽 행). 비우거나 칸 수가 32가 아니면 기존처럼 `projectileSprite` 한 장으로 동작한다. 풀에서 꺼낼 때마다 스프라이트·프레임이 처음부터 다시 정해진다.
+- 프레임 순환: 4열을 `frameRate`(12fps)로 순환한다. 12fps는 **임시값(TBD)**.
+- `event Action<Vector2> ProjectileHit`: 적중·수명 종료·맵 경계 제거 때 소멸 위치를 투사체당 1회 발행한다. 런 초기화·비활성화의 `ClearAll`은 발행하지 않는다. 경계 소멸 발행은 조율 담당 결정(임시, A가 원하지 않으면 제거).
+- 속도·수명·사거리는 바꾸지 않았다(TBD). 아트 `mage_projectile_8dir.png`와 폴더 `.meta`는 PR #108에서 가져온 동일 파일이며 32칸으로 이미 잘려 있다.
+- 이 PR은 시트를 Scene/Prefab에 연결하지 않았다(`MainSceneBuilder`는 Core 영역). 연결은 #108 쪽에서 `directionalSprites`에 시트의 32칸(이름 숫자 순)을 넣는다.
+- 검증(Unity 6000.0.82f1 batch mode): `Docs/Checks/PlayerMageProjectileChecks.cs` 21개 → **31개 PASS**(방향 행 8방향·경계각·180° 이음매, 적중/수명/경계 이벤트 각 1회·중복 없음·ClearAll 미발행·구독자 없음, 시트 32칸, 프레임 순환, 풀 재사용 시 초기화, 단일 스프라이트 폴백). 변이 2건(방향 부호 반전, 이벤트 발행 제거)에서 해당 점검이 실패함을 확인했다. 전체 EditMode **253 통과 / 실패 0 / 건너뜀 0**, 종료 코드 0(구현 전 기준선도 253). `unity command`는 Pipeline 패키지가 없어 쓰지 못해, 임시 실행 파일(커밋 안 함)로 batch mode `-executeMethod` 실행했다.
+- 미실행: PlayMode 테스트, 실제 화면 육안 확인(방향별 모양·크기·애니메이션 속도).

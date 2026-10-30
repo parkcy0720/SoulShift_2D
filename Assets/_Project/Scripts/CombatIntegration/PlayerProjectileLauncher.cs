@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SoulShift.Combat;
 using SoulShift.Core;
@@ -30,7 +31,15 @@ namespace SoulShift.Integration
         [SerializeField] private MapBounds mapBounds;
 
         [Header("표시")]
+        [Tooltip("방향 시트를 쓰지 않을 때(비어 있거나 칸 수가 맞지 않을 때) 쓰는 한 장짜리 스프라이트")]
         [SerializeField] private Sprite projectileSprite;
+
+        [Tooltip("이동 방향별 스프라이트(행 우선: 행 0~7 = S,SW,W,NW,N,NE,E,SE, 행마다 directionFrameCount칸). 비우면 projectileSprite 한 장을 쓴다.")]
+        [SerializeField] private Sprite[] directionalSprites;
+        [SerializeField, Min(1)] private int directionFrameCount = 4;
+
+        [Tooltip("방향 시트의 프레임 순환 속도(프레임/초). 임시값(TBD)")]
+        [SerializeField, Min(0.01f)] private float frameRate = 12f;
         [SerializeField] private Color projectileColor = new Color(0.55f, 0.8f, 1f, 1f);
         [SerializeField, Min(0.01f)] private float visualSize = 0.25f;
         [SerializeField] private int sortingOrder = 50;
@@ -44,7 +53,38 @@ namespace SoulShift.Integration
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
 
+        /// <summary>
+        /// 투사체가 사라진 위치를 알린다. 적중, 수명 종료, 맵 경계 제거 세 경우 모두 투사체당 1회 발행한다.
+        /// 런 초기화·비활성화로 정리될 때는 발행하지 않는다. 구독자가 없어도 안전하다.
+        /// </summary>
+        public event Action<Vector2> ProjectileHit;
+
+        public const int DirectionRowCount = 8;
+
+        private float sheetScale;
+
         public int ActiveCount => active.Count;
+
+        /// <summary>
+        /// 이동 방향에 맞는 시트 행(0~7 = S,SW,W,NW,N,NE,E,SE)을 고른다.
+        /// 각 방향은 중심각 ±22.5도를 맡고, 경계각은 시계 방향(S→SW→W) 쪽 행에 속한다.
+        /// </summary>
+        public static int DirectionRow(Vector2 direction)
+        {
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            int row = Mathf.FloorToInt((-90f - angle) / 45f + 0.5f + 1e-4f) % DirectionRowCount;
+            return row < 0 ? row + DirectionRowCount : row;
+        }
+
+        private bool UsesDirectionalSheet =>
+            directionalSprites != null && directionFrameCount > 0
+            && directionalSprites.Length == DirectionRowCount * directionFrameCount;
+
+        private Sprite SheetSprite(int row, int frame)
+        {
+            var sprite = directionalSprites[row * directionFrameCount + frame % directionFrameCount];
+            return sprite != null ? sprite : projectileSprite;
+        }
 
         /// <summary>지금까지 만든 투사체 오브젝트 수. 풀이 재사용되면 오래 플레이해도 늘지 않는다.</summary>
         public int CreatedCount { get; private set; }
@@ -108,6 +148,8 @@ namespace SoulShift.Integration
             projectile.Damage = damage;
             projectile.RemainingLifetime = maxLifetime;
             projectile.Transform.position = origin;
+            projectile.Age = 0f;
+            ApplySprite(projectile);
             projectile.Transform.gameObject.SetActive(true);
             active.Add(projectile);
             return true;
@@ -143,10 +185,10 @@ namespace SoulShift.Integration
                 float boundaryTravel = DistanceToBoundary(from, projectile.Direction);
                 float travel = Mathf.Min(frameTravel, Mathf.Min(lifetimeTravel, boundaryTravel));
 
-                if (travel > 0f && TryFindHit(from, projectile.Direction, travel, out var target))
+                if (travel > 0f && TryFindHit(from, projectile.Direction, travel, out var target, out float hitDistance))
                 {
                     target.TryTakeDamage(projectile.Damage);
-                    Release(i);
+                    Release(i, from + projectile.Direction * hitDistance);
                     continue;
                 }
 
@@ -155,11 +197,13 @@ namespace SoulShift.Integration
                 bool reachedBoundary = boundaryTravel <= frameTravel;
                 if (lifetimeEnded || reachedBoundary)
                 {
-                    Release(i);
+                    Release(i, from + projectile.Direction * travel);
                     continue;
                 }
 
                 projectile.Transform.position = from + projectile.Direction * travel;
+                projectile.Age += deltaTime;
+                ApplySprite(projectile);
             }
         }
 
@@ -192,9 +236,10 @@ namespace SoulShift.Integration
             return direction < 0f ? (min - position) / direction : float.MaxValue;
         }
 
-        private bool TryFindHit(Vector2 from, Vector2 direction, float distance, out IDamageable target)
+        private bool TryFindHit(Vector2 from, Vector2 direction, float distance, out IDamageable target, out float distanceToTarget)
         {
             target = null;
+            distanceToTarget = 0f;
             var filter = new ContactFilter2D
             {
                 useTriggers = true,
@@ -215,6 +260,7 @@ namespace SoulShift.Integration
                 }
 
                 nearest = hits[i].distance;
+                distanceToTarget = nearest;
                 target = damageable;
             }
 
@@ -259,6 +305,46 @@ namespace SoulShift.Integration
             pooled.Push(projectile);
         }
 
+        /// <summary>투사체를 풀로 돌린 뒤 소멸 위치를 알린다(풀 정리가 끝난 다음 알려 구독자가 안전하게 Launch할 수 있다).</summary>
+        private void Release(int activeIndex, Vector2 position)
+        {
+            Release(activeIndex);
+            ProjectileHit?.Invoke(position);
+        }
+
+        private void ApplySprite(Projectile projectile)
+        {
+            if (projectile.Renderer == null || !UsesDirectionalSheet)
+            {
+                return;
+            }
+
+            int frame = Mathf.FloorToInt(projectile.Age * frameRate);
+            projectile.Renderer.sprite = SheetSprite(DirectionRow(projectile.Direction), frame);
+        }
+
+        /// <summary>시트 전체에서 가장 긴 변이 visualSize가 되도록 배율을 정한다(칸마다 크기가 달라도 방향이 바뀔 때 크기가 튀지 않는다).</summary>
+        private float ResolveSheetScale()
+        {
+            if (sheetScale > 0f)
+            {
+                return sheetScale;
+            }
+
+            float extent = 0f;
+            for (int i = 0; i < directionalSprites.Length; i++)
+            {
+                if (directionalSprites[i] != null)
+                {
+                    var size = directionalSprites[i].bounds.size;
+                    extent = Mathf.Max(extent, size.x, size.y);
+                }
+            }
+
+            sheetScale = extent > 0f ? visualSize / extent : 1f;
+            return sheetScale;
+        }
+
         private Projectile TakePooled()
         {
             // Scene 전환 등으로 파괴된 오브젝트는 버리고 살아 있는 것만 재사용한다.
@@ -291,9 +377,17 @@ namespace SoulShift.Integration
             var instance = new GameObject("PlayerProjectile");
             instance.SetActive(false);
             instance.transform.SetParent(poolRoot, false);
-            if (projectileSprite != null)
+            SpriteRenderer renderer = null;
+            if (UsesDirectionalSheet)
             {
-                var renderer = instance.AddComponent<SpriteRenderer>();
+                renderer = instance.AddComponent<SpriteRenderer>();
+                renderer.sprite = SheetSprite(0, 0);
+                renderer.sortingOrder = sortingOrder;
+                instance.transform.localScale = Vector3.one * ResolveSheetScale();
+            }
+            else if (projectileSprite != null)
+            {
+                renderer = instance.AddComponent<SpriteRenderer>();
                 renderer.sprite = projectileSprite;
                 renderer.color = projectileColor;
                 renderer.sortingOrder = sortingOrder;
@@ -305,7 +399,7 @@ namespace SoulShift.Integration
             }
 
             CreatedCount++;
-            return new Projectile(instance.transform);
+            return new Projectile(instance.transform, renderer);
         }
 
         private void ResolveMapBounds()
@@ -349,14 +443,21 @@ namespace SoulShift.Integration
             maxLifetime = Mathf.Max(0.01f, maxLifetime);
             hitRadius = Mathf.Max(0.01f, hitRadius);
             visualSize = Mathf.Max(0.01f, visualSize);
+            directionFrameCount = Mathf.Max(1, directionFrameCount);
+            frameRate = Mathf.Max(0.01f, frameRate);
+            sheetScale = 0f;
         }
 
         private sealed class Projectile
         {
-            public Projectile(Transform transform)
+            public Projectile(Transform transform, SpriteRenderer renderer)
             {
                 Transform = transform;
+                Renderer = renderer;
             }
+
+            public SpriteRenderer Renderer { get; }
+            public float Age { get; set; }
 
             public Transform Transform { get; }
             public Vector2 Direction { get; set; }
