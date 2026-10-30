@@ -1,0 +1,14 @@
+{
+  "name": "SoulShift.Bosses.EditorTests",
+  "rootNamespace": "SoulShift.Bosses.Tests",
+  "references": [
+    "SoulShift.Enemies",
+    "SoulShift.Bosses"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
