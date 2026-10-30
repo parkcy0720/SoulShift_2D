@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Player;
+using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace SoulShift.UI
 {
     /// <summary>
     /// PLAY 중 HUD를 표시한다. 플레이어 상태를 읽어 보여주기만 하고 게임 데이터는 바꾸지 않는다.
-    /// 처치 수·코인·붕괴·패시브 슬롯은 이후 이슈에서 연결한다.
+    /// 선택 데이터가 없는 Scene에서도 기존 필수 HUD는 그대로 동작한다.
     /// </summary>
     public class HUDController : MonoBehaviour
     {
@@ -39,6 +40,19 @@ namespace SoulShift.UI
         [SerializeField] private Text playTimeText;
         [SerializeField] private Text nextBossText;
 
+        [Header("진행 표시 (선택)")]
+        [SerializeField] private Image[] bossStateImages = System.Array.Empty<Image>();
+        [SerializeField] private CollapseSystem collapse;
+        [SerializeField] private Image collapseStateImage;
+        [SerializeField] private Sprite[] collapseStateSprites = System.Array.Empty<Sprite>();
+
+        [Header("재화·스킬 (선택)")]
+        [SerializeField] private CoinWallet coinWallet;
+        [SerializeField] private Text coinText;
+        [SerializeField] private SkillInventory skillInventory;
+        [SerializeField] private Image[] skillIconImages = System.Array.Empty<Image>();
+        [SerializeField] private Text[] skillLevelTexts = System.Array.Empty<Text>();
+
         private bool subscribed;
         private bool hasRunClock;
 
@@ -46,6 +60,7 @@ namespace SoulShift.UI
         private int shownSoulSeconds = -1;
         private int shownPlaySeconds = -1;
         private int shownBossSeconds = -1;
+        private int shownBossIndex = -1;
 
         private void OnEnable()
         {
@@ -54,11 +69,15 @@ namespace SoulShift.UI
                 return;
             }
 
+            ResolveOptionalSources();
             hasRunClock = HasRunClockReferences();
 
             gameFlow.StateChanged += OnStateChanged;
             player.FormChanged += OnFormChanged;
             player.HpChanged += OnHpChanged;
+            if (collapse != null) collapse.Changed += OnCollapseChanged;
+            if (coinWallet != null) coinWallet.Changed += RefreshCoin;
+            if (skillInventory != null) skillInventory.Changed += RefreshSkills;
             subscribed = true;
 
             RefreshAll();
@@ -84,6 +103,9 @@ namespace SoulShift.UI
             gameFlow.StateChanged -= OnStateChanged;
             player.FormChanged -= OnFormChanged;
             player.HpChanged -= OnHpChanged;
+            if (collapse != null) collapse.Changed -= OnCollapseChanged;
+            if (coinWallet != null) coinWallet.Changed -= RefreshCoin;
+            if (skillInventory != null) skillInventory.Changed -= RefreshSkills;
         }
 
         // 영혼 남은 시간과 진행 시간은 이벤트가 없어서 매 프레임 읽는다. 일시정지 중에는 값이 변하지 않아 그대로 유지된다.
@@ -161,16 +183,20 @@ namespace SoulShift.UI
         private void OnStateChanged(GameState previous, GameState next) => RefreshVisibility(next);
         private void OnFormChanged(PlayerForm form) => RefreshForm();
         private void OnHpChanged(float current, float max) => RefreshHp(current, max);
+        private void OnCollapseChanged(float current, float max) => RefreshCollapse(current);
 
         private void RefreshAll()
         {
             RefreshVisibility(gameFlow.State);
             RefreshForm();
+            RefreshCoin();
+            RefreshSkills();
 
             if (hasRunClock)
             {
                 shownPlaySeconds = -1;
                 shownBossSeconds = -1;
+                shownBossIndex = -1;
                 RefreshRunTime();
             }
         }
@@ -194,9 +220,11 @@ namespace SoulShift.UI
                 portraitImage.sprite = placeholderPortrait;
                 portraitImage.enabled = placeholderPortrait != null;
                 RefreshHp(player.CurrentHp, player.MaxHp);
+                RefreshCollapse(collapse != null ? collapse.Value : 100f);
             }
             else
             {
+                if (collapseStateImage != null) collapseStateImage.enabled = false;
                 shownSoulSeconds = -1;
                 RefreshSoulTime();
             }
@@ -237,6 +265,86 @@ namespace SoulShift.UI
             {
                 shownBossSeconds = bossSeconds;
                 nextBossText.text = runClock.HasNextBoss ? $"다음 보스 {RunClock.FormatTime(bossSeconds)}" : string.Empty;
+            }
+
+            if (runClock.NextBossIndex != shownBossIndex)
+            {
+                shownBossIndex = runClock.NextBossIndex;
+                RefreshBossStates();
+            }
+        }
+
+        private void ResolveOptionalSources()
+        {
+            if (player == null) return;
+            if (collapse == null) collapse = player.GetComponent<CollapseSystem>();
+            if (coinWallet == null) coinWallet = player.GetComponent<CoinWallet>();
+            if (skillInventory == null) skillInventory = player.GetComponent<SkillInventory>();
+        }
+
+        /// <summary>100~51 안정, 50~11 경고, 10~1 위험, 0은 숨김.</summary>
+        public static int CollapseStateIndex(float value)
+        {
+            if (value > 50f) return 0;
+            if (value > 10f) return 1;
+            return value > 0f ? 2 : -1;
+        }
+
+        private void RefreshCollapse(float value)
+        {
+            if (collapseStateImage == null) return;
+            var state = CollapseStateIndex(value);
+            var hasSprite = state >= 0 && collapseStateSprites != null
+                            && state < collapseStateSprites.Length && collapseStateSprites[state] != null;
+            collapseStateImage.enabled = player.Form == PlayerForm.Body && hasSprite;
+            if (hasSprite) collapseStateImage.sprite = collapseStateSprites[state];
+        }
+
+        private void RefreshCoin()
+        {
+            if (coinText != null) coinText.text = coinWallet != null ? coinWallet.Balance.ToString() : "-";
+        }
+
+        private void RefreshSkills()
+        {
+            if (skillIconImages == null) return;
+            for (var index = 0; index < skillIconImages.Length; index++)
+            {
+                var icon = skillIconImages[index];
+                var level = skillLevelTexts != null && index < skillLevelTexts.Length
+                    ? skillLevelTexts[index]
+                    : null;
+                SkillSlot slot = default;
+                var occupied = skillInventory != null
+                               && skillInventory.TryGetSlot(index, out slot)
+                               && !slot.IsEmpty && slot.Definition.Icon != null;
+
+                if (icon != null)
+                {
+                    icon.enabled = occupied;
+                    icon.sprite = occupied ? slot.Definition.Icon : null;
+                }
+
+                if (level != null)
+                {
+                    level.gameObject.SetActive(occupied);
+                    level.text = occupied ? slot.Level.ToString() : string.Empty;
+                }
+            }
+        }
+
+        private void RefreshBossStates()
+        {
+            if (bossStateImages == null) return;
+            for (var index = 0; index < bossStateImages.Length; index++)
+            {
+                var marker = bossStateImages[index];
+                if (marker == null) continue;
+                marker.color = index < runClock.NextBossIndex
+                    ? new Color(1f, 0.72f, 0.22f, 1f)
+                    : index == runClock.NextBossIndex && runClock.HasNextBoss
+                        ? new Color(0.35f, 0.95f, 1f, 1f)
+                        : new Color(0.2f, 0.25f, 0.32f, 0.75f);
             }
         }
     }
