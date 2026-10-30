@@ -451,6 +451,15 @@
 - 실제 Scene 통합·PlayMode·장기 Profiler·빌드 **NOT_RUN**. TC-12/13 전체 완료를 의미하지 않는다. D(박서현)가 게임 카메라 참조·공용 Scene 배치·새 런 배선을 담당한다. 물약 회복/소비 정책(A), 적 사망 전달(B), 실제 스킬 합의·패시브 적용은 후속이다.
 - 공용 Scene/Prefab·A/B/D 코드·SkillsIntegration·개인 .gitignore를 수정하지 않았다. 사용법·직접 확인 순서는 Skills README의 Sleep 절을 따른다. 선행 PR #91 → #96 → 이 작업 순서로 검토·병합하며, develop 대상 diff에 선행 변경이 포함된다.
 
+
+### 물약 수집 요청 인터페이스 (#101, 2026-10-29)
+
+- C 소유 `PotionReceiver.TryReceivePotion(int amount)` 계약과 Collector의 선택적 참조를 추가했다. 수신기 미연결/비활성 상태에서는 기존처럼 물약을 이동·소비하지 않는다. 외부 수신기가 true로 수락한 드롭만 풀에 반환하며 false로 거절하면 보존·재시도한다.
+- 양의 요청량은 생성 시 스냅샷이다. A(박채연)가 동일 플레이어의 실제 회복 수신기와 최대 HP 소비·회복 상한 정책을 구현/협의한다. **실제 HP 회복·정책은 이번에 구현/확정하지 않았다.** C가 HP 상태를 중복 관리하지 않는다.
+- 요청 중 claim으로 중복 회복을 막고, 초기화 중 생성된 새 드롭을 이전 요청이 회수하지 않는다. 외부 요청 예외는 회복 여부 불명으로 간주해 해당 물약을 회수하고 전파한다(중복 회복 방지). A 수신기는 회복 확정 후 알림 예외를 내부 처리해야 한다. 코인과 같은 육체/PLAY gate·자석 수치·Sleep 규칙을 따른다.
+- Unity CLI 1.0.0-beta.14 최신 확인, Unity 6000.0.82f1 Skills 임시 복사본 EditMode **165/165 PASS**(신규 10·실패/스킵 0). C# 20개 바이트 일치·공백·Assets GUID 중복 검사 PASS. XML: `/private/tmp/soulshift-potion-contract-check/editmode.xml`.
+- 실제 A/D 상태·HP 연결/Scene/PlayMode/장기 Profiler/빌드 **NOT_RUN**. D(박서현)가 Collector 수신기 참조·공용 Scene·새 런 배선을 담당한다. TC-12/13 전체 완료로 표시하지 않는다. 선행 PR #91 → #96 → #100 기반이며 develop 대상 diff에는 해당 선행 변경이 포함된다.
+
 ### 최신 develop 반영: 메인 Scene 임시 처리 갱신 (2026-10-28, #66)
 
 - 병합된 #59·#61(난이도 API), #67·#68(항상 추적), #64·#69(스킬 선택 세션), #70(코인 지갑) 기준으로 메인 Scene의 임시 처리를 다시 확인했다. 이번 갱신 시점 develop 이후 새 병합은 없다.

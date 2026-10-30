@@ -8,6 +8,8 @@ namespace SoulShift.Skills
     {
         [SerializeField] private DropSystem drops;
         [SerializeField] private CoinWallet wallet;
+        [SerializeField, Tooltip("선택 사항: A의 회복 수신기. 미연결/비활성 시 물약을 이동·소비하지 않습니다.")]
+        private PotionReceiver potionReceiver;
         [SerializeField] private DropCollectionSource source;
         [SerializeField, Tooltip("미설정 0. 합의한 자석 반경(월드 유닛)을 입력합니다.")]
         private float magnetRadius;
@@ -55,7 +57,9 @@ namespace SoulShift.Skills
                         || wallet == null || Time.timeScale <= 0f || !Eligible()) break;
                     if (!entry.IsCurrent) continue;
                     var item = entry.Item;
-                    if (item.Kind != DropKind.Coin) continue;
+                    if (item.Kind != DropKind.Coin
+                        && (item.Kind != DropKind.Potion || potionReceiver == null
+                            || !potionReceiver.isActiveAndEnabled)) continue;
                     var target = source.Position;
                     var position = item.transform.position;
                     if (!Finite(target) || !Finite(position)) continue;
@@ -65,7 +69,10 @@ namespace SoulShift.Skills
                     if (distance > magnetRadius) continue;
                     item.transform.position = Vector3.MoveTowards(position, target, step);
                     if (Vector2.Distance(item.transform.position, target) <= pickupRadius)
-                        drops.TryCollectCoin(item, wallet);
+                    {
+                        if (item.Kind == DropKind.Coin) drops.TryCollectCoin(item, wallet);
+                        else drops.TryCollectPotion(item, potionReceiver);
+                    }
                 }
             }
             finally

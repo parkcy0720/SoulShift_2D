@@ -123,6 +123,36 @@ namespace SoulShift.Skills
             }
         }
 
+        internal bool TryCollectPotion(DropItem item, PotionReceiver receiver)
+        {
+            if (!isActiveAndEnabled || item == null || receiver == null
+                || !receiver.isActiveAndEnabled || !spawned.Contains(item)
+                || item.Kind != DropKind.Potion || !item.TryClaim()) return false;
+
+            // Reserve through recovery callbacks, including reset and another collector.
+            // As with committed coin callbacks, an indeterminate throwing request must
+            // not be replayed. Explicit rejection alone releases the reward for retry.
+            var accepted = true;
+            try
+            {
+                accepted = receiver.TryReceivePotion(item.Amount);
+                return accepted;
+            }
+            finally
+            {
+                if (accepted)
+                {
+                    spawned.Remove(item);
+                    ReturnItem(item);
+                }
+                else if (item != null)
+                {
+                    item.ReleaseClaim();
+                    if (!item.IsInitialized) ReturnItem(item);
+                }
+            }
+        }
+
         // D calls explicitly for a new run, including while this component is disabled.
         public void ResetForNewRun()
         {
@@ -131,7 +161,7 @@ namespace SoulShift.Skills
             try
             {
                 // Detach the list before OnDisable callbacks. Claimed items stay reserved
-                // until TryCollectCoin exits, so its finally cannot retire a reused reward.
+                // until collection exits, so its finally cannot retire a reused reward.
                 var previous = spawned.ToArray();
                 spawned.Clear();
                 foreach (var item in previous)
