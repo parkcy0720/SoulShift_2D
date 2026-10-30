@@ -514,3 +514,10 @@
 - 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
 - Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
 - 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
+
+### 드롭 획득 완료 알림 (2026-10-30, #110)
+
+- C `DropSystem.Collected`는 코인/물약 요청이 true로 완료되고 풀 반환까지 끝난 후 종류·생성 시 요청량·획득 좌표의 불변 값 스냅샷을 1회 전달한다. 물약 요청량과 실제 HP 회복량은 구분한다.
+- 거절·미연결·영혼·정지·Sleep·초기화 정리는 알리지 않는다. 지급 예외는 기존 중복 방지 반환을 유지하되 성공 알림은 생략한다. 지급/반환/알림 중 새 런 초기화는 이전 런의 남은 알림을 억제한다. 연출 구독자 예외는 개별 로그 후 계속하며 재지급하지 않는다.
+- 미정 수치·최대 HP 물약 소비·보스 보상 정책 유지. Inspector 추가 설정 없음. C 연출 에셋/재생 구현·D Scene/구독 수명·A 실제 회복 수신기는 후속이다. 공용 Scene/Prefab·A/B/D 코드 변경 없음.
+- 검증: Unity 6000.0.82f1 임시 Skills EditMode **196/196 PASS**(신규 14, 실패·스킵 0). C# 24개 원문/복사본 바이트 일치·Assets GUID 중복·공백 검사 PASS. XML `/private/tmp/soulshift-drop-event-check/editmode.xml`. 최초 샌드박스 소켓 제한과 잔여 라이선스 프로세스 mutex 충돌은 이번 검증 프로세스만 종료 후 권한 재실행으로 해소했다. 실제 이펙트·효과음·Scene 통합·PlayMode·빌드 `NOT_RUN`. TC-12/13 전체 완료로 표시하지 않는다.

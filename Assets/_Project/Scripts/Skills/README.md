@@ -469,3 +469,50 @@ C# 18개 복사본 바이트·공백·Assets GUID 검사 PASS. XML `/private/tmp
 - Unity 6000.0.82f1 임시 Skills 프로젝트 EditMode **165/165 PASS**(신규 10, 실패·스킵 0). 수신기 대역으로 요청량 스냅샷·Z 보존·풀 반환 1회·거절 후 재시도·비활성·영혼/정지·재진입·성공/거절 중 초기화·예외·상태 변경·Sleep 회귀를 검사했다.
 - 원본 C# 20개와 검사 복사본 바이트 일치, 공백·Assets GUID 중복 검사 PASS.
 - 실제 A 회복 수신기·HP 통합·Scene·PlayMode·장기 Profiler·빌드 **NOT_RUN**. A 회복 상한/최대 HP 소비 정책·D 배치/재시작 배선·B 사망 전달은 후속이다. TC-12/13 전체 완료로 표시하지 않는다.
+
+## 획득 완료 알림 (#110)
+
+`DropSystem.Collected`는 코인 지급 또는 물약 수신기가 `true`를 반환하고,
+드롭을 목록에서 제거해 풀로 반환한 뒤 한 번 발생한다. 연출 소비자는
+`DropCollectionSnapshot.Kind`, `Amount`, `Position`을 읽어 획득 이펙트·효과음을 연결한다.
+`Amount`는 생성 당시의 지급/회복 **요청량**이며 물약의 실제 HP 증가량이 아니다.
+`Position`은 자석 이동 후 획득 판정 시점의 월드 좌표(Z 포함)다.
+지급 콜백에서 위치를 바꿔도 그 이전 좌표를 유지한다.
+
+```csharp
+// D/연출 소비자의 OnEnable에서 구독, OnDisable에서 해제한다.
+drops.Collected += OnDropCollected;
+// ...
+drops.Collected -= OnDropCollected;
+
+void OnDropCollected(DropCollectionSnapshot collected)
+{
+    // collected.Kind에 맞는 연출을 collected.Position에 재생한다.
+    // 보상은 이미 처리됐다. 여기서 코인 지급/회복을 다시 요청하지 않는다.
+}
+```
+
+- 값 형식에 종류·수량·좌표만 복사한다. DropItem/정의 에셋 참조가 없으므로
+  풀 재사용·에셋 편집·파괴 후에도 보관한 값은 유지된다.
+- 코인 오버플로, 물약 거절/미연결/비활성, 영혼·정지·화면 밖 Sleep,
+  새 런 정리만으로는 알리지 않는다. 지급 요청이 예외로 끝나면 기존 중복 방지대로
+  드롭을 반환하지만 성공 여부를 확인할 수 없어 완료 알림은 생략한다.
+- 지급 콜백·풀 반환 중 `ResetForNewRun()`이 호출되면 이전 런 알림을 생략한다.
+  Collected 구독자가 초기화하면 남은 구독자에게도 이전 런 알림을 전달하지 않는다.
+  구독 목록은 런 초기화로 자동 삭제하지 않으므로 소비자가 수명을 관리한다.
+- 구독자 예외는 각각 `Debug.LogException`으로 기록하고 다음 구독자를 호출한다.
+  이미 확정된 지급·풀 반환은 유지된다. 연출 콜백은 예외 없이 짧게 처리한다.
+- 콜백에서 새 드롭을 생성하거나 다른 Collector를 실행할 수 있으나, 새 보상의
+  알림은 별개의 획득이다. 같은 Collector의 처리 중 재호출은 기존 규칙대로 무시한다.
+- Inspector 추가 설정 없음. 기존 DropSystem·Collector 배선을 사용한다.
+  D(박서현): Scene·연출 소비자 구독 수명 연결. C: 연출 에셋과 재생 구현 후속.
+  A(박채연): 실제 물약 회복 수신기·회복 상한 정책 후속.
+  실제 이펙트·효과음·공용 Scene/Prefab·상대 담당 코드는 이번 변경에 포함하지 않는다.
+
+직접 확인: Test Runner → EditMode → `DropCollectorTests.CollectionEvent_` 사례를 실행한다.
+성공 시 1회, 거절 후 재시도, 풀 재사용, 재시작·재진입·구독 해제와 예외 격리를 확인한다.
+실제 Scene에서의 연출·PlayMode·빌드 검증은 별도다.
+
+검증: Unity 6000.0.82f1 임시 Skills EditMode **196/196 PASS**(신규 14, 실패·스킵 0).
+C# 24개 원문/복사본 바이트·Assets GUID 중복·공백 검사 PASS.
+XML `/private/tmp/soulshift-drop-event-check/editmode.xml`. 실제 연출·Scene 통합·PlayMode·빌드 NOT_RUN.
