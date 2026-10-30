@@ -79,5 +79,42 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7676822620894096470}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+--- !u!1 &1804953758565715964 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+  m_PrefabInstance: {fileID: 5969276745512924316}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7676822620894096470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8cd59d1f86eed5428a7f3b519edcff7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cooldownSeconds: 4
+  telegraphColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
+  telegraphSortingOrder: 40
+  chargeTelegraphSeconds: 1
+  chargeSeconds: 1
+  chargeSpeedMultiplier: 3
+  chargeDamageMultiplier: 1.5
+  chargeTelegraphWidth: 2
+  projectilePrefab: {fileID: 1444091793903524728, guid: 847de41de5657ef4a9b037b7b5fd0821, type: 3}
+  radialCount: 8
+  projectileSpeed: 8
+  projectileLifetime: 2
+  projectileHitRadius: 0.2
+  radialDamageMultiplier: 1
+  shockwaveTelegraphSeconds: 1
+  shockwaveRadius: 4
+  shockwaveDamageMultiplier: 1.2
