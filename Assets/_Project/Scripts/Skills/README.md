@@ -516,3 +516,20 @@ void OnDropCollected(DropCollectionSnapshot collected)
 검증: Unity 6000.0.82f1 임시 Skills EditMode **196/196 PASS**(신규 14, 실패·스킵 0).
 C# 24개 원문/복사본 바이트·Assets GUID 중복·공백 검사 PASS.
 XML `/private/tmp/soulshift-drop-event-check/editmode.xml`. 실제 연출·Scene 통합·PlayMode·빌드 NOT_RUN.
+
+## 획득 파티클·효과음 연결 (#114)
+
+`DropCollectionFeedback`은 #111의 `DropSystem.Collected`를 구독하는 C 소유 연출 컴포넌트다. 보상 지급·HP·UI·정지 상태는 관리하지 않는다. 성공하고 풀에 반환된 드롭의 복사된 위치·종류만 사용한다. 거절·영혼/정지 gate·이전 런 억제는 기존 수집 계약을 따른다. #111을 먼저 병합해야 한다.
+
+Inspector 설정과 직접 확인:
+
+1. 개인 테스트 오브젝트에 `DropCollectionFeedback`을 추가하고 `Drops`에 수집을 담당하는 `DropSystem`을 연결한다. C 전용 연출 오브젝트로 준비하며, 공용 Scene 배치는 D와 협의한다. `Drops` 교체는 컴포넌트를 끈 뒤 수행하고 다시 켠다.
+2. `Coin Particles`·`Potion Particles`에 **획득 연출 전용** ParticleSystem을 각각 연결한다. `Simulation Space = World`, `Play On Awake = Off`, `Emission = Off`, `Looping = On`, `Stop Action = None`으로 설정한다. 활성 오브젝트를 사용하며 Start Lifetime·색·크기·머티리얼·정렬 레이어는 C가 에셋에 맞춰 조정한다. 다른 연출과 공유하지 않는다. Sub Emitters/자식 파티클 재생은 이 컴포넌트의 기능 범위가 아니다.
+3. `Particles Per Collection`은 획득 1회당 방출 개수다(초기 1, 게임 보상량과 무관). 0 이하는 방출하지 않는다. `Max Particles`로 동시에 남을 수 있는 파티클 수를 조정한다. 매 획득마다 오브젝트를 생성하지 않고 같은 시스템에 방출하며 기존 파티클·Emitter Transform은 이동하지 않는다. Local/Custom 공간 또는 비활성 시스템은 건너뛴다. [Unity EmitParams.position API](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/particlesystem/emitparams/position)를 사용한다.
+4. `Audio Source`에 획득음 **전용** AudioSource를 연결하고 Play On Awake를 끈다. Coin Clip·Potion Clip을 지정한다. 소스의 볼륨·Spatial Blend·D의 SFX 믹서 연결을 Inspector에서 정한다. 소스·클립 미지정 또는 소스 비활성 시 소리만 생략한다. 클립 파일·실제 아트는 이번 PR에서 추가하거나 확정하지 않는다. 이 경로는 수집 위치를 AudioSource 위치로 옮기지 않으므로 HUD 획득음에는 2D 소스를 사용한다.
+5. 코인·수락된 물약을 획득해 종류별 파티클과 소리를 확인한다. 물약 거절·코인 오버플로·영혼 상태에는 새 연출이 없어야 한다. 여러 위치에서 연속 획득해 이전 파티클이 새 위치로 끌려가지 않는지 확인한다.
+6. D는 새 런 정리에서 `DropSystem.ResetForNewRun()`과 함께 `feedback.ResetForNewRun()`을 호출한다. 후자는 전용 파티클과 하위 시스템을 정지·삭제하고 전용 AudioSource의 재생을 멈춘다. 비활성 중에도 명시적으로 호출할 수 있다. 컴포넌트 비활성화도 구독 해제·연출 정리를 수행하며, 재활성화 시 한 번만 다시 구독한다. 일반 Pause의 믹서·오디오 정지는 D의 공통 규칙을 따른다.
+
+자동 검사는 Test Runner → PlayMode → `DropCollectionFeedbackTests`에서 실행한다. Skills만 복사한 임시 프로젝트에서 동작을 검사하며, 실제 아트·청취·메인 Scene·빌드 검증은 별도다. Inspector 미연결 상태에서도 보상은 정상 처리된다.
+
+검증(2026-10-30): 임시 Unity 6000.0.82f1 Skills EditMode **196/196 PASS**, 신규 PlayMode **16/16 PASS**(실패·스킵 0). 오디오는 생성 무음 클립으로 AudioSource 재생·정지·종류 분기를 검사했다. 실제 효과음 청취·아트 육안·메인 Scene/공통 Pause/새 런 통합·장기 Profiler·빌드 **NOT_RUN**. 상세 경과는 QA 기록을 참고한다.
