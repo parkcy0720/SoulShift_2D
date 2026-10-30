@@ -125,7 +125,8 @@ namespace SoulShift.Skills.Tests
             system.gameObject.SetActive(false);
             Assert.That(system.TrySpawn(potion, position, out _), Is.False);
             system.ResetForNewRun();
-            Assert.That(item == null, Is.True);
+            Assert.That(item.IsInitialized, Is.False);
+            Assert.That(item.gameObject.activeSelf, Is.False);
             Assert.That(system.Count, Is.Zero);
             system.ResetForNewRun();
             system.gameObject.SetActive(true);
@@ -150,6 +151,94 @@ namespace SoulShift.Skills.Tests
             Assert.That(existing.Amount, Is.EqualTo(7));
             Object.DestroyImmediate(existing.gameObject);
             Assert.That(system.Count, Is.Zero);
+        }
+
+        [Test]
+        public void Reset_ReusesSameInstance_WithFreshRewardSpriteAndTransform()
+        {
+            var texture = Keep(new Texture2D(2, 2));
+            var sprite = Keep(Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.zero));
+            Set(coin, "sprite", sprite);
+            Assert.That(system.TrySpawn(coin, Vector3.one, out var original), Is.True);
+            original.transform.localScale = Vector3.one * 4f;
+            original.transform.rotation = Quaternion.Euler(0, 0, 45);
+            original.enabled = false;
+            system.ResetForNewRun();
+            system.ResetForNewRun();
+            Assert.That(system.Count, Is.Zero);
+            Assert.That(system.PooledCount, Is.EqualTo(1));
+            Assert.That(system.TrySpawn(potion, Vector3.left, out var reused), Is.True);
+            Assert.That(reused, Is.SameAs(original));
+            Assert.That(reused.Kind, Is.EqualTo(DropKind.Potion));
+            Assert.That(reused.Amount, Is.EqualTo(3));
+            Assert.That(reused.GetComponent<SpriteRenderer>().sprite, Is.Null);
+            Assert.That(reused.transform.position, Is.EqualTo(Vector3.left));
+            Assert.That(reused.transform.rotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(reused.transform.localScale, Is.EqualTo(template.transform.localScale));
+            Assert.That(reused.isActiveAndEnabled, Is.True);
+            Assert.That(system.Count, Is.EqualTo(1));
+            Assert.That(system.PooledCount, Is.Zero);
+        }
+
+        [Test]
+        public void RepeatedRuns_ReusePeakCapacity_AndPreserveAllUncollectedRewards()
+        {
+            var identities = new HashSet<int>();
+            for (var run = 0; run < 5; run++)
+            {
+                for (var i = 0; i < 12; i++)
+                {
+                    Assert.That(system.TrySpawn(coin, Vector3.right * i, out var item), Is.True);
+                    identities.Add(item.GetInstanceID());
+                }
+                Assert.That(system.Count, Is.EqualTo(12));
+                Assert.That(system.PooledCount, Is.Zero);
+                system.ResetForNewRun();
+                Assert.That(system.PooledCount, Is.EqualTo(12));
+            }
+            Assert.That(identities.Count, Is.EqualTo(12));
+        }
+
+        [Test]
+        public void InvalidRequest_DoesNotTakePooledItem_AndDestroyedEntryIsSkipped()
+        {
+            system.TrySpawn(coin, Vector3.zero, out var original);
+            system.ResetForNewRun();
+            Assert.That(system.TrySpawn(null, Vector3.zero, out _), Is.False);
+            Assert.That(system.PooledCount, Is.EqualTo(1));
+            Object.DestroyImmediate(original.gameObject);
+            Assert.That(system.TrySpawn(coin, Vector3.one, out var next), Is.True);
+            Assert.That(next.IsInitialized, Is.True);
+            Assert.That(system.PooledCount, Is.Zero);
+            Assert.That(system.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PrefabChange_DoesNotReuseDifferentTemplate()
+        {
+            system.TrySpawn(coin, Vector3.zero, out var original);
+            system.ResetForNewRun();
+            var other = Keep(new GameObject("OtherTemplate"));
+            other.SetActive(false);
+            Set(system, "itemPrefab", other.AddComponent<DropItem>());
+            system.TrySpawn(coin, Vector3.zero, out var next);
+            Assert.That(next, Is.Not.SameAs(original));
+            Assert.That(system.PooledCount, Is.EqualTo(1));
+            Set(system, "itemPrefab", template);
+            system.TrySpawn(coin, Vector3.zero, out var reused);
+            Assert.That(reused, Is.SameAs(original));
+        }
+
+        [Test]
+        public void DestroyingOwner_RemovesActiveAndPooledChildren()
+        {
+            system.TrySpawn(coin, Vector3.zero, out var pooledItem);
+            system.TrySpawn(coin, Vector3.zero, out var activeItem);
+            system.ResetForNewRun();
+            system.TrySpawn(coin, Vector3.zero, out activeItem);
+            Object.DestroyImmediate(system.gameObject);
+            Assert.That(pooledItem == null, Is.True);
+            Assert.That(activeItem == null, Is.True);
         }
 
         private T Keep<T>(T value) where T : Object { created.Add(value); return value; }
