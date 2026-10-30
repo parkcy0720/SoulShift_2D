@@ -411,6 +411,21 @@
 - 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
 - 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.
 
+### 마법사 적 원거리 투사체 (2026-10-29, #93)
+
+- 위 "적 4종 프리팹·애니메이션 임시값(#84)"의 마법사 근접 즉시 피해 임시 처리를 대체한다. `Enemy_Mage`에서 `EnemyMeleeDamageAdapter`를 빼고 `EnemyRangedAttackAdapter`를 붙였다. 기사·골렘·암살자는 근접 그대로다.
+- **아래 수치와 규칙은 모두 임시값(TBD)이다. 기획서에는 적 마법사 투사체 규칙이 없다**(§8 마법사 항목은 육체 기준). 플레이어 마법사 투사체의 값(속도 8·수명 1초·반지름 0.15)을 참고하되 별도 값이다.
+- 임시값: 투사체 속도 8유닛/초, 수명 2초, 명중 반지름 0.15, 피해량 = `EnemyDefinition.attackDamage`(× 난이도 `DamageMultiplier`), 발사 간격 = `attackInterval`(브레인이 공격 상태일 때 간격마다 1발), 크기 0.3유닛·보라색 원형 플레이스홀더(외형·효과음은 범위 밖).
+- 발사 순간의 대상 위치로 직선 비행하며 추적하지 않는다. 플레이어에게 명중하면 한 번 피해를 주고 소멸한다. 플레이어가 아닌 대상(다른 적 포함)은 맞히지 않고 통과한다. 영혼 상태·무적·일시정지라 `TakeDamage`가 무시해도 투사체는 소멸한다.
+- 피해는 근접과 같은 `PlayerStateController.TakeDamage` 경로다. 일시정지 중에는 투사체도 멈추고(scaled time), 새 런(`GameFlow.RunResetRequested`)에는 남은 투사체를 모두 제거한다. 이 정리는 발사자가 아니라 각 투사체의 `EnemyProjectileRunResetCleanup`(EnemiesIntegration)이 구독하므로 마법사가 이미 파괴된 뒤에 재시작해도 동작한다. 풀링은 쓰지 않고 Instantiate/Destroy다.
+- 마법사가 죽으면 더 발사하지 않고, 이미 날아간 투사체는 수명까지 간다. 맵 경계(`MapBounds.PlayableArea`, FR-C07 / ST-04)에 닿으면 투사체를 제거하고, 같은 프레임에 경계 너머에 플레이어가 있어도 피해를 주지 않는다(`PlayerProjectileLauncher`와 같은 방식: 경계까지 남은 거리로 명중 구간을 제한). 일반 장애물은 계속 통과한다. Scene에 `MapBounds`가 없으면 이전처럼 수명(2초)으로만 제거한다.
+- 제외(후속): 마법사가 거리를 유지하며 물러나는 행동, 투사체 외형·효과음, 다른 적의 원거리 공격.
+- 재생성: `Tools > SoulShift > Enemies > Build Enemy Projectile Prefab`, 이어서 `Build Enemy Prefabs`(여러 번 실행해도 결과가 같다).
+- 코드: `EnemyProjectile2D`(SoulShift.Enemies, 판정 함수를 주입받는 순수 비행·수명·정지·정리), `EnemyRangedAttackAdapter`(Scripts/EnemiesIntegration, 플레이어 피해 연결). 플레이어의 `PlayerProjectileLauncher`는 풀링·적 대상 전용이라 재사용하지 않았고 수정하지 않았다.
+- 검증(Unity 6000.0.82f1, batch mode): PR #97 리뷰 수정 후 최신 develop 병합 상태에서 EditMode **260/260 PASS**, PlayMode **39/39 PASS**, 실패·스킵 0개(종료 코드 0). 마법사 PlayMode: 간격마다 1발, 명중 시 피해 1회·소멸, 다른 적 통과·피해 없음, 사망 후 발사 중단·수명 소멸, 일시정지 정지, 재시작 후 잔존 0, 발사자 파괴 후 재시작에도 잔존 0, 기사·골렘·암살자 근접 유지, 맵 경계에서 제거·경계 너머 플레이어 무피해·경계 안 플레이어 피해·장애물 통과.
+- 일부러 망가뜨린 확인: 피해 호출 제거, 재시작 정리 제거, 수명 소멸 제거, 일시정지를 unscaled 시간으로 변경 → 각각 해당 테스트가 실패했다(복구 후 통과). 서로 다른 로직 4곳 중 `timeScale` 검사만 지우는 변형은 `deltaTime`이 0이라 동치였다.
+- 확인하지 못한 것: Play 모드 육안 확인(NOT_RUN, batch mode). 마법사 사망 가드(`Health.IsAlive`)는 브레인이 사망 시 꺼져 단독 검증 불가(이중 안전장치). 난이도 배율 값(TBD-09)은 검증하지 않았다. 발사자 파괴 후 재시작 테스트는 수정 전 코드에서, 경계 테스트 2개(경계 제거·경계 너머 무피해)는 `SetBounds` 연결을 일부러 뺀 코드에서 실패함을 확인했다.
+
 ## 보유 스킬 현재 레벨 효과 스냅샷 (2026-10-29, #103)
 
 - 최신 develop `f32acd0`에서 분리한 `codex/skill-effect-snapshot`에 `SkillInventory.TryCaptureEffects`와 읽기 전용 `SkillEffectSnapshot`을 추가했다. 드롭 PR #91/#96/#100/#102에 의존하지 않는다.
