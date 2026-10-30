@@ -373,3 +373,27 @@ drops.ResetForNewRun();
 검증: Unity 6000.0.82f1 임시 Skills 프로젝트 EditMode **142/142 PASS**(신규 9, 실패·스킵 0).
 원본과 테스트 복사본 C# 바이트 일치·공백·Assets GUID 중복 검사 PASS.
 실제 Scene 통합·PlayMode·장기 Profiler 성능·빌드는 NOT_RUN이다. 보고서: `/private/tmp/soulshift-drop-pooling-check/editmode.xml`.
+
+
+## 화면 밖 드롭 Sleep (2026-10-29, #98)
+
+이 절은 앞선 “화면 밖 Sleep 후속” 설명을 대체한다. `DropCollector`의 선택적 수집 최적화이며 스킬 콘텐츠 합의와 무관하다.
+
+- `Sleep Camera`: 실제 게임 화면을 출력하는 Camera를 직접 지정한다. Camera.main 자동 탐색이나 Renderer.isVisible을 쓰지 않으므로 Scene 뷰·다른 카메라가 수집 대상을 깨우지 않는다.
+- `Sleep Margin`: 화면 경계 주변의 깨어 있을 여유 거리(월드 유닛, 0 이상). 수치는 확정하지 않았다. 드롭 중심을 이 거리만큼 확장한 월드 AABB와 카메라 절두체를 검사하므로 경계 모서리에서는 보수적으로 더 깨어 있을 수 있다. 스프라이트 크기·레이어 가시성·장애물은 판정하지 않는다.
+- Camera 미지정·비활성, 음수/NaN/무한대 Margin은 Sleep만 끄고 기존 수집을 유지한다. 기존 Prefab/Scene은 참조를 지정하기 전까지 기존 동작이다.
+- 화면 밖 드롭은 수집 스냅샷에서 제외된다. GameObject·렌더러를 끄거나 보상 데이터를 바꾸지 않으며, 시간 만료·풀 반환도 하지 않는다. Count에는 계속 포함된다.
+- 카메라 이동·줌 또는 드롭 위치 변경을 다음 유효 수집 처리에서 다시 검사한다. 화면에 돌아와도 기존 자석 반경·육체/PLAY/생존·공통 정지 검사를 통과해야 이동·획득된다. 물약 이동·소비는 계속 보류한다.
+- 화면 밖이어도 새 런 초기화 때 풀로 반환되며 재사용 시 이전 Sleep 상태를 저장하지 않는다. 지급 재진입과 생성 세대 보호는 유지한다.
+- 전체 N개 드롭의 화면 판정 순회는 매 유효 처리마다 남는다(O(N)). 화면 밖 드롭의 수집 스냅샷·후속 자석/획득 작업을 줄이며, 공간 인덱스·저빈도 깨우기·장기 성능 수치는 이번 범위가 아니다. 렌더링은 Unity의 기존 컬링을 따른다.
+
+### Inspector 및 직접 확인
+
+1. 기존 자석·풀링 설정을 유지하고 DropCollector의 Sleep Camera에 실제 게임 카메라를 지정한다. 공용 Scene 배치와 카메라 참조 연결은 D(박서현) 담당이다. C는 상대 코드·공용 Scene/Prefab을 수정하지 않았다.
+2. Sleep Margin은 팀에서 정한 여유 거리로 입력한다. 화면 밖 자석 획득이 필요하면 해당 범위를 포함하도록 Margin을 조정한다. 작은 값은 화면 경계 밖 자석 이동을 멈출 수 있다.
+3. 테스트용 코인을 화면 밖에 놓고, 수집 위치를 코인 근처에 두어도 보상·위치·Count가 유지되는지 확인한다. 게임 카메라를 코인 쪽으로 옮기면 이동·획득돼야 한다. Scene 뷰에서 보이는 것만으로 깨어나면 안 된다.
+4. 영혼/일시정지에서는 카메라가 돌아와도 획득하지 않고, 육체/PLAY 복귀 때만 재개되는지 확인한다. 물약은 그대로 남아야 한다.
+5. 화면 밖 드롭을 둔 상태로 새 런 초기화하고 같은 인스턴스를 화면 안에 재생성해 정상 획득되는지 확인한다. Camera 참조 제거/비활성화 후에는 기존 수집 방식이어야 한다.
+6. Test Runner → EditMode에서 `SoulShift.Skills.Tests`를 실행한다. 실제 Scene 통합·PlayMode·장기 Profiler·빌드는 별도다.
+
+검증: Skills 임시 복사본 Unity 6000.0.82f1 EditMode 155/155 PASS(신규 Sleep 13개, 실패·스킵 0). C# 19개 원본/복사본 바이트 일치. XML `/private/tmp/soulshift-drop-sleep-check/editmode.xml`. 실제 Scene 통합·PlayMode·장기 Profiler·빌드 NOT_RUN.

@@ -76,11 +76,20 @@ namespace SoulShift.Skills
             return item;
         }
 
-        internal void CopyItemsTo(List<DropSnapshot> destination)
+        internal void CopyItemsTo(List<DropSnapshot> destination, Plane[] awakePlanes = null,
+            float margin = 0f)
         {
             destination.Clear();
             foreach (var item in spawned)
-                if (item != null) destination.Add(new DropSnapshot(item));
+            {
+                if (item == null) continue;
+                // Conservative world-space padding around the drop origin, including depth.
+                // Camera movement is evaluated again next pass; no stale sleeping flag survives
+                // a reset or pooled reuse. This scan remains O(N), without per-item Updates.
+                if (awakePlanes != null && !GeometryUtility.TestPlanesAABB(awakePlanes,
+                    new Bounds(item.transform.position, Vector3.one * margin * 2f))) continue;
+                destination.Add(new DropSnapshot(item));
+            }
         }
 
         internal bool TryCollectCoin(DropItem item, CoinWallet wallet)

@@ -324,6 +324,173 @@ namespace SoulShift.Skills.Tests
             Assert.That(drops.PooledCount, Is.EqualTo(1));
         }
 
+        [Test]
+        public void ScreenSleep_PreservesOffscreenCoin_ThenCameraMovementWakesIt()
+        {
+            var camera = ConfigureSleep();
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            var item = Spawn(coin, source.Position + Vector3.right);
+            collector.ProcessDrops(10f);
+            Assert.That(item.transform.position.x, Is.EqualTo(21f));
+            Assert.That(item.gameObject.activeSelf, Is.True);
+            Assert.That(item.IsInitialized, Is.True);
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(drops.PooledCount, Is.Zero);
+            Assert.That(wallet.Balance, Is.Zero);
+            camera.transform.position = new Vector3(20f, 0f, -10f);
+            collector.ProcessDrops(10f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ScreenSleep_InsideViewMoves_ButOutsideViewSkipsEvenInsideMagnet()
+        {
+            ConfigureSleep();
+            source.transform.position = new Vector3(5f, 0f, 0f);
+            var inside = Spawn(coin, new Vector3(4f, 0f, 0f));
+            var outside = Spawn(coin, new Vector3(6f, 0f, 0f));
+            collector.ProcessDrops(0.25f);
+            Assert.That(inside.transform.position.x, Is.EqualTo(4.25f));
+            Assert.That(outside.transform.position.x, Is.EqualTo(6f));
+        }
+
+        [Test]
+        public void ScreenSleep_MarginIncludesNearbyOffscreenOrigin()
+        {
+            ConfigureSleep();
+            Set(collector, "sleepMargin", 1f);
+            source.transform.position = new Vector3(6f, 0f, 0f);
+            var awake = Spawn(coin, new Vector3(5.5f, 0f, 0f));
+            var asleep = Spawn(coin, new Vector3(6.5f, 0f, 0f));
+            collector.ProcessDrops(0.25f);
+            Assert.That(awake.transform.position.x, Is.EqualTo(5.75f));
+            Assert.That(asleep.transform.position.x, Is.EqualTo(6.5f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ScreenSleep_MissingOrDisabledCameraFallsBackToCollection(bool disabled)
+        {
+            var camera = ConfigureSleep();
+            if (disabled) camera.enabled = false;
+            else Set(collector, "sleepCamera", null);
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            Spawn(coin, source.Position);
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void ScreenSleep_InvalidMarginFallsBackWithoutLosingReward(float margin)
+        {
+            ConfigureSleep();
+            Set(collector, "sleepMargin", margin);
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            Spawn(coin, source.Position);
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ScreenSleep_ResetAndPoolReuseDoNotRetainSleepingState()
+        {
+            ConfigureSleep();
+            var old = Spawn(coin, new Vector3(20f, 0f, 0f));
+            collector.ProcessDrops(1f);
+            drops.enabled = false;
+            drops.ResetForNewRun();
+            Assert.That(drops.Count, Is.Zero);
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            drops.enabled = true;
+            Assert.That(Spawn(coin, Vector3.zero), Is.SameAs(old));
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ScreenSleep_WakeStillHonorsSoulPauseAndPotionRules()
+        {
+            var camera = ConfigureSleep();
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            Spawn(coin, source.Position);
+            var healing = Spawn(potion, source.Position + Vector3.right);
+            collector.ProcessDrops(1f);
+            camera.transform.position = new Vector3(20f, 0f, -10f);
+            source.Allowed = false;
+            collector.ProcessDrops(1f);
+            source.Allowed = true;
+            Time.timeScale = 0f;
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(drops.Count, Is.EqualTo(2));
+            Time.timeScale = 1f;
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+            Assert.That(healing.transform.position, Is.EqualTo(new Vector3(21f, 0f, 0f)));
+            Assert.That(drops.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ScreenSleep_PerspectiveCameraAlsoWakesAfterMoving()
+        {
+            var camera = ConfigureSleep();
+            camera.orthographic = false;
+            camera.fieldOfView = 60f;
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            Spawn(coin, source.Position);
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.Zero);
+            camera.transform.position = new Vector3(20f, 0f, -10f);
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ScreenSleep_OtherCameraDoesNotWake_AndZoomedViewDoes()
+        {
+            var camera = ConfigureSleep();
+            var other = Keep(new GameObject("UnrelatedCamera")).AddComponent<Camera>();
+            other.transform.position = new Vector3(20f, 0f, -10f);
+            source.transform.position = new Vector3(20f, 0f, 0f);
+            Spawn(coin, source.Position);
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.Zero);
+            camera.orthographicSize = 25f;
+            collector.ProcessDrops(1f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ScreenSleep_CameraLeavesMidFlightThenReturnsWithoutLosingReward()
+        {
+            var camera = ConfigureSleep();
+            var item = Spawn(coin, Vector3.right);
+            collector.ProcessDrops(0.25f);
+            camera.transform.position = new Vector3(20f, 0f, -10f);
+            collector.ProcessDrops(10f);
+            Assert.That(item.transform.position.x, Is.EqualTo(0.75f));
+            Assert.That(wallet.Balance, Is.Zero);
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            collector.ProcessDrops(10f);
+            Assert.That(wallet.Balance, Is.EqualTo(7));
+        }
+
+        private Camera ConfigureSleep()
+        {
+            var camera = Keep(new GameObject("SleepCamera")).AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 5f;
+            camera.aspect = 1f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 100f;
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            Set(collector, "sleepCamera", camera);
+            return camera;
+        }
+
         private void Configure(DropCollector target)
         {
             Set(target, "drops", drops);
