@@ -305,6 +305,54 @@ drops.ResetForNewRun();
   오브젝트를 기다려도 유지되는지, 시스템을 껐다 켜도 보상이 유지되는지, 비활성 중 ResetForNewRun 후 재활성화하면 이전 드롭이 없는지 확인한다.
   현재 영혼/육체 모두 획득 기능이 없으며 자석·회복 검증은 아직 할 수 없다.
 
+## 현재 보유 레벨 효과 스냅샷 (#103)
+
+`SkillInventory.TryCaptureEffects(out IReadOnlyList<SkillEffectSnapshot> effects)`는
+보유 슬롯의 **현재 레벨**에 설정된 효과를 독립적인 읽기 전용 목록으로 복사한다.
+각 항목에는 `SlotIndex`(0~9), `SkillId`, `Level`(1~5), `EffectId`, `Value`가 있다.
+슬롯 번호 순서 → 해당 레벨 Effects 배열 순서를 유지한다. 서로 다른 스킬의 동일 EffectId는
+별도 항목으로 남기며 합산·곱산·단위 변환·실제 수치 적용은 하지 않는다.
+빈 슬롯과 효과가 없는 유효 테스트 스킬은 항목을 만들지 않는다. 따라서 목록 길이는 스킬 개수가 아니다.
+
+```csharp
+if (inventory.TryCaptureEffects(out var effects))
+{
+    foreach (var effect in effects)
+    {
+        // A/B와 합의한 소비자가 effect.SkillId, Level, EffectId, Value를 읽는다.
+        // 이 API 자체는 HP/이동/공격/정지 상태를 바꾸지 않는다.
+    }
+}
+else
+{
+    // 보유 정의가 잘못되거나 파괴됨: 성공한 빈 목록과 구분해 오류를 처리한다.
+    // 부분 결과를 적용하거나 이 실패를 '효과 없음'으로 간주하지 않는다.
+}
+```
+
+- 인벤토리 `Changed`를 받은 뒤 재조회하면 획득·레벨업·교체 확정·상실·초기화가 반영된다.
+  교체 대기 후보는 제외하며 취소는 기존 효과를 유지한다. 직접 육체 교체는 인벤토리를 초기화하지 않는다.
+- 결과는 자동 갱신되지 않는다. 이전 결과는 슬롯 변경·에셋 편집/파괴 후에도 캡처 당시 ID·레벨·값을 유지한다.
+  런타임 에셋 편집은 Changed를 발행하지 않으므로 이 경우도 명시적 재조회가 필요하다.
+- 하나라도 파괴되거나 유효하지 않은 보유 정의가 있으면 `false`와 빈 목록을 반환한다.
+  검증은 기존 SkillDefinition.TryGetLevelData와 같아 **다른 레벨의 잘못된 데이터도** 실패시킨다.
+  슬롯을 자동 제거하거나 정상 슬롯만 부분 반환하지 않는다.
+- 조회는 슬롯·교체 대기·이벤트·난수·원본 에셋을 변경하지 않는다. 매번 복사/할당하므로 매 프레임 호출하지 않고
+  변경 시점에 조회한다. Unity 메인 스레드에서 호출한다.
+- Inspector 추가 설정은 없다. SkillDefinition의 Levels Element 0~4에 기존 형식으로 효과 ID·수치를 입력한다.
+  테스트의 shared/other·10 등은 검사용 데이터이며 실제 게임 효과/밸런스 합의가 아니다.
+- A/B 후속: 효과 ID·단위·중첩 계산·적용 대상·영혼 상태 적용 정책·실제 HP/이동/공격 인터페이스 합의.
+  D 후속: 같은 인벤토리의 Changed 구독/HUD·Scene 배선. 이번 API가 자동 적용·HUD·정지를 추가하지 않는다.
+
+직접 확인: Test Runner → EditMode에서 `SkillEffectSnapshotTests`를 실행한다.
+현재 레벨별 값·동일 ID 비합산·레벨업 전 결과 보존·교체 대기/취소/확정·상실 후 빈 슬롯·비활성 중 초기화·
+에셋 변경/파괴·오류 시 전체 실패·읽기 전용/무부작용을 확인한다.
+실제 패시브 적용과 PlayMode 검증은 별도다.
+
+검증: 임시 Skills Unity 6000.0.82f1 EditMode **128/128 PASS**(신규 17, 실패·스킵 0).
+C# 18개 복사본 바이트·공백·Assets GUID 검사 PASS. XML `/private/tmp/soulshift-effect-snapshot-check/editmode.xml`.
+실제 효과 적용·A/B/D 통합·Scene·PlayMode·빌드 NOT_RUN.
+
 
 ## 코인 자석 획득 (2026-10-29)
 

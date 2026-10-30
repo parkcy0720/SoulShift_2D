@@ -411,6 +411,18 @@
 - 전체 EditMode **138/138 PASS**, 실패·스킵 0개.
 - 범위 밖(후속): C 스킬 선택 세션(`PlayerSkillSelectionBinding`·선택 UI·`PauseReason.Selection`·`TryResetForNewRun`)과 드롭·코인(`DropSystem`·`CoinWallet`) Scene 배치, 실행 빌드.
 
+## 보유 스킬 현재 레벨 효과 스냅샷 (2026-10-29, #103)
+
+- 최신 develop `f32acd0`에서 분리한 `codex/skill-effect-snapshot`에 `SkillInventory.TryCaptureEffects`와 읽기 전용 `SkillEffectSnapshot`을 추가했다. 드롭 PR #91/#96/#100/#102에 의존하지 않는다.
+- 현재 보유 슬롯의 스킬 ID·레벨·효과 ID·값을 슬롯/효과 배열 순서로 복사한다. 동일 효과 ID를 합산하지 않고, 교체 대기 후보·빈 슬롯·효과 없는 유효 정의는 결과에 포함하지 않는다. 영혼/육체 gate나 실제 적용 정책은 조회에 추가하지 않는다.
+- 캡처는 원본 에셋 참조를 결과에 보관하지 않으며 이전 결과는 슬롯·에셋 변경/파괴 후에도 유지된다. Changed 뒤 명시적으로 재조회한다. 런타임 에셋 편집은 별도로 재조회해야 한다. 매번 할당하므로 매 프레임 호출 용도가 아니다.
+- 잘못되거나 파괴된 보유 정의가 하나라도 있으면 전체 조회 `false`·빈 결과다. 실패를 '효과 없음'으로 적용하지 말고 오류로 구분한다. 기존 정의 검증과 같아 비선택 레벨의 오류도 실패하며, 슬롯 자동 정리·부분 적용은 하지 않는다.
+- **미정 유지:** 실제 효과 ID·단위·합산/곱산·플레이어/적 적용 대상·영혼 상태 효과 정책·레벨 수치. A/B와 합의 후 소비자 인터페이스·패시브 1개 실제 적용을 연결한다. HP·이동·공격 및 UI·정지는 상대 소유로 유지한다.
+- Unity CLI `1.0.0-beta.14` 최신 확인. Skills만 복사한 임시 Unity `6000.0.82f1` 프로젝트 EditMode **128/128 PASS**(신규 스냅샷 17, 실패·스킵 0). 신규 검사: 레벨 1~5 값/출처/순서·동일 ID 비합산·빈/placeholder·레벨업 Changed 시 조회·교체 대기/취소/확정·상실/빈 슬롯/재획득·비활성 중 초기화·에셋 편집/파괴 후 이전 결과 유지·읽기 전용·무부작용·오류 시 전체 실패.
+- C# 18개 원본/검사 복사본 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML: `/private/tmp/soulshift-effect-snapshot-check/editmode.xml`.
+- **NOT_RUN:** 실제 패시브 적용, A/B/D 통합, 실제 Scene·PlayMode·빌드. TC-15·스킬 효과 적용 전체 완료로 표시하지 않는다. 공용 Scene/Prefab·상대 코드 변경 없음.
+- 직접 확인: Test Runner → EditMode → `SkillEffectSnapshotTests`. Inspector 추가 필드 없음. Levels Element 0~4의 팀 합의 효과 데이터를 입력하고, 인벤토리 변경 후 API를 재호출한다. 실패/성공 빈 결과를 구분하고 이전 결과가 자동 변경되지 않는지 확인한다.
+
 
 ### 코인 자석 획득 (2026-10-29, codex/drop-magnet-collection)
 
