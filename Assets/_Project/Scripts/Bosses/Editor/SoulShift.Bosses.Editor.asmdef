@@ -1,0 +1,11 @@
+{
+  "name": "SoulShift.Bosses.Editor",
+  "rootNamespace": "SoulShift.Bosses.EditorTools",
+  "references": [
+    "SoulShift.Enemies",
+    "SoulShift.Bosses"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
