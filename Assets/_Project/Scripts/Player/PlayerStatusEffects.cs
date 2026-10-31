@@ -1,0 +1,126 @@
+using UnityEngine;
+
+namespace SoulShift.Player
+{
+    /// <summary>
+    /// 육체가 적 스킬에서 받는 기절·둔화·밀쳐내기(FR-P10). 영혼과 무적 중(빙의 연출)에는 받지 않는다.
+    /// 적·스킬 쪽은 이 컴포넌트의 Apply 함수만 호출한다. 이동에 미치는 영향은 PlayerMovement.SetStatusModifiers 한 곳으로 전달한다.
+    /// 시간은 Time.deltaTime으로 세므로 일시정지 중에는 지속 시간도 함께 멈춘다.
+    /// 수치(기절 시간·둔화율·밀쳐내기 거리)는 호출하는 스킬이 정한다(게임 규칙 9.1절).
+    /// </summary>
+    [RequireComponent(typeof(PlayerStateController), typeof(PlayerMovement))]
+    [DisallowMultipleComponent]
+    public sealed class PlayerStatusEffects : MonoBehaviour
+    {
+        /// <summary>밀쳐내기 시간을 따로 주지 않을 때 쓰는 기본값(초).</summary>
+        public const float DefaultKnockbackSeconds = 0.15f;
+
+        private PlayerStateController player;
+        private PlayerMovement movement;
+
+        private float stunRemaining;
+        private float slowRemaining;
+        private float slowMultiplier = 1f;
+        private float knockbackRemaining;
+        private Vector2 knockbackVelocity;
+
+        public bool IsStunned => stunRemaining > 0f;
+        public bool IsSlowed => slowRemaining > 0f;
+        public bool IsKnockedBack => knockbackRemaining > 0f;
+
+        /// <summary>현재 둔화로 곱해지는 이동 속도 배율(둔화 중이 아니면 1).</summary>
+        public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
+
+        private bool CanReceive =>
+            player.Form == PlayerForm.Body && !player.IsInvincible && !player.IsGameOverRequested;
+
+        private void Awake()
+        {
+            player = GetComponent<PlayerStateController>();
+            movement = GetComponent<PlayerMovement>();
+        }
+
+        private void OnEnable()
+        {
+            player.FormChanged += OnFormChanged;
+        }
+
+        private void OnDisable()
+        {
+            player.FormChanged -= OnFormChanged;
+            ClearAll();
+        }
+
+        private void Update()
+        {
+            if (PlayerPauseRule.IsGamePaused()) return;
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>이동할 수 없게 만든다. 이미 기절 중이면 남은 시간이 더 긴 쪽을 따른다.</summary>
+        public bool ApplyStun(float seconds)
+        {
+            if (!CanReceive || seconds <= 0f) return false;
+
+            stunRemaining = Mathf.Max(stunRemaining, seconds);
+            Push();
+            return true;
+        }
+
+        /// <summary>이동 속도를 줄인다. speedMultiplier는 0보다 크고 1 이하인 배율이며 0.7이면 30% 느려진다.
+        /// 이미 둔화 중이면 더 강한(작은) 배율과 더 긴 시간을 따르고 곱해지지는 않는다.</summary>
+        public bool ApplySlow(float speedMultiplier, float seconds)
+        {
+            if (!CanReceive || seconds <= 0f || speedMultiplier <= 0f || speedMultiplier > 1f) return false;
+
+            slowMultiplier = IsSlowed ? Mathf.Min(slowMultiplier, speedMultiplier) : speedMultiplier;
+            slowRemaining = Mathf.Max(slowRemaining, seconds);
+            Push();
+            return true;
+        }
+
+        /// <summary>direction 방향으로 distance 유닛을 seconds 동안 밀어낸다. 벽에는 막힌다.
+        /// 이미 밀려나는 중이면 새 밀쳐내기로 바꾼다.</summary>
+        public bool ApplyKnockback(Vector2 direction, float distance, float seconds = DefaultKnockbackSeconds)
+        {
+            if (!CanReceive || distance <= 0f || seconds <= 0f || direction.sqrMagnitude < 0.0001f) return false;
+
+            knockbackVelocity = direction.normalized * (distance / seconds);
+            knockbackRemaining = seconds;
+            Push();
+            return true;
+        }
+
+        /// <summary>모든 상태이상을 해제한다. 영혼 전환·육체 교체·재시작에서 호출된다.</summary>
+        public void ClearAll()
+        {
+            stunRemaining = 0f;
+            slowRemaining = 0f;
+            slowMultiplier = 1f;
+            knockbackRemaining = 0f;
+            knockbackVelocity = Vector2.zero;
+            Push();
+        }
+
+        // 영혼 전환과 새 육체 진입 모두 이전 몸의 상태이상을 이어받지 않는다.
+        private void OnFormChanged(PlayerForm _) => ClearAll();
+
+        private void Tick(float deltaTime)
+        {
+            if (!IsStunned && !IsSlowed && !IsKnockedBack) return;
+
+            stunRemaining = Mathf.Max(0f, stunRemaining - deltaTime);
+            slowRemaining = Mathf.Max(0f, slowRemaining - deltaTime);
+            knockbackRemaining = Mathf.Max(0f, knockbackRemaining - deltaTime);
+            Push();
+        }
+
+        private void Push()
+        {
+            if (movement == null) return;
+
+            var speedMultiplier = IsStunned ? 0f : SlowMultiplier;
+            movement.SetStatusModifiers(speedMultiplier, IsKnockedBack ? knockbackVelocity : Vector2.zero);
+        }
+    }
+}

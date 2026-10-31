@@ -43,6 +43,7 @@ Assets/_Project/
 | `RunClock` | 플레이 시간과 보스 등장 시각 제공 |
 | `PlayerStateController` | 육체·영혼 상태, HP 0·붕괴 0·자발 이탈 처리 |
 | `PlayerMovement` | 8방향 이동과 충돌 |
+| `PlayerStatusEffects` | 육체가 받는 기절·둔화·밀쳐내기(`ApplyStun`·`ApplySlow`·`ApplyKnockback`). 영혼·무적 중에는 받지 않고, 적·스킬은 이 함수만 호출한다 |
 | `AutoAttackController` | 대상 검색, 쿨타임, 현재 육체 공격 실행 |
 | `PossessionSystem` | 유효 시체 검색, 빙의, 직접 전환, 시체 만료 검사 |
 | `CollapseSystem` | 100-0 감소, 약 2분 수명, 시야 이벤트 |
