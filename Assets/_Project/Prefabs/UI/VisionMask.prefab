@@ -93,19 +93,5 @@ MonoBehaviour:
   collapse: {fileID: 0}
   viewCamera: {fileID: 0}
   maskImage: {fileID: 8561508811629810024}
-  stages:
-  - radius: 9
-    darkness: 0.55
-  - radius: 7
-    darkness: 0.7
-  - radius: 5
-    darkness: 0.85
-  - radius: 3.5
-    darkness: 0.95
-  - radius: 2.5
-    darkness: 1
-  soulVision:
-    radius: 9
-    darkness: 0
-  edgeSoftness: 1.5
-  transitionSeconds: 0.5
+  edgeSoftness: 0.6
+  transitionSeconds: 0.35
