@@ -91,6 +91,9 @@ namespace SoulShift.UI.EditorTools
             Require(controller.FindProperty("collapseStateSprites")?.arraySize == 3, "붕괴 상태 스프라이트는 3개여야 합니다.");
             Require(controller.FindProperty("skillIconImages")?.arraySize == 10, "스킬 아이콘 바인딩은 10개여야 합니다.");
             Require(controller.FindProperty("skillLevelTexts")?.arraySize == 10, "스킬 레벨 바인딩은 10개여야 합니다.");
+            // 프레임 아래 칸: 육체는 붕괴 게이지(FR-U02), 영혼은 남은 시간 게이지.
+            Require(controller.FindProperty("collapseFillImage")?.objectReferenceValue != null, "붕괴 게이지가 연결되지 않았습니다.");
+            Require(controller.FindProperty("soulFillImage")?.objectReferenceValue != null, "영혼 시간 게이지가 연결되지 않았습니다.");
 
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Test/HUDTest.unity") != null,
                 "HUDTest Scene이 없습니다.");
