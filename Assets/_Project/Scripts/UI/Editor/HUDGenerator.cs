@@ -32,19 +32,26 @@ namespace SoulShift.UI.EditorTools
         private const string CounterPath = SoulUIRoot + "/SoulUI_CounterBadges_v1.png";
         private const string SkillPath = SoulUIRoot + "/SoulUI_SkillIcons10_v1.png";
         private const string CollapsePath = SoulUIRoot + "/SoulUI_CollapseGaugeStates_v1.png";
+        // 한글 픽셀 폰트 Galmuri(OFL). 7은 8px, 9는 10px 배수에서만 선명하다(글자 높이 7px·9px).
+        private const string SmallFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri7.ttf";
+        private const string NameFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri9.ttf";
 
         private const int PassiveSlotCount = 10; // FR-U02
-        private const int FontSize = 10;
+        private const int SmallFontSize = 8; // HP·시간·다음 보스·카운터·스킬 레벨
+        private const int NameFontSize = 10; // 육체명·영혼 표시
         private const float TestCollapseSeconds = 10f;
         private const float TestRunClockScale = 60f;
 
-        private static readonly Color PanelColor = new Color(0.025f, 0.035f, 0.055f, 0.92f);
         private static readonly Color BarBackColor = new Color(0.15f, 0.15f, 0.15f, 1f);
         private static readonly Color HpColor = new Color(0.85f, 0.2f, 0.2f, 1f);
         private static readonly Color SoulColor = new Color(0.45f, 0.95f, 0.9f, 1f); // 플레이어 청록과 맞춘다.
-        private static readonly Color PlaceholderColor = new Color(1f, 1f, 1f, 0.45f);
+        // 칸 배경은 불투명이어야 한다. Outline은 이미지를 1px씩 밀어 뒤에 그리므로 반투명이면 테두리 색이 칸 전체에 비친다.
+        private static readonly Color SlotColor = new Color(0.06f, 0.08f, 0.11f, 1f);
+        private static readonly Color SlotBorderColor = new Color(0.55f, 0.65f, 0.75f, 0.9f); // 빈 칸도 배경과 구분되게 한다.
+        private static readonly Color TextShadowColor = new Color(0f, 0f, 0f, 0.85f);
 
-        private static Font font;
+        private static Font smallFont;
+        private static Font nameFont;
         private static Sprite white;
 
         // ---------------------------------------------------------------- 메뉴
@@ -57,7 +64,8 @@ namespace SoulShift.UI.EditorTools
             // 새 Scene을 먼저 열어, Prefab을 만드는 임시 오브젝트가 기존 Scene에 남지 않게 한다.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            font = LoadDefaultFont();
+            smallFont = LoadPixelFont(SmallFontPath);
+            nameFont = LoadPixelFont(NameFontPath);
             white = LoadOrCreateWhiteSprite();
 
             CreateCamera();
@@ -101,28 +109,36 @@ namespace SoulShift.UI.EditorTools
             return root.gameObject;
         }
 
-        /// <summary>좌상단: 육체(초상화·이름·HP)와 영혼(남은 시간) 중 하나만 보인다.</summary>
+        /// <summary>
+        /// 좌상단: 육체(초상화·이름·HP·붕괴)와 영혼(남은 시간) 중 하나만 보인다.
+        /// 좌표는 프레임 이미지(320x160을 160x80으로 표시)의 칸 위치에 맞춘 값이다.
+        /// 위 칸(x 55~147, y 36~45)은 HP·영혼 시간, 아래 칸(x 55~108, y 52~60)은 붕괴·영혼 시간 게이지.
+        /// </summary>
         private static void BuildPlayerStatus(RectTransform root, HUDController controller)
         {
             var area = CreateImage("PlayerStatus", root, LoadSprite(BodyFramePath, "SoulUI_BodyStatusFrame_v1"), Color.white);
             Place(area, new Vector2(0f, 1f), new Vector2(6f, -4f), new Vector2(160f, 80f));
 
-            // 육체
+            // 육체. 초상화와 붕괴 링은 프레임 링 중심(29, 41)에 맞춘다.
             var body = CreateRect("BodyGroup", area);
             Stretch(body);
 
             var portrait = CreateImage("Portrait", body, Color.gray);
-            Place(portrait, new Vector2(0f, 1f), new Vector2(11f, -11f), new Vector2(36f, 36f));
+            Place(portrait, new Vector2(0f, 1f), new Vector2(11f, -23f), new Vector2(36f, 36f));
 
-            var bodyName = CreateText("BodyName", body, "육체", TextAnchor.UpperLeft, Color.white);
-            Place(bodyName, new Vector2(0f, 1f), new Vector2(55f, -13f), new Vector2(94f, 12f));
+            var bodyName = CreateText("BodyName", body, "육체", nameFont, NameFontSize, TextAnchor.LowerLeft, Color.white);
+            Place(bodyName, new Vector2(0f, 1f), new Vector2(59f, -22f), new Vector2(88f, 12f));
 
             var hpBack = CreateImage("HpBar", body, BarBackColor);
-            Place(hpBack, new Vector2(0f, 1f), new Vector2(55f, -31f), new Vector2(91f, 5f));
+            Place(hpBack, new Vector2(0f, 1f), new Vector2(57f, -37f), new Vector2(88f, 6f));
             var hpFill = CreateFill("Fill", hpBack, HpColor, 1f);
 
-            var hpText = CreateText("HpText", body, "0 / 0", TextAnchor.UpperLeft, Color.white);
-            Place(hpText, new Vector2(0f, 1f), new Vector2(55f, -39f), new Vector2(91f, 12f));
+            var hpText = CreateText("HpText", body, "0 / 0", smallFont, SmallFontSize, TextAnchor.MiddleCenter, Color.white);
+            Place(hpText, new Vector2(0f, 1f), new Vector2(56f, -34f), new Vector2(90f, 12f));
+
+            var collapseBack = CreateImage("CollapseBar", body, BarBackColor);
+            Place(collapseBack, new Vector2(0f, 1f), new Vector2(57f, -53f), new Vector2(50f, 6f));
+            var collapseFill = CreateFill("Fill", collapseBack, SoulColor, 1f);
 
             var collapseSprites = new[]
             {
@@ -131,17 +147,21 @@ namespace SoulShift.UI.EditorTools
                 LoadSprite(CollapsePath, "Collapse_Danger")
             };
             var collapse = CreateImage("CollapseState", body, collapseSprites[0], Color.white);
-            Place(collapse, new Vector2(0f, 1f), new Vector2(-1f, -1f), new Vector2(60f, 60f));
+            Place(collapse, new Vector2(0f, 1f), new Vector2(-1f, -11f), new Vector2(60f, 60f));
 
-            // 영혼
+            // 영혼. 같은 두 칸에 남은 시간 글자와 게이지를 둔다.
             var soul = CreateRect("SoulGroup", area);
             Stretch(soul);
 
-            var soulLabel = CreateText("SoulLabel", soul, "영혼", TextAnchor.UpperLeft, SoulColor);
-            Place(soulLabel, new Vector2(0f, 1f), new Vector2(55f, -17f), new Vector2(94f, 14f));
+            var soulLabel = CreateText("SoulLabel", soul, "영혼", nameFont, NameFontSize, TextAnchor.LowerLeft, SoulColor);
+            Place(soulLabel, new Vector2(0f, 1f), new Vector2(59f, -22f), new Vector2(88f, 12f));
 
-            var soulTime = CreateText("SoulTime", soul, "1:00", TextAnchor.UpperLeft, Color.white);
-            Place(soulTime, new Vector2(0f, 1f), new Vector2(55f, -35f), new Vector2(94f, 14f));
+            var soulTime = CreateText("SoulTime", soul, "1:00", smallFont, SmallFontSize, TextAnchor.MiddleCenter, Color.white);
+            Place(soulTime, new Vector2(0f, 1f), new Vector2(56f, -34f), new Vector2(90f, 12f));
+
+            var soulBack = CreateImage("SoulTimeBar", soul, BarBackColor);
+            Place(soulBack, new Vector2(0f, 1f), new Vector2(57f, -53f), new Vector2(50f, 6f));
+            var soulFill = CreateFill("Fill", soulBack, SoulColor, 1f);
 
             SetSerialized(controller, "hudPanel", root.GetComponent<UIPanel>());
             SetSerialized(controller, "bodyGroup", body.gameObject);
@@ -152,27 +172,34 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "placeholderPortrait", white);
             SetSerialized(controller, "soulGroup", soul.gameObject);
             SetSerialized(controller, "soulTimeText", soulTime.GetComponent<Text>());
+            SetSerialized(controller, "soulFillImage", soulFill);
+            SetSerialized(controller, "collapseFillImage", collapseFill);
             SetSerialized(controller, "collapseStateImage", collapse.GetComponent<Image>());
             SetObjectArray(controller, "collapseStateSprites", collapseSprites);
         }
 
-        /// <summary>상단 중앙: 진행 시간·다음 보스. RunClock은 Scene 오브젝트라 배치한 Scene에서 연결한다.</summary>
+        /// <summary>
+        /// 상단 중앙: 진행 시간·다음 보스. RunClock은 Scene 오브젝트라 배치한 Scene에서 연결한다.
+        /// 좌표는 프레임 이미지(360x120을 180x60으로 표시) 기준: 시간 칸 안쪽 x 29~88·y 20~31(왼쪽은 모래시계 장식),
+        /// 아래 긴 칸 안쪽 y 36~42(7px라 7px 글자가 꽉 찬다. 위 장식선·아래 테두리에 걸치지 않게 맞춤), 보스 링 중심 x 116·139·163.
+        /// </summary>
         private static void BuildRunTime(RectTransform root, HUDController controller)
         {
             var area = CreateImage("RunTime", root, LoadSprite(BossFramePath, "SoulUI_BossTimerFrame_v1"), Color.white);
             Place(area, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(180f, 60f));
 
-            var time = CreateText("PlayTime", area, "--:--", TextAnchor.UpperCenter, Color.white);
-            Place(time, new Vector2(0f, 1f), new Vector2(35f, -12f), new Vector2(70f, 14f));
+            var time = CreateText("PlayTime", area, "--:--", smallFont, SmallFontSize, TextAnchor.MiddleCenter, Color.white);
+            Place(time, new Vector2(0f, 1f), new Vector2(30f, -18f), new Vector2(58f, 14f));
 
-            var boss = CreateText("NextBoss", area, "다음 보스 --:--", TextAnchor.UpperCenter, Color.white);
-            Place(boss, new Vector2(0f, 1f), new Vector2(35f, -29f), new Vector2(74f, 14f));
+            var boss = CreateText("NextBoss", area, "다음 보스 --:--", smallFont, SmallFontSize, TextAnchor.MiddleCenter, Color.white);
+            Place(boss, new Vector2(0f, 1f), new Vector2(34f, -33f), new Vector2(109f, 12f));
 
-            var bossStates = new Image[3];
+            float[] ringCenters = { 116f, 139f, 163f };
+            var bossStates = new Image[ringCenters.Length];
             for (var index = 0; index < bossStates.Length; index++)
             {
                 var marker = CreateImage($"BossState_{index + 1}", area, white, new Color(0.2f, 0.25f, 0.32f, 0.75f));
-                Place(marker, new Vector2(0f, 1f), new Vector2(122f + index * 19f, -28f), new Vector2(5f, 5f));
+                Place(marker, new Vector2(0f, 1f), new Vector2(ringCenters[index] - 2f, -21f), new Vector2(5f, 5f));
                 bossStates[index] = marker.GetComponent<Image>();
             }
 
@@ -181,18 +208,21 @@ namespace SoulShift.UI.EditorTools
             SetObjectArray(controller, "bossStateImages", bossStates);
         }
 
-        /// <summary>우상단: 처치 수·코인. 데이터 연결 전까지 자리만 둔다.</summary>
+        /// <summary>
+        /// 우상단: 처치 수·코인. 처치 수는 데이터 담당이 없어(03 문서) 코인과 같은 모양으로 "-"만 둔다.
+        /// 좌표는 배지 이미지(192x64를 96x32로 표시)의 어두운 칸 기준: x 34~81, 처치 y 12~24, 코인 y 6~19.
+        /// </summary>
         private static void BuildKillCoin(RectTransform root, HUDController controller)
         {
             var kills = CreateImage("KillCounter", root, LoadSprite(CounterPath, "KillBadge"), Color.white);
             Place(kills, new Vector2(1f, 1f), new Vector2(-6f, -4f), new Vector2(96f, 32f));
-            var killText = CreateText("Value", kills, "-", TextAnchor.MiddleRight, PlaceholderColor);
-            Place(killText, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(50f, 18f));
+            var killText = CreateText("Value", kills, "-", smallFont, SmallFontSize, TextAnchor.MiddleRight, Color.white);
+            Place(killText, new Vector2(0f, 1f), new Vector2(35f, -11f), new Vector2(44f, 14f));
 
             var coins = CreateImage("CoinCounter", root, LoadSprite(CounterPath, "CoinBadge"), Color.white);
             Place(coins, new Vector2(1f, 1f), new Vector2(-6f, -36f), new Vector2(96f, 32f));
-            var coinText = CreateText("Value", coins, "-", TextAnchor.MiddleRight, Color.white);
-            Place(coinText, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(50f, 18f));
+            var coinText = CreateText("Value", coins, "-", smallFont, SmallFontSize, TextAnchor.MiddleRight, Color.white);
+            Place(coinText, new Vector2(0f, 1f), new Vector2(35f, -6f), new Vector2(44f, 14f));
             SetSerialized(controller, "coinText", coinText.GetComponent<Text>());
         }
 
@@ -216,14 +246,17 @@ namespace SoulShift.UI.EditorTools
             var levels = new Text[PassiveSlotCount];
             for (var i = 0; i < PassiveSlotCount; i++)
             {
-                var slot = CreateImage($"Slot_{i:00}", slots, PanelColor);
+                var slot = CreateImage($"Slot_{i:00}", slots, SlotColor);
                 slot.sizeDelta = new Vector2(slotSize, slotSize);
+                var border = slot.gameObject.AddComponent<Outline>();
+                border.effectColor = SlotBorderColor;
+                border.effectDistance = new Vector2(1f, -1f);
 
                 var icon = CreateImage("Icon", slot, LoadSprite(SkillPath, $"Skill_{i:00}"), Color.white);
                 Stretch(icon, 2f);
                 icons[i] = icon.GetComponent<Image>();
 
-                var level = CreateText("Level", slot, string.Empty, TextAnchor.LowerRight, Color.white);
+                var level = CreateText("Level", slot, string.Empty, smallFont, SmallFontSize, TextAnchor.LowerRight, Color.white);
                 Stretch(level);
                 levels[i] = level.GetComponent<Text>();
             }
@@ -421,10 +454,39 @@ namespace SoulShift.UI.EditorTools
             return image;
         }
 
-        // HUD 글자 크기로 공통 텍스트를 만들고, 배치에 쓰도록 RectTransform을 돌려준다.
-        private static RectTransform CreateText(string name, Transform parent, string value, TextAnchor alignment, Color color)
+        /// <summary>
+        /// 픽셀 폰트를 계단 모양 그대로(안티에일리어싱 없이) 그리도록 Import 설정을 맞춘다.
+        /// 기본 Smooth로 두면 8px 글자 가장자리가 번진다.
+        /// </summary>
+        private static Font LoadPixelFont(string path)
         {
-            return UIBuildUtil.CreateText(name, parent, value, font, FontSize, alignment, color).rectTransform;
+            if (AssetImporter.GetAtPath(path) is TrueTypeFontImporter importer
+                && (importer.fontRenderingMode != FontRenderingMode.HintedRaster
+                    || importer.fontTextureCase != FontTextureCase.Dynamic))
+            {
+                importer.fontRenderingMode = FontRenderingMode.HintedRaster;
+                importer.fontTextureCase = FontTextureCase.Dynamic;
+                importer.SaveAndReimport();
+            }
+
+            var loaded = AssetDatabase.LoadAssetAtPath<Font>(path);
+            if (loaded == null)
+            {
+                throw new InvalidDataException($"[HUD] 폰트를 찾지 못했습니다: {path}");
+            }
+
+            return loaded;
+        }
+
+        // HUD 텍스트. 배경 위에서도 읽히도록 오른쪽 아래 1px 어두운 그림자만 붙인다(외곽선은 쓰지 않는다).
+        private static RectTransform CreateText(string name, Transform parent, string value, Font font, int fontSize,
+            TextAnchor alignment, Color color)
+        {
+            var text = UIBuildUtil.CreateText(name, parent, value, font, fontSize, alignment, color);
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = TextShadowColor;
+            shadow.effectDistance = new Vector2(1f, -1f);
+            return text.rectTransform;
         }
     }
 }
