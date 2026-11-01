@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using SoulShift.Core;
 using SoulShift.Player;
+using SoulShift.Skills;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,16 +26,21 @@ namespace SoulShift.UI.EditorTools
         private const string TestBodyPath = "Assets/Scenes/Test/Body__TestKnight.asset";
         private const string TestMarkerPath = "Assets/_Project/Art/Map/Test_SoulMarker.png";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
+        private const string SoulUIRoot = SoulUIAssetValidation.ArtRoot;
+        private const string BodyFramePath = SoulUIRoot + "/SoulUI_BodyStatusFrame_v1.png";
+        private const string BossFramePath = SoulUIRoot + "/SoulUI_BossTimerFrame_v1.png";
+        private const string CounterPath = SoulUIRoot + "/SoulUI_CounterBadges_v1.png";
+        private const string SkillPath = SoulUIRoot + "/SoulUI_SkillIcons10_v1.png";
+        private const string CollapsePath = SoulUIRoot + "/SoulUI_CollapseGaugeStates_v1.png";
 
         private const int PassiveSlotCount = 10; // FR-U02
         private const int FontSize = 10;
         private const float TestCollapseSeconds = 10f;
         private const float TestRunClockScale = 60f;
 
-        private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color PanelColor = new Color(0.025f, 0.035f, 0.055f, 0.92f);
         private static readonly Color BarBackColor = new Color(0.15f, 0.15f, 0.15f, 1f);
         private static readonly Color HpColor = new Color(0.85f, 0.2f, 0.2f, 1f);
-        private static readonly Color CollapseColor = new Color(0.55f, 0.35f, 0.85f, 1f);
         private static readonly Color SoulColor = new Color(0.45f, 0.95f, 0.9f, 1f); // 플레이어 청록과 맞춘다.
         private static readonly Color PlaceholderColor = new Color(1f, 1f, 1f, 0.45f);
 
@@ -89,8 +95,8 @@ namespace SoulShift.UI.EditorTools
 
             BuildPlayerStatus(root, controller);
             BuildRunTime(root, controller);
-            BuildKillCoin(root);
-            BuildBottomCenter(root);
+            BuildKillCoin(root, controller);
+            BuildBottomCenter(root, controller);
 
             return root.gameObject;
         }
@@ -98,35 +104,44 @@ namespace SoulShift.UI.EditorTools
         /// <summary>좌상단: 육체(초상화·이름·HP)와 영혼(남은 시간) 중 하나만 보인다.</summary>
         private static void BuildPlayerStatus(RectTransform root, HUDController controller)
         {
-            var area = CreateImage("PlayerStatus", root, PanelColor);
-            Place(area, new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(150f, 40f));
+            var area = CreateImage("PlayerStatus", root, LoadSprite(BodyFramePath, "SoulUI_BodyStatusFrame_v1"), Color.white);
+            Place(area, new Vector2(0f, 1f), new Vector2(6f, -4f), new Vector2(160f, 80f));
 
             // 육체
             var body = CreateRect("BodyGroup", area);
             Stretch(body);
 
             var portrait = CreateImage("Portrait", body, Color.gray);
-            Place(portrait, new Vector2(0f, 1f), new Vector2(4f, -4f), new Vector2(32f, 32f));
+            Place(portrait, new Vector2(0f, 1f), new Vector2(11f, -11f), new Vector2(36f, 36f));
 
             var bodyName = CreateText("BodyName", body, "육체", TextAnchor.UpperLeft, Color.white);
-            Place(bodyName, new Vector2(0f, 1f), new Vector2(40f, -3f), new Vector2(106f, 14f));
+            Place(bodyName, new Vector2(0f, 1f), new Vector2(55f, -13f), new Vector2(94f, 12f));
 
             var hpBack = CreateImage("HpBar", body, BarBackColor);
-            Place(hpBack, new Vector2(0f, 1f), new Vector2(40f, -19f), new Vector2(106f, 6f));
+            Place(hpBack, new Vector2(0f, 1f), new Vector2(55f, -31f), new Vector2(91f, 5f));
             var hpFill = CreateFill("Fill", hpBack, HpColor, 1f);
 
             var hpText = CreateText("HpText", body, "0 / 0", TextAnchor.UpperLeft, Color.white);
-            Place(hpText, new Vector2(0f, 1f), new Vector2(40f, -26f), new Vector2(106f, 12f));
+            Place(hpText, new Vector2(0f, 1f), new Vector2(55f, -39f), new Vector2(91f, 12f));
+
+            var collapseSprites = new[]
+            {
+                LoadSprite(CollapsePath, "Collapse_Normal"),
+                LoadSprite(CollapsePath, "Collapse_Warning"),
+                LoadSprite(CollapsePath, "Collapse_Danger")
+            };
+            var collapse = CreateImage("CollapseState", body, collapseSprites[0], Color.white);
+            Place(collapse, new Vector2(0f, 1f), new Vector2(-1f, -1f), new Vector2(60f, 60f));
 
             // 영혼
             var soul = CreateRect("SoulGroup", area);
             Stretch(soul);
 
             var soulLabel = CreateText("SoulLabel", soul, "영혼", TextAnchor.UpperLeft, SoulColor);
-            Place(soulLabel, new Vector2(0f, 1f), new Vector2(8f, -4f), new Vector2(134f, 14f));
+            Place(soulLabel, new Vector2(0f, 1f), new Vector2(55f, -17f), new Vector2(94f, 14f));
 
             var soulTime = CreateText("SoulTime", soul, "1:00", TextAnchor.UpperLeft, Color.white);
-            Place(soulTime, new Vector2(0f, 1f), new Vector2(8f, -20f), new Vector2(134f, 14f));
+            Place(soulTime, new Vector2(0f, 1f), new Vector2(55f, -35f), new Vector2(94f, 14f));
 
             SetSerialized(controller, "hudPanel", root.GetComponent<UIPanel>());
             SetSerialized(controller, "bodyGroup", body.gameObject);
@@ -137,47 +152,56 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "placeholderPortrait", white);
             SetSerialized(controller, "soulGroup", soul.gameObject);
             SetSerialized(controller, "soulTimeText", soulTime.GetComponent<Text>());
+            SetSerialized(controller, "collapseStateImage", collapse.GetComponent<Image>());
+            SetObjectArray(controller, "collapseStateSprites", collapseSprites);
         }
 
         /// <summary>상단 중앙: 진행 시간·다음 보스. RunClock은 Scene 오브젝트라 배치한 Scene에서 연결한다.</summary>
         private static void BuildRunTime(RectTransform root, HUDController controller)
         {
-            var area = CreateImage("RunTime", root, PanelColor);
-            Place(area, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(110f, 32f));
+            var area = CreateImage("RunTime", root, LoadSprite(BossFramePath, "SoulUI_BossTimerFrame_v1"), Color.white);
+            Place(area, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(180f, 60f));
 
             var time = CreateText("PlayTime", area, "--:--", TextAnchor.UpperCenter, Color.white);
-            Place(time, new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(106f, 14f));
+            Place(time, new Vector2(0f, 1f), new Vector2(35f, -12f), new Vector2(70f, 14f));
 
             var boss = CreateText("NextBoss", area, "다음 보스 --:--", TextAnchor.UpperCenter, Color.white);
-            Place(boss, new Vector2(0.5f, 1f), new Vector2(0f, -17f), new Vector2(106f, 14f));
+            Place(boss, new Vector2(0f, 1f), new Vector2(35f, -29f), new Vector2(74f, 14f));
+
+            var bossStates = new Image[3];
+            for (var index = 0; index < bossStates.Length; index++)
+            {
+                var marker = CreateImage($"BossState_{index + 1}", area, white, new Color(0.2f, 0.25f, 0.32f, 0.75f));
+                Place(marker, new Vector2(0f, 1f), new Vector2(122f + index * 19f, -28f), new Vector2(5f, 5f));
+                bossStates[index] = marker.GetComponent<Image>();
+            }
 
             SetSerialized(controller, "playTimeText", time.GetComponent<Text>());
             SetSerialized(controller, "nextBossText", boss.GetComponent<Text>());
+            SetObjectArray(controller, "bossStateImages", bossStates);
         }
 
         /// <summary>우상단: 처치 수·코인. 데이터 연결 전까지 자리만 둔다.</summary>
-        private static void BuildKillCoin(RectTransform root)
+        private static void BuildKillCoin(RectTransform root, HUDController controller)
         {
-            var area = CreateImage("KillCoin", root, PanelColor);
-            Place(area, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(80f, 32f));
+            var kills = CreateImage("KillCounter", root, LoadSprite(CounterPath, "KillBadge"), Color.white);
+            Place(kills, new Vector2(1f, 1f), new Vector2(-6f, -4f), new Vector2(96f, 32f));
+            var killText = CreateText("Value", kills, "-", TextAnchor.MiddleRight, PlaceholderColor);
+            Place(killText, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(50f, 18f));
 
-            var kills = CreateText("KillCount", area, "처치 -", TextAnchor.UpperLeft, PlaceholderColor);
-            Place(kills, new Vector2(0f, 1f), new Vector2(6f, -3f), new Vector2(70f, 14f));
-
-            var coins = CreateText("CoinCount", area, "코인 -", TextAnchor.UpperLeft, PlaceholderColor);
-            Place(coins, new Vector2(0f, 1f), new Vector2(6f, -17f), new Vector2(70f, 14f));
+            var coins = CreateImage("CoinCounter", root, LoadSprite(CounterPath, "CoinBadge"), Color.white);
+            Place(coins, new Vector2(1f, 1f), new Vector2(-6f, -36f), new Vector2(96f, 32f));
+            var coinText = CreateText("Value", coins, "-", TextAnchor.MiddleRight, Color.white);
+            Place(coinText, new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(50f, 18f));
+            SetSerialized(controller, "coinText", coinText.GetComponent<Text>());
         }
 
         /// <summary>하단 중앙: HP와 분리된 붕괴 게이지와 패시브 10슬롯(FR-U02). 연결 전까지 자리만 둔다.</summary>
-        private static void BuildBottomCenter(RectTransform root)
+        private static void BuildBottomCenter(RectTransform root, HUDController controller)
         {
-            const float slotSize = 20f;
-            const float spacing = 4f;
+            const float slotSize = 32f;
+            const float spacing = 2f;
             var width = PassiveSlotCount * slotSize + (PassiveSlotCount - 1) * spacing;
-
-            var collapse = CreateImage("CollapseGauge", root, BarBackColor);
-            Place(collapse, new Vector2(0.5f, 0f), new Vector2(0f, 8f + slotSize + 6f), new Vector2(width, 5f));
-            CreateFill("Fill", collapse, CollapseColor, 0f);
 
             var slots = CreateRect("PassiveSlots", root);
             Place(slots, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(width, slotSize));
@@ -188,15 +212,24 @@ namespace SoulShift.UI.EditorTools
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
+            var icons = new Image[PassiveSlotCount];
+            var levels = new Text[PassiveSlotCount];
             for (var i = 0; i < PassiveSlotCount; i++)
             {
                 var slot = CreateImage($"Slot_{i:00}", slots, PanelColor);
                 slot.sizeDelta = new Vector2(slotSize, slotSize);
 
-                var icon = CreateImage("Icon", slot, Color.white);
+                var icon = CreateImage("Icon", slot, LoadSprite(SkillPath, $"Skill_{i:00}"), Color.white);
                 Stretch(icon, 2f);
-                icon.GetComponent<Image>().enabled = false; // 스킬이 들어오면 켠다.
+                icons[i] = icon.GetComponent<Image>();
+
+                var level = CreateText("Level", slot, string.Empty, TextAnchor.LowerRight, Color.white);
+                Stretch(level);
+                levels[i] = level.GetComponent<Text>();
             }
+
+            SetObjectArray(controller, "skillIconImages", icons);
+            SetObjectArray(controller, "skillLevelTexts", levels);
         }
 
         // ---------------------------------------------------------------- 확인용 Scene
@@ -263,6 +296,8 @@ namespace SoulShift.UI.EditorTools
             var collapse = new SerializedObject(go.AddComponent<CollapseSystem>());
             collapse.FindProperty("durationSeconds").floatValue = TestCollapseSeconds;
             collapse.ApplyModifiedPropertiesWithoutUndo();
+            go.AddComponent<CoinWallet>();
+            go.AddComponent<SkillInventory>();
 
             var keys = go.AddComponent<PlayerTestBodyKeys>();
             SetSerialized(keys, "player", state);
@@ -329,12 +364,48 @@ namespace SoulShift.UI.EditorTools
 
         private static RectTransform CreateImage(string name, Transform parent, Color color)
         {
+            return CreateImage(name, parent, white, color);
+        }
+
+        private static RectTransform CreateImage(string name, Transform parent, Sprite sprite, Color color)
+        {
             var rect = CreateRect(name, parent);
             var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = white;
+            image.sprite = sprite;
             image.color = color;
             image.raycastTarget = false; // HUD는 클릭을 받지 않는다.
             return rect;
+        }
+
+        private static Sprite LoadSprite(string path, string name)
+        {
+            var sprite = AssetDatabase.LoadAllAssetsAtPath(path)
+                .OfType<Sprite>()
+                .FirstOrDefault(candidate => candidate.name == name);
+            if (sprite == null)
+            {
+                throw new InvalidDataException($"[HUD] SoulUI 스프라이트를 찾지 못했습니다: {path}/{name}");
+            }
+
+            return sprite;
+        }
+
+        private static void SetObjectArray(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            var property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                throw new InvalidDataException($"[HUD] {target.GetType().Name}.{field} 배열을 찾지 못했습니다.");
+            }
+
+            property.arraySize = values.Length;
+            for (var index = 0; index < values.Length; index++)
+            {
+                property.GetArrayElementAtIndex(index).objectReferenceValue = values[index];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>부모 막대를 꽉 채우는 Filled(가로) 이미지. 값은 fillAmount로 바꾼다.</summary>

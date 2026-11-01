@@ -25,6 +25,7 @@ namespace SoulShift.EditorTools
         {
             public string Kind, Prefab, Definition, Body, Id, DisplayName;
             public Vector2 ColliderSize;
+            public bool Ranged;
         }
 
         // 기사는 기존 Enemy_Warrior 수치와 충돌체를 유지한다.
@@ -35,7 +36,7 @@ namespace SoulShift.EditorTools
             new Spec { Kind = "assassin", Prefab = "Enemy_Assassin", Definition = "Enemy_Assassin", Body = "Body_Assassin",
                 Id = "enemy.assassin", DisplayName = "Assassin", ColliderSize = new Vector2(0.75f, 0.75f) },
             new Spec { Kind = "mage", Prefab = "Enemy_Mage", Definition = "Enemy_Mage", Body = "Body_Mage",
-                Id = "enemy.mage", DisplayName = "Mage", ColliderSize = new Vector2(0.8f, 0.8f) },
+                Id = "enemy.mage", DisplayName = "Mage", ColliderSize = new Vector2(0.8f, 0.8f), Ranged = true },
         };
 
         [MenuItem("Tools/SoulShift/Enemies/Build Enemy Prefabs")]
@@ -157,6 +158,8 @@ namespace SoulShift.EditorTools
                     AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{DataRoot}/{spec.Definition}.asset"));
                 SetReference(root.GetComponent<EnemyPossessableCorpseAdapter>(), "body", LoadBody(spec));
 
+                if (spec.Ranged) UseRangedAttack(root);
+
                 var collider = root.GetComponent<BoxCollider2D>();
                 var colliderData = new SerializedObject(collider);
                 colliderData.FindProperty("m_Size").vector2Value = spec.ColliderSize;
@@ -174,6 +177,18 @@ namespace SoulShift.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        /// <summary>근접 어댑터를 빼고 원거리 어댑터를 붙여 한 번의 공격에 이중 피해가 나지 않게 한다.</summary>
+        private static void UseRangedAttack(GameObject root)
+        {
+            var melee = root.GetComponent<EnemyMeleeDamageAdapter>();
+            if (melee != null) UnityEngine.Object.DestroyImmediate(melee);
+
+            var ranged = root.GetComponent<EnemyRangedAttackAdapter>() ?? root.AddComponent<EnemyRangedAttackAdapter>();
+            var projectile = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyProjectileBuilder.PrefabPath);
+            if (projectile == null) throw new FileNotFoundException(EnemyProjectileBuilder.PrefabPath);
+            SetReference(ranged, "projectilePrefab", projectile.GetComponent<EnemyProjectile2D>());
         }
 
         private static void SetReference(UnityEngine.Object target, string property, UnityEngine.Object value)
