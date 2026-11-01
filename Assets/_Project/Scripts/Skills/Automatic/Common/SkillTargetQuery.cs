@@ -10,7 +10,7 @@ namespace SoulShift.Skills.Automatic
         public Component Component { get; }
         public IDamageable Damageable { get; }
         public Vector2 Position => Component != null ? (Vector2)Component.transform.position : default;
-        public bool IsValid => Component is Behaviour behaviour && behaviour.isActiveAndEnabled
+        public bool IsValid => Component != null && Component is Behaviour behaviour && behaviour.isActiveAndEnabled
             && Damageable != null && Damageable.IsAlive;
 
         public SkillTarget(Component component, IDamageable damageable)
