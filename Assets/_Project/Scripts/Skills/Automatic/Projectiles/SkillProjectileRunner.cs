@@ -70,8 +70,10 @@ namespace SoulShift.Skills.Automatic
 
         public void Step(float deltaTime)
         {
-            if (stepping || !Positive(deltaTime) || (canContinue != null && !canContinue())) return;
+            if (stepping) return;
+            // Owner loss must clear visuals even when a gate already denies simulation.
             if (owner == null) { Clear(); return; }
+            if (!Positive(deltaTime) || (canContinue != null && !canContinue())) return;
             stepping = true;
             try
             {
