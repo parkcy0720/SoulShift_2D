@@ -183,6 +183,26 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.ActiveProjectileCount, Is.Zero);
         }
 
+        [TestCase(1, 30f)]
+        [TestCase(3, 39f)]
+        [TestCase(5, 48f)]
+        public void LevelUpPreservesDirectAimAtDistantSelectedTarget(int level, float expectedDamage)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+                "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
+            var inventory = owner.gameObject.AddComponent<SkillInventory>();
+            var source = owner.gameObject.AddComponent<KnightTestSource>();
+            var skill = owner.gameObject.AddComponent<KnightWaveSkill>();
+            inventory.TryStore(definition, level, out _);
+            skill.Configure(inventory, source, definition);
+            var target = Target(new Vector2(5f, 0f));
+            Physics2D.SyncTransforms();
+            skill.Step(3f);
+            skill.Step(0.75f);
+            Assert.That(target.Hits, Is.EqualTo(1));
+            Assert.That(target.Damage, Is.EqualTo(expectedDamage).Within(0.001f));
+        }
+
         [Test]
         public void AuthoredSkill_NoTargetDoesNotLaunch_AndLossClearsFlights()
         {
@@ -235,6 +255,7 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class KnightDamageTarget : MonoBehaviour, IDamageable
     {
         public int Hits;
+        public float Damage;
         public Action Damaged;
         public bool IsAlive => true;
         public float CurrentHealth => 1000f;
@@ -242,6 +263,7 @@ namespace SoulShift.Skills.Automatic.Tests
         public bool TryTakeDamage(DamageInfo damage)
         {
             Hits++;
+            Damage += damage.Amount;
             Damaged?.Invoke();
             return true;
         }

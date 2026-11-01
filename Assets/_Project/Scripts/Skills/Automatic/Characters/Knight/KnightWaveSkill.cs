@@ -53,7 +53,9 @@ namespace SoulShift.Skills.Automatic
             var count = (int)countValue;
             for (var i = 0; i < count; i++)
             {
-                var angle = count == 1 ? 0f : (i / (float)(count - 1) - 0.5f) * multishotSpreadDegrees;
+                // Always preserve the directly aimed wave when the skill levels up.
+                // Extra waves use provisional Inspector spread around that center.
+                var angle = i == 0 ? 0f : (i == 1 ? 0.5f : -0.5f) * multishotSpreadDegrees;
                 var radians = angle * Mathf.Deg2Rad;
                 var rotated = new Vector2(direction.x * Mathf.Cos(radians) - direction.y * Mathf.Sin(radians),
                     direction.x * Mathf.Sin(radians) + direction.y * Mathf.Cos(radians));
