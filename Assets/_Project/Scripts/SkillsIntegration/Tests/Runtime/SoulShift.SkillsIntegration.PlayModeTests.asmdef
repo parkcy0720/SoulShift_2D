@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.SkillsIntegration.PlayModeTests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
