@@ -1,0 +1,123 @@
+using System.Collections.Generic;
+using SoulShift.Combat;
+using UnityEngine;
+
+namespace SoulShift.Skills.Automatic
+{
+    [DisallowMultipleComponent]
+    public sealed class GolemPulseSkill : AutoSkillBehaviour
+    {
+        [Header("Optional visual (temporary presentation values)")]
+        [SerializeField, Tooltip("Exclusive world-space ring renderer; configure its material/width separately.")]
+        private LineRenderer pulseRing;
+        [SerializeField, Min(0.01f)] private float visualDuration = 0.2f;
+
+        private readonly List<SkillTarget> targets = new List<SkillTarget>();
+        private int remainingPulses;
+        private float pulseElapsed;
+        private float pulseInterval;
+        private float pulseDamage;
+        private float pulseRadius;
+        private float knockbackDistance;
+        private float visualRemaining;
+
+        protected override void Cast(int level)
+        {
+            if (remainingPulses > 0) return;
+            if (!TryRead(level, "damage", out var damage) || damage <= 0f
+                || !TryRead(level, "radius", out var radius) || radius <= 0f
+                || !TryRead(level, "pulse_count", out var count) || count < 1f
+                || count > 64f || count != Mathf.Floor(count)
+                || !TryRead(level, "pulse_interval", out var interval) || interval <= 0f
+                || !TryRead(level, "knockback_distance", out var distance) || distance < 0f)
+                return;
+
+            // Snapshot once per sequence: a level-up affects the next cast.
+            pulseDamage = damage;
+            pulseRadius = radius;
+            pulseInterval = interval;
+            knockbackDistance = distance;
+            pulseElapsed = 0f;
+            remainingPulses = (int)count - 1;
+            Pulse();
+        }
+
+        protected override void AdvanceEffects(float deltaTime)
+        {
+            if (visualRemaining > 0f)
+            {
+                visualRemaining = Mathf.Max(0f, visualRemaining - deltaTime);
+                if (visualRemaining == 0f) ClearVisual();
+            }
+            if (remainingPulses <= 0) return;
+            pulseElapsed += deltaTime;
+            if (pulseElapsed < pulseInterval) return;
+            // A long frame emits only one repetition and discards catch-up time.
+            // The first pulse is created later in Cast, so it never uses old dt.
+            pulseElapsed = 0f;
+            remainingPulses--;
+            Pulse();
+        }
+
+        private void Pulse()
+        {
+            var version = RuntimeVersion;
+            var center = (Vector2)Source.transform.position;
+            DrawRing(center, pulseRadius);
+            SkillTargetQuery.Collect(center, pulseRadius, TargetLayers, Source.transform, targets);
+            for (var i = 0; i < targets.Count; i++)
+            {
+                if (!IsRuntimeCurrent(version)) return;
+                var target = targets[i];
+                if (!target.IsValid) continue;
+                var direction = target.Position - center;
+                var accepted = target.Damageable.TryTakeDamage(new DamageInfo(pulseDamage, Source.gameObject));
+                if (this == null || !IsRuntimeCurrent(version)) return;
+                if (!accepted || !target.IsValid || knockbackDistance <= 0f || direction.sqrMagnitude <= 0.000001f)
+                    continue;
+
+                foreach (var behaviour in target.Component.GetComponentsInParent<MonoBehaviour>(false))
+                {
+                    if (!behaviour.isActiveAndEnabled || !(behaviour is ISkillKnockbackReceiver receiver))
+                        continue;
+                    receiver.TryKnockback(direction.normalized, knockbackDistance);
+                    break;
+                }
+                if (this == null || !IsRuntimeCurrent(version)) return;
+            }
+        }
+
+        protected override void ClearEffects()
+        {
+            remainingPulses = 0;
+            pulseElapsed = 0f;
+            targets.Clear();
+            ClearVisual();
+        }
+
+        private void DrawRing(Vector2 center, float radius)
+        {
+            if (pulseRing == null) return;
+            pulseRing.useWorldSpace = true;
+            pulseRing.loop = true;
+            pulseRing.positionCount = 32;
+            for (var i = 0; i < pulseRing.positionCount; i++)
+            {
+                var angle = i * Mathf.PI * 2f / pulseRing.positionCount;
+                pulseRing.SetPosition(i, new Vector3(center.x + Mathf.Cos(angle) * radius,
+                    center.y + Mathf.Sin(angle) * radius, Source.transform.position.z));
+            }
+            pulseRing.enabled = true;
+            visualRemaining = visualDuration > 0f && !float.IsNaN(visualDuration)
+                && !float.IsInfinity(visualDuration) ? visualDuration : 0.2f;
+        }
+
+        private void ClearVisual()
+        {
+            visualRemaining = 0f;
+            if (pulseRing == null) return;
+            pulseRing.positionCount = 0;
+            pulseRing.enabled = false;
+        }
+    }
+}
