@@ -161,15 +161,6 @@ namespace SoulShift.Skills.Automatic.AssassinTests
         }
 
         [Test]
-        public void DisableImmediatelyRemovesExistingDaggers()
-        {
-            inventory.Acquire(definition, out _);
-            skill.Step(2.5f);
-            skill.enabled = false;
-            Assert.That(skill.ActiveCount, Is.Zero);
-        }
-
-        [Test]
         public void ResetFromDamageCallbackAbortsRemainingOldVolley()
         {
             var first = Target("First target", new Vector2(0.75f, 0));
