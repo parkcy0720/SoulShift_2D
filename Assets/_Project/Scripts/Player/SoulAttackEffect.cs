@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using SoulShift.Core;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -55,12 +57,39 @@ namespace SoulShift.Player
         private Coroutine poseRoutine;
         private bool poseOverrideActive;
 
+        // 플레이어의 자식이 아닌 이펙트 오브젝트. 공격 주체가 꺼지거나 게임이 끝나면 한꺼번에 지운다.
+        private readonly List<GameObject> activeFx = new List<GameObject>();
+        private GameFlow subscribedFlow;
+
         private void Awake()
         {
             attack = GetComponent<SoulAutoAttack>();
             state = GetComponent<PlayerStateController>();
             spriteAnimator = GetComponent<PlayerSpriteAnimator>();
             mainRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        // GameFlow는 Awake에서 Instance를 정하므로 모든 Awake가 끝난 Start에서 구독한다. 해제는 OnDestroy에서 한다.
+        private void Start()
+        {
+            var flow = GameFlow.Instance;
+            if (flow == null) return;
+
+            subscribedFlow = flow;
+            flow.StateChanged += OnGameStateChanged;
+            flow.RunResetRequested += StopEffects;
+        }
+
+        private void OnDestroy()
+        {
+            if (subscribedFlow != null)
+            {
+                subscribedFlow.StateChanged -= OnGameStateChanged;
+                subscribedFlow.RunResetRequested -= StopEffects;
+            }
+
+            subscribedFlow = null;
+            StopEffects();
         }
 
         private void OnEnable()
@@ -71,7 +100,30 @@ namespace SoulShift.Player
         private void OnDisable()
         {
             attack.AttackPerformed -= OnAttackPerformed;
+            StopEffects();
+        }
+
+        // 게임 오버·클리어·타이틀 복귀처럼 런이 끝나면 자세와 이펙트를 정리한다. PLAY↔PAUSE는 그대로 두어 일시정지가 풀리면 이어서 재생한다.
+        private void OnGameStateChanged(GameState previous, GameState next)
+        {
+            if (next == GameState.Play || next == GameState.Pause) return;
+            StopEffects();
+        }
+
+        /// <summary>진행 중인 공격 자세(외형 덮어쓰기)·코루틴·생성한 이펙트를 모두 끝낸다.</summary>
+        private void StopEffects()
+        {
             EndPose();
+            StopAllCoroutines();
+            for (int i = activeFx.Count - 1; i >= 0; i--) DestroyFx(activeFx[i]);
+            activeFx.Clear();
+        }
+
+        private static void DestroyFx(GameObject fx)
+        {
+            if (fx == null) return;
+            if (Application.isPlaying) Destroy(fx);
+            else DestroyImmediate(fx);
         }
 
         private void OnAttackPerformed(Vector2 targetPosition)
@@ -155,6 +207,7 @@ namespace SoulShift.Player
             fx.transform.position = position;
             var sr = fx.AddComponent<SpriteRenderer>();
             sr.sortingOrder = sortingOrder;
+            activeFx.Add(fx);
 
             for (float t = 0f; t * fxFps < count; t += Time.deltaTime)
             {
@@ -163,7 +216,8 @@ namespace SoulShift.Player
                 yield return null;
             }
 
-            Destroy(fx);
+            activeFx.Remove(fx);
+            DestroyFx(fx);
         }
 
         private IEnumerator FlyCircle(Vector2 from, Vector2 to)
@@ -176,6 +230,7 @@ namespace SoulShift.Player
             sr.sprite = GetCircleSprite();
             sr.color = color;
             sr.sortingOrder = sortingOrder;
+            activeFx.Add(shot);
 
             for (float t = 0f; t < flightSeconds; t += Time.deltaTime)
             {
@@ -193,7 +248,8 @@ namespace SoulShift.Player
                 yield return null;
             }
 
-            Destroy(shot);
+            activeFx.Remove(shot);
+            DestroyFx(shot);
         }
 
         private static Sprite GetCircleSprite()
