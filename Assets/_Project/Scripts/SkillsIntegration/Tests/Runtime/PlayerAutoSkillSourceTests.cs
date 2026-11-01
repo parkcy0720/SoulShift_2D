@@ -82,6 +82,42 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.IsFalse(source.CanSimulate);
         }
 
+        [Test] public void BodyChangesAndSoulReturnKeepSourceRunningWithoutNewRunReset()
+        {
+            InvokeFlow("StartGame");
+            var resets = 0;
+            source.ResetRequested += () => resets++;
+            var body = ScriptableObject.CreateInstance(GameType("SoulShift.Player.BodyDefinition"));
+            try
+            {
+                var player = owner.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+                var enter = player.GetType().GetMethod("EnterBody");
+                Assert.IsTrue((bool)enter.Invoke(player, new object[] { body }));
+                Assert.IsTrue(source.CanSimulate);
+                Assert.IsTrue((bool)enter.Invoke(player, new object[] { body }));
+                var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+                Assert.IsTrue((bool)player.GetType().GetMethod("LeaveBody").Invoke(player, new[] { reason }));
+                Assert.IsTrue(source.CanSimulate);
+                Assert.AreEqual(0, resets);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(body); }
+        }
+
+        [Test] public void DeadBodyCannotContinueCasting()
+        {
+            InvokeFlow("StartGame");
+            var body = ScriptableObject.CreateInstance(GameType("SoulShift.Player.BodyDefinition"));
+            try
+            {
+                var player = owner.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+                Assert.IsTrue((bool)player.GetType().GetMethod("EnterBody").Invoke(player, new object[] { body }));
+                Assert.IsTrue(source.CanSimulate);
+                Assert.IsTrue((bool)player.GetType().GetMethod("TakeDamage").Invoke(player, new object[] { 100000f }));
+                Assert.IsFalse(source.CanSimulate);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(body); }
+        }
+
         private static Type GameType(string name)
         {
             var type = Type.GetType(name + ", Assembly-CSharp");
