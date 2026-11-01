@@ -58,14 +58,16 @@ namespace SoulShift.Skills.Automatic
 
         public void Step(float deltaTime)
         {
-            if (stepping || !isActiveAndEnabled || !Finite(deltaTime) || deltaTime <= 0f) return;
+            if (stepping || !isActiveAndEnabled) return;
             Bind();
-            if (!TryOwnedSlot(out var slot))
+            // A missing source is terminal, unlike a paused/disabled live source.
+            // Clean it even when Time.deltaTime is zero during a common pause.
+            if (source == null || !TryOwnedSlot(out var slot))
             {
                 ResetRuntime();
                 return;
             }
-            if (!CanSimulate()) return;
+            if (!Finite(deltaTime) || deltaTime <= 0f || !CanSimulate()) return;
             if (!TryRead(slot.Level, "interval", out var interval) || interval <= 0f
                 || !TryRead(slot.Level, "damage", out var damage) || damage <= 0f)
             {

@@ -8,3 +8,7 @@
 - 파생 스킬은 `Cast(level)`, `AdvanceEffects(deltaTime)`, `ClearEffects()`를 구현한다. 외부 피해·이벤트 호출 전에 `RuntimeVersion`을 보관하고 뒤에 `IsRuntimeCurrent(version)`을 확인해 이전 런의 나머지 피해를 중단한다.
 - `SkillTargetQuery`는 활성 생존 `IDamageable`을 부모에서 찾고 다중 Collider를 대상 하나로 합친다. 소유자 Transform과 그 자식은 제외한다. 아군 여부는 Inspector `targetLayers`로 명시한다. `Collect`는 대상 중심 거리순, `CollectAlong`은 이동 구간 접촉 거리순이다.
 - 이 폴더는 공통 Scene/Prefab을 변경하지 않는다. 실제 GameFlow·플레이어 연결은 C 소유 어댑터, 메인 Scene 배치는 D와 연결한다.
+
+소스 오브젝트가 파괴되면 일시정지와 구분해 남은 효과를 정리한다. `deltaTime == 0`이어도 정리하며, 투사체 소유자가 파괴되면 시뮬레이션 gate보다 먼저 정리한다.
+
+현재 구현의 `SkillDefinition` 검증과 물리 조회에는 임시 컬렉션 할당이 있다. 장시간·다수 스킬/적 환경의 Profiler 검증은 별도로 수행해야 하며, 성능 목표를 만족했다고 간주하지 않는다.

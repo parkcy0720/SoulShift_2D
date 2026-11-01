@@ -21,11 +21,13 @@ namespace SoulShift.Skills.Automatic.Tests
         public int AdvanceCount;
         public int LastLevel;
         public float LastDamage;
+        public bool HasEffects;
         public Action OnCast;
         public Action OnAdvance;
         protected override void Cast(int level)
         {
             CastCount++;
+            HasEffects = true;
             LastLevel = level;
             TryRead(level, "damage", out LastDamage);
             OnCast?.Invoke();
@@ -35,7 +37,11 @@ namespace SoulShift.Skills.Automatic.Tests
             AdvanceCount++;
             OnAdvance?.Invoke();
         }
-        protected override void ClearEffects() => ClearCount++;
+        protected override void ClearEffects()
+        {
+            ClearCount++;
+            HasEffects = false;
+        }
     }
 
     public sealed class FoundationTarget : MonoBehaviour, IDamageable
@@ -213,6 +219,39 @@ namespace SoulShift.Skills.Automatic.Tests
             skill.OnAdvance = source.RequestReset;
             skill.Step(2);
             Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [TestCase(0f)]
+        [TestCase(0.1f)]
+        public void DestroyedSeparateSource_ClearsEffectsEvenWithoutElapsedTime(float deltaTime)
+        {
+            var separate = NewObject("Separate source");
+            var separateSource = separate.AddComponent<FoundationSource>();
+            skill.Configure(inventory, separateSource, definition);
+            inventory.Acquire(definition, out _);
+            skill.Step(2);
+            Assert.That(skill.HasEffects, Is.True);
+            var clears = skill.ClearCount;
+            Object.DestroyImmediate(separate);
+            skill.Step(deltaTime);
+            Assert.That(skill.HasEffects, Is.False);
+            Assert.That(skill.ClearCount, Is.EqualTo(clears + 1));
+        }
+
+        [TestCase(0f)]
+        [TestCase(0.1f)]
+        public void DestroyedProjectileOwner_ClearsBeforeFalseSimulationGate(float deltaTime)
+        {
+            var separate = NewObject("Projectile owner");
+            using (var runner = new SkillProjectileRunner(separate.transform, 1,
+                canContinue: () => separate != null))
+            {
+                runner.Launch(Vector2.zero, Vector2.right, 10, 8, 5, 0.2f, 1);
+                Assert.That(runner.ActiveCount, Is.EqualTo(1));
+                Object.DestroyImmediate(separate);
+                runner.Step(deltaTime);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
         }
 
         [Test]
