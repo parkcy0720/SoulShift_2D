@@ -32,7 +32,8 @@ public static class PlayerSoulAutoAttackChecks
             CheckPossessionStopsAttack(body, enemyDefinition);
             CheckPauseDoesNotAttack(enemyDefinition);
             CheckGameOverDoesNotAttack(enemyDefinition);
-            return "Player soul auto attack: 17 checks PASS";
+            CheckRealPrefabsAttack();
+            return "Player soul auto attack: 22 checks PASS";
         }
         finally
         {
@@ -182,6 +183,47 @@ public static class PlayerSoulAutoAttackChecks
         {
             DestroyAll(objects);
         }
+    }
+
+    // 실제 Player·Enemy_Warrior 프리팹으로 확인한다. 프리팹 병합·직렬화 오류로 컴포넌트가 꺼지거나 레이어가 어긋나는 문제를 잡는다.
+    private static void CheckRealPrefabsAttack()
+    {
+        var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
+        var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+        Check(playerPrefab != null && enemyPrefab != null, "Player or Enemy_Warrior prefab is missing.");
+
+        var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+        var enemy = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
+        try
+        {
+            player.transform.position = Origin;
+            enemy.transform.position = Origin + Vector2.right * 2f;
+            var soul = player.GetComponent<SoulAutoAttack>();
+            Check(soul != null && soul.enabled, "Player prefab has no enabled SoulAutoAttack.");
+
+            Wake(player);
+            Wake(enemy);
+            Physics2D.SyncTransforms();
+
+            var health = enemy.GetComponentInChildren<SoulShift.Combat.IDamageable>();
+            Check(health != null, "Enemy prefab has no IDamageable.");
+            float before = health.CurrentHealth;
+            Check(soul.TryAttack(), "Player prefab's soul attack did not hit the Enemy_Warrior prefab (check layers and component settings).");
+            Check(health.CurrentHealth < before, "Enemy_Warrior prefab took no damage from the soul attack.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(player);
+            UnityEngine.Object.DestroyImmediate(enemy);
+            Physics2D.SyncTransforms();
+        }
+    }
+
+    private static void Wake(GameObject target)
+    {
+        var behaviours = target.GetComponents<MonoBehaviour>();
+        foreach (var mb in behaviours) Invoke(mb, "Awake");
+        foreach (var mb in behaviours) Invoke(mb, "OnEnable");
     }
 
     private static GameObject CreatePlayer(
