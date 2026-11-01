@@ -93,7 +93,5 @@ MonoBehaviour:
   collapse: {fileID: 0}
   viewCamera: {fileID: 0}
   maskImage: {fileID: 8561508811629810024}
-  emptyRadius: 2.5
-  darkness: 0.8
-  edgeSoftness: 1.5
-  transitionSeconds: 0.5
+  edgeSoftness: 0.6
+  transitionSeconds: 0.35
