@@ -20,6 +20,10 @@ namespace SoulShift.UI.EditorTools
         public const int SmallFontSize = 8;
         public const int NameFontSize = 10;
 
+        // 메뉴 버튼 글자. Galmuri11은 크기 12의 정수배에서 선명하다(글자 높이 11px).
+        public const string MenuFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri11.ttf";
+        public const int MenuFontSize = 12;
+
         private static readonly Color TextShadowColor = new Color(0f, 0f, 0f, 0.85f);
 
         /// <summary>
