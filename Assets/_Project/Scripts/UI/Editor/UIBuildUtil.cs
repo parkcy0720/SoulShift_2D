@@ -14,6 +14,49 @@ namespace SoulShift.UI.EditorTools
         /// <summary>임시 기본 폰트. 한글 폰트는 별도 이슈에서 적용한다.</summary>
         public static Font LoadDefaultFont() => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
+        // 한글 픽셀 폰트 Galmuri(OFL). 7은 크기 8, 9는 크기 10의 정수배에서만 선명하다(글자 높이 7px·9px).
+        public const string SmallFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri7.ttf";
+        public const string NameFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri9.ttf";
+        public const int SmallFontSize = 8;
+        public const int NameFontSize = 10;
+
+        private static readonly Color TextShadowColor = new Color(0f, 0f, 0f, 0.85f);
+
+        /// <summary>
+        /// 픽셀 폰트를 계단 모양 그대로(안티에일리어싱 없이) 그리도록 Import 설정을 맞춘다.
+        /// 기본 Smooth로 두면 8px 글자 가장자리가 번진다.
+        /// </summary>
+        public static Font LoadPixelFont(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TrueTypeFontImporter importer
+                && (importer.fontRenderingMode != FontRenderingMode.HintedRaster
+                    || importer.fontTextureCase != FontTextureCase.Dynamic))
+            {
+                importer.fontRenderingMode = FontRenderingMode.HintedRaster;
+                importer.fontTextureCase = FontTextureCase.Dynamic;
+                importer.SaveAndReimport();
+            }
+
+            var loaded = AssetDatabase.LoadAssetAtPath<Font>(path);
+            if (loaded == null)
+            {
+                throw new InvalidDataException($"[UIBuild] 폰트를 찾지 못했습니다: {path}");
+            }
+
+            return loaded;
+        }
+
+        /// <summary>배경 위에서도 읽히도록 오른쪽 아래 1px 어두운 그림자만 붙인 텍스트(외곽선은 쓰지 않는다).</summary>
+        public static Text CreateShadowText(string name, Transform parent, string value, Font font, int fontSize,
+            TextAnchor alignment, Color color)
+        {
+            var text = CreateText(name, parent, value, font, fontSize, alignment, color);
+            var shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = TextShadowColor;
+            shadow.effectDistance = new Vector2(1f, -1f);
+            return text;
+        }
+
         public static RectTransform CreateRect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));

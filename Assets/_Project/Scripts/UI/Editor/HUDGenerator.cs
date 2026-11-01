@@ -30,25 +30,16 @@ namespace SoulShift.UI.EditorTools
         private const string BodyFramePath = SoulUIRoot + "/SoulUI_BodyStatusFrame_v1.png";
         private const string BossFramePath = SoulUIRoot + "/SoulUI_BossTimerFrame_v1.png";
         private const string CounterPath = SoulUIRoot + "/SoulUI_CounterBadges_v1.png";
-        private const string SkillPath = SoulUIRoot + "/SoulUI_SkillIcons10_v1.png";
         private const string CollapsePath = SoulUIRoot + "/SoulUI_CollapseGaugeStates_v1.png";
-        // 한글 픽셀 폰트 Galmuri(OFL). 7은 8px, 9는 10px 배수에서만 선명하다(글자 높이 7px·9px).
-        private const string SmallFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri7.ttf";
-        private const string NameFontPath = "Assets/_Project/Art/UI/Fonts/Galmuri9.ttf";
+        private const string SlotFramePath = SkillSelectionAssetImporter.ArtRoot + "/SoulUI_ReplaceSlot_Normal_v1.png";
 
         private const int PassiveSlotCount = 10; // FR-U02
-        private const int SmallFontSize = 8; // HP·시간·다음 보스·카운터·스킬 레벨
-        private const int NameFontSize = 10; // 육체명·영혼 표시
         private const float TestCollapseSeconds = 10f;
         private const float TestRunClockScale = 60f;
 
         private static readonly Color BarBackColor = new Color(0.15f, 0.15f, 0.15f, 1f);
         private static readonly Color HpColor = new Color(0.85f, 0.2f, 0.2f, 1f);
         private static readonly Color SoulColor = new Color(0.45f, 0.95f, 0.9f, 1f); // 플레이어 청록과 맞춘다.
-        // 칸 배경은 불투명이어야 한다. Outline은 이미지를 1px씩 밀어 뒤에 그리므로 반투명이면 테두리 색이 칸 전체에 비친다.
-        private static readonly Color SlotColor = new Color(0.06f, 0.08f, 0.11f, 1f);
-        private static readonly Color SlotBorderColor = new Color(0.55f, 0.65f, 0.75f, 0.9f); // 빈 칸도 배경과 구분되게 한다.
-        private static readonly Color TextShadowColor = new Color(0f, 0f, 0f, 0.85f);
 
         private static Font smallFont;
         private static Font nameFont;
@@ -226,7 +217,10 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "coinText", coinText.GetComponent<Text>());
         }
 
-        /// <summary>하단 중앙: HP와 분리된 붕괴 게이지와 패시브 10슬롯(FR-U02). 연결 전까지 자리만 둔다.</summary>
+        /// <summary>
+        /// 하단 중앙: 패시브 10슬롯(FR-U02). 칸 틀은 스킬 교체 화면과 같은 SoulUI 슬롯(64x64를 32x32로 표시)이고,
+        /// 아이콘은 틀 안쪽 24x24에 둔다. 빈 칸은 HUDController가 아이콘·레벨을 숨긴다.
+        /// </summary>
         private static void BuildBottomCenter(RectTransform root, HUDController controller)
         {
             const float slotSize = 32f;
@@ -242,22 +236,27 @@ namespace SoulShift.UI.EditorTools
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
+            var frame = AssetDatabase.LoadAssetAtPath<Sprite>(SlotFramePath);
+            if (frame == null)
+            {
+                throw new InvalidDataException($"[HUD] 슬롯 틀을 찾지 못했습니다: {SlotFramePath}");
+            }
+
             var icons = new Image[PassiveSlotCount];
             var levels = new Text[PassiveSlotCount];
             for (var i = 0; i < PassiveSlotCount; i++)
             {
-                var slot = CreateImage($"Slot_{i:00}", slots, SlotColor);
+                var slot = CreateImage($"Slot_{i:00}", slots, frame, Color.white);
                 slot.sizeDelta = new Vector2(slotSize, slotSize);
-                var border = slot.gameObject.AddComponent<Outline>();
-                border.effectColor = SlotBorderColor;
-                border.effectDistance = new Vector2(1f, -1f);
 
-                var icon = CreateImage("Icon", slot, LoadSprite(SkillPath, $"Skill_{i:00}"), Color.white);
-                Stretch(icon, 2f);
-                icons[i] = icon.GetComponent<Image>();
+                var icon = CreateImage("Icon", slot, null, Color.white);
+                Stretch(icon, 4f);
+                var iconImage = icon.GetComponent<Image>();
+                iconImage.enabled = false;
+                icons[i] = iconImage;
 
                 var level = CreateText("Level", slot, string.Empty, smallFont, SmallFontSize, TextAnchor.LowerRight, Color.white);
-                Stretch(level);
+                Stretch(level, 3f);
                 levels[i] = level.GetComponent<Text>();
             }
 
@@ -454,39 +453,11 @@ namespace SoulShift.UI.EditorTools
             return image;
         }
 
-        /// <summary>
-        /// 픽셀 폰트를 계단 모양 그대로(안티에일리어싱 없이) 그리도록 Import 설정을 맞춘다.
-        /// 기본 Smooth로 두면 8px 글자 가장자리가 번진다.
-        /// </summary>
-        private static Font LoadPixelFont(string path)
-        {
-            if (AssetImporter.GetAtPath(path) is TrueTypeFontImporter importer
-                && (importer.fontRenderingMode != FontRenderingMode.HintedRaster
-                    || importer.fontTextureCase != FontTextureCase.Dynamic))
-            {
-                importer.fontRenderingMode = FontRenderingMode.HintedRaster;
-                importer.fontTextureCase = FontTextureCase.Dynamic;
-                importer.SaveAndReimport();
-            }
-
-            var loaded = AssetDatabase.LoadAssetAtPath<Font>(path);
-            if (loaded == null)
-            {
-                throw new InvalidDataException($"[HUD] 폰트를 찾지 못했습니다: {path}");
-            }
-
-            return loaded;
-        }
-
-        // HUD 텍스트. 배경 위에서도 읽히도록 오른쪽 아래 1px 어두운 그림자만 붙인다(외곽선은 쓰지 않는다).
+        // HUD 텍스트(1px 그림자). 배치에 쓰도록 RectTransform을 돌려준다.
         private static RectTransform CreateText(string name, Transform parent, string value, Font font, int fontSize,
             TextAnchor alignment, Color color)
         {
-            var text = UIBuildUtil.CreateText(name, parent, value, font, fontSize, alignment, color);
-            var shadow = text.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = TextShadowColor;
-            shadow.effectDistance = new Vector2(1f, -1f);
-            return text.rectTransform;
+            return CreateShadowText(name, parent, value, font, fontSize, alignment, color).rectTransform;
         }
     }
 }

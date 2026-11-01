@@ -20,6 +20,17 @@
 - 글자(2026-11-01): 한글 픽셀 폰트 Galmuri v2.40.4(OFL, `Art/UI/Fonts/`, 라이선스 `Galmuri_OFL.txt` 동봉)를 적용했다. 육체명·영혼은 Galmuri9 크기 10(글자 높이 9px), HP·시간·다음 보스·카운터·스킬 레벨은 Galmuri7 크기 8(7px). 이 폰트는 해당 크기의 정수배에서만 선명하므로 크기를 바꿀 때 주의. 폰트 Import는 `HintedRaster`(안티에일리어싱 없음)로 생성 도구가 맞춘다. 모든 글자에 오른쪽 아래 1px 어두운 `Shadow`만 붙이고 외곽선은 쓰지 않는다. 다음 보스는 장식선과 아래 테두리에 걸치지 않게 아래 긴 칸 안쪽(7px)에 맞췄고, 보스 진행 표시 좌표를 정수로 바꿔 HUD의 모든 RectTransform 위치·크기가 정수다.
 - 글자 확인: Game View를 640x360 고정 해상도·1x로 두고 Main Play 캡처(글자 켜고 끈 두 장의 차이)로 글자 영역을 픽셀 단위로 측정했다. 모든 글자가 칸 안에 있고 Console 오류·경고 0. Game View 설정은 에디터 개인 설정이라 커밋 대상이 아니다(Game 탭 해상도 목록에서 `640x360`, Scale 1x).
 
+### 스킬 선택·교체 UI (#129, 2026-11-01)
+
+- `UI/SkillSelectionController`: C의 `PlayerSkillSelectionBinding.Session` 상태를 따라 화면을 고른다. 선택(Choosing)은 후보 카드(아이콘·이름·새 스킬 / Lv.n → Lv.n+1·다음 레벨 효과·레벨 점 5개·NEW 표시)와 선택 버튼, 교체(Replacing)는 새 스킬 카드·보유 10칸·교체/취소다. 명령은 화면을 열 때 저장한 세션 ID로만 보낸다. 완료·취소·무효·조회 실패·START/결과 화면이면 닫는다. 열린 동안 `PauseReason.Selection`으로 정지하고 닫을 때 자기 사유만 푼다.
+- 후보 표시 규칙 `UI/SkillSelectionRules`(정책 함수): 이미 5레벨인 스킬은 빼고 최대 3개(`maxCandidates`). 남은 후보가 0개면 코인 선택지 1장(`emptyCandidateCoinReward` 초기 100, FR-S10)을 보여 주고 고르면 같은 지갑에 한 번 지급한다. 두 규칙은 확정 사항이지만 C 세션에 아직 없어 UI 쪽에 두었다. 세션으로 옮길지 C와 협의 필요.
+- 조회 실패(카탈로그에 없는 육체)는 화면을 열지 않고 경고만 남긴다. 게임이 멈추지 않게 하기 위해서다.
+- 생성: `Tools > SoulShift > UI > Create Skill Selection Panel and Test Scene` → `Prefabs/UI/SkillSelectionPanel.prefab`(공통 화면 패널, 정렬 90으로 PAUSE 아래)·`Scenes/Test/SkillSelectionTest.unity`. 패널의 gameFlow·selection은 Scene에서 연결한다. 확인용 Scene에는 UI 확인용 스킬 12종·카탈로그(`Scenes/Test/SkillSelection/UITest_*`, 효과 수치 없음)를 만들고, 왼쪽 디버그 버튼(육체별 빙의, 10칸 채우기, 기사 3종 Lv.5, 비우기)으로 확인한다.
+- 에셋: `Art/UI/SkillSelection`(원본 2배, 화면 50%). `SkillSelectionAssetImporter`가 Import 설정과 9-slice 테두리(패널 48, 카드 24, 버튼 18/10)를 맞추고, 화면에서는 `pixelsPerUnitMultiplier` 6.25로 테두리를 절반 두께로 그린다. NEW 배지 그림은 16px 폭발 모양이라 글자를 얹지 않았다. 카드는 가로 정렬이라 1·2장일 때도 가운데에 온다.
+- HUD 스킬 10칸: 교체 화면과 같은 슬롯 틀로 바꾸고, 보유 스킬 아이콘(`SkillDefinition.Icon`)을 틀 안쪽 24x24에 둔다. 생성 HUD 검증은 칸 틀을 검사한다.
+- 확인: 열린 에디터의 Pipeline 연결이 끊겨 임시 worktree batch mode로 확인. Play 검증 35/35 `PASS`(선택 정지·timeScale 0, 고른 뒤 재개, 빈 칸 Lv.1·레벨업 표시와 다음 레벨 설명, 이전 세션 ID 명령 거부, 10칸 교체는 고른 칸만 바뀜, 취소 시 10칸 유지, 5레벨 제외 2장, 후보 0개 코인 +100 한 번, Menu 정지 유지, 조회 실패 시 열지 않음, START에서 닫힘·새 런 초기화, 인벤토리 변경 시 무효화, HUD 10칸 아이콘·레벨), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 선택·교체·코인·HUD 화면 배치를 확인했다. 실제 마우스 클릭·키보드 이동과 Main 배치는 `NOT_RUN`.
+- 남은 일: C의 실제 스킬 12종 데이터·육체 4종 카탈로그가 들어오면 Main에 `PlayerSkillSelectionBinding`과 패널 배치. 선택 중 ESC는 기존 결정(`allowMenuDuringSelection` false)을 따른다.
+
 ### 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
