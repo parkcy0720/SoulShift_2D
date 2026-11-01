@@ -1,0 +1,377 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using SoulShift.Combat;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Skills.Automatic.Tests
+{
+    public sealed class FoundationSource : AutoSkillSource
+    {
+        public bool Playing = true;
+        public override bool CanSimulate => Playing;
+    }
+
+    public sealed class FoundationSkill : AutoSkillBehaviour
+    {
+        public int CastCount;
+        public int ClearCount;
+        public int AdvanceCount;
+        public int LastLevel;
+        public float LastDamage;
+        public bool HasEffects;
+        public Action OnCast;
+        public Action OnAdvance;
+        protected override void Cast(int level)
+        {
+            CastCount++;
+            HasEffects = true;
+            LastLevel = level;
+            TryRead(level, "damage", out LastDamage);
+            OnCast?.Invoke();
+        }
+        protected override void AdvanceEffects(float deltaTime)
+        {
+            AdvanceCount++;
+            OnAdvance?.Invoke();
+        }
+        protected override void ClearEffects()
+        {
+            ClearCount++;
+            HasEffects = false;
+        }
+    }
+
+    public sealed class FoundationTarget : MonoBehaviour, IDamageable
+    {
+        public bool Alive = true;
+        public bool IsAlive => Alive;
+        public float CurrentHealth => 100;
+        public float MaxHealth => 100;
+        public bool TryTakeDamage(DamageInfo damage) => IsAlive && damage.IsValid;
+    }
+
+    public sealed class AutoSkillFoundationTests
+    {
+        private readonly List<Object> created = new List<Object>();
+        private SkillInventory inventory;
+        private FoundationSource source;
+        private FoundationSkill skill;
+        private SkillDefinition definition;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var owner = NewObject("Owner");
+            inventory = owner.AddComponent<SkillInventory>();
+            source = owner.AddComponent<FoundationSource>();
+            skill = owner.AddComponent<FoundationSkill>();
+            definition = CreateDefinition("owned");
+            skill.Configure(inventory, source, definition);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (var i = created.Count - 1; i >= 0; i--)
+                if (created[i] != null) Object.DestroyImmediate(created[i]);
+            created.Clear();
+        }
+
+        [Test]
+        public void UnownedSkill_NeverCastsOrAdvances()
+        {
+            skill.Step(10);
+            Assert.That(skill.CastCount, Is.Zero);
+            Assert.That(skill.AdvanceCount, Is.Zero);
+        }
+
+        [Test]
+        public void FirstCastWaitsFullInterval_AndLongFrameDoesNotBurst()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(0.75f);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(1.25f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            skill.Step(100f);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(5)]
+        public void ReadsCurrentOwnedLevelAndDamage(int level)
+        {
+            inventory.TryStore(definition, level, out _);
+            skill.Step(2);
+            Assert.That(skill.LastLevel, Is.EqualTo(level));
+            Assert.That(skill.LastDamage, Is.EqualTo(level * 10));
+        }
+
+        [Test]
+        public void EquivalentConfiguredAsset_DoesNotOverrideOwnedNumbers()
+        {
+            inventory.Acquire(definition, out _);
+            var alias = CreateDefinition("owned", 999);
+            skill.Configure(inventory, source, alias);
+            skill.Step(2);
+            Assert.That(skill.LastDamage, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void LevelUpKeepsCooldownAndUsesNewLevel()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1);
+            inventory.Acquire(definition, out _);
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            Assert.That(skill.LastLevel, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void PauseRetainsCooldownWithoutAdvancingEffects()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1);
+            source.Playing = false;
+            skill.Step(100);
+            Assert.That(skill.AdvanceCount, Is.EqualTo(1));
+            source.Playing = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void DisabledSourceOrInventory_DoNotAdvance()
+        {
+            inventory.Acquire(definition, out _);
+            source.enabled = false;
+            skill.Step(2);
+            source.enabled = true;
+            inventory.enabled = false;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+            Assert.That(skill.AdvanceCount, Is.Zero);
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void InvalidDelta_DoesNotAdvance(float delta)
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(delta);
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.Zero);
+            Assert.That(skill.AdvanceCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ResetImmediatelyClearsEffectsAndStartsFullCooldown()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1.5f);
+            var clears = skill.ClearCount;
+            source.RequestReset();
+            Assert.That(skill.ClearCount, Is.EqualTo(clears + 1));
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(1.5f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void LossImmediatelyClearsAndReacquisitionStartsNewCooldown()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1.5f);
+            var clears = skill.ClearCount;
+            inventory.ResetInventory();
+            Assert.That(skill.ClearCount, Is.EqualTo(clears + 1));
+            inventory.Acquire(definition, out _);
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [Test]
+        public void DisableClearsAndKeepsNewRunSubscription()
+        {
+            inventory.Acquire(definition, out _);
+            skill.enabled = false;
+            var clears = skill.ClearCount;
+            source.RequestReset();
+            Assert.That(skill.ClearCount, Is.EqualTo(clears + 1));
+            skill.Step(100);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [Test]
+        public void ResetDuringEffectAdvance_AbortsOldRunCast()
+        {
+            inventory.Acquire(definition, out _);
+            skill.OnAdvance = source.RequestReset;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [TestCase(0f)]
+        [TestCase(0.1f)]
+        public void DestroyedSeparateSource_ClearsEffectsEvenWithoutElapsedTime(float deltaTime)
+        {
+            var separate = NewObject("Separate source");
+            var separateSource = separate.AddComponent<FoundationSource>();
+            skill.Configure(inventory, separateSource, definition);
+            inventory.Acquire(definition, out _);
+            skill.Step(2);
+            Assert.That(skill.HasEffects, Is.True);
+            var clears = skill.ClearCount;
+            Object.DestroyImmediate(separate);
+            skill.Step(deltaTime);
+            Assert.That(skill.HasEffects, Is.False);
+            Assert.That(skill.ClearCount, Is.EqualTo(clears + 1));
+        }
+
+        [TestCase(0f)]
+        [TestCase(0.1f)]
+        public void DestroyedProjectileOwner_ClearsBeforeFalseSimulationGate(float deltaTime)
+        {
+            var separate = NewObject("Projectile owner");
+            using (var runner = new SkillProjectileRunner(separate.transform, 1,
+                canContinue: () => separate != null))
+            {
+                runner.Launch(Vector2.zero, Vector2.right, 10, 8, 5, 0.2f, 1);
+                Assert.That(runner.ActiveCount, Is.EqualTo(1));
+                Object.DestroyImmediate(separate);
+                runner.Step(deltaTime);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
+        }
+
+        [Test]
+        public void ReentrantStepDuringCast_DoesNotCastTwice()
+        {
+            inventory.Acquire(definition, out _);
+            skill.OnCast = () => skill.Step(2);
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ReconfigureUnsubscribesPreviousOwnerAndSource()
+        {
+            inventory.Acquire(definition, out _);
+            var other = NewObject("Other");
+            var otherInventory = other.AddComponent<SkillInventory>();
+            var otherSource = other.AddComponent<FoundationSource>();
+            otherInventory.Acquire(definition, out _);
+            skill.Configure(otherInventory, otherSource, definition);
+            var clears = skill.ClearCount;
+            source.RequestReset();
+            inventory.ResetInventory();
+            Assert.That(skill.ClearCount, Is.EqualTo(clears));
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void MissingIntervalOrNonPositiveDamage_DoesNotCast()
+        {
+            inventory.Acquire(definition, out _);
+            var serialized = new SerializedObject(definition);
+            serialized.FindProperty("levels").GetArrayElementAtIndex(0)
+                .FindPropertyRelative("effects").GetArrayElementAtIndex(1)
+                .FindPropertyRelative("effectId").stringValue = "different";
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            skill.Step(100);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [Test]
+        public void RadiusQuery_DeduplicatesParentCollidersAndExcludesOwnerDeadDisabledAndLayers()
+        {
+            var owner = NewObject("QueryOwner");
+            owner.AddComponent<FoundationTarget>();
+            owner.AddComponent<CircleCollider2D>();
+            var first = Target("First", new Vector2(1, 0));
+            var child = NewObject("ChildCollider");
+            child.transform.SetParent(first.transform, false);
+            child.AddComponent<CircleCollider2D>();
+            var second = Target("Second", new Vector2(2, 0));
+            Target("Dead", new Vector2(1, 1)).Alive = false;
+            Target("Disabled", new Vector2(1, -1)).enabled = false;
+            Target("LayerExcluded", new Vector2(0, 1)).gameObject.layer = 2;
+            Physics2D.SyncTransforms();
+            var result = new List<SkillTarget>();
+            SkillTargetQuery.Collect(Vector2.zero, 4, 1, owner.transform, result);
+            Assert.That(result.Count, Is.EqualTo(2));
+            Assert.That(result[0].Component, Is.SameAs(first));
+            Assert.That(result[1].Component, Is.SameAs(second));
+        }
+
+        [Test]
+        public void SweepQuery_OrdersByContactAndClipsRange()
+        {
+            var near = Target("Near", new Vector2(1, 0));
+            var far = Target("Far", new Vector2(3, 0));
+            Target("Beyond", new Vector2(10, 0));
+            Target("OffAxis", new Vector2(1, 3));
+            Physics2D.SyncTransforms();
+            var result = new List<SkillTarget>();
+            SkillTargetQuery.CollectAlong(Vector2.zero, Vector2.right, 4, 0.1f, 1, source.transform, result);
+            Assert.That(result.Count, Is.EqualTo(2));
+            Assert.That(result[0].Component, Is.SameAs(near));
+            Assert.That(result[1].Component, Is.SameAs(far));
+        }
+
+        [Test]
+        public void DestroyedRecipientSnapshot_IsInvalid()
+        {
+            var target = Target("Temporary", Vector2.one);
+            var snapshot = new SkillTarget(target, target);
+            Object.DestroyImmediate(target.gameObject);
+            Assert.That(snapshot.IsValid, Is.False);
+        }
+
+        private FoundationTarget Target(string name, Vector2 position)
+        {
+            var go = NewObject(name);
+            go.transform.position = position;
+            go.AddComponent<CircleCollider2D>();
+            return go.AddComponent<FoundationTarget>();
+        }
+
+        private GameObject NewObject(string name)
+        {
+            var go = new GameObject(name);
+            created.Add(go);
+            return go;
+        }
+
+        private SkillDefinition CreateDefinition(string id, float? damage = null)
+        {
+            var asset = ScriptableObject.CreateInstance<SkillDefinition>();
+            created.Add(asset);
+            var serialized = new SerializedObject(asset);
+            serialized.FindProperty("id").stringValue = id;
+            for (var i = 0; i < SkillDefinition.MaxLevel; i++)
+            {
+                var effects = serialized.FindProperty("levels").GetArrayElementAtIndex(i)
+                    .FindPropertyRelative("effects");
+                effects.arraySize = 2;
+                effects.GetArrayElementAtIndex(0).FindPropertyRelative("effectId").stringValue = "damage";
+                effects.GetArrayElementAtIndex(0).FindPropertyRelative("value").floatValue = damage ?? (i + 1) * 10;
+                effects.GetArrayElementAtIndex(1).FindPropertyRelative("effectId").stringValue = "interval";
+                effects.GetArrayElementAtIndex(1).FindPropertyRelative("value").floatValue = 2;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return asset;
+        }
+    }
+}
