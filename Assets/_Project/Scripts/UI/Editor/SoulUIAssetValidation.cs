@@ -81,9 +81,11 @@ namespace SoulShift.UI.EditorTools
 
             var slots = prefab.transform.Find("PassiveSlots");
             Require(slots != null && slots.childCount == 10, "스킬 슬롯은 정확히 10개여야 합니다.");
+            // 아이콘은 보유 스킬의 SkillDefinition.Icon을 쓰므로 비워 두고, 칸 틀만 검사한다(#129).
             for (var index = 0; index < 10; index++)
             {
-                RequireSprite(slots.Find($"Slot_{index:00}/Icon")?.GetComponent<Image>(), $"Skill_{index:00}");
+                RequireSprite(slots.Find($"Slot_{index:00}")?.GetComponent<Image>(), "SoulUI_ReplaceSlot_Normal_v1");
+                Require(slots.Find($"Slot_{index:00}/Icon")?.GetComponent<Image>() != null, $"Slot_{index:00} 아이콘 Image가 없습니다.");
             }
 
             var controller = new SerializedObject(prefab.GetComponent<HUDController>());
