@@ -50,6 +50,26 @@ namespace SoulShift.EditorTools
             Debug.Log("Mob_ShadowA built: definition, controller, prefab.");
         }
 
+        /// <summary>Play 모드 확인용. Hierarchy로 끌어다 놓으면 월드 (0, 0)에 생겨 화면 밖이므로, 플레이어 오른쪽 3유닛에 잡몹을 만든다.</summary>
+        [MenuItem("Tools/SoulShift/Mobs/Spawn Shadow Mob A Near Player (Play Mode)")]
+        public static void SpawnNearPlayer()
+        {
+            var player = GameObject.FindGameObjectWithTag("Player");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (player == null || prefab == null)
+            {
+                Debug.LogWarning("Player 태그 오브젝트나 Mob_ShadowA 프리팹을 찾지 못했습니다.");
+                return;
+            }
+
+            var mob = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            mob.transform.position = player.transform.position + new Vector3(3f, 0f, 0f);
+            Selection.activeGameObject = mob;
+        }
+
+        [MenuItem("Tools/SoulShift/Mobs/Spawn Shadow Mob A Near Player (Play Mode)", true)]
+        private static bool CanSpawnNearPlayer() => EditorApplication.isPlaying;
+
         private static void EnsureDefinition()
         {
             if (AssetDatabase.LoadAssetAtPath<EnemyDefinition>(DefinitionPath) != null) return;
