@@ -31,6 +31,17 @@
 - 확인: 열린 에디터의 Pipeline 연결이 끊겨 임시 worktree batch mode로 확인. Play 검증 35/35 `PASS`(선택 정지·timeScale 0, 고른 뒤 재개, 빈 칸 Lv.1·레벨업 표시와 다음 레벨 설명, 이전 세션 ID 명령 거부, 10칸 교체는 고른 칸만 바뀜, 취소 시 10칸 유지, 5레벨 제외 2장, 후보 0개 코인 +100 한 번, Menu 정지 유지, 조회 실패 시 열지 않음, START에서 닫힘·새 런 초기화, 인벤토리 변경 시 무효화, HUD 10칸 아이콘·레벨), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 선택·교체·코인·HUD 화면 배치를 확인했다. 실제 마우스 클릭·키보드 이동과 Main 배치는 `NOT_RUN`.
 - 남은 일: C의 실제 스킬 12종 데이터·육체 4종 카탈로그가 들어오면 Main에 `PlayerSkillSelectionBinding`과 패널 배치. 선택 중 ESC는 기존 결정(`allowMenuDuringSelection` false)을 따른다.
 
+### 시작·게임 오버·클리어 화면 SoulUI (#131, 2026-11-01)
+
+- 에셋 `Art/UI/GameScreens`(640x360 1배 원본, 화면에 그대로 표시)·효과음 `Audio/UI/GameScreens`. `GameScreenAssetImporter`가 Point·압축 없음·Full Rect와 9-slice(메뉴 버튼 6/5, 결과 패널 8, 결과 카드 6)를 맞춘다. 로고(2172x724)만 336x112로 줄여 쓰므로 밉맵·Trilinear다.
+- `GameScreenBuilder`가 화면을 만들고, `MainSceneBuilder`(Main)와 `ResultPanelGenerator`(TitleShopTest)가 같은 함수를 쓴다. 버튼 이름은 그대로라 `GameScreenController` 연결은 바뀌지 않는다. 결과 제목 v2는 문서 권장 300x60 대신 원본 320x64(1배)로 둬 픽셀 배율을 정수로 유지했다.
+- 시작: 새벽 숲 배경·로고(위에서 40px, 336x112)·START/SHOP/QUIT. 메뉴 버튼(176x30, 글자 Galmuri11 크기 12 = 11px, 결과 화면 버튼도 같음)은 기본·선택·누름·비활성 4상태, 마우스를 올리면 선택(`SelectOnHover`)되어 키보드 선택과 같은 그림을 쓴다. 선택된 버튼 왼쪽에 커서 애니메이션(`MenuCursor`·`SpriteFrameAnimator`, unscaled 10fps). `GameScreenController`가 START·SHOP에서도 첫 버튼을 선택한다.
+- 결과: 붉은/금빛 덮개, 제목, 결과 카드(`ResultScreenView`), RESTART·TITLE / TITLE, 클리어 반짝임 4개. 화면에 들어갈 때 값을 한 번 읽어 고정하고, 처치한 보스·마지막 육체는 진행 중에 모은다(Awake~OnDestroy 구독, 새 런에서 초기화).
+- 결과 항목(TBD-12): Inspector `stats`(기본 5종 순서)·`hideUnavailable`(기본 켬). 데이터 연결이 없는 항목은 숨겨 지금 Main은 생존 시간·코인·마지막 육체 3장이 한 줄로 보인다. 처치 수는 집계 담당이 없어 항상 없음, 처치한 보스는 `bossDirector`를 연결하면(#128) 자동으로 나온다. 카드는 위 3·아래 2로 가운데 정렬하고 패널 높이를 줄 수에 맞춘다.
+- 효과음: 버튼 이동·확인·취소, 게임 오버·클리어 진입. 볼륨 0.8·믹서 없음은 사운드 연결(FR-W05) 전 임시값이다. 화면이 열리며 첫 버튼이 자동 선택될 때는 이동 소리를 내지 않는다.
+- 확인: 에디터 Pipeline 연결이 끊겨 임시 worktree batch mode. Main 재생성·정적 검사(결과 화면 데이터 참조 포함) 통과, Play 검증 26/26 `PASS`(START 표시·배경·첫 버튼 선택·커서 이동, START→PLAY, GAME_OVER 카드 3장·숨김 2장·코인 1,200·마지막 육체 기사 아이콘·생존 시간, 패널 한 줄 크기·카드 정수 좌표, 전체 표시 시 '-'와 아래 줄 좌표, RESTART 초기화 후 새 값, TITLE→START, CLEAR 표시·반짝임·커서, CLEAR→START), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 화면 배치 확인. 실제 마우스·키보드 입력과 소리는 `NOT_RUN`(에디터 직접 확인 필요).
+- 남은 일: 결과 항목 확정(TBD-12), 처치 수 집계 담당, 사운드 볼륨·믹서, Pause·상점 화면에도 같은 버튼·패널 적용(후속).
+
 ### 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
