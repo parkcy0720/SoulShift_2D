@@ -820,3 +820,5 @@
 - 검증 수치와 결과는 이 변경의 PR 본문에 기록한다. Main 직접 조작·육안/청취·15분 전투·Profiler·Windows 빌드는 별도 후속이다. 작업 중 병합된 B #197/#198의 실제 적 설치·사거리 정책 및 CanStartNewCast API와 결합 검증한다.
 
 - C 검증(독립 Unity 6000.0.82f1, CLI beta15): develop e933dfd 결합 전체 EditMode621/PlayMode324 PASS(실패·스킵0), 실제 #202 수신4종·Player/Enemy 본체 이동·벽·영혼·몸 전환·새 런·정지·기절·예고 위치/개수/사거리 이탈 포함. 640×360/32PPU 실제 예고 프리팹 정적 렌더 육안 확인. Assets 실행본 바이트일치·GUID 중복 없음. Main 직접 조작·15분·청취·Profiler·Windows 빌드 NOT_RUN.
+
+- 최종 develop f6b8c27(#207/#209 포함) 결합 재검증: 전체 EditMode638/638·PlayMode335/335 PASS(실패·스킵0), C 신규32건 포함. 제품 C#238개 바이트동일·C 에셋 동일·GUID중복 없음. 새 보스시트 meta4개는 검증본 Unity가 기본 필드를 정규화했으며 원본/PR에는 반영하지 않음.
