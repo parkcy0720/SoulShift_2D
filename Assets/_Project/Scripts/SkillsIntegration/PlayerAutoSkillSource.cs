@@ -14,6 +14,8 @@ namespace SoulShift.SkillsIntegration
         [SerializeField] private MapBounds mapBounds;
         private PlayerStateController player;
         private GameFlow subscribedFlow;
+        private bool mapBoundsSearched;
+        private int mapBoundsSceneHandle = -1;
 
         public override bool CanSimulate => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
@@ -23,8 +25,16 @@ namespace SoulShift.SkillsIntegration
 
         public override bool TryGetPlayableArea(out Rect area)
         {
-            if (mapBounds == null)
+            var sceneHandle = gameObject.scene.handle;
+            if (mapBoundsSceneHandle != sceneHandle)
             {
+                mapBoundsSceneHandle = sceneHandle;
+                mapBoundsSearched = false;
+                if (mapBounds != null && mapBounds.gameObject.scene != gameObject.scene) mapBounds = null;
+            }
+            if (mapBounds == null && !mapBoundsSearched)
+            {
+                mapBoundsSearched = true;
                 foreach (var candidate in FindObjectsByType<MapBounds>(FindObjectsSortMode.None))
                 {
                     if (candidate.gameObject.scene != gameObject.scene) continue;
@@ -34,6 +44,15 @@ namespace SoulShift.SkillsIntegration
             }
             area = mapBounds != null ? mapBounds.PlayableArea : default;
             return mapBounds != null;
+        }
+
+        /// <summary>Call after adding/replacing a map at runtime; new runs also invalidate misses.</summary>
+        public void RefreshMapBounds() => mapBoundsSearched = false;
+
+        private void ResetForNewRun()
+        {
+            RefreshMapBounds();
+            RequestReset();
         }
 
         private void Awake()
@@ -49,7 +68,7 @@ namespace SoulShift.SkillsIntegration
         public void Configure(GameFlow flow)
         {
             Unbind();
-            RequestReset();
+            ResetForNewRun();
             gameFlow = flow;
             player = GetComponent<PlayerStateController>();
             Bind();
@@ -61,7 +80,7 @@ namespace SoulShift.SkillsIntegration
             Unbind();
             if (gameFlow == null) return;
             subscribedFlow = gameFlow;
-            subscribedFlow.RunResetRequested += RequestReset;
+            subscribedFlow.RunResetRequested += ResetForNewRun;
         }
 
         // Keep the new-run subscription while disabled so no previous-run timer survives.
@@ -69,7 +88,7 @@ namespace SoulShift.SkillsIntegration
 
         private void Unbind()
         {
-            if (subscribedFlow != null) subscribedFlow.RunResetRequested -= RequestReset;
+            if (subscribedFlow != null) subscribedFlow.RunResetRequested -= ResetForNewRun;
             subscribedFlow = null;
         }
     }
