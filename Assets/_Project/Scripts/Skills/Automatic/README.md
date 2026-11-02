@@ -40,7 +40,7 @@ D의 배치 절차:
 
 - `AutoSkillBehaviour`: 실제 보유 정의의 현재 레벨 효과를 읽는다. 같은 ID의 다른 asset 수치를 대신 쓰지 않는다.
 - 공통 효과 키는 `damage`(양수 고정 피해), `interval`(양수 초)다. 누락/잘못된 데이터는 발동하지 않는다.
-- `AutoSkillSource`: 외부 게임 상태를 읽어 `CanCast`(새 시전·쿨다운)와 `CanAdvanceEffects`(기존 효과 진행)를 제공하고 명시적 `RequestReset()`을 전달한다.
+- `AutoSkillSource`: 외부 게임 상태를 읽어 `CanStartNewCast`(새 시전·쿨다운)와 `CanAdvanceEffects`(기존 효과 진행)를 제공하고 명시적 `RequestReset()`을 전달한다.
   `TryGetPlayableArea(out Rect)`는 선택적 월드 좌표 경계 조회다. 기본 Source는 경계를 제공하지 않는다.
 - `SkillProjectileRunner`는 발사자 Transform의 `AutoSkillSource`에서 경계를 읽는다. 기사·암살자는 이미 Source Transform을 발사자로 사용한다.
   사거리·이번 프레임 이동·PlayableArea 끝점·`MapBoundary` Collider 중 가장 가까운 곳까지 명중을 검사하고 경계 도달 즉시 제거한다.
@@ -74,4 +74,8 @@ D의 배치 절차:
 
 #159의 C 소유 `EnemyAutoSkillSource`는 B `IEnemySkillLevelSource`(1~3), 생존 상태와 D GameFlow를 읽는다. 적은 Inventory를 비우고 Source와 같은 SkillDefinition을 지정한다. Player 루트의 `PlayerSkillDamageReceiver`는 A TakeDamage로 전달한다. 실제 설치·레이어 구성은 A/B/D 협의 후 진행한다. Target Layers는 상대 전용 레이어만 지정하며 기본 ~0을 실사용하지 않는다. Player 레이어가 없으면 D가 레이어를 준비하고 B가 적의 마스크를 연결해야 한다.
 
-적의 기절·밀쳐내기·발동 거리 조건은 B가 `Source.CanCast`에서 결정한다. `CanAdvanceEffects`에는 공통 정지·생존 조건만 적용하므로 이미 발사된 투사체·지대·표식·연속 타격·수락된 도약은 시전 제한 중에도 진행한다. 유령 검진처럼 상시 유지되는 효과도 효과 진행 게이트를 따른다. 쿨다운은 시전 제한 동안 보존하며 해제 뒤 남은 시간부터 진행한다. `EnemyAutoSkillSource`는 기존 B의 `CanSimulate` 재정의도 시전 게이트로 호환하지만, B 신규 코드는 `CanCast`를 재정의한다. C가 이동·상태를 중복 관리하지 않는다. 실제 밀쳐내기는 B의 적 이동 수신기와 A의 플레이어 상태이상 수신 어댑터가 필요하며 공통 피해 연결만으로 구현 완료되지 않는다. #148 이동 구현을 병합하더라도 ISkillKnockbackReceiver 연결 및 벽·맵 경계·상태 충돌 검증이 별도로 필요하다.
+적의 기절·밀쳐내기·발동 거리 조건은 B가 `Source.CanStartNewCast`에서 결정한다. `CanAdvanceEffects`에는 공통 정지·생존 조건만 적용하므로 이미 발사된 투사체·지대·표식·연속 타격·수락된 도약은 시전 제한 중에도 진행한다. 유령 검진처럼 상시 유지되는 효과도 효과 진행 게이트를 따른다. 쿨다운은 시전 제한 동안 보존하며 해제 뒤 남은 시간부터 진행한다. 이미 병합된 B #197의 `CanStartNewCast`를 공통 시전 이름으로 사용한다. `CanAdvanceEffects`는 기본적으로 공통 `CanSimulate`를 읽는다. C 베이스 적 소스의 `IsTerminal`은 사망을 알리며 다음 `Step`에서 deltaTime 0·Pause 중에도 남은 효과를 정리한다. B의 사망 이벤트 즉시 정리는 유지한다. C가 이동·상태를 중복 관리하지 않는다. 실제 밀쳐내기는 B의 적 이동 수신기와 A의 플레이어 상태이상 수신 어댑터가 필요하며 공통 피해 연결만으로 구현 완료되지 않는다. #148 이동 구현을 병합하더라도 ISkillKnockbackReceiver 연결 및 벽·맵 경계·상태 충돌 검증이 별도로 필요하다.
+
+### 시전 중 제한과 이미 생성된 효과
+
+새 시전의 미실행 타격·발사는 `CanContinueCast`로 중단한다. 이미 생성된 검기·장판·표식·공전 검·예약된 연속파는 효과 진행 조건으로 계속 동작한다(이슈 #193 정책). 따라서 기절한 적의 공전 검도 일반 PLAY 중에는 타격할 수 있다. 공통 Pause·사망은 각각 정지·정리한다. 수락된 도약 operation의 취소 여부는 A/B 이동 수신기 정책이며 C가 기절만으로 취소하지 않는다.

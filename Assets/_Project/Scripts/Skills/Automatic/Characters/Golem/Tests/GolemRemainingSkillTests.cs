@@ -361,7 +361,7 @@ namespace SoulShift.Skills.Automatic.Tests
     {
         public bool Running = true, External;
         public bool Casting = true;
-        public override bool CanCast => Running && Casting;
+        public override bool CanStartNewCast => Running && Casting;
         public int Level = 1;
         public Rect? Area;
         public override bool CanSimulate => Running;

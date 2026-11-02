@@ -151,6 +151,41 @@ namespace SoulShift.SkillsIntegration.Tests
             source.enabled = true;
             Configure(null); Assert.IsFalse(source.CanSimulate);
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BaseEnemyDeathClearsFiredWaveWithoutBDeathSubscription(bool paused)
+        {
+            Flow("StartGame");
+            var target = NewObject("BaseSourceWaveTarget");
+            target.transform.position = new Vector2(3, 0);
+            target.AddComponent<CircleCollider2D>();
+            target.AddComponent<TestEnemyHealth>();
+            var definition = ScriptableObject.CreateInstance<SkillDefinition>();
+            objects.Add(definition);
+            var data = "{\"effects\":[{\"effectId\":\"interval\",\"value\":1},{\"effectId\":\"damage\",\"value\":30},{\"effectId\":\"range\",\"value\":6},{\"effectId\":\"width\",\"value\":0.6},{\"effectId\":\"count\",\"value\":1}]}";
+            JsonUtility.FromJsonOverwrite("{\"id\":\"base-wave\",\"levels\":[" + string.Join(",", new[] {data,data,data,data,data}) + "]}", definition);
+            var wave = enemy.AddComponent<KnightWaveSkill>();
+            wave.Configure(null, source, definition);
+            Physics2D.SyncTransforms();
+            wave.Step(1);
+            Assert.That(wave.ActiveProjectileCount, Is.EqualTo(1));
+            if (paused) Flow("Pause");
+            health.Alive = false;
+            Assert.That(source.IsTerminal, Is.True);
+            wave.Step(0);
+            Assert.That(wave.ActiveProjectileCount, Is.Zero, "Confirmed death clears, even without a B Died event.");
+        }
+
+        [Test] public void DisabledAliveEnemyIsTemporaryRatherThanTerminal()
+        {
+            Flow("StartGame");
+            health.enabled = false;
+            Assert.That(source.CanSimulate, Is.False);
+            Assert.That(source.IsTerminal, Is.False);
+            health.enabled = true;
+            Assert.That(source.CanSimulate, Is.True);
+        }
+
         [Test] public void EnemyDisabledSourceStillResetsAndUnsubscribesOldFlow()
         {
             var resets = 0;

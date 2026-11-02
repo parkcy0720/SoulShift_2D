@@ -65,7 +65,7 @@ namespace SoulShift.Skills.Automatic
             Bind();
             // A missing source is terminal, unlike a paused/disabled live source.
             // Clean it even when Time.deltaTime is zero during a common pause.
-            if (source == null || !TryResolveLevel(out var level) || !TryResolveData(level, out _))
+            if (source == null || source.IsTerminal || !TryResolveLevel(out var level) || !TryResolveData(level, out _))
             {
                 ResetRuntime();
                 return;
@@ -85,11 +85,12 @@ namespace SoulShift.Skills.Automatic
                 // Existing effects advance before new casts, so a new projectile is not
                 // incorrectly moved by time that preceded its creation.
                 AdvanceEffects(deltaTime);
-                if (!IsRuntimeCurrent(version) || !source.CanCast) return;
+                if (!IsRuntimeCurrent(version) || !source.CanStartNewCast) return;
                 elapsed += deltaTime;
                 if (elapsed < interval) return;
                 elapsed = 0f;
                 Cast(level);
+                if (source == null || source.IsTerminal) ResetRuntime();
             }
             finally { stepping = false; }
         }
@@ -119,6 +120,9 @@ namespace SoulShift.Skills.Automatic
         }
 
         protected bool IsRuntimeCurrent(int version) => RuntimeVersion == version && CanContinueEffects();
+
+        /// <summary>Use inside a new cast batch after foreign callbacks; existing effects use IsRuntimeCurrent.</summary>
+        protected bool CanContinueCast(int version) => IsRuntimeCurrent(version) && source.CanStartNewCast;
 
         /// <summary>Live simulation gate; version/generation guards belong to the current batch.</summary>
         protected bool CanContinueEffects() => isActiveAndEnabled && CanAdvanceEffects()
@@ -151,7 +155,7 @@ namespace SoulShift.Skills.Automatic
 
         private bool CanAdvanceEffects() => source != null && source.isActiveAndEnabled
             && (source.UsesExternalSkillLevel || (inventory != null && inventory.isActiveAndEnabled))
-            && source.CanAdvanceEffects;
+            && !source.IsTerminal && source.CanAdvanceEffects;
 
         private bool TryOwnedSlot(out SkillSlot slot)
         {

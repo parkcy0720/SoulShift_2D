@@ -278,7 +278,7 @@ namespace SoulShift.Skills.Automatic.Tests
         public bool Playing = true;
         public bool Casting = true;
         public override bool CanSimulate => Playing;
-        public override bool CanCast => Playing && Casting;
+        public override bool CanStartNewCast => Playing && Casting;
     }
 
     public sealed class KnightDamageTarget : MonoBehaviour, IDamageable

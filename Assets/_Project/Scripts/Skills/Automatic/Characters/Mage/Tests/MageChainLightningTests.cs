@@ -143,6 +143,25 @@ namespace SoulShift.Skills.Automatic.Tests
         }
 
         [Test]
+        public void CastRestrictionDuringFirstDamageStopsUnissuedTransfers()
+        {
+            Own(1);
+            var first = Target(Vector2.right);
+            var second = Target(Vector2.right * 2f);
+            first.OnHit = () => source.Casting = false;
+            Physics2D.SyncTransforms();
+            skill.Step(3);
+            Assert.That(first.Hits.Count, Is.EqualTo(1));
+            Assert.That(second.Hits, Is.Empty);
+            skill.Step(30);
+            Assert.That(first.Hits.Count, Is.EqualTo(1));
+            source.Casting = true;
+            first.OnHit = null;
+            skill.Step(3);
+            Assert.That(second.Hits.Count, Is.EqualTo(1));
+        }
+
+        [Test]
         public void ResetDuringFirstDamageAbortsRemainingTransfers_AndRestartsFullCooldown()
         {
             Own(1);
@@ -276,6 +295,8 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class MageChainTestSource : AutoSkillSource
     {
         public bool Running = true;
+        public bool Casting = true;
+        public override bool CanStartNewCast => Casting;
         public Rect? PlayableArea;
         public override bool CanSimulate => Running;
         public override bool TryGetPlayableArea(out Rect area)

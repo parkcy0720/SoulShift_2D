@@ -12,7 +12,9 @@ namespace SoulShift.Skills.Automatic.Tests
     {
         public bool Playing = true;
         public bool Casting = true;
-        public override bool CanCast => Playing && Casting;
+        public bool Terminal;
+        public override bool IsTerminal => Terminal;
+        public override bool CanStartNewCast => Playing && Casting;
         public bool External;
         public int ExternalLevel = 1;
         public bool HasLevel = true;
@@ -202,6 +204,24 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.CastCount, Is.Zero);
             skill.Step(1);
             Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TerminalLifetimeClearsEffectsEvenAtZeroDeltaAndWhilePaused()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(2);
+            Assert.That(skill.HasEffects, Is.True);
+            source.Playing = false;
+            source.Terminal = true;
+            skill.Step(0);
+            Assert.That(skill.HasEffects, Is.False);
+            source.Terminal = false;
+            source.Playing = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
         }
 
         [Test]

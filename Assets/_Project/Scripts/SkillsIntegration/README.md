@@ -102,6 +102,6 @@ C의 `SkillSelectionSession.Candidates`는 이제 보유 Lv5를 제외한다. �
 
 ## 자동 스킬 시전 / 효과 게이트 분리
 
-`EnemyAutoSkillSource`의 파생 소스는 `CanCast`에 B의 기절·밀쳐내기·발동 거리 조건을 넣는다. `CanAdvanceEffects`는 살아 있는 활성 적 + 활성 GameFlow PLAY + 양수 timeScale을 독립해서 읽는다. 기존 `CanSimulate`를 재정의한 #197 소스는 그대로도 시전 조건으로 호환된다. B의 사망 `RequestReset()` 연결을 유지해야 사망 시 효과가 즉시 정리된다. 공통 정지·종료는 두 게이트를 모두 막고, 새 런·비활성화·소스 파괴·스킬 상실은 기존 초기화 계약을 유지한다.
+`EnemyAutoSkillSource`의 파생 소스는 병합된 B #197과 같은 `CanStartNewCast`에 기절·밀쳐내기·발동 거리 조건을 둔다. 공통 생존·PLAY·Pause 조건은 `CanSimulate`가 제공하고 `CanAdvanceEffects`는 기본적으로 이를 따른다. C 베이스는 부모 `IDamageable.IsAlive=false`를 `IsTerminal`로 알려 B 사망 구독 없이도 다음 `Step(0)`에서 효과를 정리한다. B의 Died→RequestReset은 이벤트 즉시 정리를 위해 유지한다. 새 런·비활성화·소스 파괴·상실의 기존 초기화 계약도 유지한다.
 
 진동 강하 실제 이동 수신기는 A/B 소유이며 [골렘 연결 계약](../Skills/Automatic/Characters/Golem/README.md)의 `ISkillLeapReceiver`/`ISkillLeapOperation`으로 연결한다. C가 상대 이동·충돌을 구현하거나 공용 Prefab을 변경하지 않는다.
