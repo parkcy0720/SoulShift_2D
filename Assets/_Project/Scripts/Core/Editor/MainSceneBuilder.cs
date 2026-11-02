@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using SoulShift.Bosses;
 using SoulShift.Player;
 using SoulShift.UI;
 using SoulShift.UI.EditorTools;
@@ -25,6 +26,9 @@ namespace SoulShift.Core.EditorTools
         private const string MapPrefabPath = "Assets/_Project/Prefabs/Map/ForestMap.prefab";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
         private const string SpawnSettingsPath = "Assets/_Project/ScriptableObjects/Spawn/SpawnSettings.asset";
+        private const string BossRoot = "Assets/_Project/Data/Bosses";
+        // RunClock 보스 시각 번호(0·1·2)와 BossDefinition.SpawnIndex가 같은 순서다.
+        private static readonly string[] BossAssets = { "Boss_Mid1", "Boss_Mid2", "Boss_Final" };
         // 투사체 최종 아트가 없어 PlayerCombatTest와 같은 흰 사각형을 발사기 색으로 칠해 쓴다(임시).
         private const string ProjectileSpritePath = "Assets/_Project/Art/UI/UI_White.png";
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
@@ -107,7 +111,10 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(director, "viewCamera", camera);
             SetSerialized(director, "enemyParent", enemies.transform);
 
-            BuildUi(flow, clock, state, camera);
+            var bossDirector = BuildBossDirector(flow, clock, bounds, player.transform);
+            SetSerialized(runReset, "drops", BuildDrops(flow, player, wallet));
+
+            BuildUi(flow, clock, state, camera, bossDirector);
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -135,6 +142,9 @@ namespace SoulShift.Core.EditorTools
             var launcher = RequireComponentInScene<SoulShift.Integration.PlayerProjectileLauncher>(scene, "PlayerProjectileLauncher");
             RequireComponentInScene<SoulShift.SkillsIntegration.PlayerSkillLossBinding>(scene, "PlayerSkillLossBinding");
             var director = RequireComponentInScene<SpawnDirector>(scene, "SpawnDirector");
+            var bossDirector = RequireComponentInScene<BossDirector>(scene, "BossDirector");
+            var dropSystem = RequireComponentInScene<SoulShift.Skills.DropSystem>(scene, "DropSystem");
+            var dropCollector = RequireComponentInScene<SoulShift.Skills.DropCollector>(scene, "DropCollector");
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
             RequireComponentInScene<PixelPerfectCamera>(scene, "PixelPerfectCamera");
             var hud = RequireComponentInScene<HUDController>(scene, "HUDController");
@@ -148,9 +158,25 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, launcher, "mapBounds");
             RequireReferences(launcher, "projectileSprite");
             var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
-            RequireSceneReferences(scene, runReset, "gameFlow", "inventory", "wallet");
+            RequireSceneReferences(scene, runReset, "gameFlow", "inventory", "wallet", "drops");
+            RequireSceneReferences(scene, bossDirector, "gameFlow", "runClock", "mapBounds", "target", "bossParent");
+            var bossList = new SerializedObject(bossDirector).FindProperty("bosses");
+            if (bossList.arraySize != BossAssets.Length)
+                throw new InvalidOperationException($"BossDirector.bosses가 {BossAssets.Length}개가 아닙니다.");
+            for (var i = 0; i < bossList.arraySize; i++)
+            {
+                var definition = bossList.GetArrayElementAtIndex(i).objectReferenceValue as BossDefinition;
+                if (definition == null || definition.SpawnIndex != i || definition.Prefab == null)
+                    throw new InvalidOperationException($"BossDirector.bosses[{i}]가 비었거나 SpawnIndex/Prefab이 맞지 않습니다.");
+            }
+
+            RequireSceneReferences(scene, dropCollector, "drops", "wallet", "source");
+            if (new SerializedObject(dropCollector).FindProperty("drops").objectReferenceValue != dropSystem)
+                throw new InvalidOperationException("DropCollector가 Main의 DropSystem을 가리키지 않습니다.");
+            RequireSceneReferences(scene, RequireComponentInScene<SoulShift.SkillsIntegration.PlayerDropCollectionSource>(
+                scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
-            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock");
+            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
@@ -159,7 +185,7 @@ namespace SoulShift.Core.EditorTools
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
             foreach (var result in scene.GetRootGameObjects())
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
-                RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet");
+                RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet", "bossDirector");
 
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
@@ -191,7 +217,48 @@ namespace SoulShift.Core.EditorTools
             return camera;
         }
 
-        private static void BuildUi(GameFlow flow, RunClock clock, PlayerStateController player, Camera camera)
+        // 보스 정의 3개를 RunClock 번호 순서로 연결한다. 보스는 일반 적과 따로 BossDirector가 만든다(FR-B04).
+        private static BossDirector BuildBossDirector(GameFlow flow, RunClock clock, MapBounds bounds, Transform player)
+        {
+            var bosses = new GameObject("Bosses");
+            var director = new GameObject("BossDirector").AddComponent<BossDirector>();
+            SetSerialized(director, "gameFlow", flow);
+            SetSerialized(director, "runClock", clock);
+            SetSerialized(director, "mapBounds", bounds);
+            SetSerialized(director, "target", player);
+            SetSerialized(director, "bossParent", bosses.transform);
+
+            var serialized = new SerializedObject(director);
+            var list = serialized.FindProperty("bosses");
+            list.arraySize = BossAssets.Length;
+            for (var i = 0; i < BossAssets.Length; i++)
+                list.GetArrayElementAtIndex(i).objectReferenceValue =
+                    LoadRequired<BossDefinition>($"{BossRoot}/{BossAssets[i]}.asset");
+            // 생성 위치가 장애물·맵 경계와 겹치지 않게 한다(SpawnDirector와 같은 레이어).
+            serialized.FindProperty("blockingLayers").intValue = LayerMask.GetMask("Obstacle", "MapBoundary");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return director;
+        }
+
+        // C의 드롭 구성 요소를 배치한다. DropItem Prefab·DropSettings·자석 수치는 C 에셋/미정(TBD)이라 비워 두고,
+        // 이 상태에서는 DropSystem이 드롭을 만들지 않고 DropCollector도 동작하지 않는다(Inspector에서 채우면 켜진다).
+        private static SoulShift.Skills.DropSystem BuildDrops(GameFlow flow, GameObject player,
+            SoulShift.Skills.CoinWallet wallet)
+        {
+            var source = player.AddComponent<SoulShift.SkillsIntegration.PlayerDropCollectionSource>();
+            SetSerialized(source, "gameFlow", flow);
+
+            var root = new GameObject("Drops");
+            var system = root.AddComponent<SoulShift.Skills.DropSystem>();
+            var collector = root.AddComponent<SoulShift.Skills.DropCollector>();
+            SetSerialized(collector, "drops", system);
+            SetSerialized(collector, "wallet", wallet);
+            SetSerialized(collector, "source", source);
+            return system;
+        }
+
+        private static void BuildUi(GameFlow flow, RunClock clock, PlayerStateController player, Camera camera,
+            BossDirector bossDirector)
         {
             var eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();
@@ -209,6 +276,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(hudController, "gameFlow", flow);
             SetSerialized(hudController, "player", player);
             SetSerialized(hudController, "runClock", clock);
+            SetSerialized(hudController, "bossDirector", bossDirector);
 
             // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
             var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);
@@ -219,6 +287,9 @@ namespace SoulShift.Core.EditorTools
             var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
             GameScreenBuilder.ConnectResult(gameOver, flow, clock, player, wallet);
             GameScreenBuilder.ConnectResult(clear, flow, clock, player, wallet);
+            // 결과 카드의 '처치한 보스'는 BossDirector가 있어야 나타난다.
+            SetSerialized(gameOver.GetComponent<ResultScreenView>(), "bossDirector", bossDirector);
+            SetSerialized(clear.GetComponent<ResultScreenView>(), "bossDirector", bossDirector);
 
             var controller = new GameObject("GameScreenController").AddComponent<GameScreenController>();
             SetSerialized(controller, "gameFlow", flow);

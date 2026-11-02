@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SoulShift.Core
 {
     /// <summary>
-    /// 새 런이 시작될 때(GameFlow.RunResetRequested) C의 스킬 슬롯·선택 대기·코인을 비운다.
+    /// 새 런이 시작될 때(GameFlow.RunResetRequested) C의 스킬 슬롯·선택 대기·코인·바닥 드롭을 비운다.
     /// 초기화 호출은 D 담당이다(Skills/README "D의 새 런 시작/재시작 요청에서 ResetInventory()", CoinWallet "ResetForNewRun()").
     /// 꺼진 동안 시작한 새 런도 놓치지 않도록 RunClock과 같이 Awake~OnDestroy 동안 구독한다.
     /// </summary>
@@ -22,6 +22,9 @@ namespace SoulShift.Core
 
         [Tooltip("선택 사항. 런 단위 코인 지갑.")]
         [SerializeField] private CoinWallet wallet;
+
+        [Tooltip("선택 사항. 바닥에 남은 드롭을 새 런에서 되돌린다.")]
+        [SerializeField] private DropSystem drops;
 
         private bool subscribed;
 
@@ -64,6 +67,11 @@ namespace SoulShift.Core
             if (wallet != null)
             {
                 wallet.ResetForNewRun();
+            }
+
+            if (drops != null)
+            {
+                drops.ResetForNewRun();
             }
         }
     }
