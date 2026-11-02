@@ -156,6 +156,7 @@ public static class MobShadowAChecks
             Wake(mob);
             var drop = mob.GetComponent<MobDropOnDeath>();
 
+            Set(drop, "dropSettings", null); // The shipped prefab now has settings; explicitly test the missing-reference case.
             Check(!drop.RequestDrop(Origin, 0.1f), "Drop was requested without DropSettings.");
 
             var owner = new GameObject("MobDropCheckSystem");

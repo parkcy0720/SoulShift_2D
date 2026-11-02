@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a19372ae9564f9ab95b4f1c5664a752, type: 3}
+  m_Name: DropSettings_MobShadowA
+  m_EditorClassIdentifier:
+  policy: 1
+  coin: {fileID: 11400000, guid: fc6a23a5dbb464b048f7fe8877ca85ed, type: 2}
+  potion: {fileID: 11400000, guid: 8bd6254bd9b1a4b42a8325f3638667c5, type: 2}
+  coinProbability: -1
+  potionProbability: 0.2
