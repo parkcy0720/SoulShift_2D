@@ -24,6 +24,7 @@ namespace SoulShift.Player
         private readonly Dictionary<string, RuntimeAnimatorController> controllers = new Dictionary<string, RuntimeAnimatorController>();
         private readonly Dictionary<string, float> visualScales = new Dictionary<string, float>();
         private Vector3 baseScale = Vector3.one;
+        private string scaleForm;
         private PlayerMovement movement;
         private PlayerStateController state;
         private string selectedForm;
@@ -54,15 +55,22 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
-            if (targetAnimator == null || IsVisualOverridden) return;
+            if (targetAnimator == null) return;
             string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
+            // 크기는 빙의 연출 중에도 새 몸 기준으로 바로 맞춘다. 연출용 스프라이트가 루트의 자식이라, 연출이 끝난 뒤에 바꾸면 크기가 한 번에 튄다.
+            if (scaleForm != form && visualScales.TryGetValue(form, out var formScale))
+            {
+                scaleForm = form;
+                transform.localScale = baseScale * formScale;
+            }
+
+            if (IsVisualOverridden) return;
             if (selectedForm != form || targetAnimator.runtimeAnimatorController == null)
             {
                 selectedForm = form;
                 if (TryGetController(form, out var controller))
                 {
                     targetAnimator.runtimeAnimatorController = controller;
-                    transform.localScale = baseScale * (visualScales.TryGetValue(form, out var scale) ? scale : 1f);
                     hasState = false;
                 }
                 else
