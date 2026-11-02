@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   kind: 0
   amount: 1
-  sprite: {fileID: 2607492352600501402, guid: 1c8098e6ac1ac4fdb928ffd7c2f561eb, type: 2}
+  sprite: {fileID: 21300000, guid: 9f1e6c63750494df9827d1b91e15ff72, type: 3}
