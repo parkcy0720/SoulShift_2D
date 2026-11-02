@@ -42,6 +42,14 @@
 - 확인: 에디터 Pipeline 연결이 끊겨 임시 worktree batch mode. Main 재생성·정적 검사(결과 화면 데이터 참조 포함) 통과, Play 검증 26/26 `PASS`(START 표시·배경·첫 버튼 선택·커서 이동, START→PLAY, GAME_OVER 카드 3장·숨김 2장·코인 1,200·마지막 육체 기사 아이콘·생존 시간, 패널 한 줄 크기·카드 정수 좌표, 전체 표시 시 '-'와 아래 줄 좌표, RESTART 초기화 후 새 값, TITLE→START, CLEAR 표시·반짝임·커서, CLEAR→START), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 화면 배치 확인. 실제 마우스·키보드 입력과 소리는 `NOT_RUN`(에디터 직접 확인 필요).
 - 남은 일: 결과 항목 확정(TBD-12), 처치 수 집계 담당, 사운드 볼륨·믹서, Pause·상점 화면에도 같은 버튼·패널 적용(후속).
 
+### Main Scene 보스·드롭 배치와 HUD 보스 진행 (#128, 2026-11-02)
+
+- `MainSceneBuilder`: `BossDirector`(정의 `Boss_Mid1·Mid2·Final`을 RunClock 번호 순서로 연결, 막는 레이어 Obstacle·MapBoundary, 생성 부모 `Bosses`), `Drops` 오브젝트(`DropSystem`·`DropCollector`), 플레이어 인스턴스에 `PlayerDropCollectionSource`(GameFlow 연결)를 배치한다. `RunInventoryReset`에 선택 참조 `drops`를 추가해 새 런에서 `DropSystem.ResetForNewRun()`을 부른다. 정적 검사(`ValidateMainScene`)가 배치·참조·보스 정의 순서를 확인한다.
+- `HUDController`: 선택 참조 `bossDirector`. 연결하면 보스 표시 3개가 대기(어두움, 다음 보스는 하늘색) → 등장(빨강) → 처치(금색)로 바뀌고, `RunResetRequested`에서 처음 상태로 돌아간다. 비우면 예전처럼 RunClock 시각만으로 표시한다. 결과 카드의 '처치한 보스'도 같은 `BossDirector`를 연결해 나타난다(#131).
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 18/18 `PASS` — 시작 전 보스 없음, RunClock 300·600·900초 도달마다 보스가 한 번씩 생성되고 이전 보스가 살아 있어도 다음 보스가 생성됨, 생성 보스는 `Bosses` 아래, 중간 보스 처치 시 표시 금색·게임은 계속 PLAY, 최종 보스 처치 시 CLEAR, CLEAR → START → 재시작 후 남은 보스 0·표시 초기화, Console 오류 0. EditMode 전체 309/309 `PASS`. 실제 키·마우스 입력과 육안 확인은 `NOT_RUN`.
+- Main.unity와 시작·게임 오버·클리어 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(내용은 같음, 함께 커밋해야 Scene 참조가 맞다).
+- **남은 연결(다른 담당 확인 필요)**: 코인·물약 `DropItem` Prefab과 `DropDefinition`·`DropSettings` 에셋이 없어 Main의 `DropSystem.itemPrefab`을 비워 뒀다(C). 자석 반경·속도·획득 거리도 미정(TBD)이라 `DropCollector`는 설정 전까지 동작하지 않는다. 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고, 일반 적·보스는 담당과 위치가 정해지지 않았다(B·C). 보스 `BossDefeated`의 보상 코인·HP 지급 담당(C)도 미정이라 지급하지 않는다. 드롭 획득 후 HUD 코인은 같은 `CoinWallet`을 보므로 지급이 연결되면 바로 반영된다.
+
 ### 잡몹 Mob_ShadowA 생성 목록 추가 (#144, 2026-11-02)
 
 - A의 요청(PR #143, #142)으로 `SpawnSettings`의 0·300·600초 세 구간에 `Mob_ShadowA`를 가중치 1로 추가했다(일반 적 4종과 같은 값, **임시값 TBD-09**). 잡몹은 일반 적과 같은 `maxAlive` 풀을 쓰므로 비율을 낮추거나 높이려면 가중치를 Inspector에서 조정한다. 잡몹 전용 구간·수량은 팀 합의 후 정한다.

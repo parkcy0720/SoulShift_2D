@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
@@ -45,6 +46,9 @@ namespace SoulShift.UI
 
         [Header("진행 표시 (선택)")]
         [SerializeField] private Image[] bossStateImages = System.Array.Empty<Image>();
+
+        [Tooltip("선택. 연결하면 보스 표시를 대기 → 등장 → 처치로 바꾼다. 비우면 RunClock 시각만으로 표시한다.")]
+        [SerializeField] private BossDirector bossDirector;
         [SerializeField] private CollapseSystem collapse;
         [SerializeField] private Image collapseStateImage;
         [SerializeField] private Sprite[] collapseStateSprites = System.Array.Empty<Sprite>();
@@ -76,6 +80,10 @@ namespace SoulShift.UI
         private int shownBossSeconds = -1;
         private int shownBossIndex = -1;
 
+        // 이번 런에서 등장·처치된 보스 번호. 새 런(RunResetRequested)에서 비운다.
+        private readonly HashSet<int> spawnedBosses = new HashSet<int>();
+        private readonly HashSet<int> defeatedBosses = new HashSet<int>();
+
         private void OnEnable()
         {
             if (!HasAllReferences())
@@ -92,6 +100,13 @@ namespace SoulShift.UI
             if (collapse != null) collapse.Changed += OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed += RefreshCoin;
             if (skillInventory != null) skillInventory.Changed += RefreshSkills;
+            if (bossDirector != null)
+            {
+                bossDirector.BossSpawned += OnBossSpawned;
+                bossDirector.BossDefeated += OnBossDefeated;
+                gameFlow.RunResetRequested += OnRunResetRequested;
+            }
+
             subscribed = true;
 
             RefreshAll();
@@ -120,6 +135,12 @@ namespace SoulShift.UI
             if (collapse != null) collapse.Changed -= OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed -= RefreshCoin;
             if (skillInventory != null) skillInventory.Changed -= RefreshSkills;
+            if (bossDirector != null)
+            {
+                bossDirector.BossSpawned -= OnBossSpawned;
+                bossDirector.BossDefeated -= OnBossDefeated;
+                gameFlow.RunResetRequested -= OnRunResetRequested;
+            }
         }
 
         // 영혼 남은 시간과 진행 시간은 이벤트가 없어서 매 프레임 읽는다. 일시정지 중에는 값이 변하지 않아 그대로 유지된다.
@@ -198,6 +219,25 @@ namespace SoulShift.UI
         private void OnFormChanged(PlayerForm form) => RefreshForm();
         private void OnHpChanged(float current, float max) => RefreshHp(current, max);
         private void OnCollapseChanged(float current, float max) => RefreshCollapse(current);
+
+        private void OnBossSpawned(int index, GameObject instance)
+        {
+            spawnedBosses.Add(index);
+            if (hasRunClock) RefreshBossStates();
+        }
+
+        private void OnBossDefeated(int index, int rewardCoin, int rewardHp)
+        {
+            defeatedBosses.Add(index);
+            if (hasRunClock) RefreshBossStates();
+        }
+
+        private void OnRunResetRequested()
+        {
+            spawnedBosses.Clear();
+            defeatedBosses.Clear();
+            if (hasRunClock) RefreshBossStates();
+        }
 
         private void RefreshAll()
         {
@@ -364,6 +404,18 @@ namespace SoulShift.UI
             }
         }
 
+        // 대기(어두움, 다음 보스는 하늘색) → 등장(빨강) → 처치(금색). 보스 연결이 없으면 시각이 지나면 금색이다.
+        private Color BossMarkerColor(int index)
+        {
+            var gold = new Color(1f, 0.72f, 0.22f, 1f);
+            if (bossDirector == null && index < runClock.NextBossIndex) return gold;
+            if (defeatedBosses.Contains(index)) return gold;
+            if (spawnedBosses.Contains(index)) return new Color(0.95f, 0.25f, 0.25f, 1f);
+            return index == runClock.NextBossIndex && runClock.HasNextBoss
+                ? new Color(0.35f, 0.95f, 1f, 1f)
+                : new Color(0.2f, 0.25f, 0.32f, 0.75f);
+        }
+
         private void RefreshBossStates()
         {
             if (bossStateImages == null) return;
@@ -371,11 +423,7 @@ namespace SoulShift.UI
             {
                 var marker = bossStateImages[index];
                 if (marker == null) continue;
-                marker.color = index < runClock.NextBossIndex
-                    ? new Color(1f, 0.72f, 0.22f, 1f)
-                    : index == runClock.NextBossIndex && runClock.HasNextBoss
-                        ? new Color(0.35f, 0.95f, 1f, 1f)
-                        : new Color(0.2f, 0.25f, 0.32f, 0.75f);
+                marker.color = BossMarkerColor(index);
             }
         }
     }
