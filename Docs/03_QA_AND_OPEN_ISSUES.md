@@ -701,3 +701,22 @@
 - A 소유 Mob_ShadowA·MobDropOnDeath·MobShadowAChecks의 기존 최소 변경은 유지한다. 해당 소유자 A 검토·승인을 받은 뒤 병합하며 이번 수정에서 A 코드·Prefab을 추가 변경하지 않는다. 실제 Scene/회복·밸런스 플레이 검증은 미완료다.
 
 - 결합 컴파일 점검에서 #134와 #147의 동일 Runtime 폴더에 두 asmdef가 놓이는 충돌을 발견했다. 잡몹 드롭 테스트와 asmdef를 Runtime/MobDrops 하위로 함께 이동하고 파일 meta/GUID를 보존했다. 공통 Tests/Runtime 폴더 meta는 #134 GUID로 통일했다. 런타임 게임 로직은 변경하지 않았다.
+
+
+## 남은 자동 스킬8종 정책 확정 (2026-11-02, #161)
+
+- 진동 강하는 효과만 이동하는 방식이 아니라 발동자 본체가 도약한다. C는 `ISkillLeapReceiver`에 요청하고 operation의 실제 착지 결과를 받아 피해를 적용한다. A/B 이동·충돌 수신기가 없거나 거절/취소하면 착지 피해를 발생시키지 않는다. 실제 이동 수신기는 A/B 협업 후속이다.
+- 그림자 추격의 3~7명은 분신당 수다. 분신별 대상 중복은 허용하며 분신 하나 안에서는 중복 공격하지 않는다.
+- 죽음의 표식은 시전자 전체를 통틀어 같은 대상에1개다. 이미 표식이 있으면 기존 것을 유지하고 후보를 건너뛴다. HP 사망 알림만 파편을 발생시키며 비활성/초기화/육체전환을 사망으로 간주하지 않는다.
+- 낙검·서리·거석은 부족한 대상을 반복하지 않는다. 겹친 낙검/지대/착탄은 각 공격의 피해를 적용한다.
+- 기획에 없는 검진 충돌폭·불씨 이동/접근/탐색·표식 탐색/파편속도·그림자 타격간격·거석 비행시간은 Inspector 임시값으로 분리하고 각 README에 명시한다. 정식 아트·연출·Scene 배치와 실제15분 플레이는 별도 후속이다.
+
+
+### #161 최종 구현·검증 (2026-11-02)
+
+- 최신 develop `bce8eb9`에 대표4종과 남은8종·기존 드롭/선택보상·B 상태이상을 결합해 Unity6000.0.82f1 EditMode **620/620**, PlayMode **158/158 PASS**(실패·스킵0). 서브에이전트3개+메인1개로 육체별 분리 구현하고 교차리뷰했다. 육체별 단독 Unity 재실행은 하지 않았으며 위 결과는12종 결합본이다.
+- 검진 쿨다운 이전 접촉 소급피해1건·서리 긴프레임 과거둔화2건은 신규회귀가 수정전 FAIL함을 확인 후 수정했다. 표식은 disable→reenable/동일개체재초기화 사이클을 별도 생명무효화로 처리하고, 확정사망대기도 static reset에서 정리한다. EditMode 수명콜백과 실제PlayMode파괴 검증을 구분했다.
+- 플레이어/적이 동일 Lv1~5 정의를 공유하고 적은 외부 Lv1~3 공급을 사용한다. C 전용3종 Prefab·육체별 후보카탈로그4개를 Unity AssetDatabase/PrefabUtility로 생성/검사했다. Prefab Source/Inventory는 비움·대상레이어0, 실제 배치 시 명시적 연결이 필요하다.
+- C PlayerSlowSkillReceiver/PlayerStunSkillReceiver가 A 기존 API로, EnemySlowSkillReceiver/EnemyStunSkillReceiver가 B 기존 API로 전달한다. 적 생존·상태 적용과 플레이어 영혼거절을 실제 어댑터 테스트로 확인했다. SkillDeathNotifierAdapter는 B EnemyHealth.Died와 A BodyDied/FormChanged를 전달하며, disable없는 B 개체 재초기화 직전 InvalidateLifetime 연결은 후속이다.
+- 전체 C#206개 제출본/실행본 바이트 일치·에셋/Prefab 바이트·GUID유일성·동일폴더asmdef유일성 PASS. 임시CLI beta15 최신확인·설치본보존. 보고서 `/private/tmp/soulshift-eight-skills-1102/{edit-final.xml,play-final.xml,verification-summary.json}`.
+- **NOT_RUN/후속:** 실제 A/B 본체도약 operation 구현·배선(미연결시강하피해없음), 적 상태별 자동스킬 gate, 기존 맥동 실제밀쳐내기, D Main/선택카탈로그/상대레이어 배선, 정식아트·육안·청취·15분실제플레이·장기Profiler·Windows빌드. 공용Scene·공용Player/Enemy Prefab과 A/B/D 게임 코드는 새 변경에 포함하지 않았다.

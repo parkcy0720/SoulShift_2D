@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_Knight_FallingSwords
+  m_EditorClassIdentifier:
+  id: knight.falling_swords
+  displayName: "낙검의 비"
+  icon: {fileID: 0}
+  levels:
+  - description: "낙검의 비 레벨 1 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 35
+    - effectId: interval
+      value: 4
+    - effectId: search_radius
+      value: 5
+    - effectId: radius
+      value: 0.8
+    - effectId: count
+      value: 2
+  - description: "낙검의 비 레벨 2 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 40.25
+    - effectId: interval
+      value: 4
+    - effectId: search_radius
+      value: 5
+    - effectId: radius
+      value: 0.9
+    - effectId: count
+      value: 2
+  - description: "낙검의 비 레벨 3 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 45.5
+    - effectId: interval
+      value: 4
+    - effectId: search_radius
+      value: 5
+    - effectId: radius
+      value: 1
+    - effectId: count
+      value: 3
+  - description: "낙검의 비 레벨 4 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 50.75
+    - effectId: interval
+      value: 4
+    - effectId: search_radius
+      value: 5
+    - effectId: radius
+      value: 1.1
+    - effectId: count
+      value: 3
+  - description: "낙검의 비 레벨 5 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 56
+    - effectId: interval
+      value: 4
+    - effectId: search_radius
+      value: 5
+    - effectId: radius
+      value: 1.2
+    - effectId: count
+      value: 4
