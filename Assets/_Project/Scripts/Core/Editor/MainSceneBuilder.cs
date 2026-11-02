@@ -117,6 +117,12 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(shake, "player", state);
             SetSerialized(shake, "bossDirector", bossDirector);
 
+            // BGM(FR-W05)은 구간 전환만 맡는다. 클립은 최종 음원이 정해지면(TBD-12) Inspector에서 넣는다.
+            var bgm = new GameObject("BgmDirector").AddComponent<BgmDirector>();
+            SetSerialized(bgm, "gameFlow", flow);
+            SetSerialized(bgm, "runClock", clock);
+            SetSerialized(bgm, "bossDirector", bossDirector);
+
             BuildUi(flow, clock, state, camera, bossDirector);
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
@@ -151,6 +157,8 @@ namespace SoulShift.Core.EditorTools
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
             var shake = RequireComponentInScene<CameraShake>(scene, "CameraShake");
             RequireSceneReferences(scene, shake, "gameFlow", "follow", "player", "bossDirector");
+            var bgm = RequireComponentInScene<BgmDirector>(scene, "BgmDirector");
+            RequireSceneReferences(scene, bgm, "gameFlow", "runClock", "bossDirector");
             RequireComponentInScene<PixelPerfectCamera>(scene, "PixelPerfectCamera");
             var hud = RequireComponentInScene<HUDController>(scene, "HUDController");
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
