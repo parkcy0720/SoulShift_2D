@@ -529,6 +529,34 @@ void OnDropCollected(DropCollectionSnapshot collected)
 C# 24개 원문/복사본 바이트·Assets GUID 중복·공백 검사 PASS.
 XML `/private/tmp/soulshift-drop-event-check/editmode.xml`. 실제 연출·Scene 통합·PlayMode·빌드 NOT_RUN.
 
+## 획득 연출 실제 에셋 초기안 (#178, 2026-11-02)
+
+`Assets/_Project/Prefabs/Drops/DropSystemWithFeedback.prefab`은 기존 C DropSystem Prefab을 기반으로 한 **별도 Variant**다. 같은 루트의 DropSystem·DropCollectionFeedback과 전용 파티클2개·AudioSource·코인/물약 클립을 내부 연결했다. 기존 DropSystem/DropItem Prefab, 드롭 정의/확률/수량은 변경하지 않는다. 실제 HP 수신기가 없는 물약은 기존대로 획득되지 않는다.
+
+| 에셋/설정 | 초기안 |
+| --- | --- |
+| CoinPickupParticles | 금빛 사각 조각, XY 평면으로 퍼짐 |
+| PotionPickupParticles | 청록빛 사각 조각, XY 평면으로 퍼짐 |
+| 두 파티클 | World 공간, 자동방출/Play On Awake 없음, 획득당6개, 수명0.2~0.35초, 종류별 최대64개 |
+| DropPickupParticles.mat | URP Particles/Unlit, 알파 투명, 정렬 순서30 |
+| SoulSFX_CoinPickup_v1.wav | 0.16초, 짧은 금속성 상승음 |
+| SoulSFX_PotionPickup_v1.wav | 0.24초, 부드러운 상승음 |
+| PickupAudio | 전용2D OneShot, Play On Awake/Loop 없음, Volume0.25, Priority160 |
+
+색/개수/수명/크기/속도/정렬/볼륨은 **Inspector에서 조정할 초기 연출안**이며 게임 보상량과 무관하다. Audio/Skills의 두 WAV는 외부 녹음·샘플 없이 사인파와 엔벨로프로 로컬 합성했다. Mono PCM16/44100Hz, 개별 파일 peak0.45·시작/끝0으로 만들고 Unity는 PCM/Decompress On Load로 임포트한다. 이는 개별 파일 검사이며 최종 게임 믹스의 음량 검증을 뜻하지 않는다.
+
+D 연결:
+
+1. 기존 Main의 DropSystem 대신 새 Variant **하나만** 사용하고, 기존 Collector·사망 드롭 요청·RunInventoryReset의 `DropSystem` 참조를 이 루트 컴포넌트로 맞춘다. 기존 시스템을 동시에 남겨 중복 생성/구독하지 않는다. 공용 Scene/Prefab은 이 변경으로 자동 수정되지 않는다.
+2. Collector의 Source/Wallet/자석값/카메라 및 물약 수신은 기존 연결을 유지한다. 이 Prefab은 Collector·HP 수신기·GameFlow를 추가하지 않는다.
+3. 새 런 정리에서 `drops.ResetForNewRun()`과 함께 **`drops.GetComponent<DropCollectionFeedback>()?.ResetForNewRun()`**을 호출한다. 기존 D RunInventoryReset은 피드백 호출을 아직 포함하지 않는다. C가 HP·공통 정지/런 상태를 중복 소유하지 않는다.
+4. 자식 PickupAudio의 Output을 D의 SFX 믹서에 연결하고, 공통 Pause 오디오 정책을 적용한다. 믹서 참조는 기본 미지정이며 이 에셋만으로 전체 Pause 음향 처리를 완료하지 않는다.
+5. 개인 확인 Scene에서 코인/수락된 물약을 획득해 종류별 색·소리, 거절 시 무연출, 연속 획득 시 입자 상한, 재시작 시 이전 연출 정리, 실제 게임 배경 위 가독성을 확인한다.
+
+자동 검사: Test Runner → PlayMode → `DropFeedbackAssetTests`. 실제 새 Prefab/클립/머티리얼의 참조, 원본 DropSystem 의존성, 코인/물약 분기, 물약 거절, 방출 상한/재사용, 초기화/재구독, 실제 수명 소멸과 WAV 비무음/peak/끝점·엔진 재생 상태를 검사한다. 물약 테스트 수신기는 계약 확인용이며 실제 HP 정책이 아니다.
+
+URP 확대 렌더 미리보기는 개별 파티클의 색/투명도/형태 확인용이다. **실제 Main 배치/화면 가독성·청취·믹스·공통 Pause 음향·15분 Profiler·Windows 빌드는 NOT_RUN**이다.
+
 ## 획득 파티클·효과음 연결 (#114)
 
 `DropCollectionFeedback`은 #111의 `DropSystem.Collected`를 구독하는 C 소유 연출 컴포넌트다. 보상 지급·HP·UI·정지 상태는 관리하지 않는다. 성공하고 풀에 반환된 드롭의 복사된 위치·종류만 사용한다. 거절·영혼/정지 gate·이전 런 억제는 기존 수집 계약을 따른다. #111을 먼저 병합해야 한다.

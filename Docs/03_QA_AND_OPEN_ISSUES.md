@@ -679,6 +679,16 @@
 - 원본/검증 복사본 C# 26개 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML `/private/tmp/soulshift-drop-feedback-check/editmode.xml`, `playmode.xml`. Unity CLI beta.15 업데이트 확인(설치 beta.14 유지).
 - **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
 
+### 획득 연출 실제 에셋 초기안 (2026-11-02, #178)
+
+- **구현:** 기존 DropSystem을 기반으로 한 C 전용 `DropSystemWithFeedback.prefab` Variant. 같은 루트 DropCollectionFeedback·전용 World 공간 파티클2개·AudioSource·코인/물약 클립을 내부 연결했다. 기존 DropSystem/DropItem Prefab·확률/수량/HP 정책과 게임 코드는 보존했다.
+- **초기 연출값:** 코인 금빛/물약 청록빛의 사각 조각6개, XY 확산, 수명0.2~0.35초, 종류별64개 상한, 자동방출/Play On Awake 없음. URP Particles/Unlit 알파 투명 머티리얼. 전용2D AudioSource Volume0.25/Priority160. Inspector 조정용 초기안이며 확정 밸런스가 아니다.
+- **실제 효과음:** 외부 녹음·샘플 없이 사인파/엔벨로프로 로컬 합성한 Coin0.16초/Potion0.24초 Mono PCM16/44100Hz WAV. 개별 파일 peak0.45·시작/끝0. Unity PCM/Decompress On Load. 실제 게임 믹스의 음량/청취 검증과 구분한다.
+- **PASS:** develop `c1efffa` 독립 복사본 Unity6000.0.82f1 전체 EditMode **620/620**, PlayMode **166/166**(신규8·실패/스킵0). 원본DropSystem 의존/참조, 실제클립 비무음·finite/peak/끝점/형식, 실제 엔진 재생, 종류별 방출·물약 거절, 32회 획득의 동일 emitter/AudioSource/풀1개 재사용·입자64개 상한, 초기화/비활성/재구독, 실제수명 소멸 확인. C#207개 원문/검증본 일치, GUID 중복없음·공백PASS.
+- **독립 시각 PASS:** 실제 URP 그래픽 렌더 확대PNG를 열어 금빛/청록빛·투명도·XY 퍼짐 확인. 최초 수동 미리보기는 Play 시작 누락으로 비었고, XY 확산 보완 중 속도 곡선 모드 경고를 수정했다. 최종 렌더는 각6개/Shader지원/XY좌표와 경고 해소 확인. `/private/tmp/soulshift-drop-feedback-assets-1102/feedback-preview.png`, `preview-verified.log`.
+- **산출물/직접 확인:** 같은 폴더의 `{edit-final,play-final}.xml`, `audio-check.json`, 합성 스크립트 `author_audio.py`. Test Runner → PlayMode → `DropFeedbackAssetTests`. Inspector/미리듣기/D 연결은 `Skills/README.md` #178 절.
+- **D 후속 / NOT_RUN:** Main의 DropSystem 참조를 새 Variant 하나로 맞추고 기존시스템 중복배치 금지. 기존 RunInventoryReset에 `DropCollectionFeedback.ResetForNewRun()` 호출 추가 필요. PickupAudio의 D SFX믹서·공통Pause 정책 연결, 실제Main배경 가독성/청취·최종믹스·15분Profiler·Windows빌드 미검증. 물약 실제HP/최대HP정책은 A 소유다. 독립 확대 렌더와 Main 통합 완료를 구분하며 TC-12/13/20 전체 완료로 표시하지 않는다.
+
 ### 적 상태이상 수신 인터페이스 (2026-11-02, #146, develop a0c2072 기준)
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
