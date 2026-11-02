@@ -7,6 +7,16 @@ namespace SoulShift.Skills.Automatic
     public abstract class AutoSkillSource : MonoBehaviour
     {
         public abstract bool CanSimulate { get; }
+
+        /// <summary>Opt in explicitly; a missing external level never falls back to player slots.</summary>
+        public virtual bool UsesExternalSkillLevel => false;
+
+        /// <summary>Read at execution time. The skill validates that its definition contains this level.</summary>
+        public virtual bool TryGetSkillLevel(out int level)
+        {
+            level = 0;
+            return false;
+        }
         public event Action ResetRequested;
 
         /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>
