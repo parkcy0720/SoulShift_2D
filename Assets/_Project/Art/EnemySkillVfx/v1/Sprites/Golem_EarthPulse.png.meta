@@ -1,0 +1,1521 @@
+fileFormatVersion: 2
+guid: 892395e36dea7a744aa51438c1a7b456
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6848752896005106553
+    second: Golem_EarthPulse_0
+  - first:
+      213: 2074764560310179283
+    second: Golem_EarthPulse_1
+  - first:
+      213: 944639440136516784
+    second: Golem_EarthPulse_2
+  - first:
+      213: -2042626549404097081
+    second: Golem_EarthPulse_3
+  - first:
+      213: -3302408262020117608
+    second: Golem_EarthPulse_4
+  - first:
+      213: 3181751650397284576
+    second: Golem_EarthPulse_5
+  - first:
+      213: -3135604131971106316
+    second: Golem_EarthPulse_6
+  - first:
+      213: -8893722645981595688
+    second: Golem_EarthPulse_7
+  - first:
+      213: 7978900482482249268
+    second: Golem_EarthPulse_8
+  - first:
+      213: -5520281838495610192
+    second: Golem_EarthPulse_9
+  - first:
+      213: 4079651580550217363
+    second: Golem_EarthPulse_10
+  - first:
+      213: 3880815710618887552
+    second: Golem_EarthPulse_11
+  - first:
+      213: 7883511695932591049
+    second: Golem_EarthPulse_12
+  - first:
+      213: 1512078765398510154
+    second: Golem_EarthPulse_13
+  - first:
+      213: -8105161119709205565
+    second: Golem_EarthPulse_14
+  - first:
+      213: -4139059178577921453
+    second: Golem_EarthPulse_15
+  - first:
+      213: 6052241816486557465
+    second: Golem_EarthPulse_16
+  - first:
+      213: 4013649699866788788
+    second: Golem_EarthPulse_17
+  - first:
+      213: -4989526284980397480
+    second: Golem_EarthPulse_18
+  - first:
+      213: -8396500064122343377
+    second: Golem_EarthPulse_19
+  - first:
+      213: -5387242439106312969
+    second: Golem_EarthPulse_20
+  - first:
+      213: 1638182964540256222
+    second: Golem_EarthPulse_21
+  - first:
+      213: 7733841943315502863
+    second: Golem_EarthPulse_22
+  - first:
+      213: -8060204407761629767
+    second: Golem_EarthPulse_23
+  - first:
+      213: 5789701790547268494
+    second: Golem_EarthPulse_24
+  - first:
+      213: -7682553585727382397
+    second: Golem_EarthPulse_25
+  - first:
+      213: -9079787108976401555
+    second: Golem_EarthPulse_26
+  - first:
+      213: -6712135320253960596
+    second: Golem_EarthPulse_27
+  - first:
+      213: -2378382625379892444
+    second: Golem_EarthPulse_28
+  - first:
+      213: -7143665390400807045
+    second: Golem_EarthPulse_29
+  - first:
+      213: 7431822534709130903
+    second: Golem_EarthPulse_30
+  - first:
+      213: -343339199942396725
+    second: Golem_EarthPulse_31
+  - first:
+      213: 8016863152029557058
+    second: Golem_EarthPulse_32
+  - first:
+      213: -4757648241211230933
+    second: Golem_EarthPulse_33
+  - first:
+      213: -9092212953076193166
+    second: Golem_EarthPulse_34
+  - first:
+      213: 2253417312474195266
+    second: Golem_EarthPulse_35
+  - first:
+      213: -8005386392811307020
+    second: Golem_EarthPulse_36
+  - first:
+      213: -2475829091412699029
+    second: Golem_EarthPulse_37
+  - first:
+      213: -5638376150150662625
+    second: Golem_EarthPulse_38
+  - first:
+      213: -7121441291659522676
+    second: Golem_EarthPulse_39
+  - first:
+      213: 4056574606145526966
+    second: Golem_EarthPulse_40
+  - first:
+      213: -4688718543695426371
+    second: Golem_EarthPulse_41
+  - first:
+      213: -4944509178440908164
+    second: Golem_EarthPulse_42
+  - first:
+      213: 8668460289459143986
+    second: Golem_EarthPulse_43
+  - first:
+      213: -1381673025002886716
+    second: Golem_EarthPulse_44
+  - first:
+      213: -3321135379921902723
+    second: Golem_EarthPulse_45
+  - first:
+      213: 9064970321686862141
+    second: Golem_EarthPulse_46
+  - first:
+      213: -2520090644134788868
+    second: Golem_EarthPulse_47
+  - first:
+      213: 8264783603729595249
+    second: Golem_EarthPulse_48
+  - first:
+      213: 5855676990326560413
+    second: Golem_EarthPulse_49
+  - first:
+      213: 8796017088202699172
+    second: Golem_EarthPulse_50
+  - first:
+      213: -4069509235438244705
+    second: Golem_EarthPulse_51
+  - first:
+      213: 5673861400085013472
+    second: Golem_EarthPulse_52
+  - first:
+      213: 637612032194389586
+    second: Golem_EarthPulse_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Golem_EarthPulse_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1243
+        height: 1232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97befc00978ab0f50800000000000000
+      internalID: 6848752896005106553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_1
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 1076
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d59bd1006b0bcc10800000000000000
+      internalID: 2074764560310179283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 1068
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b4392ed0980c1d00800000000000000
+      internalID: 944639440136516784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_3
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 1046
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5acf1c9f127a3e0800000000000000
+      internalID: -2042626549404097081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_4
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 1044
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89bc9febe2d7b22d0800000000000000
+      internalID: -3302408262020117608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_5
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1012
+        width: 46
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e86175b44ad72c20800000000000000
+      internalID: 3181751650397284576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_6
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 1043
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f97d95b7a81c74d0800000000000000
+      internalID: -3135604131971106316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_7
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 1013
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d77b6bdf56239480800000000000000
+      internalID: -8893722645981595688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_8
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 996
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43e1c8cf6bfbabe60800000000000000
+      internalID: 7978900482482249268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_9
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 990
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bacd646ae40463b0800000000000000
+      internalID: -5520281838495610192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_10
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 988
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39e7e026f75dd9830800000000000000
+      internalID: 4079651580550217363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_11
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 968
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 085a13ec35d6bd530800000000000000
+      internalID: 3880815710618887552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_12
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 978
+        width: 27
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cb03ba6e1cd76d60800000000000000
+      internalID: 7883511695932591049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_13
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 988
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4a4df330abfbf410800000000000000
+      internalID: 1512078765398510154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_14
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 980
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cbec6497eea48f80800000000000000
+      internalID: -8105161119709205565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_15
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 964
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35afa845b9b1f86c0800000000000000
+      internalID: -4139059178577921453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_16
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 980
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 917327eadd1edf350800000000000000
+      internalID: 6052241816486557465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_17
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 950
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b3c965032953b730800000000000000
+      internalID: 4013649699866788788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_18
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 964
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ad44a8744a1cab0800000000000000
+      internalID: -4989526284980397480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_19
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 962
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f207171ada3a97b80800000000000000
+      internalID: -8396500064122343377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_20
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 947
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f4c8226b8bac35b0800000000000000
+      internalID: -5387242439106312969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_21
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 968
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edfa48e0abefbb610800000000000000
+      internalID: 1638182964540256222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_22
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 802
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0756549540245b60800000000000000
+      internalID: 7733841943315502863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_23
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 755
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bd8452cbc6642090800000000000000
+      internalID: -8060204407761629767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_24
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 763
+        width: 16
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8353057a17295050800000000000000
+      internalID: 5789701790547268494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_25
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 749
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38cd0dab736126590800000000000000
+      internalID: -7682553585727382397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_26
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 747
+        width: 13
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d636a4d2bbd1ef180800000000000000
+      internalID: -9079787108976401555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_27
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 763
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6ee8e71d74b9d2a0800000000000000
+      internalID: -6712135320253960596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_28
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 704
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 423454a7a994efed0800000000000000
+      internalID: -2378382625379892444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 578
+        width: 6
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7f58ea1d2a9cdc90800000000000000
+      internalID: -7143665390400807045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_30
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 553
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 796b4174833232760800000000000000
+      internalID: 7431822534709130903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_31
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 524
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc477f511d63c3bf0800000000000000
+      internalID: -343339199942396725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_32
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 503
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 241e3a5cf8e914f60800000000000000
+      internalID: 8016863152029557058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_33
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 423
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b25b758b12079fdb0800000000000000
+      internalID: -4757648241211230933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_34
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 246
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27820b5ed78f1d180800000000000000
+      internalID: -9092212953076193166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_35
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 238
+        width: 34
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2456db84b1fb54f10800000000000000
+      internalID: 2253417312474195266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_36
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 238
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ff7cb67d7727e090800000000000000
+      internalID: -8005386392811307020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_37
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 238
+        width: 29
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6894c11f8614add0800000000000000
+      internalID: -2475829091412699029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_38
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 210
+        width: 34
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f163c3cc3c670c1b0800000000000000
+      internalID: -5638376150150662625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_39
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 226
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8dc5d150ee8b2d90800000000000000
+      internalID: -7121441291659522676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_40
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 226
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bc9c249c19db4830800000000000000
+      internalID: 4056574606145526966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_41
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 196
+        width: 10
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbc4f3f83535eeeb0800000000000000
+      internalID: -4688718543695426371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_42
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 182
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c720f5e6913916bb0800000000000000
+      internalID: -4944509178440908164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_43
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 190
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 235cacea4be8c4870800000000000000
+      internalID: 8668460289459143986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_44
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 200
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c9a6f444bf43dce0800000000000000
+      internalID: -1381673025002886716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_45
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 206
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d73e5c4d7f4f8e1d0800000000000000
+      internalID: -3321135379921902723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_46
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 168
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d399a93ba7e3dcd70800000000000000
+      internalID: 9064970321686862141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_47
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 180
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf08f8249e6d60dd0800000000000000
+      internalID: -2520090644134788868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_48
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 176
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17b76cd16e862b270800000000000000
+      internalID: 8264783603729595249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_49
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 144
+        width: 49
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d96d7dfa23b834150800000000000000
+      internalID: 5855676990326560413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_50
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 168
+        width: 20
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a1769c30fab11a70800000000000000
+      internalID: 8796017088202699172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_51
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 178
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9c288b59e23687c0800000000000000
+      internalID: -4069509235438244705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_52
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 170
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e32ed8c1ea9dbe40800000000000000
+      internalID: 5673861400085013472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_EarthPulse_53
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 90
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 256267bd3c049d800800000000000000
+      internalID: 637612032194389586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Golem_EarthPulse_0: 6848752896005106553
+      Golem_EarthPulse_1: 2074764560310179283
+      Golem_EarthPulse_10: 4079651580550217363
+      Golem_EarthPulse_11: 3880815710618887552
+      Golem_EarthPulse_12: 7883511695932591049
+      Golem_EarthPulse_13: 1512078765398510154
+      Golem_EarthPulse_14: -8105161119709205565
+      Golem_EarthPulse_15: -4139059178577921453
+      Golem_EarthPulse_16: 6052241816486557465
+      Golem_EarthPulse_17: 4013649699866788788
+      Golem_EarthPulse_18: -4989526284980397480
+      Golem_EarthPulse_19: -8396500064122343377
+      Golem_EarthPulse_2: 944639440136516784
+      Golem_EarthPulse_20: -5387242439106312969
+      Golem_EarthPulse_21: 1638182964540256222
+      Golem_EarthPulse_22: 7733841943315502863
+      Golem_EarthPulse_23: -8060204407761629767
+      Golem_EarthPulse_24: 5789701790547268494
+      Golem_EarthPulse_25: -7682553585727382397
+      Golem_EarthPulse_26: -9079787108976401555
+      Golem_EarthPulse_27: -6712135320253960596
+      Golem_EarthPulse_28: -2378382625379892444
+      Golem_EarthPulse_29: -7143665390400807045
+      Golem_EarthPulse_3: -2042626549404097081
+      Golem_EarthPulse_30: 7431822534709130903
+      Golem_EarthPulse_31: -343339199942396725
+      Golem_EarthPulse_32: 8016863152029557058
+      Golem_EarthPulse_33: -4757648241211230933
+      Golem_EarthPulse_34: -9092212953076193166
+      Golem_EarthPulse_35: 2253417312474195266
+      Golem_EarthPulse_36: -8005386392811307020
+      Golem_EarthPulse_37: -2475829091412699029
+      Golem_EarthPulse_38: -5638376150150662625
+      Golem_EarthPulse_39: -7121441291659522676
+      Golem_EarthPulse_4: -3302408262020117608
+      Golem_EarthPulse_40: 4056574606145526966
+      Golem_EarthPulse_41: -4688718543695426371
+      Golem_EarthPulse_42: -4944509178440908164
+      Golem_EarthPulse_43: 8668460289459143986
+      Golem_EarthPulse_44: -1381673025002886716
+      Golem_EarthPulse_45: -3321135379921902723
+      Golem_EarthPulse_46: 9064970321686862141
+      Golem_EarthPulse_47: -2520090644134788868
+      Golem_EarthPulse_48: 8264783603729595249
+      Golem_EarthPulse_49: 5855676990326560413
+      Golem_EarthPulse_5: 3181751650397284576
+      Golem_EarthPulse_50: 8796017088202699172
+      Golem_EarthPulse_51: -4069509235438244705
+      Golem_EarthPulse_52: 5673861400085013472
+      Golem_EarthPulse_53: 637612032194389586
+      Golem_EarthPulse_6: -3135604131971106316
+      Golem_EarthPulse_7: -8893722645981595688
+      Golem_EarthPulse_8: 7978900482482249268
+      Golem_EarthPulse_9: -5520281838495610192
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,689 @@
+fileFormatVersion: 2
+guid: 92095cdc899cb2446b807c3b47ebf2bc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3561023695560790102
+    second: Knight_GhostSwords_0
+  - first:
+      213: 1338267710604927108
+    second: Knight_GhostSwords_1
+  - first:
+      213: 263529475195456560
+    second: Knight_GhostSwords_2
+  - first:
+      213: -4180948756167973709
+    second: Knight_GhostSwords_3
+  - first:
+      213: 9082812961020121829
+    second: Knight_GhostSwords_4
+  - first:
+      213: -4504415462350050844
+    second: Knight_GhostSwords_5
+  - first:
+      213: 7650118084645191967
+    second: Knight_GhostSwords_6
+  - first:
+      213: -1674478568890940772
+    second: Knight_GhostSwords_7
+  - first:
+      213: 7273159295694822726
+    second: Knight_GhostSwords_8
+  - first:
+      213: -4046039566198368266
+    second: Knight_GhostSwords_9
+  - first:
+      213: 8794317668653897217
+    second: Knight_GhostSwords_10
+  - first:
+      213: -7768106562773113877
+    second: Knight_GhostSwords_11
+  - first:
+      213: -2199714420342677283
+    second: Knight_GhostSwords_12
+  - first:
+      213: 8300310201556344836
+    second: Knight_GhostSwords_13
+  - first:
+      213: 3879516271208724193
+    second: Knight_GhostSwords_14
+  - first:
+      213: -4265149992211509675
+    second: Knight_GhostSwords_15
+  - first:
+      213: 3741894807344305295
+    second: Knight_GhostSwords_16
+  - first:
+      213: -1241107038990717786
+    second: Knight_GhostSwords_17
+  - first:
+      213: -4910991756097961349
+    second: Knight_GhostSwords_18
+  - first:
+      213: 1235630483327345970
+    second: Knight_GhostSwords_19
+  - first:
+      213: 2191529991336012022
+    second: Knight_GhostSwords_20
+  - first:
+      213: 7994394952013977939
+    second: Knight_GhostSwords_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Knight_GhostSwords_0
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 825
+        height: 1234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65056aa1f2c4b6130800000000000000
+      internalID: 3561023695560790102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_1
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 1203
+        width: 26
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4806bf0746b729210800000000000000
+      internalID: 1338267710604927108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_2
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 103
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03cced459ae38a300800000000000000
+      internalID: 263529475195456560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_3
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 374
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b42f7402494af5c0800000000000000
+      internalID: -4180948756167973709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_4
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 280
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e21be6e342ac0e70800000000000000
+      internalID: 9082812961020121829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_5
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 779
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e929dd900a1d71c0800000000000000
+      internalID: -4504415462350050844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_6
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 883
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f11811dadddaa2a60800000000000000
+      internalID: 7650118084645191967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_7
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 877
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9240450d9e03c8e0800000000000000
+      internalID: -1674478568890940772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_8
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 588
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64d58b638d37fe460800000000000000
+      internalID: 7273159295694822726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_9
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 881
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f7129d837499d7c0800000000000000
+      internalID: -4046039566198368266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_10
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 585
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1069e0a4351bb0a70800000000000000
+      internalID: 8794317668653897217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_11
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 161
+        width: 25
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be327840d34223490800000000000000
+      internalID: -7768106562773113877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_12
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 168
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd0ab28a36b0971e0800000000000000
+      internalID: -2199714420342677283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_13
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 23
+        width: 317
+        height: 1169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4002151c620a03370800000000000000
+      internalID: 8300310201556344836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_14
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 835
+        width: 20
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e67ebd7e7fc6d530800000000000000
+      internalID: 3879516271208724193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_15
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 499
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55e09780ea42fc4c0800000000000000
+      internalID: -4265149992211509675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_16
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 628
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f84d2aa7081ede330800000000000000
+      internalID: 3741894807344305295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_17
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 676
+        width: 18
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aca8b449b3b6cee0800000000000000
+      internalID: -1241107038990717786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_18
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 286
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72c8e27407a8dbb0800000000000000
+      internalID: -4910991756097961349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_19
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 585
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 235ee50c067d52110800000000000000
+      internalID: 1235630483327345970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_20
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 582
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f8a2387ae0e96e10800000000000000
+      internalID: 2191529991336012022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Knight_GhostSwords_21
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 117
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35918fc4adbc1fe60800000000000000
+      internalID: 7994394952013977939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Knight_GhostSwords_0: 3561023695560790102
+      Knight_GhostSwords_1: 1338267710604927108
+      Knight_GhostSwords_10: 8794317668653897217
+      Knight_GhostSwords_11: -7768106562773113877
+      Knight_GhostSwords_12: -2199714420342677283
+      Knight_GhostSwords_13: 8300310201556344836
+      Knight_GhostSwords_14: 3879516271208724193
+      Knight_GhostSwords_15: -4265149992211509675
+      Knight_GhostSwords_16: 3741894807344305295
+      Knight_GhostSwords_17: -1241107038990717786
+      Knight_GhostSwords_18: -4910991756097961349
+      Knight_GhostSwords_19: 1235630483327345970
+      Knight_GhostSwords_2: 263529475195456560
+      Knight_GhostSwords_20: 2191529991336012022
+      Knight_GhostSwords_21: 7994394952013977939
+      Knight_GhostSwords_3: -4180948756167973709
+      Knight_GhostSwords_4: 9082812961020121829
+      Knight_GhostSwords_5: -4504415462350050844
+      Knight_GhostSwords_6: 7650118084645191967
+      Knight_GhostSwords_7: -1674478568890940772
+      Knight_GhostSwords_8: 7273159295694822726
+      Knight_GhostSwords_9: -4046039566198368266
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

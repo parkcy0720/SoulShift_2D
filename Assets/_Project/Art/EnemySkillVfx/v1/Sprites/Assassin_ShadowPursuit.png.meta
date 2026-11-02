@@ -1,0 +1,455 @@
+fileFormatVersion: 2
+guid: 6dcd9ee5d33eb6742b5b098373e47e88
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7717192548303109775
+    second: Assassin_ShadowPursuit_0
+  - first:
+      213: -1486903046607386711
+    second: Assassin_ShadowPursuit_1
+  - first:
+      213: 6958053679246931658
+    second: Assassin_ShadowPursuit_2
+  - first:
+      213: 9090990241888596836
+    second: Assassin_ShadowPursuit_3
+  - first:
+      213: -6050214995157734290
+    second: Assassin_ShadowPursuit_4
+  - first:
+      213: -3161483859907891601
+    second: Assassin_ShadowPursuit_5
+  - first:
+      213: 4917200860413827822
+    second: Assassin_ShadowPursuit_6
+  - first:
+      213: 7394053757186192910
+    second: Assassin_ShadowPursuit_7
+  - first:
+      213: -2593110324218694748
+    second: Assassin_ShadowPursuit_8
+  - first:
+      213: 87558439726379732
+    second: Assassin_ShadowPursuit_9
+  - first:
+      213: 5950042350651058651
+    second: Assassin_ShadowPursuit_10
+  - first:
+      213: -2139668350392608560
+    second: Assassin_ShadowPursuit_11
+  - first:
+      213: -3476491056885957819
+    second: Assassin_ShadowPursuit_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1243
+        height: 1234
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8ef5e83cb9f81b60800000000000000
+      internalID: 7717192548303109775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_1
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 655
+        width: 6
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a7458b9e857d5be0800000000000000
+      internalID: -1486903046607386711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 548
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac6fc97b4f8ff8060800000000000000
+      internalID: 6958053679246931658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_3
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 491
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 463ff48757fa92e70800000000000000
+      internalID: 9090990241888596836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_4
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 390
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6ca1ee6481590ca0800000000000000
+      internalID: -6050214995157734290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_5
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 275
+        width: 20
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6e2f0ffd272024d0800000000000000
+      internalID: -3161483859907891601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_6
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 266
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea163e41286d3440800000000000000
+      internalID: 4917200860413827822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_7
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 200
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e06b93f77b4fc9660800000000000000
+      internalID: 7394053757186192910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_8
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 118
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a3fb8526eb630cd0800000000000000
+      internalID: -2593110324218694748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_9
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 69
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d27af0efe1173100800000000000000
+      internalID: 87558439726379732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_10
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 65
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd926154efbc29250800000000000000
+      internalID: 5950042350651058651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_11
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 71
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d8d3b5c8fe5e42e0800000000000000
+      internalID: -2139668350392608560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Assassin_ShadowPursuit_12
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 63
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54b7d719dc501cfc0800000000000000
+      internalID: -3476491056885957819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Assassin_ShadowPursuit_0: 7717192548303109775
+      Assassin_ShadowPursuit_1: -1486903046607386711
+      Assassin_ShadowPursuit_10: 5950042350651058651
+      Assassin_ShadowPursuit_11: -2139668350392608560
+      Assassin_ShadowPursuit_12: -3476491056885957819
+      Assassin_ShadowPursuit_2: 6958053679246931658
+      Assassin_ShadowPursuit_3: 9090990241888596836
+      Assassin_ShadowPursuit_4: -6050214995157734290
+      Assassin_ShadowPursuit_5: -3161483859907891601
+      Assassin_ShadowPursuit_6: 4917200860413827822
+      Assassin_ShadowPursuit_7: 7394053757186192910
+      Assassin_ShadowPursuit_8: -2593110324218694748
+      Assassin_ShadowPursuit_9: 87558439726379732
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

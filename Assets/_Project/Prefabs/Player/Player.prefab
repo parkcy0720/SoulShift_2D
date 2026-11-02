@@ -31,6 +31,7 @@ GameObject:
   - component: {fileID: 8283873537898651360}
   - component: {fileID: 1111466441904780874}
   - component: {fileID: 5975671897835278157}
+  - component: {fileID: 7873491760546127313}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -2076,3 +2077,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ac8c3cebd7a25c4d80d0d8bb0bc8ab4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &7873491760546127313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6592793111787574007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb90453d7fd31dc4393cc9ee2d0bfa4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stunPrefab: {fileID: 7098236082066012737, guid: 48db79bbe0e978a43a82f39a047332b1, type: 3}
+  slowPrefab: {fileID: 3955595073245245028, guid: d184172db362cf343bb50a0549bc0222, type: 3}
+  knockbackPrefab: {fileID: 1420947709281534575, guid: b46664961eb58fe46a4c8988c7482541, type: 3}
+  stunHeight: 1.9
+  slowHeight: -0.95
+  knockbackTrailOffset: 0.6
+  scale: 1
+  sortingBehind: 2
