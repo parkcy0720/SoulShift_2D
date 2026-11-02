@@ -34,6 +34,9 @@ namespace SoulShift.UI
         [SerializeField] private GameObject soulGroup;
         [SerializeField] private Text soulTimeText;
 
+        [Tooltip("선택. 영혼 남은 시간 비율을 막대로 보여 준다(Image Type Filled).")]
+        [SerializeField] private Image soulFillImage;
+
         [Header("진행 시간 (선택)")]
         [Tooltip("비워 두면 시간 영역은 자리 표시(--:--)만 남는다.")]
         [SerializeField] private RunClock runClock;
@@ -45,6 +48,17 @@ namespace SoulShift.UI
         [SerializeField] private CollapseSystem collapse;
         [SerializeField] private Image collapseStateImage;
         [SerializeField] private Sprite[] collapseStateSprites = System.Array.Empty<Sprite>();
+
+        [Tooltip("선택. HP와 분리된 붕괴 게이지(FR-U02). 붕괴 비율을 막대로 보여 준다(Image Type Filled).")]
+        [SerializeField] private Image collapseFillImage;
+
+        [Tooltip("붕괴 게이지 색. 순서는 링과 같은 안정·경고·위험(CollapseStateIndex).")]
+        [SerializeField] private Color[] collapseFillColors =
+        {
+            new Color(0.35f, 0.95f, 1f, 1f),
+            new Color(1f, 0.72f, 0.22f, 1f),
+            new Color(0.95f, 0.25f, 0.25f, 1f),
+        };
 
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
@@ -239,6 +253,14 @@ namespace SoulShift.UI
 
         private void RefreshSoulTime()
         {
+            // 막대는 초 단위가 아니라 매 프레임 부드럽게 줄어들게 글자보다 먼저 갱신한다.
+            if (soulFillImage != null)
+            {
+                soulFillImage.fillAmount = player.SoulTimeLimit > 0f
+                    ? Mathf.Clamp01(player.SoulTimeRemaining / player.SoulTimeLimit)
+                    : 0f;
+            }
+
             int seconds = Mathf.CeilToInt(player.SoulTimeRemaining);
             if (seconds == shownSoulSeconds)
             {
@@ -292,8 +314,17 @@ namespace SoulShift.UI
 
         private void RefreshCollapse(float value)
         {
-            if (collapseStateImage == null) return;
             var state = CollapseStateIndex(value);
+            if (collapseFillImage != null)
+            {
+                collapseFillImage.fillAmount = collapse != null ? collapse.Normalized : 1f;
+                if (state >= 0 && collapseFillColors != null && state < collapseFillColors.Length)
+                {
+                    collapseFillImage.color = collapseFillColors[state];
+                }
+            }
+
+            if (collapseStateImage == null) return;
             var hasSprite = state >= 0 && collapseStateSprites != null
                             && state < collapseStateSprites.Length && collapseStateSprites[state] != null;
             collapseStateImage.enabled = player.Form == PlayerForm.Body && hasSprite;

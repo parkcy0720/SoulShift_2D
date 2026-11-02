@@ -38,7 +38,7 @@ namespace SoulShift.UI.EditorTools
                 material.shader = shader;
             }
 
-            // 기본 암전 색은 검정. 값(중심·반경·암전)은 CollapseVisionMask가 Play 중 복사본에만 넣는다.
+            // 기본 암전 색은 불투명 검정. 중심·반경은 CollapseVisionMask가 Play 중 복사본에만 넣는다.
             material.SetColor("_Color", Color.black);
             EditorUtility.SetDirty(material);
 

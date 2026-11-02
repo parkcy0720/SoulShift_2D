@@ -20,6 +20,14 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -2481543443472161148, guid: 0bfa50591b99c5641911bed392dcdc99, type: 3}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.85
+      objectReference: {fileID: 0}
     - target: {fileID: 8463758386532288510, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: definition
       value: 
