@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+using SoulShift.Combat;
+using UnityEngine;
+
+namespace SoulShift.Skills.Automatic
+{
+    /// <summary>낙검의 비. Select distinct centers first, then apply one area hit per sword.</summary>
+    [DisallowMultipleComponent]
+    public sealed class FallingSwordsSkill : AutoSkillBehaviour
+    {
+        private readonly List<SkillTarget> candidates = new List<SkillTarget>();
+        private readonly List<SkillTarget> hits = new List<SkillTarget>();
+        private readonly List<Vector2> centers = new List<Vector2>();
+
+        protected override void Cast(int level)
+        {
+            if (!TryRead(level, "damage", out var damage) || damage <= 0f
+                || !TryRead(level, "search_radius", out var search) || search <= 0f
+                || !TryRead(level, "radius", out var radius) || radius <= 0f
+                || !TryRead(level, "count", out var count) || count < 1 || count > 4 || count != Mathf.Floor(count)) return;
+            var version = RuntimeVersion;
+            var owner = Source.transform;
+            var bounded = Source.TryGetPlayableArea(out var area);
+            SkillTargetQuery.Collect(owner.position, search, TargetLayers, owner, candidates);
+            centers.Clear();
+            foreach (var target in candidates)
+            {
+                if (!target.IsValid || (bounded && !Inside(area, target.Position))) continue;
+                centers.Add(target.Position);
+                if (centers.Count >= count) break;
+            }
+            candidates.Clear();
+            // Each center is a separate sword; overlapping areas can hit the same recipient again.
+            for (var i = 0; i < centers.Count && IsRuntimeCurrent(version); i++)
+            {
+                var center = centers[i];
+                SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
+                for (var j = 0; j < hits.Count && IsRuntimeCurrent(version); j++)
+                {
+                    var target = hits[j];
+                    if (target.IsValid && (!bounded || Inside(area, target.Position)))
+                        target.Damageable.TryTakeDamage(new DamageInfo(damage, owner.gameObject));
+                }
+            }
+            hits.Clear(); centers.Clear();
+        }
+
+        protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); }
+        private static bool Inside(Rect area, Vector2 p) => p.x >= area.xMin && p.x <= area.xMax
+            && p.y >= area.yMin && p.y <= area.yMax;
+    }
+}

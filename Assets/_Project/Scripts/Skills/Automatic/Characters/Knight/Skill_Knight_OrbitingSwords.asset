@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_Knight_OrbitingSwords
+  m_EditorClassIdentifier:
+  id: knight.orbiting_swords
+  displayName: "유령 검진"
+  icon: {fileID: 0}
+  levels:
+  - description: "유령 검진 레벨 1 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 20
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 1.5
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 1
+  - description: "유령 검진 레벨 2 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 23
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 1.75
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 2
+  - description: "유령 검진 레벨 3 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 26
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 2
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 3
+  - description: "유령 검진 레벨 4 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 29
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 2.25
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 4
+  - description: "유령 검진 레벨 5 — 기획서 v2.6 초기값"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 2.5
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 5

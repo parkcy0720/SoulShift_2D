@@ -14,3 +14,24 @@
 #134 이후 #159를 함께 적용하면 같은 스킬을 적도 사용할 수 있다. Inventory는 비우고 EnemyAutoSkillSource·동일 정의를 지정하며 Target Layers는 Player 전용 마스크로 제한한다. 실제 Player 피해 어댑터 설치는 A/D 협의 후 진행한다. 적의 최근접 목표 검색이 아군을 잡지 않는지 B가 확인한다.
 
 TBD: Projectile Speed 8, Fan Angle 20도(추가 발사 ±10도), 탐색 반경은 Inspector 초기값이며 최종 밸런스 합의가 아니다. 테스트에서 Lv1/3/5 명중을 확인한 것과 실제 속도·각도 체감 검증은 구분한다.
+
+## 추가 2종: 유령 검진·낙검의 비 (2026-11-02)
+
+- `OrbitingSwordsSkill`은 상시 공전하며 모든 검이 대상별 0.8초 재피격 제한을 공유한다. Lv1~5 검 1~5개, 반경 1.5~2.5, 피해20~32, 180도/초. 프레임 사이 공전 궤적도 검사한다. 긴 프레임에는 대상당 최대 한 번 피해를 요청하고 누락 시간을 소급 다중 타격하지 않는다.
+- `bladeHitRadius=0.25`는 기획에 없는 임시 검 충돌 반경으로 Inspector에서 조정한다. 대상의 피해 수신 컴포넌트 중심과 검 궤적 사이 거리로 접촉을 판정한다.
+- `FallingSwordsSkill`은 4초마다 탐색반경5 안 가까운 서로 다른 대상 2/2/3/3/4개 위치에 즉시 낙검한다. 피해35/40.25/45.5/50.75/56, 반경0.8~1.2. 낙검의 지연·비행 연출 수치는 기획에 없어 추가하지 않았다.
+- 사용자 확정: 대상이 적으면 있는 대상마다 한 개만 생성하고 남은 수는 반복하지 않는다. 낙검 범위가 겹치면 각 검 피해를 별도로 적용한다. 여러 Collider가 한 수신기에 연결된 것은 검 하나당 한 번만 적용한다.
+- Source의 맵 Rect를 제공하면 경계선은 포함하고 영역 밖 대상 중심은 제외한다. 장애물은 공격을 막지 않는다.
+- 두 스킬 모두 플레이어 Inventory Lv1~5, `EnemyAutoSkillSource`의 외부 Lv1~3에서 동일 Definition을 쓴다. 직접 육체 전환은 유지하고, 스킬 상실·비활성·새 런 Reset은 공전 각도와 재피격 기록을 정리한다. Pause 중 각도·시간은 진행하지 않는다.
+
+### 연결 및 직접 확인
+
+C 전용 `KnightAutomaticSkills.prefab`은 3종 Definition을 연결한 구성 템플릿이다. Source/Inventory를 실제 소유자에 맞춰 연결하고, 초기값0인 Target Layers를 상대 레이어로 설정해야 동작한다. `BodySkillCandidates_Knight.asset`은 기사3종 원본 후보이며 D 선택 세션의 카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 수정하지 않았다.
+
+1. Player 루트의 C 스킬 컴포넌트에서 Inventory와 PlayerAutoSkillSource를 지정하고 각 Definition을 연결한다. 자동 스킬 GameObject를 별도로 두면 Source는 플레이어 루트를 지정한다.
+2. 적은 Inventory를 비우고 EnemyAutoSkillSource를 지정한다. Player 쪽 Collider 루트의 PlayerSkillDamageReceiver와 Target Layers(Player 전용)를 연결한다. 플레이어 스킬은 적 레이어만 선택한다.
+3. 각 레벨을 지급해 공전검 수/반경/피해·같은 적0.8초 제한, 낙검2/3/4개·범위중첩을 확인한다. 스킬을 지급하지 않으면 발동하지 않는다.
+4. 정지 후 공전이 멈추는지, 재개·직접육체전환에서 유지되는지, 영혼전환으로 해당스킬 상실시 멈추는지 확인한다. 영혼 상태에 남은 스킬은 계속 발동한다.
+5. 새 런에서 Source.RequestReset을 호출하고 이전 각도/재피격 기록/피해가 남지 않는지 확인한다.
+
+실제 Main Scene·15분 플레이·육안·아트·효과음·장기 Profiler·Windows 빌드는 이번 자동 테스트와 별도이며 미검증이다. 검진·낙검의 정식 표시 연출은 후속이다.
