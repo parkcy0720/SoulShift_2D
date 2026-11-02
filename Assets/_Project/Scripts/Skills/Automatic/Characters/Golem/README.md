@@ -53,7 +53,7 @@ Source의 맵 Rect가 있으면 발사자와 목표 중심이 안에 있어야 �
 
 착지 피해는 50/57.5/65/72.5/80, 범위 반경은 2/2.25/2.5/2.75/3, 기절은 1/1.25/1.5/1.75/2초다. 피해를 수락하고 살아 있는 대상의 같은 오브젝트/부모에서 활성 `ISkillStunReceiver.TryStun(seconds, source)`를 한 번 요청한다. 수신기 없음·거절은 이미 적용한 피해를 취소하지 않는다. 사망/피해 거부 대상에는 기절을 요청하지 않는다. 기절 면역·시간·이동/공격 중단은 A/B가 관리한다.
 
-**현재 실제 A/B 도약 이동과 B 적 기절 어댑터는 미구현/미연결이다.** A 플레이어 기절은 C `PlayerStunSkillReceiver`가 A의 기존 `PlayerStatusEffects.ApplyStun`에 전달한다. 플레이어 루트에 해당 어댑터를 배치하는 실제 Scene 연결은 별도 후속이다. C operation 계약·가짜 수신기를 통한 착지/취소/정지 테스트 제공과 실제 게임 도약 검증 완료를 구분한다. A는 플레이어 육체의 이동·기절·영혼 면역을, B는 적 도약·충돌·상태이상 우선순위를, D는 Scene 배치·레이어·정지/재시작 연결을 담당한다. 전용 스킬 아트·바위 비행/도약 연출·소리도 후속이다.
+**현재 실제 A/B 도약 이동 어댑터는 후속이다.** B 적 기절은 C `EnemyStunSkillReceiver`가 기존 `EnemyStatusEffects.ApplyStun`에 전달하며 실제 부착이 필요하다. A 플레이어 기절은 C `PlayerStunSkillReceiver`가 A의 기존 `PlayerStatusEffects.ApplyStun`에 전달한다. 플레이어 루트에 해당 어댑터를 배치하는 실제 Scene 연결은 별도 후속이다. C operation 계약·가짜 수신기를 통한 착지/취소/정지 테스트 제공과 실제 게임 도약 검증 완료를 구분한다. A는 플레이어 육체의 이동·기절·영혼 면역을, B는 적 도약·충돌·상태이상 우선순위를, D는 Scene 배치·레이어·정지/재시작 연결을 담당한다. 전용 스킬 아트·바위 비행/도약 연출·소리도 후속이다.
 
 ### 직접 확인
 
@@ -71,3 +71,7 @@ Editor 회귀는 Lv1~5 데이터·지연 위치/피해·적 Lv1~3·Pause·Reset�
 `GolemAutomaticSkills.prefab`은 해당 육체3종 Definition을 연결한 전용템플릿이다. **Inventory/Source는 비어 있고 Target Layers는0**으로 저장해 미배선상태에서 오발동하지 않는다. 플레이어 슬롯·PlayerAutoSkillSource 또는 적 EnemyAutoSkillSource(Inventory 없음)를 실제소유자 기준으로 주입하고, 상대레이어만 지정한다. 별도스킬오브젝트를 사용할 때 Source는 실제캐릭터루트다.
 
 `BodySkillCandidates_Golem.asset`은 bodyId=`golem`의3종 원본후보 카탈로그다. D가 실제선택카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 바꾸지 않았다. 정식아트/사운드·메인실제플레이·장기Profiler·Windows빌드는 별도후속이다.
+
+최신 develop에 B 상태이상 수신기가 병합되어 `EnemyStunSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplyStun로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
+
+최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
