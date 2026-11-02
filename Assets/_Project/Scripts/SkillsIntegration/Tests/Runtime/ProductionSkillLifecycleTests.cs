@@ -1,0 +1,254 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Skills;
+using SoulShift.Skills.Automatic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.SkillsIntegration.Tests
+{
+    // Editor PlayMode only: load production assets without shipping test copies in Resources.
+    public sealed class ProductionSkillLifecycleTests
+    {
+        private const string Root = "Assets/_Project/Scripts/Skills/Automatic/Characters/";
+        private readonly List<GameObject> objects = new List<GameObject>();
+        private GameObject owner;
+        private float previousScale;
+        private UnityEngine.Random.State previousRandom;
+        private Component flow, player, possession, binding;
+        private SkillInventory inventory;
+        private CoinWallet wallet;
+        private AutoSkillSource source;
+        private BodySkillCandidateCatalog catalog;
+        private SkillSelectionSession Session => (SkillSelectionSession)binding.GetType().GetProperty("Session").GetValue(binding);
+
+        [SetUp]
+        public void Setup()
+        {
+            previousScale = Time.timeScale;
+            previousRandom = UnityEngine.Random.state;
+            catalog = AssetDatabase.LoadAssetAtPath<BodySkillCandidateCatalog>(Root + "BodySkillCandidates_All.asset");
+            Assert.That(catalog, Is.Not.Null);
+            flow = New("ProductionSkillFlow").AddComponent(GameType("SoulShift.Core.GameFlow"));
+            owner = New("ProductionSkillPlayer");
+            owner.SetActive(false);
+            binding = owner.AddComponent(GameType("SoulShift.SkillsIntegration.PlayerSkillSelectionBinding"));
+            Set(binding, "catalog", catalog);
+            owner.AddComponent(GameType("SoulShift.SkillsIntegration.PlayerSkillLossBinding"));
+            inventory = owner.GetComponent<SkillInventory>();
+            wallet = owner.AddComponent<CoinWallet>();
+            player = owner.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+            possession = owner.GetComponent(GameType("SoulShift.Player.PossessionSystem"));
+            source = (AutoSkillSource)owner.AddComponent(GameType("SoulShift.SkillsIntegration.PlayerAutoSkillSource"));
+            Set(source, "gameFlow", flow);
+            LogAssert.Expect(LogType.Error, "ProductionSkillPlayer: PlayerMovement의 Move Action이 비어 있습니다.");
+            LogAssert.Expect(LogType.Error, "ProductionSkillPlayer: PossessionSystem의 Possess Action이 비어 있습니다.");
+            owner.SetActive(true);
+            var resetObject = New("ProductionSkillRunReset");
+            resetObject.SetActive(false);
+            var reset = resetObject.AddComponent(GameType("SoulShift.Core.RunInventoryReset"));
+            Set(reset, "gameFlow", flow);
+            Set(reset, "inventory", inventory);
+            Set(reset, "selection", binding);
+            Set(reset, "wallet", wallet);
+            resetObject.SetActive(true);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+        }
+
+        [TearDown]
+        public void Teardown()
+        {
+            for (var i = objects.Count - 1; i >= 0; i--)
+                if (objects[i] != null) Object.DestroyImmediate(objects[i]);
+            objects.Clear();
+            Time.timeScale = previousScale;
+            UnityEngine.Random.state = previousRandom;
+        }
+
+        [TestCase("knight", "Warrior")]
+        [TestCase("mage", "Mage")]
+        [TestCase("assassin", "Assassin")]
+        [TestCase("golem", "Golem")]
+        public void RealPossessionOpensCorrectPoolAndUpgradeStaysInSameSlot(string bodyId, string bodyName)
+        {
+            Possess(bodyName);
+            Assert.That(Session.BodyId, Is.EqualTo(bodyId));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            var chosen = Session.Candidates[0];
+            Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
+            for (var level = 2; level <= 5; level++)
+            {
+                Possess(bodyName);
+                Assert.That(inventory.Count, Is.EqualTo(1), "Direct possession must preserve the owned slot.");
+                Assert.That(Session.TrySelect(Session.SessionId, 0, out result, out var upgraded), Is.True);
+                Assert.That(result, Is.EqualTo(SkillAcquisitionResult.LeveledUp));
+                Assert.That(upgraded, Is.EqualTo(slot));
+                Assert.That(inventory.Slots[slot].Level, Is.EqualTo(level));
+            }
+            Possess(bodyName);
+            Assert.That(Session.Candidates.Count, Is.EqualTo(2));
+            CollectionAssert.DoesNotContain(Session.Candidates, chosen);
+            Assert.That(Session.HasCoinReward, Is.False);
+        }
+
+        [Test]
+        public void FullInventoryReplacementCancelAndConfirmUseActualTwelveSkills()
+        {
+            var all = AllDefinitions();
+            for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
+            Possess("Golem");
+            var selected = IndexOf(Session.Candidates, all[10]);
+            Assert.That(Session.TrySelect(Session.SessionId, selected, out var result, out _), Is.True);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
+            var stale = Session.SessionId;
+            Assert.That(Session.TryCancelReplacement(stale), Is.True);
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[0]));
+            Assert.That(player.GetType().GetProperty("CurrentBody").GetValue(player), Is.Not.Null);
+            Possess("Golem");
+            Assert.That(Session.TryConfirmReplacement(stale, 0, out _), Is.False);
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            Assert.That(Session.TryConfirmReplacement(Session.SessionId, 0, out var removed), Is.True);
+            Assert.That(removed.Definition, Is.SameAs(all[0]));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[10]));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void NewRunWhileReplacementIsPendingClearsOfferAndRejectsStaleConfirmation()
+        {
+            var all = AllDefinitions();
+            for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
+            Possess("Golem");
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            var oldId = Session.SessionId;
+            Assert.That(inventory.PendingReplacement, Is.SameAs(all[10]));
+            Assert.That((bool)Call(flow, "GameOver"), Is.True);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+            Assert.That(inventory.Count, Is.Zero);
+            Assert.That(inventory.PendingReplacement, Is.Null);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
+            Assert.That(Session.TryConfirmReplacement(oldId, 0, out _), Is.False);
+        }
+
+        [TestCase("knight", "Warrior")]
+        [TestCase("mage", "Mage")]
+        [TestCase("assassin", "Assassin")]
+        [TestCase("golem", "Golem")]
+        public void ExhaustedPoolPaysOnceAndNewRunRejectsOldCommands(string id, string bodyName)
+        {
+            catalog.GetCandidates(id, out var candidates);
+            foreach (var definition in candidates) Assert.That(inventory.TryStore(definition, 5, out _), Is.True);
+            Possess(bodyName);
+            var oldId = Session.SessionId;
+            Assert.That(Session.HasCoinReward, Is.True);
+            Assert.That(Session.Candidates.Count, Is.Zero);
+            Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.True);
+            Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That((bool)Call(flow, "GameOver"), Is.True);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+            Assert.That(inventory.Count, Is.Zero);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
+            Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
+            Possess(bodyName);
+            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+        }
+
+        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
+        [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)]
+        [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)]
+        [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)]
+        public void ActualPrefabCooldownSurvivesPauseAndBodyChangeThenClearsOnLossAndNewRun(string character, int index)
+        {
+            catalog.GetCandidates(character.ToLowerInvariant(), out var definitions);
+            var definition = definitions[index];
+            Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
+            var instance = Object.Instantiate(prefab);
+            objects.Add(instance);
+            var skill = instance.GetComponents<AutoSkillBehaviour>()[index];
+            skill.Configure(inventory, source, definition);
+            skill.SetTargetLayers(0); // No combat receivers: this checks lifecycle, damage has separate tests.
+            var interval = Effect(definition, 3, "interval");
+            var partial = interval * 0.25f;
+            skill.Step(partial);
+            Assert.That(Elapsed(skill), Is.EqualTo(partial).Within(0.0001f));
+            Assert.That((bool)Call(flow, "Pause"), Is.True);
+            skill.Step(interval * 10);
+            Assert.That(Elapsed(skill), Is.EqualTo(partial).Within(0.0001f));
+            Assert.That((bool)Call(flow, "Resume"), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            skill.Step(partial);
+            Assert.That(Elapsed(skill), Is.EqualTo(partial * 2).Within(0.0001f));
+            var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(inventory.Count, Is.Zero, "One confirmed soul return removes the only skill slot.");
+            Assert.That(Elapsed(skill), Is.Zero);
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.False);
+            Assert.That(source.CanSimulate, Is.True, "Soul form remains allowed to cast owned skills.");
+            Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
+            skill.Step(partial);
+            Assert.That(Elapsed(skill), Is.EqualTo(partial).Within(0.0001f));
+            Assert.That((bool)Call(flow, "GameOver"), Is.True);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+            Assert.That(Elapsed(skill), Is.Zero);
+            Assert.That(inventory.Count, Is.Zero);
+        }
+
+        private void Possess(string bodyName)
+        {
+            var corpse = New("ProductionSkillCorpse");
+            corpse.transform.position = owner.transform.position;
+            corpse.AddComponent<BoxCollider2D>().isTrigger = true;
+            var component = corpse.AddComponent(GameType("SoulShift.Player.PlayerTestCorpse"));
+            Call(component, "SetBody", Body(bodyName));
+            Physics2D.SyncTransforms();
+            Assert.That((bool)Call(possession, "TryPossess"), Is.True);
+        }
+
+        private static Object Body(string name) => AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_" + name + ".asset");
+        private List<SkillDefinition> AllDefinitions()
+        {
+            var result = new List<SkillDefinition>();
+            foreach (var id in new[] { "knight", "mage", "assassin", "golem" })
+            {
+                Assert.That(catalog.GetCandidates(id, out var definitions), Is.EqualTo(SkillCandidateLookupResult.Success));
+                result.AddRange(definitions);
+            }
+            return result;
+        }
+        private static int IndexOf(IReadOnlyList<SkillDefinition> candidates, SkillDefinition definition)
+        {
+            for (var i = 0; i < candidates.Count; i++) if (candidates[i] == definition) return i;
+            Assert.Fail("Missing candidate " + definition.Id);
+            return -1;
+        }
+        private static float Effect(SkillDefinition definition, int level, string key)
+        {
+            Assert.That(definition.TryGetLevelData(level, out var data), Is.True);
+            foreach (var effect in data.Effects) if (effect.EffectId == key) return effect.Value;
+            throw new AssertionException("Missing effect " + key);
+        }
+        private static float Elapsed(AutoSkillBehaviour skill) => (float)typeof(AutoSkillBehaviour).GetField("elapsed", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(skill);
+        private GameObject New(string name) { var go = new GameObject(name); objects.Add(go); return go; }
+        private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        private static object Call(object target, string method, params object[] args)
+        {
+            foreach (var candidate in target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public))
+                if (candidate.Name == method && candidate.GetParameters().Length == args.Length) return candidate.Invoke(target, args);
+            throw new MissingMethodException(target.GetType().Name, method);
+        }
+    }
+}
+#endif
