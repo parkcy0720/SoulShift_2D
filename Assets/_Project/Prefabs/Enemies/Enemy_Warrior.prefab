@@ -20,6 +20,11 @@ GameObject:
   - component: {fileID: 4638842212178200581}
   - component: {fileID: 4430418725184203208}
   - component: {fileID: 6318753133407804902}
+  - component: {fileID: 502834290096203738}
+  - component: {fileID: 8886974174621952170}
+  - component: {fileID: 7146766125427354981}
+  - component: {fileID: 6598461626620542467}
+  - component: {fileID: 3905195058551899857}
   m_Layer: 10
   m_Name: Enemy_Warrior
   m_TagString: Untagged
@@ -231,6 +236,85 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: faa244e2de0d34b4f96f47d3845141bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &502834290096203738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac4842225f8968648a468aa919e9989d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameFlow: {fileID: 0}
+  mapBounds: {fileID: 0}
+  activationDistance: 12
+--- !u!114 &8886974174621952170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9f93bcb5594d584c877789f9d298a1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entries:
+  - definition: {fileID: 11400000, guid: 398a6eb2a129b9144b321e8497071a02, type: 2}
+    skillSet: {fileID: 71510056412837405, guid: dda447ff9ea46494f87571414c51643b, type: 3}
+    activationDistance: 7
+  - definition: {fileID: 11400000, guid: 8310a052f99200e498d50192a8370b84, type: 2}
+    skillSet: {fileID: 7677322201491110048, guid: 085552f347f9d4a518b9a8fd29ba91ae, type: 3}
+    activationDistance: 6
+  - definition: {fileID: 11400000, guid: a74662ea46ae2124bb7be79e84d44f75, type: 2}
+    skillSet: {fileID: 6540796300030909852, guid: 8a05438a3eca540be89344ccebdcf645, type: 3}
+    activationDistance: 6
+  - definition: {fileID: 11400000, guid: e6f6654448040134d85f876a85d80ec9, type: 2}
+    skillSet: {fileID: 4535048078490269335, guid: ad66a371561a34414bdba10e26800d19, type: 3}
+    activationDistance: 7
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!114 &7146766125427354981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b9e1971bfe4a19bdd9fb9e1b3cf927, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &6598461626620542467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25d408b957b2459b849d59bc3fd8df00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3905195058551899857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00d60a3a47c5ea3439a88703351aa994, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &6160073424819119616

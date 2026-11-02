@@ -337,8 +337,19 @@
 - **거리 gate:** 플레이어가 발동 거리(인스펙터 `activationDistance`, 기본 12유닛 = 화면 가장자리 정도) 안에 있을 때만 시전한다. 0이면 거리를 보지 않고, 대상이 없으면 시전하지 않는다. 플레이어 위치는 `EnemyBrain2D.Target`을 읽는다(매 프레임 씬 검색 없음). 스킬별 거리 gate는 C 코드 수정 없이는 불가능해 적 한 마리당 값 하나다.
 - **사망:** 사망은 일시 정지가 아니라 종료라서 `EnemyHealth.Died`에서 `RequestReset()`을 호출해 비행 중 효과를 즉시 정리한다(시체 10초 동안 얼려 두지 않는다. #159 리뷰 P2-B).
 - **GameFlow·MapBounds 연결:** 프리팹은 씬 객체를 가질 수 없어 `GameFlow.Instance`가 생기면 한 번 지연 연결한다(#159 리뷰 P2-C). 참조(체력·상태이상·`EnemyBrain2D`·레벨 제공부)는 캐시해 스킬 3개 × 매 프레임의 `GetComponentInParent` 비용을 없앴다.
-- **골렘 밀쳐내기 수신:** `EnemyKnockbackSkillReceiver`가 `ISkillKnockbackReceiver`를 구현해 `EnemyStatusEffects.ApplyKnockback(방향, 거리)`로 넘긴다. 보스(면역)·사망은 false를 돌려주며 이미 적용된 피해는 취소하지 않는다. 플레이어 쪽 `ISkillKnockbackReceiver` 수신부는 아직 없어 A/C 확인이 필요하다.
+- **골렘 밀쳐내기 수신:** `EnemyKnockbackSkillReceiver`가 `ISkillKnockbackReceiver`를 구현해 `EnemyStatusEffects.ApplyKnockback(방향, 거리)`로 넘긴다. 보스(면역)·사망은 false를 돌려주며 이미 적용된 피해는 취소하지 않는다. 플레이어 쪽 수신부(`PlayerKnockbackSkillReceiver` 등 4종)는 #202로 Player 프리팹에 병합됐다.
 - **주의:** 부모의 `Awake/OnEnable/Start/OnDestroy`는 private이라 상속 클래스에서 같은 이름을 정의하면 Unity가 부모 것을 부르지 않는다. 그래서 `Update/OnDisable`만 쓴다. 프리팹 부착은 단계 2(#194)다.
+### 적 4종 스킬 부착·플레이어 피해 연결 임시값 (2026-11-03, #194)
+
+문서(§9.1)가 정한 것은 적 4종이 자기 종류의 스킬 3개를 플레이어와 같은 수치로 쓰고 레벨은 시간으로 정한다는 점이다. 부착 방식과 아래 값은 문서에 없어 임시값(TBD)이다. #193(PR #197)이 먼저 병합돼야 한다.
+
+- **부착 방식:** `Enemy_Warrior` 프리팹에 `EnemyStatusAwareSkillSource`(스킬 소스)·`EnemySkillSetInstaller`·상태이상 수신부 3개(`EnemyStunSkillReceiver`·`EnemySlowSkillReceiver`·`EnemyKnockbackSkillReceiver`)를 붙인다. 마법사·암살자·골렘은 Warrior 변형이라 상속받는다. 설치 컴포넌트가 생성 때 `EnemyDefinition`에 맞는 C의 스킬 세트 프리팹(`Knight/Mage/Assassin/Golem AutomaticSkills`)을 자식 `Skills`로 만들고 스킬마다 `Configure(null, 소스, 정의)`·대상 레이어를 연결한다. 정의가 표에 없는 보스·잡몹은 아무것도 만들지 않고 소스를 끈다. 그래서 A 소유 잡몹 프리팹이나 보스 프리팹을 수정하지 않았고, 스킬 수치·시각 설정은 C의 프리팹 한 곳에 남는다. 메뉴 `Tools/SoulShift/Enemies/Setup Skill Attach`는 재실행해도 결과가 같다(프리팹 해시 동일).
+- **시작 레벨·사용 스킬:** 레벨은 `IEnemySkillLevelSource`(1 → 5:00 이후 2 → 10:00 이후 3). 3개 스킬 모두 처음부터 쓴다(TBD).
+- **대상 레이어(TBD):** TagManager에 Player 레이어가 없어 새로 만들지 않고 **Default**를 임시로 쓴다. 플레이어(레이어 0) 외에 Default 레이어의 `IDamageable`이 없다: 적 4종·보스·잡몹 프리팹의 모든 충돌체가 Default가 아님을 테스트로 확인한다. Player 레이어가 생기면 `EnemySkillSetInstaller.targetLayers`만 바꾸면 된다.
+- **발동 거리(TBD):** 종류별 스킬 정의의 사거리·반경 계열(`range`·`radius`·`search_radius`·`jump_distance`) 레벨 1~3 최댓값 + 1유닛. 기사 7·마법사 6·암살자 6·골렘 7. 값 하나는 적 한 마리의 모든 스킬에 공통이다.
+- **피해 배율:** 적 스킬 피해에는 기본 공격에 곱하는 `EnemyLifecycle2D.DamageMultiplier`를 적용하지 않는다(플레이어와 같은 수치, TBD). 테스트는 배율을 ×100으로 걸어도 피해가 늘지 않음을 확인한다.
+- **성능:** 소스가 체력·상태이상·`EnemyBrain2D`·레벨 제공부를 캐시한다. 적 40마리가 동시에 스킬을 쓸 때 평균 3.8ms/프레임(헤드리스, 오류 로그 없음)이다. 스킬 내부의 `GetComponentsInParent`(피해·밀쳐내기 수신부 탐색)는 C 코드라 그대로다.
+- **알려진 한계:** 골렘 진동 강하의 도약(`ISkillLeapReceiver`)을 받는 적 쪽 어댑터는 아직 없다(범위 밖). 플레이어 쪽 피해·기절·둔화·밀쳐내기 수신부는 #202로 Player 프리팹에 이미 붙어 있다(테스트는 프리팹의 것을 재사용하고 없을 때만 붙인다). 대상 레이어는 아직 Default이며 #199의 Player 레이어 전환은 A·D와 맞춰 별도 작업으로 한다.
 ## 3. 현재 확인된 문서 충돌
 
 - 기획서 v2.1에는 최종 보스전에서 일반 적·잡몹 추가 생성을 중단한다고 적혀 있다.
@@ -762,6 +773,12 @@
 | 2026-11-03 | feat/193-enemy-skill-policy | 적 스킬 상태이상 정책·거리 gate·사망 정리·골렘 밀쳐내기 수신 어댑터 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 620/620, PlayMode 196/196. 새 PlayMode 18개(실제 적 프리팹 4종 + 실제 AutoSkillBehaviour 스케줄러): 기절·밀쳐내기 중 시전 없음·남은 쿨다운 보존·재개, 둔화 무영향, 거리 gate(밖·안·0·대상 없음), 사망 즉시 정리, 일시정지, 레벨 캐시, 골렘 어댑터(전달·보스 면역·사망 false). 정책 로직 3곳을 망가뜨리면 8개 실패 확인. NOT_RUN(게이트 분리는 아래 리뷰 수정 행에서 해결): 프리팹 부착과 실제 스킬 3종 시전(단계 2), 플레이어 쪽 밀쳐내기 수신(A/C). |
 | 2026-11-03 | feat/193-enemy-skill-policy (PR #197 리뷰 수정) | 시전 게이트와 효과 진행 게이트 분리(`CanStartNewCast`) | `PASS` | 리뷰어 재현(실제 `Enemy_Warrior`의 `KnightWaveSkill` 발사 → `ApplyStun(10)` → `Step(1)`)을 실제 스킬 PlayMode 테스트로 추가했다. 수정 전 11개 중 6개 실패(기사 검기·암살자 비수 기절/밀쳐내기/거리 밖 계속 진행, 서리 지대 지속 피해, 골렘 연속 충격파), 수정 후 통과. 새 PlayMode 11개 + 기존 정책 18개 29/29. `Step` 한 줄(`CanStartNewCast`)을 제거하는 변이에서 9개 실패. 기준선 develop a2e7869 EditMode 621/621, PlayMode 234/234. |
 
+### 적 4종 스킬 부착·플레이어 피해 연결 (2026-11-03, #194, #193 브랜치 기준)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/194-enemy-skill-attach | 적 4종 스킬 3개 부착, 플레이어 피해, 레벨 1·2·3, 새 런, 일시정지, 기절 조합, 재사용, 성능 | `PASS` | Unity 6000.0.82f1 batch mode. 새 PlayMode 27개(실제 적 프리팹 4종 × 레벨 1·2·3 → 실제 PlayerStateController 피해, 영혼 무피해, 일시정지, 사망 후 추가 피해 없음, 새 런 1레벨, 기절 조합, 껐다 켜기, 파괴 후 재생성, 적 40마리 성능 3.8ms, 보스·잡몹 무스킬, Default 레이어 점검). 대상 레이어를 0으로 망가뜨리면 16개 실패 확인. NOT_RUN: 그래픽 에디터에서 Play한 화면 PNG(헤드리스만 가능), Player 레이어(#199)로의 대상 마스크 전환(A·D와 함께 별도 작업), 골렘 진동 강하 도약 수신. |
+
 ## 실제 12종 스킬 통합 후보·수명주기 검증 (2026-11-02, #171)
 
 - **구현:** `Skills/Automatic/Characters/BodySkillCandidates_All.asset`은 실제 BodyDefinition의 `knight/mage/assassin/golem` ID와 기존 4개 카탈로그의 12종 SkillDefinition을 그대로 참조한다. 기존 에셋·수치·아이콘·공용 Scene/Prefab·A/B/D 시스템은 변경하지 않았다. D의 연결 값과 실행 방법은 `Skills/Automatic/Characters/README.md`에 정리했다.
@@ -782,4 +799,3 @@
 - `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
-

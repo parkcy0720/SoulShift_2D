@@ -76,7 +76,9 @@ namespace SoulShift.Enemies.Tests
             rig.Enemy.SetTarget(target);
             rig.Enemy.Brain.enabled = false; // 위치를 고정해 거리 판정만 본다(Target은 그대로 읽힌다).
 
-            rig.Source = instance.AddComponent(CoreType("SoulShift.Integration.EnemyStatusAwareSkillSource"));
+            // 프리팹(Enemy_Warrior)이 이미 소스를 갖고 있다. 없는 구성이면 붙인다.
+            var sourceType = CoreType("SoulShift.Integration.EnemyStatusAwareSkillSource");
+            rig.Source = instance.GetComponent(sourceType) ?? instance.AddComponent(sourceType);
             rig.Source.GetType().GetProperty("ActivationDistance").SetValue(rig.Source, activationDistance);
 
             var definition = ScriptableObject.CreateInstance<SkillDefinition>();
@@ -239,7 +241,8 @@ namespace SoulShift.Enemies.Tests
 
         private ISkillKnockbackReceiver AddReceiver(GameObject target)
         {
-            return (ISkillKnockbackReceiver)target.AddComponent(CoreType("SoulShift.Integration.EnemyKnockbackSkillReceiver"));
+            var type = CoreType("SoulShift.Integration.EnemyKnockbackSkillReceiver");
+            return (ISkillKnockbackReceiver)(target.GetComponent(type) ?? target.AddComponent(type));
         }
 
         [Test]
