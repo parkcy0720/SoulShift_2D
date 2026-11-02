@@ -35,3 +35,5 @@ C 전용 `KnightAutomaticSkills.prefab`은 3종 Definition을 연결한 구성 �
 5. 새 런에서 Source.RequestReset을 호출하고 이전 각도/재피격 기록/피해가 남지 않는지 확인한다.
 
 실제 Main Scene·15분 플레이·육안·아트·효과음·장기 Profiler·Windows 빌드는 이번 자동 테스트와 별도이며 미검증이다. 검진·낙검의 정식 표시 연출은 후속이다.
+
+최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
