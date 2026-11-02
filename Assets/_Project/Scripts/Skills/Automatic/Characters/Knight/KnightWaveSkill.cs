@@ -49,7 +49,7 @@ namespace SoulShift.Skills.Automatic
             if (projectiles == null)
                 projectiles = new SkillProjectileRunner(owner, TargetLayers,
                     projectileSprite, projectileColor, sortingOrder,
-                    () => IsRuntimeCurrent(RuntimeVersion));
+                    CanContinueEffects);
             var count = (int)countValue;
             for (var i = 0; i < count; i++)
             {
