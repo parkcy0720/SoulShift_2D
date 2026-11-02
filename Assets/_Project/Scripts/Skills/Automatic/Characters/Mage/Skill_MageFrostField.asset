@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage.frost_field
   displayName: 서리 지대
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 928a6579f09402049a0ea731a2a4a2c6, type: 3}
   levels:
   - description: "Lv1 서리 지대"
     effects:

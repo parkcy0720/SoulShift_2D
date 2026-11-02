@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: golem.earth_pulse
   displayName: 대지의 맥동
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 73e040af5f365aa42b713b40743a5e6f, type: 3}
   levels:
   - description: "Lv1: 충격파 1회, 밀쳐내기 요청 거리 1"
     effects:

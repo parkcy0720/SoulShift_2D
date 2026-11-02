@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage.chain_lightning
   displayName: 연쇄 번개
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 3b17c1228f57a764592c03bc23e77fa7, type: 3}
   levels:
   - description: "Lv1: 첫 타격 후 2회 전이, 전이마다 피해 90%"
     effects:

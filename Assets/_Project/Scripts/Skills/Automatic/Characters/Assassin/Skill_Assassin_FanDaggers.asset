@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: assassin.fan_daggers
   displayName: 사방 비수
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c0f6098ad27030142acbc45b9b0edf95, type: 3}
   levels:
   - description: 사방 비수 Lv1
     effects:
