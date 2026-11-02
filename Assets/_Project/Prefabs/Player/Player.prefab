@@ -227,16 +227,22 @@ MonoBehaviour:
   forms:
   - bodyId: soul
     controller: {fileID: 9100000, guid: 6b288dc77910c4241968985e20f54bdd, type: 2}
+    visualScale: 1
   - bodyId: knight
     controller: {fileID: 9100000, guid: 193f1b49402905f4189d0278b84262b4, type: 2}
+    visualScale: 1
   - bodyId: mage
     controller: {fileID: 9100000, guid: 87277e560bdcfe640991a289413db7b9, type: 2}
+    visualScale: 1
   - bodyId: assassin
     controller: {fileID: 9100000, guid: 17462d325e5e1d24187250a105f792d3, type: 2}
+    visualScale: 0.85
   - bodyId: golem
     controller: {fileID: 9100000, guid: 74eeecbbc968aa349944ac9f1e3716e1, type: 2}
+    visualScale: 1
   - bodyId: test_knight
     controller: {fileID: 9100000, guid: 193f1b49402905f4189d0278b84262b4, type: 2}
+    visualScale: 1
 --- !u!61 &9056301348246262229
 BoxCollider2D:
   m_ObjectHideFlags: 0

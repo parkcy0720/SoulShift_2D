@@ -14,12 +14,17 @@ namespace SoulShift.Player
         {
             public string bodyId;
             public RuntimeAnimatorController controller;
+            [Tooltip("이 몸일 때 플레이어 루트에 곱할 크기. 1이면 그대로, 0 이하는 1로 취급한다. 충돌체도 루트 스케일을 따라 함께 변한다.")]
+            public float visualScale = 1f;
         }
 
         private static readonly string[] DirectionNames = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
         [SerializeField] private Animator targetAnimator;
         [SerializeField] private FormVisual[] forms = Array.Empty<FormVisual>();
         private readonly Dictionary<string, RuntimeAnimatorController> controllers = new Dictionary<string, RuntimeAnimatorController>();
+        private readonly Dictionary<string, float> visualScales = new Dictionary<string, float>();
+        private Vector3 baseScale = Vector3.one;
+        private string scaleForm;
         private PlayerMovement movement;
         private PlayerStateController state;
         private string selectedForm;
@@ -36,9 +41,13 @@ namespace SoulShift.Player
         {
             movement = GetComponent<PlayerMovement>();
             state = GetComponent<PlayerStateController>();
+            baseScale = transform.localScale;
             foreach (var visual in forms)
                 if (visual != null && !string.IsNullOrEmpty(visual.bodyId) && visual.controller != null)
+                {
                     controllers[visual.bodyId] = visual.controller;
+                    visualScales[visual.bodyId] = visual.visualScale > 0f ? visual.visualScale : 1f;
+                }
         }
 
         private bool TryGetController(string form, out RuntimeAnimatorController controller) =>
@@ -46,8 +55,16 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
-            if (targetAnimator == null || IsVisualOverridden) return;
+            if (targetAnimator == null) return;
             string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
+            // 크기는 빙의 연출 중에도 새 몸 기준으로 바로 맞춘다. 연출용 스프라이트가 루트의 자식이라, 연출이 끝난 뒤에 바꾸면 크기가 한 번에 튄다.
+            if (scaleForm != form && visualScales.TryGetValue(form, out var formScale))
+            {
+                scaleForm = form;
+                transform.localScale = baseScale * formScale;
+            }
+
+            if (IsVisualOverridden) return;
             if (selectedForm != form || targetAnimator.runtimeAnimatorController == null)
             {
                 selectedForm = form;
