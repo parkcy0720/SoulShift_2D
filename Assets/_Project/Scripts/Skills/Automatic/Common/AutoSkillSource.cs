@@ -9,6 +9,13 @@ namespace SoulShift.Skills.Automatic
         public abstract bool CanSimulate { get; }
         public event Action ResetRequested;
 
+        /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>
+        public virtual bool TryGetPlayableArea(out Rect area)
+        {
+            area = default;
+            return false;
+        }
+
         /// <summary>D's explicit new-run request. Also deliver this while the source is disabled.</summary>
         public void RequestReset()
         {
