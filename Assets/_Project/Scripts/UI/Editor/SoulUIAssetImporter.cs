@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using UnityEditor;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace SoulShift.UI.EditorTools
@@ -37,28 +39,22 @@ namespace SoulShift.UI.EditorTools
             {
                 case "SoulUI_CounterBadges_v1.png":
                     importer.spriteImportMode = SpriteImportMode.Multiple;
-                    importer.spritesheet =
-                        new[]
-                        {
-                            Sprite("KillBadge", 0, 64, 192, 64),
-                            Sprite("CoinBadge", 0, 0, 192, 64)
-                        };
+                    SetSpriteRects(importer,
+                        Sprite("KillBadge", 0, 64, 192, 64),
+                        Sprite("CoinBadge", 0, 0, 192, 64));
                     break;
 
                 case "SoulUI_SkillIcons10_v1.png":
                     importer.spriteImportMode = SpriteImportMode.Multiple;
-                    importer.spritesheet = SkillSprites();
+                    SetSpriteRects(importer, SkillSprites());
                     break;
 
                 case "SoulUI_CollapseGaugeStates_v1.png":
                     importer.spriteImportMode = SpriteImportMode.Multiple;
-                    importer.spritesheet =
-                        new[]
-                        {
-                            Sprite("Collapse_Normal", 0, 0, 120, 120),
-                            Sprite("Collapse_Warning", 120, 0, 120, 120),
-                            Sprite("Collapse_Danger", 240, 0, 120, 120)
-                        };
+                    SetSpriteRects(importer,
+                        Sprite("Collapse_Normal", 0, 0, 120, 120),
+                        Sprite("Collapse_Warning", 120, 0, 120, 120),
+                        Sprite("Collapse_Danger", 240, 0, 120, 120));
                     break;
 
                 default:
@@ -68,9 +64,30 @@ namespace SoulShift.UI.EditorTools
             }
         }
 
-        private static SpriteMetaData[] SkillSprites()
+        // TextureImporter.spritesheet는 사용 중단(CS0618)이라 Sprite Editor 데이터 공급자로 분할을 쓴다.
+        // 같은 이름은 기존 spriteID를 재사용해 HUD.prefab 등이 가리키는 스프라이트 참조가 바뀌지 않게 한다.
+        private static void SetSpriteRects(TextureImporter importer, params SpriteRect[] rects)
         {
-            var result = new SpriteMetaData[10];
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            var provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            provider.InitSpriteEditorDataProvider();
+
+            var previous = provider.GetSpriteRects().ToDictionary(rect => rect.name, rect => rect.spriteID);
+            foreach (var rect in rects)
+            {
+                rect.spriteID = previous.TryGetValue(rect.name, out var id) ? id : GUID.Generate();
+            }
+
+            provider.SetSpriteRects(rects);
+            var names = provider.GetDataProvider<ISpriteNameFileIdDataProvider>();
+            names.SetNameFileIdPairs(rects.Select(rect => new SpriteNameFileIdPair(rect.name, rect.spriteID)));
+            provider.Apply();
+        }
+
+        private static SpriteRect[] SkillSprites()
+        {
+            var result = new SpriteRect[10];
             for (var index = 0; index < result.Length; index++)
             {
                 var column = index % 5;
@@ -81,13 +98,13 @@ namespace SoulShift.UI.EditorTools
             return result;
         }
 
-        private static SpriteMetaData Sprite(string name, int x, int y, int width, int height)
+        private static SpriteRect Sprite(string name, int x, int y, int width, int height)
         {
-            return new SpriteMetaData
+            return new SpriteRect
             {
                 name = name,
                 rect = new Rect(x, y, width, height),
-                alignment = (int)SpriteAlignment.Center,
+                alignment = SpriteAlignment.Center,
                 pivot = new Vector2(0.5f, 0.5f),
                 border = Vector4.zero
             };

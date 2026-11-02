@@ -1,0 +1,1849 @@
+fileFormatVersion: 2
+guid: 7a0168d40230c844ca955f9fc9894967
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5175206016996684345
+    second: knight_slash_8dir_0
+  - first:
+      213: 1696072188479482840
+    second: knight_slash_8dir_1
+  - first:
+      213: 5348364996753903235
+    second: knight_slash_8dir_2
+  - first:
+      213: -5538290351932977604
+    second: knight_slash_8dir_3
+  - first:
+      213: 3917880365224633284
+    second: knight_slash_8dir_4
+  - first:
+      213: 4646754520562321411
+    second: knight_slash_8dir_5
+  - first:
+      213: -94214826998852472
+    second: knight_slash_8dir_6
+  - first:
+      213: 4556951474017095822
+    second: knight_slash_8dir_7
+  - first:
+      213: 5251014360211010595
+    second: knight_slash_8dir_8
+  - first:
+      213: -9028578372991078722
+    second: knight_slash_8dir_9
+  - first:
+      213: 7199547368349989186
+    second: knight_slash_8dir_10
+  - first:
+      213: 1681609273365668085
+    second: knight_slash_8dir_11
+  - first:
+      213: -2879643239336109852
+    second: knight_slash_8dir_12
+  - first:
+      213: 7427957309993404533
+    second: knight_slash_8dir_13
+  - first:
+      213: -8895186439717192523
+    second: knight_slash_8dir_14
+  - first:
+      213: -3657473314842323027
+    second: knight_slash_8dir_15
+  - first:
+      213: -6989127125294319164
+    second: knight_slash_8dir_16
+  - first:
+      213: -5848722135694321886
+    second: knight_slash_8dir_17
+  - first:
+      213: 3657297720986875484
+    second: knight_slash_8dir_18
+  - first:
+      213: -8315735789844913104
+    second: knight_slash_8dir_19
+  - first:
+      213: 3655625474290953683
+    second: knight_slash_8dir_20
+  - first:
+      213: 5090710598199186732
+    second: knight_slash_8dir_21
+  - first:
+      213: 3246814463961447587
+    second: knight_slash_8dir_22
+  - first:
+      213: 6591092050578593681
+    second: knight_slash_8dir_23
+  - first:
+      213: 543977624487381711
+    second: knight_slash_8dir_24
+  - first:
+      213: 7575714331888503386
+    second: knight_slash_8dir_25
+  - first:
+      213: -2555627651978858859
+    second: knight_slash_8dir_26
+  - first:
+      213: -5383448260408114218
+    second: knight_slash_8dir_27
+  - first:
+      213: 8193262880227991067
+    second: knight_slash_8dir_28
+  - first:
+      213: 2478861880269608595
+    second: knight_slash_8dir_29
+  - first:
+      213: -6204867103960694820
+    second: knight_slash_8dir_30
+  - first:
+      213: -7517230391866346211
+    second: knight_slash_8dir_31
+  - first:
+      213: 6732410880415266402
+    second: knight_slash_8dir_32
+  - first:
+      213: -8187567668044336489
+    second: knight_slash_8dir_33
+  - first:
+      213: 4737125530363998712
+    second: knight_slash_8dir_34
+  - first:
+      213: 5394647536330108105
+    second: knight_slash_8dir_35
+  - first:
+      213: -4014898513287961253
+    second: knight_slash_8dir_36
+  - first:
+      213: -2176824052252873308
+    second: knight_slash_8dir_37
+  - first:
+      213: 8859044759921046634
+    second: knight_slash_8dir_38
+  - first:
+      213: -2630674498537754286
+    second: knight_slash_8dir_39
+  - first:
+      213: 1432447280398882420
+    second: knight_slash_8dir_40
+  - first:
+      213: -7282908608087212007
+    second: knight_slash_8dir_41
+  - first:
+      213: 5614330223479659595
+    second: knight_slash_8dir_42
+  - first:
+      213: 5830147367686136286
+    second: knight_slash_8dir_43
+  - first:
+      213: -5269373156505620354
+    second: knight_slash_8dir_44
+  - first:
+      213: 7166234188415911294
+    second: knight_slash_8dir_45
+  - first:
+      213: 3126156754333705290
+    second: knight_slash_8dir_46
+  - first:
+      213: -8397292725583717551
+    second: knight_slash_8dir_47
+  - first:
+      213: -8176920424384029311
+    second: knight_slash_8dir_48
+  - first:
+      213: 732282590123821848
+    second: knight_slash_8dir_49
+  - first:
+      213: -115311868151964010
+    second: knight_slash_8dir_50
+  - first:
+      213: 7792403161826834042
+    second: knight_slash_8dir_51
+  - first:
+      213: -6701107437153268136
+    second: knight_slash_8dir_52
+  - first:
+      213: -4803710886234086883
+    second: knight_slash_8dir_53
+  - first:
+      213: 8308959849646169901
+    second: knight_slash_8dir_54
+  - first:
+      213: 7713466649772076289
+    second: knight_slash_8dir_55
+  - first:
+      213: -4873709473040506587
+    second: knight_slash_8dir_56
+  - first:
+      213: 4780291110997280593
+    second: knight_slash_8dir_57
+  - first:
+      213: -2674841085960150662
+    second: knight_slash_8dir_58
+  - first:
+      213: 800701271687985892
+    second: knight_slash_8dir_59
+  - first:
+      213: 6836426020843438123
+    second: knight_slash_8dir_60
+  - first:
+      213: 2615858676317027598
+    second: knight_slash_8dir_61
+  - first:
+      213: -4230763217240535707
+    second: knight_slash_8dir_62
+  - first:
+      213: -6452582511722834362
+    second: knight_slash_8dir_63
+  - first:
+      213: -7894885567792233051
+    second: knight_slash_8dir_64
+  - first:
+      213: 6344085390295365689
+    second: knight_slash_8dir_65
+  - first:
+      213: 8811718883646284872
+    second: knight_slash_8dir_66
+  - first:
+      213: 2097544132229499614
+    second: knight_slash_8dir_67
+  - first:
+      213: 3448383712146763838
+    second: knight_slash_8dir_68
+  - first:
+      213: 4003514513136738706
+    second: knight_slash_8dir_69
+  - first:
+      213: 2984205069681940541
+    second: knight_slash_8dir_70
+  - first:
+      213: 3594655877196733669
+    second: knight_slash_8dir_71
+  - first:
+      213: -2334403815011495772
+    second: knight_slash_8dir_72
+  - first:
+      213: -733076338034769185
+    second: knight_slash_8dir_73
+  - first:
+      213: -1279373553879036772
+    second: knight_slash_8dir_74
+  - first:
+      213: 7468699142683709967
+    second: knight_slash_8dir_75
+  - first:
+      213: -3095942915909039813
+    second: knight_slash_8dir_76
+  - first:
+      213: -9008514292303426936
+    second: knight_slash_8dir_77
+  - first:
+      213: 3278609377622620834
+    second: knight_slash_8dir_78
+  - first:
+      213: 4553436253054647276
+    second: knight_slash_8dir_79
+  - first:
+      213: 9164141123880788155
+    second: knight_slash_8dir_80
+  - first:
+      213: 795218447457559376
+    second: knight_slash_8dir_81
+  - first:
+      213: -1333435539539217044
+    second: knight_slash_8dir_82
+  - first:
+      213: 1788122851087695550
+    second: knight_slash_8dir_83
+  - first:
+      213: -7622006024837343379
+    second: knight_slash_8dir_84
+  - first:
+      213: -4418693954235655231
+    second: knight_slash_8dir_85
+  - first:
+      213: 6963273344177601845
+    second: knight_slash_8dir_86
+  - first:
+      213: 3710542712748649597
+    second: knight_slash_8dir_87
+  - first:
+      213: -4653074841371657250
+    second: knight_slash_8dir_88
+  - first:
+      213: 7936712581378481292
+    second: knight_slash_8dir_89
+  - first:
+      213: 2071024235547451229
+    second: knight_slash_8dir_90
+  - first:
+      213: 8192535319954583053
+    second: knight_slash_8dir_91
+  - first:
+      213: -7307352563413032428
+    second: knight_slash_8dir_92
+  - first:
+      213: -6144461396647989347
+    second: knight_slash_8dir_93
+  - first:
+      213: 520236452170092487
+    second: knight_slash_8dir_94
+  - first:
+      213: 8442480337777528026
+    second: knight_slash_8dir_95
+  - first:
+      213: 2475963994931078208
+    second: knight_slash_8dir_96
+  - first:
+      213: -3671753431252017251
+    second: knight_slash_8dir_97
+  - first:
+      213: 2665760313316855060
+    second: knight_slash_8dir_98
+  - first:
+      213: -4092567588473180464
+    second: knight_slash_8dir_99
+  - first:
+      213: 193165571532447052
+    second: knight_slash_8dir_100
+  - first:
+      213: 8223159019025121864
+    second: knight_slash_8dir_101
+  - first:
+      213: -1970212835690100795
+    second: knight_slash_8dir_102
+  - first:
+      213: 1613232246678756425
+    second: knight_slash_8dir_103
+  - first:
+      213: -4356858464073196654
+    second: knight_slash_8dir_104
+  - first:
+      213: -1804092535210746145
+    second: knight_slash_8dir_105
+  - first:
+      213: -1242550028094451375
+    second: knight_slash_8dir_106
+  - first:
+      213: -5273539543495657939
+    second: knight_slash_8dir_107
+  - first:
+      213: 3850420669129247120
+    second: knight_slash_8dir_108
+  - first:
+      213: -1957095545250601085
+    second: knight_slash_8dir_109
+  - first:
+      213: 6025799264646780048
+    second: knight_slash_8dir_110
+  - first:
+      213: -4123646220554340141
+    second: knight_slash_8dir_111
+  - first:
+      213: -4263761985384955383
+    second: knight_slash_8dir_112
+  - first:
+      213: 6427668062871216756
+    second: knight_slash_8dir_113
+  - first:
+      213: -6047156481962634360
+    second: knight_slash_8dir_114
+  - first:
+      213: -3004752093543754932
+    second: knight_slash_8dir_115
+  - first:
+      213: 8559674635046094772
+    second: knight_slash_8dir_116
+  - first:
+      213: 5133694923061803320
+    second: knight_slash_8dir_117
+  - first:
+      213: 6324320435073957848
+    second: knight_slash_8dir_118
+  - first:
+      213: -3934390190113220613
+    second: knight_slash_8dir_119
+  - first:
+      213: -8158391460838796972
+    second: knight_slash_8dir_120
+  - first:
+      213: 6605137292050555244
+    second: knight_slash_8dir_121
+  - first:
+      213: -686623455407677568
+    second: knight_slash_8dir_122
+  - first:
+      213: 584079411117724872
+    second: knight_slash_8dir_123
+  - first:
+      213: 1851457215174676888
+    second: knight_slash_8dir_124
+  - first:
+      213: -3550210402668443476
+    second: knight_slash_8dir_125
+  - first:
+      213: 5279317619007718477
+    second: knight_slash_8dir_126
+  - first:
+      213: 7976689414820222385
+    second: knight_slash_8dir_127
+  - first:
+      213: -2576376800216401813
+    second: knight_slash_8dir_128
+  - first:
+      213: -9139030637239918640
+    second: knight_slash_8dir_129
+  - first:
+      213: -5091394535448400062
+    second: knight_slash_8dir_130
+  - first:
+      213: 6178699561451225921
+    second: knight_slash_8dir_131
+  - first:
+      213: 4775735660589381368
+    second: knight_slash_8dir_132
+  - first:
+      213: 4172484333397422919
+    second: knight_slash_8dir_133
+  - first:
+      213: -1077706231743691324
+    second: knight_slash_8dir_134
+  - first:
+      213: 3248927078796874955
+    second: knight_slash_8dir_135
+  - first:
+      213: 7709520345350986451
+    second: knight_slash_8dir_136
+  - first:
+      213: 7845440171715707207
+    second: knight_slash_8dir_137
+  - first:
+      213: -4055928891217277307
+    second: knight_slash_8dir_138
+  - first:
+      213: -6802129895728862924
+    second: knight_slash_8dir_139
+  - first:
+      213: -3327481557494335012
+    second: knight_slash_8dir_140
+  - first:
+      213: -5839687148188444825
+    second: knight_slash_8dir_141
+  - first:
+      213: 7291570270079766130
+    second: knight_slash_8dir_142
+  - first:
+      213: 6134603688901971077
+    second: knight_slash_8dir_143
+  - first:
+      213: -5496866765550911259
+    second: knight_slash_8dir_144
+  - first:
+      213: 5079606450455061626
+    second: knight_slash_8dir_145
+  - first:
+      213: 306131747644197053
+    second: knight_slash_8dir_146
+  - first:
+      213: 7586529360215846936
+    second: knight_slash_8dir_147
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: knight_slash_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cdc2750c89fd28b0800000000000000
+      internalID: -5175206016996684345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8db2db35ba8a98710800000000000000
+      internalID: 1696072188479482840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38e46a0b0a5393a40800000000000000
+      internalID: 5348364996753903235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3ecf0e944a0423b0800000000000000
+      internalID: -5538290351932977604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c321b13f6b1f5630800000000000000
+      internalID: 3917880365224633284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 308ce8ced969c7040800000000000000
+      internalID: 4646754520562321411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88498203d1841bef0800000000000000
+      internalID: -94214826998852472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e805b7bc83b8d3f30800000000000000
+      internalID: 4556951474017095822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3243ad25db95fd840800000000000000
+      internalID: 5251014360211010595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebea7132ecb04b280800000000000000
+      internalID: -9028578372991078722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 249791acf2ee9e360800000000000000
+      internalID: 7199547368349989186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f0a6fd79b6465710800000000000000
+      internalID: 1681609273365668085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e814871bb37908d0800000000000000
+      internalID: -2879643239336109852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5784ce481d7651760800000000000000
+      internalID: 7427957309993404533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bcf8c1df03fd8480800000000000000
+      internalID: -8895186439717192523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da75a55f56b0e3dc0800000000000000
+      internalID: -3657473314842323027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c9f8c6d8e1a10f90800000000000000
+      internalID: -6989127125294319164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 227d9f7943a25dea0800000000000000
+      internalID: -5848722135694321886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c56b44966e451c230800000000000000
+      internalID: 3657297720986875484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 034aa489b52989c80800000000000000
+      internalID: -8315735789844913104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dd2bf220046bb230800000000000000
+      internalID: 3655625474290953683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c259afb3156d5a640800000000000000
+      internalID: 5090710598199186732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3acb5087d800f0d20800000000000000
+      internalID: 3246814463961447587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19753a48c43487b50800000000000000
+      internalID: 6591092050578593681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcac45174c89c8700800000000000000
+      internalID: 543977624487381711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5acc080c08522960800000000000000
+      internalID: 7575714331888503386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59e62a9d036988cd0800000000000000
+      internalID: -2555627651978858859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d30ea374562a45b0800000000000000
+      internalID: -5383448260408114218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1e12670e2154b170800000000000000
+      internalID: 8193262880227991067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3961abc1fbfa66220800000000000000
+      internalID: 2478861880269608595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdf7ae56e32e3e9a0800000000000000
+      internalID: -6204867103960694820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d15390e59ce6da790800000000000000
+      internalID: -7517230391866346211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2667021a6045e6d50800000000000000
+      internalID: 6732410880415266402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7927eb3e59aef5e80800000000000000
+      internalID: -8187567668044336489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f1b7cd4296adb140800000000000000
+      internalID: 4737125530363998712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cc646b2a53adda40800000000000000
+      internalID: 5394647536330108105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b552a32f2173848c0800000000000000
+      internalID: -4014898513287961253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ade0face0e5ac1e0800000000000000
+      internalID: -2176824052252873308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a64316c9546a1fa70800000000000000
+      internalID: 8859044759921046634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2517af24b77fd7bd0800000000000000
+      internalID: -2630674498537754286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47656ab463311e310800000000000000
+      internalID: 1432447280398882420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 910c35b1539edea90800000000000000
+      internalID: -7282908608087212007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4c9e3e979b1aed40800000000000000
+      internalID: 5614330223479659595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed16c173428d8e050800000000000000
+      internalID: 5830147367686136286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e70f081580d6fd6b0800000000000000
+      internalID: -5269373156505620354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e754ac9a604937360800000000000000
+      internalID: 7166234188415911294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a44af364107526b20800000000000000
+      internalID: 3126156754333705290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15b5c90c1c2d67b80800000000000000
+      internalID: -8397292725583717551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d14fb723eb58e80800000000000000
+      internalID: -8176920424384029311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_49
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b888bc227992a00800000000000000
+      internalID: 732282590123821848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_50
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69e5a648774566ef0800000000000000
+      internalID: -115311868151964010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_51
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a76b157c36d242c60800000000000000
+      internalID: 7792403161826834042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_52
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85e40c63a42e003a0800000000000000
+      internalID: -6701107437153268136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_53
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d12275e666ac55db0800000000000000
+      internalID: -4803710886234086883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_54
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2f9423e5fa5f4370800000000000000
+      internalID: 8308959849646169901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: knight_slash_8dir_55
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10dac7edc0dbb0b60800000000000000
+      internalID: 7713466649772076289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3d48d839674b5fe449585001a479cbd6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      knight_slash_8dir_0: -5175206016996684345
+      knight_slash_8dir_1: 1696072188479482840
+      knight_slash_8dir_10: 7199547368349989186
+      knight_slash_8dir_11: 1681609273365668085
+      knight_slash_8dir_12: -2879643239336109852
+      knight_slash_8dir_13: 7427957309993404533
+      knight_slash_8dir_14: -8895186439717192523
+      knight_slash_8dir_15: -3657473314842323027
+      knight_slash_8dir_16: -6989127125294319164
+      knight_slash_8dir_17: -5848722135694321886
+      knight_slash_8dir_18: 3657297720986875484
+      knight_slash_8dir_19: -8315735789844913104
+      knight_slash_8dir_2: 5348364996753903235
+      knight_slash_8dir_20: 3655625474290953683
+      knight_slash_8dir_21: 5090710598199186732
+      knight_slash_8dir_22: 3246814463961447587
+      knight_slash_8dir_23: 6591092050578593681
+      knight_slash_8dir_24: 543977624487381711
+      knight_slash_8dir_25: 7575714331888503386
+      knight_slash_8dir_26: -2555627651978858859
+      knight_slash_8dir_27: -5383448260408114218
+      knight_slash_8dir_28: 8193262880227991067
+      knight_slash_8dir_29: 2478861880269608595
+      knight_slash_8dir_3: -5538290351932977604
+      knight_slash_8dir_30: -6204867103960694820
+      knight_slash_8dir_31: -7517230391866346211
+      knight_slash_8dir_32: 6732410880415266402
+      knight_slash_8dir_33: -8187567668044336489
+      knight_slash_8dir_34: 4737125530363998712
+      knight_slash_8dir_35: 5394647536330108105
+      knight_slash_8dir_36: -4014898513287961253
+      knight_slash_8dir_37: -2176824052252873308
+      knight_slash_8dir_38: 8859044759921046634
+      knight_slash_8dir_39: -2630674498537754286
+      knight_slash_8dir_4: 3917880365224633284
+      knight_slash_8dir_40: 1432447280398882420
+      knight_slash_8dir_41: -7282908608087212007
+      knight_slash_8dir_42: 5614330223479659595
+      knight_slash_8dir_43: 5830147367686136286
+      knight_slash_8dir_44: -5269373156505620354
+      knight_slash_8dir_45: 7166234188415911294
+      knight_slash_8dir_46: 3126156754333705290
+      knight_slash_8dir_47: -8397292725583717551
+      knight_slash_8dir_48: -8176920424384029311
+      knight_slash_8dir_49: 732282590123821848
+      knight_slash_8dir_5: 4646754520562321411
+      knight_slash_8dir_50: -115311868151964010
+      knight_slash_8dir_51: 7792403161826834042
+      knight_slash_8dir_52: -6701107437153268136
+      knight_slash_8dir_53: -4803710886234086883
+      knight_slash_8dir_54: 8308959849646169901
+      knight_slash_8dir_55: 7713466649772076289
+      knight_slash_8dir_6: -94214826998852472
+      knight_slash_8dir_7: 4556951474017095822
+      knight_slash_8dir_8: 5251014360211010595
+      knight_slash_8dir_9: -9028578372991078722
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

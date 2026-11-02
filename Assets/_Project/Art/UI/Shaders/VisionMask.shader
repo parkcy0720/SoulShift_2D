@@ -10,8 +10,6 @@ Shader "SoulShift/UI/VisionMask"
         _Radius ("Radius (screen height)", Float) = 0.5
         _Softness ("Softness (screen height)", Float) = 0.1
         _Aspect ("Aspect (width / height)", Float) = 1.7777778
-        _Darkness ("Darkness", Range(0, 1)) = 1
-
         // UI 기본 셰이더와 같은 Stencil 속성. Mask 아래에 놓여도 경고 없이 동작하게 둔다.
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -74,7 +72,6 @@ Shader "SoulShift/UI/VisionMask"
             float _Radius;
             float _Softness;
             float _Aspect;
-            float _Darkness;
 
             v2f vert(appdata v)
             {
@@ -93,7 +90,8 @@ Shader "SoulShift/UI/VisionMask"
                 float outside = smoothstep(_Radius, _Radius + max(_Softness, 0.0001), dist);
 
                 fixed4 c = _Color * i.color;
-                c.a *= outside * _Darkness;
+                // 시야 바깥은 항상 완전 불투명하다. 자연스러움은 투명도가 아니라 반경과 좁은 경계로 만든다.
+                c.a *= outside;
                 return c;
             }
             ENDCG

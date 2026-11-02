@@ -31,7 +31,6 @@ Material:
     m_Floats:
     - _Aspect: 1.7777778
     - _ColorMask: 15
-    - _Darkness: 1
     - _Radius: 0.5
     - _Softness: 0.1
     - _Stencil: 0

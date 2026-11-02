@@ -10,6 +10,38 @@
 - 자동 검사 `PASS`: 원본 5개·분할 스프라이트 15개 임포트 설정, 생성 프리팹의 프레임·카운터·붕괴 3상태·보스 마커 3개·스킬 10칸 연결, HUDTest Scene 존재를 확인했다. Unity EditMode 전체 **260/260 PASS**, 실패·스킵 0.
 - 직접 확인: `Assets/Scenes/Test/HUDTest.unity`에서 StartGame 후 B(육체 전환), K(피해), ESC(일시정지)로 상태 전환과 10초 붕괴 링 변화를 확인한다. 실제 게임 화면 육안 조정과 처치 수 연결은 후속이다.
 
+### SoulUI HUD 배치 보정 (#123, 2026-10-31)
+
+- 글자·막대 좌표를 프레임 이미지의 칸 위치(원본 픽셀을 재서 표시 크기 1/2로 환산)에 맞췄다. 진행 시간은 모래시계 장식 오른쪽 시간 칸, 다음 보스는 아래 긴 칸, 보스 진행 표시 3개는 링 중심, 처치·코인 값은 배지의 어두운 칸 안(코인은 이전에 칸 오른쪽 바깥), 초상화·붕괴 링은 프레임 링 중심(이전 12px 위)에 둔다.
+- 좌상단 프레임 두 칸의 용도: 위 칸은 HP 막대+수치(영혼은 남은 시간 수치), 아래 칸은 육체일 때 붕괴 게이지(FR-U02 "HP와 분리된 붕괴 게이지", 색은 링과 같은 안정·경고·위험), 영혼일 때 남은 영혼 시간 게이지. `HUDController`에 선택 참조 `collapseFillImage`·`collapseFillColors`·`soulFillImage` 추가(비어 있어도 기존 동작). FR-U02는 붕괴 게이지 위치를 "하단 중앙"으로 적고 있어 위치 차이는 팀 확인 필요.
+- 처치 수는 데이터 담당이 없어 코인과 같은 모양으로 `-`를 표시한다. 스킬 빈 칸은 불투명 어두운 배경 + 밝은 1px 테두리(`Outline`)로 구분한다.
+- `SoulUIAssetImporter`: 사용 중단된 `TextureImporter.spritesheet`(CS0618) 대신 `ISpriteEditorDataProvider`로 분할한다. 같은 이름의 기존 spriteID를 재사용해 스프라이트 15개의 ID·HUD.prefab 참조가 바뀌지 않는다(재임포트 후 `.meta`에서 바뀐 것은 Multiple 모드에서 쓰지 않는 상위 `spriteID` 한 줄뿐).
+- 확인(열린 에디터에서 Unity CLI로): 컴파일 경고·Console 오류 0, SoulUI 에셋 검증 15개 `PASS`, 생성 HUD 검증 `PASS`(게이지 2개 연결 검사 추가), Main.unity Play 1280x720 캡처로 영혼(시간 0:54·영혼 게이지)·육체(HP 63/100·붕괴 40 경고색 링·게이지) 배치 확인. EditMode 전체는 다시 돌리지 않음(HUD를 쓰는 테스트 없음). 스킬 아이콘이 찬 칸 모습은 스킬 획득 연결 후 확인.
+- 글자(2026-11-01): 한글 픽셀 폰트 Galmuri v2.40.4(OFL, `Art/UI/Fonts/`, 라이선스 `Galmuri_OFL.txt` 동봉)를 적용했다. 육체명·영혼은 Galmuri9 크기 10(글자 높이 9px), HP·시간·다음 보스·카운터·스킬 레벨은 Galmuri7 크기 8(7px). 이 폰트는 해당 크기의 정수배에서만 선명하므로 크기를 바꿀 때 주의. 폰트 Import는 `HintedRaster`(안티에일리어싱 없음)로 생성 도구가 맞춘다. 모든 글자에 오른쪽 아래 1px 어두운 `Shadow`만 붙이고 외곽선은 쓰지 않는다. 다음 보스는 장식선과 아래 테두리에 걸치지 않게 아래 긴 칸 안쪽(7px)에 맞췄고, 보스 진행 표시 좌표를 정수로 바꿔 HUD의 모든 RectTransform 위치·크기가 정수다.
+- 글자 확인: Game View를 640x360 고정 해상도·1x로 두고 Main Play 캡처(글자 켜고 끈 두 장의 차이)로 글자 영역을 픽셀 단위로 측정했다. 모든 글자가 칸 안에 있고 Console 오류·경고 0. Game View 설정은 에디터 개인 설정이라 커밋 대상이 아니다(Game 탭 해상도 목록에서 `640x360`, Scale 1x).
+
+### 스킬 선택·교체 UI (#129, 2026-11-01)
+
+- `UI/SkillSelectionController`: C의 `PlayerSkillSelectionBinding.Session` 상태를 따라 화면을 고른다. 선택(Choosing)은 후보 카드(아이콘·이름·새 스킬 / Lv.n → Lv.n+1·다음 레벨 효과·레벨 점 5개·NEW 표시)와 선택 버튼, 교체(Replacing)는 새 스킬 카드·보유 10칸·교체/취소다. 명령은 화면을 열 때 저장한 세션 ID로만 보낸다. 완료·취소·무효·조회 실패·START/결과 화면이면 닫는다. 열린 동안 `PauseReason.Selection`으로 정지하고 닫을 때 자기 사유만 푼다.
+- 후보 표시 규칙 `UI/SkillSelectionRules`(정책 함수): 이미 5레벨인 스킬은 빼고 최대 3개(`maxCandidates`). 남은 후보가 0개면 코인 선택지 1장(`emptyCandidateCoinReward` 초기 100, FR-S10)을 보여 주고 고르면 같은 지갑에 한 번 지급한다. 두 규칙은 확정 사항이지만 C 세션에 아직 없어 UI 쪽에 두었다. 세션으로 옮길지 C와 협의 필요.
+- 조회 실패(카탈로그에 없는 육체)는 화면을 열지 않고 경고만 남긴다. 게임이 멈추지 않게 하기 위해서다.
+- 생성: `Tools > SoulShift > UI > Create Skill Selection Panel and Test Scene` → `Prefabs/UI/SkillSelectionPanel.prefab`(공통 화면 패널, 정렬 90으로 PAUSE 아래)·`Scenes/Test/SkillSelectionTest.unity`. 패널의 gameFlow·selection은 Scene에서 연결한다. 확인용 Scene에는 UI 확인용 스킬 12종·카탈로그(`Scenes/Test/SkillSelection/UITest_*`, 효과 수치 없음)를 만들고, 왼쪽 디버그 버튼(육체별 빙의, 10칸 채우기, 기사 3종 Lv.5, 비우기)으로 확인한다.
+- 에셋: `Art/UI/SkillSelection`(원본 2배, 화면 50%). `SkillSelectionAssetImporter`가 Import 설정과 9-slice 테두리(패널 48, 카드 24, 버튼 18/10)를 맞추고, 화면에서는 `pixelsPerUnitMultiplier` 6.25로 테두리를 절반 두께로 그린다. NEW 배지 그림은 16px 폭발 모양이라 글자를 얹지 않았다. 카드는 가로 정렬이라 1·2장일 때도 가운데에 온다.
+- HUD 스킬 10칸: 교체 화면과 같은 슬롯 틀로 바꾸고, 보유 스킬 아이콘(`SkillDefinition.Icon`)을 틀 안쪽 24x24에 둔다. 생성 HUD 검증은 칸 틀을 검사한다.
+- 확인: 열린 에디터의 Pipeline 연결이 끊겨 임시 worktree batch mode로 확인. Play 검증 35/35 `PASS`(선택 정지·timeScale 0, 고른 뒤 재개, 빈 칸 Lv.1·레벨업 표시와 다음 레벨 설명, 이전 세션 ID 명령 거부, 10칸 교체는 고른 칸만 바뀜, 취소 시 10칸 유지, 5레벨 제외 2장, 후보 0개 코인 +100 한 번, Menu 정지 유지, 조회 실패 시 열지 않음, START에서 닫힘·새 런 초기화, 인벤토리 변경 시 무효화, HUD 10칸 아이콘·레벨), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 선택·교체·코인·HUD 화면 배치를 확인했다. 실제 마우스 클릭·키보드 이동과 Main 배치는 `NOT_RUN`.
+- 남은 일: C의 실제 스킬 12종 데이터·육체 4종 카탈로그가 들어오면 Main에 `PlayerSkillSelectionBinding`과 패널 배치. 선택 중 ESC는 기존 결정(`allowMenuDuringSelection` false)을 따른다.
+
+### 시작·게임 오버·클리어 화면 SoulUI (#131, 2026-11-01)
+
+- 에셋 `Art/UI/GameScreens`(640x360 1배 원본, 화면에 그대로 표시)·효과음 `Audio/UI/GameScreens`. `GameScreenAssetImporter`가 Point·압축 없음·Full Rect와 9-slice(메뉴 버튼 6/5, 결과 패널 8, 결과 카드 6)를 맞춘다. 로고(2172x724)만 336x112로 줄여 쓰므로 밉맵·Trilinear다.
+- `GameScreenBuilder`가 화면을 만들고, `MainSceneBuilder`(Main)와 `ResultPanelGenerator`(TitleShopTest)가 같은 함수를 쓴다. 버튼 이름은 그대로라 `GameScreenController` 연결은 바뀌지 않는다. 결과 제목 v2는 문서 권장 300x60 대신 원본 320x64(1배)로 둬 픽셀 배율을 정수로 유지했다.
+- 시작: 새벽 숲 배경·로고(위에서 40px, 336x112)·START/SHOP/QUIT. 메뉴 버튼(176x30, 글자 Galmuri11 크기 12 = 11px, 결과 화면 버튼도 같음)은 기본·선택·누름·비활성 4상태, 마우스를 올리면 선택(`SelectOnHover`)되어 키보드 선택과 같은 그림을 쓴다. 선택된 버튼 왼쪽에 커서 애니메이션(`MenuCursor`·`SpriteFrameAnimator`, unscaled 10fps). `GameScreenController`가 START·SHOP에서도 첫 버튼을 선택한다.
+- 결과: 붉은/금빛 덮개, 제목, 결과 카드(`ResultScreenView`), RESTART·TITLE / TITLE, 클리어 반짝임 4개. 화면에 들어갈 때 값을 한 번 읽어 고정하고, 처치한 보스·마지막 육체는 진행 중에 모은다(Awake~OnDestroy 구독, 새 런에서 초기화).
+- 결과 항목(TBD-12): Inspector `stats`(기본 5종 순서)·`hideUnavailable`(기본 켬). 데이터 연결이 없는 항목은 숨겨 지금 Main은 생존 시간·코인·마지막 육체 3장이 한 줄로 보인다. 처치 수는 집계 담당이 없어 항상 없음, 처치한 보스는 `bossDirector`를 연결하면(#128) 자동으로 나온다. 카드는 위 3·아래 2로 가운데 정렬하고 패널 높이를 줄 수에 맞춘다.
+- 효과음: 버튼 이동·확인·취소, 게임 오버·클리어 진입. 볼륨 0.8·믹서 없음은 사운드 연결(FR-W05) 전 임시값이다. 화면이 열리며 첫 버튼이 자동 선택될 때는 이동 소리를 내지 않는다.
+- 확인: 에디터 Pipeline 연결이 끊겨 임시 worktree batch mode. Main 재생성·정적 검사(결과 화면 데이터 참조 포함) 통과, Play 검증 26/26 `PASS`(START 표시·배경·첫 버튼 선택·커서 이동, START→PLAY, GAME_OVER 카드 3장·숨김 2장·코인 1,200·마지막 육체 기사 아이콘·생존 시간, 패널 한 줄 크기·카드 정수 좌표, 전체 표시 시 '-'와 아래 줄 좌표, RESTART 초기화 후 새 값, TITLE→START, CLEAR 표시·반짝임·커서, CLEAR→START), EditMode 전체 283/283 `PASS`. 640x360 렌더 텍스처 캡처로 화면 배치 확인. 실제 마우스·키보드 입력과 소리는 `NOT_RUN`(에디터 직접 확인 필요).
+- 남은 일: 결과 항목 확정(TBD-12), 처치 수 집계 담당, 사운드 볼륨·믹서, Pause·상점 화면에도 같은 버튼·패널 적용(후속).
+
 ### 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
@@ -95,12 +127,13 @@
 
 | 우선순위 | 미정 사항 | 필요한 시점 |
 | --- | --- | --- |
-| 높음 | 영혼 기본 공격의 공격력·사거리·주기·대상 선택 | 영혼 전투 완료 전 |
+| 높음 | 영혼 기본 공격의 공격력·사거리·주기·대상 선택. 임시값 적용 중: 피해 10·사거리 4·주기 1초·가장 가까운 1명 (#107, **제안값, 팀 합의 대기**) | 영혼 전투 완료 전. 2026-10-30: 임시값을 그대로 쓰고 나중에 팀이 다시 합의 |
 | 결정됨 | 육체별 스킬 12종 전부 MVP 구현, 후보 3개 중 1개 선택, 5레벨 스킬은 후보 제외, 수치는 게임 규칙 9.1절 초기값(2026-10-30) | 완료. 수치는 밸런스 테스트 후 조정 |
 | 결정됨 | 후보가 0개(빙의한 육체의 스킬 3종이 모두 5레벨)이면 선택 화면에 코인 100 선택지를 표시하고 선택 시 지급(2026-10-30, 초기값) | 완료. 지급 수치는 밸런스 테스트 후 조정 |
 | 결정됨 | 적은 자기 종류의 스킬 3종을 쓰고 레벨은 시작 1·5:00 이후 2·10:00 이후 3(2026-10-30) | 완료. 적 스킬 구현은 B·C가 협의 |
 | 결정됨 | 보유 스킬은 영혼 상태에서도 발동(2026-10-30) | 완료 |
 | 결정됨 | 육체는 적 스킬의 기절·둔화·밀쳐내기를 받고 영혼은 받지 않음(2026-10-30). A가 구현 | 구현 대기 |
+| 높음 | 잡몹 수치(HP 30·속도 2·공격력 3·주기 1.5초·사거리 0.8, 임시값 TBD-17), 잡몹 종류 수·생성 비율·드롭 확률. 프리팹 `Mob_ShadowA`를 `SpawnSettings`에 넣는 일은 D, `DropSettings`는 C | 잡몹 밸런스 확인 전 |
 | 높음 | 잡몹의 코인·물약 확률과 수량 | 드롭 작업 전 |
 | 높음 | 자석 반경·속도, 최대 HP에서 물약 소비 여부 | 드롭 작업 전 |
 | 결정됨 | 보스 처치 제한 시간(타임아웃)은 없다(DEC-01). 보스 생성과 타임아웃의 처리 순서 문제는 해당 없음 | 완료 |
@@ -111,7 +144,7 @@
 | 결정됨 | 암살자 판정은 사거리 안 최근접 1명이며 각도 개념은 쓰지 않는다(2026-10-30) | 완료 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
 | 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
-| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). `CollapseVisionMask` Inspector **임시값**: 붕괴 100에서 화면 전체가 보이고(반경 = 플레이어에서 가장 먼 화면 모서리까지, 자동 계산) 붕괴 비율에 비례해 0일 때 `emptyRadius` 2.5유닛까지 연속 축소, 원 밖 어둡기 `darkness` 0.8 고정, 가장자리 폭 1.5, 전환 0.5초 — #99. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
+| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). **임시값**(#124): 반경은 `CollapseVisionProfile.EvaluateRadius`가 붕괴 `Value` 100·50·30·10·0에서 9·7·5·3.5·2.5유닛을 지나도록 구간마다 직선으로 이어 연속 축소, 육체 상태의 원 밖은 완전 불투명 검정, 가장자리 폭 0.6(Inspector `edgeSoftness`), 반경 추종 0.35초(Inspector `transitionSeconds`). 붕괴 100에서도 반경 9라 16:9 화면 모서리는 조금 가려진다 — #99·#124. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
 | 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 4종은 모든 구간 가중치 1(균등)인 **임시값** — #84·#66) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
@@ -133,6 +166,15 @@
 - 구현: `EnemyDefinition.AlwaysChase`(기본 꺼짐)를 켜면 `EnemyBrain2D`가 탐지 범위 검사를 건너뛰고 대상이 있는 동안 계속 추적한다. 옵션이 꺼진 적은 기존 탐지 범위 동작 그대로다. `Enemy_Warrior`만 켰고 `detectionRange`는 원래 값 6을 유지한다.
 - 유지되는 동작: 공격은 기존 `AttackRange`와 공격 주기를 따르고, 일시정지·사망 시 정지한다. 대상이 없으면 여전히 Idle이다.
 - D(박서현) 확인 필요: `AlwaysChase`가 켜진 적에게는 #50의 "최소 생성 거리 > 탐지 범위" 경고가 의미 없다. 경고 조건 정리는 D가 `Scripts/Core/`에서 처리한다. B는 `Scripts/Core/`를 수정하지 않았다.
+
+### 영혼 자동 공격의 미정 값 분리 (2026-10-30, #107)
+
+- 기획서 §영혼은 "영혼 공격의 수치는 아직 미정"이라고만 적고 있다. `SoulAutoAttack`의 값은 모두 Inspector 임시값이며 **게임 규칙 확정이 아니라 제안값(팀 합의 대기)** 이다.
+- 임시값: 피해 10, 사거리 4유닛, 주기 1초(맞힌 적이 있을 때만 쿨타임 시작), 대상은 사거리 안 살아 있는 적 중 가장 가까운 1명. 방향과 무관하게 사거리 안이면 공격한다. 대상 레이어는 `Enemy`. 시체(`IsAlive` false)는 대상이 아니다.
+- 정한 근거: 피해 10은 `Enemy_Warrior` HP 100을 약 10초에 잡게 하는 값이다. 영혼 제한 시간 60초 안에 여러 마리를 잡을 수 있는지 보려는 임시 기준이다. 사거리 4는 카메라 세로 10유닛 화면 안쪽 적이 닿도록 잡은 값이다. 둘 다 기획 근거는 없다.
+- 영혼 공격 연출 `SoulAttackEffect`와 육체 4종 연출 `BodyAttackEffect`는 아트 연결일 뿐 수치에 영향을 주지 않는다. 합의로 값이 바뀌면 `SoulAutoAttack`의 Inspector 값만 고친다.
+- 기사 사거리 확인 필요: `Body_Warrior.asset`의 `attackRange`는 1.5인데 기사 휘두르기 이펙트 아트는 지름 3~4유닛 크기라 범위와 맞지 않아 보인다. 사거리를 바꾸려면 `Body_Warrior.asset`·`Body__TestKnight.asset` 담당(B·C)과 합의가 필요하다. 이번 작업에서는 바꾸지 않았다.
+- 마법사 투사체 8방향 스프라이트·적중 이펙트는 `PlayerProjectileLauncher` 수정이 필요해 #106으로 분리했다. 적 4종 공격 모션은 B와 합의 후 진행한다.
 
 ### 스킬 획득 구현의 미정 정책 분리 (2026-10-10)
 
@@ -236,6 +278,16 @@
 - **암살자 사거리:** 찌르기 판정은 사거리 안 최근접 1명이며 각도는 쓰지 않는다. 1유닛이 너무 좁아 1.5유닛으로 늘렸다(임시값). 위 #48 기록의 "각도 30°"는 판정에 쓰이지 않으므로 무시한다.
 - **코인 100 지급 담당:** C가 후보 계산·지급, D가 선택 화면을 맡는다(제안대로).
 
+### 적 스킬 레벨 규칙 임시값 (2026-11-02, #149)
+
+문서(§9.1·FR-S11)가 정한 규칙은 시작 1레벨, 1차 중간 보스(5:00) 등장 이후 2레벨, 2차 중간 보스(10:00) 등장 이후 3레벨, 보스 처치 여부와 무관이다. 그 밖의 구현 방식은 문서에 없어 아래를 임시값(TBD)으로 정했다.
+
+- **제공 형태:** `SoulShift.Combat.IEnemySkillLevelSource.CurrentSkillLevel`(1~3). 스킬 코드는 스킬을 쓰는 순간 시전자에서 `GetComponentInParent<IEnemySkillLevelSource>()`로 읽는다. 구현은 `SoulShift.Integration.EnemySkillLevel`, 계산은 순수 함수 `SoulShift.Enemies.EnemySkillLevelRule.Compute(경과, 첫 보스 시각, 둘째 보스 시각)`이다.
+- **시각 기준:** 5:00·10:00을 코드에 박지 않고 `RunClock`의 보스 시각 0번·1번을 쓴다. 판정은 RunClock과 같은 `경과 ≥ 등장 시각`이다. 최종 보스(2번)와 보스 처치 여부는 레벨에 영향이 없다.
+- **살아 있는 적(TBD):** 질의 때마다 계산하므로 이미 살아 있는 적도 올라간 레벨을 쓴다("생성 시점 고정" 문구가 없다).
+- **새 런·일시정지:** 상태를 저장하지 않아 RunClock이 0으로 초기화되면 1로 돌아가고, 일시정지 중에는 RunClock이 멈춰 레벨도 그대로다. 구독이 없다.
+- **적용 대상:** Enemy_Warrior에 부착해 기사·마법사·암살자·골렘과 잡몹(모두 Warrior 변형)이 상속받는다. 보스 3종도 Warrior 변형이라 프리팹에 제거 오버라이드를 둔다(보스 스킬은 대상이 아니다). 메뉴 `Tools/SoulShift/Enemies/Setup Skill Level`로 재실행해도 결과가 같다. RunClock이 없는 Scene에서는 1레벨이다.
+- **범위 밖(후속):** 실제 스킬 실행과의 연결은 C의 PR(#134~#138) 병합 뒤에 한다.
 ## 3. 현재 확인된 문서 충돌
 
 - 기획서 v2.1에는 최종 보스전에서 일반 적·잡몹 추가 생성을 중단한다고 적혀 있다.
@@ -275,8 +327,17 @@
 | 2026-10-27 | #58 / develop | TC-02 WASD 8방향 이동·방향 애니메이션 | `PASS` | 박채연이 `PlayerTest`에서 키보드로 직접 확인(자연스러움). |
 | 2026-10-27 | #71 / feat/71-possession-effect (d042f7e) | 빙의 연출(8방향 일어서기 + 이펙트)과 연출 중 무적 | `PASS` | Play 모드 확인: 빙의 직후 연출·무적·피해 없음, 종료 후 기본 애니메이션 복귀·피해 적용, 육체→육체 직접 전환에서 재생, 일시정지 중 연출·무적 정지, 연출 중 이탈 시 끊김·무적 미잔존, 콘솔 오류 0. 화면 자연스러움은 박채연이 직접 확인. 기사만 연출(나머지 육체는 아트 대기). |
 | 2026-10-28 | #84 / feat/84-enemy-prefabs-animation | 적 4종 프리팹·Death/Corpse clip·적 전용 controller·`EnemyAnimator2D` | `PASS` (EditMode·PlayMode 자동 검사) | `develop` 기준선 EditMode 138개 통과 → 신규 34개 포함 172개 통과, 실패 0, 종료 코드 0. PlayMode 16개(기존 3 + 신규 13) 통과, 실패 0. 신규 검사: 4종 구성 요소·Variant·정의·Body id 연결, id 중복 없음, controller 상태 32개×4, Death 6프레임(10FPS, 반복 없음)·Corpse 1프레임·스프라이트 누락 없음, 방향 매핑, 추적 중 Walk·사거리 안 Idle, 사망→Death→Corpse 전환, 시체 빙의 가능·소비, 일시정지(timeScale 0) 중 사망 애니메이션 정지. 생성 메뉴 2회 실행 시 clip·controller·프리팹·정의 파일 해시 동일. `NOT_RUN`: 눈으로 보는 Play 확인(외형·크기·충돌체 체감), `SpawnDirector` 실제 스폰 경로(`SpawnSettings` 미수정), 실제 `PlayerStateController`로의 시체 빙의 E 입력 흐름, 마법사 투사체(범위 아님). |
+| 2026-10-30 | #107 / feat/107-attack-effects (694e5b3) | 영혼 자동 공격 기본 동작 (`PlayerTest`, Unity Editor Play 모드, `Enemy_Warrior` 소환) | `PASS` (일부) | 영혼 상태에서 사거리 안 `Enemy_Warrior`에 주기마다 피해가 들어가 HP가 줄어드는 것을 확인(임시값 피해 1일 때 100→92→81→76, 피해 10으로 올린 뒤 40까지 감소). 방향과 무관하게 사거리 안이면 공격하고 Play를 끄면 소환한 적도 사라져 Scene이 바뀌지 않음. 컴파일 오류 0. 임시값은 피해 10·사거리 4·주기 1초(팀 합의 대기). `NOT_RUN`: 시체 제외·빙의 후 공격 중지·일시정지 중 중지·게임 오버 중 중지, 수치 근거 없는 상태의 밸런스 체감, 자동 테스트(EditMode/PlayMode) 작성. |
+| 2026-10-30 | #107 / feat/107-attack-effects (694e5b3) | 영혼·육체 4종 공격 연출(`SoulAttackEffect`, `BodyAttackEffect`)과 시트 연결 | `NOT_RUN` | 컴파일 오류 0, Player.prefab 연결 확인(영혼: 자세 48·시전 7·적중 7·끈 56 프레임, 기사·테스트 기사: 몸동작 48·이펙트 56, 골렘: 48·7, 암살자: 48·56, 마법사: 48·0). 시트는 AI로 제작된 이미지라 칸 크기(영혼 64px·육체 128px·골렘 이펙트 256px)와 행 순서(S,SW,W,NW,N,NE,E,SE)를 이미지 크기와 모양으로 추정했다. 방향이 맞는지, 프레임 위치가 튀지 않는지, 빙의·일시정지 중 연출 정리는 `Main` Scene에서 육안 확인이 필요해 `NOT_RUN`. `PlayerCombatTest` Scene의 Player는 prefab이 아니라 연출이 동작하지 않는다. 마법사 투사체·적중 이펙트는 #106, 적 공격 모션은 미구현. |
+| 2026-10-30 | #107 / feat/107-attack-effects (278fdfc + 점검 파일 추가) | 영혼 자동 공격 자동 점검 `Docs/Checks/PlayerSoulAutoAttackChecks.cs` 17개 | `PASS` | Unity 6000.0.82f1 batch mode(임시 폴더 복사 실행 후 삭제)에서 17개 통과. 최근접 1명만 피해 10·사거리 밖 제외·주기 1초와 동일 주기 중복 방지·`AttackPerformed` 1회·방향 갱신, 대상 없음 시 쿨타임 미시작, 가까운 시체를 건너뛰고 산 적 공격·시체만 있으면 미공격, 빙의 중 영혼 공격 중지와 영혼 복귀 직후 재공격, 일시정지·게임 오버 중 미공격. 이로써 위 #107 `NOT_RUN` 중 시체 제외·빙의 후 중지·일시정지·게임 오버·자동 테스트 항목을 닫는다. 여전히 `NOT_RUN`: 공격 연출 방향·프레임 위치 육안 확인(`Main` Scene), 밸런스 체감. 참고: 빙의 연출은 마법사·암살자·골렘 시트(`PossessionBodies_v1`, 48칸)도 #71(e6d0e07)에서 `Player.prefab`에 연결돼 있어 위 #71 행의 "기사만"은 현재 해당하지 않는다. |
 | 2026-10-28 | #86 / feat/86-boss-director (#85 브랜치 `bc63f96` merge 위) | 보스 3종 생성·사망·클리어 연결과 보스 프리팹 | `PASS` | Unity 6000.0.82f1 batch mode에서 컴파일 오류 0, 전체 EditMode 182개(기준선 develop 138 + #85·신규 포함)와 PlayMode 25개 통과, 실패·스킵 0. 신규 PlayMode 9개: 5·10·15분 각 1회 생성, 이전 보스 생존 중 다음 보스 생성, 일반 적 생성 지속, Pause 중 정지·재개, 재시작 후 잔존 보스 0과 이벤트 중복 없음, 빙의 불가·시체 없음, 보상 이벤트 1회, 최종 보스 처치 시 CLEAR(중간 보스 생존), Clear 중복 방어. 일부러 버그를 넣어 테스트 7개가 실패함을 확인했다. 메인 Scene 배치 플레이·체감 확인은 `NOT_RUN`. 수치는 모두 임시값(TBD). |
 | 2026-10-30 | feat/player-status-effects (develop 629d869 기준) | 육체 상태이상(기절·둔화·밀쳐내기, FR-P10)과 암살자 사거리 1→1.5 | `PASS` | Unity 6000.0.82f1 batch mode(프로젝트 복사본)에서 `Docs/Checks/PlayerStatusEffectChecks.cs` 35개 통과: 기절 중 이동 0·더 긴 기절 유지·해제 후 이동 복귀, 둔화 30%→속도 2.1·더 강한 둔화만 적용(곱하지 않음)·해제, 밀쳐내기 속도 = 거리÷시간·입력 이동과 합산·종료 후 복귀, 영혼·빙의 연출 무적은 면역, 영혼 전환·새 육체 진입 때 해제, 일시정지 중 지속 시간 정지, 잘못된 인자 거부. 암살자 16개·기사 12개 점검 회귀 통과. `Player.prefab`에 `PlayerStatusEffects` 추가(13줄). `NOT_RUN`: Play 모드에서 실제 적 스킬로 받는 상태이상(적·스킬 구현 후), 벽 앞 밀쳐내기 체감, 암살자 1.5유닛 체감. 적·스킬 쪽 호출은 B·C 구현 범위. 직접 확인용으로 테스트 키 컴포넌트 `PlayerTestStatusKeys`(1 기절·2 둔화·3 밀쳐내기)를 추가했고 컴파일 확인. Scene에는 붙이지 않았다. |
+| 2026-11-02 | #107 / feat/107-attack-effects (develop 23d2022 병합 후) | 병합 후 `Player.prefab`의 영혼 자동 공격이 실제 적 프리팹을 맞히는지 | `PASS` (수정 후) | develop 병합 중 `Player.prefab` 충돌을 풀면서 `SoulAutoAttack` 컴포넌트 머리 8줄(`m_GameObject`·`m_Enabled` 등)이 빠져 컴포넌트가 꺼져 영혼 공격이 나가지 않았다(Main Scene에서 사용자가 확인). 머리를 복원했고, 실제 Player·Enemy_Warrior 프리팹을 쓰는 점검 5개를 `PlayerSoulAutoAttackChecks`에 추가해 총 22개 PASS(영혼 상태에서 적 체력 100→90). 깨진 프리팹으로는 이 점검이 실패함을 확인했다. 상태이상 35개도 PASS. 기존 점검은 `targetLayers`를 직접 덮어써서 프리팹 직렬화 오류를 잡지 못했었다. `NOT_RUN`: Main Scene 육안 확인. |
+| 2026-11-02 | #107 / feat/107-attack-effects (f33a7a3) | Main Scene에서 영혼 자동 공격과 육체 4종(기사·마법사·암살자·골렘) 공격 연출 육안 확인 | `PASS` (일부) | 박채연이 `Main` Scene Play 모드에서 직접 확인: 영혼 상태 자동 공격이 나가는 것과 육체 4종 공격 연출. 위 2026-10-30 연출 행의 `NOT_RUN` 중 연출 방향·프레임 위치 확인을 닫는다. 확인 결과는 사용자 보고이며 세부 수치·스크린샷은 남기지 않았다. 여전히 `NOT_RUN`: 빙의·일시정지·영혼 복귀 직후 연출 정리를 항목별로 확인한 기록, 수치 밸런스 체감(영혼 공격은 임시값, 팀 합의 대기). |
+| 2026-11-02 | #107 / feat/107-attack-effects (PR #108 리뷰 P2 반영) | 공격 연출 정리: 게임 종료·타이틀 전환·새 런·비활성화·파괴에서 공격 자세 덮어쓰기와 이펙트 정리 | `PASS` | `SoulAttackEffect`·`BodyAttackEffect`가 생성한 이펙트를 목록으로 추적하고, `GameFlow.StateChanged`(PLAY·PAUSE 외 전환)·`RunResetRequested`·`OnDisable`·`OnDestroy`에서 공격 자세(외형 덮어쓰기)·코루틴·이펙트를 함께 정리한다. 일시정지는 정리하지 않고 이어서 재생한다. `Docs/Checks/PlayerAttackEffectCleanupChecks.cs` 88개 PASS: 실제 Player 프리팹으로 GameOver·Clear·Start 전환, 새 런, 비활성화, 소유자 파괴 후 영혼·육체 각각 이펙트와 자세 덮어쓰기가 남지 않음, 일시정지는 유지. 수정 전 코드에서는 "GameOver 후 영혼 이펙트가 남음"으로 실패함을 확인했다(리뷰 지적 재현). 영혼 22개·상태이상 35개·암살자 16개·기사 12개·골렘 15개·마법사 21개 회귀 PASS. 편집 모드에서 코루틴을 직접 진행시켜 검증했으며 실제 Play 모드 연속 플레이는 `NOT_RUN`. |
+| 2026-11-02 | #139 / fix/139-assassin-visual-scale (develop bf40bb1 기준) | 적 암살자 스프라이트 크기 0.85배 | `PASS` (프리팹 값) | `Enemy_Assassin`의 `Visual` 스케일 0.85, 충돌체 0.75×0.75 유지. 기사·마법사·골렘 스케일 1·충돌체 그대로. `Tools/SoulShift/Enemies/Build Enemy Prefabs`를 다시 실행해도 암살자 0.85가 유지됨(프로젝트 복사본 batch mode, 컴파일 오류 0, 누락 스크립트 0). `NOT_RUN`: Main Scene에서 다른 적과 크기 비교 육안 확인, `EnemyPrefabAnimationTests` 실행. 적 프리팹은 B 담당이라 리뷰 요청. |
+| 2026-11-02 | #142 / feat/142-mob-shadow-a (develop bf40bb1 기준) | 그림자 잡몹 A 정의·프리팹·컨트롤러·드롭 요청 (`Docs/Checks/MobShadowAChecks.cs` 44개) | `PASS` (자동 점검) | Unity 6000.0.82f1 batch mode(프로젝트 복사본)에서 빌더 실행 후 44개 통과: 정의(시체 없음·추적·HP 30·공격력 3이 4종 적 최저값보다 낮음), 시트 임포트(32 PPU·Point·64×64 칸 32개), 컨트롤러(방향별 Idle_·Walk_ 상태, Death_/Corpse_ 없음), 프리팹(정의 연결·Enemy 레이어·충돌체가 4종보다 작음·`MobDropOnDeath` 있음·빙의 어댑터 없음), 시체 활성화 거부, 드롭 요청(설정 없음·시스템 없음이면 실패, 코인·물약 샘플이면 드롭 1개씩 생성). 컴파일 오류 0. `NOT_RUN`: Main Scene에서 실제 추적·공격·처치 육안 확인(TC-12·14), 사망 시 드롭(Main에 `DropSystem`과 `DropSettings` 에셋이 아직 없음), `SpawnSettings` 생성 목록 반영(D), 수치 체감(임시값, TBD-17). |
+| 2026-11-02 | #142 / feat/142-mob-shadow-a (a930476) | Main Scene에서 그림자 잡몹 A 육안 확인 (TC-12·TC-14) | `PASS` (일부) | 박채연이 `Main` Scene Play 모드에서 메뉴 `Spawn Shadow Mob A Near Player`로 잡몹을 만들어 직접 확인: 잡몹이 보이고, 플레이어에게 접근해 공격하며, 영혼 공격으로 처치하면 시체 없이 사라지고, 빙의할 수 없는 것. 확인 결과는 사용자 보고이며 세부 수치는 남기지 않았다. 처음에 Hierarchy로 끌어다 놓으면 월드 (0, 0)에 생겨 화면 밖이라 안 보였고, 확인용 메뉴로 해결했다. 여전히 `NOT_RUN`: 사망 시 실제 드롭(Main에 `DropSystem`·`DropSettings` 에셋이 없음), `SpawnSettings` 생성 목록 반영(D), 수치 체감(임시값 TBD-17). |
 
 ### PR #12 EditMode 검증 요약 (2026-10-10)
 
@@ -544,9 +605,21 @@
 - 표시: 전체 화면 UI 이미지 + 셰이더 `SoulShift/UI/VisionMask`(`Art/UI/Shaders`). 메인 Scene Canvas 첫 자식이라 HUD·화면 패널이 위에 그려진다. START·SHOP·GAME_OVER·CLEAR에서는 숨기고 PAUSE에서는 유지(전환도 멈춤). 새 런 시작 시 보간 없이 초기 시야로 맞춘다.
 - 영혼 상태: 붕괴가 없어 가장 좁은 시야로 보지 않고 덮지 않는다. **기획 미정**.
 - 변경(2026-10-30): 처음에는 단계마다 반경과 암전을 함께 바꿨는데, 의도는 "처음엔 화면 전체가 보이고 붕괴 시간 동안 시야가 차근차근 좁아짐, 어둡기 0.8"이라 시작 반경 화면 전체 자동 계산 + 연속 축소 + 어둡기 고정으로 바꿨다. batch mode 재검증 **21/21 PASS**(Console 오류 0, batch 화면비 4:3이라 시작 반경 9.38): 셰이더를 실제로 그려 붕괴 100에서 덮인 픽셀 0, 75부터 모서리 암전 시작, 75·50·25·1에서 반경 7.66·5.94·4.22·2.57·어둡기 0.8·단계 일치, 원 밖 어둡기 0.8(렌더 텍스처 alpha 0.64 = 0.8²), 실제 감소 1.5초 동안 붕괴 78.59→77.34·반경 7.883→7.845(조금씩), PAUSE 반경 고정, 맵 구석(플레이어 뷰포트 0.37, 0.49)에서도 붕괴 100이면 덮인 픽셀 0, GAME_OVER 숨김, RESTART 후 영혼 마스크 없음. 아래 38/38은 변경 전 기록.
+- 변경(2026-11-01, #124): 어둡기 0.8 반투명이라 시야 밖 적 실루엣·배경이 비쳐 보여서, 육체 상태에서는 원 밖을 완전 불투명 검정으로 덮는다(셰이더 `_Darkness`·`darkness` 제거). 경계 폭은 0.6유닛으로 좁혔다. 반경은 화면 전체 자동 계산·`Normalized` 비례 대신 `CollapseVisionProfile.EvaluateRadius`(별도 어셈블리 `SoulShift.UI.Vision`)가 붕괴 `Value` 100·50·30·10·0에서 9·7·5·3.5·2.5유닛을 지나는 구간별 직선으로 계산한다. 반경은 0.35초로 따라가고, 영혼 상태·런 밖에서는 마스크를 끄며 다시 육체가 되면 보간 없이 맞춘다. 단계(`StageIndex`·`CurrentStage`)는 그대로 경고용이다. EditMode `SoulShift.UI.Vision.EditorTests` 11개가 앵커 5곳·구간 사이 4곳·범위 밖 2곳을 검사한다. 위의 "시작 반경 화면 전체·어둡기 0.8" 설명과 21/21·38/38 기록은 변경 전이다.
 - 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
 - Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
 - 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
+
+
+## 마법사 투사체 8방향 스프라이트와 소멸 이벤트 (2026-10-30, #106)
+
+- `PlayerProjectileLauncher`: `directionalSprites`(32칸, 행 우선: 행 0~7 = S,SW,W,NW,N,NE,E,SE × 4열)를 지정하면 이동 방향의 행을 골라 그린다(`DirectionRow`, 각 방향 ±22.5°, 경계각은 시계 방향 쪽 행). 비우거나 칸 수가 32가 아니면 기존처럼 `projectileSprite` 한 장으로 동작한다. 풀에서 꺼낼 때마다 스프라이트·프레임이 처음부터 다시 정해진다.
+- 프레임 순환: 4열을 `frameRate`(12fps)로 순환한다. 12fps는 **임시값(TBD)**.
+- `event Action<Vector2> ProjectileHit`: 적중·수명 종료·맵 경계 제거 때 소멸 위치를 투사체당 1회 발행한다. 런 초기화·비활성화의 `ClearAll`은 발행하지 않는다. 경계 소멸 발행은 조율 담당 결정(임시, A가 원하지 않으면 제거).
+- 속도·수명·사거리는 바꾸지 않았다(TBD). 아트 `mage_projectile_8dir.png`와 폴더 `.meta`는 PR #108에서 가져온 동일 파일이며 32칸으로 이미 잘려 있다.
+- 이 PR은 시트를 Scene/Prefab에 연결하지 않았다(`MainSceneBuilder`는 Core 영역). 연결은 #108 쪽에서 `directionalSprites`에 시트의 32칸(이름 숫자 순)을 넣는다.
+- 검증(Unity 6000.0.82f1 batch mode): `Docs/Checks/PlayerMageProjectileChecks.cs` 21개 → **31개 PASS**(방향 행 8방향·경계각·180° 이음매, 적중/수명/경계 이벤트 각 1회·중복 없음·ClearAll 미발행·구독자 없음, 시트 32칸, 프레임 순환, 풀 재사용 시 초기화, 단일 스프라이트 폴백). 변이 2건(방향 부호 반전, 이벤트 발행 제거)에서 해당 점검이 실패함을 확인했다. 전체 EditMode **253 통과 / 실패 0 / 건너뜀 0**, 종료 코드 0(구현 전 기준선도 253). `unity command`는 Pipeline 패키지가 없어 쓰지 못해, 임시 실행 파일(커밋 안 함)로 batch mode `-executeMethod` 실행했다.
+- 미실행: PlayMode 테스트, 실제 화면 육안 확인(방향별 모양·크기·애니메이션 속도).
 
 ## 최종 보스 패턴 3개 (2026-10-30, #112)
 
@@ -577,22 +650,9 @@
 - **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
 
 
-## 자동 스킬 투사체 맵 경계 리뷰 수정 (2026-11-02, #133 / PR #134~138)
 
-- FR-C07: 공통 `SkillProjectileRunner`가 이동/명중 구간을 사거리·프레임 이동·맵 경계 중 가장 가까운 끝점까지 제한하고 경계 도달 즉시 제거한다. 일반 `Obstacle`은 통과한다.
-- C 소유 `PlayerAutoSkillSource`가 D 소유 `MapBounds.PlayableArea`를 읽어 전달한다. Map Bounds를 Inspector에 지정하거나 비우면 같은 Scene에서 찾는다. Source Transform을 사용하는 기사·암살자에도 공통 수정이 적용된다. `MapBoundary` 레이어 Collider도 독립적으로 검사하며, 두 경계 정보가 모두 없는 테스트 환경은 기존 사거리 제한으로 동작한다.
-- 경계 밖 시작은 피해 없이 제거한다. 넓은 투사체/큰 Collider가 경계를 걸쳐도 영역 밖 중심의 대상에는 피해를 주지 않는다. HP·정지·맵 소유권 및 공용 Scene/Prefab 변경 없음.
-- Unity 6000.0.82f1, 임시 프로젝트: 수정 전 경계 회귀 13개 중 11개 FAIL/2개 PASS로 재현. 수정 후 공통 Skills EditMode **236/236 PASS**, PlayMode **23/23 PASS**. 네 캐릭터 결합 Skills EditMode **304/304 PASS**, PlayMode **26/26 PASS**(모두 실패·스킵 0). 최종 XML은 `/private/tmp/soulshift-review-fixes-1102/`에 보관한다. 실제 MapBounds 오프셋 조회·경계 제거 연결은 PlayMode에서 검증했다.
-- 직접 확인: PlayerAutoSkillSource의 Map Bounds를 지정한 플레이어에게 기사 또는 암살자 스킬을 획득시킨 뒤 맵 가장자리에서 발사한다. 경계 안 적은 피해를 받고, 경계 밖 적은 피해를 받지 않으며, 투사체는 경계에서 사라져야 한다. 일반 장애물은 통과해야 한다.
-- 메인 Scene 배선·육안 플레이·빌드·장기 Profiler는 **NOT_RUN**. 기존 캐릭터별 미검증 사항과 기획 미정 수치는 유지한다.
+### 적 스킬 레벨 규칙 (2026-11-02, #149, develop 4448922 기준)
 
-
-## 자동 스킬 재리뷰 개선 (2026-11-02, PR #134~138)
-
-- 영역 조회는 활성 Runner.Step당 한 번이며 빈 Runner/정지 상태는 조회하지 않는다. PlayerAutoSkillSource는 맵 조회 실패도 캐시하고 GameFlow 새 런/Configure/Source Scene 변경 또는 RefreshMapBounds로 재조회한다. 런 중 맵을 늦게 추가했다면 명시적 RefreshMapBounds가 필요하다. MapBoundary 레이어 마스크는 Runner 생성 시 캐시한다.
-- SkillTargetQuery는 List/HashSet/부모 컴포넌트 조회 List/정렬 비교자를 재사용한다. 중첩 검색에는 별도 작업 버퍼를 빌려 상태를 격리하고 finally에서 참조를 비워 반환한다. 워밍업/용량 확장 할당 가능성은 남으며 실제 장기 Profiler/GC 수치 검증은 미실행이다. GC.GetAllocatedBytesForCurrentThread 기반 임시 실험은 이전 구현과 차이를 판별하지 못해 검증 근거와 최종 테스트에서 제외했다.
-- CanContinueEffects는 현재 소유/활성/공통 정지를 읽는 gate다. 버전 보호는 캡처한 RuntimeVersion 또는 Runner generation으로 별도 유지한다. 기사·암살자는 자기 자신과 비교하던 람다를 이 gate로 변경한다.
-- 암살자 TryGetPosition은 미발사/초기화 뒤/잘못된 인덱스에 false다. GetPosition의 잘못된 인덱스는 명시적 ArgumentOutOfRangeException으로 보고한다.
-- 기획 확인 대기: 번개 전이는 첫 타격 후 추가 2~6회(총 3~7명), 비수 관통은 전체 대상 1~3명 해석을 유지한다. 번개/맥동은 즉시 타격이며 맵 밖 중심도 반경 조건에 따라 맞을 수 있다. FR-C07 투사체 제거 규칙의 즉시 타격 적용은 미확정이다. 골렘 실제 적 밀쳐내기는 B 이동 수신기의 장애물/맵 경계/EnemyBrain2D 이동 우선순위 통합 후속으로 분리한다. C 계약까지만 구현된 상태다. 기사 속도8/부채꼴20도도 Inspector 임시값이다.
-- 수정 전 재현: 16발 Step에서 영역 조회 예상1/실제16 FAIL, 조회 실패 미캐시 PlayMode FAIL. 수정 후 네 캐릭터 결합 Skills EditMode **307/307**, PlayMode **27/27 PASS**(실패·스킵0). 중첩 검색·조회 캐시·기사/암살자 실행 수명·안전한 위치 조회를 포함한다. 실제 메인 Scene/육안/빌드/장기 Profiler는 NOT_RUN이다.
-- PR #134를 먼저 병합하고 #135~138을 뒤따르는 순서를 유지한다. 공유 브랜치 rebase/force push 대신 동일 공통 커밋을 merge한다. develop 및 각 캐릭터 PR의 병합 충돌은 별도 merge-tree 검사 결과를 PR에 남긴다.
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-02 | feat/149-enemy-skill-level | 적 스킬 레벨 계산·제공 컴포넌트·인터페이스·프리팹 부착 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 294/294. 변경 후 EditMode 309/309, PlayMode 71/71(새 5개), 종료 코드 0. RunClock으로 5분·10분 경계를 가속 시각(0.6·1.2초)으로 확인했고 재시작 후 1, 일시정지 중 유지, 살아 있는 적의 실시간 반영, 보스 프리팹 제외를 확인했다. 계산식을 일부러 망가뜨리면(경계 >·2차 단계 제거) 8개가 실패함을 확인했다. NOT_RUN: C의 실제 스킬 실행과의 연결(PR #134~ 병합 전). |
