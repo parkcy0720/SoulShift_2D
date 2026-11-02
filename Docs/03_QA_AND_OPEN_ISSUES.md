@@ -673,6 +673,17 @@
 - 검증(Unity 6000.0.82f1 batch mode): `Docs/Checks/PlayerMageProjectileChecks.cs` 21개 → **31개 PASS**(방향 행 8방향·경계각·180° 이음매, 적중/수명/경계 이벤트 각 1회·중복 없음·ClearAll 미발행·구독자 없음, 시트 32칸, 프레임 순환, 풀 재사용 시 초기화, 단일 스프라이트 폴백). 변이 2건(방향 부호 반전, 이벤트 발행 제거)에서 해당 점검이 실패함을 확인했다. 전체 EditMode **253 통과 / 실패 0 / 건너뜀 0**, 종료 코드 0(구현 전 기준선도 253). `unity command`는 Pipeline 패키지가 없어 쓰지 못해, 임시 실행 파일(커밋 안 함)로 batch mode `-executeMethod` 실행했다.
 - 미실행: PlayMode 테스트, 실제 화면 육안 확인(방향별 모양·크기·애니메이션 속도).
 
+## 보스 공격 예고를 Telegraph 프리팹으로 교체 (2026-11-02, #206)
+
+- A의 PR #190 프리팹(`Art/CombatFeedback/v1/Prefabs`)을 `BossPatternController`의 예고로 연결했다. 이전에 코드로 만들던 사각형·원 스프라이트 예고(`telegraphColor`·`telegraphSortingOrder`, 런타임 스프라이트 생성)는 제거했다. 아트 에셋은 수정하지 않았다.
+- 충격파는 `Telegraph_Area`, 돌진은 `Telegraph_Charge`. 스케일 계산은 순수 함수 `BossTelegraphScale`(Bosses asmdef)이 맡는다: 충격파 루트 스케일 = 반경 ÷ 1.375(보이는 반경), 돌진 X = 폭 ÷ 0.875, Y = 길이 ÷ 3.59375(manifest의 115px ÷ 32PPU. A 요청의 "3.59"는 이 값의 반올림이라 정확한 값을 썼다), 길이·반경·폭이 0 이하·NaN·무한대이면 예고를 만들지 않는다. 돌진 예고는 루트를 돌진 방향으로 회전(+Y가 방향)하고 보스 위치와 끝점의 중간에 놓는다.
+- 예고 프리팹은 `shockwaveTelegraphPrefab`·`chargeTelegraphPrefab`(SerializeField)로 받고 `Tools > SoulShift > Bosses > Setup Final Boss Patterns`가 `Boss_Final`에 연결한다(여러 번 실행해도 같은 결과). 참조가 비어 있으면 예고 없이 패턴만 실행한다. 중간 보스는 패턴이 없어 건드리지 않았다.
+- 정리: 예고는 항상 하나만 있고, 공격 시작·패턴 종료·보스 사망·새 런·컴포넌트 비활성(`OnDisable`)·보스 파괴에서 지운다. 지울 때 먼저 비활성화해서 같은 프레임에 새 예고가 생겨도 겹쳐 보이지 않는다. 일시정지(timeScale 0)에서는 프리팹의 Animator(Scaled Time)가 멈춘다. 기절·밀쳐내기는 보스 면역이라 예고와 상호작용이 없고, 둔화되어도 돌진 예고의 길이·위치는 시작 시점 경로 기준으로 변하지 않는다.
+- **방사형은 원래 예고가 없어서(예고 시간 0) 건드리지 않았다.** 추가하려면 `Telegraph_Area` 재사용(반경 기준 같은 방식)이 임시 방침이다.
+- **임시값(TBD)**: 돌진 예고 길이는 둔화를 반영하지 않는 기본 이동 거리(속도 × 배율 × 지속 시간), 예고 폭 2유닛(`chargeTelegraphWidth`), 예고 정렬 -20(A 프리팹 값)은 그대로 사용. 컨트롤러가 꺼졌다 다시 켜질 때(OnDisable→OnEnable) 진행 중이던 예고는 다시 그리지 않는다.
+- 검증(Unity 6000.0.82f1 batch mode): 신규 EditMode `BossTelegraphScaleTests` 17개(스케일·무효 입력·회전), 신규 PlayMode `BossTelegraphPlayModeTests` 11개(실제 `Boss_Final` 프리팹으로 충격파·돌진 예고의 크기·회전·위치·정렬 -20, 공격 시작·사망·새 런·비활성·파괴 시 제거, 동시에 하나, 방사형 예고 없음, 프리팹 참조 없음, 둔화·기절 면역, timeScale 0에서 Animator 정지). 변이 3건(공격 시작 시 정리 제거, 충격파 스케일 계수 변경, 비활성화 정리 제거)에서 해당 테스트가 실패함을 확인했다.
+- 미실행: 화면 캡처·육안 확인(예고 모양과 보스 몸의 어울림), 실제 플레이 체감.
+
 ## 최종 보스 패턴 3개 (2026-10-30, #112)
 
 - 문서에는 "최종 보스 약 3개 기본 패턴"(FR-B07)만 있고 구체 동작은 **TBD-11**이다. 아래는 모두 **임시값(TBD)**이다. 01_GAME_SPEC은 "바닥 범위 예고 패턴은 추가 개발 범위"라고 하나 명세서 v1.1에는 그 제외가 없어 충격파 예고를 단색 플레이스홀더로 넣었다(리뷰어 확인 요청).

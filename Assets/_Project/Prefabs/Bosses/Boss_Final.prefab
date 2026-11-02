@@ -134,10 +134,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8cd59d1f86eed5428a7f3b519edcff7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  shockwaveTelegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+  chargeTelegraphPrefab: {fileID: 6180311394894665, guid: c8aa8d416722b4241805a76252bf63c8, type: 3}
   cooldownSeconds: 4
   patternOrder: 000000000100000002000000
-  telegraphColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
-  telegraphSortingOrder: 40
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3

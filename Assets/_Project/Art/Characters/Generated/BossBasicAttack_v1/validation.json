@@ -1,0 +1,40 @@
+{
+  "unchangedLocomotion": true,
+  "firstLastMatchIdle": true,
+  "contactFrame": 4,
+  "frames": 256,
+  "bosses": {
+    "warden": {
+      "directions": 8,
+      "frames": 64,
+      "fxFrames": 64,
+      "contactFrame": 4,
+      "firstLastIdleMatches": 16
+    },
+    "inspector": {
+      "directions": 8,
+      "frames": 64,
+      "fxFrames": 64,
+      "contactFrame": 4,
+      "firstLastIdleMatches": 16
+    }
+  },
+  "independentDecodeChecks": [
+    {
+      "name": "warden",
+      "idleTransitionMatches": 16,
+      "animatedDirections": 8
+    },
+    {
+      "name": "inspector",
+      "idleTransitionMatches": 16,
+      "animatedDirections": 8
+    }
+  ],
+  "fxActiveFrames": [
+    3,
+    4,
+    5
+  ],
+  "zeroBasedContactFrame": 4
+}
