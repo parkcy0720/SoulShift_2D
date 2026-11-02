@@ -87,17 +87,20 @@ namespace SoulShift.Enemies
                 return;
             }
 
-            // 상태이상: 밀려나는 동안은 그 속도로만 움직이고, 기절 중에는 멈춘다. 둘 다 추적·공격 요청을 하지 않는다.
+            // 상태이상: 밀려나는 동안은 그 속도로만 움직이고, 기절 중에는 멈춘다. 둘 다 추적·공격 요청을 하지 않고
+            // 멈춰 있던 만큼 남은 공격 쿨다운도 줄어들지 않게 뒤로 민다.
             if (statusEffects != null)
             {
                 if (statusEffects.IsKnockedBack)
                 {
+                    HoldAttackCooldown();
                     body.linearVelocity = statusEffects.KnockbackVelocity;
                     return;
                 }
 
                 if (statusEffects.IsStunned)
                 {
+                    HoldAttackCooldown();
                     StopMoving();
                     return;
                 }
@@ -160,6 +163,19 @@ namespace SoulShift.Enemies
         }
 
         public void SetTarget(Transform value) => target = value;
+
+        /// <summary>
+        /// 기절·밀쳐내기로 멈춘 FixedUpdate 한 칸마다 남은 쿨다운이 있을 때만 그 칸만큼 다음 공격 시각을 뒤로 민다.
+        /// 남은 쿨다운이 없으면(이미 만료) 밀지 않으므로 음수나 과도한 지연이 생기지 않고, 효과가 겹쳐 갱신돼도 한 칸에 한 번만 민다.
+        /// 일시정지(timeScale 0)는 이 경로에 오기 전에 반환되고 Time.time도 멈춰 있어 따로 밀지 않는다.
+        /// </summary>
+        private void HoldAttackCooldown()
+        {
+            if (nextAttackAt > Time.time)
+            {
+                nextAttackAt += Time.fixedDeltaTime;
+            }
+        }
 
         public void MarkDead()
         {
