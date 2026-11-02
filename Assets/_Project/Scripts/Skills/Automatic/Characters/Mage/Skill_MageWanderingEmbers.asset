@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage.wandering_embers
   displayName: 떠도는 불씨
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: feb6ad84a81c8ba49b587aa318c6324e, type: 3}
   levels:
   - description: "Lv1 떠도는 불씨"
     effects:

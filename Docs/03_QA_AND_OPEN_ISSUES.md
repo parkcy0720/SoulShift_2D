@@ -66,6 +66,15 @@
 - D(박서현) 후속: HUD가 동일한 지갑의 `Changed`를 구독하고 활성화 즉시 `Balance`를 조회한다. `GameFlow.RunResetRequested`에서 비활성 지갑에도 `ResetForNewRun()`을 호출한다. 자동 배선은 이번 범위에 포함하지 않는다.
 - 직접 확인: Test Runner → EditMode → `SoulShift.Skills.Tests.CoinWalletTests`(10개). D 연결 후 획득 즉시 HUD 갱신, 재활성 시 현재 잔액 표시, 육체 전환 시 유지, 일반/비활성 중 재시작 시 0을 확인한다. 실제 Scene/HUD/재시작 통합·PlayMode·빌드 `NOT_RUN`. 공용 Scene·Prefab 및 A/B/D 코드는 수정하지 않았다.
 
+### 실제 플레이어·드롭 획득 통합 검증 (2026-11-02, #173)
+
+- 실제 `PlayerStateController`·`PlayerDropCollectionSource`·`GameFlow`·`RunInventoryReset`과 기존 DropSystem/DropItem Prefab·코인/물약/잡몹 DropSettings 에셋을 테스트에서 연결했다. 게임 코드·기존 에셋·공용 Scene/Prefab은 변경하지 않았다.
+- 신규 Editor PlayMode **15건**: 영혼의 코인/물약 잔존(900초 분량의 ProcessDrops), 육체 자석 이동·코인 1회 지급·미연결 물약 보존, 이동 중 영혼 전환/다른 육체 진입, Selection/Menu 중첩 정지, GameOver/Clear와 HP0 사망 이벤트 시점 획득 차단, 화면 밖 Sleep/카메라 재진입, 활성/비활성 중 새 런 드롭·지갑 초기화/풀 재사용, 16개씩 60회 총960개 생성·획득 후 동일16개 재사용, 지급 콜백의 영혼 전환/새 런으로 이전 배치·알림 차단, 물약 명시적 거절/수락 계약, 실제 프레임/time 증가 및 Update 자동 획득.
+- **PASS:** develop `c1efffa` 독립 복사본 Unity6000.0.82f1 전체 EditMode **620/620**, 최종 PlayMode **173/173**(신규15, 실패·스킵0). C#207개 원문/검증본 바이트일치·Assets GUID 중복없음·공백 검사 통과. XML `/private/tmp/soulshift-drop-integration-1102/edit-final.xml`, `play-final-fixed.xml`.
+- 최초 전체 PlayMode 172/173의 1건은 새 HP0 테스트가 TakeDamage 후에도 GameFlow가 Play라고 가정한 검사 오류였다. 실제 코드는 사망 이벤트 직후 동기적으로 GameOver를 요청한다. 사망 이벤트 안에서 GameFlow가 Play일 때에도 획득이 차단되는 검사로 고쳤고 게임 코드는 변경하지 않았다.
+- **제약:** 자석3/속도1/획득0.1은 테스트용 값이며 실제 밸런스를 정하지 않는다. 물약 테스트 수신기는 실제 HP를 바꾸지 않고 A의 최대HP 소비/회복 상한 정책을 정하지 않는다. 900초는 수집 함수에 넘긴 시뮬레이션 시간이며 실제 15분 플레이/프로파일링과 다르다. 반복 재사용은 고정된 동시 생성 수의 회귀 검사이며 풀 최대 저장량/메모리 성능 보증이 아니다.
+- **D/A 후속 / NOT_RUN:** Main Source/Collector/Wallet/System/카메라/자석값/새런 배선, A 물약 회복 수신 및 정책, 실제 HUD·아이템 육안/획득음 청취, 실제15분 장기잔존·Profiler·Windows빌드. TC-12/13/20 전체 완료로 표시하지 않는다. 직접 실행/Inspector 연결은 `SkillsIntegration/README.md`의 #173 절.
+
 ## 1. 반드시 통과할 MVP 검사
 
 ### 게임 흐름
@@ -670,6 +679,16 @@
 - 원본/검증 복사본 C# 26개 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML `/private/tmp/soulshift-drop-feedback-check/editmode.xml`, `playmode.xml`. Unity CLI beta.15 업데이트 확인(설치 beta.14 유지).
 - **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
 
+### 획득 연출 실제 에셋 초기안 (2026-11-02, #178)
+
+- **구현:** 기존 DropSystem을 기반으로 한 C 전용 `DropSystemWithFeedback.prefab` Variant. 같은 루트 DropCollectionFeedback·전용 World 공간 파티클2개·AudioSource·코인/물약 클립을 내부 연결했다. 기존 DropSystem/DropItem Prefab·확률/수량/HP 정책과 게임 코드는 보존했다.
+- **초기 연출값:** 코인 금빛/물약 청록빛의 사각 조각6개, XY 확산, 수명0.2~0.35초, 종류별64개 상한, 자동방출/Play On Awake 없음. URP Particles/Unlit 알파 투명 머티리얼. 전용2D AudioSource Volume0.25/Priority160. Inspector 조정용 초기안이며 확정 밸런스가 아니다.
+- **실제 효과음:** 외부 녹음·샘플 없이 사인파/엔벨로프로 로컬 합성한 Coin0.16초/Potion0.24초 Mono PCM16/44100Hz WAV. 개별 파일 peak0.45·시작/끝0. Unity PCM/Decompress On Load. 실제 게임 믹스의 음량/청취 검증과 구분한다.
+- **PASS:** develop `c1efffa` 독립 복사본 Unity6000.0.82f1 전체 EditMode **620/620**, PlayMode **166/166**(신규8·실패/스킵0). 원본DropSystem 의존/참조, 실제클립 비무음·finite/peak/끝점/형식, 실제 엔진 재생, 종류별 방출·물약 거절, 32회 획득의 동일 emitter/AudioSource/풀1개 재사용·입자64개 상한, 초기화/비활성/재구독, 실제수명 소멸 확인. C#207개 원문/검증본 일치, GUID 중복없음·공백PASS.
+- **독립 시각 PASS:** 실제 URP 그래픽 렌더 확대PNG를 열어 금빛/청록빛·투명도·XY 퍼짐 확인. 최초 수동 미리보기는 Play 시작 누락으로 비었고, XY 확산 보완 중 속도 곡선 모드 경고를 수정했다. 최종 렌더는 각6개/Shader지원/XY좌표와 경고 해소 확인. `/private/tmp/soulshift-drop-feedback-assets-1102/feedback-preview.png`, `preview-verified.log`.
+- **산출물/직접 확인:** 같은 폴더의 `{edit-final,play-final}.xml`, `audio-check.json`, 합성 스크립트 `author_audio.py`. Test Runner → PlayMode → `DropFeedbackAssetTests`. Inspector/미리듣기/D 연결은 `Skills/README.md` #178 절.
+- **D 후속 / NOT_RUN:** Main의 DropSystem 참조를 새 Variant 하나로 맞추고 기존시스템 중복배치 금지. 기존 RunInventoryReset에 `DropCollectionFeedback.ResetForNewRun()` 호출 추가 필요. PickupAudio의 D SFX믹서·공통Pause 정책 연결, 실제Main배경 가독성/청취·최종믹스·15분Profiler·Windows빌드 미검증. 물약 실제HP/최대HP정책은 A 소유다. 독립 확대 렌더와 Main 통합 완료를 구분하며 TC-12/13/20 전체 완료로 표시하지 않는다.
+
 ### 적 상태이상 수신 인터페이스 (2026-11-02, #146, develop a0c2072 기준)
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
@@ -703,6 +722,15 @@
 - 결합 컴파일 점검에서 #134와 #147의 동일 Runtime 폴더에 두 asmdef가 놓이는 충돌을 발견했다. 잡몹 드롭 테스트와 asmdef를 Runtime/MobDrops 하위로 함께 이동하고 파일 meta/GUID를 보존했다. 공통 Tests/Runtime 폴더 meta는 #134 GUID로 통일했다. 런타임 게임 로직은 변경하지 않았다.
 
 
+## 플레이어 자동 스킬 12종 일괄 연결 (2026-11-02, #175)
+
+- **구현:** C 전용 `AutoSkillSetBinding`과 `Characters/PlayerAutomaticSkills.prefab`. 기존 4개 전용 Prefab을 중첩하고 12종 원래 정의를 참조한다. 루트의 Inventory·Source·Target Layers를 한 번 지정하면 모든 자식 스킬에 적용하며 스킬 지급/상태/정지/인벤토리 초기화를 중복 관리하지 않는다. 공통 `ConfiguredDefinition`은 기존 정의의 읽기 전용 조회다.
+- **실패·수명주기:** 참조/레이어0 누락, 잘못된/중복 정의, 중첩 Binding, 적 외부 레벨 Source, 빈 집합은 연결하지 않는다. 재설정 실패 시 이 Binding의 기존 연결을 해제한다. Binding/루트 비활성 및 Binding 파괴 시 해제하며 재활성 시 새 쿨다운으로 연결한다. 비활성 중 Configure는 참조를 저장하고 false를 반환한다. 직접 육체 전환/공통 Pause에는 Configure를 다시 호출하지 않는다.
+- **PASS:** 최신 develop `c1efffa` 독립 복사본, Unity6000.0.82f1 전체 EditMode **620/620**, PlayMode **173/173**, 신규 PlayMode15건·실패/스킵0. 4개 원본 Prefab 의존 관계/12개 정의 동일성, 일괄 배선·보유 스킬만 진행, 설정오류7종의 기존연결 해제, 컴포넌트/루트 비활성·재활성, Pause/새런·인벤토리 비변경, 소유자 재연결·이전구독 해제, Binding 파괴, 실제 PlayerAutoSkillSource/GameFlow와 frame 진행·정지/재개·새런 타이머 초기화를 확인했다.
+- **검증 산출물:** `/private/tmp/soulshift-auto-skill-set-1102/{edit-final,play-final}.xml`. C#208개 원문/검증본 일치, Assets GUID 중복없음, 공백 검사 PASS. 전용 Prefab은 독립 Unity Editor에서 생성했다. 최초 신규15건 중 원본참조1건은 런타임 복사본에서 편집용 Prefab 연결 정보를 찾은 검사오류였으며, 에셋 의존관계·정의 동일성 검사로 수정해 통과했다.
+- **경계·직접 확인:** `Skills/Automatic/README.md`의 #175 절. Main의 지속 플레이어 아래 통합 Prefab 하나만 두고 루트3필드를 연결한다. 기존 개별 스킬 Prefab과 중복 배치하지 않는다. `Configure`/`TryBind` 반환값 및 `IsBound`·`BoundSkillCount=12`를 확인한다. 선택 카탈로그 #172와 독립이다.
+- **후속 / NOT_RUN:** D의 실제 Main 배치/적레이어/선택UI, A/B 실제 도약·상태이상 수신, 실제 전투 타격·아이콘/아트 육안·효과음·장기Profiler·Windows빌드. 기존 스킬별 타격 검사는 전체 회귀에 포함하지만 이 통합 Prefab으로 실제 Main 전투를 검증한 것은 아니다. 공용 Scene/Prefab·A/B/D 코드·기존4Prefab·SkillDefinition 수치/아이콘은 변경하지 않았다.
+
 ## 남은 자동 스킬8종 정책 확정 (2026-11-02, #161)
 
 - 진동 강하는 효과만 이동하는 방식이 아니라 발동자 본체가 도약한다. C는 `ISkillLeapReceiver`에 요청하고 operation의 실제 착지 결과를 받아 피해를 적용한다. A/B 이동·충돌 수신기가 없거나 거절/취소하면 착지 피해를 발생시키지 않는다. 실제 이동 수신기는 A/B 협업 후속이다.
@@ -728,4 +756,10 @@
 - **Editor PlayMode 신규 22건:** 실제 PlayerTestCorpse·PossessionSystem으로 네 육체별 빙의/직접 전환 → 후보 3개 → 같은 슬롯 Lv1~5 성장·최대 레벨 제외(4건), 실제 12종을 사용한 10슬롯 교체 취소/확정과 이전 세션 명령 거부(1건), 교체 대기 중 GameFlow 새 런으로 대기/슬롯 초기화·오래된 확인 거부(1건), 네 육체별 후보 소진 보상 100코인 1회 지급과 새 런 잔액/세션 초기화(4건), 실제 12종 Prefab 각각의 PlayerAutoSkillSource/GameFlow 연결로 정지/재개·직접 육체 교체 중 쿨다운 유지, BodyDissolved를 통한 슬롯 상실/쿨다운 초기화, 영혼 시뮬레이션 허용, 새 런 초기화(12건).
 - **PASS:** 최신 develop `c1efffa` 독립 복사본, Unity 6000.0.82f1 전체 EditMode **621/621**, PlayMode **180/180**, 실패·스킵 0. 신규 1/22건 포함. C# 208개 원문·검증본 바이트 일치, Assets GUID 중복 없음, 공백 검사 통과. `/private/tmp/soulshift-skill-integration-1102/edit-final.xml`, `play-final.xml`. 최초 샌드박스 소켓 제한 및 이번 실행이 남긴 라이선스 프로세스 충돌은 해당 프로세스만 종료하고 권한 재실행하여 해소했다.
 - **검사 한계:** PlayMode에서 결정적인 `Step(deltaTime)` 호출과 테스트 생성 오브젝트로 API 연결을 검사했다. 새 12종 수명주기 검사는 적 레이어 0으로 피해 대상을 제외한다. 실제 타격은 기존 개별 스킬 테스트 범위이며, 이번 신규 검사로 12종 동시 전투·성능이나 실제 게임 프레임 진행을 입증하지 않는다.
-- **후속 / NOT_RUN:** D의 실제 Main 카탈로그/Prefab/레이어 배선, UI의 직접 `wallet.TryAdd`를 세션 `TrySelectCoinReward`로 연결, HUD·선택/교체·ESC 중첩 정지 육안, A/B 실제 도약/밀쳐내기 수신, 장기 잔존 드롭·Profiler·Windows 빌드. TC-15/TC-20 전체 완료를 뜻하지 않는다. 아이콘 #169는 별도 OPEN PR이며 이 변경에 포함하지 않았다.
+- **후속 / NOT_RUN:** D의 실제 Main 카탈로그/Prefab/레이어 배선, UI의 직접 `wallet.TryAdd`를 세션 `TrySelectCoinReward`로 연결, HUD·선택/교체·ESC 중첩 정지 육안, A/B 실제 도약/밀쳐내기 수신, 장기 잔존 드롭·Profiler·Windows 빌드. TC-15/TC-20 전체 완료를 뜻하지 않는다. 아이콘 #169는 최초 검증 당시 별도 OPEN PR이었다. 아래 재검증에서는 해당 PR이 병합된 최신 develop을 사용했다.
+
+### PR #172 리뷰 충돌 해결·재검증 (2026-11-02)
+
+- develop `da083c22a04f033d023e8504c2dbc4ef0d7beae5`를 PR 브랜치에 병합했다. Characters README의 통합 후보/수명주기 안내와 develop의 기존 12종 SoulUI 아이콘 안내를 모두 보존했고, #177의 `PlayerAutomaticSkills.prefab` 단일 배치 안내를 반영했다. 런타임 코드·에셋 추가 수정은 없다.
+- Unity 6000.0.82f1 독립 복사본 전체 EditMode **621/621 PASS**, PlayMode **218/218 PASS**, 실패·스킵 0. `AllSkillCatalogTests` 1건과 `ProductionSkillLifecycleTests` 22건 포함. C# 215개 원문/실행본 바이트 동일·Assets GUID 중복 없음·최신 develop 대비 공백 검사 PASS.
+- 결과: `/private/tmp/soulshift-pr172-validation-1102/{edit.xml,play.xml,source-check.json}`. Main 직접 조작·육안/청취·15분 실제 전투·Profiler·Windows 빌드는 NOT_RUN이며 기존 후속 항목은 유지한다.

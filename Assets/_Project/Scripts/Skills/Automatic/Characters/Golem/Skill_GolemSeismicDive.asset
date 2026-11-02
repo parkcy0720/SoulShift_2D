@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: golem.seismic_dive
   displayName: 진동 강하
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6e0bfe59bf4427d4a8205b2f599dbe27, type: 3}
   levels:
   - description: "Lv1: 진동 강하"
     effects:

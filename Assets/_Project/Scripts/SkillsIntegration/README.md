@@ -52,7 +52,7 @@ PlayMode 직접 확인(D UI 연결 후):
 실제 UI·GameFlow 초기화 배선, Scene 배치, 패시브 효과 적용은 이번 변경 범위 밖이다.
 
 
-## 코인 자석 획득 상태 연결 (2026-10-29)
+## 코인·물약 자석 획득 상태 연결 (2026-11-02 갱신)
 
 C 소유 `PlayerDropCollectionSource`를 육체 교체에도 유지되는 플레이어에 추가하고 D의 `GameFlow`를 Inspector에 연결한다.
 `DropCollector.Source`에 이 컴포넌트를 연결한다. A의 `PlayerStateController`는 RequireComponent로 같은 오브젝트에서 읽는다.
@@ -61,8 +61,30 @@ GameFlow 미지정, 타이틀/상점/선택 정지/ESC 정지/종료, 영혼, �
 
 A(박채연)의 기존 읽기 API와 D(박서현)의 IsPlaying을 사용하며 상대 코드는 수정하지 않았다.
 D 후속: 메인 Scene의 Source/Collector/Wallet/System 배치와 참조 연결, 새 런 시 드롭·지갑 각각 초기화, 실제 선택 정지·재시작 통합 검증.
-A 후속: 물약 회복 요청 API·최대 HP 소비 정책 협의. 이번 Collector는 코인만 처리한다.
+A 후속: 물약 회복 요청 API·최대 HP 소비 정책 협의. Collector는 연결한 `PotionReceiver`에 물약 수량을 전달하며, 수신기가 없거나 비활성이면 물약을 이동·소비하지 않는다. 명시적으로 거절(false)하면 물약을 보존한다. 최대 HP에서 소비할지는 수신기가 결정하며 C가 정하지 않는다.
 전체 Inspector 설정과 직접 확인 순서는 `../Skills/README.md`의 코인 자석 획득 절을 따른다.
+
+### 드롭 통합 검증과 D 배선 (#173)
+
+`ProductionDropCollectionTests`는 기존 `DropSystem`/`DropItem` Prefab과 실제 `Drop_Coin`/`Drop_Potion`/`DropSettings_MobShadowA` 에셋을 사용한다. 실제 A 플레이어 상태·D GameFlow·RunInventoryReset을 테스트에서 연결하며 공용 Scene/Prefab은 변경하지 않는다.
+
+D의 배치에서 연결할 값:
+
+- 플레이어의 `PlayerDropCollectionSource.Game Flow`에 런의 GameFlow를 연결한다.
+- `DropCollector`에 같은 Source·Wallet·DropSystem을 연결한다. Inspector의 Magnet Radius/Speed·Pickup Radius는 합의한 실제 수치로 입력해야 하며, 0이면 `IsConfigured=false`로 동작하지 않는다. Pickup Radius는 Magnet Radius 이하여야 한다. 테스트의 3/1/0.1은 검증 전용 값이다.
+- `DropSystem.Item Prefab`에는 기존 비활성 `DropItem.prefab`을 연결한다. 잡몹의 DropSettings는 기존 코인 확정 + 추가 물약 설정을 유지한다.
+- 화면 밖 Sleep을 쓰려면 Collector의 Sleep Camera에 게임 카메라를 연결하고 Sleep Margin을 설정한다. 카메라가 없으면 전체 목록을 검사한다. Sleep은 드롭을 삭제하거나 GameObject를 비활성화하지 않는다.
+- `RunInventoryReset`에 동일 GameFlow·Wallet·DropSystem을 연결한다. 플레이어 상태 초기화는 A의 PlayerRunReset 연결을 따르며 C가 중복 관리하지 않는다.
+- 물약은 A의 회복 수신기를 `Potion Receiver`에 연결한 뒤 확인한다. 테스트의 `DropIntegrationPotionProbe`는 수락/거절 계약만 검사하고 실제 HP를 변경하지 않는다.
+
+직접 확인:
+
+1. Test Runner → PlayMode → `ProductionDropCollectionTests`를 실행한다.
+2. Main 배선 후 영혼으로 코인·물약 위에 서도 이동/소비되지 않는지, 육체 빙의 후 코인은 자석 이동·HUD 반영되는지 확인한다. 물약은 합의한 A 정책으로 따로 확인한다.
+3. 선택 정지와 ESC 정지가 겹친 경우 하나만 닫아서는 획득이 재개되지 않아야 한다. 이동 중 영혼 전환·HP0·종료에서도 멈춰야 한다.
+4. 카메라 밖 드롭이 남았다가 화면에 들어오면 다시 반응하는지, 새 런에서 잔액과 바닥 드롭이 비고 재사용한 아이템의 수량/종류가 맞는지 확인한다.
+
+자동 검사는 900초 분량의 `ProcessDrops` 호출과 960개 반복 생성/획득, 실제 프레임 진행·Update 획득을 각각 확인한다. **실제 15분 플레이·장기 Profiler·Main HUD 육안·Windows 빌드 검증은 별도**다. 풀의 최대 저장량을 제한하거나 줄이는 기능을 추가한 것은 아니다.
 
 ## D 선택 화면 연결 변경 지점 (#151)
 

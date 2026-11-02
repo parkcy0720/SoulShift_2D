@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: golem.boulder_throw
   displayName: 거석 투척
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a72f47a287f6999468ad80938fea624f, type: 3}
   levels:
   - description: "Lv1: 거석 투척"
     effects:

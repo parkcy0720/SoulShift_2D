@@ -20,6 +20,9 @@ namespace SoulShift.Skills.Automatic
         private bool stepping;
         private bool clearing;
 
+        /// <summary>Shared asset configured on this component; runtime ownership stays in Inventory.</summary>
+        public SkillDefinition ConfiguredDefinition => definition;
+
         protected SkillInventory Inventory => inventory;
         protected AutoSkillSource Source => source;
         protected SkillDefinition Definition => definition;

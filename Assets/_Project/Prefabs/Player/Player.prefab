@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 4897276255836541316}
   - component: {fileID: 4554284968709125565}
   - component: {fileID: 5171341816392836682}
+  - component: {fileID: 529393531142716435}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -226,16 +227,22 @@ MonoBehaviour:
   forms:
   - bodyId: soul
     controller: {fileID: 9100000, guid: 6b288dc77910c4241968985e20f54bdd, type: 2}
+    visualScale: 1
   - bodyId: knight
     controller: {fileID: 9100000, guid: 193f1b49402905f4189d0278b84262b4, type: 2}
+    visualScale: 1
   - bodyId: mage
     controller: {fileID: 9100000, guid: 87277e560bdcfe640991a289413db7b9, type: 2}
+    visualScale: 1
   - bodyId: assassin
     controller: {fileID: 9100000, guid: 17462d325e5e1d24187250a105f792d3, type: 2}
+    visualScale: 0.85
   - bodyId: golem
     controller: {fileID: 9100000, guid: 74eeecbbc968aa349944ac9f1e3716e1, type: 2}
+    visualScale: 1
   - bodyId: test_knight
     controller: {fileID: 9100000, guid: 193f1b49402905f4189d0278b84262b4, type: 2}
+    visualScale: 1
 --- !u!61 &9056301348246262229
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1994,3 +2001,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2eeb79b8eb388b9439b54ac052487139, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &529393531142716435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6592793111787574007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 024dfb6f3f5a57841a0acf3a826f6e67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  outlineMaterial: {fileID: 2100000, guid: b7c6dfc7d5c6cd142abe1be79ae07d05, type: 2}
+  outlineColor: {r: 0.35, g: 1, b: 0.95, a: 1}
+  outlinePixels: 1
+  soulFrames:
+  - {fileID: 21300000, guid: 338c827cd69c2ea45ae621ceb5089aa5, type: 3}
+  soulMarkerMaterial: {fileID: 2100000, guid: a4ce6592438bd4443a7ecd1e3a26650d, type: 2}
+  soulScale: 0.4
+  soulHeight: 1.45
+  soulFps: 4
+  bobHeight: 0.06
+  bobFrequency: 0.7
