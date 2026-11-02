@@ -97,7 +97,7 @@
 ### 적과 드롭
 
 - [ ] 적이 카메라 밖, 맵 경계 안의 유효 위치에 생성된다.
-- [ ] 잡몹은 사망 즉시 사라지고 코인 또는 물약을 드롭한다.
+- [ ] 잡몹은 사망 즉시 사라지고 코인을 항상 드롭하며 20% 확률로 물약도 추가 드롭한다(2026-11-02 수정).
 - [ ] 드롭은 시간으로 사라지지 않는다.
 - [ ] 육체 상태에서만 드롭이 자석 이동 후 획득된다.
 - [ ] 영혼이 드롭에 접근해도 획득·소비되지 않는다.
@@ -133,8 +133,7 @@
 | 결정됨 | 적은 자기 종류의 스킬 3종을 쓰고 레벨은 시작 1·5:00 이후 2·10:00 이후 3(2026-10-30) | 완료. 적 스킬 구현은 B·C가 협의 |
 | 결정됨 | 보유 스킬은 영혼 상태에서도 발동(2026-10-30) | 완료 |
 | 결정됨 | 육체는 적 스킬의 기절·둔화·밀쳐내기를 받고 영혼은 받지 않음(2026-10-30). A가 구현 | 구현 대기 |
-| 높음 | 잡몹 수치(HP 30·속도 2·공격력 3·주기 1.5초·사거리 0.8, 임시값 TBD-17), 잡몹 종류 수·생성 비율·드롭 확률. 프리팹 `Mob_ShadowA`를 `SpawnSettings`에 넣는 일은 D, `DropSettings`는 C | 잡몹 밸런스 확인 전 |
-| 높음 | 잡몹의 코인·물약 확률과 수량 | 드롭 작업 전 |
+| 높음 | 잡몹 수치(HP 30·속도 2·공격력 3·주기 1.5초·사거리 0.8, 임시값 TBD-17), 잡몹 종류 수·생성 비율. 프리팹 `Mob_ShadowA`를 `SpawnSettings`에 넣는 일은 D, `DropSettings`는 C | 잡몹 밸런스 확인 전 |
 | 높음 | 자석 반경·속도, 최대 HP에서 물약 소비 여부 | 드롭 작업 전 |
 | 결정됨 | 보스 처치 제한 시간(타임아웃)은 없다(DEC-01). 보스 생성과 타임아웃의 처리 순서 문제는 해당 없음 | 완료 |
 | 높음 | 육체 공속 수치를 공격 주기(초)로 바꾸는 환산식 (제안: 주기 = 10 ÷ 공속, 팀 합의 대기) | 육체 3종 공격 구현 전 |
@@ -626,3 +625,14 @@
 - 최초 샌드박스 라이선스 IPC 대기는 이번 검증 프로세스만 종료하고 권한 재실행으로 해소했다. 최초 EditMode 연출 검사 6건 실패 후 런타임 테스트를 PlayMode로 분리하고 방출 시 재생 시작을 보완했다. 추가 오디오 2건의 초기 상태 실패는 명시적 Stop 사전조건을 추가해 해소했으며 위 최종 결과를 기준으로 한다.
 - 원본/검증 복사본 C# 26개 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML `/private/tmp/soulshift-drop-feedback-check/editmode.xml`, `playmode.xml`. Unity CLI beta.15 업데이트 확인(설치 beta.14 유지).
 - **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
+
+
+### Mob_ShadowA 드롭 설정 에셋·Prefab 연결 (2026-11-02, #145)
+
+- 기준 develop a0c2072. C의 DropDefinition 2개·DropSettings·비활성 DropItem 및 DropSystem Prefab을 준비하고 A의 Mob_ShadowA.dropSettings 참조를 연결한다. A MobDropOnDeath는 C의 복수 보상 API를 호출하도록 배선만 수정한다. 공용 Scene·SpawnSettings·A의 HP/상태·B 런타임 로직은 수정하지 않는다.
+- 정원엽이 2026-11-02 최종 수정한 **변경 가능한 초기값**: 1코인 확정 + 20% 확률로 HP 5 물약 추가. DropSettings.policy=CoinAndOptionalPotion, potionProbability=0.2, Drop_Coin.amount=1, Drop_Potion.amount=5로 저장한다. 이전의 코인80%/물약20% 단일 선택을 대체한다. 최대 HP 소비/회복 상한·자석 수치는 여전히 미정이다.
+- C의 DropSettings·DropSystem에 복수 보상 계획/생성 API를 추가하고, A MobDropOnDeath는 해당 API를 호출한다. 기존 단일 선택 정책/API는 유지한다. Random.value의 끝값 1은 [0,1) 계약 안으로 제한한다.
+- Unity 6000.0.82f1 임시 전체 프로젝트 복사본에서 관련 EditMode 280/280·PlayMode 54/54 PASS(실패·스킵 0). 신규 EditMode 16개·PlayMode 8개 포함: 확률 0/1·20% 경계, 잘못된 설정/입력, 기존 정책/API 호환, 실제 에셋/Prefab 참조·Sprite/템플릿 유효성, 실제 EnemyHealth 사망 시 코인 단독 및 코인+물약과 잡몹 제거 후 잔존, 새 런 풀 재사용, 생성 콜백 중 새 런 전환. 이 결과는 코인 확정+추가 물약 최종 규칙의 검증이다.
+- 기존 `MobShadowAChecks` 44개도 최종 API로 PASS. 연결된 프리팹에서도 설정 없음 검사의 의도를 유지하도록 검사 직전에 설정 참조를 명시적으로 비운다. 검증본과 추적 대상 C# 135개 및 신규 드롭 에셋/Prefab은 바이트 동일, GUID 중복 없음·신규 meta·공백 검사 PASS. 최초 샌드박스 로컬 소켓 차단은 권한 재실행으로 해소했고, 기존 PixelPerfect 패키지 오류는 검증본 Library에서 APIUpdater 자동 변환 후 검증했다. 원문 프로젝트 소스·패키지 설정 변경 없음.
+- D: Main에 DropSystem 한 개 배치·Collector/Source/공유 지갑·새 런 배선(#128), Mob_ShadowA 생성 목록(#144). A: 실제 PotionReceiver와 최대 HP 회복 정책. C: 초기값 밸런스 조정·정식 아트 후속.
+- NOT_RUN: Main 실제 드롭·육체/영혼 획득 통합·실제 HP 회복·육안/청취·장기 Profiler·빌드. TC-12/13 전체 완료로 표시하지 않는다.

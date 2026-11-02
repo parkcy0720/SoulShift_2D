@@ -1,0 +1,6 @@
+{
+  "name": "SoulShift.Skills.MobIntegrationTests",
+  "rootNamespace": "SoulShift.SkillsIntegration.Tests",
+  "references": ["SoulShift.Skills", "SoulShift.Enemies"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
