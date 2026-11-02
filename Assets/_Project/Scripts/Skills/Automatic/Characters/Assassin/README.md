@@ -27,4 +27,4 @@
 
 #159 적용 후 적도 Inventory 없이 EnemyAutoSkillSource와 동일 정의로 실행한다. PlayerSkillDamageReceiver와 상대 전용 Target Layers 연결은 A/B/D 후속이다. 대상 유무와 무관한 전방위 발사는 기존 동작이며 사거리 내에서만 발동할지는 B가 Source.CanSimulate 정책으로 결정한다.
 
-관통1~3은 현재 비수 한 발이 맞힐 수 있는 서로 다른 대상의 총수다(최초 명중 포함). 팀 기획 확인 대기이며 추가 관통 횟수로 임의 변경하지 않는다. 러너 미생성/초기화 후 위치 조회는 TryGetPosition=false, GetPosition=ArgumentOutOfRangeException으로 이미 보호되어 있다.
+관통1~3은 현재 비수 한 발이 맞힐 수 있는 서로 다른 대상의 총수다(최초 명중 포함). 2026-11-02 사용자 정원엽이 이 해석을 확정했다. 이전 기획 확인 대기는 해소됐다. 러너 미생성/초기화 후 위치 조회는 TryGetPosition=false, GetPosition=ArgumentOutOfRangeException으로 이미 보호되어 있다.
