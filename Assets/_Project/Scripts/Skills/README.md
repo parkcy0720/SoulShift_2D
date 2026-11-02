@@ -545,3 +545,29 @@ Inspector 설정과 직접 확인:
 자동 검사는 Test Runner → PlayMode → `DropCollectionFeedbackTests`에서 실행한다. Skills만 복사한 임시 프로젝트에서 동작을 검사하며, 실제 아트·청취·메인 Scene·빌드 검증은 별도다. Inspector 미연결 상태에서도 보상은 정상 처리된다.
 
 검증(2026-10-30): 임시 Unity 6000.0.82f1 Skills EditMode **196/196 PASS**, 신규 PlayMode **16/16 PASS**(실패·스킵 0). 오디오는 생성 무음 클립으로 AudioSource 재생·정지·종류 분기를 검사했다. 실제 효과음 청취·아트 육안·메인 Scene/공통 Pause/새 런 통합·장기 Profiler·빌드 **NOT_RUN**. 상세 경과는 QA 기록을 참고한다.
+
+
+## Mob_ShadowA 드롭 에셋 연결 (2026-11-02, #145)
+
+- `Assets/_Project/Data/Drops/DropSettings_MobShadowA.asset`을 A의 `Mob_ShadowA` → `MobDropOnDeath.dropSettings`에 연결한다. 잡몹의 AI·HP·사망 처리는 바꾸지 않는다.
+- 같은 폴더의 `Drop_Coin.asset`·`Drop_Potion.asset`이 1개당 지급량·회복 요청량과 Sprite를 소유한다. 초기값은 **처치마다 1코인 확정 + 20% 확률로 HP 5 물약 추가**다(정원엽 수정, 2026-11-02). 물약이 나오면 코인과 물약이 각각 하나씩 같은 사망 위치에 생성된다. 이후 Inspector에서 수정할 수 있다. DropSettings의 Policy는 Coin And Optional Potion, Potion Probability는 0~1 단위인 0.2다. 지급량·회복 요청량은 각 DropDefinition의 Amount를 수정한다. 이미 생성된 드롭은 생성 당시 값 스냅샷을 유지하고 새 드롭부터 변경값을 쓴다.
+- `Placeholder_Coin.asset`(금색 원)·`Placeholder_Potion.asset`(붉은 병)은 Unity에서 작성한 16×16 임시 도형 Texture2D/Sprite 네이티브 에셋이다. 32 PPU·Point·투명 배경이며, 정식 아트는 DropDefinition의 Sprite 참조만 바꾸면 된다.
+- `Assets/_Project/Prefabs/Drops/DropItem.prefab`은 루트가 비활성인 풀 템플릿이다. 비활성 상태를 유지한다. `DropSystem.prefab`에는 이 템플릿이 연결돼 있다.
+
+### D가 메인 Scene에 연결할 항목
+
+1. `DropSystem.prefab`을 런 수명 동안 유지되는 월드 루트에 **한 개만** 배치한다. 잡몹마다 추가하지 않는다. 현재 `MobDropOnDeath`는 활성 DropSystem을 검색한다.
+2. 플레이어의 `DropCollector`에 이 DropSystem, 기존 HUD와 같은 CoinWallet, C의 PlayerDropCollectionSource를 연결한다. 상태 Source의 GameFlow도 명시적으로 연결한다. 자석 반경·속도·획득 거리는 팀이 정한 값을 입력한다(이 Prefab은 Collector를 중복 생성하지 않는다).
+3. 물약 실제 회복은 A의 PotionReceiver 구현을 연결한다. 미연결 물약은 이동·소비되지 않고 남는다. 최대 HP 소비·회복 상한은 별도 합의 항목이다.
+4. 새 런에서 `DropSystem.ResetForNewRun()`을 호출한다. 기존 스킬·지갑·선택 초기화 요청과 함께 D가 배선한다. 시스템 비활성화만으로 보상을 지우지 않는다.
+5. `Mob_ShadowA`를 SpawnSettings 생성 목록에 등록하는 것은 D의 #144다. 이번 작업은 생성 목록·공용 Scene을 수정하지 않는다.
+
+### 직접 확인
+
+- Scene에 DropSystem을 배치한 뒤 Play 모드에서 `Tools/SoulShift/Mobs/Spawn Shadow Mob A Near Player (Play Mode)`로 잡몹을 생성하고 처치한다. 처치 위치에 코인이 항상 남고, 20% 확률로 물약도 추가되며 시체는 생기지 않아야 한다. 같은 위치에 겹쳐 생성될 수 있으므로 DropSystem 자식 목록도 확인한다. 물약 경로를 확실히 검사하려면 Potion Probability를 잠시 1로 바꿨다가 0.2로 복원한다.
+- 육체 상태에서 코인에 접근해 지갑 지급 후 사라지는지, 영혼 상태에서는 이동·소비되지 않는지 확인한다. 물약은 A 수신기를 연결한 뒤 별도로 확인한다.
+- 새 런 초기화 후 이전 드롭이 사라지고, 새 잡몹 처치로 새 보상을 만들 수 있는지 확인한다.
+
+기존 Coin Or Potion 정책과 단일 결과 API `TryChoose`·`TrySpawnFromSettings`는 유지한다. 새 정책에서는 두 보상을 지원하는 `TryChooseRewards`·`SpawnRewardsFromSettings`를 사용한다. 단일 결과 API는 새 정책을 거부해 물약을 조용히 누락하지 않는다. `SpawnRewardsFromSettings`의 반환값은 실제 생성에 성공한 개수(0~2)이며, 첫 생성 콜백 중 새 런 초기화가 발생하면 이전 런의 추가 물약을 생성하지 않는다. 생성은 각 보상별로 처리하므로 콜백이 시스템을 비활성화하면 코인만 생성될 수 있다. 일괄 재시도하지 않는다.
+
+메인 Scene 배치·육안 플레이·실제 HP 회복·수치 체감·장기 Profiler·빌드는 후속이다. 자동 검사는 실제 에셋 참조·추가 물약 확률 경계·실제 사망 시 코인 단독/코인+물약과 제거 후 잔존·새 런 풀 재사용을 대상으로 한다.
