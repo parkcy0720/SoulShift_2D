@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using SoulShift.Player;
 using SoulShift.UI;
+using SoulShift.UI.EditorTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -29,6 +30,8 @@ namespace SoulShift.Core.EditorTools
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
+        private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
+        private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
         private const int TilePixels = 32;
         private const int FontSize = 16;
         private static readonly Vector2 ButtonSize = new Vector2(160f, 30f);
@@ -51,8 +54,6 @@ namespace SoulShift.Core.EditorTools
             var spawnSettings = LoadRequired<SpawnSettings>(SpawnSettingsPath);
             LoadRequired<GameObject>(UiRoot + "/HUD.prefab");
             LoadRequired<GameObject>(UiRoot + "/PausePanel.prefab");
-            LoadRequired<GameObject>(UiRoot + "/GameOverPanel.prefab");
-            LoadRequired<GameObject>(UiRoot + "/ClearPanel.prefab");
             LoadRequired<GameObject>(UiRoot + "/VisionMask.prefab");
             if (mapPrefab == null || playerPrefab == null || spawnSettings == null) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -156,6 +157,9 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
+            foreach (var result in scene.GetRootGameObjects())
+            foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
+                RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet");
 
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
@@ -206,11 +210,15 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(hudController, "player", player);
             SetSerialized(hudController, "runClock", clock);
 
-            var startPanel = RebuildPanel(StartPanelPath, canvas.transform, BuildStartPanel);
+            // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
+            var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);
             var shopPanel = RebuildPanel(ShopPanelPath, canvas.transform, BuildShopPanel);
             var pause = Instantiate(UiRoot + "/PausePanel.prefab", canvas.transform);
-            var gameOver = Instantiate(UiRoot + "/GameOverPanel.prefab", canvas.transform);
-            var clear = Instantiate(UiRoot + "/ClearPanel.prefab", canvas.transform);
+            var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
+            var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
+            var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
+            GameScreenBuilder.ConnectResult(gameOver, flow, clock, player, wallet);
+            GameScreenBuilder.ConnectResult(clear, flow, clock, player, wallet);
 
             var controller = new GameObject("GameScreenController").AddComponent<GameScreenController>();
             SetSerialized(controller, "gameFlow", flow);
@@ -254,18 +262,6 @@ namespace SoulShift.Core.EditorTools
             if (PrefabUtility.SaveAsPrefabAssetAndConnect(panel, path, InteractionMode.AutomatedAction) == null)
                 throw new InvalidOperationException($"Prefab 저장에 실패했습니다: {path}");
             return panel;
-        }
-
-        private static GameObject BuildStartPanel(Transform parent)
-        {
-            var font = LoadDefaultFont();
-            var root = CreateScreenPanel("StartPanel", parent, TitleBackground, 90);
-            var title = CreateText("Title", root, "SOUL SHIFT", font, FontSize * 2, TextAnchor.MiddleCenter, Color.white);
-            Place(title.rectTransform, Vector2.one * 0.5f, new Vector2(0f, 80f), new Vector2(300f, 40f));
-            CreateCenterButton("StartGameButton", root, "START", font, FontSize, ButtonSize, ButtonColor, 20f);
-            CreateCenterButton("OpenShopButton", root, "SHOP", font, FontSize, ButtonSize, ButtonColor, -20f);
-            CreateCenterButton("QuitButton", root, "QUIT", font, FontSize, ButtonSize, ButtonColor, -60f);
-            return root.gameObject;
         }
 
         private static GameObject BuildShopPanel(Transform parent)

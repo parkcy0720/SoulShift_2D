@@ -18,6 +18,8 @@ namespace SoulShift.Player
 
         private Rigidbody2D body;
         private Vector2 moveInput;
+        private float statusSpeedMultiplier = 1f;
+        private Vector2 statusVelocity;
 
         /// <summary>현재 입력 방향(길이 0~1). 정지 중이면 Vector2.zero.</summary>
         public Vector2 MoveInput => moveInput;
@@ -26,6 +28,9 @@ namespace SoulShift.Player
         public Vector2 FacingDirection { get; private set; } = Vector2.down;
 
         public float MoveSpeed => moveSpeed;
+
+        /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
+        public Vector2 DesiredVelocity => moveInput * moveSpeed * statusSpeedMultiplier + statusVelocity;
 
         private void Awake()
         {
@@ -72,7 +77,7 @@ namespace SoulShift.Player
 
         private void FixedUpdate()
         {
-            body.linearVelocity = moveInput * moveSpeed;
+            body.linearVelocity = DesiredVelocity;
         }
 
         /// <summary>재시작 시 입력과 방향을 처음 상태로 되돌린다. 이동 속도는 PlayerStateController가 정한다.</summary>
@@ -80,11 +85,23 @@ namespace SoulShift.Player
         {
             moveInput = Vector2.zero;
             FacingDirection = Vector2.down;
+            statusSpeedMultiplier = 1f;
+            statusVelocity = Vector2.zero;
         }
 
         public void SetMoveSpeed(float speed)
         {
             moveSpeed = Mathf.Max(0f, speed);
+        }
+
+        /// <summary>
+        /// 상태이상(PlayerStatusEffects)이 이동에 주는 영향. speedMultiplier는 입력 이동에 곱하고(기절 0·둔화 0~1),
+        /// externalVelocity는 입력과 무관하게 더해지는 속도(밀쳐내기)다.
+        /// </summary>
+        public void SetStatusModifiers(float speedMultiplier, Vector2 externalVelocity)
+        {
+            statusSpeedMultiplier = Mathf.Clamp01(speedMultiplier);
+            statusVelocity = externalVelocity;
         }
     }
 }

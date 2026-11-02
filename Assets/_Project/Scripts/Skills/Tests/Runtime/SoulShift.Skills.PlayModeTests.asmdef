@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.Skills.PlayModeTests",
+  "rootNamespace": "SoulShift.Skills.Tests",
+  "references": [
+    "SoulShift.Skills"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

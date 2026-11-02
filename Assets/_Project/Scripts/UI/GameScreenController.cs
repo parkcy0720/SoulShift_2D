@@ -203,8 +203,12 @@ namespace SoulShift.UI
             // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
             // 상태는 하나뿐이라 많아야 한 화면만 버튼을 돌려준다.
             // PAUSE 메뉴는 ESC 메뉴 사유일 때만 보인다. 능력 선택 때문에 멈춘 동안에는 선택 화면이 대신 보인다.
+            // START·SHOP도 첫 버튼을 선택해 두어야 메뉴 커서가 보이고 키보드로 바로 고를 수 있다.
             var menuPaused = state == GameState.Pause && gameFlow.IsPausedFor(PauseReason.Menu);
-            var selected = ShowOptional(pausePanel, hasPause, menuPaused, resumeButton);
+            var selected = state == GameState.Start ? startGameButton.gameObject
+                : state == GameState.Shop ? shopBackButton.gameObject
+                : null;
+            selected = ShowOptional(pausePanel, hasPause, menuPaused, resumeButton) ?? selected;
             selected = ShowOptional(gameOverPanel, hasGameOver, state == GameState.GameOver, gameOverRestartButton) ?? selected;
             selected = ShowOptional(clearPanel, hasClear, state == GameState.Clear, clearTitleButton) ?? selected;
 

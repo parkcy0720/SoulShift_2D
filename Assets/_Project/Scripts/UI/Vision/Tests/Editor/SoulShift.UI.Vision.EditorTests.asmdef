@@ -1,0 +1,7 @@
+{
+  "name": "SoulShift.UI.Vision.EditorTests",
+  "rootNamespace": "SoulShift.UI.Tests",
+  "references": ["SoulShift.UI.Vision"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
