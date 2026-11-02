@@ -2,6 +2,13 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 자동 스킬 시전·효과 게이트 분리 (C, 2026-11-02)
+
+- `CanCast`는 새 시전·쿨다운, `CanAdvanceEffects`는 기존 효과 진행을 판정한다. 적 기절·밀쳐내기·발동 거리 이탈은 시전만 막고 이미 생성된 효과는 진행한다. 공통 Pause/종료·생존 검사는 효과 게이트에 유지하며 새 런·상실·disable의 정리 계약은 유지한다. `EnemyAutoSkillSource`는 #197의 기존 `CanSimulate` 재정의를 시전 조건으로 호환한다. B 신규 코드는 `CanCast`에 정책을 넣는다.
+- Unity 6000.0.82f1 / 검증용 CLI beta15 독립 복사본: 전체 EditMode **625/625**, PlayMode **234/234 PASS**, 실패·스킵 0. 신규 영구 4건은 수정 전 스케줄러에서 실패하고 수정 후 통과했다(시전 제한 중 쿨다운 보존/효과 진행, 효과 콜백 중 시전 금지, 실제 검기 진행·Pause, 수락된 도약 operation의 착지).
+- 별도 결합 검사: B #197 `badb8bf`의 실제 `EnemyStatusAwareSkillSource`를 검증본에만 추가해 실제 적 + C 검기로 기절/밀쳐내기/발동 거리 이탈 **3/3 PASS**. 각 경우 새 시전 차단·기존 검기 1회 명중·Pause/재개·사망 게이트를 확인했다. 첫 결합 시도는 검증 코드의 `Pause` 리플렉션 오버로드 선택 오류로 실패했으며 메서드 시그니처를 명시해 수정했다. B PR 전체 결합·Main 직접 조작·15분 플레이·육안/청취·Profiler·Windows 빌드는 NOT_RUN.
+- **진동 강하 실제 도약 수신기는 미구현 후속**: C `ISkillLeapReceiver`/`ISkillLeapOperation`의 실제 이동·충돌·착지는 A(플레이어)/B(적)가 소유한다. C 테스트 수신기는 실제 본체 이동 완료의 증거가 아니다. 도중 기절/밀쳐내기 정책도 이동 담당에서 판정한다. 연결/취소/착지·벽·새 생명 검증 항목은 `Scripts/Skills/Automatic/Characters/Golem/README.md`에 정리했다. 공용 Scene/Prefab·A/B 코드·스킬 수치 변경 없음.
+
 ### SoulUI HUD 적용 (#118, 2026-10-30)
 
 - 제공된 SoulUI 런타임 이미지 5개를 32 PPU, Point, Clamp, 무압축, Mip Map Off로 가져왔다. 카운터 2개, 스킬 10개, 붕괴 3단계를 이름이 고정된 스프라이트로 분할한다.

@@ -6,7 +6,14 @@ namespace SoulShift.Skills.Automatic
     /// <summary>Read-only bridge to the owning player's/game's state. No HP or pause state is duplicated.</summary>
     public abstract class AutoSkillSource : MonoBehaviour
     {
+        /// <summary>Legacy combined gate. New integrations should put action restrictions in CanCast.</summary>
         public abstract bool CanSimulate { get; }
+
+        /// <summary>New casts and their cooldown clock. Stun, knockback and activation range belong here.</summary>
+        public virtual bool CanCast => CanSimulate;
+
+        /// <summary>Existing effects only. Common pause, owner lifetime and reset policy belong here.</summary>
+        public virtual bool CanAdvanceEffects => CanSimulate;
 
         /// <summary>Opt in explicitly; a missing external level never falls back to player slots.</summary>
         public virtual bool UsesExternalSkillLevel => false;

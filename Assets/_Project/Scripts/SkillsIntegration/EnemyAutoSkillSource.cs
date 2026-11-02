@@ -14,7 +14,11 @@ namespace SoulShift.SkillsIntegration
         private GameFlow subscribedFlow;
 
         public override bool UsesExternalSkillLevel => true;
-        public override bool CanSimulate
+        // Keep old B subclasses overriding CanSimulate compatible: their action policy
+        // still gates CanCast, while effects read this independent life/pause gate.
+        public override bool CanAdvanceEffects => CanRunEffects;
+        public override bool CanSimulate => CanRunEffects;
+        private bool CanRunEffects
         {
             get
             {

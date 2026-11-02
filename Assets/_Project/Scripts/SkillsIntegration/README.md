@@ -98,3 +98,10 @@ C의 `SkillSelectionSession.Candidates`는 이제 보유 Lv5를 제외한다. �
 공용 Scene/Prefab과 D 코드 수정은 포함하지 않았다. 현재 D UI는 여전히 직접 지급하므로 이 연결 후 실제 클릭·HUD·ESC 동시 정지·재시작 통합을 검증해야 한다. 이 C PR을 적용하는 것만으로 UI 통합 완료를 뜻하지 않는다.
 
 직접 실행: Test Runner EditMode `SkillSelectionSessionTests`, PlayMode `SkillSelectionCoinLifecycleTests`. UI 연결 후 후보 3/2/1/0개, 중복 클릭, 지갑 미연결/오버플로 후 재시도, 이전 화면 클릭·재시작 입력을 확인한다.
+
+
+## 자동 스킬 시전 / 효과 게이트 분리
+
+`EnemyAutoSkillSource`의 파생 소스는 `CanCast`에 B의 기절·밀쳐내기·발동 거리 조건을 넣는다. `CanAdvanceEffects`는 살아 있는 활성 적 + 활성 GameFlow PLAY + 양수 timeScale을 독립해서 읽는다. 기존 `CanSimulate`를 재정의한 #197 소스는 그대로도 시전 조건으로 호환된다. B의 사망 `RequestReset()` 연결을 유지해야 사망 시 효과가 즉시 정리된다. 공통 정지·종료는 두 게이트를 모두 막고, 새 런·비활성화·소스 파괴·스킬 상실은 기존 초기화 계약을 유지한다.
+
+진동 강하 실제 이동 수신기는 A/B 소유이며 [골렘 연결 계약](../Skills/Automatic/Characters/Golem/README.md)의 `ISkillLeapReceiver`/`ISkillLeapOperation`으로 연결한다. C가 상대 이동·충돌을 구현하거나 공용 Prefab을 변경하지 않는다.

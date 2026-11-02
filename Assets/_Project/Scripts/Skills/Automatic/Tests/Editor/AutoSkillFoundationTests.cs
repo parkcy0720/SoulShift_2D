@@ -11,6 +11,8 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class FoundationSource : AutoSkillSource
     {
         public bool Playing = true;
+        public bool Casting = true;
+        public override bool CanCast => Playing && Casting;
         public bool External;
         public int ExternalLevel = 1;
         public bool HasLevel = true;
@@ -167,6 +169,37 @@ namespace SoulShift.Skills.Automatic.Tests
             skill.Step(100);
             Assert.That(skill.AdvanceCount, Is.EqualTo(1));
             source.Playing = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CastGatePreservesCooldownButAdvancesEffects()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1);
+            source.Casting = false;
+            skill.Step(100);
+            Assert.That(skill.AdvanceCount, Is.EqualTo(2));
+            Assert.That(skill.CastCount, Is.Zero);
+            source.Casting = true;
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CastGateChangedByEffectCallbackBlocksSameFrameCast()
+        {
+            inventory.Acquire(definition, out _);
+            skill.OnAdvance = () => source.Casting = false;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.OnAdvance = null;
+            source.Casting = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.Zero);
             skill.Step(1);
             Assert.That(skill.CastCount, Is.EqualTo(1));
         }
