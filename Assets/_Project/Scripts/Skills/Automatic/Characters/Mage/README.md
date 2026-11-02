@@ -45,7 +45,7 @@
 
 첫 피해는 생성 0.5초 뒤 발생하고 수명 마지막 0.5초 경계까지 포함한다(Lv1은 6회). 긴 프레임은 그 사이의 tick을 순서대로 처리한다. 지대의 피해·크기·수명·둔화는 생성 시점 값을 사용한다. 움직여 맵 밖으로 나간 대상은 이후 tick에서도 피해·둔화를 받지 않는다.
 
-둔화는 피해를 수락한 살아 있는 대상의 선택적 `ISkillSlowReceiver.TryApplySkillSlow(speedMultiplier, seconds, source)`에 요청한다. 30% 둔화는 multiplier=0.7이다. 매 tick에서 다음 tick 또는 지대 종료까지의 시간(최대 0.5초)을 요청하며 마지막 종료 tick에는 잔여 둔화를 남기지 않는다. 긴 프레임의 과거 tick은 해당 tick 이후 이미 지난 프레임 시간을 빼고 현재 시점에 남은 둔화 시간만 요청한다. 예를 들어 Lv1에서 2.9초를 한 번에 진행하면 마지막 0.1초만 요청하고, 3초를 한 번에 진행해 지대가 끝나면 과거 둔화를 새로 요청하지 않는다. receiver가 없거나 거절해도 이미 적용한 피해를 취소하지 않는다. 실제 A/B 상태이상·중첩·영혼 면역은 상대 수신기가 관리한다. C 소유 `SkillsIntegration/PlayerSlowSkillReceiver`가 A의 `PlayerStatusEffects.ApplySlow`로 전달하는 어댑터를 제공한다. 플레이어 피해 루트(또는 같은 피해 수신기의 부모 경로)에 추가하고 Status 참조를 연결한다. 기존 A 수신기가 영혼·무적·중첩 정책을 판정한다. B 적 수신기 어댑터는 별도 후속이며 이 PR은 상대 이동 코드를 수정하거나 어댑터를 자동 부착하지 않는다. 수신기 요청과 피해 처리에서 새 런 초기화/스킬 상실이 발생하면 남은 타격을 중단한다. Field Sprite를 연결하면 지대 크기에 맞춘 선택적 월드 표시를 생성한다.
+둔화는 피해를 수락한 살아 있는 대상의 선택적 `ISkillSlowReceiver.TryApplySkillSlow(speedMultiplier, seconds, source)`에 요청한다. 30% 둔화는 multiplier=0.7이다. 매 tick에서 다음 tick 또는 지대 종료까지의 시간(최대 0.5초)을 요청하며 마지막 종료 tick에는 잔여 둔화를 남기지 않는다. 긴 프레임의 과거 tick은 해당 tick 이후 이미 지난 프레임 시간을 빼고 현재 시점에 남은 둔화 시간만 요청한다. 예를 들어 Lv1에서 2.9초를 한 번에 진행하면 마지막 0.1초만 요청하고, 3초를 한 번에 진행해 지대가 끝나면 과거 둔화를 새로 요청하지 않는다. receiver가 없거나 거절해도 이미 적용한 피해를 취소하지 않는다. 실제 A/B 상태이상·중첩·영혼 면역은 상대 수신기가 관리한다. C 소유 `SkillsIntegration/PlayerSlowSkillReceiver`가 A의 `PlayerStatusEffects.ApplySlow`로 전달하는 어댑터를 제공한다. 플레이어 피해 루트(또는 같은 피해 수신기의 부모 경로)에 추가하고 Status 참조를 연결한다. 기존 A 수신기가 영혼·무적·중첩 정책을 판정한다. C EnemySlowSkillReceiver도 B EnemyStatusEffects.ApplySlow에 전달하며, 실제 부착은 D/B 후속이다. 이 PR은 상대 이동 코드를 수정하거나 어댑터를 자동 부착하지 않는다. 수신기 요청과 피해 처리에서 새 런 초기화/스킬 상실이 발생하면 남은 타격을 중단한다. Field Sprite를 연결하면 지대 크기에 맞춘 선택적 월드 표시를 생성한다.
 
 직접 확인: Lv1을 획득하고 반경 5 이내 적을 두어 6초 뒤 지대가 생기는지 확인한다. 적을 지대 밖으로 이동시켜 피해가 멈추는지, 고정 위치가 유지되는지 확인한다. 수신기 연결 후 0.7 이동 배율 요청·Pause 정지·3초 뒤 지대 소멸·새 런 즉시 정리를 확인한다.
 
@@ -57,3 +57,7 @@
 `MageAutomaticSkills.prefab`은 해당 육체3종 Definition을 연결한 전용템플릿이다. **Inventory/Source는 비어 있고 Target Layers는0**으로 저장해 미배선상태에서 오발동하지 않는다. 플레이어 슬롯·PlayerAutoSkillSource 또는 적 EnemyAutoSkillSource(Inventory 없음)를 실제소유자 기준으로 주입하고, 상대레이어만 지정한다. 별도스킬오브젝트를 사용할 때 Source는 실제캐릭터루트다.
 
 `BodySkillCandidates_Mage.asset`은 bodyId=`mage`의3종 원본후보 카탈로그다. D가 실제선택카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 바꾸지 않았다. 정식아트/사운드·메인실제플레이·장기Profiler·Windows빌드는 별도후속이다.
+
+최신 develop에 B 상태이상 수신기가 병합되어 `EnemySlowSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplySlow로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
+
+최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
