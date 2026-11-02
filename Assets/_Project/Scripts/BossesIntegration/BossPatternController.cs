@@ -54,6 +54,8 @@ namespace SoulShift.Integration
 
         private EnemyLifecycle2D lifecycle;
         private Rigidbody2D body;
+        private EnemyStatusEffects statusEffects;
+        private bool wasActionBlocked;
         private Collider2D bossCollider;
         private BossPatternScheduler scheduler;
         private MapBounds mapBounds;
@@ -90,6 +92,7 @@ namespace SoulShift.Integration
         {
             lifecycle = GetComponent<EnemyLifecycle2D>();
             body = GetComponent<Rigidbody2D>();
+            statusEffects = GetComponent<EnemyStatusEffects>();
             bossCollider = GetComponent<Collider2D>();
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
@@ -148,7 +151,8 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            if (stopped || PlayerPauseRule.IsGamePaused())
+            // 기절·밀쳐내기 중에는 예고·시전 시간도 흐르지 않고 패턴이 멈춘다(끝나면 이어서 진행).
+            if (stopped || PlayerPauseRule.IsGamePaused() || IsActionBlocked)
             {
                 return;
             }
@@ -162,8 +166,15 @@ namespace SoulShift.Integration
             scheduler.Tick(Time.deltaTime);
         }
 
+        private bool IsActionBlocked => statusEffects != null && statusEffects.IsActionBlocked;
+
         private void FixedUpdate()
         {
+            if (!stopped && HandleStatusEffectsMovement())
+            {
+                return;
+            }
+
             if (stopped || scheduler.Phase != BossPatternPhase.Active || scheduler.Current != BossPatternKind.Charge)
             {
                 return;
@@ -183,8 +194,36 @@ namespace SoulShift.Integration
                 return;
             }
 
-            body.linearVelocity = chargeDirection * (lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier);
+            var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
+            body.linearVelocity = chargeDirection * (lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier * slow);
             TryChargeHit();
+        }
+
+        /// <summary>
+        /// 기절·밀쳐내기 중이면 돌진을 포함한 직접 이동을 멈추고(밀려나는 중이면 그 속도로만 움직인다) true를 반환한다.
+        /// 패턴 중에는 EnemyBrain2D가 꺼져 있어 밀쳐내기 속도를 대신 반영하고, 끝나는 프레임에는 남은 속도를 지운다.
+        /// </summary>
+        private bool HandleStatusEffectsMovement()
+        {
+            if (statusEffects == null)
+            {
+                return false;
+            }
+
+            if (statusEffects.IsActionBlocked)
+            {
+                wasActionBlocked = true;
+                body.linearVelocity = statusEffects.KnockbackVelocity;
+                return true;
+            }
+
+            if (wasActionBlocked)
+            {
+                wasActionBlocked = false;
+                body.linearVelocity = Vector2.zero;
+            }
+
+            return false;
         }
 
         private void OnTelegraphStarted(BossPatternKind kind)

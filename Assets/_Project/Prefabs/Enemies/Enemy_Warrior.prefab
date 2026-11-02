@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 8463758386532288510}
   - component: {fileID: 1226509806782481009}
   - component: {fileID: 8834110283645845939}
+  - component: {fileID: 4638842212178200581}
+  - component: {fileID: 4430418725184203208}
   - component: {fileID: 6318753133407804902}
   m_Layer: 10
   m_Name: Enemy_Warrior
@@ -191,6 +193,32 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: baa6e99e535de2f498ece447e8c0c256, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &4638842212178200581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a9aa54707105074ebb5c0aa28ee09ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  immuneToStun: 0
+  immuneToKnockback: 0
+--- !u!114 &4430418725184203208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4029d2223797e174fbc49728729e510b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &6318753133407804902

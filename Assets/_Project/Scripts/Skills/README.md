@@ -69,7 +69,7 @@ SkillCandidateLookupResult lookup = catalog.GetCandidates(body.Id, out var candi
 - 잘못된 설정은 부분 후보를 반환하지 않는다. 모든 실패 결과의 목록은 비어 있다. 같은 스킬을 서로 다른 육체 목록에 넣는 것은 허용한다.
 - 반환 목록은 배열 복사본을 감싼 읽기 전용 목록이다. 이후 Inspector 목록 편집은 이전 조회 결과에 영향을 주지 않는다. 내부 SkillDefinition은 공유 에셋 참조이므로 런타임에 수정하지 않는다. 다음 조회에서는 데이터 유효성을 다시 검사한다.
 - 명시적으로 빈 Candidates는 `Success`와 빈 목록을 반환한다. 이는 후보 부족을 전달하는 데이터 상태이며, 선택 생략·자동 보상·다른 육체 후보 대체를 허가하는 게임 규칙이 아니다. 미등록·실패·후보 부족을 자동 선택 완료로 처리하지 않는다.
-- 보유 스킬·5레벨 스킬도 원본 목록에 남는다. 자동 제외·추첨·정해진 개수로 자르기·부족분 채우기는 구현하지 않았다. 획득 시 기존 `MaxLevelPolicyRequired` 정책을 따른다.
+- 보유 스킬·5레벨 스킬도 원본 목록에 남는다. 자동 제외·추첨·정해진 개수로 자르기·부족분 채우기는 구현하지 않았다. 원본 조회 API의 동작이며, 선택 세션은 아래 #151 규칙으로 5레벨을 제외한다. 직접 `Acquire` 호출은 기존 `MaxLevelPolicyRequired` 결과를 유지한다.
 - 조회는 슬롯·교체 대기·난수·정지 상태를 변경하지 않는다. 빙의 이벤트 구독, 선택 세션과 오래된 선택 무효화, D의 UI·공통 정지는 다음 연결 작업이다. 이번 에셋은 Scene에 자동 연결되지 않는다.
 - 직접 확인: Test Runner → EditMode → `BodySkillCandidateCatalogTests` 실행. 제공된 샘플은 `test_knight` 하나로 조회한다. 목록 순서·두 육체 분리·미등록 ID·빈 목록·중복 ID 오류는 자동 테스트가 별도 데이터를 만들어 검사한다.
 
@@ -89,7 +89,7 @@ SkillAcquisitionResult result = inventory.Acquire(selectedSkill, out int slotInd
 
 - 10슬롯이 가득 차도 보유 스킬의 레벨업은 가능하다. 신규 스킬만 교체가 필요하다.
 - 같은 ID의 다른 에셋을 전달해도 보유 슬롯의 원래 정의를 유지한다. ID가 같은 에셋에 다른 효과 데이터를 넣지 않는다.
-- 5레벨 재획득 처리는 `EvaluateMaxLevelReacquisition` 정책 함수에 격리했다. 팀 합의 전에는 데이터와 획득 대상을 그대로 유지하는 보류 결과만 반환한다. 후보 부족 정책도 미정이다.
+- 5레벨 재획득 처리는 `EvaluateMaxLevelReacquisition` 정책 함수에 격리했다. 직접 호출은 데이터와 획득 대상을 유지하는 보류 결과를 반환한다. 실제 선택 세션은 확정된 v2.6 규칙으로 5레벨을 제외하고 소진 보상을 제공한다(#151).
 - 이 API는 스킬 데이터만 변경한다. 후보 생성, 빙의 이벤트 연결, 선택·교체 UI, 정지, 실제 패시브 적용은 담당별 후속 연결이다.
 - A(박채연)가 빙의 성공 정보를 전달하고, C가 선택된 스킬로 `Acquire`를 호출한다. D(박서현)는 결과와 `Changed`를 이용해 UI를 표시하고 공통 정지를 관리한다. `ReplacementRequired` 자체로 화면이 열리지는 않는다.
 - Inspector 추가 설정은 없다. 기존 Skill Definition의 고유 ID와 5개 레벨을 설정한다.
@@ -146,7 +146,7 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 6. 비활성화 후 재활성화해도 유지되고 `ResetInventory` 후에는 비는지 확인한다. 이후 다시 획득하면 1레벨로 시작해야 한다.
 7. 10슬롯을 채운 뒤 신규 스킬로 `TryBeginReplacement`를 호출한다. 취소 시 기존 ID·레벨이 유지되는지, 다시 시작하고 `TryConfirmReplacement(선택한 0~9 슬롯, out ...)`를 호출하면 그 슬롯만 신규 스킬 1레벨이 되는지 확인한다. 인덱스 -1·10 또는 대기 없는 확정은 실패해야 한다.
 
-영혼 전환 이벤트 연결은 `SkillsIntegration/`에서 제공하며, Scene 배치와 PlayMode 검증은 별도다. 교체 UI·실제 패시브 적용·드롭은 후속 작업이다. 팀 전체 개발 단계와 패시브 개수·수치·5레벨 재획득 정책은 미확정이다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
+영혼 전환 이벤트 연결은 `SkillsIntegration/`에서 제공하며, Scene 배치와 PlayMode 검증은 별도다. 교체 UI·실제 패시브 적용·드롭은 후속 작업이다. 현재 콘텐츠·수치와 최대 레벨 제외 규칙은 최신 게임 규칙 9절을 따른다. 기존 `Docs/03_QA_AND_OPEN_ISSUES.md`의 미정 항목을 따른다.
 
 ## 이번 검증 결과 (2026-10-10)
 
@@ -179,7 +179,7 @@ if (inventory.TryLoseRandomSkill(out int slotIndex, out SkillSlot lostSkill))
 
 ## 런 단위 코인 관리
 
-`CoinWallet`은 C가 소유하는 런타임 코인 잔액이다. 스킬 선택 세션과 독립적이며 시작 잔액은 0이다.
+`CoinWallet`은 C가 소유하는 런타임 코인 잔액이다. 시작 잔액은 0이며 드롭·선택 보상 모두 같은 지갑을 사용한다.
 
 | API | 계약 |
 | --- | --- |
@@ -211,9 +211,17 @@ wallet.ResetForNewRun();
 - 이번 범위는 잔액·획득·알림·명시적 초기화 API까지다. 상점 소비·영구 저장·실제 드롭·HUD 표시·GameFlow 구독 배선은 포함하지 않는다. 공용 Scene·Prefab 및 A/D 코드는 수정하지 않았다.
 - 직접 확인: Window → General → Test Runner → EditMode에서 `SoulShift.Skills.Tests.CoinWalletTests` 실행(10개 사례). 실제 D 연결 후에는 획득 즉시 HUD 갱신, HUD 재활성 시 현재 잔액 표시, 육체 교체 시 유지, 재시작 시 0, 지갑 비활성 중 재시작 후에도 0을 확인한다.
 
+## 최대 레벨 후보 제외·소진 보상 (#151)
+
+- `PlayerSkillSelectionBinding`의 **Empty Candidate Coin Reward**는 초기값 100이다. Awake에서 세션으로 복사되므로 변경 후 새 플레이를 시작한다. 0 이하 설정은 허용하지 않는다.
+- 코인 명령은 세션 ID·소진 여부·다른 교체 요청·지갑 존재·저장 한계를 검사한다. 지급 실패는 선택을 보존한다. 완료/무효화/새 런/Dispose 이후의 입력과 지급 중 재진입은 거부한다.
+- 지갑 `Changed`는 잔액 변경 후 발생한다. 구독자 예외가 나도 보상은 이미 지급됐고 세션은 완료되며 세션 `Changed`도 호출한다. 예외는 기존 지갑 계약대로 전달되므로 같은 보상을 재지급하지 않는다.
+- 외부 슬롯 변경은 소진 선택도 무효화한다. 런 초기화는 기존대로 세션·지갑 각각 호출하며, 이 API는 HP·영혼 상태·정지를 별도로 소유하지 않는다.
+- D #129의 `SkillSelectionController`는 아직 지갑을 직접 지급한다. 아래 API로 전환하기 전에는 현재 UI에 코인 명령의 중복/실패 처리가 적용되지 않는다. 이번 변경은 C API와 검증까지이며 실제 화면 통합은 D 후속이다. 자세한 교체 지점은 `SkillsIntegration/README.md`에 제공한다.
+
 ## 빙의 후 선택 세션 (#64)
 
-`SkillSelectionSession`은 C의 후보 조회·선택·획득·교체 진행을 관리한다. 생성자에 기존 `SkillInventory` 하나를 전달한다.
+`SkillSelectionSession`은 C의 후보 조회·선택·획득·교체 진행을 관리한다. 생성자에 기존 `SkillInventory`와 선택적 코인 보상량(기본 100, 양수)을 전달한다.
 실제 빙의 연결은 `SkillsIntegration/PlayerSkillSelectionBinding`을 사용한다. A/D 코드나 공용 Scene/Prefab을 자동 변경하지 않는다.
 
 ```csharp
@@ -226,12 +234,16 @@ bool processed = session.TrySelect(displayedSessionId, candidateIndex, out var r
 bool replaced = session.TryConfirmReplacement(displayedSessionId, slotIndexToReplace, out var removed);
 bool cancelled = session.TryCancelReplacement(displayedSessionId);
 // 위 세 명령은 각각 선택·교체 확정·교체 취소 버튼의 별도 경로다.
+// HasCoinReward일 때만 코인 카드를 표시한다. 카드 문구도 C의 값을 읽는다.
+int coinAmount = session.EmptyCandidateCoinReward;
+bool paid = session.TrySelectCoinReward(displayedSessionId, wallet);
+// false면 지급되지 않았으므로 화면/Selection 정지를 유지하고 재시도한다.
 
 // D: 새 런의 RunResetRequested에서 호출. 빈 인벤토리여도 반드시 호출한다.
 bool reset = session.TryResetForNewRun();
 ```
 
-- `SessionId`, `BodyId`, `Candidates`는 현재 제안의 정보다. 후보는 카탈로그 전체 목록과 순서를 유지하며, 보유·5레벨 후보를 자동 제외하거나 추첨하지 않는다. 에셋 참조 자체는 공유하므로 런 중 ID·정의를 변경하지 않는다.
+- `SessionId`, `BodyId`, `Candidates`는 현재 제안의 정보다. 후보는 해당 육체의 원본 목록에서 보유 5레벨만 제외한 읽기 전용 스냅샷이다. 나머지 순서를 유지하며 난수를 소비하지 않는다. 육체별 풀은 기획대로 3종을 설정하고, 남은 후보가 1~2개면 그 개수만 제시한다. 원본 `catalog.GetCandidates`는 필터 없이 기존 계약을 유지한다. 에셋 참조 자체는 공유하므로 런 중 ID·정의를 변경하지 않는다.
 - `Changed`는 세션 상태 변경 뒤 발생한다. HUD의 슬롯 갱신은 기존 `inventory.Changed`를 사용한다. D는 구독 해제도 담당한다. `inventory.Changed` 처리 도중에는 세션 명령이 false를 반환하므로 그 안에서 선택·초기화를 중첩 실행하지 않는다.
 - `TrySelect`는 후보 인덱스만 받는다. 제안 밖의 스킬, 범위를 벗어난 인덱스, 이전 세션 ID, 완료 후 재클릭은 거부한다. 반환값 true는 처리 성공이며, 획득 완료 여부는 아래 상태와 result로 판정한다.
 
@@ -239,15 +251,15 @@ bool reset = session.TryResetForNewRun();
 | --- | --- |
 | `Choosing` | 후보 화면 표시, Selection 정지 사유 유지 |
 | `Replacing` | 기존 10슬롯·PendingReplacement 표시, Selection 정지 사유 유지 |
-| `Completed` | 획득/레벨업/교체 완료. 화면 닫기, Selection 사유만 해제 |
+| `Completed` | 획득/레벨업/교체/코인 지급 완료. 화면 닫기, Selection 사유만 해제 |
 | `Cancelled` | 교체 취소 완료. 빙의·기존 슬롯 유지, Selection 사유만 해제 |
 | `LookupFailed` | `LookupResult`의 미등록/잘못된 ID/설정 오류 표시. 자동 완료·보상 없음 |
-| `EmptyCandidatesPolicyRequired` | 명시적 빈 후보. 처리 정책 합의 필요, 자동 완료 없음 |
+| `EmptyCandidatesPolicyRequired` | `HasCoinReward`가 true면 코인 카드 표시. false면 빈 설정/유효성 오류 복구 안내. 자동 지급 없음 |
 | `MaxLevelPolicyRequired` | 5레벨 재획득 보류. 다른 후보 선택은 가능, 자동 포기·보상 없음 |
 | `Invalidated` | 오래된 화면/입력 폐기. 소유 스킬에는 추가 변경 없음 |
 | `Idle` | 새 런 초기화 상태. 후보 화면 없음 |
 
-조회 실패·빈 후보·5레벨 보류에서도 C가 정지를 풀거나 선택 완료를 선언하지 않는다. D는 오류/보류 안내와 복구 동선을 연결해야 한다.
+조회 실패·명시적 빈 설정·5레벨 보류에서도 C가 정지를 풀거나 자동 완료하지 않는다. 정상적인 비어 있지 않은 풀이 모두 5레벨이면 `HasCoinReward`를 제공하고 명시적 코인 선택 성공 때만 완료한다. D는 오류/보류 안내와 복구 동선을 연결해야 한다.
 일반 후보 화면의 취소·자동 건너뛰기는 미정이므로 제공하지 않는다. 확정된 교체 취소 규칙만 제공한다.
 
 `TryBegin(bodyId, catalog)`은 확정된 다음 빙의의 새 제안으로 기존 선택·교체 대기를 대체한다. 보유 슬롯은 유지한다.
@@ -533,3 +545,29 @@ Inspector 설정과 직접 확인:
 자동 검사는 Test Runner → PlayMode → `DropCollectionFeedbackTests`에서 실행한다. Skills만 복사한 임시 프로젝트에서 동작을 검사하며, 실제 아트·청취·메인 Scene·빌드 검증은 별도다. Inspector 미연결 상태에서도 보상은 정상 처리된다.
 
 검증(2026-10-30): 임시 Unity 6000.0.82f1 Skills EditMode **196/196 PASS**, 신규 PlayMode **16/16 PASS**(실패·스킵 0). 오디오는 생성 무음 클립으로 AudioSource 재생·정지·종류 분기를 검사했다. 실제 효과음 청취·아트 육안·메인 Scene/공통 Pause/새 런 통합·장기 Profiler·빌드 **NOT_RUN**. 상세 경과는 QA 기록을 참고한다.
+
+
+## Mob_ShadowA 드롭 에셋 연결 (2026-11-02, #145)
+
+- `Assets/_Project/Data/Drops/DropSettings_MobShadowA.asset`을 A의 `Mob_ShadowA` → `MobDropOnDeath.dropSettings`에 연결한다. 잡몹의 AI·HP·사망 처리는 바꾸지 않는다.
+- 같은 폴더의 `Drop_Coin.asset`·`Drop_Potion.asset`이 1개당 지급량·회복 요청량과 Sprite를 소유한다. 초기값은 **처치마다 1코인 확정 + 20% 확률로 HP 5 물약 추가**다(정원엽 수정, 2026-11-02). 물약이 나오면 코인과 물약이 각각 하나씩 같은 사망 위치에 생성된다. 이후 Inspector에서 수정할 수 있다. DropSettings의 Policy는 Coin And Optional Potion, Potion Probability는 0~1 단위인 0.2다. 지급량·회복 요청량은 각 DropDefinition의 Amount를 수정한다. 이미 생성된 드롭은 생성 당시 값 스냅샷을 유지하고 새 드롭부터 변경값을 쓴다.
+- `Placeholder_Coin.asset`(금색 원)·`Placeholder_Potion.asset`(붉은 병)은 Unity에서 작성한 16×16 임시 도형 Texture2D/Sprite 네이티브 에셋이다. 32 PPU·Point·투명 배경이며, 정식 아트는 DropDefinition의 Sprite 참조만 바꾸면 된다.
+- `Assets/_Project/Prefabs/Drops/DropItem.prefab`은 루트가 비활성인 풀 템플릿이다. 비활성 상태를 유지한다. `DropSystem.prefab`에는 이 템플릿이 연결돼 있다.
+
+### D가 메인 Scene에 연결할 항목
+
+1. `DropSystem.prefab`을 런 수명 동안 유지되는 월드 루트에 **한 개만** 배치한다. 잡몹마다 추가하지 않는다. 현재 `MobDropOnDeath`는 활성 DropSystem을 검색한다.
+2. 플레이어의 `DropCollector`에 이 DropSystem, 기존 HUD와 같은 CoinWallet, C의 PlayerDropCollectionSource를 연결한다. 상태 Source의 GameFlow도 명시적으로 연결한다. 자석 반경·속도·획득 거리는 팀이 정한 값을 입력한다(이 Prefab은 Collector를 중복 생성하지 않는다).
+3. 물약 실제 회복은 A의 PotionReceiver 구현을 연결한다. 미연결 물약은 이동·소비되지 않고 남는다. 최대 HP 소비·회복 상한은 별도 합의 항목이다.
+4. 새 런에서 `DropSystem.ResetForNewRun()`을 호출한다. 기존 스킬·지갑·선택 초기화 요청과 함께 D가 배선한다. 시스템 비활성화만으로 보상을 지우지 않는다.
+5. `Mob_ShadowA`를 SpawnSettings 생성 목록에 등록하는 것은 D의 #144다. 이번 작업은 생성 목록·공용 Scene을 수정하지 않는다.
+
+### 직접 확인
+
+- Scene에 DropSystem을 배치한 뒤 Play 모드에서 `Tools/SoulShift/Mobs/Spawn Shadow Mob A Near Player (Play Mode)`로 잡몹을 생성하고 처치한다. 처치 위치에 코인이 항상 남고, 20% 확률로 물약도 추가되며 시체는 생기지 않아야 한다. 같은 위치에 겹쳐 생성될 수 있으므로 DropSystem 자식 목록도 확인한다. 물약 경로를 확실히 검사하려면 Potion Probability를 잠시 1로 바꿨다가 0.2로 복원한다.
+- 육체 상태에서 코인에 접근해 지갑 지급 후 사라지는지, 영혼 상태에서는 이동·소비되지 않는지 확인한다. 물약은 A 수신기를 연결한 뒤 별도로 확인한다.
+- 새 런 초기화 후 이전 드롭이 사라지고, 새 잡몹 처치로 새 보상을 만들 수 있는지 확인한다.
+
+기존 Coin Or Potion 정책과 단일 결과 API `TryChoose`·`TrySpawnFromSettings`는 유지한다. 새 정책에서는 두 보상을 지원하는 `TryChooseRewards`·`SpawnRewardsFromSettings`를 사용한다. 단일 결과 API는 새 정책을 거부해 물약을 조용히 누락하지 않는다. `SpawnRewardsFromSettings`의 반환값은 실제 생성에 성공한 개수(0~2)이며, 첫 생성 콜백 중 새 런 초기화가 발생하면 이전 런의 추가 물약을 생성하지 않는다. 생성은 각 보상별로 처리하므로 콜백이 시스템을 비활성화하면 코인만 생성될 수 있다. 일괄 재시도하지 않는다.
+
+메인 Scene 배치·육안 플레이·실제 HP 회복·수치 체감·장기 Profiler·빌드는 후속이다. 자동 검사는 실제 에셋 참조·추가 물약 확률 경계·실제 사망 시 코인 단독/코인+물약과 제거 후 잔존·새 런 풀 재사용을 대상으로 한다.
