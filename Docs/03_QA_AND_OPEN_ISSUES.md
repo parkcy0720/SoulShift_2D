@@ -66,6 +66,15 @@
 - D(박서현) 후속: HUD가 동일한 지갑의 `Changed`를 구독하고 활성화 즉시 `Balance`를 조회한다. `GameFlow.RunResetRequested`에서 비활성 지갑에도 `ResetForNewRun()`을 호출한다. 자동 배선은 이번 범위에 포함하지 않는다.
 - 직접 확인: Test Runner → EditMode → `SoulShift.Skills.Tests.CoinWalletTests`(10개). D 연결 후 획득 즉시 HUD 갱신, 재활성 시 현재 잔액 표시, 육체 전환 시 유지, 일반/비활성 중 재시작 시 0을 확인한다. 실제 Scene/HUD/재시작 통합·PlayMode·빌드 `NOT_RUN`. 공용 Scene·Prefab 및 A/B/D 코드는 수정하지 않았다.
 
+### 실제 플레이어·드롭 획득 통합 검증 (2026-11-02, #173)
+
+- 실제 `PlayerStateController`·`PlayerDropCollectionSource`·`GameFlow`·`RunInventoryReset`과 기존 DropSystem/DropItem Prefab·코인/물약/잡몹 DropSettings 에셋을 테스트에서 연결했다. 게임 코드·기존 에셋·공용 Scene/Prefab은 변경하지 않았다.
+- 신규 Editor PlayMode **15건**: 영혼의 코인/물약 잔존(900초 분량의 ProcessDrops), 육체 자석 이동·코인 1회 지급·미연결 물약 보존, 이동 중 영혼 전환/다른 육체 진입, Selection/Menu 중첩 정지, GameOver/Clear와 HP0 사망 이벤트 시점 획득 차단, 화면 밖 Sleep/카메라 재진입, 활성/비활성 중 새 런 드롭·지갑 초기화/풀 재사용, 16개씩 60회 총960개 생성·획득 후 동일16개 재사용, 지급 콜백의 영혼 전환/새 런으로 이전 배치·알림 차단, 물약 명시적 거절/수락 계약, 실제 프레임/time 증가 및 Update 자동 획득.
+- **PASS:** develop `c1efffa` 독립 복사본 Unity6000.0.82f1 전체 EditMode **620/620**, 최종 PlayMode **173/173**(신규15, 실패·스킵0). C#207개 원문/검증본 바이트일치·Assets GUID 중복없음·공백 검사 통과. XML `/private/tmp/soulshift-drop-integration-1102/edit-final.xml`, `play-final-fixed.xml`.
+- 최초 전체 PlayMode 172/173의 1건은 새 HP0 테스트가 TakeDamage 후에도 GameFlow가 Play라고 가정한 검사 오류였다. 실제 코드는 사망 이벤트 직후 동기적으로 GameOver를 요청한다. 사망 이벤트 안에서 GameFlow가 Play일 때에도 획득이 차단되는 검사로 고쳤고 게임 코드는 변경하지 않았다.
+- **제약:** 자석3/속도1/획득0.1은 테스트용 값이며 실제 밸런스를 정하지 않는다. 물약 테스트 수신기는 실제 HP를 바꾸지 않고 A의 최대HP 소비/회복 상한 정책을 정하지 않는다. 900초는 수집 함수에 넘긴 시뮬레이션 시간이며 실제 15분 플레이/프로파일링과 다르다. 반복 재사용은 고정된 동시 생성 수의 회귀 검사이며 풀 최대 저장량/메모리 성능 보증이 아니다.
+- **D/A 후속 / NOT_RUN:** Main Source/Collector/Wallet/System/카메라/자석값/새런 배선, A 물약 회복 수신 및 정책, 실제 HUD·아이템 육안/획득음 청취, 실제15분 장기잔존·Profiler·Windows빌드. TC-12/13/20 전체 완료로 표시하지 않는다. 직접 실행/Inspector 연결은 `SkillsIntegration/README.md`의 #173 절.
+
 ## 1. 반드시 통과할 MVP 검사
 
 ### 게임 흐름
