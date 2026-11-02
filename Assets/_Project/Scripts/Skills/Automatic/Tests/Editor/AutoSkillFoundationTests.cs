@@ -11,6 +11,15 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class FoundationSource : AutoSkillSource
     {
         public bool Playing = true;
+        public bool External;
+        public int ExternalLevel = 1;
+        public bool HasLevel = true;
+        public override bool UsesExternalSkillLevel => External;
+        public override bool TryGetSkillLevel(out int level)
+        {
+            level = ExternalLevel;
+            return HasLevel;
+        }
         public Rect? PlayableArea;
         public int AreaReadCount;
         public override bool TryGetPlayableArea(out Rect area)
@@ -491,6 +500,116 @@ namespace SoulShift.Skills.Automatic.Tests
                 SkillTargetQuery.Collect(origin, 4, 1, source.transform, outer);
                 Assert.That(outer.Count, Is.EqualTo(2));
             }
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void ExternalLevel_CastsWithoutInventory(int level)
+        {
+            source.External = true;
+            source.ExternalLevel = level;
+            skill.Configure(null, source, definition);
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            Assert.That(skill.LastLevel, Is.EqualTo(level));
+            Assert.That(skill.LastDamage, Is.EqualTo(level * 10));
+            Assert.That(skill.AdvanceCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ExternalLevel_ChangesForNextCastWithoutResettingCooldown()
+        {
+            source.External = true;
+            skill.Configure(null, source, definition);
+            skill.Step(1);
+            source.ExternalLevel = 3;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            Assert.That(skill.LastDamage, Is.EqualTo(30));
+        }
+
+        [TestCase(0)]
+        [TestCase(6)]
+        public void InvalidExternalLevel_ClearsEffectsAndDoesNotFallback(int level)
+        {
+            inventory.Acquire(definition, out _);
+            source.External = true;
+            skill.Step(2);
+            source.ExternalLevel = level;
+            skill.Step(0);
+            Assert.That(skill.HasEffects, Is.False);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void MissingExternalProvider_DoesNotFallbackToOwnedSlot()
+        {
+            inventory.Acquire(definition, out _);
+            source.External = true;
+            source.HasLevel = false;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [Test]
+        public void ExternalMode_IgnoresInventoryAndUsesConfiguredDefinition()
+        {
+            inventory.Acquire(definition, out _);
+            var alias = CreateDefinition("owned", 999);
+            source.External = true;
+            skill.Configure(inventory, source, alias);
+            inventory.enabled = false;
+            skill.Step(2);
+            Assert.That(skill.LastDamage, Is.EqualTo(999));
+            var clears = skill.ClearCount;
+            inventory.ResetInventory();
+            Assert.That(skill.ClearCount, Is.EqualTo(clears));
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ExternalPauseAndReset_PreserveThenClearExecution()
+        {
+            source.External = true;
+            skill.Configure(null, source, definition);
+            skill.Step(1);
+            source.Playing = false;
+            skill.Step(100);
+            Assert.That(skill.AdvanceCount, Is.EqualTo(1));
+            source.Playing = true;
+            skill.Step(1);
+            Assert.That(skill.HasEffects, Is.True);
+            source.RequestReset();
+            Assert.That(skill.HasEffects, Is.False);
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ExternalResetDuringAdvance_AbortsCast()
+        {
+            source.External = true;
+            skill.Configure(null, source, definition);
+            skill.OnAdvance = source.RequestReset;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+        }
+
+        [Test]
+        public void ExternalToPlayerReconfigure_RestoresOwnershipRequirement()
+        {
+            source.External = true;
+            skill.Configure(null, source, definition);
+            skill.Step(2);
+            source.External = false;
+            skill.Configure(inventory, source, definition);
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            inventory.Acquire(definition, out _);
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
         }
 
         private FoundationTarget Target(string name, Vector2 position)
