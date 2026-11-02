@@ -722,6 +722,15 @@
 - 결합 컴파일 점검에서 #134와 #147의 동일 Runtime 폴더에 두 asmdef가 놓이는 충돌을 발견했다. 잡몹 드롭 테스트와 asmdef를 Runtime/MobDrops 하위로 함께 이동하고 파일 meta/GUID를 보존했다. 공통 Tests/Runtime 폴더 meta는 #134 GUID로 통일했다. 런타임 게임 로직은 변경하지 않았다.
 
 
+## 플레이어 자동 스킬 12종 일괄 연결 (2026-11-02, #175)
+
+- **구현:** C 전용 `AutoSkillSetBinding`과 `Characters/PlayerAutomaticSkills.prefab`. 기존 4개 전용 Prefab을 중첩하고 12종 원래 정의를 참조한다. 루트의 Inventory·Source·Target Layers를 한 번 지정하면 모든 자식 스킬에 적용하며 스킬 지급/상태/정지/인벤토리 초기화를 중복 관리하지 않는다. 공통 `ConfiguredDefinition`은 기존 정의의 읽기 전용 조회다.
+- **실패·수명주기:** 참조/레이어0 누락, 잘못된/중복 정의, 중첩 Binding, 적 외부 레벨 Source, 빈 집합은 연결하지 않는다. 재설정 실패 시 이 Binding의 기존 연결을 해제한다. Binding/루트 비활성 및 Binding 파괴 시 해제하며 재활성 시 새 쿨다운으로 연결한다. 비활성 중 Configure는 참조를 저장하고 false를 반환한다. 직접 육체 전환/공통 Pause에는 Configure를 다시 호출하지 않는다.
+- **PASS:** 최신 develop `c1efffa` 독립 복사본, Unity6000.0.82f1 전체 EditMode **620/620**, PlayMode **173/173**, 신규 PlayMode15건·실패/스킵0. 4개 원본 Prefab 의존 관계/12개 정의 동일성, 일괄 배선·보유 스킬만 진행, 설정오류7종의 기존연결 해제, 컴포넌트/루트 비활성·재활성, Pause/새런·인벤토리 비변경, 소유자 재연결·이전구독 해제, Binding 파괴, 실제 PlayerAutoSkillSource/GameFlow와 frame 진행·정지/재개·새런 타이머 초기화를 확인했다.
+- **검증 산출물:** `/private/tmp/soulshift-auto-skill-set-1102/{edit-final,play-final}.xml`. C#208개 원문/검증본 일치, Assets GUID 중복없음, 공백 검사 PASS. 전용 Prefab은 독립 Unity Editor에서 생성했다. 최초 신규15건 중 원본참조1건은 런타임 복사본에서 편집용 Prefab 연결 정보를 찾은 검사오류였으며, 에셋 의존관계·정의 동일성 검사로 수정해 통과했다.
+- **경계·직접 확인:** `Skills/Automatic/README.md`의 #175 절. Main의 지속 플레이어 아래 통합 Prefab 하나만 두고 루트3필드를 연결한다. 기존 개별 스킬 Prefab과 중복 배치하지 않는다. `Configure`/`TryBind` 반환값 및 `IsBound`·`BoundSkillCount=12`를 확인한다. 선택 카탈로그 #172와 독립이다.
+- **후속 / NOT_RUN:** D의 실제 Main 배치/적레이어/선택UI, A/B 실제 도약·상태이상 수신, 실제 전투 타격·아이콘/아트 육안·효과음·장기Profiler·Windows빌드. 기존 스킬별 타격 검사는 전체 회귀에 포함하지만 이 통합 Prefab으로 실제 Main 전투를 검증한 것은 아니다. 공용 Scene/Prefab·A/B/D 코드·기존4Prefab·SkillDefinition 수치/아이콘은 변경하지 않았다.
+
 ## 남은 자동 스킬8종 정책 확정 (2026-11-02, #161)
 
 - 진동 강하는 효과만 이동하는 방식이 아니라 발동자 본체가 도약한다. C는 `ISkillLeapReceiver`에 요청하고 operation의 실제 착지 결과를 받아 피해를 적용한다. A/B 이동·충돌 수신기가 없거나 거절/취소하면 착지 피해를 발생시키지 않는다. 실제 이동 수신기는 A/B 협업 후속이다.

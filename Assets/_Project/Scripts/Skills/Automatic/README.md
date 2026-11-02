@@ -21,6 +21,21 @@
 직접 육체 전환에는 쿨타임을 초기화하지 않는다. 영혼 전환 상실은 기존 PlayerSkillLossBinding을 사용한다.
 스킬 상실·교체·비활성·새 런은 해당 실행 상태를 정리한다. Pause 중에는 쿨타임과 효과 진행을 보존한다.
 
+## 플레이어 12종 일괄 연결 (#175)
+
+`Characters/PlayerAutomaticSkills.prefab`은 기존 네 캐릭터 전용 Prefab을 중첩 참조한다. 스킬 정의·레벨 수치·아이콘을 복사하지 않는다. 공용 Scene/Player Prefab은 자동 변경하지 않는다.
+
+D의 배치 절차:
+
+1. 육체 교체에도 유지되는 플레이어 아래에 **PlayerAutomaticSkills 하나만** 배치한다. 같은 인벤토리에 기존 개별 스킬 Prefab까지 중복 배치하면 두 번 발동할 수 있으므로 한 구성만 사용한다.
+2. 루트 `AutoSkillSetBinding`의 **Inventory**, **Source**, **Target Layers**에 동일 플레이어의 SkillInventory·PlayerAutoSkillSource·적 전용 레이어를 지정한다. Source의 GameFlow는 기존대로 연결한다. 레이어0은 미설정으로 취급하고 연결하지 않는다.
+3. 코드 생성은 `set.Configure(inventory, playerSource, enemyLayers)`를 호출한다. true면 모든 자식 스킬에 적용됐고 `IsBound`/`BoundSkillCount`로 확인할 수 있다. 통합 Prefab은12종이며, 보유하지 않은 스킬은 실행되지 않는다. 이 API는 스킬을 지급하지 않는다.
+4. Inspector/계층을 런타임에서 바꿨다면 `TryBind()`로 명시적으로 재적용한다. 자식 스킬에 별도로 Configure하지 않는다. 잘못된 설정이면 이 컴포넌트가 이전에 설정한 연결을 모두 해제한다. 빈 집합·잘못된/중복 스킬 정의·중첩 Binding·외부 레벨 적 Source도 거부한다.
+5. 공통 정지와 직접 육체 교체에는 재연결하지 않는다. Source의 기존 gate와 reset 이벤트를 그대로 사용해 쿨다운을 보존/정리한다. Binding 또는 Prefab 루트를 끄면 연결·잔존 효과를 정리하고, 켜면 새 쿨다운으로 연결한다. 비활성 중 Configure는 참조만 저장하고 false를 반환하며, OnEnable에서 적용한다.
+6. D의 새 런 인벤토리/선택/지갑 초기화와 A/B 도약·상태이상 수신은 기존 연결을 따르며 이 컴포넌트가 대신하지 않는다. 선택 후보 카탈로그는 #172의 별도 `BodySkillCandidates_All`을 사용할 수 있지만 이 기능의 의존성은 아니다.
+
+직접 확인: Test Runner → PlayMode → `AutoSkillSetBindingTests`. 12종 참조/일괄 배선, 보유 스킬만 실행, 잘못된 설정 해제, 비활성/재연결/이전 구독 해제, 실제 PlayerAutoSkillSource/GameFlow와 프레임 진행·정지/재개·새 런 타이머 초기화를 검사한다. 실제 Main 전투·레이어·도약·아이콘 육안·음향·장기 Profiler·빌드는 별도다.
+
 ## 실행 계약
 
 - `AutoSkillBehaviour`: 실제 보유 정의의 현재 레벨 효과를 읽는다. 같은 ID의 다른 asset 수치를 대신 쓰지 않는다.
