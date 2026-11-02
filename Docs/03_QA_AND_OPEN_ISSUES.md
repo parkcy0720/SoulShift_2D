@@ -575,3 +575,13 @@
 - 최초 샌드박스 라이선스 IPC 대기는 이번 검증 프로세스만 종료하고 권한 재실행으로 해소했다. 최초 EditMode 연출 검사 6건 실패 후 런타임 테스트를 PlayMode로 분리하고 방출 시 재생 시작을 보완했다. 추가 오디오 2건의 초기 상태 실패는 명시적 Stop 사전조건을 추가해 해소했으며 위 최종 결과를 기준으로 한다.
 - 원본/검증 복사본 C# 26개 바이트 일치·Assets GUID 중복 없음·변경 공백 검사 PASS. XML `/private/tmp/soulshift-drop-feedback-check/editmode.xml`, `playmode.xml`. Unity CLI beta.15 업데이트 확인(설치 beta.14 유지).
 - **NOT_RUN:** 실제 연출 에셋 육안·효과음 청취, 메인 Scene/A/B/D 통합, 공통 Pause 오디오·새 런 실제 배선, 장기 Profiler, 실행 빌드.
+
+
+## 자동 스킬 투사체 맵 경계 리뷰 수정 (2026-11-02, #133 / PR #134~138)
+
+- FR-C07: 공통 `SkillProjectileRunner`가 이동/명중 구간을 사거리·프레임 이동·맵 경계 중 가장 가까운 끝점까지 제한하고 경계 도달 즉시 제거한다. 일반 `Obstacle`은 통과한다.
+- C 소유 `PlayerAutoSkillSource`가 D 소유 `MapBounds.PlayableArea`를 읽어 전달한다. Map Bounds를 Inspector에 지정하거나 비우면 같은 Scene에서 찾는다. Source Transform을 사용하는 기사·암살자에도 공통 수정이 적용된다. `MapBoundary` 레이어 Collider도 독립적으로 검사하며, 두 경계 정보가 모두 없는 테스트 환경은 기존 사거리 제한으로 동작한다.
+- 경계 밖 시작은 피해 없이 제거한다. 넓은 투사체/큰 Collider가 경계를 걸쳐도 영역 밖 중심의 대상에는 피해를 주지 않는다. HP·정지·맵 소유권 및 공용 Scene/Prefab 변경 없음.
+- Unity 6000.0.82f1, 임시 프로젝트: 수정 전 경계 회귀 13개 중 11개 FAIL/2개 PASS로 재현. 수정 후 공통 Skills EditMode **236/236 PASS**, PlayMode **23/23 PASS**. 네 캐릭터 결합 Skills EditMode **304/304 PASS**, PlayMode **26/26 PASS**(모두 실패·스킵 0). 최종 XML은 `/private/tmp/soulshift-review-fixes-1102/`에 보관한다. 실제 MapBounds 오프셋 조회·경계 제거 연결은 PlayMode에서 검증했다.
+- 직접 확인: PlayerAutoSkillSource의 Map Bounds를 지정한 플레이어에게 기사 또는 암살자 스킬을 획득시킨 뒤 맵 가장자리에서 발사한다. 경계 안 적은 피해를 받고, 경계 밖 적은 피해를 받지 않으며, 투사체는 경계에서 사라져야 한다. 일반 장애물은 통과해야 한다.
+- 메인 Scene 배선·육안 플레이·빌드·장기 Profiler는 **NOT_RUN**. 기존 캐릭터별 미검증 사항과 기획 미정 수치는 유지한다.

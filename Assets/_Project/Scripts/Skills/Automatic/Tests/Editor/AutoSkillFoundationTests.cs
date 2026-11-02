@@ -11,6 +11,12 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class FoundationSource : AutoSkillSource
     {
         public bool Playing = true;
+        public Rect? PlayableArea;
+        public override bool TryGetPlayableArea(out Rect area)
+        {
+            area = PlayableArea ?? default;
+            return PlayableArea.HasValue;
+        }
         public override bool CanSimulate => Playing;
     }
 
@@ -47,10 +53,16 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class FoundationTarget : MonoBehaviour, IDamageable
     {
         public bool Alive = true;
+        public int Hits;
         public bool IsAlive => Alive;
         public float CurrentHealth => 100;
         public float MaxHealth => 100;
-        public bool TryTakeDamage(DamageInfo damage) => IsAlive && damage.IsValid;
+        public bool TryTakeDamage(DamageInfo damage)
+        {
+            if (!IsAlive || !damage.IsValid) return false;
+            Hits++;
+            return true;
+        }
     }
 
     public sealed class AutoSkillFoundationTests
@@ -337,6 +349,101 @@ namespace SoulShift.Skills.Automatic.Tests
             var snapshot = new SkillTarget(target, target);
             Object.DestroyImmediate(target.gameObject);
             Assert.That(snapshot.IsValid, Is.False);
+        }
+
+        [TestCase(1f, 0f)]
+        [TestCase(-1f, 0f)]
+        [TestCase(0f, 1f)]
+        [TestCase(0f, -1f)]
+        [TestCase(1f, 1f)]
+        public void ProjectileBoundary_ClipsSweepHitsInsideAndRemoves(float x, float y)
+        {
+            var origin = new Vector2(15000, 15000);
+            var direction = new Vector2(x, y).normalized;
+            source.PlayableArea = new Rect(origin - Vector2.one, Vector2.one * 2);
+            var inside = Target("Inside boundary", origin + direction * 0.5f);
+            var outside = Target("Outside boundary", origin + direction * 3);
+            // Even if a large outside collider overlaps the clipped sweep it must not be damaged.
+            outside.GetComponent<CircleCollider2D>().radius = 2f;
+            Physics2D.SyncTransforms();
+            using (var runner = new SkillProjectileRunner(source.transform, 1))
+            {
+                runner.Launch(origin, direction, 10, 5, 6, 0.2f, 0);
+                runner.Step(0.4f);
+                runner.Step(0.4f);
+                Assert.That(inside.Hits, Is.EqualTo(1));
+                Assert.That(outside.Hits, Is.Zero);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(1f, 0f)]
+        [TestCase(0f, 1f)]
+        [TestCase(-1f, 0f)]
+        public void ProjectileBoundary_OutsideOrOutwardEdgeOriginCannotDamage(float x, float y)
+        {
+            var origin = new Vector2(15000, 15000);
+            source.PlayableArea = new Rect(origin + new Vector2(-2, -1), new Vector2(2, 2));
+            var target = Target("Outside", origin + Vector2.right);
+            Physics2D.SyncTransforms();
+            using (var runner = new SkillProjectileRunner(source.transform, 1))
+            {
+                runner.Launch(origin + new Vector2(x, y), Vector2.right, 10, 5, 6, 1, 0);
+                runner.Step(1);
+                Assert.That(target.Hits, Is.Zero);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
+        }
+
+        [Test] public void ProjectileBoundary_RangeStillLimitsMovementBeforeEdge()
+        {
+            source.PlayableArea = new Rect(14990, 14990, 20, 20);
+            using (var runner = new SkillProjectileRunner(source.transform, 1))
+            {
+                runner.Launch(new Vector2(15000, 15000), Vector2.right, 10, 1, 2, 0.2f, 0);
+                runner.Step(1);
+                Assert.That(runner.GetPosition(0).x, Is.EqualTo(15001));
+                runner.Step(1);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ProjectileBoundary_MapBoundaryColliderStopsButOrdinaryObstacleDoesNot(bool boundary)
+        {
+            var layer = LayerMask.NameToLayer(boundary ? "MapBoundary" : "Obstacle");
+            Assert.That(layer, Is.GreaterThanOrEqualTo(0));
+            var origin = new Vector2(15000, 15000);
+            var wall = NewObject("Wall");
+            wall.layer = layer;
+            wall.transform.position = origin + Vector2.right;
+            wall.AddComponent<BoxCollider2D>().size = new Vector2(0.1f, 10);
+            var beyond = Target("Beyond wall", origin + Vector2.right * 3);
+            Physics2D.SyncTransforms();
+            using (var runner = new SkillProjectileRunner(source.transform, 1))
+            {
+                runner.Launch(origin, Vector2.right, 10, 5, 6, 0.2f, 0);
+                runner.Step(1);
+                Assert.That(beyond.Hits, Is.EqualTo(boundary ? 0 : 1));
+                Assert.That(runner.ActiveCount, Is.EqualTo(boundary ? 0 : 1));
+            }
+        }
+
+        [Test] public void ProjectileBoundary_PauseRetainsUntilResumedAtExactEdge()
+        {
+            source.PlayableArea = new Rect(14999, 14999, 2, 2);
+            var simulate = false;
+            using (var runner = new SkillProjectileRunner(source.transform, 1, canContinue: () => simulate))
+            {
+                runner.Launch(new Vector2(15000, 15000), Vector2.right, 10, 1, 6, 0.2f, 0);
+                runner.Step(10);
+                Assert.That(runner.ActiveCount, Is.EqualTo(1));
+                simulate = true;
+                runner.Step(1);
+                Assert.That(runner.ActiveCount, Is.Zero);
+            }
         }
 
         private FoundationTarget Target(string name, Vector2 position)

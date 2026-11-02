@@ -118,6 +118,30 @@ namespace SoulShift.SkillsIntegration.Tests
             finally { UnityEngine.Object.DestroyImmediate(body); }
         }
 
+        [Test] public void PlayableAreaReadsSameSceneMapBoundsAndTracksMapOffset()
+        {
+            var map = new GameObject("SkillSourceTestMap");
+            try
+            {
+                var bounds = map.AddComponent(GameType("SoulShift.Core.MapBounds"));
+                bounds.GetType().GetMethod("Configure").Invoke(bounds,
+                    new object[] { new Rect(-10, -10, 20, 20), new Rect(-5, -5, 10, 10) });
+                map.transform.position = new Vector3(15000, 15000, 0);
+                Assert.IsTrue(source.TryGetPlayableArea(out var area));
+                Assert.AreEqual(new Rect(14995, 14995, 10, 10), area);
+                using (var runner = new SkillProjectileRunner(source.transform, 1))
+                {
+                    runner.Launch(new Vector2(15004, 15000), Vector2.right, 10, 5, 6, 0.2f, 0);
+                    runner.Step(0.4f);
+                    Assert.AreEqual(0, runner.ActiveCount);
+                }
+                map.transform.position += Vector3.right;
+                Assert.IsTrue(source.TryGetPlayableArea(out area));
+                Assert.AreEqual(14996, area.xMin);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(map); }
+        }
+
         private static Type GameType(string name)
         {
             var type = Type.GetType(name + ", Assembly-CSharp");
