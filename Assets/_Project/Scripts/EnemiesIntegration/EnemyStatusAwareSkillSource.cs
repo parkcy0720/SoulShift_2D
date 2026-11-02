@@ -8,13 +8,11 @@ namespace SoulShift.Integration
 {
     /// <summary>
     /// 적 스킬 소스(C의 EnemyAutoSkillSource)에 B의 적 행동 정책을 얹는다. 프리팹에는 이 클래스만 붙인다.
-    /// 새 스킬을 시전하려면 아래를 모두 만족해야 한다. 하나라도 아니면 CanSimulate가 false다.
-    /// - 살아 있다(EnemyHealth)
-    /// - 기절·밀쳐내기 중이 아니다(EnemyStatusEffects.IsActionBlocked). 둔화는 스킬에 영향이 없다.
-    /// - 플레이어가 발동 거리 안에 있다(EnemyBrain2D.Target, 화면 밖 적이 쏘지 않게)
-    /// AutoSkillBehaviour는 CanSimulate가 false이면 쿨다운과 효과 진행을 함께 멈춘다. 시전 게이트와 효과 진행 게이트가
-    /// C 코드에서 분리돼 있지 않아 이미 나간 효과도 같이 멈춘다(한계, TBD). 그래서 쿨다운은 보존되지만 비행 중 효과는 정지한다.
-    /// 사망은 일시 정지가 아니라 종료라서 EnemyHealth.Died에서 RequestReset으로 효과를 바로 정리한다.
+    /// 게이트를 둘로 나눈다.
+    /// - CanSimulate(공통 진행 조건): 살아 있고(EnemyHealth) GameFlow가 진행 중이며 일시정지가 아니다. 거짓이면 쿨다운과 이미 나간 효과가 모두 멈춘다.
+    /// - CanStartNewCast(새 시전 조건): 기절·밀쳐내기 중이 아니고(EnemyStatusEffects.IsActionBlocked) 플레이어가 발동 거리 안에 있다
+    ///   (EnemyBrain2D.Target, 화면 밖 적이 쏘지 않게). 거짓이면 새 시전과 쿨다운만 멈추고(쿨다운 보존) 이미 나간 투사체·장판·번개는 계속 진행된다.
+    /// 둔화는 스킬에 영향이 없다. 사망은 일시 정지가 아니라 종료라서 EnemyHealth.Died에서 RequestReset으로 효과를 바로 정리한다.
     /// GameFlow·MapBounds는 지연 연결한다(프리팹은 씬 객체를 가질 수 없다). 참조는 캐시해 스킬 3개 × 매 프레임의 탐색 비용을 없앤다.
     /// 주의: 부모 클래스의 Awake/OnEnable/Start/OnDestroy는 private이라 같은 이름을 정의하면 Unity가 부모 것을 부르지 않는다.
     /// 그래서 Update/OnDisable만 쓴다.
@@ -49,20 +47,12 @@ namespace SoulShift.Integration
             get
             {
                 EnsureWired();
-                if (!isActiveAndEnabled || flow == null || !flow.isActiveAndEnabled || !flow.IsPlaying
-                    || Time.timeScale <= 0f || health == null || !health.isActiveAndEnabled || !health.IsAlive)
-                {
-                    return false;
-                }
-
-                if (status != null && status.IsActionBlocked)
-                {
-                    return false;
-                }
-
-                return IsPlayerInRange();
+                return isActiveAndEnabled && flow != null && flow.isActiveAndEnabled && flow.IsPlaying
+                    && Time.timeScale > 0f && health != null && health.isActiveAndEnabled && health.IsAlive;
             }
         }
+
+        public override bool CanStartNewCast => (status == null || !status.IsActionBlocked) && IsPlayerInRange();
 
         // 레벨 제공부는 매번 부모에서 찾지 않고 캐시한다. 파괴·비활성이 되면 다시 찾는다.
         public override bool TryGetSkillLevel(out int level)

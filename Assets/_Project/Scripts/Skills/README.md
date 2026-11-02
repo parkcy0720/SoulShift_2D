@@ -579,7 +579,9 @@ Inspector 설정과 직접 확인:
 
 - `Assets/_Project/Data/Drops/DropSettings_MobShadowA.asset`을 A의 `Mob_ShadowA` → `MobDropOnDeath.dropSettings`에 연결한다. 잡몹의 AI·HP·사망 처리는 바꾸지 않는다.
 - 같은 폴더의 `Drop_Coin.asset`·`Drop_Potion.asset`이 1개당 지급량·회복 요청량과 Sprite를 소유한다. 초기값은 **처치마다 1코인 확정 + 20% 확률로 HP 5 물약 추가**다(정원엽 수정, 2026-11-02). 물약이 나오면 코인과 물약이 각각 하나씩 같은 사망 위치에 생성된다. 이후 Inspector에서 수정할 수 있다. DropSettings의 Policy는 Coin And Optional Potion, Potion Probability는 0~1 단위인 0.2다. 지급량·회복 요청량은 각 DropDefinition의 Amount를 수정한다. 이미 생성된 드롭은 생성 당시 값 스냅샷을 유지하고 새 드롭부터 변경값을 쓴다.
-- `Placeholder_Coin.asset`(금색 원)·`Placeholder_Potion.asset`(붉은 병)은 Unity에서 작성한 16×16 임시 도형 Texture2D/Sprite 네이티브 에셋이다. 32 PPU·Point·투명 배경이며, 정식 아트는 DropDefinition의 Sprite 참조만 바꾸면 된다.
+- `Drop_Coin.asset`·`Drop_Potion.asset`의 Sprite는 같은 폴더의 `Coin_Pixel_v1.png`(금빛 코인)·`Potion_Pixel_v1.png`(붉은 HP 물약)를 사용한다. 정원엽이 생성·정리한 16×16 투명 픽셀 이미지이며, 내장 이미지 생성 도구로 단순화한 뒤 실제 16px 격자에서 색과 알파를 정리했다. 코인은 9색, 물약은 11색이며 외부 이미지 원본을 사용하지 않았다. 32 PPU·Point·압축 없음·Mip Maps Off·Clamp·Full Rect다. 원본 캔버스의 월드 크기는 이전과 같은 0.5×0.5 유닛이다.
+- 기존 `Placeholder_Coin.asset`·`Placeholder_Potion.asset`은 보존하지만 두 DropDefinition은 새 PNG를 참조한다. 드롭 지급량·확률·자석 값·HP 정책·획득 연출은 이 이미지 교체로 바뀌지 않는다.
+- 교체 검증(2026-11-02): Unity 6000.0.82f1 실제 Sprite/임포트/XY 크기/생성·풀 재사용 35항목 및 기존 `MobShadowDropTests` PlayMode 8/8 PASS. 임시 독립 Scene의 URP 렌더에서 원본 크기·확대 모습을 확인했다. 실제 Main 육안 플레이·빌드는 별도 검증 대상이다.
 - `Assets/_Project/Prefabs/Drops/DropItem.prefab`은 루트가 비활성인 풀 템플릿이다. 비활성 상태를 유지한다. `DropSystem.prefab`에는 이 템플릿이 연결돼 있다.
 
 ### D가 메인 Scene에 연결할 항목

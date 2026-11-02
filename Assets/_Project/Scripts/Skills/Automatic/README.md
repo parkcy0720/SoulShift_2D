@@ -40,7 +40,7 @@ D의 배치 절차:
 
 - `AutoSkillBehaviour`: 실제 보유 정의의 현재 레벨 효과를 읽는다. 같은 ID의 다른 asset 수치를 대신 쓰지 않는다.
 - 공통 효과 키는 `damage`(양수 고정 피해), `interval`(양수 초)다. 누락/잘못된 데이터는 발동하지 않는다.
-- `AutoSkillSource`: 외부 게임 상태를 읽어 `CanSimulate`를 제공하고 명시적 `RequestReset()`을 전달한다.
+- `AutoSkillSource`: 외부 게임 상태를 읽어 `CanSimulate`(공통 진행 조건: 거짓이면 쿨다운과 효과 진행이 모두 멈춘다)와 `CanStartNewCast`(기본 true: 거짓이면 쿨다운 누적과 새 시전만 멈추고 이미 나간 효과는 계속 진행한다)를 제공하고 명시적 `RequestReset()`을 전달한다.
   `TryGetPlayableArea(out Rect)`는 선택적 월드 좌표 경계 조회다. 기본 Source는 경계를 제공하지 않는다.
 - `SkillProjectileRunner`는 발사자 Transform의 `AutoSkillSource`에서 경계를 읽는다. 기사·암살자는 이미 Source Transform을 발사자로 사용한다.
   사거리·이번 프레임 이동·PlayableArea 끝점·`MapBoundary` Collider 중 가장 가까운 곳까지 명중을 검사하고 경계 도달 즉시 제거한다.
@@ -74,4 +74,4 @@ D의 배치 절차:
 
 #159의 C 소유 `EnemyAutoSkillSource`는 B `IEnemySkillLevelSource`(1~3), 생존 상태와 D GameFlow를 읽는다. 적은 Inventory를 비우고 Source와 같은 SkillDefinition을 지정한다. Player 루트의 `PlayerSkillDamageReceiver`는 A TakeDamage로 전달한다. 실제 설치·레이어 구성은 A/B/D 협의 후 진행한다. Target Layers는 상대 전용 레이어만 지정하며 기본 ~0을 실사용하지 않는다. Player 레이어가 없으면 D가 레이어를 준비하고 B가 적의 마스크를 연결해야 한다.
 
-적의 기절·밀쳐내기·사거리별 발동/효과 진행 정책은 B가 Source.CanSimulate에서 base 조건과 함께 결정한다. C가 이동·상태를 중복 관리하지 않는다. 실제 밀쳐내기는 B의 적 이동 수신기와 A의 플레이어 상태이상 수신 어댑터가 필요하며 공통 피해 연결만으로 구현 완료되지 않는다. #148 이동 구현을 병합하더라도 ISkillKnockbackReceiver 연결 및 벽·맵 경계·상태 충돌 검증이 별도로 필요하다.
+적의 기절·밀쳐내기·사거리별 발동 정책은 B가 `Source.CanStartNewCast`(새 시전과 쿨다운만 막는다)에서, 공통 진행 조건(일시정지·사망·GameFlow)은 `Source.CanSimulate`에서 결정한다. 이미 나간 효과는 `CanSimulate`가 true인 동안 계속 진행된다. C가 이동·상태를 중복 관리하지 않는다. 실제 밀쳐내기는 B의 적 이동 수신기와 A의 플레이어 상태이상 수신 어댑터가 필요하며 공통 피해 연결만으로 구현 완료되지 않는다. #148 이동 구현을 병합하더라도 ISkillKnockbackReceiver 연결 및 벽·맵 경계·상태 충돌 검증이 별도로 필요하다.
