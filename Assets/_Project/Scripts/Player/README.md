@@ -13,6 +13,7 @@
 | `PlayerRunReset` | `GameFlow.RunResetRequested`를 받아 영혼 상태·시작 위치·이동 입력을 초기화 |
 | `PlayerSpriteAnimator` | 이동·빙의 상태에 맞춰 8방향 대기/이동 애니메이션 |
 | `PlayerIdentityVisual` | 육체 상태에서만 몸의 실루엣을 따라가는 청록 1픽셀 외곽선과 머리 위 전용 영혼 이미지를 표시. 기사·마법사·암살자·골렘 공통. 공격·빙의·붕괴 경고 외형을 따라가며 영혼 상태에서는 외곽선과 머리 위 표시를 모두 끄고 원래 영혼 외형을 유지 |
+| `PlayerStatusIndicator` | 육체가 기절·둔화·밀쳐내기에 걸린 동안 `Art/CombatFeedback/v1`의 `Status_Stun`·`Status_Slow`·`Status_Knockback` 프리팹을 켜고 풀리면 끈다(`PlayerStatusEffects` 값을 매 프레임 따라감). 영혼·게임 오버에서는 표시하지 않고, 영혼 전환·육체 교체·재시작은 상태가 풀려 표시도 사라진다. 프리팹은 처음 한 번 만들어 켜고 끄는 방식이며 루트 크기(암살자 0.85배 등)와 무관하게 같은 월드 크기를 유지 |
 | `PossessionEffect` | 빙의 성공 시 8방향 일어서기 연출과 청록 이펙트를 재생하고, 연출 시간(프레임 수 ÷ fps, 기본 0.75초) 동안 무적. 기사·마법사·암살자·골렘 모두 연결됨. 발 위치는 육체별(Visuals의 Feet Offset Y). 아트가 없는 육체는 연출 없이 전환 |
 | `CollapseEffect` | 붕괴 10 이하·0 초과면 경고 시트(4프레임 반복, 20 FPS)로 외형을 바꾸고, 붕괴 0·자발 이탈로 육체가 사라지면 소멸 시트(14프레임, 20 FPS)를 제자리에서 한 번 재생. 직접 전환·HP 0은 연출 없음. 시작값·속도는 Inspector |
 | `PlayerCollisionByForm` | 영혼은 `Obstacle`·`Enemy` 레이어를 통과하고 육체는 모두에 막힘. `MapBoundary`는 항상 막음. 통과 레이어는 Inspector 값 |
@@ -42,6 +43,7 @@ Play 중 4종 테스트 시체는 메뉴 `Tools/SoulShift/테스트 시체 소�
 - 빙의 범위 2유닛, 영혼 이동속도 4: 기획 수치 미정
 - E 우선순위는 확정(2026-10-26, #53): 시체가 있으면 빙의, 없으면 자발 이탈. 별도 이탈 키는 없다
 - 플레이어 구분: `PlayerIdentityVisual`의 Outline Color/Pixels로 외곽선 색·두께, Soul Scale/Height로 영혼 크기·월드 높이, Bob Height/Frequency로 위아래 움직임을 조절한다. 기본값은 청록 1픽셀·영혼 0.4배·높이 1.45유닛. 바람·오라·Light 2D는 추가하지 않는다.
+- 상태이상 표시: `PlayerStatusIndicator`의 Stun Height(기본 1.9)·Slow Height(기본 -0.95)·Knockback Trail Offset(0.6)으로 위치를, Scale로 크기를 조절한다. 연결 재적용: Play 모드를 끈 뒤 `Tools > SoulShift > Art > Apply Player Status Indicator`. 밀쳐내기 표시는 0.24초 한 번 재생되며 연속으로 밀려나면 새로 재생한다(`PlayerStatusEffects.KnockbackSerial`). 적 쪽 표시와 공격 예고는 B·C가 연결한다.
 - 머리 위 영혼은 `Art/Characters/PlayerIdentity/SoulHead_Round_v2.png` 전용 이미지(64px 임포트·32 PPU·Point)를 그대로 표시한다. 둥근 머리·위쪽 불꽃·눈 두 개로 구성하며, 기존 영혼 시트를 자르거나 셰이더로 몸통·테두리를 덧그리지 않는다. 실제 영혼 상태 캐릭터의 원본 이미지와 애니메이션에는 영향을 주지 않는다.
 - 외곽선은 현재 스프라이트의 알파 실루엣을 8방향으로 1픽셀씩 이동시켜 몸 뒤에 그린다. PPU는 스프라이트의 픽셀을 월드 거리로 바꾸는 값이고, Sorting Order는 그리는 순서다. 원본 이미지·적 프리팹·공용 Scene은 수정하지 않는다.
 - 연결 재적용: Play 모드를 끈 뒤 `Tools > SoulShift > Art > Apply Player Identity Visual`. 플레이어 전용 프리팹에만 컴포넌트·공용 외곽선 재질·전용 영혼 머리 이미지를 연결한다. Main의 Player가 프리팹 인스턴스이면 바로 반영된다. 독립 테스트 오브젝트에는 이 컴포넌트와 같은 재질·영혼 이미지를 별도로 연결해야 한다.

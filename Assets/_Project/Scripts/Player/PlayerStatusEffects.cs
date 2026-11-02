@@ -23,10 +23,17 @@ namespace SoulShift.Player
         private float slowMultiplier = 1f;
         private float knockbackRemaining;
         private Vector2 knockbackVelocity;
+        private int knockbackSerial;
 
         public bool IsStunned => stunRemaining > 0f;
         public bool IsSlowed => slowRemaining > 0f;
         public bool IsKnockedBack => knockbackRemaining > 0f;
+
+        /// <summary>밀려나는 방향(길이 1). 밀려나는 중이 아니면 (0, 0).</summary>
+        public Vector2 KnockbackDirection => IsKnockedBack ? knockbackVelocity.normalized : Vector2.zero;
+
+        /// <summary>밀쳐내기가 새로 걸릴 때마다 1씩 늘어난다. 표시가 연속 밀쳐내기를 새로 재생하는 기준이다.</summary>
+        public int KnockbackSerial => knockbackSerial;
 
         /// <summary>현재 둔화로 곱해지는 이동 속도 배율(둔화 중이 아니면 1).</summary>
         public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
@@ -87,6 +94,7 @@ namespace SoulShift.Player
 
             knockbackVelocity = direction.normalized * (distance / seconds);
             knockbackRemaining = seconds;
+            knockbackSerial++;
             Push();
             return true;
         }
