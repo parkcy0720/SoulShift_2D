@@ -289,6 +289,18 @@
 - **사망·새 런·일시정지:** 사망하면 효과가 끝나고 이후에는 받지 않아 시체는 영향이 없다. 새 런(`GameFlow.RunResetRequested`)은 Integration의 `EnemyStatusEffectsRunResetBinding`이 정리한다. 일시정지(timeScale 0)에서는 시간이 흐르지 않는다.
 - **EnemyBrain2D 변경:** 상태이상 컴포넌트가 없으면 기존 동작 그대로다. 있으면 FixedUpdate에서 밀쳐내기 속도·기절 정지·둔화 배율만 반영한다.
 - **범위 밖:** 효과 표시(아이콘·색)·효과음. 이 인터페이스를 부르는 스킬 쪽 코드는 C 범위다.
+
+### 적 스킬 레벨 규칙 임시값 (2026-11-02, #149)
+
+문서(§9.1·FR-S11)가 정한 규칙은 시작 1레벨, 1차 중간 보스(5:00) 등장 이후 2레벨, 2차 중간 보스(10:00) 등장 이후 3레벨, 보스 처치 여부와 무관이다. 그 밖의 구현 방식은 문서에 없어 아래를 임시값(TBD)으로 정했다.
+
+- **제공 형태:** `SoulShift.Combat.IEnemySkillLevelSource.CurrentSkillLevel`(1~3). 스킬 코드는 스킬을 쓰는 순간 시전자에서 `GetComponentInParent<IEnemySkillLevelSource>()`로 읽는다. 구현은 `SoulShift.Integration.EnemySkillLevel`, 계산은 순수 함수 `SoulShift.Enemies.EnemySkillLevelRule.Compute(경과, 첫 보스 시각, 둘째 보스 시각)`이다.
+- **시각 기준:** 5:00·10:00을 코드에 박지 않고 `RunClock`의 보스 시각 0번·1번을 쓴다. 판정은 RunClock과 같은 `경과 ≥ 등장 시각`이다. 최종 보스(2번)와 보스 처치 여부는 레벨에 영향이 없다.
+- **살아 있는 적(TBD):** 질의 때마다 계산하므로 이미 살아 있는 적도 올라간 레벨을 쓴다("생성 시점 고정" 문구가 없다).
+- **새 런·일시정지:** 상태를 저장하지 않아 RunClock이 0으로 초기화되면 1로 돌아가고, 일시정지 중에는 RunClock이 멈춰 레벨도 그대로다. 구독이 없다.
+- **적용 대상:** Enemy_Warrior에 부착해 기사·마법사·암살자·골렘과 잡몹(모두 Warrior 변형)이 상속받는다. 보스 3종도 Warrior 변형이라 프리팹에 제거 오버라이드를 둔다(보스 스킬은 대상이 아니다). 메뉴 `Tools/SoulShift/Enemies/Setup Skill Level`로 재실행해도 결과가 같다. RunClock이 없는 Scene에서는 1레벨이다.
+- **범위 밖(후속):** 실제 스킬 실행과의 연결은 C의 PR(#134~#138) 병합 뒤에 한다.
+
 ## 3. 현재 확인된 문서 충돌
 
 - 기획서 v2.1에는 최종 보스전에서 일반 적·잡몹 추가 생성을 중단한다고 적혀 있다.
@@ -336,6 +348,7 @@
 | 2026-11-02 | #107 / feat/107-attack-effects (develop 23d2022 병합 후) | 병합 후 `Player.prefab`의 영혼 자동 공격이 실제 적 프리팹을 맞히는지 | `PASS` (수정 후) | develop 병합 중 `Player.prefab` 충돌을 풀면서 `SoulAutoAttack` 컴포넌트 머리 8줄(`m_GameObject`·`m_Enabled` 등)이 빠져 컴포넌트가 꺼져 영혼 공격이 나가지 않았다(Main Scene에서 사용자가 확인). 머리를 복원했고, 실제 Player·Enemy_Warrior 프리팹을 쓰는 점검 5개를 `PlayerSoulAutoAttackChecks`에 추가해 총 22개 PASS(영혼 상태에서 적 체력 100→90). 깨진 프리팹으로는 이 점검이 실패함을 확인했다. 상태이상 35개도 PASS. 기존 점검은 `targetLayers`를 직접 덮어써서 프리팹 직렬화 오류를 잡지 못했었다. `NOT_RUN`: Main Scene 육안 확인. |
 | 2026-11-02 | #107 / feat/107-attack-effects (f33a7a3) | Main Scene에서 영혼 자동 공격과 육체 4종(기사·마법사·암살자·골렘) 공격 연출 육안 확인 | `PASS` (일부) | 박채연이 `Main` Scene Play 모드에서 직접 확인: 영혼 상태 자동 공격이 나가는 것과 육체 4종 공격 연출. 위 2026-10-30 연출 행의 `NOT_RUN` 중 연출 방향·프레임 위치 확인을 닫는다. 확인 결과는 사용자 보고이며 세부 수치·스크린샷은 남기지 않았다. 여전히 `NOT_RUN`: 빙의·일시정지·영혼 복귀 직후 연출 정리를 항목별로 확인한 기록, 수치 밸런스 체감(영혼 공격은 임시값, 팀 합의 대기). |
 | 2026-11-02 | #107 / feat/107-attack-effects (PR #108 리뷰 P2 반영) | 공격 연출 정리: 게임 종료·타이틀 전환·새 런·비활성화·파괴에서 공격 자세 덮어쓰기와 이펙트 정리 | `PASS` | `SoulAttackEffect`·`BodyAttackEffect`가 생성한 이펙트를 목록으로 추적하고, `GameFlow.StateChanged`(PLAY·PAUSE 외 전환)·`RunResetRequested`·`OnDisable`·`OnDestroy`에서 공격 자세(외형 덮어쓰기)·코루틴·이펙트를 함께 정리한다. 일시정지는 정리하지 않고 이어서 재생한다. `Docs/Checks/PlayerAttackEffectCleanupChecks.cs` 88개 PASS: 실제 Player 프리팹으로 GameOver·Clear·Start 전환, 새 런, 비활성화, 소유자 파괴 후 영혼·육체 각각 이펙트와 자세 덮어쓰기가 남지 않음, 일시정지는 유지. 수정 전 코드에서는 "GameOver 후 영혼 이펙트가 남음"으로 실패함을 확인했다(리뷰 지적 재현). 영혼 22개·상태이상 35개·암살자 16개·기사 12개·골렘 15개·마법사 21개 회귀 PASS. 편집 모드에서 코루틴을 직접 진행시켜 검증했으며 실제 Play 모드 연속 플레이는 `NOT_RUN`. |
+| 2026-11-02 | #139 / fix/139-assassin-visual-scale (develop bf40bb1 기준) | 적 암살자 스프라이트 크기 0.85배 | `PASS` (프리팹 값) | `Enemy_Assassin`의 `Visual` 스케일 0.85, 충돌체 0.75×0.75 유지. 기사·마법사·골렘 스케일 1·충돌체 그대로. `Tools/SoulShift/Enemies/Build Enemy Prefabs`를 다시 실행해도 암살자 0.85가 유지됨(프로젝트 복사본 batch mode, 컴파일 오류 0, 누락 스크립트 0). `NOT_RUN`: Main Scene에서 다른 적과 크기 비교 육안 확인, `EnemyPrefabAnimationTests` 실행. 적 프리팹은 B 담당이라 리뷰 요청. |
 | 2026-11-02 | #142 / feat/142-mob-shadow-a (develop bf40bb1 기준) | 그림자 잡몹 A 정의·프리팹·컨트롤러·드롭 요청 (`Docs/Checks/MobShadowAChecks.cs` 44개) | `PASS` (자동 점검) | Unity 6000.0.82f1 batch mode(프로젝트 복사본)에서 빌더 실행 후 44개 통과: 정의(시체 없음·추적·HP 30·공격력 3이 4종 적 최저값보다 낮음), 시트 임포트(32 PPU·Point·64×64 칸 32개), 컨트롤러(방향별 Idle_·Walk_ 상태, Death_/Corpse_ 없음), 프리팹(정의 연결·Enemy 레이어·충돌체가 4종보다 작음·`MobDropOnDeath` 있음·빙의 어댑터 없음), 시체 활성화 거부, 드롭 요청(설정 없음·시스템 없음이면 실패, 코인·물약 샘플이면 드롭 1개씩 생성). 컴파일 오류 0. `NOT_RUN`: Main Scene에서 실제 추적·공격·처치 육안 확인(TC-12·14), 사망 시 드롭(Main에 `DropSystem`과 `DropSettings` 에셋이 아직 없음), `SpawnSettings` 생성 목록 반영(D), 수치 체감(임시값, TBD-17). |
 | 2026-11-02 | #142 / feat/142-mob-shadow-a (a930476) | Main Scene에서 그림자 잡몹 A 육안 확인 (TC-12·TC-14) | `PASS` (일부) | 박채연이 `Main` Scene Play 모드에서 메뉴 `Spawn Shadow Mob A Near Player`로 잡몹을 만들어 직접 확인: 잡몹이 보이고, 플레이어에게 접근해 공격하며, 영혼 공격으로 처치하면 시체 없이 사라지고, 빙의할 수 없는 것. 확인 결과는 사용자 보고이며 세부 수치는 남기지 않았다. 처음에 Hierarchy로 끌어다 놓으면 월드 (0, 0)에 생겨 화면 밖이라 안 보였고, 확인용 메뉴로 해결했다. 여전히 `NOT_RUN`: 사망 시 실제 드롭(Main에 `DropSystem`·`DropSettings` 에셋이 없음), `SpawnSettings` 생성 목록 반영(D), 수치 체감(임시값 TBD-17). |
 
@@ -399,7 +412,6 @@
 - 검사 항목: 초기 영혼·직접 육체 교체 유지, A 초기화에서 무상실, 정지 중 이탈 거부, 자발 이탈 슬롯째 1개 상실·중복 이탈 거부, 비활성 중 붕괴·재활성화 중복 구독 방지, 빈 인벤토리 생략, HP 0 유지, D의 명시적 슬롯 초기화 후 새 런, 연결 파괴 후 구독 해제.
 - 실제 Scene 배치·PlayMode 입력/붕괴 타이머/HUD/재시작 통합·빌드: `NOT_RUN`. 개인 확인용 Scene의 기존 PlayerStateController 오브젝트에 연결 컴포넌트를 추가한 뒤 검증한다. 같은 오브젝트의 SkillInventory를 사용하며, 메인 Scene 배치는 D와 협의한다. 기존 수동 상실 호출과 중복 연결하지 않는다.
 
-
 ### 육체별 스킬 후보 조회 검증 (2026-10-26, PR #32 리뷰 수정)
 
 **현재 상태: 구현·별도 컴파일 완료. 리뷰어가 Unity EditMode 58개 PASS와 샘플 import 오류 없음을 보고했다. 작성자 환경의 실행 차단 이력과 구분하며, 이번 문서 수정에서 독립 재실행하지 않았다.**
@@ -413,7 +425,6 @@
 - 직접 재현: Test Runner → EditMode → `SoulShift.Skills.EditorTests` 어셈블리(`SoulShift.Skills.Tests` 네임스페이스)를 실행한다. 후보 `BodySkillCandidateCatalogTests` 20개와 인벤토리 38개가 대상이다. PR과 이 문서에 결과 요약을 남기며, 개인 PC 임시 경로를 검증 근거로 사용하지 않는다.
 - A 빙의 이벤트·D 선택 UI/정지/재시작 연결·PlayMode·빌드: `NOT_RUN`. 후보가 비거나 조회가 실패했을 때 선택 화면 생략·자동 보상을 임의로 확정하지 않는다. C는 상태와 목록을 제공하고 D(박서현)와 UI 처리·정지 정책을 후속 협의한다.
 - 리뷰의 공통 검사 함수 제안: 육체 ID 규칙과 후보 유효성 검사를 각각 단일 함수로 모아 `IsValid`·조회·Inspector 경고가 공유한다. 효과 값 검사는 NaN/Infinity 등 별도 규칙을 가지므로 `SkillLevelData`의 기존 검사를 유지한다.
-
 
 ### 후보 카탈로그 테스트 에셋 설정 (2026-10-26)
 
@@ -446,7 +457,6 @@
 - 공백·Assets GUID 중복·신규 C# meta 동반 검사: `PASS`(정적 검사). 실제 빙의 이벤트 구독의 PlayMode 검증·UI·정지·재시작 통합·빌드: `NOT_RUN`.
 - 직접 재현(현재 기준): Test Runner → EditMode → `SoulShift.Skills.EditorTests`(총 85개). 신규 세션만 실행하려면 `SkillSelectionSessionTests`(27개)를 선택한다. A/C 이벤트 연결의 실제 플레이 검증은 SkillsIntegration/README의 절차를 따른다.
 
-
 ### PR #69 리뷰 반영: 교체 요청 소유권 (2026-10-27)
 
 - 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#discussion_r4385944758
@@ -456,7 +466,6 @@
 - Unity EditMode `BLOCKED`: 수정 코드의 임시 프로젝트에서 CLI로 실행했으나 라이선스 초기화 실패·Licensing Client 연결 소실로 90초 타임아웃. 결과 XML 없음, 테스트 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/editor.log`.
 - PlayMode·실제 UI/정지/재시작 통합·빌드 `NOT_RUN`. Inspector와 A/D 인터페이스 변경 없음.
 
-
 ### PR #69 B 리뷰 반영·테스트 재시도 (2026-10-27)
 
 - 리뷰: https://github.com/parkcy0720/SoulShift_2D/pull/69#issuecomment-6436125899
@@ -464,7 +473,6 @@
 - 실제 카탈로그: 샘플은 `test_knight` 전용이다. 미등록 육체의 `BodyNotConfigured` → `LookupFailed`를 명시했다. #66 메인 Scene 통합 전 B의 실제 `BodyDefinition.Id` 전달과 합의한 스킬 후보 설정이 필요하다. ID·후보·수치는 임의로 확정하지 않았다.
 - Unity EditMode 재시도 `BLOCKED`: 최신 Unity CLI 1.0.0-beta.14와 Unity 6000.0.82f1을 사용했다. PR `9205e38`의 Skills C# 원문 9개와 바이트 일치하는 임시 프로젝트에서 `SoulShift.Skills.Tests` 전체 85개(선택 27개)를 요청했으나, 라이선스 초기화 60초 대기 오류 후 90초 `TEST_TIMED_OUT`으로 종료됐다. 결과 XML 없음, 실행 PASS 미확인. 로그: `/private/tmp/soulshift-pr69-check/review-retry-editor.log`. 당시에는 팀원 실행 결과가 필요했으며, 이후 B의 실행 보고는 아래 최신 기록을 따른다.
 - 공백 검사 `PASS`. 이번 변경은 README·QA 문서만이며 런타임 코드·Inspector·공용 Scene/Prefab 변경 없음. PlayMode·UI/정지/재시작 통합·빌드 `NOT_RUN`. D 리뷰어 추가는 별도 요청이 필요하며 이번에는 리뷰 요청·댓글을 보내지 않았다.
-
 
 ### PR #69 B 실행 보고·실제 육체 ID 전달 (2026-10-27)
 
@@ -531,7 +539,6 @@
 - **NOT_RUN:** 실제 패시브 적용, A/B/D 통합, 실제 Scene·PlayMode·빌드. TC-15·스킬 효과 적용 전체 완료로 표시하지 않는다. 공용 Scene/Prefab·상대 코드 변경 없음.
 - 직접 확인: Test Runner → EditMode → `SkillEffectSnapshotTests`. Inspector 추가 필드 없음. Levels Element 0~4의 팀 합의 효과 데이터를 입력하고, 인벤토리 변경 후 API를 재호출한다. 실패/성공 빈 결과를 구분하고 이전 결과가 자동 변경되지 않는지 확인한다.
 
-
 ### 코인 자석 획득 (2026-10-29, codex/drop-magnet-collection)
 
 - C의 `DropCollector`·`DropCollectionSource` 및 C 소유 연결 `PlayerDropCollectionSource`를 추가했다. 육체·HP>0·게임 오버 요청 없음·PLAY·활성 상태에서만 XY 거리 기반 자석 이동과 코인 지급을 허용한다. 드롭 Z는 보존한다.
@@ -544,7 +551,6 @@
 - 검사 범위: 자석 범위·속도·Z 보존·획득 1회, 영혼을 나타내는 허용 gate 전환/접근, timeScale=0, 잘못된 시간·미설정/잘못된 값·참조, 물약 보존, 오버플로 보존/재시도, 두 Collector 재진입, 알림 예외, 지급 중 gate 변경/드롭 초기화/새 드롭 생성, 비활성 중 명시적 초기화.
 - 위 자동 검사는 테스트용 `DropCollectionSource`를 사용한다. 실제 A/D 연결의 정적 컴파일과 구분하며, 실제 육체/영혼·GameFlow·선택 UI·재시작 배선 PlayMode, 장기 잔존/성능, 빌드는 `NOT_RUN`이다. TC-12/13 전체 완료로 표시하지 않는다.
 - Unity CLI beta.14 최신 확인 완료. 개인 `.gitignore` 보존, 공용 Scene/Prefab·A/B/D 코드 변경 없음. Commit·Push·PR 없음. Inspector 설정과 직접 실행 절차는 Skills 및 SkillsIntegration README를 따른다.
-
 
 ### 드롭 풀링 (2026-10-29, codex/drop-pooling)
 
@@ -559,7 +565,6 @@
 
 - PR 준비: 작업 이슈 #95(현재 사용자 Wanaby4751 담당)를 생성했다. 원격 develop은 `f32acd0`이며 선행 PR #91은 OPEN·head `8f519321`이다. 풀링은 이 선행 변경에 의존하므로 develop 대상 PR에 #91 변경이 함께 표시될 수 있다. #91 → 풀링 PR 순서로 검토·병합하고, #91 병합 후 풀링 diff를 다시 확인한다. 이번 게시 준비에서 Unity 테스트를 재실행하지 않았으며 기존 142/142 PASS 보고서와 C# 복사본 바이트 일치를 다시 확인했다.
 
-
 ### 화면 밖 드롭 Sleep (#98, 2026-10-29)
 
 - 선행 풀링 `d16f466` 기반 `codex/drop-screen-sleep`에서 `DropCollector`의 선택적 게임 카메라/여유 거리 설정과 `DropSystem`의 화면 밖 수집 스냅샷 제외를 구현했다. 기존 “화면 밖 Sleep 후속” 기록 중 이 범위를 대체한다.
@@ -570,7 +575,6 @@
 - 검사: 화면 밖 보존·화면 안 이동, 카메라 이동/줌 및 다른 카메라 격리, 여유 거리, 미지정/비활성 카메라와 잘못된 설정의 기존 동작 유지, 비활성 중 초기화·풀 재사용, 영혼/정지/물약 유지, 원근 카메라, 이동 도중 카메라 이탈·복귀. 기존 142개 회귀도 통과했다.
 - 실제 Scene 통합·PlayMode·장기 Profiler·빌드 **NOT_RUN**. TC-12/13 전체 완료를 의미하지 않는다. D(박서현)가 게임 카메라 참조·공용 Scene 배치·새 런 배선을 담당한다. 물약 회복/소비 정책(A), 적 사망 전달(B), 실제 스킬 합의·패시브 적용은 후속이다.
 - 공용 Scene/Prefab·A/B/D 코드·SkillsIntegration·개인 .gitignore를 수정하지 않았다. 사용법·직접 확인 순서는 Skills README의 Sleep 절을 따른다. 선행 PR #91 → #96 → 이 작업 순서로 검토·병합하며, develop 대상 diff에 선행 변경이 포함된다.
-
 
 ### 물약 수집 요청 인터페이스 (#101, 2026-10-29)
 
@@ -610,6 +614,16 @@
 - Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
 - 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
 
+## 마법사 투사체 8방향 스프라이트와 소멸 이벤트 (2026-10-30, #106)
+
+- `PlayerProjectileLauncher`: `directionalSprites`(32칸, 행 우선: 행 0~7 = S,SW,W,NW,N,NE,E,SE × 4열)를 지정하면 이동 방향의 행을 골라 그린다(`DirectionRow`, 각 방향 ±22.5°, 경계각은 시계 방향 쪽 행). 비우거나 칸 수가 32가 아니면 기존처럼 `projectileSprite` 한 장으로 동작한다. 풀에서 꺼낼 때마다 스프라이트·프레임이 처음부터 다시 정해진다.
+- 프레임 순환: 4열을 `frameRate`(12fps)로 순환한다. 12fps는 **임시값(TBD)**.
+- `event Action<Vector2> ProjectileHit`: 적중·수명 종료·맵 경계 제거 때 소멸 위치를 투사체당 1회 발행한다. 런 초기화·비활성화의 `ClearAll`은 발행하지 않는다. 경계 소멸 발행은 조율 담당 결정(임시, A가 원하지 않으면 제거).
+- 속도·수명·사거리는 바꾸지 않았다(TBD). 아트 `mage_projectile_8dir.png`와 폴더 `.meta`는 PR #108에서 가져온 동일 파일이며 32칸으로 이미 잘려 있다.
+- 이 PR은 시트를 Scene/Prefab에 연결하지 않았다(`MainSceneBuilder`는 Core 영역). 연결은 #108 쪽에서 `directionalSprites`에 시트의 32칸(이름 숫자 순)을 넣는다.
+- 검증(Unity 6000.0.82f1 batch mode): `Docs/Checks/PlayerMageProjectileChecks.cs` 21개 → **31개 PASS**(방향 행 8방향·경계각·180° 이음매, 적중/수명/경계 이벤트 각 1회·중복 없음·ClearAll 미발행·구독자 없음, 시트 32칸, 프레임 순환, 풀 재사용 시 초기화, 단일 스프라이트 폴백). 변이 2건(방향 부호 반전, 이벤트 발행 제거)에서 해당 점검이 실패함을 확인했다. 전체 EditMode **253 통과 / 실패 0 / 건너뜀 0**, 종료 코드 0(구현 전 기준선도 253). `unity command`는 Pipeline 패키지가 없어 쓰지 못해, 임시 실행 파일(커밋 안 함)로 batch mode `-executeMethod` 실행했다.
+- 미실행: PlayMode 테스트, 실제 화면 육안 확인(방향별 모양·크기·애니메이션 속도).
+
 ## 최종 보스 패턴 3개 (2026-10-30, #112)
 
 - 문서에는 "최종 보스 약 3개 기본 패턴"(FR-B07)만 있고 구체 동작은 **TBD-11**이다. 아래는 모두 **임시값(TBD)**이다. 01_GAME_SPEC은 "바닥 범위 예고 패턴은 추가 개발 범위"라고 하나 명세서 v1.1에는 그 제외가 없어 충격파 예고를 단색 플레이스홀더로 넣었다(리뷰어 확인 요청).
@@ -643,3 +657,10 @@
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- | --- |
 | 2026-11-02 | feat/146-enemy-status-effects | 적 상태이상(기절·둔화·밀쳐내기) 인터페이스·구현·브레인·보스 패턴 연동, 프리팹 8종 부착 | PASS | Unity 6000.0.82f1 batch mode. 기준선 EditMode 294/294. 변경 후 EditMode 308/308(새 14개), PlayMode 75/75(새 8개), 종료 코드 0. 핵심 로직(기절 분기 제거·둔화 배율 무시)을 일부러 망가뜨리면 3개가 실패함을 확인했다. NOT_RUN: 실제 스킬 호출을 통한 확인(C 스킬 코드 병합 후), 시각 표시·효과음(범위 밖). |
+
+### 적 스킬 레벨 규칙 (2026-11-02, #149, develop 4448922 기준)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-02 | feat/149-enemy-skill-level | 적 스킬 레벨 계산·제공 컴포넌트·인터페이스·프리팹 부착 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 294/294. 변경 후 EditMode 309/309, PlayMode 71/71(새 5개), 종료 코드 0. RunClock으로 5분·10분 경계를 가속 시각(0.6·1.2초)으로 확인했고 재시작 후 1, 일시정지 중 유지, 살아 있는 적의 실시간 반영, 보스 프리팹 제외를 확인했다. 계산식을 일부러 망가뜨리면(경계 >·2차 단계 제거) 8개가 실패함을 확인했다. NOT_RUN: C의 실제 스킬 실행과의 연결(PR #134~ 병합 전). |
+
