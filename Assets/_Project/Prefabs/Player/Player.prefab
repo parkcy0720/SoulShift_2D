@@ -232,6 +232,7 @@ MonoBehaviour:
     controller: {fileID: 9100000, guid: 87277e560bdcfe640991a289413db7b9, type: 2}
   - bodyId: assassin
     controller: {fileID: 9100000, guid: 17462d325e5e1d24187250a105f792d3, type: 2}
+    visualScale: 0.85
   - bodyId: golem
     controller: {fileID: 9100000, guid: 74eeecbbc968aa349944ac9f1e3716e1, type: 2}
   - bodyId: test_knight

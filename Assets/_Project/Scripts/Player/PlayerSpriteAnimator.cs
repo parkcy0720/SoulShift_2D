@@ -14,12 +14,16 @@ namespace SoulShift.Player
         {
             public string bodyId;
             public RuntimeAnimatorController controller;
+            [Tooltip("이 몸일 때 플레이어 루트에 곱할 크기. 1이면 그대로, 0 이하는 1로 취급한다. 충돌체도 루트 스케일을 따라 함께 변한다.")]
+            public float visualScale = 1f;
         }
 
         private static readonly string[] DirectionNames = { "S", "SW", "W", "NW", "N", "NE", "E", "SE" };
         [SerializeField] private Animator targetAnimator;
         [SerializeField] private FormVisual[] forms = Array.Empty<FormVisual>();
         private readonly Dictionary<string, RuntimeAnimatorController> controllers = new Dictionary<string, RuntimeAnimatorController>();
+        private readonly Dictionary<string, float> visualScales = new Dictionary<string, float>();
+        private Vector3 baseScale = Vector3.one;
         private PlayerMovement movement;
         private PlayerStateController state;
         private string selectedForm;
@@ -36,9 +40,13 @@ namespace SoulShift.Player
         {
             movement = GetComponent<PlayerMovement>();
             state = GetComponent<PlayerStateController>();
+            baseScale = transform.localScale;
             foreach (var visual in forms)
                 if (visual != null && !string.IsNullOrEmpty(visual.bodyId) && visual.controller != null)
+                {
                     controllers[visual.bodyId] = visual.controller;
+                    visualScales[visual.bodyId] = visual.visualScale > 0f ? visual.visualScale : 1f;
+                }
         }
 
         private bool TryGetController(string form, out RuntimeAnimatorController controller) =>
@@ -54,6 +62,7 @@ namespace SoulShift.Player
                 if (TryGetController(form, out var controller))
                 {
                     targetAnimator.runtimeAnimatorController = controller;
+                    transform.localScale = baseScale * (visualScales.TryGetValue(form, out var scale) ? scale : 1f);
                     hasState = false;
                 }
                 else
