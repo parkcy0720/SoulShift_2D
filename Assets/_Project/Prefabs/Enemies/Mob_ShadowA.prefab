@@ -98,4 +98,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8e2075d617376149938041b03e42d58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dropSettings: {fileID: 0}
+  dropSettings: {fileID: 11400000, guid: 02150ca7df3d847449d6e031b4b0ce4e, type: 2}
