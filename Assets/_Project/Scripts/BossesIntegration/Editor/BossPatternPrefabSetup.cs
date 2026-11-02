@@ -14,6 +14,20 @@ namespace SoulShift.IntegrationEditor
         public const string FinalBossPrefabPath = "Assets/_Project/Prefabs/Bosses/Boss_Final.prefab";
         public const string ProjectilePrefabPath = "Assets/_Project/Prefabs/Enemies/EnemyProjectile.prefab";
 
+        public const string ShockwaveTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Area.prefab";
+        public const string ChargeTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Charge.prefab";
+
+        private static GameObject LoadPrefab(string path)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                throw new System.InvalidOperationException($"{path}에 예고 프리팹이 없습니다.");
+            }
+
+            return prefab;
+        }
+
         [MenuItem("Tools/SoulShift/Bosses/Setup Final Boss Patterns")]
         public static void Setup()
         {
@@ -35,6 +49,8 @@ namespace SoulShift.IntegrationEditor
 
                 var data = new SerializedObject(controller);
                 data.FindProperty("projectilePrefab").objectReferenceValue = projectileComponent;
+                data.FindProperty("shockwaveTelegraphPrefab").objectReferenceValue = LoadPrefab(ShockwaveTelegraphPath);
+                data.FindProperty("chargeTelegraphPrefab").objectReferenceValue = LoadPrefab(ChargeTelegraphPath);
                 data.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, FinalBossPrefabPath);
             }
