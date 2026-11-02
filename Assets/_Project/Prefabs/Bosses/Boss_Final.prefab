@@ -21,12 +21,32 @@ PrefabInstance:
       value: Boss_Final
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3076203377840018599, guid: 220f6ce418984f2d912ddf4af4e6fac9, type: 3}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.g
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.r
-      value: 0.8
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_SpriteSortPoint
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.95624995
       objectReference: {fileID: 0}
     - target: {fileID: 8463758386532288510, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: definition
@@ -84,6 +104,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8983025869334351600, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: d8b2c3ea4084ce84396c56a5feee781a, type: 2}
     m_RemovedComponents:
     - {fileID: 6318753133407804902, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
     m_RemovedGameObjects: []
