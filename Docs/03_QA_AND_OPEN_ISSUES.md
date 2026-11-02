@@ -663,3 +663,5 @@
 - FR-E04·TC-12를 코인 확정 + 추가 물약 규칙으로 정합화했다. 이는 사용자 지정 초기값이며 팀 전체 밸런스 확정으로 간주하지 않는다. TBD-07은 최종 확률·수량·회복량 및 자석/최대 HP 소비 정책에 대해 유지한다.
 - 최신 develop d8c3733의 적 스킬 레벨 QA와 기존 드롭 QA를 모두 보존해 문서 충돌을 해결했다.
 - A 소유 Mob_ShadowA·MobDropOnDeath·MobShadowAChecks의 기존 최소 변경은 유지한다. 해당 소유자 A 검토·승인을 받은 뒤 병합하며 이번 수정에서 A 코드·Prefab을 추가 변경하지 않는다. 실제 Scene/회복·밸런스 플레이 검증은 미완료다.
+
+- 결합 컴파일 점검에서 #134와 #147의 동일 Runtime 폴더에 두 asmdef가 놓이는 충돌을 발견했다. 잡몹 드롭 테스트와 asmdef를 Runtime/MobDrops 하위로 함께 이동하고 파일 meta/GUID를 보존했다. 공통 Tests/Runtime 폴더 meta는 #134 GUID로 통일했다. 런타임 게임 로직은 변경하지 않았다.
