@@ -749,6 +749,21 @@
 - 전체 C#206개 제출본/실행본 바이트 일치·에셋/Prefab 바이트·GUID유일성·동일폴더asmdef유일성 PASS. 임시CLI beta15 최신확인·설치본보존. 보고서 `/private/tmp/soulshift-eight-skills-1102/{edit-final.xml,play-final.xml,verification-summary.json}`.
 - **NOT_RUN/후속:** 실제 A/B 본체도약 operation 구현·배선(미연결시강하피해없음), 적 상태별 자동스킬 gate, 기존 맥동 실제밀쳐내기, D Main/선택카탈로그/상대레이어 배선, 정식아트·육안·청취·15분실제플레이·장기Profiler·Windows빌드. 공용Scene·공용Player/Enemy Prefab과 A/B/D 게임 코드는 새 변경에 포함하지 않았다.
 
+## 실제 12종 스킬 통합 후보·수명주기 검증 (2026-11-02, #171)
+
+- **구현:** `Skills/Automatic/Characters/BodySkillCandidates_All.asset`은 실제 BodyDefinition의 `knight/mage/assassin/golem` ID와 기존 4개 카탈로그의 12종 SkillDefinition을 그대로 참조한다. 기존 에셋·수치·아이콘·공용 Scene/Prefab·A/B/D 시스템은 변경하지 않았다. D의 연결 값과 실행 방법은 `Skills/Automatic/Characters/README.md`에 정리했다.
+- **EditMode 신규 1건:** 실제 육체 ID → 통합/개별 카탈로그 → 전용 Prefab의 정의 참조, 중복 없는 12개 ID, 각 Lv1~5 데이터 정합성.
+- **Editor PlayMode 신규 22건:** 실제 PlayerTestCorpse·PossessionSystem으로 네 육체별 빙의/직접 전환 → 후보 3개 → 같은 슬롯 Lv1~5 성장·최대 레벨 제외(4건), 실제 12종을 사용한 10슬롯 교체 취소/확정과 이전 세션 명령 거부(1건), 교체 대기 중 GameFlow 새 런으로 대기/슬롯 초기화·오래된 확인 거부(1건), 네 육체별 후보 소진 보상 100코인 1회 지급과 새 런 잔액/세션 초기화(4건), 실제 12종 Prefab 각각의 PlayerAutoSkillSource/GameFlow 연결로 정지/재개·직접 육체 교체 중 쿨다운 유지, BodyDissolved를 통한 슬롯 상실/쿨다운 초기화, 영혼 시뮬레이션 허용, 새 런 초기화(12건).
+- **PASS:** 최신 develop `c1efffa` 독립 복사본, Unity 6000.0.82f1 전체 EditMode **621/621**, PlayMode **180/180**, 실패·스킵 0. 신규 1/22건 포함. C# 208개 원문·검증본 바이트 일치, Assets GUID 중복 없음, 공백 검사 통과. `/private/tmp/soulshift-skill-integration-1102/edit-final.xml`, `play-final.xml`. 최초 샌드박스 소켓 제한 및 이번 실행이 남긴 라이선스 프로세스 충돌은 해당 프로세스만 종료하고 권한 재실행하여 해소했다.
+- **검사 한계:** PlayMode에서 결정적인 `Step(deltaTime)` 호출과 테스트 생성 오브젝트로 API 연결을 검사했다. 새 12종 수명주기 검사는 적 레이어 0으로 피해 대상을 제외한다. 실제 타격은 기존 개별 스킬 테스트 범위이며, 이번 신규 검사로 12종 동시 전투·성능이나 실제 게임 프레임 진행을 입증하지 않는다.
+- **후속 / NOT_RUN:** D의 실제 Main 카탈로그/Prefab/레이어 배선, UI의 직접 `wallet.TryAdd`를 세션 `TrySelectCoinReward`로 연결, HUD·선택/교체·ESC 중첩 정지 육안, A/B 실제 도약/밀쳐내기 수신, 장기 잔존 드롭·Profiler·Windows 빌드. TC-15/TC-20 전체 완료를 뜻하지 않는다. 아이콘 #169는 최초 검증 당시 별도 OPEN PR이었다. 아래 재검증에서는 해당 PR이 병합된 최신 develop을 사용했다.
+
+### PR #172 리뷰 충돌 해결·재검증 (2026-11-02)
+
+- develop `da083c22a04f033d023e8504c2dbc4ef0d7beae5`를 PR 브랜치에 병합했다. Characters README의 통합 후보/수명주기 안내와 develop의 기존 12종 SoulUI 아이콘 안내를 모두 보존했고, #177의 `PlayerAutomaticSkills.prefab` 단일 배치 안내를 반영했다. 런타임 코드·에셋 추가 수정은 없다.
+- Unity 6000.0.82f1 독립 복사본 전체 EditMode **621/621 PASS**, PlayMode **218/218 PASS**, 실패·스킵 0. `AllSkillCatalogTests` 1건과 `ProductionSkillLifecycleTests` 22건 포함. C# 215개 원문/실행본 바이트 동일·Assets GUID 중복 없음·최신 develop 대비 공백 검사 PASS.
+- 결과: `/private/tmp/soulshift-pr172-validation-1102/{edit.xml,play.xml,source-check.json}`. Main 직접 조작·육안/청취·15분 실제 전투·Profiler·Windows 빌드는 NOT_RUN이며 기존 후속 항목은 유지한다.
+
 ## Player 레이어 추가 (2026-11-02, #199)
 
 - `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
