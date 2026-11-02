@@ -12,8 +12,10 @@ namespace SoulShift.Skills.Automatic.Tests
     {
         public bool Playing = true;
         public Rect? PlayableArea;
+        public int AreaReadCount;
         public override bool TryGetPlayableArea(out Rect area)
         {
+            AreaReadCount++;
             area = PlayableArea ?? default;
             return PlayableArea.HasValue;
         }
@@ -54,7 +56,8 @@ namespace SoulShift.Skills.Automatic.Tests
     {
         public bool Alive = true;
         public int Hits;
-        public bool IsAlive => Alive;
+        public Action OnAlive;
+        public bool IsAlive { get { OnAlive?.Invoke(); return Alive; } }
         public float CurrentHealth => 100;
         public float MaxHealth => 100;
         public bool TryTakeDamage(DamageInfo damage)
@@ -443,6 +446,50 @@ namespace SoulShift.Skills.Automatic.Tests
                 simulate = true;
                 runner.Step(1);
                 Assert.That(runner.ActiveCount, Is.Zero);
+            }
+        }
+
+        [Test] public void ProjectileMapLookup_OncePerStepIncludingMissingArea()
+        {
+            using (var runner = new SkillProjectileRunner(source.transform, 1))
+            {
+                runner.Step(0.1f);
+                Assert.That(source.AreaReadCount, Is.Zero, "An empty runner must not search for a map.");
+                for (var i = 0; i < 16; i++)
+                    runner.Launch(new Vector2(15000, 15000), Vector2.right, 10, 1, 6, 0.2f, 0);
+                runner.Step(0.1f);
+                Assert.That(source.AreaReadCount, Is.EqualTo(1));
+                runner.Step(0.1f);
+                Assert.That(source.AreaReadCount, Is.EqualTo(2));
+            }
+        }
+
+        [Test] public void ReusedQueries_NestedRecipientQueryDoesNotCorruptOuterQuery()
+        {
+            var origin = new Vector2(15000, 15000);
+            var near = Target("Nested near", origin + Vector2.right);
+            var far = Target("Nested far", origin + Vector2.right * 3);
+            Physics2D.SyncTransforms();
+            var nested = new List<SkillTarget>();
+            var outer = new List<SkillTarget>();
+            near.OnAlive = () =>
+            {
+                near.OnAlive = null;
+                SkillTargetQuery.Collect(origin + Vector2.right * 3, 0.1f, 1, source.transform, nested);
+            };
+            SkillTargetQuery.Collect(origin, 4, 1, source.transform, outer);
+            Assert.That(outer.Count, Is.EqualTo(2));
+            Assert.That(outer[0].Component, Is.SameAs(near));
+            Assert.That(outer[1].Component, Is.SameAs(far));
+            Assert.That(nested.Count, Is.EqualTo(1));
+            Assert.That(nested[0].Component, Is.SameAs(far));
+            // A reused workspace must clear its deduplication set between query kinds.
+            for (var i = 0; i < 8; i++)
+            {
+                SkillTargetQuery.CollectAlong(origin, Vector2.right, 4, 0.1f, 1, source.transform, outer);
+                Assert.That(outer.Count, Is.EqualTo(2));
+                SkillTargetQuery.Collect(origin, 4, 1, source.transform, outer);
+                Assert.That(outer.Count, Is.EqualTo(2));
             }
         }
 
