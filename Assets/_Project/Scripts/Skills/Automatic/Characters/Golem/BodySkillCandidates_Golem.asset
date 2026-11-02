@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e320fec3ea143a1b5fd2f617452b0d6, type: 3}
+  m_Name: BodySkillCandidates_Golem
+  m_EditorClassIdentifier: 
+  bodies:
+  - bodyId: golem
+    candidates:
+    - {fileID: 11400000, guid: a0ea9db354fa4c608a06b9a330eb2a04, type: 2}
+    - {fileID: 11400000, guid: 2d849b240e18464a9fb00d291ed70dde, type: 2}
+    - {fileID: 11400000, guid: 6bccbef9125441d19fbcb5fbd0991864, type: 2}
