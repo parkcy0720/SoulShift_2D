@@ -23,14 +23,20 @@ namespace SoulShift.Core
 
         private Camera cam;
         private Vector3 velocity;
+        // 추적이 계산한 위치. 화면 흔들림 오프셋은 여기에 더해 transform에만 반영해 추적 보간에 되먹임되지 않게 한다.
+        private Vector3 basePosition;
         private bool snapPending;
         private bool subscribed;
 
         public Transform Target => target;
 
+        /// <summary>화면 흔들림 오프셋(월드 유닛). CameraShake가 쓰고, 추적 위치 위에 더해 적용한다.</summary>
+        public Vector2 ShakeOffset { get; set; }
+
         private void Awake()
         {
             cam = GetComponent<Camera>();
+            basePosition = transform.position;
 
             // 꺼진 동안 시작한 새 런도 놓치지 않도록 RunClock과 같이 Awake~OnDestroy 동안 구독한다.
             if (gameFlow != null)
@@ -81,8 +87,12 @@ namespace SoulShift.Core
             if (target == null) return;
 
             velocity = Vector3.zero;
-            transform.position = ClampToBounds(WithCameraZ(target.position));
+            basePosition = ClampToBounds(WithCameraZ(target.position));
+            ApplyPosition();
         }
+
+        private void ApplyPosition() =>
+            transform.position = basePosition + new Vector3(ShakeOffset.x, ShakeOffset.y, 0f);
 
         // 이동은 FixedUpdate·Update에서 끝나므로 LateUpdate에서 따라가야 떨림이 없다.
         private void LateUpdate()
@@ -94,15 +104,18 @@ namespace SoulShift.Core
                 return;
             }
 
-            // 일시정지(timeScale 0) 중에는 deltaTime이 0이라 카메라도 멈춘다.
-            if (target == null || Time.deltaTime <= 0f) return;
+            // 일시정지(timeScale 0) 중에는 deltaTime이 0이라 카메라도 멈춘다. 흔들림 오프셋은 그래도 반영한다.
+            if (target != null && Time.deltaTime > 0f)
+            {
+                var goal = ClampToBounds(WithCameraZ(target.position));
+                var next = smoothTime > 0f
+                    ? Vector3.SmoothDamp(basePosition, goal, ref velocity, smoothTime)
+                    : goal;
 
-            var goal = ClampToBounds(WithCameraZ(target.position));
-            var next = smoothTime > 0f
-                ? Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime)
-                : goal;
+                basePosition = ClampToBounds(next);
+            }
 
-            transform.position = ClampToBounds(next);
+            ApplyPosition();
         }
 
         private Vector3 WithCameraZ(Vector3 position)
