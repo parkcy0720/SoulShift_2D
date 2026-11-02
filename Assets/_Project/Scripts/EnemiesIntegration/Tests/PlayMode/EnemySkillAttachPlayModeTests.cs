@@ -19,7 +19,7 @@ namespace SoulShift.Enemies.Tests
     /// 적 4종이 프리팹 그대로 자기 종류의 스킬 3개를 쓰고 실제 PlayerStateController에 피해가 들어가는지 확인한다.
     /// GameFlow·RunClock·Player·B의 통합 클래스는 Assembly-CSharp에 있어 리플렉션으로 만든다.
     /// 스킬 주기가 길어(최대 8초) Time.timeScale을 올려 빠르게 돌린다.
-    /// PlayerSkillDamageReceiver는 아직 Player 프리팹에 없어(A 소유) 테스트에서만 런타임에 붙인다.
+    /// PlayerSkillDamageReceiver는 Player 프리팹(#202)의 것을 쓰고, 없을 때만 테스트에서 붙인다.
     /// </summary>
     public sealed class EnemySkillAttachPlayModeTests
     {
@@ -60,8 +60,9 @@ namespace SoulShift.Enemies.Tests
 
             player = Track(Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab"),
                 new Vector2(1.5f, 0f), Quaternion.identity));
-            // 아직 Player 프리팹에 없는 피해 수신부를 시험에서만 붙인다(A가 프리팹에 추가해야 한다).
-            player.AddComponent(CoreType("SoulShift.SkillsIntegration.PlayerSkillDamageReceiver"));
+            // 피해 수신부는 Player 프리팹에 이미 있다(#202). 없는 구성에서만 붙인다.
+            var receiverType = CoreType("SoulShift.SkillsIntegration.PlayerSkillDamageReceiver");
+            if (player.GetComponent(receiverType) == null) player.AddComponent(receiverType);
             playerState = player.GetComponents<Component>().First(c => c.GetType().Name == "PlayerStateController");
             EnterBody();
         }
