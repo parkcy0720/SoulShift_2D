@@ -26,6 +26,7 @@ namespace SoulShift.Skills
         private static readonly IReadOnlyList<SkillDefinition> Empty =
             Array.AsReadOnly(Array.Empty<SkillDefinition>());
         private readonly SkillInventory inventory;
+        private IReadOnlyList<SkillDefinition> sourceCandidates = Empty;
         private long replacementRequestVersion;
         private bool executing;
         private bool disposed;
@@ -35,12 +36,20 @@ namespace SoulShift.Skills
         public SkillSelectionState State { get; private set; }
         public SkillCandidateLookupResult LookupResult { get; private set; }
         public IReadOnlyList<SkillDefinition> Candidates { get; private set; } = Empty;
+        /// <summary>Positive reward configured by C, captured for this session owner.</summary>
+        public int EmptyCandidateCoinReward { get; }
+        /// <summary>Only a nonempty valid pool exhausted by owned Lv5 skills earns coins.</summary>
+        public bool HasCoinReward => !disposed && inventory != null && State == SkillSelectionState.EmptyCandidatesPolicyRequired
+            && AllSourceCandidatesAtMaxLevel();
         public event Action Changed;
 
-        public SkillSelectionSession(SkillInventory inventory)
+        public SkillSelectionSession(SkillInventory inventory, int emptyCandidateCoinReward = 100)
         {
             if (inventory == null) throw new ArgumentNullException(nameof(inventory));
+            if (emptyCandidateCoinReward <= 0)
+                throw new ArgumentOutOfRangeException(nameof(emptyCandidateCoinReward));
             this.inventory = inventory;
+            EmptyCandidateCoinReward = emptyCandidateCoinReward;
             inventory.Changed += OnInventoryChanged;
         }
 
@@ -52,10 +61,18 @@ namespace SoulShift.Skills
             SessionId++;
             BodyId = bodyId;
             Candidates = Empty;
+            sourceCandidates = Empty;
             IReadOnlyList<SkillDefinition> snapshot = Empty;
             LookupResult = catalog == null ? SkillCandidateLookupResult.InvalidConfiguration
                 : catalog.GetCandidates(bodyId, out snapshot);
-            Candidates = snapshot;
+            sourceCandidates = snapshot;
+            if (LookupResult == SkillCandidateLookupResult.Success)
+            {
+                var eligible = new List<SkillDefinition>();
+                foreach (var definition in snapshot)
+                    if (!IsAtMaxLevel(definition)) eligible.Add(definition);
+                Candidates = eligible.AsReadOnly();
+            }
             State = LookupResult != SkillCandidateLookupResult.Success ? SkillSelectionState.LookupFailed
                 : Candidates.Count == 0 ? SkillSelectionState.EmptyCandidatesPolicyRequired
                 : SkillSelectionState.Choosing;
@@ -99,6 +116,49 @@ namespace SoulShift.Skills
             }
             finally { executing = false; }
             Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// D sends the ID captured when opening the screen and the C-owned wallet.
+        /// Missing wallet/overflow preserves the offer for retry. Completion precedes wallet
+        /// callbacks, so exceptions or reentrant clicks cannot pay the same offer twice.
+        /// Wallet listener exceptions propagate after the session completion notification.
+        /// </summary>
+        public bool TrySelectCoinReward(long sessionId, CoinWallet wallet)
+        {
+            if (!CanCommand(sessionId) || !HasCoinReward || wallet == null
+                || HasForeignReplacement()) return false;
+
+            executing = true;
+            State = SkillSelectionState.Completed;
+            var accepted = true;
+            try
+            {
+                accepted = wallet.TryAdd(EmptyCandidateCoinReward);
+                return accepted;
+            }
+            finally
+            {
+                if (!accepted) State = SkillSelectionState.EmptyCandidatesPolicyRequired;
+                executing = false;
+                if (accepted) Changed?.Invoke();
+            }
+        }
+
+        private bool IsAtMaxLevel(SkillDefinition definition)
+        {
+            if (definition == null || !definition.IsValid) return false;
+            var index = inventory.FindSlotIndex(definition.Id);
+            return index >= 0 && inventory.TryGetSlot(index, out var slot)
+                && slot.Level == SkillDefinition.MaxLevel;
+        }
+
+        private bool AllSourceCandidatesAtMaxLevel()
+        {
+            if (sourceCandidates.Count == 0) return false;
+            foreach (var definition in sourceCandidates)
+                if (!IsAtMaxLevel(definition)) return false;
             return true;
         }
 
@@ -149,6 +209,7 @@ namespace SoulShift.Skills
                 SessionId++;
                 BodyId = null;
                 Candidates = Empty;
+                sourceCandidates = Empty;
                 LookupResult = default;
                 State = SkillSelectionState.Idle;
                 inventory.ResetInventory();
@@ -168,7 +229,7 @@ namespace SoulShift.Skills
             return true;
         }
 
-        private bool CanCommand(long sessionId) => !disposed && !executing && SessionId == sessionId;
+        private bool CanCommand(long sessionId) => !disposed && inventory != null && !executing && SessionId == sessionId;
         private bool OwnsPendingReplacement() => replacementRequestVersion != 0
             && inventory.PendingReplacement != null
             && inventory.ReplacementRequestVersion == replacementRequestVersion;
@@ -186,7 +247,8 @@ namespace SoulShift.Skills
         {
             if (executing || disposed) return;
             if (State == SkillSelectionState.Choosing || State == SkillSelectionState.Replacing
-                || State == SkillSelectionState.MaxLevelPolicyRequired) Invalidate();
+                || State == SkillSelectionState.MaxLevelPolicyRequired
+                || State == SkillSelectionState.EmptyCandidatesPolicyRequired) Invalidate();
         }
 
         private void Invalidate()

@@ -139,17 +139,17 @@ namespace SoulShift.Skills.Tests
         }
 
         [Test]
-        public void MaxLevel_HoldsWithoutAutoCompletion_AndAllowsAnotherCandidate()
+        public void MaxLevel_IsExcluded_AndRemainingIndexSelectsOtherCandidate()
         {
             var max = Skill("max");
+            var other = Skill("other");
             inventory.TryStore(max, 5, out _);
-            Begin(max, Skill("other"));
-            Assert.That(session.TrySelect(session.SessionId, 0, out var result, out _), Is.True);
-            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.MaxLevelPolicyRequired));
-            Assert.That(session.State, Is.EqualTo(SkillSelectionState.MaxLevelPolicyRequired));
-            Assert.That(inventory.Count, Is.EqualTo(1));
-            Assert.That(session.TrySelect(session.SessionId, 1, out _, out _), Is.True);
-            Assert.That(inventory.Count, Is.EqualTo(2));
+            Begin(max, other);
+            Assert.That(session.Candidates, Is.EqualTo(new[] { other }));
+            Assert.That(session.TrySelect(session.SessionId, 1, out _, out _), Is.False);
+            Assert.That(session.TrySelect(session.SessionId, 0, out _, out _), Is.True);
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+            Assert.That(inventory.Slots[1].Definition, Is.SameAs(other));
         }
 
         [Test]
@@ -345,6 +345,251 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
             Assert.That(inventory.Count, Is.Zero);
         }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void ThreeSkillPool_FiltersMaxLevelAndPreservesOrder(int maxCount)
+        {
+            var skills = new[] { Skill("a"), Skill("b"), Skill("c") };
+            for (int i = 0; i < maxCount; i++) inventory.TryStore(skills[i], 5, out _);
+            var beforeRandom = UnityEngine.Random.state;
+            Begin(skills);
+            Assert.That(session.Candidates.Count, Is.EqualTo(3 - maxCount));
+            for (int i = 0; i < session.Candidates.Count; i++)
+                Assert.That(session.Candidates[i], Is.SameAs(skills[maxCount + i]));
+            Assert.That(session.HasCoinReward, Is.EqualTo(maxCount == 3));
+            Assert.That(UnityEngine.Random.state, Is.EqualTo(beforeRandom));
+            Assert.That(inventory.Count, Is.EqualTo(maxCount));
+        }
+
+        [Test]
+        public void LevelFour_RemainsSelectable_AndReachesFiveInSameSlot()
+        {
+            var skill = Skill("a");
+            inventory.TryStore(skill, 4, out _);
+            Begin(skill);
+            Assert.That(session.HasCoinReward, Is.False);
+            Assert.That(session.TrySelect(session.SessionId, 0, out var result, out var index), Is.True);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.LeveledUp));
+            Assert.That(index, Is.Zero);
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void MaxLevelFilter_UsesOwnedIdAcrossDifferentDefinitionReferences()
+        {
+            inventory.TryStore(Skill("a"), 5, out _);
+            Begin(Skill("a"));
+            Assert.That(session.Candidates, Is.Empty);
+            Assert.That(session.HasCoinReward, Is.True);
+        }
+
+        [Test]
+        public void CoinReward_CompletesAndPaysOnce_WithoutInventoryMutation()
+        {
+            BeginExhausted();
+            var wallet = Wallet();
+            var id = session.SessionId;
+            var events = 0;
+            session.Changed += () => events++;
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(session.HasCoinReward, Is.False);
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+            Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(events, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void MissingWalletOrOverflow_PreservesOfferForRetry()
+        {
+            BeginExhausted();
+            var wallet = Wallet();
+            wallet.TryAdd(int.MaxValue - 99);
+            var id = session.SessionId;
+            var events = 0;
+            session.Changed += () => events++;
+            Assert.That(session.TrySelectCoinReward(id, null), Is.False);
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+            Assert.That(session.HasCoinReward, Is.True);
+            Assert.That(events, Is.Zero);
+            Assert.That(wallet.Balance, Is.EqualTo(int.MaxValue - 99));
+            wallet.ResetForNewRun();
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+        }
+
+        [Test]
+        public void CustomCoinAmount_IsCapturedAndCanReachExactStorageLimit()
+        {
+            session.Dispose();
+            session = new SkillSelectionSession(inventory, 37);
+            BeginExhausted();
+            var wallet = Wallet();
+            wallet.TryAdd(int.MaxValue - 37);
+            Assert.That(session.EmptyCandidateCoinReward, Is.EqualTo(37));
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(int.MaxValue));
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void InvalidRewardAmount_IsRejected(int amount)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SkillSelectionSession(inventory, amount));
+        }
+
+        [Test]
+        public void EmptyConfiguredPoolAndLookupFailure_DoNotEarnCoins()
+        {
+            var wallet = Wallet();
+            Begin();
+            Assert.That(session.HasCoinReward, Is.False);
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.False);
+            session.TryBegin("missing", Catalog(Skill("a")));
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.False);
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        [Test]
+        public void AvailableSkill_PreventsCoinReward()
+        {
+            Begin(Skill("a"));
+            var wallet = Wallet();
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.False);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        [Test]
+        public void SupersededAndResetOffer_RejectOldCoinInput()
+        {
+            BeginExhausted();
+            var oldId = session.SessionId;
+            var wallet = Wallet();
+            Begin(Skill("a"));
+            Assert.That(session.TrySelectCoinReward(oldId, wallet), Is.False);
+            Begin(Skill("max"));
+            var currentId = session.SessionId;
+            Assert.That(session.TryResetForNewRun(), Is.True);
+            Assert.That(session.TrySelectCoinReward(currentId, wallet), Is.False);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Idle));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InvalidationOrDispose_RejectCoinInput(bool dispose)
+        {
+            BeginExhausted();
+            var id = session.SessionId;
+            if (dispose) session.Dispose();
+            else session.TryInvalidate(id);
+            var wallet = Wallet();
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        [Test]
+        public void ExternalInventoryChange_InvalidatesExhaustedOffer()
+        {
+            BeginExhausted();
+            inventory.TryLoseRandomSkill(out _, out _);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Invalidated));
+            Assert.That(session.TrySelectCoinReward(session.SessionId, Wallet()), Is.False);
+        }
+
+        [Test]
+        public void SourceDefinitionEditedAfterOpening_CannotEarnCoins()
+        {
+            var skill = Skill("max");
+            inventory.TryStore(skill, 5, out _);
+            Begin(skill);
+            SetId(skill, "");
+            Assert.That(session.HasCoinReward, Is.False);
+            Assert.That(session.TrySelectCoinReward(session.SessionId, Wallet()), Is.False);
+        }
+
+        [Test]
+        public void ForeignReplacement_BlocksCoinRewardWithoutClearingIt()
+        {
+            var owned = Fill();
+            for (var i = 0; i < 4; i++) inventory.Acquire(owned, out _);
+            Begin(owned);
+            var foreign = Skill("foreign");
+            inventory.TryBeginReplacement(foreign);
+            Assert.That(session.TrySelectCoinReward(session.SessionId, Wallet()), Is.False);
+            Assert.That(inventory.PendingReplacement, Is.SameAs(foreign));
+        }
+
+        [Test]
+        public void WalletCallback_SeesCompletedAndCannotReenterSelectionOrReset()
+        {
+            BeginExhausted();
+            var id = session.SessionId;
+            var wallet = Wallet();
+            wallet.Changed += () =>
+            {
+                Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+                Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+                Assert.That(session.TryBegin("knight", Catalog(Skill("a"))), Is.False);
+                Assert.That(session.TryResetForNewRun(), Is.False);
+                Assert.That(session.TryInvalidate(id), Is.False);
+            };
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+        }
+
+        [Test]
+        public void ThrowingWalletListener_CompletesAndNotifiesWithoutRepayment()
+        {
+            BeginExhausted();
+            var wallet = Wallet();
+            var id = session.SessionId;
+            var events = 0;
+            wallet.Changed += () => throw new InvalidOperationException("Expected wallet listener failure");
+            session.Changed += () => events++;
+            Assert.Throws<InvalidOperationException>(() => session.TrySelectCoinReward(id, wallet));
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(events, Is.EqualTo(1));
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+            Assert.That(session.TryResetForNewRun(), Is.True);
+        }
+
+        [Test]
+        public void DestroyedWallet_DoesNotCompleteOffer()
+        {
+            BeginExhausted();
+            var wallet = Wallet();
+            Object.DestroyImmediate(wallet);
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.False);
+            Assert.That(session.HasCoinReward, Is.True);
+        }
+
+        [Test]
+        public void DestroyedInventory_RejectsCoinCommand()
+        {
+            BeginExhausted();
+            var wallet = Wallet();
+            Object.DestroyImmediate(inventory);
+            Assert.That(session.HasCoinReward, Is.False);
+            Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.False);
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        private void BeginExhausted()
+        {
+            var skill = Skill("max");
+            inventory.TryStore(skill, 5, out _);
+            Begin(skill);
+        }
+
+        private CoinWallet Wallet() => inventory.gameObject.AddComponent<CoinWallet>();
 
         private void Begin(params SkillDefinition[] skills)
         {
