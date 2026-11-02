@@ -32,3 +32,42 @@
 #159의 외부 레벨·PlayerSkillDamageReceiver 연결은 적의 피해 판정까지만 해결한다. 플레이어 밀쳐내기에는 A PlayerStatusEffects/PlayerMovement로 전달하는 ISkillKnockbackReceiver 어댑터가 별도로 필요하다. 적 대상 수신기는 B가 EnemyBrain2D 이동·기절/둔화와의 우선순위 및 장애물·맵 경계를 처리한다. #148에 이동 API가 추가돼도 이 계약을 자동으로 구현하지 않는다.
 
 이번 PR에서 실제 이동 어댑터는 후속으로 분리한다. C는 요청·피해·연속 발생만 소유하며, 수신기 미연결 상태를 밀쳐내기 완료로 표시하지 않는다. 육체는 받고 영혼은 받지 않는 기존 정책은 A가 유지한다.
+
+## 거석 투척·진동 강하 (추가 2종)
+
+두 스킬 모두 `AutoSkillBehaviour`의 동일한 소유 규칙을 사용한다. 플레이어는 Inventory·Source·Definition을 연결하고 해당 정의를 슬롯에 획득한다. 적은 Inventory를 비우고 `EnemyAutoSkillSource`와 같은 Definition을 연결한다. 적 Source는 실제 B 레벨 공급자의 1~3, 플레이어는 슬롯의 1~5를 읽는다. Target Layers는 상대 피해 수신자 레이어만 지정한다. A/B/D 소유 Scene·Prefab 및 HP·이동·정지 상태는 수정하지 않았다.
+
+### 거석 투척
+
+`BoulderThrowSkill`에 `Skill_GolemBoulderThrow.asset`을 연결한다. 4초마다 사거리 6 안의 유효 대상 위치를 가까운 순으로 캡처하고, 비행 시간이 지난 뒤 캡처 지점의 현재 대상에게 광역 피해를 준다. 이동한 원래 대상을 추적해 피해를 주지 않는다. 피해는 45/51.75/58.5/65.25/72, 반경은 1.2/1.35/1.5/1.65/1.8, 투척 수는 1/1/2/2/3이다. 각 바위는 별개의 범위 피해이므로 여러 착탄 범위에 걸친 대상은 여러 번 맞을 수 있다.
+
+`Flight Duration` 0.4초는 기획에 없는 **임시 시간값**이다. Inspector에서 조정한다. 사용자 확정으로 대상이 투척 수보다 적으면 **있는 대상마다 1개씩만** 투척하며 같은 대상 위치를 반복 배분하지 않는다. 서로 다른 바위의 착탄 범위가 겹치면 각각 피해를 적용한다. 각 시전의 피해·반경·비행시간은 캡처되므로 도중 레벨업은 다음 시전부터 반영된다. 새 바위는 생성 프레임의 이전 deltaTime을 사용하지 않는다.
+
+Source의 맵 Rect가 있으면 발사자와 목표 중심이 안에 있어야 한다. 경계선 중심은 포함한다. `MapBoundary` Collider를 가로지르는 경로는 제거하며 일반 Obstacle은 무시한다. 착탄 때도 현재 맵 Rect와 현재 피해 대상 중심을 다시 검사한다. 공용 투사체 Runner의 직선 접촉 피해와 달리 비행 중 일반 대상과 충돌하지 않고 착탄 범위만 판정한다.
+
+### 진동 강하와 실제 이동 계약
+
+사용자 확정 규칙은 **발동자 본체의 실제 도약**이다. `SeismicDiveSkill`에 `Skill_GolemSeismicDive.asset`을 지정하고, `Leap Receiver`에는 A/B가 제공하는 `ISkillLeapReceiver` 구현 MonoBehaviour를 넣는다. 8초마다 탐색 반경 5 안의 가장 가까운 유효 대상 위치로 `TryBeginLeap(destination, out operation)`을 요청한다. 성공한 operation의 `Advance(deltaTime, out landingPosition)`을 PLAY 중에만 호출한다. `Pending` 동안 피해가 없으며 `Landed`가 반환한 **실제 착지 위치**에서만 광역 피해와 기절을 요청한다. 취소는 `Cancelled`로 구분한다. **수신기 미연결·비활성·요청 거부 시 순간 이동이나 제자리 피해로 대체하지 않으며 강하가 발동하지 않는다.**
+
+이동 operation은 A/B가 본체의 이동·충돌·경계·장애물·일반 이동과의 우선순위 및 실제 착지 판정을 소유한다. `Advance`는 전달된 deltaTime만 소비하며 별도 Update/코루틴으로 진행해 Pause를 무시하면 안 된다. C가 스킬 상실·비활성·새 런·Source 파괴에서 `Cancel()`을 호출하면 이전 이동을 정리해야 한다. C는 상대 Transform/Rigidbody를 직접 변경하지 않는다. 착지 위치가 비정상 값이거나 맵 밖이면 착지 피해를 거부한다. 도약 중 레벨업은 진행 중인 착지 수치에 영향을 주지 않는다.
+
+착지 피해는 50/57.5/65/72.5/80, 범위 반경은 2/2.25/2.5/2.75/3, 기절은 1/1.25/1.5/1.75/2초다. 피해를 수락하고 살아 있는 대상의 같은 오브젝트/부모에서 활성 `ISkillStunReceiver.TryStun(seconds, source)`를 한 번 요청한다. 수신기 없음·거절은 이미 적용한 피해를 취소하지 않는다. 사망/피해 거부 대상에는 기절을 요청하지 않는다. 기절 면역·시간·이동/공격 중단은 A/B가 관리한다.
+
+**현재 실제 A/B 도약 이동과 B 적 기절 어댑터는 미구현/미연결이다.** A 플레이어 기절은 C `PlayerStunSkillReceiver`가 A의 기존 `PlayerStatusEffects.ApplyStun`에 전달한다. 플레이어 루트에 해당 어댑터를 배치하는 실제 Scene 연결은 별도 후속이다. C operation 계약·가짜 수신기를 통한 착지/취소/정지 테스트 제공과 실제 게임 도약 검증 완료를 구분한다. A는 플레이어 육체의 이동·기절·영혼 면역을, B는 적 도약·충돌·상태이상 우선순위를, D는 Scene 배치·레이어·정지/재시작 연결을 담당한다. 전용 스킬 아트·바위 비행/도약 연출·소리도 후속이다.
+
+### 직접 확인
+
+1. 별도 테스트 환경에 상대 레이어 Collider + IDamageable, 플레이어 Inventory + Source, 각 스킬·공유 Definition을 연결한다. 처음에는 4초/8초 전체 주기가 지나야 발동한다.
+2. 거석 Lv1은 캡처한 위치에 비행시간 뒤 45 피해, Lv5는 72 피해·반경 1.8·3개 투척을 확인한다. 비행 중 대상을 이동시켜 기존 위치의 다른 대상이 맞는지 확인한다.
+3. A/B 실제 Leap Receiver를 연결한 뒤 진동 강하가 본체를 이동시키고 실제 착지에서만 피해·기절을 적용하는지 확인한다. 이동 거부/중단은 착지 피해가 없어야 한다. 미연결 상태로 강하가 보이지 않는 것은 계약상 의도다.
+4. Pause/선택 화면에서는 비행·도약 operation 호출이 멈추고 재개 후 이어져야 한다. 스킬 상실·비활성·새 런에서는 바위와 도약 operation이 정리되어야 한다. 맵 밖 중심·자기 자신·잘못된 레이어·사망 대상 및 다중 Collider 중복을 확인한다.
+5. 적은 Source 외부 Lv1/2/3에서 같은 Definition의 피해를 사용하고 플레이어 육체 교체/영혼 상태의 발동은 Source 정책을 따라야 한다.
+
+Editor 회귀는 Lv1~5 데이터·지연 위치/피해·적 Lv1~3·Pause·Reset·상실·수신기 거절/취소·콜백 재진입·경계·다중 Collider·레벨업 스냅샷을 포함한다. PlayMode 회귀는 실제 disable·destroy·Source 파괴·수신기 비활성의 정리를 확인한다. Unity 실행 결과는 상위 통합 작업에서 기록한다. 실제 Main Scene·도약/기절 어댑터·육안/청취·15분·Profiler·빌드는 아직 검증하지 않았다.
+
+
+## C 전용3종 구성 템플릿 (#161)
+
+`GolemAutomaticSkills.prefab`은 해당 육체3종 Definition을 연결한 전용템플릿이다. **Inventory/Source는 비어 있고 Target Layers는0**으로 저장해 미배선상태에서 오발동하지 않는다. 플레이어 슬롯·PlayerAutoSkillSource 또는 적 EnemyAutoSkillSource(Inventory 없음)를 실제소유자 기준으로 주입하고, 상대레이어만 지정한다. 별도스킬오브젝트를 사용할 때 Source는 실제캐릭터루트다.
+
+`BodySkillCandidates_Golem.asset`은 bodyId=`golem`의3종 원본후보 카탈로그다. D가 실제선택카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 바꾸지 않았다. 정식아트/사운드·메인실제플레이·장기Profiler·Windows빌드는 별도후속이다.
