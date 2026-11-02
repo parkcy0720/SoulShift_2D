@@ -748,3 +748,9 @@
 - C PlayerSlowSkillReceiver/PlayerStunSkillReceiver가 A 기존 API로, EnemySlowSkillReceiver/EnemyStunSkillReceiver가 B 기존 API로 전달한다. 적 생존·상태 적용과 플레이어 영혼거절을 실제 어댑터 테스트로 확인했다. SkillDeathNotifierAdapter는 B EnemyHealth.Died와 A BodyDied/FormChanged를 전달하며, disable없는 B 개체 재초기화 직전 InvalidateLifetime 연결은 후속이다.
 - 전체 C#206개 제출본/실행본 바이트 일치·에셋/Prefab 바이트·GUID유일성·동일폴더asmdef유일성 PASS. 임시CLI beta15 최신확인·설치본보존. 보고서 `/private/tmp/soulshift-eight-skills-1102/{edit-final.xml,play-final.xml,verification-summary.json}`.
 - **NOT_RUN/후속:** 실제 A/B 본체도약 operation 구현·배선(미연결시강하피해없음), 적 상태별 자동스킬 gate, 기존 맥동 실제밀쳐내기, D Main/선택카탈로그/상대레이어 배선, 정식아트·육안·청취·15분실제플레이·장기Profiler·Windows빌드. 공용Scene·공용Player/Enemy Prefab과 A/B/D 게임 코드는 새 변경에 포함하지 않았다.
+
+## Player 레이어 추가 (2026-11-02, #199)
+
+- `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
+- Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
+- 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
