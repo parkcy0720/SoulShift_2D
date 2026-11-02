@@ -243,6 +243,98 @@ namespace SoulShift.Skills.Tests
 
         private T Keep<T>(T value) where T : Object { created.Add(value); return value; }
 
+        [TestCase(0f, 0f, 1)]
+        [TestCase(1f, 0.99999994f, 2)]
+        [TestCase(0.2f, 0f, 2)]
+        [TestCase(0.2f, 0.19999999f, 2)]
+        [TestCase(0.2f, 0.2f, 1)]
+        [TestCase(0.2f, 0.99999994f, 1)]
+        public void GuaranteedCoin_OnlyPotionUsesProbability(float probability, float sample, int count)
+        {
+            Set(settings, "policy", (int)DropPolicy.CoinAndOptionalPotion);
+            Set(settings, "potionProbability", probability);
+            var state = Random.state;
+            Assert.That(settings.TryChooseRewards(sample, out var first, out var second), Is.True);
+            Assert.That(Random.state, Is.EqualTo(state));
+            Assert.That(first, Is.SameAs(coin));
+            Assert.That(second, Is.EqualTo(count == 2 ? potion : null));
+            Assert.That(system.SpawnRewardsFromSettings(settings, sample, Vector3.one), Is.EqualTo(count));
+            var items = system.GetComponentsInChildren<DropItem>();
+            Assert.That(items.Length, Is.EqualTo(count));
+            Assert.That(items[0].Kind, Is.EqualTo(DropKind.Coin));
+            Assert.That(items[0].Amount, Is.EqualTo(coin.Amount));
+            if (count == 2)
+            {
+                Assert.That(items[1].Kind, Is.EqualTo(DropKind.Potion));
+                Assert.That(items[1].Amount, Is.EqualTo(potion.Amount));
+            }
+            foreach (var item in items) Assert.That(item.transform.position, Is.EqualTo(Vector3.one));
+            // Legacy single-result callers must never silently discard a bonus.
+            Assert.That(settings.TryChoose(sample, out var legacy), Is.False);
+            Assert.That(legacy, Is.Null);
+            Assert.That(system.TrySpawnFromSettings(settings, sample, Vector3.zero, out _), Is.False);
+            Assert.That(system.Count, Is.EqualTo(count));
+        }
+
+        [TestCase(-1f)]
+        [TestCase(1.1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void GuaranteedCoin_InvalidPotionProbabilityRejectsWholePlan(float probability)
+        {
+            Set(settings, "policy", (int)DropPolicy.CoinAndOptionalPotion);
+            Set(settings, "potionProbability", probability);
+            Assert.That(settings.IsValid, Is.False);
+            Assert.That(settings.TryChooseRewards(0f, out var first, out var second), Is.False);
+            Assert.That(first, Is.Null);
+            Assert.That(second, Is.Null);
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0f, Vector3.zero), Is.Zero);
+            Assert.That(system.Count, Is.Zero);
+        }
+
+        [TestCase(-0.01f)]
+        [TestCase(1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void RewardPlan_RejectsInvalidSampleWithoutSpawning(float sample)
+        {
+            Set(settings, "policy", (int)DropPolicy.CoinAndOptionalPotion);
+            Set(settings, "potionProbability", 0.2f);
+            Assert.That(settings.TryChooseRewards(sample, out var first, out var second), Is.False);
+            Assert.That(first, Is.Null);
+            Assert.That(second, Is.Null);
+            Assert.That(system.SpawnRewardsFromSettings(settings, sample, Vector3.zero), Is.Zero);
+            Assert.That(system.Count, Is.Zero);
+        }
+
+        [Test]
+        public void RewardPlan_PreservesLegacyChoiceAndRejectsUnknownPolicy()
+        {
+            Set(settings, "coinProbability", 0.5f);
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0f, Vector3.zero), Is.EqualTo(1));
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0.5f, Vector3.zero), Is.EqualTo(1));
+            var items = system.GetComponentsInChildren<DropItem>();
+            Assert.That(items[0].Kind, Is.EqualTo(DropKind.Coin));
+            Assert.That(items[1].Kind, Is.EqualTo(DropKind.Potion));
+            Set(settings, "policy", 42);
+            Assert.That(settings.IsValid, Is.False);
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0f, Vector3.zero), Is.Zero);
+            Assert.That(system.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void RewardPlan_RespectsDisabledSystemAndInactiveTemplateContract()
+        {
+            Set(settings, "policy", (int)DropPolicy.CoinAndOptionalPotion);
+            Set(settings, "potionProbability", 1f);
+            system.enabled = false;
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0f, Vector3.zero), Is.Zero);
+            system.enabled = true;
+            template.gameObject.SetActive(true);
+            Assert.That(system.SpawnRewardsFromSettings(settings, 0f, Vector3.zero), Is.Zero);
+            Assert.That(system.Count, Is.Zero);
+        }
+
         private DropDefinition Definition(DropKind kind, int amount)
         {
             var definition = Keep(ScriptableObject.CreateInstance<DropDefinition>());

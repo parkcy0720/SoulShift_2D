@@ -70,6 +70,20 @@ namespace SoulShift.Skills
                 && TrySpawn(definition, position, out item);
         }
 
+        /// <summary>
+        /// Creates the configured rewards, primary first, and returns the successful spawn count.
+        /// CoinAndOptionalPotion always plans a coin and may additionally plan a potion.
+        /// A new run started by a spawn callback suppresses remaining rewards from the old run.
+        /// </summary>
+        public int SpawnRewardsFromSettings(DropSettings settings, float sample, Vector3 position)
+        {
+            if (settings == null || !settings.TryChooseRewards(sample, out var first, out var second)) return 0;
+            var version = runVersion;
+            if (!TrySpawn(first, position, out _)) return 0;
+            if (second != null && version == runVersion && TrySpawn(second, position, out _)) return 2;
+            return 1;
+        }
+
         private DropItem TakeItem()
         {
             for (var i = pooled.Count - 1; i >= 0; i--)
