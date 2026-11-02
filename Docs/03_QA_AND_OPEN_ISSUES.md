@@ -654,3 +654,23 @@
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- | --- |
 | 2026-11-02 | feat/149-enemy-skill-level | 적 스킬 레벨 계산·제공 컴포넌트·인터페이스·프리팹 부착 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 294/294. 변경 후 EditMode 309/309, PlayMode 71/71(새 5개), 종료 코드 0. RunClock으로 5분·10분 경계를 가속 시각(0.6·1.2초)으로 확인했고 재시작 후 1, 일시정지 중 유지, 살아 있는 적의 실시간 반영, 보스 프리팹 제외를 확인했다. 계산식을 일부러 망가뜨리면(경계 >·2차 단계 제거) 8개가 실패함을 확인했다. NOT_RUN: C의 실제 스킬 실행과의 연결(PR #134~ 병합 전). |
+
+## 자동 스킬 투사체 맵 경계 리뷰 수정 (2026-11-02, #133 / PR #134~138)
+
+- FR-C07: 공통 `SkillProjectileRunner`가 이동/명중 구간을 사거리·프레임 이동·맵 경계 중 가장 가까운 끝점까지 제한하고 경계 도달 즉시 제거한다. 일반 `Obstacle`은 통과한다.
+- C 소유 `PlayerAutoSkillSource`가 D 소유 `MapBounds.PlayableArea`를 읽어 전달한다. Map Bounds를 Inspector에 지정하거나 비우면 같은 Scene에서 찾는다. Source Transform을 사용하는 기사·암살자에도 공통 수정이 적용된다. `MapBoundary` 레이어 Collider도 독립적으로 검사하며, 두 경계 정보가 모두 없는 테스트 환경은 기존 사거리 제한으로 동작한다.
+- 경계 밖 시작은 피해 없이 제거한다. 넓은 투사체/큰 Collider가 경계를 걸쳐도 영역 밖 중심의 대상에는 피해를 주지 않는다. HP·정지·맵 소유권 및 공용 Scene/Prefab 변경 없음.
+- Unity 6000.0.82f1, 임시 프로젝트: 수정 전 경계 회귀 13개 중 11개 FAIL/2개 PASS로 재현. 수정 후 공통 Skills EditMode **236/236 PASS**, PlayMode **23/23 PASS**. 네 캐릭터 결합 Skills EditMode **304/304 PASS**, PlayMode **26/26 PASS**(모두 실패·스킵 0). 최종 XML은 `/private/tmp/soulshift-review-fixes-1102/`에 보관한다. 실제 MapBounds 오프셋 조회·경계 제거 연결은 PlayMode에서 검증했다.
+- 직접 확인: PlayerAutoSkillSource의 Map Bounds를 지정한 플레이어에게 기사 또는 암살자 스킬을 획득시킨 뒤 맵 가장자리에서 발사한다. 경계 안 적은 피해를 받고, 경계 밖 적은 피해를 받지 않으며, 투사체는 경계에서 사라져야 한다. 일반 장애물은 통과해야 한다.
+- 메인 Scene 배선·육안 플레이·빌드·장기 Profiler는 **NOT_RUN**. 기존 캐릭터별 미검증 사항과 기획 미정 수치는 유지한다.
+
+
+## 자동 스킬 재리뷰 개선 (2026-11-02, PR #134~138)
+
+- 영역 조회는 활성 Runner.Step당 한 번이며 빈 Runner/정지 상태는 조회하지 않는다. PlayerAutoSkillSource는 맵 조회 실패도 캐시하고 GameFlow 새 런/Configure/Source Scene 변경 또는 RefreshMapBounds로 재조회한다. 런 중 맵을 늦게 추가했다면 명시적 RefreshMapBounds가 필요하다. MapBoundary 레이어 마스크는 Runner 생성 시 캐시한다.
+- SkillTargetQuery는 List/HashSet/부모 컴포넌트 조회 List/정렬 비교자를 재사용한다. 중첩 검색에는 별도 작업 버퍼를 빌려 상태를 격리하고 finally에서 참조를 비워 반환한다. 워밍업/용량 확장 할당 가능성은 남으며 실제 장기 Profiler/GC 수치 검증은 미실행이다. GC.GetAllocatedBytesForCurrentThread 기반 임시 실험은 이전 구현과 차이를 판별하지 못해 검증 근거와 최종 테스트에서 제외했다.
+- CanContinueEffects는 현재 소유/활성/공통 정지를 읽는 gate다. 버전 보호는 캡처한 RuntimeVersion 또는 Runner generation으로 별도 유지한다. 기사·암살자는 자기 자신과 비교하던 람다를 이 gate로 변경한다.
+- 암살자 TryGetPosition은 미발사/초기화 뒤/잘못된 인덱스에 false다. GetPosition의 잘못된 인덱스는 명시적 ArgumentOutOfRangeException으로 보고한다.
+- 기획 확인 대기: 번개 전이는 첫 타격 후 추가 2~6회(총 3~7명), 비수 관통은 전체 대상 1~3명 해석을 유지한다. 번개/맥동은 즉시 타격이며 맵 밖 중심도 반경 조건에 따라 맞을 수 있다. FR-C07 투사체 제거 규칙의 즉시 타격 적용은 미확정이다. 골렘 실제 적 밀쳐내기는 B 이동 수신기의 장애물/맵 경계/EnemyBrain2D 이동 우선순위 통합 후속으로 분리한다. C 계약까지만 구현된 상태다. 기사 속도8/부채꼴20도도 Inspector 임시값이다.
+- 수정 전 재현: 16발 Step에서 영역 조회 예상1/실제16 FAIL, 조회 실패 미캐시 PlayMode FAIL. 수정 후 네 캐릭터 결합 Skills EditMode **307/307**, PlayMode **27/27 PASS**(실패·스킵0). 중첩 검색·조회 캐시·기사/암살자 실행 수명·안전한 위치 조회를 포함한다. 실제 메인 Scene/육안/빌드/장기 Profiler는 NOT_RUN이다.
+- PR #134를 먼저 병합하고 #135~138을 뒤따르는 순서를 유지한다. 공유 브랜치 rebase/force push 대신 동일 공통 커밋을 merge한다. develop 및 각 캐릭터 PR의 병합 충돌은 별도 merge-tree 검사 결과를 PR에 남긴다.
