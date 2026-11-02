@@ -25,6 +25,7 @@ namespace SoulShift.EditorTools
         {
             public string Kind, Prefab, Definition, Body, Id, DisplayName;
             public Vector2 ColliderSize;
+            public float VisualScale = 1f;
             public bool Ranged;
         }
 
@@ -34,7 +35,7 @@ namespace SoulShift.EditorTools
             new Spec { Kind = "golem", Prefab = "Enemy_Golem", Definition = "Enemy_Golem", Body = "Body_Golem",
                 Id = "enemy.golem", DisplayName = "Golem", ColliderSize = new Vector2(1.2f, 1.2f) },
             new Spec { Kind = "assassin", Prefab = "Enemy_Assassin", Definition = "Enemy_Assassin", Body = "Body_Assassin",
-                Id = "enemy.assassin", DisplayName = "Assassin", ColliderSize = new Vector2(0.75f, 0.75f) },
+                Id = "enemy.assassin", DisplayName = "Assassin", ColliderSize = new Vector2(0.75f, 0.75f), VisualScale = 0.85f },
             new Spec { Kind = "mage", Prefab = "Enemy_Mage", Definition = "Enemy_Mage", Body = "Body_Mage",
                 Id = "enemy.mage", DisplayName = "Mage", ColliderSize = new Vector2(0.8f, 0.8f), Ranged = true },
         };
@@ -166,6 +167,7 @@ namespace SoulShift.EditorTools
                 colliderData.ApplyModifiedPropertiesWithoutUndo();
 
                 var visual = root.transform.Find(VisualName);
+                visual.localScale = new Vector3(spec.VisualScale, spec.VisualScale, 1f);
                 SetReference(visual.GetComponent<Animator>(), "m_Controller", LoadController(spec.Kind));
                 var rendererData = new SerializedObject(visual.GetComponent<SpriteRenderer>());
                 rendererData.FindProperty("m_Sprite").objectReferenceValue = FirstIdleSprite(spec.Kind);
