@@ -328,6 +328,17 @@
 - **적용 대상:** Enemy_Warrior에 부착해 기사·마법사·암살자·골렘과 잡몹(모두 Warrior 변형)이 상속받는다. 보스 3종도 Warrior 변형이라 프리팹에 제거 오버라이드를 둔다(보스 스킬은 대상이 아니다). 메뉴 `Tools/SoulShift/Enemies/Setup Skill Level`로 재실행해도 결과가 같다. RunClock이 없는 Scene에서는 1레벨이다.
 - **범위 밖(후속):** 실제 스킬 실행과의 연결은 C의 PR(#134~#138) 병합 뒤에 한다.
 
+### 적 스킬 기절·밀쳐내기 정책·거리 gate·골렘 밀쳐내기 수신 임시값 (2026-11-03, #193)
+
+문서(§9.1)는 적이 스킬을 쓴다는 것까지만 정하고 아래 정책은 없어 모두 임시값(TBD)이다. C(Skills/) 코드는 수정하지 않고 `EnemyAutoSkillSource`를 상속한 B 클래스 `EnemyStatusAwareSkillSource`(EnemiesIntegration)로 구현했다.
+
+- **기절·밀쳐내기 중:** 새 스킬을 시전하지 않고 쿨다운도 줄지 않는다(기본 공격 쿨다운 보존 규칙과 같은 결). 둔화는 스킬에 영향이 없다.
+- **한계(TBD, C 요청):** `AutoSkillBehaviour.Step`은 `CanSimulate`가 false이면 쿨다운과 효과 진행을 함께 멈춘다. 시전 게이트와 효과 진행 게이트가 분리돼 있지 않아 기절·밀쳐내기·거리 밖일 때 이미 나간 투사체·링 같은 효과도 같이 멈췄다가 재개된다. 이상적으로는 새 시전만 막고 비행 중 효과는 계속 진행해야 하므로 C에게 시전 게이트 분리를 요청한다.
+- **거리 gate:** 플레이어가 발동 거리(인스펙터 `activationDistance`, 기본 12유닛 = 화면 가장자리 정도) 안에 있을 때만 시전한다. 0이면 거리를 보지 않고, 대상이 없으면 시전하지 않는다. 플레이어 위치는 `EnemyBrain2D.Target`을 읽는다(매 프레임 씬 검색 없음). 스킬별 거리 gate는 C 코드 수정 없이는 불가능해 적 한 마리당 값 하나다.
+- **사망:** 사망은 일시 정지가 아니라 종료라서 `EnemyHealth.Died`에서 `RequestReset()`을 호출해 비행 중 효과를 즉시 정리한다(시체 10초 동안 얼려 두지 않는다. #159 리뷰 P2-B).
+- **GameFlow·MapBounds 연결:** 프리팹은 씬 객체를 가질 수 없어 `GameFlow.Instance`가 생기면 한 번 지연 연결한다(#159 리뷰 P2-C). 참조(체력·상태이상·`EnemyBrain2D`·레벨 제공부)는 캐시해 스킬 3개 × 매 프레임의 `GetComponentInParent` 비용을 없앴다.
+- **골렘 밀쳐내기 수신:** `EnemyKnockbackSkillReceiver`가 `ISkillKnockbackReceiver`를 구현해 `EnemyStatusEffects.ApplyKnockback(방향, 거리)`로 넘긴다. 보스(면역)·사망은 false를 돌려주며 이미 적용된 피해는 취소하지 않는다. 플레이어 쪽 `ISkillKnockbackReceiver` 수신부는 아직 없어 A/C 확인이 필요하다.
+- **주의:** 부모의 `Awake/OnEnable/Start/OnDestroy`는 private이라 상속 클래스에서 같은 이름을 정의하면 Unity가 부모 것을 부르지 않는다. 그래서 `Update/OnDisable`만 쓴다. 프리팹 부착은 단계 2(#194)다.
 ## 3. 현재 확인된 문서 충돌
 
 - 기획서 v2.1에는 최종 보스전에서 일반 적·잡몹 추가 생성을 중단한다고 적혀 있다.
@@ -748,3 +759,9 @@
 - C PlayerSlowSkillReceiver/PlayerStunSkillReceiver가 A 기존 API로, EnemySlowSkillReceiver/EnemyStunSkillReceiver가 B 기존 API로 전달한다. 적 생존·상태 적용과 플레이어 영혼거절을 실제 어댑터 테스트로 확인했다. SkillDeathNotifierAdapter는 B EnemyHealth.Died와 A BodyDied/FormChanged를 전달하며, disable없는 B 개체 재초기화 직전 InvalidateLifetime 연결은 후속이다.
 - 전체 C#206개 제출본/실행본 바이트 일치·에셋/Prefab 바이트·GUID유일성·동일폴더asmdef유일성 PASS. 임시CLI beta15 최신확인·설치본보존. 보고서 `/private/tmp/soulshift-eight-skills-1102/{edit-final.xml,play-final.xml,verification-summary.json}`.
 - **NOT_RUN/후속:** 실제 A/B 본체도약 operation 구현·배선(미연결시강하피해없음), 적 상태별 자동스킬 gate, 기존 맥동 실제밀쳐내기, D Main/선택카탈로그/상대레이어 배선, 정식아트·육안·청취·15분실제플레이·장기Profiler·Windows빌드. 공용Scene·공용Player/Enemy Prefab과 A/B/D 게임 코드는 새 변경에 포함하지 않았다.
+
+### 적 스킬 기절·밀쳐내기 정책·골렘 밀쳐내기 수신 (2026-11-03, #193, develop da083c2 기준)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/193-enemy-skill-policy | 적 스킬 상태이상 정책·거리 gate·사망 정리·골렘 밀쳐내기 수신 어댑터 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 620/620, PlayMode 196/196. 새 PlayMode 18개(실제 적 프리팹 4종 + 실제 AutoSkillBehaviour 스케줄러): 기절·밀쳐내기 중 시전 없음·남은 쿨다운 보존·재개, 둔화 무영향, 거리 gate(밖·안·0·대상 없음), 사망 즉시 정리, 일시정지, 레벨 캐시, 골렘 어댑터(전달·보스 면역·사망 false). 정책 로직 3곳을 망가뜨리면 8개 실패 확인. NOT_RUN: 비행 중 효과를 계속 진행시키는 시전/진행 게이트 분리(C 요청), 프리팹 부착과 실제 스킬 3종 시전(단계 2), 플레이어 쪽 밀쳐내기 수신(A/C). |
