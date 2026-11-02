@@ -1,0 +1,3263 @@
+fileFormatVersion: 2
+guid: 88903692e0bc98447b3ba1d282957672
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5811639762439726080
+    second: Mage_FrostField_0
+  - first:
+      213: 6518794729760871473
+    second: Mage_FrostField_1
+  - first:
+      213: 5585044291322388432
+    second: Mage_FrostField_2
+  - first:
+      213: 5643734066627404980
+    second: Mage_FrostField_3
+  - first:
+      213: 4315175437551150669
+    second: Mage_FrostField_4
+  - first:
+      213: -3659787280729086792
+    second: Mage_FrostField_5
+  - first:
+      213: -3086074474162521719
+    second: Mage_FrostField_6
+  - first:
+      213: -5282538986596539783
+    second: Mage_FrostField_7
+  - first:
+      213: 5566540184660668665
+    second: Mage_FrostField_8
+  - first:
+      213: -6327080211334315572
+    second: Mage_FrostField_9
+  - first:
+      213: -1671808026377393356
+    second: Mage_FrostField_10
+  - first:
+      213: 8941406722196554388
+    second: Mage_FrostField_11
+  - first:
+      213: 5329800469671608462
+    second: Mage_FrostField_12
+  - first:
+      213: -8117402248239904132
+    second: Mage_FrostField_13
+  - first:
+      213: 4292041061399262153
+    second: Mage_FrostField_14
+  - first:
+      213: 2937504358487353945
+    second: Mage_FrostField_15
+  - first:
+      213: -478265022497281690
+    second: Mage_FrostField_16
+  - first:
+      213: 2656458271329052338
+    second: Mage_FrostField_17
+  - first:
+      213: 3617213175671711737
+    second: Mage_FrostField_18
+  - first:
+      213: -8834661753659041573
+    second: Mage_FrostField_19
+  - first:
+      213: -2696317949854917636
+    second: Mage_FrostField_20
+  - first:
+      213: -8687801649816333242
+    second: Mage_FrostField_21
+  - first:
+      213: 3635183508007568107
+    second: Mage_FrostField_22
+  - first:
+      213: -3029899934210897463
+    second: Mage_FrostField_23
+  - first:
+      213: 5236327576664092773
+    second: Mage_FrostField_24
+  - first:
+      213: 5974615304509220903
+    second: Mage_FrostField_25
+  - first:
+      213: 7080300038789149694
+    second: Mage_FrostField_26
+  - first:
+      213: -1083348656401914383
+    second: Mage_FrostField_27
+  - first:
+      213: -6893208876147634611
+    second: Mage_FrostField_28
+  - first:
+      213: 2273136621930364806
+    second: Mage_FrostField_29
+  - first:
+      213: -4174494884111448103
+    second: Mage_FrostField_30
+  - first:
+      213: 1264840688592389882
+    second: Mage_FrostField_31
+  - first:
+      213: 2060375512899338201
+    second: Mage_FrostField_32
+  - first:
+      213: -8155033898757651648
+    second: Mage_FrostField_33
+  - first:
+      213: -4611910781948984640
+    second: Mage_FrostField_34
+  - first:
+      213: -1939477040547587498
+    second: Mage_FrostField_35
+  - first:
+      213: 7858505247072236842
+    second: Mage_FrostField_36
+  - first:
+      213: 9168966196891401813
+    second: Mage_FrostField_37
+  - first:
+      213: -5140796072586629413
+    second: Mage_FrostField_38
+  - first:
+      213: -800143700575932746
+    second: Mage_FrostField_39
+  - first:
+      213: 8265795592043082501
+    second: Mage_FrostField_40
+  - first:
+      213: 8334548477429255206
+    second: Mage_FrostField_41
+  - first:
+      213: 8182537209191437702
+    second: Mage_FrostField_42
+  - first:
+      213: -1587425649838731572
+    second: Mage_FrostField_43
+  - first:
+      213: -4708329442783960037
+    second: Mage_FrostField_44
+  - first:
+      213: -6983760639161627357
+    second: Mage_FrostField_45
+  - first:
+      213: 7162573066521128305
+    second: Mage_FrostField_46
+  - first:
+      213: 1192346070015167951
+    second: Mage_FrostField_47
+  - first:
+      213: 2325974857259288131
+    second: Mage_FrostField_48
+  - first:
+      213: 8118458331113908999
+    second: Mage_FrostField_49
+  - first:
+      213: 8205825162321119647
+    second: Mage_FrostField_50
+  - first:
+      213: -8748358574425239796
+    second: Mage_FrostField_51
+  - first:
+      213: 4050300896596453918
+    second: Mage_FrostField_52
+  - first:
+      213: -1513288847857983590
+    second: Mage_FrostField_53
+  - first:
+      213: 5243902980405272233
+    second: Mage_FrostField_54
+  - first:
+      213: 2631638862906326085
+    second: Mage_FrostField_55
+  - first:
+      213: -4157597008691806988
+    second: Mage_FrostField_56
+  - first:
+      213: -3094211997247496416
+    second: Mage_FrostField_57
+  - first:
+      213: -2321329693266498376
+    second: Mage_FrostField_58
+  - first:
+      213: 4816898354495999725
+    second: Mage_FrostField_59
+  - first:
+      213: -9122086195523973460
+    second: Mage_FrostField_60
+  - first:
+      213: -2066393356445780885
+    second: Mage_FrostField_61
+  - first:
+      213: 2838178214801431444
+    second: Mage_FrostField_62
+  - first:
+      213: -860328982711478299
+    second: Mage_FrostField_63
+  - first:
+      213: 8488361237366892404
+    second: Mage_FrostField_64
+  - first:
+      213: 2406903856428808587
+    second: Mage_FrostField_65
+  - first:
+      213: 6587089740482757618
+    second: Mage_FrostField_66
+  - first:
+      213: 232458617371713052
+    second: Mage_FrostField_67
+  - first:
+      213: 7984915915399706027
+    second: Mage_FrostField_68
+  - first:
+      213: 6929247835985027664
+    second: Mage_FrostField_69
+  - first:
+      213: 3495878798364889844
+    second: Mage_FrostField_70
+  - first:
+      213: 524052349173142416
+    second: Mage_FrostField_71
+  - first:
+      213: -1814596341834141113
+    second: Mage_FrostField_72
+  - first:
+      213: 8308964104198971811
+    second: Mage_FrostField_73
+  - first:
+      213: 5095187331402231842
+    second: Mage_FrostField_74
+  - first:
+      213: -2110111839570828760
+    second: Mage_FrostField_75
+  - first:
+      213: 1281291388568031907
+    second: Mage_FrostField_76
+  - first:
+      213: 6945126398029153938
+    second: Mage_FrostField_77
+  - first:
+      213: -984315306151268682
+    second: Mage_FrostField_78
+  - first:
+      213: -8750228256245459029
+    second: Mage_FrostField_79
+  - first:
+      213: 6835880520077201114
+    second: Mage_FrostField_80
+  - first:
+      213: -2494946788314415028
+    second: Mage_FrostField_81
+  - first:
+      213: 2809579850032286189
+    second: Mage_FrostField_82
+  - first:
+      213: -6644156920570065127
+    second: Mage_FrostField_83
+  - first:
+      213: -5210360201159502707
+    second: Mage_FrostField_84
+  - first:
+      213: 8952334383131621392
+    second: Mage_FrostField_85
+  - first:
+      213: 208832661016760726
+    second: Mage_FrostField_86
+  - first:
+      213: -1374154858022335687
+    second: Mage_FrostField_87
+  - first:
+      213: -752079441467628346
+    second: Mage_FrostField_88
+  - first:
+      213: -8218421742828180737
+    second: Mage_FrostField_89
+  - first:
+      213: 3801203630513504929
+    second: Mage_FrostField_90
+  - first:
+      213: 801848688955801727
+    second: Mage_FrostField_91
+  - first:
+      213: -7061485278226173484
+    second: Mage_FrostField_92
+  - first:
+      213: -1844119919560070864
+    second: Mage_FrostField_93
+  - first:
+      213: -4719566172357035703
+    second: Mage_FrostField_94
+  - first:
+      213: -7880465093553893973
+    second: Mage_FrostField_95
+  - first:
+      213: -1319103836504414649
+    second: Mage_FrostField_96
+  - first:
+      213: -2862012284442553651
+    second: Mage_FrostField_97
+  - first:
+      213: 2682606131575947285
+    second: Mage_FrostField_98
+  - first:
+      213: -6415420690203053887
+    second: Mage_FrostField_99
+  - first:
+      213: 5884717406346573689
+    second: Mage_FrostField_100
+  - first:
+      213: 9057708344280145448
+    second: Mage_FrostField_101
+  - first:
+      213: 7296748667963714145
+    second: Mage_FrostField_102
+  - first:
+      213: 1472993720360804061
+    second: Mage_FrostField_103
+  - first:
+      213: 2099481846695811011
+    second: Mage_FrostField_104
+  - first:
+      213: 5256334219055750677
+    second: Mage_FrostField_105
+  - first:
+      213: 1001012515235652954
+    second: Mage_FrostField_106
+  - first:
+      213: 4007866063561146260
+    second: Mage_FrostField_107
+  - first:
+      213: 5636641336061832399
+    second: Mage_FrostField_108
+  - first:
+      213: 6544151976989947740
+    second: Mage_FrostField_109
+  - first:
+      213: -2760358225150384174
+    second: Mage_FrostField_110
+  - first:
+      213: 352796281733017744
+    second: Mage_FrostField_111
+  - first:
+      213: 669175924764724241
+    second: Mage_FrostField_112
+  - first:
+      213: 8866181882859517688
+    second: Mage_FrostField_113
+  - first:
+      213: 5654209430159399583
+    second: Mage_FrostField_114
+  - first:
+      213: -915584905920954405
+    second: Mage_FrostField_115
+  - first:
+      213: -8473456897134221799
+    second: Mage_FrostField_116
+  - first:
+      213: -6169908440244974211
+    second: Mage_FrostField_117
+  - first:
+      213: -2099354109951449441
+    second: Mage_FrostField_118
+  - first:
+      213: 7142811212472026115
+    second: Mage_FrostField_119
+  - first:
+      213: 1523808596271159041
+    second: Mage_FrostField_120
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mage_FrostField_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1227
+        height: 1172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00461c2929717a050800000000000000
+      internalID: 5811639762439726080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_1
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 1044
+        width: 148
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 134d517c449677a50800000000000000
+      internalID: 6518794729760871473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_2
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 1094
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0df181f2130128d40800000000000000
+      internalID: 5585044291322388432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_3
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 931
+        width: 78
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b4e8185b32925e40800000000000000
+      internalID: 5643734066627404980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_4
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 1056
+        width: 34
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d462aba923592eb30800000000000000
+      internalID: 4315175437551150669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_5
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 1047
+        width: 18
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b466aacbd2d53dc0800000000000000
+      internalID: -3659787280729086792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_6
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 1059
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9897421dd9f0c25d0800000000000000
+      internalID: -3086074474162521719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_7
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 1038
+        width: 30
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 972e2cf97c6a0b6b0800000000000000
+      internalID: -5282538986596539783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1047
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f0f2ae1ec2504d40800000000000000
+      internalID: 5566540184660668665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_9
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1046
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc1c302f112b138a0800000000000000
+      internalID: -6327080211334315572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_10
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 1030
+        width: 32
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43be027257b8cc8e0800000000000000
+      internalID: -1671808026377393356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_11
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 1022
+        width: 33
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 492c0dc4a02461c70800000000000000
+      internalID: 8941406722196554388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_12
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 1018
+        width: 30
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e808c76e94147f940800000000000000
+      internalID: 5329800469671608462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_13
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 1034
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7a04beb9a1395f80800000000000000
+      internalID: -8117402248239904132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_14
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1030
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c3f71aea94609b30800000000000000
+      internalID: 4292041061399262153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_15
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 1020
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95aecc586ac14c820800000000000000
+      internalID: 2937504358487353945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_16
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 963
+        width: 46
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6692e89fe7cdc59f0800000000000000
+      internalID: -478265022497281690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_17
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 1026
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b6673729b2add420800000000000000
+      internalID: 2656458271329052338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_18
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 1030
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f766cce73ce23230800000000000000
+      internalID: 3617213175671711737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_19
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 964
+        width: 34
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd85c6e61f9f46580800000000000000
+      internalID: -8834661753659041573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_20
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 1001
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfb536d3c11c49ad0800000000000000
+      internalID: -2696317949854917636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_21
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 979
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64415afed6abe6780800000000000000
+      internalID: -8687801649816333242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_22
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 977
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be24628f324c27230800000000000000
+      internalID: 3635183508007568107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_23
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 950
+        width: 25
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c9416c1012a3f5d0800000000000000
+      internalID: -3029899934210897463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_24
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 933
+        width: 34
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56035ae003c2ba840800000000000000
+      internalID: 5236327576664092773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_25
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 945
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72862eee6f81ae250800000000000000
+      internalID: 5974615304509220903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_26
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 952
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3363b4f57424260800000000000000
+      internalID: 7080300038789149694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_27
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 929
+        width: 36
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f56447032c27f0f0800000000000000
+      internalID: -1083348656401914383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_28
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 964
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e86a68c076650a0800000000000000
+      internalID: -6893208876147634611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_29
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 931
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68f371cc6bdcb8f10800000000000000
+      internalID: 2273136621930364806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_30
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 947
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d70ad335073116c0800000000000000
+      internalID: -4174494884111448103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_31
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 897
+        width: 53
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af68205a7ed9d8110800000000000000
+      internalID: 1264840688592389882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_32
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 923
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9df3746dc9ce79c10800000000000000
+      internalID: 2060375512899338201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_33
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 929
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043084550ef73de80800000000000000
+      internalID: -8155033898757651648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_34
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 923
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c2032a24933fffb0800000000000000
+      internalID: -4611910781948984640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_35
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 916
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a922c48e79515e0800000000000000
+      internalID: -1939477040547587498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_36
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 905
+        width: 17
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a25b845d2e40f0d60800000000000000
+      internalID: 7858505247072236842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_37
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 916
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55eb6434d26be3f70800000000000000
+      internalID: 9168966196891401813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_38
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 912
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bde20c6853938a8b0800000000000000
+      internalID: -5140796072586629413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_39
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 850
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bea7ed2b8155e4f0800000000000000
+      internalID: -800143700575932746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_40
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 851
+        width: 26
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 503b7b10c4106b270800000000000000
+      internalID: 8265795592043082501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_41
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 855
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62c81709ea34aa370800000000000000
+      internalID: 8334548477429255206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_42
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 859
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68595432d363e8170800000000000000
+      internalID: 8182537209191437702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_43
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 851
+        width: 38
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccec40238c458f9e0800000000000000
+      internalID: -1587425649838731572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_44
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 712
+        width: 93
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b14695d4157a8aeb0800000000000000
+      internalID: -4708329442783960037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_45
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 819
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32d8a6243b2b41f90800000000000000
+      internalID: -6983760639161627357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_46
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 777
+        width: 52
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17da5cb4142966360800000000000000
+      internalID: 7162573066521128305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_47
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 793
+        width: 66
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcd4690fe601c8010800000000000000
+      internalID: 1192346070015167951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_48
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 779
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3460e632fc5874020800000000000000
+      internalID: 2325974857259288131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_49
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 666
+        width: 59
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70bead5b6de8aa070800000000000000
+      internalID: 8118458331113908999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_50
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 714
+        width: 5
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f99cc114282f0e170800000000000000
+      internalID: 8205825162321119647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_51
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 690
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0f04a33a36979680800000000000000
+      internalID: -8748358574425239796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_52
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 696
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1ae31fb43f853830800000000000000
+      internalID: 4050300896596453918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_53
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 688
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9f5dd48fc7bffae0800000000000000
+      internalID: -1513288847857983590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_54
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 515
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ae1baf2af516c840800000000000000
+      internalID: 5243902980405272233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_55
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 472
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54cf4a05a95758420800000000000000
+      internalID: 2631638862906326085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_56
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 459
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fcb2b96c8f3d46c0800000000000000
+      internalID: -4157597008691806988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_57
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 455
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f9f4415962f05d0800000000000000
+      internalID: -3094211997247496416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_58
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 424
+        width: 36
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bca84261faf8cfd0800000000000000
+      internalID: -2321329693266498376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_59
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 455
+        width: 57
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deec5ea488f09d240800000000000000
+      internalID: 4816898354495999725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_60
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 412
+        width: 51
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cae8c41afe6d76180800000000000000
+      internalID: -9122086195523973460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_61
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 333
+        width: 83
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6472d6c032b253e0800000000000000
+      internalID: -2066393356445780885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_62
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 413
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49bdd7e8c0c336720800000000000000
+      internalID: 2838178214801431444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_63
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 354
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e75283395f7f04f0800000000000000
+      internalID: -860328982711478299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_64
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 353
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 477e2767297bcc570800000000000000
+      internalID: 8488361237366892404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_65
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 369
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b89f4fa1e4a076120800000000000000
+      internalID: 2406903856428808587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_66
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 347
+        width: 56
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f34815183b0a6b50800000000000000
+      internalID: 6587089740482757618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_67
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 294
+        width: 45
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1e5b6181ebd93300800000000000000
+      internalID: 232458617371713052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_68
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 282
+        width: 41
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba533ca18be10de60800000000000000
+      internalID: 7984915915399706027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_69
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 266
+        width: 76
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0522880b132a92060800000000000000
+      internalID: 6929247835985027664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_70
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 288
+        width: 30
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f2db52ce3bd38030800000000000000
+      internalID: 3495878798364889844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_71
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 324
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0939c24c5dec54700800000000000000
+      internalID: 524052349173142416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_72
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 270
+        width: 29
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 742b042cd3241d6e0800000000000000
+      internalID: -1814596341834141113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_73
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 282
+        width: 11
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a1604a74de5f4370800000000000000
+      internalID: 8308964104198971811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_74
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 294
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 220fc48e1edb5b640800000000000000
+      internalID: 5095187331402231842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_75
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 274
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 822e806367067b2e0800000000000000
+      internalID: -2110111839570828760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_76
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 274
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a25d55babf08c110800000000000000
+      internalID: 1281291388568031907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_77
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 254
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29647b289ab026060800000000000000
+      internalID: 6945126398029153938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_78
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 250
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6beafd5b1720752f0800000000000000
+      internalID: -984315306151268682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_79
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 258
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba757eaf2c1f09680800000000000000
+      internalID: -8750228256245459029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_80
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 248
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adec63e6d1dedde50800000000000000
+      internalID: 6835880520077201114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_81
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 254
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4084056d1b206dd0800000000000000
+      internalID: -2494946788314415028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_82
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 232
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de90541ecf1adf620800000000000000
+      internalID: 2809579850032286189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_83
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 242
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fc775ab763bc3a0800000000000000
+      internalID: -6644156920570065127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_84
+      rect:
+        serializedVersion: 2
+        x: 1027
+        y: 240
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d841e02b00511b7b0800000000000000
+      internalID: -5210360201159502707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_85
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 226
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0187311a0b41d3c70800000000000000
+      internalID: 8952334383131621392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_86
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 195
+        width: 37
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6915761e23ce5e200800000000000000
+      internalID: 208832661016760726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_87
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 210
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93b833def650eece0800000000000000
+      internalID: -1374154858022335687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_88
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 207
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c4a2709bb31095f0800000000000000
+      internalID: -752079441467628346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_89
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 205
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffa216cc7fc42fd80800000000000000
+      internalID: -8218421742828180737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_90
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 194
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a2cea3ff8690c430800000000000000
+      internalID: 3801203630513504929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_91
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 178
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f70c2dc522db02b00800000000000000
+      internalID: 801848688955801727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_92
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 192
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1bda48d80900e90800000000000000
+      internalID: -7061485278226173484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_93
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 185
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039666724be5866e0800000000000000
+      internalID: -1844119919560070864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_94
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 136
+        width: 74
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94975b2529bb08eb0800000000000000
+      internalID: -4719566172357035703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_95
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 190
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: badcad9ffb6f2a290800000000000000
+      internalID: -7880465093553893973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_96
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 171
+        width: 31
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 746ac43bc0a91bde0800000000000000
+      internalID: -1319103836504414649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_97
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 192
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc25ffaadf61848d0800000000000000
+      internalID: -2862012284442553651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_98
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 137
+        width: 77
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5108ed840188a3520800000000000000
+      internalID: 2682606131575947285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_99
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 144
+        width: 89
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c071c36fd8d7f6a0800000000000000
+      internalID: -6415420690203053887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_100
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 178
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97778d07d47baa150800000000000000
+      internalID: 5884717406346573689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_101
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 172
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82ed8e3dfb173bd70800000000000000
+      internalID: 9057708344280145448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_102
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 165
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a2841f042434560800000000000000
+      internalID: 7296748667963714145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_103
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 176
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dde9c720cff117410800000000000000
+      internalID: 1472993720360804061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_104
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 168
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c75fa4bd9bd22d10800000000000000
+      internalID: 2099481846695811011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_105
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 97
+        width: 94
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e5c8b7f1042f840800000000000000
+      internalID: 5256334219055750677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_106
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 127
+        width: 31
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55675a349f44ed00800000000000000
+      internalID: 1001012515235652954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_107
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 144
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49fb7e143fcce9730800000000000000
+      internalID: 4007866063561146260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_108
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 160
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fccaf325e6f593e40800000000000000
+      internalID: 5636641336061832399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_109
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 158
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c57f7a8fc8f71da50800000000000000
+      internalID: 6544151976989947740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_110
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 114
+        width: 42
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d76519b1dc31b9d0800000000000000
+      internalID: -2760358225150384174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_111
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 163
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09076ca595265e400800000000000000
+      internalID: 352796281733017744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_112
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 158
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c48d745f3694900800000000000000
+      internalID: 669175924764724241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_113
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 167
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f678d982710b0b70800000000000000
+      internalID: 8866181882859517688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_114
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 165
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a905af489c77e40800000000000000
+      internalID: 5654209430159399583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_115
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 140
+        width: 37
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdf3fd801603b43f0800000000000000
+      internalID: -915584905920954405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_116
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 135
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9162bbaa8db386a80800000000000000
+      internalID: -8473456897134221799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_117
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 109
+        width: 33
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7d838296f4106aa0800000000000000
+      internalID: -6169908440244974211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_118
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 108
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9666925f889dd2e0800000000000000
+      internalID: -2099354109951449441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_119
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 111
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 304821914fc502360800000000000000
+      internalID: 7142811212472026115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_FrostField_120
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 112
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 107dd6648d7a52510800000000000000
+      internalID: 1523808596271159041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mage_FrostField_0: 5811639762439726080
+      Mage_FrostField_1: 6518794729760871473
+      Mage_FrostField_10: -1671808026377393356
+      Mage_FrostField_100: 5884717406346573689
+      Mage_FrostField_101: 9057708344280145448
+      Mage_FrostField_102: 7296748667963714145
+      Mage_FrostField_103: 1472993720360804061
+      Mage_FrostField_104: 2099481846695811011
+      Mage_FrostField_105: 5256334219055750677
+      Mage_FrostField_106: 1001012515235652954
+      Mage_FrostField_107: 4007866063561146260
+      Mage_FrostField_108: 5636641336061832399
+      Mage_FrostField_109: 6544151976989947740
+      Mage_FrostField_11: 8941406722196554388
+      Mage_FrostField_110: -2760358225150384174
+      Mage_FrostField_111: 352796281733017744
+      Mage_FrostField_112: 669175924764724241
+      Mage_FrostField_113: 8866181882859517688
+      Mage_FrostField_114: 5654209430159399583
+      Mage_FrostField_115: -915584905920954405
+      Mage_FrostField_116: -8473456897134221799
+      Mage_FrostField_117: -6169908440244974211
+      Mage_FrostField_118: -2099354109951449441
+      Mage_FrostField_119: 7142811212472026115
+      Mage_FrostField_12: 5329800469671608462
+      Mage_FrostField_120: 1523808596271159041
+      Mage_FrostField_13: -8117402248239904132
+      Mage_FrostField_14: 4292041061399262153
+      Mage_FrostField_15: 2937504358487353945
+      Mage_FrostField_16: -478265022497281690
+      Mage_FrostField_17: 2656458271329052338
+      Mage_FrostField_18: 3617213175671711737
+      Mage_FrostField_19: -8834661753659041573
+      Mage_FrostField_2: 5585044291322388432
+      Mage_FrostField_20: -2696317949854917636
+      Mage_FrostField_21: -8687801649816333242
+      Mage_FrostField_22: 3635183508007568107
+      Mage_FrostField_23: -3029899934210897463
+      Mage_FrostField_24: 5236327576664092773
+      Mage_FrostField_25: 5974615304509220903
+      Mage_FrostField_26: 7080300038789149694
+      Mage_FrostField_27: -1083348656401914383
+      Mage_FrostField_28: -6893208876147634611
+      Mage_FrostField_29: 2273136621930364806
+      Mage_FrostField_3: 5643734066627404980
+      Mage_FrostField_30: -4174494884111448103
+      Mage_FrostField_31: 1264840688592389882
+      Mage_FrostField_32: 2060375512899338201
+      Mage_FrostField_33: -8155033898757651648
+      Mage_FrostField_34: -4611910781948984640
+      Mage_FrostField_35: -1939477040547587498
+      Mage_FrostField_36: 7858505247072236842
+      Mage_FrostField_37: 9168966196891401813
+      Mage_FrostField_38: -5140796072586629413
+      Mage_FrostField_39: -800143700575932746
+      Mage_FrostField_4: 4315175437551150669
+      Mage_FrostField_40: 8265795592043082501
+      Mage_FrostField_41: 8334548477429255206
+      Mage_FrostField_42: 8182537209191437702
+      Mage_FrostField_43: -1587425649838731572
+      Mage_FrostField_44: -4708329442783960037
+      Mage_FrostField_45: -6983760639161627357
+      Mage_FrostField_46: 7162573066521128305
+      Mage_FrostField_47: 1192346070015167951
+      Mage_FrostField_48: 2325974857259288131
+      Mage_FrostField_49: 8118458331113908999
+      Mage_FrostField_5: -3659787280729086792
+      Mage_FrostField_50: 8205825162321119647
+      Mage_FrostField_51: -8748358574425239796
+      Mage_FrostField_52: 4050300896596453918
+      Mage_FrostField_53: -1513288847857983590
+      Mage_FrostField_54: 5243902980405272233
+      Mage_FrostField_55: 2631638862906326085
+      Mage_FrostField_56: -4157597008691806988
+      Mage_FrostField_57: -3094211997247496416
+      Mage_FrostField_58: -2321329693266498376
+      Mage_FrostField_59: 4816898354495999725
+      Mage_FrostField_6: -3086074474162521719
+      Mage_FrostField_60: -9122086195523973460
+      Mage_FrostField_61: -2066393356445780885
+      Mage_FrostField_62: 2838178214801431444
+      Mage_FrostField_63: -860328982711478299
+      Mage_FrostField_64: 8488361237366892404
+      Mage_FrostField_65: 2406903856428808587
+      Mage_FrostField_66: 6587089740482757618
+      Mage_FrostField_67: 232458617371713052
+      Mage_FrostField_68: 7984915915399706027
+      Mage_FrostField_69: 6929247835985027664
+      Mage_FrostField_7: -5282538986596539783
+      Mage_FrostField_70: 3495878798364889844
+      Mage_FrostField_71: 524052349173142416
+      Mage_FrostField_72: -1814596341834141113
+      Mage_FrostField_73: 8308964104198971811
+      Mage_FrostField_74: 5095187331402231842
+      Mage_FrostField_75: -2110111839570828760
+      Mage_FrostField_76: 1281291388568031907
+      Mage_FrostField_77: 6945126398029153938
+      Mage_FrostField_78: -984315306151268682
+      Mage_FrostField_79: -8750228256245459029
+      Mage_FrostField_8: 5566540184660668665
+      Mage_FrostField_80: 6835880520077201114
+      Mage_FrostField_81: -2494946788314415028
+      Mage_FrostField_82: 2809579850032286189
+      Mage_FrostField_83: -6644156920570065127
+      Mage_FrostField_84: -5210360201159502707
+      Mage_FrostField_85: 8952334383131621392
+      Mage_FrostField_86: 208832661016760726
+      Mage_FrostField_87: -1374154858022335687
+      Mage_FrostField_88: -752079441467628346
+      Mage_FrostField_89: -8218421742828180737
+      Mage_FrostField_9: -6327080211334315572
+      Mage_FrostField_90: 3801203630513504929
+      Mage_FrostField_91: 801848688955801727
+      Mage_FrostField_92: -7061485278226173484
+      Mage_FrostField_93: -1844119919560070864
+      Mage_FrostField_94: -4719566172357035703
+      Mage_FrostField_95: -7880465093553893973
+      Mage_FrostField_96: -1319103836504414649
+      Mage_FrostField_97: -2862012284442553651
+      Mage_FrostField_98: 2682606131575947285
+      Mage_FrostField_99: -6415420690203053887
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1261 @@
+fileFormatVersion: 2
+guid: 2c958dcef5392114bb3283edc7b6374a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7434184241258659794
+    second: Mage_ChainLightning_0
+  - first:
+      213: -2657546199904522071
+    second: Mage_ChainLightning_1
+  - first:
+      213: -3507232835704479292
+    second: Mage_ChainLightning_2
+  - first:
+      213: 2182089184191773346
+    second: Mage_ChainLightning_3
+  - first:
+      213: -6307586163782640675
+    second: Mage_ChainLightning_4
+  - first:
+      213: -3230532292070042855
+    second: Mage_ChainLightning_5
+  - first:
+      213: -8488049141135925510
+    second: Mage_ChainLightning_6
+  - first:
+      213: 7690067437157695158
+    second: Mage_ChainLightning_7
+  - first:
+      213: -7365650712878707584
+    second: Mage_ChainLightning_8
+  - first:
+      213: 8075861824030603918
+    second: Mage_ChainLightning_9
+  - first:
+      213: 8457731075560128683
+    second: Mage_ChainLightning_10
+  - first:
+      213: 2121374446532267893
+    second: Mage_ChainLightning_11
+  - first:
+      213: -7176802257553803272
+    second: Mage_ChainLightning_12
+  - first:
+      213: 6721145006278670925
+    second: Mage_ChainLightning_13
+  - first:
+      213: -6412779365620911100
+    second: Mage_ChainLightning_14
+  - first:
+      213: -2282449787591216505
+    second: Mage_ChainLightning_15
+  - first:
+      213: -1544501539731120175
+    second: Mage_ChainLightning_16
+  - first:
+      213: 6019435543285584747
+    second: Mage_ChainLightning_17
+  - first:
+      213: -3298061241267040966
+    second: Mage_ChainLightning_18
+  - first:
+      213: -8789243340867765974
+    second: Mage_ChainLightning_19
+  - first:
+      213: -8018987852053858978
+    second: Mage_ChainLightning_20
+  - first:
+      213: -7532008070605628909
+    second: Mage_ChainLightning_21
+  - first:
+      213: 3612451388798132983
+    second: Mage_ChainLightning_22
+  - first:
+      213: 3460706963327897295
+    second: Mage_ChainLightning_23
+  - first:
+      213: -4214820840164938407
+    second: Mage_ChainLightning_24
+  - first:
+      213: -6802001300956828342
+    second: Mage_ChainLightning_25
+  - first:
+      213: 8935912066257079269
+    second: Mage_ChainLightning_26
+  - first:
+      213: -3044989425930903985
+    second: Mage_ChainLightning_27
+  - first:
+      213: -2685399079142742391
+    second: Mage_ChainLightning_28
+  - first:
+      213: -3012675393374504538
+    second: Mage_ChainLightning_29
+  - first:
+      213: 6559261897823990367
+    second: Mage_ChainLightning_30
+  - first:
+      213: -1425071183557781556
+    second: Mage_ChainLightning_31
+  - first:
+      213: 2846393788303607963
+    second: Mage_ChainLightning_32
+  - first:
+      213: 633434086390522103
+    second: Mage_ChainLightning_33
+  - first:
+      213: -913955059956658599
+    second: Mage_ChainLightning_34
+  - first:
+      213: 3602656337101648143
+    second: Mage_ChainLightning_35
+  - first:
+      213: 8774988399635148960
+    second: Mage_ChainLightning_36
+  - first:
+      213: -7465920569257836749
+    second: Mage_ChainLightning_37
+  - first:
+      213: 2314145111168009972
+    second: Mage_ChainLightning_38
+  - first:
+      213: 2206210393557337805
+    second: Mage_ChainLightning_39
+  - first:
+      213: 2573289405607802252
+    second: Mage_ChainLightning_40
+  - first:
+      213: -6050664683363352285
+    second: Mage_ChainLightning_41
+  - first:
+      213: -1178680732732911314
+    second: Mage_ChainLightning_42
+  - first:
+      213: -4352918941683459710
+    second: Mage_ChainLightning_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mage_ChainLightning_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 48
+        width: 1227
+        height: 748
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2df770fed278b2760800000000000000
+      internalID: 7434184241258659794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_1
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 819
+        width: 277
+        height: 405
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a0708cbfcf7e1bd0800000000000000
+      internalID: -2657546199904522071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 789
+        width: 391
+        height: 419
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c1af3b615ec35fc0800000000000000
+      internalID: -3507232835704479292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_3
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 789
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2aaf8f34d86584e10800000000000000
+      internalID: 2182089184191773346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_4
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 787
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb11959dc3f678a0800000000000000
+      internalID: -6307586163782640675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_5
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 793
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9139cb71ff7da23d0800000000000000
+      internalID: -3230532292070042855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_6
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 793
+        width: 27
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afe988a1744643a80800000000000000
+      internalID: -8488049141135925510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_7
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 799
+        width: 45
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6be3592279b98ba60800000000000000
+      internalID: 7690067437157695158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_8
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 825
+        width: 82
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c034793b3f7c990800000000000000
+      internalID: -7365650712878707584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_9
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 861
+        width: 188
+        height: 252
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8a7b7c8a89331070800000000000000
+      internalID: 8075861824030603918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_10
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 813
+        width: 28
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba04b8c2a95ef5570800000000000000
+      internalID: 8457731075560128683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_11
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 789
+        width: 48
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57f8521d1d2a07d10800000000000000
+      internalID: 2121374446532267893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_12
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 813
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f7b84ffe50e66c90800000000000000
+      internalID: -7176802257553803272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_13
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 785
+        width: 83
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4a7127e5cd464d50800000000000000
+      internalID: 6721145006278670925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_14
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 789
+        width: 82
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 404f531b42b3107a0800000000000000
+      internalID: -6412779365620911100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_15
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 794
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782b5f8d20c1350e0800000000000000
+      internalID: -2282449787591216505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_16
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 765
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1df58416804d09ae0800000000000000
+      internalID: -1544501539731120175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_17
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 449
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63d5e9fbb4598350800000000000000
+      internalID: 6019435543285584747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_18
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 402
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3d4bc266ceea32d0800000000000000
+      internalID: -3298061241267040966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_19
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 399
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a29fb17bfb5560680800000000000000
+      internalID: -8789243340867765974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_20
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 401
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e553824f805d6b090800000000000000
+      internalID: -8018987852053858978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_21
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 400
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31a1d2ae09ee87790800000000000000
+      internalID: -7532008070605628909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_22
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 385
+        width: 18
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f2eda50661022230800000000000000
+      internalID: 3612451388798132983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_23
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 400
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fce41e4c5a6e60030800000000000000
+      internalID: 3460706963327897295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_24
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 386
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95d2e06e6c2f185c0800000000000000
+      internalID: -4214820840164938407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_25
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 382
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d29b6fadf6a91a0800000000000000
+      internalID: -6802001300956828342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_26
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 384
+        width: 20
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eb41650eacb20c70800000000000000
+      internalID: 8935912066257079269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_27
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 385
+        width: 30
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4e519a00460eb5d0800000000000000
+      internalID: -3044989425930903985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_28
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 389
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 986298fe3cb8bbad0800000000000000
+      internalID: -2685399079142742391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_29
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 387
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a93a5a01b3d036d0800000000000000
+      internalID: -3012675393374504538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_30
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 353
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f52bd8091fd270b50800000000000000
+      internalID: 6559261897823990367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_31
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 369
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc794641f41293ce0800000000000000
+      internalID: -1425071183557781556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_32
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 371
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9807b2d11c608720800000000000000
+      internalID: 2846393788303607963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_33
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 355
+        width: 19
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f06eeb02f86ac800800000000000000
+      internalID: 633434086390522103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_34
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 351
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95ecc9e17baf053f0800000000000000
+      internalID: -913955059956658599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_35
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 347
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f01f0c4d9d43ff130800000000000000
+      internalID: 3602656337101648143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_36
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 343
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a03d64257507c970800000000000000
+      internalID: 8774988399635148960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_37
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 304
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33fba146cc8b36890800000000000000
+      internalID: -7465920569257836749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_38
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 318
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f640edb7be7d1020800000000000000
+      internalID: 2314145111168009972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_39
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 320
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc682c7f9a80e9e10800000000000000
+      internalID: 2206210393557337805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_40
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 308
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c85778d941926b320800000000000000
+      internalID: 2573289405607802252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_41
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 304
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 321402d3788b70ca0800000000000000
+      internalID: -6050664683363352285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_42
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 280
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e219bd55e1c74afe0800000000000000
+      internalID: -1178680732732911314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mage_ChainLightning_43
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 111
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28953e809435793c0800000000000000
+      internalID: -4352918941683459710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mage_ChainLightning_0: 7434184241258659794
+      Mage_ChainLightning_1: -2657546199904522071
+      Mage_ChainLightning_10: 8457731075560128683
+      Mage_ChainLightning_11: 2121374446532267893
+      Mage_ChainLightning_12: -7176802257553803272
+      Mage_ChainLightning_13: 6721145006278670925
+      Mage_ChainLightning_14: -6412779365620911100
+      Mage_ChainLightning_15: -2282449787591216505
+      Mage_ChainLightning_16: -1544501539731120175
+      Mage_ChainLightning_17: 6019435543285584747
+      Mage_ChainLightning_18: -3298061241267040966
+      Mage_ChainLightning_19: -8789243340867765974
+      Mage_ChainLightning_2: -3507232835704479292
+      Mage_ChainLightning_20: -8018987852053858978
+      Mage_ChainLightning_21: -7532008070605628909
+      Mage_ChainLightning_22: 3612451388798132983
+      Mage_ChainLightning_23: 3460706963327897295
+      Mage_ChainLightning_24: -4214820840164938407
+      Mage_ChainLightning_25: -6802001300956828342
+      Mage_ChainLightning_26: 8935912066257079269
+      Mage_ChainLightning_27: -3044989425930903985
+      Mage_ChainLightning_28: -2685399079142742391
+      Mage_ChainLightning_29: -3012675393374504538
+      Mage_ChainLightning_3: 2182089184191773346
+      Mage_ChainLightning_30: 6559261897823990367
+      Mage_ChainLightning_31: -1425071183557781556
+      Mage_ChainLightning_32: 2846393788303607963
+      Mage_ChainLightning_33: 633434086390522103
+      Mage_ChainLightning_34: -913955059956658599
+      Mage_ChainLightning_35: 3602656337101648143
+      Mage_ChainLightning_36: 8774988399635148960
+      Mage_ChainLightning_37: -7465920569257836749
+      Mage_ChainLightning_38: 2314145111168009972
+      Mage_ChainLightning_39: 2206210393557337805
+      Mage_ChainLightning_4: -6307586163782640675
+      Mage_ChainLightning_40: 2573289405607802252
+      Mage_ChainLightning_41: -6050664683363352285
+      Mage_ChainLightning_42: -1178680732732911314
+      Mage_ChainLightning_43: -4352918941683459710
+      Mage_ChainLightning_5: -3230532292070042855
+      Mage_ChainLightning_6: -8488049141135925510
+      Mage_ChainLightning_7: 7690067437157695158
+      Mage_ChainLightning_8: -7365650712878707584
+      Mage_ChainLightning_9: 8075861824030603918
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
