@@ -63,6 +63,21 @@ namespace SoulShift.Skills.Automatic.AssassinTests
             created.Clear();
         }
 
+        [Test] public void PositionQuery_BeforeCastAndAfterResetIsSafe()
+        {
+            Assert.That(skill.TryGetPosition(0, out _), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => skill.GetPosition(0));
+            inventory.Acquire(definition, out _);
+            skill.Step(2.5f);
+            Assert.That(skill.TryGetPosition(0, out var position), Is.True);
+            Assert.That(position, Is.EqualTo((Vector2)source.transform.position));
+            Assert.That(skill.TryGetPosition(-1, out _), Is.False);
+            Assert.That(skill.TryGetPosition(skill.ActiveCount, out _), Is.False);
+            source.RequestReset();
+            Assert.That(skill.TryGetPosition(0, out _), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => skill.GetPosition(0));
+        }
+
         [TestCase(1, 4, 1, 30f)]
         [TestCase(2, 5, 1, 34.5f)]
         [TestCase(3, 6, 2, 39f)]

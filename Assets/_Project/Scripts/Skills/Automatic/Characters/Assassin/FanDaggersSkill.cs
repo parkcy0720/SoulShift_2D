@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace SoulShift.Skills.Automatic
@@ -20,7 +21,16 @@ namespace SoulShift.Skills.Automatic
         private int runnerLayers;
 
         public int ActiveCount => runner?.ActiveCount ?? 0;
-        public Vector2 GetPosition(int index) => runner.GetPosition(index);
+        public bool TryGetPosition(int index, out Vector2 position)
+        {
+            position = default;
+            if (runner == null || index < 0 || index >= runner.ActiveCount) return false;
+            position = runner.GetPosition(index);
+            return true;
+        }
+
+        public Vector2 GetPosition(int index) => TryGetPosition(index, out var position)
+            ? position : throw new ArgumentOutOfRangeException(nameof(index), "No active projectile at this index.");
 
         protected override void Cast(int level)
         {
@@ -59,7 +69,7 @@ namespace SoulShift.Skills.Automatic
             runnerOwner = Source.transform;
             runnerLayers = TargetLayers.value;
             runner = new SkillProjectileRunner(runnerOwner, TargetLayers, projectileSprite,
-                projectileColor, sortingOrder, () => IsRuntimeCurrent(RuntimeVersion));
+                projectileColor, sortingOrder, CanContinueEffects);
         }
 
         private static bool PositiveInteger(float value, out int integer)
