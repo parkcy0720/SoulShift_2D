@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: assassin.death_mark
   displayName: 죽음의 표식
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 193d3a44cae8fbf42ae6ee161bad9290, type: 3}
   levels:
   - description: 죽음의 표식 Lv1
     effects:

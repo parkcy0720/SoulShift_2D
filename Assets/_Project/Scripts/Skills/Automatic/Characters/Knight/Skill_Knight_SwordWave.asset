@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: knight.sword_wave
   displayName: "검기 파동"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b9eb8d42603926b4388d21783ebaf114, type: 3}
   levels:
   - description: "검기 파동 레벨 1 — 기획서 v2.6 초기값"
     effects:

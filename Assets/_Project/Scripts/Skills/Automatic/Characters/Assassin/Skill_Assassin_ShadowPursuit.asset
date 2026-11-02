@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: assassin.shadow_pursuit
   displayName: 그림자 추격
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eb4d5541aa305064a9efad6ca4a32b8e, type: 3}
   levels:
   - description: 그림자 추격 Lv1
     effects:
