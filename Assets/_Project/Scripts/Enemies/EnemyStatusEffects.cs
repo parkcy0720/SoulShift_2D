@@ -1,0 +1,148 @@
+using SoulShift.Combat;
+using UnityEngine;
+
+namespace SoulShift.Enemies
+{
+    /// <summary>
+    /// 적이 스킬에서 받는 기절·둔화·밀쳐내기(IEnemyStatusEffects). 겹침 규칙은 PlayerStatusEffects와 같다.
+    /// 상태만 들고 있고, 실제 이동·공격 정지는 EnemyBrain2D와 BossPatternController가 이 값을 읽어 반영한다.
+    /// 시간은 Time.deltaTime으로 세므로 일시정지(timeScale 0) 중에는 지속 시간도 멈춘다.
+    /// 사망하면 모든 효과가 끝나고 이후에는 받지 않는다. 새 런 정리는 Integration의 EnemyStatusEffectsRunResetBinding이 ClearAll을 호출한다.
+    /// 보스 면역(기절·밀쳐내기)은 프리팹에서 정한다(임시, TBD).
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(EnemyHealth))]
+    public sealed class EnemyStatusEffects : MonoBehaviour, IEnemyStatusEffects
+    {
+        /// <summary>PlayerStatusEffects.DefaultKnockbackSeconds와 같은 값.</summary>
+        public const float DefaultKnockbackSeconds = 0.15f;
+
+        [SerializeField, Tooltip("켜면 기절을 받지 않는다(보스 임시 규칙, TBD)")] private bool immuneToStun;
+        [SerializeField, Tooltip("켜면 밀쳐내기를 받지 않는다(보스 임시 규칙, TBD)")] private bool immuneToKnockback;
+
+        private EnemyHealth health;
+        private bool subscribed;
+        private float stunRemaining;
+        private float slowRemaining;
+        private float slowMultiplier = 1f;
+        private float knockbackRemaining;
+        private Vector2 knockbackVelocity;
+
+        public bool IsStunned => stunRemaining > 0f;
+        public bool IsSlowed => slowRemaining > 0f;
+        public bool IsKnockedBack => knockbackRemaining > 0f;
+        public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
+
+        /// <summary>기절이나 밀쳐내기 중이면 이동·공격 판단을 멈춰야 한다.</summary>
+        public bool IsActionBlocked => IsStunned || IsKnockedBack;
+
+        /// <summary>밀려나는 중이면 그 속도, 아니면 0.</summary>
+        public Vector2 KnockbackVelocity => IsKnockedBack ? knockbackVelocity : Vector2.zero;
+
+        public bool ImmuneToStun => immuneToStun;
+        public bool ImmuneToKnockback => immuneToKnockback;
+
+        private bool CanReceive
+        {
+            get
+            {
+                Subscribe();
+                return health != null && health.IsAlive;
+            }
+        }
+
+        private void Awake() => Subscribe();
+
+        private void OnEnable() => Subscribe();
+
+        // Awake·OnEnable이 불리지 않는 곳(EditMode 테스트)에서도 쓰이도록 처음 필요할 때 한 번 구독한다.
+        private void Subscribe()
+        {
+            if (health == null) health = GetComponent<EnemyHealth>();
+            if (subscribed || health == null) return;
+
+            health.Died += OnDied;
+            subscribed = true;
+        }
+
+        private void OnDisable()
+        {
+            if (subscribed && health != null)
+            {
+                health.Died -= OnDied;
+                subscribed = false;
+            }
+
+            ClearAll();
+        }
+
+        private void Update()
+        {
+            if (Time.timeScale <= 0f) return;
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>면역을 바꾼다. 새로 면역이 된 효과는 바로 해제한다.</summary>
+        public void SetImmunity(bool stun, bool knockback)
+        {
+            immuneToStun = stun;
+            immuneToKnockback = knockback;
+            if (stun) stunRemaining = 0f;
+            if (knockback)
+            {
+                knockbackRemaining = 0f;
+                knockbackVelocity = Vector2.zero;
+            }
+        }
+
+        public bool ApplyStun(float seconds)
+        {
+            if (!CanReceive || immuneToStun || !IsPositive(seconds)) return false;
+
+            stunRemaining = Mathf.Max(stunRemaining, seconds);
+            return true;
+        }
+
+        public bool ApplySlow(float speedMultiplier, float seconds)
+        {
+            if (!CanReceive || !IsPositive(seconds) || !(speedMultiplier > 0f) || speedMultiplier > 1f) return false;
+
+            slowMultiplier = IsSlowed ? Mathf.Min(slowMultiplier, speedMultiplier) : speedMultiplier;
+            slowRemaining = Mathf.Max(slowRemaining, seconds);
+            return true;
+        }
+
+        public bool ApplyKnockback(Vector2 direction, float distance, float seconds = DefaultKnockbackSeconds)
+        {
+            var sqrMagnitude = direction.sqrMagnitude;
+            if (!CanReceive || immuneToKnockback || !IsPositive(distance) || !IsPositive(seconds)
+                || !(sqrMagnitude >= 0.0001f) || float.IsInfinity(sqrMagnitude)) return false;
+
+            knockbackVelocity = direction.normalized * (distance / seconds);
+            knockbackRemaining = seconds;
+            return true;
+        }
+
+        public void ClearAll()
+        {
+            stunRemaining = 0f;
+            slowRemaining = 0f;
+            slowMultiplier = 1f;
+            knockbackRemaining = 0f;
+            knockbackVelocity = Vector2.zero;
+        }
+
+        private void OnDied(EnemyDeathInfo _) => ClearAll();
+
+        private void Tick(float deltaTime)
+        {
+            if (!IsStunned && !IsSlowed && !IsKnockedBack) return;
+
+            stunRemaining = Mathf.Max(0f, stunRemaining - deltaTime);
+            slowRemaining = Mathf.Max(0f, slowRemaining - deltaTime);
+            knockbackRemaining = Mathf.Max(0f, knockbackRemaining - deltaTime);
+        }
+
+        private static bool IsPositive(float value) => value > 0f && !float.IsInfinity(value);
+    }
+}

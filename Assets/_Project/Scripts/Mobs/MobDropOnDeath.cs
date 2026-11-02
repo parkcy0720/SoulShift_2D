@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SoulShift.Mobs
 {
     /// <summary>
-    /// 잡몹이 죽으면 코인 또는 체력 물약 하나를 드롭하도록 DropSystem에 요청한다(FR-E04).
+    /// 잡몹이 죽으면 DropSettings 정책에 따라 보상을 요청한다. 기본 설정은 코인 확정 + 물약 추가 확률이다.
     /// 시체는 EnemyDefinition.LeavesPossessableCorpse가 꺼져 있어 EnemyLifecycle2D가 즉시 제거한다.
     /// 드롭 종류·확률은 DropSettings(C 담당)가 정한다. DropSettings가 비었거나 Scene에 DropSystem이 없으면
     /// 오류 없이 드롭하지 않고 한 번만 경고한다.
@@ -42,8 +42,8 @@ namespace SoulShift.Mobs
         }
 
         /// <summary>
-        /// 위치에 드롭 하나를 요청한다. sample은 0 이상 1 미만의 값이며 음수면 무작위 값을 쓴다.
-        /// 드롭이 생성되면 true. 설정이 없거나 DropSystem이 없으면 false.
+        /// 위치에 설정된 보상을 요청한다. sample은 0 이상 1 미만의 값이며 음수면 무작위 값을 쓴다.
+        /// 하나 이상 생성되면 true. 설정이 없거나 DropSystem이 없으면 false.
         /// </summary>
         public bool RequestDrop(Vector3 position, float sample = -1f)
         {
@@ -60,8 +60,9 @@ namespace SoulShift.Mobs
                 return false;
             }
 
-            var value = sample >= 0f ? sample : Random.value;
-            return dropSystem.TrySpawnFromSettings(dropSettings, value, position, out _);
+            // Random.value includes 1; the DropSettings sample contract excludes it.
+            var value = sample < 0f ? Mathf.Min(Random.value, 0.99999994f) : sample;
+            return dropSystem.SpawnRewardsFromSettings(dropSettings, value, position) > 0;
         }
 
         private void WarnOnce(string message)

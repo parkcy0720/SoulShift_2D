@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_GolemEarthPulse
+  m_EditorClassIdentifier:
+  id: golem.earth_pulse
+  displayName: 대지의 맥동
+  icon: {fileID: 0}
+  levels:
+  - description: "Lv1: 충격파 1회, 밀쳐내기 요청 거리 1"
+    effects:
+    - effectId: damage
+      value: 35
+    - effectId: interval
+      value: 5
+    - effectId: radius
+      value: 2.5
+    - effectId: pulse_count
+      value: 1
+    - effectId: pulse_interval
+      value: 0.4
+    - effectId: knockback_distance
+      value: 1
+  - description: "Lv2: 충격파 1회, 밀쳐내기 요청 거리 1"
+    effects:
+    - effectId: damage
+      value: 40.25
+    - effectId: interval
+      value: 5
+    - effectId: radius
+      value: 2.75
+    - effectId: pulse_count
+      value: 1
+    - effectId: pulse_interval
+      value: 0.4
+    - effectId: knockback_distance
+      value: 1
+  - description: "Lv3: 충격파 2회, 밀쳐내기 요청 거리 1"
+    effects:
+    - effectId: damage
+      value: 45.5
+    - effectId: interval
+      value: 5
+    - effectId: radius
+      value: 3
+    - effectId: pulse_count
+      value: 2
+    - effectId: pulse_interval
+      value: 0.4
+    - effectId: knockback_distance
+      value: 1
+  - description: "Lv4: 충격파 2회, 밀쳐내기 요청 거리 1"
+    effects:
+    - effectId: damage
+      value: 50.75
+    - effectId: interval
+      value: 5
+    - effectId: radius
+      value: 3.25
+    - effectId: pulse_count
+      value: 2
+    - effectId: pulse_interval
+      value: 0.4
+    - effectId: knockback_distance
+      value: 1
+  - description: "Lv5: 충격파 3회, 밀쳐내기 요청 거리 1"
+    effects:
+    - effectId: damage
+      value: 56
+    - effectId: interval
+      value: 5
+    - effectId: radius
+      value: 3.5
+    - effectId: pulse_count
+      value: 3
+    - effectId: pulse_interval
+      value: 0.4
+    - effectId: knockback_distance
+      value: 1
