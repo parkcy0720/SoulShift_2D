@@ -21,3 +21,10 @@
 ## 리뷰 수정 (2026-11-02)
 
 위치 조회는 `TryGetPosition(index, out position)`을 권장한다. 미발사/초기화 뒤/범위 밖 인덱스이면 false이며, 기존 `GetPosition`은 잘못된 인덱스에 ArgumentOutOfRangeException을 반환한다. 관통 수를 한 비수의 전체 피격 대상 수로 세는 현재 해석은 팀 확인 전까지 유지한다.
+
+
+## 추가 리뷰 대응 (2026-11-02)
+
+#159 적용 후 적도 Inventory 없이 EnemyAutoSkillSource와 동일 정의로 실행한다. PlayerSkillDamageReceiver와 상대 전용 Target Layers 연결은 A/B/D 후속이다. 대상 유무와 무관한 전방위 발사는 기존 동작이며 사거리 내에서만 발동할지는 B가 Source.CanSimulate 정책으로 결정한다.
+
+관통1~3은 현재 비수 한 발이 맞힐 수 있는 서로 다른 대상의 총수다(최초 명중 포함). 팀 기획 확인 대기이며 추가 관통 횟수로 임의 변경하지 않는다. 러너 미생성/초기화 후 위치 조회는 TryGetPosition=false, GetPosition=ArgumentOutOfRangeException으로 이미 보호되어 있다.
