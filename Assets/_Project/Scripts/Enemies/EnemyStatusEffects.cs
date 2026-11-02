@@ -42,21 +42,27 @@ namespace SoulShift.Enemies
         public bool ImmuneToStun => immuneToStun;
         public bool ImmuneToKnockback => immuneToKnockback;
 
-        private bool CanReceive => health != null && health.IsAlive;
-
-        private void Awake()
+        private bool CanReceive
         {
-            health = GetComponent<EnemyHealth>();
+            get
+            {
+                Subscribe();
+                return health != null && health.IsAlive;
+            }
         }
 
-        private void OnEnable()
+        private void Awake() => Subscribe();
+
+        private void OnEnable() => Subscribe();
+
+        // Awake·OnEnable이 불리지 않는 곳(EditMode 테스트)에서도 쓰이도록 처음 필요할 때 한 번 구독한다.
+        private void Subscribe()
         {
             if (health == null) health = GetComponent<EnemyHealth>();
-            if (!subscribed)
-            {
-                health.Died += OnDied;
-                subscribed = true;
-            }
+            if (subscribed || health == null) return;
+
+            health.Died += OnDied;
+            subscribed = true;
         }
 
         private void OnDisable()
