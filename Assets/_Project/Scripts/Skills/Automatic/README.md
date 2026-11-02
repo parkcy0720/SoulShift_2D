@@ -8,6 +8,7 @@
 1. 육체 교체 때 파괴되지 않는 Player 오브젝트에 기존 `SkillInventory`를 둔다.
 2. 같은 오브젝트에 C 소유 `PlayerAutoSkillSource`를 추가하고 D의 `GameFlow`를 지정한다.
    Map Bounds는 선택적으로 지정한다. 비우면 같은 Scene의 D 소유 `MapBounds`를 찾아 `PlayableArea`를 읽는다.
+   조회 실패도 캐시한다. 런 중 맵을 늦게 추가/교체했다면 `RefreshMapBounds()`를 호출한다. 새 런·Configure·Source의 Scene 변경 시에도 실패 캐시를 무효화한다.
 3. 캐릭터별 PR의 스킬 컴포넌트에서 Inventory, Source, Definition, Target Layers를 지정한다.
    스킬을 자식 오브젝트에 두어도 Source는 Player 루트여야 한다. 대상 레이어는 적으로 제한한다.
 4. 기존 획득/선택 연결로 정의를 인벤토리에 넣으면 현재 슬롯 레벨로 자동 발동한다.
@@ -32,6 +33,9 @@
   `MapBoundary` 레이어만 충돌 경계로 사용하며 일반 `Obstacle`은 통과한다. MapBounds/MapBoundary 모두 없으면 기존 사거리 제한만 사용한다.
 - 파생 스킬은 Cast/AdvanceEffects/ClearEffects를 구현한다. 피해 콜백 뒤에는 RuntimeVersion을 검사해 이전 런의 남은 타격을 중단한다.
 - `SkillTargetQuery`: 2D Collider의 부모 IDamageable을 찾고 다중 Collider를 중복 제거하며 죽은/비활성/발사자를 제외한다.
+  검색 List/HashSet/부모 조회 List/정렬 비교자를 재사용한다. 중첩 검색은 별도 작업 버퍼를 빌리고 종료 시 참조·중복 집합을 비워 반환한다.
+  최초 사용·버퍼 용량 확장에는 할당이 생길 수 있으므로 전체 무할당/장기 성능 검증으로 간주하지 않는다.
+- Runner의 영역 조회는 활성 Step당 1회이며 MapBoundary 마스크는 생성 시 캐시한다. `CanContinueEffects`는 현재 소유/정지 상태만 검사하고, 실행 도중 초기화는 Runner generation 또는 캡처한 RuntimeVersion으로 차단한다.
 - 정지 상태에서 수동 Step을 불러도 진행하지 않는다. Step은 초 단위의 유한한 양수 시간만 받는다.
 
 첫 발동은 획득 후 전체 주기가 지난 뒤이며, 긴 프레임에는 최대 1회 발동하고 밀린 발동은 누적하지 않는다.

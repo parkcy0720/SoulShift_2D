@@ -142,6 +142,27 @@ namespace SoulShift.SkillsIntegration.Tests
             finally { UnityEngine.Object.DestroyImmediate(map); }
         }
 
+        [Test] public void MissingMapLookup_IsCachedUntilRefreshOrNewRun()
+        {
+            Assert.IsFalse(source.TryGetPlayableArea(out _));
+            var map = new GameObject("Late map");
+            try
+            {
+                map.AddComponent(GameType("SoulShift.Core.MapBounds"));
+                Assert.IsFalse(source.TryGetPlayableArea(out _), "Cache a failed search too.");
+                source.GetType().GetMethod("RefreshMapBounds").Invoke(source, null);
+                Assert.IsTrue(source.TryGetPlayableArea(out _));
+                UnityEngine.Object.DestroyImmediate(map);
+                Assert.IsFalse(source.TryGetPlayableArea(out _));
+                map = new GameObject("New-run map");
+                map.AddComponent(GameType("SoulShift.Core.MapBounds"));
+                Assert.IsFalse(source.TryGetPlayableArea(out _));
+                InvokeFlow("StartGame");
+                Assert.IsTrue(source.TryGetPlayableArea(out _), "A new run must invalidate cached misses.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(map); }
+        }
+
         private static Type GameType(string name)
         {
             var type = Type.GetType(name + ", Assembly-CSharp");

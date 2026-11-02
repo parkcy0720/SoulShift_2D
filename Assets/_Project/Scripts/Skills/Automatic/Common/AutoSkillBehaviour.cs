@@ -116,8 +116,10 @@ namespace SoulShift.Skills.Automatic
             return false;
         }
 
-        protected bool IsRuntimeCurrent(int version) => RuntimeVersion == version
-            && isActiveAndEnabled && CanSimulate() && TryOwnedSlot(out _);
+        protected bool IsRuntimeCurrent(int version) => RuntimeVersion == version && CanContinueEffects();
+
+        /// <summary>Live simulation gate; version/generation guards belong to the current batch.</summary>
+        protected bool CanContinueEffects() => isActiveAndEnabled && CanSimulate() && TryOwnedSlot(out _);
 
         protected abstract void Cast(int level);
         protected virtual void AdvanceEffects(float deltaTime) { }

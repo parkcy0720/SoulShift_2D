@@ -12,6 +12,7 @@ namespace SoulShift.Skills.Automatic
         private readonly Transform owner;
         private readonly LayerMask layers;
         private readonly AutoSkillSource source;
+        private readonly int boundaryMask;
         private readonly List<RaycastHit2D> boundaryHits = new List<RaycastHit2D>();
         private readonly Sprite sprite;
         private readonly Color color;
@@ -27,6 +28,7 @@ namespace SoulShift.Skills.Automatic
         {
             this.owner = owner;
             layers = targetLayers;
+            boundaryMask = LayerMask.GetMask("MapBoundary");
             source = owner != null ? owner.GetComponent<AutoSkillSource>() : null;
             this.sprite = sprite;
             this.color = color ?? Color.white;
@@ -76,11 +78,13 @@ namespace SoulShift.Skills.Automatic
             if (stepping) return;
             // Owner loss must clear visuals even when a gate already denies simulation.
             if (owner == null) { Clear(); return; }
-            if (!Positive(deltaTime) || (canContinue != null && !canContinue())) return;
+            if (active.Count == 0 || !Positive(deltaTime) || (canContinue != null && !canContinue())) return;
             stepping = true;
             try
             {
                 var version = generation;
+                var area = default(Rect);
+                var hasArea = source != null && source.TryGetPlayableArea(out area);
                 for (var i = active.Count - 1; i >= 0; i--)
                 {
                     var flight = active[i];
@@ -89,8 +93,6 @@ namespace SoulShift.Skills.Automatic
                         Remove(i);
                         continue;
                     }
-                    var area = default(Rect);
-                    var hasArea = source != null && source.TryGetPlayableArea(out area);
                     var travel = Mathf.Min(flight.Remaining, flight.Speed * deltaTime);
                     var boundaryTravel = DistanceToBoundary(flight.Position, flight.Direction, hasArea, area, travel);
                     if (boundaryTravel <= 0f)
@@ -147,9 +149,8 @@ namespace SoulShift.Skills.Automatic
                     AxisDistance(from.y, direction.y, area.yMin, area.yMax));
             }
             // MapBoundary alone also works for sources with no Core adapter. Obstacles are ignored.
-            var mask = LayerMask.GetMask("MapBoundary");
-            if (mask == 0) return distance;
-            var filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = mask };
+            if (boundaryMask == 0) return distance;
+            var filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = boundaryMask };
             Physics2D.Raycast(from, direction, filter, boundaryHits, Mathf.Min(distance, maxTravel));
             foreach (var hit in boundaryHits)
                 if (hit.collider != null && hit.collider.gameObject.scene == owner.gameObject.scene)
