@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: ee682d957548648419981767c64c3bb1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7265773644260474375
+    second: Golem_BoulderThrow_0
+  - first:
+      213: -6490461918179694105
+    second: Golem_BoulderThrow_1
+  - first:
+      213: 7063528608439492185
+    second: Golem_BoulderThrow_2
+  - first:
+      213: 456389400154097769
+    second: Golem_BoulderThrow_3
+  - first:
+      213: -6706811810740572900
+    second: Golem_BoulderThrow_4
+  - first:
+      213: 5789814086247360557
+    second: Golem_BoulderThrow_5
+  - first:
+      213: 3504725103945407194
+    second: Golem_BoulderThrow_6
+  - first:
+      213: -8701331696568970629
+    second: Golem_BoulderThrow_7
+  - first:
+      213: -5038139308409918216
+    second: Golem_BoulderThrow_8
+  - first:
+      213: 3039466650161505402
+    second: Golem_BoulderThrow_9
+  - first:
+      213: 572095949131723355
+    second: Golem_BoulderThrow_10
+  - first:
+      213: -6617840732449938559
+    second: Golem_BoulderThrow_11
+  - first:
+      213: 1438069605515741793
+    second: Golem_BoulderThrow_12
+  - first:
+      213: -8450208783632213933
+    second: Golem_BoulderThrow_13
+  - first:
+      213: 9001276109930333199
+    second: Golem_BoulderThrow_14
+  - first:
+      213: -5142314833666524832
+    second: Golem_BoulderThrow_15
+  - first:
+      213: 4526616783068106417
+    second: Golem_BoulderThrow_16
+  - first:
+      213: 5531062960604618572
+    second: Golem_BoulderThrow_17
+  - first:
+      213: -4045188760667732317
+    second: Golem_BoulderThrow_18
+  - first:
+      213: 8409341932969527721
+    second: Golem_BoulderThrow_19
+  - first:
+      213: -7502206049317982220
+    second: Golem_BoulderThrow_20
+  - first:
+      213: 6002184323176900196
+    second: Golem_BoulderThrow_21
+  - first:
+      213: -4073976585932406388
+    second: Golem_BoulderThrow_22
+  - first:
+      213: -2719776335351299847
+    second: Golem_BoulderThrow_23
+  - first:
+      213: 4019201360071711144
+    second: Golem_BoulderThrow_24
+  - first:
+      213: -3310599542700071605
+    second: Golem_BoulderThrow_25
+  - first:
+      213: 1709835248498747928
+    second: Golem_BoulderThrow_26
+  - first:
+      213: -6741695266133961823
+    second: Golem_BoulderThrow_27
+  - first:
+      213: 4894653458396918208
+    second: Golem_BoulderThrow_28
+  - first:
+      213: -4365866615841683187
+    second: Golem_BoulderThrow_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_0
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 41
+        width: 1197
+        height: 1134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e7a8c32a635d460800000000000000
+      internalID: 7265773644260474375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_1
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 1075
+        width: 84
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e9e2baf54f3de5a0800000000000000
+      internalID: -6490461918179694105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_2
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 1060
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95e58de58d1b60260800000000000000
+      internalID: 7063528608439492185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_3
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 1046
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 968407bcdbb655600800000000000000
+      internalID: 456389400154097769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_4
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 1020
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1de96d313e9ce2a0800000000000000
+      internalID: -6706811810740572900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_5
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 904
+        width: 73
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d28a3565c3d895050800000000000000
+      internalID: 5789814086247360557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_6
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 475
+        width: 61
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ada5f08c9e843a030800000000000000
+      internalID: 3504725103945407194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_7
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 495
+        width: 112
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72d8217ce8ae3780800000000000000
+      internalID: -8701331696568970629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_8
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 405
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fc6b410efee41ab0800000000000000
+      internalID: -5038139308409918216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_9
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 309
+        width: 136
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74e58580da5e2a20800000000000000
+      internalID: 3039466650161505402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_10
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 385
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b52bf611c3e70f700800000000000000
+      internalID: 572095949131723355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_11
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 251
+        width: 50
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 183e53aaae4b824a0800000000000000
+      internalID: -6617840732449938559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_12
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 255
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a4d0fdfac05f310800000000000000
+      internalID: 1438069605515741793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_13
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 242
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35857b5e1e3daba80800000000000000
+      internalID: -8450208783632213933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_14
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 224
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f048b916ee4faec70800000000000000
+      internalID: 9001276109930333199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_15
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 222
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 069b51867e3d2a8b0800000000000000
+      internalID: -5142314833666524832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_16
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 197
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be881d2bf5c1de30800000000000000
+      internalID: 4526616783068106417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_17
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 193
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4f9825357842cc40800000000000000
+      internalID: 5531062960604618572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_18
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 188
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a64ff6214a9cd7c0800000000000000
+      internalID: -4045188760667732317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_19
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 198
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a90275feebf3b470800000000000000
+      internalID: 8409341932969527721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_20
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 192
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ff6d96b85fc2e790800000000000000
+      internalID: -7502206049317982220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_21
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 192
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 466a06b47da0c4350800000000000000
+      internalID: 6002184323176900196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_22
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 184
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c818d3441e35677c0800000000000000
+      internalID: -4073976585932406388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_23
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 174
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f04fde35d9614ad0800000000000000
+      internalID: -2719776335351299847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_24
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 176
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a957d3a75217c730800000000000000
+      internalID: 4019201360071711144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_25
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 150
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b45aac791436e02d0800000000000000
+      internalID: -3310599542700071605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_26
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 134
+        width: 20
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81aa533791e8ab710800000000000000
+      internalID: 1709835248498747928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_27
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 152
+        width: 17
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3172edfdfa072a0800000000000000
+      internalID: -6741695266133961823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_28
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 144
+        width: 14
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c1b26e236d4de340800000000000000
+      internalID: 4894653458396918208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_BoulderThrow_29
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 140
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09050ab1735963c0800000000000000
+      internalID: -4365866615841683187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Golem_BoulderThrow_0: 7265773644260474375
+      Golem_BoulderThrow_1: -6490461918179694105
+      Golem_BoulderThrow_10: 572095949131723355
+      Golem_BoulderThrow_11: -6617840732449938559
+      Golem_BoulderThrow_12: 1438069605515741793
+      Golem_BoulderThrow_13: -8450208783632213933
+      Golem_BoulderThrow_14: 9001276109930333199
+      Golem_BoulderThrow_15: -5142314833666524832
+      Golem_BoulderThrow_16: 4526616783068106417
+      Golem_BoulderThrow_17: 5531062960604618572
+      Golem_BoulderThrow_18: -4045188760667732317
+      Golem_BoulderThrow_19: 8409341932969527721
+      Golem_BoulderThrow_2: 7063528608439492185
+      Golem_BoulderThrow_20: -7502206049317982220
+      Golem_BoulderThrow_21: 6002184323176900196
+      Golem_BoulderThrow_22: -4073976585932406388
+      Golem_BoulderThrow_23: -2719776335351299847
+      Golem_BoulderThrow_24: 4019201360071711144
+      Golem_BoulderThrow_25: -3310599542700071605
+      Golem_BoulderThrow_26: 1709835248498747928
+      Golem_BoulderThrow_27: -6741695266133961823
+      Golem_BoulderThrow_28: 4894653458396918208
+      Golem_BoulderThrow_29: -4365866615841683187
+      Golem_BoulderThrow_3: 456389400154097769
+      Golem_BoulderThrow_4: -6706811810740572900
+      Golem_BoulderThrow_5: 5789814086247360557
+      Golem_BoulderThrow_6: 3504725103945407194
+      Golem_BoulderThrow_7: -8701331696568970629
+      Golem_BoulderThrow_8: -5038139308409918216
+      Golem_BoulderThrow_9: 3039466650161505402
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

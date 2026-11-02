@@ -1,0 +1,1625 @@
+fileFormatVersion: 2
+guid: 01a491f979b731a4d88263c9753ee556
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7423537108977936616
+    second: Golem_SeismicDrop_0
+  - first:
+      213: 5647756014015809115
+    second: Golem_SeismicDrop_1
+  - first:
+      213: 928886188974697268
+    second: Golem_SeismicDrop_2
+  - first:
+      213: 258813379653608239
+    second: Golem_SeismicDrop_3
+  - first:
+      213: -4678019613833743498
+    second: Golem_SeismicDrop_4
+  - first:
+      213: -4985934289810171286
+    second: Golem_SeismicDrop_5
+  - first:
+      213: 3093382650388405466
+    second: Golem_SeismicDrop_6
+  - first:
+      213: -3241804285116834597
+    second: Golem_SeismicDrop_7
+  - first:
+      213: 8001470583805494247
+    second: Golem_SeismicDrop_8
+  - first:
+      213: 5776251185919631949
+    second: Golem_SeismicDrop_9
+  - first:
+      213: -8852210746225811045
+    second: Golem_SeismicDrop_10
+  - first:
+      213: 2032725290281426524
+    second: Golem_SeismicDrop_11
+  - first:
+      213: 3616965908765804588
+    second: Golem_SeismicDrop_12
+  - first:
+      213: -3536923910006973109
+    second: Golem_SeismicDrop_13
+  - first:
+      213: 301326159205843788
+    second: Golem_SeismicDrop_14
+  - first:
+      213: -8360125802096692739
+    second: Golem_SeismicDrop_15
+  - first:
+      213: 8782334898380238204
+    second: Golem_SeismicDrop_16
+  - first:
+      213: -6798644528521571084
+    second: Golem_SeismicDrop_17
+  - first:
+      213: -1434201948829537007
+    second: Golem_SeismicDrop_18
+  - first:
+      213: -5877109772127083972
+    second: Golem_SeismicDrop_19
+  - first:
+      213: -1667823521294258899
+    second: Golem_SeismicDrop_20
+  - first:
+      213: 3429822457850858478
+    second: Golem_SeismicDrop_21
+  - first:
+      213: -753694050812613109
+    second: Golem_SeismicDrop_22
+  - first:
+      213: 550679606018873678
+    second: Golem_SeismicDrop_23
+  - first:
+      213: -3727379101749995882
+    second: Golem_SeismicDrop_24
+  - first:
+      213: 1629684068400914989
+    second: Golem_SeismicDrop_25
+  - first:
+      213: -4883552546463251305
+    second: Golem_SeismicDrop_26
+  - first:
+      213: -1906040132361176347
+    second: Golem_SeismicDrop_27
+  - first:
+      213: 3225374324466582453
+    second: Golem_SeismicDrop_28
+  - first:
+      213: 3837477890308609299
+    second: Golem_SeismicDrop_29
+  - first:
+      213: 2406994451812344226
+    second: Golem_SeismicDrop_30
+  - first:
+      213: 8218016845355964825
+    second: Golem_SeismicDrop_31
+  - first:
+      213: -4548836439464114732
+    second: Golem_SeismicDrop_32
+  - first:
+      213: 455359600588588460
+    second: Golem_SeismicDrop_33
+  - first:
+      213: -241073975544930455
+    second: Golem_SeismicDrop_34
+  - first:
+      213: 2915760559190890094
+    second: Golem_SeismicDrop_35
+  - first:
+      213: -2606325199509827212
+    second: Golem_SeismicDrop_36
+  - first:
+      213: -6370667822290704656
+    second: Golem_SeismicDrop_37
+  - first:
+      213: -1221397951294328130
+    second: Golem_SeismicDrop_38
+  - first:
+      213: -9078023798359454778
+    second: Golem_SeismicDrop_39
+  - first:
+      213: 4638836850673214459
+    second: Golem_SeismicDrop_40
+  - first:
+      213: -6574690633346934302
+    second: Golem_SeismicDrop_41
+  - first:
+      213: -6748746748998465234
+    second: Golem_SeismicDrop_42
+  - first:
+      213: 3269723588914318823
+    second: Golem_SeismicDrop_43
+  - first:
+      213: 4479060491524436332
+    second: Golem_SeismicDrop_44
+  - first:
+      213: 6902808609520895916
+    second: Golem_SeismicDrop_45
+  - first:
+      213: 7565490841445616053
+    second: Golem_SeismicDrop_46
+  - first:
+      213: -6343889445649384738
+    second: Golem_SeismicDrop_47
+  - first:
+      213: -675779078933334855
+    second: Golem_SeismicDrop_48
+  - first:
+      213: 6497180573332228833
+    second: Golem_SeismicDrop_49
+  - first:
+      213: -821130985773284203
+    second: Golem_SeismicDrop_50
+  - first:
+      213: 8650965464147167632
+    second: Golem_SeismicDrop_51
+  - first:
+      213: 5751743094176204350
+    second: Golem_SeismicDrop_52
+  - first:
+      213: 5903550904946782554
+    second: Golem_SeismicDrop_53
+  - first:
+      213: -5950936335848283085
+    second: Golem_SeismicDrop_54
+  - first:
+      213: 7276170867974988286
+    second: Golem_SeismicDrop_55
+  - first:
+      213: -8141138468406563908
+    second: Golem_SeismicDrop_56
+  - first:
+      213: -839312871224914797
+    second: Golem_SeismicDrop_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 783
+        width: 552
+        height: 425
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e86f854ba3b50760800000000000000
+      internalID: 7423537108977936616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1225
+        height: 787
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b560d71fb2cd06e40800000000000000
+      internalID: 5647756014015809115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_2
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 922
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43b6a92411114ec00800000000000000
+      internalID: 928886188974697268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 928
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f232f55c56d779300800000000000000
+      internalID: 258813379653608239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_4
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 893
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 673312942f5541fb0800000000000000
+      internalID: -4678019613833743498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_5
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 813
+        width: 37
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6adc661e276ecab0800000000000000
+      internalID: -4985934289810171286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_6
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 897
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adcd1ce8127edea20800000000000000
+      internalID: 3093382650388405466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_7
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 877
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdc9542bd2cc203d0800000000000000
+      internalID: -3241804285116834597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_8
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 883
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e3c6743a1fea0f60800000000000000
+      internalID: 8001470583805494247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_9
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 869
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d422b2689dd592050800000000000000
+      internalID: 5776251185919631949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_10
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 755
+        width: 38
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b91a0523a31a62580800000000000000
+      internalID: -8852210746225811045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_11
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 863
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5e5d25b1e0b53c10800000000000000
+      internalID: 2032725290281426524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_12
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 813
+        width: 23
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c280fac945b023230800000000000000
+      internalID: 3616965908765804588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_13
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 833
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4dd27a71725aeec0800000000000000
+      internalID: -3536923910006973109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_14
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 817
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c434ff89b868e2400800000000000000
+      internalID: 301326159205843788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_15
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 793
+        width: 41
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df1f27870eddafb80800000000000000
+      internalID: -8360125802096692739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_16
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 787
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d687c2f0f11e970800000000000000
+      internalID: 8782334898380238204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_17
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 805
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f4915372dc56a1a0800000000000000
+      internalID: -6798644528521571084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_18
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 781
+        width: 668
+        height: 455
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11da7df1de0b81ce0800000000000000
+      internalID: -1434201948829537007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_19
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 1002
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c32636eeccf407ea0800000000000000
+      internalID: -5877109772127083972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_20
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 859
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2de6390853bad8e0800000000000000
+      internalID: -1667823521294258899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_21
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 758
+        width: 14
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeb8bda7a5d299f20800000000000000
+      internalID: 3429822457850858478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_22
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 849
+        width: 37
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0e2df701475a85f0800000000000000
+      internalID: -753694050812613109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_23
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 835
+        width: 21
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e499ecd1f2864a700800000000000000
+      internalID: 550679606018873678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_24
+      rect:
+        serializedVersion: 2
+        x: 1101
+        y: 787
+        width: 23
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6961af89470b54cc0800000000000000
+      internalID: -3727379101749995882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_25
+      rect:
+        serializedVersion: 2
+        x: 1123
+        y: 803
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d226629960dcd9610800000000000000
+      internalID: 1629684068400914989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_26
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 633
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7948a1a45d22a3cb0800000000000000
+      internalID: -4883552546463251305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_27
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 507
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ea39f629926c85e0800000000000000
+      internalID: -1906040132361176347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_28
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 322
+        width: 21
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b30f7dfbd4d2cc20800000000000000
+      internalID: 3225374324466582453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_29
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 288
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31592453fc5714530800000000000000
+      internalID: 3837477890308609299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_30
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 109
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a16c9c73bc576120800000000000000
+      internalID: 2406994451812344226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_31
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 101
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9995e99a7c24c0270800000000000000
+      internalID: 8218016845355964825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_32
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 114
+        width: 43
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d5836ceb594fd0c0800000000000000
+      internalID: -4548836439464114732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_33
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 101
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca58526e423c15600800000000000000
+      internalID: 455359600588588460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_34
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 117
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f9d0b1f7887acf0800000000000000
+      internalID: -241073975544930455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_35
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 103
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e66daacb7ccd67820800000000000000
+      internalID: 2915760559190890094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_36
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 102
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 471511a3a0974dbd0800000000000000
+      internalID: -2606325199509827212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_37
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 118
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f6e95e6e57d697a0800000000000000
+      internalID: -6370667822290704656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_38
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 117
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb236b7d809bc0fe0800000000000000
+      internalID: -1221397951294328130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_39
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 77
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cb0e3ce371640280800000000000000
+      internalID: -9078023798359454778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_40
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 65
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf36e5fb985706040800000000000000
+      internalID: 4638836850673214459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_41
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 65
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e9944304b102c4a0800000000000000
+      internalID: -6574690633346934302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_42
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 81
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e29cfd29692a752a0800000000000000
+      internalID: -6748746748998465234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_43
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 71
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ed04f6c744606d20800000000000000
+      internalID: 3269723588914318823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_44
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 81
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c61fcc439c1d82e30800000000000000
+      internalID: 4479060491524436332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_45
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 49
+        width: 90
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca740039bd3bbcf50800000000000000
+      internalID: 6902808609520895916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_46
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 45
+        width: 11
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b946db26d50ef860800000000000000
+      internalID: 7565490841445616053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_47
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 71
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edaf7b9192af5f7a0800000000000000
+      internalID: -6343889445649384738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_48
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 73
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b4b98512862f96f0800000000000000
+      internalID: -675779078933334855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_49
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 51
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ea4903de4f9a2a50800000000000000
+      internalID: 6497180573332228833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_50
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 61
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 594caee08b1ca94f0800000000000000
+      internalID: -821130985773284203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_51
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 71
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0990aae31476e0870800000000000000
+      internalID: 8650965464147167632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_52
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 37
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e36cdafbedb42df40800000000000000
+      internalID: 5751743094176204350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_53
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 53
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a51f9ca0540ade150800000000000000
+      internalID: 5903550904946782554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_54
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 47
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3346cc49ee60a6da0800000000000000
+      internalID: -5950936335848283085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_55
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 41
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef1e1b68ad62af460800000000000000
+      internalID: 7276170867974988286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_56
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 33
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbbeb5352bdd40f80800000000000000
+      internalID: -8141138468406563908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Golem_SeismicDrop_57
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 45
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39cc937f3692a54f0800000000000000
+      internalID: -839312871224914797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Golem_SeismicDrop_0: 7423537108977936616
+      Golem_SeismicDrop_1: 5647756014015809115
+      Golem_SeismicDrop_10: -8852210746225811045
+      Golem_SeismicDrop_11: 2032725290281426524
+      Golem_SeismicDrop_12: 3616965908765804588
+      Golem_SeismicDrop_13: -3536923910006973109
+      Golem_SeismicDrop_14: 301326159205843788
+      Golem_SeismicDrop_15: -8360125802096692739
+      Golem_SeismicDrop_16: 8782334898380238204
+      Golem_SeismicDrop_17: -6798644528521571084
+      Golem_SeismicDrop_18: -1434201948829537007
+      Golem_SeismicDrop_19: -5877109772127083972
+      Golem_SeismicDrop_2: 928886188974697268
+      Golem_SeismicDrop_20: -1667823521294258899
+      Golem_SeismicDrop_21: 3429822457850858478
+      Golem_SeismicDrop_22: -753694050812613109
+      Golem_SeismicDrop_23: 550679606018873678
+      Golem_SeismicDrop_24: -3727379101749995882
+      Golem_SeismicDrop_25: 1629684068400914989
+      Golem_SeismicDrop_26: -4883552546463251305
+      Golem_SeismicDrop_27: -1906040132361176347
+      Golem_SeismicDrop_28: 3225374324466582453
+      Golem_SeismicDrop_29: 3837477890308609299
+      Golem_SeismicDrop_3: 258813379653608239
+      Golem_SeismicDrop_30: 2406994451812344226
+      Golem_SeismicDrop_31: 8218016845355964825
+      Golem_SeismicDrop_32: -4548836439464114732
+      Golem_SeismicDrop_33: 455359600588588460
+      Golem_SeismicDrop_34: -241073975544930455
+      Golem_SeismicDrop_35: 2915760559190890094
+      Golem_SeismicDrop_36: -2606325199509827212
+      Golem_SeismicDrop_37: -6370667822290704656
+      Golem_SeismicDrop_38: -1221397951294328130
+      Golem_SeismicDrop_39: -9078023798359454778
+      Golem_SeismicDrop_4: -4678019613833743498
+      Golem_SeismicDrop_40: 4638836850673214459
+      Golem_SeismicDrop_41: -6574690633346934302
+      Golem_SeismicDrop_42: -6748746748998465234
+      Golem_SeismicDrop_43: 3269723588914318823
+      Golem_SeismicDrop_44: 4479060491524436332
+      Golem_SeismicDrop_45: 6902808609520895916
+      Golem_SeismicDrop_46: 7565490841445616053
+      Golem_SeismicDrop_47: -6343889445649384738
+      Golem_SeismicDrop_48: -675779078933334855
+      Golem_SeismicDrop_49: 6497180573332228833
+      Golem_SeismicDrop_5: -4985934289810171286
+      Golem_SeismicDrop_50: -821130985773284203
+      Golem_SeismicDrop_51: 8650965464147167632
+      Golem_SeismicDrop_52: 5751743094176204350
+      Golem_SeismicDrop_53: 5903550904946782554
+      Golem_SeismicDrop_54: -5950936335848283085
+      Golem_SeismicDrop_55: 7276170867974988286
+      Golem_SeismicDrop_56: -8141138468406563908
+      Golem_SeismicDrop_57: -839312871224914797
+      Golem_SeismicDrop_6: 3093382650388405466
+      Golem_SeismicDrop_7: -3241804285116834597
+      Golem_SeismicDrop_8: 8001470583805494247
+      Golem_SeismicDrop_9: 5776251185919631949
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
