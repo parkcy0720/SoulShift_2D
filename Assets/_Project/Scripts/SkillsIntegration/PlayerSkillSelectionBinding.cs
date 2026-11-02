@@ -10,13 +10,15 @@ namespace SoulShift.SkillsIntegration
     public sealed class PlayerSkillSelectionBinding : MonoBehaviour
     {
         [SerializeField] private BodySkillCandidateCatalog catalog;
+        [SerializeField, Min(1), Tooltip("모든 후보가 Lv5일 때 코인 선택 보상. 초기값 100.")]
+        private int emptyCandidateCoinReward = 100;
         private PossessionSystem possession;
         private PlayerStateController player;
         public SkillSelectionSession Session { get; private set; }
 
         private void Awake()
         {
-            Session = new SkillSelectionSession(GetComponent<SkillInventory>());
+            Session = new SkillSelectionSession(GetComponent<SkillInventory>(), emptyCandidateCoinReward);
             possession = GetComponent<PossessionSystem>();
             player = GetComponent<PlayerStateController>();
             // Like the loss binding, disabling this component must not drop confirmed game events.

@@ -678,6 +678,14 @@
 | 2026-11-02 | feat/149-enemy-skill-level | 적 스킬 레벨 계산·제공 컴포넌트·인터페이스·프리팹 부착 | `PASS` | Unity 6000.0.82f1 batch mode. 기준선 EditMode 294/294. 변경 후 EditMode 309/309, PlayMode 71/71(새 5개), 종료 코드 0. RunClock으로 5분·10분 경계를 가속 시각(0.6·1.2초)으로 확인했고 재시작 후 1, 일시정지 중 유지, 살아 있는 적의 실시간 반영, 보스 프리팹 제외를 확인했다. 계산식을 일부러 망가뜨리면(경계 >·2차 단계 제거) 8개가 실패함을 확인했다. NOT_RUN: C의 실제 스킬 실행과의 연결(PR #134~ 병합 전). |
 
 
+## 스킬 후보·소진 보상 세션 (#151, 2026-11-02)
+
+- v2.6 §9·FR-S10: C 세션이 빙의 육체의 원본 후보에서 보유 Lv5만 제외하고 나머지 순서를 보존한다. 3종 풀에서 남은 3/2/1종을 그대로 제공하며, 난수를 소비하지 않는다. 원본 카탈로그 조회 계약과 직접 Acquire의 최대 레벨 보류 결과는 유지한다.
+- `EmptyCandidatesPolicyRequired`에서 `HasCoinReward`가 true인 정상 후보 소진만 코인 카드 대상이다. 명시적 빈 설정·미등록·잘못된 정의에는 보상이 없다. `TrySelectCoinReward(화면을 열 때 저장한 ID, wallet)` 성공 시 Completed·Changed를 발행한다. C Binding의 Inspector 보상량은 초기100·양수이며 세션 생성 시 복사한다.
+- 지갑 미연결/파괴·오버플로는 선택을 유지해 재시도한다. 성공 후 재클릭, 이전 빙의/새 런/무효화/Dispose 입력, 다른 교체 대기와 충돌, 지급 콜백 재진입은 거부한다. 지갑 알림 예외는 지급/세션 완료 후 전달하며 재지급하지 않는다. 외부 슬롯 변경은 소진 선택도 무효화한다.
+- 검증: Unity 6000.0.82f1 임시 전체 복사본 EditMode **332/332 PASS**, PlayMode **75/75 PASS**, 실패·스킵0. 선택 세션50개(신규23), 신규 코인 선택 PlayMode 수명4개 포함. 전체 C# 제출본/실행본 바이트 일치·신규 GUID 유일성·공백 검사 PASS. 보고서 `/private/tmp/soulshift-selection-validation-1102/edit.xml`, `play.xml`, `verification-summary.json`. 원본 CLI beta.14를 보존하고 검증용 복사본만 beta.15로 갱신했다.
+- **D 후속 / NOT_RUN**: SkillSelectionController의 직접 wallet.TryAdd를 세션 코인 명령으로 교체하고 HasCoinReward·C 보상량을 표시해야 한다. 현재 D UI는 직접 지급을 유지하므로 이번 PR만으로 UI 지급 안전성 통합은 완료되지 않는다. 연결 지점은 SkillsIntegration/README에 제공했다. 실제 선택 화면·HUD·ESC 중첩 정지·새 런·메인 Scene·실제 스킬 콘텐츠 연결·육안·빌드 검증은 하지 않았다. 공용 Scene/Prefab·A/B/D 시스템 변경 없음.
+
 ### PR #147 리뷰 반영 (2026-11-02)
 
 - FR-E04·TC-12를 코인 확정 + 추가 물약 규칙으로 정합화했다. 이는 사용자 지정 초기값이며 팀 전체 밸런스 확정으로 간주하지 않는다. TBD-07은 최종 확률·수량·회복량 및 자석/최대 HP 소비 정책에 대해 유지한다.
