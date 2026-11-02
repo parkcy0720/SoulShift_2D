@@ -86,6 +86,8 @@ namespace SoulShift.Skills.Automatic
                 // incorrectly moved by time that preceded its creation.
                 AdvanceEffects(deltaTime);
                 if (!IsRuntimeCurrent(version)) return;
+                // A source that cannot start a new cast holds the cooldown (it resumes where it stopped).
+                if (!source.CanStartNewCast) return;
                 elapsed += deltaTime;
                 if (elapsed < interval) return;
                 elapsed = 0f;
