@@ -35,6 +35,7 @@ namespace SoulShift.Enemies
 
         private Rigidbody2D body;
         private EnemyHealth health;
+        private EnemyStatusEffects statusEffects;
         private EnemyDefinition definition;
         private float nextAttackAt;
         private bool subscribedToDeath;
@@ -86,6 +87,22 @@ namespace SoulShift.Enemies
                 return;
             }
 
+            // 상태이상: 밀려나는 동안은 그 속도로만 움직이고, 기절 중에는 멈춘다. 둘 다 추적·공격 요청을 하지 않는다.
+            if (statusEffects != null)
+            {
+                if (statusEffects.IsKnockedBack)
+                {
+                    body.linearVelocity = statusEffects.KnockbackVelocity;
+                    return;
+                }
+
+                if (statusEffects.IsStunned)
+                {
+                    StopMoving();
+                    return;
+                }
+            }
+
             if (target == null)
             {
                 TryFindPlayerTarget();
@@ -107,7 +124,8 @@ namespace SoulShift.Enemies
             if (distanceSquared > definition.AttackRange * definition.AttackRange)
             {
                 SetState(EnemyAiState.Chasing);
-                body.linearVelocity = offset.normalized * definition.MoveSpeed;
+                var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
+                body.linearVelocity = offset.normalized * (definition.MoveSpeed * slow);
                 return;
             }
 
@@ -175,6 +193,7 @@ namespace SoulShift.Enemies
         {
             if (body == null) body = GetComponent<Rigidbody2D>();
             if (health == null) health = GetComponent<EnemyHealth>();
+            if (statusEffects == null) statusEffects = GetComponent<EnemyStatusEffects>();
             if (body != null)
             {
                 body.gravityScale = 0f;
