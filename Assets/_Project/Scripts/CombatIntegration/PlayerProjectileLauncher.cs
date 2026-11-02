@@ -48,6 +48,8 @@ namespace SoulShift.Integration
         private readonly Stack<Projectile> pooled = new Stack<Projectile>(8);
         private readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
         private readonly List<MonoBehaviour> parentBehaviours = new List<MonoBehaviour>(8);
+        private readonly List<Vector2> endedPositions = new List<Vector2>(8);
+        private bool dispatching;
 
         private Transform poolRoot;
         private GameFlow subscribedFlow;
@@ -56,6 +58,8 @@ namespace SoulShift.Integration
         /// <summary>
         /// 투사체가 사라진 위치를 알린다. 적중, 수명 종료, 맵 경계 제거 세 경우 모두 투사체당 1회 발행한다.
         /// 런 초기화·비활성화로 정리될 때는 발행하지 않는다. 구독자가 없어도 안전하다.
+        /// 한 번의 Step에서 끝난 투사체의 이벤트는 순회가 모두 끝난 뒤 이어서 발행하므로,
+        /// 구독자가 콜백 안에서 ClearAll·Launch·구독 해제를 해도 안전하다(그 Step에서 끝난 투사체의 이벤트는 ClearAll 뒤에도 전달된다).
         /// </summary>
         public event Action<Vector2> ProjectileHit;
 
@@ -188,7 +192,13 @@ namespace SoulShift.Integration
                 if (travel > 0f && TryFindHit(from, projectile.Direction, travel, out var target, out float hitDistance))
                 {
                     target.TryTakeDamage(projectile.Damage);
-                    Release(i, from + projectile.Direction * hitDistance);
+                    // 피해 처리 중 ClearAll 등으로 목록이 바뀌었으면 이 투사체는 이미 정리된 것이다.
+                    if (i < active.Count && active[i] == projectile)
+                    {
+                        Release(i);
+                        endedPositions.Add(from + projectile.Direction * hitDistance);
+                    }
+
                     continue;
                 }
 
@@ -197,13 +207,42 @@ namespace SoulShift.Integration
                 bool reachedBoundary = boundaryTravel <= frameTravel;
                 if (lifetimeEnded || reachedBoundary)
                 {
-                    Release(i, from + projectile.Direction * travel);
+                    Release(i);
+                    endedPositions.Add(from + projectile.Direction * travel);
                     continue;
                 }
 
                 projectile.Transform.position = from + projectile.Direction * travel;
                 projectile.Age += deltaTime;
                 ApplySprite(projectile);
+            }
+
+            DispatchEnded();
+        }
+
+        /// <summary>
+        /// 순회가 끝난 뒤 모아 둔 소멸 위치를 알린다. 구독자가 ClearAll·Launch·구독 해제를 해도 순회 중인 목록은 건드리지 않는다.
+        /// 콜백 안에서 Step이 다시 불려도 이 목록은 바깥 호출이 이어서 처리한다.
+        /// </summary>
+        private void DispatchEnded()
+        {
+            if (dispatching)
+            {
+                return;
+            }
+
+            dispatching = true;
+            try
+            {
+                for (int i = 0; i < endedPositions.Count; i++)
+                {
+                    ProjectileHit?.Invoke(endedPositions[i]);
+                }
+            }
+            finally
+            {
+                endedPositions.Clear();
+                dispatching = false;
             }
         }
 
@@ -303,13 +342,6 @@ namespace SoulShift.Integration
 
             projectile.Transform.gameObject.SetActive(false);
             pooled.Push(projectile);
-        }
-
-        /// <summary>투사체를 풀로 돌린 뒤 소멸 위치를 알린다(풀 정리가 끝난 다음 알려 구독자가 안전하게 Launch할 수 있다).</summary>
-        private void Release(int activeIndex, Vector2 position)
-        {
-            Release(activeIndex);
-            ProjectileHit?.Invoke(position);
         }
 
         private void ApplySprite(Projectile projectile)

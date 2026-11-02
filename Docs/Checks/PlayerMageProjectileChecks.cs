@@ -51,6 +51,7 @@ public static class PlayerMageProjectileChecks
             CheckDirectionRows();
             CheckProjectileHitEvent(body, enemyDefinition);
             CheckProjectileEndEvents(body);
+            CheckCallbackReentrancy(body, enemyDefinition);
             CheckDirectionalSprites(body);
             return $"Player mage projectile: {passed} checks PASS";
         }
@@ -611,6 +612,83 @@ public static class PlayerMageProjectileChecks
         finally
         {
             launcher.ProjectileHit -= handler;
+            DestroyAll(objects, launcher);
+        }
+    }
+
+    private static void CheckCallbackReentrancy(BodyDefinition body, EnemyDefinition definition)
+    {
+        var objects = new List<GameObject>();
+        CreatePlayer(body, true, objects, out _, out _, out var launcher);
+        int events = 0;
+        Action<Vector2> clearAll = _ => { events++; launcher.ClearAll(); };
+        try
+        {
+            // 콜백에서 ClearAll을 불러도 투사체가 여러 발인 Step이 예외 없이 끝나야 한다(수명 종료).
+            launcher.ProjectileHit += clearAll;
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f))
+                  && launcher.Launch(Origin, Vector2.up, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(2f);
+            Check(launcher.ActiveCount == 0 && events >= 1, "ClearAll in a lifetime-end callback left projectiles or skipped the event.");
+            Pass();
+
+            // 맵 경계 제거.
+            events = 0;
+            CreateBounds(launcher, objects);
+            Check(launcher.Launch(Origin, Vector2.right, new DamageInfo(7f))
+                  && launcher.Launch(Origin, Vector2.right, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(2f);
+            Check(launcher.ActiveCount == 0 && events >= 1, "ClearAll in a boundary callback left projectiles or skipped the event.");
+            Pass();
+
+            // 적중.
+            events = 0;
+            var enemy = CreateEnemy(definition, Origin + new Vector2(-0.6f, 0f), objects);
+            Physics2D.SyncTransforms();
+            Check(launcher.Launch(Origin, Vector2.left, new DamageInfo(7f))
+                  && launcher.Launch(Origin, Vector2.left, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(0.1f);
+            Check(launcher.ActiveCount == 0 && events >= 1 && enemy.Health.CurrentHealth < 100f,
+                "ClearAll in a hit callback left projectiles or skipped the event.");
+            Pass();
+            launcher.ProjectileHit -= clearAll;
+
+            // 콜백에서 재발사: 새 투사체는 이번 Step에서 사라지거나 움직이지 않고, 기존 투사체의 이벤트는 투사체당 1회다.
+            var positions = new List<Vector2>();
+            bool relaunched = false;
+            Action<Vector2> relaunch = position =>
+            {
+                positions.Add(position);
+                if (!relaunched)
+                {
+                    relaunched = true;
+                    launcher.Launch(Origin, Vector2.up, new DamageInfo(7f));
+                }
+            };
+            launcher.ProjectileHit += relaunch;
+            Check(launcher.Launch(Origin + new Vector2(0f, 5f), Vector2.up, new DamageInfo(7f))
+                  && launcher.Launch(Origin + new Vector2(0f, 6f), Vector2.up, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(2f);
+            Check(positions.Count == 2, $"Relaunch callback saw {positions.Count} events instead of one per projectile.");
+            Check(launcher.ActiveCount == 1, "Projectile launched inside a callback was lost or stepped immediately.");
+            launcher.ProjectileHit -= relaunch;
+            launcher.ClearAll();
+            Pass();
+
+            // 콜백에서 자기 구독 해제.
+            int selfEvents = 0;
+            Action<Vector2> once = null;
+            once = _ => { selfEvents++; launcher.ProjectileHit -= once; };
+            launcher.ProjectileHit += once;
+            Check(launcher.Launch(Origin, Vector2.up, new DamageInfo(7f))
+                  && launcher.Launch(Origin, Vector2.down, new DamageInfo(7f)), "Launch failed.");
+            launcher.Step(2f);
+            Check(launcher.ActiveCount == 0 && selfEvents == 1, "Self-unsubscribing callback broke Step.");
+            Pass();
+        }
+        finally
+        {
+            launcher.ProjectileHit -= clearAll;
             DestroyAll(objects, launcher);
         }
     }
