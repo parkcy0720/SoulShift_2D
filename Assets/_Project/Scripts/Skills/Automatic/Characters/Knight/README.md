@@ -7,3 +7,10 @@
 - 공통 source가 정지하면 발사 주기와 비행을 함께 멈춘다. 스킬 상실·비활성화·새 런 초기화는 남은 투사체를 제거한다. 육체 직접 전환과 영혼 상태는 source의 허용 상태를 따른다.
 - 직접 확인: 정의 획득 후 적 둘을 같은 방향에 놓고 관통 피해 확인 → Lv3·Lv5 발사 수 확인 → Pause 중 비행/주기 정지 확인 → 스킬 상실·새 런 때 남은 비행 제거 확인. 메인 Scene 배치는 D 후속이며 공용 Scene/Prefab은 수정하지 않았다.
 - `SkillProjectileRunner`는 `Launch`/`Step`/`Clear`/`Dispose`를 제공한다. `width`는 충돌 지름, `maxTargets <= 0`은 무제한 관통이다. `Step` 자체는 pause를 판단하지 않으므로 공통 기반의 허용된 step에서만 호출한다.
+
+
+## 추가 리뷰 대응 (2026-11-02)
+
+#134 이후 #159를 함께 적용하면 같은 스킬을 적도 사용할 수 있다. Inventory는 비우고 EnemyAutoSkillSource·동일 정의를 지정하며 Target Layers는 Player 전용 마스크로 제한한다. 실제 Player 피해 어댑터 설치는 A/D 협의 후 진행한다. 적의 최근접 목표 검색이 아군을 잡지 않는지 B가 확인한다.
+
+TBD: Projectile Speed 8, Fan Angle 20도(추가 발사 ±10도), 탐색 반경은 Inspector 초기값이며 최종 밸런스 합의가 아니다. 테스트에서 Lv1/3/5 명중을 확인한 것과 실제 속도·각도 체감 검증은 구분한다.
