@@ -66,3 +66,5 @@ EditMode의 수치·고유 대상·분신별 예산·외부 레벨·실제 사�
 `AssassinAutomaticSkills.prefab`은 해당 육체3종 Definition을 연결한 전용템플릿이다. **Inventory/Source는 비어 있고 Target Layers는0**으로 저장해 미배선상태에서 오발동하지 않는다. 플레이어 슬롯·PlayerAutoSkillSource 또는 적 EnemyAutoSkillSource(Inventory 없음)를 실제소유자 기준으로 주입하고, 상대레이어만 지정한다. 별도스킬오브젝트를 사용할 때 Source는 실제캐릭터루트다.
 
 `BodySkillCandidates_Assassin.asset`은 bodyId=`assassin`의3종 원본후보 카탈로그다. D가 실제선택카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 바꾸지 않았다. 정식아트/사운드·메인실제플레이·장기Profiler·Windows빌드는 별도후속이다.
+
+최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
