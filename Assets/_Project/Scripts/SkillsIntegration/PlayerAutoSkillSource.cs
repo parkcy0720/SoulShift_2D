@@ -10,6 +10,8 @@ namespace SoulShift.SkillsIntegration
     public sealed class PlayerAutoSkillSource : AutoSkillSource
     {
         [SerializeField] private GameFlow gameFlow;
+        [Tooltip("비우면 같은 Scene에서 찾는다. D 소유 이동 가능 영역을 읽기만 한다.")]
+        [SerializeField] private MapBounds mapBounds;
         private PlayerStateController player;
         private GameFlow subscribedFlow;
 
@@ -18,6 +20,21 @@ namespace SoulShift.SkillsIntegration
             && gameFlow.IsPlaying && Time.timeScale > 0f && !player.IsGameOverRequested
             && !player.IsSoulTimeExpired
             && (player.Form == PlayerForm.Soul || (player.CurrentBody != null && player.CurrentHp > 0f));
+
+        public override bool TryGetPlayableArea(out Rect area)
+        {
+            if (mapBounds == null)
+            {
+                foreach (var candidate in FindObjectsByType<MapBounds>(FindObjectsSortMode.None))
+                {
+                    if (candidate.gameObject.scene != gameObject.scene) continue;
+                    mapBounds = candidate;
+                    break;
+                }
+            }
+            area = mapBounds != null ? mapBounds.PlayableArea : default;
+            return mapBounds != null;
+        }
 
         private void Awake()
         {
