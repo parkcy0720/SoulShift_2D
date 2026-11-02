@@ -32,6 +32,7 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var origin = (Vector2)Source.transform.position;
             var center = origin;
+            var hasArea = Source.TryGetPlayableArea(out var area);
             struck.Clear();
             points.Clear();
             points.Add(Source.transform.position);
@@ -46,7 +47,8 @@ namespace SoulShift.Skills.Automatic
                 var next = default(SkillTarget);
                 foreach (var candidate in candidates)
                 {
-                    if (candidate.IsValid && !struck.Contains(candidate.Component.GetInstanceID()))
+                    if (candidate.IsValid && (!hasArea || Inside(area, candidate.Position))
+                        && !struck.Contains(candidate.Component.GetInstanceID()))
                     {
                         next = candidate;
                         break;
@@ -95,6 +97,9 @@ namespace SoulShift.Skills.Automatic
             lightningLine.positionCount = 0;
             lightningLine.enabled = false;
         }
+
+        private static bool Inside(Rect area, Vector2 position) => position.x >= area.xMin
+            && position.x <= area.xMax && position.y >= area.yMin && position.y <= area.yMax;
 
         private static bool FinitePositive(float value) => value > 0f
             && !float.IsNaN(value) && !float.IsInfinity(value);

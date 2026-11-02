@@ -593,6 +593,15 @@
 - SkillTargetQuery는 List/HashSet/부모 컴포넌트 조회 List/정렬 비교자를 재사용한다. 중첩 검색에는 별도 작업 버퍼를 빌려 상태를 격리하고 finally에서 참조를 비워 반환한다. 워밍업/용량 확장 할당 가능성은 남으며 실제 장기 Profiler/GC 수치 검증은 미실행이다. GC.GetAllocatedBytesForCurrentThread 기반 임시 실험은 이전 구현과 차이를 판별하지 못해 검증 근거와 최종 테스트에서 제외했다.
 - CanContinueEffects는 현재 소유/활성/공통 정지를 읽는 gate다. 버전 보호는 캡처한 RuntimeVersion 또는 Runner generation으로 별도 유지한다. 기사·암살자는 자기 자신과 비교하던 람다를 이 gate로 변경한다.
 - 암살자 TryGetPosition은 미발사/초기화 뒤/잘못된 인덱스에 false다. GetPosition의 잘못된 인덱스는 명시적 ArgumentOutOfRangeException으로 보고한다.
-- 기획 확인 대기: 번개 전이는 첫 타격 후 추가 2~6회(총 3~7명), 비수 관통은 전체 대상 1~3명 해석을 유지한다. 번개/맥동은 즉시 타격이며 맵 밖 중심도 반경 조건에 따라 맞을 수 있다. FR-C07 투사체 제거 규칙의 즉시 타격 적용은 미확정이다. 골렘 실제 적 밀쳐내기는 B 이동 수신기의 장애물/맵 경계/EnemyBrain2D 이동 우선순위 통합 후속으로 분리한다. C 계약까지만 구현된 상태다. 기사 속도8/부채꼴20도도 Inspector 임시값이다.
+- 기획 확인 대기: 번개 전이는 첫 타격 후 추가 2~6회(총 3~7명), 비수 관통은 전체 대상 1~3명 해석을 유지한다. 번개/맥동 맵 밖 대상 처리도 2026-11-02 사용자 답변으로 제외 확정했으며 아래 검증 기록을 따른다. 골렘 실제 적 밀쳐내기는 B 이동 수신기의 장애물/맵 경계/EnemyBrain2D 이동 우선순위 통합 후속으로 분리한다. C 계약까지만 구현된 상태다. 기사 속도8/부채꼴20도도 Inspector 임시값이다.
 - 수정 전 재현: 16발 Step에서 영역 조회 예상1/실제16 FAIL, 조회 실패 미캐시 PlayMode FAIL. 수정 후 네 캐릭터 결합 Skills EditMode **307/307**, PlayMode **27/27 PASS**(실패·스킵0). 중첩 검색·조회 캐시·기사/암살자 실행 수명·안전한 위치 조회를 포함한다. 실제 메인 Scene/육안/빌드/장기 Profiler는 NOT_RUN이다.
 - PR #134를 먼저 병합하고 #135~138을 뒤따르는 순서를 유지한다. 공유 브랜치 rebase/force push 대신 동일 공통 커밋을 merge한다. develop 및 각 캐릭터 PR의 병합 충돌은 별도 merge-tree 검사 결과를 PR에 남긴다.
+
+
+## 번개·맥동 맵 영역 밖 대상 제외 확정 (2026-11-02, PR #136 / #138)
+
+- 사용자 결정: 두 스킬 모두 맵 영역 밖 중심의 적을 제외한다. 정상 적 생성/이동은 맵 안을 전제하며, 이 필터는 경계 밖 대상을 잘못 타격하지 않도록 방어한다.
+- 연쇄 번개는 시전당 Source.TryGetPlayableArea를 한 번 조회해 첫 타격과 모든 전이 후보에 적용한다. 맵 밖 후보를 건너뛰되 전이 횟수는 소비하지 않는다. 맥동은 매 충격파마다 현재 위치를 검사해 맵 밖 대상의 피해와 밀쳐내기 요청을 모두 제외한다. 경계선 위 중심은 포함한다.
+- PlayerAutoSkillSource의 MapBounds.PlayableArea(월드 Rect)를 사용한다. 경계 정보가 없는 테스트 Source는 기존 반경 판정을 유지한다. 공용 Scene/Prefab·A/B/D 코드 수정 없음. 정상 맵 안 적의 기존 타격/전이/반복은 유지한다.
+- 수정 전 새 회귀7건 모두 FAIL로 재현. 수정 후 Unity6000.0.82f1 네 캐릭터 결합 Skills EditMode **314/314**, PlayMode **27/27 PASS**(실패·스킵0). 번개 첫 후보/전이 건너뛰기·경계선 포함, 맥동4방향/큰 Collider/반복 사이 대상 이동 및 밀쳐내기 요청 억제를 확인했다. XML은 /private/tmp/soulshift-review-fixes-1102/instant-boundary-*.xml.
+- 실제 메인 Scene/육안/빌드/장기 Profiler·캐릭터별 독립 프로젝트 재실행은 NOT_RUN. 골렘 실제 적 밀쳐내기 B 수신기 후속과 전이/관통 수 해석 확인 대기는 유지한다.

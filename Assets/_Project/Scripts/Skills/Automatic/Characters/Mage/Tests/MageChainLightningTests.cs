@@ -225,6 +225,35 @@ namespace SoulShift.Skills.Automatic.Tests
             finally { Object.DestroyImmediate(incomplete); }
         }
 
+        [Test] public void MapArea_InitialStrikeSkipsCloserOutsideTarget()
+        {
+            Own(1);
+            source.PlayableArea = new Rect(Origin + new Vector2(-3, -3), new Vector2(3, 6));
+            var outside = Target(Vector2.right * 0.25f);
+            outside.GetComponent<CircleCollider2D>().radius = 0.5f;
+            var inside = Target(Vector2.left);
+            Physics2D.SyncTransforms();
+            skill.Step(3);
+            Assert.That(outside.Hits, Is.Empty);
+            Assert.That(inside.Hits.Count, Is.EqualTo(1));
+            Assert.That(inside.Hits[0].Amount, Is.EqualTo(20));
+        }
+
+        [Test] public void MapArea_TransfersSkipOutsideWithoutConsumingHop()
+        {
+            Own(1);
+            source.PlayableArea = new Rect(Origin - Vector2.one, Vector2.one * 2);
+            var first = Target(new Vector2(0.8f, 0));
+            var outside = Target(new Vector2(1.2f, 0));
+            var next = Target(new Vector2(0.8f, 1));
+            Physics2D.SyncTransforms();
+            skill.Step(3);
+            Assert.That(first.Hits.Count, Is.EqualTo(1));
+            Assert.That(outside.Hits, Is.Empty);
+            Assert.That(next.Hits.Count, Is.EqualTo(1));
+            Assert.That(next.Hits[0].Amount, Is.EqualTo(18).Within(0.001f));
+        }
+
         private void Own(int level) => Assert.That(inventory.TryStore(definition, level, out _), Is.True);
 
         private GameObject Create(string name)
@@ -247,7 +276,13 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class MageChainTestSource : AutoSkillSource
     {
         public bool Running = true;
+        public Rect? PlayableArea;
         public override bool CanSimulate => Running;
+        public override bool TryGetPlayableArea(out Rect area)
+        {
+            area = PlayableArea ?? default;
+            return PlayableArea.HasValue;
+        }
     }
 
     public sealed class MageChainTestTarget : MonoBehaviour, IDamageable
