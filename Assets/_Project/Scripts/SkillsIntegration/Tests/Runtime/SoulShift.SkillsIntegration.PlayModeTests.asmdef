@@ -2,7 +2,8 @@
   "name": "SoulShift.SkillsIntegration.PlayModeTests",
   "references": [
     "SoulShift.Skills.Automatic",
-    "SoulShift.Skills"
+    "SoulShift.Skills",
+    "SoulShift.Combat"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

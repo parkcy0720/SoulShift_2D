@@ -674,3 +674,14 @@
 - 기획 확인 대기: 번개 전이는 첫 타격 후 추가 2~6회(총 3~7명), 비수 관통은 전체 대상 1~3명 해석을 유지한다. 번개/맥동은 즉시 타격이며 맵 밖 중심도 반경 조건에 따라 맞을 수 있다. FR-C07 투사체 제거 규칙의 즉시 타격 적용은 미확정이다. 골렘 실제 적 밀쳐내기는 B 이동 수신기의 장애물/맵 경계/EnemyBrain2D 이동 우선순위 통합 후속으로 분리한다. C 계약까지만 구현된 상태다. 기사 속도8/부채꼴20도도 Inspector 임시값이다.
 - 수정 전 재현: 16발 Step에서 영역 조회 예상1/실제16 FAIL, 조회 실패 미캐시 PlayMode FAIL. 수정 후 네 캐릭터 결합 Skills EditMode **307/307**, PlayMode **27/27 PASS**(실패·스킵0). 중첩 검색·조회 캐시·기사/암살자 실행 수명·안전한 위치 조회를 포함한다. 실제 메인 Scene/육안/빌드/장기 Profiler는 NOT_RUN이다.
 - PR #134를 먼저 병합하고 #135~138을 뒤따르는 순서를 유지한다. 공유 브랜치 rebase/force push 대신 동일 공통 커밋을 merge한다. develop 및 각 캐릭터 PR의 병합 충돌은 별도 merge-tree 검사 결과를 PR에 남긴다.
+
+
+## 적 자동 스킬 실행 연결 (#156, 2026-11-02)
+
+- C: 외부 레벨 Source 경로·protected virtual TryResolveLevel, 인벤토리 없는 실행/데이터 조회/효과 유지, IEnemySkillLevelSource 1~3 읽기와 D/B 상태 읽기 어댑터를 제공한다. 플레이어 슬롯 소유/동일 ID 원본 정의/상실 규칙은 유지한다.
+- 대상은 C 소유 PlayerSkillDamageReceiver가 IDamageable을 구현하고 A의 기존 TakeDamage만 호출한다. HP/무적/영혼/정지 로직을 복제하지 않는다. Query 확장 대신 어댑터를 선택했으며, Player 루트 부착은 A/D 협의·배치 후속이다.
+- B 적 프리팹 스킬/Source/Player 대상 레이어·MapBounds 배선, A/D Player 어댑터 배선은 미수행이다. 기절·밀쳐내기 중 적 스킬 행동 정책은 B가 Source gate로 연결한다.
+- #148 API는 스킬 호출에 적합한 bool 계약이다. 보스 면역·겹침 임시 정책 합의와 PR 수정본 재리뷰·승인/병합은 별도다. #138 기존 밀쳐내기 요청은 유지하며 실제 IEnemyStatusEffects 수신 어댑터는 B 후속이다.
+- 자동 검증 결과는 이 PR에 기록한다. 메인 Scene/실제 시간 경계 플레이/육안/빌드/Profiler는 NOT_RUN이다.
+- 최종 검증: Unity 6000.0.82f1, 대표4종 PR #135~138 소스 결합 EditMode **438/438**, PlayMode **113/113 PASS**(실패·스킵0). 신규 영구 회귀 Edit11/Play19, 검증 복사본 전용 실제4종×Lv1~3 적→실제 Player 타격12건 모두 PASS. B 실제 EnemySkillLevel/RunClock의 0·300·600초 값은 테스트에서 명시적으로 설정하고 스킬 실행·새 런 초기화를 확인했다. 실시간 15분 진행 검증으로 해석하지 않는다.
+- PR 소스 전체 C#150개 검증 복사본 바이트 일치·GUID 중복 없음·공백 검사 PASS. 원본 develop/개인 .gitignore 보존. XML/로그/결합 전용 테스트: `/private/tmp/soulshift-enemy-hooks-validation-1102`. CLI는 기존 임시 beta.15 복사본 사용, 설치 beta.14 보존.
