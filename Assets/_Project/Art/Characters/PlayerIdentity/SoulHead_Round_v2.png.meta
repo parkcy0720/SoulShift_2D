@@ -1,0 +1,819 @@
+fileFormatVersion: 2
+guid: 338c827cd69c2ea45ae621ceb5089aa5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -334120386019821760
+    second: SoulHead_Round_v2_0
+  - first:
+      213: 5148925911755834306
+    second: SoulHead_Round_v2_1
+  - first:
+      213: 3002463587843242348
+    second: SoulHead_Round_v2_2
+  - first:
+      213: -4303267708857908497
+    second: SoulHead_Round_v2_3
+  - first:
+      213: -9194329825984976558
+    second: SoulHead_Round_v2_4
+  - first:
+      213: 3030919167302382067
+    second: SoulHead_Round_v2_5
+  - first:
+      213: 4611281711736256497
+    second: SoulHead_Round_v2_6
+  - first:
+      213: -5201091381197823519
+    second: SoulHead_Round_v2_7
+  - first:
+      213: 6652766433418676507
+    second: SoulHead_Round_v2_8
+  - first:
+      213: -3904921908983624983
+    second: SoulHead_Round_v2_9
+  - first:
+      213: 3452486382939291251
+    second: SoulHead_Round_v2_10
+  - first:
+      213: 4710096486162153909
+    second: SoulHead_Round_v2_11
+  - first:
+      213: -624027918662003281
+    second: SoulHead_Round_v2_12
+  - first:
+      213: 9112073420062954227
+    second: SoulHead_Round_v2_13
+  - first:
+      213: 2466520289093867403
+    second: SoulHead_Round_v2_14
+  - first:
+      213: 7648450653422283283
+    second: SoulHead_Round_v2_15
+  - first:
+      213: 6290479229145826217
+    second: SoulHead_Round_v2_16
+  - first:
+      213: -8740330593287662754
+    second: SoulHead_Round_v2_17
+  - first:
+      213: -7878177428331089343
+    second: SoulHead_Round_v2_18
+  - first:
+      213: -2526253843670473471
+    second: SoulHead_Round_v2_19
+  - first:
+      213: -2377745644366886881
+    second: SoulHead_Round_v2_20
+  - first:
+      213: 410829984871150447
+    second: SoulHead_Round_v2_21
+  - first:
+      213: 5155780259071131869
+    second: SoulHead_Round_v2_22
+  - first:
+      213: 5795455205477166376
+    second: SoulHead_Round_v2_23
+  - first:
+      213: 721251888244675765
+    second: SoulHead_Round_v2_24
+  - first:
+      213: -3361569362913042961
+    second: SoulHead_Round_v2_25
+  - first:
+      213: -7583220657902465332
+    second: SoulHead_Round_v2_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 64
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 1181
+        width: 218
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04772177747fc5bf0800000000000000
+      internalID: -334120386019821760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_1
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 1197
+        width: 37
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c3c20926d8a47740800000000000000
+      internalID: 5148925911755834306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_2
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 1108
+        width: 94
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c69f074b9b4eaa920800000000000000
+      internalID: 3002463587843242348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_3
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 1205
+        height: 1174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe28d1881d8b744c0800000000000000
+      internalID: -4303267708857908497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_4
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 1142
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 259e266acbd276080800000000000000
+      internalID: -9194329825984976558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_5
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 957
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f13bf59cecff0a20800000000000000
+      internalID: 3030919167302382067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_6
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 854
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f77b4309409eff30800000000000000
+      internalID: 4611281711736256497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_7
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 697
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e1ab5302f202d7b0800000000000000
+      internalID: -5201091381197823519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_8
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 568
+        width: 26
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b190095c2df535c50800000000000000
+      internalID: 6652766433418676507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_9
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 503
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ea0463863eeec9c0800000000000000
+      internalID: -3904921908983624983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_10
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 444
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e38feb212b9ef20800000000000000
+      internalID: 3452486382939291251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_11
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 399
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b1c28b8ccf9d5140800000000000000
+      internalID: 4710096486162153909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_12
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 371
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa5993a0ae10757f0800000000000000
+      internalID: -624027918662003281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_13
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 377
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f2912a6f76947e70800000000000000
+      internalID: 9112073420062954227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_14
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 335
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b87dbbe7227da3220800000000000000
+      internalID: 2466520289093867403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_15
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 264
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31ae6579851c42a60800000000000000
+      internalID: 7648450653422283283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_16
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 199
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a3c530d7854c4750800000000000000
+      internalID: 6290479229145826217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_17
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 152
+        width: 26
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e531c9732ab14b680800000000000000
+      internalID: -8740330593287662754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_18
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 97
+        width: 29
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14233da8e571ba290800000000000000
+      internalID: -7878177428331089343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_19
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 119
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1056e8b8381f0fcd0800000000000000
+      internalID: -2526253843670473471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_20
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 117
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f18874d2fec800fd0800000000000000
+      internalID: -2377745644366886881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_21
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 130
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f63f25fc1bf83b500800000000000000
+      internalID: 410829984871150447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_22
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 114
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd008e144d20d8740800000000000000
+      internalID: 5155780259071131869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_23
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 113
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82da722cdc79d6050800000000000000
+      internalID: 5795455205477166376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_24
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 79
+        width: 17
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b4576065c6620a00800000000000000
+      internalID: 721251888244675765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_25
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 95
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fed5bbb897e4951d0800000000000000
+      internalID: -3361569362913042961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulHead_Round_v2_26
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 79
+        width: 19
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccec1504dfcf2c690800000000000000
+      internalID: -7583220657902465332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SoulHead_Round_v2_0: -334120386019821760
+      SoulHead_Round_v2_1: 5148925911755834306
+      SoulHead_Round_v2_10: 3452486382939291251
+      SoulHead_Round_v2_11: 4710096486162153909
+      SoulHead_Round_v2_12: -624027918662003281
+      SoulHead_Round_v2_13: 9112073420062954227
+      SoulHead_Round_v2_14: 2466520289093867403
+      SoulHead_Round_v2_15: 7648450653422283283
+      SoulHead_Round_v2_16: 6290479229145826217
+      SoulHead_Round_v2_17: -8740330593287662754
+      SoulHead_Round_v2_18: -7878177428331089343
+      SoulHead_Round_v2_19: -2526253843670473471
+      SoulHead_Round_v2_2: 3002463587843242348
+      SoulHead_Round_v2_20: -2377745644366886881
+      SoulHead_Round_v2_21: 410829984871150447
+      SoulHead_Round_v2_22: 5155780259071131869
+      SoulHead_Round_v2_23: 5795455205477166376
+      SoulHead_Round_v2_24: 721251888244675765
+      SoulHead_Round_v2_25: -3361569362913042961
+      SoulHead_Round_v2_26: -7583220657902465332
+      SoulHead_Round_v2_3: -4303267708857908497
+      SoulHead_Round_v2_4: -9194329825984976558
+      SoulHead_Round_v2_5: 3030919167302382067
+      SoulHead_Round_v2_6: 4611281711736256497
+      SoulHead_Round_v2_7: -5201091381197823519
+      SoulHead_Round_v2_8: 6652766433418676507
+      SoulHead_Round_v2_9: -3904921908983624983
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
