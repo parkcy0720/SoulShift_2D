@@ -169,6 +169,8 @@ namespace SoulShift.Enemies.Tests
             var rig = Spawn();
             var field = Skill<MageFrostFieldSkill>(rig, "Mage/Skill_MageFrostField.asset");
             field.Step(6.1f);
+            Assert.That(field.ActiveFieldCount, Is.Zero, "0.8초 예고 중에는 지대가 아직 없다");
+            field.Step(0.8f);
             Assert.That(field.ActiveFieldCount, Is.GreaterThanOrEqualTo(1), "서리 지대가 만들어졌다");
 
             rig.Status.ApplyStun(10f);
@@ -179,19 +181,25 @@ namespace SoulShift.Enemies.Tests
         }
 
         [UnityTest]
-        public IEnumerator Stun_GolemPulse_RemainingPulsesStillFire()
+        public IEnumerator Stun_GolemPulse_CancelsWarnedFollowupWithoutRetroactiveDamage()
         {
-            SetElapsed(600f); // 3레벨: 충격파 3회 연속(0.4초 간격)
+            SetElapsed(600f); // 3레벨: 충격파 2회(0.4초 간격)
             var rig = Spawn();
             var pulse = Skill<GolemPulseSkill>(rig, "Golem/Skill_GolemEarthPulse.asset");
             float start = PlayerHp;
             pulse.Step(5.1f);
+            Assert.That(PlayerHp, Is.EqualTo(start), "첫 충격파도 예고를 기다린다");
+            pulse.Step(0.8f); // 첫 회차 타격, 두 번째 회차는 별도의 예고 대기
             float afterFirst = PlayerHp;
-            Assert.That(afterFirst, Is.LessThan(start), "첫 충격파가 플레이어를 맞혔다");
-
+            Assert.That(afterFirst, Is.LessThan(start));
+            Assert.That(pulse.PendingAttackCount, Is.GreaterThan(0));
             rig.Status.ApplyStun(10f);
             pulse.Step(0.5f);
-            Assert.That(PlayerHp, Is.LessThan(afterFirst), "기절 중에도 남은 연속 충격파가 발생한다");
+            Assert.That(pulse.PendingAttackCount, Is.Zero, "기절 시 예고와 대기 타격 취소");
+            Assert.That(PlayerHp, Is.EqualTo(afterFirst));
+            rig.Status.ClearAll();
+            pulse.Step(1f);
+            Assert.That(PlayerHp, Is.EqualTo(afterFirst), "취소된 공격을 소급하지 않는다");
             yield return null;
         }
 

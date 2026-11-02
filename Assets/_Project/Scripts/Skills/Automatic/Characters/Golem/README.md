@@ -75,3 +75,7 @@ Editor 회귀는 Lv1~5 데이터·지연 위치/피해·적 Lv1~3·Pause·Reset�
 최신 develop에 B 상태이상 수신기가 병합되어 `EnemyStunSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplyStun로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
 
 최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
+
+### 2026-11-03 C 실체 도약 연결
+
+실제 `PlayerAutoSkillSource`/`EnemyAutoSkillSource`는 Leap Receiver가 비어 있을 때 C 통합 `SkillLeapAdapter`를 해석한다. 기존 이동 드라이버와 Rigidbody2D를 사용하며 요청 거부 시 타격하지 않는다. 벽을 고려한 착지 예정점을 먼저 구해 적 예고 중심으로 쓰고, 예고 중 장애물이 이동해 예정점이 달라지면 시전을 취소한다. 도약 중 새 장애물에 막혀도 예고 밖에서 타격하지 않고 취소한다. 실제 착지·취소/정지/몸 전환·수신부 검증과 Inspector 설정은 `SkillsIntegration/README.md`를 따른다. 공용 Scene·Prefab은 수정하지 않는다.

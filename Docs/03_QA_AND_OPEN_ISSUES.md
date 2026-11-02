@@ -799,3 +799,13 @@
 - `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
+
+## 2026-11-03 C 적 스킬 예고·게이트 분리·진동 강하 어댑터
+
+- 사용자 확정: 적 전용 예고 대기시간 초기값 0.8초(Inspector 조정 가능). 프리팹 애니메이션 반복 길이와 분리한다.
+- C 구현: 6종 Area/Impact 예고, 레벨별 실제 반경 배율, 예고 위치 고정, 중단 시 대기 공격 취소, 시전/쿨다운과 기존 효과 진행 게이트 분리. 플레이어 스킬에는 예고 지연 없음.
+- C 통합 어댑터: 기존 A/B Rigidbody2D·이동 드라이버를 사용해 진동 강하 본체 이동/충돌/실제 착지 연결. 예고 0.8초 후 도약을 시작하며 착지 후만 타격한다. 임시 도약 시간 0.4초는 Inspector에서 조정한다. HP·공통 정지·상태 수치를 중복 소유하지 않는다.
+- #202는 develop에 병합되어 있으며 실제 Player 프리팹의 피해·기절·둔화·밀쳐내기 수신부를 재검증한다.
+- 검증 수치와 결과는 이 변경의 PR 본문에 기록한다. Main 직접 조작·육안/청취·15분 전투·Profiler·Windows 빌드는 별도 후속이다. 작업 중 병합된 B #197/#198의 실제 적 설치·사거리 정책 및 CanStartNewCast API와 결합 검증한다.
+
+- C 검증(독립 Unity 6000.0.82f1, CLI beta15): develop e933dfd 결합 전체 EditMode621/PlayMode324 PASS(실패·스킵0), 실제 #202 수신4종·Player/Enemy 본체 이동·벽·영혼·몸 전환·새 런·정지·기절·예고 위치/개수/사거리 이탈 포함. 640×360/32PPU 실제 예고 프리팹 정적 렌더 육안 확인. Assets 실행본 바이트일치·GUID 중복 없음. Main 직접 조작·15분·청취·Profiler·Windows 빌드 NOT_RUN.

@@ -23,6 +23,16 @@ namespace SoulShift.SkillsIntegration
             && !player.IsSoulTimeExpired
             && (player.Form == PlayerForm.Soul || (player.CurrentBody != null && player.CurrentHp > 0f));
 
+        public override bool CanStartNewCast
+        {
+            get
+            {
+                var status = GetComponent<PlayerStatusEffects>();
+                return CanSimulate && (status == null || (!status.IsStunned && !status.IsKnockedBack));
+            }
+        }
+        public override MonoBehaviour ResolveLeapReceiver() => SkillLeapAdapter.Resolve(this);
+
         public override bool TryGetPlayableArea(out Rect area)
         {
             var sceneHandle = gameObject.scene.handle;

@@ -8,6 +8,12 @@ namespace SoulShift.Skills.Automatic
         bool TryBeginLeap(Vector2 destination, out ISkillLeapOperation operation);
     }
 
+    /// <summary>Optional collision-aware planning before a destination warning is displayed.</summary>
+    public interface ISkillLeapDestinationResolver
+    {
+        bool TryResolveLeapDestination(Vector2 requested, out Vector2 destination);
+    }
+
     public enum SkillLeapProgress { Pending, Landed, Cancelled }
 
     /// <summary>

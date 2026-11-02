@@ -43,7 +43,9 @@ namespace SoulShift.Skills.Automatic
             {
                 var center = centers[i];
                 if (CrossesBoundary(origin, center)) continue;
-                flights.Add(new Flight { Center = center, Remaining = flightDuration,
+                if (Source.IsEnemyCaster)
+                    WarnBeforeAttack(center, radius, true, () => Impact(center, damage, radius));
+                else flights.Add(new Flight { Center = center, Remaining = flightDuration,
                     Damage = damage, Radius = radius });
             }
         }

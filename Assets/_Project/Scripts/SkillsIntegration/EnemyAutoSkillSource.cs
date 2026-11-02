@@ -14,7 +14,27 @@ namespace SoulShift.SkillsIntegration
         private GameFlow subscribedFlow;
 
         public override bool UsesExternalSkillLevel => true;
-        public override bool CanSimulate
+        public override bool IsEnemyCaster => true;
+        public override bool IsRuntimeValid
+        {
+            get
+            {
+                var health = GetComponentInParent<IDamageable>();
+                return health is Behaviour b && b.isActiveAndEnabled && health.IsAlive;
+            }
+        }
+        public override bool CanStartNewCast => CanSimulate && CanMaintainWarning;
+        public override bool CanMaintainWarning
+        {
+            get
+            {
+                var status = GetComponentInParent<IEnemyStatusEffects>();
+                return CanSimulate && (status == null || (!status.IsStunned && !status.IsKnockedBack));
+            }
+        }
+        public override MonoBehaviour ResolveLeapReceiver() => SkillLeapAdapter.Resolve(this);
+        public override bool CanSimulate => LifecycleAllowed;
+        private bool LifecycleAllowed
         {
             get
             {

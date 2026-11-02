@@ -8,6 +8,11 @@ namespace SoulShift.Skills.Automatic
     {
         /// <summary>Common progress gate (pause, owner alive, game running). False freezes cooldown and every in-flight effect.</summary>
         public abstract bool CanSimulate { get; }
+        public virtual bool IsRuntimeValid => true;
+        /// <summary>Interrupt pending enemy warnings on pause/status, independently of new-cast distance.</summary>
+        public virtual bool CanMaintainWarning => CanSimulate;
+        public virtual bool IsEnemyCaster => false;
+        public virtual MonoBehaviour ResolveLeapReceiver() => null;
 
         /// <summary>
         /// Gate for starting a new cast only. While false, the cooldown timer is held and no new cast starts, but effects already

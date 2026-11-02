@@ -6,8 +6,9 @@ namespace SoulShift.Skills.Automatic
     [DisallowMultipleComponent]
     public sealed class SeismicDiveSkill : GolemAreaSkill
     {
-        [SerializeField, Tooltip("A/B-owned movement adapter implementing ISkillLeapReceiver. Missing/refused requests cause no landing damage.")]
+        [SerializeField, Tooltip("ISkillLeapReceiver override. Empty uses the C adapter resolved by the production Source. Refusal causes no landing damage.")]
         private MonoBehaviour leapReceiver;
+        private MonoBehaviour runtimeReceiver;
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private ISkillLeapOperation operation;
         private float landingDamage, landingRadius, landingStun;
@@ -22,8 +23,10 @@ namespace SoulShift.Skills.Automatic
 
         protected override void Cast(int level)
         {
-            if (operation != null || leapReceiver == null || !leapReceiver.isActiveAndEnabled
-                || !(leapReceiver is ISkillLeapReceiver receiver)) return;
+            if (operation != null || PendingAttackCount > 0) return;
+            runtimeReceiver = leapReceiver != null ? leapReceiver : Source.ResolveLeapReceiver();
+            if (runtimeReceiver == null || !runtimeReceiver.isActiveAndEnabled
+                || !(runtimeReceiver is ISkillLeapReceiver receiver)) return;
             if (!TryRead(level, "damage", out var damage) || damage <= 0f
                 || !TryRead(level, "range", out var range) || range <= 0f
                 || !TryRead(level, "radius", out var radius) || radius <= 0f
@@ -38,29 +41,41 @@ namespace SoulShift.Skills.Automatic
                 if (!IsRuntimeCurrent(version)) return;
                 if (!target.IsValid || (hasArea && !Inside(area, target.Position))
                     || (target.Position - origin).sqrMagnitude > range * range) continue;
-                var accepted = receiver.TryBeginLeap(target.Position, out var requestedOperation);
-                if (this == null || !IsRuntimeCurrent(version))
-                {
-                    requestedOperation?.Cancel();
-                    return;
-                }
-                if (!accepted || requestedOperation == null)
-                {
-                    requestedOperation?.Cancel();
-                    return;
-                }
-                operation = requestedOperation;
-                landingDamage = damage;
-                landingRadius = radius;
-                landingStun = stun;
+                var destination = target.Position;
+                if (receiver is ISkillLeapDestinationResolver planner
+                    && !planner.TryResolveLeapDestination(destination, out destination)) return;
+                WarnBeforeAttack(destination, radius, true, () => BeginLeap(receiver, destination, damage, radius, stun));
                 return;
             }
+        }
+        private void BeginLeap(ISkillLeapReceiver receiver, Vector2 destination, float damage, float radius, float stun)
+        {
+            var version = RuntimeVersion;
+            if (runtimeReceiver == null || !runtimeReceiver.isActiveAndEnabled || !Source.CanMaintainWarning) return;
+            if (receiver is ISkillLeapDestinationResolver planner
+                && (!planner.TryResolveLeapDestination(destination, out var planned)
+                    || Vector2.Distance(planned, destination) > .03f)) return;
+            var accepted = receiver.TryBeginLeap(destination, out var requestedOperation);
+            if (this == null || !IsRuntimeCurrent(version))
+            {
+                requestedOperation?.Cancel();
+                return;
+            }
+            if (!accepted || requestedOperation == null)
+            {
+                requestedOperation?.Cancel();
+                return;
+            }
+            operation = requestedOperation;
+            landingDamage = damage;
+            landingRadius = radius;
+            landingStun = stun;
         }
 
         protected override void AdvanceEffects(float deltaTime)
         {
             if (operation == null) return;
-            if (leapReceiver == null || !leapReceiver.isActiveAndEnabled)
+            if (runtimeReceiver == null || !runtimeReceiver.isActiveAndEnabled)
             {
                 CancelLeap();
                 return;
