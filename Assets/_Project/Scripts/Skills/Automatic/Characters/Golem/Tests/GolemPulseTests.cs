@@ -285,6 +285,48 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(valid.Hits.Count, Is.EqualTo(1));
         }
 
+        [TestCase(1f, 0f)]
+        [TestCase(-1f, 0f)]
+        [TestCase(0f, 1f)]
+        [TestCase(0f, -1f)]
+        public void MapArea_AllPulsesExcludeOutsideDamageAndKnockback(float x, float y)
+        {
+            Own(5);
+            source.PlayableArea = new Rect(Origin - Vector2.one, Vector2.one * 2);
+            var direction = new Vector2(x, y);
+            var inside = Target(direction * 0.5f);
+            var outside = Target(direction * 1.2f);
+            outside.GetComponent<CircleCollider2D>().radius = 0.5f;
+            var insideReceiver = inside.gameObject.AddComponent<GolemKnockbackTestReceiver>();
+            var outsideReceiver = outside.gameObject.AddComponent<GolemKnockbackTestReceiver>();
+            Physics2D.SyncTransforms();
+            skill.Step(5);
+            skill.Step(0.4f);
+            skill.Step(0.4f);
+            Assert.That(inside.Hits.Count, Is.EqualTo(3));
+            Assert.That(insideReceiver.Requests, Is.EqualTo(3));
+            Assert.That(outside.Hits, Is.Empty);
+            Assert.That(outsideReceiver.Requests, Is.Zero);
+        }
+
+        [Test] public void MapArea_RechecksTargetPositionForEachPulse()
+        {
+            Own(5);
+            source.PlayableArea = new Rect(Origin - Vector2.one, Vector2.one * 2);
+            var target = Target(Vector2.right * 0.5f);
+            Physics2D.SyncTransforms();
+            skill.Step(5);
+            Assert.That(target.Hits.Count, Is.EqualTo(1));
+            target.transform.position = Origin + Vector2.right * 1.2f;
+            Physics2D.SyncTransforms();
+            skill.Step(0.4f);
+            Assert.That(target.Hits.Count, Is.EqualTo(1));
+            target.transform.position = Origin + Vector2.right * 0.5f;
+            Physics2D.SyncTransforms();
+            skill.Step(0.4f);
+            Assert.That(target.Hits.Count, Is.EqualTo(2));
+        }
+
         private void Own(int level) => Assert.That(inventory.TryStore(definition, level, out _), Is.True);
         private GameObject Create(string name)
         {
@@ -305,7 +347,13 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class GolemPulseTestSource : AutoSkillSource
     {
         public bool Running = true;
+        public Rect? PlayableArea;
         public override bool CanSimulate => Running;
+        public override bool TryGetPlayableArea(out Rect area)
+        {
+            area = PlayableArea ?? default;
+            return PlayableArea.HasValue;
+        }
     }
 
     public sealed class GolemPulseTestTarget : MonoBehaviour, IDamageable

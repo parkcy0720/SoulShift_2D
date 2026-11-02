@@ -63,13 +63,14 @@ namespace SoulShift.Skills.Automatic
         {
             var version = RuntimeVersion;
             var center = (Vector2)Source.transform.position;
+            var hasArea = Source.TryGetPlayableArea(out var area);
             DrawRing(center, pulseRadius);
             SkillTargetQuery.Collect(center, pulseRadius, TargetLayers, Source.transform, targets);
             for (var i = 0; i < targets.Count; i++)
             {
                 if (!IsRuntimeCurrent(version)) return;
                 var target = targets[i];
-                if (!target.IsValid) continue;
+                if (!target.IsValid || (hasArea && !Inside(area, target.Position))) continue;
                 var direction = target.Position - center;
                 var accepted = target.Damageable.TryTakeDamage(new DamageInfo(pulseDamage, Source.gameObject));
                 if (this == null || !IsRuntimeCurrent(version)) return;
@@ -86,6 +87,9 @@ namespace SoulShift.Skills.Automatic
                 if (this == null || !IsRuntimeCurrent(version)) return;
             }
         }
+
+        private static bool Inside(Rect area, Vector2 position) => position.x >= area.xMin
+            && position.x <= area.xMax && position.y >= area.yMin && position.y <= area.yMax;
 
         protected override void ClearEffects()
         {
