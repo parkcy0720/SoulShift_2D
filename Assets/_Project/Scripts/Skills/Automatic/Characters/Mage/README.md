@@ -26,3 +26,38 @@
 #159를 적용하면 슬롯 없이 적 Source의 현재 레벨로 동일 정의를 사용할 수 있다. 플레이어 타격에는 PlayerSkillDamageReceiver 설치와 Player 전용 Target Layers가 필요하며 실제 부착은 A/B/D 연결 후속이다.
 
 전이 2~6회는 현재 코드에서 첫 타격 뒤 추가 횟수(최대 총3~7명)다. 2026-11-02 사용자 정원엽이 이 해석을 확정했다. 이전 기획 확인 대기는 해소됐으며 기존 코드·정의·회귀가 이 규칙과 일치하므로 수치는 변경하지 않는다. 영역 밖 중심은 사용자 결정에 따라 첫 타격/매 전이에서 제외한다. 영역 밖 후보는 전이 횟수를 소비하지 않는다.
+
+## 떠도는 불씨·서리 지대 (2026-11-02)
+
+`MageWanderingEmbersSkill`과 `MageFrostFieldSkill`에 각각 동봉 `Skill_MageWanderingEmbers.asset`, `Skill_MageFrostField.asset`을 지정한다. Inventory·Source·Target Layers 연결은 연쇄 번개와 같다. 플레이어는 보유 슬롯 Lv1~5, 적은 #159의 외부 Source Lv1~3을 읽으며 동일 에셋을 공유한다. 새 육체로 바꾸어도 슬롯이 남아 있으면 계속 발동하고, 영혼 상태의 발동 허용은 Source가 판단한다. C 스킬이 HP·플레이어 상태·공통 정지를 별도로 관리하지 않는다.
+
+### 떠도는 불씨
+
+5초마다 불씨 1/1/2/2/3개를 생성한다. 각 불씨는 6초 동안 유지되고 주변 유효 대상을 찾아 접근한 뒤 폭발한다. 폭발 피해는 Lv1~5 30/34.5/39/43.5/48, 반경은 1.0/1.15/1.3/1.45/1.6이다. 생성 당시 피해·반경·수명을 저장하므로 레벨이 올라가도 이미 생성한 불씨 수치는 바뀌지 않는다. 목표가 없으면 생성 위치 주변을 떠돌고 수명이 끝나면 폭발 없이 사라진다. 긴 프레임에서도 이동 구간을 훑어 지나친 대상을 감지한다. 일반 장애물은 막지 않으며 맵 Rect 경계 또는 MapBoundary에 닿으면 폭발 없이 제거한다. 맵 밖 중심의 대상은 탐색·폭발에서 제외한다.
+
+기획에 없는 이동값은 Inspector의 **Temporary movement tuning**으로 분리했다. Search Radius 5, Move Speed 3, Contact Radius 0.2, Wander Radius 0.75, Wander Degrees Per Second 90은 모두 임시값이며 밸런스 협의 후 바꿀 수 있다. Search Radius 밖 대상은 추적하지 않는다. Ember Sprite가 있으면 스킬 전용 월드 SpriteRenderer를 생성하고 종료·초기화 때 정리한다. 없으면 피해 판정만 수행한다. Ember Color도 임시 연출값이다.
+
+직접 확인: Lv1 획득 후 5초 기다려 생성된 불씨가 적에게 접근해 30 피해를 주는지 확인한다. Lv3/5에서는 2/3개가 생기며 각각 독립 폭발한다. 대상 없이 6초가 지나면 해당 불씨가 사라져야 한다. Pause 중 이동·수명이 멈추고, 스킬 상실·disable·새 런 요청 시 전부 정리되는지 확인한다.
+
+### 서리 지대
+
+6초마다 유효 대상 위치에 지대 1/1/2/2/3개를 만든다. 시전 시 가장 가까운 서로 다른 대상을 선택하고 **시전 위치에 고정**되며 대상을 따라가지 않는다. 반경 1.5→2.1, 지속 3→5초, 0.5초마다 피해 10→16, 둔화 30→50%를 레벨별로 적용한다. 탐색 반경 5는 기획에 없으므로 정의 에셋 `search_radius`에 분리한 임시값이다. 2026-11-02 사용자 확정: 대상마다 지대 1개만 생성하며, 대상이 지대 수보다 적으면 부족분을 반복 생성하지 않는다. 서로 다른 지대가 겹치면 각 지대 피해를 각각 받는다. 각 지대 한 tick에서는 다중 Collider를 한 대상으로 센다.
+
+첫 피해는 생성 0.5초 뒤 발생하고 수명 마지막 0.5초 경계까지 포함한다(Lv1은 6회). 긴 프레임은 그 사이의 tick을 순서대로 처리한다. 지대의 피해·크기·수명·둔화는 생성 시점 값을 사용한다. 움직여 맵 밖으로 나간 대상은 이후 tick에서도 피해·둔화를 받지 않는다.
+
+둔화는 피해를 수락한 살아 있는 대상의 선택적 `ISkillSlowReceiver.TryApplySkillSlow(speedMultiplier, seconds, source)`에 요청한다. 30% 둔화는 multiplier=0.7이다. 매 tick에서 다음 tick 또는 지대 종료까지의 시간(최대 0.5초)을 요청하며 마지막 종료 tick에는 잔여 둔화를 남기지 않는다. 긴 프레임의 과거 tick은 해당 tick 이후 이미 지난 프레임 시간을 빼고 현재 시점에 남은 둔화 시간만 요청한다. 예를 들어 Lv1에서 2.9초를 한 번에 진행하면 마지막 0.1초만 요청하고, 3초를 한 번에 진행해 지대가 끝나면 과거 둔화를 새로 요청하지 않는다. receiver가 없거나 거절해도 이미 적용한 피해를 취소하지 않는다. 실제 A/B 상태이상·중첩·영혼 면역은 상대 수신기가 관리한다. C 소유 `SkillsIntegration/PlayerSlowSkillReceiver`가 A의 `PlayerStatusEffects.ApplySlow`로 전달하는 어댑터를 제공한다. 플레이어 피해 루트(또는 같은 피해 수신기의 부모 경로)에 추가하고 Status 참조를 연결한다. 기존 A 수신기가 영혼·무적·중첩 정책을 판정한다. C EnemySlowSkillReceiver도 B EnemyStatusEffects.ApplySlow에 전달하며, 실제 부착은 D/B 후속이다. 이 PR은 상대 이동 코드를 수정하거나 어댑터를 자동 부착하지 않는다. 수신기 요청과 피해 처리에서 새 런 초기화/스킬 상실이 발생하면 남은 타격을 중단한다. Field Sprite를 연결하면 지대 크기에 맞춘 선택적 월드 표시를 생성한다.
+
+직접 확인: Lv1을 획득하고 반경 5 이내 적을 두어 6초 뒤 지대가 생기는지 확인한다. 적을 지대 밖으로 이동시켜 피해가 멈추는지, 고정 위치가 유지되는지 확인한다. 수신기 연결 후 0.7 이동 배율 요청·Pause 정지·3초 뒤 지대 소멸·새 런 즉시 정리를 확인한다.
+
+검증 파일: `Tests/MageRemainingSkillsTests.cs`는 5레벨 수치·피해, 적 외부 Lv1~3, 범위/수명/tick, 다중 Collider, 경계, 정지·초기화·상실, 콜백 재진입, 둔화 거절·수신기 누락을 다룬다. `Tests/Runtime/MageRemainingLifecycleTests.cs`는 실제 PlayMode의 disable/재활성·Source 파괴·정지 중 초기화를 다룬다. Unity 실행 결과는 상위 통합 검증 후 기록한다. 공용 Scene/Prefab 배치·최종 아트/사운드·플레이어 둔화 어댑터 실제 배치·B 적 둔화 어댑터 연결·육안·장기 Profiler·빌드는 별도 후속이다.
+
+
+## C 전용3종 구성 템플릿 (#161)
+
+`MageAutomaticSkills.prefab`은 해당 육체3종 Definition을 연결한 전용템플릿이다. **Inventory/Source는 비어 있고 Target Layers는0**으로 저장해 미배선상태에서 오발동하지 않는다. 플레이어 슬롯·PlayerAutoSkillSource 또는 적 EnemyAutoSkillSource(Inventory 없음)를 실제소유자 기준으로 주입하고, 상대레이어만 지정한다. 별도스킬오브젝트를 사용할 때 Source는 실제캐릭터루트다.
+
+`BodySkillCandidates_Mage.asset`은 bodyId=`mage`의3종 원본후보 카탈로그다. D가 실제선택카탈로그에 통합한다. 공용 Scene·Player/Enemy Prefab은 바꾸지 않았다. 정식아트/사운드·메인실제플레이·장기Profiler·Windows빌드는 별도후속이다.
+
+최신 develop에 B 상태이상 수신기가 병합되어 `EnemySlowSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplySlow로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
+
+최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
