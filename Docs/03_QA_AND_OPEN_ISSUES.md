@@ -50,6 +50,15 @@
 - Main.unity와 시작·게임 오버·클리어 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(내용은 같음, 함께 커밋해야 Scene 참조가 맞다).
 - **남은 연결(다른 담당 확인 필요)**: 코인·물약 `DropItem` Prefab과 `DropDefinition`·`DropSettings` 에셋이 없어 Main의 `DropSystem.itemPrefab`을 비워 뒀다(C). 자석 반경·속도·획득 거리도 미정(TBD)이라 `DropCollector`는 설정 전까지 동작하지 않는다. 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고, 일반 적·보스는 담당과 위치가 정해지지 않았다(B·C). 보스 `BossDefeated`의 보상 코인·HP 지급 담당(C)도 미정이라 지급하지 않는다. 드롭 획득 후 HUD 코인은 같은 `CoinWallet`을 보므로 지급이 연결되면 바로 반영된다.
 
+### 화면 흔들림 (#155, 2026-11-02)
+
+- `Core/CameraShake`(FR-W04): 단계 Light·Medium·Heavy·Boss의 지속 시간 0.1·0.2·0.3·0.5초(ST-12 초기 권장값)와 최대 이동 거리(2·3·5·8픽셀)는 Inspector 값이다. 오프셋은 1픽셀 단위로 맞추고 시간이 지날수록 약해진다. 남은 흔들림보다 약한 요청은 무시하고 강한 요청은 덮어쓴다.
+- `CameraFollow2D`: 추적 위치(`basePosition`)와 흔들림 오프셋(`ShakeOffset`)을 분리했다. 흔들림이 추적 보간에 되먹임되지 않고, 끝나면 추적 위치로 정확히 돌아온다.
+- 연결(공개 이벤트만 구독, A·B·C 코드 수정 없음): 육체 HP 감소(`HpChanged`) → Light, 한 번에 최대 HP의 20% 이상이면 Medium / 보스 패턴 시작(`BossPatternController.PatternStarted`) → Heavy / 보스 처치(`BossDefeated`) → Boss. 정지·결과 화면·새 런에서는 즉시 끄고 오프셋 0. `shakeEnabled`·`intensityScale`로 끄거나 줄일 수 있다(설정 화면 연결용).
+- **임시값(TBD-12)**: 단계별 세기, 강한 피격 기준 20%, 사건별 단계 배정. 요구사항의 '강공격'이 플레이어의 강한 공격인지 적의 강한 공격인지는 미정이고, 플레이어 공격 쪽 이벤트는 아직 없다(B). 생기면 `CameraShake.Shake(level)`만 호출하면 된다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 23/23 `PASS` — 단계별 지속 시간 값, 피해 비율에 따른 단계 정책, 약한 피격 흔들림(남은 시간 ≤0.1초, 이동 거리 ≤ 단계 값, 오프셋 정수 픽셀), 흔들림 후 오프셋 0·카메라 추적 위치 복귀, 20% 피해의 Medium, 흔들림 중 정지하면 즉시 0, 보스 처치 시 0.5초 흔들림, Console 오류 0. EditMode 전체 309/309 `PASS`. 실제 화면 육안 확인은 `NOT_RUN`.
+- Main.unity와 화면 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(#128과 같은 이유).
+
 ### 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
