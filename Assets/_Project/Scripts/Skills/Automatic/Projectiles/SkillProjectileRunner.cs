@@ -11,6 +11,8 @@ namespace SoulShift.Skills.Automatic
     {
         private readonly Transform owner;
         private readonly LayerMask layers;
+        private readonly AutoSkillSource source;
+        private readonly List<RaycastHit2D> boundaryHits = new List<RaycastHit2D>();
         private readonly Sprite sprite;
         private readonly Color color;
         private readonly int sortingOrder;
@@ -25,6 +27,7 @@ namespace SoulShift.Skills.Automatic
         {
             this.owner = owner;
             layers = targetLayers;
+            source = owner != null ? owner.GetComponent<AutoSkillSource>() : null;
             this.sprite = sprite;
             this.color = color ?? Color.white;
             this.sortingOrder = sortingOrder;
@@ -86,13 +89,27 @@ namespace SoulShift.Skills.Automatic
                         Remove(i);
                         continue;
                     }
+                    var area = default(Rect);
+                    var hasArea = source != null && source.TryGetPlayableArea(out area);
                     var travel = Mathf.Min(flight.Remaining, flight.Speed * deltaTime);
+                    var boundaryTravel = DistanceToBoundary(flight.Position, flight.Direction, hasArea, area, travel);
+                    if (boundaryTravel <= 0f)
+                    {
+                        Remove(i);
+                        continue;
+                    }
+                    var reachedBoundary = boundaryTravel <= travel;
+                    travel = Mathf.Min(travel, boundaryTravel);
                     SkillTargetQuery.CollectAlong(flight.Position, flight.Direction, travel,
                         flight.Radius, layers, owner, hits);
                     for (var h = 0; h < hits.Count; h++)
                     {
                         var hit = hits[h];
-                        if (!hit.IsValid || !flight.HitIds.Add(hit.Component.GetInstanceID())) continue;
+                        if (!hit.IsValid) continue;
+                        // A wide sweep can overlap a recipient whose center is beyond the map edge.
+                        if ((hasArea && !Inside(area, hit.Position))
+                            || Vector2.Dot(hit.Position - flight.Position, flight.Direction) > boundaryTravel
+                            || !flight.HitIds.Add(hit.Component.GetInstanceID())) continue;
                         // Reserve before the callback. A reset/loss callback invalidates the whole step.
                         var accepted = hit.Damageable.TryTakeDamage(new DamageInfo(flight.Damage, owner.gameObject));
                         if (version != generation) return;
@@ -103,7 +120,7 @@ namespace SoulShift.Skills.Automatic
                     }
                     hits.Clear();
                     flight.Remaining = Mathf.Max(0f, flight.Remaining - travel);
-                    if (flight.Remaining <= 0f
+                    if (reachedBoundary || flight.Remaining <= 0f
                         || (flight.MaxTargets > 0 && flight.AcceptedHits >= flight.MaxTargets))
                     {
                         Remove(i);
@@ -119,6 +136,34 @@ namespace SoulShift.Skills.Automatic
             }
             finally { stepping = false; }
         }
+
+        private float DistanceToBoundary(Vector2 from, Vector2 direction, bool hasArea, Rect area, float maxTravel)
+        {
+            var distance = float.MaxValue;
+            if (hasArea)
+            {
+                if (!Inside(area, from)) return 0f;
+                distance = Mathf.Min(AxisDistance(from.x, direction.x, area.xMin, area.xMax),
+                    AxisDistance(from.y, direction.y, area.yMin, area.yMax));
+            }
+            // MapBoundary alone also works for sources with no Core adapter. Obstacles are ignored.
+            var mask = LayerMask.GetMask("MapBoundary");
+            if (mask == 0) return distance;
+            var filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = mask };
+            Physics2D.Raycast(from, direction, filter, boundaryHits, Mathf.Min(distance, maxTravel));
+            foreach (var hit in boundaryHits)
+                if (hit.collider != null && hit.collider.gameObject.scene == owner.gameObject.scene)
+                    distance = Mathf.Min(distance, hit.distance);
+            boundaryHits.Clear();
+            return distance;
+        }
+
+        private static float AxisDistance(float position, float direction, float min, float max)
+            => direction > 0f ? (max - position) / direction
+                : direction < 0f ? (min - position) / direction : float.MaxValue;
+
+        private static bool Inside(Rect area, Vector2 position) => position.x >= area.xMin
+            && position.x <= area.xMax && position.y >= area.yMin && position.y <= area.yMax;
 
         public void Clear()
         {
