@@ -1,0 +1,2561 @@
+fileFormatVersion: 2
+guid: ceba660d4a5270645bfaf707555b1f38
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8543810833113383067
+    second: Status_Slow_0
+  - first:
+      213: 565004519394664357
+    second: Status_Slow_1
+  - first:
+      213: -6323792643231955926
+    second: Status_Slow_2
+  - first:
+      213: 1558113843068425838
+    second: Status_Slow_3
+  - first:
+      213: -2456526803441763910
+    second: Status_Slow_4
+  - first:
+      213: 9179832163080204649
+    second: Status_Slow_5
+  - first:
+      213: 871983365754695008
+    second: Status_Slow_6
+  - first:
+      213: -3530959385666659395
+    second: Status_Slow_7
+  - first:
+      213: -8466012944074020466
+    second: Status_Slow_8
+  - first:
+      213: 5961546310401639484
+    second: Status_Slow_9
+  - first:
+      213: -2277886405371880519
+    second: Status_Slow_10
+  - first:
+      213: -4387821266052820743
+    second: Status_Slow_11
+  - first:
+      213: 8486270673882935915
+    second: Status_Slow_12
+  - first:
+      213: -3865456172913457783
+    second: Status_Slow_13
+  - first:
+      213: -3412818099556288293
+    second: Status_Slow_14
+  - first:
+      213: 2732492209586322195
+    second: Status_Slow_15
+  - first:
+      213: -5401682166417852057
+    second: Status_Slow_16
+  - first:
+      213: -5625648338328804279
+    second: Status_Slow_17
+  - first:
+      213: 7823447849993034151
+    second: Status_Slow_18
+  - first:
+      213: 1011650875332446895
+    second: Status_Slow_19
+  - first:
+      213: -1308706551184611274
+    second: Status_Slow_20
+  - first:
+      213: 7115132795259455747
+    second: Status_Slow_21
+  - first:
+      213: -5322654091091701717
+    second: Status_Slow_22
+  - first:
+      213: 938376045068783290
+    second: Status_Slow_23
+  - first:
+      213: -9210404760576744498
+    second: Status_Slow_24
+  - first:
+      213: -6822326124513604894
+    second: Status_Slow_25
+  - first:
+      213: -1501546082786467230
+    second: Status_Slow_26
+  - first:
+      213: -6059125667373265242
+    second: Status_Slow_27
+  - first:
+      213: -5559154603605447179
+    second: Status_Slow_28
+  - first:
+      213: -3188948386642218554
+    second: Status_Slow_29
+  - first:
+      213: 7587291513310573257
+    second: Status_Slow_30
+  - first:
+      213: -6856110724752226923
+    second: Status_Slow_31
+  - first:
+      213: 6883460618025280249
+    second: Status_Slow_32
+  - first:
+      213: -5666433702898428357
+    second: Status_Slow_33
+  - first:
+      213: 4058542718656966104
+    second: Status_Slow_34
+  - first:
+      213: -4308144884391714952
+    second: Status_Slow_35
+  - first:
+      213: 1129659004932732053
+    second: Status_Slow_36
+  - first:
+      213: 5770831431337533591
+    second: Status_Slow_37
+  - first:
+      213: -1217910419651916160
+    second: Status_Slow_38
+  - first:
+      213: 654044076054582001
+    second: Status_Slow_39
+  - first:
+      213: 6868761603510992685
+    second: Status_Slow_40
+  - first:
+      213: -4924305447113405662
+    second: Status_Slow_41
+  - first:
+      213: 3510987818731062656
+    second: Status_Slow_42
+  - first:
+      213: -8824859877392722999
+    second: Status_Slow_43
+  - first:
+      213: -7622804789974733327
+    second: Status_Slow_44
+  - first:
+      213: 5679852536878838193
+    second: Status_Slow_45
+  - first:
+      213: -5562083437209349997
+    second: Status_Slow_46
+  - first:
+      213: -9096674023293325710
+    second: Status_Slow_47
+  - first:
+      213: 4921585395589490477
+    second: Status_Slow_48
+  - first:
+      213: 7309003381343689957
+    second: Status_Slow_49
+  - first:
+      213: 4542420196135330290
+    second: Status_Slow_50
+  - first:
+      213: -3654309828731257066
+    second: Status_Slow_51
+  - first:
+      213: -2429374006736402155
+    second: Status_Slow_52
+  - first:
+      213: -7914809079138490438
+    second: Status_Slow_53
+  - first:
+      213: 3309309989417041223
+    second: Status_Slow_54
+  - first:
+      213: -6228045201565947131
+    second: Status_Slow_55
+  - first:
+      213: 749955322481004248
+    second: Status_Slow_56
+  - first:
+      213: 4125117114051476456
+    second: Status_Slow_57
+  - first:
+      213: 1450486075090732422
+    second: Status_Slow_58
+  - first:
+      213: -8917385514214173304
+    second: Status_Slow_59
+  - first:
+      213: -7339268538393984555
+    second: Status_Slow_60
+  - first:
+      213: 7526088190105061822
+    second: Status_Slow_61
+  - first:
+      213: 6095075741537108437
+    second: Status_Slow_62
+  - first:
+      213: -1985423471817309914
+    second: Status_Slow_63
+  - first:
+      213: 1882873870586725873
+    second: Status_Slow_64
+  - first:
+      213: 7536222719528785394
+    second: Status_Slow_65
+  - first:
+      213: -7729686939048737190
+    second: Status_Slow_66
+  - first:
+      213: 6119648009210198010
+    second: Status_Slow_67
+  - first:
+      213: -6299189344240404001
+    second: Status_Slow_68
+  - first:
+      213: 8274617045563723309
+    second: Status_Slow_69
+  - first:
+      213: 4273165345374619038
+    second: Status_Slow_70
+  - first:
+      213: 2002601740108854227
+    second: Status_Slow_71
+  - first:
+      213: -1536432666356015501
+    second: Status_Slow_72
+  - first:
+      213: -5838467352147838328
+    second: Status_Slow_73
+  - first:
+      213: 2070698840941619032
+    second: Status_Slow_74
+  - first:
+      213: -511692224809401151
+    second: Status_Slow_75
+  - first:
+      213: -8902205015457336000
+    second: Status_Slow_76
+  - first:
+      213: 6740846638813479779
+    second: Status_Slow_77
+  - first:
+      213: 6160483329562306625
+    second: Status_Slow_78
+  - first:
+      213: -2392251909650476622
+    second: Status_Slow_79
+  - first:
+      213: 8464137143498695230
+    second: Status_Slow_80
+  - first:
+      213: -4806384986654091077
+    second: Status_Slow_81
+  - first:
+      213: 5471744106132404590
+    second: Status_Slow_82
+  - first:
+      213: 7499942138438924014
+    second: Status_Slow_83
+  - first:
+      213: 5953472542664866785
+    second: Status_Slow_84
+  - first:
+      213: 1374100309757569421
+    second: Status_Slow_85
+  - first:
+      213: 4371777267239572122
+    second: Status_Slow_86
+  - first:
+      213: -3224408514111560154
+    second: Status_Slow_87
+  - first:
+      213: 4661553906749801068
+    second: Status_Slow_88
+  - first:
+      213: 9167274344803836246
+    second: Status_Slow_89
+  - first:
+      213: 4448898400337974601
+    second: Status_Slow_90
+  - first:
+      213: 1133799877424811973
+    second: Status_Slow_91
+  - first:
+      213: 3362879000390686562
+    second: Status_Slow_92
+  - first:
+      213: -2674251300397761648
+    second: Status_Slow_93
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 64
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Status_Slow_0
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 998
+        width: 307
+        height: 196
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b908bd78fa6b19670800000000000000
+      internalID: 8543810833113383067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_1
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 1148
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5af520bed9c47d700800000000000000
+      internalID: 565004519394664357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_2
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 1012
+        width: 138
+        height: 222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a244eea88106d38a0800000000000000
+      internalID: -6323792643231955926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_3
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 873
+        width: 500
+        height: 330
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6656b7f8488f9510800000000000000
+      internalID: 1558113843068425838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_4
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 915
+        width: 82
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab9b0a333e9a8edd0800000000000000
+      internalID: -2456526803441763910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_5
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 964
+        width: 52
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 961f91a27b0556f70800000000000000
+      internalID: 9179832163080204649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_6
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 891
+        width: 68
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06dabdd4048e91c00800000000000000
+      internalID: 871983365754695008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_7
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 915
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbbd10585238ffec0800000000000000
+      internalID: -3530959385666659395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_8
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 909
+        width: 29
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e89eb9c051ea28a80800000000000000
+      internalID: -8466012944074020466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_9
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 931
+        width: 30
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c34c78f98caabb250800000000000000
+      internalID: 5961546310401639484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_10
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 903
+        width: 46
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bb1e1112625360e0800000000000000
+      internalID: -2277886405371880519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_11
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 883
+        width: 19
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f054036ec35b13c0800000000000000
+      internalID: -4387821266052820743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_12
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 897
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b627b98373a45c570800000000000000
+      internalID: 8486270673882935915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_13
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 907
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98507ae37142b5ac0800000000000000
+      internalID: -3865456172913457783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_14
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 911
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd87ce4350c33a0d0800000000000000
+      internalID: -3412818099556288293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_15
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 890
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b3aefef23cbe520800000000000000
+      internalID: 2732492209586322195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1239
+        height: 886
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 769f91160be5905b0800000000000000
+      internalID: -5401682166417852057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_17
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 867
+        width: 38
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94425aa64aeade1b0800000000000000
+      internalID: -5625648338328804279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_18
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 873
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a9d0a18e58729c60800000000000000
+      internalID: 7823447849993034151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_19
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 875
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: faa47e47c1b1a0e00800000000000000
+      internalID: 1011650875332446895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_20
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 883
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6382a65535a86dde0800000000000000
+      internalID: -1308706551184611274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_21
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 883
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3090c2764970eb260800000000000000
+      internalID: 7115132795259455747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_22
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 866
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2013360e422226b0800000000000000
+      internalID: -5322654091091701717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_23
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 866
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abe8f009a08c50d00800000000000000
+      internalID: 938376045068783290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_24
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 851
+        width: 34
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec3a1484ba11e2080800000000000000
+      internalID: -9210404760576744498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_25
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 793
+        width: 65
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eacf76398a3251a0800000000000000
+      internalID: -6822326124513604894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_26
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 650
+        width: 74
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26222a11bcf692be0800000000000000
+      internalID: -1501546082786467230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_27
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 729
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aec3c2ee49a9eba0800000000000000
+      internalID: -6059125667373265242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_28
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 720
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fdae98775ae9d2b0800000000000000
+      internalID: -5559154603605447179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_29
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 666
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c1b22f86549eb3d0800000000000000
+      internalID: -3188948386642218554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_30
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 674
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c27632ae697b4960800000000000000
+      internalID: 7587291513310573257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_31
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 608
+        width: 44
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 595c56efe933ad0a0800000000000000
+      internalID: -6856110724752226923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_32
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 641
+        width: 36
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f2a9c246f6f68f50800000000000000
+      internalID: 6883460618025280249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_33
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 620
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b36107bb198cc51b0800000000000000
+      internalID: -5666433702898428357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_34
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 537
+        width: 36
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ddeb4b7917d25830800000000000000
+      internalID: 4058542718656966104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_35
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 596
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87f5aec9d056634c0800000000000000
+      internalID: -4308144884391714952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_36
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 568
+        width: 33
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 594365a31ea5daf00800000000000000
+      internalID: 1129659004932732053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_37
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 570
+        width: 23
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79068839c9c161050800000000000000
+      internalID: 5770831431337533591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_38
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 377
+        width: 45
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08e86641dec191fe0800000000000000
+      internalID: -1217910419651916160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_39
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 349
+        width: 56
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f29ea43f91a31900800000000000000
+      internalID: 654044076054582001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_40
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 374
+        width: 25
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2f7d10494eb25f50800000000000000
+      internalID: 6868761603510992685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_41
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 374
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22bc843394a59abb0800000000000000
+      internalID: -4924305447113405662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_42
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 337
+        width: 37
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0854032b1d889b030800000000000000
+      internalID: 3510987818731062656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_43
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 316
+        width: 52
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c3d86792bcc78580800000000000000
+      internalID: -8824859877392722999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_44
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 338
+        width: 32
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fde86d4e6b563690800000000000000
+      internalID: -7622804789974733327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_45
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 343
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b1b3450ac3e2de40800000000000000
+      internalID: 5679852536878838193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_46
+      rect:
+        serializedVersion: 2
+        x: 1167
+        y: 329
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3909d0245928fc2b0800000000000000
+      internalID: -5562083437209349997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_47
+      rect:
+        serializedVersion: 2
+        x: 1171
+        y: 322
+        width: 14
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27ee31c0c2f12c180800000000000000
+      internalID: -9096674023293325710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_48
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 343
+        width: 20
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27acd377dbfc4440800000000000000
+      internalID: 4921585395589490477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_49
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 312
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ec9e1fb9dbce6560800000000000000
+      internalID: 7309003381343689957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_50
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 290
+        width: 21
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f1e4330a1be90f30800000000000000
+      internalID: 4542420196135330290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_51
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 319
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61f31477298494dc0800000000000000
+      internalID: -3654309828731257066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_52
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 310
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 519c8e55631294ed0800000000000000
+      internalID: -2429374006736402155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_53
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 290
+        width: 6
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab7e9e4b313f82290800000000000000
+      internalID: -7914809079138490438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_54
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 281
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74dbad2e6e70ded20800000000000000
+      internalID: 3309309989417041223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_55
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 282
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50be59303e98199a0800000000000000
+      internalID: -6228045201565947131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_56
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 280
+        width: 7
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dec4e17460686a00800000000000000
+      internalID: 749955322481004248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_57
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 276
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8eb3cefc82c5f3930800000000000000
+      internalID: 4125117114051476456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_58
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 266
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6850f697669212410800000000000000
+      internalID: 1450486075090732422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_59
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 258
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 885dc040f151f3480800000000000000
+      internalID: -8917385514214173304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_60
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 226
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d183d1462ea52a90800000000000000
+      internalID: -7339268538393984555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_61
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 206
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb9897f7559027860800000000000000
+      internalID: 7526088190105061822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_62
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 224
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d18b65081f069450800000000000000
+      internalID: 6095075741537108437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_63
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 192
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6214b912fdb5274e0800000000000000
+      internalID: -1985423471817309914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_64
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 224
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f5cf253fcf412a10800000000000000
+      internalID: 1882873870586725873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_65
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 210
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5ddb182aa069860800000000000000
+      internalID: 7536222719528785394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_66
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 199
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a56060dbea2aab490800000000000000
+      internalID: -7729686939048737190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_67
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 210
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af7766be07b5de450800000000000000
+      internalID: 6119648009210198010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_68
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 200
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd9ff9b7aa8c498a0800000000000000
+      internalID: -6299189344240404001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_69
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 172
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2ec735bc5855d270800000000000000
+      internalID: 8274617045563723309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_70
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 159
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95409dcd355d4b30800000000000000
+      internalID: 4273165345374619038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_71
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 142
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d374c12cabaacb10800000000000000
+      internalID: 2002601740108854227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_72
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 146
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e1b8c51ae7daae0800000000000000
+      internalID: -1536432666356015501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_73
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 142
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88a338270e899fea0800000000000000
+      internalID: -5838467352147838328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_74
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 136
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8576323ff999cbc10800000000000000
+      internalID: 2070698840941619032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_75
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 95
+        width: 36
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c408e1f1aa16e8f0800000000000000
+      internalID: -511692224809401151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_76
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 130
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 045f6ff44b3057480800000000000000
+      internalID: -8902205015457336000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_77
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 130
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3630ddfad4c4c8d50800000000000000
+      internalID: 6740846638813479779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_78
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 130
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 148e647d2fe6e7550800000000000000
+      internalID: 6160483329562306625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_79
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 114
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b1980810930dced0800000000000000
+      internalID: -2392251909650476622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_80
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 101
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e32ed6813e7a67570800000000000000
+      internalID: 8464137143498695230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_81
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 111
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb856b8e15a4c4db0800000000000000
+      internalID: -4806384986654091077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_82
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 107
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e69fbd3264a8feb40800000000000000
+      internalID: 5471744106132404590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_83
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 108
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee6b2a573a5251860800000000000000
+      internalID: 7499942138438924014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_84
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 108
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ebb4951cbbfe9250800000000000000
+      internalID: 5953472542664866785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_85
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 101
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89aad093f8c11310800000000000000
+      internalID: 1374100309757569421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_86
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 95
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9251fa034cabac30800000000000000
+      internalID: 4371777267239572122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_87
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 95
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 626a2a14a899043d0800000000000000
+      internalID: -3224408514111560154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_88
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 99
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c620829849a21b040800000000000000
+      internalID: 4661553906749801068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_89
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 100
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 651a5904273b83f70800000000000000
+      internalID: 9167274344803836246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_90
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 93
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 945d2f91689adbd30800000000000000
+      internalID: 4448898400337974601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_91
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf894c3bf01cbf00800000000000000
+      internalID: 1133799877424811973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_92
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 81
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26758e032a85bae20800000000000000
+      internalID: 3362879000390686562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Status_Slow_93
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 63
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09b3aaf6c9623ead0800000000000000
+      internalID: -2674251300397761648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Status_Slow_0: 8543810833113383067
+      Status_Slow_1: 565004519394664357
+      Status_Slow_10: -2277886405371880519
+      Status_Slow_11: -4387821266052820743
+      Status_Slow_12: 8486270673882935915
+      Status_Slow_13: -3865456172913457783
+      Status_Slow_14: -3412818099556288293
+      Status_Slow_15: 2732492209586322195
+      Status_Slow_16: -5401682166417852057
+      Status_Slow_17: -5625648338328804279
+      Status_Slow_18: 7823447849993034151
+      Status_Slow_19: 1011650875332446895
+      Status_Slow_2: -6323792643231955926
+      Status_Slow_20: -1308706551184611274
+      Status_Slow_21: 7115132795259455747
+      Status_Slow_22: -5322654091091701717
+      Status_Slow_23: 938376045068783290
+      Status_Slow_24: -9210404760576744498
+      Status_Slow_25: -6822326124513604894
+      Status_Slow_26: -1501546082786467230
+      Status_Slow_27: -6059125667373265242
+      Status_Slow_28: -5559154603605447179
+      Status_Slow_29: -3188948386642218554
+      Status_Slow_3: 1558113843068425838
+      Status_Slow_30: 7587291513310573257
+      Status_Slow_31: -6856110724752226923
+      Status_Slow_32: 6883460618025280249
+      Status_Slow_33: -5666433702898428357
+      Status_Slow_34: 4058542718656966104
+      Status_Slow_35: -4308144884391714952
+      Status_Slow_36: 1129659004932732053
+      Status_Slow_37: 5770831431337533591
+      Status_Slow_38: -1217910419651916160
+      Status_Slow_39: 654044076054582001
+      Status_Slow_4: -2456526803441763910
+      Status_Slow_40: 6868761603510992685
+      Status_Slow_41: -4924305447113405662
+      Status_Slow_42: 3510987818731062656
+      Status_Slow_43: -8824859877392722999
+      Status_Slow_44: -7622804789974733327
+      Status_Slow_45: 5679852536878838193
+      Status_Slow_46: -5562083437209349997
+      Status_Slow_47: -9096674023293325710
+      Status_Slow_48: 4921585395589490477
+      Status_Slow_49: 7309003381343689957
+      Status_Slow_5: 9179832163080204649
+      Status_Slow_50: 4542420196135330290
+      Status_Slow_51: -3654309828731257066
+      Status_Slow_52: -2429374006736402155
+      Status_Slow_53: -7914809079138490438
+      Status_Slow_54: 3309309989417041223
+      Status_Slow_55: -6228045201565947131
+      Status_Slow_56: 749955322481004248
+      Status_Slow_57: 4125117114051476456
+      Status_Slow_58: 1450486075090732422
+      Status_Slow_59: -8917385514214173304
+      Status_Slow_6: 871983365754695008
+      Status_Slow_60: -7339268538393984555
+      Status_Slow_61: 7526088190105061822
+      Status_Slow_62: 6095075741537108437
+      Status_Slow_63: -1985423471817309914
+      Status_Slow_64: 1882873870586725873
+      Status_Slow_65: 7536222719528785394
+      Status_Slow_66: -7729686939048737190
+      Status_Slow_67: 6119648009210198010
+      Status_Slow_68: -6299189344240404001
+      Status_Slow_69: 8274617045563723309
+      Status_Slow_7: -3530959385666659395
+      Status_Slow_70: 4273165345374619038
+      Status_Slow_71: 2002601740108854227
+      Status_Slow_72: -1536432666356015501
+      Status_Slow_73: -5838467352147838328
+      Status_Slow_74: 2070698840941619032
+      Status_Slow_75: -511692224809401151
+      Status_Slow_76: -8902205015457336000
+      Status_Slow_77: 6740846638813479779
+      Status_Slow_78: 6160483329562306625
+      Status_Slow_79: -2392251909650476622
+      Status_Slow_8: -8466012944074020466
+      Status_Slow_80: 8464137143498695230
+      Status_Slow_81: -4806384986654091077
+      Status_Slow_82: 5471744106132404590
+      Status_Slow_83: 7499942138438924014
+      Status_Slow_84: 5953472542664866785
+      Status_Slow_85: 1374100309757569421
+      Status_Slow_86: 4371777267239572122
+      Status_Slow_87: -3224408514111560154
+      Status_Slow_88: 4661553906749801068
+      Status_Slow_89: 9167274344803836246
+      Status_Slow_9: 5961546310401639484
+      Status_Slow_90: 4448898400337974601
+      Status_Slow_91: 1133799877424811973
+      Status_Slow_92: 3362879000390686562
+      Status_Slow_93: -2674251300397761648
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

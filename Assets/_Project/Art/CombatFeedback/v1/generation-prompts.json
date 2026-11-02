@@ -1,0 +1,31 @@
+{
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "reference": "Game UI supplied by user (central knight / forest reference)",
+  "assets": [
+    {
+      "name": "Telegraph_Area",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. Enemy area-attack WARNING indicator: a geometrically perfect circular crimson-red ring viewed exactly straight top-down, NOT an ellipse or perspective circle. Thin clear red outer boundary, a second finer warm-orange inner boundary, four small inward ticks at cardinal points. The entire disk interior is COMPLETELY TRANSPARENT, no fill, no texture in center, no particles outside the boundary, no explosions, no magic writing. Clean readable dangerous area ring, understated dark-fantasy pixel art. 128x128 logical sprite."
+    },
+    {
+      "name": "Telegraph_Impact",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. Enemy falling-sword / boulder / leap landing WARNING target, a geometrically perfect circular orange-red target viewed straight top-down, NOT an ellipse. Four short angular brackets forming a circle, delicate crosshair at exact center, modest red inner ring with evenly spaced 8 tick marks. Large transparent empty interior, low visual clutter. Sharp amber highlight only at bracket tips. No sword or rock, no actual explosion, no ground cracks. 128x128 logical sprite."
+    },
+    {
+      "name": "Telegraph_Charge",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. Enemy charge-lane WARNING indicator viewed exactly straight top-down. A narrow vertical red outlined rectangular corridor pointing UP, about 1:4 width to height, ending with one clear triangular arrow tip at top. Two simple red chevrons inside the lane point UP; most of its interior is transparent. Parallel straight red side borders; clean symmetrical shape. Dark red border with orange-red highlights. No perspective, no ground, no smoke, no speeding object. 128x128 logical sprite, entire long arrow contained in square."
+    },
+    {
+      "name": "Status_Stun",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. STUN status effect floating above a character's head: THREE small bright golden four-point stars arranged on a short thin elliptical orbit arc, one large star at left and two smaller at right. Transparent center and background. Gold and pale butter-yellow, very restrained glow; the orbit is a thin broken golden curve, NOT a thick ring. Distinct readable cartoon-dizzy status in the reference game's pixel-art style. No head, no face, no circle badge, no text. 64x64 logical sprite."
+    },
+    {
+      "name": "Status_Slow",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. SLOW / FROST debuff effect around a character's feet: a shallow broken icy-blue elliptical ankle ring, three tiny crystalline ice spikes on the rim, one small simple six-point snowflake just above the back rim. Transparent center and background; open enough to see character feet and ground. Pale ice-blue and sapphire, modest cold glow. No ground tile, no terrain, no character, no UI badge, no solid filled disk. Clean readable 64x64 logical sprite."
+    },
+    {
+      "name": "Status_Knockback",
+      "prompt": "Production 2D pixel-art game VFX asset for the supplied Soul Shift forest game. ONE isolated effect only, actual transparent background. No character, no UI, no text, no labels, no tile, no floor, no dark backdrop. Crisp deliberate pixel art matching 32 PPU sprites; readable silhouette at tiny in-game size; controlled restrained glow. Square canvas with complete effect centered and 12 percent safe transparent margin; nothing clipped. Not a sheet or collage. KNOCKBACK brief motion effect: THREE short sharp right-pointing white-to-pale-amber chevrons in sequence, a few tiny angular streaks trailing to the LEFT. Clear motion toward RIGHT. Compact horizontal silhouette in a square transparent canvas. Neutral warm-white with amber tip accents, visually distinct from blue player soul and red enemy warnings. No character, no fist, no impact star, no dust cloud, no circle badge. Crisp sparse 64x64 logical pixel-art sprite."
+    }
+  ]
+}
