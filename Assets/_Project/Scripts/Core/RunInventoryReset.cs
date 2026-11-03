@@ -23,7 +23,7 @@ namespace SoulShift.Core
         [Tooltip("선택 사항. 런 단위 코인 지갑.")]
         [SerializeField] private CoinWallet wallet;
 
-        [Tooltip("선택 사항. 바닥에 남은 드롭을 새 런에서 되돌린다.")]
+        [Tooltip("선택 사항. 바닥에 남은 드롭을 새 런에서 되돌린다. 같은 오브젝트의 획득 연출(DropCollectionFeedback)도 함께 비운다.")]
         [SerializeField] private DropSystem drops;
 
         private bool subscribed;
@@ -72,6 +72,12 @@ namespace SoulShift.Core
             if (drops != null)
             {
                 drops.ResetForNewRun();
+                // 획득 파티클·효과음도 이전 런 것이 남지 않게 함께 비운다(Skills README #178 D 연결 3).
+                var feedback = drops.GetComponent<DropCollectionFeedback>();
+                if (feedback != null)
+                {
+                    feedback.ResetForNewRun();
+                }
             }
         }
     }
