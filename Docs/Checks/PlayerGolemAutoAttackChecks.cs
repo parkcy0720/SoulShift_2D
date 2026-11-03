@@ -56,11 +56,11 @@ public static class PlayerGolemAutoAttackChecks
         Check(body != null
               && body.Id == "golem"
               && body.BasicAttackKind == BodyBasicAttackKind.CircleArea
-              && body.MaxHp == 150f
-              && Mathf.Approximately(body.MoveSpeed, 1.5f)
-              && body.AttackDamage == 15f
-              && body.AttackSpeed == 5f
-              && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
+              && body.MaxHp == 180f
+              && Mathf.Approximately(body.MoveSpeed, 4f)
+              && body.AttackDamage == 10f
+              && body.AttackSpeed == 10f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
             "Authored golem data does not match spec §8 with the proposed scale "

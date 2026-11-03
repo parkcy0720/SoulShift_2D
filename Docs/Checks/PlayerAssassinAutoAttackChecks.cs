@@ -57,11 +57,11 @@ public static class PlayerAssassinAutoAttackChecks
         Check(body != null
               && body.Id == "assassin"
               && body.BasicAttackKind == BodyBasicAttackKind.Stab
-              && body.MaxHp == 70f
-              && Mathf.Approximately(body.MoveSpeed, 3.9f)
-              && body.AttackDamage == 15f
-              && body.AttackSpeed == 5f
-              && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
+              && body.MaxHp == 120f
+              && Mathf.Approximately(body.MoveSpeed, 6f)
+              && body.AttackDamage == 10f
+              && body.AttackSpeed == 10f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
             "Authored assassin data does not match spec §8 with the proposed scale "
