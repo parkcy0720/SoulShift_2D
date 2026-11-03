@@ -63,8 +63,8 @@ public static class PlayerGolemAutoAttackChecks
               && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored golem data does not match spec §8 with the proposed scale "
-            + "(HP 15×10 = 150, move 5×0.3 = 1.5, damage 15, speed 5 → 2s).");
+            "Authored golem data does not match the #251 balance values "
+            + "(HP 180, move 4, damage 10, attack speed 10, interval 1s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",

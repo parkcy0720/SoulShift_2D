@@ -64,8 +64,8 @@ public static class PlayerAssassinAutoAttackChecks
               && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored assassin data does not match spec §8 with the proposed scale "
-            + "(HP 7×10 = 70, move 13×0.3 = 3.9, damage 15, speed 5 → 2s).");
+            "Authored assassin data does not match the #251 balance values "
+            + "(HP 120, move 6, damage 10, attack speed 10, interval 1s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",
