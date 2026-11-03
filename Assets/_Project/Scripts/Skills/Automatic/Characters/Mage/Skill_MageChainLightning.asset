@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_MageChainLightning
+  m_EditorClassIdentifier:
+  id: mage.chain_lightning
+  displayName: 연쇄 번개
+  icon: {fileID: 21300000, guid: 3b17c1228f57a764592c03bc23e77fa7, type: 3}
+  levels:
+  - description: "Lv1: 첫 타격 후 2회 전이, 전이마다 피해 90%"
+    effects:
+    - effectId: damage
+      value: 20
+    - effectId: interval
+      value: 3
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.5
+    - effectId: jump_count
+      value: 2
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "Lv2: 첫 타격 후 3회 전이, 전이마다 피해 90%"
+    effects:
+    - effectId: damage
+      value: 23
+    - effectId: interval
+      value: 3
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.75
+    - effectId: jump_count
+      value: 3
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "Lv3: 첫 타격 후 4회 전이, 전이마다 피해 90%"
+    effects:
+    - effectId: damage
+      value: 26
+    - effectId: interval
+      value: 3
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3
+    - effectId: jump_count
+      value: 4
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "Lv4: 첫 타격 후 5회 전이, 전이마다 피해 90%"
+    effects:
+    - effectId: damage
+      value: 29
+    - effectId: interval
+      value: 3
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.25
+    - effectId: jump_count
+      value: 5
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "Lv5: 첫 타격 후 6회 전이, 전이마다 피해 90%"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 3
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.5
+    - effectId: jump_count
+      value: 6
+    - effectId: jump_damage_multiplier
+      value: 0.9

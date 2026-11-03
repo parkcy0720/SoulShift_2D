@@ -8,17 +8,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToStun
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToKnockback
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Name
       value: Boss_Mid2
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 8733619522175973034, guid: 8c6e48c2209c4c83ba00ab6b1b31484d, type: 3}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.g
-      value: 0.7
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.r
-      value: 0.6
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_SpriteSortPoint
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.05
       objectReference: {fileID: 0}
     - target: {fileID: 8463758386532288510, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: definition
@@ -76,6 +104,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8983025869334351600, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: e70fb5e27930f604da22bc8e0def5f39, type: 2}
     m_RemovedComponents:
     - {fileID: 6318753133407804902, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
     m_RemovedGameObjects: []

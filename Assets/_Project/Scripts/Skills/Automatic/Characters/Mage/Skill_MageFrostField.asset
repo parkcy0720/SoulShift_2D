@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_MageFrostField
+  m_EditorClassIdentifier:
+  id: mage.frost_field
+  displayName: 서리 지대
+  icon: {fileID: 21300000, guid: 928a6579f09402049a0ea731a2a4a2c6, type: 3}
+  levels:
+  - description: "Lv1 서리 지대"
+    effects:
+    - effectId: damage
+      value: 10
+    - effectId: interval
+      value: 6
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.5
+    - effectId: duration
+      value: 3
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.3
+  - description: "Lv2 서리 지대"
+    effects:
+    - effectId: damage
+      value: 11.5
+    - effectId: interval
+      value: 6
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.65
+    - effectId: duration
+      value: 3.5
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.35
+  - description: "Lv3 서리 지대"
+    effects:
+    - effectId: damage
+      value: 13
+    - effectId: interval
+      value: 6
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 1.8
+    - effectId: duration
+      value: 4
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.4
+  - description: "Lv4 서리 지대"
+    effects:
+    - effectId: damage
+      value: 14.5
+    - effectId: interval
+      value: 6
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 1.95
+    - effectId: duration
+      value: 4.5
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.45
+  - description: "Lv5 서리 지대"
+    effects:
+    - effectId: damage
+      value: 16
+    - effectId: interval
+      value: 6
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 3
+    - effectId: radius
+      value: 2.1
+    - effectId: duration
+      value: 5
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.5

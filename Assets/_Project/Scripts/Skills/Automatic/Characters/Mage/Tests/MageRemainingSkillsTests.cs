@@ -1,0 +1,235 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using SoulShift.Combat;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Skills.Automatic.Tests
+{
+    public sealed class MageRemainingSkillsTests
+    {
+        private const string Folder = "Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/";
+        private static readonly Vector2 Origin = new Vector2(2200f, 2200f);
+        private readonly List<GameObject> objects = new List<GameObject>();
+        private SkillInventory inventory;
+        private MageRemainingSource source;
+        private MageWanderingEmbersSkill embers;
+        private MageFrostFieldSkill frost;
+        private SkillDefinition emberDefinition, frostDefinition;
+        [SetUp] public void SetUp()
+        {
+            var owner = Create("MageRemaining"); owner.transform.position = Origin;
+            inventory = owner.AddComponent<SkillInventory>(); source = owner.AddComponent<MageRemainingSource>();
+            embers = owner.AddComponent<MageWanderingEmbersSkill>(); frost = owner.AddComponent<MageFrostFieldSkill>();
+            emberDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Folder + "Skill_MageWanderingEmbers.asset");
+            frostDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Folder + "Skill_MageFrostField.asset");
+            Assert.That(emberDefinition != null && emberDefinition.IsValid, Is.True);
+            Assert.That(frostDefinition != null && frostDefinition.IsValid, Is.True);
+            embers.Configure(inventory, source, emberDefinition); frost.Configure(inventory, source, frostDefinition);
+            embers.SetTargetLayers(1 << 30); frost.SetTargetLayers(1 << 30);
+        }
+        [TearDown] public void TearDown()
+        {
+            for (var i = objects.Count - 1; i >= 0; i--) if (objects[i] != null) Object.DestroyImmediate(objects[i]);
+            objects.Clear();
+        }
+        [TestCase(1,30f,1,1f)] [TestCase(2,34.5f,1,1.15f)] [TestCase(3,39f,2,1.3f)]
+        [TestCase(4,43.5f,2,1.45f)] [TestCase(5,48f,3,1.6f)]
+        public void EmberProfileAndExplosionUseAllLevels(int level, float damage, int count, float radius)
+        {
+            Own(emberDefinition, level); var target = Target(Vector2.right);
+            Physics2D.SyncTransforms(); embers.Step(5f);
+            Assert.That(embers.ActiveEmberCount, Is.EqualTo(count));
+            Assert.That(Read(emberDefinition,level,"radius"), Is.EqualTo(radius).Within(.0001));
+            embers.Step(.5f);
+            Assert.That(embers.ActiveEmberCount, Is.Zero);
+            Assert.That(target.Hits.Count, Is.EqualTo(count));
+            foreach (var hit in target.Hits) Assert.That(hit.Amount, Is.EqualTo(damage).Within(.0001));
+        }
+        [TestCase(1,10f,1,1.5f,3f,.7f)] [TestCase(2,11.5f,1,1.65f,3.5f,.65f)]
+        [TestCase(3,13f,2,1.8f,4f,.6f)] [TestCase(4,14.5f,2,1.95f,4.5f,.55f)]
+        [TestCase(5,16f,3,2.1f,5f,.5f)]
+        public void FrostProfileAndFirstTickUseAllLevels(int level,float damage,int count,float radius,float duration,float multiplier)
+        {
+            Own(frostDefinition, level);
+            var targets = new[] { Target(Vector2.right),Target(Vector2.left),Target(Vector2.up) };
+            Physics2D.SyncTransforms(); frost.Step(6f);
+            Assert.That(frost.ActiveFieldCount, Is.EqualTo(count));
+            Assert.That(Read(frostDefinition,level,"radius"),Is.EqualTo(radius).Within(.0001));
+            Assert.That(Read(frostDefinition,level,"duration"),Is.EqualTo(duration).Within(.0001));
+            frost.Step(.5f);
+            var hits = 0;
+            foreach(var target in targets)
+            {
+                hits += target.Hits.Count;
+                foreach(var hit in target.Hits) Assert.That(hit.Amount,Is.EqualTo(damage).Within(.0001));
+                foreach(var slow in target.Slows) Assert.That(slow.x,Is.EqualTo(multiplier).Within(.0001));
+            }
+            Assert.That(hits, Is.GreaterThanOrEqualTo(count));
+        }
+        [TestCase(false,1)] [TestCase(false,2)] [TestCase(false,3)]
+        [TestCase(true,1)] [TestCase(true,2)] [TestCase(true,3)]
+        public void ExternalSourceWorksWithoutInventory(bool useFrost,int level)
+        {
+            source.External = true; source.Level = level;
+            var target=Target(Vector2.right); Physics2D.SyncTransforms();
+            var skill = useFrost ? (AutoSkillBehaviour)frost : embers;
+            skill.Configure(null,source,useFrost ? frostDefinition : emberDefinition);
+            skill.Step(useFrost ? 6f : 5f); skill.Step(.5f);
+            Assert.That(target.Hits.Count,Is.GreaterThan(0));
+            Assert.That(target.Hits[0].Amount,Is.EqualTo((useFrost ? 10f : 30f)*(1+.15f*(level-1))).Within(.001));
+        }
+        [Test] public void FrostSixTicksThenExpiresAndDoesNotMoveWithTarget()
+        {
+            Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms(); frost.Step(6f);
+            Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin+Vector2.right));
+            frost.Step(3f); Assert.That(target.Hits.Count,Is.EqualTo(6));
+            Assert.That(frost.ActiveFieldCount,Is.Zero);
+            Assert.That(target.Slows,Is.Empty,"A single 3-second catch-up frame outlives every slow window");
+        }
+        [Test] public void FrostDoesNotFollowTargetAndOnlyHitsInsideField()
+        {
+            Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms(); frost.Step(6f);
+            target.transform.position=Origin+Vector2.right*4; Physics2D.SyncTransforms(); frost.Step(.5f);
+            Assert.That(target.Hits,Is.Empty); Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin+Vector2.right));
+        }
+        [Test] public void MultiColliderIsOneExplosionAndOneFrostTick()
+        {
+            Own(emberDefinition,1); Own(frostDefinition,1); var target=Target(Vector2.right);
+            var child=Create("Extra"); child.layer=30; child.transform.SetParent(target.transform,false);
+            child.AddComponent<CircleCollider2D>().radius=.05f;
+            Physics2D.SyncTransforms(); embers.Step(5f); frost.Step(6f); embers.Step(.5f); frost.Step(.5f);
+            Assert.That(target.Hits.Count,Is.EqualTo(2)); Assert.That(target.Slows.Count,Is.EqualTo(1));
+        }
+        [Test] public void PauseFreezesActiveEffectsAndResetImmediatelyClearsThem()
+        {
+            Own(emberDefinition,1); Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms();
+            embers.Step(5f); frost.Step(6f); source.Running=false; embers.Step(100f); frost.Step(100f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1)); Assert.That(frost.ActiveFieldCount,Is.EqualTo(1)); Assert.That(target.Hits,Is.Empty);
+            source.RequestReset(); Assert.That(embers.ActiveEmberCount,Is.Zero); Assert.That(frost.ActiveFieldCount,Is.Zero);
+        }
+        [Test] public void LossImmediatelyClearsActiveEffects()
+        {
+            Own(emberDefinition,1); Own(frostDefinition,1); Target(Vector2.right); Physics2D.SyncTransforms();
+            embers.Step(5f); frost.Step(6f); inventory.ResetInventory();
+            Assert.That(embers.ActiveEmberCount,Is.Zero); Assert.That(frost.ActiveFieldCount,Is.Zero);
+        }
+        [TestCase(false)] [TestCase(true)] public void ResetDuringFirstDamageAbortsOtherTargets(bool useFrost)
+        {
+            var definition=useFrost ? frostDefinition : emberDefinition; Own(definition,1);
+            var first=Target(Vector2.right); var second=Target(Vector2.right*1.25f);
+            first.OnHit=source.RequestReset; Physics2D.SyncTransforms();
+            var skill=useFrost ? (AutoSkillBehaviour)frost : embers; skill.Step(useFrost ? 6f : 5f);
+            Assert.DoesNotThrow(()=>skill.Step(.5f)); Assert.That(first.Hits.Count,Is.EqualTo(1)); Assert.That(second.Hits,Is.Empty);
+        }
+        [Test] public void WanderingEmberExpiresWithoutExplodingWhenNoTargetExists()
+        {
+            Own(emberDefinition,1); embers.Step(5f); embers.Step(4f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            embers.Step(2f); // first batch expires; scheduler is allowed to create a fresh batch.
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1)); Assert.That(embers.GetEmberPosition(0),Is.EqualTo(Origin));
+        }
+        [Test] public void EmberExplodesOnlyWithinAreaAndDisappearsAtMapBoundary()
+        {
+            Own(emberDefinition,1); source.Area=new Rect(Origin-Vector2.one,new Vector2(1.5f,1.5f));
+            var outside=Target(Vector2.right*.75f); outside.GetComponent<CircleCollider2D>().radius=.4f;
+            Physics2D.SyncTransforms(); embers.Step(5f); embers.Step(1f);
+            Assert.That(outside.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.Zero);
+        }
+        [Test] public void FrostSkipsOutsideCentersAtCreationAndEveryTick()
+        {
+            Own(frostDefinition,1); source.Area=new Rect(Origin-Vector2.one,Vector2.one*2);
+            var outside=Target(Vector2.right*1.2f); var inside=Target(Vector2.left*.5f);
+            Physics2D.SyncTransforms(); frost.Step(6f); Assert.That(frost.GetFieldPosition(0),Is.EqualTo((Vector2)inside.transform.position));
+            inside.transform.position=Origin+Vector2.left*1.1f; Physics2D.SyncTransforms(); frost.Step(.5f);
+            Assert.That(outside.Hits,Is.Empty); Assert.That(inside.Hits,Is.Empty);
+        }
+        [Test] public void FrostAcceptsRejectedSlowWithoutLosingDamage()
+        {
+            Own(frostDefinition,1); var target=Target(Vector2.right);
+            var receiver=target.GetComponent<MageRemainingTarget>(); // fixture has a receiver; rejection must be equally optional.
+            receiver.AcceptSlow=false; Physics2D.SyncTransforms(); frost.Step(6f); frost.Step(.5f);
+            Assert.That(target.Hits.Count,Is.EqualTo(1)); Assert.That(target.Slows,Is.Empty);
+        }
+        [Test] public void ExistingEffectsSnapshotLevelWhileNewCastUsesCurrentLevel()
+        {
+            Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms(); frost.Step(6f);
+            inventory.Acquire(frostDefinition, out _); frost.Step(.5f);
+            Assert.That(target.Hits[0].Amount,Is.EqualTo(10f));
+        }
+        [Test] public void FrostDamagesTargetWithoutSlowAdapter()
+        {
+            Own(frostDefinition,1);var obj=Create("NoSlowAdapter");obj.layer=30;obj.transform.position=Origin+Vector2.right;
+            obj.AddComponent<CircleCollider2D>().radius=.05f;var target=obj.AddComponent<MageChainTestTarget>();
+            Physics2D.SyncTransforms();frost.Step(6f);frost.Step(.5f);Assert.That(target.Hits.Count,Is.EqualTo(1));
+        }
+        [Test] public void FrostResetFromSlowCallbackAbortsRemainingTargets()
+        {
+            Own(frostDefinition,1);var first=Target(Vector2.right);var second=Target(Vector2.right*1.25f);
+            first.OnSlow=source.RequestReset;Physics2D.SyncTransforms();frost.Step(6);Assert.DoesNotThrow(()=>frost.Step(.5f));
+            Assert.That(first.Slows.Count,Is.EqualTo(1));Assert.That(second.Hits,Is.Empty);Assert.That(frost.ActiveFieldCount,Is.Zero);
+        }
+        [Test] public void EmberHomingSweepExplodesOnTargetCrossedByLongFrame()
+        {
+            Own(emberDefinition,1);var target=Target(Vector2.right*4);Physics2D.SyncTransforms();embers.Step(5);
+            embers.Step(2);Assert.That(target.Hits.Count,Is.EqualTo(1));Assert.That(embers.ActiveEmberCount,Is.Zero);
+        }
+        [Test] public void FrostTargetShortageCreatesOneFieldPerTargetWithoutRepeating()
+        {
+            Own(frostDefinition,5);var target=Target(Vector2.right);Physics2D.SyncTransforms();frost.Step(6);
+            Assert.That(frost.ActiveFieldCount,Is.EqualTo(1));frost.Step(.5f);
+            Assert.That(target.Hits.Count,Is.EqualTo(1));Assert.That(target.Hits[0].Amount,Is.EqualTo(16));
+        }
+        [Test] public void OverlappingFrostFieldsEachApplyTheirOwnDamage()
+        {
+            Own(frostDefinition,5);var first=Target(Vector2.right);var second=Target(Vector2.right*1.25f);
+            Physics2D.SyncTransforms();frost.Step(6);Assert.That(frost.ActiveFieldCount,Is.EqualTo(2));frost.Step(.5f);
+            Assert.That(first.Hits.Count,Is.EqualTo(2));Assert.That(second.Hits.Count,Is.EqualTo(2));
+            Assert.That(first.Hits[0].Amount+first.Hits[1].Amount,Is.EqualTo(32));
+        }
+        [Test] public void FrostCatchUpToExpiryDoesNotRequestHistoricalSlows()
+        {
+            Own(frostDefinition,1);var target=Target(Vector2.right);Physics2D.SyncTransforms();frost.Step(6);
+            frost.Step(3f);
+            Assert.That(target.Hits.Count,Is.EqualTo(6));Assert.That(frost.ActiveFieldCount,Is.Zero);
+            Assert.That(target.Slows,Is.Empty,"All catch-up slow windows already ended by this frame");
+        }
+        [Test] public void FrostCatchUpNearExpiryRequestsOnlyRemainingSlowWindow()
+        {
+            Own(frostDefinition,1);var target=Target(Vector2.right);Physics2D.SyncTransforms();frost.Step(6);
+            frost.Step(2.9f);
+            Assert.That(target.Hits.Count,Is.EqualTo(5));Assert.That(target.Slows.Count,Is.EqualTo(1));
+            Assert.That(target.Slows[0].y,Is.EqualTo(.1f).Within(.00001f));
+        }
+        private void Own(SkillDefinition definition,int level)=>Assert.That(inventory.TryStore(definition,level,out _),Is.True);
+        private static float Read(SkillDefinition definition,int level,string key)
+        {
+            Assert.That(definition.TryGetLevelData(level,out var data),Is.True);
+            foreach(var effect in data.Effects) if(effect.EffectId==key)return effect.Value;
+            Assert.Fail(key); return 0;
+        }
+        private GameObject Create(string name){var obj=new GameObject(name);objects.Add(obj);return obj;}
+        private MageRemainingTarget Target(Vector2 offset)
+        {
+            var obj=Create("MageTarget");obj.layer=30;obj.transform.position=Origin+offset;
+            obj.AddComponent<CircleCollider2D>().radius=.05f;return obj.AddComponent<MageRemainingTarget>();
+        }
+    }
+    public sealed class MageRemainingSource : AutoSkillSource
+    {
+        public bool Running=true,External;public int Level=1;public Rect? Area;
+        public override bool CanSimulate=>Running;public override bool UsesExternalSkillLevel=>External;
+        public override bool TryGetSkillLevel(out int level){level=Level;return level>=1&&level<=3;}
+        public override bool TryGetPlayableArea(out Rect area){area=Area??default;return Area.HasValue;}
+    }
+    public sealed class MageRemainingTarget : MonoBehaviour, IDamageable, ISkillSlowReceiver
+    {
+        public bool Alive=true,AcceptSlow=true;public Action OnHit,OnSlow;
+        public readonly List<DamageInfo> Hits=new List<DamageInfo>();public readonly List<Vector2> Slows=new List<Vector2>();
+        public bool IsAlive=>Alive;public float CurrentHealth=>Alive?1000f:0f;public float MaxHealth=>1000f;
+        public bool TryTakeDamage(DamageInfo damage){if(!Alive||!damage.IsValid)return false;Hits.Add(damage);OnHit?.Invoke();return true;}
+        public bool TryApplySkillSlow(float multiplier,float seconds,GameObject source){if(!AcceptSlow)return false;Slows.Add(new Vector2(multiplier,seconds));OnSlow?.Invoke();return true;}
+    }
+}

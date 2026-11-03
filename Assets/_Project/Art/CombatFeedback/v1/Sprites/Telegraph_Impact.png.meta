@@ -1,0 +1,1963 @@
+fileFormatVersion: 2
+guid: de807b3a480d75f499e8d74f215015b6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3854079257461233945
+    second: Telegraph_Impact_0
+  - first:
+      213: 8517106945037319741
+    second: Telegraph_Impact_1
+  - first:
+      213: 8713951004920598825
+    second: Telegraph_Impact_2
+  - first:
+      213: -1867239873096038261
+    second: Telegraph_Impact_3
+  - first:
+      213: 656296933417238656
+    second: Telegraph_Impact_4
+  - first:
+      213: -1383552625386408811
+    second: Telegraph_Impact_5
+  - first:
+      213: -977794744864343019
+    second: Telegraph_Impact_6
+  - first:
+      213: -5417966029278207316
+    second: Telegraph_Impact_7
+  - first:
+      213: 5543179349274627760
+    second: Telegraph_Impact_8
+  - first:
+      213: 9171984640772137895
+    second: Telegraph_Impact_9
+  - first:
+      213: -1344544785715840436
+    second: Telegraph_Impact_10
+  - first:
+      213: -4750017745681447724
+    second: Telegraph_Impact_11
+  - first:
+      213: -6209282103388336370
+    second: Telegraph_Impact_12
+  - first:
+      213: 6464578239509994651
+    second: Telegraph_Impact_13
+  - first:
+      213: -8601283306738684135
+    second: Telegraph_Impact_14
+  - first:
+      213: -1089283178079849658
+    second: Telegraph_Impact_15
+  - first:
+      213: -8953581388192814265
+    second: Telegraph_Impact_16
+  - first:
+      213: -1565072685691909978
+    second: Telegraph_Impact_17
+  - first:
+      213: 6524040968573620732
+    second: Telegraph_Impact_18
+  - first:
+      213: 5998601633213964679
+    second: Telegraph_Impact_19
+  - first:
+      213: 9061699498457748513
+    second: Telegraph_Impact_20
+  - first:
+      213: 3711954462901816051
+    second: Telegraph_Impact_21
+  - first:
+      213: 1713780846963252432
+    second: Telegraph_Impact_22
+  - first:
+      213: -448918599590661018
+    second: Telegraph_Impact_23
+  - first:
+      213: 5536481324304256823
+    second: Telegraph_Impact_24
+  - first:
+      213: -3478372085530894349
+    second: Telegraph_Impact_25
+  - first:
+      213: -7557576212555493340
+    second: Telegraph_Impact_26
+  - first:
+      213: 1356453542972435311
+    second: Telegraph_Impact_27
+  - first:
+      213: -5796616392199619202
+    second: Telegraph_Impact_28
+  - first:
+      213: -7954020039952440170
+    second: Telegraph_Impact_29
+  - first:
+      213: 5631238357611271240
+    second: Telegraph_Impact_30
+  - first:
+      213: -1601015354172448833
+    second: Telegraph_Impact_31
+  - first:
+      213: -7952588638119203656
+    second: Telegraph_Impact_32
+  - first:
+      213: -3128950994723478065
+    second: Telegraph_Impact_33
+  - first:
+      213: -1219464825847002674
+    second: Telegraph_Impact_34
+  - first:
+      213: -3431630073512700363
+    second: Telegraph_Impact_35
+  - first:
+      213: -4727418690219461866
+    second: Telegraph_Impact_36
+  - first:
+      213: -1802223965169125445
+    second: Telegraph_Impact_37
+  - first:
+      213: 3261416289189529080
+    second: Telegraph_Impact_38
+  - first:
+      213: -5459087664274714597
+    second: Telegraph_Impact_39
+  - first:
+      213: 4434805698516646405
+    second: Telegraph_Impact_40
+  - first:
+      213: 2144234105054823896
+    second: Telegraph_Impact_41
+  - first:
+      213: 578276420406549886
+    second: Telegraph_Impact_42
+  - first:
+      213: -909400712114937010
+    second: Telegraph_Impact_43
+  - first:
+      213: -4100476135264429361
+    second: Telegraph_Impact_44
+  - first:
+      213: -6670561163696756135
+    second: Telegraph_Impact_45
+  - first:
+      213: -7258028275294936825
+    second: Telegraph_Impact_46
+  - first:
+      213: -1853962433710809033
+    second: Telegraph_Impact_47
+  - first:
+      213: 5272022009833584172
+    second: Telegraph_Impact_48
+  - first:
+      213: 3923412846896082433
+    second: Telegraph_Impact_49
+  - first:
+      213: 4082551191970442284
+    second: Telegraph_Impact_50
+  - first:
+      213: 2235154944775378427
+    second: Telegraph_Impact_51
+  - first:
+      213: -6730436829348335994
+    second: Telegraph_Impact_52
+  - first:
+      213: -3531462215445073904
+    second: Telegraph_Impact_53
+  - first:
+      213: -6984900941519152778
+    second: Telegraph_Impact_54
+  - first:
+      213: 2533171070691940817
+    second: Telegraph_Impact_55
+  - first:
+      213: 3583217843336595681
+    second: Telegraph_Impact_56
+  - first:
+      213: -7334695812429562733
+    second: Telegraph_Impact_57
+  - first:
+      213: -7091044802006552680
+    second: Telegraph_Impact_58
+  - first:
+      213: -4586103039647916750
+    second: Telegraph_Impact_59
+  - first:
+      213: -6788082303407929401
+    second: Telegraph_Impact_60
+  - first:
+      213: 1907399235750853911
+    second: Telegraph_Impact_61
+  - first:
+      213: 7864363975365617209
+    second: Telegraph_Impact_62
+  - first:
+      213: 2712263519112728924
+    second: Telegraph_Impact_63
+  - first:
+      213: -9177605533257328476
+    second: Telegraph_Impact_64
+  - first:
+      213: -3114589538602102782
+    second: Telegraph_Impact_65
+  - first:
+      213: -2631709451687356940
+    second: Telegraph_Impact_66
+  - first:
+      213: -1652605868249720802
+    second: Telegraph_Impact_67
+  - first:
+      213: 8572903407591561924
+    second: Telegraph_Impact_68
+  - first:
+      213: -6832859449174078142
+    second: Telegraph_Impact_69
+  - first:
+      213: -4928615227276651160
+    second: Telegraph_Impact_70
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 128
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Telegraph_Impact_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 413
+        width: 198
+        height: 821
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9199d253aa07c7530800000000000000
+      internalID: 3854079257461233945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_1
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 1205
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e36f414a7d23670800000000000000
+      internalID: 8517106945037319741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_2
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 1156
+        width: 287
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 921537e354c2ee870800000000000000
+      internalID: 8713951004920598825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_3
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 1205
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b884aad7a3b3616e0800000000000000
+      internalID: -1867239873096038261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_4
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 1110
+        width: 51
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 080438f6592ab1900800000000000000
+      internalID: 656296933417238656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_5
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 1116
+        width: 131
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 594b8c3b732accce0800000000000000
+      internalID: -1383552625386408811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_6
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 1132
+        width: 45
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51cfd113cdc2e62f0800000000000000
+      internalID: -977794744864343019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_7
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 1100
+        width: 85
+        height: 137
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca22dbb1a948fc4b0800000000000000
+      internalID: -5417966029278207316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_8
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 803
+        width: 136
+        height: 423
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0be8bc7cf345dec40800000000000000
+      internalID: 5543179349274627760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_9
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 1092
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a3ef8e7f6f694f70800000000000000
+      internalID: 9171984640772137895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_10
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 1082
+        width: 39
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4abdce14a7375de0800000000000000
+      internalID: -1344544785715840436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_11
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1108
+        width: 29
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d40bd7e60c841eb0800000000000000
+      internalID: -4750017745681447724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_12
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 1091
+        width: 68
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0f095d33d234d9a0800000000000000
+      internalID: -6209282103388336370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_13
+      rect:
+        serializedVersion: 2
+        x: 1065
+        y: 1082
+        width: 37
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9c96b478abc6b950800000000000000
+      internalID: 6464578239509994651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_14
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 1080
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fe751776a12a880800000000000000
+      internalID: -8601283306738684135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_15
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 0
+        width: 1119
+        height: 1103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 643fdb688b612e0f0800000000000000
+      internalID: -1089283178079849658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_16
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 1077
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74be7316a2d7eb380800000000000000
+      internalID: -8953581388192814265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_17
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 1079
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a8caa93faeb74ae0800000000000000
+      internalID: -1565072685691909978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_18
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 1080
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf11defe1bc0a8a50800000000000000
+      internalID: 6524040968573620732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_19
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 1069
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 781ebc847605f3350800000000000000
+      internalID: 5998601633213964679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_20
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 988
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 124d8e2deaf91cd70800000000000000
+      internalID: 9061699498457748513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_21
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 967
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fa40bfcae2838330800000000000000
+      internalID: 3711954462901816051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_22
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 966
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dcdc1ea99298c710800000000000000
+      internalID: 1713780846963252432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_23
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 773
+        width: 95
+        height: 133
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 664355289ee15c9f0800000000000000
+      internalID: -448918599590661018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_24
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 781
+        width: 81
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73f4db05e6885dc40800000000000000
+      internalID: 5536481324304256823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_25
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 726
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ffdb4574075abfc0800000000000000
+      internalID: -3478372085530894349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_26
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 687
+        width: 27
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42010b7f9781e1790800000000000000
+      internalID: -7557576212555493340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_27
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 543
+        width: 145
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b213f7f4713d210800000000000000
+      internalID: 1356453542972435311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_28
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 686
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7d3cb36a184e8fa0800000000000000
+      internalID: -5796616392199619202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_29
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 650
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694eb467ae4ad9190800000000000000
+      internalID: -7954020039952440170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_30
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 658
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84459fe537d262e40800000000000000
+      internalID: 5631238357611271240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_31
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 642
+        width: 17
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbfda96940d08c9e0800000000000000
+      internalID: -1601015354172448833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_32
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 616
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bce81ca4cab2a190800000000000000
+      internalID: -7952588638119203656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_33
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 596
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc5e6efe5abb394d0800000000000000
+      internalID: -3128950994723478065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_34
+      rect:
+        serializedVersion: 2
+        x: 1129
+        y: 584
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec94e4fa337931fe0800000000000000
+      internalID: -1219464825847002674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_35
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 544
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5365ab331a66060d0800000000000000
+      internalID: -3431630073512700363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_36
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 528
+        width: 9
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6133de88fb5d46eb0800000000000000
+      internalID: -4727418690219461866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_37
+      rect:
+        serializedVersion: 2
+        x: 1059
+        y: 546
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb7f56e2ad63df6e0800000000000000
+      internalID: -1802223965169125445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_38
+      rect:
+        serializedVersion: 2
+        x: 1083
+        y: 554
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f580d5d5d0e24d20800000000000000
+      internalID: 3261416289189529080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_39
+      rect:
+        serializedVersion: 2
+        x: 1094
+        y: 550
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b10503d51bc6d34b0800000000000000
+      internalID: -5459087664274714597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_40
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 533
+        width: 29
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50a76f349489b8d30800000000000000
+      internalID: 4434805698516646405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_41
+      rect:
+        serializedVersion: 2
+        x: 1123
+        y: 546
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d50213de89d1cd10800000000000000
+      internalID: 2144234105054823896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_42
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 535
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7d115c2753760800800000000000000
+      internalID: 578276420406549886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_43
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 538
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e43e6ebded82163f0800000000000000
+      internalID: -909400712114937010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_44
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 534
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcad8932eae2817c0800000000000000
+      internalID: -4100476135264429361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_45
+      rect:
+        serializedVersion: 2
+        x: 1091
+        y: 531
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95aa659b6f76d63a0800000000000000
+      internalID: -6670561163696756135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_46
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 493
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 701ed410dbd464b90800000000000000
+      internalID: -7258028275294936825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_47
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 367
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 730afbf3df66546e0800000000000000
+      internalID: -1853962433710809033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_48
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 353
+        width: 40
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c26fb28e51cf92940800000000000000
+      internalID: 5272022009833584172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_49
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 184
+        width: 76
+        height: 254
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ee1767233c27630800000000000000
+      internalID: 3923412846896082433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_50
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 221
+        width: 66
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2ceeb6cda228a830800000000000000
+      internalID: 4082551191970442284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_51
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 304
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf55b45749dd40f10800000000000000
+      internalID: 2235154944775378427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_52
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 312
+        width: 9
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68e6c73fc5fa892a0800000000000000
+      internalID: -6730436829348335994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_53
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 318
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 010bea653d9bdfec0800000000000000
+      internalID: -3531462215445073904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_54
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 328
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 679957de995a01f90800000000000000
+      internalID: -6984900941519152778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_55
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 296
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d993efdaa1a72320800000000000000
+      internalID: 2533171070691940817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_56
+      rect:
+        serializedVersion: 2
+        x: 1053
+        y: 294
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e84be0d4a52ab130800000000000000
+      internalID: 3583217843336595681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_57
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 280
+        width: 24
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39c379cf40de53a90800000000000000
+      internalID: -7334695812429562733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_58
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 242
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89fe402925c879d90800000000000000
+      internalID: -7091044802006552680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_59
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 216
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23d527a6593ea50c0800000000000000
+      internalID: -4586103039647916750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_60
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 200
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c7414f1c13ebc1a0800000000000000
+      internalID: -6788082303407929401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_61
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 198
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71df7c3cf71787a10800000000000000
+      internalID: 1907399235750853911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_62
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 199
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 936eb005e55d32d60800000000000000
+      internalID: 7864363975365617209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_63
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 93
+        width: 41
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5117f9ec45e3a520800000000000000
+      internalID: 2712263519112728924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_64
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 178
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a8998d746892a080800000000000000
+      internalID: -9177605533257328476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_65
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 180
+        width: 22
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20059720151c6c4d0800000000000000
+      internalID: -3114589538602102782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_66
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 158
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f51324723a4a7bd0800000000000000
+      internalID: -2631709451687356940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_67
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 111
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18df3df7b3c019e0800000000000000
+      internalID: -1652605868249720802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_68
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 106
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ca1b3f5a3219f670800000000000000
+      internalID: 8572903407591561924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_69
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 49
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24dcec3788ecc21a0800000000000000
+      internalID: -6832859449174078142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Telegraph_Impact_70
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 22
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 865189f409a0a9bb0800000000000000
+      internalID: -4928615227276651160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Telegraph_Impact_0: 3854079257461233945
+      Telegraph_Impact_1: 8517106945037319741
+      Telegraph_Impact_10: -1344544785715840436
+      Telegraph_Impact_11: -4750017745681447724
+      Telegraph_Impact_12: -6209282103388336370
+      Telegraph_Impact_13: 6464578239509994651
+      Telegraph_Impact_14: -8601283306738684135
+      Telegraph_Impact_15: -1089283178079849658
+      Telegraph_Impact_16: -8953581388192814265
+      Telegraph_Impact_17: -1565072685691909978
+      Telegraph_Impact_18: 6524040968573620732
+      Telegraph_Impact_19: 5998601633213964679
+      Telegraph_Impact_2: 8713951004920598825
+      Telegraph_Impact_20: 9061699498457748513
+      Telegraph_Impact_21: 3711954462901816051
+      Telegraph_Impact_22: 1713780846963252432
+      Telegraph_Impact_23: -448918599590661018
+      Telegraph_Impact_24: 5536481324304256823
+      Telegraph_Impact_25: -3478372085530894349
+      Telegraph_Impact_26: -7557576212555493340
+      Telegraph_Impact_27: 1356453542972435311
+      Telegraph_Impact_28: -5796616392199619202
+      Telegraph_Impact_29: -7954020039952440170
+      Telegraph_Impact_3: -1867239873096038261
+      Telegraph_Impact_30: 5631238357611271240
+      Telegraph_Impact_31: -1601015354172448833
+      Telegraph_Impact_32: -7952588638119203656
+      Telegraph_Impact_33: -3128950994723478065
+      Telegraph_Impact_34: -1219464825847002674
+      Telegraph_Impact_35: -3431630073512700363
+      Telegraph_Impact_36: -4727418690219461866
+      Telegraph_Impact_37: -1802223965169125445
+      Telegraph_Impact_38: 3261416289189529080
+      Telegraph_Impact_39: -5459087664274714597
+      Telegraph_Impact_4: 656296933417238656
+      Telegraph_Impact_40: 4434805698516646405
+      Telegraph_Impact_41: 2144234105054823896
+      Telegraph_Impact_42: 578276420406549886
+      Telegraph_Impact_43: -909400712114937010
+      Telegraph_Impact_44: -4100476135264429361
+      Telegraph_Impact_45: -6670561163696756135
+      Telegraph_Impact_46: -7258028275294936825
+      Telegraph_Impact_47: -1853962433710809033
+      Telegraph_Impact_48: 5272022009833584172
+      Telegraph_Impact_49: 3923412846896082433
+      Telegraph_Impact_5: -1383552625386408811
+      Telegraph_Impact_50: 4082551191970442284
+      Telegraph_Impact_51: 2235154944775378427
+      Telegraph_Impact_52: -6730436829348335994
+      Telegraph_Impact_53: -3531462215445073904
+      Telegraph_Impact_54: -6984900941519152778
+      Telegraph_Impact_55: 2533171070691940817
+      Telegraph_Impact_56: 3583217843336595681
+      Telegraph_Impact_57: -7334695812429562733
+      Telegraph_Impact_58: -7091044802006552680
+      Telegraph_Impact_59: -4586103039647916750
+      Telegraph_Impact_6: -977794744864343019
+      Telegraph_Impact_60: -6788082303407929401
+      Telegraph_Impact_61: 1907399235750853911
+      Telegraph_Impact_62: 7864363975365617209
+      Telegraph_Impact_63: 2712263519112728924
+      Telegraph_Impact_64: -9177605533257328476
+      Telegraph_Impact_65: -3114589538602102782
+      Telegraph_Impact_66: -2631709451687356940
+      Telegraph_Impact_67: -1652605868249720802
+      Telegraph_Impact_68: 8572903407591561924
+      Telegraph_Impact_69: -6832859449174078142
+      Telegraph_Impact_7: -5417966029278207316
+      Telegraph_Impact_70: -4928615227276651160
+      Telegraph_Impact_8: 5543179349274627760
+      Telegraph_Impact_9: 9171984640772137895
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

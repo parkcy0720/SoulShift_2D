@@ -1,0 +1,106 @@
+{
+    "sprites": [
+        {
+            "id": "Telegraph_Area",
+            "width": 128,
+            "height": 128,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 20.0,
+                "y": 21.0,
+                "width": 88.0,
+                "height": 87.0
+            },
+            "visibleRadiusUnits": 1.375,
+            "forward": "none",
+            "loop": true,
+            "animationSeconds": 0.800000011920929
+        },
+        {
+            "id": "Telegraph_Impact",
+            "width": 128,
+            "height": 128,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 25.0,
+                "y": 25.0,
+                "width": 79.0,
+                "height": 79.0
+            },
+            "visibleRadiusUnits": 1.25,
+            "forward": "none",
+            "loop": true,
+            "animationSeconds": 0.800000011920929
+        },
+        {
+            "id": "Telegraph_Charge",
+            "width": 128,
+            "height": 128,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 50.0,
+                "y": 7.0,
+                "width": 28.0,
+                "height": 115.0
+            },
+            "visibleRadiusUnits": 1.8125,
+            "forward": "+Y",
+            "loop": true,
+            "animationSeconds": 0.800000011920929
+        },
+        {
+            "id": "Status_Stun",
+            "width": 64,
+            "height": 64,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 15.0,
+                "y": 24.0,
+                "width": 37.0,
+                "height": 18.0
+            },
+            "visibleRadiusUnits": 0.625,
+            "forward": "none",
+            "loop": true,
+            "animationSeconds": 1.2000000476837159
+        },
+        {
+            "id": "Status_Slow",
+            "width": 64,
+            "height": 64,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 9.0,
+                "y": 13.0,
+                "width": 48.0,
+                "height": 29.0
+            },
+            "visibleRadiusUnits": 0.78125,
+            "forward": "none",
+            "loop": true,
+            "animationSeconds": 1.2000000476837159
+        },
+        {
+            "id": "Status_Knockback",
+            "width": 64,
+            "height": 64,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 19.0,
+                "y": 24.0,
+                "width": 30.0,
+                "height": 16.0
+            },
+            "visibleRadiusUnits": 0.53125,
+            "forward": "+X",
+            "loop": false,
+            "animationSeconds": 0.23999999463558198
+        }
+    ]
+}

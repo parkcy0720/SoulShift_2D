@@ -46,13 +46,13 @@ PlayMode 직접 확인(D UI 연결 후):
 2. 다시 빙의해 동일 스킬 선택 → 같은 슬롯 Lv.2. 직접 전환으로 기존 스킬이 사라지지 않는지 확인.
 3. 테스트용 유효 스킬 10개를 채운 뒤 미보유 후보 선택 → 교체 확정은 선택 슬롯만 Lv.1, 취소는 기존 슬롯·빙의 유지.
 4. 화면을 열 때 저장한 세션 ID로 중복 클릭·이전 화면의 명령이 거부되는지 확인.
-5. 빈 후보·미등록 육체·5레벨에서 자동 완료되지 않는지, 안내·복구와 정지 처리가 맞는지 확인.
+5. 육체별 3종을 Lv5로 만들면 코인 카드만 나오고, 명시적 선택으로 100을 한 번 받는지 확인. 후보 1~2개면 코인 카드가 없어야 한다. 빈 설정·미등록은 보상 없이 오류 안내를 확인.
 6. 재시작 후 슬롯·후보·교체 대기가 비고, 다른 정지 사유가 선택 종료 때문에 해제되지 않는지 확인.
 
 실제 UI·GameFlow 초기화 배선, Scene 배치, 패시브 효과 적용은 이번 변경 범위 밖이다.
 
 
-## 코인 자석 획득 상태 연결 (2026-10-29)
+## 코인·물약 자석 획득 상태 연결 (2026-11-02 갱신)
 
 C 소유 `PlayerDropCollectionSource`를 육체 교체에도 유지되는 플레이어에 추가하고 D의 `GameFlow`를 Inspector에 연결한다.
 `DropCollector.Source`에 이 컴포넌트를 연결한다. A의 `PlayerStateController`는 RequireComponent로 같은 오브젝트에서 읽는다.
@@ -61,5 +61,40 @@ GameFlow 미지정, 타이틀/상점/선택 정지/ESC 정지/종료, 영혼, �
 
 A(박채연)의 기존 읽기 API와 D(박서현)의 IsPlaying을 사용하며 상대 코드는 수정하지 않았다.
 D 후속: 메인 Scene의 Source/Collector/Wallet/System 배치와 참조 연결, 새 런 시 드롭·지갑 각각 초기화, 실제 선택 정지·재시작 통합 검증.
-A 후속: 물약 회복 요청 API·최대 HP 소비 정책 협의. 이번 Collector는 코인만 처리한다.
+A 후속: 물약 회복 요청 API·최대 HP 소비 정책 협의. Collector는 연결한 `PotionReceiver`에 물약 수량을 전달하며, 수신기가 없거나 비활성이면 물약을 이동·소비하지 않는다. 명시적으로 거절(false)하면 물약을 보존한다. 최대 HP에서 소비할지는 수신기가 결정하며 C가 정하지 않는다.
 전체 Inspector 설정과 직접 확인 순서는 `../Skills/README.md`의 코인 자석 획득 절을 따른다.
+
+### 드롭 통합 검증과 D 배선 (#173)
+
+`ProductionDropCollectionTests`는 기존 `DropSystem`/`DropItem` Prefab과 실제 `Drop_Coin`/`Drop_Potion`/`DropSettings_MobShadowA` 에셋을 사용한다. 실제 A 플레이어 상태·D GameFlow·RunInventoryReset을 테스트에서 연결하며 공용 Scene/Prefab은 변경하지 않는다.
+
+D의 배치에서 연결할 값:
+
+- 플레이어의 `PlayerDropCollectionSource.Game Flow`에 런의 GameFlow를 연결한다.
+- `DropCollector`에 같은 Source·Wallet·DropSystem을 연결한다. Inspector의 Magnet Radius/Speed·Pickup Radius는 합의한 실제 수치로 입력해야 하며, 0이면 `IsConfigured=false`로 동작하지 않는다. Pickup Radius는 Magnet Radius 이하여야 한다. 테스트의 3/1/0.1은 검증 전용 값이다.
+- `DropSystem.Item Prefab`에는 기존 비활성 `DropItem.prefab`을 연결한다. 잡몹의 DropSettings는 기존 코인 확정 + 추가 물약 설정을 유지한다.
+- 화면 밖 Sleep을 쓰려면 Collector의 Sleep Camera에 게임 카메라를 연결하고 Sleep Margin을 설정한다. 카메라가 없으면 전체 목록을 검사한다. Sleep은 드롭을 삭제하거나 GameObject를 비활성화하지 않는다.
+- `RunInventoryReset`에 동일 GameFlow·Wallet·DropSystem을 연결한다. 플레이어 상태 초기화는 A의 PlayerRunReset 연결을 따르며 C가 중복 관리하지 않는다.
+- 물약은 A의 회복 수신기를 `Potion Receiver`에 연결한 뒤 확인한다. 테스트의 `DropIntegrationPotionProbe`는 수락/거절 계약만 검사하고 실제 HP를 변경하지 않는다.
+
+직접 확인:
+
+1. Test Runner → PlayMode → `ProductionDropCollectionTests`를 실행한다.
+2. Main 배선 후 영혼으로 코인·물약 위에 서도 이동/소비되지 않는지, 육체 빙의 후 코인은 자석 이동·HUD 반영되는지 확인한다. 물약은 합의한 A 정책으로 따로 확인한다.
+3. 선택 정지와 ESC 정지가 겹친 경우 하나만 닫아서는 획득이 재개되지 않아야 한다. 이동 중 영혼 전환·HP0·종료에서도 멈춰야 한다.
+4. 카메라 밖 드롭이 남았다가 화면에 들어오면 다시 반응하는지, 새 런에서 잔액과 바닥 드롭이 비고 재사용한 아이템의 수량/종류가 맞는지 확인한다.
+
+자동 검사는 900초 분량의 `ProcessDrops` 호출과 960개 반복 생성/획득, 실제 프레임 진행·Update 획득을 각각 확인한다. **실제 15분 플레이·장기 Profiler·Main HUD 육안·Windows 빌드 검증은 별도**다. 풀의 최대 저장량을 제한하거나 줄이는 기능을 추가한 것은 아니다.
+
+## D 선택 화면 연결 변경 지점 (#151)
+
+C의 `SkillSelectionSession.Candidates`는 이제 보유 Lv5를 제외한다. 화면에 표시한 목록의 인덱스를 `TrySelect`에 넘긴다. 원본 카탈로그의 인덱스로 되돌리지 않는다. 후보의 현재 레벨·카드 문구는 D가 계속 표시한다.
+
+1. `SkillSelectionController.ShowChoose`의 코인 화면 판정은 `offers.Count == 0`만으로 정하지 않고 `session.HasCoinReward`를 확인한다. false인 빈 설정·조회 오류는 오류/복구 동선으로 처리하며 보상을 지급하지 않는다.
+2. 코인 카드 이름/설명/힌트는 `session.EmptyCandidateCoinReward`를 읽는다. D의 `emptyCandidateCoinReward` 필드는 C Binding 설정으로 이동하고 이중 설정하지 않는다. C Binding Inspector의 **Empty Candidate Coin Reward**(기본100)가 기준이다.
+3. `ConfirmChoice`의 Coin 분기에서 직접 `wallet.TryAdd`·무조건 `dismissedSessionId` 설정·`Close()`하는 코드를 `session.TrySelectCoinReward(openedSessionId, wallet)`로 교체한다. true면 세션이 Completed·Changed를 발행하므로 기존 Refresh 완료 분기가 화면을 닫는다. false면 실패 안내 후 현재 선택/Selection 정지를 유지해 재시도한다. 지갑 구독자 예외는 지급 후 전달되므로 재지급하지 않는다.
+4. 새 런은 기존 `Session.TryResetForNewRun`과 `CoinWallet.ResetForNewRun` 배선을 유지한다. 선택 종료는 `PauseReason.Selection`만 해제해야 한다.
+
+공용 Scene/Prefab과 D 코드 수정은 포함하지 않았다. 현재 D UI는 여전히 직접 지급하므로 이 연결 후 실제 클릭·HUD·ESC 동시 정지·재시작 통합을 검증해야 한다. 이 C PR을 적용하는 것만으로 UI 통합 완료를 뜻하지 않는다.
+
+직접 실행: Test Runner EditMode `SkillSelectionSessionTests`, PlayMode `SkillSelectionCoinLifecycleTests`. UI 연결 후 후보 3/2/1/0개, 중복 클릭, 지갑 미연결/오버플로 후 재시도, 이전 화면 클릭·재시작 입력을 확인한다.

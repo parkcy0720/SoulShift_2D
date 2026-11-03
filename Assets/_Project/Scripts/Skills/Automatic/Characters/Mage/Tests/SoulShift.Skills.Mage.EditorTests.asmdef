@@ -1,0 +1,15 @@
+{
+  "name": "SoulShift.Skills.Mage.EditorTests",
+  "rootNamespace": "SoulShift.Skills.Automatic.Tests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills",
+    "SoulShift.Combat"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

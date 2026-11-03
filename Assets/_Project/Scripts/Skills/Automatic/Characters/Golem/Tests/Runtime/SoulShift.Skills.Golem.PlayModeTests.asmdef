@@ -1,0 +1,6 @@
+{
+  "name": "SoulShift.Skills.Golem.PlayModeTests",
+  "rootNamespace": "SoulShift.Skills.Automatic.Tests",
+  "references": ["SoulShift.Skills.Automatic", "SoulShift.Skills", "SoulShift.Combat"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

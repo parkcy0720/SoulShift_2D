@@ -19,15 +19,14 @@ namespace SoulShift.Integration
     [RequireComponent(typeof(EnemyLifecycle2D), typeof(Rigidbody2D))]
     public sealed class BossPatternController : MonoBehaviour
     {
-        private static Sprite squareSprite;
-        private static Sprite circleSprite;
+        [Header("예고 프리팹 (Art/CombatFeedback/v1). 비우면 그 패턴은 예고 없이 실행한다.")]
+        [SerializeField, Tooltip("충격파 예고. 루트 스케일 = 충격파 반경 ÷ 1.375")] private GameObject shockwaveTelegraphPrefab;
+        [SerializeField, Tooltip("돌진 예고. 기본 방향 +Y, X = 폭 ÷ 0.875, Y = 돌진 거리 ÷ 3.59")] private GameObject chargeTelegraphPrefab;
 
         [Header("공통 (임시값, TBD-11)")]
         [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 4f;
         [SerializeField, Tooltip("패턴을 돌리는 순서(반복). 기본은 돌진 → 방사형 → 충격파.")]
         private BossPatternKind[] patternOrder = { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
-        [SerializeField] private Color telegraphColor = new Color(1f, 0.2f, 0.2f, 0.4f);
-        [SerializeField] private int telegraphSortingOrder = 40;
 
         [Header("1. 돌진")]
         [SerializeField, Min(0f)] private float chargeTelegraphSeconds = 1f;
@@ -54,6 +53,8 @@ namespace SoulShift.Integration
 
         private EnemyLifecycle2D lifecycle;
         private Rigidbody2D body;
+        private EnemyStatusEffects statusEffects;
+        private bool wasActionBlocked;
         private Collider2D bossCollider;
         private BossPatternScheduler scheduler;
         private MapBounds mapBounds;
@@ -90,6 +91,7 @@ namespace SoulShift.Integration
         {
             lifecycle = GetComponent<EnemyLifecycle2D>();
             body = GetComponent<Rigidbody2D>();
+            statusEffects = GetComponent<EnemyStatusEffects>();
             bossCollider = GetComponent<Collider2D>();
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
@@ -138,6 +140,8 @@ namespace SoulShift.Integration
         {
             UnsubscribeRunReset();
             UnsubscribeDeath();
+            // 꺼진 보스의 예고가 화면에 남지 않게 한다.
+            ClearTelegraph();
         }
 
         private void OnDestroy()
@@ -148,7 +152,8 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            if (stopped || PlayerPauseRule.IsGamePaused())
+            // 기절·밀쳐내기 중에는 예고·시전 시간도 흐르지 않고 패턴이 멈춘다(끝나면 이어서 진행).
+            if (stopped || PlayerPauseRule.IsGamePaused() || IsActionBlocked)
             {
                 return;
             }
@@ -162,8 +167,15 @@ namespace SoulShift.Integration
             scheduler.Tick(Time.deltaTime);
         }
 
+        private bool IsActionBlocked => statusEffects != null && statusEffects.IsActionBlocked;
+
         private void FixedUpdate()
         {
+            if (!stopped && HandleStatusEffectsMovement())
+            {
+                return;
+            }
+
             if (stopped || scheduler.Phase != BossPatternPhase.Active || scheduler.Current != BossPatternKind.Charge)
             {
                 return;
@@ -183,8 +195,36 @@ namespace SoulShift.Integration
                 return;
             }
 
-            body.linearVelocity = chargeDirection * (lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier);
+            var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
+            body.linearVelocity = chargeDirection * (lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier * slow);
             TryChargeHit();
+        }
+
+        /// <summary>
+        /// 기절·밀쳐내기 중이면 돌진을 포함한 직접 이동을 멈추고(밀려나는 중이면 그 속도로만 움직인다) true를 반환한다.
+        /// 패턴 중에는 EnemyBrain2D가 꺼져 있어 밀쳐내기 속도를 대신 반영하고, 끝나는 프레임에는 남은 속도를 지운다.
+        /// </summary>
+        private bool HandleStatusEffectsMovement()
+        {
+            if (statusEffects == null)
+            {
+                return false;
+            }
+
+            if (statusEffects.IsActionBlocked)
+            {
+                wasActionBlocked = true;
+                body.linearVelocity = statusEffects.KnockbackVelocity;
+                return true;
+            }
+
+            if (wasActionBlocked)
+            {
+                wasActionBlocked = false;
+                body.linearVelocity = Vector2.zero;
+            }
+
+            return false;
         }
 
         private void OnTelegraphStarted(BossPatternKind kind)
@@ -361,37 +401,52 @@ namespace SoulShift.Integration
             brain.enabled = active;
         }
 
+        /// <summary>
+        /// 돌진 예고. 시작 시점에 정한 경로(속도 × 지속 시간)로 그린다. 둔화로 실제 돌진이 짧아져도 예고는 바꾸지 않는다(임시, TBD).
+        /// </summary>
         private void ShowChargeTelegraph()
         {
             float length = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier * chargeSeconds;
-            telegraph = CreateTelegraph(SquareSprite());
-            float angle = Mathf.Atan2(chargeDirection.y, chargeDirection.x) * Mathf.Rad2Deg;
-            telegraph.transform.SetPositionAndRotation(
-                (Vector2)transform.position + chargeDirection * (length * 0.5f), Quaternion.Euler(0f, 0f, angle));
-            telegraph.transform.localScale = new Vector3(length, chargeTelegraphWidth, 1f);
+            var scale = BossTelegraphScale.Charge(chargeTelegraphWidth, length);
+            if (scale == Vector2.zero)
+            {
+                ClearTelegraph();
+                return;
+            }
+
+            var position = (Vector2)transform.position + chargeDirection * (length * 0.5f);
+            var rotation = Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(chargeDirection));
+            CreateTelegraph(chargeTelegraphPrefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void ShowShockwaveTelegraph()
         {
-            telegraph = CreateTelegraph(CircleSprite());
-            telegraph.transform.position = transform.position;
-            telegraph.transform.localScale = new Vector3(shockwaveRadius * 2f, shockwaveRadius * 2f, 1f);
-        }
-
-        private GameObject CreateTelegraph(Sprite sprite)
-        {
-            ClearTelegraph();
-            var instance = new GameObject("BossPatternTelegraph");
-            if (gameObject.scene.IsValid())
+            var scale = BossTelegraphScale.Area(shockwaveRadius);
+            if (scale == Vector2.zero)
             {
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(instance, gameObject.scene);
+                ClearTelegraph();
+                return;
             }
 
-            var renderer = instance.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.color = telegraphColor;
-            renderer.sortingOrder = telegraphSortingOrder;
-            return instance;
+            CreateTelegraph(shockwaveTelegraphPrefab, transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+        }
+
+        /// <summary>예고 프리팹을 하나만 만든다. 이미 있으면 먼저 지우고, 프리팹이 비어 있으면 예고 없이 넘어간다.</summary>
+        private void CreateTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            ClearTelegraph();
+            if (prefab == null)
+            {
+                return;
+            }
+
+            telegraph = Instantiate(prefab, position, rotation);
+            telegraph.name = "BossPatternTelegraph";
+            telegraph.transform.localScale = scale;
+            if (gameObject.scene.IsValid() && telegraph.scene != gameObject.scene)
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(telegraph, gameObject.scene);
+            }
         }
 
         private void ClearTelegraph()
@@ -401,8 +456,11 @@ namespace SoulShift.Integration
                 return;
             }
 
-            Destroy(telegraph);
+            // Destroy는 프레임 끝에 일어나므로, 같은 프레임에 새 예고가 생겨도 겹쳐 보이지 않게 먼저 끈다.
+            var old = telegraph;
             telegraph = null;
+            old.SetActive(false);
+            Destroy(old);
         }
 
         private void ClearProjectiles()
@@ -505,45 +563,6 @@ namespace SoulShift.Integration
 
             mapBoundsSearched = true;
             mapBounds = FindFirstObjectByType<MapBounds>();
-        }
-
-        private static Sprite SquareSprite()
-        {
-            if (squareSprite == null)
-            {
-                var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
-                texture.SetPixel(0, 0, Color.white);
-                texture.Apply();
-                squareSprite = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
-                squareSprite.hideFlags = HideFlags.HideAndDontSave;
-            }
-
-            return squareSprite;
-        }
-
-        private static Sprite CircleSprite()
-        {
-            if (circleSprite == null)
-            {
-                const int size = 64;
-                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
-                float radius = size * 0.5f;
-                for (int y = 0; y < size; y++)
-                {
-                    for (int x = 0; x < size; x++)
-                    {
-                        float dx = x + 0.5f - radius;
-                        float dy = y + 0.5f - radius;
-                        texture.SetPixel(x, y, dx * dx + dy * dy <= radius * radius ? Color.white : Color.clear);
-                    }
-                }
-
-                texture.Apply();
-                circleSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
-                circleSprite.hideFlags = HideFlags.HideAndDontSave;
-            }
-
-            return circleSprite;
         }
     }
 }

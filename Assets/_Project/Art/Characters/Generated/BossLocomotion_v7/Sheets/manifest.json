@@ -1,0 +1,144 @@
+{
+  "version": 7,
+  "generator": "built-in image_gen; cropped and packed with Sharp; nearest-neighbor native sizing",
+  "design": "approved boss concept v17",
+  "scope": "idle and walk only",
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "ppu": 32,
+  "filter": "Point",
+  "compression": "None",
+  "mipmaps": false,
+  "wrap": "Clamp",
+  "mesh": "Full Rect",
+  "cellSize": 256,
+  "pivot": [
+    0.5,
+    0.1328125
+  ],
+  "assets": [
+    {
+      "name": "warden",
+      "label": "철쇄 집행관",
+      "mode": "idle",
+      "file": "warden_idle_8dir.png",
+      "width": 512,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 2,
+      "rows": 8,
+      "frames": 16,
+      "fps": 2,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 88
+    },
+    {
+      "name": "warden",
+      "label": "철쇄 집행관",
+      "mode": "walk",
+      "file": "warden_walk_8dir.png",
+      "width": 2048,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 8,
+      "rows": 8,
+      "frames": 64,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 88
+    },
+    {
+      "name": "inspector",
+      "label": "쌍날 감찰관",
+      "mode": "idle",
+      "file": "inspector_idle_8dir.png",
+      "width": 512,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 2,
+      "rows": 8,
+      "frames": 16,
+      "fps": 2,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 96
+    },
+    {
+      "name": "inspector",
+      "label": "쌍날 감찰관",
+      "mode": "walk",
+      "file": "inspector_walk_8dir.png",
+      "width": 2048,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 8,
+      "rows": 8,
+      "frames": 64,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 96
+    },
+    {
+      "name": "hunter",
+      "label": "영혼 사냥꾼",
+      "mode": "idle",
+      "file": "hunter_idle_8dir.png",
+      "width": 512,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 2,
+      "rows": 8,
+      "frames": 16,
+      "fps": 2,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 136
+    },
+    {
+      "name": "hunter",
+      "label": "영혼 사냥꾼",
+      "mode": "walk",
+      "file": "hunter_walk_8dir.png",
+      "width": 2048,
+      "height": 2048,
+      "cellSize": 256,
+      "columns": 8,
+      "rows": 8,
+      "frames": 64,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "totalSilhouetteHeightMax": 136
+    }
+  ],
+  "changes": "Corrected crossed left/right leg placement for all bosses; upperbody and all 168 source part PNGs unchanged"
+}

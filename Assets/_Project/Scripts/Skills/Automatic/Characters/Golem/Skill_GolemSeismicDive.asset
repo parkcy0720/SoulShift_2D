@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_GolemSeismicDive
+  m_EditorClassIdentifier:
+  id: golem.seismic_dive
+  displayName: 진동 강하
+  icon: {fileID: 21300000, guid: 6e0bfe59bf4427d4a8205b2f599dbe27, type: 3}
+  levels:
+  - description: "Lv1: 진동 강하"
+    effects:
+    - effectId: damage
+      value: 50
+    - effectId: interval
+      value: 8
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2
+    - effectId: stun_duration
+      value: 1
+  - description: "Lv2: 진동 강하"
+    effects:
+    - effectId: damage
+      value: 57.5
+    - effectId: interval
+      value: 8
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.25
+    - effectId: stun_duration
+      value: 1.25
+  - description: "Lv3: 진동 강하"
+    effects:
+    - effectId: damage
+      value: 65
+    - effectId: interval
+      value: 8
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.5
+    - effectId: stun_duration
+      value: 1.5
+  - description: "Lv4: 진동 강하"
+    effects:
+    - effectId: damage
+      value: 72.5
+    - effectId: interval
+      value: 8
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.75
+    - effectId: stun_duration
+      value: 1.75
+  - description: "Lv5: 진동 강하"
+    effects:
+    - effectId: damage
+      value: 80
+    - effectId: interval
+      value: 8
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 3
+    - effectId: stun_duration
+      value: 2

@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_GolemBoulderThrow
+  m_EditorClassIdentifier:
+  id: golem.boulder_throw
+  displayName: 거석 투척
+  icon: {fileID: 21300000, guid: a72f47a287f6999468ad80938fea624f, type: 3}
+  levels:
+  - description: "Lv1: 거석 투척"
+    effects:
+    - effectId: damage
+      value: 45
+    - effectId: interval
+      value: 4
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.2
+    - effectId: boulder_count
+      value: 1
+  - description: "Lv2: 거석 투척"
+    effects:
+    - effectId: damage
+      value: 51.75
+    - effectId: interval
+      value: 4
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.35
+    - effectId: boulder_count
+      value: 1
+  - description: "Lv3: 거석 투척"
+    effects:
+    - effectId: damage
+      value: 58.5
+    - effectId: interval
+      value: 4
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.5
+    - effectId: boulder_count
+      value: 2
+  - description: "Lv4: 거석 투척"
+    effects:
+    - effectId: damage
+      value: 65.25
+    - effectId: interval
+      value: 4
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.65
+    - effectId: boulder_count
+      value: 2
+  - description: "Lv5: 거석 투척"
+    effects:
+    - effectId: damage
+      value: 72
+    - effectId: interval
+      value: 4
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.8
+    - effectId: boulder_count
+      value: 3

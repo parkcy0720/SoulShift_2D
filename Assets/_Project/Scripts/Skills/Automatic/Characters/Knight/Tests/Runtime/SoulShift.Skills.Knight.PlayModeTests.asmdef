@@ -1,0 +1,11 @@
+{
+  "name": "SoulShift.Skills.Knight.PlayModeTests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills",
+    "SoulShift.Combat"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

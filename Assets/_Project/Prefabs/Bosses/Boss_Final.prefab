@@ -8,17 +8,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToStun
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToKnockback
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Name
       value: Boss_Final
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3076203377840018599, guid: 220f6ce418984f2d912ddf4af4e6fac9, type: 3}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.g
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Color.r
-      value: 0.8
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7271502155856535764, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_SpriteSortPoint
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780539444510522767, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.95624995
       objectReference: {fileID: 0}
     - target: {fileID: 8463758386532288510, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: definition
@@ -76,6 +104,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8983025869334351600, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: d8b2c3ea4084ce84396c56a5feee781a, type: 2}
     m_RemovedComponents:
     - {fileID: 6318753133407804902, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
     m_RemovedGameObjects: []
@@ -102,10 +134,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8cd59d1f86eed5428a7f3b519edcff7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  shockwaveTelegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+  chargeTelegraphPrefab: {fileID: 6180311394894665, guid: c8aa8d416722b4241805a76252bf63c8, type: 3}
   cooldownSeconds: 4
   patternOrder: 000000000100000002000000
-  telegraphColor: {r: 1, g: 0.2, b: 0.2, a: 0.4}
-  telegraphSortingOrder: 40
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3

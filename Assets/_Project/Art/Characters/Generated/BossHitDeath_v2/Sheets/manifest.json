@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "scope": "all 3 bosses hit/death art; replaces final boss v1 death presentation",
+  "ppu": 32,
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "pivot": [
+    0.5,
+    0.1328125
+  ],
+  "cellSize": 256,
+  "assets": [
+    {
+      "name": "warden",
+      "kind": "hit",
+      "file": "warden_hit_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 1536,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 18,
+      "loop": false,
+      "framesPerDirection": 6,
+      "seconds": 0.3333333333333333,
+      "holdLastFrame": false
+    },
+    {
+      "name": "warden",
+      "kind": "death",
+      "file": "warden_death_8dir.png",
+      "columns": 14,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3584,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 12,
+      "loop": false,
+      "framesPerDirection": 14,
+      "seconds": 1.1666666666666667,
+      "holdLastFrame": true
+    },
+    {
+      "name": "warden",
+      "kind": "defeated",
+      "file": "warden_defeated_8dir.png",
+      "columns": 1,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 256,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 1,
+      "loop": false,
+      "framesPerDirection": 1,
+      "seconds": 1,
+      "holdLastFrame": true
+    },
+    {
+      "name": "inspector",
+      "kind": "hit",
+      "file": "inspector_hit_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 1536,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 18,
+      "loop": false,
+      "framesPerDirection": 6,
+      "seconds": 0.3333333333333333,
+      "holdLastFrame": false
+    },
+    {
+      "name": "inspector",
+      "kind": "death",
+      "file": "inspector_death_8dir.png",
+      "columns": 14,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3584,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 12,
+      "loop": false,
+      "framesPerDirection": 14,
+      "seconds": 1.1666666666666667,
+      "holdLastFrame": true
+    },
+    {
+      "name": "inspector",
+      "kind": "defeated",
+      "file": "inspector_defeated_8dir.png",
+      "columns": 1,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 256,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 1,
+      "loop": false,
+      "framesPerDirection": 1,
+      "seconds": 1,
+      "holdLastFrame": true
+    },
+    {
+      "name": "hunter",
+      "kind": "hit",
+      "file": "hunter_hit_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 1536,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 18,
+      "loop": false,
+      "framesPerDirection": 6,
+      "seconds": 0.3333333333333333,
+      "holdLastFrame": false
+    },
+    {
+      "name": "hunter",
+      "kind": "death",
+      "file": "hunter_death_8dir.png",
+      "columns": 14,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3584,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 12,
+      "loop": false,
+      "framesPerDirection": 14,
+      "seconds": 1.1666666666666667,
+      "holdLastFrame": true
+    },
+    {
+      "name": "hunter",
+      "kind": "defeated",
+      "file": "hunter_defeated_8dir.png",
+      "columns": 1,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 256,
+      "height": 2048,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "fps": 1,
+      "loop": false,
+      "framesPerDirection": 1,
+      "seconds": 1,
+      "holdLastFrame": true
+    }
+  ]
+}

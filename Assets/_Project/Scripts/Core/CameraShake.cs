@@ -84,7 +84,7 @@ namespace SoulShift.Core
             if (follow == null) follow = GetComponent<CameraFollow2D>();
             if (gameFlow != null)
             {
-                gameFlow.RunResetRequested += Cancel;
+                gameFlow.RunResetRequested += OnRunReset;
                 gameFlow.StateChanged += OnStateChanged;
                 subscribed = true;
             }
@@ -92,7 +92,13 @@ namespace SoulShift.Core
 
         private void OnEnable()
         {
-            if (player != null) player.HpChanged += OnHpChanged;
+            if (player != null)
+            {
+                player.HpChanged += OnHpChanged;
+                player.FormChanged += OnFormChanged;
+                SyncHpBaseline();
+            }
+
             if (bossDirector != null)
             {
                 bossDirector.BossSpawned += OnBossSpawned;
@@ -102,19 +108,19 @@ namespace SoulShift.Core
 
         private void OnDisable()
         {
-            if (player != null) player.HpChanged -= OnHpChanged;
+            if (player != null)
+            {
+                player.HpChanged -= OnHpChanged;
+                player.FormChanged -= OnFormChanged;
+            }
+
             if (bossDirector != null)
             {
                 bossDirector.BossSpawned -= OnBossSpawned;
                 bossDirector.BossDefeated -= OnBossDefeated;
             }
 
-            foreach (var pattern in patterns)
-            {
-                if (pattern != null) pattern.PatternStarted -= OnBossPattern;
-            }
-
-            patterns.Clear();
+            ClearPatterns();
             Cancel();
         }
 
@@ -124,7 +130,7 @@ namespace SoulShift.Core
             subscribed = false;
             if (gameFlow != null)
             {
-                gameFlow.RunResetRequested -= Cancel;
+                gameFlow.RunResetRequested -= OnRunReset;
                 gameFlow.StateChanged -= OnStateChanged;
             }
         }
@@ -191,6 +197,34 @@ namespace SoulShift.Core
         private void OnStateChanged(GameState previous, GameState next)
         {
             if (next != GameState.Play) Cancel();
+        }
+
+        // 새 런: 흔들림을 끄고, 남은 보스 패턴 구독을 비우고, HP 비교 기준을 현재 값에 맞춘다.
+        private void OnRunReset()
+        {
+            Cancel();
+            ClearPatterns();
+            SyncHpBaseline();
+        }
+
+        // 육체가 바뀌면 이전 육체의 HP와 비교하면 안 된다. 최대 HP가 낮은 육체로 빙의해도 피해로 오인하지 않게
+        // 기준을 현재 육체의 HP로 맞춘다. EnterBody는 FormChanged 다음에 HpChanged를 보내므로 그 호출은 같은 값이라 흔들지 않는다.
+        private void OnFormChanged(PlayerForm form) => SyncHpBaseline();
+
+        // 기준 HP를 지금 육체의 HP로 맞춘다. 영혼이거나 연결이 없으면 -1(다음 HpChanged는 기준으로만 기억).
+        private void SyncHpBaseline()
+        {
+            lastHp = player != null && player.Form == PlayerForm.Body ? player.CurrentHp : -1f;
+        }
+
+        private void ClearPatterns()
+        {
+            foreach (var pattern in patterns)
+            {
+                if (pattern != null) pattern.PatternStarted -= OnBossPattern;
+            }
+
+            patterns.Clear();
         }
 
         // 육체 진입·회복처럼 HP가 늘거나 같은 호출은 흔들지 않는다. 처음 값은 기준으로만 기억한다.

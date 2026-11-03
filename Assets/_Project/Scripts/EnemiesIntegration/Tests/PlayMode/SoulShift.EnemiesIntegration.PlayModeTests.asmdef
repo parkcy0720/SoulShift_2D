@@ -3,6 +3,8 @@
   "rootNamespace": "SoulShift.Enemies.Tests",
   "references": [
     "SoulShift.Combat",
+    "SoulShift.Skills",
+    "SoulShift.Skills.Automatic",
     "SoulShift.Enemies"
   ],
   "optionalUnityReferences": [

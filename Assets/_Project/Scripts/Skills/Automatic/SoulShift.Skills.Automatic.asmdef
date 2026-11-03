@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.Skills.Automatic",
+  "rootNamespace": "SoulShift.Skills.Automatic",
+  "references": ["SoulShift.Skills", "SoulShift.Combat"]
+}
