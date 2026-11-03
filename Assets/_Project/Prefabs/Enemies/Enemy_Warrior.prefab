@@ -460,4 +460,4 @@ MonoBehaviour:
   fillColor: {r: 0.2, g: 0.85, b: 0.25, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
   showWhenFull: 0
-  hideForBoss: 1
+  hideForBoss: 0
