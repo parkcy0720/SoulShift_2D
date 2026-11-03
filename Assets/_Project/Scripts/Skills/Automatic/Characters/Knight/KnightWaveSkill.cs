@@ -29,6 +29,7 @@ namespace SoulShift.Skills.Automatic
                 || !Positive(searchRadius) || !Positive(projectileSpeed)
                 || float.IsNaN(multishotSpreadDegrees) || float.IsInfinity(multishotSpreadDegrees)) return;
 
+            var version = RuntimeVersion;
             var owner = Source.transform;
             SkillTargetQuery.Collect(owner.position, searchRadius, TargetLayers, owner, targets);
             SkillTarget closest = default;
@@ -42,7 +43,7 @@ namespace SoulShift.Skills.Automatic
                 closest = target;
             }
             targets.Clear();
-            if (closest.Component == null) return;
+            if (!CanContinueCast(version) || closest.Component == null) return;
             var direction = closest.Position - (Vector2)owner.position;
             if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right;
             direction.Normalize();
@@ -51,7 +52,7 @@ namespace SoulShift.Skills.Automatic
                     projectileSprite, projectileColor, sortingOrder,
                     CanContinueEffects);
             var count = (int)countValue;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < count && CanContinueCast(version); i++)
             {
                 // Always preserve the directly aimed wave when the skill levels up.
                 // Extra waves use provisional Inspector spread around that center.

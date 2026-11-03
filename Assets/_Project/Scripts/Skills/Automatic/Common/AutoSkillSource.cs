@@ -6,14 +6,17 @@ namespace SoulShift.Skills.Automatic
     /// <summary>Read-only bridge to the owning player's/game's state. No HP or pause state is duplicated.</summary>
     public abstract class AutoSkillSource : MonoBehaviour
     {
-        /// <summary>Common progress gate (pause, owner alive, game running). False freezes cooldown and every in-flight effect.</summary>
+        /// <summary>Common progress gate: pause, owner alive and game running.</summary>
         public abstract bool CanSimulate { get; }
 
-        /// <summary>
-        /// Gate for starting a new cast only. While false, the cooldown timer is held and no new cast starts, but effects already
-        /// in flight keep advancing (while <see cref="CanSimulate"/> is true). Default true, so the player path is unchanged.
-        /// </summary>
+        /// <summary>New casts and cooldown only. Action restrictions belong here; already-created effects keep running.</summary>
         public virtual bool CanStartNewCast => true;
+
+        /// <summary>Existing effects. Defaults to the common progress gate.</summary>
+        public virtual bool CanAdvanceEffects => CanSimulate;
+
+        /// <summary>Confirmed end of the owner's lifetime, unlike a temporary pause or disable.</summary>
+        public virtual bool IsTerminal => false;
 
         /// <summary>Opt in explicitly; a missing external level never falls back to player slots.</summary>
         public virtual bool UsesExternalSkillLevel => false;

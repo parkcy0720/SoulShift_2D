@@ -41,7 +41,7 @@ namespace SoulShift.Skills.Automatic
             // malformed editable data; the supplied Lv1~5 profile uses 2~6 transfers.
             for (var strike = 0; strike <= (int)jumpCount; strike++)
             {
-                if (!IsRuntimeCurrent(version)) return;
+                if (!CanContinueCast(version)) return;
                 SkillTargetQuery.Collect(center, strike == 0 ? searchRadius : jumpDistance,
                     TargetLayers, Source.transform, candidates);
                 var next = default(SkillTarget);
@@ -61,7 +61,7 @@ namespace SoulShift.Skills.Automatic
                 next.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
                 // Damage handlers can reset the run, remove the skill, or destroy this
                 // component. Never continue a captured chain into that new state.
-                if (this == null || !IsRuntimeCurrent(version)) return;
+                if (this == null || !CanContinueCast(version)) return;
                 points.Add(point);
                 damage *= multiplier;
             }

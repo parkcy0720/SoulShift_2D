@@ -44,7 +44,7 @@ namespace SoulShift.Skills.Automatic
             EnsureRunner();
             var version = RuntimeVersion;
             var origin = (Vector2)Source.transform.position;
-            for (var i = 0; i < count && IsRuntimeCurrent(version); i++)
+            for (var i = 0; i < count && CanContinueCast(version); i++)
             {
                 var radians = (orientationDegrees + 360f * i / count) * Mathf.Deg2Rad;
                 var direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
