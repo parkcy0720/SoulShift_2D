@@ -20,17 +20,6 @@ namespace SoulShift.UI.EditorTools
         private const string TestScenePath = "Assets/Scenes/Test/TitleShopTest.unity";
         private const string PanelName = "PausePanel";
 
-        // HUD 등 다른 Canvas보다 위에 그려지도록 PAUSE 패널은 자체 정렬 순서를 가진다.
-        private const int PauseSortingOrder = 100;
-
-        // TitleShopTest의 START·SHOP 패널과 같은 크기·색을 쓴다.
-        private const int FontSize = 16;
-        private static readonly Vector2 ButtonSize = new Vector2(160f, 30f);
-        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f); // 뒤의 게임 화면이 보이게 반투명
-        private static readonly Color ButtonColor = new Color(0.25f, 0.25f, 0.35f, 1f);
-
-        private static Font font;
-
         [MenuItem("Tools/SoulShift/UI/Create Pause Panel (TitleShopTest)", priority = 10)]
         public static void CreatePausePanel()
         {
@@ -79,8 +68,11 @@ namespace SoulShift.UI.EditorTools
 
             RemoveOldPanel(so, "pausePanel", canvas.transform, PanelName);
 
-            font = LoadDefaultFont();
-            var panel = BuildPanel(canvas.transform, out var resume, out var settings, out var title);
+            // 모양은 시작·결과 화면과 같은 SoulUI 생성 함수(#160)를 쓴다.
+            var panel = GameScreenBuilder.BuildPausePanel(canvas.transform);
+            var resume = panel.transform.Find("ResumeButton").GetComponent<Button>();
+            var settings = panel.transform.Find("SettingsButton").GetComponent<Button>();
+            var title = panel.transform.Find("TitleButton").GetComponent<Button>();
 
             // 같은 Canvas 안에서도 다른 패널 위에 그려지게 마지막 자식으로 둔다.
             panel.transform.SetAsLastSibling();
@@ -101,25 +93,5 @@ namespace SoulShift.UI.EditorTools
 
             Debug.Log($"[PausePanel] 생성 완료: {PrefabPath}, {TestScenePath}에 배치. Play → START → ESC로 확인한다.");
         }
-
-        /// <summary>화면 전체를 덮는 반투명 배경 + 제목 + 버튼 3개(계속·설정·타이틀).</summary>
-        private static GameObject BuildPanel(Transform canvas, out Button resume, out Button settings, out Button title)
-        {
-            var root = CreateScreenPanel(PanelName, canvas, DimColor, PauseSortingOrder);
-
-            var heading = CreateText("Title", root, "PAUSED", font, FontSize * 2, TextAnchor.MiddleCenter, Color.white);
-            Place(heading.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(300f, 40f));
-
-            // 버튼 글자는 START·SHOP 화면과 같이 임시 영문. 한글 폰트·디자인은 별도 이슈에서 적용한다.
-            // 설정 버튼 사용 여부는 GameScreenController가 정한다(TBD-12).
-            resume = CreateButton("ResumeButton", root, "RESUME", 20f);
-            settings = CreateButton("SettingsButton", root, "SETTINGS", -20f);
-            title = CreateButton("TitleButton", root, "TITLE", -60f);
-
-            return root.gameObject;
-        }
-
-        private static Button CreateButton(string name, Transform parent, string label, float y) =>
-            CreateCenterButton(name, parent, label, font, FontSize, ButtonSize, ButtonColor, y);
     }
 }

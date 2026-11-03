@@ -50,6 +50,16 @@
 - Main.unity와 시작·게임 오버·클리어 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(내용은 같음, 함께 커밋해야 Scene 참조가 맞다).
 - **남은 연결(다른 담당 확인 필요)**: 코인·물약 `DropItem` Prefab과 `DropDefinition`·`DropSettings` 에셋이 없어 Main의 `DropSystem.itemPrefab`을 비워 뒀다(C). 자석 반경·속도·획득 거리도 미정(TBD)이라 `DropCollector`는 설정 전까지 동작하지 않는다. 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고, 일반 적·보스는 담당과 위치가 정해지지 않았다(B·C). 보스 `BossDefeated`의 보상 코인·HP 지급 담당(C)도 미정이라 지급하지 않는다. 드롭 획득 후 HUD 코인은 같은 `CoinWallet`을 보므로 지급이 연결되면 바로 반영된다.
 
+### 화면 흔들림 (#155, 2026-11-02)
+
+- `Core/CameraShake`(FR-W04): 단계 Light·Medium·Heavy·Boss의 지속 시간 0.1·0.2·0.3·0.5초(ST-12 초기 권장값)와 최대 이동 거리(2·3·5·8픽셀)는 Inspector 값이다. 오프셋은 1픽셀 단위로 맞추고 시간이 지날수록 약해진다. 남은 흔들림보다 약한 요청은 무시하고 강한 요청은 덮어쓴다.
+- `CameraFollow2D`: 추적 위치(`basePosition`)와 흔들림 오프셋(`ShakeOffset`)을 분리했다. 흔들림이 추적 보간에 되먹임되지 않고, 끝나면 추적 위치로 정확히 돌아온다.
+- 연결(공개 이벤트만 구독, A·B·C 코드 수정 없음): 육체 HP 감소(`HpChanged`) → Light, 한 번에 최대 HP의 20% 이상이면 Medium / 보스 패턴 시작(`BossPatternController.PatternStarted`) → Heavy / 보스 처치(`BossDefeated`) → Boss. 정지·결과 화면·새 런에서는 즉시 끄고 오프셋 0. `shakeEnabled`·`intensityScale`로 끄거나 줄일 수 있다(설정 화면 연결용).
+- **임시값(TBD-12)**: 단계별 세기, 강한 피격 기준 20%, 사건별 단계 배정. 요구사항의 '강공격'이 플레이어의 강한 공격인지 적의 강한 공격인지는 미정이고, 플레이어 공격 쪽 이벤트는 아직 없다(B). 생기면 `CameraShake.Shake(level)`만 호출하면 된다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 23/23 `PASS` — 단계별 지속 시간 값, 피해 비율에 따른 단계 정책, 약한 피격 흔들림(남은 시간 ≤0.1초, 이동 거리 ≤ 단계 값, 오프셋 정수 픽셀), 흔들림 후 오프셋 0·카메라 추적 위치 복귀, 20% 피해의 Medium, 흔들림 중 정지하면 즉시 0, 보스 처치 시 0.5초 흔들림, Console 오류 0. EditMode 전체 309/309 `PASS`. 실제 화면 육안 확인은 `NOT_RUN`.
+- Main.unity와 화면 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(#128과 같은 이유).
+- 리뷰 반영(PR #157): `CameraShake`의 HP 비교 기준(`lastHp`)을 `FormChanged`·`RunResetRequested`·재활성화 때 현재 육체의 HP로 맞춘다(영혼이면 -1). 최대 HP가 낮은 육체로 직접 빙의해도 피해로 오인하지 않는다. `RunResetRequested`에서 보스 패턴 구독 목록도 비운다. 확인(임시 Play 스크립트, 삭제함) 9/9 `PASS` — 골렘 150 → 암살자 70 직접 빙의 흔들림 없음, 실제 피해 10은 흔들림, 영혼을 거친 뒤 재빙의도 흔들림 없음. `03` 문서는 develop과 충돌해 #144 절과 #155 절을 모두 남기고 해결했다.
+
 ### 잡몹 Mob_ShadowA 생성 목록 추가 (#144, 2026-11-02)
 
 - A의 요청(PR #143, #142)으로 `SpawnSettings`의 0·300·600초 세 구간에 `Mob_ShadowA`를 가중치 1로 추가했다(일반 적 4종과 같은 값, **임시값 TBD-09**). 잡몹은 일반 적과 같은 `maxAlive` 풀을 쓰므로 비율을 낮추거나 높이려면 가중치를 Inspector에서 조정한다. 잡몹 전용 구간·수량은 팀 합의 후 정한다.
@@ -57,7 +67,23 @@
 - 확인(임시 worktree batch mode, #143 브랜치 기준): Main Play(게임 시간 약 80초)에서 `Mob_ShadowA`가 화면 밖에서 생성되고(정의 `Enemy_MobShadowA`), `SpawnDirector.CountAlive`에 포함되며, 처치하면 시체 없이 사라지고, 새 런에서 모든 적이 정리됨. 8/8 `PASS`, EditMode 전체 294/294 `PASS`. 사망 시 `DropSettings`가 비어 있어 경고가 한 번 나오는 것은 예상된 동작이다(C가 `DropSettings`를 만들어 프리팹에 연결하고, Main에 `DropSystem` 배치(#128) 후 실제 드롭 확인).
 - 이 변경은 `SpawnSettings.asset`만 바꾼다. Main.unity는 같은 에셋을 가리키므로 다시 만들지 않았다. PR #143(프리팹)은 2026-11-02 병합되어 최신 develop 위에서 정리했다.
 
-### 코인 관리 API 구현·검증 (2026-10-27)
+### Pause·상점 화면 SoulUI (#160, 2026-11-02)
+
+- 에셋(`Art/UI/GameScreens`, 규격 `Docs/ArtPipeline/PauseShopAssets_v1.md`)으로 임시 모양이던 Pause·상점 화면을 다시 만들었다. `GameScreenBuilder.BuildPausePanel`·`BuildShopPanel`을 `MainSceneBuilder`와 `PausePanelGenerator`(TitleShopTest)가 함께 쓴다. 버튼 이름은 그대로라 `GameScreenController` 연결은 바뀌지 않는다.
+- Pause: 반투명 덮개(뒤의 게임·HUD가 비침) + PAUSE 제목 + 중립 패널 240x176 + RESUME·SETTINGS·TITLE(176x30) + 선택 커서·효과음. SETTINGS는 TBD-12라 기존처럼 비활성(Disabled 그림). 덮개가 반투명이라 HUD 위쪽 시간·보스 표시가 제목 뒤로 어둡게 보인다.
+- 상점: 배경 + SHOP 제목 + 중립 패널 276x180 + 준비 중 아이콘(96x64)·문구 + BACK. 상품·구매·영구 성장은 EX-01(추가 범위)라 자리 표시만 둔다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 14/14 `PASS` — START → SHOP 화면 → BACK → START, ESC 대신 `Pause()`로 PAUSE 화면 표시·SETTINGS 비활성·RESUME 활성, RESUME → PLAY, PAUSE에서 TITLE → START, Console 오류 0. 640x360·1x 렌더 텍스처 캡처로 배치 확인. EditMode 전체 309/309 `PASS`. 실제 ESC·마우스 입력과 육안 확인은 `NOT_RUN`.
+- Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
+- 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
+
+### 진행 구간별 BGM (2026-11-02, #170)
+
+- `Core/BgmDirector`(FR-W05): 구간 4개 숲 → 5분 이후 → 10분 이후 → 최종 보스. 구간은 `RunClock`의 보스 시각(300·600·900초)을 지난 개수로 정하고(`StageFor`), `BossDirector.BossSpawned`로 최종 보스가 실제 등장하면 최종 보스 테마로 올린다. Main에 `BgmDirector`로 배치.
+- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 1초 페이드 아웃, PAUSE는 일시정지·재개, 새 런은 숲부터 다시. 페이드는 실제 시간 기준이라 클리어(timeScale 0)에서도 끝난다.
+- 임시값(TBD-12): 음량 0.6, 페이드 시간. 클립 4개는 Inspector 슬롯이고 **최종 음원이 없어 비어 있다**(비면 무음, 경고 1회). 타이틀·상점 BGM, 음량 설정 화면은 범위 밖.
+- 검증: Main 빌드 후 batch Play 18/18(구간 판정·시작 숲·301초 전환·크로스페이드 후 1개만 재생·Pause 무음/재개·601초·최종 보스 등장·게임 오버 페이드 아웃·새 런 숲), EditMode 309/309. 생성한 무음 클립의 재생 상태 확인이며 실제 청취는 `NOT_RUN`.
+
+## 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
 - 수량 0·음수·int 범위 초과는 전체 거부하며 잔액과 알림을 보존한다. 저장 범위를 게임상의 코인 상한으로 정한 것은 아니다. 육체/영혼 획득 가능 판정은 후속 드롭 수집기가 A의 상태를 확인한다. 확률·수량·상점 소비·영구 저장 정책은 추가하지 않았다.
@@ -792,6 +818,16 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-03 | feat/194-enemy-skill-attach | 적 4종 스킬 3개 부착, 플레이어 피해, 레벨 1·2·3, 새 런, 일시정지, 기절 조합, 재사용, 성능 | `PASS` | Unity 6000.0.82f1 batch mode. 새 PlayMode 27개(실제 적 프리팹 4종 × 레벨 1·2·3 → 실제 PlayerStateController 피해, 영혼 무피해, 일시정지, 사망 후 추가 피해 없음, 새 런 1레벨, 기절 조합, 껐다 켜기, 파괴 후 재생성, 적 40마리 성능 3.8ms, 보스·잡몹 무스킬, Default 레이어 점검). 대상 레이어를 0으로 망가뜨리면 16개 실패 확인. NOT_RUN: 그래픽 에디터에서 Play한 화면 PNG(헤드리스만 가능), Player 레이어(#199)로의 대상 마스크 전환(A·D와 함께 별도 작업), 골렘 진동 강하 도약 수신. |
 
+### 적·보스 상태이상 표시 연결 (2026-11-03, #221, develop 6a4efb4 기준)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/221-enemy-status-indicator | `EnemyStatusIndicator`(EnemiesIntegration)가 `IsStunned/IsSlowed/IsKnockedBack`을 따라 #190 `Status_*` 프리팹을 켜고 끔. Enemy_Warrior에 에디터 메뉴(`Tools/SoulShift/Enemies/Setup Status Indicator`, 재실행 동일)로 부착, 마법사·암살자·골렘·보스 3종·잡몹은 변형 상속 | `PASS` | Unity 6000.0.82f1 batch. 새 PlayMode 46개(적 4종·보스 3종 실제 프리팹: 각 상태 켜짐/꺼짐, 기절+둔화 동시, 연장 시 인스턴스 1개, 위치·크기 몸 비례, 밀쳐내기 4방향 반대쪽·회전, 보스 둔화만 표시·기절/밀쳐내기 거절 미표시, 사망 즉시·시체 미표시, 풀 반환·컴포넌트 비활성, 새 런 즉시 끔, 일시정지 Animator 정지·재개, 몸 뒤 정렬, 잡몹 상속). 로직 4곳을 일부러 망가뜨려 10개 실패 확인 후 원복. 전체 EditMode 638/638, PlayMode 347/347(새 46 포함, 실패·스킵 0). |
+
+- **임시값(TBD):** 위치·크기는 몸(Collider2D 월드 크기) 비례, 기준 몸 0.85(플레이어·기사)에서 기절 +1.9·둔화 −0.95·밀쳐내기 뒤 0.6·배율 1(PlayerStatusIndicator와 같은 값). 보스 루트 2~3배 → 표시도 2~3배. 몸 뒤 Sorting Order −2. 아트 크기와 함께 조정될 수 있다. `EnemyStatusEffects.KnockbackSerial` 추가(연속 밀쳐내기 재생 재시작용).
+- **NOT_RUN:** 그래픽 에디터 Play 화면 PNG(헤드리스만 가능), 실제 화면에서의 위치·크기 육안 확인.
+- **참고:** A 소유 Mob_ShadowA 프리팹은 수정하지 않았고 Enemy_Warrior 상속으로 표시가 붙는다(테스트 확인).
+
 ## 실제 12종 스킬 통합 후보·수명주기 검증 (2026-11-02, #171)
 
 - **구현:** `Skills/Automatic/Characters/BodySkillCandidates_All.asset`은 실제 BodyDefinition의 `knight/mage/assassin/golem` ID와 기존 4개 카탈로그의 12종 SkillDefinition을 그대로 참조한다. 기존 에셋·수치·아이콘·공용 Scene/Prefab·A/B/D 시스템은 변경하지 않았다. D의 연결 값과 실행 방법은 `Skills/Automatic/Characters/README.md`에 정리했다.
@@ -812,3 +848,12 @@
 - `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
+
+
+### 자동 스킬 게이트 리뷰 반영 (#210, C, 2026-11-03)
+
+- Refs #193, #194. 최신 develop f6b8c27을 merge로 반영했다. B의 `CanStartNewCast`로 이름을 통일하고 C의 기존 효과 진행·종료 계약을 보강했다. B 소스/Prefab·A/D 코드·수치/이미지는 수정하지 않는다.
+- C `EnemyAutoSkillSource.IsTerminal`은 확정 사망을 제공하고 공통 Step은 deltaTime 0·Pause 중에도 종료된 효과를 정리한다. B 사망 이벤트 즉시 정리는 유지한다. 시전 중 콜백 뒤의 미실행 배치는 `CanContinueCast`로 차단하고 기존 효과의 `IsRuntimeCurrent`는 시전 조건과 분리한다.
+- 이슈 #193에 따라 이미 생성된 공전 검·장판·연속파는 시전 제한 중에도 진행·타격한다. 공통 Pause는 정지, 사망은 정리한다. 수락된 도약 operation 취소는 A/B 이동 수신기가 판정한다.
+- 과거 기록 정정: 11/02의 결합 3/3 검사는 `badb8bf` 원문이 아니라 `33581c6b` 소스였다(보관본 blob bf6aaaa 확인). 최신 head 검증으로 잘못 표기한 PR/QA 기록을 정정했다. 이번 재검증은 최신 develop의 B 소스를 바이트 변경 없이 사용한다.
+- Unity6000.0.82f1/임시CLIbeta15: 전체 Edit644/644·Play304/304 및 실제 B 원문+검기 결합3/3 PASS(실패·스킵0). 종료 처리/시전 중 게이트를 제거한 변이에서 새 회귀4건이 실패해 결함 검출을 확인했다. C#234개 검증본 바이트 동일·B 원문 blob d8911e7 동일·GUID 중복 없음·최신 develop 대비 공백 검사 PASS. 별도 결합 첫 시도는 테스트의 게이트 조회 순서가 B 지연 배선보다 앞서 실패했으며 실제 Step과 같은 공통 게이트 선조회로 검증 도구만 수정했다. 실제 Main·15분/Profiler·청취·Windows 빌드는 NOT_RUN. 실제 진동 강하 이동 수신기는 A/B 후속이며 Golem README의 연결·착지·취소·벽·재사용 계약을 따른다.

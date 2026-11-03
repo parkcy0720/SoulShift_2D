@@ -126,6 +126,27 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(target.Hits[target.Hits.Count - 1].Amount, Is.EqualTo(diveDamage).Within(.001f));
         }
 
+        [Test] public void AcceptedLeapAdvancesAndLandsWithCastGateClosed()
+        {
+            inventory.Acquire(diveDefinition, out _);
+            var target = Target(Vector2.right);
+            Physics2D.SyncTransforms();
+            dive.Step(8f);
+            Assert.That(dive.IsLeaping, Is.True);
+            source.Casting = false;
+            dive.Step(0.1f);
+            Assert.That(movement.Operation.Advances, Is.EqualTo(1));
+            Assert.That(target.Hits.Count, Is.Zero);
+            movement.Operation.Landing = target.transform.position;
+            movement.Operation.Progress = SkillLeapProgress.Landed;
+            dive.Step(0.1f);
+            Assert.That(dive.IsLeaping, Is.False);
+            Assert.That(target.Hits.Count, Is.EqualTo(1));
+            Assert.That(target.Stuns, Is.EqualTo(1));
+            dive.Step(8f);
+            Assert.That(dive.IsLeaping, Is.False);
+        }
+
         [Test] public void PauseFreezesFlightAndMovementOperation()
         {
             Own(boulderDefinition, 1); Own(diveDefinition, 1);
@@ -339,6 +360,8 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class GolemRemainingSource : AutoSkillSource
     {
         public bool Running = true, External;
+        public bool Casting = true;
+        public override bool CanStartNewCast => Running && Casting;
         public int Level = 1;
         public Rect? Area;
         public override bool CanSimulate => Running;

@@ -75,3 +75,15 @@ Editor 회귀는 Lv1~5 데이터·지연 위치/피해·적 Lv1~3·Pause·Reset�
 최신 develop에 B 상태이상 수신기가 병합되어 `EnemyStunSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplyStun로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
 
 최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
+
+
+### 도약 수신 후속 — A/B 이동 담당
+
+C는 `ISkillLeapReceiver.TryBeginLeap(destination, out operation)`을 요청하고 수락된 `ISkillLeapOperation`을 효과 진행 게이트로 호출한다. 새 시전이 기절·밀쳐내기·거리로 막혀도 이미 수락한 operation에는 `Advance`가 전달된다. 이동 담당은 도중 기절·밀쳐내기의 취소/착지 정책을 자신의 이동 시스템에서 판정하고 `Pending`/`Cancelled`/`Landed`로 보고한다. C가 도약 궤적·속도·충돌 규칙을 새로 정하지 않는다.
+
+- B(최호석): 적 본체 이동·벽/맵 경계·실제 착지 판정 수신기를 구현하고 적의 `SeismicDiveSkill.SetLeapReceiver(receiver)`에 연결한다.
+- A(박채연): 플레이어 이동 수신기를 같은 계약으로 제공한다. D는 플레이어 전용 Prefab의 Leap Receiver 배선을 협의한다.
+- `Advance`는 유한한 양수 deltaTime으로만 호출되며 공통 Pause 중에는 호출되지 않는다. 비활성화·스킬 상실·새 런·수신기 교체는 C가 `Cancel()`을 요청한다. `Cancel`은 반복 호출해도 안전해야 하고 이동 잠금·속도·이전 생명의 비동기 콜백을 정리해야 한다.
+- `Landed`의 landingPosition은 요청 목적지가 아닌 **실제** 착지 좌표다. 착지 전 피해 없음, 취소 시 피해 없음, 착지 1회 피해·기절, Pause/재개, 죽음·풀 재사용·새 런·벽/맵 경계를 A/B 실제 이동 수신기로 검증한다.
+
+현재 저장소에는 테스트용 수신기만 있으며 실제 A/B 도약 어댑터는 아직 없다. 이 변경은 실제 본체 도약 구현 완료를 뜻하지 않는다.

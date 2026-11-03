@@ -25,6 +25,32 @@ namespace SoulShift.Skills.Automatic.Tests
         }
 
         [Test]
+        public void FiredWaveContinuesWhileNewCastsAreBlocked()
+        {
+            var source = owner.gameObject.AddComponent<KnightTestSource>();
+            var inventory = owner.gameObject.AddComponent<SkillInventory>();
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+                "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
+            Assert.That(definition, Is.Not.Null);
+            inventory.Acquire(definition, out _);
+            var skill = owner.gameObject.AddComponent<KnightWaveSkill>();
+            skill.Configure(inventory, source, definition);
+            var target = Target(new Vector2(3, 0));
+            Physics2D.SyncTransforms();
+            skill.Step(3);
+            Assert.That(skill.ActiveProjectileCount, Is.EqualTo(1));
+            source.Casting = false;
+            source.Playing = false;
+            skill.Step(1);
+            Assert.That(target.Hits, Is.Zero, "Common pause still freezes the projectile.");
+            source.Playing = true;
+            skill.Step(0.5f);
+            Assert.That(target.Hits, Is.EqualTo(1));
+            skill.Step(10);
+            Assert.That(skill.ActiveProjectileCount, Is.Zero, "No new cast during the action block.");
+        }
+
+        [Test]
         public void Sweep_PiercesAllTargets_AndDeduplicatesMultipleCollidersAcrossFrames()
         {
             var first = Target(new Vector2(1f, 0f));
@@ -249,7 +275,10 @@ namespace SoulShift.Skills.Automatic.Tests
 
     public sealed class KnightTestSource : AutoSkillSource
     {
-        public override bool CanSimulate => true;
+        public bool Playing = true;
+        public bool Casting = true;
+        public override bool CanSimulate => Playing;
+        public override bool CanStartNewCast => Playing && Casting;
     }
 
     public sealed class KnightDamageTarget : MonoBehaviour, IDamageable
