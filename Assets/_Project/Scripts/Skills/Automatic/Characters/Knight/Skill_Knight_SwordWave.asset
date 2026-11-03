@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "검기 파동"
   icon: {fileID: 21300000, guid: b9eb8d42603926b4388d21783ebaf114, type: 3}
   levels:
-  - description: "검기 파동 레벨 1 — 기획서 v2.6 초기값"
+  - description: "3초마다 적을 꿰뚫는 검기 1발을 쏜다"
     effects:
     - effectId: damage
       value: 30
@@ -28,7 +28,7 @@ MonoBehaviour:
       value: 0.6
     - effectId: count
       value: 1
-  - description: "검기 파동 레벨 2 — 기획서 v2.6 초기값"
+  - description: "검기 피해와 폭이 늘어난다"
     effects:
     - effectId: damage
       value: 34.5
@@ -40,7 +40,7 @@ MonoBehaviour:
       value: 0.7
     - effectId: count
       value: 1
-  - description: "검기 파동 레벨 3 — 기획서 v2.6 초기값"
+  - description: "검기가 2발로 늘고 피해와 폭이 늘어난다"
     effects:
     - effectId: damage
       value: 39
@@ -52,7 +52,7 @@ MonoBehaviour:
       value: 0.8
     - effectId: count
       value: 2
-  - description: "검기 파동 레벨 4 — 기획서 v2.6 초기값"
+  - description: "검기 피해와 폭이 늘어난다"
     effects:
     - effectId: damage
       value: 43.5
@@ -64,7 +64,7 @@ MonoBehaviour:
       value: 0.9
     - effectId: count
       value: 2
-  - description: "검기 파동 레벨 5 — 기획서 v2.6 초기값"
+  - description: "검기가 3발로 늘고 피해와 폭이 늘어난다"
     effects:
     - effectId: damage
       value: 48

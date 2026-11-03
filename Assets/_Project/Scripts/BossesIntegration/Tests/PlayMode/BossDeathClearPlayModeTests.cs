@@ -63,7 +63,7 @@ namespace SoulShift.Bosses.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator FinalBossDeath_ClearsOnlyAfterPresentationEnds_WhileTimeKeepsRunning()
         {
             yield return SpawnFinalBoss(false);
@@ -77,7 +77,7 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(new[] { 0 }, defeated.ToArray(), "보상은 처치 순간 그대로 알린다");
             Assert.IsTrue(boss != null, "본체가 연출 동안 남아 있다");
 
-            yield return new WaitForSeconds(DeathClip * 0.5f);
+            yield return new WaitForSecondsRealtime(DeathClip * 0.5f);
             Assert.AreEqual("Play", State(gameFlow));
             Assert.IsTrue(boss != null);
 
@@ -89,13 +89,13 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(1, defeated.Count);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator NewRunDuringDeath_DestroysBodyImmediately_AndNeverClears()
         {
             yield return SpawnFinalBoss(false);
             var boss = FinalBoss();
             boss.GetComponent<EnemyLifecycle2D>().ApplyDamage(10000f);
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSecondsRealtime(0.1f);
             Assert.IsTrue(boss != null);
 
             Call(gameFlow, "GameOver");
@@ -104,17 +104,17 @@ namespace SoulShift.Bosses.Tests
             Assert.IsTrue(boss == null, "새 런이면 사망 연출을 건너뛰고 즉시 정리한다");
             Assert.IsNull(FinalBoss());
 
-            yield return new WaitForSeconds(DeathClip + DeathHold + 0.3f);
+            yield return new WaitForSecondsRealtime(DeathClip + DeathHold + 0.3f);
             Assert.AreEqual("Play", State(gameFlow), "대기 중이던 클리어 알림은 취소된다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator PauseDuringDeath_DelaysClear_ThenResumes()
         {
             yield return SpawnFinalBoss(false);
             var boss = FinalBoss();
             boss.GetComponent<EnemyLifecycle2D>().ApplyDamage(10000f);
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSecondsRealtime(0.1f);
             Call(gameFlow, "Pause");
             Assert.AreEqual(0f, Time.timeScale);
             yield return new WaitForSecondsRealtime(1.2f);
@@ -125,19 +125,19 @@ namespace SoulShift.Bosses.Tests
             yield return WaitUntil(() => State(gameFlow) == "Clear", 3f);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator PlayerGameOverDuringDeath_DoesNotClear()
         {
             yield return SpawnFinalBoss(false);
             var boss = FinalBoss();
             boss.GetComponent<EnemyLifecycle2D>().ApplyDamage(10000f);
-            yield return new WaitForSeconds(0.05f);
+            yield return new WaitForSecondsRealtime(0.05f);
             Call(gameFlow, "GameOver");
             yield return new WaitForSecondsRealtime(0.6f);
             Assert.AreEqual("GameOver", State(gameFlow), "게임 오버 뒤에는 연출이 끝나도 클리어로 바뀌지 않는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Entrance_StartsOnSpawn_InvulnerableUntilDone_ThenRestored()
         {
             yield return SpawnFinalBoss(true);
@@ -154,7 +154,7 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(1, spawned.Count);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator NewRunDuringEntrance_DestroysBossAndLeavesNoFx()
         {
             yield return SpawnFinalBoss(true);
