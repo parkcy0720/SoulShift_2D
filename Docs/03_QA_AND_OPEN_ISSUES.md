@@ -924,6 +924,17 @@
 
 - 최종 #228 병합 develop `2b43792`를 추가 merge했다. QA의 #228 Main 연결 기록과 #212 리뷰 기록을 모두 보존했으며 C 스킬/통합 코드·에셋·테스트는 직전 검증본과 동일하다. Main/공용 UI/초기화 변경은 develop 원문 그대로이고 충돌 없이 결합됐다. 이 최종 merge 후 Unity 검사는 반복하지 않았으며 위 Edit/Play 결과는 `3bd05ac` 결합본 기준이다.
 
+## 최종 보스 패턴·일반 공격 애니메이션 연결 (2026-11-03, #231)
+
+- **범위:** A의 `FinalBossPatterns_v1`(#214)과 `BossCompletion_v1`의 `hunter_attack_*`(#218)를 Boss_Final에 연결했다. 단계 A(#222, PR #230)의 `BossAttackSequence`를 재사용하므로 #230 위에 쌓은 브랜치다(#230 병합 후 develop을 병합하면 이 단계 diff만 남는다).
+- **구조:** `FinalBossMotion`(Bosses: 상태 이름·프레임 구간·FPS 표, 빌더와 컨트롤러가 공유) · `BossFxMath`(순수 함수: 충격파 FX 크기·재생 프레임) · `BossSpriteFx`(Integration: 한 번 재생 후 스스로 파괴, 일시정지 정지, 새 런 파괴). `BossPatternController`가 패턴 시점에 몸체 상태를 `EnemyAnimator2D.PlayOneShot`으로 재생하고 FX를 만든다(피해·투사체·예고 코드 시점은 그대로).
+- **연출:** 돌진은 예고 중 `ChargeWindup`(1~2번, 4FPS로 1번 0.25초 후 2번 유지) → 돌진 중 `ChargeRun`(4~5번 반복) → 끝나면 `ChargeRecover`(6~7번 0.17초). 방사형은 Active 시작에 `RadialCast`(3~7번)와 cast FX(2~7번, 20FPS, 몸체와 같은 월드 배율 1.35). 충격파는 예고 중 `ShockwaveWindup`(1~3번, 마지막 유지) → Active 시작에 `ShockwaveStrike`(4~7번)와 충격파 FX(0~7번, 20FPS, 크기 = 반경×2×32÷224 → 반경 4에서 8/7배)를 함께 시작. 피해는 기존 코드 시점(Active 시작)에 한 번이며 FX 링에 맞춰 늦추지 않는다. 일반 공격은 중간 보스와 같은 `BossAttackSequence`/`BossMeleeDamageAdapter`(16FPS, 타격 4번)이고 패턴이 시작되면 진행 중인 일반 공격을 피해 없이 취소한다.
+- **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Basic Attack (Mid1, Mid2, Final)`(일반 공격, 최종 보스 포함)과 `Build Final Boss Patterns (Charge, Radial, Shockwave)`(클립 48개, FX 프레임 배열 연결). 재실행해도 같은 결과(중간 보스 프리팹은 변경 없음)이고 `Create Boss Assets`는 호출하지 않는다.
+- **임시값(TBD):** 돌진 예고 클립 속도 4FPS·3번(시작 동작) 미사용, 방사형·충격파 후속 모션은 패턴 시간과 무관한 시각 전용(방사형 0.31초, 충격파 0.25초 동안 brain 재개 후에도 재생), 패턴 시작이 일반 공격을 취소, 충격파 FX 크기는 예고 시트(224px)와 같은 보이는 지름 기준, FX 시트 20FPS(manifest).
+- **충돌 확인:** #207이 연결한 `Telegraph_Area`(반경÷1.375)·`Telegraph_Charge`(폭÷0.875, 길이÷3.59)는 그대로 둔다. A가 이번 시트에 넣은 `hunter_charge_warning`·`hunter_shockwave_warning`(예고용)은 같은 용도라 **사용하지 않았다**(중복 방지, TBD: 둘 중 어느 쪽 예고를 쓸지는 A·사용자 판단). 투사체(`hunter_projectile_*`)·명중 FX·돌진 잔상(`hunter_charge_trail`)도 이번 범위 밖이라 쓰지 않았다.
+- **테스트:** EditMode `BossFxMathTests` 19건(충격파 크기 8/7·재생 프레임·모션 표), PlayMode `FinalBossVisualPlayModeTests` 15건(48+8 클립의 프레임 이름·시간표, 프리팹 FX 프레임, 돌진 상태 순서와 예고 0.6초 유지, 돌진 중 4·5번만 반복, 방사형 상태·FX 2번·8발 동시, 충격파 예고 상태·Active 시작의 FX·피해 1회·FX 크기 8/7, 사망·비활성·파괴·새 런 FX 정리, 일시정지, FX 배열 비움, 일반 공격 타격 시각·실제 피해 1회, 패턴 시작이 일반 공격을 취소). 변이: 충격파 FX 호출 제거 → 6개 실패, FX 정리 제거 → 4개, 공격 취소 제거 → 1개.
+- **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스). 보스 크기 대비 FX 배율·돌진 모션 자연스러움은 육안 확인 필요. 투사체 시트 교체·돌진 잔상은 후속.
+
 ## #212 적 스킬 예고·진동 강하 도약과 B 코드 정합성 점검 (2026-11-03, #240)
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |

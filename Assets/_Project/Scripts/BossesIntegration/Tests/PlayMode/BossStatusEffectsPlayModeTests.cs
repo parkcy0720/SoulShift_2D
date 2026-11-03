@@ -63,7 +63,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.GetComponent<EnemyLifecycle2D>().Configure(definition.Enemy, target.transform), Is.True);
             foreach (var behaviour in boss.GetComponents<MonoBehaviour>())
             {
-                if (behaviour.GetType().Name == "EnemyMeleeDamageAdapter") behaviour.enabled = false;
+                if (behaviour.GetType().Name is "EnemyMeleeDamageAdapter" or "BossMeleeDamageAdapter" or "BossAttackSequence") behaviour.enabled = false;
             }
 
             if (removeImmunity) boss.GetComponent<EnemyStatusEffects>().SetImmunity(false, false);
