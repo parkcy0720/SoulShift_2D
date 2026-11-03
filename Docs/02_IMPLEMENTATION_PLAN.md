@@ -9,7 +9,7 @@
 - 플레이어의 육체·영혼 전환은 `PlayerStateController` 한 곳에서만 수행한다.
 - 밸런스 수치는 ScriptableObject 또는 직렬화된 설정 데이터로 관리한다.
 - UI는 게임 데이터를 직접 변경하지 않고 명령 또는 이벤트만 보낸다.
-- 적·투사체·드롭은 풀링을 우선한다.
+- 적·투사체·드롭은 풀링을 우선한다(기획서·NFR-07 요구는 드롭·장기 잔존 아이템에 한함. 적 풀링은 요구가 없어 보류, 팀 확인(D)).
 - 먼저 단순한 동작을 완성하고 연출과 최적화는 뒤에 추가한다.
 - 미정 규칙은 하드코딩하지 말고 [03_QA_AND_OPEN_ISSUES.md](03_QA_AND_OPEN_ISSUES.md)에 남긴다.
 
@@ -49,7 +49,7 @@ Assets/_Project/
 | `CollapseSystem` | 100-0 감소, 약 2분 수명, 시야 이벤트 |
 | `SkillInventory` | 10슬롯, 획득·레벨업·교체·상실 |
 | `SpawnDirector` | 구간별 일반 적·잡몹 생성과 난이도 데이터 |
-| `BossDirector` | 5·10·15분 보스 생성, 사망 이벤트 발행·최종 보스 처치 시 클리어 요청(처치 제한 시간 없음, 보상 지급은 C) |
+| `BossDirector` | 5·10·15분 보스 생성, 사망 이벤트 발행·최종 보스 처치 시 클리어 요청(처치 제한 시간 없음). 보상은 B(`BossRewardGranter`)가 사망을 구독해 C의 `CoinWallet` 코인·A의 `Heal` HP로 즉시 지급 |
 | `DropSystem` | 코인·물약 생성, 잔존, 육체 상태 자석 획득 |
 | `HUDController` | 상태를 읽어 표시하고 UI 입력만 전달 |
 
