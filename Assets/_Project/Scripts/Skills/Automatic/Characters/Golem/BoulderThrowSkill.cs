@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SoulShift.Skills.Automatic
 {
@@ -14,8 +15,9 @@ namespace SoulShift.Skills.Automatic
         [SerializeField] private Sprite boulderSprite;
         [SerializeField, Min(0.01f)] private float boulderVisualSize = 0.8f;
         [SerializeField, Min(0f)] private float arcHeight = 1f;
-        [SerializeField, Min(0.01f), Tooltip("Enemy casts damage after the warning; the boulder then drops in place.")]
-        private float enemyDropDuration = 0.2f;
+        [SerializeField, Min(0.01f), Tooltip("Impact burst shown on the damage frame grows to this multiple of the boulder size.")]
+        private float impactScale = 1.4f;
+        [SerializeField, Min(0.01f), FormerlySerializedAs("enemyDropDuration")] private float impactDuration = 0.2f;
         private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
         public int EffectVisualCount => effects.Count;
 
@@ -54,8 +56,7 @@ namespace SoulShift.Skills.Automatic
                 if (Source.IsEnemyCaster)
                     WarnBeforeAttack(center, radius, true, () =>
                     {
-                        effects.Spawn(boulderSprite, Source.transform, center + Vector2.up * arcHeight, center,
-                            boulderVisualSize, boulderVisualSize, enemyDropDuration);
+                        SpawnImpact(center);
                         Impact(center, damage, radius);
                     });
                 else
@@ -93,10 +94,15 @@ namespace SoulShift.Skills.Automatic
                 if (flight.Remaining > 0f) { flights[i] = flight; continue; }
                 // Remove before invoking foreign damage code. Reset can clear all remaining flights.
                 flights.RemoveAt(i);
+                SpawnImpact(flight.Center);
                 Impact(flight.Center, flight.Damage, flight.Radius);
                 if (this == null || !IsRuntimeCurrent(version)) return;
             }
         }
+
+        // Damage lands on this frame, so the boulder appears already at the impact point.
+        private void SpawnImpact(Vector2 center) => effects.Spawn(boulderSprite, Source.transform, center, center,
+            boulderVisualSize, boulderVisualSize * impactScale, impactDuration);
 
         protected override void ClearEffects()
         {

@@ -84,7 +84,7 @@ namespace SoulShift.Skills.Automatic.Tests
         }
 
         [Test]
-        public void FallingSwords_DropOncePerSword_KeepDamage_AndExpire()
+        public void FallingSwords_ImpactAtTargetOnDamageFrame_KeepDamage_AndExpire()
         {
             var skill = FromPrefab<FallingSwordsSkill>("Knight/KnightAutomaticSkills", "Knight/Skill_Knight_FallingSwords", 1);
             var target = Target(new Vector2(2f, 0f));
@@ -92,6 +92,7 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(target.Hits, Is.EqualTo(1));
             Assert.That(target.Damage, Is.EqualTo(35f).Within(.001f));
             Assert.That(skill.EffectVisualCount, Is.EqualTo(1));
+            AssertImpactAt(new Vector2(2f, 0f), 1.2f);
             source.Allowed = false;
             skill.Step(1f);
             Assert.That(skill.EffectVisualCount, Is.EqualTo(1), "Paused effects are frozen, not expired.");
@@ -137,12 +138,32 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(target.Hits, Is.Zero);
             skill.Step(.21f);
             Assert.That(target.Hits, Is.EqualTo(1));
+            Assert.That(skill.EffectVisualCount, Is.EqualTo(1), "Flight sprite is replaced by the impact burst.");
+            AssertImpactAt(new Vector2(3f, 0f), .8f);
+            skill.Step(.25f);
             Assert.That(skill.EffectVisualCount, Is.Zero);
             skill.Step(4f);
             Assert.That(skill.EffectVisualCount, Is.EqualTo(1));
             source.RequestReset();
             Assert.That(skill.EffectVisualCount, Is.Zero);
             Assert.That(skill.ActiveBoulderCount, Is.Zero);
+        }
+
+        [Test]
+        public void BoulderThrow_EnemyImpactShownAtTargetOnDamageFrame()
+        {
+            source.Enemy = true;
+            var skill = FromPrefab<BoulderThrowSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemBoulderThrow", 1);
+            var target = Target(new Vector2(3f, 0f));
+            skill.Step(4f);
+            Assert.That(skill.PendingAttackCount, Is.EqualTo(1));
+            Assert.That(skill.EffectVisualCount, Is.Zero, "No boulder before the warning ends.");
+            skill.Step(.81f);
+            Assert.That(target.Hits, Is.EqualTo(1));
+            Assert.That(skill.EffectVisualCount, Is.EqualTo(1));
+            AssertImpactAt(new Vector2(3f, 0f), .8f);
+            skill.Step(.25f);
+            Assert.That(skill.EffectVisualCount, Is.Zero);
         }
 
         [Test]
@@ -188,6 +209,17 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(renderer.bounds.size.x, Is.EqualTo(1.1f).Within(.01f));
         }
 
+        // The effect spawned on the damage frame sits on the hit center at its base size, not above it.
+        private static void AssertImpactAt(Vector2 center, float size)
+        {
+            SpriteRenderer effect = null;
+            foreach (var renderer in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+                if (renderer.name.StartsWith("Skill Effect ")) { Assert.That(effect, Is.Null); effect = renderer; }
+            Assert.That(effect, Is.Not.Null);
+            Assert.That(Vector2.Distance(effect.transform.position, center), Is.LessThan(.001f));
+            Assert.That(effect.bounds.size.x, Is.EqualTo(size).Within(.01f));
+        }
+
         private T FromPrefab<T>(string prefab, string definition, int level) where T : AutoSkillBehaviour
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Characters + prefab + ".prefab");
@@ -224,7 +256,9 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class VisualSource : AutoSkillSource
     {
         public bool Allowed = true;
+        public bool Enemy;
         public override bool CanSimulate => Allowed;
+        public override bool IsEnemyCaster => Enemy;
     }
 
     public sealed class VisualTarget : MonoBehaviour, IDamageable

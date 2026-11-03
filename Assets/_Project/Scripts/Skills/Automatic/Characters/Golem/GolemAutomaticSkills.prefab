@@ -99,4 +99,5 @@ MonoBehaviour:
   boulderSprite: {fileID: 21300000, guid: ee682d957548648419981767c64c3bb1, type: 3}
   boulderVisualSize: 0.8
   arcHeight: 1
-  enemyDropDuration: 0.2
+  impactScale: 1.4
+  impactDuration: 0.2

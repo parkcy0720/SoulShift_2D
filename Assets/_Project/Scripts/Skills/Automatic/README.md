@@ -88,7 +88,7 @@ D의 배치 절차:
 | --- | --- | --- | --- |
 | 검기 파동 | projectileSprite | Knight_SwordWave | 투사체 |
 | 유령 검진 | swordSprite | Knight_GhostSwords | 공전 위치·궤도 접선 방향 |
-| 낙검의 비 | swordSprite | Knight_SwordRain | 실제 타격 지점에 낙하 |
+| 낙검의 비 | swordSprite | Knight_SwordRain | 피해 프레임에 타격 지점 착탄 이펙트 |
 | 연쇄 번개 | boltSprite | Mage_ChainLightning | 타격 구간마다 번개(기존 LineRenderer 유지) |
 | 떠도는 불씨 | emberSprite | Mage_WanderingEmber | 불씨 |
 | 서리 지대 | fieldSprite | Mage_FrostField | 지대 |
@@ -97,9 +97,10 @@ D의 배치 절차:
 | 죽음의 표식 | shardSprite | Assassin_DeathMark | 파편 투사체 |
 | 대지의 맥동 | pulseSprite | Golem_EarthPulse | 충격파 확산 |
 | 진동강하 | landingSprite | Golem_SeismicDrop | 실제 착지 뒤 폭발 |
-| 거석 투척 | boulderSprite | Golem_BoulderThrow | 플레이어: 포물선 비행 / 적: 예고 뒤 낙하 |
+| 거석 투척 | boulderSprite | Golem_BoulderThrow | 플레이어: 포물선 비행 뒤 착탄 / 적: 예고 뒤 피해 프레임 착탄 |
 
-- 이미지는 피해 판정과 무관하다. `*VisualSize`·`*VisualDuration`·`dropHeight`·`arcHeight` 등은 임시 연출값이며 Inspector에서 조정한다. 투사체/불씨/분신의 `VisualSize`가 0이면 기존처럼 충돌 폭(또는 원본 크기)을 쓴다.
+- 이미지는 피해 판정과 무관하다. `*VisualSize`·`*VisualDuration`·`impactScale`·`impactDuration`·`arcHeight` 등은 임시 연출값이며 Inspector에서 조정한다. 투사체/불씨/분신의 `VisualSize`가 0이면 기존처럼 충돌 폭(또는 원본 크기)을 쓴다.
 - 이미지에 원래 색이 있으므로 연결한 스킬의 Color는 흰색으로 바꿨다(서리 지대 0.85, 분신 0.9 알파).
 - 새 시간형 이미지(`SkillSpriteEffects`)는 효과 진행 게이트에서만 진행하므로 공통 Pause 중 멈추고, 새 런·스킬 상실·사망 정리(`ResetRuntime`) 때 함께 제거된다.
-- 낙검·거석(적)·충격파·번개 이미지는 실제 피해 시점에 생성되므로 낙하 연출이 피해 직후 이어진다.
+- 낙검·거석은 피해 프레임에 타격 지점에서 바로 착탄 이펙트(`impactScale`배로 커지며 사라짐, `impactDuration`초)를 표시한다. 공중에서 내려오는 프레임에 피해가 들어가 보이던 어긋남을 없앴고 피해 판정 시점은 그대로다. 충격파·번개도 실제 피해 시점에 생성된다.
+- 모든 시간형 이미지와 유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인이 필요하다(NOT_RUN).

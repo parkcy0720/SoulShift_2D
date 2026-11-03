@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Combat;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SoulShift.Skills.Automatic
 {
@@ -15,8 +16,9 @@ namespace SoulShift.Skills.Automatic
         [Header("임시 연출값: 피해 판정과 무관")]
         [SerializeField] private Sprite swordSprite;
         [SerializeField, Min(0.01f)] private float swordVisualSize = 1.2f;
-        [SerializeField, Min(0f)] private float dropHeight = 1.5f;
-        [SerializeField, Min(0.01f)] private float dropDuration = 0.25f;
+        [SerializeField, Min(0.01f), Tooltip("Impact burst shown on the damage frame grows to this multiple of the sword size.")]
+        private float impactScale = 1.3f;
+        [SerializeField, Min(0.01f), FormerlySerializedAs("dropDuration")] private float impactDuration = 0.25f;
         public int EffectVisualCount => effects.Count;
 
         protected override void Cast(int level)
@@ -50,8 +52,9 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var owner = Source.transform;
             var bounded = Source.TryGetPlayableArea(out var area);
-            effects.Spawn(swordSprite, owner, center + Vector2.up * dropHeight, center,
-                swordVisualSize, swordVisualSize, dropDuration);
+            // Damage lands on this frame, so the sword appears already at the impact point.
+            effects.Spawn(swordSprite, owner, center, center,
+                swordVisualSize, swordVisualSize * impactScale, impactDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
             for (var j = 0; j < hits.Count && IsRuntimeCurrent(version)
                 && (Source.IsEnemyCaster ? Source.CanMaintainWarning : Source.CanStartNewCast); j++)
