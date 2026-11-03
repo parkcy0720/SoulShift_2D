@@ -202,7 +202,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 피격 ───────────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Hit_PlaysOverlayOnce_ThenReturnsToIdle_WithoutStaggerOrInvulnerability([ValueSource(nameof(Names))] string name)
         {
             var boss = SpawnBoss(name, new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: false);
@@ -229,7 +229,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(ClipName(boss), Is.EqualTo("Hit_S"));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Hit_DoesNotReplaceBasicAttackMotion_OrCancelIt()
         {
             var origin = new Vector2(500f, 500f);
@@ -245,7 +245,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Object.GetComponent<BossAttackSequence>().IsAttacking, Is.True, "피격이 공격을 취소하지 않는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Hit_DoesNotReplaceOrCancelFinalBossPattern()
         {
             var boss = SpawnBoss("Boss_Final", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: true, controllerOn: true);
@@ -267,7 +267,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 사망 ───────────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Death_KeepsBodyAndPlaysFixedDirectionOnce_ThenCleansUpAfterPresentation([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -302,7 +302,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(completed, Is.EqualTo(1), "완료 알림은 한 번");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Death_StopsFinalBossPatternsAttacksAndClearsEffects()
         {
             var boss = SpawnBoss("Boss_Final", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: true, controllerOn: true);
@@ -321,7 +321,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Object.GetComponent<BossAttackSequence>().IsAttacking, Is.False, "공격도 없다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Death_Pause_FreezesPresentation_AndResumes()
         {
             var boss = SpawnBoss("Boss_Mid1", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: false);
@@ -336,7 +336,7 @@ namespace SoulShift.Bosses.Tests
             yield return WaitUntil(() => boss.Object == null, 3f, "재개 후 정리");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Death_DestroyNow_SkipsPresentationWithoutCompletedEvent()
         {
             var boss = SpawnBoss("Boss_Mid2", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: false);
@@ -352,7 +352,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 등장 ───────────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Entrance_Invulnerable_Frozen_NoColliders_ThenRestored([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -393,7 +393,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Lifecycle.ApplyDamage(1f), Is.True, "끝나면 피해를 받는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Entrance_Pause_FreezesTimer_AndBlocksFinalBossPatterns()
         {
             var boss = SpawnBoss("Boss_Final", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: true, controllerOn: true);
@@ -416,7 +416,7 @@ namespace SoulShift.Bosses.Tests
             ((Behaviour)boss.Controller).enabled = false;
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Entrance_DisabledMidway_RestoresEverythingAndNeverReplays()
         {
             var boss = SpawnBoss("Boss_Mid2", new Vector2(500f, 500f), DummyTarget(new Vector2(560f, 500f)), brainOn: true);

@@ -156,7 +156,6 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator Mid1_RewardIsGrantedAtDeathMoment_NotDelayedByDeathPresentation_AndOnlyOnce()
         {
             Build();
-            spy.Current = 50f; spy.Max = 100f;
             yield return WaitSpawn(0);
             var boss = bosses[0];
             Kill(0);

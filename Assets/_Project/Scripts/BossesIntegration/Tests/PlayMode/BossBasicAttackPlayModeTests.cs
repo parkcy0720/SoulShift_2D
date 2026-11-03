@@ -206,7 +206,7 @@ namespace SoulShift.Bosses.Tests
         // ── 방향·타격 시점 ─────────────────────────────────────────────
 
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Attack_PlaysDirectionClip_HitsOnceAtContactFrame_ThenReturnsToIdle([ValueSource(nameof(Names))] string name, [NUnit.Framework.Range(0, 7)] int directionIndex)
         {
             var origin = new Vector2(500f, 500f);
@@ -250,7 +250,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Fx.sprite, Is.Null, "공격이 끝나면 FX 스프라이트가 비어야 한다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Attack_StopsMovementDuringMotion_ThenResumesChasing([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -279,7 +279,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 취소·정리 ───────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Cancel_Death_BeforeContactFrame_NoHitAndUnlocked([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -297,7 +297,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Attacks.Count, Is.EqualTo(1), "죽은 뒤 새 공격이 시작되면 안 된다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Cancel_Disable_BeforeContactFrame_NoHitAndUnlocked([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -314,7 +314,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Attacks.Count, Is.EqualTo(1), "꺼진 동안은 새 공격을 시작하지 않는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Cancel_DestroyedMidAttack_NoHitNoException([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -327,7 +327,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(attack.HitTimes, Is.Empty, "새 런 정리처럼 파괴되면 피해가 없다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Pause_FreezesTimerAndMotion_HitOnceAfterResume([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -372,7 +372,7 @@ namespace SoulShift.Bosses.Tests
             return (float)state.GetType().GetProperty("CurrentHp").GetValue(state);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator RealPlayer_TakesBossDamageOnceAtContactFrame_NotAtRequest([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);
@@ -400,7 +400,7 @@ namespace SoulShift.Bosses.Tests
             return (int)adapter.GetType().GetProperty("DamageCount").GetValue(adapter);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator RealPlayer_InSoulForm_TakesNoDamage_AndDamageCountStaysZero([ValueSource(nameof(Names))] string name)
         {
             // 영혼 상태 플레이어는 TakeDamage가 false를 돌려준다(빙의 직후 무적도 같은 경로). HP와 DamageCount가 모두 그대로여야 한다.
@@ -419,7 +419,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(DamageCountOf(boss), Is.EqualTo(0), "들어가지 않은 피해는 DamageCount에 세지 않는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator RealPlayer_LeavesRangeBeforeContactFrame_TakesNoDamage([ValueSource(nameof(Names))] string name)
         {
             var origin = new Vector2(500f, 500f);

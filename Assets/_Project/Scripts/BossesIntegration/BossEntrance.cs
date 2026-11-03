@@ -27,6 +27,8 @@ namespace SoulShift.Integration
         private readonly List<Collider2D> disabledColliders = new List<Collider2D>(4);
         private bool brainWasEnabled;
         private bool started;
+        private bool stepDustFired;
+        private BossMovementFx movementFx;
         private float elapsed;
 
         /// <summary>등장 연출이 진행 중인지.</summary>
@@ -52,6 +54,13 @@ namespace SoulShift.Integration
             }
 
             elapsed += Time.deltaTime;
+            // 집행관의 무거운 걸음(등장 7번 프레임)에 발 먼지를 한 번만 만든다. 걸음 먼지 프레임이 없는 보스는 건너뛴다.
+            if (BossDustFxMath.ShouldFire(stepDustFired, elapsed, BossDustFxMath.StepTime(BossDustFxMath.WardenStepFrame, BossLifeMotion.EntranceFps)))
+            {
+                stepDustFired = true;
+                if (movementFx != null) movementFx.PlayStepDust();
+            }
+
             if (elapsed + 1e-5f >= Duration)
             {
                 Finish();
@@ -86,6 +95,8 @@ namespace SoulShift.Integration
             started = true;
             IsPlaying = true;
             elapsed = 0f;
+            stepDustFired = false;
+            movementFx = GetComponent<BossMovementFx>();
 
             health.IsInvulnerable = true;
             brainWasEnabled = brain.enabled;
