@@ -791,6 +791,16 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-03 | feat/194-enemy-skill-attach | 적 4종 스킬 3개 부착, 플레이어 피해, 레벨 1·2·3, 새 런, 일시정지, 기절 조합, 재사용, 성능 | `PASS` | Unity 6000.0.82f1 batch mode. 새 PlayMode 27개(실제 적 프리팹 4종 × 레벨 1·2·3 → 실제 PlayerStateController 피해, 영혼 무피해, 일시정지, 사망 후 추가 피해 없음, 새 런 1레벨, 기절 조합, 껐다 켜기, 파괴 후 재생성, 적 40마리 성능 3.8ms, 보스·잡몹 무스킬, Default 레이어 점검). 대상 레이어를 0으로 망가뜨리면 16개 실패 확인. NOT_RUN: 그래픽 에디터에서 Play한 화면 PNG(헤드리스만 가능), Player 레이어(#199)로의 대상 마스크 전환(A·D와 함께 별도 작업), 골렘 진동 강하 도약 수신. |
 
+### 적·보스 상태이상 표시 연결 (2026-11-03, #221, develop 6a4efb4 기준)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/221-enemy-status-indicator | `EnemyStatusIndicator`(EnemiesIntegration)가 `IsStunned/IsSlowed/IsKnockedBack`을 따라 #190 `Status_*` 프리팹을 켜고 끔. Enemy_Warrior에 에디터 메뉴(`Tools/SoulShift/Enemies/Setup Status Indicator`, 재실행 동일)로 부착, 마법사·암살자·골렘·보스 3종·잡몹은 변형 상속 | `PASS` | Unity 6000.0.82f1 batch. 새 PlayMode 46개(적 4종·보스 3종 실제 프리팹: 각 상태 켜짐/꺼짐, 기절+둔화 동시, 연장 시 인스턴스 1개, 위치·크기 몸 비례, 밀쳐내기 4방향 반대쪽·회전, 보스 둔화만 표시·기절/밀쳐내기 거절 미표시, 사망 즉시·시체 미표시, 풀 반환·컴포넌트 비활성, 새 런 즉시 끔, 일시정지 Animator 정지·재개, 몸 뒤 정렬, 잡몹 상속). 로직 4곳을 일부러 망가뜨려 10개 실패 확인 후 원복. 전체 EditMode 638/638, PlayMode 347/347(새 46 포함, 실패·스킵 0). |
+
+- **임시값(TBD):** 위치·크기는 몸(Collider2D 월드 크기) 비례, 기준 몸 0.85(플레이어·기사)에서 기절 +1.9·둔화 −0.95·밀쳐내기 뒤 0.6·배율 1(PlayerStatusIndicator와 같은 값). 보스 루트 2~3배 → 표시도 2~3배. 몸 뒤 Sorting Order −2. 아트 크기와 함께 조정될 수 있다. `EnemyStatusEffects.KnockbackSerial` 추가(연속 밀쳐내기 재생 재시작용).
+- **NOT_RUN:** 그래픽 에디터 Play 화면 PNG(헤드리스만 가능), 실제 화면에서의 위치·크기 육안 확인.
+- **참고:** A 소유 Mob_ShadowA 프리팹은 수정하지 않았고 Enemy_Warrior 상속으로 표시가 붙는다(테스트 확인).
+
 ## 실제 12종 스킬 통합 후보·수명주기 검증 (2026-11-02, #171)
 
 - **구현:** `Skills/Automatic/Characters/BodySkillCandidates_All.asset`은 실제 BodyDefinition의 `knight/mage/assassin/golem` ID와 기존 4개 카탈로그의 12종 SkillDefinition을 그대로 참조한다. 기존 에셋·수치·아이콘·공용 Scene/Prefab·A/B/D 시스템은 변경하지 않았다. D의 연결 값과 실행 방법은 `Skills/Automatic/Characters/README.md`에 정리했다.
