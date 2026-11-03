@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SoulShift.Core;
+using SoulShift.Player;
 using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,9 +11,9 @@ namespace SoulShift.Bosses
     /// <summary>
     /// 보스 처치 보상을 처치 즉시 지급한다(드롭 아님, 사용자 결정). BossDirector.BossDefeated(index, coin, hp)를 구독해
     /// 코인은 CoinWallet.TryAdd로, HP는 IBossRewardHealReceiver로 요청한다. 영혼 상태와 상관없이 지급한다.
-    /// HP 회복은 현재 최대 HP를 넘지 않게 자른다(임시, TBD). 최종 보스는 보상 값이 0이라 지급하지 않고 클리어된다.
+    /// HP 회복은 보상량만 PlayerStateController.Heal(#233)에 넘기고, 최대 HP 자르기·영혼·일시정지·게임 오버 거절은 Heal 한 곳에서 처리한다(영혼 상태는 코인만, 임시·TBD). 최종 보스는 보상 값이 0이라 지급하지 않고 클리어된다.
     /// 인스턴스당 1회는 BossDirector가 보장하지만, 같은 런에서 같은 보스 번호가 다시 와도 한 번만 지급하게 방어한다(새 런에서 초기화).
-    /// HP 회복 수신기가 없으면(플레이어에 공개 회복 API가 아직 없다) 경고를 한 번 남기고 HP는 건너뛰며 코인은 지급한다.
+    /// Player 태그 오브젝트에서 PlayerStateController를 못 찾으면 경고를 한 번 남기고 HP는 건너뛰며 코인은 지급한다.
     /// 씬 수정 없이 연결한다: BossDirector가 있는 씬이 로드되면 이 컴포넌트가 하나 자동으로 만들어진다(이미 있으면 만들지 않는다).
     /// </summary>
     [DisallowMultipleComponent]
@@ -20,8 +21,6 @@ namespace SoulShift.Bosses
     {
         [SerializeField] private BossDirector director;
         [SerializeField] private CoinWallet wallet;
-        [SerializeField, Tooltip("비우면 IBossRewardHealReceiver를 구현한 컴포넌트를 처음 필요할 때 찾는다.")]
-        private MonoBehaviour healReceiver;
 
         private readonly HashSet<int> granted = new HashSet<int>();
         private GameFlow subscribedFlow;
@@ -39,12 +38,13 @@ namespace SoulShift.Bosses
             Unsubscribe();
             director = bossDirector;
             wallet = coinWallet;
-            healReceiver = receiver as MonoBehaviour;
+
             explicitReceiver = receiver;
             if (isActiveAndEnabled) Subscribe();
         }
 
         private IBossRewardHealReceiver explicitReceiver;
+        private PlayerBossRewardHealReceiver playerReceiver;
 
         private void OnEnable() => Subscribe();
 
@@ -107,15 +107,15 @@ namespace SoulShift.Bosses
                 if (!warnedNoReceiver)
                 {
                     warnedNoReceiver = true;
-                    Debug.LogWarning("[BossRewardGranter] HP 회복 수신기(IBossRewardHealReceiver)가 없어 보스 HP 보상을 건너뜁니다. 코인은 지급했습니다(플레이어 HP 회복 API는 A 후속).", this);
+                    Debug.LogWarning("[BossRewardGranter] HP 회복 수신기(Player 태그 오브젝트의 PlayerStateController)를 찾지 못해 보스 HP 보상을 건너뜁니다. 코인은 지급했습니다.", this);
                 }
 
                 return;
             }
 
-            var heal = BossRewardMath.HealAmount(receiver.CurrentHp, receiver.MaxHp, rewardHp);
+            // 보상량만 넘기고 최대 HP 자르기·영혼·일시정지·게임 오버 거절은 Heal 한 곳에서 처리한다.
             // 거절(false)은 오류가 아니다. 경고 없이 결과만 기록하고 보류·재지급하지 않는다(임시, TBD).
-            if (heal > 0f) LastHealAccepted = receiver.Heal(heal);
+            LastHealAccepted = receiver.Heal(rewardHp);
         }
 
         // HUD·DropCollector·RunInventoryReset이 쓰는 런 지갑은 Player 오브젝트의 CoinWallet 하나다(Main 씬에 1개). 새 지갑을 만들지 않는다.
@@ -128,20 +128,15 @@ namespace SoulShift.Bosses
 
         private IBossRewardHealReceiver ResolveReceiver()
         {
-            if (explicitReceiver != null && (!(explicitReceiver is UnityEngine.Object o) || o != null)) return explicitReceiver;
+            if (explicitReceiver != null) return explicitReceiver;
 
-            if (healReceiver is IBossRewardHealReceiver set && healReceiver != null) return set;
+            // Player 태그 오브젝트의 PlayerStateController를 찾는다(씬 전체 탐색 없음). 어댑터는 캐시하고 플레이어가 바뀌면 다시 만든다.
+            var playerObject = GameObject.FindGameObjectWithTag("Player");
+            var state = playerObject != null ? playerObject.GetComponent<PlayerStateController>() : null;
+            if (state == null) return null;
 
-            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
-            {
-                if (behaviour is IBossRewardHealReceiver found && behaviour.isActiveAndEnabled)
-                {
-                    healReceiver = behaviour;
-                    return found;
-                }
-            }
-
-            return null;
+            if (playerReceiver == null || playerReceiver.State != state) playerReceiver = new PlayerBossRewardHealReceiver(state);
+            return playerReceiver;
         }
 
         // ---- 씬 수정 없는 자동 연결 ----
