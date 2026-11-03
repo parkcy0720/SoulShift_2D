@@ -20,6 +20,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 20
+    - effectId: enemy_damage
+      value: 10
     - effectId: interval
       value: 0.8
     - effectId: rehit_interval
@@ -34,6 +36,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 23
+    - effectId: enemy_damage
+      value: 15
     - effectId: interval
       value: 0.8
     - effectId: rehit_interval
@@ -48,6 +52,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 26
+    - effectId: enemy_damage
+      value: 20
     - effectId: interval
       value: 0.8
     - effectId: rehit_interval

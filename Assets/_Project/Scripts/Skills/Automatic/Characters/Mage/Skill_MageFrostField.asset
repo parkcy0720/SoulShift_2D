@@ -20,6 +20,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 10
+    - effectId: enemy_damage
+      value: 5
     - effectId: interval
       value: 6
     - effectId: search_radius
@@ -38,6 +40,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 11.5
+    - effectId: enemy_damage
+      value: 6
     - effectId: interval
       value: 6
     - effectId: search_radius
@@ -56,6 +60,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 13
+    - effectId: enemy_damage
+      value: 7
     - effectId: interval
       value: 6
     - effectId: search_radius
