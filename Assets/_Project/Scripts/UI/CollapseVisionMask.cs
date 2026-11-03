@@ -29,8 +29,8 @@ namespace SoulShift.UI
 
         [SerializeField] private Image maskImage;
 
-        [Tooltip("원 가장자리가 밝음에서 어둠으로 바뀌는 폭(월드 유닛).")]
-        [SerializeField, Min(0f)] private float edgeSoftness = 0.6f;
+        [Tooltip("밝음에서 완전한 어둠까지 그라데이션 전체 폭(월드 유닛). 시야 반경 앞뒤로 절반씩 걸친다. 임시값(TBD-08).")]
+        [SerializeField, Min(0f)] private float edgeSoftness = 4.5f;
 
         [Tooltip("연속적으로 변하는 시야 반경을 따라가는 시간(초). 0이면 바로 바뀐다. 일시정지 중에는 멈춘다.")]
         [SerializeField, Min(0f)] private float transitionSeconds = 0.35f;
@@ -134,7 +134,11 @@ namespace SoulShift.UI
                 return;
             }
 
-            var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value);
+            // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
+            var screenHeight = cam.orthographicSize * 2f;
+            Vector2 center = cam.WorldToViewportPoint(player.transform.position);
+            var fullScreenRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
+            var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius);
             var stage = StageIndex(collapse.Value);
             CurrentStage = stage;
             CurrentDarkness = 1f;
@@ -150,16 +154,12 @@ namespace SoulShift.UI
                 CurrentRadius = Mathf.SmoothDamp(CurrentRadius, targetRadius, ref radiusVelocity, transitionSeconds);
             }
 
-            Apply(cam);
+            Apply(cam, center, screenHeight);
         }
 
-        private void Apply(Camera cam)
+        private void Apply(Camera cam, Vector2 center, float screenHeight)
         {
             maskImage.enabled = true;
-
-            // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
-            var screenHeight = cam.orthographicSize * 2f;
-            var center = cam.WorldToViewportPoint(player.transform.position);
 
             runtimeMaterial.SetVector(CenterId, new Vector4(center.x, center.y, 0f, 0f));
             runtimeMaterial.SetFloat(RadiusId, CurrentRadius / screenHeight);
