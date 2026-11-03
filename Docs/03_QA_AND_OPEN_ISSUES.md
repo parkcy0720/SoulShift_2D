@@ -2,6 +2,19 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### Main Scene 스킬 선택 UI·자동 스킬 12종·드롭 획득 통합 (#226, 2026-11-03)
+
+- 배경: C가 최신 develop 기준으로 확인한 결과 인벤토리·스킬 상실·HUD만 Main에 연결되어 있었다. `MainSceneBuilder`에 아래를 추가하고 Main.unity를 다시 만들었다(A·B·C 코드와 공용 Prefab 원본은 수정하지 않음).
+- **선택 후보**: 플레이어에 `PlayerSkillSelectionBinding`을 추가하고 `BodySkillCandidates_All.asset`(4개 육체 통합)을 연결했다.
+- **자동 스킬**: 플레이어에 `PlayerAutoSkillSource`(GameFlow·MapBounds 연결)를 두고 `PlayerAutomaticSkills.prefab` **하나만** 플레이어 아래에 배치했다. 루트 `AutoSkillSetBinding`의 Inventory·Source는 같은 플레이어, Target Layers는 `Enemy`다(0이면 연결되지 않으므로 정적 검사가 확인한다).
+- **선택 UI**: `SkillSelectionPanel.prefab`을 Canvas에 배치하고 GameFlow·선택 Binding을 연결했다. `RunInventoryReset.selection`도 같은 Binding이라 새 런에서 선택 세션과 인벤토리가 함께 초기화된다.
+- **코인 보상**: `SkillSelectionController`가 `wallet.TryAdd`를 직접 부르지 않고 C 세션의 `HasCoinReward`·`EmptyCandidateCoinReward`·`TrySelectCoinReward(sessionId, wallet)`를 쓴다. 컨트롤러에 따로 있던 `emptyCandidateCoinReward` 필드는 지급량이 두 곳에서 어긋나지 않게 제거했다(지급량은 `PlayerSkillSelectionBinding`의 값). 후보가 비었어도 코인 보상 대상이 아니면(원본 후보 목록이 빈 경우) 지급 없이 경고하고 화면을 닫는다. 지갑이 없거나 지급이 거절되면 정지된 채 갇히지 않도록 그 세션의 화면을 닫고 경고한다.
+- **드롭**: 직접 만들던 `DropSystem` 대신 `DropSystemWithFeedback.prefab`(Item Prefab·획득 파티클·효과음 포함)을 배치했다. `DropCollector`는 Scene에서 Drops·Wallet·Source·카메라(Sleep)를 연결한다. 새 런 초기화(`RunInventoryReset`)가 `DropSystem.ResetForNewRun`에 이어 `DropCollectionFeedback.ResetForNewRun`도 부른다. `SfxPauseGate`(신규, `Core`)가 PAUSE 동안 획득음 AudioSource를 멈추고 재개한다.
+- **임시값(TBD-12, 팀 합의 필요)**: 자석 반경 3·속도 8·획득 거리 0.5·Sleep 여유 2는 획득이 동작하도록 정한 값이며 `MainSceneBuilder` 상수(Main의 `DropCollector` Inspector)에서 바꾼다. SFX 믹서는 프로젝트에 없어 연결하지 않았고 AudioSource 볼륨은 C의 초기값(0.25)이다.
+- **남은 연결(다른 담당 확인 필요)**: 물약은 A의 회복 수신기(`PotionReceiver`)와 최대 HP 소비 정책이 정해질 때까지 이동·획득되지 않는다(수신기 비움). 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고 일반 적·보스는 담당이 정해지지 않았다(#128).
+- 확인(임시 worktree batch mode, Main 재생성 후 Play 25/25 `PASS`, 임시 스크립트 삭제): 구성 요소·`DropCollector.IsConfigured`, 자동 스킬 12종 바인딩, 기사 빙의 → 선택 화면 열림·`Selection` 정지·후보 3장·선택 후 스킬 획득과 재개, 후보를 모두 Lv5로 만든 뒤 빙의 → 코인 +100이 두 번 눌러도 한 번만 지급·화면 닫힘, 기사 첫 스킬로 골렘(Enemy 레이어)에 피해, 코인 드롭 자석 획득(0.2초)과 제거, PAUSE 중 획득 안 됨, GAME_OVER → 재시작 후 코인 0·슬롯 0·드롭 0·선택 화면 닫힘. EditMode 전체 644/644 `PASS`, Console 오류 0. 실제 마우스·키 입력, 육안(선택 화면 배치·파티클·소리), 효과음 일시정지 청취는 `NOT_RUN`.
+- Main.unity와 시작·결과·Pause 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(#128과 같은 이유).
+
 ### SoulUI HUD 적용 (#118, 2026-10-30)
 
 - 제공된 SoulUI 런타임 이미지 5개를 32 PPU, Point, Clamp, 무압축, Mip Map Off로 가져왔다. 카운터 2개, 스킬 10개, 붕괴 3단계를 이름이 고정된 스프라이트로 분할한다.
