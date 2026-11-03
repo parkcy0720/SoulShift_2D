@@ -79,3 +79,28 @@ D의 배치 절차:
 ### 시전 중 제한과 이미 생성된 효과
 
 새 시전의 미실행 타격·발사는 `CanContinueCast`로 중단한다. 이미 생성된 검기·장판·표식·공전 검·예약된 연속파는 효과 진행 조건으로 계속 동작한다(이슈 #193 정책). 따라서 기절한 적의 공전 검도 일반 PLAY 중에는 타격할 수 있다. 공통 Pause·사망은 각각 정지·정리한다. 수락된 도약 operation의 취소 여부는 A/B 이동 수신기 정책이며 C가 기절만으로 취소하지 않는다.
+
+## 스킬 이펙트 이미지 연결 (2026-11-03)
+
+`Art/EnemySkillVfx/v1/Sprites`의 12종 PNG를 네 캐릭터 Prefab(`Knight/Mage/Assassin/GolemAutomaticSkills`)에 연결했다. Main의 `PlayerAutomaticSkills`와 적 Prefab이 같은 캐릭터 Prefab을 쓰므로 플레이어와 적 모두에 적용된다. 공용 Scene과 #203의 `EnemySkillVfx` 연출 Prefab은 수정하지 않았다(그 타입은 기본 Assembly에 있어 이 asmdef에서 참조할 수 없다).
+
+| 스킬 | 필드 | 이미지 | 표시 방식 |
+| --- | --- | --- | --- |
+| 검기 파동 | projectileSprite | Knight_SwordWave | 투사체 |
+| 유령 검진 | swordSprite | Knight_GhostSwords | 공전 위치·궤도 접선 방향 |
+| 낙검의 비 | swordSprite | Knight_SwordRain | 피해 프레임에 타격 지점 착탄 이펙트 |
+| 연쇄 번개 | boltSprite | Mage_ChainLightning | 타격 구간마다 번개(기존 LineRenderer 유지) |
+| 떠도는 불씨 | emberSprite | Mage_WanderingEmber | 불씨 |
+| 서리 지대 | fieldSprite | Mage_FrostField | 지대 |
+| 사방 비수 | projectileSprite | Assassin_FourWayDaggers | 투사체 |
+| 그림자 추격 | cloneSprite | Assassin_ShadowPursuit | 분신 |
+| 죽음의 표식 | shardSprite | Assassin_DeathMark | 파편 투사체 |
+| 대지의 맥동 | pulseSprite | Golem_EarthPulse | 충격파 확산 |
+| 진동강하 | landingSprite | Golem_SeismicDrop | 실제 착지 뒤 폭발 |
+| 거석 투척 | boulderSprite | Golem_BoulderThrow | 플레이어: 포물선 비행 뒤 착탄 / 적: 예고 뒤 피해 프레임 착탄 |
+
+- 이미지는 피해 판정과 무관하다. `*VisualSize`·`*VisualDuration`·`impactScale`·`impactDuration`·`arcHeight` 등은 임시 연출값이며 Inspector에서 조정한다. 투사체/불씨/분신의 `VisualSize`가 0이면 기존처럼 충돌 폭(또는 원본 크기)을 쓴다.
+- 이미지에 원래 색이 있으므로 연결한 스킬의 Color는 흰색으로 바꿨다(서리 지대 0.85, 분신 0.9 알파).
+- 새 시간형 이미지(`SkillSpriteEffects`)는 효과 진행 게이트에서만 진행하므로 공통 Pause 중 멈추고, 새 런·스킬 상실·사망 정리(`ResetRuntime`) 때 함께 제거된다.
+- 낙검·거석은 피해 프레임에 타격 지점에서 바로 착탄 이펙트(`impactScale`배로 커지며 사라짐, `impactDuration`초)를 표시한다. 공중에서 내려오는 프레임에 피해가 들어가 보이던 어긋남을 없앴고 피해 판정 시점은 그대로다. 충격파·번개도 실제 피해 시점에 생성된다.
+- 모든 시간형 이미지와 유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인이 필요하다(NOT_RUN).

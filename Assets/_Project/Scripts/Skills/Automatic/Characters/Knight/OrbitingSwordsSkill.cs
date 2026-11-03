@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Combat;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SoulShift.Skills.Automatic
 {
@@ -10,12 +11,18 @@ namespace SoulShift.Skills.Automatic
     {
         [Header("임시 충돌 폭: Inspector에서 조정")]
         [SerializeField, Min(0.01f)] private float bladeHitRadius = 0.25f;
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite swordSprite;
+        [SerializeField, Min(0.01f)] private float swordVisualSize = 1f;
+        [SerializeField] private int sortingOrder = 10;
         private readonly List<SkillTarget> targets = new List<SkillTarget>();
         private readonly Dictionary<Component, float> nextHits = new Dictionary<Component, float>();
         private readonly List<Component> expired = new List<Component>();
         private float angle;
         private float time;
+        private readonly List<SpriteRenderer> swords = new List<SpriteRenderer>();
         public float OrbitAngle => angle;
+        public int SwordVisualCount => swords.Count;
         protected override void Cast(int level) { }
 
         protected override void AdvanceEffects(float deltaTime)
@@ -41,6 +48,7 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var owner = Source.transform;
             var origin = (Vector2)owner.position;
+            DrawSwords(owner, radius, (int)count);
             var bounded = Source.TryGetPlayableArea(out var area);
             SkillTargetQuery.Collect(origin, radius + bladeHitRadius, TargetLayers, owner, targets);
             for (var i = 0; i < targets.Count && IsRuntimeCurrent(version); i++)
@@ -84,9 +92,46 @@ namespace SoulShift.Skills.Automatic
                 Vector2.Distance(point, new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * radius));
         }
 
+        // The sprite points up, so rotating by the orbit angle aligns the blade with the travel tangent.
+        private void DrawSwords(Transform owner, float radius, int count)
+        {
+            if (swordSprite == null) { ClearSwords(); return; }
+            while (swords.Count > count)
+            {
+                SkillSpriteEffects.Remove(swords[swords.Count - 1]);
+                swords.RemoveAt(swords.Count - 1);
+            }
+            while (swords.Count < count)
+            {
+                var obj = new GameObject("Skill Orbiting Sword");
+                // Unparented so a flipped/scaled actor never distorts the world-space orbit.
+                if (owner.gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(obj, owner.gameObject.scene);
+                var renderer = obj.AddComponent<SpriteRenderer>();
+                renderer.sprite = swordSprite;
+                renderer.sortingOrder = sortingOrder;
+                SkillSpriteEffects.Fit(obj.transform, swordSprite, swordVisualSize);
+                swords.Add(renderer);
+            }
+            for (var i = 0; i < swords.Count; i++)
+            {
+                if (swords[i] == null) continue;
+                var a = angle + i * 360f / count;
+                var r = a * Mathf.Deg2Rad;
+                swords[i].transform.SetPositionAndRotation(new Vector3(owner.position.x + Mathf.Cos(r) * radius,
+                    owner.position.y + Mathf.Sin(r) * radius, owner.position.z), Quaternion.Euler(0f, 0f, a));
+            }
+        }
+
+        private void ClearSwords()
+        {
+            foreach (var sword in swords) SkillSpriteEffects.Remove(sword);
+            swords.Clear();
+        }
+
         protected override void ClearEffects()
         {
             targets.Clear(); nextHits.Clear(); expired.Clear(); angle = 0f; time = 0f;
+            ClearSwords();
         }
     }
 }

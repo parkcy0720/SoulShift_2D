@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SoulShift.Skills.Automatic
 {
@@ -10,6 +11,15 @@ namespace SoulShift.Skills.Automatic
         [Header("Temporary flight timing")]
         [SerializeField, Min(0.01f), Tooltip("Flight time is not specified by the design; seconds of simulated PLAY time.")]
         private float flightDuration = 0.4f;
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite boulderSprite;
+        [SerializeField, Min(0.01f)] private float boulderVisualSize = 0.8f;
+        [SerializeField, Min(0f)] private float arcHeight = 1f;
+        [SerializeField, Min(0.01f), Tooltip("Impact burst shown on the damage frame grows to this multiple of the boulder size.")]
+        private float impactScale = 1.4f;
+        [SerializeField, Min(0.01f), FormerlySerializedAs("enemyDropDuration")] private float impactDuration = 0.2f;
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        public int EffectVisualCount => effects.Count;
 
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<Vector2> centers = new List<Vector2>();
@@ -44,9 +54,18 @@ namespace SoulShift.Skills.Automatic
                 var center = centers[i];
                 if (CrossesBoundary(origin, center)) continue;
                 if (Source.IsEnemyCaster)
-                    WarnBeforeAttack(center, radius, true, () => Impact(center, damage, radius));
-                else flights.Add(new Flight { Center = center, Remaining = flightDuration,
-                    Damage = damage, Radius = radius });
+                    WarnBeforeAttack(center, radius, true, () =>
+                    {
+                        SpawnImpact(center);
+                        Impact(center, damage, radius);
+                    });
+                else
+                {
+                    flights.Add(new Flight { Center = center, Remaining = flightDuration,
+                        Damage = damage, Radius = radius });
+                    effects.Spawn(boulderSprite, Source.transform, origin, center, boulderVisualSize,
+                        boulderVisualSize, flightDuration, 0f, arcHeight, false);
+                }
             }
         }
 
@@ -65,6 +84,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            effects.Advance(deltaTime);
             var version = RuntimeVersion;
             for (var i = flights.Count - 1; i >= 0; i--)
             {
@@ -74,14 +94,20 @@ namespace SoulShift.Skills.Automatic
                 if (flight.Remaining > 0f) { flights[i] = flight; continue; }
                 // Remove before invoking foreign damage code. Reset can clear all remaining flights.
                 flights.RemoveAt(i);
+                SpawnImpact(flight.Center);
                 Impact(flight.Center, flight.Damage, flight.Radius);
                 if (this == null || !IsRuntimeCurrent(version)) return;
             }
         }
 
+        // Damage lands on this frame, so the boulder appears already at the impact point.
+        private void SpawnImpact(Vector2 center) => effects.Spawn(boulderSprite, Source.transform, center, center,
+            boulderVisualSize, boulderVisualSize * impactScale, impactDuration);
+
         protected override void ClearEffects()
         {
             flights.Clear();
+            effects.Clear();
             candidates.Clear();
             centers.Clear();
             boundaryHits.Clear();
