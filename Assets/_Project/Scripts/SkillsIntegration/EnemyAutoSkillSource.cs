@@ -12,13 +12,30 @@ namespace SoulShift.SkillsIntegration
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private MapBounds mapBounds;
         private GameFlow subscribedFlow;
+        private IDamageable cachedHealth;
+        private IEnemyStatusEffects cachedStatus;
+        private IDamageable Health => cachedHealth is Object value && value != null
+            ? cachedHealth : cachedHealth = GetComponentInParent<IDamageable>();
+        private IEnemyStatusEffects Status => cachedStatus is Object value && value != null
+            ? cachedStatus : cachedStatus = GetComponentInParent<IEnemyStatusEffects>();
 
         public override bool UsesExternalSkillLevel => true;
+        public override bool IsEnemyCaster => true;
+        public override bool CanStartNewCast => CanMaintainWarning;
+        public override bool CanMaintainWarning
+        {
+            get
+            {
+                var status = Status;
+                return CanSimulate && (status == null || (!status.IsStunned && !status.IsKnockedBack));
+            }
+        }
+        public override MonoBehaviour ResolveLeapReceiver() => SkillLeapAdapter.Resolve(this);
         public override bool IsTerminal
         {
             get
             {
-                var health = GetComponentInParent<IDamageable>();
+                var health = Health;
                 return health != null && !health.IsAlive;
             }
         }
@@ -27,7 +44,7 @@ namespace SoulShift.SkillsIntegration
         {
             get
             {
-                var health = GetComponentInParent<IDamageable>();
+                var health = Health;
                 return isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
                     && gameFlow.IsPlaying && Time.timeScale > 0f && health is Behaviour behaviour
                     && behaviour.isActiveAndEnabled && health.IsAlive;
@@ -61,6 +78,11 @@ namespace SoulShift.SkillsIntegration
             Bind();
         }
 
+        private void OnTransformParentChanged()
+        {
+            cachedHealth = null;
+            cachedStatus = null;
+        }
         private void Awake() => Bind();
         private void OnEnable() => Bind();
         private void Start() => Bind();

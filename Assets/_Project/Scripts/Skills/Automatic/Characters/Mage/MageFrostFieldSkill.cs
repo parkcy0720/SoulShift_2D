@@ -36,9 +36,12 @@ namespace SoulShift.Skills.Automatic
                 if (!target.IsValid || (hasArea && !MageEffectUtility.Inside(area, target.Position))) continue;
                 var field = new Field { Position = target.Position, Remaining = duration, TickRemaining = tick,
                     TickInterval = tick, Damage = damage, Radius = radius, SpeedMultiplier = 1f - slow };
-                field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
-                    radius * 2f, fieldColor, Source.transform);
-                fields.Add(field);
+                WarnBeforeAttack(field.Position, radius, false, () =>
+                {
+                    field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
+                        radius * 2f, fieldColor, Source.transform);
+                    fields.Add(field);
+                });
                 added++;
             }
         }

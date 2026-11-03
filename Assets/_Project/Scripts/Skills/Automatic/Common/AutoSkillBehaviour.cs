@@ -1,11 +1,13 @@
 using UnityEngine;
+using System;
+using System.Collections.Generic;
 
 namespace SoulShift.Skills.Automatic
 {
     /// <summary>
     /// Schedules one automatic skill from an owned slot or an external level source. The first cast waits a complete interval;
     /// a long frame emits at most one cast and discards catch-up time. Body changes do
-    /// not reset it. A paused source retains cooldown/effects without advancing them.
+    /// not reset it. A paused source retains cooldown/effects without advancing them; pending enemy warnings are cancelled.
     /// </summary>
     public abstract class AutoSkillBehaviour : MonoBehaviour
     {
@@ -19,6 +21,62 @@ namespace SoulShift.Skills.Automatic
         private float elapsed;
         private bool stepping;
         private bool clearing;
+        private int simulationStep;
+        private readonly List<PendingAttack> pendingAttacks = new List<PendingAttack>();
+        public int PendingAttackCount => pendingAttacks.Count;
+
+        // Capture the center and damage data before calling; player casts remain synchronous.
+        protected void WarnBeforeAttack(Vector2 center, float radius, bool impact, Action attack)
+        {
+            if (Source == null || !Source.IsEnemyCaster) { attack(); return; }
+            if (!Source.CanMaintainWarning) return;
+            var settings = EnemySkillTelegraphSettings.Current;
+            var prefab = impact ? settings.ImpactPrefab : settings.AreaPrefab;
+            GameObject visual = null;
+            if (prefab != null)
+            {
+                visual = Instantiate(prefab, new Vector3(center.x, center.y, Source.transform.position.z), Quaternion.identity);
+                visual.name = "Enemy Skill Warning";
+                var scale = radius / (impact ? settings.ImpactVisibleRadius : settings.AreaVisibleRadius);
+                visual.transform.localScale = Vector3.one * scale;
+            }
+            pendingAttacks.Add(new PendingAttack { CreatedStep = simulationStep, Remaining = settings.WarningSeconds, Visual = visual, Attack = attack });
+        }
+        private void ClearWarnings()
+        {
+            foreach (var pending in pendingAttacks) RemoveWarning(pending.Visual);
+            pendingAttacks.Clear();
+        }
+        private static void RemoveWarning(GameObject visual)
+        {
+            if (visual == null) return;
+            visual.SetActive(false);
+            if (Application.isPlaying) Destroy(visual); else DestroyImmediate(visual);
+        }
+        private void AdvanceWarnings(float dt)
+        {
+            var version = RuntimeVersion;
+            // Detach before callbacks: damage may reset or destroy this component.
+            for (var i = pendingAttacks.Count - 1; i >= 0; i--)
+            {
+                var pending = pendingAttacks[i];
+                if (pending.CreatedStep == simulationStep) continue;
+                pending.Remaining -= dt;
+                if (pending.Remaining > 0f) continue;
+                pendingAttacks.RemoveAt(i);
+                RemoveWarning(pending.Visual);
+                pending.Attack();
+                if (this == null || !IsRuntimeCurrent(version)) return;
+                if (!source.CanMaintainWarning) { ClearWarnings(); return; }
+            }
+        }
+        private sealed class PendingAttack
+        {
+            public int CreatedStep;
+            public float Remaining;
+            public GameObject Visual;
+            public Action Attack;
+        }
 
         /// <summary>Shared asset configured on this component; runtime ownership stays in Inventory.</summary>
         public SkillDefinition ConfiguredDefinition => definition;
@@ -70,6 +128,8 @@ namespace SoulShift.Skills.Automatic
                 ResetRuntime();
                 return;
             }
+            // Explicit warning cancellation policy applies even on a zero-delta pause frame.
+            if (!source.CanMaintainWarning) ClearWarnings();
             if (!Finite(deltaTime) || deltaTime <= 0f || !CanAdvanceEffects()) return;
             if (!TryRead(level, "interval", out var interval) || interval <= 0f
                 || !TryRead(level, "damage", out var damage) || damage <= 0f)
@@ -84,7 +144,10 @@ namespace SoulShift.Skills.Automatic
             {
                 // Existing effects advance before new casts, so a new projectile is not
                 // incorrectly moved by time that preceded its creation.
+                unchecked { simulationStep++; }
                 AdvanceEffects(deltaTime);
+                if (!IsRuntimeCurrent(version)) return;
+                if (source.CanMaintainWarning) AdvanceWarnings(deltaTime);
                 if (!IsRuntimeCurrent(version) || !source.CanStartNewCast) return;
                 elapsed += deltaTime;
                 if (elapsed < interval) return;
@@ -101,7 +164,7 @@ namespace SoulShift.Skills.Automatic
             elapsed = 0f;
             if (clearing) return;
             clearing = true;
-            try { ClearEffects(); }
+            try { ClearWarnings(); ClearEffects(); }
             finally { clearing = false; }
         }
 

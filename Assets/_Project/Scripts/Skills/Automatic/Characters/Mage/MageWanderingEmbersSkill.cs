@@ -96,14 +96,8 @@ namespace SoulShift.Skills.Automatic
                     var damage = ember.Damage;
                     var radius = ember.Radius;
                     Remove(i); // Consume before invoking foreign damage/reset callbacks.
-                    SkillTargetQuery.Collect(explosion, radius, TargetLayers, Source.transform, hits);
-                    for (var h = 0; h < hits.Count; h++)
-                    {
-                        var hit = hits[h];
-                        if (!hit.IsValid || (hasArea && !MageEffectUtility.Inside(area, hit.Position))) continue;
-                        hit.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
-                        if (this == null || !IsRuntimeCurrent(version)) return;
-                    }
+                    WarnBeforeAttack(explosion, radius, false, () => Explode(explosion, radius, damage));
+                    if (this == null || !IsRuntimeCurrent(version)) return;
                     continue;
                 }
                 ember.Position += direction * travelDistance;
@@ -114,6 +108,19 @@ namespace SoulShift.Skills.Automatic
             }
         }
 
+        private void Explode(Vector2 center, float radius, float damage)
+        {
+            var version = RuntimeVersion;
+            var hasArea = Source.TryGetPlayableArea(out var area);
+            SkillTargetQuery.Collect(center, radius, TargetLayers, Source.transform, hits);
+            for (var h = 0; h < hits.Count; h++)
+            {
+                var hit = hits[h];
+                if (!hit.IsValid || (hasArea && !MageEffectUtility.Inside(area, hit.Position))) continue;
+                hit.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
+                if (this == null || !IsRuntimeCurrent(version)) return;
+            }
+        }
         private Vector2 Wander(Ember ember, float step)
         {
             ember.Angle = Mathf.Repeat(ember.Angle + wanderDegreesPerSecond * step, 360f);
