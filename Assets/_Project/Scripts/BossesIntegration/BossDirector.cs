@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.Integration;
 using UnityEngine;
 
 namespace SoulShift.Bosses
@@ -55,6 +56,9 @@ namespace SoulShift.Bosses
         // 이번 런에서 만든 보스. 인덱스별 한 번만 만들기 위한 기록(spawnedIndices)은 사망·소멸 뒤에도 남긴다.
         private readonly List<BossEntry> entries = new List<BossEntry>();
         private readonly HashSet<int> spawnedIndices = new HashSet<int>();
+
+        // 사망 연출 중인 보스. entries에서는 빠졌지만 새 런이 오면 즉시 정리해야 하고, 연출이 끝나면 클리어를 알려야 한다.
+        private readonly List<BossDeathSequence> dyingBosses = new List<BossDeathSequence>();
 
         private bool subscribed;
         private bool clearRequested;
@@ -116,6 +120,13 @@ namespace SoulShift.Bosses
             {
                 Unsubscribe(entry);
             }
+
+            foreach (var dying in dyingBosses)
+            {
+                if (dying != null) dying.Completed -= OnFinalDeathCompleted;
+            }
+
+            dyingBosses.Clear();
         }
 
         private void OnBossTimeReached(int index)
@@ -184,6 +195,14 @@ namespace SoulShift.Bosses
 
             spawnedIndices.Add(definition.SpawnIndex);
 
+            // 등장 연출(있으면)은 설정을 마친 이 프레임에 시작한다. 방향은 대상 쪽으로 고정한다.
+            var entrance = instance.GetComponent<BossEntrance>();
+            if (entrance != null)
+            {
+                var toTarget = chaseTarget != null ? (Vector2)chaseTarget.position - position : Vector2.zero;
+                entrance.Begin(toTarget);
+            }
+
             var entry = new BossEntry
             {
                 Index = definition.SpawnIndex,
@@ -216,8 +235,40 @@ namespace SoulShift.Bosses
 
             if (definition.IsFinal)
             {
-                RequestClear();
+                // 사망 연출이 있는 보스는 연출이 끝난 뒤에 클리어를 알린다(HP 0에서 바로 GameFlow.Clear()를 부르면 timeScale 0과 본체 정리로 연출이 가려진다).
+                // 보상(BossDefeated)은 처치 순간 그대로 알린다(TBD).
+                var death = entry.Instance != null ? entry.Instance.GetComponent<BossDeathSequence>() : null;
+                if (death != null && death.HoldsBodyUntilDone)
+                {
+                    dyingBosses.Add(death);
+                    death.Completed += OnFinalDeathCompleted;
+                }
+                else
+                {
+                    RequestClear();
+                }
             }
+            else
+            {
+                TrackDying(entry);
+            }
+        }
+
+        private void TrackDying(BossEntry entry)
+        {
+            dyingBosses.RemoveAll(d => d == null);
+            var death = entry.Instance != null ? entry.Instance.GetComponent<BossDeathSequence>() : null;
+            if (death != null && death.HoldsBodyUntilDone)
+            {
+                dyingBosses.Add(death);
+            }
+        }
+
+        private void OnFinalDeathCompleted(BossDeathSequence sequence)
+        {
+            sequence.Completed -= OnFinalDeathCompleted;
+            dyingBosses.Remove(sequence);
+            RequestClear();
         }
 
         // 같은 런에서 한 번만 호출한다. PLAY가 아니면(이미 CLEAR 등) 호출하지 않아 경고도 남기지 않는다.
@@ -244,6 +295,15 @@ namespace SoulShift.Bosses
                 }
             }
 
+            // 사망 연출 중인 보스도 연출을 건너뛰고 즉시 지운다. 대기 중이던 클리어 알림은 취소된다.
+            foreach (var dying in dyingBosses)
+            {
+                if (dying == null) continue;
+                dying.Completed -= OnFinalDeathCompleted;
+                dying.DestroyNow();
+            }
+
+            dyingBosses.Clear();
             entries.Clear();
             spawnedIndices.Clear();
             clearRequested = false;

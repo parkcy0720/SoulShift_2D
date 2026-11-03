@@ -21,6 +21,12 @@ namespace SoulShift.Enemies
         /// <summary>이 개체의 사망 때 한 번만 호출된다.</summary>
         public event Action<EnemyDeathInfo> Died;
 
+        /// <summary>피해를 받고도 살아남았을 때 호출된다(받은 피해량). 사망하는 피해에는 호출되지 않고 Died만 호출된다.</summary>
+        public event Action<float> Damaged;
+
+        /// <summary>켜져 있는 동안 피해를 모두 무시한다(보스 등장 연출 등). 사망 상태·체력은 바꾸지 않는다.</summary>
+        public bool IsInvulnerable { get; set; }
+
         public bool Initialize(EnemyDefinition definition)
         {
             if (definition == null || !definition.IsValid)
@@ -60,7 +66,7 @@ namespace SoulShift.Enemies
 
         public bool TryTakeDamage(DamageInfo damage)
         {
-            if (!IsAlive || !damage.IsValid)
+            if (!IsAlive || !damage.IsValid || IsInvulnerable)
             {
                 return false;
             }
@@ -68,6 +74,7 @@ namespace SoulShift.Enemies
             currentHealth = Mathf.Max(0f, currentHealth - damage.Amount);
             if (currentHealth > 0f)
             {
+                Damaged?.Invoke(damage.Amount);
                 return true;
             }
 
