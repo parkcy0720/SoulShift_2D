@@ -3,6 +3,7 @@
   "rootNamespace": "SoulShift.Bosses.Tests",
   "references": [
     "SoulShift.Combat",
+    "SoulShift.Skills",
     "SoulShift.Enemies",
     "SoulShift.Bosses"
   ],

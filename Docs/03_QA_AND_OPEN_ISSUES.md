@@ -2,6 +2,10 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 육체 최대 HP 두 배 상향 (#242, 2026-11-03)
+
+- 플레이 피드백으로 `Body_*.asset`의 `maxHp`를 기사·마법사 100→200, 암살자 70→140, 골렘 150→300으로 올렸다(밸런스 임시값, A 확인 필요). 적 체력과 영혼 제한 시간은 그대로다. 보스 HP 보상·물약처럼 고정량인 회복과 화면 흔들림의 강한 피격 기준(최대 HP의 20%)은 값을 바꾸지 않아 상대적으로 약해진다.
+
 ### Main Scene 스킬 선택 UI·자동 스킬 12종·드롭 획득 통합 (#226, 2026-11-03)
 
 - 배경: C가 최신 develop 기준으로 확인한 결과 인벤토리·스킬 상실·HUD만 Main에 연결되어 있었다. `MainSceneBuilder`에 아래를 추가하고 Main.unity를 다시 만들었다(A·B·C 코드와 공용 Prefab 원본은 수정하지 않음).
@@ -211,7 +215,7 @@
 | 결정됨 | 암살자 판정은 사거리 안 최근접 1명이며 각도 개념은 쓰지 않는다(2026-10-30) | 완료 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
 | 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
-| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). **임시값**(#124): 반경은 `CollapseVisionProfile.EvaluateRadius`가 붕괴 `Value` 100·50·30·10·0에서 9·7·5·3.5·2.5유닛을 지나도록 구간마다 직선으로 이어 연속 축소, 육체 상태의 원 밖은 완전 불투명 검정, 가장자리 폭 0.6(Inspector `edgeSoftness`), 반경 추종 0.35초(Inspector `transitionSeconds`). 붕괴 100에서도 반경 9라 16:9 화면 모서리는 조금 가려진다 — #99·#124. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
+| 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). **임시값**(#232): 반경(절반 어두운 지점)은 `CollapseVisionProfile.EvaluateRadius`가 붕괴 `Value` 100에서 화면 전체(`FullScreenRadius`, 플레이어에서 가장 먼 모서리 + 경계 폭의 절반), 50·30·10·0에서 7·5·3.5·2.5유닛을 지나도록 구간마다 직선으로 이어 연속 축소, 그라데이션 전체 폭 4.5(Inspector `edgeSoftness`), 그 바깥은 완전 불투명 검정, 반경 추종 0.35초(Inspector `transitionSeconds`) — #99·#124·#232. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
 | 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 종류 가중치는 모든 구간 잡몹 `Mob_ShadowA` 6 : 기사·골렘·암살자·마법사 각 1, 즉 잡몹 60%·나머지 각 10%인 **임시값** — #84·#66·#144·#219. 구간별 최대 동시 수는 잡몹과 일반 적이 같은 풀) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
@@ -700,6 +704,8 @@
 - 영혼 상태: 붕괴가 없어 가장 좁은 시야로 보지 않고 덮지 않는다. **기획 미정**.
 - 변경(2026-10-30): 처음에는 단계마다 반경과 암전을 함께 바꿨는데, 의도는 "처음엔 화면 전체가 보이고 붕괴 시간 동안 시야가 차근차근 좁아짐, 어둡기 0.8"이라 시작 반경 화면 전체 자동 계산 + 연속 축소 + 어둡기 고정으로 바꿨다. batch mode 재검증 **21/21 PASS**(Console 오류 0, batch 화면비 4:3이라 시작 반경 9.38): 셰이더를 실제로 그려 붕괴 100에서 덮인 픽셀 0, 75부터 모서리 암전 시작, 75·50·25·1에서 반경 7.66·5.94·4.22·2.57·어둡기 0.8·단계 일치, 원 밖 어둡기 0.8(렌더 텍스처 alpha 0.64 = 0.8²), 실제 감소 1.5초 동안 붕괴 78.59→77.34·반경 7.883→7.845(조금씩), PAUSE 반경 고정, 맵 구석(플레이어 뷰포트 0.37, 0.49)에서도 붕괴 100이면 덮인 픽셀 0, GAME_OVER 숨김, RESTART 후 영혼 마스크 없음. 아래 38/38은 변경 전 기록.
 - 변경(2026-11-01, #124): 어둡기 0.8 반투명이라 시야 밖 적 실루엣·배경이 비쳐 보여서, 육체 상태에서는 원 밖을 완전 불투명 검정으로 덮는다(셰이더 `_Darkness`·`darkness` 제거). 경계 폭은 0.6유닛으로 좁혔다. 반경은 화면 전체 자동 계산·`Normalized` 비례 대신 `CollapseVisionProfile.EvaluateRadius`(별도 어셈블리 `SoulShift.UI.Vision`)가 붕괴 `Value` 100·50·30·10·0에서 9·7·5·3.5·2.5유닛을 지나는 구간별 직선으로 계산한다. 반경은 0.35초로 따라가고, 영혼 상태·런 밖에서는 마스크를 끄며 다시 육체가 되면 보간 없이 맞춘다. 단계(`StageIndex`·`CurrentStage`)는 그대로 경고용이다. EditMode `SoulShift.UI.Vision.EditorTests` 11개가 앵커 5곳·구간 사이 4곳·범위 밖 2곳을 검사한다. 위의 "시작 반경 화면 전체·어둡기 0.8" 설명과 21/21·38/38 기록은 변경 전이다.
+- 변경(2026-11-03, #232): 빙의 직후 화면 전체가 보이다가 시간에 따라 좁아지고, 경계는 기획서 그림 1처럼 넓은 그라데이션으로 바꿨다. 붕괴 100의 반경은 고정값 9 대신 `FullScreenRadius`로 계산해 맵 끝에서도 처음에는 덮이지 않는다. 반경의 뜻을 "어두워지기 시작하는 지점"에서 "절반 어두운 지점"으로 바꾸고 `edgeSoftness`를 0.6에서 4.5로 넓혔다. 붕괴 50·30·10·0의 반경 값은 유지했다. 붕괴 25%의 그라데이션은 약 2.4~6.9유닛으로, 그림 1의 밝기 측정(약 1유닛부터 감소, 7유닛에서 거의 어두움, 10유닛에서 검정)과 비슷하다. 그라데이션 바깥이 완전 불투명인 것은 #124 그대로다. 위의 "경계 폭 0.6·붕괴 100 반경 9"는 변경 전이다. Unity 6000.0.82f1 batch Main 검증 **46/46 PASS**(Console 오류 0): 붕괴 100 덮인 픽셀 0(중앙·맵 구석), 75·50·25·10·0.2에서 암전 증가와 그라데이션 안쪽 투명·바깥 불투명, 실제 감소 중 시야 증가 없음·끊김 없음, PAUSE 고정, 영혼 전환·GAME_OVER 숨김, 재빙의 즉시 전체 화면. 셰이더는 현재 카메라 화면에 마스크를 합성해 쟀다(선형 색공간이라 알파 0.5가 감마 값 기준 약 0.3 어둡기로 측정됨). 전체 EditMode **648/648 PASS**(시야 19개). 주의: batch에는 렌더 루프가 없어 `WorldToViewportPoint`가 렌더 전까지 이전 카메라 위치 기준 값을 돌려주므로 카메라를 옮긴 검증은 한 번 렌더한 뒤 측정해야 한다. 미실행: 에디터 Play에서 Canvas와 HUD를 포함한 육안 확인, 실시간 2분 진행(시간 10배로 80초 분량만 확인).
+- 리뷰 반영(PR #235): 붕괴 100의 전체 화면 반경(`FullScreenRadius`)이 플레이어의 뷰포트 위치로 매 프레임 계산돼 맵 끝에서 카메라가 멈추면 같은 붕괴 값에도 시야가 넓어졌다. 같은 육체 안에서는 가장 작았던 값 아래로만 따라가도록 `CollapseVisionProfile.LimitFullScreenRadius`를 추가했다(새 육체·새 런에서 붕괴가 다시 차오르거나 마스크가 꺼졌다 켜지면 다시 잡는다). 맵 끝으로 먼저 걸어가면 붕괴 100 근처에서 먼 모서리가 아주 조금 어두워질 수 있다(시야가 넓어지는 것보다 낫다고 판단한 임시 선택, TBD-08). 최신 develop(`50d8e10`)을 합친 상태에서 Unity 6000.0.82f1 batch: 전체 EditMode **664/664 PASS**(시야 17개, 새 2개 포함), `Validate Main Scene` 정적 검사 통과. 실제 Main Play 재검증(붕괴 값별 캡처)과 그라데이션 폭 4.5의 육안 확인은 `NOT_RUN`이며, 앞선 Main 46/46은 #212·#228 병합 전 결과다.
 - 생성: `Tools > SoulShift > UI > Create Vision Mask Prefab` → `Art/UI/VisionMask.mat`·`Prefabs/UI/VisionMask.prefab`. `MainSceneBuilder`가 배치하고 gameFlow·player·collapse·viewCamera를 연결·검사한다.
 - Unity 6000.0.82f1 batch mode(별도 worktree, 열린 에디터와 분리) 검증 **38/38 PASS**(Console 오류 0): `StageIndex` 경계값 11개, 셰이더 렌더(원 안 투명·원 밖 암전), 마스크가 Canvas 첫 자식·런타임 머티리얼 복사본, START 숨김, 영혼 PLAY 암전 없음, 육체 빙의 후 붕괴 100·51·50·31·30·11·10·1에서 단계값 적용, 단계 변경 보간, PAUSE 중 반경 고정·표시 유지, 맵 구석(5.5, 5.5)에서 카메라가 멈춘 채 중심이 플레이어 뷰포트(0.37, 0.49)와 일치, GAME_OVER 숨김, RESTART 후 영혼 시야로 즉시 복귀. 전체 EditMode **172/172 PASS**.
 - 미실행: 실제 화면 육안 확인(암전 정도·가장자리 모양), 실시간 2분 붕괴 진행. 플레이어 청록 오라가 암전 중에도 보이는지(FR-U07)는 A 오라 구현 후 확인.
@@ -862,6 +868,19 @@
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
 
+## 중간 보스 기본 공격 애니메이션과 타격 시점 (2026-11-03, #222)
+
+- **범위:** A의 `BossBasicAttack_v1`(PR #209)을 Boss_Mid1(집행관)·Boss_Mid2(감찰관)에 연결했다. 후속 단계는 최종 보스 패턴(#231), 피격·사망·등장(#237), 먼지·돌진 FX(단계 D)로 이어 간다.
+- **구조:** `BossAttackTiming`(순수 함수: 타격 시각 = 프레임/FPS, 클립 길이, 피해 가능 조건) → `BossAttackSequence`(Bosses asmdef: 공격 요청 → 방향 클립 → 타격 프레임에 `HitReached` 한 번 → 끝) → `BossMeleeDamageAdapter`(Integration: 신호를 받아 `PlayerStateController.TakeDamage`). 두 프리팹에서 요청 즉시 피해를 주던 `EnemyMeleeDamageAdapter`는 뺐다(남기면 두 번 맞는다). `EnemyBrain2D.ActionLocked`(공격 중 이동·새 요청 잠금)와 `EnemyAnimator2D.PlayOneShot/CancelOneShot`(일회성 상태)을 추가했고 잡몹 동작은 바뀌지 않는다.
+- **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Basic Attack (Mid1, Mid2)`. `Attack_{방향}.anim` 16개(몸체+`AttackFx` FX 곡선 한 클립), 컨트롤러 상태, 프리팹의 FX 자식·컴포넌트를 연결한다. 재실행해도 같은 결과이며 프리팹을 다시 만드는 `Create Boss Assets`는 호출하지 않는다.
+- **임시값(TBD):** 집행관 12FPS(약 0.67초)·감찰관 16FPS(0.5초)·8프레임·타격 4번(README 값). 타격 순간 플레이어가 사거리(AttackRange) 밖이면 피해 없음(모션 중 피할 수 있음). 일시정지(timeScale 0) 중에는 타이머·애니메이션이 함께 멈췄다가 재개 뒤 이어진다(취소하지 않음). 공격 쿨다운은 기존 규칙(요청 시각 + AttackInterval) 그대로. 공격 방향은 시작 때 목표 쪽으로 고정한다.
+- **함께 고친 것:** `EnemyAnimator2D`가 공격 중 방향을 Visual 자식 위치 기준으로 계산해, 몸 중심 보정으로 내려가 있는 보스는 반대 방향 대기로 돌아가던 문제를 루트(브레인) 위치 기준으로 바꿨다.
+- **테스트:** EditMode `BossAttackTimingTests` 18건, PlayMode `BossBasicAttackPlayModeTests` 34건(클립 8방향·곡선 시간표, 프리팹 구성, 보스 2종×8방향 재생·타격 시각·대기 복귀, 공격 중 이동 정지, 사망·비활성·파괴 취소, 일시정지, 실제 Player 프리팹 피해 1회·사거리 밖). 변이: 타격 시각을 0으로 → 30개 실패, 일시정지 무시 → 2개 실패, 비활성 시 취소 제거 → 2개 실패. 사망 취소 제거는 실패하지 않는다(보스는 시체를 남기지 않아 사망 즉시 오브젝트가 사라지므로 아래 사망 연출 단계에서 다시 점검).
+- **리뷰 반영(PR #230):** `BossMeleeDamageAdapter.DamageCount`는 `TakeDamage`가 true를 돌려줄 때만 올린다(영혼 상태·빙의 직후 무적이면 HP가 그대로인데 세던 문제). 실제 Player 프리팹의 영혼 상태 PlayMode 테스트 2건(HP·DamageCount 그대로)을 추가했고, 결과 확인을 제거하는 변이에서 2건 모두 실패했다. `BossAttackSequence.Reset`은 Unity 메시지 이름과 겹쳐 `ClearAttackState`로 바꿨다. #212 `SkillLeapAdapter`는 도약 중 `EnemyBrain2D.enabled`만 끄고 `ActionLocked`는 읽지 않으며(기본값 false), 보스 프리팹 3종에는 도약 어댑터가 없어 `ActionLocked`와 충돌·부작용이 없다(골렘 도약은 `ActionLocked`와 무관).
+- **최신 develop 50d8e10 병합 후 전체 회귀:** EditMode 676/676, PlayMode 435/435(실패 0·건너뜀 0).
+- **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스 실행). 보스 크기·FX 겹침·타격 순간 체감 확인은 사용자 육안 확인 필요. 애니메이터가 타이머보다 최대 한 프레임 늦게 평가돼 타격 순간 스프라이트가 3번 프레임으로 보일 수 있다(피해는 정확히 4번 시각).
+
+
 ## 2026-11-03 C 적 스킬 예고·게이트 분리·진동 강하 어댑터
 
 - 사용자 확정: 적 전용 예고 대기시간 초기값 0.8초(Inspector 조정 가능). 프리팹 애니메이션 반복 길이와 분리한다.
@@ -888,11 +907,11 @@
 
 | # | 항목 | 결정 | 담당 |
 |---|---|---|---|
-| 1 | 보스 처치 보상 | 드롭 아이템이 아니라 **처치 즉시 지급**(사용자 결정). **코인은 영혼 상태와 무관하게** 지급(C 확인: 런 지갑 `TryAdd`, 영혼/육체 제한 없음, 성공 시 HUD 이벤트 자동, 보스 사망당 1회). **HP 회복**은 A의 `PlayerStateController.Heal`(아직 없음, 구현 전)이 생긴 뒤 B가 어댑터로 연결한다. `Heal`은 육체 상태에서만 회복하고 최대 HP 초과 방지, 영혼 상태·게임 오버·일시정지·0 이하 값은 거절하는 것으로 A가 정한다. 영혼 상태에서 보스를 잡으면 코인만 받고 HP 회복은 건너뛴다(임시, 보류·재지급 없음). 최대 HP일 때 물약 소비 여부(A 제안: 소비하지 않음)는 미정. 최종 보스는 보상 없이 클리어. `BossDefeated` 구독자는 B | B(구독자) / C(코인)·A(`Heal`) |
+| 1 | 보스 처치 보상 | 드롭 아이템이 아니라 **처치 즉시 지급**(사용자 결정). **코인은 영혼 상태와 무관하게** 지급(C 확인: 런 지갑 `TryAdd`, 영혼/육체 제한 없음, 성공 시 HUD 이벤트 자동, 보스 사망당 1회). **HP 회복**은 육체 상태일 때만 받는다. A의 `PlayerStateController.Heal`(#233 병합)이 영혼 상태·일시정지·게임 오버 요청 뒤·HP 0 이하·최대 HP·0 이하 값을 거절(false)하면 건너뛰고, 최대 HP를 넘지 않게 자른다. 영혼 상태에서 보스를 잡으면 코인만 받고 HP 회복은 건너뛴다(임시, 보류·재지급 없음). **HP 환산은 하지 않는다(사용자 결정, 임시값·팀 확인 대기):** 1차 30·2차 50을 그대로 쓴다. 근거: 환산 규칙이 팀에서 정해지지 않았고(TBD-10·13), ×10 환산은 사실상 항상 완전 회복이 되며, 비율 재정의는 기획서 값의 의미를 바꾼다. 현재 육체 최대 HP(#244 두 배 상향 뒤: 기사·마법사 200, 암살자 140, 골렘 300) 기준으로 30·50은 기사·마법사 15%·25%, 암살자 약 21%·36%, 골렘 10%·약 17%다(계산, 코드 값은 `Body_*.asset` `maxHp`). 팀이 다른 방식(대안: ×10 환산 / 최대 HP 비율)을 정하면 `BossDefinition`(`Boss_Mid1`·`Boss_Mid2`)의 `rewardHp`만 바꾸면 된다. 최대 HP에서 물약 소비 여부는 현재 코드가 "소비하지 않음"(`Heal`이 false → 물약이 바닥에 남음)으로 구현돼 있으나 A 제안 단계이며 팀 확인 대기. 최종 보스는 보상 없이 클리어. `BossDefeated` 구독자 `BossRewardGranter`는 B(#234), HP 연결은 B(#245), `Heal`·`PlayerPotionReceiver`는 A(#233). D에게 남은 일: `MainSceneBuilder`에 `BossRewardGranter` 배치·검증, Player에 `PlayerPotionReceiver` 부착(현재 어떤 프리팹·씬에도 없음, grep), 그 뒤 Granter 자동 생성 제거(자동 생성 유지 이유·중복 방지 규칙은 아래 "#243" 섹션 참조) | B(구독자·연결) / C(코인) / A(`Heal`) / D(배치) |
 | 2 | 4종 적 드롭 | 추가하지 않음(기획서 §13.2, 잡몹만 드롭). 보스는 즉시 지급이라 위치 전달 불필요 | — |
-| 3 | 적 스킬 대상 레이어 | A가 Layer Collision Matrix를 확인한 뒤 Player 프리팹 레이어를 바꿀 예정(아직 Default). 그 뒤 B가 `targetLayers`를 Player로 바꾸는 별도 작은 PR. 그때까지 Default | A → B |
-| 4 | 골렘 도약 | 실제 도약은 #212에서 C 통합 `SkillLeapAdapter`로 **이미 연결됨**(적 `EnemyBrain2D`·플레이어 `PlayerMovement` 양쪽을 처리, Leap Receiver를 비우면 Source가 이 어댑터를 해석하고 명시적 수신기를 지정하면 그것이 우선; 코드 확인). A/B가 전용 도약 수신기를 만들어 교체할 수 있다. 남은 것: 이동 소유권 확인(01 §9.1)·A/B 동의, B 테스트 전제 변경 확인(`EnemySkillEffectGatePlayModeTests` 수정, #212 본문 기준), 도중 기절·밀쳐내기 정책 확정(B 추천은 취소·피해 없음, 확정은 팀 확인 대기. 현재 어댑터 코드는 기절·밀쳐내기를 받으면 취소하도록 읽힘), Main 실측 | B / A / C |
-| 5 | 보스 크기·충돌체 | 보스 Visual 크기는 유지하고 충돌체를 보이는 몸에 맞춰 키운다. 돌진 폭·예고, 생성 여유 반경, 접촉 공격 범위, 돌진 맵 경계를 한 PR로 조정. 보스 에셋 PR이 모두 병합된 뒤 진행 | B(A와 확인) |
+| 3 | 적 스킬 대상 레이어 | A가 Layer Collision Matrix를 확인한 뒤 Player 프리팹 레이어를 바꿀 예정. 현재 develop 확인: `Player.prefab` 루트 `m_Layer: 0`(Default), `Enemy_Warrior.prefab` 적 스킬 `targetLayers` `m_Bits: 1`(Default). `Player` 레이어(11)는 #201로 추가만 됐다. 전환 뒤 B가 `targetLayers`를 Player로 바꾸는 별도 작은 PR. 그때까지 Default | A → B |
+| 4 | 골렘 도약 | 실제 도약은 #212에서 C 통합 `SkillLeapAdapter`로 **이미 연결됨**(적 `EnemyBrain2D`·플레이어 `PlayerMovement` 양쪽을 처리, Leap Receiver를 비우면 Source가 이 어댑터를 해석하고 명시적 수신기를 지정하면 그것이 우선; 코드 확인). A/B가 전용 도약 수신기를 만들어 교체할 수 있다. **#241 점검 결과(B, 병합됨, 실제 Enemy_Golem·Player·SeismicDive 헤드리스 테스트):** 도약 중 기절·밀쳐내기는 취소·피해 없음, 둔화는 유지, 사망·새 런·풀 반환·벽은 정상, 예고 중 기절·밀쳐내기·일시정지·사망은 예고 취소(쿨다운 소모로 취급). B는 **조건부 동의**: 도약 어댑터가 현재 골렘 한정이라 보스·다른 적에 붙일 때 `BossPatternController`의 `brain.enabled` 토글과 충돌할 수 있어 그때 전용 수신기를 재검토. B 테스트 전제 변경은 #241에서 점검됐다(`EnemySkillEffectGatePlayModeTests`의 골렘 충격파 테스트가 "기절 중에도 남은 연속 충격파 발생"에서 "예고된 후속 타격 취소"로 바뀜, B 정책과 맞아 동의). **남은 확인:** 도약 경로 위에 다른 적 콜라이더가 있으면 `SkillLeapAdapter`가 `blocked`로 취소해 착지 피해가 없는 동작이 의도인지 C 확인 대기(#241 PR 댓글에 요청). 그 밖에 이동 소유권 확인(01 §9.1)·A 동의, 도중 기절·밀쳐내기 정책 최종 확정(B 추천은 취소·피해 없음, 확정은 팀 확인 대기), Main 실측 | B / A / C |
+| 5 | 보스 크기·충돌체 | 보스 Visual 크기는 유지하고 충돌체를 보이는 몸에 맞춰 키운다. 돌진 폭·예고, 생성 여유 반경, 접촉 공격 범위, 돌진 맵 경계를 한 PR로 조정. 보스 에셋 PR(#230·#236·#246 포함)이 모두 병합돼 진행 가능해졌으나, **별도 작업 예정**(아직 시작하지 않음, 이 PR 범위 아님) | B(A와 확인) |
 | 6 | 적 풀링 | 기획서에 적 풀링 요구가 없어 도입하지 않음. 필요할 때 재사용 초기화 점검만 | D / B |
 | 7 | 나머지 임시값 | 현재 임시값 유지: 적 스킬 발동 거리 7/6/6/7, `DamageMultiplier` 미적용, 기절 중 쿨다운 보존, 보스는 기절·밀쳐내기 면역·둔화만, 영혼 공격·골렘 반경·암살자 사거리 | 팀 확인 |
 
@@ -900,15 +919,32 @@
 - 적 스킬 레벨(#149)·시전 정책(#193)·프리팹 부착(#194)
 - 적 스킬 6종 공격 예고(0.8초)와 진동 강하 도약(#212, C의 `SkillLeapAdapter`)
 - #210의 `IsTerminal`/`CanContinueCast`/`CanAdvanceEffects` 게이트
-- 적·보스 상태이상 표시(#221 → PR #225, 병합 확인됨)
+- 적·보스 상태이상 표시(#221 → PR #225)
+- 보스 공격 예고 Telegraph 프리팹(#206 → PR #207), 중간 보스 기본 공격(#222 → PR #230), 최종 보스 패턴·일반 공격(#231 → PR #236), 보스 피격·사망·등장(#237 → PR #246)
+- 보스 처치 즉시 코인 지급(#229 → PR #234)과 HP 회복의 `Heal` 연결(#243 → PR #245), 플레이어 `Heal`·`PlayerPotionReceiver`(PR #233)
+- #212 점검 테스트(#240 → PR #241), 육체 4종 최대 HP 두 배(#242 → PR #244, 보상 HP 비중에 영향)
+- 위 PR은 모두 `gh pr list` 기준 MERGED로 확인(2026-11-03). 병합 사실만 확인했고 Main 씬에서의 실제 동작은 확인하지 못함
 
 **남은 검증·후속 (아직 안 된 것)**
-- Main 직접 조작, 다수 적 가독성, 15분 전투, Profiler/NFR-07, Windows 빌드
-- A/B 이동 소유권 확인(01 §9.1)·A/B 동의, B 테스트 전제 변경 확인
+- Main 직접 조작, 그래픽 Play 확인, 다수 적 가독성, 15분 전투, Profiler/NFR-07, Windows 빌드
+- 보스 FX 피벗, 최종 보스 예고 시트 선택(`hunter_*_warning` vs `Telegraph_*`, A), 충격파 피해 시점 vs FX 링 확장(TBD-11)
+- A/B 이동 소유권 확인(01 §9.1)·A 동의(B는 #241에서 조건부 동의), 도약 경로 위 다른 적 콜라이더의 취소 동작 의도(C 확인 대기)
 - 일시정지 시 예고 취소 정책 재확정(#212 후속)
 - Player 레이어 전환(A)과 `targetLayers` 변경(B)
-- 보스 보상 지급 구현(`BossDefeated` 구독자 B, `Heal`은 A), 충돌체 조정(5)
+- D: `MainSceneBuilder`에 `BossRewardGranter` 배치·검증, Player에 `PlayerPotionReceiver` 부착, 그 뒤 Granter 자동 생성 제거. 보상 HP 환산 팀 결정(결정 1), 최대 HP 물약 소비 정책 확인
+- 보스 충돌체 조정(결정 5, 별도 작업 예정)
 - 확인하지 못함: `SkillLeapAdapter` 실제 동작(실행 없이 코드만 읽음), Main 연결
+
+
+## 보스 처치 즉시 보상 지급 연결 (2026-11-03, #229)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/229-boss-reward | `BossRewardGranter`(BossesIntegration)가 `BossDirector.BossDefeated`를 구독해 코인(`CoinWallet.TryAdd`)과 HP 회복(`IBossRewardHealReceiver`)을 처치 즉시 지급. 순수 로직 `BossRewardMath`(Bosses) | `PASS` | Unity 6000.0.82f1 batch. 새 EditMode 14개(코인·HP 자르기 경계: 만피·0 회복·최대 HP 직전·영혼 최대 HP 0·NaN), 새 PlayMode 13개(실제 Boss_Mid1/Mid2/Final 정의·프리팹·실제 BossDirector: 코인 +50/+100, 회복 요청 30/50(최대 HP 자르기 10), 만피면 회복 없음, 영혼 상태 코인만, 최종 보스 지급 없음·클리어, 이벤트 중복 1회, 새 런 뒤 기록 초기화·이중 지급 없음, 구독 해제, 수신기 없으면 경고 1회·코인 지급, TryAdd 거절·회복 거절은 재시도·오류 없음, Player 지갑 사용, 씬 수정 없는 자동 연결 1개). 중복 방지·구독 해제·HP 자르기를 망가뜨려 3개 실패 확인 후 원복. 병합된 develop(2b43792) 기준 전체 EditMode 658/658, PlayMode 362/363: 실패 1개는 `EnemySkillAttachPlayModeTests.FortyEnemies...`의 프레임 시간 상한(100ms) 초과(전체 실행 중 131ms, 단독 재실행 2회 6.8·9.1ms로 통과, 이번 변경과 무관한 부하성 변동으로 판단). 보스 보상 13/13. |
+
+- **임시값(TBD):** 보상은 처치 즉시 지급(드롭 아님, 사용자 결정). 1차 코인 50+HP 30, 2차 코인 100+HP 50, 최종 보스 없음(BossDefinition 에셋 값이 기획서와 같음을 확인). HP는 현재 최대 HP를 넘지 않게 자른다. **코인은 영혼 상태여도 지급, HP 회복은 영혼 상태에서 건너뛴다**(A의 Heal이 영혼 상태에서 거절, 보류·재지급 없음). Heal이 false여도 오류·경고 없음. 코인 `TryAdd`가 거절되면 경고만, 재시도 없음. 같은 런에서 같은 보스 번호는 1회만(새 런에서 초기화).
+- **연결:** 코인은 HUD·DropCollector·RunInventoryReset이 쓰는 Player의 `CoinWallet` 하나에 지급(새 지갑 없음, HUD 갱신은 지갑 이벤트). Main.unity는 수정하지 않고 BossDirector가 있는 씬이 로드되면 Granter를 하나 자동 생성한다(중복 생성 방지).
+- **NOT_RUN/후속:** `PlayerStateController.Heal`은 #233에서 병합됐다. 보스 보상용 어댑터 연결은 별도 후속 작업이다. 그때까지 수신기가 없어 HP 보상은 경고 1회 후 건너뛴다. 그래픽 Play 화면 확인은 NOT_RUN. boss-worker의 사망 알림 시점 변경(단계 C)과는 `BossDefeated` 시그니처가 같아 충돌하지 않지만 병합 후 재확인이 필요하다.
 
 ### PR #212 리뷰 후속 (2026-11-03)
 
@@ -923,3 +959,48 @@
 - 제품 C#243개 실행본 바이트 동일, C 예고/도약 에셋 동일, GUID중복0·자체공백PASS. upstream 보스시트meta39개는 검증본 Unity importer 기본필드 정규화만 발생했고 PR원문은 보존했다. 산출물 `/private/tmp/soulshift-review-1103-next/own-{edit,play,reuse,red,fixture-tick}.xml`, `own-source-check.json`, `own-fixture-evidence.txt`. Main 직접조작·장기전투/Profiler/Windows빌드·A/B동의/B테스트확인은 미완료다.
 
 - 최종 #228 병합 develop `2b43792`를 추가 merge했다. QA의 #228 Main 연결 기록과 #212 리뷰 기록을 모두 보존했으며 C 스킬/통합 코드·에셋·테스트는 직전 검증본과 동일하다. Main/공용 UI/초기화 변경은 develop 원문 그대로이고 충돌 없이 결합됐다. 이 최종 merge 후 Unity 검사는 반복하지 않았으며 위 Edit/Play 결과는 `3bd05ac` 결합본 기준이다.
+
+## 보스 보상 HP 회복을 플레이어 Heal에 연결·#234 리뷰 후속 (2026-11-03, #243)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/243-boss-reward-heal | `PlayerBossRewardHealReceiver`가 보상 HP를 `PlayerStateController.Heal(#233)`에 그대로 전달, 클램프를 `Heal` 한 곳으로 단순화(`BossRewardMath.HealAmount` 제거), Granter의 수신기 탐색을 Player 태그 오브젝트 우선으로 변경 | `PASS` | Unity 6000.0.82f1 batch, 전체 EditMode 649/649, PlayMode 406/406(보스 보상 20개: 실제 Player·Boss_Mid1/Mid2·BossDirector, HP +30/+50 최대 HP까지, 만피·영혼·일시정지·게임 오버 뒤 HP 불변, 코인 영혼 무관, 최종 보스 없음, 중복 1회, 새 런, Granter 단독 배치 중복 없음). 변이 3종(어댑터 호출·중복 방지·Player 탐색 제거) 실패 확인 후 원복. NOT_RUN: 그래픽 Play, Main 직접 조작. |
+
+- **자동 생성 유지 이유와 중복 방지 규칙(임시, TBD):** `BossRewardGranter`의 `[RuntimeInitializeOnLoadMethod]` 자동 생성은 TEAM_ROLES §5(각자 기능 Prefab을 D가 Main에 배치)와 다르다. D가 `MainSceneBuilder`에 Granter를 배치하고 정적 검사를 넣기 전까지 씬 수정 없이 보상이 동작하게 하려고 **당장 유지**한다. 중복 방지: ① `BossDirector`마다 이미 `BossRewardGranter`가 있으면(director 참조 또는 구독 중인 director가 같음) 만들지 않는다. ② 단독 컴포넌트로 미리 배치해도 자동 생성이 하나 더 만들지 않음을 PlayMode 테스트로 고정했다. ③ 같은 런에서 같은 보스 번호는 한 번만 지급한다. **후속:** D가 Main에 Granter를 배치·검증하면 자동 생성을 제거한다.
+- **보상 HP 환산 미정(TBD-10·13 갱신):** 육체 HP는 임시 환산 HP×10(기사·마법사 100, 암살자 70, 골렘 150, TBD-13)인데 `Boss_Mid1/2`의 rewardHp는 기획서 값 30·50 그대로다. 환산 여부는 임의로 정하지 않았다(30·50 그대로 지급, 최대 HP로 자름). TBD-10(중간 보스 보상)·TBD-13(능력치 단위)에 **"보상 HP 환산 미정, 팀(A·B·D) 결정 필요"**로 기록한다. **→ 갱신(2026-11-03, 사용자 결정, 임시값·팀 확인 대기): 환산하지 않고 30·50을 그대로 쓴다**(대안: ×10 환산 / 최대 HP 비율). 이후 #244로 육체 최대 HP가 두 배(기사·마법사 200, 암살자 140, 골렘 300)가 돼 위 "100" 표기는 옛 값이다. 근거와 비율은 위 "B파트 임시 결정" 결정 1 참조. 명세서의 TBD-10·13 문구 자체는 수정하지 않았다.
+- **영혼·거절 처리(임시, TBD):** 코인은 영혼 상태와 상관없이 지급하고, HP 회복은 `Heal`이 영혼 상태·일시정지·게임 오버 요청 뒤·HP 0·만피를 거절(false)하므로 건너뛴다(보류·재지급 없음, 오류·경고 없음). Player 태그 오브젝트에서 `PlayerStateController`를 못 찾으면 경고 1회 후 HP만 건너뛴다.
+- **후속(D):** `MainSceneBuilder`에 Granter 배치·검증, `PlayerPotionReceiver` 부착. **참고:** boss-worker의 사망 알림 시점 변경(단계 C)이 병합되면 `BossDefeated` 지급 시점을 다시 확인한다.
+
+## 최종 보스 패턴·일반 공격 애니메이션 연결 (2026-11-03, #231)
+
+- **범위:** A의 `FinalBossPatterns_v1`(#214)과 `BossCompletion_v1`의 `hunter_attack_*`(#218)를 Boss_Final에 연결했다. 단계 A(#222, PR #230)의 `BossAttackSequence`를 재사용하므로 #230 위에 쌓은 브랜치다(#230 병합 후 develop을 병합하면 이 단계 diff만 남는다).
+- **구조:** `FinalBossMotion`(Bosses: 상태 이름·프레임 구간·FPS 표, 빌더와 컨트롤러가 공유) · `BossFxMath`(순수 함수: 충격파 FX 크기·재생 프레임) · `BossSpriteFx`(Integration: 한 번 재생 후 스스로 파괴, 일시정지 정지, 새 런 파괴). `BossPatternController`가 패턴 시점에 몸체 상태를 `EnemyAnimator2D.PlayOneShot`으로 재생하고 FX를 만든다(피해·투사체·예고 코드 시점은 그대로).
+- **연출:** 돌진은 예고 중 `ChargeWindup`(1~2번, 4FPS로 1번 0.25초 후 2번 유지) → 돌진 중 `ChargeRun`(4~5번 반복) → 끝나면 `ChargeRecover`(6~7번 0.17초). 방사형은 Active 시작에 `RadialCast`(3~7번)와 cast FX(2~7번, 20FPS, 몸체와 같은 월드 배율 1.35). 충격파는 예고 중 `ShockwaveWindup`(1~3번, 마지막 유지) → Active 시작에 `ShockwaveStrike`(4~7번)와 충격파 FX(0~7번, 20FPS, 크기 = 반경×2×32÷224 → 반경 4에서 8/7배)를 함께 시작. 피해는 기존 코드 시점(Active 시작)에 한 번이며 FX 링에 맞춰 늦추지 않는다. 일반 공격은 중간 보스와 같은 `BossAttackSequence`/`BossMeleeDamageAdapter`(16FPS, 타격 4번)이고 패턴이 시작되면 진행 중인 일반 공격을 피해 없이 취소한다.
+- **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Basic Attack (Mid1, Mid2, Final)`(일반 공격, 최종 보스 포함)과 `Build Final Boss Patterns (Charge, Radial, Shockwave)`(클립 48개, FX 프레임 배열 연결). 재실행해도 같은 결과(중간 보스 프리팹은 변경 없음)이고 `Create Boss Assets`는 호출하지 않는다.
+- **임시값(TBD):** 돌진 예고 클립 속도 4FPS·3번(시작 동작) 미사용, 방사형·충격파 후속 모션은 패턴 시간과 무관한 시각 전용(방사형 0.31초, 충격파 0.25초 동안 brain 재개 후에도 재생), 패턴 시작이 일반 공격을 취소, 충격파 FX 크기는 예고 시트(224px)와 같은 보이는 지름 기준, FX 시트 20FPS(manifest).
+- **충돌 확인:** #207이 연결한 `Telegraph_Area`(반경÷1.375)·`Telegraph_Charge`(폭÷0.875, 길이÷3.59)는 그대로 둔다. A가 이번 시트에 넣은 `hunter_charge_warning`·`hunter_shockwave_warning`(예고용)은 같은 용도라 **사용하지 않았다**(중복 방지, TBD: 둘 중 어느 쪽 예고를 쓸지는 A·사용자 판단). 투사체(`hunter_projectile_*`)·명중 FX·돌진 잔상(`hunter_charge_trail`)도 이번 범위 밖이라 쓰지 않았다.
+- **테스트:** EditMode `BossFxMathTests` 19건(충격파 크기 8/7·재생 프레임·모션 표), PlayMode `FinalBossVisualPlayModeTests` 15건(48+8 클립의 프레임 이름·시간표, 프리팹 FX 프레임, 돌진 상태 순서와 예고 0.6초 유지, 돌진 중 4·5번만 반복, 방사형 상태·FX 2번·8발 동시, 충격파 예고 상태·Active 시작의 FX·피해 1회·FX 크기 8/7, 사망·비활성·파괴·새 런 FX 정리, 일시정지, FX 배열 비움, 일반 공격 타격 시각·실제 피해 1회, 패턴 시작이 일반 공격을 취소). 변이: 충격파 FX 호출 제거 → 6개 실패, FX 정리 제거 → 4개, 공격 취소 제거 → 1개.
+- **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스). 보스 크기 대비 FX 배율·돌진 모션 자연스러움은 육안 확인 필요. 투사체 시트 교체·돌진 잔상은 후속.
+
+## 보스 피격·사망·등장 연출 연결 (2026-11-03, #237)
+
+- **범위:** A의 `BossHitDeath_v2`(#216)·`BossCompletion_v1` 등장 시트(#218)를 보스 3종에 연결했다. #236(최종 보스 패턴) 위에 쌓은 브랜치라 #230 → #236 → 이 PR 순으로 병합한다. 상태 표시 에셋(#218)은 적 세션의 상태 표시 작업(#225)과 겹치지 않도록 이번에도 쓰지 않았다(TBD, 중복 방지).
+- **문제(조사):** 보스 HP 0이면 `EnemyLifecycle2D.OnDied`가 시체를 남기지 않는 정의라 본체를 즉시 Destroy하고, 같은 사망 이벤트에서 `BossDirector`가 `GameFlow.Clear()`를 불러 `timeScale 0`이 되므로 사망 연출이 보일 수 없었다.
+- **구조:** `BossLifeMotion`(상태 이름·시트 규격·시간 규칙, 순수 함수 `ShouldPlayHit`·`DeathPresentationDuration`), `BossHitReaction`(피격), `BossDeathSequence`(사망 연출 동안 본체 유지·충돌체 끔·공격 취소·끝나면 정리), `BossEntrance`(Integration: 등장). `EnemyHealth`에 `Damaged` 이벤트와 `IsInvulnerable`, `IEnemyDeathHold`를 추가했고 `EnemyLifecycle2D`는 이 컴포넌트가 켜져 있으면 본체를 바로 Destroy하지 않는다. Core/는 수정하지 않았다.
+- **피격(결정 3):** `Hit_{방향}` 6프레임 18FPS를 오버레이처럼 재생하되 공격·패턴 모션(일회성 상태) 재생 중에는 재생하지 않는다(사망 > 패턴·공격 > 피격 > 이동·대기). 최소 간격 0.3초(임시), 패턴 취소·경직·무적 없음.
+- **사망(결정 4):** 방향을 사망 시작 때 고정해 `Death_{방향}`(14프레임 12FPS, 약 1.17초) 1회 → `Corpse_{방향}`(처치 자세) 유지 0.5초(임시) 뒤 본체 정리. **`BossDirector`는 최종 보스 클리어 알림만 이 연출이 끝난 뒤로 늦춘다.** `BossDefeated`(보상, #234 `BossRewardGranter` 구독)는 처치 순간 그대로 1회 알리며 시그니처 불변. 연출 중 판정(충돌체)·AI·패턴·공격은 모두 꺼진다. 새 런이면 연출을 건너뛰고 즉시 정리하며 대기 중이던 클리어 알림은 취소된다. 일시정지(timeScale 0)는 즉시 정리가 아니라 연출 시간이 멈췄다가 재개 뒤 이어지도록 해석했다(TBD: 일시정지에서 본체를 지워야 하는 의도였다면 알려 주세요). 게임 오버 뒤에는 연출이 끝나도 클리어로 바뀌지 않는다(`GameFlow.IsPlaying` 조건).
+- **등장(결정 5):** `BossDirector`가 보스를 생성·설정한 직후 한 번 `Entrance_{방향}`(12프레임 12FPS, 1초)과 발 위치의 등장 FX(몸 아래)를 재생한다. 연출 중 피해 무시(`IsInvulnerable`)·AI(`EnemyBrain2D`)와 패턴 정지·충돌체 비활성, 끝나면 켜 둔 것만 복구. 일시정지는 정지 후 이어짐, 비활성·풀 반환은 되돌리고 다시 등장하지 않음, 새 런은 보스 파괴. 프리팹을 직접 Instantiate하는 곳은 자동 시작하지 않는다.
+- **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Hit, Death, Entrance`(클립 96개, 컨트롤러 상태, 프리팹 컴포넌트·등장 FX 프레임). 재실행해도 프리팹·컨트롤러·클립이 바이트 동일했다. 사망·등장 시트의 Max Size 4096 유지는 테스트로 확인.
+- **기존 테스트 변경:** 보스 보상 테스트(`BossRewardPlayModeTests`)는 실제 보스 프리팹을 생성 직후 처치하므로 `Kill`이 등장 연출을 건너뛰고(`BossEntrance.Skip`) 최종 보스는 사망 연출 뒤 클리어를 기다리도록 바꿨고, 보상이 처치 순간·1회로 지급되는 테스트를 추가했다(이 파일은 보상 후속 PR을 하는 다른 세션과 겹칠 수 있다).
+- **테스트(최신 develop 병합 후):** 전체 EditMode **707/707**, PlayMode **480/480**(실패 0·건너뜀 0). 신규 EditMode `BossLifeMotionTests`, PlayMode `BossLifeCyclePlayModeTests` 25·`BossDeathClearPlayModeTests` 6·보상 1건(실제 프리팹: 클립 규격, 피격 우선순위·간격·무적 없음, 사망 본체 유지·방향 고정·정리 시점·일시정지, 등장 무적·충돌체·FX·복구·비활성, 디렉터 클리어 지연·새 런·게임 오버). 변이: 클리어 지연 제거 → 실패(테스트가 멈춰 시간 초과로 중단), 등장 무적 제거 → 4개 실패, 피격 우선순위 제거 → 2개 실패. 사망 시 본체 유지·충돌체 끔 변이는 첫 시도에서 PlayMode가 멈춰 중단해 아직 확인하지 못했다.
+- **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스). 보스 크기 대비 사망·등장 FX 배율, 사망 자세 연결의 자연스러움은 육안 확인 필요.
+
+## #212 적 스킬 예고·진동 강하 도약과 B 코드 정합성 점검 (2026-11-03, #240)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/240-verify-212 | 수정된 `EnemySkillEffectGatePlayModeTests` 의도 점검(변이 5종), 실제 Enemy_Golem·Player·SeismicDiveSkill 예고·도약 중 정책 테스트 22개 추가 | `PASS` | Unity 6000.0.82f1 batch. 기준선(develop 86d60cc 이후) EditMode 644/644, PlayMode 386/386. 새 PlayMode 22개: 정상 착지·피해·AI 복구·기본 공격 재개, 예고 중 기절/일시정지/사망/사거리 이탈, 도약 중 기절·밀쳐내기(취소·피해 없음)·둔화(유지)·사망·새 런·풀 반환·일시정지·벽, 골렘 외 적·보스에 도약 어댑터 없음. 도약 어댑터 변이 4종으로 해당 테스트 실패 확인 후 원복. C 코드 수정 없음. |
+
+- **임시 정책(TBD) 확인:** 예고 중 기절·밀쳐내기·일시정지·사망은 예고 취소(소급 없음), 취소된 예고는 쿨다운을 소모한 것으로 본다(시전 시점에 쿨다운 0으로 복귀). 사거리 이탈은 예고를 취소하지 않는다(새 시전에만 적용). 도약 중 기절·밀쳐내기는 취소·피해 없음, 사망·새 런·비활성은 즉시 종료.
+- **NOT_RUN:** Main 직접 조작, 그래픽 Play, 15분 실전, Profiler, 빌드.
+- **발견(미수정, C 확인 필요):** 충돌 매트릭스가 전부 충돌이라 도약 경로(골렘→플레이어)에 다른 적 콜라이더가 있으면 `SkillLeapAdapter.FixedUpdate`가 `blocked`로 도약을 취소해 착지 피해가 없다(실제 Enemy_Golem + 경로에 Enemy_Warrior 재현). 플레이어 콜라이더는 목적지 직전에서 막히지 않고 정상 착지·피해를 준다(테스트 포함). 이 동작은 B 정책과 충돌하지는 않지만 의도인지 C 확인이 필요하다(재현 테스트는 병합 가능한 상태가 아니라 PR에서 제외).

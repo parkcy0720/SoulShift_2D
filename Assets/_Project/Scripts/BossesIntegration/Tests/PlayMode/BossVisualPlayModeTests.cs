@@ -44,7 +44,7 @@ namespace SoulShift.Bosses.Tests
             foreach (var behaviour in instance.GetComponents<MonoBehaviour>())
             {
                 if (behaviour is EnemyBrain2D || behaviour.GetType().Name == "BossPatternController"
-                    || behaviour.GetType().Name == "EnemyMeleeDamageAdapter")
+                    || behaviour.GetType().Name is "EnemyMeleeDamageAdapter" or "BossMeleeDamageAdapter" or "BossAttackSequence")
                 {
                     behaviour.enabled = false;
                 }
