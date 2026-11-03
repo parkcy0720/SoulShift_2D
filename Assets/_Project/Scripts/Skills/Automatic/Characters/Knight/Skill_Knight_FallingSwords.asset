@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "낙검의 비"
   icon: {fileID: 21300000, guid: b1b2905600c61864e8d31ea8116fdb90, type: 3}
   levels:
-  - description: "낙검의 비 레벨 1 — 기획서 v2.6 초기값"
+  - description: "4초마다 적 2명의 위치에 검이 떨어진다"
     effects:
     - effectId: damage
       value: 35
@@ -28,7 +28,7 @@ MonoBehaviour:
       value: 0.8
     - effectId: count
       value: 2
-  - description: "낙검의 비 레벨 2 — 기획서 v2.6 초기값"
+  - description: "낙검 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 40.25
@@ -40,7 +40,7 @@ MonoBehaviour:
       value: 0.9
     - effectId: count
       value: 2
-  - description: "낙검의 비 레벨 3 — 기획서 v2.6 초기값"
+  - description: "낙검이 3개로 늘고 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 45.5
@@ -52,7 +52,7 @@ MonoBehaviour:
       value: 1
     - effectId: count
       value: 3
-  - description: "낙검의 비 레벨 4 — 기획서 v2.6 초기값"
+  - description: "낙검 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 50.75
@@ -64,7 +64,7 @@ MonoBehaviour:
       value: 1.1
     - effectId: count
       value: 3
-  - description: "낙검의 비 레벨 5 — 기획서 v2.6 초기값"
+  - description: "낙검이 4개로 늘고 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 56

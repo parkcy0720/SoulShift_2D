@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 연쇄 번개
   icon: {fileID: 21300000, guid: 3b17c1228f57a764592c03bc23e77fa7, type: 3}
   levels:
-  - description: "Lv1: 첫 타격 후 2회 전이, 전이마다 피해 90%"
+  - description: "3초마다 번개가 적을 치고 2번 더 튕긴다"
     effects:
     - effectId: damage
       value: 20
@@ -30,7 +30,7 @@ MonoBehaviour:
       value: 2
     - effectId: jump_damage_multiplier
       value: 0.9
-  - description: "Lv2: 첫 타격 후 3회 전이, 전이마다 피해 90%"
+  - description: "튕기는 횟수가 3번으로 늘고 거리와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 23
@@ -44,7 +44,7 @@ MonoBehaviour:
       value: 3
     - effectId: jump_damage_multiplier
       value: 0.9
-  - description: "Lv3: 첫 타격 후 4회 전이, 전이마다 피해 90%"
+  - description: "튕기는 횟수가 4번으로 늘고 거리와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 26
@@ -58,7 +58,7 @@ MonoBehaviour:
       value: 4
     - effectId: jump_damage_multiplier
       value: 0.9
-  - description: "Lv4: 첫 타격 후 5회 전이, 전이마다 피해 90%"
+  - description: "튕기는 횟수가 5번으로 늘고 거리와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 29
@@ -72,7 +72,7 @@ MonoBehaviour:
       value: 5
     - effectId: jump_damage_multiplier
       value: 0.9
-  - description: "Lv5: 첫 타격 후 6회 전이, 전이마다 피해 90%"
+  - description: "튕기는 횟수가 6번으로 늘고 거리와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 32
