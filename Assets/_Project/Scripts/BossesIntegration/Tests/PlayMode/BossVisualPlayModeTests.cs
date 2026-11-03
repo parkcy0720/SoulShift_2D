@@ -227,7 +227,9 @@ namespace SoulShift.Bosses.Tests
             var root = Spawn(name);
             var box = root.GetComponent<BoxCollider2D>();
             Assert.That(box, Is.Not.Null);
-            Assert.That(box.size.x, Is.EqualTo(0.85f).Within(0.0001f));
+            // 충돌체는 보이는 몸통의 약 70%로 키웠다(#247, 월드 2.6/2.7/4.0). 외형(Visual) 때문에 바뀌지 않는다는 의도는 그대로, 기대 크기만 새 목표로 갱신.
+            var expectedWorld = name == "Boss_Mid1" ? 2.6f : name == "Boss_Mid2" ? 2.7f : 4.0f;
+            Assert.That(box.size.x * root.transform.lossyScale.x, Is.EqualTo(expectedWorld).Within(0.001f));
             Assert.That(box.offset, Is.EqualTo(Vector2.zero));
             var health = root.GetComponent<EnemyLifecycle2D>();
             Assert.That(health.Definition, Is.Not.Null);

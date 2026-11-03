@@ -44,16 +44,16 @@ namespace SoulShift.Enemies.Tests
             created.Clear();
         }
 
-        // 프리팹 이름과 기대하는 몸 배율(충돌체 월드 크기 ÷ 0.85). 보스는 루트 배율 2~3배.
+        // 프리팹 이름과 기대하는 몸 배율(충돌체 월드 크기 ÷ 0.85). 보스 표시는 충돌체에 비례해 몸통에 맞게 커진다.
         private static readonly Dictionary<string, float> BodyFactors = new Dictionary<string, float>
         {
             { EnemyRoot + "Enemy_Warrior", 1f },
             { EnemyRoot + "Enemy_Mage", 0.8f / ReferenceBody },
             { EnemyRoot + "Enemy_Assassin", 0.75f / ReferenceBody },
             { EnemyRoot + "Enemy_Golem", 1.2f / ReferenceBody },
-            { BossRoot + "Boss_Mid1", 2f },
-            { BossRoot + "Boss_Mid2", 2f },
-            { BossRoot + "Boss_Final", 3f },
+            { BossRoot + "Boss_Mid1", 2.6f / ReferenceBody },  // 보스 충돌체를 몸통 70%로 키움(#247): 2.6 / 2.7 / 4.0
+            { BossRoot + "Boss_Mid2", 2.7f / ReferenceBody },
+            { BossRoot + "Boss_Final", 4.0f / ReferenceBody },
         };
 
         public static IEnumerable<string> BodyPaths => BodyFactors.Keys;

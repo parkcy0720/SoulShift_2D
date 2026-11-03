@@ -364,6 +364,7 @@ namespace SoulShift.Bosses.Tests
         }
 
         private float Hp => (float)playerState.GetType().GetProperty("CurrentHp").GetValue(playerState);
+        private float MaxHp => (float)playerState.GetType().GetProperty("MaxHp").GetValue(playerState);
         private void SetHp(float value) => playerState.GetType().GetProperty("CurrentHp").SetValue(playerState, value);
 
         [UnityTest]
@@ -381,24 +382,26 @@ namespace SoulShift.Bosses.Tests
         [UnityTest]
         public IEnumerator RealPlayer_Mid2_Heals50_ClampedToMaxHp()
         {
-            BuildWithRealPlayer(90f);
+            BuildWithRealPlayer(1f);
+            SetHp(MaxHp - 10f); // 최대 HP는 육체 에셋 값(#242로 변경됨)을 읽는다
             yield return WaitSpawn(1);
             Kill(1);
             yield return null;
 
-            Assert.AreEqual(100f, Hp, 0.001f, "최대 HP(100)까지만 회복한다");
+            Assert.AreEqual(MaxHp, Hp, 0.001f, "최대 HP까지만 회복한다");
             Assert.AreEqual(100, playerWallet.Balance);
         }
 
         [UnityTest]
         public IEnumerator RealPlayer_FullHealth_HpUnchanged_CoinGranted_NoError()
         {
-            BuildWithRealPlayer(100f);
+            BuildWithRealPlayer(1f);
+            SetHp(MaxHp);
             yield return WaitSpawn(0);
             Kill(0);
             yield return null;
 
-            Assert.AreEqual(100f, Hp, 0.001f);
+            Assert.AreEqual(MaxHp, Hp, 0.001f);
             Assert.AreEqual(50, playerWallet.Balance);
             Assert.AreEqual(false, granter.GetType().GetProperty("LastHealAccepted").GetValue(granter), "만피 거절은 오류가 아니다(경고 없음)");
         }
