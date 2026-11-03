@@ -34,15 +34,24 @@ namespace SoulShift.Skills.Automatic
             for (var i = 0; i < centers.Count && CanContinueCast(version); i++)
             {
                 var center = centers[i];
-                SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
-                for (var j = 0; j < hits.Count && CanContinueCast(version); j++)
-                {
-                    var target = hits[j];
-                    if (target.IsValid && (!bounded || Inside(area, target.Position)))
-                        target.Damageable.TryTakeDamage(new DamageInfo(damage, owner.gameObject));
-                }
+                WarnBeforeAttack(center, radius, true, () => Hit(center, radius, damage));
             }
             hits.Clear(); centers.Clear();
+        }
+        private void Hit(Vector2 center, float radius, float damage)
+        {
+            var version = RuntimeVersion;
+            var owner = Source.transform;
+            var bounded = Source.TryGetPlayableArea(out var area);
+            SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
+            for (var j = 0; j < hits.Count && IsRuntimeCurrent(version)
+                && (Source.IsEnemyCaster ? Source.CanMaintainWarning : Source.CanStartNewCast); j++)
+            {
+                var target = hits[j];
+                if (target.IsValid && (!bounded || Inside(area, target.Position)))
+                    target.Damageable.TryTakeDamage(new DamageInfo(damage, owner.gameObject));
+            }
+            hits.Clear();
         }
 
         protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); }

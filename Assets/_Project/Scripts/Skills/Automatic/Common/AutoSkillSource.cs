@@ -8,6 +8,10 @@ namespace SoulShift.Skills.Automatic
     {
         /// <summary>Common progress gate: pause, owner alive and game running.</summary>
         public abstract bool CanSimulate { get; }
+        /// <summary>Interrupt pending enemy warnings on pause/status, independently of new-cast distance.</summary>
+        public virtual bool CanMaintainWarning => CanSimulate;
+        public virtual bool IsEnemyCaster => false;
+        public virtual MonoBehaviour ResolveLeapReceiver() => null;
 
         /// <summary>New casts and cooldown only. Action restrictions belong here; already-created effects keep running.</summary>
         public virtual bool CanStartNewCast => true;

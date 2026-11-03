@@ -33,6 +33,17 @@ namespace SoulShift.Core.EditorTools
         private const string ProjectileSpritePath = "Assets/_Project/Art/UI/UI_White.png";
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
+        private const string SkillSelectionPanelPath = UiRoot + "/SkillSelectionPanel.prefab";
+        // C의 스킬·드롭 구성. 육체별 카탈로그가 아니라 4개 육체를 모두 담은 통합 카탈로그를 쓴다(Skills/Automatic/Characters README).
+        private const string SkillRoot = "Assets/_Project/Scripts/Skills/Automatic/Characters";
+        private const string CatalogPath = SkillRoot + "/BodySkillCandidates_All.asset";
+        private const string AutomaticSkillsPath = SkillRoot + "/PlayerAutomaticSkills.prefab";
+        private const string DropsPrefabPath = "Assets/_Project/Prefabs/Drops/DropSystemWithFeedback.prefab";
+        // 드롭 자석 수치는 팀 합의 전(TBD-12)이다. 획득이 동작하도록 정한 임시값이며 Inspector에서 바꾼다.
+        private const float MagnetRadius = 3f;
+        private const float MagnetSpeed = 8f;
+        private const float PickupRadius = 0.5f;
+        private const float DropSleepMargin = 2f;
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
@@ -55,6 +66,10 @@ namespace SoulShift.Core.EditorTools
             var spawnSettings = LoadRequired<SpawnSettings>(SpawnSettingsPath);
             LoadRequired<GameObject>(UiRoot + "/HUD.prefab");
             LoadRequired<GameObject>(UiRoot + "/VisionMask.prefab");
+            LoadRequired<GameObject>(SkillSelectionPanelPath);
+            LoadRequired<GameObject>(AutomaticSkillsPath);
+            LoadRequired<GameObject>(DropsPrefabPath);
+            LoadRequired<SoulShift.Skills.BodySkillCandidateCatalog>(CatalogPath);
             if (mapPrefab == null || playerPrefab == null || spawnSettings == null) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -96,6 +111,12 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(runReset, "inventory", player.GetComponent<SoulShift.Skills.SkillInventory>());
             SetSerialized(runReset, "wallet", wallet);
 
+            // 빙의 후 스킬 선택 세션(C). 후보는 통합 카탈로그이고, 새 런 초기화에도 같은 세션을 연결한다.
+            var selection = player.AddComponent<SoulShift.SkillsIntegration.PlayerSkillSelectionBinding>();
+            SetSerialized(selection, "catalog", LoadRequired<SoulShift.Skills.BodySkillCandidateCatalog>(CatalogPath));
+            SetSerialized(runReset, "selection", selection);
+            BuildAutomaticSkills(flow, player, bounds);
+
             var camera = CreateCamera(flow, bounds, player.transform, start);
 
             var enemies = new GameObject("Enemies");
@@ -108,7 +129,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(director, "enemyParent", enemies.transform);
 
             var bossDirector = BuildBossDirector(flow, clock, bounds, player.transform);
-            SetSerialized(runReset, "drops", BuildDrops(flow, player, wallet));
+            SetSerialized(runReset, "drops", BuildDrops(flow, player, wallet, camera));
 
             // 화면 흔들림(FR-W04)은 카메라 추적 위에 오프셋만 더한다. 연결 대상은 공개 이벤트뿐이다.
             var shake = camera.gameObject.AddComponent<CameraShake>();
@@ -183,9 +204,41 @@ namespace SoulShift.Core.EditorTools
                     throw new InvalidOperationException($"BossDirector.bosses[{i}]가 비었거나 SpawnIndex/Prefab이 맞지 않습니다.");
             }
 
-            RequireSceneReferences(scene, dropCollector, "drops", "wallet", "source");
+            RequireSceneReferences(scene, dropCollector, "drops", "wallet", "source", "sleepCamera");
             if (new SerializedObject(dropCollector).FindProperty("drops").objectReferenceValue != dropSystem)
                 throw new InvalidOperationException("DropCollector가 Main의 DropSystem을 가리키지 않습니다.");
+            // 자석 수치가 비면 획득이 막힌다(IsConfigured). Item Prefab이 비면 드롭이 생성되지 않는다.
+            if (!dropCollector.IsConfigured)
+                throw new InvalidOperationException("DropCollector가 구성되지 않았습니다(자석 반경·속도·획득 거리 확인).");
+            RequireReferences(dropSystem, "itemPrefab");
+            var feedback = dropSystem.GetComponent<SoulShift.Skills.DropCollectionFeedback>();
+            if (feedback == null) throw new InvalidOperationException("Drops에 DropCollectionFeedback이 없습니다.");
+            RequireSceneReferences(scene, RequireComponentInScene<SfxPauseGate>(scene, "SfxPauseGate"), "gameFlow");
+
+            // 선택 UI·자동 스킬: 플레이어에 한 번만, 같은 인벤토리·적 레이어로 연결되어야 한다.
+            var selectionBinding = RequireComponentInScene<SoulShift.SkillsIntegration.PlayerSkillSelectionBinding>(
+                scene, "PlayerSkillSelectionBinding");
+            RequireReferences(selectionBinding, "catalog");
+            var selectionController = RequireComponentInScene<SkillSelectionController>(scene, "SkillSelectionController");
+            RequireSceneReferences(scene, selectionController, "gameFlow", "selection");
+            if (new SerializedObject(selectionController).FindProperty("selection").objectReferenceValue != selectionBinding)
+                throw new InvalidOperationException("SkillSelectionController가 플레이어의 선택 Binding을 가리키지 않습니다.");
+            if (new SerializedObject(runReset).FindProperty("selection").objectReferenceValue != selectionBinding)
+                throw new InvalidOperationException("RunInventoryReset이 플레이어의 선택 Binding을 가리키지 않습니다.");
+            var autoSource = RequireComponentInScene<SoulShift.SkillsIntegration.PlayerAutoSkillSource>(
+                scene, "PlayerAutoSkillSource");
+            RequireSceneReferences(scene, autoSource, "gameFlow", "mapBounds");
+            var skillSets = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<SoulShift.Skills.Automatic.AutoSkillSetBinding>(true)).ToArray();
+            if (skillSets.Length != 1)
+                throw new InvalidOperationException($"AutoSkillSetBinding이 {skillSets.Length}개입니다(1개여야 중복 발동하지 않습니다).");
+            RequireSceneReferences(scene, skillSets[0], "inventory", "source");
+            var skillSerialized = new SerializedObject(skillSets[0]);
+            if (skillSerialized.FindProperty("source").objectReferenceValue != autoSource
+                || skillSerialized.FindProperty("inventory").objectReferenceValue != runReset.GetComponent<SoulShift.Skills.SkillInventory>())
+                throw new InvalidOperationException("자동 스킬이 플레이어의 인벤토리·공급자와 연결되지 않았습니다.");
+            if (skillSerialized.FindProperty("targetLayers").intValue != LayerMask.GetMask("Enemy"))
+                throw new InvalidOperationException("자동 스킬의 대상 레이어가 Enemy가 아닙니다.");
             RequireSceneReferences(scene, RequireComponentInScene<SoulShift.SkillsIntegration.PlayerDropCollectionSource>(
                 scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
@@ -253,20 +306,52 @@ namespace SoulShift.Core.EditorTools
             return director;
         }
 
-        // C의 드롭 구성 요소를 배치한다. DropItem Prefab·DropSettings·자석 수치는 C 에셋/미정(TBD)이라 비워 두고,
-        // 이 상태에서는 DropSystem이 드롭을 만들지 않고 DropCollector도 동작하지 않는다(Inspector에서 채우면 켜진다).
+        // 플레이어 자동 스킬 12종. PlayerAutomaticSkills.prefab 하나만 플레이어 아래에 두고(개별 Prefab과 함께 두면 중복 발동),
+        // 루트 AutoSkillSetBinding에 같은 플레이어의 인벤토리·공급자와 적 레이어를 연결한다. 기본 레이어 0은 연결 전 오작동 방지용이다.
+        private static void BuildAutomaticSkills(GameFlow flow, GameObject player, MapBounds bounds)
+        {
+            var source = player.AddComponent<SoulShift.SkillsIntegration.PlayerAutoSkillSource>();
+            SetSerialized(source, "gameFlow", flow);
+            SetSerialized(source, "mapBounds", bounds);
+
+            var skills = Instantiate(AutomaticSkillsPath, player.transform);
+            skills.name = "PlayerAutomaticSkills";
+            var binding = skills.GetComponent<SoulShift.Skills.Automatic.AutoSkillSetBinding>();
+            if (binding == null) throw new InvalidOperationException("PlayerAutomaticSkills.prefab에 AutoSkillSetBinding이 없습니다.");
+            SetSerialized(binding, "inventory", player.GetComponent<SoulShift.Skills.SkillInventory>());
+            SetSerialized(binding, "source", source);
+            var serialized = new SerializedObject(binding);
+            serialized.FindProperty("targetLayers").intValue = LayerMask.GetMask("Enemy");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // C의 드롭 구성. DropSystemWithFeedback Variant(Item Prefab·획득 파티클·효과음 포함) 하나만 쓰고, 수집은 Scene에서 연결한다.
+        // 자석 수치는 합의 전(TBD-12)이라 임시값이다. 물약 회복 수신기(A)는 아직 없어 비워 둔다: 이때 물약은 이동·소비되지 않는다.
         private static SoulShift.Skills.DropSystem BuildDrops(GameFlow flow, GameObject player,
-            SoulShift.Skills.CoinWallet wallet)
+            SoulShift.Skills.CoinWallet wallet, Camera camera)
         {
             var source = player.AddComponent<SoulShift.SkillsIntegration.PlayerDropCollectionSource>();
             SetSerialized(source, "gameFlow", flow);
 
-            var root = new GameObject("Drops");
-            var system = root.AddComponent<SoulShift.Skills.DropSystem>();
+            var root = Instantiate(DropsPrefabPath, null);
+            root.name = "Drops";
+            var system = root.GetComponent<SoulShift.Skills.DropSystem>();
+            if (system == null) throw new InvalidOperationException("DropSystemWithFeedback.prefab에 DropSystem이 없습니다.");
             var collector = root.AddComponent<SoulShift.Skills.DropCollector>();
             SetSerialized(collector, "drops", system);
             SetSerialized(collector, "wallet", wallet);
             SetSerialized(collector, "source", source);
+            SetSerialized(collector, "sleepCamera", camera);
+            var serialized = new SerializedObject(collector);
+            serialized.FindProperty("magnetRadius").floatValue = MagnetRadius;
+            serialized.FindProperty("magnetSpeed").floatValue = MagnetSpeed;
+            serialized.FindProperty("pickupRadius").floatValue = PickupRadius;
+            serialized.FindProperty("sleepMargin").floatValue = DropSleepMargin;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            // 획득음은 정지(PAUSE) 동안 멈춘다. 믹서는 없어 TBD-12로 둔다.
+            var gate = root.AddComponent<SfxPauseGate>();
+            SetSerialized(gate, "gameFlow", flow);
             return system;
         }
 
@@ -290,6 +375,15 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(hudController, "player", player);
             SetSerialized(hudController, "runClock", clock);
             SetSerialized(hudController, "bossDirector", bossDirector);
+
+            // 스킬 선택·교체 화면(FR-S01·S03·S04). 정렬 순서가 PAUSE 아래, HUD 위로 Prefab에 정해져 있다.
+            var selectionPanel = Instantiate(SkillSelectionPanelPath, canvas.transform);
+            var selectionController = selectionPanel.GetComponent<SkillSelectionController>();
+            if (selectionController == null)
+                throw new InvalidOperationException("SkillSelectionPanel.prefab에 SkillSelectionController가 없습니다.");
+            SetSerialized(selectionController, "gameFlow", flow);
+            SetSerialized(selectionController, "selection",
+                player.GetComponent<SoulShift.SkillsIntegration.PlayerSkillSelectionBinding>());
 
             // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
             var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);

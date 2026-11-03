@@ -25,6 +25,8 @@ GameObject:
   - component: {fileID: 7146766125427354981}
   - component: {fileID: 6598461626620542467}
   - component: {fileID: 3905195058551899857}
+  - component: {fileID: 6318753133407804903}
+  - component: {fileID: 1109312230350418991}
   m_Layer: 10
   m_Name: Enemy_Warrior
   m_TagString: Untagged
@@ -317,6 +319,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00d60a3a47c5ea3439a88703351aa994, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1109312230350418991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9db96a88de10fd347be32bbc8fe661e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stunPrefab: {fileID: 7098236082066012737, guid: 48db79bbe0e978a43a82f39a047332b1, type: 3}
+  slowPrefab: {fileID: 3955595073245245028, guid: d184172db362cf343bb50a0549bc0222, type: 3}
+  knockbackPrefab: {fileID: 1420947709281534575, guid: b46664961eb58fe46a4c8988c7482541, type: 3}
+  referenceBodySize: 0.85
+  stunHeight: 1.9
+  slowHeight: -0.95
+  knockbackTrailOffset: 0.6
+  scale: 1
+  sortingBehind: 2
 --- !u!1 &6160073424819119616
 GameObject:
   m_ObjectHideFlags: 0
@@ -441,3 +464,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveThreshold: 0.05
+--- !u!114 &6318753133407804903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5466062025146563424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cd74cd9695622c45ba0f454cb39191f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.75
+  height: 0.1
+  offsetAboveSprite: -0.6
+  fillColor: {r: 0.2, g: 0.85, b: 0.25, a: 1}
+  backgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
+  showWhenFull: 0
+  hideForBoss: 0
