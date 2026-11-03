@@ -919,3 +919,13 @@
 - 제품 C#243개 실행본 바이트 동일, C 예고/도약 에셋 동일, GUID중복0·자체공백PASS. upstream 보스시트meta39개는 검증본 Unity importer 기본필드 정규화만 발생했고 PR원문은 보존했다. 산출물 `/private/tmp/soulshift-review-1103-next/own-{edit,play,reuse,red,fixture-tick}.xml`, `own-source-check.json`, `own-fixture-evidence.txt`. Main 직접조작·장기전투/Profiler/Windows빌드·A/B동의/B테스트확인은 미완료다.
 
 - 최종 #228 병합 develop `2b43792`를 추가 merge했다. QA의 #228 Main 연결 기록과 #212 리뷰 기록을 모두 보존했으며 C 스킬/통합 코드·에셋·테스트는 직전 검증본과 동일하다. Main/공용 UI/초기화 변경은 develop 원문 그대로이고 충돌 없이 결합됐다. 이 최종 merge 후 Unity 검사는 반복하지 않았으며 위 Edit/Play 결과는 `3bd05ac` 결합본 기준이다.
+
+## #212 적 스킬 예고·진동 강하 도약과 B 코드 정합성 점검 (2026-11-03, #240)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/240-verify-212 | 수정된 `EnemySkillEffectGatePlayModeTests` 의도 점검(변이 5종), 실제 Enemy_Golem·Player·SeismicDiveSkill 예고·도약 중 정책 테스트 22개 추가 | `PASS` | Unity 6000.0.82f1 batch. 기준선(develop 86d60cc 이후) EditMode 644/644, PlayMode 386/386. 새 PlayMode 22개: 정상 착지·피해·AI 복구·기본 공격 재개, 예고 중 기절/일시정지/사망/사거리 이탈, 도약 중 기절·밀쳐내기(취소·피해 없음)·둔화(유지)·사망·새 런·풀 반환·일시정지·벽, 골렘 외 적·보스에 도약 어댑터 없음. 도약 어댑터 변이 4종으로 해당 테스트 실패 확인 후 원복. C 코드 수정 없음. |
+
+- **임시 정책(TBD) 확인:** 예고 중 기절·밀쳐내기·일시정지·사망은 예고 취소(소급 없음), 취소된 예고는 쿨다운을 소모한 것으로 본다(시전 시점에 쿨다운 0으로 복귀). 사거리 이탈은 예고를 취소하지 않는다(새 시전에만 적용). 도약 중 기절·밀쳐내기는 취소·피해 없음, 사망·새 런·비활성은 즉시 종료.
+- **NOT_RUN:** Main 직접 조작, 그래픽 Play, 15분 실전, Profiler, 빌드.
+- **발견(미수정, C 확인 필요):** 충돌 매트릭스가 전부 충돌이라 도약 경로(골렘→플레이어)에 다른 적 콜라이더가 있으면 `SkillLeapAdapter.FixedUpdate`가 `blocked`로 도약을 취소해 착지 피해가 없다(실제 Enemy_Golem + 경로에 Enemy_Warrior 재현). 플레이어 콜라이더는 목적지 직전에서 막히지 않고 정상 착지·피해를 준다(테스트 포함). 이 동작은 B 정책과 충돌하지는 않지만 의도인지 C 확인이 필요하다(재현 테스트는 병합 가능한 상태가 아니라 PR에서 제외).
