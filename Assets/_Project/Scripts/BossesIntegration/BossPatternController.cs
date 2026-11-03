@@ -23,6 +23,10 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("충격파 예고. 루트 스케일 = 충격파 반경 ÷ 1.375")] private GameObject shockwaveTelegraphPrefab;
         [SerializeField, Tooltip("돌진 예고. 기본 방향 +Y, X = 폭 ÷ 0.875, Y = 돌진 거리 ÷ 3.59")] private GameObject chargeTelegraphPrefab;
 
+        [Header("몸체 모션 FX (Art/Characters/Generated/FinalBossPatterns_v1). 비우면 그 FX 없이 실행한다.")]
+        [SerializeField, Tooltip("방사형 시전 FX(hunter_radial_cast_fx) 2~7번 프레임")] private Sprite[] radialCastFxFrames;
+        [SerializeField, Tooltip("바닥 충격파 FX(hunter_shockwave_fx) 0~7번 프레임")] private Sprite[] shockwaveFxFrames;
+
         [Header("공통 (임시값, TBD-11)")]
         [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 4f;
         [SerializeField, Tooltip("패턴을 돌리는 순서(반복). 기본은 돌진 → 방사형 → 충격파.")]
@@ -62,6 +66,10 @@ namespace SoulShift.Integration
         private GameFlow subscribedFlow;
         private EnemyHealth subscribedHealth;
         private GameObject telegraph;
+        private EnemyAnimator2D visual;
+        private SpriteRenderer visualRenderer;
+        private BossAttackSequence attackSequence;
+        private readonly List<BossSpriteFx> fxList = new List<BossSpriteFx>(4);
         private Vector2 chargeDirection;
         private bool chargeHit;
         private bool telegraphed;
@@ -87,12 +95,25 @@ namespace SoulShift.Integration
 
         public bool HasTelegraph => telegraph != null;
 
+        /// <summary>지금 살아 있는 패턴 FX 수(테스트·표시용).</summary>
+        public int FxCount
+        {
+            get
+            {
+                fxList.RemoveAll(f => f == null);
+                return fxList.Count;
+            }
+        }
+
         private void Awake()
         {
             lifecycle = GetComponent<EnemyLifecycle2D>();
             body = GetComponent<Rigidbody2D>();
             statusEffects = GetComponent<EnemyStatusEffects>();
             bossCollider = GetComponent<Collider2D>();
+            visual = GetComponentInChildren<EnemyAnimator2D>(true);
+            visualRenderer = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
+            attackSequence = GetComponent<BossAttackSequence>();
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
             scheduler.ActiveStarted += OnActiveStarted;
@@ -140,14 +161,20 @@ namespace SoulShift.Integration
         {
             UnsubscribeRunReset();
             UnsubscribeDeath();
-            // 꺼진 보스의 예고가 화면에 남지 않게 한다.
+            // 꺼진 보스의 예고·FX가 화면에 남지 않게 한다.
             ClearTelegraph();
+            ClearFx();
+            if (visual != null)
+            {
+                visual.CancelOneShot();
+            }
         }
 
         private void OnDestroy()
         {
             // 투사체는 지우지 않는다. 사망은 OnBossDied가, 새 런은 투사체 자신(EnemyProjectileRunResetCleanup)이 정리한다.
             ClearTelegraph();
+            ClearFx();
         }
 
         private void Update()
@@ -255,9 +282,14 @@ namespace SoulShift.Integration
             {
                 case BossPatternKind.Radial:
                     FireRadial();
+                    PlayRadialVisuals();
                     break;
                 case BossPatternKind.Shockwave:
                     ApplyShockwave();
+                    PlayShockwaveVisuals();
+                    break;
+                case BossPatternKind.Charge:
+                    PlayHeld(FinalBossMotion.ChargeRun, chargeDirection);
                     break;
             }
         }
@@ -266,10 +298,21 @@ namespace SoulShift.Integration
         private void BeginPattern(BossPatternKind kind)
         {
             SetBrainActive(false);
+            // 패턴 시작은 진행 중인 일반 공격을 피해 없이 끊는다(공격·패턴 모션이 겹치지 않게, TBD).
+            if (attackSequence != null)
+            {
+                attackSequence.Cancel();
+            }
+
             if (kind == BossPatternKind.Charge)
             {
                 chargeDirection = DirectionToTarget();
                 chargeHit = false;
+                PlayHeld(FinalBossMotion.ChargeWindup, chargeDirection);
+            }
+            else if (kind == BossPatternKind.Shockwave)
+            {
+                PlayHeld(FinalBossMotion.ShockwaveWindup, DirectionToTarget());
             }
 
             PatternStarted?.Invoke(kind);
@@ -281,6 +324,11 @@ namespace SoulShift.Integration
             body.linearVelocity = Vector2.zero;
             ClearTelegraph();
             SetBrainActive(true);
+            if (kind == BossPatternKind.Charge && !stopped && lifecycle.Health != null && lifecycle.Health.IsAlive)
+            {
+                PlayTimed(FinalBossMotion.ChargeRecover, chargeDirection);
+            }
+
             PatternFinished?.Invoke(kind);
         }
 
@@ -342,6 +390,75 @@ namespace SoulShift.Integration
 
                 projectiles.Add(projectile);
             }
+        }
+
+        // ── 몸체 모션·FX ─────────────────────────────────────────────
+
+        /// <summary>다음 PlayHeld/PlayTimed/취소까지 유지하는 몸체 상태. 방향은 시작 때 정한 방향으로 고정한다.</summary>
+        private void PlayHeld(FinalBossMotion.Clip clip, Vector2 direction)
+        {
+            if (visual != null)
+            {
+                visual.PlayOneShot(clip.StatePrefix, EnemyAnimator2D.DirectionFromVector(direction), float.PositiveInfinity);
+            }
+        }
+
+        /// <summary>클립 길이만큼만 재생하는 몸체 상태(패턴 시간과 무관한 시각 전용).</summary>
+        private void PlayTimed(FinalBossMotion.Clip clip, Vector2 direction)
+        {
+            if (visual != null)
+            {
+                visual.PlayOneShot(clip.StatePrefix, EnemyAnimator2D.DirectionFromVector(direction), clip.Duration);
+            }
+        }
+
+        private void PlayRadialVisuals()
+        {
+            PlayTimed(FinalBossMotion.RadialCast, DirectionToTarget());
+            // cast FX는 몸체와 같은 셀 크기라 몸체(Visual)와 같은 월드 배율로 맞추고, 보스 transform 위치에 몸 위로 그린다.
+            SpawnFx(radialCastFxFrames, VisualWorldScale(), 1);
+        }
+
+        private void PlayShockwaveVisuals()
+        {
+            PlayTimed(FinalBossMotion.ShockwaveStrike, DirectionToTarget());
+            // 충격파 FX는 보이는 지름 224px이 실제 지름이 되도록 맞추고, 바닥이라 몸 아래에 그린다.
+            SpawnFx(shockwaveFxFrames, BossFxMath.ShockwaveFxScale(shockwaveRadius), -1);
+        }
+
+        private float VisualWorldScale()
+        {
+            return visual != null ? Mathf.Abs(visual.transform.lossyScale.x) : 1f;
+        }
+
+        private void SpawnFx(Sprite[] frames, float scale, int orderOffset)
+        {
+            if (frames == null || frames.Length == 0 || scale <= 0f)
+            {
+                return;
+            }
+
+            var layerId = visualRenderer != null ? visualRenderer.sortingLayerID : 0;
+            var order = (visualRenderer != null ? visualRenderer.sortingOrder : 0) + orderOffset;
+            var fx = BossSpriteFx.Play(frames, FinalBossMotion.FxFps, transform.position, scale, layerId, order, gameObject.scene);
+            if (fx != null)
+            {
+                fxList.RemoveAll(f => f == null);
+                fxList.Add(fx);
+            }
+        }
+
+        private void ClearFx()
+        {
+            for (int i = 0; i < fxList.Count; i++)
+            {
+                if (fxList[i] != null)
+                {
+                    fxList[i].Cancel();
+                }
+            }
+
+            fxList.Clear();
         }
 
         private void ApplyShockwave()
@@ -480,6 +597,11 @@ namespace SoulShift.Integration
         {
             ClearTelegraph();
             ClearProjectiles();
+            ClearFx();
+            if (visual != null)
+            {
+                visual.CancelOneShot();
+            }
         }
 
         /// <summary>보스 사망: 패턴을 멈추고 예고·남은 투사체를 지운다. 이동 정지는 EnemyBrain2D(MarkDead)가 맡는다.</summary>

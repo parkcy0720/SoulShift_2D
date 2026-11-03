@@ -16,7 +16,7 @@ namespace SoulShift.Bosses.Tests
     /// <summary>
     /// 최종 보스 패턴 3개를 실제 Boss_Final·Player 프리팹으로 확인한다. BossPatternController·Player·GameFlow는 Assembly-CSharp에 있어
     /// 이 어셈블리가 직접 참조할 수 없으므로 리플렉션으로 읽고 쓴다. 시간은 짧게 줄인 값(쿨다운·예고)으로 돌린다.
-    /// 접촉 근접 공격은 패턴 피해와 섞이지 않도록 EnemyMeleeDamageAdapter를 꺼서 격리한다.
+    /// 접촉 근접 공격은 패턴 피해와 섞이지 않도록 EnemyMeleeDamageAdapter·BossMeleeDamageAdapter·BossAttackSequence를 꺼서 격리한다.
     /// </summary>
     public sealed class BossPatternPlayModeTests
     {
@@ -122,7 +122,7 @@ namespace SoulShift.Bosses.Tests
 
             foreach (var behaviour in instance.GetComponents<MonoBehaviour>())
             {
-                if (behaviour.GetType().Name == "EnemyMeleeDamageAdapter") behaviour.enabled = false;
+                if (behaviour.GetType().Name is "EnemyMeleeDamageAdapter" or "BossMeleeDamageAdapter" or "BossAttackSequence") behaviour.enabled = false;
             }
 
             var boss = new Boss { Object = instance, Lifecycle = lifecycle, Controller = ControllerOf(instance) };
