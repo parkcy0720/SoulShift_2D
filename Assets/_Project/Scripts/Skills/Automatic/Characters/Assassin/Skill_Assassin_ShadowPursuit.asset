@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 그림자 추격
   icon: {fileID: 21300000, guid: eb4d5541aa305064a9efad6ca4a32b8e, type: 3}
   levels:
-  - description: 그림자 추격 Lv1
+  - description: "5초마다 분신이 가까운 적 3명을 차례로 찌른다"
     effects:
     - effectId: damage
       value: 40
@@ -28,7 +28,7 @@ MonoBehaviour:
       value: 3
     - effectId: clones
       value: 1
-  - description: 그림자 추격 Lv2
+  - description: "찌르는 적이 4명으로 늘고 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 46
@@ -40,7 +40,7 @@ MonoBehaviour:
       value: 4
     - effectId: clones
       value: 1
-  - description: 그림자 추격 Lv3
+  - description: "분신 2개가 각각 적 5명을 찌른다. 피해 증가"
     effects:
     - effectId: damage
       value: 52
@@ -52,7 +52,7 @@ MonoBehaviour:
       value: 5
     - effectId: clones
       value: 2
-  - description: 그림자 추격 Lv4
+  - description: "분신마다 적 6명을 찌른다. 피해 증가"
     effects:
     - effectId: damage
       value: 58
@@ -64,7 +64,7 @@ MonoBehaviour:
       value: 6
     - effectId: clones
       value: 2
-  - description: 그림자 추격 Lv5
+  - description: "분신 3개가 각각 적 7명을 찌른다. 피해 증가"
     effects:
     - effectId: damage
       value: 64
