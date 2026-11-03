@@ -114,6 +114,13 @@ namespace SoulShift.Core.EditorTools
             var bossDirector = BuildBossDirector(flow, clock, bounds, player.transform);
             SetSerialized(runReset, "drops", BuildDrops(flow, player, wallet));
 
+            // 화면 흔들림(FR-W04)은 카메라 추적 위에 오프셋만 더한다. 연결 대상은 공개 이벤트뿐이다.
+            var shake = camera.gameObject.AddComponent<CameraShake>();
+            SetSerialized(shake, "gameFlow", flow);
+            SetSerialized(shake, "follow", camera.GetComponent<CameraFollow2D>());
+            SetSerialized(shake, "player", state);
+            SetSerialized(shake, "bossDirector", bossDirector);
+
             BuildUi(flow, clock, state, camera, bossDirector);
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
@@ -146,6 +153,8 @@ namespace SoulShift.Core.EditorTools
             var dropSystem = RequireComponentInScene<SoulShift.Skills.DropSystem>(scene, "DropSystem");
             var dropCollector = RequireComponentInScene<SoulShift.Skills.DropCollector>(scene, "DropCollector");
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
+            var shake = RequireComponentInScene<CameraShake>(scene, "CameraShake");
+            RequireSceneReferences(scene, shake, "gameFlow", "follow", "player", "bossDirector");
             RequireComponentInScene<PixelPerfectCamera>(scene, "PixelPerfectCamera");
             var hud = RequireComponentInScene<HUDController>(scene, "HUDController");
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
