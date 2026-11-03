@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage
   displayName: "\uB9C8\uBC95\uC0AC"
-  maxHp: 100
+  maxHp: 200
   moveSpeed: 2.1
   basicAttackKind: 4
   attackDamage: 7

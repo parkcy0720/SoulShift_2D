@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: assassin
   displayName: "\uC554\uC0B4\uC790"
-  maxHp: 70
+  maxHp: 140
   moveSpeed: 3.9
   basicAttackKind: 3
   attackDamage: 15
