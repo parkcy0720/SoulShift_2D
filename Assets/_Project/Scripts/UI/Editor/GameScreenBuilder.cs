@@ -10,7 +10,7 @@ using static SoulShift.UI.EditorTools.UIBuildUtil;
 namespace SoulShift.UI.EditorTools
 {
     /// <summary>
-    /// 시작·게임 오버·클리어 화면(#131)의 공통 생성 함수. MainSceneBuilder(Main)와 ResultPanelGenerator(TitleShopTest)가 함께 쓴다.
+    /// 시작·게임 오버·클리어(#131)·Pause·상점(#160) 화면의 공통 생성 함수. MainSceneBuilder(Main)와 ResultPanelGenerator(TitleShopTest)가 함께 쓴다.
     /// 배치는 에셋 미리보기(SoulUI_*Screen_Preview)를 640x360 기준으로 잰 값이고 모두 정수다.
     /// 버튼 이름(StartGameButton·OpenShopButton·QuitButton·RestartButton·TitleButton)은 GameScreenController 연결에 쓰므로 바꾸지 않는다.
     /// </summary>
@@ -68,6 +68,53 @@ namespace SoulShift.UI.EditorTools
             var shop = CreateMenuButton("OpenShopButton", root, "SHOP", 224);
             var quit = CreateMenuButton("QuitButton", root, "QUIT", 264);
             AddMenuCursor(root, (start, MenuSound.Confirm), (shop, MenuSound.Confirm), (quit, MenuSound.Cancel));
+            return root.gameObject;
+        }
+
+        // ---------------------------------------------------------------- Pause·상점 화면(#160)
+
+        /// <summary>반투명 덮개(뒤의 게임·HUD가 비침) + PAUSE + 중립 패널 + RESUME·SETTINGS·TITLE. 정렬 100.</summary>
+        public static GameObject BuildPausePanel(Transform parent)
+        {
+            LoadFonts();
+            var root = CreateScreenPanel("PausePanel", parent, Color.white, 100);
+            root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
+
+            var title = CreateImage("Title", root, ArtSprite("SoulUI_Title_Pause_v2"));
+            PlaceTop(title, 0, 26, ResultTitleSize);
+
+            var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
+            PlaceTop(panel, 0, 96, new Vector2(240f, 176f));
+
+            var resume = CreateMenuButton("ResumeButton", root, "RESUME", 129);
+            var settings = CreateMenuButton("SettingsButton", root, "SETTINGS", 169);
+            var titleButton = CreateMenuButton("TitleButton", root, "TITLE", 209);
+            // 설정 사용 여부는 GameScreenController가 정한다(TBD-12). 비활성이면 Disabled 그림이 나온다.
+            AddMenuCursor(root, (resume, MenuSound.Confirm), (settings, MenuSound.Confirm), (titleButton, MenuSound.Cancel));
+            return root.gameObject;
+        }
+
+        /// <summary>배경 + SHOP + 중립 패널 + 준비 중 자리 표시 + BACK. 상품·구매는 추가 범위(EX-01). 정렬 90.</summary>
+        public static GameObject BuildShopPanel(Transform parent)
+        {
+            LoadFonts();
+            var root = CreateScreenPanel("ShopPanel", parent, Color.white, 90);
+            root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ShopBackground_v1");
+
+            var title = CreateImage("Title", root, ArtSprite("SoulUI_Title_Shop_v2"));
+            PlaceTop(title, 0, 12, ResultTitleSize);
+
+            var panel = CreateSliced("ShopContent", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
+            PlaceTop(panel, 0, 92, new Vector2(276f, 180f));
+
+            var empty = CreateImage("EmptyIcon", root, ArtSprite("SoulUI_ShopEmpty_v1"));
+            PlaceTop(empty, 0, 112, new Vector2(96f, 64f));
+            var label = CreateShadowText("EmptyLabel", root, "준비 중", nameFont, NameFontSize, TextAnchor.MiddleCenter,
+                new Color(0.92f, 0.97f, 1f, 1f));
+            PlaceTop(label.rectTransform, 0, 196, new Vector2(120f, 14f));
+
+            var back = CreateMenuButton("ShopBackButton", root, "BACK", 292);
+            AddMenuCursor(root, (back, MenuSound.Cancel));
             return root.gameObject;
         }
 

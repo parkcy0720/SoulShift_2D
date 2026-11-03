@@ -14,6 +14,15 @@ namespace SoulShift.SkillsIntegration
         private GameFlow subscribedFlow;
 
         public override bool UsesExternalSkillLevel => true;
+        public override bool IsTerminal
+        {
+            get
+            {
+                var health = GetComponentInParent<IDamageable>();
+                return health != null && !health.IsAlive;
+            }
+        }
+
         public override bool CanSimulate
         {
             get

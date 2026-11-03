@@ -34,13 +34,10 @@ namespace SoulShift.Core.EditorTools
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
+        private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
         private const int TilePixels = 32;
-        private const int FontSize = 16;
-        private static readonly Vector2 ButtonSize = new Vector2(160f, 30f);
-        private static readonly Color TitleBackground = new Color(0.08f, 0.08f, 0.12f, 1f);
-        private static readonly Color ButtonColor = new Color(0.25f, 0.25f, 0.35f, 1f);
 
         [MenuItem("Tools/SoulShift/Main/Create Main Scene", priority = 0)]
         public static void CreateMainScene()
@@ -57,7 +54,6 @@ namespace SoulShift.Core.EditorTools
             var playerPrefab = LoadRequired<GameObject>(PlayerPrefabPath);
             var spawnSettings = LoadRequired<SpawnSettings>(SpawnSettingsPath);
             LoadRequired<GameObject>(UiRoot + "/HUD.prefab");
-            LoadRequired<GameObject>(UiRoot + "/PausePanel.prefab");
             LoadRequired<GameObject>(UiRoot + "/VisionMask.prefab");
             if (mapPrefab == null || playerPrefab == null || spawnSettings == null) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -114,6 +110,19 @@ namespace SoulShift.Core.EditorTools
             var bossDirector = BuildBossDirector(flow, clock, bounds, player.transform);
             SetSerialized(runReset, "drops", BuildDrops(flow, player, wallet));
 
+            // 화면 흔들림(FR-W04)은 카메라 추적 위에 오프셋만 더한다. 연결 대상은 공개 이벤트뿐이다.
+            var shake = camera.gameObject.AddComponent<CameraShake>();
+            SetSerialized(shake, "gameFlow", flow);
+            SetSerialized(shake, "follow", camera.GetComponent<CameraFollow2D>());
+            SetSerialized(shake, "player", state);
+            SetSerialized(shake, "bossDirector", bossDirector);
+
+            // BGM(FR-W05)은 구간 전환만 맡는다. 클립은 최종 음원이 정해지면(TBD-12) Inspector에서 넣는다.
+            var bgm = new GameObject("BgmDirector").AddComponent<BgmDirector>();
+            SetSerialized(bgm, "gameFlow", flow);
+            SetSerialized(bgm, "runClock", clock);
+            SetSerialized(bgm, "bossDirector", bossDirector);
+
             BuildUi(flow, clock, state, camera, bossDirector);
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
@@ -146,6 +155,10 @@ namespace SoulShift.Core.EditorTools
             var dropSystem = RequireComponentInScene<SoulShift.Skills.DropSystem>(scene, "DropSystem");
             var dropCollector = RequireComponentInScene<SoulShift.Skills.DropCollector>(scene, "DropCollector");
             var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
+            var shake = RequireComponentInScene<CameraShake>(scene, "CameraShake");
+            RequireSceneReferences(scene, shake, "gameFlow", "follow", "player", "bossDirector");
+            var bgm = RequireComponentInScene<BgmDirector>(scene, "BgmDirector");
+            RequireSceneReferences(scene, bgm, "gameFlow", "runClock", "bossDirector");
             RequireComponentInScene<PixelPerfectCamera>(scene, "PixelPerfectCamera");
             var hud = RequireComponentInScene<HUDController>(scene, "HUDController");
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
@@ -280,8 +293,8 @@ namespace SoulShift.Core.EditorTools
 
             // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
             var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);
-            var shopPanel = RebuildPanel(ShopPanelPath, canvas.transform, BuildShopPanel);
-            var pause = Instantiate(UiRoot + "/PausePanel.prefab", canvas.transform);
+            var shopPanel = RebuildPanel(ShopPanelPath, canvas.transform, GameScreenBuilder.BuildShopPanel);
+            var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
             var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
@@ -333,16 +346,6 @@ namespace SoulShift.Core.EditorTools
             if (PrefabUtility.SaveAsPrefabAssetAndConnect(panel, path, InteractionMode.AutomatedAction) == null)
                 throw new InvalidOperationException($"Prefab 저장에 실패했습니다: {path}");
             return panel;
-        }
-
-        private static GameObject BuildShopPanel(Transform parent)
-        {
-            var font = LoadDefaultFont();
-            var root = CreateScreenPanel("ShopPanel", parent, TitleBackground, 90);
-            var title = CreateText("Title", root, "SHOP", font, FontSize * 2, TextAnchor.MiddleCenter, Color.white);
-            Place(title.rectTransform, Vector2.one * 0.5f, new Vector2(0f, 80f), new Vector2(300f, 40f));
-            CreateCenterButton("ShopBackButton", root, "BACK", font, FontSize, ButtonSize, ButtonColor, -60f);
-            return root.gameObject;
         }
 
         private static GameObject Instantiate(string path, Transform parent)

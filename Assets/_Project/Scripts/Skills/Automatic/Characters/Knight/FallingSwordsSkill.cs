@@ -31,11 +31,11 @@ namespace SoulShift.Skills.Automatic
             }
             candidates.Clear();
             // Each center is a separate sword; overlapping areas can hit the same recipient again.
-            for (var i = 0; i < centers.Count && IsRuntimeCurrent(version); i++)
+            for (var i = 0; i < centers.Count && CanContinueCast(version); i++)
             {
                 var center = centers[i];
                 SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
-                for (var j = 0; j < hits.Count && IsRuntimeCurrent(version); j++)
+                for (var j = 0; j < hits.Count && CanContinueCast(version); j++)
                 {
                     var target = hits[j];
                     if (target.IsValid && (!bounded || Inside(area, target.Position)))
