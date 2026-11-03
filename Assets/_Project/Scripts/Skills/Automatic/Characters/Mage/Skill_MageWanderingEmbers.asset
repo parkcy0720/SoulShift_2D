@@ -20,6 +20,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 30
+    - effectId: enemy_damage
+      value: 15
     - effectId: interval
       value: 5
     - effectId: ember_count
@@ -32,6 +34,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 34.5
+    - effectId: enemy_damage
+      value: 20
     - effectId: interval
       value: 5
     - effectId: ember_count
@@ -44,6 +48,8 @@ MonoBehaviour:
     effects:
     - effectId: damage
       value: 39
+    - effectId: enemy_damage
+      value: 25
     - effectId: interval
       value: 5
     - effectId: ember_count
