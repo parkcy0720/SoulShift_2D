@@ -889,7 +889,7 @@
 
 - **임시값(TBD):** 보상은 처치 즉시 지급(드롭 아님, 사용자 결정). 1차 코인 50+HP 30, 2차 코인 100+HP 50, 최종 보스 없음(BossDefinition 에셋 값이 기획서와 같음을 확인). HP는 현재 최대 HP를 넘지 않게 자른다. **코인은 영혼 상태여도 지급, HP 회복은 영혼 상태에서 건너뛴다**(A의 Heal이 영혼 상태에서 거절, 보류·재지급 없음). Heal이 false여도 오류·경고 없음. 코인 `TryAdd`가 거절되면 경고만, 재시도 없음. 같은 런에서 같은 보스 번호는 1회만(새 런에서 초기화).
 - **연결:** 코인은 HUD·DropCollector·RunInventoryReset이 쓰는 Player의 `CoinWallet` 하나에 지급(새 지갑 없음, HUD 갱신은 지갑 이벤트). Main.unity는 수정하지 않고 BossDirector가 있는 씬이 로드되면 Granter를 하나 자동 생성한다(중복 생성 방지).
-- **NOT_RUN/후속:** `PlayerStateController.Heal`은 아직 없다(A 구현 중). 실제 어댑터는 A의 Heal PR 병합 후 별도 작은 후속 PR. 그때까지 수신기가 없어 HP 보상은 경고 1회 후 건너뛴다. 그래픽 Play 화면 확인은 NOT_RUN. boss-worker의 사망 알림 시점 변경(단계 C)과는 `BossDefeated` 시그니처가 같아 충돌하지 않지만 병합 후 재확인이 필요하다.
+- **NOT_RUN/후속:** `PlayerStateController.Heal`은 #233에서 병합됐다. 보스 보상용 어댑터 연결은 별도 후속 작업이다. 그때까지 수신기가 없어 HP 보상은 경고 1회 후 건너뛴다. 그래픽 Play 화면 확인은 NOT_RUN. boss-worker의 사망 알림 시점 변경(단계 C)과는 `BossDefeated` 시그니처가 같아 충돌하지 않지만 병합 후 재확인이 필요하다.
 
 ### PR #212 리뷰 후속 (2026-11-03)
 
