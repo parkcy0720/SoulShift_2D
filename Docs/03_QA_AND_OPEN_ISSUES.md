@@ -869,6 +869,8 @@
 - **임시값(TBD):** 집행관 12FPS(약 0.67초)·감찰관 16FPS(0.5초)·8프레임·타격 4번(README 값). 타격 순간 플레이어가 사거리(AttackRange) 밖이면 피해 없음(모션 중 피할 수 있음). 일시정지(timeScale 0) 중에는 타이머·애니메이션이 함께 멈췄다가 재개 뒤 이어진다(취소하지 않음). 공격 쿨다운은 기존 규칙(요청 시각 + AttackInterval) 그대로. 공격 방향은 시작 때 목표 쪽으로 고정한다.
 - **함께 고친 것:** `EnemyAnimator2D`가 공격 중 방향을 Visual 자식 위치 기준으로 계산해, 몸 중심 보정으로 내려가 있는 보스는 반대 방향 대기로 돌아가던 문제를 루트(브레인) 위치 기준으로 바꿨다.
 - **테스트:** EditMode `BossAttackTimingTests` 18건, PlayMode `BossBasicAttackPlayModeTests` 34건(클립 8방향·곡선 시간표, 프리팹 구성, 보스 2종×8방향 재생·타격 시각·대기 복귀, 공격 중 이동 정지, 사망·비활성·파괴 취소, 일시정지, 실제 Player 프리팹 피해 1회·사거리 밖). 변이: 타격 시각을 0으로 → 30개 실패, 일시정지 무시 → 2개 실패, 비활성 시 취소 제거 → 2개 실패. 사망 취소 제거는 실패하지 않는다(보스는 시체를 남기지 않아 사망 즉시 오브젝트가 사라지므로 아래 사망 연출 단계에서 다시 점검).
+- **리뷰 반영(PR #230):** `BossMeleeDamageAdapter.DamageCount`는 `TakeDamage`가 true를 돌려줄 때만 올린다(영혼 상태·빙의 직후 무적이면 HP가 그대로인데 세던 문제). 실제 Player 프리팹의 영혼 상태 PlayMode 테스트 2건(HP·DamageCount 그대로)을 추가했고, 결과 확인을 제거하는 변이에서 2건 모두 실패했다. `BossAttackSequence.Reset`은 Unity 메시지 이름과 겹쳐 `ClearAttackState`로 바꿨다. #212 `SkillLeapAdapter`는 도약 중 `EnemyBrain2D.enabled`만 끄고 `ActionLocked`는 읽지 않으며(기본값 false), 보스 프리팹 3종에는 도약 어댑터가 없어 `ActionLocked`와 충돌·부작용이 없다(골렘 도약은 `ActionLocked`와 무관).
+- **최신 develop 50d8e10 병합 후 전체 회귀:** EditMode 676/676, PlayMode 435/435(실패 0·건너뜀 0).
 - **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스 실행). 보스 크기·FX 겹침·타격 순간 체감 확인은 사용자 육안 확인 필요. 애니메이터가 타이머보다 최대 한 프레임 늦게 평가돼 타격 순간 스프라이트가 3번 프레임으로 보일 수 있다(피해는 정확히 4번 시각).
 
 
