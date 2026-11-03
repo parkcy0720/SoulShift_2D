@@ -67,6 +67,15 @@
 - 확인(임시 worktree batch mode, #143 브랜치 기준): Main Play(게임 시간 약 80초)에서 `Mob_ShadowA`가 화면 밖에서 생성되고(정의 `Enemy_MobShadowA`), `SpawnDirector.CountAlive`에 포함되며, 처치하면 시체 없이 사라지고, 새 런에서 모든 적이 정리됨. 8/8 `PASS`, EditMode 전체 294/294 `PASS`. 사망 시 `DropSettings`가 비어 있어 경고가 한 번 나오는 것은 예상된 동작이다(C가 `DropSettings`를 만들어 프리팹에 연결하고, Main에 `DropSystem` 배치(#128) 후 실제 드롭 확인).
 - 이 변경은 `SpawnSettings.asset`만 바꾼다. Main.unity는 같은 에셋을 가리키므로 다시 만들지 않았다. PR #143(프리팹)은 2026-11-02 병합되어 최신 develop 위에서 정리했다.
 
+### Pause·상점 화면 SoulUI (#160, 2026-11-02)
+
+- 에셋(`Art/UI/GameScreens`, 규격 `Docs/ArtPipeline/PauseShopAssets_v1.md`)으로 임시 모양이던 Pause·상점 화면을 다시 만들었다. `GameScreenBuilder.BuildPausePanel`·`BuildShopPanel`을 `MainSceneBuilder`와 `PausePanelGenerator`(TitleShopTest)가 함께 쓴다. 버튼 이름은 그대로라 `GameScreenController` 연결은 바뀌지 않는다.
+- Pause: 반투명 덮개(뒤의 게임·HUD가 비침) + PAUSE 제목 + 중립 패널 240x176 + RESUME·SETTINGS·TITLE(176x30) + 선택 커서·효과음. SETTINGS는 TBD-12라 기존처럼 비활성(Disabled 그림). 덮개가 반투명이라 HUD 위쪽 시간·보스 표시가 제목 뒤로 어둡게 보인다.
+- 상점: 배경 + SHOP 제목 + 중립 패널 276x180 + 준비 중 아이콘(96x64)·문구 + BACK. 상품·구매·영구 성장은 EX-01(추가 범위)라 자리 표시만 둔다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 14/14 `PASS` — START → SHOP 화면 → BACK → START, ESC 대신 `Pause()`로 PAUSE 화면 표시·SETTINGS 비활성·RESUME 활성, RESUME → PLAY, PAUSE에서 TITLE → START, Console 오류 0. 640x360·1x 렌더 텍스처 캡처로 배치 확인. EditMode 전체 309/309 `PASS`. 실제 ESC·마우스 입력과 육안 확인은 `NOT_RUN`.
+- Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
+- 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
+
 ### 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
