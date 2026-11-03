@@ -49,7 +49,7 @@ Assets/_Project/
 | `CollapseSystem` | 100-0 감소, 약 2분 수명, 시야 이벤트 |
 | `SkillInventory` | 10슬롯, 획득·레벨업·교체·상실 |
 | `SpawnDirector` | 구간별 일반 적·잡몹 생성과 난이도 데이터 |
-| `BossDirector` | 5·10·15분 보스 생성, 승패 처리(처치 제한 시간 없음) |
+| `BossDirector` | 5·10·15분 보스 생성, 사망 이벤트 발행·최종 보스 처치 시 클리어 요청(처치 제한 시간 없음, 보상 지급은 C) |
 | `DropSystem` | 코인·물약 생성, 잔존, 육체 상태 자석 획득 |
 | `HUDController` | 상태를 읽어 표시하고 UI 입력만 전달 |
 
