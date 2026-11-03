@@ -26,6 +26,11 @@ namespace SoulShift.Enemies
         private bool dying;
         private bool corpseShown;
         private bool subscribed;
+        private bool oneShotActive;
+        private float oneShotUntil;
+
+        /// <summary>PlayOneShot으로 시작한 일회성 상태(공격·패턴 등)가 재생 중인지. 이동·대기 전환은 이 동안 멈춘다.</summary>
+        public bool IsPlayingOneShot => oneShotActive;
 
         public int DirectionIndex => direction;
         public bool IsDying => dying;
@@ -57,6 +62,7 @@ namespace SoulShift.Enemies
 
             if (!dying)
             {
+                oneShotActive = false;
                 Play("Idle_");
             }
         }
@@ -78,6 +84,18 @@ namespace SoulShift.Enemies
                 return;
             }
 
+            if (oneShotActive)
+            {
+                // Time.time은 timeScale을 따라가므로 일시정지 중에는 애니메이션과 함께 끝나는 시각도 멈춘다.
+                if (Time.time < oneShotUntil)
+                {
+                    return;
+                }
+
+                oneShotActive = false;
+                currentState = 0; // 같은 이름의 대기·걷기 상태로 돌아갈 때 다시 재생하게 한다.
+            }
+
             UpdateLocomotion();
         }
 
@@ -91,7 +109,8 @@ namespace SoulShift.Enemies
             }
             else if (brain != null && brain.State == EnemyAiState.Attacking && brain.Target != null)
             {
-                var toTarget = (Vector2)(brain.Target.position - transform.position);
+                // Visual 자식은 몸 중심 보정으로 루트에서 내려가 있을 수 있어(보스) 방향은 루트(브레인) 위치 기준으로 구한다.
+                var toTarget = (Vector2)(brain.Target.position - brain.transform.position);
                 if (toTarget.sqrMagnitude > 0.0001f)
                 {
                     direction = DirectionFromVector(toTarget);
@@ -116,8 +135,44 @@ namespace SoulShift.Enemies
             }
         }
 
+        /// <summary>
+        /// 일회성 상태(prefix + 방향 이름, 예: Attack_NE)를 처음부터 재생하고 duration초 동안 이동·대기 전환을 멈춘다.
+        /// 사망 중이거나 그 상태가 컨트롤러에 없으면 false를 반환하고 아무것도 바꾸지 않는다. 방향은 이 호출로 고정된다.
+        /// </summary>
+        public bool PlayOneShot(string prefix, int directionIndex, float duration)
+        {
+            ResolveComponents();
+            var index = ((directionIndex % 8) + 8) % 8;
+            var hash = Animator.StringToHash(prefix + DirectionNames[index]);
+            if (dying || animator == null || !animator.HasState(0, hash))
+            {
+                return false;
+            }
+
+            direction = index;
+            currentState = hash;
+            oneShotActive = duration > 0f;
+            oneShotUntil = Time.time + duration;
+            animator.Play(hash, 0, 0f);
+            animator.Update(0f);
+            return true;
+        }
+
+        /// <summary>진행 중인 일회성 상태를 끝내고 다음 Update에서 이동·대기로 돌아간다.</summary>
+        public void CancelOneShot()
+        {
+            if (!oneShotActive)
+            {
+                return;
+            }
+
+            oneShotActive = false;
+            currentState = 0;
+        }
+
         private void OnDied(EnemyDeathInfo _)
         {
+            oneShotActive = false;
             dying = true;
             corpseShown = false;
             Play("Death_");
