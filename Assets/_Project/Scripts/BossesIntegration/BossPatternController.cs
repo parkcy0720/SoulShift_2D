@@ -69,6 +69,7 @@ namespace SoulShift.Integration
         private EnemyAnimator2D visual;
         private SpriteRenderer visualRenderer;
         private BossAttackSequence attackSequence;
+        private BossEntrance entrance;
         private readonly List<BossSpriteFx> fxList = new List<BossSpriteFx>(4);
         private Vector2 chargeDirection;
         private bool chargeHit;
@@ -114,6 +115,7 @@ namespace SoulShift.Integration
             visual = GetComponentInChildren<EnemyAnimator2D>(true);
             visualRenderer = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
             attackSequence = GetComponent<BossAttackSequence>();
+            entrance = GetComponent<BossEntrance>();
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
             scheduler.ActiveStarted += OnActiveStarted;
@@ -180,7 +182,8 @@ namespace SoulShift.Integration
         private void Update()
         {
             // 기절·밀쳐내기 중에는 예고·시전 시간도 흐르지 않고 패턴이 멈춘다(끝나면 이어서 진행).
-            if (stopped || PlayerPauseRule.IsGamePaused() || IsActionBlocked)
+            // 등장 연출 중에는 패턴도 시작하지 않는다(무적·AI 정지 구간).
+            if (stopped || PlayerPauseRule.IsGamePaused() || IsActionBlocked || (entrance != null && entrance.IsPlaying))
             {
                 return;
             }

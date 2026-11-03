@@ -131,7 +131,13 @@ namespace SoulShift.Bosses.Tests
             }
         }
 
-        private void Kill(int index) => bosses[index].GetComponent<EnemyLifecycle2D>().ApplyDamage(1000000f);
+        // 보스는 생성 직후 등장 연출(#237) 동안 무적이므로, 보상 로직을 보는 이 테스트들은 등장 연출을 건너뛰고 처치한다.
+        private void Kill(int index)
+        {
+            var entrance = bosses[index].GetComponent("BossEntrance");
+            entrance?.GetType().GetMethod("Skip").Invoke(entrance, null);
+            bosses[index].GetComponent<EnemyLifecycle2D>().ApplyDamage(1000000f);
+        }
 
         [UnityTest]
         public IEnumerator Mid1_GrantsCoin50_AndHealRequest30()
@@ -147,6 +153,28 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest]
+        public IEnumerator Mid1_RewardIsGrantedAtDeathMoment_NotDelayedByDeathPresentation_AndOnlyOnce()
+        {
+            Build();
+            spy.Current = 50f; spy.Max = 100f;
+            yield return WaitSpawn(0);
+            var boss = bosses[0];
+            Kill(0);
+            yield return null;
+            // 사망 연출(약 1.7초) 동안 본체는 남아 있지만 보상(BossDefeated)은 처치 순간 그대로 지급된다.
+            Assert.IsTrue(boss != null, "사망 연출 동안 본체가 남아 있다");
+            Assert.AreEqual(50, wallet.Balance, "코인은 처치 즉시");
+            Assert.AreEqual(new[] { 30f }, spy.Heals.ToArray(), "HP 회복 요청도 처치 즉시 한 번");
+
+            // 연출이 끝나 본체가 정리된 뒤에도 다시 지급되지 않는다.
+            float end = Time.realtimeSinceStartup + 4f;
+            while (boss != null && Time.realtimeSinceStartup < end) yield return null;
+            Assert.IsTrue(boss == null, "연출 뒤 본체 정리");
+            Assert.AreEqual(50, wallet.Balance);
+            Assert.AreEqual(1, spy.Heals.Count);
+        }
+
+        [UnityTest]
         public IEnumerator FinalBoss_NoReward_AndClears()
         {
             Build();
@@ -156,6 +184,10 @@ namespace SoulShift.Bosses.Tests
 
             Assert.AreEqual(0, wallet.Balance);
             Assert.IsEmpty(spy.Heals);
+            // 클리어 알림은 사망 연출이 끝난 뒤(약 1.7초)에 간다(#237).
+            Assert.AreEqual("Play", flow.GetType().GetProperty("State").GetValue(flow).ToString(), "사망 연출 중에는 아직 클리어가 아니다");
+            float end = Time.realtimeSinceStartup + 4f;
+            while (flow.GetType().GetProperty("State").GetValue(flow).ToString() != "Clear" && Time.realtimeSinceStartup < end) yield return null;
             Assert.AreEqual("Clear", flow.GetType().GetProperty("State").GetValue(flow).ToString());
         }
 

@@ -60,15 +60,16 @@ namespace SoulShift.Enemies
                 subscribed = true;
             }
 
-            if (!dying)
+            // 켜지기 전에 시작한 일회성 상태(보스 등장 등)는 덮어쓰지 않는다.
+            if (!dying && !oneShotActive)
             {
-                oneShotActive = false;
                 Play("Idle_");
             }
         }
 
         private void OnDisable()
         {
+            oneShotActive = false;
             if (health != null && subscribed)
             {
                 health.Died -= OnDied;

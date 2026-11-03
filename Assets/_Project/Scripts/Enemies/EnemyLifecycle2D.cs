@@ -140,7 +140,12 @@ namespace SoulShift.Enemies
 
             if (corpse == null || !corpse.Activate(definition))
             {
-                Destroy(gameObject);
+                // 사망 연출이 끝날 때까지 본체를 남겨야 하는 개체는 그 컴포넌트가 직접 정리한다.
+                var hold = GetComponent<IEnemyDeathHold>();
+                if (hold == null || !hold.HoldsBodyUntilDone)
+                {
+                    Destroy(gameObject);
+                }
             }
         }
     }
