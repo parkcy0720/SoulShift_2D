@@ -61,27 +61,34 @@ namespace SoulShift.Skills.Automatic
 
         private void Pulse()
         {
-            var version = RuntimeVersion;
             var center = (Vector2)Source.transform.position;
+            var radius = pulseRadius;
+            var damage = pulseDamage;
+            var knockback = knockbackDistance;
+            WarnBeforeAttack(center, radius, false, () => ApplyPulse(center, radius, damage, knockback));
+        }
+        private void ApplyPulse(Vector2 center, float radius, float damage, float knockback)
+        {
+            var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
-            DrawRing(center, pulseRadius);
-            SkillTargetQuery.Collect(center, pulseRadius, TargetLayers, Source.transform, targets);
+            DrawRing(center, radius);
+            SkillTargetQuery.Collect(center, radius, TargetLayers, Source.transform, targets);
             for (var i = 0; i < targets.Count; i++)
             {
                 if (!IsRuntimeCurrent(version)) return;
                 var target = targets[i];
                 if (!target.IsValid || (hasArea && !Inside(area, target.Position))) continue;
                 var direction = target.Position - center;
-                var accepted = target.Damageable.TryTakeDamage(new DamageInfo(pulseDamage, Source.gameObject));
+                var accepted = target.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
                 if (this == null || !IsRuntimeCurrent(version)) return;
-                if (!accepted || !target.IsValid || knockbackDistance <= 0f || direction.sqrMagnitude <= 0.000001f)
+                if (!accepted || !target.IsValid || knockback <= 0f || direction.sqrMagnitude <= 0.000001f)
                     continue;
 
                 foreach (var behaviour in target.Component.GetComponentsInParent<MonoBehaviour>(false))
                 {
                     if (!behaviour.isActiveAndEnabled || !(behaviour is ISkillKnockbackReceiver receiver))
                         continue;
-                    receiver.TryKnockback(direction.normalized, knockbackDistance);
+                    receiver.TryKnockback(direction.normalized, knockback);
                     break;
                 }
                 if (this == null || !IsRuntimeCurrent(version)) return;
