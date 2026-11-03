@@ -924,6 +924,17 @@
 
 - 최종 #228 병합 develop `2b43792`를 추가 merge했다. QA의 #228 Main 연결 기록과 #212 리뷰 기록을 모두 보존했으며 C 스킬/통합 코드·에셋·테스트는 직전 검증본과 동일하다. Main/공용 UI/초기화 변경은 develop 원문 그대로이고 충돌 없이 결합됐다. 이 최종 merge 후 Unity 검사는 반복하지 않았으며 위 Edit/Play 결과는 `3bd05ac` 결합본 기준이다.
 
+## 보스 보상 HP 회복을 플레이어 Heal에 연결·#234 리뷰 후속 (2026-11-03, #243)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/243-boss-reward-heal | `PlayerBossRewardHealReceiver`가 보상 HP를 `PlayerStateController.Heal(#233)`에 그대로 전달, 클램프를 `Heal` 한 곳으로 단순화(`BossRewardMath.HealAmount` 제거), Granter의 수신기 탐색을 Player 태그 오브젝트 우선으로 변경 | `PASS` | Unity 6000.0.82f1 batch, 전체 EditMode 649/649, PlayMode 406/406(보스 보상 20개: 실제 Player·Boss_Mid1/Mid2·BossDirector, HP +30/+50 최대 HP까지, 만피·영혼·일시정지·게임 오버 뒤 HP 불변, 코인 영혼 무관, 최종 보스 없음, 중복 1회, 새 런, Granter 단독 배치 중복 없음). 변이 3종(어댑터 호출·중복 방지·Player 탐색 제거) 실패 확인 후 원복. NOT_RUN: 그래픽 Play, Main 직접 조작. |
+
+- **자동 생성 유지 이유와 중복 방지 규칙(임시, TBD):** `BossRewardGranter`의 `[RuntimeInitializeOnLoadMethod]` 자동 생성은 TEAM_ROLES §5(각자 기능 Prefab을 D가 Main에 배치)와 다르다. D가 `MainSceneBuilder`에 Granter를 배치하고 정적 검사를 넣기 전까지 씬 수정 없이 보상이 동작하게 하려고 **당장 유지**한다. 중복 방지: ① `BossDirector`마다 이미 `BossRewardGranter`가 있으면(director 참조 또는 구독 중인 director가 같음) 만들지 않는다. ② 단독 컴포넌트로 미리 배치해도 자동 생성이 하나 더 만들지 않음을 PlayMode 테스트로 고정했다. ③ 같은 런에서 같은 보스 번호는 한 번만 지급한다. **후속:** D가 Main에 Granter를 배치·검증하면 자동 생성을 제거한다.
+- **보상 HP 환산 미정(TBD-10·13 갱신):** 육체 HP는 임시 환산 HP×10(기사·마법사 100, 암살자 70, 골렘 150, TBD-13)인데 `Boss_Mid1/2`의 rewardHp는 기획서 값 30·50 그대로다. 환산 여부는 임의로 정하지 않았다(30·50 그대로 지급, 최대 HP로 자름). TBD-10(중간 보스 보상)·TBD-13(능력치 단위)에 **"보상 HP 환산 미정, 팀(A·B·D) 결정 필요"**로 기록한다.
+- **영혼·거절 처리(임시, TBD):** 코인은 영혼 상태와 상관없이 지급하고, HP 회복은 `Heal`이 영혼 상태·일시정지·게임 오버 요청 뒤·HP 0·만피를 거절(false)하므로 건너뛴다(보류·재지급 없음, 오류·경고 없음). Player 태그 오브젝트에서 `PlayerStateController`를 못 찾으면 경고 1회 후 HP만 건너뛴다.
+- **후속(D):** `MainSceneBuilder`에 Granter 배치·검증, `PlayerPotionReceiver` 부착. **참고:** boss-worker의 사망 알림 시점 변경(단계 C)이 병합되면 `BossDefeated` 지급 시점을 다시 확인한다.
+
 ## 최종 보스 패턴·일반 공격 애니메이션 연결 (2026-11-03, #231)
 
 - **범위:** A의 `FinalBossPatterns_v1`(#214)과 `BossCompletion_v1`의 `hunter_attack_*`(#218)를 Boss_Final에 연결했다. 단계 A(#222, PR #230)의 `BossAttackSequence`를 재사용하므로 #230 위에 쌓은 브랜치다(#230 병합 후 develop을 병합하면 이 단계 diff만 남는다).
