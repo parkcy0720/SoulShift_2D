@@ -1,0 +1,488 @@
+{
+  "warden": {
+    "S": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "SW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "W": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -1,
+      "idleXShift": 0
+    },
+    "NW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "N": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 4,
+      "idleXShift": 0
+    },
+    "NE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 4,
+      "idleXShift": 0
+    },
+    "E": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 3,
+      "idleXShift": 0
+    },
+    "SE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 1,
+      "idleXShift": -4
+    }
+  },
+  "inspector": {
+    "S": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 3,
+      "idleXShift": 0
+    },
+    "SW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 1,
+      "idleXShift": 0
+    },
+    "W": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "NW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 1,
+      "idleXShift": 0
+    },
+    "N": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 3,
+      "idleXShift": 0
+    },
+    "NE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 2,
+      "idleXShift": 0
+    },
+    "E": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 2,
+      "idleXShift": 0
+    },
+    "SE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 2,
+      "idleXShift": 2
+    }
+  },
+  "hunter": {
+    "S": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "SW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -1,
+      "idleXShift": 0
+    },
+    "W": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -2,
+      "idleXShift": 0
+    },
+    "NW": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -1,
+      "idleXShift": 0
+    },
+    "N": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -13,
+      "idleXShift": 0
+    },
+    "NE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    },
+    "E": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": -1,
+      "idleXShift": 0
+    },
+    "SE": {
+      "deathKeyPoseColumns": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "nativeAnticipationFrames": 4,
+      "perFrameMilliseconds": 83.33333333333333,
+      "wholeSpriteRotation": false,
+      "footBaseline": 222,
+      "idleShift": 0,
+      "idleXShift": 0
+    }
+  }
+}

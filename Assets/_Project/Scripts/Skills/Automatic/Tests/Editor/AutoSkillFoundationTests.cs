@@ -11,6 +11,10 @@ namespace SoulShift.Skills.Automatic.Tests
     public sealed class FoundationSource : AutoSkillSource
     {
         public bool Playing = true;
+        public bool Casting = true;
+        public bool Terminal;
+        public override bool IsTerminal => Terminal;
+        public override bool CanStartNewCast => Playing && Casting;
         public bool External;
         public int ExternalLevel = 1;
         public bool HasLevel = true;
@@ -169,6 +173,55 @@ namespace SoulShift.Skills.Automatic.Tests
             source.Playing = true;
             skill.Step(1);
             Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CastGatePreservesCooldownButAdvancesEffects()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1);
+            source.Casting = false;
+            skill.Step(100);
+            Assert.That(skill.AdvanceCount, Is.EqualTo(2));
+            Assert.That(skill.CastCount, Is.Zero);
+            source.Casting = true;
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(0.5f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CastGateChangedByEffectCallbackBlocksSameFrameCast()
+        {
+            inventory.Acquire(definition, out _);
+            skill.OnAdvance = () => source.Casting = false;
+            skill.Step(2);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.OnAdvance = null;
+            source.Casting = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TerminalLifetimeClearsEffectsEvenAtZeroDeltaAndWhilePaused()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(2);
+            Assert.That(skill.HasEffects, Is.True);
+            source.Playing = false;
+            source.Terminal = true;
+            skill.Step(0);
+            Assert.That(skill.HasEffects, Is.False);
+            source.Terminal = false;
+            source.Playing = true;
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            skill.Step(1);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
         }
 
         [Test]

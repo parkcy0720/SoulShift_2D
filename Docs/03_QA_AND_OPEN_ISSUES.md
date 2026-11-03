@@ -50,13 +50,40 @@
 - Main.unity와 시작·게임 오버·클리어 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(내용은 같음, 함께 커밋해야 Scene 참조가 맞다).
 - **남은 연결(다른 담당 확인 필요)**: 코인·물약 `DropItem` Prefab과 `DropDefinition`·`DropSettings` 에셋이 없어 Main의 `DropSystem.itemPrefab`을 비워 뒀다(C). 자석 반경·속도·획득 거리도 미정(TBD)이라 `DropCollector`는 설정 전까지 동작하지 않는다. 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고, 일반 적·보스는 담당과 위치가 정해지지 않았다(B·C). 보스 `BossDefeated`의 보상 코인·HP 지급 담당(C)도 미정이라 지급하지 않는다. 드롭 획득 후 HUD 코인은 같은 `CoinWallet`을 보므로 지급이 연결되면 바로 반영된다.
 
+### 화면 흔들림 (#155, 2026-11-02)
+
+- `Core/CameraShake`(FR-W04): 단계 Light·Medium·Heavy·Boss의 지속 시간 0.1·0.2·0.3·0.5초(ST-12 초기 권장값)와 최대 이동 거리(2·3·5·8픽셀)는 Inspector 값이다. 오프셋은 1픽셀 단위로 맞추고 시간이 지날수록 약해진다. 남은 흔들림보다 약한 요청은 무시하고 강한 요청은 덮어쓴다.
+- `CameraFollow2D`: 추적 위치(`basePosition`)와 흔들림 오프셋(`ShakeOffset`)을 분리했다. 흔들림이 추적 보간에 되먹임되지 않고, 끝나면 추적 위치로 정확히 돌아온다.
+- 연결(공개 이벤트만 구독, A·B·C 코드 수정 없음): 육체 HP 감소(`HpChanged`) → Light, 한 번에 최대 HP의 20% 이상이면 Medium / 보스 패턴 시작(`BossPatternController.PatternStarted`) → Heavy / 보스 처치(`BossDefeated`) → Boss. 정지·결과 화면·새 런에서는 즉시 끄고 오프셋 0. `shakeEnabled`·`intensityScale`로 끄거나 줄일 수 있다(설정 화면 연결용).
+- **임시값(TBD-12)**: 단계별 세기, 강한 피격 기준 20%, 사건별 단계 배정. 요구사항의 '강공격'이 플레이어의 강한 공격인지 적의 강한 공격인지는 미정이고, 플레이어 공격 쪽 이벤트는 아직 없다(B). 생기면 `CameraShake.Shake(level)`만 호출하면 된다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 23/23 `PASS` — 단계별 지속 시간 값, 피해 비율에 따른 단계 정책, 약한 피격 흔들림(남은 시간 ≤0.1초, 이동 거리 ≤ 단계 값, 오프셋 정수 픽셀), 흔들림 후 오프셋 0·카메라 추적 위치 복귀, 20% 피해의 Medium, 흔들림 중 정지하면 즉시 0, 보스 처치 시 0.5초 흔들림, Console 오류 0. EditMode 전체 309/309 `PASS`. 실제 화면 육안 확인은 `NOT_RUN`.
+- Main.unity와 화면 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(#128과 같은 이유).
+- 리뷰 반영(PR #157): `CameraShake`의 HP 비교 기준(`lastHp`)을 `FormChanged`·`RunResetRequested`·재활성화 때 현재 육체의 HP로 맞춘다(영혼이면 -1). 최대 HP가 낮은 육체로 직접 빙의해도 피해로 오인하지 않는다. `RunResetRequested`에서 보스 패턴 구독 목록도 비운다. 확인(임시 Play 스크립트, 삭제함) 9/9 `PASS` — 골렘 150 → 암살자 70 직접 빙의 흔들림 없음, 실제 피해 10은 흔들림, 영혼을 거친 뒤 재빙의도 흔들림 없음. `03` 문서는 develop과 충돌해 #144 절과 #155 절을 모두 남기고 해결했다.
+
 ### 잡몹 Mob_ShadowA 생성 목록 추가 (#144, 2026-11-02)
 
 - A의 요청(PR #143, #142)으로 `SpawnSettings`의 0·300·600초 세 구간에 `Mob_ShadowA`를 가중치 1로 추가했다(일반 적 4종과 같은 값, **임시값 TBD-09**). 잡몹은 일반 적과 같은 `maxAlive` 풀을 쓰므로 비율을 낮추거나 높이려면 가중치를 Inspector에서 조정한다. 잡몹 전용 구간·수량은 팀 합의 후 정한다.
+- 생성 비율 조정(#219): 세 구간 모두 `Mob_ShadowA` 가중치를 6으로 올려 잡몹 60%, 기사·골렘·암살자·마법사 각 10%로 맞췄다(위 가중치 1 기록은 #144 당시 값, **임시값 TBD-09**). 최대 동시 수는 바꾸지 않았다.
 - 확인(임시 worktree batch mode, #143 브랜치 기준): Main Play(게임 시간 약 80초)에서 `Mob_ShadowA`가 화면 밖에서 생성되고(정의 `Enemy_MobShadowA`), `SpawnDirector.CountAlive`에 포함되며, 처치하면 시체 없이 사라지고, 새 런에서 모든 적이 정리됨. 8/8 `PASS`, EditMode 전체 294/294 `PASS`. 사망 시 `DropSettings`가 비어 있어 경고가 한 번 나오는 것은 예상된 동작이다(C가 `DropSettings`를 만들어 프리팹에 연결하고, Main에 `DropSystem` 배치(#128) 후 실제 드롭 확인).
 - 이 변경은 `SpawnSettings.asset`만 바꾼다. Main.unity는 같은 에셋을 가리키므로 다시 만들지 않았다. PR #143(프리팹)은 2026-11-02 병합되어 최신 develop 위에서 정리했다.
 
-### 코인 관리 API 구현·검증 (2026-10-27)
+### Pause·상점 화면 SoulUI (#160, 2026-11-02)
+
+- 에셋(`Art/UI/GameScreens`, 규격 `Docs/ArtPipeline/PauseShopAssets_v1.md`)으로 임시 모양이던 Pause·상점 화면을 다시 만들었다. `GameScreenBuilder.BuildPausePanel`·`BuildShopPanel`을 `MainSceneBuilder`와 `PausePanelGenerator`(TitleShopTest)가 함께 쓴다. 버튼 이름은 그대로라 `GameScreenController` 연결은 바뀌지 않는다.
+- Pause: 반투명 덮개(뒤의 게임·HUD가 비침) + PAUSE 제목 + 중립 패널 240x176 + RESUME·SETTINGS·TITLE(176x30) + 선택 커서·효과음. SETTINGS는 TBD-12라 기존처럼 비활성(Disabled 그림). 덮개가 반투명이라 HUD 위쪽 시간·보스 표시가 제목 뒤로 어둡게 보인다.
+- 상점: 배경 + SHOP 제목 + 중립 패널 276x180 + 준비 중 아이콘(96x64)·문구 + BACK. 상품·구매·영구 성장은 EX-01(추가 범위)라 자리 표시만 둔다.
+- 확인(임시 worktree batch mode, Main 재생성 후 Play): 14/14 `PASS` — START → SHOP 화면 → BACK → START, ESC 대신 `Pause()`로 PAUSE 화면 표시·SETTINGS 비활성·RESUME 활성, RESUME → PLAY, PAUSE에서 TITLE → START, Console 오류 0. 640x360·1x 렌더 텍스처 캡처로 배치 확인. EditMode 전체 309/309 `PASS`. 실제 ESC·마우스 입력과 육안 확인은 `NOT_RUN`.
+- Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
+- 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
+
+### 진행 구간별 BGM (2026-11-02, #170)
+
+- `Core/BgmDirector`(FR-W05): 구간 4개 숲 → 5분 이후 → 10분 이후 → 최종 보스. 구간은 `RunClock`의 보스 시각(300·600·900초)을 지난 개수로 정하고(`StageFor`), `BossDirector.BossSpawned`로 최종 보스가 실제 등장하면 최종 보스 테마로 올린다. Main에 `BgmDirector`로 배치.
+- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 1초 페이드 아웃, PAUSE는 일시정지·재개, 새 런은 숲부터 다시. 페이드는 실제 시간 기준이라 클리어(timeScale 0)에서도 끝난다.
+- 임시값(TBD-12): 음량 0.6, 페이드 시간. 클립 4개는 Inspector 슬롯이고 **최종 음원이 없어 비어 있다**(비면 무음, 경고 1회). 타이틀·상점 BGM, 음량 설정 화면은 범위 밖.
+- 검증: Main 빌드 후 batch Play 18/18(구간 판정·시작 숲·301초 전환·크로스페이드 후 1개만 재생·Pause 무음/재개·601초·최종 보스 등장·게임 오버 페이드 아웃·새 런 숲), EditMode 309/309. 생성한 무음 클립의 재생 상태 확인이며 실제 청취는 `NOT_RUN`.
+
+## 코인 관리 API 구현·검증 (2026-10-27)
 
 - 최신 develop `61b76bcb`에서 분리한 `codex/coin-wallet`에 `CoinWallet`을 구현했다. 미병합 스킬 선택 PR #69에 의존하지 않는다. 읽기 전용 잔액, 양수 획득, 변경 후 알림, 명시적 새 런 초기화를 제공한다.
 - 수량 0·음수·int 범위 초과는 전체 거부하며 잔액과 알림을 보존한다. 저장 범위를 게임상의 코인 상한으로 정한 것은 아니다. 육체/영혼 획득 가능 판정은 후속 드롭 수집기가 A의 상태를 확인한다. 확률·수량·상점 소비·영구 저장 정책은 추가하지 않았다.
@@ -172,7 +199,7 @@
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
 | 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
 | 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). **임시값**(#124): 반경은 `CollapseVisionProfile.EvaluateRadius`가 붕괴 `Value` 100·50·30·10·0에서 9·7·5·3.5·2.5유닛을 지나도록 구간마다 직선으로 이어 연속 축소, 육체 상태의 원 밖은 완전 불투명 검정, 가장자리 폭 0.6(Inspector `edgeSoftness`), 반경 추종 0.35초(Inspector `transitionSeconds`). 붕괴 100에서도 반경 9라 16:9 화면 모서리는 조금 가려진다 — #99·#124. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 4종은 모든 구간 가중치 1(균등)인 **임시값** — #84·#66. 잡몹 `Mob_ShadowA`도 세 구간 모두 가중치 1(임시값, 구간별 최대 동시 수는 일반 적과 같은 풀) — #144) | 첫 플레이 빌드 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 종류 가중치는 모든 구간 잡몹 `Mob_ShadowA` 6 : 기사·골렘·암살자·마법사 각 1, 즉 잡몹 60%·나머지 각 10%인 **임시값** — #84·#66·#144·#219. 구간별 최대 동시 수는 잡몹과 일반 적이 같은 풀) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
 | 중간 | 보스 패턴과 중간 보스 보상의 영혼 상태 처리·회복 상한 | 보스 프로토타입 후 |
@@ -822,3 +849,18 @@
 - C 검증(독립 Unity 6000.0.82f1, CLI beta15): develop e933dfd 결합 전체 EditMode621/PlayMode324 PASS(실패·스킵0), 실제 #202 수신4종·Player/Enemy 본체 이동·벽·영혼·몸 전환·새 런·정지·기절·예고 위치/개수/사거리 이탈 포함. 640×360/32PPU 실제 예고 프리팹 정적 렌더 육안 확인. Assets 실행본 바이트일치·GUID 중복 없음. Main 직접 조작·15분·청취·Profiler·Windows 빌드 NOT_RUN.
 
 - 최종 develop f6b8c27(#207/#209 포함) 결합 재검증: 전체 EditMode638/638·PlayMode335/335 PASS(실패·스킵0), C 신규34건 포함. 제품 C#238개 바이트동일·C 에셋 동일·GUID중복 없음. 새 보스시트 meta4개는 검증본 Unity가 기본 필드를 정규화했으며 원본/PR에는 반영하지 않음.
+
+### 자동 스킬 게이트 리뷰 반영 (#210, C, 2026-11-03)
+
+- Refs #193, #194. 최신 develop f6b8c27을 merge로 반영했다. B의 `CanStartNewCast`로 이름을 통일하고 C의 기존 효과 진행·종료 계약을 보강했다. B 소스/Prefab·A/D 코드·수치/이미지는 수정하지 않는다.
+- C `EnemyAutoSkillSource.IsTerminal`은 확정 사망을 제공하고 공통 Step은 deltaTime 0·Pause 중에도 종료된 효과를 정리한다. B 사망 이벤트 즉시 정리는 유지한다. 시전 중 콜백 뒤의 미실행 배치는 `CanContinueCast`로 차단하고 기존 효과의 `IsRuntimeCurrent`는 시전 조건과 분리한다.
+- 이슈 #193에 따라 이미 생성된 공전 검·장판·연속파는 시전 제한 중에도 진행·타격한다. 공통 Pause는 정지, 사망은 정리한다. 수락된 도약 operation 취소는 A/B 이동 수신기가 판정한다.
+- 과거 기록 정정: 11/02의 결합 3/3 검사는 `badb8bf` 원문이 아니라 `33581c6b` 소스였다(보관본 blob bf6aaaa 확인). 최신 head 검증으로 잘못 표기한 PR/QA 기록을 정정했다. 이번 재검증은 최신 develop의 B 소스를 바이트 변경 없이 사용한다.
+- Unity6000.0.82f1/임시CLIbeta15: 전체 Edit644/644·Play304/304 및 실제 B 원문+검기 결합3/3 PASS(실패·스킵0). 종료 처리/시전 중 게이트를 제거한 변이에서 새 회귀4건이 실패해 결함 검출을 확인했다. C#234개 검증본 바이트 동일·B 원문 blob d8911e7 동일·GUID 중복 없음·최신 develop 대비 공백 검사 PASS. 별도 결합 첫 시도는 테스트의 게이트 조회 순서가 B 지연 배선보다 앞서 실패했으며 실제 Step과 같은 공통 게이트 선조회로 검증 도구만 수정했다. 실제 Main·15분/Profiler·청취·Windows 빌드는 NOT_RUN. 실제 진동 강하 이동 수신기는 A/B 후속이며 Golem README의 연결·착지·취소·벽·재사용 계약을 따른다.
+
+### PR #212 리뷰 후속 (2026-11-03)
+
+- #210 공통 IsTerminal/CanContinueCast/CanAdvanceEffects에 통합하고 별도 IsRuntimeValid를 제거했다. 플레이어 기절·밀쳐내기에 새로 추가됐던 자동 시전 차단을 제거해 기절=이동 제한 규칙을 유지한다.
+- 살아 있는 적이 도약 중 비활성화돼도 드라이버 enabled를 돌려 풀 재활성화 후 추적·기본 공격이 재개되도록 수정했다. 사망 시 AI 복구는 하지 않는다.
+- #211의 일시정지 시 예고 취소 정책은 유지한다. 생성된 효과의 TC-37 동결과 다르며 ESC 회피 가능성 관련 정책 재확정은 미완료다.
+- 사용자 요청에 따른 C 도약 어댑터 구현과 별개로 A/B 이동 소유권 동의·B 테스트 전제 변경 확인은 아직 받지 않았다. NFR-07 실제 다수 적 Profiler도 NOT_RUN이다.

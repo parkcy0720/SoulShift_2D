@@ -20,6 +20,8 @@ namespace SoulShift.SkillsIntegration.Tests
         private Behaviour movement;
         private Rigidbody2D body;
         private ISkillLeapReceiver receiver;
+        private int basicAttacks;
+        private void CountBasicAttack<T>(T request) => basicAttacks++;
         private static Type TypeOf(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
         private static object Call(object target, string method, params object[] args) => target.GetType().GetMethods()
             .Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
@@ -126,6 +128,50 @@ namespace SoulShift.SkillsIntegration.Tests
                 Assert.That(enemySource.CanStartNewCast, Is.False); Assert.That(enemySource.CanSimulate, Is.True);
             }
             finally { Object.DestroyImmediate(enemy); }
+        }
+        [UnityTest] public IEnumerator DisabledLiveEnemyRestoresChasingAndBasicAttack()
+        {
+            var enemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab"));
+            try
+            {
+                enemy.transform.position = Vector2.left * 8; Physics2D.SyncTransforms();
+                var enemySource = (AutoSkillSource)enemy.GetComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
+                if (enemySource == null) enemySource = (AutoSkillSource)enemy.AddComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
+                enemySource.GetType().GetProperty("ActivationDistance")?.SetValue(enemySource, 0f);
+                Call(enemySource, "Configure", flow, null);
+                var brain = (Behaviour)enemy.GetComponent(TypeOf("SoulShift.Enemies.EnemyBrain2D"));
+                Call(brain, "SetTarget", player.transform);
+                basicAttacks = 0;
+                var attackEvent = brain.GetType().GetEvent("AttackRequested");
+                var countMethod = GetType().GetMethod("CountBasicAttack", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .MakeGenericMethod(attackEvent.EventHandlerType.GetGenericArguments()[0]);
+                attackEvent.AddEventHandler(brain, Delegate.CreateDelegate(attackEvent.EventHandlerType, this, countMethod));
+                var leap = (ISkillLeapReceiver)enemySource.ResolveLeapReceiver();
+                Assert.That(leap.TryBeginLeap((Vector2)enemy.transform.position + Vector2.right, out var operation), Is.True);
+                Assert.That(brain.enabled, Is.False);
+                enemy.SetActive(false);
+                Assert.That(operation.Advance(.1f, out _), Is.EqualTo(SkillLeapProgress.Cancelled));
+                Assert.That(brain.enabled, Is.True, "Restore driver enabled flag while inactive, so pool reuse can resume it");
+                enemy.SetActive(true);
+                yield return new WaitForFixedUpdate();
+                Assert.That(brain.GetType().GetProperty("State").GetValue(brain).ToString(), Is.EqualTo("Chasing"));
+                Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude, Is.GreaterThan(0));
+                enemy.GetComponent<Rigidbody2D>().position = body.position + Vector2.left * .1f;
+                Physics2D.SyncTransforms();
+                yield return new WaitForFixedUpdate();
+                Assert.That(brain.GetType().GetProperty("State").GetValue(brain).ToString(), Is.EqualTo("Attacking"));
+                Assert.That(basicAttacks, Is.GreaterThan(0), "Basic attack requests resume after pool reactivation");
+            }
+            finally { Object.DestroyImmediate(enemy); }
+        }
+        [Test] public void PlayerStunAndKnockbackDoNotBlockAutomaticCastGate()
+        {
+            var status = player.GetComponent(TypeOf("SoulShift.Player.PlayerStatusEffects"));
+            Call(status, "ApplyStun", 2f);
+            Assert.That(source.CanSimulate, Is.True);
+            Assert.That(source.CanStartNewCast, Is.True, "Player stun restricts movement only");
+            Call(status, "ApplyKnockback", Vector2.right, 1f, .2f);
+            Assert.That(source.CanStartNewCast, Is.True);
         }
         [Test] public void Production202ReceiversRespectBodySoulAndInvincibility()
         {

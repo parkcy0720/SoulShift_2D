@@ -79,3 +79,14 @@ Editor 회귀는 Lv1~5 데이터·지연 위치/피해·적 Lv1~3·Pause·Reset�
 ### 2026-11-03 C 실체 도약 연결
 
 실제 `PlayerAutoSkillSource`/`EnemyAutoSkillSource`는 Leap Receiver가 비어 있을 때 C 통합 `SkillLeapAdapter`를 해석한다. 기존 이동 드라이버와 Rigidbody2D를 사용하며 요청 거부 시 타격하지 않는다. 벽을 고려한 착지 예정점을 먼저 구해 적 예고 중심으로 쓰고, 예고 중 장애물이 이동해 예정점이 달라지면 시전을 취소한다. 도약 중 새 장애물에 막혀도 예고 밖에서 타격하지 않고 취소한다. 실제 착지·취소/정지/몸 전환·수신부 검증과 Inspector 설정은 `SkillsIntegration/README.md`를 따른다. 공용 Scene·Prefab은 수정하지 않는다.
+
+### 도약 수신 계약 — A/B 이동 담당
+
+C는 `ISkillLeapReceiver.TryBeginLeap(destination, out operation)`을 요청하고 수락된 `ISkillLeapOperation`을 효과 진행 게이트로 호출한다. 새 시전이 기절·밀쳐내기·거리로 막혀도 이미 수락한 operation에는 `Advance`가 전달된다. 이동 담당은 도중 기절·밀쳐내기의 취소/착지 정책을 자신의 이동 시스템에서 판정하고 `Pending`/`Cancelled`/`Landed`로 보고한다. A/B 이동 시스템이 장기 소유하는 계약은 유지한다. 이 PR의 C 어댑터는 사용자 요청에 따른 실제 연결 구현이며 A/B의 별도 구현으로 교체할 수 있다.
+
+- B(최호석): 적 본체 이동·벽/맵 경계·실제 착지 판정 수신기를 구현하고 적의 `SeismicDiveSkill.SetLeapReceiver(receiver)`에 연결한다.
+- A(박채연): 플레이어 이동 수신기를 같은 계약으로 제공한다. D는 플레이어 전용 Prefab의 Leap Receiver 배선을 협의한다.
+- `Advance`는 유한한 양수 deltaTime으로만 호출되며 공통 Pause 중에는 호출되지 않는다. 비활성화·스킬 상실·새 런·수신기 교체는 C가 `Cancel()`을 요청한다. `Cancel`은 반복 호출해도 안전해야 하고 이동 잠금·속도·이전 생명의 비동기 콜백을 정리해야 한다.
+- `Landed`의 landingPosition은 요청 목적지가 아닌 **실제** 착지 좌표다. 착지 전 피해 없음, 취소 시 피해 없음, 착지 1회 피해·기절, Pause/재개, 죽음·풀 재사용·새 런·벽/맵 경계를 A/B 실제 이동 수신기로 검증한다.
+
+현재 PR은 C SkillLeapAdapter를 제공한다. A/B가 관리하는 전용 이동 수신기로의 대체와 Main 배선·장기전투 검증은 후속이다. 담당자 동의를 받았다는 뜻은 아니며 리뷰에서 A/B 확인이 요청된 상태다.

@@ -1,0 +1,191 @@
+{
+  "sheets": 16,
+  "frames": 628,
+  "checks": [
+    {
+      "file": "warden_entrance_8dir.png",
+      "size": [
+        3072,
+        2048
+      ],
+      "frames": 96,
+      "blankFrames": 16,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "inspector_entrance_8dir.png",
+      "size": [
+        3072,
+        2048
+      ],
+      "frames": 96,
+      "blankFrames": 16,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "hunter_entrance_8dir.png",
+      "size": [
+        3072,
+        2048
+      ],
+      "frames": 96,
+      "blankFrames": 16,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "hunter_attack_8dir.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "frames": 64,
+      "blankFrames": 0,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "hunter_attack_fx_8dir.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "frames": 64,
+      "blankFrames": 40,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "warden_entrance_fx.png",
+      "size": [
+        3072,
+        256
+      ],
+      "frames": 12,
+      "blankFrames": 2,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "inspector_entrance_fx.png",
+      "size": [
+        3072,
+        256
+      ],
+      "frames": 12,
+      "blankFrames": 4,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "hunter_entrance_fx.png",
+      "size": [
+        3072,
+        256
+      ],
+      "frames": 12,
+      "blankFrames": 3,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "status_slow_loop.png",
+      "size": [
+        768,
+        128
+      ],
+      "frames": 6,
+      "blankFrames": 0,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "status_stun_loop.png",
+      "size": [
+        384,
+        64
+      ],
+      "frames": 6,
+      "blankFrames": 0,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "status_knockback_8dir.png",
+      "size": [
+        768,
+        1024
+      ],
+      "frames": 48,
+      "blankFrames": 8,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "dash_launch_8dir.png",
+      "size": [
+        768,
+        1024
+      ],
+      "frames": 48,
+      "blankFrames": 8,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "dash_brake_8dir.png",
+      "size": [
+        768,
+        1024
+      ],
+      "frames": 48,
+      "blankFrames": 8,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "footstep_dust.png",
+      "size": [
+        384,
+        64
+      ],
+      "frames": 6,
+      "blankFrames": 1,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "heavy_footstep_dust.png",
+      "size": [
+        384,
+        64
+      ],
+      "frames": 6,
+      "blankFrames": 1,
+      "binaryAlpha": true,
+      "noClipping": true
+    },
+    {
+      "file": "landing_dust.png",
+      "size": [
+        2048,
+        256
+      ],
+      "frames": 8,
+      "blankFrames": 1,
+      "binaryAlpha": true,
+      "noClipping": true
+    }
+  ],
+  "idleBoundaryMatches": 64,
+  "handScytheAnchorsChecked": 128,
+  "originalAssetsRigCodeAndPrefabsUnchanged": true,
+  "runtimeConnected": false,
+  "changedPNGFiles": [
+    "warden_entrance_8dir.png",
+    "warden_entrance_fx.png"
+  ],
+  "other14SheetsUnchanged": true
+}

@@ -18,7 +18,7 @@ namespace SoulShift.SkillsIntegration.Tests
         public override bool CanStartNewCast => Casting && Effects && InRange;
         public override bool CanMaintainWarning => Casting && Effects;
         public override bool CanSimulate => Effects;
-        public override bool IsRuntimeValid => Valid;
+        public override bool IsTerminal => !Valid;
         public override bool IsEnemyCaster => Enemy;
         public override bool UsesExternalSkillLevel => true;
         public override bool TryGetSkillLevel(out int level) { level = Level; return true; }

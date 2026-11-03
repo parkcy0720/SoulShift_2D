@@ -38,7 +38,7 @@ namespace SoulShift.Skills.Automatic
             SkillTargetQuery.Collect(origin, range, TargetLayers, Source.transform, candidates);
             foreach (var target in candidates)
             {
-                if (!IsRuntimeCurrent(version)) return;
+                if (!CanContinueCast(version)) return;
                 if (!target.IsValid || (hasArea && !Inside(area, target.Position))
                     || (target.Position - origin).sqrMagnitude > range * range) continue;
                 var destination = target.Position;

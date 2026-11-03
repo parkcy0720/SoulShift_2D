@@ -16,6 +16,8 @@ namespace SoulShift.SkillsIntegration
         private Behaviour driver;
         private Operation active;
         private PlayerStateController subscribedPlayer;
+        private IEnemyStatusEffects enemyStatus;
+        private PlayerStatusEffects playerStatus;
         private readonly RaycastHit2D[] hits = new RaycastHit2D[32];
         public static SkillLeapAdapter Resolve(AutoSkillSource owner)
         {
@@ -51,6 +53,8 @@ namespace SoulShift.SkillsIntegration
                 || !Finite(destination.x) || !Finite(destination.y) || !Finite(travelSeconds) || travelSeconds <= 0) return false;
             body = source.GetComponentInParent<Rigidbody2D>();
             var player = source.GetComponentInParent<PlayerStateController>();
+            enemyStatus = source.GetComponentInParent<IEnemyStatusEffects>();
+            playerStatus = source.GetComponentInParent<PlayerStatusEffects>();
             driver = (Behaviour)source.GetComponentInParent<PlayerMovement>() ?? source.GetComponentInParent<EnemyBrain2D>();
             if (body == null || !body.simulated || driver == null || !driver.isActiveAndEnabled) return false;
             // Planning is performed before the warning by SeismicDiveSkill. Recheck here for direct callers.
@@ -101,11 +105,9 @@ namespace SoulShift.SkillsIntegration
         }
         private bool Valid(Operation op)
         {
-            if (source == null || !source.IsRuntimeValid || body == null || !body.simulated) return false;
-            var enemyStatus = source.GetComponentInParent<IEnemyStatusEffects>();
+            if (source == null || source.IsTerminal || body == null || !body.simulated) return false;
             if (enemyStatus != null && (enemyStatus.IsStunned || enemyStatus.IsKnockedBack)) return false;
-            var status = source.GetComponentInParent<PlayerStatusEffects>();
-            if (status != null && (status.IsStunned || status.IsKnockedBack)) return false;
+            if (playerStatus != null && (playerStatus.IsStunned || playerStatus.IsKnockedBack)) return false;
             return op.Player == null || (op.Player.Form == op.FormToken
                 && op.Player.CurrentBody == op.BodyToken
                 && (op.Player.Form == PlayerForm.Soul || op.Player.CurrentHp > 0));
@@ -117,7 +119,7 @@ namespace SoulShift.SkillsIntegration
             if (subscribedPlayer != null) subscribedPlayer.FormChanged -= OnFormChanged;
             subscribedPlayer = null;
             if (body != null) body.linearVelocity = Vector2.zero;
-            if (driver != null && source != null && source.IsRuntimeValid) driver.enabled = true;
+            if (driver != null && source != null && !source.IsTerminal) driver.enabled = true;
         }
         private void OnFormChanged(PlayerForm form)
         {

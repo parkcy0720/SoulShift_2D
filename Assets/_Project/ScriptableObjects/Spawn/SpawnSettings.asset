@@ -28,7 +28,7 @@ MonoBehaviour:
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
-      weight: 1
+      weight: 6
   - startTime: 300
     spawnInterval: 1.5
     maxAlive: 25
@@ -44,7 +44,7 @@ MonoBehaviour:
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
-      weight: 1
+      weight: 6
   - startTime: 600
     spawnInterval: 1
     maxAlive: 35
@@ -60,7 +60,7 @@ MonoBehaviour:
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
-      weight: 1
+      weight: 6
   offscreenMargin: 2
   spawnBandWidth: 4
   clearanceRadius: 0.5

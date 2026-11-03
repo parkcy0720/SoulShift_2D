@@ -1,0 +1,113 @@
+{
+  "sheets": 10,
+  "frames": 314,
+  "sourceAssetsAndGameCodeUnchanged": true,
+  "bodyStartEndIdleMatches": 48,
+  "codeRadialTelegraphUnchanged": 0,
+  "shockwaveHitType": "instant whole disc",
+  "newRuntimeCode": false,
+  "independentSheetChecks": [
+    {
+      "file": "hunter_charge_8dir.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "frames": 64,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_radial_8dir.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "frames": 64,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_shockwave_8dir.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "frames": 64,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_charge_warning_8dir.png",
+      "size": [
+        1024,
+        2048
+      ],
+      "frames": 32,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_charge_trail_8dir.png",
+      "size": [
+        1024,
+        2048
+      ],
+      "frames": 32,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_projectile_8dir.png",
+      "size": [
+        256,
+        512
+      ],
+      "frames": 32,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_radial_cast_fx.png",
+      "size": [
+        2048,
+        256
+      ],
+      "frames": 8,
+      "blankFrames": 4,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_projectile_hit_fx.png",
+      "size": [
+        768,
+        128
+      ],
+      "frames": 6,
+      "blankFrames": 2,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_shockwave_warning.png",
+      "size": [
+        1024,
+        256
+      ],
+      "frames": 4,
+      "blankFrames": 0,
+      "binaryAlpha": true
+    },
+    {
+      "file": "hunter_shockwave_fx.png",
+      "size": [
+        2048,
+        256
+      ],
+      "frames": 8,
+      "blankFrames": 4,
+      "binaryAlpha": true
+    }
+  ],
+  "handShaftAnchorsChecked": 384,
+  "bodyBoundaryFramesMatched": 48
+}
