@@ -2,6 +2,19 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### Main Scene 스킬 선택 UI·자동 스킬 12종·드롭 획득 통합 (#226, 2026-11-03)
+
+- 배경: C가 최신 develop 기준으로 확인한 결과 인벤토리·스킬 상실·HUD만 Main에 연결되어 있었다. `MainSceneBuilder`에 아래를 추가하고 Main.unity를 다시 만들었다(A·B·C 코드와 공용 Prefab 원본은 수정하지 않음).
+- **선택 후보**: 플레이어에 `PlayerSkillSelectionBinding`을 추가하고 `BodySkillCandidates_All.asset`(4개 육체 통합)을 연결했다.
+- **자동 스킬**: 플레이어에 `PlayerAutoSkillSource`(GameFlow·MapBounds 연결)를 두고 `PlayerAutomaticSkills.prefab` **하나만** 플레이어 아래에 배치했다. 루트 `AutoSkillSetBinding`의 Inventory·Source는 같은 플레이어, Target Layers는 `Enemy`다(0이면 연결되지 않으므로 정적 검사가 확인한다).
+- **선택 UI**: `SkillSelectionPanel.prefab`을 Canvas에 배치하고 GameFlow·선택 Binding을 연결했다. `RunInventoryReset.selection`도 같은 Binding이라 새 런에서 선택 세션과 인벤토리가 함께 초기화된다.
+- **코인 보상**: `SkillSelectionController`가 `wallet.TryAdd`를 직접 부르지 않고 C 세션의 `HasCoinReward`·`EmptyCandidateCoinReward`·`TrySelectCoinReward(sessionId, wallet)`를 쓴다. 컨트롤러에 따로 있던 `emptyCandidateCoinReward` 필드는 지급량이 두 곳에서 어긋나지 않게 제거했다(지급량은 `PlayerSkillSelectionBinding`의 값). 후보가 비었어도 코인 보상 대상이 아니면(원본 후보 목록이 빈 경우) 지급 없이 경고하고 화면을 닫는다. 지갑이 없거나 지급이 거절되면 정지된 채 갇히지 않도록 그 세션의 화면을 닫고 경고한다.
+- **드롭**: 직접 만들던 `DropSystem` 대신 `DropSystemWithFeedback.prefab`(Item Prefab·획득 파티클·효과음 포함)을 배치했다. `DropCollector`는 Scene에서 Drops·Wallet·Source·카메라(Sleep)를 연결한다. 새 런 초기화(`RunInventoryReset`)가 `DropSystem.ResetForNewRun`에 이어 `DropCollectionFeedback.ResetForNewRun`도 부른다. `SfxPauseGate`(신규, `Core`)가 PAUSE 동안 획득음 AudioSource를 멈추고 재개한다.
+- **임시값(TBD-12, 팀 합의 필요)**: 자석 반경 3·속도 8·획득 거리 0.5·Sleep 여유 2는 획득이 동작하도록 정한 값이며 `MainSceneBuilder` 상수(Main의 `DropCollector` Inspector)에서 바꾼다. SFX 믹서는 프로젝트에 없어 연결하지 않았고 AudioSource 볼륨은 C의 초기값(0.25)이다.
+- **남은 연결(다른 담당 확인 필요)**: 물약은 A의 회복 수신기(`PotionReceiver`)와 최대 HP 소비 정책이 정해질 때까지 이동·획득되지 않는다(수신기 비움). 적 사망 → 드롭 생성은 잡몹만 A의 `MobDropOnDeath`로 연결되어 있고 일반 적·보스는 담당이 정해지지 않았다(#128).
+- 확인(임시 worktree batch mode, Main 재생성 후 Play 25/25 `PASS`, 임시 스크립트 삭제): 구성 요소·`DropCollector.IsConfigured`, 자동 스킬 12종 바인딩, 기사 빙의 → 선택 화면 열림·`Selection` 정지·후보 3장·선택 후 스킬 획득과 재개, 후보를 모두 Lv5로 만든 뒤 빙의 → 코인 +100이 두 번 눌러도 한 번만 지급·화면 닫힘, 기사 첫 스킬로 골렘(Enemy 레이어)에 피해, 코인 드롭 자석 획득(0.2초)과 제거, PAUSE 중 획득 안 됨, GAME_OVER → 재시작 후 코인 0·슬롯 0·드롭 0·선택 화면 닫힘. EditMode 전체 644/644 `PASS`, Console 오류 0. 실제 마우스·키 입력, 육안(선택 화면 배치·파티클·소리), 효과음 일시정지 청취는 `NOT_RUN`.
+- Main.unity와 시작·결과·Pause 패널 Prefab은 생성 도구가 다시 저장해 내부 ID가 바뀌었다(#128과 같은 이유).
+
 ### SoulUI HUD 적용 (#118, 2026-10-30)
 
 - 제공된 SoulUI 런타임 이미지 5개를 32 PPU, Point, Clamp, 무압축, Mip Map Off로 가져왔다. 카운터 2개, 스킬 10개, 붕괴 3단계를 이름이 고정된 스프라이트로 분할한다.
@@ -849,6 +862,17 @@
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
 
+## 2026-11-03 C 적 스킬 예고·게이트 분리·진동 강하 어댑터
+
+- 사용자 확정: 적 전용 예고 대기시간 초기값 0.8초(Inspector 조정 가능). 프리팹 애니메이션 반복 길이와 분리한다.
+- C 구현: 6종 Area/Impact 예고, 레벨별 실제 반경 배율, 예고 위치 고정, 중단 시 대기 공격 취소, 시전/쿨다운과 기존 효과 진행 게이트 분리. 플레이어 스킬에는 예고 지연 없음.
+- C 통합 어댑터: 기존 A/B Rigidbody2D·이동 드라이버를 사용해 진동 강하 본체 이동/충돌/실제 착지 연결. 예고 0.8초 후 도약을 시작하며 착지 후만 타격한다. 임시 도약 시간 0.4초는 Inspector에서 조정한다. HP·공통 정지·상태 수치를 중복 소유하지 않는다.
+- #202는 develop에 병합되어 있으며 실제 Player 프리팹의 피해·기절·둔화·밀쳐내기 수신부를 재검증한다.
+- 검증 수치와 결과는 이 변경의 PR 본문에 기록한다. Main 직접 조작·육안/청취·15분 전투·Profiler·Windows 빌드는 별도 후속이다. 작업 중 병합된 B #197/#198의 실제 적 설치·사거리 정책 및 CanStartNewCast API와 결합 검증한다.
+
+- C 검증(독립 Unity 6000.0.82f1, CLI beta15): develop e933dfd 결합 전체 EditMode621/PlayMode324 PASS(실패·스킵0), 실제 #202 수신4종·Player/Enemy 본체 이동·벽·영혼·몸 전환·새 런·정지·기절·예고 위치/개수/사거리 이탈 포함. 640×360/32PPU 실제 예고 프리팹 정적 렌더 육안 확인. Assets 실행본 바이트일치·GUID 중복 없음. Main 직접 조작·15분·청취·Profiler·Windows 빌드 NOT_RUN.
+
+- 최종 develop f6b8c27(#207/#209 포함) 결합 재검증: 전체 EditMode638/638·PlayMode335/335 PASS(실패·스킵0), C 신규34건 포함. 제품 C#238개 바이트동일·C 에셋 동일·GUID중복 없음. 새 보스시트 meta4개는 검증본 Unity가 기본 필드를 정규화했으며 원본/PR에는 반영하지 않음.
 
 ### 자동 스킬 게이트 리뷰 반영 (#210, C, 2026-11-03)
 
@@ -857,3 +881,17 @@
 - 이슈 #193에 따라 이미 생성된 공전 검·장판·연속파는 시전 제한 중에도 진행·타격한다. 공통 Pause는 정지, 사망은 정리한다. 수락된 도약 operation 취소는 A/B 이동 수신기가 판정한다.
 - 과거 기록 정정: 11/02의 결합 3/3 검사는 `badb8bf` 원문이 아니라 `33581c6b` 소스였다(보관본 blob bf6aaaa 확인). 최신 head 검증으로 잘못 표기한 PR/QA 기록을 정정했다. 이번 재검증은 최신 develop의 B 소스를 바이트 변경 없이 사용한다.
 - Unity6000.0.82f1/임시CLIbeta15: 전체 Edit644/644·Play304/304 및 실제 B 원문+검기 결합3/3 PASS(실패·스킵0). 종료 처리/시전 중 게이트를 제거한 변이에서 새 회귀4건이 실패해 결함 검출을 확인했다. C#234개 검증본 바이트 동일·B 원문 blob d8911e7 동일·GUID 중복 없음·최신 develop 대비 공백 검사 PASS. 별도 결합 첫 시도는 테스트의 게이트 조회 순서가 B 지연 배선보다 앞서 실패했으며 실제 Step과 같은 공통 게이트 선조회로 검증 도구만 수정했다. 실제 Main·15분/Profiler·청취·Windows 빌드는 NOT_RUN. 실제 진동 강하 이동 수신기는 A/B 후속이며 Golem README의 연결·착지·취소·벽·재사용 계약을 따른다.
+
+### PR #212 리뷰 후속 (2026-11-03)
+
+- #210 공통 IsTerminal/CanContinueCast/CanAdvanceEffects에 통합하고 별도 IsRuntimeValid를 제거했다. 플레이어 기절·밀쳐내기에 새로 추가됐던 자동 시전 차단을 제거해 기절=이동 제한 규칙을 유지한다.
+- 살아 있는 적이 도약 중 비활성화돼도 드라이버 enabled를 돌려 풀 재활성화 후 추적·기본 공격이 재개되도록 수정했다. 사망 시 AI 복구는 하지 않는다.
+- #211의 일시정지 시 예고 취소 정책은 유지한다. 생성된 효과의 TC-37 동결과 다르며 ESC 회피 가능성 관련 정책 재확정은 미완료다.
+- 사용자 요청에 따른 C 도약 어댑터 구현과 별개로 A/B 이동 소유권 동의·B 테스트 전제 변경 확인은 아직 받지 않았다. NFR-07 실제 다수 적 Profiler도 NOT_RUN이다.
+
+- 리뷰 수정 검증: 최신 develop `3bd05ac`(#210/#225 포함) 결합, Unity6000.0.82f1/CLIbeta15 전체 Edit644/644 PASS. 전체 Play386 중 기존 및 새 플레이어 검사 385 PASS, AI재사용 신규1개는 테스트의 Rigidbody 이동 직후 Transform/Brain 평가 순서 문제로 처음 실패했다. 충돌 없는 별도 표적을 이동한 뒤 Brain.FixedUpdate를 명시 평가하도록 테스트만 수정한 개별1/1 PASS. 제품코드 추가 변경 없이 기존385PASS+수정회귀1PASS이며 최종 전체386 재실행은 하지 않았다.
+- 첫 테스트 설정 진단: teleport 직후 enemyTransform.x=-7.96, Rigidbody.x=-0.10; 다음 물리 후 실제 거리0.664<공격범위1.25인데 이전 Chasing 상태를 검사했다. 동일 Brain.FixedUpdate 재평가 시 Attacking이 되어 테스트 순서 문제를 확인했다.
+- 결함 검출: 검증본에서만 옛 활성상태 AI복구 조건·플레이어 기절 시전차단을 되살린 변이에서 신규2건 모두 FAIL, 제품원문으로 복원했다. 정확한 과거전체소스 baseline 검사가 아니라 해당 결함 조건 변이 검사다.
+- 제품 C#243개 실행본 바이트 동일, C 예고/도약 에셋 동일, GUID중복0·자체공백PASS. upstream 보스시트meta39개는 검증본 Unity importer 기본필드 정규화만 발생했고 PR원문은 보존했다. 산출물 `/private/tmp/soulshift-review-1103-next/own-{edit,play,reuse,red,fixture-tick}.xml`, `own-source-check.json`, `own-fixture-evidence.txt`. Main 직접조작·장기전투/Profiler/Windows빌드·A/B동의/B테스트확인은 미완료다.
+
+- 최종 #228 병합 develop `2b43792`를 추가 merge했다. QA의 #228 Main 연결 기록과 #212 리뷰 기록을 모두 보존했으며 C 스킬/통합 코드·에셋·테스트는 직전 검증본과 동일하다. Main/공용 UI/초기화 변경은 develop 원문 그대로이고 충돌 없이 결합됐다. 이 최종 merge 후 Unity 검사는 반복하지 않았으며 위 Edit/Play 결과는 `3bd05ac` 결합본 기준이다.

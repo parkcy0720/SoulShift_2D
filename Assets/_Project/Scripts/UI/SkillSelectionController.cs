@@ -93,9 +93,6 @@ namespace SoulShift.UI
         [Tooltip("한 번에 보여 줄 후보 수(01 §9: 3개 중 1개).")]
         [SerializeField, Min(1)] private int maxCandidates = 3;
 
-        [Tooltip("후보가 0개일 때 코인 선택지 지급량(FR-S10 초기값 100, 밸런스 후 조정).")]
-        [SerializeField, Min(1)] private int emptyCandidateCoinReward = 100;
-
         [SerializeField] private Color enabledLabelColor = Color.white;
         [SerializeField] private Color disabledLabelColor = new Color(0.45f, 0.5f, 0.55f, 1f);
 
@@ -222,6 +219,15 @@ namespace SoulShift.UI
                         return;
                     }
 
+                    // 후보가 비었어도 코인 보상 대상이 아니면(원본 후보 목록이 빔) 지급할 것이 없으므로 닫는다.
+                    if (session.State == SkillSelectionState.EmptyCandidatesPolicyRequired && !session.HasCoinReward)
+                    {
+                        WarnOnce($"후보가 없고 코인 보상 대상도 아니어서 선택을 닫습니다(body {session.BodyId}). 카탈로그를 확인하세요.");
+                        dismissedSessionId = session.SessionId;
+                        Close();
+                        return;
+                    }
+
                     ShowChoose();
                     return;
 
@@ -292,7 +298,7 @@ namespace SoulShift.UI
 
                 FillCoinCard(cards[0]);
                 SetCardChosen(cards[0], true);
-                SetHint($"받을 수 있는 스킬이 없습니다. 코인 {emptyCandidateCoinReward}을 받습니다.");
+                SetHint($"받을 수 있는 스킬이 없습니다. 코인 {session.EmptyCandidateCoinReward}을 받습니다.");
             }
             else
             {
@@ -335,15 +341,16 @@ namespace SoulShift.UI
         {
             if (view == View.Coin)
             {
-                // 코인은 세션 명령이 없어 이 화면이 한 번만 지급하고 같은 세션을 다시 열지 않는다.
+                // 코인은 C 세션이 한 번만 지급한다. 성공하면 세션 Changed가 동기로 와서 Refresh가 화면을 닫는다.
+                // 지갑이 없거나 지급이 거절되면 정지된 채 갇히지 않도록 이 세션의 화면은 닫고 이유를 알린다.
                 var sessionId = openedSessionId;
-                dismissedSessionId = sessionId;
-                if (wallet == null || !wallet.TryAdd(emptyCandidateCoinReward))
+                if (wallet == null || !session.TrySelectCoinReward(sessionId, wallet))
                 {
-                    Debug.LogWarning("[SkillSelection] 코인 지갑이 없거나 지급에 실패했습니다.", this);
+                    Debug.LogWarning("[SkillSelection] 코인 지갑이 없거나 코인 보상이 거절되어 선택을 닫습니다.", this);
+                    dismissedSessionId = sessionId;
+                    Close();
                 }
 
-                Close();
                 return;
             }
 
@@ -538,7 +545,7 @@ namespace SoulShift.UI
                 card.icon.enabled = coinIcon != null;
             }
 
-            SetText(card.nameText, $"코인 {emptyCandidateCoinReward}");
+            SetText(card.nameText, $"코인 {session.EmptyCandidateCoinReward}");
             SetText(card.levelText, string.Empty);
             SetText(card.descriptionText, "이 육체의 스킬이 모두 최대 레벨입니다.");
             if (card.newBadge != null) card.newBadge.SetActive(false);

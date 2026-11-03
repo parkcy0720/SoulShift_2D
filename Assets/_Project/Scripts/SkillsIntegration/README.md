@@ -99,9 +99,43 @@ C의 `SkillSelectionSession.Candidates`는 이제 보유 Lv5를 제외한다. �
 
 직접 실행: Test Runner EditMode `SkillSelectionSessionTests`, PlayMode `SkillSelectionCoinLifecycleTests`. UI 연결 후 후보 3/2/1/0개, 중복 클릭, 지갑 미연결/오버플로 후 재시도, 이전 화면 클릭·재시작 입력을 확인한다.
 
+## 적 공격 예고·시전/효과 게이트·진동 강하 연결
+
+C 소유 연결이다. A/B의 HP·상태·이동 구현, 공용 Player/Enemy Prefab과 Scene은 수정하지 않는다.
+
+- `EnemyAutoSkillSource.IsEnemyCaster`만 예고를 사용한다. 플레이어/영혼 스킬에는 예고 대기가 없다. B의 파생 Source도 상속한다.
+- `CanStartNewCast`: 쿨다운·새 시전·예고 완료를 허용한다. 적의 기절·밀쳐내기는 시전을 막는다. 플레이어 기절·밀쳐내기는 이동 제한만 적용하며 자동 스킬 쿨다운·새 시전을 막지 않는다. B 파생 Source의 `CanStartNewCast` 사거리 정책을 그대로 사용한다.
+- `CanSimulate`: 기존 투사체·생성된 지대 등 효과 진행 조건이다. 적은 생존·GameFlow·timeScale을 읽고, 기절/사거리 제한 때문에 이미 발사된 효과가 멈추지 않는다. 공통 정지는 효과와 쿨다운을 보존한다.
+- `CanMaintainWarning`은 예고 중단 조건을 분리한다. 사거리 밖으로 이동하면 새 시전만 막고 이미 시작한 예고는 계속된다. 기절·밀쳐내기·정지 때만 예고를 취소한다.
+- 사망·정의 상실·Reset·재연결·스킬 비활성은 효과와 예고를 정리한다. 예고 중 기절·밀쳐내기·일시정지는 예고와 해당 대기 공격을 취소하고 재개 후 소급 공격하지 않는다. 이미 발생한 지대/투사체는 시전 차단 중에도 진행한다. 불씨의 폭발처럼 새 예고가 필요한 공격은 시전 차단 중 시작하지 않는다.
+
+설정: `Skills/Automatic/Resources/EnemySkillTelegraphSettings.asset`의 **Warning Seconds = 0.8**(사용자 승인 초기값), **Area/Impact Prefab**, **Area Visible Radius = 1.375**, **Impact Visible Radius = 1.25**를 사용한다. 루트 월드 배율은 실제 스킬 반경÷표시 반경이다. 시전자 크기·계층 배율을 상속하지 않는 월드 오브젝트로 만든다.
+
+| 스킬 | 예고 시점·위치 | 예고 종료 후 |
+| --- | --- | --- |
+| 낙검의 비 | 선택한 유효 대상마다 고정 위치 / Impact | 해당 위치 광역 타격 |
+| 서리 지대 | 선택한 유효 대상마다 고정 위치 / Area | 지대 생성, 이후 0.5초 tick |
+| 대지의 맥동 | 각 회차를 예약한 시전자 발밑 / Area | 예고한 위치에서 충격파; 연속 예약 간격 0.4초 유지 |
+| 떠도는 불씨 | 접촉 시 불씨를 소비하고 폭발 예정 위치 / Area | 해당 위치 폭발 |
+| 거석 투척 | 유효 목표마다 고정 착탄 위치 / Impact | 해당 위치 타격; 적은 기존 임시 0.4초 대신 0.8초 예고를 기다림 |
+| 진동 강하 | 선택한 도약 목적지 / Impact | 본체 도약 시작, 실제 착지 후만 피해·기절 |
+
+`SeismicDiveSkill.Leap Receiver`를 비우면 실제 `PlayerAutoSkillSource`/`EnemyAutoSkillSource`가 C의 `SkillLeapAdapter`를 같은 Source 오브젝트에 한 번 추가한다. 명시적 수신기를 지정하면 그 구현을 우선한다. 필요한 기존 Rigidbody2D와 PlayerMovement/EnemyBrain2D가 없거나 비활성이면 요청을 거부하며 제자리 피해나 순간 이동으로 대체하지 않는다. 보유 스킬의 영혼 상태 발동 규칙을 유지해 영혼일 때도 동일한 플레이어 루트가 도약한다.
+
+도약 동안 기존 이동 드라이버만 잠시 비활성화하고 FixedUpdate에서 Rigidbody2D를 실제 이동시킨다. 충돌 레이어에 따라 trigger를 제외한 collider를 sweep하여 벽 앞 실제 착지 위치를 사용한다. 도약 시간 `Travel Seconds = 0.4`는 기존 기획 미정값으로 Inspector 조정 가능하다. 피해량·기절·HP·둔화/밀쳐내기 수치는 기존 데이터를 사용한다. 기절·밀쳐내기·몸 전환·취소/비활성·새 런은 도약을 취소하며 원래 이동 제어를 돌려준다. 공통 정지는 비행 진행도 함께 멈춘다.
+
+D/B 후속: 실제 적 스킬 세트를 각 적 Source와 상대 전용 레이어에 연결한다. 병합된 #197/#198 설치·게이트 API를 사용하며 C가 공용 적 Prefab을 수정하지 않는다. Main에서 연속 공격 가독성과 벽 근처 착지, 적의 사거리 밖 기존 효과 진행을 확인한다.
 
 ## 자동 스킬 시전 / 효과 게이트 분리
 
 `EnemyAutoSkillSource`의 파생 소스는 병합된 B #197과 같은 `CanStartNewCast`에 기절·밀쳐내기·발동 거리 조건을 둔다. 공통 생존·PLAY·Pause 조건은 `CanSimulate`가 제공하고 `CanAdvanceEffects`는 기본적으로 이를 따른다. C 베이스는 부모 `IDamageable.IsAlive=false`를 `IsTerminal`로 알려 B 사망 구독 없이도 다음 `Step(0)`에서 효과를 정리한다. B의 Died→RequestReset은 이벤트 즉시 정리를 위해 유지한다. 새 런·비활성화·소스 파괴·상실의 기존 초기화 계약도 유지한다.
 
-진동 강하 실제 이동 수신기는 A/B 소유이며 [골렘 연결 계약](../Skills/Automatic/Characters/Golem/README.md)의 `ISkillLeapReceiver`/`ISkillLeapOperation`으로 연결한다. C가 상대 이동·충돌을 구현하거나 공용 Prefab을 변경하지 않는다.
+진동 강하 실제 이동 수신기는 A/B 소유이며 [골렘 연결 계약](../Skills/Automatic/Characters/Golem/README.md)의 `ISkillLeapReceiver`/`ISkillLeapOperation`으로 연결한다. 이 PR은 사용자 요청에 따른 C SkillLeapAdapter를 제공하되 A/B 전용 구현으로 교체할 수 있다. 공용 Prefab은 변경하지 않는다. A/B의 동의 여부는 별도 확인 대상이다.
+
+### PR #212 리뷰 반영 (2026-11-03)
+
+- #210 병합 후 최신 develop을 반영해 확정 사망은 `IsTerminal`, 시전 중 콜백 배치는 `CanContinueCast`, 기존 효과는 `CanAdvanceEffects`를 공통으로 사용한다. 별도 `IsRuntimeValid`는 제거했다.
+- 살아 있는 적 루트 비활성화 시에는 이동 드라이버의 enabled를 복구한다. 사망(IsTerminal) 시에는 복구하지 않는다. 풀 재활성화 후 추적과 기본 공격 재개를 검사한다.
+- 일시정지 중 적 예고 취소는 #211의 명시된 기존 정책을 유지한다. TC-37의 생성된 효과 지속시간 정지와 예고 취소를 구분한다. ESC 회피 가능성·정지 때 예고도 동결하도록 변경할지는 기획 후속이며 임의 변경하지 않았다.
+- B 테스트 2개는 새 예고 대기 전제만 맞췄다. B 게임코드 변경 없음. B 확인과 A/B 도약 수신 구현 소유권 확인은 리뷰 후속이다. 리뷰어를 고정 지정하지 말라는 사용자 선호에 따라 자동 요청하지 않는다.
+- 예고 Instantiate/Destroy 및 클로저 할당, 부모 상태 조회 비용은 아직 Profiler로 측정하지 않았다. NFR-07 충족을 주장하지 않는다.
