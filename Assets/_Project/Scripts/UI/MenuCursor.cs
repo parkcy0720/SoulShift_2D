@@ -37,7 +37,7 @@ namespace SoulShift.UI
         [SerializeField] private AudioClip moveClip;
         [SerializeField] private AudioClip confirmClip;
         [SerializeField] private AudioClip cancelClip;
-        [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float volume = 0.18f;
 
         private GameObject lastSelected;
         private bool wasVisible;
