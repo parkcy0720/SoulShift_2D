@@ -11,6 +11,11 @@ namespace SoulShift.Skills.Automatic
         [SerializeField, Tooltip("Exclusive world-space ring renderer; configure its material/width separately.")]
         private LineRenderer pulseRing;
         [SerializeField, Min(0.01f)] private float visualDuration = 0.2f;
+        [SerializeField, Tooltip("Expanding shockwave ring sprite; no gameplay dependency.")]
+        private Sprite pulseSprite;
+        [SerializeField, Min(0.01f)] private float pulseVisualDuration = 0.35f;
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        public int EffectVisualCount => effects.Count;
 
         private readonly List<SkillTarget> targets = new List<SkillTarget>();
         private int remainingPulses;
@@ -44,6 +49,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            effects.Advance(deltaTime);
             if (visualRemaining > 0f)
             {
                 visualRemaining = Mathf.Max(0f, visualRemaining - deltaTime);
@@ -72,6 +78,7 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
             DrawRing(center, radius);
+            effects.Spawn(pulseSprite, Source.transform, center, center, radius * 0.6f, radius * 2f, pulseVisualDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, Source.transform, targets);
             for (var i = 0; i < targets.Count; i++)
             {
@@ -104,6 +111,7 @@ namespace SoulShift.Skills.Automatic
             pulseElapsed = 0f;
             targets.Clear();
             ClearVisual();
+            effects.Clear();
         }
 
         private void DrawRing(Vector2 center, float radius)

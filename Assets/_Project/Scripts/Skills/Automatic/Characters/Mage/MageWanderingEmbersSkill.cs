@@ -17,6 +17,8 @@ namespace SoulShift.Skills.Automatic
         [Header("Optional temporary presentation")]
         [SerializeField] private Sprite emberSprite;
         [SerializeField] private Color emberColor = new Color(1f, 0.45f, 0.1f);
+        [SerializeField, Min(0f), Tooltip("임시 연출값: 불씨 이미지 지름(유닛). 0이면 접촉 지름과 같습니다. 피해 판정에는 영향이 없습니다.")]
+        private float emberVisualSize;
         private readonly List<Ember> embers = new List<Ember>();
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
@@ -45,7 +47,7 @@ namespace SoulShift.Skills.Automatic
                 var ember = new Ember { Position = origin, Anchor = origin, Remaining = lifetime,
                     Damage = damage, Radius = radius, Angle = 360f * i / count };
                 ember.Visual = MageEffectUtility.Visual("Skill Wandering Ember", emberSprite, origin,
-                    contactRadius * 2f, emberColor, Source.transform);
+                    emberVisualSize > 0f ? emberVisualSize : contactRadius * 2f, emberColor, Source.transform);
                 embers.Add(ember);
             }
         }

@@ -55,9 +55,10 @@ MonoBehaviour:
   searchRadius: 6
   projectileSpeed: 8
   multishotSpreadDegrees: 20
-  projectileSprite: {fileID: 0}
-  projectileColor: {r: 0, g: 1, b: 1, a: 1}
+  projectileSprite: {fileID: 21300000, guid: b530c75af1dff494a9c24326e251197a, type: 3}
+  projectileColor: {r: 1, g: 1, b: 1, a: 1}
   sortingOrder: 10
+  projectileVisualSize: 1.25
 --- !u!114 &6999966259785875909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,6 +78,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   bladeHitRadius: 0.25
+  swordSprite: {fileID: 21300000, guid: 92095cdc899cb2446b807c3b47ebf2bc, type: 3}
+  swordVisualSize: 1
+  sortingOrder: 10
 --- !u!114 &7247106294495599441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,3 +99,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 0
+  swordSprite: {fileID: 21300000, guid: 9757e7a2599af5d4183f05eda074c758, type: 3}
+  swordVisualSize: 1.2
+  dropHeight: 1.5
+  dropDuration: 0.25

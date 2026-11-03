@@ -16,6 +16,8 @@ namespace SoulShift.Skills.Automatic
         private float strikeInterval = 0.15f;
         [SerializeField] private Sprite cloneSprite;
         [SerializeField] private Color cloneColor = new Color(0.4f, 0.9f, 1f, 0.6f);
+        [SerializeField, Min(0f), Tooltip("임시 연출값: 분신 이미지 지름(유닛). 0이면 원본 크기입니다.")]
+        private float cloneVisualSize;
         [SerializeField] private int sortingOrder = 10;
 
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
@@ -75,6 +77,7 @@ namespace SoulShift.Skills.Automatic
                     renderer.sprite = cloneSprite;
                     renderer.color = cloneColor;
                     renderer.sortingOrder = sortingOrder;
+                    SkillSpriteEffects.Fit(visual.transform, cloneSprite, cloneVisualSize);
                 }
                 visuals.Add(visual);
             }

@@ -10,6 +10,14 @@ namespace SoulShift.Skills.Automatic
         [Header("Temporary flight timing")]
         [SerializeField, Min(0.01f), Tooltip("Flight time is not specified by the design; seconds of simulated PLAY time.")]
         private float flightDuration = 0.4f;
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite boulderSprite;
+        [SerializeField, Min(0.01f)] private float boulderVisualSize = 0.8f;
+        [SerializeField, Min(0f)] private float arcHeight = 1f;
+        [SerializeField, Min(0.01f), Tooltip("Enemy casts damage after the warning; the boulder then drops in place.")]
+        private float enemyDropDuration = 0.2f;
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        public int EffectVisualCount => effects.Count;
 
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<Vector2> centers = new List<Vector2>();
@@ -44,9 +52,19 @@ namespace SoulShift.Skills.Automatic
                 var center = centers[i];
                 if (CrossesBoundary(origin, center)) continue;
                 if (Source.IsEnemyCaster)
-                    WarnBeforeAttack(center, radius, true, () => Impact(center, damage, radius));
-                else flights.Add(new Flight { Center = center, Remaining = flightDuration,
-                    Damage = damage, Radius = radius });
+                    WarnBeforeAttack(center, radius, true, () =>
+                    {
+                        effects.Spawn(boulderSprite, Source.transform, center + Vector2.up * arcHeight, center,
+                            boulderVisualSize, boulderVisualSize, enemyDropDuration);
+                        Impact(center, damage, radius);
+                    });
+                else
+                {
+                    flights.Add(new Flight { Center = center, Remaining = flightDuration,
+                        Damage = damage, Radius = radius });
+                    effects.Spawn(boulderSprite, Source.transform, origin, center, boulderVisualSize,
+                        boulderVisualSize, flightDuration, 0f, arcHeight, false);
+                }
             }
         }
 
@@ -65,6 +83,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            effects.Advance(deltaTime);
             var version = RuntimeVersion;
             for (var i = flights.Count - 1; i >= 0; i--)
             {
@@ -82,6 +101,7 @@ namespace SoulShift.Skills.Automatic
         protected override void ClearEffects()
         {
             flights.Clear();
+            effects.Clear();
             candidates.Clear();
             centers.Clear();
             boundaryHits.Clear();

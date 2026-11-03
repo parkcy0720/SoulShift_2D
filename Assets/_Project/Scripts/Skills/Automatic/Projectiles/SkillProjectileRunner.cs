@@ -17,6 +17,7 @@ namespace SoulShift.Skills.Automatic
         private readonly Sprite sprite;
         private readonly Color color;
         private readonly int sortingOrder;
+        private readonly float visualSize;
         private readonly Func<bool> canContinue;
         private readonly List<Flight> active = new List<Flight>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
@@ -24,7 +25,8 @@ namespace SoulShift.Skills.Automatic
         private bool stepping;
 
         public SkillProjectileRunner(Transform owner, LayerMask targetLayers,
-            Sprite sprite = null, Color? color = null, int sortingOrder = 10, Func<bool> canContinue = null)
+            Sprite sprite = null, Color? color = null, int sortingOrder = 10, Func<bool> canContinue = null,
+            float visualSize = 0f)
         {
             this.owner = owner;
             layers = targetLayers;
@@ -34,6 +36,8 @@ namespace SoulShift.Skills.Automatic
             this.color = color ?? Color.white;
             this.sortingOrder = sortingOrder;
             this.canContinue = canContinue;
+            // Presentation only: 0 keeps the sprite as wide as the collision diameter.
+            this.visualSize = Positive(visualSize) ? visualSize : 0f;
         }
 
         public int ActiveCount => active.Count;
@@ -67,8 +71,9 @@ namespace SoulShift.Skills.Automatic
                 renderer.color = color;
                 renderer.sortingOrder = sortingOrder;
                 var bounds = sprite.bounds.size;
-                visualTransform.localScale = new Vector3(bounds.x > 0f ? width / bounds.x : 1f,
-                    bounds.y > 0f ? width / bounds.y : 1f, 1f);
+                var size = visualSize > 0f ? visualSize : width;
+                visualTransform.localScale = new Vector3(bounds.x > 0f ? size / bounds.x : 1f,
+                    bounds.y > 0f ? size / bounds.y : 1f, 1f);
             }
             active.Add(flight);
         }

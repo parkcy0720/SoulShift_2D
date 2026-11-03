@@ -11,6 +11,13 @@ namespace SoulShift.Skills.Automatic
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
         private readonly List<Vector2> centers = new List<Vector2>();
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite swordSprite;
+        [SerializeField, Min(0.01f)] private float swordVisualSize = 1.2f;
+        [SerializeField, Min(0f)] private float dropHeight = 1.5f;
+        [SerializeField, Min(0.01f)] private float dropDuration = 0.25f;
+        public int EffectVisualCount => effects.Count;
 
         protected override void Cast(int level)
         {
@@ -43,6 +50,8 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var owner = Source.transform;
             var bounded = Source.TryGetPlayableArea(out var area);
+            effects.Spawn(swordSprite, owner, center + Vector2.up * dropHeight, center,
+                swordVisualSize, swordVisualSize, dropDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
             for (var j = 0; j < hits.Count && IsRuntimeCurrent(version)
                 && (Source.IsEnemyCaster ? Source.CanMaintainWarning : Source.CanStartNewCast); j++)
@@ -54,7 +63,8 @@ namespace SoulShift.Skills.Automatic
             hits.Clear();
         }
 
-        protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); }
+        protected override void AdvanceEffects(float deltaTime) => effects.Advance(deltaTime);
+        protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); effects.Clear(); }
         private static bool Inside(Rect area, Vector2 p) => p.x >= area.xMin && p.x <= area.xMax
             && p.y >= area.yMin && p.y <= area.yMax;
     }
