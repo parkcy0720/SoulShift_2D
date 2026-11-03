@@ -48,5 +48,16 @@ namespace SoulShift.UI
             var farthestY = Mathf.Max(Mathf.Abs(viewportCenter.y), Mathf.Abs(1f - viewportCenter.y)) * screenHeight;
             return Mathf.Sqrt(farthestX * farthestX + farthestY * farthestY) + edgeSoftness * 0.5f;
         }
+
+        /// <summary>
+        /// 같은 육체 안에서 전체 화면 반경이 커지지 않게 한다. 맵 끝에서 카메라가 멈춰 플레이어가 화면 중앙에서 벗어나면
+        /// 가장 먼 모서리가 멀어져 계산값이 커지는데, 그만큼 시야가 넓어지면 붕괴가 줄어드는 느낌과 어긋난다.
+        /// limit에 지금까지의 가장 작은 값을 기억하고, 새 육체·새 런에서는 호출하는 쪽이 float.MaxValue로 되돌린다.
+        /// </summary>
+        public static float LimitFullScreenRadius(float candidate, ref float limit)
+        {
+            limit = Mathf.Min(candidate, limit);
+            return limit;
+        }
     }
 }

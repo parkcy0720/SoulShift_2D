@@ -66,5 +66,24 @@ namespace SoulShift.UI.Tests
             var radius = CollapseVisionProfile.FullScreenRadius(Vector2.zero, 2f, 10f, 0f);
             Assert.That(radius, Is.EqualTo(Mathf.Sqrt(500f)).Within(0.0001f));
         }
+
+        [Test]
+        public void LimitFullScreenRadius_CandidateGrows_KeepsSmallestValue()
+        {
+            var limit = float.MaxValue;
+            Assert.That(CollapseVisionProfile.LimitFullScreenRadius(13f, ref limit), Is.EqualTo(13f));
+            // 맵 끝으로 걸어가 계산값이 17로 커져도 시야가 넓어지지 않는다.
+            Assert.That(CollapseVisionProfile.LimitFullScreenRadius(17f, ref limit), Is.EqualTo(13f));
+            // 중앙으로 돌아와 작아지면 따라간다.
+            Assert.That(CollapseVisionProfile.LimitFullScreenRadius(12f, ref limit), Is.EqualTo(12f));
+        }
+
+        [Test]
+        public void LimitFullScreenRadius_AfterReset_UsesNewCandidate()
+        {
+            var limit = 12f;
+            limit = float.MaxValue; // 새 육체·새 런
+            Assert.That(CollapseVisionProfile.LimitFullScreenRadius(17f, ref limit), Is.EqualTo(17f));
+        }
     }
 }

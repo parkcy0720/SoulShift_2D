@@ -43,6 +43,9 @@ namespace SoulShift.UI
         private bool subscribed;
         private bool snapPending = true;
         private float radiusVelocity;
+        // 같은 육체에서 붕괴 100의 전체 화면 반경이 커지지 않게 지금까지의 가장 작은 값을 기억한다.
+        private float fullScreenRadiusLimit = float.MaxValue;
+        private float lastCollapseValue;
 
         /// <summary>지금 적용 중인 FR-D05 단계(0~4). 영혼 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
@@ -137,7 +140,16 @@ namespace SoulShift.UI
             // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
             var screenHeight = cam.orthographicSize * 2f;
             Vector2 center = cam.WorldToViewportPoint(player.transform.position);
-            var fullScreenRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
+            // 새 육체·새 런(붕괴가 다시 차오름)이나 마스크가 꺼졌다 켜졌을 때만 기준을 다시 잡는다.
+            if (snapPending || collapse.Value > lastCollapseValue)
+            {
+                fullScreenRadiusLimit = float.MaxValue;
+            }
+
+            lastCollapseValue = collapse.Value;
+            var fullScreenRadius = CollapseVisionProfile.LimitFullScreenRadius(
+                CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
+                ref fullScreenRadiusLimit);
             var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius);
             var stage = StageIndex(collapse.Value);
             CurrentStage = stage;
