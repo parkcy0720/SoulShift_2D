@@ -43,6 +43,12 @@ namespace SoulShift.Enemies
         public EnemyAiState State { get; private set; } = EnemyAiState.Idle;
         public Transform Target => target;
 
+        /// <summary>
+        /// 켜져 있는 동안 이동·추적·새 공격 요청을 하지 않는다(보스 공격 모션처럼 제자리에서 끝내야 하는 행동용).
+        /// 끄는 책임은 켠 쪽에 있으며, 이 값은 사망 처리 자체를 막지 않는다.
+        /// </summary>
+        public bool ActionLocked { get; set; }
+
         public event Action<EnemyAiState> StateChanged;
         public event Action<EnemyAttackRequest> AttackRequested;
 
@@ -82,6 +88,12 @@ namespace SoulShift.Enemies
             }
 
             if (Time.timeScale <= 0f)
+            {
+                StopMoving();
+                return;
+            }
+
+            if (ActionLocked)
             {
                 StopMoving();
                 return;

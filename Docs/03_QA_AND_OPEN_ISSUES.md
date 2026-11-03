@@ -811,3 +811,13 @@
 - `ProjectSettings/TagManager.asset`에 `Player` 레이어를 11번에 추가했다(Obstacle 8·MapBoundary 9·Enemy 10 다음 빈 칸, 기존 번호 불변). 충돌 매트릭스는 그대로라 동작 변화는 없다.
 - Player Prefab의 레이어 지정과 각 담당 코드의 레이어 설정값(지금은 Default 임시 사용)은 A·B·C가 병합 후 각자 바꾼다.
 - 검증: Unity 6000.0.82f1 batch에서 `LayerMask.NameToLayer("Player") == 11`, 기존 3개 번호 불변 확인.
+
+## 중간 보스 기본 공격 애니메이션과 타격 시점 (2026-11-03, #222)
+
+- **범위:** A의 `BossBasicAttack_v1`(PR #209)을 Boss_Mid1(집행관)·Boss_Mid2(감찰관)에 연결했다. 후속 단계(최종 보스 패턴·피격·사망·등장·FX)는 `_coord/boss_assets_task.md`의 다음 이슈에서 이어 간다.
+- **구조:** `BossAttackTiming`(순수 함수: 타격 시각 = 프레임/FPS, 클립 길이, 피해 가능 조건) → `BossAttackSequence`(Bosses asmdef: 공격 요청 → 방향 클립 → 타격 프레임에 `HitReached` 한 번 → 끝) → `BossMeleeDamageAdapter`(Integration: 신호를 받아 `PlayerStateController.TakeDamage`). 두 프리팹에서 요청 즉시 피해를 주던 `EnemyMeleeDamageAdapter`는 뺐다(남기면 두 번 맞는다). `EnemyBrain2D.ActionLocked`(공격 중 이동·새 요청 잠금)와 `EnemyAnimator2D.PlayOneShot/CancelOneShot`(일회성 상태)을 추가했고 잡몹 동작은 바뀌지 않는다.
+- **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Basic Attack (Mid1, Mid2)`. `Attack_{방향}.anim` 16개(몸체+`AttackFx` FX 곡선 한 클립), 컨트롤러 상태, 프리팹의 FX 자식·컴포넌트를 연결한다. 재실행해도 같은 결과이며 프리팹을 다시 만드는 `Create Boss Assets`는 호출하지 않는다.
+- **임시값(TBD):** 집행관 12FPS(약 0.67초)·감찰관 16FPS(0.5초)·8프레임·타격 4번(README 값). 타격 순간 플레이어가 사거리(AttackRange) 밖이면 피해 없음(모션 중 피할 수 있음). 일시정지(timeScale 0) 중에는 타이머·애니메이션이 함께 멈췄다가 재개 뒤 이어진다(취소하지 않음). 공격 쿨다운은 기존 규칙(요청 시각 + AttackInterval) 그대로. 공격 방향은 시작 때 목표 쪽으로 고정한다.
+- **함께 고친 것:** `EnemyAnimator2D`가 공격 중 방향을 Visual 자식 위치 기준으로 계산해, 몸 중심 보정으로 내려가 있는 보스는 반대 방향 대기로 돌아가던 문제를 루트(브레인) 위치 기준으로 바꿨다.
+- **테스트:** EditMode `BossAttackTimingTests` 18건, PlayMode `BossBasicAttackPlayModeTests` 34건(클립 8방향·곡선 시간표, 프리팹 구성, 보스 2종×8방향 재생·타격 시각·대기 복귀, 공격 중 이동 정지, 사망·비활성·파괴 취소, 일시정지, 실제 Player 프리팹 피해 1회·사거리 밖). 변이: 타격 시각을 0으로 → 30개 실패, 일시정지 무시 → 2개 실패, 비활성 시 취소 제거 → 2개 실패. 사망 취소 제거는 실패하지 않는다(보스는 시체를 남기지 않아 사망 즉시 오브젝트가 사라지므로 아래 사망 연출 단계에서 다시 점검).
+- **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스 실행). 보스 크기·FX 겹침·타격 순간 체감 확인은 사용자 육안 확인 필요. 애니메이터가 타이머보다 최대 한 프레임 늦게 평가돼 타격 순간 스프라이트가 3번 프레임으로 보일 수 있다(피해는 정확히 4번 시각).
