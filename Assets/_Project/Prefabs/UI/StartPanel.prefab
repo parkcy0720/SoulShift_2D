@@ -901,7 +901,7 @@ MonoBehaviour:
   moveClip: {fileID: 8300000, guid: e04534b7a4e10df4c8a119aebc5e5a8f, type: 3}
   confirmClip: {fileID: 8300000, guid: 10792c33f0410674b97750551fcbee09, type: 3}
   cancelClip: {fileID: 8300000, guid: 31bbbdae05d6b5741acefc91871d5286, type: 3}
-  volume: 0.8
+  volume: 0.18
 --- !u!1 &7287694540035086789
 GameObject:
   m_ObjectHideFlags: 0

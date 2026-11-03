@@ -73,7 +73,7 @@ namespace SoulShift.UI
         [Header("효과음 (믹서·볼륨은 사운드 연결 확정 전 임시값)")]
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip enterClip;
-        [SerializeField, Range(0f, 1f)] private float volume = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float volume = 0.18f;
 
         private bool subscribed;
         private int bossesDefeated;
