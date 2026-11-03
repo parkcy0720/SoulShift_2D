@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using SoulShift.Enemies;
@@ -15,17 +16,12 @@ namespace SoulShift.Bosses.Tests
 {
     public sealed class SpyHealReceiver : MonoBehaviour, IBossRewardHealReceiver
     {
-        public float Current = 50f;
-        public float Max = 100f;
         public readonly List<float> Heals = new List<float>();
-        public float CurrentHp => Current;
-        public float MaxHp => Max;
         public bool Accept = true;
         public bool Heal(float amount)
         {
             Heals.Add(amount);
             if (!Accept) return false;
-            Current = Mathf.Min(Max, Current + amount);
             return true;
         }
     }
@@ -147,52 +143,13 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator Mid1_GrantsCoin50_AndHealRequest30()
         {
             Build();
-            spy.Current = 50f; spy.Max = 100f;
+
             yield return WaitSpawn(0);
             Kill(0);
             yield return null;
 
             Assert.AreEqual(50, wallet.Balance);
-            Assert.AreEqual(new[] { 30f }, spy.Heals.ToArray());
-        }
-
-        [UnityTest]
-        public IEnumerator Mid2_GrantsCoin100_AndHealClampedToMaxHp()
-        {
-            Build();
-            spy.Current = 90f; spy.Max = 100f;
-            yield return WaitSpawn(1);
-            Kill(1);
-            yield return null;
-
-            Assert.AreEqual(100, wallet.Balance);
-            Assert.AreEqual(new[] { 10f }, spy.Heals.ToArray(), "보상 50이지만 최대 HP까지 10만 회복한다");
-        }
-
-        [UnityTest]
-        public IEnumerator Mid2_FullHealth_NoHealRequest_ButCoinGranted()
-        {
-            Build();
-            spy.Current = 100f; spy.Max = 100f;
-            yield return WaitSpawn(1);
-            Kill(1);
-            yield return null;
-
-            Assert.AreEqual(100, wallet.Balance);
-            Assert.IsEmpty(spy.Heals);
-        }
-
-        [UnityTest]
-        public IEnumerator SoulState_StillGrantsCoin_NoHeal()
-        {
-            Build();
-            spy.Current = 0f; spy.Max = 0f; // 영혼 상태: 몸이 없어 최대 HP 0
-            yield return WaitSpawn(0);
-            Kill(0);
-            yield return null;
-
-            Assert.AreEqual(50, wallet.Balance, "영혼 상태여도 코인은 지급한다");
-            Assert.IsEmpty(spy.Heals);
+            Assert.AreEqual(new[] { 30f }, spy.Heals.ToArray(), "보상량만 그대로 넘기고 자르기는 Heal이 한다");
         }
 
         [UnityTest]
@@ -379,6 +336,185 @@ namespace SoulShift.Bosses.Tests
             Kill(0);
             yield return null;
             Assert.AreEqual(50, wallet.Balance, "자동 생성된 연결로 지급된다(씬 수정 없음)");
+        }
+
+        // ---- 실제 Player(PlayerStateController.Heal, #233)에 연결 ----
+
+        private Component playerState;
+        private CoinWallet playerWallet;
+
+        private void BuildWithRealPlayer(float startHp = 50f)
+        {
+            Build(withReceiver: false, withGranter: false);
+            var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab"),
+                new Vector2(500f, 500f), Quaternion.identity);
+            created.Add(player);
+            var movement = player.GetComponents<Behaviour>().FirstOrDefault(c => c.GetType().Name == "PlayerMovement");
+            if (movement != null) movement.enabled = false;
+            playerWallet = player.GetComponent<CoinWallet>() ?? player.AddComponent<CoinWallet>();
+            playerState = player.GetComponents<Component>().First(c => c.GetType().Name == "PlayerStateController");
+            var body = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+            Assert.IsTrue((bool)playerState.GetType().GetMethod("EnterBody").Invoke(playerState, new object[] { body }));
+            SetHp(startHp);
+
+            // Granter는 지갑·수신기를 지정하지 않는다: Player 태그 오브젝트에서 찾는다.
+            var granterObject = Make("Granter");
+            granter = granterObject.AddComponent(CoreType("SoulShift.Bosses.BossRewardGranter"));
+            granter.GetType().GetMethod("Configure").Invoke(granter, new object[] { directorComponent, null, null });
+            granterObject.SetActive(true);
+        }
+
+        private float Hp => (float)playerState.GetType().GetProperty("CurrentHp").GetValue(playerState);
+        private void SetHp(float value) => playerState.GetType().GetProperty("CurrentHp").SetValue(playerState, value);
+
+        [UnityTest]
+        public IEnumerator RealPlayer_Mid1_Heals30_AndCoin50()
+        {
+            BuildWithRealPlayer(50f);
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+
+            Assert.AreEqual(80f, Hp, 0.001f);
+            Assert.AreEqual(50, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_Mid2_Heals50_ClampedToMaxHp()
+        {
+            BuildWithRealPlayer(90f);
+            yield return WaitSpawn(1);
+            Kill(1);
+            yield return null;
+
+            Assert.AreEqual(100f, Hp, 0.001f, "최대 HP(100)까지만 회복한다");
+            Assert.AreEqual(100, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_FullHealth_HpUnchanged_CoinGranted_NoError()
+        {
+            BuildWithRealPlayer(100f);
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+
+            Assert.AreEqual(100f, Hp, 0.001f);
+            Assert.AreEqual(50, playerWallet.Balance);
+            Assert.AreEqual(false, granter.GetType().GetProperty("LastHealAccepted").GetValue(granter), "만피 거절은 오류가 아니다(경고 없음)");
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_SoulState_CoinOnly_HpUnchanged()
+        {
+            BuildWithRealPlayer(50f);
+            playerState.GetType().GetMethod("ResetForNewRun").Invoke(playerState, null); // 영혼
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+
+            Assert.AreEqual(0f, Hp, 0.001f, "영혼 상태에서는 HP 보상을 건너뛴다(임시, TBD)");
+            Assert.AreEqual(50, playerWallet.Balance, "코인은 영혼 상태여도 지급한다");
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_Paused_HpUnchanged_CoinGranted()
+        {
+            BuildWithRealPlayer(50f);
+            yield return WaitSpawn(0);
+            flow.GetType().GetMethod("Pause", Type.EmptyTypes).Invoke(flow, null);
+            Kill(0);
+            yield return null;
+
+            Assert.AreEqual(50f, Hp, 0.001f, "일시정지 중에는 회복하지 않는다");
+            Assert.AreEqual(50, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_AfterGameOverRequested_HpUnchanged()
+        {
+            BuildWithRealPlayer(50f);
+            yield return WaitSpawn(0);
+            playerState.GetType().GetMethod("TakeDamage").Invoke(playerState, new object[] { 1000f }); // 게임 오버 요청
+            Kill(0);
+            yield return null;
+
+            Assert.AreEqual(0f, Hp, 0.001f, "게임 오버 요청 뒤에는 회복하지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_FinalBoss_NoReward()
+        {
+            BuildWithRealPlayer(50f);
+            yield return WaitSpawn(2);
+            Kill(2);
+            yield return null;
+
+            Assert.AreEqual(50f, Hp, 0.001f);
+            Assert.AreEqual(0, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_DuplicateEvent_HealsOnce()
+        {
+            BuildWithRealPlayer(10f);
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+            var handler = (Action<int, int, int>)directorComponent.GetType().GetField("BossDefeated", Any).GetValue(directorComponent);
+            handler(0, 50, 30);
+            handler(0, 50, 30);
+
+            Assert.AreEqual(40f, Hp, 0.001f, "같은 보스 이벤트가 또 와도 한 번만 회복한다");
+            Assert.AreEqual(50, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_NewRun_ResetsState_HealsAgainOnce()
+        {
+            BuildWithRealPlayer(50f);
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+            Assert.AreEqual(80f, Hp, 0.001f);
+
+            flow.GetType().GetMethod("GameOver").Invoke(flow, null);
+            flow.GetType().GetMethod("StartGame").Invoke(flow, null); // 새 런: 플레이어는 영혼으로 초기화
+            playerWallet.ResetForNewRun();
+            var body = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+            playerState.GetType().GetMethod("EnterBody").Invoke(playerState, new object[] { body });
+            SetHp(50f);
+            bosses.Clear();
+
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+            Assert.AreEqual(80f, Hp, 0.001f, "새 런에서 한 번만 회복(이전 런 구독이 남지 않는다)");
+            Assert.AreEqual(50, playerWallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator StandaloneGranter_AlreadyInScene_NotDuplicatedByAutoCreate()
+        {
+            // D가 Main에 단독 컴포넌트로 배치한 것과 같은 상태: 이미 있으면 자동 생성이 하나 더 만들지 않는다.
+            BuildWithRealPlayer(50f);
+            var ensure = CoreType("SoulShift.Bosses.BossRewardGranter").GetMethod("EnsureForScene");
+            ensure.Invoke(null, null);
+            ensure.Invoke(null, null);
+            yield return null;
+
+            var count = 0;
+            foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (m.GetType().Name == "BossRewardGranter") count++;
+            }
+
+            Assert.AreEqual(1, count);
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+            Assert.AreEqual(80f, Hp, 0.001f, "중복 Granter가 없어 한 번만 회복한다");
+            Assert.AreEqual(50, playerWallet.Balance);
         }
 
         private static Type CoreType(string name)

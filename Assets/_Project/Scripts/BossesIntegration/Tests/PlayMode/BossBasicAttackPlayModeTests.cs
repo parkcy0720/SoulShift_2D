@@ -391,6 +391,32 @@ namespace SoulShift.Bosses.Tests
             var drop = hpBefore - HpOf(player);
             Debug.Log($"[BossAttack] {name} 플레이어 피해 {drop} (기대 {damage})");
             Assert.That(drop, Is.EqualTo(damage).Within(0.001f), "한 번의 공격에 AttackDamage 한 번만");
+            Assert.That(DamageCountOf(boss), Is.EqualTo(1), "실제로 들어간 피해만큼 DamageCount");
+        }
+
+        private static int DamageCountOf(Boss boss)
+        {
+            var adapter = boss.Object.GetComponents<Component>().First(c => c != null && c.GetType().Name == "BossMeleeDamageAdapter");
+            return (int)adapter.GetType().GetProperty("DamageCount").GetValue(adapter);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_InSoulForm_TakesNoDamage_AndDamageCountStaysZero([ValueSource(nameof(Names))] string name)
+        {
+            // 영혼 상태 플레이어는 TakeDamage가 false를 돌려준다(빙의 직후 무적도 같은 경로). HP와 DamageCount가 모두 그대로여야 한다.
+            var origin = new Vector2(500f, 500f);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
+            var player = Object.Instantiate(prefab, origin + new Vector2(1f, 0f), Quaternion.identity);
+            spawned.Add(player);
+            var state = StateOf(player);
+            Assert.That(state.GetType().GetProperty("IsInvincible").GetValue(state), Is.EqualTo(true), "영혼 상태는 무적");
+            var hpBefore = HpOf(player);
+            var boss = SpawnBoss(name, origin, player.transform);
+            yield return Settle(boss);
+            yield return WaitUntil(() => boss.Attacks.Count > 0 && boss.Attacks[0].EndedAt >= 0f, 3f, "공격 끝");
+            Assert.That(boss.Attacks[0].HitTimes.Count, Is.EqualTo(1), "타격 신호는 나간다");
+            Assert.That(HpOf(player), Is.EqualTo(hpBefore), "HP 그대로");
+            Assert.That(DamageCountOf(boss), Is.EqualTo(0), "들어가지 않은 피해는 DamageCount에 세지 않는다");
         }
 
         [UnityTest]
