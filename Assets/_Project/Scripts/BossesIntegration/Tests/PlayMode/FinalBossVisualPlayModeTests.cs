@@ -257,7 +257,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 돌진 ───────────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Charge_PlaysWindupThenRunThenRecover_WithoutChangingTimes()
         {
             var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(60f, 60f)), new[] { BossPatternKind.Charge }, 0.2f, 0.6f);
@@ -282,7 +282,7 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Charge_RunClip_RepeatsFrames4And5()
         {
             var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(60f, 60f)), new[] { BossPatternKind.Charge }, 0.2f, 0.3f);
@@ -302,7 +302,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 방사형 ─────────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Radial_StartsBodyAndCastFxTogetherWithTheEightProjectiles()
         {
             var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(0f, -60f)), new[] { BossPatternKind.Radial }, 0.2f);
@@ -327,7 +327,7 @@ namespace SoulShift.Bosses.Tests
 
         // ── 바닥 충격파 ────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Shockwave_WindupThenStrikeAndFx_DamageOnceAtActiveStart()
         {
             var origin = new Vector2(500f, 500f);
@@ -371,7 +371,7 @@ namespace SoulShift.Bosses.Tests
             onFx(boss);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Death_RemovesFx_AndCancelsPatternMotion()
         {
             Boss boss = null;
@@ -381,7 +381,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(ActiveFx(), Is.Empty, "사망하면 FX가 남지 않는다");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator DisablingController_RemovesFx()
         {
             Boss boss = null;
@@ -391,7 +391,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(ActiveFx(), Is.Empty);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator DestroyingBoss_RemovesFx()
         {
             Boss boss = null;
@@ -401,7 +401,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(ActiveFx(), Is.Empty);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator RunReset_RemovesFx_EvenAfterBossIsGone()
         {
             yield return CreateFlow();
@@ -418,7 +418,7 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator Pause_FreezesFxFrame()
         {
             Boss boss = null;
@@ -434,7 +434,7 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator EmptyFxArrays_StillRunPatterns_WithoutFx()
         {
             var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(0f, -60f)), new[] { BossPatternKind.Radial, BossPatternKind.Shockwave }, 0.1f, 0.2f);
@@ -445,9 +445,47 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
+        [UnityTest, Timeout(30000)]
+        public IEnumerator GameOverDuringCharge_KeepsPoseFrozen_ThenNewRunReleasesIt()
+        {
+            // PlayHeld는 끝없이 유지하는 상태다. 게임 오버(timeScale 0)로 패턴이 멈추면 돌진 자세 그대로 정지하고(결과 화면 뒤), 새 런에서 풀려야 한다.
+            yield return CreateFlow();
+            var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(60f, 60f)), new[] { BossPatternKind.Charge }, 0.2f, 0.2f);
+            boss.Object.GetComponent<BossAttackSequence>().enabled = false;
+            yield return WaitUntil(() => Phase(boss) == "Active", 4f, "돌진 시작");
+            yield return null;
+            Assert.That(ClipName(boss), Is.EqualTo("ChargeRun_E"));
+
+            Assert.That(flowType.GetMethod("GameOver").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(Time.timeScale, Is.EqualTo(0f));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.That(ClipName(boss), Is.EqualTo("ChargeRun_E"), "정지한 동안은 돌진 자세가 그대로 남는다(결과 화면 뒤에 가려지는 임시 정책)");
+
+            Assert.That(flowType.GetMethod("BackToStart").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+            yield return null;
+            yield return null;
+            Assert.That(ClipName(boss), Does.StartWith("Idle_").Or.StartWith("Walk_"), "새 런이면 유지하던 자세가 풀린다");
+            StopTicking(boss);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator FxCount_IsReadOnly_DoesNotChangeTheList()
+        {
+            var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(0f, -60f)), new[] { BossPatternKind.Radial }, 0.2f);
+            yield return WaitUntil(() => FxCount(boss) > 0, 4f, "cast FX 생성");
+            Set(boss.Controller, "stopped", true); // 컴포넌트를 끄면 FX가 지워지므로, 패턴만 멈추고 FX는 수명대로 끝나게 한다
+            var list = (System.Collections.IList)boss.Controller.GetType().GetField("fxList", Any).GetValue(boss.Controller);
+            yield return new WaitForSecondsRealtime(6f / 20f + 0.3f);
+            var before = list.Count;
+            Assert.That(before, Is.GreaterThan(0), "수명이 끝난 FX 참조가 목록에 남아 있다");
+            Assert.That(FxCount(boss), Is.EqualTo(0), "살아 있는 FX는 0");
+            Assert.That(list.Count, Is.EqualTo(before), "FxCount를 읽어도 목록이 바뀌지 않는다");
+        }
+
         // ── 일반 공격 ───────────────────────────────────────────────────
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator BasicAttack_HitsOnceAtContactFrame_WithRealPlayerDamage()
         {
             var origin = new Vector2(500f, 500f);
@@ -473,7 +511,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(hpBefore - HpOf(player), Is.EqualTo(damage).Within(0.001f), "한 번에 AttackDamage 한 번");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(30000)]
         public IEnumerator PatternStart_CancelsBasicAttack_WithoutDamage()
         {
             var origin = new Vector2(500f, 500f);
