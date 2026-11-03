@@ -909,7 +909,7 @@
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- | --- |
-| 2026-11-03 | feat/243-boss-reward-heal | `PlayerBossRewardHealReceiver`가 보상 HP를 `PlayerStateController.Heal(#233)`에 그대로 전달, 클램프를 `Heal` 한 곳으로 단순화(`BossRewardMath.HealAmount` 제거), Granter의 수신기 탐색을 Player 태그 오브젝트 우선으로 변경 | `PASS` | 결과 수치는 PR #243 본문·상태 파일 참고(실제 Player·Boss_Mid1/Mid2·BossDirector PlayMode). NOT_RUN: 그래픽 Play, Main 직접 조작. |
+| 2026-11-03 | feat/243-boss-reward-heal | `PlayerBossRewardHealReceiver`가 보상 HP를 `PlayerStateController.Heal(#233)`에 그대로 전달, 클램프를 `Heal` 한 곳으로 단순화(`BossRewardMath.HealAmount` 제거), Granter의 수신기 탐색을 Player 태그 오브젝트 우선으로 변경 | `PASS` | Unity 6000.0.82f1 batch, 전체 EditMode 649/649, PlayMode 406/406(보스 보상 20개: 실제 Player·Boss_Mid1/Mid2·BossDirector, HP +30/+50 최대 HP까지, 만피·영혼·일시정지·게임 오버 뒤 HP 불변, 코인 영혼 무관, 최종 보스 없음, 중복 1회, 새 런, Granter 단독 배치 중복 없음). 변이 3종(어댑터 호출·중복 방지·Player 탐색 제거) 실패 확인 후 원복. NOT_RUN: 그래픽 Play, Main 직접 조작. |
 
 - **자동 생성 유지 이유와 중복 방지 규칙(임시, TBD):** `BossRewardGranter`의 `[RuntimeInitializeOnLoadMethod]` 자동 생성은 TEAM_ROLES §5(각자 기능 Prefab을 D가 Main에 배치)와 다르다. D가 `MainSceneBuilder`에 Granter를 배치하고 정적 검사를 넣기 전까지 씬 수정 없이 보상이 동작하게 하려고 **당장 유지**한다. 중복 방지: ① `BossDirector`마다 이미 `BossRewardGranter`가 있으면(director 참조 또는 구독 중인 director가 같음) 만들지 않는다. ② 단독 컴포넌트로 미리 배치해도 자동 생성이 하나 더 만들지 않음을 PlayMode 테스트로 고정했다. ③ 같은 런에서 같은 보스 번호는 한 번만 지급한다. **후속:** D가 Main에 Granter를 배치·검증하면 자동 생성을 제거한다.
 - **보상 HP 환산 미정(TBD-10·13 갱신):** 육체 HP는 임시 환산 HP×10(기사·마법사 100, 암살자 70, 골렘 150, TBD-13)인데 `Boss_Mid1/2`의 rewardHp는 기획서 값 30·50 그대로다. 환산 여부는 임의로 정하지 않았다(30·50 그대로 지급, 최대 HP로 자름). TBD-10(중간 보스 보상)·TBD-13(능력치 단위)에 **"보상 HP 환산 미정, 팀(A·B·D) 결정 필요"**로 기록한다.
