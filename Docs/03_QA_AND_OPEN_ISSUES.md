@@ -840,7 +840,7 @@
 
 ## 중간 보스 기본 공격 애니메이션과 타격 시점 (2026-11-03, #222)
 
-- **범위:** A의 `BossBasicAttack_v1`(PR #209)을 Boss_Mid1(집행관)·Boss_Mid2(감찰관)에 연결했다. 후속 단계(최종 보스 패턴·피격·사망·등장·FX)는 `_coord/boss_assets_task.md`의 다음 이슈에서 이어 간다.
+- **범위:** A의 `BossBasicAttack_v1`(PR #209)을 Boss_Mid1(집행관)·Boss_Mid2(감찰관)에 연결했다. 후속 단계는 최종 보스 패턴(#231), 피격·사망·등장(#237), 먼지·돌진 FX(단계 D)로 이어 간다.
 - **구조:** `BossAttackTiming`(순수 함수: 타격 시각 = 프레임/FPS, 클립 길이, 피해 가능 조건) → `BossAttackSequence`(Bosses asmdef: 공격 요청 → 방향 클립 → 타격 프레임에 `HitReached` 한 번 → 끝) → `BossMeleeDamageAdapter`(Integration: 신호를 받아 `PlayerStateController.TakeDamage`). 두 프리팹에서 요청 즉시 피해를 주던 `EnemyMeleeDamageAdapter`는 뺐다(남기면 두 번 맞는다). `EnemyBrain2D.ActionLocked`(공격 중 이동·새 요청 잠금)와 `EnemyAnimator2D.PlayOneShot/CancelOneShot`(일회성 상태)을 추가했고 잡몹 동작은 바뀌지 않는다.
 - **에디터 메뉴:** `Tools/SoulShift/Bosses/Build Boss Basic Attack (Mid1, Mid2)`. `Attack_{방향}.anim` 16개(몸체+`AttackFx` FX 곡선 한 클립), 컨트롤러 상태, 프리팹의 FX 자식·컴포넌트를 연결한다. 재실행해도 같은 결과이며 프리팹을 다시 만드는 `Create Boss Assets`는 호출하지 않는다.
 - **임시값(TBD):** 집행관 12FPS(약 0.67초)·감찰관 16FPS(0.5초)·8프레임·타격 4번(README 값). 타격 순간 플레이어가 사거리(AttackRange) 밖이면 피해 없음(모션 중 피할 수 있음). 일시정지(timeScale 0) 중에는 타이머·애니메이션이 함께 멈췄다가 재개 뒤 이어진다(취소하지 않음). 공격 쿨다운은 기존 규칙(요청 시각 + AttackInterval) 그대로. 공격 방향은 시작 때 목표 쪽으로 고정한다.

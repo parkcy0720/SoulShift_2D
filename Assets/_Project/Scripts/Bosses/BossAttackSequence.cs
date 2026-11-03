@@ -161,7 +161,7 @@ namespace SoulShift.Bosses
             }
 
             var sent = hitSent;
-            Reset();
+            ClearAttackState();
             AttackEnded?.Invoke(sent);
         }
 
@@ -179,11 +179,11 @@ namespace SoulShift.Bosses
                 visual.CancelOneShot();
             }
 
-            Reset();
+            ClearAttackState();
             AttackEnded?.Invoke(sent);
         }
 
-        private void Reset()
+        private void ClearAttackState()
         {
             attacking = false;
             hitSent = false;

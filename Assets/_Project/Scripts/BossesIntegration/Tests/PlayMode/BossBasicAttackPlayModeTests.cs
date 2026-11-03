@@ -89,6 +89,7 @@ namespace SoulShift.Bosses.Tests
                 Animator = instance.GetComponentInChildren<Animator>(),
             };
             Assert.That(boss.Sequence, Is.Not.Null, name + "에 BossAttackSequence가 있어야 한다");
+            boss.Brain.enabled = false; // Settle에서 켠다
             var visual = instance.transform.Find("Visual");
             boss.Body = visual.GetComponent<SpriteRenderer>();
             boss.Fx = visual.Find("AttackFx").GetComponent<SpriteRenderer>();
@@ -109,6 +110,13 @@ namespace SoulShift.Bosses.Tests
                 attack.EndedWithHit = hit;
             };
             return boss;
+        }
+
+        /// <summary>프리팹·플레이어 생성 직후 첫 프레임들은 deltaTime이 크게 튀어 타이머가 한꺼번에 넘어갈 수 있어, 몇 프레임 안정시킨 뒤 공격을 시작시킨다.</summary>
+        private static IEnumerator Settle(Boss boss)
+        {
+            for (var i = 0; i < 5; i++) yield return null;
+            boss.Brain.enabled = true;
         }
 
         private static IEnumerator WaitUntil(System.Func<bool> condition, float timeout, string message)
@@ -204,6 +212,7 @@ namespace SoulShift.Bosses.Tests
             var origin = new Vector2(500f, 500f);
             var target = DummyTarget(origin + OffsetFor(directionIndex, 1.0f));
             var boss = SpawnBoss(name, origin, target);
+            yield return Settle(boss);
             var dir = Directions[directionIndex];
 
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
@@ -247,6 +256,7 @@ namespace SoulShift.Bosses.Tests
             var origin = new Vector2(500f, 500f);
             var target = DummyTarget(origin + new Vector2(1.0f, 0f));
             var boss = SpawnBoss(name, origin, target);
+            yield return Settle(boss);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
 
             // 공격 중에 목표를 멀리 보낸다. 모션이 끝날 때까지 보스는 제자리에 있어야 한다.
@@ -274,6 +284,7 @@ namespace SoulShift.Bosses.Tests
         {
             var origin = new Vector2(500f, 500f);
             var boss = SpawnBoss(name, origin, DummyTarget(origin + new Vector2(1f, 0f)));
+            yield return Settle(boss);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
             yield return WaitRealtime(0.08f);
             Assert.That(boss.Attacks[0].HitTimes, Is.Empty, "아직 타격 전");
@@ -291,6 +302,7 @@ namespace SoulShift.Bosses.Tests
         {
             var origin = new Vector2(500f, 500f);
             var boss = SpawnBoss(name, origin, DummyTarget(origin + new Vector2(1f, 0f)));
+            yield return Settle(boss);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
             yield return WaitRealtime(0.05f);
             boss.Sequence.enabled = false;
@@ -307,6 +319,7 @@ namespace SoulShift.Bosses.Tests
         {
             var origin = new Vector2(500f, 500f);
             var boss = SpawnBoss(name, origin, DummyTarget(origin + new Vector2(1f, 0f)));
+            yield return Settle(boss);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
             var attack = boss.Attacks[0];
             Object.Destroy(boss.Object);
@@ -319,6 +332,7 @@ namespace SoulShift.Bosses.Tests
         {
             var origin = new Vector2(500f, 500f);
             var boss = SpawnBoss(name, origin, DummyTarget(origin + new Vector2(1f, 0f)));
+            yield return Settle(boss);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
             yield return WaitRealtime(0.06f);
             Assert.That(boss.Attacks[0].HitTimes, Is.Empty);
@@ -364,6 +378,7 @@ namespace SoulShift.Bosses.Tests
             var origin = new Vector2(500f, 500f);
             var player = CreatePlayer(origin + new Vector2(1f, 0f));
             var boss = SpawnBoss(name, origin, player.transform);
+            yield return Settle(boss);
             var damage = AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/" + name + ".asset").Enemy.AttackDamage;
             var hpBefore = HpOf(player);
 
@@ -376,6 +391,32 @@ namespace SoulShift.Bosses.Tests
             var drop = hpBefore - HpOf(player);
             Debug.Log($"[BossAttack] {name} 플레이어 피해 {drop} (기대 {damage})");
             Assert.That(drop, Is.EqualTo(damage).Within(0.001f), "한 번의 공격에 AttackDamage 한 번만");
+            Assert.That(DamageCountOf(boss), Is.EqualTo(1), "실제로 들어간 피해만큼 DamageCount");
+        }
+
+        private static int DamageCountOf(Boss boss)
+        {
+            var adapter = boss.Object.GetComponents<Component>().First(c => c != null && c.GetType().Name == "BossMeleeDamageAdapter");
+            return (int)adapter.GetType().GetProperty("DamageCount").GetValue(adapter);
+        }
+
+        [UnityTest]
+        public IEnumerator RealPlayer_InSoulForm_TakesNoDamage_AndDamageCountStaysZero([ValueSource(nameof(Names))] string name)
+        {
+            // 영혼 상태 플레이어는 TakeDamage가 false를 돌려준다(빙의 직후 무적도 같은 경로). HP와 DamageCount가 모두 그대로여야 한다.
+            var origin = new Vector2(500f, 500f);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
+            var player = Object.Instantiate(prefab, origin + new Vector2(1f, 0f), Quaternion.identity);
+            spawned.Add(player);
+            var state = StateOf(player);
+            Assert.That(state.GetType().GetProperty("IsInvincible").GetValue(state), Is.EqualTo(true), "영혼 상태는 무적");
+            var hpBefore = HpOf(player);
+            var boss = SpawnBoss(name, origin, player.transform);
+            yield return Settle(boss);
+            yield return WaitUntil(() => boss.Attacks.Count > 0 && boss.Attacks[0].EndedAt >= 0f, 3f, "공격 끝");
+            Assert.That(boss.Attacks[0].HitTimes.Count, Is.EqualTo(1), "타격 신호는 나간다");
+            Assert.That(HpOf(player), Is.EqualTo(hpBefore), "HP 그대로");
+            Assert.That(DamageCountOf(boss), Is.EqualTo(0), "들어가지 않은 피해는 DamageCount에 세지 않는다");
         }
 
         [UnityTest]
@@ -384,6 +425,7 @@ namespace SoulShift.Bosses.Tests
             var origin = new Vector2(500f, 500f);
             var player = CreatePlayer(origin + new Vector2(1f, 0f));
             var boss = SpawnBoss(name, origin, player.transform);
+            yield return Settle(boss);
             var hpBefore = HpOf(player);
             yield return WaitUntil(() => boss.Attacks.Count > 0, 2f, "공격 시작");
             player.transform.position = origin + new Vector2(15f, 0f);
