@@ -1053,3 +1053,15 @@
 - **develop의 기존 실패(이 작업과 무관):** `BossRewardPlayModeTests.RealPlayer_FullHealth_HpUnchanged_CoinGranted_NoError`·`RealPlayer_Mid2_Heals50_ClampedToMaxHp`는 #242가 육체 최대 HP를 두 배(200)로 올려 HP 100을 가정한 #245 테스트가 실패한다(HP 130·140). 보상 쪽 파일이라 수정하지 않았다. 또 #246의 `Mid1_RewardIsGrantedAtDeathMoment...` 테스트가 #245가 지운 `spy.Current/Max`를 써서 develop이 컴파일되지 않던 것을 이 PR에서 그 두 줄을 지워 고쳤다.
 - **테스트:** 전체 EditMode **718/718**, PlayMode **523/525**(위 develop 기존 실패 2건 외 전부 통과, 건너뜀 0). 신규: EditMode `BossDustFxMathTests`, PlayMode `BossDustFxPlayModeTests` 12(프리팹 프레임 순서, 돌진 3방향에서 시작·종료 FX 각 1회·회전 없음·수명 0.33초, 사망·비활성·파괴·새 런·일시정지 정리, 배열 비움, 집행관 걸음 먼지 1회 0.58초, 감찰관 없음) + 최종 보스 2건.
 - **NOT_RUN:** 그래픽 에디터 화면 캡처·육안 확인(헤드리스). FX 크기·몸 대비 위치는 육안 확인이 필요하다.
+
+## 자동 스킬 12종 스킬 이펙트 이미지 연결 (2026-11-03, #250)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | codex/skill-vfx-link | #203 PNG 12종을 C 캐릭터 Prefab 4개에 연결, 연출 전용 `SkillSpriteEffects`, 낙검·거석 피해 프레임 착탄 이펙트(리뷰 반영) | `PASS` | Unity 6000.0.82f1 batch, #249 병합 후 develop `6e6a826` merge 기준. EditMode **739/739**(신규 `SkillVisualEffectTests` 21건), PlayMode **523/525**. 실패 2건은 develop 기존 `BossRewardPlayModeTests.RealPlayer_*`(#242 HP 두 배와 #245 테스트 가정 불일치, #248 기록과 동일)이며 이 PR 변경과 무관. 피해 판정·레벨 수치·AI·예고 정책 불변. |
+
+- **임시값(TBD):** 이미지 크기(`*VisualSize`)·회전·지속시간(`*VisualDuration`·`impactDuration`)·착탄 확대 배율(`impactScale` 낙검 1.3/거석 1.4)·`arcHeight`는 Inspector 임시 연출값이다.
+- **피해와 연출 시점:** 낙검·거석은 피해가 들어가는 프레임에 타격 지점에서 바로 착탄 이펙트를 보여 준다(공중에서 내려오기 시작하는 프레임에 피해가 들어가던 어긋남 해소). 플레이어 거석은 포물선 비행이 끝나는 프레임에 착탄 이펙트와 피해가 함께 난다.
+- **정렬 순서:** 시간형 이미지·유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인 필요.
+- **성능:** 연출마다 `GameObject` 생성·파괴(수명 0.2~0.4초). 적 Prefab도 같은 스킬 Prefab을 쓰므로 다수 적 상황 Profiler 확인이 남아 있다. 풀링 도입은 팀 결정(B 임시 결정 6)과 함께 정한다.
+- **NOT_RUN:** Main 직접 플레이 육안(크기·정렬·2D 조명 아래 밝기), 다수 적 장시간 Profiler, Windows 빌드.

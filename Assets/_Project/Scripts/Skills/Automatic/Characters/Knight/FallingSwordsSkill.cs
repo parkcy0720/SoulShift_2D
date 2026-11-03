@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Combat;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SoulShift.Skills.Automatic
 {
@@ -11,6 +12,14 @@ namespace SoulShift.Skills.Automatic
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
         private readonly List<Vector2> centers = new List<Vector2>();
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite swordSprite;
+        [SerializeField, Min(0.01f)] private float swordVisualSize = 1.2f;
+        [SerializeField, Min(0.01f), Tooltip("Impact burst shown on the damage frame grows to this multiple of the sword size.")]
+        private float impactScale = 1.3f;
+        [SerializeField, Min(0.01f), FormerlySerializedAs("dropDuration")] private float impactDuration = 0.25f;
+        public int EffectVisualCount => effects.Count;
 
         protected override void Cast(int level)
         {
@@ -43,6 +52,9 @@ namespace SoulShift.Skills.Automatic
             var version = RuntimeVersion;
             var owner = Source.transform;
             var bounded = Source.TryGetPlayableArea(out var area);
+            // Damage lands on this frame, so the sword appears already at the impact point.
+            effects.Spawn(swordSprite, owner, center, center,
+                swordVisualSize, swordVisualSize * impactScale, impactDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
             for (var j = 0; j < hits.Count && IsRuntimeCurrent(version)
                 && (Source.IsEnemyCaster ? Source.CanMaintainWarning : Source.CanStartNewCast); j++)
@@ -54,7 +66,8 @@ namespace SoulShift.Skills.Automatic
             hits.Clear();
         }
 
-        protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); }
+        protected override void AdvanceEffects(float deltaTime) => effects.Advance(deltaTime);
+        protected override void ClearEffects() { candidates.Clear(); hits.Clear(); centers.Clear(); effects.Clear(); }
         private static bool Inside(Rect area, Vector2 p) => p.x >= area.xMin && p.x <= area.xMax
             && p.y >= area.yMin && p.y <= area.yMax;
     }

@@ -12,6 +12,11 @@ namespace SoulShift.Skills.Automatic
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private ISkillLeapOperation operation;
         private float landingDamage, landingRadius, landingStun;
+        [Header("임시 연출값: 피해 판정과 무관")]
+        [SerializeField] private Sprite landingSprite;
+        [SerializeField, Min(0.01f)] private float landingVisualDuration = 0.4f;
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        public int EffectVisualCount => effects.Count;
         public bool IsLeaping => operation != null;
 
         public void SetLeapReceiver(MonoBehaviour receiver)
@@ -74,6 +79,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            effects.Advance(deltaTime);
             if (operation == null) return;
             if (runtimeReceiver == null || !runtimeReceiver.isActiveAndEnabled)
             {
@@ -88,6 +94,8 @@ namespace SoulShift.Skills.Automatic
             operation = null;
             if (progress != SkillLeapProgress.Landed) { current.Cancel(); return; }
             if (!Finite(center.x) || !Finite(center.y) || !IsInsidePlayableArea(center)) return;
+            effects.Spawn(landingSprite, Source.transform, center, center, landingRadius * 1.2f, landingRadius * 2f,
+                landingVisualDuration);
             Impact(center, landingDamage, landingRadius, landingStun);
         }
 
@@ -95,6 +103,7 @@ namespace SoulShift.Skills.Automatic
         {
             CancelLeap();
             candidates.Clear();
+            effects.Clear();
             base.ClearEffects();
         }
 

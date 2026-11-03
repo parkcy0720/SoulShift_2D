@@ -54,6 +54,8 @@ MonoBehaviour:
     m_Bits: 0
   pulseRing: {fileID: 0}
   visualDuration: 0.2
+  pulseSprite: {fileID: 21300000, guid: 892395e36dea7a744aa51438c1a7b456, type: 3}
+  pulseVisualDuration: 0.35
 --- !u!114 &5854585493083708166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,6 +75,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   leapReceiver: {fileID: 0}
+  landingSprite: {fileID: 21300000, guid: 01a491f979b731a4d88263c9753ee556, type: 3}
+  landingVisualDuration: 0.4
 --- !u!114 &8859558939079732642
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92,3 +96,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   flightDuration: 0.4
+  boulderSprite: {fileID: 21300000, guid: ee682d957548648419981767c64c3bb1, type: 3}
+  boulderVisualSize: 0.8
+  arcHeight: 1
+  impactScale: 1.4
+  impactDuration: 0.2

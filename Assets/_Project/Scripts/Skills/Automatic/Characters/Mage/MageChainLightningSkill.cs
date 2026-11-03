@@ -12,6 +12,11 @@ namespace SoulShift.Skills.Automatic
         [SerializeField, Tooltip("Exclusive world-space line for this skill; no gameplay dependency.")]
         private LineRenderer lightningLine;
         [SerializeField, Min(0.01f)] private float visualDuration = 0.12f;
+        [SerializeField, Tooltip("Horizontal bolt drawn along each strike segment; no gameplay dependency.")]
+        private Sprite boltSprite;
+        [SerializeField, Min(0.01f)] private float boltVisualDuration = 0.25f;
+        private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
+        public int EffectVisualCount => effects.Count;
 
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly HashSet<int> struck = new HashSet<int>();
@@ -62,6 +67,7 @@ namespace SoulShift.Skills.Automatic
                 // Damage handlers can reset the run, remove the skill, or destroy this
                 // component. Never continue a captured chain into that new state.
                 if (this == null || !CanContinueCast(version)) return;
+                DrawBolt(points[points.Count - 1], point);
                 points.Add(point);
                 damage *= multiplier;
             }
@@ -77,6 +83,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            effects.Advance(deltaTime);
             if (visualRemaining <= 0f) return;
             visualRemaining = Mathf.Max(0f, visualRemaining - deltaTime);
             if (visualRemaining == 0f) ClearVisual();
@@ -88,6 +95,16 @@ namespace SoulShift.Skills.Automatic
             candidates.Clear();
             points.Clear();
             ClearVisual();
+            effects.Clear();
+        }
+
+        private void DrawBolt(Vector2 from, Vector2 to)
+        {
+            var segment = to - from;
+            var length = segment.magnitude;
+            if (length < 0.01f) return;
+            effects.Spawn(boltSprite, Source.transform, (from + to) * 0.5f, (from + to) * 0.5f, length, length,
+                boltVisualDuration, Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg);
         }
 
         private void ClearVisual()
