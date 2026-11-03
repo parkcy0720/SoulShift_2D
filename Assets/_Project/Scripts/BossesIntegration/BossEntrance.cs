@@ -115,6 +115,15 @@ namespace SoulShift.Integration
             return true;
         }
 
+        /// <summary>진행 중인 등장 연출을 건너뛰고 지금 끝낸다(무적·정지·충돌체 복구). 연출 중이 아니면 아무것도 하지 않는다. 테스트·디버그용.</summary>
+        public void Skip()
+        {
+            if (IsPlaying)
+            {
+                Finish();
+            }
+        }
+
         private void SpawnFx()
         {
             if (fxFrames == null || fxFrames.Length == 0)
