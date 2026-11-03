@@ -882,6 +882,16 @@
 - 과거 기록 정정: 11/02의 결합 3/3 검사는 `badb8bf` 원문이 아니라 `33581c6b` 소스였다(보관본 blob bf6aaaa 확인). 최신 head 검증으로 잘못 표기한 PR/QA 기록을 정정했다. 이번 재검증은 최신 develop의 B 소스를 바이트 변경 없이 사용한다.
 - Unity6000.0.82f1/임시CLIbeta15: 전체 Edit644/644·Play304/304 및 실제 B 원문+검기 결합3/3 PASS(실패·스킵0). 종료 처리/시전 중 게이트를 제거한 변이에서 새 회귀4건이 실패해 결함 검출을 확인했다. C#234개 검증본 바이트 동일·B 원문 blob d8911e7 동일·GUID 중복 없음·최신 develop 대비 공백 검사 PASS. 별도 결합 첫 시도는 테스트의 게이트 조회 순서가 B 지연 배선보다 앞서 실패했으며 실제 Step과 같은 공통 게이트 선조회로 검증 도구만 수정했다. 실제 Main·15분/Profiler·청취·Windows 빌드는 NOT_RUN. 실제 진동 강하 이동 수신기는 A/B 후속이며 Golem README의 연결·착지·취소·벽·재사용 계약을 따른다.
 
+## 보스 처치 즉시 보상 지급 연결 (2026-11-03, #229)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/229-boss-reward | `BossRewardGranter`(BossesIntegration)가 `BossDirector.BossDefeated`를 구독해 코인(`CoinWallet.TryAdd`)과 HP 회복(`IBossRewardHealReceiver`)을 처치 즉시 지급. 순수 로직 `BossRewardMath`(Bosses) | `PASS` | Unity 6000.0.82f1 batch. 새 EditMode 14개(코인·HP 자르기 경계: 만피·0 회복·최대 HP 직전·영혼 최대 HP 0·NaN), 새 PlayMode 13개(실제 Boss_Mid1/Mid2/Final 정의·프리팹·실제 BossDirector: 코인 +50/+100, 회복 요청 30/50(최대 HP 자르기 10), 만피면 회복 없음, 영혼 상태 코인만, 최종 보스 지급 없음·클리어, 이벤트 중복 1회, 새 런 뒤 기록 초기화·이중 지급 없음, 구독 해제, 수신기 없으면 경고 1회·코인 지급, TryAdd 거절·회복 거절은 재시도·오류 없음, Player 지갑 사용, 씬 수정 없는 자동 연결 1개). 중복 방지·구독 해제·HP 자르기를 망가뜨려 3개 실패 확인 후 원복. 병합된 develop(2b43792) 기준 전체 EditMode 658/658, PlayMode 362/363: 실패 1개는 `EnemySkillAttachPlayModeTests.FortyEnemies...`의 프레임 시간 상한(100ms) 초과(전체 실행 중 131ms, 단독 재실행 2회 6.8·9.1ms로 통과, 이번 변경과 무관한 부하성 변동으로 판단). 보스 보상 13/13. |
+
+- **임시값(TBD):** 보상은 처치 즉시 지급(드롭 아님, 사용자 결정). 1차 코인 50+HP 30, 2차 코인 100+HP 50, 최종 보스 없음(BossDefinition 에셋 값이 기획서와 같음을 확인). HP는 현재 최대 HP를 넘지 않게 자른다. **코인은 영혼 상태여도 지급, HP 회복은 영혼 상태에서 건너뛴다**(A의 Heal이 영혼 상태에서 거절, 보류·재지급 없음). Heal이 false여도 오류·경고 없음. 코인 `TryAdd`가 거절되면 경고만, 재시도 없음. 같은 런에서 같은 보스 번호는 1회만(새 런에서 초기화).
+- **연결:** 코인은 HUD·DropCollector·RunInventoryReset이 쓰는 Player의 `CoinWallet` 하나에 지급(새 지갑 없음, HUD 갱신은 지갑 이벤트). Main.unity는 수정하지 않고 BossDirector가 있는 씬이 로드되면 Granter를 하나 자동 생성한다(중복 생성 방지).
+- **NOT_RUN/후속:** `PlayerStateController.Heal`은 #233에서 병합됐다. 보스 보상용 어댑터 연결은 별도 후속 작업이다. 그때까지 수신기가 없어 HP 보상은 경고 1회 후 건너뛴다. 그래픽 Play 화면 확인은 NOT_RUN. boss-worker의 사망 알림 시점 변경(단계 C)과는 `BossDefeated` 시그니처가 같아 충돌하지 않지만 병합 후 재확인이 필요하다.
+
 ### PR #212 리뷰 후속 (2026-11-03)
 
 - #210 공통 IsTerminal/CanContinueCast/CanAdvanceEffects에 통합하고 별도 IsRuntimeValid를 제거했다. 플레이어 기절·밀쳐내기에 새로 추가됐던 자동 시전 차단을 제거해 기절=이동 제한 규칙을 유지한다.
