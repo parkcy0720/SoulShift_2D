@@ -874,3 +874,8 @@
 - 살아 있는 적이 도약 중 비활성화돼도 드라이버 enabled를 돌려 풀 재활성화 후 추적·기본 공격이 재개되도록 수정했다. 사망 시 AI 복구는 하지 않는다.
 - #211의 일시정지 시 예고 취소 정책은 유지한다. 생성된 효과의 TC-37 동결과 다르며 ESC 회피 가능성 관련 정책 재확정은 미완료다.
 - 사용자 요청에 따른 C 도약 어댑터 구현과 별개로 A/B 이동 소유권 동의·B 테스트 전제 변경 확인은 아직 받지 않았다. NFR-07 실제 다수 적 Profiler도 NOT_RUN이다.
+
+- 리뷰 수정 검증: 최신 develop `3bd05ac`(#210/#225 포함) 결합, Unity6000.0.82f1/CLIbeta15 전체 Edit644/644 PASS. 전체 Play386 중 기존 및 새 플레이어 검사 385 PASS, AI재사용 신규1개는 테스트의 Rigidbody 이동 직후 Transform/Brain 평가 순서 문제로 처음 실패했다. 충돌 없는 별도 표적을 이동한 뒤 Brain.FixedUpdate를 명시 평가하도록 테스트만 수정한 개별1/1 PASS. 제품코드 추가 변경 없이 기존385PASS+수정회귀1PASS이며 최종 전체386 재실행은 하지 않았다.
+- 첫 테스트 설정 진단: teleport 직후 enemyTransform.x=-7.96, Rigidbody.x=-0.10; 다음 물리 후 실제 거리0.664<공격범위1.25인데 이전 Chasing 상태를 검사했다. 동일 Brain.FixedUpdate 재평가 시 Attacking이 되어 테스트 순서 문제를 확인했다.
+- 결함 검출: 검증본에서만 옛 활성상태 AI복구 조건·플레이어 기절 시전차단을 되살린 변이에서 신규2건 모두 FAIL, 제품원문으로 복원했다. 정확한 과거전체소스 baseline 검사가 아니라 해당 결함 조건 변이 검사다.
+- 제품 C#243개 실행본 바이트 동일, C 예고/도약 에셋 동일, GUID중복0·자체공백PASS. upstream 보스시트meta39개는 검증본 Unity importer 기본필드 정규화만 발생했고 PR원문은 보존했다. 산출물 `/private/tmp/soulshift-review-1103-next/own-{edit,play,reuse,red,fixture-tick}.xml`, `own-source-check.json`, `own-fixture-evidence.txt`. Main 직접조작·장기전투/Profiler/Windows빌드·A/B동의/B테스트확인은 미완료다.

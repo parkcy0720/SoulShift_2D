@@ -132,6 +132,7 @@ namespace SoulShift.SkillsIntegration.Tests
         [UnityTest] public IEnumerator DisabledLiveEnemyRestoresChasingAndBasicAttack()
         {
             var enemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab"));
+            var target = new GameObject("PoolReuseTarget");
             try
             {
                 enemy.transform.position = Vector2.left * 8; Physics2D.SyncTransforms();
@@ -140,7 +141,8 @@ namespace SoulShift.SkillsIntegration.Tests
                 enemySource.GetType().GetProperty("ActivationDistance")?.SetValue(enemySource, 0f);
                 Call(enemySource, "Configure", flow, null);
                 var brain = (Behaviour)enemy.GetComponent(TypeOf("SoulShift.Enemies.EnemyBrain2D"));
-                Call(brain, "SetTarget", player.transform);
+                target.transform.position = enemy.transform.position + Vector3.right * 8;
+                Call(brain, "SetTarget", target.transform);
                 basicAttacks = 0;
                 var attackEvent = brain.GetType().GetEvent("AttackRequested");
                 var countMethod = GetType().GetMethod("CountBasicAttack", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -156,13 +158,13 @@ namespace SoulShift.SkillsIntegration.Tests
                 yield return new WaitForFixedUpdate();
                 Assert.That(brain.GetType().GetProperty("State").GetValue(brain).ToString(), Is.EqualTo("Chasing"));
                 Assert.That(enemy.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude, Is.GreaterThan(0));
-                enemy.GetComponent<Rigidbody2D>().position = body.position + Vector2.left * .1f;
-                Physics2D.SyncTransforms();
-                yield return new WaitForFixedUpdate();
+                // Move a collider-free target into range; do not teleport overlapping rigidbodies.
+                target.transform.position = enemy.transform.position + Vector3.right * .1f;
+                brain.SendMessage("FixedUpdate", SendMessageOptions.RequireReceiver);
                 Assert.That(brain.GetType().GetProperty("State").GetValue(brain).ToString(), Is.EqualTo("Attacking"));
                 Assert.That(basicAttacks, Is.GreaterThan(0), "Basic attack requests resume after pool reactivation");
             }
-            finally { Object.DestroyImmediate(enemy); }
+            finally { Object.DestroyImmediate(target); Object.DestroyImmediate(enemy); }
         }
         [Test] public void PlayerStunAndKnockbackDoNotBlockAutomaticCastGate()
         {
