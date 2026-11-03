@@ -55,9 +55,9 @@ public static class PlayerKnightAutoAttackChecks
             "Assets/_Project/Data/Enemies/Body_Warrior.asset");
         Check(body != null
               && body.BasicAttackKind == BodyBasicAttackKind.MeleeCone
-              && body.AttackDamage == 10f
-              && body.AttackSpeed == 10f
-              && body.AttackIntervalSeconds == 1f
+              && body.AttackDamage == 12f
+              && body.AttackSpeed == 8f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 8f)
               && body.AttackRange == 1.5f
               && body.AttackArcDegrees == 90f,
             "Authored knight attack data is incomplete.");

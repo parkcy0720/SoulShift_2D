@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: knight
   displayName: "\uAE30\uC0AC"
-  maxHp: 200
-  moveSpeed: 3
+  maxHp: 150
+  moveSpeed: 5
   basicAttackKind: 1
-  attackDamage: 10
-  attackSpeed: 10
+  attackDamage: 12
+  attackSpeed: 8
   attackIntervalBase: 10
   attackRange: 1.5
   attackArcDegrees: 90
