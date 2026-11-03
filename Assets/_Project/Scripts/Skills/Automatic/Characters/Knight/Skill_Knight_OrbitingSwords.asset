@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: "유령 검진"
   icon: {fileID: 21300000, guid: b4c1c07623737434eb72bf65c277e913, type: 3}
   levels:
-  - description: "유령 검진 레벨 1 — 기획서 v2.6 초기값"
+  - description: "유령 검 1자루가 주위를 돌며 적을 벤다"
     effects:
     - effectId: damage
       value: 20
@@ -30,7 +30,7 @@ MonoBehaviour:
       value: 180
     - effectId: count
       value: 1
-  - description: "유령 검진 레벨 2 — 기획서 v2.6 초기값"
+  - description: "검이 2자루로 늘고 공전 반경과 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 23
@@ -44,7 +44,7 @@ MonoBehaviour:
       value: 180
     - effectId: count
       value: 2
-  - description: "유령 검진 레벨 3 — 기획서 v2.6 초기값"
+  - description: "검이 3자루로 늘고 공전 반경과 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 26
@@ -58,7 +58,7 @@ MonoBehaviour:
       value: 180
     - effectId: count
       value: 3
-  - description: "유령 검진 레벨 4 — 기획서 v2.6 초기값"
+  - description: "검이 4자루로 늘고 공전 반경과 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 29
@@ -72,7 +72,7 @@ MonoBehaviour:
       value: 180
     - effectId: count
       value: 4
-  - description: "유령 검진 레벨 5 — 기획서 v2.6 초기값"
+  - description: "검이 5자루로 늘고 공전 반경과 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 32

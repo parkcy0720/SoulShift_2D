@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 거석 투척
   icon: {fileID: 21300000, guid: a72f47a287f6999468ad80938fea624f, type: 3}
   levels:
-  - description: "Lv1: 거석 투척"
+  - description: "4초마다 적 위치로 바위를 던져 범위 피해를 준다"
     effects:
     - effectId: damage
       value: 45
@@ -28,7 +28,7 @@ MonoBehaviour:
       value: 1.2
     - effectId: boulder_count
       value: 1
-  - description: "Lv2: 거석 투척"
+  - description: "착탄 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 51.75
@@ -40,7 +40,7 @@ MonoBehaviour:
       value: 1.35
     - effectId: boulder_count
       value: 1
-  - description: "Lv3: 거석 투척"
+  - description: "바위가 2개로 늘고 착탄 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 58.5
@@ -52,7 +52,7 @@ MonoBehaviour:
       value: 1.5
     - effectId: boulder_count
       value: 2
-  - description: "Lv4: 거석 투척"
+  - description: "착탄 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 65.25
@@ -64,7 +64,7 @@ MonoBehaviour:
       value: 1.65
     - effectId: boulder_count
       value: 2
-  - description: "Lv5: 거석 투척"
+  - description: "바위가 3개로 늘고 착탄 피해와 범위가 늘어난다"
     effects:
     - effectId: damage
       value: 72

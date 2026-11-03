@@ -44,6 +44,8 @@ namespace SoulShift.Core.EditorTools
         private const float MagnetSpeed = 8f;
         private const float PickupRadius = 0.5f;
         private const float DropSleepMargin = 2f;
+        // 효과음 크기 기준 약 -20(03 문서 표). 획득음 원본이 UI 효과음보다 14dB 작아 볼륨을 높게 둔다(TBD-12).
+        private const float PickupSfxVolume = 0.9f;
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
@@ -214,6 +216,9 @@ namespace SoulShift.Core.EditorTools
             var feedback = dropSystem.GetComponent<SoulShift.Skills.DropCollectionFeedback>();
             if (feedback == null) throw new InvalidOperationException("Drops에 DropCollectionFeedback이 없습니다.");
             RequireSceneReferences(scene, RequireComponentInScene<SfxPauseGate>(scene, "SfxPauseGate"), "gameFlow");
+            var pickupSource = dropSystem.GetComponentInChildren<AudioSource>(true);
+            if (pickupSource == null || !Mathf.Approximately(pickupSource.volume, PickupSfxVolume))
+                throw new InvalidOperationException($"획득음 볼륨이 {PickupSfxVolume}이 아닙니다.");
 
             // 선택 UI·자동 스킬: 플레이어에 한 번만, 같은 인벤토리·적 레이어로 연결되어야 한다.
             var selectionBinding = RequireComponentInScene<SoulShift.SkillsIntegration.PlayerSkillSelectionBinding>(
@@ -352,7 +357,18 @@ namespace SoulShift.Core.EditorTools
             // 획득음은 정지(PAUSE) 동안 멈춘다. 믹서는 없어 TBD-12로 둔다.
             var gate = root.AddComponent<SfxPauseGate>();
             SetSerialized(gate, "gameFlow", flow);
+            ApplyPickupVolume(root);
             return system;
+        }
+
+        // C의 Prefab 원본은 그대로 두고 Main 인스턴스에서만 획득음 볼륨을 UI 효과음과 같은 크기로 맞춘다.
+        public static void ApplyPickupVolume(GameObject drops)
+        {
+            var source = drops.GetComponentInChildren<AudioSource>(true);
+            if (source == null) throw new InvalidOperationException("Drops에 획득음 AudioSource가 없습니다.");
+            var serialized = new SerializedObject(source);
+            serialized.FindProperty("m_Volume").floatValue = PickupSfxVolume;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void BuildUi(GameFlow flow, RunClock clock, PlayerStateController player, Camera camera,

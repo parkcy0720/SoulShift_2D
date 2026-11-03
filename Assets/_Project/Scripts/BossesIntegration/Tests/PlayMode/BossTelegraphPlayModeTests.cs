@@ -89,7 +89,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(lifecycle.Configure(definition.Enemy, target), Is.True);
             foreach (var behaviour in instance.GetComponents<MonoBehaviour>())
             {
-                if (behaviour.GetType().Name == "EnemyMeleeDamageAdapter") behaviour.enabled = false;
+                if (behaviour.GetType().Name is "EnemyMeleeDamageAdapter" or "BossMeleeDamageAdapter" or "BossAttackSequence") behaviour.enabled = false;
             }
 
             var controller = instance.GetComponents<Component>().First(c => c != null && c.GetType().Name == "BossPatternController");

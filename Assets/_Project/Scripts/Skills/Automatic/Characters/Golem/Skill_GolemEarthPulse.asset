@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 대지의 맥동
   icon: {fileID: 21300000, guid: 73e040af5f365aa42b713b40743a5e6f, type: 3}
   levels:
-  - description: "Lv1: 충격파 1회, 밀쳐내기 요청 거리 1"
+  - description: "5초마다 발밑 충격파로 피해를 주고 밀쳐낸다"
     effects:
     - effectId: damage
       value: 35
@@ -30,7 +30,7 @@ MonoBehaviour:
       value: 0.4
     - effectId: knockback_distance
       value: 1
-  - description: "Lv2: 충격파 1회, 밀쳐내기 요청 거리 1"
+  - description: "충격파 범위와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 40.25
@@ -44,7 +44,7 @@ MonoBehaviour:
       value: 0.4
     - effectId: knockback_distance
       value: 1
-  - description: "Lv3: 충격파 2회, 밀쳐내기 요청 거리 1"
+  - description: "충격파가 2번 연속 퍼지고 범위와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 45.5
@@ -58,7 +58,7 @@ MonoBehaviour:
       value: 0.4
     - effectId: knockback_distance
       value: 1
-  - description: "Lv4: 충격파 2회, 밀쳐내기 요청 거리 1"
+  - description: "충격파 범위와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 50.75
@@ -72,7 +72,7 @@ MonoBehaviour:
       value: 0.4
     - effectId: knockback_distance
       value: 1
-  - description: "Lv5: 충격파 3회, 밀쳐내기 요청 거리 1"
+  - description: "충격파가 3번 연속 퍼지고 범위와 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 56

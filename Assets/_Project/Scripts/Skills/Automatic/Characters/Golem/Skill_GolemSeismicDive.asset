@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 진동 강하
   icon: {fileID: 21300000, guid: 6e0bfe59bf4427d4a8205b2f599dbe27, type: 3}
   levels:
-  - description: "Lv1: 진동 강하"
+  - description: "8초마다 적에게 도약, 착지 진동으로 피해와 1초 기절"
     effects:
     - effectId: damage
       value: 50
@@ -28,7 +28,7 @@ MonoBehaviour:
       value: 2
     - effectId: stun_duration
       value: 1
-  - description: "Lv2: 진동 강하"
+  - description: "진동 범위와 피해가 늘고 기절 1.25초"
     effects:
     - effectId: damage
       value: 57.5
@@ -40,7 +40,7 @@ MonoBehaviour:
       value: 2.25
     - effectId: stun_duration
       value: 1.25
-  - description: "Lv3: 진동 강하"
+  - description: "진동 범위와 피해가 늘고 기절 1.5초"
     effects:
     - effectId: damage
       value: 65
@@ -52,7 +52,7 @@ MonoBehaviour:
       value: 2.5
     - effectId: stun_duration
       value: 1.5
-  - description: "Lv4: 진동 강하"
+  - description: "진동 범위와 피해가 늘고 기절 1.75초"
     effects:
     - effectId: damage
       value: 72.5
@@ -64,7 +64,7 @@ MonoBehaviour:
       value: 2.75
     - effectId: stun_duration
       value: 1.75
-  - description: "Lv5: 진동 강하"
+  - description: "진동 범위와 피해가 늘고 기절 2초"
     effects:
     - effectId: damage
       value: 80

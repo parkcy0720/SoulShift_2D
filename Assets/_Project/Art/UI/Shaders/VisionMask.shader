@@ -1,4 +1,5 @@
-// 붕괴 시야 마스크(FR-D03). 전체 화면 UI 이미지에서 _Center 둘레 원 안은 비우고 바깥을 _Color로 덮는다.
+// 붕괴 시야 마스크(FR-D03). 전체 화면 UI 이미지에서 _Center 둘레를 비우고 바깥으로 갈수록 _Color로 어둡게 덮는다.
+// _Radius는 절반 어두운 지점, _Softness는 그라데이션 전체 폭이다.
 // 값은 CollapseVisionMask가 매 프레임 넣는다. 좌표는 이미지 UV(= 화면 뷰포트 0~1), 길이는 화면 높이 기준 비율이다.
 Shader "SoulShift/UI/VisionMask"
 {
@@ -87,10 +88,11 @@ Shader "SoulShift/UI/VisionMask"
                 // 가로를 화면비로 늘려야 원이 타원으로 찌그러지지 않는다.
                 float2 offset = (i.texcoord - _Center.xy) * float2(_Aspect, 1.0);
                 float dist = length(offset);
-                float outside = smoothstep(_Radius, _Radius + max(_Softness, 0.0001), dist);
+                float halfSoftness = max(_Softness, 0.0001) * 0.5;
+                float outside = smoothstep(_Radius - halfSoftness, _Radius + halfSoftness, dist);
 
                 fixed4 c = _Color * i.color;
-                // 시야 바깥은 항상 완전 불투명하다. 자연스러움은 투명도가 아니라 반경과 좁은 경계로 만든다.
+                // 그라데이션이 끝난 바깥은 완전 불투명해서 먼 적이 비쳐 보이지 않는다(#124).
                 c.a *= outside;
                 return c;
             }
