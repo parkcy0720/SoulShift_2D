@@ -974,7 +974,7 @@
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- | --- |
-| 2026-11-03 | feat/247-boss-collider | Boss_Mid1·Mid2·Final 충돌체를 보이는 몸통의 약 70%로 확대, 접촉 사거리(`AttackRange`) 재조정, 돌진 판정 폭=예고 폭, 돌진 맵 경계 종료에 충돌체 크기 반영, 생성 여유 반경에 충돌체 반지름 반영 | `PASS` | 결과 수치는 PR 본문·상태 파일 참고(실제 Boss_Mid1/Mid2/Final·Player·BossDirector PlayMode 19개 + EditMode). NOT_RUN: 그래픽 Play·육안·밸런스 체감. |
+| 2026-11-03 | feat/247-boss-collider | Boss_Mid1·Mid2·Final 충돌체를 보이는 몸통의 약 70%로 확대, 접촉 사거리(`AttackRange`) 재조정, 돌진 판정 폭=예고 폭, 돌진 맵 경계 종료에 충돌체 크기 반영, 생성 여유 반경에 충돌체 반지름 반영 | `PASS` | Unity 6000.0.82f1 batch, develop 병합 후 전체 EditMode 715/715, PlayMode 530/530(새 PlayMode 19·EditMode 11: 실제 Boss_Mid1/Mid2/Final·Player·BossDirector로 충돌체/몸통 비율 0.70~0.71, 대각선·축 접근 접촉 피해, 돌진 폭=예고 폭, 돌진 경계 종료, 생성 시 벽 비겹침, 플레이어 질의). 변이 6종(AttackRange 원복·폭 고정·경계 중심점·BodyRadius 0·clearance 미적용·충돌체 원복) 실패 확인 후 원복. 병합 중 develop의 컴파일 오류(#246 테스트가 #245에서 바뀐 SpyHealReceiver를 사용)와 육체 HP 두 배(#242)로 깨진 보스 보상 테스트 2개를 함께 고쳤다. NOT_RUN: 그래픽 Play·육안·밸런스 체감. |
 
 - **측정(Idle 4방향 불투명 영역, 월드 유닛):** Mid1 몸통 약 3.7(높이 3.85·폭 평균 3.6), Mid2 3.8, Final 5.7. 기존 충돌체 1.7/1.7/2.55로 몸통의 약 0.45배였다.
 - **임시값(TBD) — TBD-15 보스 Visual 크기·충돌체 갱신:** Visual 크기는 유지하고 충돌체를 몸통의 약 70%인 **2.6 / 2.7 / 4.0**(상자 한 변, 월드 유닛)으로 바꿨다(Variant의 BoxCollider2D 크기 override, 메뉴 `Tools/SoulShift/Bosses/Fit Colliders To Body`로 재현). 발·팔 끝이 아니라 몸통 중심에 맞춘 값이며 아트 확인 후 조정될 수 있다.
