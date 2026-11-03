@@ -66,8 +66,11 @@ namespace SoulShift.Integration
                 return;
             }
 
-            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier);
-            DamageCount++;
+            // 영혼 상태·빙의 직후 무적·일시정지에서는 TakeDamage가 false라 HP가 그대로다. 실제로 들어간 피해만 센다.
+            if (player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier))
+            {
+                DamageCount++;
+            }
         }
 
         private void Resolve()

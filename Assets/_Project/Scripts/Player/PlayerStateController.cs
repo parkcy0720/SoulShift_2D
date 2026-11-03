@@ -165,6 +165,26 @@ namespace SoulShift.Player
         }
 
         /// <summary>
+        /// 육체 HP를 회복한다. 최대 HP를 넘지 않게 자르고, 실제로 회복되었으면 true를 반환한다.
+        /// 영혼 상태, 일시정지 중, 게임 오버 요청 뒤, HP 0 이하, 이미 최대 HP, 0 이하 값(또는 NaN)이면 HP를 바꾸지 않고 false를 반환한다.
+        /// 최대 HP에서 물약을 소비하지 않는 정책(2026-11-03 제안)은 이 false로 표현한다.
+        /// </summary>
+        public bool Heal(float amount)
+        {
+            if (!(amount > 0f) || float.IsInfinity(amount)) return false;
+            if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
+            if (PlayerPauseRule.IsGamePaused()) return false;
+
+            var max = MaxHp;
+            if (CurrentHp >= max) return false;
+
+            // HP를 먼저 확정한 뒤 알린다. 구독자가 예외를 던져도 회복은 이미 반영돼 있다.
+            CurrentHp = Mathf.Min(max, CurrentHp + amount);
+            HpChanged?.Invoke(CurrentHp, max);
+            return true;
+        }
+
+        /// <summary>
         /// 육체를 소멸시키고 영혼으로 전환한다. 붕괴 0·자발 이탈이 이 함수를 통한다.
         /// 정지 중이거나 육체 상태가 아니거나 이미 사망했다면(HP 0 우선) false를 반환한다.
         /// </summary>
