@@ -219,7 +219,8 @@ namespace SoulShift.Integration
 
             // 경계에 닿으면 그 자리에서 돌진을 끝낸다.
             ResolveMapBounds();
-            if (mapBounds != null && !mapBounds.IsInsidePlayable(body.position + chargeDirection * 0.1f))
+            // 충돌체 앞쪽 가장자리가 경계에 닿으면 끝낸다(중심점이 아니라 충돌체 크기 기준).
+            if (mapBounds != null && !mapBounds.IsInsidePlayable(body.position + chargeDirection * (0.1f + ColliderExtentAlong(chargeDirection))))
             {
                 scheduler.EndActive();
                 return;
@@ -522,12 +523,40 @@ namespace SoulShift.Integration
         }
 
         /// <summary>
+        /// 돌진 방향에 수직인 충돌체 폭(월드 유닛). 돌진 접촉 판정이 충돌체 겹침이므로 예고 폭을 이 값으로 맞춘다(판정 폭 = 예고 폭).
+        /// 충돌체가 없거나 꺼져 있으면 chargeTelegraphWidth를 쓴다.
+        /// </summary>
+        public float ChargeWidth()
+        {
+            if (bossCollider == null || !bossCollider.enabled)
+            {
+                return chargeTelegraphWidth;
+            }
+
+            var size = bossCollider.bounds.size;
+            var width = Mathf.Abs(chargeDirection.y) * size.x + Mathf.Abs(chargeDirection.x) * size.y;
+            return width > 0.0001f ? width : chargeTelegraphWidth;
+        }
+
+        // 방향으로 본 충돌체 중심에서 앞쪽 가장자리까지의 거리(AABB 기준). 충돌체가 없으면 0.
+        private float ColliderExtentAlong(Vector2 direction)
+        {
+            if (bossCollider == null || !bossCollider.enabled)
+            {
+                return 0f;
+            }
+
+            var extents = bossCollider.bounds.extents;
+            return Mathf.Abs(direction.x) * extents.x + Mathf.Abs(direction.y) * extents.y;
+        }
+
+        /// <summary>
         /// 돌진 예고. 시작 시점에 정한 경로(속도 × 지속 시간)로 그린다. 둔화로 실제 돌진이 짧아져도 예고는 바꾸지 않는다(임시, TBD).
         /// </summary>
         private void ShowChargeTelegraph()
         {
             float length = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier * chargeSeconds;
-            var scale = BossTelegraphScale.Charge(chargeTelegraphWidth, length);
+            var scale = BossTelegraphScale.Charge(ChargeWidth(), length);
             if (scale == Vector2.zero)
             {
                 ClearTelegraph();

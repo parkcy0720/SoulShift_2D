@@ -195,6 +195,14 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: d8b2c3ea4084ce84396c56a5feee781a, type: 2}
+    - target: {fileID: 9154219367530069235, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Size.x
+      value: 1.3333334
+      objectReference: {fileID: 0}
+    - target: {fileID: 9154219367530069235, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: m_Size.y
+      value: 1.3333334
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 6318753133407804902, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
     - {fileID: 8834110283645845939, guid: 3afb3055418909e44b942d187c397fd3, type: 3}

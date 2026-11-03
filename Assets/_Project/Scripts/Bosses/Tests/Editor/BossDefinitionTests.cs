@@ -13,10 +13,11 @@ namespace SoulShift.Bosses.Tests
 
         private static BossDefinition LoadBoss(string name) => AssetDatabase.LoadAssetAtPath<BossDefinition>($"{BossFolder}{name}.asset");
 
-        [TestCase("Boss_Mid1", 0, false, 300f, 15f, 1.5f, 1.5f, 1.5f, 50, 30, 2f)]
-        [TestCase("Boss_Mid2", 1, false, 500f, 30f, 1.8f, 2f, 1.2f, 100, 50, 2f)]
-        [TestCase("Boss_Final", 2, true, 1000f, 50f, 2f, 2.5f, 1f, 0, 0, 3f)]
-        public void Assets_HaveTemporaryValues(string name, int index, bool isFinal, float hp, float damage,
+        [TestCase("Boss_Mid1", 0, false, 300f, 15f, 1.5f, 2.55f, 1.5f, 50, 30, 2f)]
+        [TestCase("Boss_Mid2", 1, false, 500f, 30f, 1.8f, 2.65f, 1.2f, 100, 50, 2f)]
+        [TestCase("Boss_Final", 2, true, 1000f, 50f, 2f, 3.55f, 1f, 0, 0, 3f)]
+        // AttackRange는 보스 충돌체를 보이는 몸에 맞출 때(#247) 충돌체에 막힌 플레이어가 사거리 안에 들어오도록 다시 정했다(BossBodyFit).
+    public void Assets_HaveTemporaryValues(string name, int index, bool isFinal, float hp, float damage,
             float speed, float range, float interval, int coin, int rewardHp, float scale)
         {
             var boss = LoadBoss(name);

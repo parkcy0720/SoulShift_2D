@@ -968,3 +968,19 @@
 - **임시 정책(TBD) 확인:** 예고 중 기절·밀쳐내기·일시정지·사망은 예고 취소(소급 없음), 취소된 예고는 쿨다운을 소모한 것으로 본다(시전 시점에 쿨다운 0으로 복귀). 사거리 이탈은 예고를 취소하지 않는다(새 시전에만 적용). 도약 중 기절·밀쳐내기는 취소·피해 없음, 사망·새 런·비활성은 즉시 종료.
 - **NOT_RUN:** Main 직접 조작, 그래픽 Play, 15분 실전, Profiler, 빌드.
 - **발견(미수정, C 확인 필요):** 충돌 매트릭스가 전부 충돌이라 도약 경로(골렘→플레이어)에 다른 적 콜라이더가 있으면 `SkillLeapAdapter.FixedUpdate`가 `blocked`로 도약을 취소해 착지 피해가 없다(실제 Enemy_Golem + 경로에 Enemy_Warrior 재현). 플레이어 콜라이더는 목적지 직전에서 막히지 않고 정상 착지·피해를 준다(테스트 포함). 이 동작은 B 정책과 충돌하지는 않지만 의도인지 C 확인이 필요하다(재현 테스트는 병합 가능한 상태가 아니라 PR에서 제외).
+
+## 보스 충돌체를 보이는 몸에 맞춰 조정 (2026-11-03, #247)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/247-boss-collider | Boss_Mid1·Mid2·Final 충돌체를 보이는 몸통의 약 70%로 확대, 접촉 사거리(`AttackRange`) 재조정, 돌진 판정 폭=예고 폭, 돌진 맵 경계 종료에 충돌체 크기 반영, 생성 여유 반경에 충돌체 반지름 반영 | `PASS` | 결과 수치는 PR 본문·상태 파일 참고(실제 Boss_Mid1/Mid2/Final·Player·BossDirector PlayMode 19개 + EditMode). NOT_RUN: 그래픽 Play·육안·밸런스 체감. |
+
+- **측정(Idle 4방향 불투명 영역, 월드 유닛):** Mid1 몸통 약 3.7(높이 3.85·폭 평균 3.6), Mid2 3.8, Final 5.7. 기존 충돌체 1.7/1.7/2.55로 몸통의 약 0.45배였다.
+- **임시값(TBD) — TBD-15 보스 Visual 크기·충돌체 갱신:** Visual 크기는 유지하고 충돌체를 몸통의 약 70%인 **2.6 / 2.7 / 4.0**(상자 한 변, 월드 유닛)으로 바꿨다(Variant의 BoxCollider2D 크기 override, 메뉴 `Tools/SoulShift/Bosses/Fit Colliders To Body`로 재현). 발·팔 끝이 아니라 몸통 중심에 맞춘 값이며 아트 확인 후 조정될 수 있다.
+- **접촉·기본 공격:** 플레이어(상자 0.85)가 충돌체에 막혀 멈추는 중심 거리는 대각선 접근에서 (보스 반변 + 플레이어 반변)×√2다. `AttackRange`를 이 값 + 0.1(0.05 단위 올림)로 다시 정했다(`BossBodyFit.AttackRange`): Mid1 1.5 → **2.55**, Mid2 2.0 → **2.65**, Final 2.5 → **3.55**(Enemy_Boss*.asset, 보스 생성 스크립트 `BossAssetGenerator`도 같게). 기존 값이면 Mid1은 축 방향에서도 사거리에 못 들어와 공격이 나가지 않는다(테스트로 재현).
+- **돌진:** 접촉 판정이 충돌체 겹침이라 예고 폭을 돌진 방향에 수직인 충돌체 폭(`BossPatternController.ChargeWidth()`)으로 맞췄다(기존 고정 2 → Final 4.0, 대각선은 투영 폭). 돌진 맵 경계 종료는 중심점 + 0.1에서 충돌체 앞쪽 가장자리 + 0.1로 바꿨다.
+- **생성:** `BossDirector.Spawn`의 여유 반경을 `max(clearanceRadius, 프리팹 충돌체 반 대각선)`으로 한다(`FindSpawnPosition(Transform)` 시그니처 유지, 반경 지정 오버로드 추가). 인스펙터 값이 작아도 큰 보스가 벽에 끼지 않는다.
+- **기록만(수정 안 함):** 플레이어 공격 판정은 충돌체 가장자리 기준이라 충돌체가 커지면 보스가 더 쉽게 맞는다(`SkillTargetQuery`·`OverlapCircle`). `SoulAutoAttack`은 `bounds.center` 거리 기준이라 변화가 적다. 충격파(중심 거리)·방사형 투사체(플레이어 판정)는 무관. 플레이어 이동은 더 넓은 충돌체에 막힌다. 밸런스 체감은 NOT_RUN.
+- **프리팹 충돌 가능성:** `Boss_*.prefab`(boss-worker 단계 D 먼지·돌진 FX)와 같은 파일을 수정한다. 충돌 시 양쪽 유지(내 변경은 BoxCollider2D `m_Size` override 3줄)로 합친다.
+- **기존 테스트 갱신(의도 유지):** `BossDefinitionTests`의 AttackRange 기대값, `BossVisualPlayModeTests` 렌더/충돌체 비율 상한 3→2, `BossTelegraphPlayModeTests` 돌진 예고 폭 기대값(`ChargeWidth()`).
+- **A 확인 요청:** 화면에서 보스 몸과 충돌체(2.6/2.7/4.0)가 자연스러운지.
