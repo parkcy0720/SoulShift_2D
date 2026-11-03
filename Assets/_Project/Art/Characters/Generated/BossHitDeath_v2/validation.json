@@ -1,0 +1,111 @@
+{
+  "bosses": 3,
+  "sheets": 9,
+  "cells": 504,
+  "checks": [
+    {
+      "file": "warden_hit_8dir.png",
+      "size": [
+        1536,
+        2048
+      ],
+      "cells": 48,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 5
+    },
+    {
+      "file": "warden_death_8dir.png",
+      "size": [
+        3584,
+        2048
+      ],
+      "cells": 112,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 10
+    },
+    {
+      "file": "warden_defeated_8dir.png",
+      "size": [
+        256,
+        2048
+      ],
+      "cells": 8,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 1
+    },
+    {
+      "file": "inspector_hit_8dir.png",
+      "size": [
+        1536,
+        2048
+      ],
+      "cells": 48,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 5
+    },
+    {
+      "file": "inspector_death_8dir.png",
+      "size": [
+        3584,
+        2048
+      ],
+      "cells": 112,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 10
+    },
+    {
+      "file": "inspector_defeated_8dir.png",
+      "size": [
+        256,
+        2048
+      ],
+      "cells": 8,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 1
+    },
+    {
+      "file": "hunter_hit_8dir.png",
+      "size": [
+        1536,
+        2048
+      ],
+      "cells": 48,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 5
+    },
+    {
+      "file": "hunter_death_8dir.png",
+      "size": [
+        3584,
+        2048
+      ],
+      "cells": 112,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 10
+    },
+    {
+      "file": "hunter_defeated_8dir.png",
+      "size": [
+        256,
+        2048
+      ],
+      "cells": 8,
+      "binaryAlpha": true,
+      "noClipping": true,
+      "minimumUniqueFramesPerDirection": 1
+    }
+  ],
+  "idleBoundaryMatches": 72,
+  "defeatedMatches": 24,
+  "generatedKeyPoseColorsFromOriginalPalette": true,
+  "originalArtRigAndCodeUnchanged": true,
+  "runtimeConnected": false
+}
