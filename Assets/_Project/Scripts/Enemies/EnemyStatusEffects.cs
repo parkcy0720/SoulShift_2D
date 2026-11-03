@@ -27,6 +27,7 @@ namespace SoulShift.Enemies
         private float slowMultiplier = 1f;
         private float knockbackRemaining;
         private Vector2 knockbackVelocity;
+        private int knockbackSerial;
 
         public bool IsStunned => stunRemaining > 0f;
         public bool IsSlowed => slowRemaining > 0f;
@@ -38,6 +39,9 @@ namespace SoulShift.Enemies
 
         /// <summary>밀려나는 중이면 그 속도, 아니면 0.</summary>
         public Vector2 KnockbackVelocity => IsKnockedBack ? knockbackVelocity : Vector2.zero;
+
+        /// <summary>밀쳐내기가 새로 적용될 때마다 1씩 늘어난다. 표시가 연속 밀쳐내기를 처음부터 다시 재생하는 데 쓴다.</summary>
+        public int KnockbackSerial => knockbackSerial;
 
         public bool ImmuneToStun => immuneToStun;
         public bool ImmuneToKnockback => immuneToKnockback;
@@ -120,6 +124,7 @@ namespace SoulShift.Enemies
 
             knockbackVelocity = direction.normalized * (distance / seconds);
             knockbackRemaining = seconds;
+            knockbackSerial++;
             return true;
         }
 
