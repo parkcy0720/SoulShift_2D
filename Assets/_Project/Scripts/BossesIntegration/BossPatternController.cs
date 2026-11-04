@@ -70,6 +70,7 @@ namespace SoulShift.Integration
         private SpriteRenderer visualRenderer;
         private BossAttackSequence attackSequence;
         private BossEntrance entrance;
+        private BossMovementFx movementFx;
         private readonly List<BossSpriteFx> fxList = new List<BossSpriteFx>(4);
         private Vector2 chargeDirection;
         private bool chargeHit;
@@ -101,8 +102,14 @@ namespace SoulShift.Integration
         {
             get
             {
-                fxList.RemoveAll(f => f == null);
-                return fxList.Count;
+                // 읽기 전용: 목록은 바꾸지 않고 살아 있는 것만 센다(정리는 SpawnFx·ClearFx에서).
+                var count = 0;
+                for (int i = 0; i < fxList.Count; i++)
+                {
+                    if (fxList[i] != null) count++;
+                }
+
+                return count;
             }
         }
 
@@ -116,6 +123,7 @@ namespace SoulShift.Integration
             visualRenderer = visual != null ? visual.GetComponent<SpriteRenderer>() : null;
             attackSequence = GetComponent<BossAttackSequence>();
             entrance = GetComponent<BossEntrance>();
+            movementFx = GetComponent<BossMovementFx>();
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
             scheduler.ActiveStarted += OnActiveStarted;
@@ -295,6 +303,7 @@ namespace SoulShift.Integration
                     break;
                 case BossPatternKind.Charge:
                     PlayHeld(FinalBossMotion.ChargeRun, chargeDirection);
+                    if (movementFx != null) movementFx.PlayDashLaunch(chargeDirection);
                     break;
             }
         }
@@ -332,6 +341,7 @@ namespace SoulShift.Integration
             if (kind == BossPatternKind.Charge && !stopped && lifecycle.Health != null && lifecycle.Health.IsAlive)
             {
                 PlayTimed(FinalBossMotion.ChargeRecover, chargeDirection);
+                if (movementFx != null) movementFx.PlayDashBrake(chargeDirection);
             }
 
             PatternFinished?.Invoke(kind);
@@ -635,6 +645,7 @@ namespace SoulShift.Integration
             ClearTelegraph();
             ClearProjectiles();
             ClearFx();
+            if (movementFx != null) movementFx.ClearAll();
             if (visual != null)
             {
                 visual.CancelOneShot();

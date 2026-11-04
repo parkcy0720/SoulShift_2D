@@ -54,9 +54,10 @@ MonoBehaviour:
     m_Bits: 0
   projectileSpeed: 8
   orientationDegrees: 0
-  projectileSprite: {fileID: 0}
-  projectileColor: {r: 0.65, g: 0.95, b: 1, a: 1}
+  projectileSprite: {fileID: 21300000, guid: b51c3d63443148348b225d593d688d7f, type: 3}
+  projectileColor: {r: 1, g: 1, b: 1, a: 1}
   sortingOrder: 10
+  projectileVisualSize: 0.9
 --- !u!114 &8314552135443811796
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,9 +78,10 @@ MonoBehaviour:
     m_Bits: 0
   targetBudget: 2
   strikeInterval: 0.15
-  cloneSprite: {fileID: 0}
-  cloneColor: {r: 0.4, g: 0.9, b: 1, a: 0.6}
+  cloneSprite: {fileID: 21300000, guid: 6dcd9ee5d33eb6742b5b098373e47e88, type: 3}
+  cloneColor: {r: 1, g: 1, b: 1, a: 0.9}
   sortingOrder: 10
+  cloneVisualSize: 1.1
 --- !u!114 &9081335998762113658
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103,6 +105,7 @@ MonoBehaviour:
   shardSpeed: 8
   shardWidth: 0.2
   orientationDegrees: 0
-  shardSprite: {fileID: 0}
-  shardColor: {r: 0.6, g: 0.8, b: 1, a: 1}
+  shardSprite: {fileID: 21300000, guid: 849e3ca6320baec4b92addbe5e8bed29, type: 3}
+  shardColor: {r: 1, g: 1, b: 1, a: 1}
   sortingOrder: 10
+  shardVisualSize: 0.6

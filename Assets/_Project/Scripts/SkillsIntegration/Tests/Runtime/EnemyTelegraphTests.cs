@@ -26,10 +26,11 @@ namespace SoulShift.SkillsIntegration.Tests
     public sealed class WarningTarget : MonoBehaviour, IDamageable
     {
         public int Hits;
+        public float LastDamage;
         public bool IsAlive => true;
         public float CurrentHealth => 10000;
         public float MaxHealth => 10000;
-        public bool TryTakeDamage(DamageInfo damage) { Hits++; return true; }
+        public bool TryTakeDamage(DamageInfo damage) { Hits++; LastDamage = damage.Amount; return true; }
     }
     public sealed class WarningLeap : MonoBehaviour, ISkillLeapReceiver, ISkillLeapOperation
     {
@@ -108,6 +109,27 @@ namespace SoulShift.SkillsIntegration.Tests
             source.Enemy = false;
             var skill = Skill<FallingSwordsSkill>("Knight/Skill_Knight_FallingSwords"); skill.Step(4);
             Assert.That(health.Hits, Is.EqualTo(1)); Assert.That(skill.PendingAttackCount, Is.Zero);
+        }
+        [TestCase(1, false, 1, 20f)]
+        [TestCase(2, false, 1, 25f)]
+        [TestCase(3, false, 1, 30f)]
+        [TestCase(3, true, 0, 0f)]
+        public void EnemyShadowPursuitOnlyHitsOnceInsideCapturedWarning(int level, bool dodge, int expectedHits, float expectedDamage)
+        {
+            source.Level = level;
+            var skill = Skill<ShadowPursuitSkill>("Assassin/Skill_Assassin_ShadowPursuit");
+            skill.Step(5f);
+            Assert.That(skill.PendingAttackCount, Is.EqualTo(1));
+            var warning = GameObject.Find("Enemy Skill Warning");
+            Assert.That(warning, Is.Not.Null);
+            Assert.That((Vector2)warning.transform.position, Is.EqualTo(Vector2.right));
+            if (dodge) target.transform.position = Vector2.right * 2f;
+            skill.Step(.39f);
+            Assert.That(health.Hits, Is.Zero);
+            skill.Step(.02f);
+            Assert.That(skill.PendingAttackCount, Is.Zero);
+            Assert.That(health.Hits, Is.EqualTo(expectedHits));
+            Assert.That(health.LastDamage, Is.EqualTo(expectedDamage));
         }
         [TestCase("pause")] [TestCase("stun")] [TestCase("death")] [TestCase("reset")] [TestCase("disable")]
         public void InterruptedWarningNeverHitsAfterResume(string reason)

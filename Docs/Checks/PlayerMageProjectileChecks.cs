@@ -74,9 +74,9 @@ public static class PlayerMageProjectileChecks
         Check(body != null
               && body.Id == "mage"
               && body.BasicAttackKind == BodyBasicAttackKind.RandomProjectile
-              && body.AttackDamage == 7f
-              && body.AttackSpeed == 13f
-              && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 13f)
+              && body.AttackDamage == 8f
+              && body.AttackSpeed == 12f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 12f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
             "Authored mage attack data is incomplete.");

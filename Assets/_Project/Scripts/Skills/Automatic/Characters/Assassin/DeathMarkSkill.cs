@@ -22,6 +22,8 @@ namespace SoulShift.Skills.Automatic
         private float orientationDegrees;
         [SerializeField] private Sprite shardSprite;
         [SerializeField] private Color shardColor = new Color(0.6f, 0.8f, 1f, 1f);
+        [SerializeField, Min(0f), Tooltip("임시 연출값: 이미지 지름(유닛). 0이면 충돌 폭과 같습니다. 피해 판정에는 영향이 없습니다.")]
+        private float shardVisualSize;
         [SerializeField] private int sortingOrder = 10;
 
         // One confirmed live mark per target across all casters. Entries are tokens:
@@ -159,7 +161,7 @@ namespace SoulShift.Skills.Automatic
             runnerOwner = Source.transform;
             runnerLayers = TargetLayers.value;
             runner = new SkillProjectileRunner(runnerOwner, TargetLayers, shardSprite, shardColor,
-                sortingOrder, CanContinueEffects);
+                sortingOrder, CanContinueEffects, shardVisualSize);
         }
         protected override void ClearEffects()
         {

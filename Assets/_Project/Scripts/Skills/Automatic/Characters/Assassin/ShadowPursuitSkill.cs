@@ -10,12 +10,17 @@ namespace SoulShift.Skills.Automatic
     [DisallowMultipleComponent]
     public sealed class ShadowPursuitSkill : AutoSkillBehaviour
     {
+        private const float EnemyWarningSeconds = 0.4f;
+        private const float EnemyStrikeRadius = 0.8f;
+
         [SerializeField, Tooltip("확정 기본값: 분신마다 3~7명. 같은 적을 여러 분신이 각각 공격할 수 있습니다.")]
         private ShadowTargetBudget targetBudget = ShadowTargetBudget.PerClone;
         [SerializeField, Min(0.01f), Tooltip("임시 연출값: 분신의 연속 찌르기 간격(초).")]
         private float strikeInterval = 0.15f;
         [SerializeField] private Sprite cloneSprite;
         [SerializeField] private Color cloneColor = new Color(0.4f, 0.9f, 1f, 0.6f);
+        [SerializeField, Min(0f), Tooltip("임시 연출값: 분신 이미지 지름(유닛). 0이면 원본 크기입니다.")]
+        private float cloneVisualSize;
         [SerializeField] private int sortingOrder = 10;
 
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
@@ -37,7 +42,7 @@ namespace SoulShift.Skills.Automatic
 
         protected override void Cast(int level)
         {
-            if (targetBudget == ShadowTargetBudget.Unspecified || PendingStrikes > 0
+            if (targetBudget == ShadowTargetBudget.Unspecified || PendingStrikes > 0 || PendingAttackCount > 0
                 || !TryRead(level, "damage", out var amount) || amount <= 0
                 || !TryRead(level, "range", out var range) || range <= 0
                 || !TryRead(level, "targets", out var rawTargets) || !Count(rawTargets, out var targets)
@@ -46,6 +51,12 @@ namespace SoulShift.Skills.Automatic
             var origin = (Vector2)Source.transform.position;
             SkillTargetQuery.Collect(origin, range, TargetLayers, Source.transform, candidates);
             var hasArea = Source.TryGetPlayableArea(out var area);
+            if (Source.IsEnemyCaster)
+            {
+                WarnEnemyStrikes(targets, amount, hasArea, area);
+                candidates.Clear();
+                return;
+            }
             sequence.Clear();
             next = 0;
             damage = amount;
@@ -75,11 +86,34 @@ namespace SoulShift.Skills.Automatic
                     renderer.sprite = cloneSprite;
                     renderer.color = cloneColor;
                     renderer.sortingOrder = sortingOrder;
+                    SkillSpriteEffects.Fit(visual.transform, cloneSprite, cloneVisualSize);
                 }
                 visuals.Add(visual);
             }
             remaining = strikeInterval;
             StrikeWave();
+        }
+
+        private void WarnEnemyStrikes(int targetLimit, float amount, bool hasArea, Rect area)
+        {
+            var selected = 0;
+            foreach (var candidate in candidates)
+            {
+                if (selected >= targetLimit) break;
+                if (!candidate.IsValid || (hasArea && !Inside(area, candidate.Position))) continue;
+                var center = candidate.Position;
+                var delay = EnemyWarningSeconds + selected * strikeInterval;
+                selected++;
+                WarnBeforeAttack(center, EnemyStrikeRadius, true,
+                    () => ResolveEnemyStrike(candidate, center, amount), delay);
+            }
+        }
+
+        private void ResolveEnemyStrike(SkillTarget target, Vector2 center, float amount)
+        {
+            if (!target.IsValid || (target.Position - center).sqrMagnitude > EnemyStrikeRadius * EnemyStrikeRadius)
+                return;
+            target.Damageable.TryTakeDamage(new DamageInfo(amount, Source.gameObject));
         }
 
         protected override void AdvanceEffects(float deltaTime)

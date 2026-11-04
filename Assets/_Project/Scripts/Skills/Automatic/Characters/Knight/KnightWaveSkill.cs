@@ -13,6 +13,8 @@ namespace SoulShift.Skills.Automatic
         [SerializeField, Range(0f, 180f)] private float multishotSpreadDegrees = 20f;
         [SerializeField] private Sprite projectileSprite;
         [SerializeField] private Color projectileColor = Color.cyan;
+        [SerializeField, Min(0f), Tooltip("임시 연출값: 이미지 지름(유닛). 0이면 충돌 폭과 같습니다. 피해 판정에는 영향이 없습니다.")]
+        private float projectileVisualSize;
         [SerializeField] private int sortingOrder = 10;
 
         private readonly List<SkillTarget> targets = new List<SkillTarget>();
@@ -50,7 +52,7 @@ namespace SoulShift.Skills.Automatic
             if (projectiles == null)
                 projectiles = new SkillProjectileRunner(owner, TargetLayers,
                     projectileSprite, projectileColor, sortingOrder,
-                    CanContinueEffects);
+                    CanContinueEffects, projectileVisualSize);
             var count = (int)countValue;
             for (var i = 0; i < count && CanContinueCast(version); i++)
             {

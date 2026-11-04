@@ -16,10 +16,12 @@ MonoBehaviour:
   displayName: 서리 지대
   icon: {fileID: 21300000, guid: 928a6579f09402049a0ea731a2a4a2c6, type: 3}
   levels:
-  - description: "Lv1 서리 지대"
+  - description: "6초마다 적 위치에 냉기 지대. 지속 피해와 30% 둔화"
     effects:
     - effectId: damage
       value: 10
+    - effectId: enemy_damage
+      value: 5
     - effectId: interval
       value: 6
     - effectId: search_radius
@@ -34,10 +36,12 @@ MonoBehaviour:
       value: 0.5
     - effectId: slow_fraction
       value: 0.3
-  - description: "Lv2 서리 지대"
+  - description: "지대 크기·지속시간·피해가 늘고 둔화 35%"
     effects:
     - effectId: damage
       value: 11.5
+    - effectId: enemy_damage
+      value: 6
     - effectId: interval
       value: 6
     - effectId: search_radius
@@ -52,10 +56,12 @@ MonoBehaviour:
       value: 0.5
     - effectId: slow_fraction
       value: 0.35
-  - description: "Lv3 서리 지대"
+  - description: "지대가 2개로 늘고 크기·지속시간·피해 증가. 둔화 40%"
     effects:
     - effectId: damage
       value: 13
+    - effectId: enemy_damage
+      value: 7
     - effectId: interval
       value: 6
     - effectId: search_radius
@@ -70,7 +76,7 @@ MonoBehaviour:
       value: 0.5
     - effectId: slow_fraction
       value: 0.4
-  - description: "Lv4 서리 지대"
+  - description: "지대 크기·지속시간·피해가 늘고 둔화 45%"
     effects:
     - effectId: damage
       value: 14.5
@@ -88,7 +94,7 @@ MonoBehaviour:
       value: 0.5
     - effectId: slow_fraction
       value: 0.45
-  - description: "Lv5 서리 지대"
+  - description: "지대가 3개로 늘고 크기·지속시간·피해 증가. 둔화 50%"
     effects:
     - effectId: damage
       value: 16

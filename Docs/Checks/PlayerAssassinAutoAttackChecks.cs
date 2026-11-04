@@ -57,15 +57,15 @@ public static class PlayerAssassinAutoAttackChecks
         Check(body != null
               && body.Id == "assassin"
               && body.BasicAttackKind == BodyBasicAttackKind.Stab
-              && body.MaxHp == 70f
-              && Mathf.Approximately(body.MoveSpeed, 3.9f)
-              && body.AttackDamage == 15f
-              && body.AttackSpeed == 5f
-              && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
+              && body.MaxHp == 120f
+              && Mathf.Approximately(body.MoveSpeed, 6f)
+              && body.AttackDamage == 10f
+              && body.AttackSpeed == 10f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored assassin data does not match spec §8 with the proposed scale "
-            + "(HP 7×10 = 70, move 13×0.3 = 3.9, damage 15, speed 5 → 2s).");
+            "Authored assassin data does not match the #251 balance values "
+            + "(HP 120, move 6, damage 10, attack speed 10, interval 1s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",

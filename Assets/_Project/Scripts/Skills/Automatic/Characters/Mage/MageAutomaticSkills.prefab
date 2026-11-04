@@ -54,6 +54,8 @@ MonoBehaviour:
     m_Bits: 0
   lightningLine: {fileID: 0}
   visualDuration: 0.12
+  boltSprite: {fileID: 21300000, guid: 2c958dcef5392114bb3283edc7b6374a, type: 3}
+  boltVisualDuration: 0.25
 --- !u!114 &6043625110099087689
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,8 +79,9 @@ MonoBehaviour:
   contactRadius: 0.2
   wanderRadius: 0.75
   wanderDegreesPerSecond: 90
-  emberSprite: {fileID: 0}
-  emberColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+  emberSprite: {fileID: 21300000, guid: 23e751c8a4dd041438d4ff71bd713ea2, type: 3}
+  emberColor: {r: 1, g: 1, b: 1, a: 1}
+  emberVisualSize: 0.8
 --- !u!114 &5638406679840886678
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97,5 +100,5 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 0
-  fieldSprite: {fileID: 0}
-  fieldColor: {r: 0.4, g: 0.8, b: 1, a: 0.35}
+  fieldSprite: {fileID: 21300000, guid: 88903692e0bc98447b3ba1d282957672, type: 3}
+  fieldColor: {r: 1, g: 1, b: 1, a: 0.85}

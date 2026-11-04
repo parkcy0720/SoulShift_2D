@@ -26,7 +26,8 @@ namespace SoulShift.Skills.Automatic
         public int PendingAttackCount => pendingAttacks.Count;
 
         // Capture the center and damage data before calling; player casts remain synchronous.
-        protected void WarnBeforeAttack(Vector2 center, float radius, bool impact, Action attack)
+        protected void WarnBeforeAttack(Vector2 center, float radius, bool impact, Action attack,
+            float? warningSeconds = null)
         {
             if (Source == null || !Source.IsEnemyCaster) { attack(); return; }
             if (!Source.CanMaintainWarning) return;
@@ -40,7 +41,7 @@ namespace SoulShift.Skills.Automatic
                 var scale = radius / (impact ? settings.ImpactVisibleRadius : settings.AreaVisibleRadius);
                 visual.transform.localScale = Vector3.one * scale;
             }
-            pendingAttacks.Add(new PendingAttack { CreatedStep = simulationStep, Remaining = settings.WarningSeconds, Visual = visual, Attack = attack });
+            pendingAttacks.Add(new PendingAttack { CreatedStep = simulationStep, Remaining = warningSeconds ?? settings.WarningSeconds, Visual = visual, Attack = attack });
         }
         private void ClearWarnings()
         {
@@ -173,6 +174,15 @@ namespace SoulShift.Skills.Automatic
         {
             value = 0f;
             if (!TryResolveData(level, out var data)) return false;
+            if (key == "damage" && source != null && source.IsEnemyCaster)
+            {
+                foreach (var effect in data.Effects)
+                {
+                    if (effect.EffectId != "enemy_damage") continue;
+                    value = effect.Value;
+                    return Finite(value);
+                }
+            }
             foreach (var effect in data.Effects)
             {
                 if (effect.EffectId != key) continue;

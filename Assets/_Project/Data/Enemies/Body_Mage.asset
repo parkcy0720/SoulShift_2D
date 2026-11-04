@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage
   displayName: "\uB9C8\uBC95\uC0AC"
-  maxHp: 200
-  moveSpeed: 2.1
+  maxHp: 150
+  moveSpeed: 5
   basicAttackKind: 4
-  attackDamage: 7
-  attackSpeed: 13
+  attackDamage: 8
+  attackSpeed: 12
   attackIntervalBase: 10
   attackRange: 5
   attackArcDegrees: 90

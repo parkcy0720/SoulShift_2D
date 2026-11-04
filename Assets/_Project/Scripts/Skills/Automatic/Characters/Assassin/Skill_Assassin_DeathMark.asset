@@ -16,10 +16,12 @@ MonoBehaviour:
   displayName: 죽음의 표식
   icon: {fileID: 21300000, guid: 193d3a44cae8fbf42ae6ee161bad9290, type: 3}
   levels:
-  - description: 죽음의 표식 Lv1
+  - description: "6초마다 적 2명에게 표식. 대상이 죽으면 파편 3개"
     effects:
     - effectId: damage
       value: 30
+    - effectId: enemy_damage
+      value: 15
     - effectId: interval
       value: 6
     - effectId: duration
@@ -30,10 +32,12 @@ MonoBehaviour:
       value: 2
     - effectId: shards
       value: 3
-  - description: 죽음의 표식 Lv2
+  - description: "파편이 4개로 늘고 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 34.5
+    - effectId: enemy_damage
+      value: 20
     - effectId: interval
       value: 6
     - effectId: duration
@@ -44,10 +48,12 @@ MonoBehaviour:
       value: 2
     - effectId: shards
       value: 4
-  - description: 죽음의 표식 Lv3
+  - description: "표식 3명, 파편 5개. 피해 증가"
     effects:
     - effectId: damage
       value: 39
+    - effectId: enemy_damage
+      value: 25
     - effectId: interval
       value: 6
     - effectId: duration
@@ -58,7 +64,7 @@ MonoBehaviour:
       value: 3
     - effectId: shards
       value: 5
-  - description: 죽음의 표식 Lv4
+  - description: "파편이 6개로 늘고 피해가 늘어난다"
     effects:
     - effectId: damage
       value: 43.5
@@ -72,7 +78,7 @@ MonoBehaviour:
       value: 3
     - effectId: shards
       value: 6
-  - description: 죽음의 표식 Lv5
+  - description: "표식 4명, 파편 7개. 피해 증가"
     effects:
     - effectId: damage
       value: 48

@@ -56,15 +56,15 @@ public static class PlayerGolemAutoAttackChecks
         Check(body != null
               && body.Id == "golem"
               && body.BasicAttackKind == BodyBasicAttackKind.CircleArea
-              && body.MaxHp == 150f
-              && Mathf.Approximately(body.MoveSpeed, 1.5f)
-              && body.AttackDamage == 15f
-              && body.AttackSpeed == 5f
-              && Mathf.Approximately(body.AttackIntervalSeconds, 2f)
+              && body.MaxHp == 180f
+              && Mathf.Approximately(body.MoveSpeed, 4f)
+              && body.AttackDamage == 10f
+              && body.AttackSpeed == 10f
+              && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
               && body.AttackRange > 0f
               && body.HasUsableBasicAttack,
-            "Authored golem data does not match spec §8 with the proposed scale "
-            + "(HP 15×10 = 150, move 5×0.3 = 1.5, damage 15, speed 5 → 2s).");
+            "Authored golem data does not match the #251 balance values "
+            + "(HP 180, move 4, damage 10, attack speed 10, interval 1s).");
 
         var scene = EditorSceneManager.OpenScene(
             "Assets/Scenes/Test/PlayerCombatTest.unity",
