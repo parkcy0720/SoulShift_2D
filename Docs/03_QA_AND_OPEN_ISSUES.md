@@ -1070,7 +1070,7 @@
 
 | 날짜 | 브랜치 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- | --- |
-| 2026-11-04 | feat/260-assassin-shuriken | 플레이어 육체 암살자 기본 공격을 "최근접 1명 찌르기"에서 "최근접 적에게 표창 던지기"로 변경(`PlayerAutoAttackController` 암살자 경로, 순수 규칙 `ShurikenRules`) | `PASS` | Unity 6000.0.82f1 batch. 새 EditMode 12개(`ShurikenRulesTests`), 새 PlayMode 14개(실제 Player·Enemy_Warrior: 최근접 발사·명중 1회·소멸, 피해 = Min(기본 공격, 영혼 기본 공격), 상한·하한 유지, 사거리·쿨다운 유지, 관통 없음, 수명 소멸, 영혼·일시정지·새 런, 발사기 없는 씬 찌르기 유지, 기사·골렘·마법사 불변). 변이 3종(최근접 선택→가장 먼 적, 피해 상한 제거, 새 런 정리 제거) 실패 확인 후 원복. 전체 회귀 수치는 PR 본문·상태 파일. NOT_RUN: 그래픽 Play·표창 모양·체감. |
+| 2026-11-04 | feat/260-assassin-shuriken | 플레이어 육체 암살자 기본 공격을 "최근접 1명 찌르기"에서 "최근접 적에게 표창 던지기"로 변경(`PlayerAutoAttackController` 암살자 경로, 순수 규칙 `ShurikenRules`) | `PASS` | Unity 6000.0.82f1 batch. 새 EditMode 12개(`ShurikenRulesTests`), 새 PlayMode 14개(실제 Player·Enemy_Warrior: 최근접 발사·명중 1회·소멸, 피해 = Min(기본 공격, 영혼 기본 공격), 상한·하한 유지, 사거리·쿨다운 유지, 관통 없음, 수명 소멸, 영혼·일시정지·새 런, 발사기 없는 씬 찌르기 유지, 기사·골렘·마법사 불변). 변이 3종(최근접 선택→가장 먼 적, 피해 상한 제거, 새 런 정리 제거) 실패 확인 후 원복. develop 4d336fd 병합 상태 전체 EditMode 751/751, PlayMode 543/543(실패·스킵 0, 기준선은 새 테스트를 뺀 739/529). NOT_RUN: 그래픽 Play·표창 모양·체감. |
 
 - **기획서와 다름(팀 확인 필요):** 기획서 v2.6 §8·명세서 FR-C04는 암살자를 "좁은 범위의 가장 가까운 적 1명 찌르기"로 정의한다. 팀 합의(사용자 전달)로 표창으로 바꿨고 **기획서·명세서 원문은 수정하지 않았다**. 문구 갱신 여부는 팀 확인이 필요하다.
 - **구현 위치:** `CombatIntegration/PlayerAutoAttackController`(암살자 `Stab` 분기 → `TryThrowShuriken`), `PlayerProjectileLauncher` 재사용(속도 8·수명 1초·판정 반지름 0.15는 마법사 투사체 값 그대로, 풀링·일시정지 정지·새 런 정리·맵 경계 소멸 포함). `Body_Assassin.asset`·Player/는 수정하지 않았다(종류는 기존 `Stab` 값 그대로이고 컨트롤러가 발사기 유무로 표창/찌르기를 고른다).
