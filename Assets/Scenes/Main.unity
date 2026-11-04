@@ -660,7 +660,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   drops: {fileID: 668169534}
   wallet: {fileID: 1273970015}
-  potionReceiver: {fileID: 0}
+  potionReceiver: {fileID: 1273970016}
   source: {fileID: 1273970009}
   magnetRadius: 3
   magnetSpeed: 8
@@ -1044,6 +1044,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6592793111787574007, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
   m_PrefabInstance: {fileID: 1273970002}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1273970016 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4318207755102936611, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
+  m_PrefabInstance: {fileID: 1273970002}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273970006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b09b713dc9cfcb4bb76552396a3ed6a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &1273970007
 MonoBehaviour:
   m_ObjectHideFlags: 0
