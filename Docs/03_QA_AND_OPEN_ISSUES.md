@@ -1065,3 +1065,13 @@
 - **정렬 순서:** 시간형 이미지·유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인 필요.
 - **성능:** 연출마다 `GameObject` 생성·파괴(수명 0.2~0.4초). 적 Prefab도 같은 스킬 Prefab을 쓰므로 다수 적 상황 Profiler 확인이 남아 있다. 풀링 도입은 팀 결정(B 임시 결정 6)과 함께 정한다.
 - **NOT_RUN:** Main 직접 플레이 육안(크기·정렬·2D 조명 아래 밝기), 다수 적 장시간 Profiler, Windows 빌드.
+
+## 맵 장애물(돌·나무) 통과 가능으로 변경 (2026-11-04, #259)
+
+- **요청·결정:** 박채연 요청(맵 중간 돌 같은 것에 걸려 갇히고 적에게 둘러싸여 죽음). 사용자 결정: 플레이어·적(일반 적·잡몹·보스)이 돌을 통과하고(돌은 장식), 맵 가장자리(MapBoundary)는 그대로 막는다. 맵은 D 영역이라 수정 범위를 최소로 했고 맵 담당과 협의가 필요하다.
+- **조사:** 메인 씬(`Main.unity`)의 `ForestMap`에 Obstacle 레이어(8) `BoxCollider2D` 242개(나무 194·돌 20·그루터기 5·기둥 5·쓰러진 통나무 5·랜턴 3·울타리 2·아치 2·계단 1, 연못·단차·낮은 벽 모듈 3)와 MapBoundary 레이어(9) 벽 4면이 있었다. 소품은 `Prefabs/Map/Props/*.prefab`의 인스턴스이고 모듈 충돌체는 `ForestMap.prefab`에 있다(모두 트리거 아님). Player는 Default 레이어, 적·보스는 Enemy 레이어이며 Physics2D 충돌 매트릭스에서 Obstacle과 모두 충돌했다. 영혼 상태의 플레이어는 `PlayerCollisionByForm`으로 이미 Obstacle을 통과하고, 막히던 쪽은 육체 상태다.
+- **방식(추천 A):** Obstacle 레이어 충돌체를 소품 프리팹 9종과 `ForestMap.prefab`(Modules)에서 제거했다. 스프라이트·정렬·그림자·조명은 그대로이고 MapBoundary 4면은 건드리지 않았다. `Main.unity`·`ForestMapTest.unity`·ProjectSettings(물리 매트릭스)는 수정하지 않았다(씬은 프리팹 인스턴스라 자동 반영, 씬 diff 없음). 맵 생성 도구를 다시 실행해도 충돌체가 되살아나지 않도록 생성 입력 `ForestMapSettings.asset`의 소품 충돌 모양을 비우고 모듈 `blocking`을 끈 것이 이 PR에서 맵 담당 영역에 닿는 변경의 전부다(바꾼 파일: 프리팹 10개, 설정 에셋 1개).
+- **코드 의존(읽기 전용 확인, 코드 수정 없음):** 적·보스 이동(`EnemyBrain2D`)과 보스 돌진은 Rigidbody 속도라 충돌체가 없으면 통과한다. 투사체(플레이어 스킬 `SkillProjectileRunner`·골렘·마법사 스킬·적 투사체)는 이미 MapBoundary만 막고 Obstacle은 무시한다(기존 정책 그대로, 돌은 완전 장식). 골렘 도약 `SkillLeapAdapter`는 몸 레이어의 충돌 마스크로 `Cast`하므로 Obstacle 충돌체가 없으면 돌에 막히거나 취소되지 않는다. 보스 생성 `BossDirector.FindSpawnPosition`(약 357행)과 일반 적 생성 `SpawnDirector.IsValidSpawnPosition`(Core, D 소유)은 `Obstacle·MapBoundary` 마스크로 겹침을 검사하므로, 이제 Obstacle 충돌체가 없어 **생성 위치가 돌·나무 위여도 허용된다**(장식이라 의미상 문제 없음, SpawnDirector는 D 소유라 수정하지 않았다). `PlayerCollisionByForm`의 영혼 통과 레이어 목록은 그대로 두어도 무해하다.
+- **테스트:** EditMode `MapObstacleEditModeTests`(씬 2개·프리팹 순회로 Obstacle 충돌체 0개, MapBoundary 벽 4면이 켜져 있고 트리거가 아님, 나무·돌 장식은 그대로 배치, 생성 입력이 충돌체를 만들지 않음), PlayMode `MapObstaclePassablePlayModeTests` 13건(육체 상태 실제 Player 프리팹이 소품 5종을 통과, 대조군: 소품에 Obstacle 충돌체를 되돌리면 막힘, 일반 적(`Enemy_Warrior`)과 `Boss_Mid1`이 소품 3개를 지나 플레이어를 추적, `Boss_Final` 돌진이 소품에 걸리지 않고 끝까지 감, 실제 `ForestMap` 프리팹의 왼쪽 벽을 Player·Enemy_Warrior·Boss_Mid1·Boss_Final이 넘지 못함). 변이: 나무 프리팹에 충돌체 복구 → EditMode 3개·PlayMode 4개 실패, 맵 벽을 트리거로 → EditMode 2개·PlayMode 4개 실패.
+- **회귀(develop 4d336fd 병합 상태):** 전체 EditMode **745/745**, PlayMode **542/542**.
+- **NOT_RUN:** 그래픽 에디터 Play·체감·돌 모양과 통과의 어울림(걸어가는 몸이 돌 그림 위로 지나가는 모습)은 확인하지 못했다. 정렬은 소품 Pivot 기준이라 몸이 돌 뒤·앞으로 자연스럽게 가려지는지 육안 확인이 필요하다. 맵 영역 수정은 D(맵 담당)와 협의가 필요하다.
