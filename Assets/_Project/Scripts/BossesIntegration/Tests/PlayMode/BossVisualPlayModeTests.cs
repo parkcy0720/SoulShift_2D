@@ -23,7 +23,8 @@ namespace SoulShift.Bosses.Tests
         // 눈에 보이는 몸이 충돌체와 이만큼 이상 어긋나면 실패로 본다(충돌체 높이 대비 중심 차이, 렌더/충돌체 크기 비율 범위).
         private const float MaxCenterOffsetOverColliderHeight = 0.5f;
         private const float MinRenderToColliderRatio = 0.5f;
-        private const float MaxRenderToColliderRatio = 3f;
+        // 충돌체를 보이는 몸의 약 70%로 맞춘 뒤(#247)에는 렌더 폭/충돌체 폭이 약 1.4~1.5라 상한을 3 → 2로 좁혔다(의도 유지: 충돌체와 몸이 크게 어긋나면 실패).
+        private const float MaxRenderToColliderRatio = 2f;
 
         private GameObject instance;
 
@@ -226,7 +227,9 @@ namespace SoulShift.Bosses.Tests
             var root = Spawn(name);
             var box = root.GetComponent<BoxCollider2D>();
             Assert.That(box, Is.Not.Null);
-            Assert.That(box.size.x, Is.EqualTo(0.85f).Within(0.0001f));
+            // 충돌체는 보이는 몸통의 약 70%로 키웠다(#247, 월드 2.6/2.7/4.0). 외형(Visual) 때문에 바뀌지 않는다는 의도는 그대로, 기대 크기만 새 목표로 갱신.
+            var expectedWorld = name == "Boss_Mid1" ? 2.6f : name == "Boss_Mid2" ? 2.7f : 4.0f;
+            Assert.That(box.size.x * root.transform.lossyScale.x, Is.EqualTo(expectedWorld).Within(0.001f));
             Assert.That(box.offset, Is.EqualTo(Vector2.zero));
             var health = root.GetComponent<EnemyLifecycle2D>();
             Assert.That(health.Definition, Is.Not.Null);

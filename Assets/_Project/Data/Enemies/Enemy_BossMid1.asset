@@ -18,7 +18,7 @@ MonoBehaviour:
   moveSpeed: 1.5
   detectionRange: 10
   alwaysChase: 1
-  attackRange: 1.5
+  attackRange: 2.55
   attackDamage: 15
   attackInterval: 1.5
   leavesPossessableCorpse: 0

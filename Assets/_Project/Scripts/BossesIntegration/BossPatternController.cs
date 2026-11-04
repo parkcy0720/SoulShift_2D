@@ -227,7 +227,9 @@ namespace SoulShift.Integration
 
             // 경계에 닿으면 그 자리에서 돌진을 끝낸다.
             ResolveMapBounds();
-            if (mapBounds != null && !mapBounds.IsInsidePlayable(body.position + chargeDirection * 0.1f))
+            // 다음 물리 이동 위치(+0.1 여유)로 충돌체 bounds를 옮겨 X·Y 양쪽 범위가 모두 PlayableArea 안인지 본다.
+            // 앞쪽 점 하나만 보면 벽을 비스듬히 따라 돌진할 때 옆면이 경계를 넘는다(PR #253 리뷰).
+            if (mapBounds != null && !IsChargeStepInsidePlayable())
             {
                 scheduler.EndActive();
                 return;
@@ -532,12 +534,44 @@ namespace SoulShift.Integration
         }
 
         /// <summary>
+        /// 돌진 방향에 수직인 충돌체 폭(월드 유닛). 돌진 접촉 판정이 충돌체 겹침이므로 예고 폭을 이 값으로 맞춘다(판정 폭 = 예고 폭).
+        /// 충돌체가 없거나 꺼져 있으면 chargeTelegraphWidth를 쓴다.
+        /// </summary>
+        public float ChargeWidth()
+        {
+            if (bossCollider == null || !bossCollider.enabled)
+            {
+                return chargeTelegraphWidth;
+            }
+
+            var size = bossCollider.bounds.size;
+            var width = Mathf.Abs(chargeDirection.y) * size.x + Mathf.Abs(chargeDirection.x) * size.y;
+            return width > 0.0001f ? width : chargeTelegraphWidth;
+        }
+
+        // 다음 FixedUpdate의 이동 위치(+0.1 여유)로 충돌체를 옮겼을 때 X·Y 양쪽이 모두 PlayableArea 안인지(BossBodyFit.IsInsideArea).
+        // 충돌체가 없거나 꺼져 있으면 중심점만 본다.
+        private bool IsChargeStepInsidePlayable()
+        {
+            var speed = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier;
+            var next = body.position + chargeDirection * (speed * Time.fixedDeltaTime + 0.1f);
+            if (bossCollider == null || !bossCollider.enabled)
+            {
+                return mapBounds.IsInsidePlayable(next);
+            }
+
+            var bounds = bossCollider.bounds;
+            var center = (Vector2)bounds.center + (next - body.position);
+            return BossBodyFit.IsInsideArea(mapBounds.PlayableArea, center, bounds.extents);
+        }
+
+        /// <summary>
         /// 돌진 예고. 시작 시점에 정한 경로(속도 × 지속 시간)로 그린다. 둔화로 실제 돌진이 짧아져도 예고는 바꾸지 않는다(임시, TBD).
         /// </summary>
         private void ShowChargeTelegraph()
         {
             float length = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier * chargeSeconds;
-            var scale = BossTelegraphScale.Charge(chargeTelegraphWidth, length);
+            var scale = BossTelegraphScale.Charge(ChargeWidth(), length);
             if (scale == Vector2.zero)
             {
                 ClearTelegraph();

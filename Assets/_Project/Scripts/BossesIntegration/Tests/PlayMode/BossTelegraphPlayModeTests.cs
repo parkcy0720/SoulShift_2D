@@ -186,7 +186,9 @@ namespace SoulShift.Bosses.Tests
             var telegraph = ActiveTelegraphs().Single();
             var direction = new Vector2(0.6f, 0.8f);
             float length = boss.Lifecycle.Definition.MoveSpeed * (float)Get(boss.Controller, "chargeSpeedMultiplier") * (float)Get(boss.Controller, "chargeSeconds");
-            float width = (float)Get(boss.Controller, "chargeTelegraphWidth");
+            // 판정 폭 = 예고 폭: 충돌체가 있으면 돌진 방향에 수직인 충돌체 폭을 쓴다(#247).
+            float width = (float)boss.Controller.GetType().GetMethod("ChargeWidth").Invoke(boss.Controller, null);
+            Assert.That(width, Is.GreaterThan(0f));
             Assert.That(telegraph.transform.localScale.x, Is.EqualTo(width / BossTelegraphScale.ChargeVisibleWidth).Within(0.001f));
             Assert.That(telegraph.transform.localScale.y, Is.EqualTo(length / BossTelegraphScale.ChargeVisibleLength).Within(0.001f));
             Assert.That(Vector2.Angle(telegraph.transform.up, direction), Is.LessThan(1f), "+Y가 돌진 방향을 향한다");
