@@ -237,19 +237,57 @@ namespace SoulShift.Bosses.Tests
             Assert.That(size.y, Is.GreaterThan(2.5f), "예고 폭(기존 2)보다 충돌체가 넓다: 예고가 충돌체 폭을 따라간다");
         }
 
-        [UnityTest]
-        public IEnumerator Charge_EndsAtMapBoundary_ConsideringColliderSize()
+        // 맵 20×20(x -10~10, y 50~70) 안에서 벽을 따라 여러 각도로 돌진한다. 시작 위치는 충돌체(반폭 2.0)가 경계 안쪽 0.05에 붙어 있다.
+        // 형식: 이름|시작 x|시작 y|방향 x|방향 y
+        public static IEnumerable<string> WallCases => new[]
         {
-            // 경계(동쪽 x=3)에서 충돌체 앞쪽 가장자리(반폭 2.0)까지 고려해 끝나야 한다(중심점 기준이면 중심이 2.9까지 가서 몸이 밖으로 나간다).
-            var charger = SpawnCharger(new Vector2(-3f, 60f), new Vector2(300f, 60f), new Rect(-50f, 0f, 53f, 120f));
+            "동쪽 벽|6|60|1|0",
+            "서쪽 벽|-6|60|-1|0",
+            "윗벽 얕은 각도|-5|67.95|0.995|0.1",
+            "아랫벽 얕은 각도|-5|52.05|0.995|-0.1",
+            "오른쪽 벽 얕은 각도|7.95|55|0.1|0.995",
+            "왼쪽 벽 얕은 각도|-7.95|55|-0.1|0.995",
+            "윗벽 서쪽 얕은 각도|5|67.95|-0.995|0.1",
+            "북동 대각선|6|66|0.7071|0.7071",
+            "남서 대각선|-6|54|-0.7071|-0.7071",
+        };
+
+        [UnityTest]
+        public IEnumerator Charge_NeverPutsAnyColliderFaceOutsideMap_AlongWallsAndAtShallowAngles([ValueSource(nameof(WallCases))] string spec)
+        {
+            var p = spec.Split('|');
+            var start = new Vector2(float.Parse(p[1]), float.Parse(p[2]));
+            var dir = new Vector2(float.Parse(p[3]), float.Parse(p[4])).normalized;
+            var area = new Rect(-10f, 50f, 20f, 20f);
+            var charger = SpawnCharger(start, start + dir * 300f, area);
+            yield return null;
+            var collider = charger.Object.GetComponent<Collider2D>();
+
+            float worst = 0f, end = Time.realtimeSinceStartup + 6f;
+            while (charger.Finished.Count == 0 && Time.realtimeSinceStartup < end)
+            {
+                var b = collider.bounds;
+                worst = Mathf.Max(worst, area.xMin - b.min.x, b.max.x - area.xMax, area.yMin - b.min.y, b.max.y - area.yMax);
+                yield return null;
+            }
+
+            var f = collider.bounds;
+            worst = Mathf.Max(worst, area.xMin - f.min.x, f.max.x - area.xMax, f.min.y < area.yMin ? area.yMin - f.min.y : 0f, f.max.y - area.yMax);
+            Debug.Log($"[BossCollider] {p[0]} 돌진 후 경계 초과 최대 {worst:F3}");
+            Assert.That(charger.Finished, Does.Contain(BossPatternKind.Charge), p[0] + ": 돌진이 끝났다");
+            Assert.That(worst, Is.LessThanOrEqualTo(0.05f), p[0] + ": 충돌체 어느 면도 경계를 넘지 않는다(최대 초과 " + worst.ToString("F2") + ")");
+        }
+
+        [UnityTest]
+        public IEnumerator Charge_StillTravelsWhenThereIsRoom()
+        {
+            // 경계에서 멀면 막히지 않고 실제로 앞으로 간다(검사가 너무 일찍 끝내지 않는다).
+            var area = new Rect(-50f, 50f, 100f, 20f);
+            var charger = SpawnCharger(new Vector2(-20f, 60f), new Vector2(300f, 60f), area);
             yield return null;
             float end = Time.realtimeSinceStartup + 6f;
             while (charger.Finished.Count == 0 && Time.realtimeSinceStartup < end) yield return null;
-
-            Assert.That(charger.Finished, Does.Contain(BossPatternKind.Charge), "돌진이 끝났다");
-            var collider = charger.Object.GetComponent<Collider2D>();
-            Assert.That(collider.bounds.max.x, Is.LessThanOrEqualTo(3f + 0.25f), "충돌체 오른쪽 가장자리가 경계(3) 밖으로 나가지 않는다");
-            Assert.That(charger.Object.transform.position.x, Is.GreaterThan(-3f), "그래도 돌진은 실제로 앞으로 갔다");
+            Assert.That(charger.Object.transform.position.x, Is.GreaterThan(-20f + 3f), "돌진이 실제로 앞으로 갔다");
         }
 
         // ---- 생성: 충돌체가 큰 보스가 벽에 끼지 않는다 ----

@@ -32,5 +32,15 @@ namespace SoulShift.Bosses
             var contact = (bossColliderSize * 0.5f + Mathf.Max(0f, playerHalf)) * Mathf.Sqrt(2f) + AttackRangeMargin;
             return Mathf.Ceil(contact / 0.05f - 0.0001f) * 0.05f;
         }
+
+        /// <summary>
+        /// 충돌체(중심 + 반폭 extents)가 area 안에 완전히 들어가는지. X·Y 양쪽 min/max를 모두 확인하므로
+        /// 벽을 비스듬히 따라 돌진해도 충돌체 어느 면도 경계를 넘지 않는다(점 하나만 검사하던 것을 대체).
+        /// </summary>
+        public static bool IsInsideArea(Rect area, Vector2 center, Vector2 extents)
+        {
+            return center.x - extents.x >= area.xMin && center.x + extents.x <= area.xMax
+                && center.y - extents.y >= area.yMin && center.y + extents.y <= area.yMax;
+        }
     }
 }

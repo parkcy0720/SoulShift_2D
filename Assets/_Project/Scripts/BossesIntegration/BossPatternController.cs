@@ -219,8 +219,9 @@ namespace SoulShift.Integration
 
             // 경계에 닿으면 그 자리에서 돌진을 끝낸다.
             ResolveMapBounds();
-            // 충돌체 앞쪽 가장자리가 경계에 닿으면 끝낸다(중심점이 아니라 충돌체 크기 기준).
-            if (mapBounds != null && !mapBounds.IsInsidePlayable(body.position + chargeDirection * (0.1f + ColliderExtentAlong(chargeDirection))))
+            // 다음 물리 이동 위치(+0.1 여유)로 충돌체 bounds를 옮겨 X·Y 양쪽 범위가 모두 PlayableArea 안인지 본다.
+            // 앞쪽 점 하나만 보면 벽을 비스듬히 따라 돌진할 때 옆면이 경계를 넘는다(PR #253 리뷰).
+            if (mapBounds != null && !IsChargeStepInsidePlayable())
             {
                 scheduler.EndActive();
                 return;
@@ -538,16 +539,20 @@ namespace SoulShift.Integration
             return width > 0.0001f ? width : chargeTelegraphWidth;
         }
 
-        // 방향으로 본 충돌체 중심에서 앞쪽 가장자리까지의 거리(AABB 기준). 충돌체가 없으면 0.
-        private float ColliderExtentAlong(Vector2 direction)
+        // 다음 FixedUpdate의 이동 위치(+0.1 여유)로 충돌체를 옮겼을 때 X·Y 양쪽이 모두 PlayableArea 안인지(BossBodyFit.IsInsideArea).
+        // 충돌체가 없거나 꺼져 있으면 중심점만 본다.
+        private bool IsChargeStepInsidePlayable()
         {
+            var speed = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier;
+            var next = body.position + chargeDirection * (speed * Time.fixedDeltaTime + 0.1f);
             if (bossCollider == null || !bossCollider.enabled)
             {
-                return 0f;
+                return mapBounds.IsInsidePlayable(next);
             }
 
-            var extents = bossCollider.bounds.extents;
-            return Mathf.Abs(direction.x) * extents.x + Mathf.Abs(direction.y) * extents.y;
+            var bounds = bossCollider.bounds;
+            var center = (Vector2)bounds.center + (next - body.position);
+            return BossBodyFit.IsInsideArea(mapBounds.PlayableArea, center, bounds.extents);
         }
 
         /// <summary>
