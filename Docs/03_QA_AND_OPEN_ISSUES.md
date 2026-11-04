@@ -1122,3 +1122,13 @@
 - **유지한 규칙:** 대상은 사거리 안 가장 가까운 1명(기존 최근접 로직 재사용), 1발 1명 명중 후 소멸(관통 없음), 수명 안에 맞히지 못하면 소멸, 영혼·일시정지·게임 오버에서는 발사하지 않고 일시정지 중 날아가던 표창은 정지, 새 런에서 정리. 적 암살자·잡몹·기사·마법사·골렘은 변경 없음.
 - **발사기가 없는 씬(진단용):** 기존대로 즉시 찌른다(`Docs/Checks/PlayerAssassinAutoAttackChecks`의 #48 점검이 그대로 유효). Main·PlayerCombatTest·Test_Boss 씬에는 발사기가 있어 표창이 나간다.
 - **한계·후속:** 표창이 **마법사 투사체 스프라이트·색**으로 보인다(A의 표창 아트 없음, 기존 `EnemySkillVfx`의 `Assassin_FourWayDaggers`는 적 스킬 이펙트). 표창 모양·체감은 NOT_RUN. 선택 사거리가 1.5로 짧아 표창이 근거리에서만 나간다(사용자 지시: 기존 사거리 유지).
+
+## 보스 등장·연출 미리보기 테스트 씬 (2026-11-04, #268)
+
+- 보스 등장·연출을 에디터에서 눈으로 확인하는 테스트 씬 `Assets/Scenes/Test/BossPreviewTest.unity`와 `BossPreviewController`(IMGUI 패널)를 추가했다. **게임 동작 변경 없음**: 새 씬 1개와 새 스크립트만 추가했고 `Main.unity`·기존 씬·프리팹·ProjectSettings(Build Settings 포함)는 수정하지 않았다.
+- 씬은 카메라(게임과 같은 크기 5.625, 픽셀 퍼펙트), 전체 조명, 컨트롤러뿐이다. 실제 Boss_Mid1/Mid2/Final 프리팹과 실제 `BossEntrance`·`BossSpriteFx` 경로를 쓰고 `BossDirector`·보상·적 생성은 넣지 않았다. 보스는 목표가 없어 등장 뒤 제자리에 있고 패턴·일반 공격은 꺼 둔다.
+- 패널: 보스 3종 선택, 등장 방향 8종, [등장 재생](이전 보스·FX 정리 후 새로 생성), 속도 1×·0.5×·0.25×·0.1×(`Time.timeScale`), 일시정지/재개, 한 프레임 앞으로(등장 시트 1칸 = 1/12초, 프레임 단위 근사), 상태 줄(등장 경과·클립 이름·프레임 번호·무적·AI·충돌체·FX), 개별 연출 [피격][사망][돌진 FX 시작/종료][걸음 먼지]. 컨트롤러가 꺼지거나 파괴되면 `timeScale`을 1로 되돌리고 만든 보스·FX를 지운다.
+- 에디터 메뉴: `SoulShift/Boss/Open Preview Scene`(씬을 열고 Play), `SoulShift/Boss/Rebuild Preview Scene`(씬 재생성, 동작은 같지만 파일 바이트는 달라질 수 있다).
+- **테스트:** PlayMode `BossPreviewPlayModeTests` 31건(씬 구성, 3종×8방향 등장 재생이 실제 `BossEntrance`로 `Entrance_{방향}` 행·FX·무적·AI 정지, 끝까지 재생(0~11번)과 대기 복귀, 다시 재생·보스 교체 시 한 마리·FX 한 개, 속도·일시정지·재개·한 프레임이 `timeScale`에 반영, 컨트롤러 비활성·파괴 시 1로 복구, 피격·사망·돌진 FX·걸음 먼지 버튼). 변이: `timeScale` 복구 제거 → 1개, 이전 보스 정리 제거 → 1개, 방향 고정 → 21개 실패(원복 확인). 전체 회귀(develop 2421048 병합 상태): EditMode 778/778, PlayMode 615/615.
+- **함께 고친 것(테스트만):** 미리보기 테스트가 씬을 겹쳐 열어 둔 채 끝나면 그 씬의 전체 조명이 뒤 테스트(ForestMap 프리팹의 전체 조명)와 겹쳐 "More than one global light" 오류가 나서, 씬을 겹쳐 열고(Additive) 끝에 닫도록 했다. 또 보스 충돌체를 몸에 맞춘 변경 이후 `MapObstaclePassablePlayModeTests`의 맵 벽 테스트가 큰 보스 충돌체(반폭 약 2)에서 시작 위치가 벽에 너무 가까워 실패해 시작 위치를 벽에서 더 떨어뜨렸다(#261의 테스트, 검증 내용은 그대로).
+- **NOT_RUN:** 그래픽 Play·육안 확인(헤드리스 실행). 패널 글자 크기·위치와 `PixelPerfectCamera` 화면 느낌은 에디터에서 직접 확인해야 한다.

@@ -32,12 +32,23 @@ namespace SoulShift.Bosses.Tests
         [SetUp]
         public void SetUp() => Time.timeScale = 1f;
 
-        [TearDown]
-        public void TearDown() => Time.timeScale = 1f;
+        // 씬을 겹쳐 열고(Additive) 끝나면 닫는다. 이 씬의 전체 조명·카메라가 뒤 테스트(다른 프리팹의 전체 조명 등)에 남으면 안 된다.
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.timeScale = 1f;
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (scene.isLoaded)
+            {
+                foreach (var root in scene.GetRootGameObjects()) Object.Destroy(root);
+                yield return null;
+                yield return SceneManager.UnloadSceneAsync(scene);
+            }
+        }
 
         private IEnumerator Load()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
             yield return null;
             controllerType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SoulShift.Integration.BossPreviewController")).First(t => t != null);
             controller = (Component)Object.FindFirstObjectByType(controllerType);
