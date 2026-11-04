@@ -20,18 +20,28 @@ namespace SoulShift.EditorTools
         private const string DefinitionFolder = "Assets/_Project/Data/Bosses/";
         private static readonly string[] Names = { "Boss_Mid1", "Boss_Mid2", "Boss_Final" };
 
+        // 실행 순서(저장 확인 → 씬 교체 → Play)는 BossPreviewSceneFlow가 정한다. 저장 확인 전에는 현재 씬을 바꾸지 않고, 취소하면 아무것도 하지 않는다.
+        private static BossPreviewSceneFlow.Operations EditorOperations() => new BossPreviewSceneFlow.Operations(
+            EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo,
+            () => File.Exists(ScenePath),
+            BuildScene,
+            () => EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single),
+            () => EditorApplication.isPlaying = true);
+
         [MenuItem("SoulShift/Boss/Open Preview Scene")]
         public static void OpenAndPlay()
         {
-            if (EditorApplication.isPlaying) return;
-            if (!File.Exists(ScenePath)) Build();
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            EditorApplication.isPlaying = true;
+            BossPreviewSceneFlow.OpenAndPlay(EditorApplication.isPlaying, EditorOperations());
         }
 
         [MenuItem("SoulShift/Boss/Rebuild Preview Scene")]
         public static void Build()
+        {
+            BossPreviewSceneFlow.Rebuild(EditorApplication.isPlaying, EditorOperations());
+        }
+
+        /// <summary>저장 확인 없이 씬을 새로 만들어 저장한다(현재 씬을 교체한다). 반드시 저장 확인을 거친 뒤에만 부른다(배치 모드 빌드는 BuildForBatch).</summary>
+        public static void BuildScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -75,6 +85,9 @@ namespace SoulShift.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("Boss preview scene saved: " + ScenePath);
         }
+
+        /// <summary>배치 모드(-executeMethod) 전용: 열려 있는 씬이 없으므로 저장 확인 없이 만든다.</summary>
+        public static void BuildForBatch() => BuildScene();
 
         private static void SetArray(SerializedProperty property, Object[] values)
         {
