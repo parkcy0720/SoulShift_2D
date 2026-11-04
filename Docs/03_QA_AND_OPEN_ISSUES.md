@@ -1122,3 +1122,10 @@
 - **유지한 규칙:** 대상은 사거리 안 가장 가까운 1명(기존 최근접 로직 재사용), 1발 1명 명중 후 소멸(관통 없음), 수명 안에 맞히지 못하면 소멸, 영혼·일시정지·게임 오버에서는 발사하지 않고 일시정지 중 날아가던 표창은 정지, 새 런에서 정리. 적 암살자·잡몹·기사·마법사·골렘은 변경 없음.
 - **발사기가 없는 씬(진단용):** 기존대로 즉시 찌른다(`Docs/Checks/PlayerAssassinAutoAttackChecks`의 #48 점검이 그대로 유효). Main·PlayerCombatTest·Test_Boss 씬에는 발사기가 있어 표창이 나간다.
 - **한계·후속:** 표창이 **마법사 투사체 스프라이트·색**으로 보인다(A의 표창 아트 없음, 기존 `EnemySkillVfx`의 `Assassin_FourWayDaggers`는 적 스킬 이펙트). 표창 모양·체감은 NOT_RUN. 선택 사거리가 1.5로 짧아 표창이 근거리에서만 나간다(사용자 지시: 기존 사거리 유지).
+
+## Main 회복 물약 수신기 연결 (2026-11-04, #254 일부)
+
+- **원인과 수정:** Main의 `DropCollector.potionReceiver`가 비어 물약 이동·회복 요청을 건너뛰었다. Player 프리팹에 이미 있는 `PlayerPotionReceiver`를 Main 인스턴스에 연결하고, `MainSceneBuilder.BuildDrops`도 같은 Player의 기존 수신기를 필수 조회해 연결한다. 수신기를 중복 추가하지 않는다.
+- **검증:** 최신 develop `2421048`에 이번 변경만 적용한 독립 복사본, Unity 6000.0.82f1 / CLI 1.0.0-beta.15. 저장된 Main의 참조 해석·수집 Source와 같은 Player인지·생성기의 참조 연결 PASS. PlayMode `ProductionDropCollectionTests` 18/18 PASS(실패·스킵 0): 기존 15건과 임시 검증 3건으로 실제 A 수신기의 부상 회복·최대 HP 제한·1회 소비, 최대 HP 미소비, 영혼 미소비를 확인했다. 추가 3건은 검증 복사본에만 있다. 전체 EditMode/PlayMode, Main 직접 입력·육안·청취·빌드는 NOT_RUN.
+- **범위:** #254의 Main 부분만 처리한다. Test_Boss 수신기 및 자석 값 보정은 이 PR에 포함하지 않는다. 기존 로컬 물약 거절 페이드·영혼 코인 획득 미커밋 변경과 아트 meta 변경은 제외했다.
+- **수동 확인:** Main 시작 → 육체 빙의·선택 종료 → HP 감소 → 물약 접근 시 회복 및 물약 소멸 → 최대 HP·영혼 상태에서는 미소비 확인.

@@ -331,7 +331,7 @@ namespace SoulShift.Core.EditorTools
         }
 
         // C의 드롭 구성. DropSystemWithFeedback Variant(Item Prefab·획득 파티클·효과음 포함) 하나만 쓰고, 수집은 Scene에서 연결한다.
-        // 자석 수치는 합의 전(TBD-12)이라 임시값이다. 물약 회복 수신기(A)는 아직 없어 비워 둔다: 이때 물약은 이동·소비되지 않는다.
+        // 자석 수치는 합의 전(TBD-12)이라 임시값이다. 물약은 동일 플레이어의 회복 수신기에 연결한다.
         private static SoulShift.Skills.DropSystem BuildDrops(GameFlow flow, GameObject player,
             SoulShift.Skills.CoinWallet wallet, Camera camera)
         {
@@ -345,6 +345,9 @@ namespace SoulShift.Core.EditorTools
             var collector = root.AddComponent<SoulShift.Skills.DropCollector>();
             SetSerialized(collector, "drops", system);
             SetSerialized(collector, "wallet", wallet);
+            var potionReceiver = player.GetComponent<PlayerPotionReceiver>();
+            if (potionReceiver == null) throw new InvalidOperationException("Player.prefab에 PlayerPotionReceiver가 없습니다.");
+            SetSerialized(collector, "potionReceiver", potionReceiver);
             SetSerialized(collector, "source", source);
             SetSerialized(collector, "sleepCamera", camera);
             var serialized = new SerializedObject(collector);
