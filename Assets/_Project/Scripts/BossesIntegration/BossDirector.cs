@@ -181,7 +181,8 @@ namespace SoulShift.Bosses
             }
 
             var chaseTarget = ResolveTarget();
-            var position = FindSpawnPosition(chaseTarget);
+            // 충돌체가 큰 보스가 벽·장애물에 끼지 않게 여유 반경은 인스펙터 값과 프리팹 충돌체 반지름 중 큰 값을 쓴다.
+            var position = FindSpawnPosition(chaseTarget, Mathf.Max(clearanceRadius, BodyRadius(definition.Prefab)));
             var instance = Instantiate(definition.Prefab, position, Quaternion.identity, bossParent);
 
             // 프리팹에 붙은 적 정의와 무관하게 보스 정의를 적용한다. 시체를 남기지 않는 설정도 여기서 확정된다.
@@ -335,7 +336,24 @@ namespace SoulShift.Bosses
         /// 모두 실패하면 마지막 후보를 맵 안으로 당겨 그대로 쓴다. 정시 등장(FR-B05)이 위치 때문에 미뤄지면 안 되기 때문이다.
         /// SpawnDirector.TryFindSpawnPosition은 카메라가 확정된 뒤에만 안전해서(내부에서 카메라를 바로 읽음) 재사용하지 않는다.
         /// </summary>
-        public Vector2 FindSpawnPosition(Transform around)
+        public Vector2 FindSpawnPosition(Transform around) => FindSpawnPosition(around, clearanceRadius);
+
+        /// <summary>프리팹 루트 충돌체를 감싸는 원의 반지름(월드 유닛). 상자는 반 대각선, 원은 반지름. 충돌체가 없으면 0.</summary>
+        public static float BodyRadius(GameObject prefab)
+        {
+            if (prefab == null) return 0f;
+            var scale = prefab.transform.lossyScale;
+            var box = prefab.GetComponent<BoxCollider2D>();
+            if (box != null) return 0.5f * new Vector2(box.size.x * Mathf.Abs(scale.x), box.size.y * Mathf.Abs(scale.y)).magnitude;
+            var circle = prefab.GetComponent<CircleCollider2D>();
+            if (circle != null) return circle.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+            var capsule = prefab.GetComponent<CapsuleCollider2D>();
+            if (capsule != null) return 0.5f * new Vector2(capsule.size.x * Mathf.Abs(scale.x), capsule.size.y * Mathf.Abs(scale.y)).magnitude;
+            return 0f;
+        }
+
+        /// <summary>FindSpawnPosition(around)와 같고, 여유 반경만 지정한다(큰 충돌체 보스용).</summary>
+        public Vector2 FindSpawnPosition(Transform around, float clearance)
         {
             Vector2 origin = around != null ? (Vector2)around.position : (mapBounds != null ? mapBounds.PlayableArea.center : (Vector2)transform.position);
             var candidate = origin;
@@ -351,10 +369,10 @@ namespace SoulShift.Bosses
                 candidate = origin + direction * spawnDistance;
                 if (mapBounds != null)
                 {
-                    candidate = mapBounds.ClampToPlayable(candidate, clearanceRadius);
+                    candidate = mapBounds.ClampToPlayable(candidate, clearance);
                 }
 
-                if (blockingLayers.value == 0 || Physics2D.OverlapCircle(candidate, clearanceRadius, blockingLayers) == null)
+                if (blockingLayers.value == 0 || Physics2D.OverlapCircle(candidate, clearance, blockingLayers) == null)
                 {
                     return candidate;
                 }

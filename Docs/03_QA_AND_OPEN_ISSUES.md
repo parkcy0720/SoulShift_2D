@@ -1040,6 +1040,22 @@
 - **NOT_RUN:** Main 직접 조작, 그래픽 Play, 15분 실전, Profiler, 빌드.
 - **발견(미수정, C 확인 필요):** 충돌 매트릭스가 전부 충돌이라 도약 경로(골렘→플레이어)에 다른 적 콜라이더가 있으면 `SkillLeapAdapter.FixedUpdate`가 `blocked`로 도약을 취소해 착지 피해가 없다(실제 Enemy_Golem + 경로에 Enemy_Warrior 재현). 플레이어 콜라이더는 목적지 직전에서 막히지 않고 정상 착지·피해를 준다(테스트 포함). 이 동작은 B 정책과 충돌하지는 않지만 의도인지 C 확인이 필요하다(재현 테스트는 병합 가능한 상태가 아니라 PR에서 제외).
 
+## 보스 충돌체를 보이는 몸에 맞춰 조정 (2026-11-03, #247)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-03 | feat/247-boss-collider | Boss_Mid1·Mid2·Final 충돌체를 보이는 몸통의 약 70%로 확대, 접촉 사거리(`AttackRange`) 재조정, 돌진 판정 폭=예고 폭, 돌진 맵 경계 종료에 충돌체 크기 반영, 생성 여유 반경에 충돌체 반지름 반영 | `PASS` | Unity 6000.0.82f1 batch, develop 병합 후 전체 EditMode 715/715, PlayMode 530/530(새 PlayMode 19·EditMode 11: 실제 Boss_Mid1/Mid2/Final·Player·BossDirector로 충돌체/몸통 비율 0.70~0.71, 대각선·축 접근 접촉 피해, 돌진 폭=예고 폭, 돌진 경계 종료, 생성 시 벽 비겹침, 플레이어 질의). 변이 6종(AttackRange 원복·폭 고정·경계 중심점·BodyRadius 0·clearance 미적용·충돌체 원복) 실패 확인 후 원복. 병합 중 develop의 컴파일 오류(#246 테스트가 #245에서 바뀐 SpyHealReceiver를 사용)와 육체 HP 두 배(#242)로 깨진 보스 보상 테스트 2개를 함께 고쳤다. NOT_RUN: 그래픽 Play·육안·밸런스 체감. |
+
+- **측정(Idle 4방향 불투명 영역, 월드 유닛):** Mid1 몸통 약 3.7(높이 3.85·폭 평균 3.6), Mid2 3.8, Final 5.7. 기존 충돌체 1.7/1.7/2.55로 몸통의 약 0.45배였다.
+- **임시값(TBD) — TBD-15 보스 Visual 크기·충돌체 갱신:** Visual 크기는 유지하고 충돌체를 몸통의 약 70%인 **2.6 / 2.7 / 4.0**(상자 한 변, 월드 유닛)으로 바꿨다(Variant의 BoxCollider2D 크기 override, 메뉴 `Tools/SoulShift/Bosses/Fit Colliders To Body`로 재현). 발·팔 끝이 아니라 몸통 중심에 맞춘 값이며 아트 확인 후 조정될 수 있다.
+- **접촉·기본 공격:** 플레이어(상자 0.85)가 충돌체에 막혀 멈추는 중심 거리는 대각선 접근에서 (보스 반변 + 플레이어 반변)×√2다. `AttackRange`를 이 값 + 0.1(0.05 단위 올림)로 다시 정했다(`BossBodyFit.AttackRange`): Mid1 1.5 → **2.55**, Mid2 2.0 → **2.65**, Final 2.5 → **3.55**(Enemy_Boss*.asset, 보스 생성 스크립트 `BossAssetGenerator`도 같게). 기존 값이면 Mid1은 축 방향에서도 사거리에 못 들어와 공격이 나가지 않는다(테스트로 재현).
+- **돌진:** 접촉 판정이 충돌체 겹침이라 예고 폭을 돌진 방향에 수직인 충돌체 폭(`BossPatternController.ChargeWidth()`)으로 맞췄다(기존 고정 2 → Final 4.0, 대각선은 투영 폭). 돌진 맵 경계 종료는 중심점 + 0.1에서 충돌체 앞쪽 가장자리 + 0.1로 바꿨다.
+- **생성:** `BossDirector.Spawn`의 여유 반경을 `max(clearanceRadius, 프리팹 충돌체 반 대각선)`으로 한다(`FindSpawnPosition(Transform)` 시그니처 유지, 반경 지정 오버로드 추가). 인스펙터 값이 작아도 큰 보스가 벽에 끼지 않는다.
+- **기록만(수정 안 함):** 플레이어 공격 판정은 충돌체 가장자리 기준이라 충돌체가 커지면 보스가 더 쉽게 맞는다(`SkillTargetQuery`·`OverlapCircle`). `SoulAutoAttack`은 `bounds.center` 거리 기준이라 변화가 적다. 충격파(중심 거리)·방사형 투사체(플레이어 판정)는 무관. 플레이어 이동은 더 넓은 충돌체에 막힌다. 밸런스 체감은 NOT_RUN.
+- **프리팹 충돌 가능성:** `Boss_*.prefab`(boss-worker 단계 D 먼지·돌진 FX)와 같은 파일을 수정한다. 충돌 시 양쪽 유지(내 변경은 BoxCollider2D `m_Size` override 3줄)로 합친다.
+- **기존 테스트 갱신(의도 유지):** `BossDefinitionTests`의 AttackRange 기대값, `BossVisualPlayModeTests` 렌더/충돌체 비율 상한 3→2, `BossTelegraphPlayModeTests` 돌진 예고 폭 기대값(`ChargeWidth()`).
+- **A 확인 요청:** 화면에서 보스 몸과 충돌체(2.6/2.7/4.0)가 자연스러운지.
+
 ## 보스 먼지·돌진 FX 연결과 #236·#246 후속 (2026-11-03, #248)
 
 - **범위:** A의 `BossCompletion_v1`(#218) 중 돌진 FX(`dash_launch_8dir`·`dash_brake_8dir`)와 걸음 먼지(`heavy_footstep_dust`)를 연결했다. 상태 표시(`status_*`)는 #225와 겹쳐 쓰지 않았고, `footstep_dust`·`landing_dust`는 대응하는 이벤트가 없어 쓰지 않았다(집행관 등장은 낙하가 아니고 보스 걸음 프레임 시각이 문서에 없다).
@@ -1065,6 +1081,14 @@
 - **정렬 순서:** 시간형 이미지·유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인 필요.
 - **성능:** 연출마다 `GameObject` 생성·파괴(수명 0.2~0.4초). 적 Prefab도 같은 스킬 Prefab을 쓰므로 다수 적 상황 Profiler 확인이 남아 있다. 풀링 도입은 팀 결정(B 임시 결정 6)과 함께 정한다.
 - **NOT_RUN:** Main 직접 플레이 육안(크기·정렬·2D 조명 아래 밝기), 다수 적 장시간 Profiler, Windows 빌드.
+
+### #253 리뷰 반영: 돌진 맵 경계 판정 (2026-11-04, #247)
+
+- **지적(박채연·정원엽):** 돌진 경계 판정이 앞쪽 점 하나만 `IsInsidePlayable`로 검사해, 벽을 비스듬히 따라 돌진하면 점은 맵 안이어도 충돌체 옆면이 경계를 넘었다(Final, 방향 (0.995, 0.1)에서 윗면이 최대 약 1.77, 재현 테스트에서는 0.59 초과).
+- **수정:** 다음 물리 이동 위치(+0.1 여유)로 충돌체 `bounds`를 옮겨 X·Y 양쪽 min/max가 모두 `PlayableArea` 안인지 본다(`BossBodyFit.IsInsideArea`, 순수 함수). 충돌체가 없으면 중심점만 본다.
+- **테스트:** EditMode 10개 추가(면별 경계·모서리·얕은 각도·영역보다 큰 충돌체), PlayMode 10개 추가(실제 Boss_Final·실제 `MapBounds`: 동·서·윗벽·아랫벽·좌우벽 얕은 각도·대각선 9가지에서 충돌체 어느 면도 경계를 넘지 않음(초과 0.000~0.008, 허용 0.05), 여유가 있으면 실제로 전진). 검사를 점 하나로 되돌리는 변이에서 얕은 각도 5개가 초과 0.59로 실패, 원복 확인.
+- **develop 병합:** `4d336fd`(#249 먼지·돌진 FX 병합 포함) 일반 merge, 충돌은 Docs/03 한 파일(양쪽 기록 유지)뿐이고 코드·프리팹은 자동 병합됐다. 병합본 전체 EditMode **760/760**, PlayMode **557/557**, 실패·스킵 0(보스 보상 RealPlayer 테스트 포함 통과). 이 섹션 위 #247 기록의 수치는 병합 전 값이며 최신 값은 이 줄이다.
+- **NOT_RUN:** 그래픽 Play·육안. A 확인 요청(보스 몸과 충돌체가 화면에서 자연스러운지)은 유지.
 
 ## 맵 장애물(돌·나무) 통과 가능으로 변경 (2026-11-04, #259)
 
