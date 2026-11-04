@@ -1,0 +1,11 @@
+{
+  "name": "SoulShift.CombatIntegration.PlayModeTests",
+  "rootNamespace": "SoulShift.Combat.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

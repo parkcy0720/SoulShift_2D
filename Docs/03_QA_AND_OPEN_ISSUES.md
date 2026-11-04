@@ -1065,3 +1065,26 @@
 - **정렬 순서:** 시간형 이미지·유령 검진의 `sortingOrder` 기본값은 10이다. 캐릭터·적·그림자·HUD와의 앞뒤 관계는 Main 육안 확인 필요.
 - **성능:** 연출마다 `GameObject` 생성·파괴(수명 0.2~0.4초). 적 Prefab도 같은 스킬 Prefab을 쓰므로 다수 적 상황 Profiler 확인이 남아 있다. 풀링 도입은 팀 결정(B 임시 결정 6)과 함께 정한다.
 - **NOT_RUN:** Main 직접 플레이 육안(크기·정렬·2D 조명 아래 밝기), 다수 적 장시간 Profiler, Windows 빌드.
+
+## 암살자 육체 기본 공격을 가장 가까운 적에게 표창 던지기로 변경 (2026-11-04, #260)
+
+| 날짜 | 브랜치 | 범위 | 결과 | 비고 |
+| --- | --- | --- | --- | --- |
+| 2026-11-04 | feat/260-assassin-shuriken | 플레이어 육체 암살자 기본 공격을 "최근접 1명 찌르기"에서 "최근접 적에게 표창 던지기"로 변경(`PlayerAutoAttackController` 암살자 경로, 순수 규칙 `ShurikenRules`) | `PASS` | Unity 6000.0.82f1 batch. 새 EditMode 12개(`ShurikenRulesTests`), 새 PlayMode 14개(실제 Player·Enemy_Warrior: 최근접 발사·명중 1회·소멸, 피해 = Min(기본 공격, 영혼 기본 공격), 상한·하한 유지, 사거리·쿨다운 유지, 관통 없음, 수명 소멸, 영혼·일시정지·새 런, 발사기 없는 씬 찌르기 유지, 기사·골렘·마법사 불변). 변이 3종(최근접 선택→가장 먼 적, 피해 상한 제거, 새 런 정리 제거) 실패 확인 후 원복. 전체 회귀 수치는 PR 본문·상태 파일. NOT_RUN: 그래픽 Play·표창 모양·체감. |
+
+- **기획서와 다름(팀 확인 필요):** 기획서 v2.6 §8·명세서 FR-C04는 암살자를 "좁은 범위의 가장 가까운 적 1명 찌르기"로 정의한다. 팀 합의(사용자 전달)로 표창으로 바꿨고 **기획서·명세서 원문은 수정하지 않았다**. 문구 갱신 여부는 팀 확인이 필요하다.
+- **구현 위치:** `CombatIntegration/PlayerAutoAttackController`(암살자 `Stab` 분기 → `TryThrowShuriken`), `PlayerProjectileLauncher` 재사용(속도 8·수명 1초·판정 반지름 0.15는 마법사 투사체 값 그대로, 풀링·일시정지 정지·새 런 정리·맵 경계 소멸 포함). `Body_Assassin.asset`·Player/는 수정하지 않았다(종류는 기존 `Stab` 값 그대로이고 컨트롤러가 발사기 유무로 표창/찌르기를 고른다).
+- **피해(임시값, TBD):** 표창 1발 = `Min(Body_Assassin 기본 공격 피해 10, 영혼 기본 공격 피해 10)` = **10**. 영혼 기본 공격 피해는 `Player/SoulAutoAttack.damage`(private, Player 프리팹 값 10)라 읽을 수 없어 컨트롤러의 `shurikenDamageLimit`(기본 10)에 같은 숫자를 두었다(출처 주석, A에게 값 공개 요청). 기존이 더 낮으면 기존 값 유지, 상한이 유효하지 않으면 상한 없음.
+
+| 항목 | 값 | 출처 |
+| --- | --- | --- |
+| 암살자 기본 공격 피해 | 10 | `Body_Assassin.asset` |
+| 영혼 기본 공격 피해 | 10 | `Player.prefab`의 `SoulAutoAttack.damage`(컨트롤러 `shurikenDamageLimit` 10에 복제) |
+| 표창 피해 | Min(10, 10) = 10 | `ShurikenRules.Damage` |
+| 사거리 | 1.5 | 기존 `Body_Assassin.attackRange` 유지(대상 선택 범위) |
+| 쿨다운 | 1초 | 기존 `attackIntervalBase 10 ÷ attackSpeed 10` 유지 |
+| 속도·수명·판정 반지름 | 8·1초·0.15 | `PlayerProjectileLauncher`(마법사와 공유) |
+
+- **유지한 규칙:** 대상은 사거리 안 가장 가까운 1명(기존 최근접 로직 재사용), 1발 1명 명중 후 소멸(관통 없음), 수명 안에 맞히지 못하면 소멸, 영혼·일시정지·게임 오버에서는 발사하지 않고 일시정지 중 날아가던 표창은 정지, 새 런에서 정리. 적 암살자·잡몹·기사·마법사·골렘은 변경 없음.
+- **발사기가 없는 씬(진단용):** 기존대로 즉시 찌른다(`Docs/Checks/PlayerAssassinAutoAttackChecks`의 #48 점검이 그대로 유효). Main·PlayerCombatTest·Test_Boss 씬에는 발사기가 있어 표창이 나간다.
+- **한계·후속:** 표창이 **마법사 투사체 스프라이트·색**으로 보인다(A의 표창 아트 없음, 기존 `EnemySkillVfx`의 `Assassin_FourWayDaggers`는 적 스킬 이펙트). 표창 모양·체감은 NOT_RUN. 선택 사거리가 1.5로 짧아 표창이 근거리에서만 나간다(사용자 지시: 기존 사거리 유지).
