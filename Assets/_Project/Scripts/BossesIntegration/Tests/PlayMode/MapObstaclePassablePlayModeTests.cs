@@ -227,7 +227,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(walls.Length, Is.EqualTo(4));
             var left = walls.OrderBy(w => w.bounds.center.x).First();
             var inner = left.bounds.max.x;
-            var start = new Vector2(inner + 2.5f, left.bounds.center.y);
+            var start = new Vector2(inner + 4.5f, left.bounds.center.y); // 큰 보스 충돌체(반폭 약 2)도 벽까지 1유닛 넘게 움직일 만큼 떨어뜨려 시작한다
 
             GameObject body;
             if (actor == "Player")
@@ -248,7 +248,7 @@ namespace SoulShift.Bosses.Tests
 
             var rb = body.GetComponent<Rigidbody2D>();
             yield return null;
-            yield return Push(rb, new Vector2(-5f, 0f), 2.5f);
+            yield return Push(rb, new Vector2(-5f, 0f), 3f);
             var minX = body.transform.position.x;
             Debug.Log($"[MapPass] {actor} 맵 벽 안쪽 면 x={inner:F2}, 밀어 간 뒤 x={minX:F2}");
             Assert.That(minX, Is.GreaterThan(inner - 0.05f), actor + "는 맵 가장자리를 넘어가지 못한다");
