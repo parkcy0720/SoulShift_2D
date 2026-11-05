@@ -383,6 +383,11 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(retained.IsInitialized, Is.True);
             Assert.That(receiver.Calls, Is.Zero);
             Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
+            drops.AdvanceFading(5f);
+            Assert.That(retained.GetComponent<SpriteRenderer>().color.a, Is.EqualTo(0.5f).Within(1e-4f));
+            drops.AdvanceFading(5f);
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(receiver.Calls, Is.Zero);
         }
 
         [Test]
@@ -423,6 +428,29 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(retained.IsInitialized, Is.False);
             Assert.That(second.IsInitialized, Is.True);
             Assert.That(second.transform.position, Is.EqualTo(Vector3.left));
+        }
+
+        [UnityTest]
+        public IEnumerator FullHpPotionPausesFadeThenExpiresOnRealFrames()
+        {
+            EnterBody();
+            var receiver = source.gameObject.AddComponent<DropIntegrationPotionProbe>();
+            receiver.Accept = true;
+            Set(collector, "potionReceiver", receiver);
+            Set(drops, "potionFadeSeconds", 0.2f);
+            var retained = Spawn(potion, Vector3.right * 2f);
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(0.1f);
+            Assert.That(retained.IsInitialized, Is.True);
+            Assert.That(retained.GetComponent<SpriteRenderer>().color.a, Is.EqualTo(1f));
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right * 2f));
+            Time.timeScale = 1f;
+            var frame = Time.frameCount;
+            var deadline = Time.realtimeSinceStartup + 3f;
+            while (retained.IsInitialized && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Time.frameCount, Is.GreaterThan(frame));
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(receiver.Calls, Is.Zero);
         }
 
         private void EnterBody(string body = "Warrior")
