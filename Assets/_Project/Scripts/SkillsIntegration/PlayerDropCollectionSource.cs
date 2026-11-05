@@ -19,5 +19,7 @@ namespace SoulShift.SkillsIntegration
             && gameFlow.IsPlaying && Time.timeScale > 0f
             && player.Form == PlayerForm.Body && player.CurrentBody != null
             && player.CurrentHp > 0f && !player.IsGameOverRequested;
+        // Read HP before moving potions; coins continue using CanCollect.
+        public override bool CanCollectPotion => CanCollect && player.CurrentHp < player.MaxHp;
     }
 }

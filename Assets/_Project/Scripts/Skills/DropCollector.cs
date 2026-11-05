@@ -58,7 +58,7 @@ namespace SoulShift.Skills
                     if (!entry.IsCurrent) continue;
                     var item = entry.Item;
                     if (item.Kind != DropKind.Coin
-                        && (item.Kind != DropKind.Potion || potionReceiver == null
+                        && (item.Kind != DropKind.Potion || !source.CanCollectPotion || potionReceiver == null
                             || !potionReceiver.isActiveAndEnabled)) continue;
                     var target = source.Position;
                     var position = item.transform.position;

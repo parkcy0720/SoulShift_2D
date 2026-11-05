@@ -1148,3 +1148,10 @@
 - **NOT_RUN:** 그래픽 Play·육안 확인(헤드리스 실행). 패널 글자 크기·위치와 `PixelPerfectCamera` 화면 느낌은 에디터에서 직접 확인해야 한다.
 
 - **리뷰 반영(PR #269, 박채연 P2):** `Rebuild Preview Scene`과 (씬 파일이 없을 때의) `Open Preview Scene`이 저장 확인보다 먼저 `NewScene`/`Build()`로 현재 씬을 교체해 저장하지 않은 변경을 잃을 수 있었다. 두 메뉴가 모두 **씬을 교체하기 전에** `SaveCurrentModifiedScenesIfUserWantsTo()`로 저장 여부를 확인하고, 사용자가 취소하면 Build·씬 열기·Play 진입을 모두 하지 않도록 순서를 순수 로직 `BossPreviewSceneFlow`(Bosses, 에디터 동작은 델리게이트)로 분리했다. EditMode `BossPreviewSceneFlowTests` 8건(확인이 Build·Open보다 먼저, 취소 시 확인 외 호출 없음, 승인 시 기존 동작, Play 중에는 묻지도 않음)이고 확인을 Build 뒤로 보내는 변이 → 4개, 취소 무시 변이 → 6개 실패했다(원복 확인). **NOT_RUN:** 에디터 저장 대화상자가 실제로 표시되는 것은 확인하지 못했다(델리게이트로 검증).
+
+## 만피 물약 자석 차단 (2026-11-05)
+
+- **문제와 변경:** 만피에서도 물약을 먼저 플레이어 중심으로 이동시켜 회복 거절 뒤 캐릭터와 겹쳐 보였다. C의 `DropCollectionSource.CanCollectPotion`을 이동 전 확인하고, 실제 `PlayerDropCollectionSource`는 기존 유효 상태에 `CurrentHp < MaxHp`를 추가한다. 만피에서는 물약의 이동·회복 요청을 생략하고 현재 위치에 보존한다. 피해 후 이동을 재개하고, 이동 중 다른 회복으로 만피가 되면 멈춘다. 같은 처리 중 첫 물약으로 만피가 된 뒤 다른 물약도 보존한다. 코인 수집 조건은 기존 그대로다. A의 HP 값은 읽기만 한다.
+- **검증:** develop `8b7461c` 독립 복사본 Unity 6000.0.82f1 `ProductionDropCollectionTests` PlayMode 19/19 PASS(실패·스킵 0, 기존 15 + 신규 4). 신규는 만피에서 거리 0/2 물약 보존과 코인 지급, 피해 후 실제 `PlayerPotionReceiver` 회복, 이동 중 만피 정지 및 연속 물약 보존이다. 기존 수신기 수락/거절 검사는 피해를 먼저 받아 회복 가능한 상태에서 검사하도록 갱신했다. 별도로 기존 로컬 영혼 코인·거절 페이드와 결합한 295개 C# 원문 일치 복사본도 19/19 PASS. 전체 EditMode/PlayMode·Main 직접 조작/육안/청취·빌드는 NOT_RUN.
+- **범위:** 공용 Scene/Prefab·A/B/D 코드·아트 meta·밸런스 값은 변경하지 않는다. 기존 로컬 영혼 코인 허용과 거절 물약 10초 페이드는 PR에서 제외한다. 만피에서는 회복 요청 자체가 없어 해당 거절 페이드도 시작되지 않는다. 산출물 `/private/tmp/soulshift-full-hp-magnet-1105`.
+- **수동 확인:** Main에서 만피 육체로 물약 접근 → 물약 제자리 유지 → 피해 후 접근 → 이동·회복·즉시 소비. 물약 이동 도중 다른 회복으로 만피가 되면 정지, 다시 피해 후 이동 재개. 코인은 만피에서도 기존처럼 획득.
