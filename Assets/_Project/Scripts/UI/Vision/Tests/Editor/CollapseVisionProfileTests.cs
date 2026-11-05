@@ -6,31 +6,60 @@ namespace SoulShift.UI.Tests
     public sealed class CollapseVisionProfileTests
     {
         private const float FullScreen = 13f;
+        private const float Softness = 4.5f;
+        private const float Blackout = -2.25f;
 
         [TestCase(100f, FullScreen)]
         [TestCase(50f, 7f)]
         [TestCase(30f, 5f)]
         [TestCase(10f, 3.5f)]
-        [TestCase(0f, 2.5f)]
+        [TestCase(1f, Blackout)]
+        [TestCase(0f, Blackout)]
         public void EvaluateRadius_AtAnchor_ReturnsConfiguredRadius(float collapse, float expected)
         {
-            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen), Is.EqualTo(expected).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness), Is.EqualTo(expected).Within(0.0001f));
         }
 
         [TestCase(75f, 10f)]
         [TestCase(40f, 6f)]
         [TestCase(20f, 4.25f)]
-        [TestCase(5f, 3f)]
+        [TestCase(5.5f, 0.625f)]
         public void EvaluateRadius_BetweenAnchors_InterpolatesContinuously(float collapse, float expected)
         {
-            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen), Is.EqualTo(expected).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness), Is.EqualTo(expected).Within(0.0001f));
         }
 
         [TestCase(120f, FullScreen)]
-        [TestCase(-20f, 2.5f)]
+        [TestCase(-20f, Blackout)]
         public void EvaluateRadius_OutsideCollapseRange_ClampsToEndpoint(float collapse, float expected)
         {
-            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen), Is.EqualTo(expected).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness), Is.EqualTo(expected).Within(0.0001f));
+        }
+
+        [TestCase(1f)]
+        [TestCase(0f)]
+        public void EvaluateRadius_AtBlackout_GradientEndsAtPlayer(float collapse)
+        {
+            // 셰이더는 "반경 + 폭의 절반"부터 완전히 검다. 0 이하이면 플레이어 위치까지 전부 검다.
+            var radius = CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness);
+            Assert.That(radius + Softness * 0.5f, Is.LessThanOrEqualTo(0.0001f));
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(0.05f, 0.5f)]
+        [TestCase(0.1f, 1f)]
+        [TestCase(0.25f, 0.5f)]
+        [TestCase(0.4f, 0f)]
+        [TestCase(1f, 0f)]
+        public void TransitionFade_RisesThenFalls(float elapsed, float expected)
+        {
+            Assert.That(CollapseVisionProfile.TransitionFade(elapsed, 0.1f, 0.3f), Is.EqualTo(expected).Within(0.0001f));
+        }
+
+        [Test]
+        public void TransitionFade_NoRise_StartsBlack()
+        {
+            Assert.That(CollapseVisionProfile.TransitionFade(0f, 0f, 0.3f), Is.EqualTo(1f).Within(0.0001f));
         }
 
         [Test]
@@ -39,7 +68,7 @@ namespace SoulShift.UI.Tests
             var previous = float.MaxValue;
             for (var collapse = 100f; collapse >= 0f; collapse -= 0.5f)
             {
-                var radius = CollapseVisionProfile.EvaluateRadius(collapse, FullScreen);
+                var radius = CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness);
                 Assert.That(radius, Is.LessThanOrEqualTo(previous), $"붕괴 {collapse}에서 시야가 넓어졌다.");
                 previous = radius;
             }
@@ -48,7 +77,7 @@ namespace SoulShift.UI.Tests
         [Test]
         public void EvaluateRadius_FullScreenSmallerThanNextAnchor_NeverGrows()
         {
-            Assert.That(CollapseVisionProfile.EvaluateRadius(100f, 3f), Is.EqualTo(7f).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.EvaluateRadius(100f, 3f, Softness), Is.EqualTo(7f).Within(0.0001f));
         }
 
         [Test]

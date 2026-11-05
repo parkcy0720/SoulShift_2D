@@ -5,12 +5,16 @@ namespace SoulShift.UI
     /// <summary>
     /// 붕괴 수치에 따라 연속적인 시야 반경을 계산한다.
     /// 반경은 그라데이션의 절반 어두운 지점이다. 그 앞뒤로 경계 폭의 절반씩 걸쳐 어두워진다.
-    /// 붕괴 50·30·10·0의 반경은 임시값이다(TBD-08).
+    /// 붕괴 50·30·10의 반경과 완전 암전 시작 값은 임시값이다(TBD-08).
     /// </summary>
     public static class CollapseVisionProfile
     {
+        /// <summary>이 값 이하에서는 화면 전체가 검다. 반경 추종 지연을 넘겨 붕괴 0 전에 암전이 끝나도록 0보다 크게 둔다.</summary>
+        public const float BlackoutCollapseValue = 1f;
+
         /// <param name="fullScreenRadius">붕괴 100의 반경. <see cref="FullScreenRadius"/>로 구한다.</param>
-        public static float EvaluateRadius(float collapseValue, float fullScreenRadius)
+        /// <param name="edgeSoftness">그라데이션 전체 폭(월드 유닛). 완전 암전 반경을 구하는 데 쓴다.</param>
+        public static float EvaluateRadius(float collapseValue, float fullScreenRadius, float edgeSoftness)
         {
             var value = Mathf.Clamp(collapseValue, 0f, 100f);
 
@@ -30,7 +34,21 @@ namespace SoulShift.UI
                 return Mathf.Lerp(3.5f, 5f, (value - 10f) / 20f);
             }
 
-            return Mathf.Lerp(2.5f, 3.5f, value / 10f);
+            // 그라데이션 바깥 끝이 플레이어 위치(거리 0)까지 들어오면 화면 전체가 검다.
+            var blackoutRadius = -edgeSoftness * 0.5f;
+            return Mathf.Lerp(blackoutRadius, 3.5f,
+                Mathf.InverseLerp(BlackoutCollapseValue, 10f, value));
+        }
+
+        /// <summary>
+        /// 몸 전환 페이드의 어둡기(0~1). riseSeconds 동안 어두워졌다가 fallSeconds 동안 밝아진다.
+        /// </summary>
+        public static float TransitionFade(float elapsed, float riseSeconds, float fallSeconds)
+        {
+            if (elapsed < 0f) return 0f;
+            if (elapsed < riseSeconds) return elapsed / riseSeconds;
+            if (fallSeconds <= 0f) return 0f;
+            return Mathf.Clamp01(1f - (elapsed - riseSeconds) / fallSeconds);
         }
 
         /// <summary>

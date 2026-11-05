@@ -10,6 +10,7 @@ Shader "SoulShift/UI/VisionMask"
         _Center ("Center (viewport)", Vector) = (0.5, 0.5, 0, 0)
         _Radius ("Radius (screen height)", Float) = 0.5
         _Softness ("Softness (screen height)", Float) = 0.1
+        _Fade ("Transition fade (0-1)", Float) = 0
         _Aspect ("Aspect (width / height)", Float) = 1.7777778
         // UI 기본 셰이더와 같은 Stencil 속성. Mask 아래에 놓여도 경고 없이 동작하게 둔다.
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -72,6 +73,7 @@ Shader "SoulShift/UI/VisionMask"
             float4 _Center;
             float _Radius;
             float _Softness;
+            float _Fade;
             float _Aspect;
 
             v2f vert(appdata v)
@@ -93,7 +95,8 @@ Shader "SoulShift/UI/VisionMask"
 
                 fixed4 c = _Color * i.color;
                 // 그라데이션이 끝난 바깥은 완전 불투명해서 먼 적이 비쳐 보이지 않는다(#124).
-                c.a *= outside;
+                // 몸 전환 페이드는 원 안쪽까지 화면 전체를 함께 덮는다.
+                c.a *= max(outside, _Fade);
                 return c;
             }
             ENDCG
