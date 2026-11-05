@@ -49,8 +49,8 @@ MonoBehaviour:
   borderOuterTint: {r: 0.4, g: 0.47, b: 0.52, a: 1}
   borderFloorShade: 2.4
   shadowDirection: {x: 0.18, y: -0.06}
-  globalLightColor: {r: 0.6, g: 0.7, b: 0.82, a: 1}
-  globalLightIntensity: 0.6
+  globalLightColor: {r: 0.5, g: 0.62, b: 0.78, a: 1}
+  globalLightIntensity: 0.24
   props:
   - id: forest_tree
     radius: 1.8
@@ -147,7 +147,7 @@ MonoBehaviour:
     lightOffset: {x: -0.09, y: 0.5}
     lightColor: {r: 1, g: 0.55, b: 0.25, a: 1}
     lightRadius: 1.6
-    lightIntensity: 0.7
+    lightIntensity: 1.05
   - id: ruined_arch_torch
     radius: 2.8
     tilesPerProp: 0
@@ -159,7 +159,7 @@ MonoBehaviour:
     lightOffset: {x: 1.51, y: 2.07}
     lightColor: {r: 1, g: 0.55, b: 0.22, a: 1}
     lightRadius: 6.5
-    lightIntensity: 1.7
+    lightIntensity: 2.55
   - id: lantern_post
     radius: 1
     tilesPerProp: 1200
@@ -171,7 +171,7 @@ MonoBehaviour:
     lightOffset: {x: 0.4, y: 1.52}
     lightColor: {r: 1, g: 0.6, b: 0.28, a: 1}
     lightRadius: 5
-    lightIntensity: 1.4
+    lightIntensity: 2.1
   - id: wooden_fence
     radius: 1.4
     tilesPerProp: 0
