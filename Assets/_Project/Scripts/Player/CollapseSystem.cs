@@ -14,8 +14,8 @@ namespace SoulShift.Player
     {
         private const float MaxCollapse = 100f;
 
-        [Tooltip("붕괴가 100에서 0이 되기까지 걸리는 시간(초). 기본 약 2분.")]
-        [SerializeField, Min(1f)] private float durationSeconds = 120f;
+        [Tooltip("붕괴가 100에서 0이 되기까지 걸리는 시간(초). 기본 약 1분.")]
+        [SerializeField, Min(1f)] private float durationSeconds = 60f;
 
         private PlayerStateController player;
         private float value;
