@@ -109,7 +109,8 @@ namespace SoulShift.Skills.Automatic
                 var renderer = obj.AddComponent<SpriteRenderer>();
                 renderer.sprite = swordSprite;
                 renderer.sortingOrder = sortingOrder;
-                SkillSpriteEffects.Fit(obj.transform, swordSprite, swordVisualSize);
+                // 궤도 반지름에 비해 칼이 작아 보이지 않도록 반지름의 80% 이상으로 그린다. 판정에는 영향이 없다.
+                SkillSpriteEffects.Fit(obj.transform, swordSprite, Mathf.Max(swordVisualSize, radius * 0.8f));
                 swords.Add(renderer);
             }
             for (var i = 0; i < swords.Count; i++)
