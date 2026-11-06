@@ -74,6 +74,7 @@ namespace SoulShift.Enemies
             currentHealth = Mathf.Max(0f, currentHealth - damage.Amount);
             if (currentHealth > 0f)
             {
+                ImpactEvents.Raise(gameObject, damage, false);
                 Damaged?.Invoke(damage.Amount);
                 return true;
             }
@@ -85,6 +86,7 @@ namespace SoulShift.Enemies
             }
 
             deathRaised = true;
+            ImpactEvents.Raise(gameObject, damage, true);
             var info = new EnemyDeathInfo(Definition.Id, gameObject, transform.position, damage);
             Died?.Invoke(info);
             EnemyDeathEvents.Raise(info);

@@ -72,7 +72,7 @@ namespace SoulShift.Player
 
             if (!TryFindNearestTarget(out var target, out var targetPosition)) return false;
 
-            if (!target.TryTakeDamage(new DamageInfo(damage, gameObject))) return false;
+            if (!target.TryTakeDamage(new DamageInfo(damage, gameObject, ImpactStyle.Soul))) return false;
 
             var offset = targetPosition - (Vector2)transform.position;
             if (offset.sqrMagnitude > 0.0001f) LastAttackDirection = offset.normalized;
