@@ -194,3 +194,13 @@ AI에게 작업을 요청할 때 아래 네 가지만 제공한다.
 - 상태 전이가 중복 실행되지 않는다.
 - 콘솔에 새 오류가 없다.
 - 관련 QA 항목에 결과를 기록했다.
+
+## 9. 보스별 숲 맵 테마 (#279, D 담당)
+
+- 독립 `Prefabs/Map/BossThemes/BossMapThemes.prefab`을 사용한다. 공용 Main/ForestMap/Player/보스 Prefab과 전투 코드는 수정하지 않는다. 메인 Scene 배치는 담당자가 직접 한다.
+- `Core/MapThemes/BossMapThemeController`는 기존 `BossDirector.BossSpawned/BossDefeated`와 `GameFlow.StateChanged/RunResetRequested`만 구독한다. 늦은 활성화/재활성화 때는 공개된 `EnemyLifecycle2D.Definition`, `Health.IsAlive`를 읽는다.
+- 최신 develop `7d2e8214`의 전역광 RGB (0.5, 0.62, 0.78)·강도 0.24, MapMoodVolumeProfile, 기존 플레이어/랜턴 빛과 붕괴 시야를 유지한다. 바닥 타일색과 소품 표시물만 원형으로 교체한다.
+- 번호: 집행관=0, 감찰관=1, 사냥꾼=2. 중첩 시 최고 생존 번호 우선은 `BossMapThemePolicy`에 격리한 임시 정책이다. 전환 퍼짐 3초/타일 0.35초/시차 0.5초/어두워짐 0.45/장식 24개와 바닥색은 Inspector에서 조정한다.
+- `Core/Editor/BossMapThemeBuilder`의 Build Assets and Prefab 메뉴는 전용 소품 48종·테마 3종·Prefab을 재생성한다. 수동 테마 설정은 덮어쓰므로 필요하면 복제한 뒤 사용한다.
+- 사용법·담당 인터페이스·설정·남은 확인은 `Assets/_Project/Art/Map/BossThemes_v1/README_KO.md`에 정리했다. 프리뷰 메뉴에서 테마 선택/기본 숲 복원을 확인한다. 기존 무봉제 지면 타일은 유지한다.
+- 보스별 맵 공격 피해/스탯/타이머/스킬은 범위 밖이다. 필요한 공격 인터페이스는 B 담당과 별도로 연결한다.

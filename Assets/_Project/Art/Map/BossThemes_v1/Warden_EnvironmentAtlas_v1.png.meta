@@ -1,0 +1,3016 @@
+fileFormatVersion: 2
+guid: f2e80d99307e0c64885ddf5d449973aa
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4152417615968842893
+    second: Warden_EnvironmentAtlas_v1_0
+  - first:
+      213: 6542571495961057545
+    second: Warden_EnvironmentAtlas_v1_1
+  - first:
+      213: -3826135680460797150
+    second: Warden_EnvironmentAtlas_v1_2
+  - first:
+      213: -1616335002175091307
+    second: Warden_EnvironmentAtlas_v1_3
+  - first:
+      213: 5516262214036842142
+    second: Warden_EnvironmentAtlas_v1_4
+  - first:
+      213: 4221012255081857410
+    second: Warden_EnvironmentAtlas_v1_5
+  - first:
+      213: -1555702543107218898
+    second: Warden_EnvironmentAtlas_v1_6
+  - first:
+      213: 7756196785559646817
+    second: Warden_EnvironmentAtlas_v1_7
+  - first:
+      213: -3052497810450882184
+    second: Warden_EnvironmentAtlas_v1_8
+  - first:
+      213: -4126971953056327212
+    second: Warden_EnvironmentAtlas_v1_9
+  - first:
+      213: 8872235486242752582
+    second: Warden_EnvironmentAtlas_v1_10
+  - first:
+      213: 27767163105937680
+    second: Warden_EnvironmentAtlas_v1_11
+  - first:
+      213: 1533662543754506650
+    second: Warden_EnvironmentAtlas_v1_12
+  - first:
+      213: -4389541480053448
+    second: Warden_EnvironmentAtlas_v1_13
+  - first:
+      213: -3317398551342661348
+    second: Warden_EnvironmentAtlas_v1_14
+  - first:
+      213: -3737306789297847414
+    second: Warden_EnvironmentAtlas_v1_15
+  - first:
+      213: 838966171031000610
+    second: Warden_EnvironmentAtlas_v1_16
+  - first:
+      213: 3547910571709783984
+    second: Warden_EnvironmentAtlas_v1_17
+  - first:
+      213: 3614130670991902524
+    second: Warden_EnvironmentAtlas_v1_18
+  - first:
+      213: -2160476152781508778
+    second: Warden_EnvironmentAtlas_v1_19
+  - first:
+      213: -6627165582180828709
+    second: Warden_EnvironmentAtlas_v1_20
+  - first:
+      213: -1964087564642429611
+    second: Warden_EnvironmentAtlas_v1_21
+  - first:
+      213: -5230300209331915823
+    second: Warden_EnvironmentAtlas_v1_22
+  - first:
+      213: 6449461487291810913
+    second: Warden_EnvironmentAtlas_v1_23
+  - first:
+      213: -2552108355142234868
+    second: Warden_EnvironmentAtlas_v1_24
+  - first:
+      213: 8149977274094247442
+    second: Warden_EnvironmentAtlas_v1_25
+  - first:
+      213: 6085092019616526049
+    second: Warden_EnvironmentAtlas_v1_26
+  - first:
+      213: 6589471518309563051
+    second: Warden_EnvironmentAtlas_v1_27
+  - first:
+      213: -9025986788409507471
+    second: Warden_EnvironmentAtlas_v1_28
+  - first:
+      213: -3462646099935275985
+    second: Warden_EnvironmentAtlas_v1_29
+  - first:
+      213: 1497787296333896799
+    second: Warden_EnvironmentAtlas_v1_30
+  - first:
+      213: -1879375339816721021
+    second: Warden_EnvironmentAtlas_v1_31
+  - first:
+      213: 7139856930239441473
+    second: Warden_EnvironmentAtlas_v1_32
+  - first:
+      213: 7162141821391578040
+    second: Warden_EnvironmentAtlas_v1_33
+  - first:
+      213: 1649209287910628885
+    second: Warden_EnvironmentAtlas_v1_34
+  - first:
+      213: -280627065876435037
+    second: Warden_EnvironmentAtlas_v1_35
+  - first:
+      213: 8367036659419037580
+    second: Warden_EnvironmentAtlas_v1_36
+  - first:
+      213: -2607672810162864559
+    second: Warden_EnvironmentAtlas_v1_37
+  - first:
+      213: 2918366175385892340
+    second: Warden_EnvironmentAtlas_v1_38
+  - first:
+      213: -1064216565298669746
+    second: Warden_EnvironmentAtlas_v1_39
+  - first:
+      213: 8289040467305359514
+    second: Warden_EnvironmentAtlas_v1_40
+  - first:
+      213: 7560642643784033258
+    second: Warden_EnvironmentAtlas_v1_41
+  - first:
+      213: -9114534131447970164
+    second: Warden_EnvironmentAtlas_v1_42
+  - first:
+      213: -3961876738393417330
+    second: Warden_EnvironmentAtlas_v1_43
+  - first:
+      213: -5346739591369851132
+    second: Warden_EnvironmentAtlas_v1_44
+  - first:
+      213: -8601047490216546633
+    second: Warden_EnvironmentAtlas_v1_45
+  - first:
+      213: -5832893701573027203
+    second: Warden_EnvironmentAtlas_v1_46
+  - first:
+      213: -4289493515543618218
+    second: Warden_EnvironmentAtlas_v1_47
+  - first:
+      213: -3584148181223453981
+    second: Warden_EnvironmentAtlas_v1_48
+  - first:
+      213: -7758086880910285291
+    second: Warden_EnvironmentAtlas_v1_49
+  - first:
+      213: -4412004579232094244
+    second: Warden_EnvironmentAtlas_v1_50
+  - first:
+      213: 7853864755727512902
+    second: Warden_EnvironmentAtlas_v1_51
+  - first:
+      213: 9174334524725068081
+    second: Warden_EnvironmentAtlas_v1_52
+  - first:
+      213: -4924243002353962086
+    second: Warden_EnvironmentAtlas_v1_53
+  - first:
+      213: -1294522182253664405
+    second: Warden_EnvironmentAtlas_v1_54
+  - first:
+      213: 9202518298925340120
+    second: Warden_EnvironmentAtlas_v1_55
+  - first:
+      213: -830979776011346884
+    second: Warden_EnvironmentAtlas_v1_56
+  - first:
+      213: -2077743432068534368
+    second: Warden_EnvironmentAtlas_v1_57
+  - first:
+      213: 7167896738852528154
+    second: Warden_EnvironmentAtlas_v1_58
+  - first:
+      213: 8258011169953816912
+    second: Warden_EnvironmentAtlas_v1_59
+  - first:
+      213: -7916765675758112871
+    second: Warden_EnvironmentAtlas_v1_60
+  - first:
+      213: 4896842893933612961
+    second: Warden_EnvironmentAtlas_v1_61
+  - first:
+      213: -3058721373809423007
+    second: Warden_EnvironmentAtlas_v1_62
+  - first:
+      213: 1249801534138570232
+    second: Warden_EnvironmentAtlas_v1_63
+  - first:
+      213: -8279318014931173731
+    second: Warden_EnvironmentAtlas_v1_64
+  - first:
+      213: 6589759823882425428
+    second: Warden_EnvironmentAtlas_v1_65
+  - first:
+      213: -682959169641175520
+    second: Warden_EnvironmentAtlas_v1_66
+  - first:
+      213: 2680527996884483294
+    second: Warden_EnvironmentAtlas_v1_67
+  - first:
+      213: -7949736684355203965
+    second: Warden_EnvironmentAtlas_v1_68
+  - first:
+      213: -2082717623910311063
+    second: Warden_EnvironmentAtlas_v1_69
+  - first:
+      213: 7596346000958291841
+    second: Warden_EnvironmentAtlas_v1_70
+  - first:
+      213: 3711889182334203818
+    second: Warden_EnvironmentAtlas_v1_71
+  - first:
+      213: -8385706906612121884
+    second: Warden_EnvironmentAtlas_v1_72
+  - first:
+      213: -546388252510989770
+    second: Warden_EnvironmentAtlas_v1_73
+  - first:
+      213: 8874841356313093971
+    second: Warden_EnvironmentAtlas_v1_74
+  - first:
+      213: 5086866349999737971
+    second: Warden_EnvironmentAtlas_v1_75
+  - first:
+      213: -1307479950550528324
+    second: Warden_EnvironmentAtlas_v1_76
+  - first:
+      213: -6071632798990517041
+    second: Warden_EnvironmentAtlas_v1_77
+  - first:
+      213: 6107390438805904761
+    second: Warden_EnvironmentAtlas_v1_78
+  - first:
+      213: -273283789829323240
+    second: Warden_EnvironmentAtlas_v1_79
+  - first:
+      213: -5310840965421765586
+    second: Warden_EnvironmentAtlas_v1_80
+  - first:
+      213: -8105452484470345285
+    second: Warden_EnvironmentAtlas_v1_81
+  - first:
+      213: 3566924988528465613
+    second: Warden_EnvironmentAtlas_v1_82
+  - first:
+      213: 3876070293552207633
+    second: Warden_EnvironmentAtlas_v1_83
+  - first:
+      213: 823518901138426108
+    second: Warden_EnvironmentAtlas_v1_84
+  - first:
+      213: -484223315269952521
+    second: Warden_EnvironmentAtlas_v1_85
+  - first:
+      213: 4858899657067974082
+    second: Warden_EnvironmentAtlas_v1_86
+  - first:
+      213: 3219684406612881316
+    second: Warden_EnvironmentAtlas_v1_87
+  - first:
+      213: 2631139285823428233
+    second: Warden_EnvironmentAtlas_v1_88
+  - first:
+      213: -6383708612632188911
+    second: Warden_EnvironmentAtlas_v1_89
+  - first:
+      213: -3242809321643266404
+    second: Warden_EnvironmentAtlas_v1_90
+  - first:
+      213: -6445666407714268513
+    second: Warden_EnvironmentAtlas_v1_91
+  - first:
+      213: 7715234102709335748
+    second: Warden_EnvironmentAtlas_v1_92
+  - first:
+      213: 5321730363297168054
+    second: Warden_EnvironmentAtlas_v1_93
+  - first:
+      213: -5804712281934963903
+    second: Warden_EnvironmentAtlas_v1_94
+  - first:
+      213: -6279827006298992042
+    second: Warden_EnvironmentAtlas_v1_95
+  - first:
+      213: 788704875285326398
+    second: Warden_EnvironmentAtlas_v1_96
+  - first:
+      213: -7630342577451673015
+    second: Warden_EnvironmentAtlas_v1_97
+  - first:
+      213: -2656345978608301287
+    second: Warden_EnvironmentAtlas_v1_98
+  - first:
+      213: 6511394070919933520
+    second: Warden_EnvironmentAtlas_v1_99
+  - first:
+      213: -2674028145989397083
+    second: Warden_EnvironmentAtlas_v1_100
+  - first:
+      213: 2834856715886601649
+    second: Warden_EnvironmentAtlas_v1_101
+  - first:
+      213: -1802388695261780958
+    second: Warden_EnvironmentAtlas_v1_102
+  - first:
+      213: -3556369344878314417
+    second: Warden_EnvironmentAtlas_v1_103
+  - first:
+      213: 5353395520370071687
+    second: Warden_EnvironmentAtlas_v1_104
+  - first:
+      213: 6391569048579945313
+    second: Warden_EnvironmentAtlas_v1_105
+  - first:
+      213: -8222054769326992785
+    second: Warden_EnvironmentAtlas_v1_106
+  - first:
+      213: -4813465918548693025
+    second: Warden_EnvironmentAtlas_v1_107
+  - first:
+      213: -7549775856229275223
+    second: Warden_EnvironmentAtlas_v1_108
+  - first:
+      213: 241242335181351721
+    second: Warden_EnvironmentAtlas_v1_109
+  - first:
+      213: -7207129678899394437
+    second: Warden_EnvironmentAtlas_v1_110
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 953
+        width: 297
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37b4a11cd26af56c0800000000000000
+      internalID: -4152417615968842893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_1
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 871
+        width: 291
+        height: 381
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 909da5e8c12ebca50800000000000000
+      internalID: 6542571495961057545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_2
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 1245
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22bcfafced5d6eac0800000000000000
+      internalID: -3826135680460797150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_3
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 1221
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59dc25511ef9199e0800000000000000
+      internalID: -1616335002175091307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_4
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 865
+        width: 331
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e96639bd143bd8c40800000000000000
+      internalID: 5516262214036842142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_5
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 1201
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28189b8384c049a30800000000000000
+      internalID: 4221012255081857410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_6
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 917
+        width: 300
+        height: 325
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e222ced87c8096ae0800000000000000
+      internalID: -1555702543107218898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_7
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 984
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1623f43e1eb83ab60800000000000000
+      internalID: 7756196785559646817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_8
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 935
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 871ea6a0a6953a5d0800000000000000
+      internalID: -3052497810450882184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_9
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 943
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d9d314dfdc0ab6c0800000000000000
+      internalID: -4126971953056327212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_10
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 917
+        width: 11
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6484d19ea23802b70800000000000000
+      internalID: 8872235486242752582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_11
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 931
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01989557616a26000800000000000000
+      internalID: 27767163105937680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_12
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 919
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a913fc535f9a84510800000000000000
+      internalID: 1533662543754506650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 614
+        width: 325
+        height: 326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 835ca5b3cb760fff0800000000000000
+      internalID: -4389541480053448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_14
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 909
+        width: 11
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1143d8089b36f1d0800000000000000
+      internalID: -3317398551342661348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_15
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 915
+        width: 28
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a830f37b64b622cc0800000000000000
+      internalID: -3737306789297847414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_16
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 933
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2265fda994b94ab00800000000000000
+      internalID: 838966171031000610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_17
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 921
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bf5d990ed5bc3130800000000000000
+      internalID: 3547910571709783984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_18
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 921
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37015062b8f72230800000000000000
+      internalID: 3614130670991902524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_19
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 892
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65f61cfb2627402e0800000000000000
+      internalID: -2160476152781508778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_20
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 901
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd9ba66e3049704a0800000000000000
+      internalID: -6627165582180828709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_21
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 601
+        width: 280
+        height: 317
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 555d9b124c82eb4e0800000000000000
+      internalID: -1964087564642429611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_22
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 890
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d3be12cbad3a67b0800000000000000
+      internalID: -5230300209331915823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_23
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 879
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164479e4d07118950800000000000000
+      internalID: 6449461487291810913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_24
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 883
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0dc07ff8f6159cd0800000000000000
+      internalID: -2552108355142234868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_25
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 887
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21ed4ed76298a1170800000000000000
+      internalID: 8149977274094247442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_26
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 875
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eeaece93f6927450800000000000000
+      internalID: 6085092019616526049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_27
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 618
+        width: 294
+        height: 255
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baa3562fe61827b50800000000000000
+      internalID: 6589471518309563051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_28
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 859
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1718b7176d04db280800000000000000
+      internalID: -9025986788409507471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_29
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 797
+        width: 13
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f24577ec7b532ffc0800000000000000
+      internalID: -3462646099935275985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_30
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 546
+        width: 331
+        height: 309
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5c13134c9539c410800000000000000
+      internalID: 1497787296333896799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_31
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 809
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3856896f51e1be5e0800000000000000
+      internalID: -1879375339816721021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_32
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 777
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14a680aac0ed51360800000000000000
+      internalID: 7139856930239441473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_33
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 773
+        width: 20
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b3a3073a0a056360800000000000000
+      internalID: 7162141821391578040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_34
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 737
+        width: 18
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e10360c1b23e610800000000000000
+      internalID: 1649209287910628885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_35
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 718
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3af2310ab230b1cf0800000000000000
+      internalID: -280627065876435037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_36
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 730
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8fb753e28fad1470800000000000000
+      internalID: 8367036659419037580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_37
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 689
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15e3ccb256fafcbd0800000000000000
+      internalID: -2607672810162864559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_38
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 640
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f53468039e108820800000000000000
+      internalID: 2918366175385892340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_39
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 630
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e47594d1ca42b31f0800000000000000
+      internalID: -1064216565298669746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_40
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 626
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a98e2964366980370800000000000000
+      internalID: 8289040467305359514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_41
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 268
+        width: 250
+        height: 347
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae3ea603d6ccce860800000000000000
+      internalID: 7560642643784033258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_42
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 255
+        width: 361
+        height: 362
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c86ced19f7ba28180800000000000000
+      internalID: -9114534131447970164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_43
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 597
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e895d2ce8169409c0800000000000000
+      internalID: -3961876738393417330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_44
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 614
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40ff1ed7ba09cc5b0800000000000000
+      internalID: -5346739591369851132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_45
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 612
+        width: 10
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bea061c0e0f2a880800000000000000
+      internalID: -8601047490216546633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_46
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 600
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7a502915166d0fa0800000000000000
+      internalID: -5832893701573027203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_47
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 610
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65d5ea3df58a874c0800000000000000
+      internalID: -4289493515543618218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_48
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 608
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ea40d3083c824ec0800000000000000
+      internalID: -3584148181223453981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_49
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 548
+        width: 23
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51669bef51db55490800000000000000
+      internalID: -7758086880910285291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_50
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 576
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd76973063965c2c0800000000000000
+      internalID: -4412004579232094244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_51
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 562
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 645391f32688efc60800000000000000
+      internalID: 7853864755727512902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_52
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 564
+        width: 18
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13107dc74a8c15f70800000000000000
+      internalID: 9174334524725068081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_53
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 559
+        width: 29
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a933df0441399abb0800000000000000
+      internalID: -4924243002353962086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_54
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 570
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6728e41feee80ee0800000000000000
+      internalID: -1294522182253664405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_55
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 228
+        width: 283
+        height: 363
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d51a76c2a9e5bf70800000000000000
+      internalID: 9202518298925340120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_56
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 574
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3c5f43eb44c774f0800000000000000
+      internalID: -830979776011346884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_57
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 519
+        width: 9
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0af672d5b5f5a23e0800000000000000
+      internalID: -2077743432068534368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_58
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 242
+        width: 331
+        height: 317
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a106cf95b1c797360800000000000000
+      internalID: 7167896738852528154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_59
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 529
+        width: 35
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0512e4008695a9270800000000000000
+      internalID: 8258011169953816912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_60
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 483
+        width: 14
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99fae6e009ff12290800000000000000
+      internalID: -7916765675758112871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_61
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 435
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1af0fcddaa415f340800000000000000
+      internalID: 4896842893933612961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_62
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 371
+        width: 25
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16dc137cd1d3d85d0800000000000000
+      internalID: -3058721373809423007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_63
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 388
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f55112afdf285110800000000000000
+      internalID: 1249801534138570232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_64
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 375
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9ef8819124f91d80800000000000000
+      internalID: -8279318014931173731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_65
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 313
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45417a155a7837b50800000000000000
+      internalID: 6589759823882425428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_66
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 292
+        width: 17
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0262171f044a586f0800000000000000
+      internalID: -682959169641175520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_67
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 306
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edcf9c8d206233520800000000000000
+      internalID: 2680527996884483294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_68
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 304
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ccd17ea9cdca190800000000000000
+      internalID: -7949736684355203965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_69
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 298
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96b51631b53b813e0800000000000000
+      internalID: -2082717623910311063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_70
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 260
+        width: 27
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18ff312d074ab6960800000000000000
+      internalID: 7596346000958291841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_71
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 268
+        width: 25
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa735ae7b87438330800000000000000
+      internalID: 3711889182334203818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_72
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 286
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ee38d07ffbff9b80800000000000000
+      internalID: -8385706906612121884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_73
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 292
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 632d2ab77c6da68f0800000000000000
+      internalID: -546388252510989770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_74
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 288
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 357ecf05135c92b70800000000000000
+      internalID: 8874841356313093971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_75
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 294
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37c4f937efd289640800000000000000
+      internalID: 5086866349999737971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_76
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 294
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbe8d7c89e5eadde0800000000000000
+      internalID: -1307479950550528324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_77
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 288
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcc3f81632a3dbba0800000000000000
+      internalID: -6071632798990517041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_78
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 270
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97d94a9ee3fc1c450800000000000000
+      internalID: 6107390438805904761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_79
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 272
+        width: 6
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 816c95057d9153cf0800000000000000
+      internalID: -273283789829323240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_80
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 260
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2c617da74a1c46b0800000000000000
+      internalID: -5310840965421765586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_81
+      rect:
+        serializedVersion: 2
+        x: 1131
+        y: 277
+        width: 6
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb1765fe8e5a38f80800000000000000
+      internalID: -8105452484470345285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_82
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 270
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc614b1f063408130800000000000000
+      internalID: 3566924988528465613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_83
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 278
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1179f9b45619ac530800000000000000
+      internalID: 3876070293552207633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_84
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 260
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf80d20d31abd6b00800000000000000
+      internalID: 823518901138426108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_85
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 268
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb5f55d571b749f0800000000000000
+      internalID: -484223315269952521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_86
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 267
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cdcdca9e774e6340800000000000000
+      internalID: 4858899657067974082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_87
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 268
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4af6601c8ed9eac20800000000000000
+      internalID: 3219684406612881316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_88
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 272
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98694167d3fa38420800000000000000
+      internalID: 2631139285823428233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_89
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 262
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118e472d6d28867a0800000000000000
+      internalID: -6383708612632188911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_90
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 259
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ea0256a1a3ff2d0800000000000000
+      internalID: -3242809321643266404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_91
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 272
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9ad5838d846c86a0800000000000000
+      internalID: -6445666407714268513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_92
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 310
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c638f21a84021b60800000000000000
+      internalID: 7715234102709335748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_93
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 0
+        width: 365
+        height: 260
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bafcb6d1959ad940800000000000000
+      internalID: 5321730363297168054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_94
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 247
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14b5beb2fe4817fa0800000000000000
+      internalID: -5804712281934963903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_95
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 258
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 652d4a61c9299d8a0800000000000000
+      internalID: -6279827006298992042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_96
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 0
+        width: 355
+        height: 253
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3a2004c7ea02fa00800000000000000
+      internalID: 788704875285326398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_97
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 241
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94a54746ad39b1690800000000000000
+      internalID: -7630342577451673015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_98
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 230
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91bc3880863c22bd0800000000000000
+      internalID: -2656345978608301287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_99
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 0
+        width: 299
+        height: 237
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05e64cd986e1d5a50800000000000000
+      internalID: 6511394070919933520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_100
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 228
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a5d7ee9191f3ead0800000000000000
+      internalID: -2674028145989397083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_101
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 203
+        width: 14
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b52d83d92f675720800000000000000
+      internalID: 2834856715886601649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_102
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 85
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 224edb7f701acf6e0800000000000000
+      internalID: -1802388695261780958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_103
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 37
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4c707c5cec35aec0800000000000000
+      internalID: -3556369344878314417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_104
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 39
+        width: 21
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78853ddbcd41b4a40800000000000000
+      internalID: 5353395520370071687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_105
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 39
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1633df98f2a63b850800000000000000
+      internalID: 6391569048579945313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_106
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 47
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f625576efb465ed80800000000000000
+      internalID: -8222054769326992785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_107
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 31
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdfa47aff32233db0800000000000000
+      internalID: -4813465918548693025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_108
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 15
+        width: 13
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a922a3fbdec93790800000000000000
+      internalID: -7549775856229275223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_109
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 9
+        width: 32
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92b254d20a0195300800000000000000
+      internalID: 241242335181351721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Warden_EnvironmentAtlas_v1_110
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 0
+        width: 60
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78c607fdb12bfb90800000000000000
+      internalID: -7207129678899394437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Warden_EnvironmentAtlas_v1_0: -4152417615968842893
+      Warden_EnvironmentAtlas_v1_1: 6542571495961057545
+      Warden_EnvironmentAtlas_v1_10: 8872235486242752582
+      Warden_EnvironmentAtlas_v1_100: -2674028145989397083
+      Warden_EnvironmentAtlas_v1_101: 2834856715886601649
+      Warden_EnvironmentAtlas_v1_102: -1802388695261780958
+      Warden_EnvironmentAtlas_v1_103: -3556369344878314417
+      Warden_EnvironmentAtlas_v1_104: 5353395520370071687
+      Warden_EnvironmentAtlas_v1_105: 6391569048579945313
+      Warden_EnvironmentAtlas_v1_106: -8222054769326992785
+      Warden_EnvironmentAtlas_v1_107: -4813465918548693025
+      Warden_EnvironmentAtlas_v1_108: -7549775856229275223
+      Warden_EnvironmentAtlas_v1_109: 241242335181351721
+      Warden_EnvironmentAtlas_v1_11: 27767163105937680
+      Warden_EnvironmentAtlas_v1_110: -7207129678899394437
+      Warden_EnvironmentAtlas_v1_12: 1533662543754506650
+      Warden_EnvironmentAtlas_v1_13: -4389541480053448
+      Warden_EnvironmentAtlas_v1_14: -3317398551342661348
+      Warden_EnvironmentAtlas_v1_15: -3737306789297847414
+      Warden_EnvironmentAtlas_v1_16: 838966171031000610
+      Warden_EnvironmentAtlas_v1_17: 3547910571709783984
+      Warden_EnvironmentAtlas_v1_18: 3614130670991902524
+      Warden_EnvironmentAtlas_v1_19: -2160476152781508778
+      Warden_EnvironmentAtlas_v1_2: -3826135680460797150
+      Warden_EnvironmentAtlas_v1_20: -6627165582180828709
+      Warden_EnvironmentAtlas_v1_21: -1964087564642429611
+      Warden_EnvironmentAtlas_v1_22: -5230300209331915823
+      Warden_EnvironmentAtlas_v1_23: 6449461487291810913
+      Warden_EnvironmentAtlas_v1_24: -2552108355142234868
+      Warden_EnvironmentAtlas_v1_25: 8149977274094247442
+      Warden_EnvironmentAtlas_v1_26: 6085092019616526049
+      Warden_EnvironmentAtlas_v1_27: 6589471518309563051
+      Warden_EnvironmentAtlas_v1_28: -9025986788409507471
+      Warden_EnvironmentAtlas_v1_29: -3462646099935275985
+      Warden_EnvironmentAtlas_v1_3: -1616335002175091307
+      Warden_EnvironmentAtlas_v1_30: 1497787296333896799
+      Warden_EnvironmentAtlas_v1_31: -1879375339816721021
+      Warden_EnvironmentAtlas_v1_32: 7139856930239441473
+      Warden_EnvironmentAtlas_v1_33: 7162141821391578040
+      Warden_EnvironmentAtlas_v1_34: 1649209287910628885
+      Warden_EnvironmentAtlas_v1_35: -280627065876435037
+      Warden_EnvironmentAtlas_v1_36: 8367036659419037580
+      Warden_EnvironmentAtlas_v1_37: -2607672810162864559
+      Warden_EnvironmentAtlas_v1_38: 2918366175385892340
+      Warden_EnvironmentAtlas_v1_39: -1064216565298669746
+      Warden_EnvironmentAtlas_v1_4: 5516262214036842142
+      Warden_EnvironmentAtlas_v1_40: 8289040467305359514
+      Warden_EnvironmentAtlas_v1_41: 7560642643784033258
+      Warden_EnvironmentAtlas_v1_42: -9114534131447970164
+      Warden_EnvironmentAtlas_v1_43: -3961876738393417330
+      Warden_EnvironmentAtlas_v1_44: -5346739591369851132
+      Warden_EnvironmentAtlas_v1_45: -8601047490216546633
+      Warden_EnvironmentAtlas_v1_46: -5832893701573027203
+      Warden_EnvironmentAtlas_v1_47: -4289493515543618218
+      Warden_EnvironmentAtlas_v1_48: -3584148181223453981
+      Warden_EnvironmentAtlas_v1_49: -7758086880910285291
+      Warden_EnvironmentAtlas_v1_5: 4221012255081857410
+      Warden_EnvironmentAtlas_v1_50: -4412004579232094244
+      Warden_EnvironmentAtlas_v1_51: 7853864755727512902
+      Warden_EnvironmentAtlas_v1_52: 9174334524725068081
+      Warden_EnvironmentAtlas_v1_53: -4924243002353962086
+      Warden_EnvironmentAtlas_v1_54: -1294522182253664405
+      Warden_EnvironmentAtlas_v1_55: 9202518298925340120
+      Warden_EnvironmentAtlas_v1_56: -830979776011346884
+      Warden_EnvironmentAtlas_v1_57: -2077743432068534368
+      Warden_EnvironmentAtlas_v1_58: 7167896738852528154
+      Warden_EnvironmentAtlas_v1_59: 8258011169953816912
+      Warden_EnvironmentAtlas_v1_6: -1555702543107218898
+      Warden_EnvironmentAtlas_v1_60: -7916765675758112871
+      Warden_EnvironmentAtlas_v1_61: 4896842893933612961
+      Warden_EnvironmentAtlas_v1_62: -3058721373809423007
+      Warden_EnvironmentAtlas_v1_63: 1249801534138570232
+      Warden_EnvironmentAtlas_v1_64: -8279318014931173731
+      Warden_EnvironmentAtlas_v1_65: 6589759823882425428
+      Warden_EnvironmentAtlas_v1_66: -682959169641175520
+      Warden_EnvironmentAtlas_v1_67: 2680527996884483294
+      Warden_EnvironmentAtlas_v1_68: -7949736684355203965
+      Warden_EnvironmentAtlas_v1_69: -2082717623910311063
+      Warden_EnvironmentAtlas_v1_7: 7756196785559646817
+      Warden_EnvironmentAtlas_v1_70: 7596346000958291841
+      Warden_EnvironmentAtlas_v1_71: 3711889182334203818
+      Warden_EnvironmentAtlas_v1_72: -8385706906612121884
+      Warden_EnvironmentAtlas_v1_73: -546388252510989770
+      Warden_EnvironmentAtlas_v1_74: 8874841356313093971
+      Warden_EnvironmentAtlas_v1_75: 5086866349999737971
+      Warden_EnvironmentAtlas_v1_76: -1307479950550528324
+      Warden_EnvironmentAtlas_v1_77: -6071632798990517041
+      Warden_EnvironmentAtlas_v1_78: 6107390438805904761
+      Warden_EnvironmentAtlas_v1_79: -273283789829323240
+      Warden_EnvironmentAtlas_v1_8: -3052497810450882184
+      Warden_EnvironmentAtlas_v1_80: -5310840965421765586
+      Warden_EnvironmentAtlas_v1_81: -8105452484470345285
+      Warden_EnvironmentAtlas_v1_82: 3566924988528465613
+      Warden_EnvironmentAtlas_v1_83: 3876070293552207633
+      Warden_EnvironmentAtlas_v1_84: 823518901138426108
+      Warden_EnvironmentAtlas_v1_85: -484223315269952521
+      Warden_EnvironmentAtlas_v1_86: 4858899657067974082
+      Warden_EnvironmentAtlas_v1_87: 3219684406612881316
+      Warden_EnvironmentAtlas_v1_88: 2631139285823428233
+      Warden_EnvironmentAtlas_v1_89: -6383708612632188911
+      Warden_EnvironmentAtlas_v1_9: -4126971953056327212
+      Warden_EnvironmentAtlas_v1_90: -3242809321643266404
+      Warden_EnvironmentAtlas_v1_91: -6445666407714268513
+      Warden_EnvironmentAtlas_v1_92: 7715234102709335748
+      Warden_EnvironmentAtlas_v1_93: 5321730363297168054
+      Warden_EnvironmentAtlas_v1_94: -5804712281934963903
+      Warden_EnvironmentAtlas_v1_95: -6279827006298992042
+      Warden_EnvironmentAtlas_v1_96: 788704875285326398
+      Warden_EnvironmentAtlas_v1_97: -7630342577451673015
+      Warden_EnvironmentAtlas_v1_98: -2656345978608301287
+      Warden_EnvironmentAtlas_v1_99: 6511394070919933520
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
