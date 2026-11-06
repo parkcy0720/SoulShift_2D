@@ -14,6 +14,9 @@ namespace SoulShift.SkillsIntegration
         private int emptyCandidateCoinReward = 100;
         private PossessionSystem possession;
         private PlayerStateController player;
+        private PossessionEffect effect;
+        private string pendingBodyId;
+        private bool hasPendingBody;
         public SkillSelectionSession Session { get; private set; }
 
         private void Awake()
@@ -22,23 +25,56 @@ namespace SoulShift.SkillsIntegration
             possession = GetComponent<PossessionSystem>();
             player = GetComponent<PlayerStateController>();
             // Like the loss binding, disabling this component must not drop confirmed game events.
+            effect = GetComponent<PossessionEffect>();
             possession.Possessed += OnPossessed;
             player.FormChanged += OnFormChanged;
             player.BodyDied += OnBodyDied;
+            if (effect != null) effect.RiseFinished += OnRiseFinished;
         }
 
-        private void OnFormChanged(PlayerForm form) => Session.TryInvalidate(Session.SessionId);
-        private void OnBodyDied() => Session.TryInvalidate(Session.SessionId);
+        private void OnFormChanged(PlayerForm form)
+        {
+            hasPendingBody = false;
+            Session.TryInvalidate(Session.SessionId);
+        }
+
+        private void OnBodyDied()
+        {
+            hasPendingBody = false;
+            Session.TryInvalidate(Session.SessionId);
+        }
 
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
-            if (!Session.TryBegin(body == null ? null : body.Id, catalog))
+            // 빙의 연출(몸이 일어나는 장면)이 있으면 끝난 뒤에 선택창을 연다. 연출이 없으면 바로 연다.
+            if (effect != null && effect.WillPlayFor(body))
+            {
+                pendingBodyId = body.Id;
+                hasPendingBody = true;
+                return;
+            }
+
+            hasPendingBody = false;
+            BeginSelection(body == null ? null : body.Id);
+        }
+
+        private void OnRiseFinished()
+        {
+            if (!hasPendingBody) return;
+            hasPendingBody = false;
+            BeginSelection(pendingBodyId);
+        }
+
+        private void BeginSelection(string bodyId)
+        {
+            if (!Session.TryBegin(bodyId, catalog))
                 Debug.LogWarning($"{name}: 기존 스킬 교체 처리와 충돌하여 선택 세션을 시작하지 못했습니다.", this);
         }
 
         private void OnDestroy()
         {
             if (possession != null) possession.Possessed -= OnPossessed;
+            if (effect != null) effect.RiseFinished -= OnRiseFinished;
             if (player != null)
             {
                 player.FormChanged -= OnFormChanged;

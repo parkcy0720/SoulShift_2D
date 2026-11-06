@@ -18,6 +18,8 @@ namespace SoulShift.UI
         /// <summary>FR-D05 붕괴 구간 수: 100~51, 50~31, 30~11, 10~1, 0.</summary>
         public const int StageCount = 5;
 
+        private const float MaxFadeStepSeconds = 0.05f;
+
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private PlayerStateController player;
 
@@ -35,10 +37,17 @@ namespace SoulShift.UI
         [Tooltip("연속적으로 변하는 시야 반경을 따라가는 시간(초). 0이면 바로 바뀐다. 일시정지 중에는 멈춘다.")]
         [SerializeField, Min(0f)] private float transitionSeconds = 0.35f;
 
+        [Tooltip("몸 전환 때 어두워지는 시간(초). 일시정지 중에도 진행한다. 임시값(TBD-08).")]
+        [SerializeField, Min(0f)] private float fadeRiseSeconds = 0.1f;
+
+        [Tooltip("몸 전환 때 다시 밝아지는 시간(초). 일시정지 중에도 진행한다. 임시값(TBD-08).")]
+        [SerializeField, Min(0f)] private float fadeFallSeconds = 0.3f;
+
         private static readonly int CenterId = Shader.PropertyToID("_Center");
         private static readonly int RadiusId = Shader.PropertyToID("_Radius");
         private static readonly int SoftnessId = Shader.PropertyToID("_Softness");
         private static readonly int AspectId = Shader.PropertyToID("_Aspect");
+        private static readonly int FadeId = Shader.PropertyToID("_Fade");
         private Material runtimeMaterial;
         private bool subscribed;
         private bool snapPending = true;
@@ -46,6 +55,9 @@ namespace SoulShift.UI
         // 같은 육체에서 붕괴 100의 전체 화면 반경이 커지지 않게 지금까지의 가장 작은 값을 기억한다.
         private float fullScreenRadiusLimit = float.MaxValue;
         private float lastCollapseValue;
+        private bool fadeActive;
+        private float fadeElapsed;
+        private float shownFadeElapsed;
 
         /// <summary>지금 적용 중인 FR-D05 단계(0~4). 영혼 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
@@ -55,6 +67,9 @@ namespace SoulShift.UI
 
         /// <summary>현재 암전 정도. 몸은 항상 1, 영혼과 런 밖은 0.</summary>
         public float CurrentDarkness { get; private set; }
+
+        /// <summary>몸 전환 페이드의 현재 어둡기(0~1). 페이드 중이 아니면 0.</summary>
+        public float TransitionFade { get; private set; }
 
         /// <summary>
         /// FR-D05 구간 판정. 02 문서 합의대로 Normalized가 아니라 Value(0~100)를 쓴다.
@@ -95,6 +110,9 @@ namespace SoulShift.UI
                 gameFlow.RunResetRequested += OnRunResetRequested;
                 subscribed = true;
             }
+
+            player.FormChanged += OnFormChanged;
+            player.BodyDissolved += OnBodyDissolved;
         }
 
         private void OnDestroy()
@@ -105,6 +123,12 @@ namespace SoulShift.UI
             }
 
             subscribed = false;
+            if (player != null)
+            {
+                player.FormChanged -= OnFormChanged;
+                player.BodyDissolved -= OnBodyDissolved;
+            }
+
             if (runtimeMaterial != null)
             {
                 Destroy(runtimeMaterial);
@@ -112,7 +136,44 @@ namespace SoulShift.UI
         }
 
         // 새 런의 첫 화면에 이전 런의 좁은 시야가 남지 않게 보간 없이 맞춘다.
-        private void OnRunResetRequested() => snapPending = true;
+        private void OnRunResetRequested()
+        {
+            snapPending = true;
+            fadeActive = false;
+        }
+
+        // 영혼→육체, 육체→육체 빙의. 새 런의 영혼 시작은 Body가 아니라서 페이드하지 않는다.
+        private void OnFormChanged(PlayerForm form)
+        {
+            if (form == PlayerForm.Body) BeginFade(false);
+        }
+
+        // 붕괴 0은 화면이 이미 검어서 밝아지기만 하고, 자발 이탈은 어두워졌다가 밝아진다.
+        private void OnBodyDissolved(BodyDefinition body, BodyLeaveReason reason) =>
+            BeginFade(reason == BodyLeaveReason.Collapse);
+
+        private void BeginFade(bool startBlack)
+        {
+            fadeActive = true;
+            fadeElapsed = startBlack ? fadeRiseSeconds : 0f;
+        }
+
+        private void UpdateFade()
+        {
+            if (!fadeActive)
+            {
+                TransitionFade = 0f;
+                return;
+            }
+
+            // 어둡기와 시야 해제 판단이 같은 시점 값을 쓰도록 증가 전 값을 따로 둔다.
+            shownFadeElapsed = fadeElapsed;
+            TransitionFade = CollapseVisionProfile.TransitionFade(fadeElapsed, fadeRiseSeconds, fadeFallSeconds);
+            // 선택 화면으로 시간이 멈춰도 검은 화면이 남지 않게 실제 시간으로 진행한다.
+            // 프레임이 크게 끊겨도 페이드가 통째로 건너뛰어지지 않게 한 프레임 진행량을 제한한다.
+            fadeElapsed += Mathf.Min(Time.unscaledDeltaTime, MaxFadeStepSeconds);
+            if (fadeElapsed > fadeRiseSeconds + fadeFallSeconds) fadeActive = false;
+        }
 
         private void LateUpdate()
         {
@@ -123,23 +184,40 @@ namespace SoulShift.UI
             {
                 CurrentStage = -1;
                 CurrentDarkness = 0f;
+                TransitionFade = 0f;
+                fadeActive = false;
                 maskImage.enabled = false;
                 snapPending = true;
                 return;
             }
+
+            UpdateFade();
+
+            // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
+            var screenHeight = cam.orthographicSize * 2f;
+            Vector2 center = cam.WorldToViewportPoint(player.transform.position);
 
             if (player.Form != PlayerForm.Body)
             {
                 CurrentStage = -1;
                 CurrentDarkness = 0f;
-                maskImage.enabled = false;
                 snapPending = true;
+                // 페이드 첫 프레임은 어둡기가 0이어도 좁아진 시야를 유지해야 화면이 번쩍이지 않는다.
+                if (!fadeActive && TransitionFade <= 0f)
+                {
+                    maskImage.enabled = false;
+                    return;
+                }
+
+                // 어두워지는 동안은 좁아진 시야를 유지하고, 다 어두워진 뒤에는 원을 없애 페이드만 남긴다.
+                var pastPeak = CollapseVisionProfile.IsPastFadePeak(shownFadeElapsed, fadeRiseSeconds);
+                var soulRadius = pastPeak
+                    ? CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness)
+                    : CurrentRadius;
+                Apply(cam, center, screenHeight, soulRadius);
                 return;
             }
 
-            // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
-            var screenHeight = cam.orthographicSize * 2f;
-            Vector2 center = cam.WorldToViewportPoint(player.transform.position);
             // 새 육체·새 런(붕괴가 다시 차오름)이나 마스크가 꺼졌다 켜졌을 때만 기준을 다시 잡는다.
             if (snapPending || collapse.Value > lastCollapseValue)
             {
@@ -150,7 +228,7 @@ namespace SoulShift.UI
             var fullScreenRadius = CollapseVisionProfile.LimitFullScreenRadius(
                 CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
                 ref fullScreenRadiusLimit);
-            var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius);
+            var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius, edgeSoftness);
             var stage = StageIndex(collapse.Value);
             CurrentStage = stage;
             CurrentDarkness = 1f;
@@ -166,17 +244,18 @@ namespace SoulShift.UI
                 CurrentRadius = Mathf.SmoothDamp(CurrentRadius, targetRadius, ref radiusVelocity, transitionSeconds);
             }
 
-            Apply(cam, center, screenHeight);
+            Apply(cam, center, screenHeight, CurrentRadius);
         }
 
-        private void Apply(Camera cam, Vector2 center, float screenHeight)
+        private void Apply(Camera cam, Vector2 center, float screenHeight, float radius)
         {
             maskImage.enabled = true;
 
             runtimeMaterial.SetVector(CenterId, new Vector4(center.x, center.y, 0f, 0f));
-            runtimeMaterial.SetFloat(RadiusId, CurrentRadius / screenHeight);
+            runtimeMaterial.SetFloat(RadiusId, radius / screenHeight);
             runtimeMaterial.SetFloat(SoftnessId, edgeSoftness / screenHeight);
             runtimeMaterial.SetFloat(AspectId, cam.aspect);
+            runtimeMaterial.SetFloat(FadeId, TransitionFade);
         }
     }
 }

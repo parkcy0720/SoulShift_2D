@@ -39,6 +39,8 @@ namespace SoulShift.Player
         private void Awake()
         {
             player = GetComponent<PlayerStateController>();
+            if (!TryGetComponent<CorpsePossessionHighlight>(out _))
+                gameObject.AddComponent<CorpsePossessionHighlight>();
         }
 
         private void OnEnable()

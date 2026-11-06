@@ -75,6 +75,13 @@ namespace SoulShift.Player
         /// <summary>연출이 재생 중인지.</summary>
         public bool IsPlaying => active != null;
 
+        /// <summary>연출이 끝까지 재생되고 자연스럽게 끝났을 때. 영혼 전환·재시작·게임 종료로 끊기면 호출되지 않는다.</summary>
+        public event Action RiseFinished;
+
+        /// <summary>이 육체로 빙의하면 연출이 재생되는지. 스킬 선택창이 연출이 끝나길 기다릴지 정할 때 쓴다.</summary>
+        public bool WillPlayFor(BodyDefinition body) =>
+            isActiveAndEnabled && body != null && visualById.ContainsKey(body.Id);
+
         private void Awake()
         {
             possession = GetComponent<PossessionSystem>();
@@ -179,6 +186,7 @@ namespace SoulShift.Player
             if (elapsed >= duration)
             {
                 Stop(clearInvincibility: false);
+                RiseFinished?.Invoke();
             }
         }
 

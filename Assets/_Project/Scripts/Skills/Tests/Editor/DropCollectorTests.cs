@@ -647,6 +647,105 @@ namespace SoulShift.Skills.Tests
             Assert.That(receiver.Recovered, Is.EqualTo(3));
         }
 
+        private static float Alpha(DropItem item) => item.GetComponent<SpriteRenderer>().color.a;
+
+        [Test]
+        public void Potion_SpawnStartsFadeAndDisappearsAfterTenSeconds()
+        {
+            // No receiver or collection attempt: expiry belongs to the spawn, not rejection.
+            var item = Spawn(potion, Vector3.right * 100f);
+            var retainedCoin = Spawn(coin, Vector3.right * 100f);
+            Assert.That(item.IsFading, Is.True);
+            Assert.That(retainedCoin.IsFading, Is.False);
+            Assert.That(Alpha(item), Is.EqualTo(1f).Within(1e-4f));
+            drops.AdvanceFading(2.5f);
+            Assert.That(Alpha(item), Is.EqualTo(0.75f).Within(1e-4f));
+            drops.AdvanceFading(2.5f);
+            Assert.That(Alpha(item), Is.EqualTo(0.5f).Within(1e-4f));
+            drops.AdvanceFading(4.9f);
+            Assert.That(Alpha(item), Is.EqualTo(0.01f).Within(1e-3f));
+            Assert.That(drops.Count, Is.EqualTo(2));
+            drops.AdvanceFading(0.1f);
+            Assert.That(item.IsInitialized, Is.False);
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            Assert.That(item.gameObject.activeSelf, Is.False);
+            Assert.That(retainedCoin.IsInitialized, Is.True);
+            Assert.That(wallet.Balance, Is.Zero);
+        }
+
+        [Test]
+        public void Potion_FadeStartsOnceAndRepeatedRefusalDoesNotRestartIt()
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = false;
+            var item = Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            drops.AdvanceFading(5f);
+            collector.ProcessDrops(1f);
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Calls, Is.EqualTo(3));
+            Assert.That(Alpha(item), Is.EqualTo(0.5f).Within(1e-4f));
+            drops.AdvanceFading(5f);
+            Assert.That(drops.Count, Is.Zero);
+        }
+
+        [Test]
+        public void Potion_FadingPotionIsStillCollectedWhenReceiverAcceptsLater()
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = false;
+            var item = Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            drops.AdvanceFading(4f);
+            receiver.Accept = true;
+            collector.ProcessDrops(1f);
+            Assert.That(receiver.Recovered, Is.EqualTo(3));
+            Assert.That(drops.Count, Is.Zero);
+            Assert.That(drops.PooledCount, Is.EqualTo(1));
+            drops.AdvanceFading(20f);
+            var reused = Spawn(potion, Vector3.zero);
+            Assert.That(reused, Is.SameAs(item));
+            Assert.That(reused.IsFading, Is.True);
+            Assert.That(Alpha(reused), Is.EqualTo(1f).Within(1e-4f));
+        }
+
+        [Test]
+        public void Potion_ResetClearsFadeAndPooledReuseIsOpaque()
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = false;
+            var item = Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            drops.AdvanceFading(7f);
+            drops.ResetForNewRun();
+            Assert.That(drops.Count, Is.Zero);
+            var reused = Spawn(potion, Vector3.zero);
+            Assert.That(reused, Is.SameAs(item));
+            Assert.That(reused.IsFading, Is.True);
+            Assert.That(Alpha(reused), Is.EqualTo(1f).Within(1e-4f));
+            drops.AdvanceFading(3f);
+            Assert.That(Alpha(reused), Is.EqualTo(0.7f).Within(1e-4f));
+            Assert.That(drops.Count, Is.EqualTo(1));
+            drops.AdvanceFading(7f);
+            Assert.That(drops.Count, Is.Zero);
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void Potion_InvalidFadeTimeChangesNothing(float delta)
+        {
+            var receiver = ConfigurePotion();
+            receiver.Accept = false;
+            var item = Spawn(potion, Vector3.zero);
+            collector.ProcessDrops(1f);
+            drops.AdvanceFading(delta);
+            Assert.That(Alpha(item), Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(drops.Count, Is.EqualTo(1));
+        }
+
         private Camera ConfigureSleep()
         {
             var camera = Keep(new GameObject("SleepCamera")).AddComponent<Camera>();
