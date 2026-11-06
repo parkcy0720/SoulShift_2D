@@ -57,6 +57,7 @@ namespace SoulShift.UI
         private float lastCollapseValue;
         private bool fadeActive;
         private float fadeElapsed;
+        private float shownFadeElapsed;
 
         /// <summary>지금 적용 중인 FR-D05 단계(0~4). 영혼 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
@@ -165,6 +166,8 @@ namespace SoulShift.UI
                 return;
             }
 
+            // 어둡기와 시야 해제 판단이 같은 시점 값을 쓰도록 증가 전 값을 따로 둔다.
+            shownFadeElapsed = fadeElapsed;
             TransitionFade = CollapseVisionProfile.TransitionFade(fadeElapsed, fadeRiseSeconds, fadeFallSeconds);
             // 선택 화면으로 시간이 멈춰도 검은 화면이 남지 않게 실제 시간으로 진행한다.
             // 프레임이 크게 끊겨도 페이드가 통째로 건너뛰어지지 않게 한 프레임 진행량을 제한한다.
@@ -207,7 +210,7 @@ namespace SoulShift.UI
                 }
 
                 // 어두워지는 동안은 좁아진 시야를 유지하고, 다 어두워진 뒤에는 원을 없애 페이드만 남긴다.
-                var pastPeak = fadeElapsed > fadeRiseSeconds;
+                var pastPeak = CollapseVisionProfile.IsPastFadePeak(shownFadeElapsed, fadeRiseSeconds);
                 var soulRadius = pastPeak
                     ? CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness)
                     : CurrentRadius;

@@ -56,6 +56,47 @@ namespace SoulShift.UI.Tests
             Assert.That(CollapseVisionProfile.TransitionFade(elapsed, 0.1f, 0.3f), Is.EqualTo(expected).Within(0.0001f));
         }
 
+        // 리뷰 재현: 피크(0.1초) 직전 0.075초에서 한 프레임 0.05초가 지나도,
+        // 그 프레임은 어둡기 0.75로 그려지므로 시야를 풀면 안 된다.
+        [Test]
+        public void IsPastFadePeak_FrameCrossingPeak_KeepsViewUntilFullyDark()
+        {
+            const float rise = 0.1f;
+            const float fall = 0.3f;
+            const float step = 0.05f;
+            var elapsed = 0.075f;
+
+            var shown = elapsed;
+            var fade = CollapseVisionProfile.TransitionFade(shown, rise, fall);
+            elapsed += step; // 이 프레임에서 피크를 넘김
+
+            Assert.That(fade, Is.EqualTo(0.75f).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.IsPastFadePeak(shown, rise), Is.False);
+            Assert.That(CollapseVisionProfile.IsPastFadePeak(elapsed, rise), Is.True,
+                "증가 후 값으로 판단하면 이 프레임에 가장자리가 먼저 드러난다");
+        }
+
+        // 피크를 풀기 시작한 프레임부터는 어둡기가 내려가기만 하고 다시 올라가지 않는다.
+        [Test]
+        public void IsPastFadePeak_ReleasesOnlyAfterFadeStartsFalling()
+        {
+            const float rise = 0.1f;
+            const float fall = 0.3f;
+            var previousFade = 0f;
+            var released = false;
+            for (var shown = 0f; shown <= 0.4f; shown += 0.025f)
+            {
+                var fade = CollapseVisionProfile.TransitionFade(shown, rise, fall);
+                var pastPeak = CollapseVisionProfile.IsPastFadePeak(shown, rise);
+                if (!pastPeak) Assert.That(fade, Is.GreaterThanOrEqualTo(previousFade - 0.0001f));
+                else released = true;
+                if (released) Assert.That(pastPeak, Is.True);
+                previousFade = fade;
+            }
+
+            Assert.That(released, Is.True);
+        }
+
         [Test]
         public void TransitionFade_NoRise_StartsBlack()
         {

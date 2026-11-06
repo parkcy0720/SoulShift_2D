@@ -52,6 +52,13 @@ namespace SoulShift.UI
         }
 
         /// <summary>
+        /// 자발 이탈 페이드에서 좁은 시야를 풀어도 되는지 판단한다.
+        /// 어둡기(<see cref="TransitionFade"/>)를 계산한 때와 같은 elapsed를 넘겨야
+        /// 아직 완전히 어둡지 않은 프레임에 가장자리가 먼저 드러나지 않는다.
+        /// </summary>
+        public static bool IsPastFadePeak(float shownElapsed, float riseSeconds) => shownElapsed > riseSeconds;
+
+        /// <summary>
         /// 화면 어디도 어두워지지 않는 가장 작은 반경(월드 유닛).
         /// 플레이어에서 가장 먼 화면 모서리까지의 거리에 경계 폭의 절반을 더한다.
         /// 맵 끝에서 카메라가 멈추면 플레이어가 화면 중앙에서 벗어나므로 중심 위치로 계산한다.
