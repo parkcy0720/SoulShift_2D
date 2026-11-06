@@ -335,6 +335,7 @@ namespace SoulShift.SkillsIntegration.Tests
             collector.ProcessDrops(1f);
             Assert.That(receiver.Calls, Is.Zero, "Soul must never request recovery.");
             EnterBody();
+            Assert.That((bool)Call(player, "TakeDamage", 1f), Is.True);
             collector.ProcessDrops(1f);
             Assert.That(receiver.Calls, Is.EqualTo(1));
             Assert.That(receiver.Requested, Is.EqualTo(potion.Amount));
@@ -363,6 +364,93 @@ namespace SoulShift.SkillsIntegration.Tests
             for (var i = 0; i < 5 && drops.Count > 0; i++) yield return null;
             Assert.That(drops.Count, Is.Zero);
             Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
+        }
+
+        [TestCase(0f)]
+        [TestCase(2f)]
+        public void FullHpKeepsPotionStationaryAndStillCollectsCoin(float distance)
+        {
+            EnterBody();
+            var receiver = source.gameObject.AddComponent<DropIntegrationPotionProbe>();
+            receiver.Accept = true;
+            Set(collector, "potionReceiver", receiver);
+            var position = Vector3.right * distance;
+            var retained = Spawn(potion, position);
+            Spawn(coin, Vector3.right);
+            Assert.That(source.CanCollectPotion, Is.False);
+            for (var second = 0; second < 20; second++) collector.ProcessDrops(1f);
+            Assert.That(retained.transform.position, Is.EqualTo(position));
+            Assert.That(retained.IsInitialized, Is.True);
+            Assert.That(receiver.Calls, Is.Zero);
+            Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
+            drops.AdvanceFading(5f);
+            Assert.That(retained.GetComponent<SpriteRenderer>().color.a, Is.EqualTo(0.5f).Within(1e-4f));
+            drops.AdvanceFading(5f);
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(receiver.Calls, Is.Zero);
+        }
+
+        [Test]
+        public void DamagedBodyCollectsPotionThroughRealReceiver()
+        {
+            EnterBody();
+            var receiver = (PotionReceiver)source.gameObject.AddComponent(GameType("SoulShift.Player.PlayerPotionReceiver"));
+            Set(collector, "potionReceiver", receiver);
+            var retained = Spawn(potion, Vector3.right * 2f);
+            collector.ProcessDrops(1f);
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right * 2f));
+            Assert.That((bool)Call(player, "TakeDamage", 1f), Is.True);
+            Assert.That(source.CanCollectPotion, Is.True);
+            collector.ProcessDrops(0.5f);
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right * 1.5f));
+            collector.ProcessDrops(2f);
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(source.CanCollectPotion, Is.False);
+        }
+
+        [Test]
+        public void HealingToFullStopsInFlightPotionAndPreservesOtherPotions()
+        {
+            EnterBody();
+            var receiver = (PotionReceiver)source.gameObject.AddComponent(GameType("SoulShift.Player.PlayerPotionReceiver"));
+            Set(collector, "potionReceiver", receiver);
+            Assert.That((bool)Call(player, "TakeDamage", 1f), Is.True);
+            var retained = Spawn(potion, Vector3.right * 2f);
+            collector.ProcessDrops(0.5f);
+            var stoppedAt = retained.transform.position;
+            Assert.That((bool)Call(player, "Heal", 1f), Is.True);
+            collector.ProcessDrops(2f);
+            Assert.That(retained.transform.position, Is.EqualTo(stoppedAt));
+            Assert.That(retained.IsInitialized, Is.True);
+            Assert.That((bool)Call(player, "TakeDamage", 1f), Is.True);
+            var second = Spawn(potion, Vector3.left);
+            collector.ProcessDrops(2f);
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(second.IsInitialized, Is.True);
+            Assert.That(second.transform.position, Is.EqualTo(Vector3.left));
+        }
+
+        [UnityTest]
+        public IEnumerator FullHpPotionPausesFadeThenExpiresOnRealFrames()
+        {
+            EnterBody();
+            var receiver = source.gameObject.AddComponent<DropIntegrationPotionProbe>();
+            receiver.Accept = true;
+            Set(collector, "potionReceiver", receiver);
+            Set(drops, "potionFadeSeconds", 0.2f);
+            var retained = Spawn(potion, Vector3.right * 2f);
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(0.1f);
+            Assert.That(retained.IsInitialized, Is.True);
+            Assert.That(retained.GetComponent<SpriteRenderer>().color.a, Is.EqualTo(1f));
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right * 2f));
+            Time.timeScale = 1f;
+            var frame = Time.frameCount;
+            var deadline = Time.realtimeSinceStartup + 3f;
+            while (retained.IsInitialized && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Time.frameCount, Is.GreaterThan(frame));
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(receiver.Calls, Is.Zero);
         }
 
         private void EnterBody(string body = "Warrior")
