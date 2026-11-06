@@ -83,9 +83,9 @@ namespace SoulShift.Core.EditorTools
         public Vector2 shadowDirection = new Vector2(0.18f, -0.06f);
 
         [Header("조명")]
-        [Tooltip("맵 Prefab에 포함되는 Global Light 2D. 어두운 숲 + 빛 포인트 대비. 붕괴 시야 효과 작업 때 함께 조정한다.")]
-        public Color globalLightColor = new Color(0.6f, 0.7f, 0.82f);
-        [Range(0f, 2f)] public float globalLightIntensity = 0.6f;
+        [Tooltip("맵 Prefab에 포함되는 Global Light 2D. 플레이어 빛과 소품 빛이 밝힌 곳이 잘 보이도록 낮게 둔다(#271, 임시값).")]
+        public Color globalLightColor = new Color(0.5f, 0.62f, 0.78f);
+        [Range(0f, 2f)] public float globalLightIntensity = 0.24f;
 
         [Header("소품")]
         public List<PropDefinition> props = DefaultProps();
@@ -121,8 +121,8 @@ namespace SoulShift.Core.EditorTools
             borderOuterTint = new Color(0.4f, 0.47f, 0.52f);
             borderFloorShade = 2.4f;
             shadowDirection = new Vector2(0.18f, -0.06f);
-            globalLightColor = new Color(0.6f, 0.7f, 0.82f);
-            globalLightIntensity = 0.6f;
+            globalLightColor = new Color(0.5f, 0.62f, 0.78f);
+            globalLightIntensity = 0.24f;
         }
 
         public enum ShadowKind
@@ -225,20 +225,20 @@ namespace SoulShift.Core.EditorTools
             new PropDefinition
             {
                 id = "orange_mushrooms", radius = 0.5f, tilesPerProp = 110,
-                hasLight = true, lightOffset = new Vector2(-0.09f, 0.5f), lightColor = new Color(1f, 0.55f, 0.25f), lightRadius = 1.6f, lightIntensity = 0.7f,
+                hasLight = true, lightOffset = new Vector2(-0.09f, 0.5f), lightColor = new Color(1f, 0.55f, 0.25f), lightRadius = 1.6f, lightIntensity = 1.05f,
             },
             new PropDefinition
             {
                 // 아치 가운데는 지나갈 수 있도록 양쪽 기둥만 막는다.
                 id = "ruined_arch_torch", radius = 2.8f, shadow = ShadowKind.Tree, shadowScale = new Vector2(1.9f, 1.3f), shadowExtraOffset = new Vector2(0.4f, -0.05f),
                 colliders = new[] { new BoxShape(-1.5f, 0.3f, 1.2f, 0.6f), new BoxShape(1.55f, 0.3f, 1.1f, 0.6f) },
-                hasLight = true, lightOffset = new Vector2(1.51f, 2.07f), lightColor = new Color(1f, 0.55f, 0.22f), lightRadius = 6.5f, lightIntensity = 1.7f,
+                hasLight = true, lightOffset = new Vector2(1.51f, 2.07f), lightColor = new Color(1f, 0.55f, 0.22f), lightRadius = 6.5f, lightIntensity = 2.55f,
             },
             new PropDefinition
             {
                 id = "lantern_post", radius = 1f, tilesPerProp = 1200, shadow = ShadowKind.Small, shadowScale = new Vector2(1.8f, 1.1f), shadowExtraOffset = new Vector2(0.35f, 0f),
                 colliders = new[] { new BoxShape(-0.2f, 0.15f, 0.4f, 0.3f) },
-                hasLight = true, lightOffset = new Vector2(0.4f, 1.52f), lightColor = new Color(1f, 0.6f, 0.28f), lightRadius = 5f, lightIntensity = 1.4f,
+                hasLight = true, lightOffset = new Vector2(0.4f, 1.52f), lightColor = new Color(1f, 0.6f, 0.28f), lightRadius = 5f, lightIntensity = 2.1f,
             },
             new PropDefinition { id = "wooden_fence", radius = 1.4f, shadow = ShadowKind.Small, shadowScale = new Vector2(1.8f, 1f), colliders = new[] { new BoxShape(0f, 0.2f, 2f, 0.35f) } },
             // 돌계단은 올라가는 기능이 없으므로 막는다(2026-10-27 결정).

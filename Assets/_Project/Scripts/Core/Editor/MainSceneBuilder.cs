@@ -10,6 +10,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using static SoulShift.UI.EditorTools.UIBuildUtil;
@@ -53,6 +54,14 @@ namespace SoulShift.Core.EditorTools
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
         private const int TilePixels = 32;
+
+        // 맵 분위기(#271). 기획서 그림 4의 밝기에 맞춘 임시값이며 Main의 조명·Volume Inspector에서 조정한다.
+        private const string MoodProfilePath = "Assets/_Project/ScriptableObjects/Map/MapMoodVolumeProfile.asset";
+        private const string MoodVolumeName = "MapMoodVolume";
+        private const string PlayerLightName = "PlayerLight";
+        private const string PlayerGlowName = "PlayerSoulGlow";
+        private const float MoodContrast = 12f;
+        private const float MoodSaturation = 8f;
 
         [MenuItem("Tools/SoulShift/Main/Create Main Scene", priority = 0)]
         public static void CreateMainScene()
@@ -122,6 +131,7 @@ namespace SoulShift.Core.EditorTools
             BuildAutomaticSkills(flow, player, bounds);
 
             var camera = CreateCamera(flow, bounds, player.transform, start);
+            BuildMapMood(camera, player);
 
             var enemies = new GameObject("Enemies");
             var director = new GameObject("SpawnDirector").AddComponent<SpawnDirector>();
@@ -253,6 +263,7 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, RequireComponentInScene<SoulShift.SkillsIntegration.PlayerDropCollectionSource>(
                 scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
+            ValidateMapMood(scene, follow.GetComponent<Camera>(), RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController"));
             RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
@@ -269,6 +280,100 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException("Main.unity가 Build Settings의 활성 첫 Scene이 아닙니다.");
 
             Debug.Log("[MainScene] 정적 연결 검사 통과");
+        }
+
+        /// <summary>
+        /// 다시 생성하면 패널 Prefab 내부 ID가 바뀌므로, 이미 있는 Main에는 분위기 구성만 덧붙인다.
+        /// 여러 번 실행해도 같은 결과가 되도록 이전 구성을 지우고 만든다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Map Mood To Main", priority = 2)]
+        public static void ApplyMapMoodToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var follow = RequireComponentInScene<CameraFollow2D>(scene, "CameraFollow2D");
+            var state = RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController");
+            BuildMapMood(follow.GetComponent<Camera>(), state.gameObject);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 빛은 Player 인스턴스의 자식으로 둔다. Player.prefab(A)을 고치지 않고 이동·재시작을 그대로 따라간다.
+        private static void BuildMapMood(Camera camera, GameObject player)
+        {
+            AddPlayerLight(player.transform, PlayerLightName, new Color(0.95f, 1f, 0.9f), 0.86f, 1.5f, 8.5f);
+            AddPlayerLight(player.transform, PlayerGlowName, new Color(0.35f, 1f, 0.95f), 0.45f, 0f, 2.4f);
+
+            var existing = GameObject.Find(MoodVolumeName);
+            if (existing != null) UnityEngine.Object.DestroyImmediate(existing);
+            var volume = new GameObject(MoodVolumeName).AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = LoadOrCreateMoodProfile();
+
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        }
+
+        private static void AddPlayerLight(Transform player, string name, Color color, float intensity, float inner, float outer)
+        {
+            var existing = player.Find(name);
+            if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+            var go = new GameObject(name);
+            go.transform.SetParent(player, false);
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightInnerRadius = inner;
+            light.pointLightOuterRadius = outer;
+
+            // 스크립트로 추가한 조명은 적용 정렬 레이어가 비어 있을 수 있어 모든 레이어를 명시한다.
+            var serialized = new SerializedObject(light);
+            var layers = serialized.FindProperty("m_ApplyToSortingLayers");
+            var all = SortingLayer.layers;
+            layers.arraySize = all.Length;
+            for (var i = 0; i < all.Length; i++) layers.GetArrayElementAtIndex(i).intValue = all[i].id;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static VolumeProfile LoadOrCreateMoodProfile()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(MoodProfilePath);
+            if (profile != null) return profile;
+
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, MoodProfilePath);
+            var color = profile.Add<ColorAdjustments>();
+            color.contrast.Override(MoodContrast);
+            color.saturation.Override(MoodSaturation);
+            AssetDatabase.AddObjectToAsset(color, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        private static void ValidateMapMood(UnityEngine.SceneManagement.Scene scene, Camera camera, PlayerStateController player)
+        {
+            var lightObject = player.transform.Find(PlayerLightName);
+            var glowObject = player.transform.Find(PlayerGlowName);
+            if (lightObject == null || lightObject.GetComponent<Light2D>() == null
+                || glowObject == null || glowObject.GetComponent<Light2D>() == null)
+                throw new InvalidOperationException("Player 인스턴스에 분위기 조명이 없습니다.");
+
+            var volume = RequireComponentInScene<Volume>(scene, "Volume");
+            if (!volume.isGlobal || volume.sharedProfile == null || !volume.sharedProfile.Has<ColorAdjustments>())
+                throw new InvalidOperationException("맵 분위기 Volume의 프로필이나 ColorAdjustments가 없습니다.");
+            if (!camera.GetUniversalAdditionalCameraData().renderPostProcessing)
+                throw new InvalidOperationException("Main Camera의 Post Processing이 꺼져 있어 분위기 보정이 적용되지 않습니다.");
         }
 
         private static Camera CreateCamera(GameFlow flow, MapBounds bounds, Transform target, Vector2 start)
