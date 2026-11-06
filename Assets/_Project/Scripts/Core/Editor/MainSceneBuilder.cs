@@ -46,6 +46,8 @@ namespace SoulShift.Core.EditorTools
         private const float DropSleepMargin = 2f;
         // 효과음 크기 기준 약 -20(03 문서 표). 획득음 원본이 UI 효과음보다 14dB 작아 볼륨을 높게 둔다(TBD-12).
         private const float PickupSfxVolume = 0.9f;
+        // 육체 지속 시간 목표 약 1분(01 §7). 값은 Player.prefab에 있고 Main은 덮어쓰지 않는다.
+        private const float CollapseDurationSeconds = 60f;
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
@@ -219,6 +221,10 @@ namespace SoulShift.Core.EditorTools
             var pickupSource = dropSystem.GetComponentInChildren<AudioSource>(true);
             if (pickupSource == null || !Mathf.Approximately(pickupSource.volume, PickupSfxVolume))
                 throw new InvalidOperationException($"획득음 볼륨이 {PickupSfxVolume}이 아닙니다.");
+            var collapseDuration = new SerializedObject(RequireComponentInScene<CollapseSystem>(scene, "CollapseSystem"))
+                .FindProperty("durationSeconds").floatValue;
+            if (!Mathf.Approximately(collapseDuration, CollapseDurationSeconds))
+                throw new InvalidOperationException($"붕괴 시간이 {CollapseDurationSeconds}초가 아닙니다({collapseDuration}초).");
 
             // 선택 UI·자동 스킬: 플레이어에 한 번만, 같은 인벤토리·적 레이어로 연결되어야 한다.
             var selectionBinding = RequireComponentInScene<SoulShift.SkillsIntegration.PlayerSkillSelectionBinding>(

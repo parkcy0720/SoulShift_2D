@@ -46,7 +46,7 @@ Assets/_Project/
 | `PlayerStatusEffects` | 육체가 받는 기절·둔화·밀쳐내기(`ApplyStun`·`ApplySlow`·`ApplyKnockback`). 영혼·무적 중에는 받지 않고, 적·스킬은 이 함수만 호출한다 |
 | `AutoAttackController` | 대상 검색, 쿨타임, 현재 육체 공격 실행 |
 | `PossessionSystem` | 유효 시체 검색, 빙의, 직접 전환, 시체 만료 검사 |
-| `CollapseSystem` | 100-0 감소, 약 2분 수명, 시야 이벤트 |
+| `CollapseSystem` | 100-0 감소, 약 1분 수명, 시야 이벤트 |
 | `SkillInventory` | 10슬롯, 획득·레벨업·교체·상실 |
 | `SpawnDirector` | 구간별 일반 적·잡몹 생성과 난이도 데이터 |
 | `BossDirector` | 5·10·15분 보스 생성, 사망 이벤트 발행·최종 보스 처치 시 클리어 요청(처치 제한 시간 없음). 보상은 B(`BossRewardGranter`)가 사망을 구독해 C의 `CoinWallet` 코인·A의 `Heal` HP로 즉시 지급 |
@@ -115,7 +115,7 @@ E 입력의 판정 순서는 확정됐다(2026-10-26, #53). 영혼은 빙의만,
 
 - 육체→육체 직접 빙의
 - 자발 영혼 전환
-- 붕괴 100-0, 약 2분, 0에서 영혼 전환
+- 붕괴 100-0, 약 1분, 0에서 영혼 전환
 - 영혼 60초 제한
 - 붕괴 시야 마스크
 

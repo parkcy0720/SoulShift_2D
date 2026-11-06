@@ -589,7 +589,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33d7b624252e0b8429614314242c2491, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  durationSeconds: 120
+  durationSeconds: 60
 --- !u!114 &1438662594
 MonoBehaviour:
   m_ObjectHideFlags: 0

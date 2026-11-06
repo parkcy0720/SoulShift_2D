@@ -8,7 +8,7 @@
 | --- | --- |
 | `PlayerMovement` | WASD 8방향 이동. 입력은 `Player/Move` 액션 |
 | `PlayerStateController` | 육체·영혼 상태, 육체 HP, 영혼 60초 제한. 상태 전환은 이 컴포넌트에서만 수행 |
-| `CollapseSystem` | 붕괴 100→0 (기본 120초), 0이 되면 영혼 전환 요청 |
+| `CollapseSystem` | 붕괴 100→0 (기본 60초), 0이 되면 영혼 전환 요청 |
 | `PossessionSystem` | E(`Player/Interact`) 한 키로 처리. 범위 안 시체가 있으면 빙의(육체면 직접 전환), 육체인데 시체가 없으면 자발 이탈 |
 | `PlayerRunReset` | `GameFlow.RunResetRequested`를 받아 영혼 상태·시작 위치·이동 입력을 초기화 |
 | `PlayerSpriteAnimator` | 이동·빙의 상태에 맞춰 8방향 대기/이동 애니메이션 |
