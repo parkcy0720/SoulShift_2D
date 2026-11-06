@@ -9,6 +9,7 @@ namespace SoulShift.Skills.Automatic
     /// <summary>Range-limited swept projectiles. The owning skill supplies the pause/reset gates.</summary>
     public sealed class SkillProjectileRunner : IDisposable
     {
+        private const float MinVisualSize = 0.8f;
         private readonly Transform owner;
         private readonly LayerMask layers;
         private readonly AutoSkillSource source;
@@ -71,7 +72,8 @@ namespace SoulShift.Skills.Automatic
                 renderer.color = color;
                 renderer.sortingOrder = sortingOrder;
                 var bounds = sprite.bounds.size;
-                var size = visualSize > 0f ? visualSize : width;
+                // 충돌 폭이 좁은 투사체(비수 0.2 등)도 화면에서 보이도록 그림 크기에 하한을 둔다. 판정에는 영향이 없다.
+                var size = visualSize > 0f ? visualSize : Mathf.Max(width, MinVisualSize);
                 visualTransform.localScale = new Vector3(bounds.x > 0f ? size / bounds.x : 1f,
                     bounds.y > 0f ? size / bounds.y : 1f, 1f);
             }

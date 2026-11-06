@@ -53,8 +53,10 @@ namespace SoulShift.Skills.Automatic
             var owner = Source.transform;
             var bounded = Source.TryGetPlayableArea(out var area);
             // Damage lands on this frame, so the sword appears already at the impact point.
+            // 그림이 판정 원(지름 = radius*2)보다 작지 않도록, 낙검은 반지름 이상, 착탄 섬광은 판정 지름 이상으로 키운다.
+            var swordSize = Mathf.Max(swordVisualSize, radius);
             effects.Spawn(swordSprite, owner, center, center,
-                swordVisualSize, swordVisualSize * impactScale, impactDuration);
+                swordSize, Mathf.Max(swordSize * impactScale, radius * 2f), impactDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, owner, hits);
             for (var j = 0; j < hits.Count && IsRuntimeCurrent(version)
                 && (Source.IsEnemyCaster ? Source.CanMaintainWarning : Source.CanStartNewCast); j++)
