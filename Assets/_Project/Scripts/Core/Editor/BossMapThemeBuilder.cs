@@ -21,9 +21,15 @@ namespace SoulShift.Core.EditorTools
         private static readonly string[] Labels = { "철쇄 집행관 — 철쇄의 숲", "감찰관 — 감시의 숲", "영혼 사냥꾼 — 영혼의 성소" };
         private static readonly string[] Parts = { "grass", "dirt", "paving", "transition", "tree", "old_tree", "shrub", "pillar", "landmark_a", "landmark_b", "rock", "light_prop", "ritual", "scar", "trap", "rubble" };
         private static readonly int[] Widths = { 64, 64, 64, 64, 168, 144, 64, 64, 104, 104, 80, 64, 96, 96, 96, 64 };
-        // 필드 경계 테두리 색(임시 연출값). 집행관·감찰관은 등장 포탈과 같은 보라, 사냥꾼은 영혼석 청록.
-        private static readonly Color[] RimColors = { new Color(0.72f, 0.42f, 1f), new Color(0.84f, 0.5f, 1f), new Color(0.45f, 0.95f, 0.9f) };
+        // 보스별 필드 색(임시 연출값). 집행관=핏빛 빨강·불씨 테두리, 감찰관=진한 보라, 사냥꾼=검정에 가까운 어둠·청록 테두리.
+        private static readonly Color[] RimColors = { new Color(1f, 0.36f, 0.24f), new Color(0.8f, 0.42f, 1f), new Color(0.45f, 0.95f, 0.9f) };
+        private static readonly Color[] FieldColors = { new Color(0.62f, 0.04f, 0.06f, 0.38f), new Color(0.4f, 0.08f, 0.75f, 0.42f), new Color(0.02f, 0.03f, 0.06f, 0.55f) };
+        private static readonly Color[] GroundTints = { new Color(0.72f, 0.65f, 0.59f), new Color(0.68f, 0.62f, 0.74f), new Color(0.62f, 0.72f, 0.75f) };
         public const string RimMaterialPath = ArtRoot + "/BossFieldRim.mat";
+        private const string ShadowMaterialPath = ArtRoot + "/BossFieldShadow.mat";
+        private const string TintMaterialPath = ArtRoot + "/BossFieldTint.mat";
+        private const string FxRoot = ArtRoot + "/Fx";
+        private const int SparkFrameCount = 4;
 
         [MenuItem("Tools/SoulShift/Map/Boss Themes/Build Assets and Prefab")]
         public static void Build()
@@ -40,7 +46,7 @@ namespace SoulShift.Core.EditorTools
                 var property = serialized.FindProperty("themes");
                 property.arraySize = themes.Length;
                 for (var i = 0; i < themes.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = themes[i];
-                serialized.FindProperty("rimMaterial").objectReferenceValue = BuildRimMaterial();
+                ApplyFieldFx(serialized);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
             }
@@ -49,16 +55,108 @@ namespace SoulShift.Core.EditorTools
             Debug.Log("[BossMapTheme] 소품 48종·테마 3종·독립 Prefab 생성 완료. 메인 Scene은 변경하지 않았습니다.");
         }
 
+        /// <summary>테두리 띠·반짝이 텍스처의 가져오기 설정과 머티리얼 2개를 맞추고 컨트롤러에 연결한다. 테마·소품은 건드리지 않는다.</summary>
+        public static void ApplyFieldFx(SerializedObject controller)
+        {
+            controller.FindProperty("rimMaterial").objectReferenceValue = BuildRimMaterial();
+            controller.FindProperty("rimShadowMaterial").objectReferenceValue = BuildUnlitMaterial(ShadowMaterialPath, null);
+            controller.FindProperty("fieldTintMaterial").objectReferenceValue = BuildLitMaterial(TintMaterialPath);
+            var themes = controller.FindProperty("themes");
+            for (var i = 0; i < themes.arraySize; i++)
+                if (themes.GetArrayElementAtIndex(i).objectReferenceValue is BossMapTheme theme) ApplyThemeColors(theme, theme.bossIndex);
+            var frames = controller.FindProperty("sparkleFrames");
+            frames.arraySize = SparkFrameCount;
+            for (var i = 0; i < SparkFrameCount; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = ImportFxSprite($"{FxRoot}/boss_field_spark_{i}.png");
+        }
+
+        /// <summary>바닥 어둡기(곱하기)·필드 색 층·테두리 색을 보스별 값으로 맞춘다.</summary>
+        public static void ApplyThemeColors(BossMapTheme theme, int index)
+        {
+            theme.groundTint = GroundTints[index];
+            theme.fieldColor = FieldColors[index];
+            theme.rimColor = RimColors[index];
+            EditorUtility.SetDirty(theme);
+        }
+
+        [MenuItem("Tools/SoulShift/Map/Boss Themes/Apply Field FX to Prefab")]
+        public static void ApplyFieldFxToPrefab()
+        {
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var serialized = new SerializedObject(root.GetComponent<BossMapThemeController>());
+                ApplyFieldFx(serialized);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[BossMapTheme] 테두리 띠·반짝이 연결 완료.");
+        }
+
         // 테두리는 어두운 맵에서도 빛나 보이도록 조명을 받지 않는 셰이더를 쓴다. 에셋으로 두어 빌드에 셰이더가 포함되게 한다.
         public static Material BuildRimMaterial()
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(RimMaterialPath);
-            if (material != null) return material;
-            var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-            if (shader == null) { Debug.LogWarning("[BossMapTheme] Sprite-Unlit 셰이더가 없어 테두리 머티리얼을 만들지 못했습니다."); return null; }
-            material = new Material(shader) { name = "BossFieldRim" };
-            AssetDatabase.CreateAsset(material, RimMaterialPath);
+            // 띠 텍스처는 길이 방향으로 반복되므로 Repeat, 픽셀이 번지지 않게 Point.
+            var path = $"{FxRoot}/boss_field_rim.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            Texture2D texture = null;
+            if (importer != null)
+            {
+                importer.textureType = TextureImporterType.Default;
+                importer.filterMode = FilterMode.Point;
+                importer.wrapModeU = TextureWrapMode.Repeat;
+                importer.wrapModeV = TextureWrapMode.Clamp;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.SaveAndReimport();
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+            return BuildUnlitMaterial(RimMaterialPath, texture);
+        }
+
+        private static Material BuildUnlitMaterial(string path, Texture2D texture)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+                if (shader == null) { Debug.LogWarning("[BossMapTheme] Sprite-Unlit 셰이더가 없어 머티리얼을 만들지 못했습니다: " + path); return null; }
+                material = new Material(shader) { name = Path.GetFileNameWithoutExtension(path) };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            if (texture != null && material.mainTexture != texture) { material.mainTexture = texture; EditorUtility.SetDirty(material); }
             return material;
+        }
+
+        // 필드 색 층은 바닥과 같은 2D 조명을 받아야 어두운 숲에서 혼자 떠 보이지 않는다.
+        private static Material BuildLitMaterial(string path)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
+            if (shader == null) { Debug.LogWarning("[BossMapTheme] Sprite-Lit 셰이더가 없어 머티리얼을 만들지 못했습니다: " + path); return null; }
+            material = new Material(shader) { name = Path.GetFileNameWithoutExtension(path) };
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static Sprite ImportFxSprite(string path)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer == null) { Debug.LogWarning("[BossMapTheme] 반짝이 프레임이 없습니다: " + path); return null; }
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 32f;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         private static BossMapTheme BuildTheme(int index)
@@ -105,9 +203,7 @@ namespace SoulShift.Core.EditorTools
             theme.bossIndex = index;
             theme.displayName = Labels[index];
             theme.bossEnemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Data/Enemies/Enemy_Boss" + (index == 0 ? "Mid1" : index == 1 ? "Mid2" : "Final") + ".asset");
-            // 연출 시안처럼 필드 안을 숲보다 약 25% 어둡게 한다(임시 연출값).
-            theme.groundTint = index == 0 ? new Color(0.72f, 0.65f, 0.59f) : index == 1 ? new Color(0.68f, 0.62f, 0.74f) : new Color(0.62f, 0.72f, 0.75f);
-            theme.rimColor = RimColors[index];
+            ApplyThemeColors(theme, index);
             BossMapTheme.PropReplacement Rule(string id, int sprite) => new BossMapTheme.PropReplacement { sourceName = id, sprite = sprites[sprite] };
             theme.replacements = new[] {
                 Rule("forest_tree", 4), Rule("tree_stump", 5), Rule("fallen_log", 5),

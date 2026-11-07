@@ -19,6 +19,9 @@ namespace SoulShift.Core
         // 숲 바닥(-100)·바닥 장식(-99) 위, 깊이 장식(-90)·소품(-81) 아래.
         private const int RimShadowSortingOffset = 14;
         private const int RimGlowSortingOffset = 15;
+        private const int SparkleSortingOffset = 16;
+        // 깊이 장식(-90) 위, 테두리 그림자(-86)·소품(-81) 아래.
+        private const int OverlaySortingOffset = 11;
         private const int RimShadowLayers = 3;
         // 이 반지름(유닛)부터 경계가 최대로 들쭉날쭉하다. 그보다 작은 원은 덜 깨진다.
         private const float JaggedFullRadius = 6f;
@@ -42,15 +45,28 @@ namespace SoulShift.Core
         [Tooltip("경계 안쪽이 어둡게 남는 폭(유닛).")]
         [SerializeField, Min(0.1f)] private float edgeBand = 2f;
         [Tooltip("경계 바로 안쪽 바닥 밝기 배율(0~1). 안으로 들어갈수록 목표색으로 밝아진다.")]
-        [SerializeField, Range(0f, 1f)] private float edgeShade = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float edgeShade = 0.75f;
 
         [Header("경계 테두리")]
-        [Tooltip("비우면 실행 중 기본 Sprite-Unlit 셰이더로 만든다. 빌드에 포함되도록 에셋 지정을 권장.")]
+        [Tooltip("빛 테두리 머티리얼(픽셀 부스러기 띠 텍스처). 비우면 실행 중 기본 Sprite-Unlit으로 만든다.")]
         [SerializeField] private Material rimMaterial;
-        [SerializeField, Min(0.02f)] private float rimWidth = 0.2f;
+        [Tooltip("필드 색 층 머티리얼(Sprite-Lit, 바닥과 같은 조명). 비우면 실행 중 만든다.")]
+        [SerializeField] private Material fieldTintMaterial;
+        [Tooltip("그림자 띠·반짝이용 텍스처 없는 Sprite-Unlit 머티리얼. 비우면 실행 중 만든다.")]
+        [SerializeField] private Material rimShadowMaterial;
+        [Tooltip("빛 테두리 폭(유닛). 띠 텍스처 12px이 32 PPU로 1:1이 되는 0.375가 기본.")]
+        [SerializeField, Min(0.02f)] private float rimWidth = 0.375f;
         [SerializeField, Min(0f)] private float rimShadowWidth = 1.5f;
         [SerializeField] private Color rimShadowColor = new Color(0.04f, 0.01f, 0.07f, 0.85f);
         [SerializeField, Range(32, 256)] private int rimSegments = 128;
+
+        [Header("필드 반짝이 (임시 연출값)")]
+        [Tooltip("점 → 십자 → 큰 별 순서의 프레임. 비우면 반짝이 없음.")]
+        [SerializeField] private Sprite[] sparkleFrames = Array.Empty<Sprite>();
+        [SerializeField, Range(0, 128)] private int sparkleCount = 40;
+        [SerializeField, Min(0.2f)] private float sparkleLifetime = 1.2f;
+        [Tooltip("반짝이가 떠오르는 속도(유닛/초).")]
+        [SerializeField] private float sparkleDrift = 0.25f;
 
         [SerializeField, Range(0, 64)] private int detailCount = 24;
 
@@ -97,6 +113,11 @@ namespace SoulShift.Core
         private LineRenderer rimGlow;
         private LineRenderer[] rimShadows = Array.Empty<LineRenderer>();
         private Material runtimeRimMaterial;
+        private BossFieldSparkles sparkles;
+        private BossFieldOverlay overlay;
+        private Material runtimeTintMaterial;
+        private BossMapTheme previousFieldTheme;
+        private Func<Vector2, bool> insideField;
         private bool initialized, subscribed, started, transitioning;
         private float elapsed, maxDistance;
         private int edgeSeed;
@@ -280,6 +301,8 @@ namespace SoulShift.Core
 
             // 숲으로 돌아갈 때는 떠나는 테마의 테두리 색을 쓴다.
             rimTheme = nextTheme != null ? nextTheme : targetTheme;
+            // 경계 바깥에 아직 보이는 테마. 색 층의 고리 부분을 이 색으로 그린다.
+            previousFieldTheme = targetTheme;
             targetTheme = nextTheme;
             ActiveThemeIndex = targetTheme != null ? index : -1;
             origin = center;
@@ -325,7 +348,39 @@ namespace SoulShift.Core
 
         private void Update()
         {
-            if (Application.isPlaying && transitioning && gameFlow != null && gameFlow.IsPlaying) AdvanceTransition(Time.deltaTime);
+            if (!Application.isPlaying || gameFlow == null || !gameFlow.IsPlaying) return;
+            if (transitioning) AdvanceTransition(Time.deltaTime);
+            TickSparkles(Time.deltaTime);
+        }
+
+        private void TickSparkles(float deltaTime)
+        {
+            var theme = targetTheme != null ? targetTheme : rimTheme;
+            if (ActiveThemeIndex < 0 && !transitioning || theme == null) { sparkles?.HideAll(); return; }
+            var camera = Camera.main;
+            if (camera == null || !camera.orthographic) return;
+            if (sparkles == null)
+            {
+                var mapRenderer = GroundRenderer;
+                sparkles = new BossFieldSparkles(transform, sparkleCount, sparkleFrames, rimShadowMaterial != null ? rimShadowMaterial : PlainMaterial(),
+                    mapRenderer != null ? mapRenderer.sortingLayerID : 0, (mapRenderer != null ? mapRenderer.sortingOrder : -100) + SparkleSortingOffset);
+            }
+            var height = camera.orthographicSize * 2f;
+            var width = height * camera.aspect;
+            var center = (Vector2)camera.transform.position;
+            insideField ??= InsideField;
+            // 테두리 색보다 밝게 해서 어두운 필드에서 점처럼 보이게 한다.
+            var color = Color.Lerp(theme.rimColor, Color.white, 0.25f);
+            sparkles.Tick(deltaTime, new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height), insideField, color, sparkleLifetime, sparkleDrift);
+        }
+
+        // 지금 이 위치가 보스 필드인지. 숲으로 돌아가는 중에는 아직 경계가 오지 않은 바깥쪽이 필드다.
+        private bool InsideField(Vector2 position)
+        {
+            if (!transitioning) return ActiveThemeIndex >= 0;
+            var radius = FrontRadius;
+            var reached = radius >= 0f && EffectiveDistance(position) <= radius - 0.3f;
+            return targetTheme != null ? reached : !reached;
         }
 
         public void AdvanceTransition(float seconds)
@@ -359,6 +414,7 @@ namespace SoulShift.Core
             for (var i = 0; i < details.Count; i++)
                 AdvanceDetail(details[i], i, radius);
             UpdateRim(radius);
+            UpdateOverlay(radius);
             if (nextToStart >= order.Count && active.Count == 0 && radius >= maxDistance + edgeBand)
                 FinishTransition();
         }
@@ -406,6 +462,7 @@ namespace SoulShift.Core
             transitioning = false;
             active.Clear();
             HideRim();
+            UpdateOverlay(0f);
             if (ActiveThemeIndex == -1) RestoreVisuals();
         }
 
@@ -414,6 +471,37 @@ namespace SoulShift.Core
             if (cell.Map == null || color == cell.Applied) return;
             cell.Map.SetColor(cell.Cell, color);
             cell.Applied = color;
+        }
+
+        private void UpdateOverlay(float radius)
+        {
+            if (!transitioning && targetTheme == null) { overlay?.Hide(); return; }
+            if (!EnsureOverlay()) return;
+            var far = maxDistance + 20f;
+            if (!transitioning) { overlay.Draw(origin, far, _ => 0f, rimSegments, targetTheme.fieldColor, Color.clear, far); return; }
+            var inner = targetTheme != null ? targetTheme.fieldColor : Color.clear;
+            var outer = previousFieldTheme != null ? previousFieldTheme.fieldColor : Color.clear;
+            var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);
+            // 색 층 끝은 빛 테두리 가운데쯤에 둬서 테두리가 경계를 덮게 한다.
+            overlay.Draw(origin, radius < 0f ? 0f : radius - rimWidth * 0.25f,
+                angle => BossMapThemePolicy.EdgeOffset(angle, edgeSeed, amplitude), rimSegments, inner, outer, far);
+        }
+
+        private bool EnsureOverlay()
+        {
+            if (overlay != null) return true;
+            var material = fieldTintMaterial;
+            if (material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
+                if (shader == null) return false;
+                runtimeTintMaterial = new Material(shader) { name = "BossFieldTint (Runtime)", hideFlags = HideFlags.DontSave };
+                material = runtimeTintMaterial;
+            }
+            var mapRenderer = GroundRenderer;
+            overlay = new BossFieldOverlay(transform, material, mapRenderer != null ? mapRenderer.sortingLayerID : 0,
+                (mapRenderer != null ? mapRenderer.sortingOrder : -100) + OverlaySortingOffset);
+            return true;
         }
 
         private void UpdateRim(float radius)
@@ -452,24 +540,35 @@ namespace SoulShift.Core
         private bool EnsureRim()
         {
             if (rimRoot != null) return true;
-            var material = rimMaterial;
-            if (material == null)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-                if (shader == null) shader = Shader.Find("Sprites/Default");
-                if (shader == null) { Debug.LogWarning("[BossMapTheme] 테두리 셰이더를 찾지 못해 테두리 없이 전환합니다.", this); return false; }
-                // Inspector 필드에 넣지 않아 Scene·Prefab에 저장되지 않게 한다.
-                runtimeRimMaterial = new Material(shader) { name = "BossFieldRim (Runtime)", hideFlags = HideFlags.DontSave };
-                material = runtimeRimMaterial;
-            }
+            var glowMaterial = rimMaterial != null ? rimMaterial : PlainMaterial();
+            var shadowMaterial = rimShadowMaterial != null ? rimShadowMaterial : PlainMaterial();
+            if (glowMaterial == null || shadowMaterial == null) { Debug.LogWarning("[BossMapTheme] 테두리 셰이더를 찾지 못해 테두리 없이 전환합니다.", this); return false; }
             rimRoot = new GameObject("BossFieldRim") { hideFlags = HideFlags.DontSave };
             rimRoot.transform.SetParent(transform, false);
             var mapRenderer = GroundRenderer;
             rimShadows = new LineRenderer[RimShadowLayers];
             for (var k = 0; k < RimShadowLayers; k++)
-                rimShadows[k] = CreateLine("Shadow" + k, material, mapRenderer, RimShadowSortingOffset);
-            rimGlow = CreateLine("Glow", material, mapRenderer, RimGlowSortingOffset);
+                rimShadows[k] = CreateLine("Shadow" + k, shadowMaterial, mapRenderer, RimShadowSortingOffset);
+            rimGlow = CreateLine("Glow", glowMaterial, mapRenderer, RimGlowSortingOffset);
+            // 띠 텍스처를 길이 방향으로 반복한다. Tile 모드는 폭 1개 길이마다 u가 1 늘어나므로 텍스처 비율로 나눠 정사각 픽셀을 맞춘다.
+            var texture = glowMaterial.mainTexture;
+            if (texture != null && texture.width > 0)
+            {
+                rimGlow.textureMode = LineTextureMode.Tile;
+                rimGlow.textureScale = new Vector2(texture.height / (float)texture.width, 1f);
+            }
             return true;
+        }
+
+        // 에셋이 비었을 때만 쓰는 대체 머티리얼. Inspector 필드에 넣지 않아 Scene·Prefab에 저장되지 않는다.
+        private Material PlainMaterial()
+        {
+            if (runtimeRimMaterial != null) return runtimeRimMaterial;
+            var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader == null) return null;
+            runtimeRimMaterial = new Material(shader) { name = "BossFieldRim (Runtime)", hideFlags = HideFlags.DontSave };
+            return runtimeRimMaterial;
         }
 
         private LineRenderer CreateLine(string name, Material material, TilemapRenderer mapRenderer, int sortingOffset)
@@ -531,6 +630,9 @@ namespace SoulShift.Core
             targetTheme = null;
             rimTheme = null;
             HideRim();
+            sparkles?.HideAll();
+            overlay?.Hide();
+            previousFieldTheme = null;
             RestoreVisuals();
         }
 
@@ -568,6 +670,12 @@ namespace SoulShift.Core
             if (detailRoot != null) DestroyOwned(detailRoot);
             if (rimRoot != null) DestroyOwned(rimRoot);
             rimRoot = null; rimGlow = null; rimShadows = Array.Empty<LineRenderer>();
+            sparkles?.Destroy();
+            sparkles = null;
+            overlay?.Destroy();
+            overlay = null;
+            if (runtimeTintMaterial != null) { if (Application.isPlaying) Destroy(runtimeTintMaterial); else DestroyImmediate(runtimeTintMaterial); }
+            runtimeTintMaterial = null;
             if (runtimeRimMaterial != null) { if (Application.isPlaying) Destroy(runtimeRimMaterial); else DestroyImmediate(runtimeRimMaterial); }
             runtimeRimMaterial = null;
             if (mapBounds != null && Owners.TryGetValue(mapBounds, out var owner) && owner == this) Owners.Remove(mapBounds);

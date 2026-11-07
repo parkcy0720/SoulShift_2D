@@ -57,10 +57,20 @@ MonoBehaviour:
   frontAcceleration: 8
   edgeJaggedness: 1.1
   edgeBand: 2
-  edgeShade: 0.55
+  edgeShade: 0.75
   rimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
-  rimWidth: 0.2
+  fieldTintMaterial: {fileID: 2100000, guid: 3f1dc3fc9124063408b7bea4b86ff266, type: 2}
+  rimShadowMaterial: {fileID: 2100000, guid: 665740d41c6bf964f8a60ee370a98d78, type: 2}
+  rimWidth: 0.375
   rimShadowWidth: 1.5
   rimShadowColor: {r: 0.04, g: 0.01, b: 0.07, a: 0.85}
   rimSegments: 128
+  sparkleFrames:
+  - {fileID: 21300000, guid: 2346da94a394c994f9bb36a7d3d733d9, type: 3}
+  - {fileID: 21300000, guid: 8979cbdb92af934448ea52dab5b7b14d, type: 3}
+  - {fileID: 21300000, guid: e4678b58bd758674794976f754ff1d68, type: 3}
+  - {fileID: 21300000, guid: bad9cf9ff89b39343b53603a0aed059f, type: 3}
+  sparkleCount: 40
+  sparkleLifetime: 1.2
+  sparkleDrift: 0.25
   detailCount: 24
