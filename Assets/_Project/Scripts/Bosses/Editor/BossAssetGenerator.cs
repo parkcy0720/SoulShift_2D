@@ -42,9 +42,9 @@ namespace SoulShift.Bosses.EditorTools
 
         private static readonly Spec[] Specs =
         {
-            new Spec { BossAsset = "Boss_Mid1", EnemyAsset = "Enemy_BossMid1", Id = "boss.mid1", DisplayName = "Mid Boss 1", Index = 0, IsFinal = false, Hp = 300f, Damage = 15f, MoveSpeed = 1.5f, AttackRange = 2.55f, AttackInterval = 1.5f, RewardCoin = 50, RewardHp = 30, SizeScale = 2f, Tint = new Color(1f, 0.6f, 0.6f) },
-            new Spec { BossAsset = "Boss_Mid2", EnemyAsset = "Enemy_BossMid2", Id = "boss.mid2", DisplayName = "Mid Boss 2", Index = 1, IsFinal = false, Hp = 500f, Damage = 30f, MoveSpeed = 1.8f, AttackRange = 2.65f, AttackInterval = 1.2f, RewardCoin = 100, RewardHp = 50, SizeScale = 2f, Tint = new Color(0.6f, 0.7f, 1f) },
-            new Spec { BossAsset = "Boss_Final", EnemyAsset = "Enemy_BossFinal", Id = "boss.final", DisplayName = "Final Boss", Index = 2, IsFinal = true, Hp = 1000f, Damage = 50f, MoveSpeed = 2f, AttackRange = 3.55f, AttackInterval = 1f, RewardCoin = 0, RewardHp = 0, SizeScale = 3f, Tint = new Color(0.8f, 0.5f, 1f) },
+            new Spec { BossAsset = "Boss_Mid1", EnemyAsset = "Enemy_BossMid1", Id = "boss.mid1", DisplayName = "Mid Boss 1", Index = 0, IsFinal = false, Hp = 900f, Damage = 20f, MoveSpeed = 1.5f, AttackRange = 2.55f, AttackInterval = 1.5f, RewardCoin = 50, RewardHp = 30, SizeScale = 2f, Tint = new Color(1f, 0.6f, 0.6f) },
+            new Spec { BossAsset = "Boss_Mid2", EnemyAsset = "Enemy_BossMid2", Id = "boss.mid2", DisplayName = "Mid Boss 2", Index = 1, IsFinal = false, Hp = 1500f, Damage = 35f, MoveSpeed = 1.9f, AttackRange = 2.65f, AttackInterval = 1.2f, RewardCoin = 100, RewardHp = 50, SizeScale = 2f, Tint = new Color(0.6f, 0.7f, 1f) },
+            new Spec { BossAsset = "Boss_Final", EnemyAsset = "Enemy_BossFinal", Id = "boss.final", DisplayName = "Final Boss", Index = 2, IsFinal = true, Hp = 3000f, Damage = 60f, MoveSpeed = 2f, AttackRange = 3.55f, AttackInterval = 1f, RewardCoin = 0, RewardHp = 0, SizeScale = 3f, Tint = new Color(0.8f, 0.5f, 1f) },
         };
 
         [MenuItem("Tools/SoulShift/Bosses/Create Boss Assets (TBD values)")]

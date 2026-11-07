@@ -69,7 +69,7 @@ namespace SoulShift.Enemies.Tests
         private Rig Spawn(string prefabName, Vector2 targetPosition, float activationDistance = 12f)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + prefabName + ".prefab");
-            var instance = Object.Instantiate(prefab, Vector2.zero, Quaternion.identity);
+            var instance = EnemySkillTestSpawn.Instantiate(prefab, Vector2.zero, Quaternion.identity);
             created.Add(instance);
             var rig = new Rig { Enemy = instance.GetComponent<EnemyLifecycle2D>() };
             target.position = targetPosition;

@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: boss.mid1
   displayName: Mid Boss 1
-  maxHealth: 300
+  maxHealth: 900
   moveSpeed: 1.5
   detectionRange: 10
   alwaysChase: 1
   attackRange: 2.55
-  attackDamage: 15
+  attackDamage: 20
   attackInterval: 1.5
   leavesPossessableCorpse: 0
   corpseLifetime: 10
