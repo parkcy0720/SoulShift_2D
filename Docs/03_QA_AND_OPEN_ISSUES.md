@@ -1199,3 +1199,13 @@
 - 자동 검증: `CombatImpactFeedbackPlayModeTests` — 피해 수락·거절·사망 알림, 5종 스타일, 원본 색 보존, Pause·재개·정리, 동시 타격 상한, 비활성·재구독, 실제 Player Prefab의 피해·회복·육체 전환을 검사한다. 실행 결과는 검증 후 아래에 기록한다.
 - 검증 결과: Unity 6000.0.82f1에 포함된 Roslyn과 프로젝트의 실제 컴파일 응답 파일로 Combat·Enemies·Assembly-CSharp 및 연출 테스트 어셈블리의 컴파일을 검사했다. `git diff --check`는 변경한 기존 파일 범위에서 통과. Unity PlayMode 실행은 분리한 복사본에서 2회 시도했으나 Initial AssetDatabase Refresh 단계에서 각각 300초 시간 초과(테스트 결과 XML 미생성). 따라서 런타임 테스트와 Main 육안·청음은 NOT_RUN이며 통과로 기록하지 않는다.
 - 2026-11-06 타격감 조정: 사용자 실기 피드백(플래시가 너무 하얗고 파편이 잘 안 보임)에 따라 순백 몸체 플래시를 공격 계열의 옅은 색으로 바꾸고 불투명도 0.9→0.22, 지속 0.075→0.05초, 동일 대상 반복 간격 0.16초를 적용했다. 파편은 공격 FX(기본 100) 아래의 대상 +2 순서에서 +120으로 올렸고, 1픽셀로 빨리 줄던 두께를 2~3픽셀×크기 배율로 유지한다. 수명 0.18→0.3초, 크기·이동 배율 1.5, 수명의 앞 55%는 불투명도를 유지한다. 파편의 초기 순백 전환도 제거했다. 공유 Scene·Prefab 변경 없음. 프로젝트 응답 파일 기반 Assembly-CSharp 재컴파일 통과. 조정 후 Main 육안은 미확인. Play를 종료하고 다시 시작하면 자동 생성 컴포넌트에 새 기본값이 적용된다.
+
+## 적은 기본 스킬만 사용 (2026-11-07, #290, AD-E01·AD-Q09)
+
+- **제안, 팀 합의 대기.** AD-Q09("기본 스킬"의 의미)는 미정이라 임시안을 적용했다: 일반 적 4종은 기본 공격(`EnemyMeleeDamageAdapter`·`EnemyRangedAttackAdapter` 등 기존 공격)만 쓰고 스킬 세트는 설치하지 않는다. 보스는 예외(원래 별도 패턴), 잡몹은 원래 스킬이 없다.
+- 구현: `EnemySkillSetInstaller.Entry`에 허용 스킬 목록 `allowedSkillIds`(`SkillDefinition.Id`)를 추가했다. 기본값은 빈 목록이고 빈 목록이면 설치하지 않는다. 목록에 ID가 있으면 비활성 보관소 아래에서 스킬 세트를 만든 뒤 허용되지 않은 스킬을 활성화 전에 제거하므로, 제거된 스킬은 Awake·예고·상태이상·골렘 도약 어댑터를 만들지 않는다. 설치된 스킬이 없으면 `EnemyStatusAwareSkillSource`를 꺼 둔다(보스와 같은 방식). 프리팹·스킬 에셋은 수정하지 않았다.
+- 존치: `EnemySkillLevelRule`·`EnemySkillLevel`(5:00 이후 2, 10:00 이후 3)은 코드 그대로이고 허용 목록에 스킬이 있으면 그대로 쓰인다. 플레이어 스킬·`*AutomaticSkills` 프리팹·스킬 데이터(#289)는 변경 없음. 기본 공격, 기절·둔화·밀쳐내기 수신, 시체 처리, 재시작 정리는 코드 변경 없음.
+- **되돌리는 방법:** `Enemy_Warrior.prefab`의 `EnemySkillSetInstaller` 항목 4개의 `allowedSkillIds`에 종류별 스킬 3개의 ID를 넣으면 이전 동작(스킬 3개)이 된다. "지정 스킬 1종"으로 정해지면 그 ID 1개만 넣는다. 스킬 ID는 `*AutomaticSkills` 프리팹 스킬의 `SkillDefinition.Id`다.
+- 테스트: 스킬 설치를 기대하던 `EnemiesIntegration` PlayMode 시험은 시험용 도우미 `EnemySkillTestSpawn`(허용 목록을 채워 생성)을 쓰도록 바꿨다. 추가: 기본 설정 4종 설치 0개, 허용 ID만 설치(1개·3개·없는 ID), 골렘이 진동 강하 없이 도약 어댑터 없음, 플레이어 스킬 영향 없음, 재시작 뒤 적 스킬 오브젝트 없음. 보스·잡몹 무스킬은 기존 `BossesAndMob_GetNoSkills`가 확인한다.
+- 결과(Unity 6000.0.82f1 배치 모드): EditMode 812개 전부 통과. PlayMode `SoulShift.EnemiesIntegration.PlayModeTests` 153개 중 148개 통과, 5개 실패는 모두 `CombatImpactFeedbackPlayModeTests.HitStyle_PreservesDamageAndSpriteColor_AndCreatesVisibleFlashAndSparks`(오버레이 `enabled`가 거짓). 이 시험은 적 스킬과 무관하며 develop 기준 실행으로 원인을 확인하지 못했다(`-nographics` 때문일 가능성, 미확인).
+- **NOT_RUN:** 시작·5분·10분 구간에서 Main을 실제로 플레이해 일반 적이 기본 공격만 쓰는지 보는 확인. Windows 빌드·Profiler.
