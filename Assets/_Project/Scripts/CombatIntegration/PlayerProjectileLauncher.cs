@@ -54,6 +54,7 @@ namespace SoulShift.Integration
         private Transform poolRoot;
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
+        private PlayerStateController player;
 
         /// <summary>
         /// 투사체가 사라진 위치를 알린다. 적중, 수명 종료, 맵 경계 제거 세 경우 모두 투사체당 1회 발행한다.
@@ -97,6 +98,7 @@ namespace SoulShift.Integration
 
         private void OnEnable()
         {
+            player = GetComponentInParent<PlayerStateController>();
             SubscribeRunReset();
         }
 
@@ -131,7 +133,7 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            if (active.Count == 0 || PlayerPauseRule.IsGamePaused())
+            if (active.Count == 0 || (player != null && player.IsAttackSuspended) || PlayerPauseRule.IsGamePaused())
             {
                 return;
             }
@@ -142,7 +144,8 @@ namespace SoulShift.Integration
         /// <summary>투사체 한 발을 발사한다. 방향이나 피해가 유효하지 않으면 false.</summary>
         public bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage)
         {
-            if (!damage.IsValid || direction.sqrMagnitude < 0.0001f)
+            if ((player != null && player.IsAttackSuspended) ||
+                !damage.IsValid || direction.sqrMagnitude < 0.0001f)
             {
                 return false;
             }

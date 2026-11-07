@@ -149,6 +149,12 @@ namespace SoulShift.Bosses
                 return;
             }
 
+            var arrival = GetComponent<BossArrivalSequence>();
+            if (arrival != null && arrival.TryBegin(() => Spawn(definition)))
+            {
+                return;
+            }
+
             Spawn(definition);
         }
 

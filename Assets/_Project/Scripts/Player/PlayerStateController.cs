@@ -44,6 +44,9 @@ namespace SoulShift.Player
         /// <summary>게임 오버 확정 또는 전달 보류 상태. 재시작 시 해제된다.</summary>
         public bool IsGameOverRequested => gameOverRequested;
 
+        /// <summary>Stops player attacks while a cinematic owns the player.</summary>
+        public bool IsAttackSuspended { get; set; }
+
         /// <summary>영혼과 빙의 연출 중에는 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
         public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f;
 

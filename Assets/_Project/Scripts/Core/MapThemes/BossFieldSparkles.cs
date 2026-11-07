@@ -21,6 +21,7 @@ namespace SoulShift.Core
         private readonly Sprite[] frames;
         private readonly GameObject root;
         private readonly System.Random random = new System.Random(279);
+        private bool wasEmittingAtEdge;
 
         public BossFieldSparkles(Transform parent, int count, Sprite[] frames, Material material, int sortingLayerId, int sortingOrder)
         {
@@ -42,20 +43,42 @@ namespace SoulShift.Core
             }
         }
 
-        public void Tick(float deltaTime, Rect view, Func<Vector2, bool> insideField, Color color, float lifetime, float drift)
+        public void Tick(float deltaTime, Rect view, Func<Vector2, bool> insideField, Color color, float lifetime,
+            float drift, Func<float, Vector2> edgePoint = null)
         {
+            var emittingAtEdge = edgePoint != null;
+            var modeChanged = emittingAtEdge != wasEmittingAtEdge;
+            wasEmittingAtEdge = emittingAtEdge;
             foreach (var spark in sparks)
             {
+                if (modeChanged)
+                {
+                    spark.Visible = false;
+                    spark.Age = emittingAtEdge ? spark.Life : 0f;
+                    spark.Renderer.transform.localScale = Vector3.one;
+                }
                 spark.Age += deltaTime;
                 if (spark.Age >= spark.Life)
                 {
                     // 다시 태어날 자리를 화면 안에서 고르고, 필드 밖이면 이번에는 숨겨 둔다.
                     spark.Age = 0f;
                     spark.Life = lifetime * (0.6f + 0.8f * (float)random.NextDouble());
-                    spark.Position = new Vector2(view.xMin + view.width * (float)random.NextDouble(), view.yMin + view.height * (float)random.NextDouble());
-                    spark.Visible = insideField(spark.Position);
+                    if (emittingAtEdge)
+                    {
+                        for (var attempt = 0; attempt < 4; attempt++)
+                        {
+                            spark.Position = edgePoint((float)random.NextDouble() * Mathf.PI * 2f);
+                            if (view.Contains(spark.Position)) break;
+                        }
+                        spark.Visible = view.Contains(spark.Position);
+                    }
+                    else
+                    {
+                        spark.Position = new Vector2(view.xMin + view.width * (float)random.NextDouble(), view.yMin + view.height * (float)random.NextDouble());
+                        spark.Visible = insideField(spark.Position);
+                    }
                 }
-                if (spark.Visible && !insideField(spark.Position)) spark.Visible = false;
+                if (spark.Visible && !emittingAtEdge && !insideField(spark.Position)) spark.Visible = false;
                 spark.Renderer.enabled = spark.Visible;
                 if (!spark.Visible) continue;
                 var t = spark.Age / spark.Life;
@@ -64,6 +87,13 @@ namespace SoulShift.Core
                 spark.Renderer.sprite = frames[Mathf.Max(0, frame)];
                 var c = color;
                 c.a *= Mathf.Sin(t * Mathf.PI);
+                if (emittingAtEdge)
+                {
+                    // A short bright flame stretches upward, then shrinks into a violet ember.
+                    var height = Mathf.Lerp(3.2f, 1f, t);
+                    spark.Renderer.transform.localScale = new Vector3(.85f, height, 1f);
+                    c = Color.Lerp(new Color(.88f, .63f, 1f, c.a), c, t);
+                }
                 spark.Renderer.color = c;
                 spark.Renderer.transform.position = spark.Position + Vector2.up * (drift * spark.Age);
             }
