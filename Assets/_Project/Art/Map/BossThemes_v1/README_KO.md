@@ -29,16 +29,20 @@
 | Prefab | fieldStartDelay | 0.15초 (보스 등장 연출이 끝난 뒤 더 기다리는 시간) |
 | Prefab | startRadius / frontSpeed / frontAcceleration | 1.2유닛 / 4유닛/초 / 8유닛/초² (처음엔 보스 발밑 크기, 갈수록 빨라짐) |
 | Prefab | edgeJaggedness | 1.1유닛 (경계가 들쭉날쭉한 정도, 반지름 6유닛부터 최대) |
-| Prefab | edgeBand / edgeShade | 2유닛 / 0.55 (경계 안쪽 어두운 띠 폭 / 가장 어두운 밝기) |
-| Prefab | rimMaterial / rimWidth / rimShadowWidth | BossFieldRim.mat / 0.2 / 1.5유닛 (빛 테두리와 안쪽 그림자 3겹) |
+| Prefab | edgeBand / edgeShade | 2유닛 / 0.75 (경계 안쪽 어두운 띠 폭 / 가장 어두운 밝기) |
+| Prefab | rimMaterial / rimShadowMaterial | BossFieldRim.mat(픽셀 부스러기 띠 `Fx/boss_field_rim.png`) / BossFieldShadow.mat(그림자·반짝이용 단색) |
+| Prefab | rimWidth / rimShadowWidth | 0.375 / 1.5유닛 (띠 12px이 32 PPU로 1:1 / 안쪽 그림자 3겹) |
+| Prefab | sparkleFrames / sparkleCount / sparkleLifetime / sparkleDrift | `Fx/boss_field_spark_0~3` / 40개 / 1.2초 / 0.25유닛/초 (필드 안 빛 알갱이, 화면 안에서만) |
 | Prefab | detailCount | 24개 |
 | 테마 에셋 | detailOpacity / detailWidth | 0.55 / 2.5유닛 |
 | Warden.asset | groundTint | (0.72, 0.65, 0.59) |
 | Inspector.asset | groundTint | (0.68, 0.62, 0.74) |
 | Hunter.asset | groundTint | (0.62, 0.72, 0.75) |
-| 테마 에셋 | rimColor | 집행관 (0.72, 0.42, 1) / 감찰관 (0.84, 0.5, 1) / 사냥꾼 (0.45, 0.95, 0.9) |
+| 테마 에셋 | rimColor | 집행관 (1, 0.36, 0.24) 불씨 빨강 / 감찰관 (0.8, 0.42, 1) 보라 / 사냥꾼 (0.45, 0.95, 0.9) 청록 |
+| 테마 에셋 | fieldColor (알파=세기) | 집행관 (0.62, 0.04, 0.06, 0.38) 핏빛 / 감찰관 (0.4, 0.08, 0.75, 0.42) 진보라 / 사냥꾼 (0.02, 0.03, 0.06, 0.55) 검정 |
+| Prefab | fieldTintMaterial | BossFieldTint.mat (Sprite-Lit, 필드 색 층이 바닥과 같은 조명을 받음) |
 
-연출용 초깃값이며 확정 밸런스 수치가 아니다. 바닥은 원래 타일색에 groundTint를 곱하며 기존 연속 타일을 유지한다. 보스가 생기면 B의 등장 연출(포탈 FX·등장 동작)이 먼저 끝나고, 그 자리에서 들쭉날쭉한 빛 테두리 원이 가속하며 퍼진다. 테두리가 지난 칸은 잠깐 어두운 띠로 남았다가 목표색에 자리 잡고, 소품·장식도 그때 바뀐다. 보스가 죽으면 죽은 자리에서 같은 방식으로 숲이 돌아온다. Pause면 전환도 멈춘다. 재시작/Start/GameOver/Clear/비활성화 시 원래 타일색·플래그·렌더러 상태를 복원한다.
+연출용 초깃값이며 확정 밸런스 수치가 아니다. 바닥은 원래 타일색에 groundTint를 곱해 어둡게 하고 기존 연속 타일을 유지한다. 곱하기만으로는 초록 숲이 보라·빨강이 되지 않아, 퍼지는 원 모양을 따라가는 반투명 필드 색 층(fieldColor)을 그 위에 덮어 보스 색을 낸다. 보스가 생기면 B의 등장 연출(포탈 FX·등장 동작)이 먼저 끝나고, 그 자리에서 들쭉날쭉한 빛 테두리 원이 가속하며 퍼진다. 테두리가 지난 칸은 잠깐 어두운 띠로 남았다가 목표색에 자리 잡고, 소품·장식도 그때 바뀐다. 보스가 죽으면 죽은 자리에서 같은 방식으로 숲이 돌아온다. Pause면 전환도 멈춘다. 재시작/Start/GameOver/Clear/비활성화 시 원래 타일색·플래그·렌더러 상태를 복원한다.
 
 ## 에셋과 재생성
 
@@ -48,7 +52,7 @@
 - Core/MapThemes: 전환·복원 코드와 테스트.
 - Core/Editor/BossMapThemeBuilder: 격자 분리, 투명 여백 정리, 픽셀 밀도 조정 및 전용 Prefab 생성.
 
-Build Assets and Prefab 메뉴는 **전용 에셋/Prefab만 재생성**한다. 수동 수정한 테마 설정은 초깃값으로 돌아가므로 먼저 별도 복제한다. 기존 숲 생성기는 실행하지 않는다.
+Apply Field FX to Prefab 메뉴는 테두리 띠·반짝이 텍스처 가져오기 설정과 머티리얼 2개를 맞추고 Prefab에 연결만 한다(테마·소품은 그대로). Build Assets and Prefab 메뉴는 **전용 에셋/Prefab만 재생성**한다. 수동 수정한 테마 설정은 초깃값으로 돌아가므로 먼저 별도 복제한다. 기존 숲 생성기는 실행하지 않는다.
 
 첫 행 바닥 패치는 무봉제 타일이 아닌 장식이다. ForestGroundTiles를 대체하거나 반복해서 깔지 않는다. 가시·덫·균열도 비충돌 장식이며 피해는 없다.
 
