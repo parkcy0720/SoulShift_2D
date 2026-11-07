@@ -82,7 +82,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
-            for (var level = 2; level <= 5; level++)
+            for (var level = 2; level <= SkillDefinition.MaxLevel; level++)
             {
                 Possess(bodyName);
                 Assert.That(inventory.Count, Is.EqualTo(1), "Direct possession must preserve the owned slot.");
@@ -145,7 +145,7 @@ namespace SoulShift.SkillsIntegration.Tests
         public void ExhaustedPoolPaysOnceAndNewRunRejectsOldCommands(string id, string bodyName)
         {
             catalog.GetCandidates(id, out var candidates);
-            foreach (var definition in candidates) Assert.That(inventory.TryStore(definition, 5, out _), Is.True);
+            foreach (var definition in candidates) Assert.That(inventory.TryStore(definition, SkillDefinition.MaxLevel, out _), Is.True);
             Possess(bodyName);
             var oldId = Session.SessionId;
             Assert.That(Session.HasCoinReward, Is.True);

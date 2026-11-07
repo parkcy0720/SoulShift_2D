@@ -45,7 +45,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             var definition=ScriptableObject.CreateInstance<SkillDefinition>();
             var level="{\"effects\":[{\"effectId\":\"interval\",\"value\":0.8},{\"effectId\":\"damage\",\"value\":20},{\"effectId\":\"radius\",\"value\":1.5},{\"effectId\":\"rehit_interval\",\"value\":0.8},{\"effectId\":\"angular_speed\",\"value\":180},{\"effectId\":\"count\",\"value\":1}]}";
-            JsonUtility.FromJsonOverwrite("{\"id\":\"orbit.lifecycle\",\"levels\":["+string.Join(",",new[]{level,level,level,level,level})+"]}",definition);
+            JsonUtility.FromJsonOverwrite("{\"id\":\"orbit.lifecycle\",\"levels\":["+string.Join(",",System.Linq.Enumerable.Repeat(level, SkillDefinition.MaxLevel))+"]}",definition);
             return definition;
         }
     }

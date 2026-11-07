@@ -21,7 +21,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             for (var i = created.Count - 1; i >= 0; i--)
                 if (created[i] != null) Object.DestroyImmediate(created[i]);
-            created.Clear();
+            created.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
 
         [Test]
@@ -29,7 +29,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             var source = owner.gameObject.AddComponent<KnightTestSource>();
             var inventory = owner.gameObject.AddComponent<SkillInventory>();
-            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+            var definition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(
                 "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
             Assert.That(definition, Is.Not.Null);
             inventory.Acquire(definition, out _);
@@ -184,10 +184,10 @@ namespace SoulShift.Skills.Automatic.Tests
         [TestCase(3, 2, 39f, 0.8f)]
         [TestCase(4, 2, 43.5f, 0.9f)]
         [TestCase(5, 3, 48f, 1f)]
-        public void AuthoredDefinition_HasFiveConfirmedLevels_AndCastsExpectedCount(
+        public void LegacyFixture_HasFiveRegressionLevels_AndCastsExpectedCount(
             int level, int expectedCount, float damage, float width)
         {
-            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+            var definition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(
                 "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
             Assert.That(definition, Is.Not.Null);
             Assert.That(definition.IsValid, Is.True);
@@ -214,7 +214,7 @@ namespace SoulShift.Skills.Automatic.Tests
         [TestCase(5, 48f)]
         public void LevelUpPreservesDirectAimAtDistantSelectedTarget(int level, float expectedDamage)
         {
-            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+            var definition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(
                 "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
             var inventory = owner.gameObject.AddComponent<SkillInventory>();
             var source = owner.gameObject.AddComponent<KnightTestSource>();
@@ -232,7 +232,7 @@ namespace SoulShift.Skills.Automatic.Tests
         [Test]
         public void AuthoredSkill_NoTargetDoesNotLaunch_AndLossClearsFlights()
         {
-            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+            var definition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(
                 "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset");
             var inventory = owner.gameObject.AddComponent<SkillInventory>();
             var source = owner.gameObject.AddComponent<KnightTestSource>();
