@@ -1,0 +1,5 @@
+{
+  "warden": "rig.json",
+  "inspector": "inspector_rig.json",
+  "hunter": "hunter_rig.json"
+}
