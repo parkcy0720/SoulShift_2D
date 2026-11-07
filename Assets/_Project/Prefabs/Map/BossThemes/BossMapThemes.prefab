@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8819866641544737766
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4547319747741272479}
+  - component: {fileID: 953836570418937676}
+  m_Layer: 0
+  m_Name: BossMapThemes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4547319747741272479
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8819866641544737766}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &953836570418937676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8819866641544737766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca77a1b9fe43a974787a14e462d2897b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mapBounds: {fileID: 0}
+  bossDirector: {fileID: 0}
+  gameFlow: {fileID: 0}
+  themes:
+  - {fileID: 11400000, guid: 458e3a596bd65ab4aa8b9f6bec788ed4, type: 2}
+  - {fileID: 11400000, guid: e9215b917e5c9ab4aa7cc239739d395f, type: 2}
+  - {fileID: 11400000, guid: c34d29651d16dd14ca9431a0f01fcf1e, type: 2}
+  fieldStartDelay: 0.15
+  startRadius: 1.2
+  frontSpeed: 4
+  frontAcceleration: 8
+  edgeJaggedness: 1.1
+  edgeBand: 2
+  edgeShade: 0.75
+  rimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
+  fieldTintMaterial: {fileID: 2100000, guid: 3f1dc3fc9124063408b7bea4b86ff266, type: 2}
+  rimShadowMaterial: {fileID: 2100000, guid: 665740d41c6bf964f8a60ee370a98d78, type: 2}
+  rimWidth: 0.375
+  rimShadowWidth: 1.5
+  rimShadowColor: {r: 0.04, g: 0.01, b: 0.07, a: 0.85}
+  rimSegments: 128
+  sparkleFrames:
+  - {fileID: 21300000, guid: 2346da94a394c994f9bb36a7d3d733d9, type: 3}
+  - {fileID: 21300000, guid: 8979cbdb92af934448ea52dab5b7b14d, type: 3}
+  - {fileID: 21300000, guid: e4678b58bd758674794976f754ff1d68, type: 3}
+  - {fileID: 21300000, guid: bad9cf9ff89b39343b53603a0aed059f, type: 3}
+  sparkleCount: 40
+  sparkleLifetime: 1.2
+  sparkleDrift: 0.25
+  detailCount: 24
