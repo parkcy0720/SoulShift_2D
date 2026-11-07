@@ -39,25 +39,32 @@ namespace SoulShift.Core.Tests
         }
 
         [Test]
-        public void TileFlip_StartsNearCellsFirstAndEveryTileFinishesExactly()
+        public void FieldFront_WaitsThenAcceleratesWithStableJaggedEdgeAndFinishesBright()
         {
             var type = Find("SoulShift.Core.BossMapThemePolicy");
             Assert.That(type, Is.Not.Null);
-            var delay = type.GetMethod("StartDelay");
-            float Delay(float distance, int hash) => (float)delay.Invoke(null, new object[] { distance, 40f, 3f, 0.5f, hash });
-            Assert.That(Delay(0f, 0), Is.LessThan(Delay(40f, 0)), "가까운 타일이 먼저 시작한다.");
-            Assert.That(Delay(40f, 7), Is.LessThanOrEqualTo(3f + 0.5f + 0.001f), "가장 늦은 타일도 정해진 시간 안에 시작한다.");
-            Assert.That(Delay(10f, 1), Is.Not.EqualTo(Delay(10f, 2)), "같은 거리여도 타일마다 조금씩 어긋난다.");
-            var progress = type.GetMethod("TileProgress");
-            float Progress(float elapsed) => (float)progress.Invoke(null, new object[] { elapsed, 1f, 0.35f });
-            Assert.That(Progress(0.5f), Is.EqualTo(0f));
-            Assert.That(Progress(1.35f), Is.EqualTo(1f));
-            Assert.That(Progress(1.1f), Is.InRange(0.01f, 0.99f));
-            var pulse = type.GetMethod("FlipPulse");
-            float Pulse(float t) => (float)pulse.Invoke(null, new object[] { t });
-            Assert.That(Pulse(0f), Is.EqualTo(0f).Within(0.0001f));
-            Assert.That(Pulse(1f), Is.EqualTo(0f).Within(0.0001f), "끝난 타일은 어두운 채로 남지 않는다.");
-            Assert.That(Pulse(0.5f), Is.EqualTo(1f).Within(0.0001f));
+            var front = type.GetMethod("FrontRadius");
+            float Radius(float t) => (float)front.Invoke(null, new object[] { t, 1.2f, 4f, 8f });
+            Assert.That(Radius(-0.1f), Is.LessThan(0f), "등장 연출을 기다리는 동안은 아무 칸도 바뀌지 않는다.");
+            Assert.That(Radius(0f), Is.EqualTo(1.2f).Within(0.0001f), "보스 발밑 크기에서 시작한다.");
+            Assert.That(Radius(1f) - Radius(0.5f), Is.GreaterThan(Radius(0.5f) - Radius(0f)), "갈수록 빨라진다.");
+
+            var edge = type.GetMethod("EdgeOffset");
+            float Edge(float angle, int seed) => (float)edge.Invoke(null, new object[] { angle, seed, 0.9f });
+            var differs = false;
+            for (var a = 0f; a < 6.28f; a += 0.1f)
+            {
+                Assert.That(Mathf.Abs(Edge(a, 3)), Is.LessThanOrEqualTo(0.9f + 0.0001f), "들쭉날쭉함은 설정 폭 안이다.");
+                differs |= Mathf.Abs(Edge(a, 3) - Edge(0f, 3)) > 0.05f;
+            }
+            Assert.That(differs, Is.True, "경계가 완전한 원이 아니다.");
+            Assert.That(Edge(0f, 3), Is.EqualTo(Edge(Mathf.PI * 2f, 3)).Within(0.0001f), "한 바퀴 돌아도 끊기지 않는다.");
+            Assert.That(Edge(1f, 3), Is.EqualTo(Edge(1f, 3)), "같은 seed는 같은 모양이라 타일과 테두리가 맞는다.");
+
+            var shade = type.GetMethod("EdgeShade");
+            float Shade(float radius, float distance) => (float)shade.Invoke(null, new object[] { radius, distance, 2.5f, 0.3f });
+            Assert.That(Shade(5f, 5f), Is.EqualTo(0.3f).Within(0.0001f), "경계 바로 안쪽은 어둡다.");
+            Assert.That(Shade(10f, 5f), Is.EqualTo(1f), "띠를 벗어나면 목표색으로 정확히 멈춘다.");
         }
 
         [TestCase(0, "Warden")]
@@ -117,7 +124,7 @@ namespace SoulShift.Core.Tests
         }
 
         [Test]
-        public void Transition_FlipsTilesOneByOneFromTheBossAndBackFromTheDeathPoint()
+        public void Transition_SpreadsFromTheBossAndBackFromTheDeathPoint()
         {
             var root = new GameObject("TestForest", Find("SoulShift.Core.MapBounds"));
             var controllerObject = new GameObject("TestTheme");
@@ -154,9 +161,9 @@ namespace SoulShift.Core.Tests
                     if (nearFirst == float.MaxValue && map.GetColor(near) != original) nearFirst = t;
                     if (farFirst == float.MaxValue && map.GetColor(far) != original) farFirst = t;
                 }
-                Assert.That(nearFirst, Is.LessThan(farFirst), "보스에 가까운 타일이 먼저 뒤집힌다.");
+                Assert.That(nearFirst, Is.LessThan(farFirst), "보스에 가까운 타일이 먼저 바뀐다.");
                 Assert.That(nearFirst, Is.LessThan(1f), "가까운 타일은 바로 반응한다.");
-                Assert.That(map.GetColor(near), Is.EqualTo(original * tint), "끝난 타일은 목표색에 정확히 멈춘다(어두운 채로 남지 않는다).");
+                Assert.That(map.GetColor(near), Is.EqualTo(original * tint), "경계가 지나간 타일은 목표색에 정확히 멈춘다(어두운 띠에 남지 않는다).");
                 Assert.That(map.GetColor(far), Is.EqualTo(original * tint));
                 Assert.That((bool)type.GetProperty("IsTransitioning").GetValue(controller), Is.False);
 

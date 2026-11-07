@@ -51,8 +51,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 458e3a596bd65ab4aa8b9f6bec788ed4, type: 2}
   - {fileID: 11400000, guid: e9215b917e5c9ab4aa7cc239739d395f, type: 2}
   - {fileID: 11400000, guid: c34d29651d16dd14ca9431a0f01fcf1e, type: 2}
-  transitionSeconds: 3
-  tileSeconds: 0.35
-  jitterSeconds: 0.5
-  flipDip: 0.45
+  fieldStartDelay: 0.15
+  startRadius: 1.2
+  frontSpeed: 4
+  frontAcceleration: 8
+  edgeJaggedness: 1.1
+  edgeBand: 2
+  edgeShade: 0.55
+  rimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
+  rimWidth: 0.2
+  rimShadowWidth: 1.5
+  rimShadowColor: {r: 0.04, g: 0.01, b: 0.07, a: 0.85}
+  rimSegments: 128
   detailCount: 24

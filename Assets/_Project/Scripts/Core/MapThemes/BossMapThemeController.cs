@@ -2,27 +2,56 @@ using System;
 using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Enemies;
+using SoulShift.Integration;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace SoulShift.Core
 {
-    /// <summary>독립 Prefab에서 맵의 표현만 바꾼다. 조명·후처리·충돌체·보스 행동은 변경하지 않는다.</summary>
+    /// <summary>
+    /// 독립 Prefab에서 맵의 표현만 바꾼다. 조명·후처리·충돌체·보스 행동은 변경하지 않는다.
+    /// 보스 등장 연출(B의 BossEntrance, 포탈 FX 포함)이 끝나면 보스 자리에서 들쭉날쭉한 테두리 원이 가속하며 퍼지고,
+    /// 원 안쪽이 보스 테마(바닥색·소품·바닥 장식)로 바뀐다. 처치하면 죽은 자리에서 같은 방식으로 숲이 돌아온다.
+    /// </summary>
     [ExecuteAlways]
     public sealed class BossMapThemeController : MonoBehaviour
     {
+        // 숲 바닥(-100)·바닥 장식(-99) 위, 깊이 장식(-90)·소품(-81) 아래.
+        private const int RimShadowSortingOffset = 14;
+        private const int RimGlowSortingOffset = 15;
+        private const int RimShadowLayers = 3;
+        // 이 반지름(유닛)부터 경계가 최대로 들쭉날쭉하다. 그보다 작은 원은 덜 깨진다.
+        private const float JaggedFullRadius = 6f;
+
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private BossDirector bossDirector;
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private BossMapTheme[] themes = Array.Empty<BossMapTheme>();
-        [Tooltip("보스 위치에서 가장 먼 타일까지 뒤집힘이 퍼지는 시간(초). 임시 연출값.")]
-        [SerializeField, Min(0.1f)] private float transitionSeconds = 3f;
-        [Tooltip("타일 하나가 뒤집히는 데 걸리는 시간(초).")]
-        [SerializeField, Min(0.05f)] private float tileSeconds = 0.35f;
-        [Tooltip("타일마다 더하는 무작위 지연의 최대값(초). 0이면 완전한 원형으로 퍼진다.")]
-        [SerializeField, Min(0f)] private float jitterSeconds = 0.5f;
-        [Tooltip("뒤집히는 순간 타일이 얼마나 어두워졌다 돌아오는지(0~1).")]
-        [SerializeField, Range(0f, 1f)] private float flipDip = 0.45f;
+
+        [Header("필드 확장 (임시 연출값)")]
+        [Tooltip("보스 등장 연출이 끝난 뒤 필드가 퍼지기 시작할 때까지 더 기다리는 시간(초).")]
+        [SerializeField, Min(0f)] private float fieldStartDelay = 0.15f;
+        [Tooltip("확장 시작 순간의 반지름(유닛). 보스 발밑 크기.")]
+        [SerializeField, Min(0f)] private float startRadius = 1.2f;
+        [Tooltip("확장 시작 속도(유닛/초).")]
+        [SerializeField, Min(0.1f)] private float frontSpeed = 4f;
+        [Tooltip("확장 가속도(유닛/초²). 클수록 뒤로 갈수록 빨리 덮는다.")]
+        [SerializeField, Min(0f)] private float frontAcceleration = 8f;
+        [Tooltip("경계가 들쭉날쭉한 정도(유닛). 0이면 완전한 원.")]
+        [SerializeField, Min(0f)] private float edgeJaggedness = 1.1f;
+        [Tooltip("경계 안쪽이 어둡게 남는 폭(유닛).")]
+        [SerializeField, Min(0.1f)] private float edgeBand = 2f;
+        [Tooltip("경계 바로 안쪽 바닥 밝기 배율(0~1). 안으로 들어갈수록 목표색으로 밝아진다.")]
+        [SerializeField, Range(0f, 1f)] private float edgeShade = 0.55f;
+
+        [Header("경계 테두리")]
+        [Tooltip("비우면 실행 중 기본 Sprite-Unlit 셰이더로 만든다. 빌드에 포함되도록 에셋 지정을 권장.")]
+        [SerializeField] private Material rimMaterial;
+        [SerializeField, Min(0.02f)] private float rimWidth = 0.2f;
+        [SerializeField, Min(0f)] private float rimShadowWidth = 1.5f;
+        [SerializeField] private Color rimShadowColor = new Color(0.04f, 0.01f, 0.07f, 0.85f);
+        [SerializeField, Range(32, 256)] private int rimSegments = 128;
+
         [SerializeField, Range(0, 64)] private int detailCount = 24;
 
         private sealed class GroundCell
@@ -31,8 +60,8 @@ namespace SoulShift.Core
             public Vector3Int Cell;
             public Vector3 World;
             public TileFlags Flags;
-            public Color Original, Start, Target, Applied;
-            public float Distance, Delay;
+            public Color Original, Target, Applied;
+            public float Distance;
             public bool Unlocked;
         }
 
@@ -41,13 +70,13 @@ namespace SoulShift.Core
             public SpriteRenderer Original, Themed;
             public bool WasEnabled;
             public int ThemeIndex = -1;
-            public float Distance, Delay;
+            public float Distance;
         }
 
         private sealed class Detail
         {
             public SpriteRenderer Renderer;
-            public float Distance, Delay;
+            public float Distance;
             public int ThemeIndex = -1;
             public bool Started;
         }
@@ -58,18 +87,25 @@ namespace SoulShift.Core
         private readonly List<Detail> details = new List<Detail>();
         private readonly Dictionary<int, Vector2> bossCenters = new Dictionary<int, Vector2>();
         private readonly Dictionary<int, GameObject> bossObjects = new Dictionary<int, GameObject>();
-        // 타일을 시작 시각 순서로 훑기 위한 정렬 목록과 현재 진행 중인 타일.
+        // 경계에 닿는 순서(유효 거리)로 정렬한 타일과, 경계 안쪽 어두운 띠에 있는 타일.
         private readonly List<GroundCell> order = new List<GroundCell>();
         private readonly List<GroundCell> active = new List<GroundCell>();
-        private int nextToStart;
-        private float totalSeconds;
         private readonly BossMapThemePolicy policy = new BossMapThemePolicy();
+        private int nextToStart;
         private GameObject detailRoot;
+        private GameObject rimRoot;
+        private LineRenderer rimGlow;
+        private LineRenderer[] rimShadows = Array.Empty<LineRenderer>();
+        private Material runtimeRimMaterial;
         private bool initialized, subscribed, started, transitioning;
         private float elapsed, maxDistance;
-        private BossMapTheme targetTheme;
+        private int edgeSeed;
+        private Vector2 origin;
+        private BossMapTheme targetTheme, rimTheme;
         public int ActiveThemeIndex { get; private set; } = -1;
         public bool IsTransitioning => transitioning;
+        /// <summary>현재 경계 반지름. 확장 대기 중이면 음수. 확인·테스트용.</summary>
+        public float FrontRadius => BossMapThemePolicy.FrontRadius(elapsed, startRadius, frontSpeed, frontAcceleration);
 
         private void Start() { if (Application.isPlaying) { started = true; Bind(); } }
         private void OnEnable() { if (Application.isPlaying && started) Bind(); }
@@ -133,7 +169,7 @@ namespace SoulShift.Core
                     if (!tilemap.HasTile(cell)) continue;
                     var color = tilemap.GetColor(cell);
                     ground.Add(new GroundCell { Map = tilemap, Cell = cell, World = tilemap.GetCellCenterWorld(cell),
-                        Flags = tilemap.GetTileFlags(cell), Original = color, Applied = color });
+                        Flags = tilemap.GetTileFlags(cell), Original = color, Target = color, Applied = color });
                 }
             }
             foreach (var renderer in map.GetComponentsInChildren<SpriteRenderer>(true))
@@ -163,6 +199,8 @@ namespace SoulShift.Core
             return false;
         }
 
+        private TilemapRenderer GroundRenderer => ground.Count > 0 && ground[0].Map != null ? ground[0].Map.GetComponent<TilemapRenderer>() : null;
+
         private void CreateDetails()
         {
             detailRoot = new GameObject("BossThemeGroundDetails");
@@ -170,7 +208,7 @@ namespace SoulShift.Core
             var area = mapBounds.PlayableArea;
             var columns = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(detailCount * area.width / Mathf.Max(1f, area.height))));
             var rows = Mathf.Max(1, Mathf.CeilToInt(detailCount / (float)columns));
-            var mapRenderer = ground.Count > 0 ? ground[0].Map.GetComponent<TilemapRenderer>() : null;
+            var mapRenderer = GroundRenderer;
             for (var i = 0; i < detailCount; i++)
             {
                 var obj = new GameObject("GroundDetail_" + i);
@@ -194,7 +232,10 @@ namespace SoulShift.Core
             policy.Spawn(index);
             bossCenters[index] = boss != null ? (Vector2)boss.transform.position : mapBounds.WorldArea.center;
             bossObjects[index] = boss;
-            ChangeToLivingBoss(bossCenters[index]);
+            // 포탈·등장 연출이 진행 중이면 끝난 뒤 퍼진다. 등장과 같은 deltaTime을 써서 Pause에도 함께 멈춘다.
+            var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
+            var delay = fieldStartDelay + (entrance != null && entrance.IsPlaying ? entrance.Duration : 0f);
+            ChangeToLivingBoss(bossCenters[index], delay);
         }
 
         // 처치 이벤트는 사망 연출이 시작될 때 오므로 보스 오브젝트가 아직 남아 있다. 그 자리에서 원래 맵으로 돌아간다.
@@ -204,18 +245,27 @@ namespace SoulShift.Core
             var deathPoint = bossCenters.TryGetValue(index, out var point) ? point : (Vector2)mapBounds.WorldArea.center;
             policy.Defeat(index);
             bossObjects.Remove(index);
-            ChangeToLivingBoss(deathPoint);
+            ChangeToLivingBoss(deathPoint, fieldStartDelay);
         }
 
-        private void ChangeToLivingBoss(Vector2 origin)
+        private void ChangeToLivingBoss(Vector2 fallbackOrigin, float delay)
         {
             if (policy.ActiveIndex == ActiveThemeIndex) return;
-            var living = policy.ActiveIndex >= 0 && bossCenters.TryGetValue(policy.ActiveIndex, out var point);
-            ShowTheme(policy.ActiveIndex, living ? bossCenters[policy.ActiveIndex] : origin);
+            var next = policy.ActiveIndex;
+            var from = fallbackOrigin;
+            // 남은 보스 테마로 돌아갈 때는 그 보스의 현재 위치에서 퍼진다.
+            if (next >= 0 && bossObjects.TryGetValue(next, out var living) && living != null) from = living.transform.position;
+            else if (next >= 0 && bossCenters.TryGetValue(next, out var center)) from = center;
+            ShowThemeAfter(next, from, delay);
         }
 
         /// <summary>즉시 표시는 확인용이다. 실제 보스 이벤트도 같은 경로로 전환한다.</summary>
-        public void ShowTheme(int index, Vector2 origin, bool immediate = false)
+        public void ShowTheme(int index, Vector2 center, bool immediate = false) => BeginTheme(index, center, immediate, 0f);
+
+        /// <summary>startDelay초 뒤(Pause 중에는 멈춤) center에서 필드를 퍼뜨린다. 보스 등장 연출을 기다릴 때 쓴다.</summary>
+        public void ShowThemeAfter(int index, Vector2 center, float startDelay) => BeginTheme(index, center, false, startDelay);
+
+        private void BeginTheme(int index, Vector2 center, bool immediate, float startDelay)
         {
             if (!initialized && !Initialize(mapBounds)) return;
             BossMapTheme nextTheme = null;
@@ -224,43 +274,53 @@ namespace SoulShift.Core
                 foreach (var theme in themes) if (theme != null && theme.bossIndex == index) { nextTheme = theme; break; }
                 if (nextTheme == null) { Debug.LogWarning("[BossMapTheme] 테마 설정이 없습니다: " + index, this); return; }
             }
+            // 이전 전환의 어두운 띠에 남은 타일은 그 전환의 목표색으로 마무리한다.
+            foreach (var cell in active) SetCellColor(cell, cell.Target);
+            active.Clear();
+
+            // 숲으로 돌아갈 때는 떠나는 테마의 테두리 색을 쓴다.
+            rimTheme = nextTheme != null ? nextTheme : targetTheme;
             targetTheme = nextTheme;
             ActiveThemeIndex = targetTheme != null ? index : -1;
-            elapsed = 0f;
+            origin = center;
+            edgeSeed++;
+            elapsed = -Mathf.Max(0f, startDelay);
             maxDistance = 0.1f;
+            var tint = targetTheme != null ? targetTheme.groundTint : Color.white;
             foreach (var cell in ground)
             {
-                cell.Start = cell.Applied;
-                cell.Target = cell.Original * (targetTheme != null ? targetTheme.groundTint : Color.white);
-                cell.Distance = Vector2.Distance(origin, cell.World);
+                cell.Target = cell.Original * tint;
+                cell.Target.a = cell.Original.a;
+                cell.Distance = EffectiveDistance(cell.World);
                 maxDistance = Mathf.Max(maxDistance, cell.Distance);
             }
             foreach (var prop in props)
             {
-                prop.Distance = Vector2.Distance(origin, prop.Original.transform.position);
+                prop.Distance = prop.Original != null ? EffectiveDistance(prop.Original.transform.position) : 0f;
                 maxDistance = Mathf.Max(maxDistance, prop.Distance);
             }
             foreach (var detail in details)
             {
-                detail.Distance = Vector2.Distance(origin, detail.Renderer.transform.position);
+                detail.Distance = EffectiveDistance(detail.Renderer.transform.position);
                 detail.Started = false;
                 maxDistance = Mathf.Max(maxDistance, detail.Distance);
             }
-            var spread = Mathf.Max(0.1f, transitionSeconds);
-            foreach (var cell in ground)
-                cell.Delay = BossMapThemePolicy.StartDelay(cell.Distance, maxDistance, spread, jitterSeconds, cell.Cell.x * 73856093 ^ cell.Cell.y * 19349663);
-            for (var i = 0; i < props.Count; i++)
-                props[i].Delay = BossMapThemePolicy.StartDelay(props[i].Distance, maxDistance, spread, jitterSeconds * 0.5f, i * 83492791);
-            for (var i = 0; i < details.Count; i++)
-                details[i].Delay = BossMapThemePolicy.StartDelay(details[i].Distance, maxDistance, spread, jitterSeconds * 0.5f, i * 40503 + 7);
             order.Clear();
             order.AddRange(ground);
-            order.Sort((x, y) => x.Delay.CompareTo(y.Delay));
-            active.Clear();
+            order.Sort((x, y) => x.Distance.CompareTo(y.Distance));
             nextToStart = 0;
-            totalSeconds = spread + jitterSeconds + Mathf.Max(0.05f, tileSeconds);
             transitioning = true;
-            if (immediate) AdvanceTransition(totalSeconds);
+            if (immediate) Complete();
+            else UpdateRim(-1f);
+        }
+
+        // 경계 모양을 반영한 거리. 이 값이 경계 반지름보다 작아지면 그 칸이 바뀐다.
+        private float EffectiveDistance(Vector2 world)
+        {
+            var delta = world - origin;
+            var angle = Mathf.Atan2(delta.y, delta.x);
+            var distance = delta.magnitude;
+            return distance - BossMapThemePolicy.EdgeOffset(angle, edgeSeed, BossMapThemePolicy.JaggednessAt(distance, edgeJaggedness, JaggedFullRadius));
         }
 
         private void Update()
@@ -272,9 +332,9 @@ namespace SoulShift.Core
         {
             if (!transitioning) return;
             elapsed += Mathf.Max(0f, seconds);
-            var tile = Mathf.Max(0.05f, tileSeconds);
-            // 시작 시각이 된 타일만 진행 목록에 넣는다. 전체 타일을 매 프레임 훑지 않는다.
-            while (nextToStart < order.Count && order[nextToStart].Delay <= elapsed)
+            var radius = FrontRadius;
+            // 경계에 닿은 타일만 진행 목록에 넣는다. 전체 타일을 매 프레임 훑지 않는다.
+            while (nextToStart < order.Count && order[nextToStart].Distance <= radius)
             {
                 var cell = order[nextToStart++];
                 if (cell.Map == null) continue;
@@ -288,43 +348,152 @@ namespace SoulShift.Core
             for (var i = active.Count - 1; i >= 0; i--)
             {
                 var cell = active[i];
-                var t = BossMapThemePolicy.TileProgress(elapsed, cell.Delay, tile);
-                var blended = Color.Lerp(cell.Start, cell.Target, t);
-                var color = t >= 1f ? cell.Target : Color.Lerp(blended, blended * (1f - flipDip), BossMapThemePolicy.FlipPulse(t));
-                color.a = blended.a;
-                if (color != cell.Applied) { cell.Map.SetColor(cell.Cell, color); cell.Applied = color; }
-                if (t >= 1f) active.RemoveAt(i);
+                var shade = BossMapThemePolicy.EdgeShade(radius, cell.Distance, edgeBand, edgeShade);
+                var color = shade >= 1f ? cell.Target : new Color(cell.Target.r * shade, cell.Target.g * shade, cell.Target.b * shade, cell.Target.a);
+                SetCellColor(cell, color);
+                if (shade >= 1f) active.RemoveAt(i);
             }
             foreach (var prop in props)
-                if (prop.Original != null && prop.ThemeIndex != ActiveThemeIndex && elapsed >= prop.Delay)
+                if (prop.Original != null && prop.ThemeIndex != ActiveThemeIndex && prop.Distance <= radius)
                     SetPropTheme(prop);
             for (var i = 0; i < details.Count; i++)
+                AdvanceDetail(details[i], i, radius);
+            UpdateRim(radius);
+            if (nextToStart >= order.Count && active.Count == 0 && radius >= maxDistance + edgeBand)
+                FinishTransition();
+        }
+
+        private void AdvanceDetail(Detail detail, int index, float radius)
+        {
+            if (detail.ThemeIndex == ActiveThemeIndex || detail.Distance > radius) return;
+            if (!detail.Started)
             {
-                var detail = details[i];
-                if (detail.ThemeIndex == ActiveThemeIndex || elapsed < detail.Delay) continue;
-                if (!detail.Started)
+                detail.Started = true;
+                detail.Renderer.enabled = targetTheme != null && targetTheme.groundDetails.Length > 0;
+                if (detail.Renderer.enabled)
                 {
-                    detail.Started = true;
-                    detail.Renderer.enabled = targetTheme != null && targetTheme.groundDetails.Length > 0;
-                    if (detail.Renderer.enabled)
-                    {
-                        detail.Renderer.sprite = targetTheme.groundDetails[i % targetTheme.groundDetails.Length];
-                        if (detail.Renderer.sprite != null)
-                            detail.Renderer.transform.localScale = Vector3.one * targetTheme.detailWidth / detail.Renderer.sprite.bounds.size.x;
-                    }
+                    detail.Renderer.sprite = targetTheme.groundDetails[index % targetTheme.groundDetails.Length];
+                    if (detail.Renderer.sprite != null)
+                        detail.Renderer.transform.localScale = Vector3.one * targetTheme.detailWidth / detail.Renderer.sprite.bounds.size.x;
                 }
-                if (!detail.Renderer.enabled) { detail.ThemeIndex = ActiveThemeIndex; continue; }
-                // 장식은 타일이 뒤집힌 뒤 서서히 나타난다.
-                var fade = BossMapThemePolicy.TileProgress(elapsed, detail.Delay, tile);
-                detail.Renderer.color = new Color(1f, 1f, 1f, targetTheme.detailOpacity * fade);
-                if (fade >= 1f) detail.ThemeIndex = ActiveThemeIndex;
             }
-            if (elapsed >= totalSeconds)
+            if (!detail.Renderer.enabled) { detail.ThemeIndex = ActiveThemeIndex; return; }
+            // 장식은 경계가 지나간 뒤 어두운 띠를 벗어나며 서서히 나타난다.
+            var fade = Mathf.Clamp01((radius - detail.Distance) / edgeBand);
+            detail.Renderer.color = new Color(1f, 1f, 1f, targetTheme.detailOpacity * fade);
+            if (fade >= 1f) detail.ThemeIndex = ActiveThemeIndex;
+        }
+
+        // 즉시 표시: 모든 칸·소품·장식을 목표 상태로 둔다.
+        private void Complete()
+        {
+            var radius = maxDistance + edgeBand + 1f;
+            for (; nextToStart < order.Count; nextToStart++)
             {
-                transitioning = false;
-                active.Clear();
-                if (ActiveThemeIndex == -1) RestoreVisuals();
+                var cell = order[nextToStart];
+                if (cell.Map == null) continue;
+                if (!cell.Unlocked) { cell.Map.SetTileFlags(cell.Cell, cell.Flags & ~TileFlags.LockColor); cell.Unlocked = true; }
+                SetCellColor(cell, cell.Target);
             }
+            active.Clear();
+            foreach (var prop in props) if (prop.Original != null && prop.ThemeIndex != ActiveThemeIndex) SetPropTheme(prop);
+            for (var i = 0; i < details.Count; i++) AdvanceDetail(details[i], i, radius);
+            FinishTransition();
+        }
+
+        private void FinishTransition()
+        {
+            transitioning = false;
+            active.Clear();
+            HideRim();
+            if (ActiveThemeIndex == -1) RestoreVisuals();
+        }
+
+        private static void SetCellColor(GroundCell cell, Color color)
+        {
+            if (cell.Map == null || color == cell.Applied) return;
+            cell.Map.SetColor(cell.Cell, color);
+            cell.Applied = color;
+        }
+
+        private void UpdateRim(float radius)
+        {
+            if (radius < 0f || !transitioning) { HideRim(); return; }
+            if (!EnsureRim()) return;
+            var glow = rimTheme != null ? rimTheme.rimColor : Color.white;
+            var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);
+            rimGlow.startColor = rimGlow.endColor = glow;
+            rimGlow.startWidth = rimGlow.endWidth = rimWidth;
+            rimGlow.positionCount = rimSegments;
+            var layerWidth = rimShadowWidth / RimShadowLayers;
+            for (var k = 0; k < RimShadowLayers; k++)
+            {
+                // 그림자를 여러 겹으로 나눠, 테두리 바로 안쪽이 가장 어둡고 안으로 갈수록 옅어지게 한다(타일 격자를 가린다).
+                var shadow = rimShadows[k];
+                var color = rimShadowColor;
+                color.a *= 1f - k / (float)RimShadowLayers;
+                shadow.startColor = shadow.endColor = color;
+                shadow.startWidth = shadow.endWidth = layerWidth;
+                shadow.positionCount = rimSegments;
+            }
+            for (var i = 0; i < rimSegments; i++)
+            {
+                var angle = i * Mathf.PI * 2f / rimSegments;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                var r = Mathf.Max(0f, radius + BossMapThemePolicy.EdgeOffset(angle, edgeSeed, amplitude));
+                rimGlow.SetPosition(i, origin + direction * r);
+                for (var k = 0; k < RimShadowLayers; k++)
+                    rimShadows[k].SetPosition(i, origin + direction * Mathf.Max(0f, r - layerWidth * (k + 0.5f)));
+            }
+            rimGlow.enabled = true;
+            foreach (var shadow in rimShadows) shadow.enabled = rimShadowWidth > 0f;
+        }
+
+        private bool EnsureRim()
+        {
+            if (rimRoot != null) return true;
+            var material = rimMaterial;
+            if (material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+                if (shader == null) shader = Shader.Find("Sprites/Default");
+                if (shader == null) { Debug.LogWarning("[BossMapTheme] 테두리 셰이더를 찾지 못해 테두리 없이 전환합니다.", this); return false; }
+                // Inspector 필드에 넣지 않아 Scene·Prefab에 저장되지 않게 한다.
+                runtimeRimMaterial = new Material(shader) { name = "BossFieldRim (Runtime)", hideFlags = HideFlags.DontSave };
+                material = runtimeRimMaterial;
+            }
+            rimRoot = new GameObject("BossFieldRim") { hideFlags = HideFlags.DontSave };
+            rimRoot.transform.SetParent(transform, false);
+            var mapRenderer = GroundRenderer;
+            rimShadows = new LineRenderer[RimShadowLayers];
+            for (var k = 0; k < RimShadowLayers; k++)
+                rimShadows[k] = CreateLine("Shadow" + k, material, mapRenderer, RimShadowSortingOffset);
+            rimGlow = CreateLine("Glow", material, mapRenderer, RimGlowSortingOffset);
+            return true;
+        }
+
+        private LineRenderer CreateLine(string name, Material material, TilemapRenderer mapRenderer, int sortingOffset)
+        {
+            var obj = new GameObject(name) { hideFlags = HideFlags.DontSave };
+            obj.transform.SetParent(rimRoot.transform, false);
+            var line = obj.AddComponent<LineRenderer>();
+            line.sharedMaterial = material;
+            line.useWorldSpace = true;
+            line.loop = true;
+            line.numCornerVertices = 0;
+            line.numCapVertices = 0;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.sortingLayerID = mapRenderer != null ? mapRenderer.sortingLayerID : 0;
+            line.sortingOrder = (mapRenderer != null ? mapRenderer.sortingOrder : -100) + sortingOffset;
+            line.enabled = false;
+            return line;
+        }
+
+        private void HideRim()
+        {
+            if (rimGlow != null) rimGlow.enabled = false;
+            foreach (var shadow in rimShadows) if (shadow != null) shadow.enabled = false;
         }
 
         private void SetPropTheme(Prop prop)
@@ -360,6 +529,8 @@ namespace SoulShift.Core
             transitioning = false;
             ActiveThemeIndex = -1;
             targetTheme = null;
+            rimTheme = null;
+            HideRim();
             RestoreVisuals();
         }
 
@@ -372,6 +543,7 @@ namespace SoulShift.Core
                 cell.Map.SetColor(cell.Cell, cell.Original);
                 cell.Map.SetTileFlags(cell.Cell, cell.Flags);
                 cell.Applied = cell.Original;
+                cell.Target = cell.Original;
                 cell.Unlocked = false;
             }
             foreach (var prop in props)
@@ -394,6 +566,10 @@ namespace SoulShift.Core
             ResetMap();
             foreach (var prop in props) if (prop.Themed != null) DestroyOwned(prop.Themed.gameObject);
             if (detailRoot != null) DestroyOwned(detailRoot);
+            if (rimRoot != null) DestroyOwned(rimRoot);
+            rimRoot = null; rimGlow = null; rimShadows = Array.Empty<LineRenderer>();
+            if (runtimeRimMaterial != null) { if (Application.isPlaying) Destroy(runtimeRimMaterial); else DestroyImmediate(runtimeRimMaterial); }
+            runtimeRimMaterial = null;
             if (mapBounds != null && Owners.TryGetValue(mapBounds, out var owner) && owner == this) Owners.Remove(mapBounds);
             ground.Clear(); props.Clear(); details.Clear(); initialized = false;
         }

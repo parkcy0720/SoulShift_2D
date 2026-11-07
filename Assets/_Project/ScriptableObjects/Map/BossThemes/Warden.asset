@@ -15,7 +15,8 @@ MonoBehaviour:
   bossIndex: 0
   displayName: "\uCCA0\uC1C4 \uC9D1\uD589\uAD00 \u2014 \uCCA0\uC1C4\uC758 \uC232"
   bossEnemy: {fileID: 11400000, guid: f4ec3dd283cf6e74d8290a22ace377f7, type: 2}
-  groundTint: {r: 0.96, g: 0.87, b: 0.79, a: 1}
+  groundTint: {r: 0.72, g: 0.65, b: 0.59, a: 1}
+  rimColor: {r: 0.72, g: 0.42, b: 1, a: 1}
   replacements:
   - sourceName: forest_tree
     sprite: {fileID: 21300000, guid: 4da0851a67591fd4b9172f63c707a877, type: 3}
