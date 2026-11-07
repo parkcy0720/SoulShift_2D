@@ -26,15 +26,19 @@
 
 | Inspector 위치 | 값 | 기본값 |
 |---|---|---|
-| Prefab | transitionSeconds | 3초 (보스 위치에서 가장 먼 타일까지 퍼지는 시간) |
-| Prefab | tileSeconds / jitterSeconds / flipDip | 0.35초 / 0.5초 / 0.45 (타일 하나가 뒤집히는 시간 / 타일별 무작위 지연 / 뒤집힐 때 어두워지는 정도) |
+| Prefab | fieldStartDelay | 0.15초 (보스 등장 연출이 끝난 뒤 더 기다리는 시간) |
+| Prefab | startRadius / frontSpeed / frontAcceleration | 1.2유닛 / 4유닛/초 / 8유닛/초² (처음엔 보스 발밑 크기, 갈수록 빨라짐) |
+| Prefab | edgeJaggedness | 1.1유닛 (경계가 들쭉날쭉한 정도, 반지름 6유닛부터 최대) |
+| Prefab | edgeBand / edgeShade | 2유닛 / 0.55 (경계 안쪽 어두운 띠 폭 / 가장 어두운 밝기) |
+| Prefab | rimMaterial / rimWidth / rimShadowWidth | BossFieldRim.mat / 0.2 / 1.5유닛 (빛 테두리와 안쪽 그림자 3겹) |
 | Prefab | detailCount | 24개 |
 | 테마 에셋 | detailOpacity / detailWidth | 0.55 / 2.5유닛 |
-| Warden.asset | groundTint | (0.96, 0.87, 0.79) |
-| Inspector.asset | groundTint | (0.9, 0.83, 0.98) |
-| Hunter.asset | groundTint | (0.82, 0.96, 1) |
+| Warden.asset | groundTint | (0.72, 0.65, 0.59) |
+| Inspector.asset | groundTint | (0.68, 0.62, 0.74) |
+| Hunter.asset | groundTint | (0.62, 0.72, 0.75) |
+| 테마 에셋 | rimColor | 집행관 (0.72, 0.42, 1) / 감찰관 (0.84, 0.5, 1) / 사냥꾼 (0.45, 0.95, 0.9) |
 
-연출용 초깃값이며 확정 밸런스 수치가 아니다. 바닥은 원래 타일색에 groundTint를 곱하며 기존 연속 타일을 유지한다. 타일은 보스가 생긴 자리에서 가까운 것부터 하나씩 뒤집히고(잠깐 어두워졌다 목표색에 자리 잡음), 보스가 죽으면 죽은 자리에서 같은 방식으로 돌아온다. Pause면 전환도 멈춘다. 재시작/Start/GameOver/Clear/비활성화 시 원래 타일색·플래그·렌더러 상태를 복원한다.
+연출용 초깃값이며 확정 밸런스 수치가 아니다. 바닥은 원래 타일색에 groundTint를 곱하며 기존 연속 타일을 유지한다. 보스가 생기면 B의 등장 연출(포탈 FX·등장 동작)이 먼저 끝나고, 그 자리에서 들쭉날쭉한 빛 테두리 원이 가속하며 퍼진다. 테두리가 지난 칸은 잠깐 어두운 띠로 남았다가 목표색에 자리 잡고, 소품·장식도 그때 바뀐다. 보스가 죽으면 죽은 자리에서 같은 방식으로 숲이 돌아온다. Pause면 전환도 멈춘다. 재시작/Start/GameOver/Clear/비활성화 시 원래 타일색·플래그·렌더러 상태를 복원한다.
 
 ## 에셋과 재생성
 
