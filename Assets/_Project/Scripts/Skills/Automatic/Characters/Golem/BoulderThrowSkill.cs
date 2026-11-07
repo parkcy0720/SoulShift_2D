@@ -56,15 +56,16 @@ namespace SoulShift.Skills.Automatic
                 if (Source.IsEnemyCaster)
                     WarnBeforeAttack(center, radius, true, () =>
                     {
-                        SpawnImpact(center);
+                        SpawnImpact(center, radius);
                         Impact(center, damage, radius);
                     });
                 else
                 {
                     flights.Add(new Flight { Center = center, Remaining = flightDuration,
                         Damage = damage, Radius = radius });
-                    effects.Spawn(boulderSprite, Source.transform, origin, center, boulderVisualSize,
-                        boulderVisualSize, flightDuration, 0f, arcHeight, false);
+                    var flightSize = Mathf.Max(boulderVisualSize, radius);
+                    effects.Spawn(boulderSprite, Source.transform, origin, center, flightSize,
+                        flightSize, flightDuration, 0f, arcHeight, false);
                 }
             }
         }
@@ -94,15 +95,20 @@ namespace SoulShift.Skills.Automatic
                 if (flight.Remaining > 0f) { flights[i] = flight; continue; }
                 // Remove before invoking foreign damage code. Reset can clear all remaining flights.
                 flights.RemoveAt(i);
-                SpawnImpact(flight.Center);
+                SpawnImpact(flight.Center, flight.Radius);
                 Impact(flight.Center, flight.Damage, flight.Radius);
                 if (this == null || !IsRuntimeCurrent(version)) return;
             }
         }
 
         // Damage lands on this frame, so the boulder appears already at the impact point.
-        private void SpawnImpact(Vector2 center) => effects.Spawn(boulderSprite, Source.transform, center, center,
-            boulderVisualSize, boulderVisualSize * impactScale, impactDuration);
+        // 착탄 섬광은 판정 지름(radius*2) 이상으로 그린다. 판정 범위보다 그림이 작아 보이던 문제를 막는다.
+        private void SpawnImpact(Vector2 center, float radius)
+        {
+            var size = Mathf.Max(boulderVisualSize, radius);
+            effects.Spawn(boulderSprite, Source.transform, center, center,
+                size, Mathf.Max(size * impactScale, radius * 2f), impactDuration);
+        }
 
         protected override void ClearEffects()
         {

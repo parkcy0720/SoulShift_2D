@@ -114,7 +114,7 @@ namespace SoulShift.Integration
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
             int hitCount = 0;
-            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Slash);
             for (int i = 0; i < candidates.Count; i++)
             {
                 var candidate = candidates[i];
@@ -151,7 +151,7 @@ namespace SoulShift.Integration
             AimAtNearestCandidate((Vector2)transform.position);
 
             int hitCount = 0;
-            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Heavy);
             for (int i = 0; i < candidates.Count; i++)
             {
                 var candidate = candidates[i];
@@ -232,7 +232,7 @@ namespace SoulShift.Integration
             }
 
             var target = AimAtNearestCandidate((Vector2)transform.position);
-            var damage = new DamageInfo(body.AttackDamage, gameObject);
+            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Pierce);
             int hitCount = target.Damageable.IsAlive && target.Damageable.TryTakeDamage(damage) ? 1 : 0;
             return CompleteAttack(body, hitCount);
         }

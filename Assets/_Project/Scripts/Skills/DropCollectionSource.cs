@@ -6,6 +6,7 @@ namespace SoulShift.Skills
     public abstract class DropCollectionSource : MonoBehaviour
     {
         public abstract bool CanCollect { get; }
+        public virtual bool CanCollectPotion => CanCollect;
         public virtual Vector3 Position => transform.position;
     }
 }

@@ -81,7 +81,7 @@ MonoBehaviour:
   cloneSprite: {fileID: 21300000, guid: 6dcd9ee5d33eb6742b5b098373e47e88, type: 3}
   cloneColor: {r: 1, g: 1, b: 1, a: 0.9}
   sortingOrder: 10
-  cloneVisualSize: 1.1
+  cloneVisualSize: 3.2
 --- !u!114 &9081335998762113658
 MonoBehaviour:
   m_ObjectHideFlags: 0

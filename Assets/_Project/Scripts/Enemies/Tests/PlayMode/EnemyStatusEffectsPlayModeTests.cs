@@ -41,7 +41,13 @@ namespace SoulShift.Enemies.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var instance = Object.Instantiate(prefab, position, Quaternion.identity);
             var lifecycle = instance.GetComponent<EnemyLifecycle2D>();
-            lifecycle.SetTarget(new GameObject("DummyTarget") { transform = { position = targetPosition } }.transform);
+            var dummy = new GameObject("DummyTarget") { transform = { position = targetPosition } }.transform;
+            lifecycle.SetTarget(dummy);
+            if (lifecycle.Definition != null && lifecycle.Definition.ChaseStyle != EnemyChaseStyle.Straight)
+            {
+                EnemyChaseTestUtil.PinStraight(lifecycle, dummy); // 거리·방향 검사는 직선 접근을 가정한다
+            }
+
             return lifecycle;
         }
 

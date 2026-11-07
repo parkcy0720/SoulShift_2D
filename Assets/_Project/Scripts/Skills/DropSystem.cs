@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SoulShift.Skills
 {
@@ -19,6 +20,11 @@ namespace SoulShift.Skills
         private DropItem itemPrefab;
         private readonly List<DropItem> spawned = new List<DropItem>();
         private readonly List<DropItem> pooled = new List<DropItem>();
+        private readonly List<DropItem> fading = new List<DropItem>();
+
+        [FormerlySerializedAs("rejectedPotionFadeSeconds")]
+        [SerializeField, Min(0.01f), Tooltip("물약이 생성된 순간부터 이 시간(게임 초) 동안 선형으로 투명해진 뒤 사라집니다. 사라지기 전에는 회복 가능한 육체가 획득할 수 있습니다.")]
+        private float potionFadeSeconds = 10f;
         private bool resetting;
         private ulong runVersion;
 
@@ -44,6 +50,37 @@ namespace SoulShift.Skills
             }
         }
 
+        private void Update() => AdvanceFading(Time.deltaTime);
+
+        /// <summary>
+        /// Advances the fade-out of spawned potions by scaled game seconds. Alpha falls linearly
+        /// from 1 to 0 and the potion is returned to the pool (not collected) at 0. Zero or
+        /// invalid time, and a reset in progress, change nothing.
+        /// </summary>
+        public void AdvanceFading(float deltaSeconds)
+        {
+            if (!(deltaSeconds > 0f) || float.IsInfinity(deltaSeconds) || resetting) return;
+            var duration = potionFadeSeconds > 0f && !float.IsInfinity(potionFadeSeconds)
+                ? potionFadeSeconds : 10f;
+            for (var i = fading.Count - 1; i >= 0; i--)
+            {
+                if (i >= fading.Count) continue;
+                var item = fading[i];
+                if (item == null || !item.IsFading) { fading.RemoveAt(i); continue; }
+                if (item.IsClaimed) continue; // a pickup request is in progress
+                if (!item.AdvanceFade(deltaSeconds, duration)) continue;
+                spawned.Remove(item);
+                ReturnItem(item); // also removes it from the fading list
+            }
+        }
+
+        private void BeginFade(DropItem item)
+        {
+            if (item == null || item.IsFading || !item.IsInitialized || !spawned.Contains(item)) return;
+            item.BeginFade();
+            fading.Add(item);
+        }
+
         public bool TrySpawn(DropDefinition definition, Vector3 position, out DropItem item)
         {
             item = null;
@@ -58,6 +95,7 @@ namespace SoulShift.Skills
             item.enabled = itemPrefab.enabled;
             item.Initialize(definition);
             spawned.Add(item);
+            if (item.Kind == DropKind.Potion) BeginFade(item);
             item.gameObject.SetActive(true);
             return true;
         }
@@ -176,6 +214,7 @@ namespace SoulShift.Skills
                 {
                     item.ReleaseClaim();
                     if (!item.IsInitialized) ReturnItem(item);
+                    // Rejection preserves the potion's original spawn-time expiry.
                 }
             }
             if (accepted) NotifyCollected(collected, collectionRun);
@@ -207,6 +246,7 @@ namespace SoulShift.Skills
                 // until collection exits, so its finally cannot retire a reused reward.
                 var previous = spawned.ToArray();
                 spawned.Clear();
+                fading.Clear();
                 foreach (var item in previous)
                 {
                     if (item == null) continue;
@@ -224,6 +264,7 @@ namespace SoulShift.Skills
         private void ReturnItem(DropItem item)
         {
             if (item == null) return;
+            fading.Remove(item);
             item.Retire();
             item.gameObject.SetActive(false);
             if (item != null) pooled.Add(item);

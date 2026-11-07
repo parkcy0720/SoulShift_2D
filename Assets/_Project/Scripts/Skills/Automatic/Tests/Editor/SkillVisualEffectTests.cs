@@ -125,10 +125,14 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.EffectVisualCount, Is.Zero);
         }
 
-        [Test]
-        public void BoulderThrow_PlayerBoulderFliesUntilImpact_AndResetClears()
+        [TestCase(1, 1.2f)]
+        [TestCase(2, 1.35f)]
+        [TestCase(3, 1.5f)]
+        [TestCase(4, 1.65f)]
+        [TestCase(5, 1.8f)]
+        public void BoulderThrow_PlayerBoulderFliesUntilImpact_AndResetClears(int level, float radius)
         {
-            var skill = FromPrefab<BoulderThrowSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemBoulderThrow", 1);
+            var skill = FromPrefab<BoulderThrowSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemBoulderThrow", level);
             var target = Target(new Vector2(3f, 0f));
             skill.Step(4f);
             Assert.That(skill.ActiveBoulderCount, Is.EqualTo(1));
@@ -139,7 +143,9 @@ namespace SoulShift.Skills.Automatic.Tests
             skill.Step(.21f);
             Assert.That(target.Hits, Is.EqualTo(1));
             Assert.That(skill.EffectVisualCount, Is.EqualTo(1), "Flight sprite is replaced by the impact burst.");
-            AssertImpactAt(new Vector2(3f, 0f), .8f);
+            AssertImpactAt(new Vector2(3f, 0f), radius);
+            skill.Step(.1f);
+            AssertImpactAt(new Vector2(3f, 0f), radius * 1.5f);
             skill.Step(.25f);
             Assert.That(skill.EffectVisualCount, Is.Zero);
             skill.Step(4f);
@@ -149,11 +155,13 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.ActiveBoulderCount, Is.Zero);
         }
 
-        [Test]
-        public void BoulderThrow_EnemyImpactShownAtTargetOnDamageFrame()
+        [TestCase(1, 1.2f)]
+        [TestCase(2, 1.35f)]
+        [TestCase(3, 1.5f)]
+        public void BoulderThrow_EnemyImpactShownAtTargetOnDamageFrame(int level, float radius)
         {
             source.Enemy = true;
-            var skill = FromPrefab<BoulderThrowSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemBoulderThrow", 1);
+            var skill = FromPrefab<BoulderThrowSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemBoulderThrow", level);
             var target = Target(new Vector2(3f, 0f));
             skill.Step(4f);
             Assert.That(skill.PendingAttackCount, Is.EqualTo(1));
@@ -161,7 +169,9 @@ namespace SoulShift.Skills.Automatic.Tests
             skill.Step(.81f);
             Assert.That(target.Hits, Is.EqualTo(1));
             Assert.That(skill.EffectVisualCount, Is.EqualTo(1));
-            AssertImpactAt(new Vector2(3f, 0f), .8f);
+            AssertImpactAt(new Vector2(3f, 0f), radius);
+            skill.Step(.1f);
+            AssertImpactAt(new Vector2(3f, 0f), radius * 1.5f);
             skill.Step(.25f);
             Assert.That(skill.EffectVisualCount, Is.Zero);
         }
@@ -206,7 +216,7 @@ namespace SoulShift.Skills.Automatic.Tests
             skill.Step(5f);
             Assert.That(skill.CloneCount, Is.EqualTo(1));
             var renderer = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)[0];
-            Assert.That(renderer.bounds.size.x, Is.EqualTo(1.1f).Within(.01f));
+            Assert.That(renderer.bounds.size.x, Is.EqualTo(3.2f).Within(.01f));
         }
 
         // The effect spawned on the damage frame sits on the hit center at its base size, not above it.
