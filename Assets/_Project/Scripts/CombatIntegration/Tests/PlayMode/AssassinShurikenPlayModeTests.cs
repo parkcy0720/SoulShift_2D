@@ -126,6 +126,39 @@ namespace SoulShift.Combat.Tests
         // ---- 가장 가까운 적에게 표창 ----
 
         [UnityTest]
+        public IEnumerator ShurikenVisual_Spins_AndDoesNotLeakIntoReusedMageProjectile()
+        {
+            Build("Body_Assassin");
+            Enemy(Vector2.right);
+            var mageSprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath("c6ef44d293a8a4646aabc28ed75bae2f"));
+            Assert.IsNotNull(mageSprite);
+            launcher.GetType().GetField("projectileSprite", Any).SetValue(launcher, mageSprite);
+            yield return null;
+
+            Assert.IsTrue(TryAttack());
+            var pool = (Transform)launcher.GetType().GetField("poolRoot", Any).GetValue(launcher);
+            var renderer = pool.GetChild(0).GetComponent<SpriteRenderer>();
+            Assert.AreEqual("Assassin_Shuriken", renderer.sprite.name);
+            Assert.AreEqual(Color.white, renderer.color);
+            Assert.AreEqual(0.5f, renderer.bounds.size.x, 0.001f);
+            Step(0.01f);
+            Assert.Greater(Quaternion.Angle(Quaternion.identity, renderer.transform.localRotation), 1f);
+            FlyUntilGone();
+
+            Assert.IsTrue((bool)state.GetType().GetMethod("EnterBody").Invoke(state, new object[]
+            {
+                AssetDatabase.LoadAssetAtPath<ScriptableObject>(BodyRoot + "Body_Mage.asset")
+            }));
+            Enemy(Vector2.up);
+            yield return new WaitForSeconds(1.1f);
+            Assert.IsTrue(TryAttack());
+            Assert.AreEqual(1, pool.childCount);
+            Assert.AreSame(mageSprite, renderer.sprite);
+            Assert.AreEqual(Quaternion.identity, renderer.transform.localRotation);
+            Assert.AreEqual(0.25f, renderer.bounds.size.x, 0.001f);
+        }
+
+        [UnityTest]
         public IEnumerator Throws_AtNearestEnemy_HitsOnce_AndDisappears()
         {
             Build("Body_Assassin");

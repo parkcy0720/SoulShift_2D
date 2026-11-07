@@ -43,9 +43,9 @@ namespace SoulShift.EditorTools
         [MenuItem("Tools/SoulShift/Art/Apply Assassin Attack Sprites")]
         public static void ApplyAssassin()
         {
-            // 찌르기 이펙트 128px 7열×8행. 시트 안에서 중앙에 그려져 있어 몸 앞쪽으로 밀어서 그린다.
-            var fx = Slice(FxRoot, "assassin_stab_8dir", 128, 7, 8);
-            Assign(new[] { "assassin" }, Pose("assassin"), MotionColumns, fx, 7, fxDirectional: true, forwardOffset: 1f);
+            // 표창은 공용 발사기가 그리고, 손을 뻗는 순간의 잔상은 몸동작 시트에 들어 있다.
+            var pose = Slice(MotionRoot, "assassin_throw_8dir", MotionCell, MotionColumns, 8);
+            Assign(new[] { "assassin" }, pose, MotionColumns, new Sprite[0], 7, fxDirectional: true, forwardOffset: 0f);
         }
 
         [MenuItem("Tools/SoulShift/Art/Apply Mage Attack Sprites")]
