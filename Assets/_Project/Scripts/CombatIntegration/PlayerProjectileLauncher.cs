@@ -42,6 +42,8 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.01f)] private float frameRate = 12f;
         [SerializeField] private Color projectileColor = new Color(0.55f, 0.8f, 1f, 1f);
         [SerializeField, Min(0.01f)] private float visualSize = 0.25f;
+        [Tooltip("암살자 표창의 표시 너비(유닛). 명중 판정에는 영향을 주지 않는다.")]
+        [SerializeField, Min(0.01f)] private float shurikenVisualSize = 0.5f;
         [SerializeField] private int sortingOrder = 50;
 
         private readonly List<Projectile> active = new List<Projectile>(8);
@@ -54,6 +56,7 @@ namespace SoulShift.Integration
         private Transform poolRoot;
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
+        private Sprite shurikenSprite;
 
         /// <summary>
         /// 투사체가 사라진 위치를 알린다. 적중, 수명 종료, 맵 경계 제거 세 경우 모두 투사체당 1회 발행한다.
@@ -140,7 +143,18 @@ namespace SoulShift.Integration
         }
 
         /// <summary>투사체 한 발을 발사한다. 방향이나 피해가 유효하지 않으면 false.</summary>
-        public bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage)
+        public bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage) =>
+            Launch(origin, direction, damage, null);
+
+        internal bool LaunchShuriken(Vector2 origin, Vector2 direction, DamageInfo damage)
+        {
+            if (shurikenSprite == null)
+                shurikenSprite = Resources.Load<Sprite>("Assassin_Shuriken");
+
+            return Launch(origin, direction, damage, shurikenSprite);
+        }
+
+        private bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage, Sprite spinningSprite)
         {
             if (!damage.IsValid || direction.sqrMagnitude < 0.0001f)
             {
@@ -153,6 +167,8 @@ namespace SoulShift.Integration
             projectile.RemainingLifetime = maxLifetime;
             projectile.Transform.position = origin;
             projectile.Age = 0f;
+            projectile.SpinningSprite = spinningSprite;
+            ConfigureVisual(projectile);
             ApplySprite(projectile);
             projectile.Transform.gameObject.SetActive(true);
             active.Add(projectile);
@@ -346,13 +362,32 @@ namespace SoulShift.Integration
 
         private void ApplySprite(Projectile projectile)
         {
-            if (projectile.Renderer == null || !UsesDirectionalSheet)
+            if (projectile.SpinningSprite != null)
             {
+                projectile.Transform.localRotation = Quaternion.Euler(0f, 0f, -720f * projectile.Age);
                 return;
             }
 
+            if (!UsesDirectionalSheet)
+                return;
+
             int frame = Mathf.FloorToInt(projectile.Age * frameRate);
             projectile.Renderer.sprite = SheetSprite(DirectionRow(projectile.Direction), frame);
+        }
+
+        private void ConfigureVisual(Projectile projectile)
+        {
+            // 풀에서 다른 육체가 쓰던 투사체를 꺼내도 이전 색·배율·회전이 남지 않는다.
+            var sprite = projectile.SpinningSprite;
+            bool useSheet = sprite == null && UsesDirectionalSheet;
+            projectile.Renderer.sprite = sprite != null ? sprite : projectileSprite;
+            projectile.Renderer.color = sprite != null || useSheet ? Color.white : projectileColor;
+            projectile.Transform.localRotation = Quaternion.identity;
+
+            float width = projectile.Renderer.sprite != null ? projectile.Renderer.sprite.bounds.size.x : 0f;
+            float displayWidth = sprite != null ? shurikenVisualSize : visualSize;
+            float scale = useSheet ? ResolveSheetScale() : width > 0f ? displayWidth / width : 1f;
+            projectile.Transform.localScale = Vector3.one * scale;
         }
 
         /// <summary>시트 전체에서 가장 긴 변이 visualSize가 되도록 배율을 정한다(칸마다 크기가 달라도 방향이 바뀔 때 크기가 튀지 않는다).</summary>
@@ -409,26 +444,8 @@ namespace SoulShift.Integration
             var instance = new GameObject("PlayerProjectile");
             instance.SetActive(false);
             instance.transform.SetParent(poolRoot, false);
-            SpriteRenderer renderer = null;
-            if (UsesDirectionalSheet)
-            {
-                renderer = instance.AddComponent<SpriteRenderer>();
-                renderer.sprite = SheetSprite(0, 0);
-                renderer.sortingOrder = sortingOrder;
-                instance.transform.localScale = Vector3.one * ResolveSheetScale();
-            }
-            else if (projectileSprite != null)
-            {
-                renderer = instance.AddComponent<SpriteRenderer>();
-                renderer.sprite = projectileSprite;
-                renderer.color = projectileColor;
-                renderer.sortingOrder = sortingOrder;
-                float spriteWidth = projectileSprite.bounds.size.x;
-                if (spriteWidth > 0f)
-                {
-                    instance.transform.localScale = Vector3.one * (visualSize / spriteWidth);
-                }
-            }
+            var renderer = instance.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = sortingOrder;
 
             CreatedCount++;
             return new Projectile(instance.transform, renderer);
@@ -475,6 +492,7 @@ namespace SoulShift.Integration
             maxLifetime = Mathf.Max(0.01f, maxLifetime);
             hitRadius = Mathf.Max(0.01f, hitRadius);
             visualSize = Mathf.Max(0.01f, visualSize);
+            shurikenVisualSize = Mathf.Max(0.01f, shurikenVisualSize);
             directionFrameCount = Mathf.Max(1, directionFrameCount);
             frameRate = Mathf.Max(0.01f, frameRate);
             sheetScale = 0f;
@@ -489,6 +507,7 @@ namespace SoulShift.Integration
             }
 
             public SpriteRenderer Renderer { get; }
+            public Sprite SpinningSprite { get; set; }
             public float Age { get; set; }
 
             public Transform Transform { get; }
