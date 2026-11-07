@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8acfb36ed9b3842859af916224e4f3, type: 3}
+  m_Name: BossHazard_Final
+  m_EditorClassIdentifier: 
+  spawnIndex: 2
+  hazardName: "\uC601\uD63C \uADE0\uC5F4"
+  kind: 2
+  intervalSeconds: 3.5
+  telegraphSeconds: 1
+  maxConcurrent: 3
+  damageMultiplier: 0.5
+  radius: 1.5
+  scatterRadius: 4
+  width: 1.5
+  length: 10

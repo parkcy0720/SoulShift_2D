@@ -2,6 +2,24 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 보스별 환경 공격 임시 구현 (#286, 2026-11-07)
+
+- AD-B03의 환경 공격(B) 부분을 `BossEnvironmentHazardDirector`로 구현했다. 맵 테마 프리팹·MainSceneBuilder·Main Scene(#279, D), BossDefinition, 기존 보스 패턴 코드는 바꾸지 않았다. **AD-Q04(환경 공격 목록)는 미정이며 아래는 전부 제안, 팀 합의 대기 값이다.**
+- 임시 목록(`Data/Bosses/BossHazard_*.asset`에서 조정): 
+
+| 보스 | 이름 | 모양 | 주기 | 예고 | 동시 | 피해 배율 | 크기 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 집행관(Mid1) | 화로 불꽃 | 플레이어 주변 무작위 원 | 4초 | 1.0초 | 2 | 0.5 | 반경 1.5, 흩어짐 4 |
+| 감찰관(Mid2) | 감시 광선 | 플레이어 높이 가로 띠 | 5초 | 1.2초 | 1 | 0.5 | 폭 1.5, 길이 24, 높이 흩어짐 3 |
+| 영혼 사냥꾼(Final) | 영혼 균열 | 보스→플레이어 방향 균열선 | 3.5초 | 1.0초 | 3 | 0.5 | 폭 1.5, 길이 10 |
+
+- 피해 = 해당 보스 `EnemyDefinition.AttackDamage` × 피해 배율 × 난이도 배율(`EnemyLifecycle2D.DamageMultiplier`). 위치는 항상 `MapBounds.PlayableArea` 안쪽(원은 반경, 띠는 폭의 절반만큼 안쪽, 균열선은 경계까지만).
+- 보스 등장 뒤 첫 주기가 지나야 첫 환경 공격이 시작한다. 동시 수가 가득 차면 빈자리를 기다린다. 피해 판정은 예고 종료 순간 플레이어 중심점 기준이다.
+- 예고는 기존 `Telegraph_Area`(원)·`Telegraph_Charge`(띠·균열선)와 `BossTelegraphScale`을 쓴다. 피해는 `PlayerStateController.TakeDamage` 경로라 영혼(FR-P04)·정지 중에는 무시되고 육체 HP 0은 기존대로 즉시 게임 오버이며 붕괴 게이지는 건드리지 않는다.
+- 정리: 보스 처치(`BossDefeated`)·보스 사망·컴포넌트 비활성·새 런·게임 오버·클리어·타이틀 복귀에서 진행 중인 예고와 판정을 지운다. 시간은 `PlayerPauseRule`(PLAY 아님 또는 timeScale 0)에서 멈춘다.
+- Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
+- 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)와의 어울림 확인, 보스 3종 실제 전투 체감 밸런스, 목록·수치 팀 합의(AD-Q04).
+
 ### 숲 맵 분위기 조정 (#271, 2026-11-05)
 
 - 기획서 그림 4에 가깝도록 화면을 어둡게 하고 플레이어 주변을 밝혔다. 흙 면적은 그대로 두고 조명만 바꾸기로 결정했다(맵 재생성 없음).
