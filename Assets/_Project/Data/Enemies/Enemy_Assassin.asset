@@ -21,5 +21,9 @@ MonoBehaviour:
   attackRange: 1
   attackDamage: 15
   attackInterval: 2
+  chaseStyle: 1
+  detourAngleMin: 20
+  detourAngleMax: 55
+  convergeDistance: 3
   leavesPossessableCorpse: 1
   corpseLifetime: 10
