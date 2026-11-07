@@ -16,13 +16,34 @@ MonoBehaviour:
   displayName: "\uAC70\uC11D \uD22C\uCC99"
   icon: {fileID: 21300000, guid: a72f47a287f6999468ad80938fea624f, type: 3}
   levels:
-  - description: "\uBC14\uC704 1\uAC1C\uB97C \uB358\uC838 \uBC94\uC704 \uD53C\uD574."
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 1\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      36\n\uCC29\uD0C4 \uBC18\uACBD 1.2"
     effects: []
-  - description: "\uBC14\uC704 1\uAC1C\uB97C \uB358\uC838 \uBC94\uC704 \uD53C\uD574."
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 1\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      38.4\n\uCC29\uD0C4 \uBC18\uACBD 1.267"
     effects: []
-  - description: "\uBC14\uC704 2\uAC1C\uB97C \uB358\uC838 \uBC94\uC704 \uD53C\uD574."
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 1\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      40.8\n\uCC29\uD0C4 \uBC18\uACBD 1.333"
     effects: []
-  - description: "\uBC14\uC704 2\uAC1C\uB97C \uB358\uC838 \uBC94\uC704 \uD53C\uD574."
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 1\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      43.2\n\uCC29\uD0C4 \uBC18\uACBD 1.4"
     effects: []
-  - description: "\uBC14\uC704 3\uAC1C\uB97C \uB358\uC838 \uBC94\uC704 \uD53C\uD574."
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 1\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      45.6\n\uCC29\uD0C4 \uBC18\uACBD 1.467"
     effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 2\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      48\n\uCC29\uD0C4 \uBC18\uACBD 1.533"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 2\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      50.4\n\uCC29\uD0C4 \uBC18\uACBD 1.6"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 2\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      52.8\n\uCC29\uD0C4 \uBC18\uACBD 1.667"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 2\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      55.2\n\uCC29\uD0C4 \uBC18\uACBD 1.733"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uBC14\uC704 3\uAC1C\n\uCC29\uD0C4 \uD53C\uD574
+      57.6\n\uCC29\uD0C4 \uBC18\uACBD 1.8"
+    effects: []
+  enemyLevels: []
