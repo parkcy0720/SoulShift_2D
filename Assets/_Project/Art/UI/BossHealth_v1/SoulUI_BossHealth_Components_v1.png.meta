@@ -1,0 +1,2158 @@
+fileFormatVersion: 2
+guid: 44393cf0580dcbf4d918425bb06125b7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8318475204712425837
+    second: SoulUI_BossHealth_Components_v1_0
+  - first:
+      213: 4654492623263824324
+    second: SoulUI_BossHealth_Components_v1_1
+  - first:
+      213: 7005608067386748700
+    second: SoulUI_BossHealth_Components_v1_2
+  - first:
+      213: 73622644734395803
+    second: SoulUI_BossHealth_Components_v1_3
+  - first:
+      213: -37104862584861772
+    second: SoulUI_BossHealth_Components_v1_4
+  - first:
+      213: 5922587595371500493
+    second: SoulUI_BossHealth_Components_v1_5
+  - first:
+      213: 2870629565876143787
+    second: SoulUI_BossHealth_Components_v1_6
+  - first:
+      213: 4609848346337229610
+    second: SoulUI_BossHealth_Components_v1_7
+  - first:
+      213: 5058711888356166830
+    second: SoulUI_BossHealth_Components_v1_8
+  - first:
+      213: 1488562080969611993
+    second: SoulUI_BossHealth_Components_v1_9
+  - first:
+      213: -7509419144876614772
+    second: SoulUI_BossHealth_Components_v1_10
+  - first:
+      213: 4189385829641917404
+    second: SoulUI_BossHealth_Components_v1_11
+  - first:
+      213: -6969049589232438056
+    second: SoulUI_BossHealth_Components_v1_12
+  - first:
+      213: 1092131165653930609
+    second: SoulUI_BossHealth_Components_v1_13
+  - first:
+      213: 6946856916398828091
+    second: SoulUI_BossHealth_Components_v1_14
+  - first:
+      213: -4800288168740018450
+    second: SoulUI_BossHealth_Components_v1_15
+  - first:
+      213: 7745651516573930188
+    second: SoulUI_BossHealth_Components_v1_16
+  - first:
+      213: -2058865774194514633
+    second: SoulUI_BossHealth_Components_v1_17
+  - first:
+      213: -4677533163176163931
+    second: SoulUI_BossHealth_Components_v1_18
+  - first:
+      213: 5792912337918257634
+    second: SoulUI_BossHealth_Components_v1_19
+  - first:
+      213: 724765649943062111
+    second: SoulUI_BossHealth_Components_v1_20
+  - first:
+      213: 2548566087846217610
+    second: SoulUI_BossHealth_Components_v1_21
+  - first:
+      213: -1798692241776567501
+    second: SoulUI_BossHealth_Components_v1_22
+  - first:
+      213: 1025116997525782825
+    second: SoulUI_BossHealth_Components_v1_23
+  - first:
+      213: -5701348036500748306
+    second: SoulUI_BossHealth_Components_v1_24
+  - first:
+      213: 1763054523916573024
+    second: SoulUI_BossHealth_Components_v1_25
+  - first:
+      213: -1558753457819383919
+    second: SoulUI_BossHealth_Components_v1_26
+  - first:
+      213: 1109069863152474533
+    second: SoulUI_BossHealth_Components_v1_27
+  - first:
+      213: -7155457098980554691
+    second: SoulUI_BossHealth_Components_v1_28
+  - first:
+      213: -8241452367802479696
+    second: SoulUI_BossHealth_Components_v1_29
+  - first:
+      213: -5243267727770157984
+    second: SoulUI_BossHealth_Components_v1_30
+  - first:
+      213: 6262131548842334258
+    second: SoulUI_BossHealth_Components_v1_31
+  - first:
+      213: 893507946030361543
+    second: SoulUI_BossHealth_Components_v1_32
+  - first:
+      213: 364095200878316886
+    second: SoulUI_BossHealth_Components_v1_33
+  - first:
+      213: 8020899869206090218
+    second: SoulUI_BossHealth_Components_v1_34
+  - first:
+      213: 7088558515659691693
+    second: SoulUI_BossHealth_Components_v1_35
+  - first:
+      213: -8265492535631770011
+    second: SoulUI_BossHealth_Components_v1_36
+  - first:
+      213: 1576036441574171220
+    second: SoulUI_BossHealth_Components_v1_37
+  - first:
+      213: -7865930917239996619
+    second: SoulUI_BossHealth_Components_v1_38
+  - first:
+      213: 1612187875660246528
+    second: SoulUI_BossHealth_Components_v1_39
+  - first:
+      213: -6060610039062712097
+    second: SoulUI_BossHealth_Components_v1_40
+  - first:
+      213: 4317814952388180252
+    second: SoulUI_BossHealth_Components_v1_41
+  - first:
+      213: 3459876578081443077
+    second: SoulUI_BossHealth_Components_v1_42
+  - first:
+      213: 3367694552350319648
+    second: SoulUI_BossHealth_Components_v1_43
+  - first:
+      213: 4796836442681668535
+    second: SoulUI_BossHealth_Components_v1_44
+  - first:
+      213: 1484662808378302354
+    second: SoulUI_BossHealth_Components_v1_45
+  - first:
+      213: -5587567787293750628
+    second: SoulUI_BossHealth_Components_v1_46
+  - first:
+      213: -4723497203696407323
+    second: SoulUI_BossHealth_Components_v1_47
+  - first:
+      213: -4109513068093909290
+    second: SoulUI_BossHealth_Components_v1_48
+  - first:
+      213: -1712567241624626958
+    second: SoulUI_BossHealth_Components_v1_49
+  - first:
+      213: 2941788359251454019
+    second: SoulUI_BossHealth_Components_v1_50
+  - first:
+      213: -235560688948705114
+    second: SoulUI_BossHealth_Components_v1_51
+  - first:
+      213: -6360996833955863676
+    second: SoulUI_BossHealth_Components_v1_52
+  - first:
+      213: -6446936117709682030
+    second: SoulUI_BossHealth_Components_v1_53
+  - first:
+      213: 1365127673954963811
+    second: SoulUI_BossHealth_Components_v1_54
+  - first:
+      213: -6383038846050306383
+    second: SoulUI_BossHealth_Components_v1_55
+  - first:
+      213: 8855737981204258933
+    second: SoulUI_BossHealth_Components_v1_56
+  - first:
+      213: 3596282459923539399
+    second: SoulUI_BossHealth_Components_v1_57
+  - first:
+      213: -7382226707715683749
+    second: SoulUI_BossHealth_Components_v1_58
+  - first:
+      213: -6987916197113465580
+    second: SoulUI_BossHealth_Components_v1_59
+  - first:
+      213: 3388184005976510971
+    second: SoulUI_BossHealth_Components_v1_60
+  - first:
+      213: 3761556673377963615
+    second: SoulUI_BossHealth_Components_v1_61
+  - first:
+      213: 7270378969047626001
+    second: SoulUI_BossHealth_Components_v1_62
+  - first:
+      213: 8577121281220832040
+    second: SoulUI_BossHealth_Components_v1_63
+  - first:
+      213: -6123485101763793372
+    second: SoulUI_BossHealth_Components_v1_64
+  - first:
+      213: 1171829713987471587
+    second: SoulUI_BossHealth_Components_v1_65
+  - first:
+      213: -7897089092621776083
+    second: SoulUI_BossHealth_Components_v1_66
+  - first:
+      213: -5312509301029960470
+    second: SoulUI_BossHealth_Components_v1_67
+  - first:
+      213: 7077908095477866757
+    second: SoulUI_BossHealth_Components_v1_68
+  - first:
+      213: 7274739077037159090
+    second: SoulUI_BossHealth_Components_v1_69
+  - first:
+      213: 4912595621098177272
+    second: SoulUI_BossHealth_Components_v1_70
+  - first:
+      213: 7690614075451102024
+    second: SoulUI_BossHealth_Components_v1_71
+  - first:
+      213: 6217786051263377950
+    second: SoulUI_BossHealth_Components_v1_72
+  - first:
+      213: -6647480488128811584
+    second: SoulUI_BossHealth_Components_v1_73
+  - first:
+      213: 4943028292978436012
+    second: SoulUI_BossHealth_Components_v1_74
+  - first:
+      213: -7367822205280801000
+    second: SoulUI_BossHealth_Components_v1_75
+  - first:
+      213: 7142045007652057478
+    second: SoulUI_BossHealth_Components_v1_76
+  - first:
+      213: -7265967136752859717
+    second: SoulUI_BossHealth_Components_v1_77
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 830
+        width: 1245
+        height: 416
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 396983edfd6de8c80800000000000000
+      internalID: -8318475204712425837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 670
+        width: 1123
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c9f05b5164189040800000000000000
+      internalID: 4654492623263824324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_2
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 927
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1fa2348b6be83160800000000000000
+      internalID: 7005608067386748700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_3
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 890
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9581d2c76f850100800000000000000
+      internalID: 73622644734395803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_4
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 931
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bb8036f25d2c7ff0800000000000000
+      internalID: -37104862584861772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_5
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 931
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc3d04de902413250800000000000000
+      internalID: 5922587595371500493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_6
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 891
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba608c3816686d720800000000000000
+      internalID: 2870629565876143787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_7
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 787
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2b3adf95a879ff30800000000000000
+      internalID: 4609848346337229610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_8
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 787
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eacc38609a7243640800000000000000
+      internalID: 5058711888356166830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_9
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 787
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9da5f4e635f68a410800000000000000
+      internalID: 1488562080969611993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_10
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 795
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8b9c18031f29c790800000000000000
+      internalID: -7509419144876614772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_11
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 787
+        width: 25
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd39cda3730b32a30800000000000000
+      internalID: 4189385829641917404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_12
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 787
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d4f7bb7256f84f90800000000000000
+      internalID: -6969049589232438056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_13
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 783
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1729fe04287082f00800000000000000
+      internalID: 1092131165653930609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_14
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 794
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3aea673f81386060800000000000000
+      internalID: 6946856916398828091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_15
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 794
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee6adb2f753f16db0800000000000000
+      internalID: -4800288168740018450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_16
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 779
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc2da5f14051e7b60800000000000000
+      internalID: 7745651516573930188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_17
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 769
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7352de89c707d63e0800000000000000
+      internalID: -2058865774194514633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_18
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 777
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a586c7ee50161fb0800000000000000
+      internalID: -4677533163176163931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_19
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 779
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e96894441f846050800000000000000
+      internalID: 5792912337918257634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_20
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 785
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f56e246c482ee0a00800000000000000
+      internalID: 724765649943062111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_21
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 777
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a874ea0aa535e5320800000000000000
+      internalID: 2548566087846217610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_22
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 761
+        width: 31
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33b18ac9fe2c907e0800000000000000
+      internalID: -1798692241776567501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_23
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 744
+        width: 19
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9214dba5a72f93e00800000000000000
+      internalID: 1025116997525782825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_24
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 771
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee78087fa2eb0e0b0800000000000000
+      internalID: -5701348036500748306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_25
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 767
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06951b99fb0a77810800000000000000
+      internalID: 1763054523916573024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_26
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 757
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 197834e1df13e5ae0800000000000000
+      internalID: -1558753457819383919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_27
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 769
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a95b481a25346f00800000000000000
+      internalID: 1109069863152474533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_28
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 765
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3887b10ea5b2bc90800000000000000
+      internalID: -7155457098980554691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_29
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 769
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bbc4df8cba70ad80800000000000000
+      internalID: -8241452367802479696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_30
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 761
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06c7df718cb2c37b0800000000000000
+      internalID: -5243267727770157984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_31
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 765
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2389389277f87e650800000000000000
+      internalID: 6262131548842334258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_32
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 728
+        width: 47
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cbe02f2eb0666c00800000000000000
+      internalID: 893507946030361543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_33
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 752
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65dc6c8f7a68d0500800000000000000
+      internalID: 364095200878316886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_34
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 767
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae1910b3fe5ff4f60800000000000000
+      internalID: 8020899869206090218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_35
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 737
+        width: 62
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da65777c96e9f5260800000000000000
+      internalID: 7088558515659691693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_36
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 759
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56e8600d4521b4d80800000000000000
+      internalID: -8265492535631770011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_37
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 745
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 452691d1bc43fd510800000000000000
+      internalID: 1576036441574171220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_38
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 752
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53fb52a918996d290800000000000000
+      internalID: -7865930917239996619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_39
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 756
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00eabe7c454af5610800000000000000
+      internalID: 1612187875660246528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_40
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 755
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd0308ba74364eba0800000000000000
+      internalID: -6060610039062712097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_41
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 744
+        width: 7
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c19b7fa82d5fbeb30800000000000000
+      internalID: 4317814952388180252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_42
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 747
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50d0d33aa63f30030800000000000000
+      internalID: 3459876578081443077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_43
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 746
+        width: 19
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 024ebd04a547cbe20800000000000000
+      internalID: 3367694552350319648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_44
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 735
+        width: 35
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b370b37459c19240800000000000000
+      internalID: 4796836442681668535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_45
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 737
+        width: 21
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29f5f9845f49a9410800000000000000
+      internalID: 1484662808378302354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_46
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 746
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ac0ff93b8f472b0800000000000000
+      internalID: -5587567787293750628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_47
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 724
+        width: 21
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ecef14c154c27eb0800000000000000
+      internalID: -4723497203696407323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_48
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 725
+        width: 26
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d6df6043a318f6c0800000000000000
+      internalID: -4109513068093909290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_49
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 759
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f85ef4da2dbb38e0800000000000000
+      internalID: -1712567241624626958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_50
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 755
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 348ef8d2de453d820800000000000000
+      internalID: 2941788359251454019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_51
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 724
+        width: 21
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a88a2c2dce1bbcf0800000000000000
+      internalID: -235560688948705114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_52
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 745
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4832daed41339b7a0800000000000000
+      internalID: -6360996833955863676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_53
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 737
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29a474e12c1e786a0800000000000000
+      internalID: -6446936117709682030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_54
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 732
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 361142ff268e1f210800000000000000
+      internalID: 1365127673954963811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_55
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 742
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b6f6a10df3ea67a0800000000000000
+      internalID: -6383038846050306383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_56
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 738
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5706d9136c6e5ea70800000000000000
+      internalID: 8855737981204258933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_57
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 742
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5e5b7e7df88e130800000000000000
+      internalID: 3596282459923539399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_58
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 732
+        width: 7
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5a843b0cef0d8990800000000000000
+      internalID: -7382226707715683749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_59
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 734
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4157ad60e3fe50f90800000000000000
+      internalID: -6987916197113465580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_60
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 726
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf1d3ede66f350f20800000000000000
+      internalID: 3388184005976510971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_61
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 724
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5e81376ddbb33430800000000000000
+      internalID: 3761556673377963615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_62
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 728
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 111fd88f62395e460800000000000000
+      internalID: 7270378969047626001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_63
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 723
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82b6c9a9c5e080770800000000000000
+      internalID: 8577121281220832040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_64
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 708
+        width: 32
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42ee8f95eb2050ba0800000000000000
+      internalID: -6123485101763793372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_65
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 555
+        width: 1122
+        height: 139
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e8887f8aec234010800000000000000
+      internalID: 1171829713987471587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_66
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 379
+        width: 1044
+        height: 138
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2bcaa29f47e76290800000000000000
+      internalID: -7897089092621776083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_67
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 424
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae4862600fc2646b0800000000000000
+      internalID: -5312509301029960470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_68
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 423
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 501e1d799e7c93260800000000000000
+      internalID: 7077908095477866757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_69
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 305
+        width: 1048
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b2f378b5a015f460800000000000000
+      internalID: 7274739077037159090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_70
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 212
+        width: 1082
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f242b870bb0d2440800000000000000
+      internalID: 4912595621098177272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_71
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 260
+        width: 35
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843d1e741cc8aba60800000000000000
+      internalID: 7690614075451102024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_72
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e12beea68730a4650800000000000000
+      internalID: 6217786051263377950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_73
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 1206
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cdedb547b76fb3a0800000000000000
+      internalID: -6647480488128811584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_74
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 55
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca76fad0b0a299440800000000000000
+      internalID: 4943028292978436012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_75
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 103
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81fa00e9dbc30c990800000000000000
+      internalID: -7367822205280801000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_76
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 105
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 681f3f22814ad1360800000000000000
+      internalID: 7142045007652057478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SoulUI_BossHealth_Components_v1_77
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 96
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb50f28c2691a2b90800000000000000
+      internalID: -7265967136752859717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      SoulUI_BossHealth_Components_v1_0: -8318475204712425837
+      SoulUI_BossHealth_Components_v1_1: 4654492623263824324
+      SoulUI_BossHealth_Components_v1_10: -7509419144876614772
+      SoulUI_BossHealth_Components_v1_11: 4189385829641917404
+      SoulUI_BossHealth_Components_v1_12: -6969049589232438056
+      SoulUI_BossHealth_Components_v1_13: 1092131165653930609
+      SoulUI_BossHealth_Components_v1_14: 6946856916398828091
+      SoulUI_BossHealth_Components_v1_15: -4800288168740018450
+      SoulUI_BossHealth_Components_v1_16: 7745651516573930188
+      SoulUI_BossHealth_Components_v1_17: -2058865774194514633
+      SoulUI_BossHealth_Components_v1_18: -4677533163176163931
+      SoulUI_BossHealth_Components_v1_19: 5792912337918257634
+      SoulUI_BossHealth_Components_v1_2: 7005608067386748700
+      SoulUI_BossHealth_Components_v1_20: 724765649943062111
+      SoulUI_BossHealth_Components_v1_21: 2548566087846217610
+      SoulUI_BossHealth_Components_v1_22: -1798692241776567501
+      SoulUI_BossHealth_Components_v1_23: 1025116997525782825
+      SoulUI_BossHealth_Components_v1_24: -5701348036500748306
+      SoulUI_BossHealth_Components_v1_25: 1763054523916573024
+      SoulUI_BossHealth_Components_v1_26: -1558753457819383919
+      SoulUI_BossHealth_Components_v1_27: 1109069863152474533
+      SoulUI_BossHealth_Components_v1_28: -7155457098980554691
+      SoulUI_BossHealth_Components_v1_29: -8241452367802479696
+      SoulUI_BossHealth_Components_v1_3: 73622644734395803
+      SoulUI_BossHealth_Components_v1_30: -5243267727770157984
+      SoulUI_BossHealth_Components_v1_31: 6262131548842334258
+      SoulUI_BossHealth_Components_v1_32: 893507946030361543
+      SoulUI_BossHealth_Components_v1_33: 364095200878316886
+      SoulUI_BossHealth_Components_v1_34: 8020899869206090218
+      SoulUI_BossHealth_Components_v1_35: 7088558515659691693
+      SoulUI_BossHealth_Components_v1_36: -8265492535631770011
+      SoulUI_BossHealth_Components_v1_37: 1576036441574171220
+      SoulUI_BossHealth_Components_v1_38: -7865930917239996619
+      SoulUI_BossHealth_Components_v1_39: 1612187875660246528
+      SoulUI_BossHealth_Components_v1_4: -37104862584861772
+      SoulUI_BossHealth_Components_v1_40: -6060610039062712097
+      SoulUI_BossHealth_Components_v1_41: 4317814952388180252
+      SoulUI_BossHealth_Components_v1_42: 3459876578081443077
+      SoulUI_BossHealth_Components_v1_43: 3367694552350319648
+      SoulUI_BossHealth_Components_v1_44: 4796836442681668535
+      SoulUI_BossHealth_Components_v1_45: 1484662808378302354
+      SoulUI_BossHealth_Components_v1_46: -5587567787293750628
+      SoulUI_BossHealth_Components_v1_47: -4723497203696407323
+      SoulUI_BossHealth_Components_v1_48: -4109513068093909290
+      SoulUI_BossHealth_Components_v1_49: -1712567241624626958
+      SoulUI_BossHealth_Components_v1_5: 5922587595371500493
+      SoulUI_BossHealth_Components_v1_50: 2941788359251454019
+      SoulUI_BossHealth_Components_v1_51: -235560688948705114
+      SoulUI_BossHealth_Components_v1_52: -6360996833955863676
+      SoulUI_BossHealth_Components_v1_53: -6446936117709682030
+      SoulUI_BossHealth_Components_v1_54: 1365127673954963811
+      SoulUI_BossHealth_Components_v1_55: -6383038846050306383
+      SoulUI_BossHealth_Components_v1_56: 8855737981204258933
+      SoulUI_BossHealth_Components_v1_57: 3596282459923539399
+      SoulUI_BossHealth_Components_v1_58: -7382226707715683749
+      SoulUI_BossHealth_Components_v1_59: -6987916197113465580
+      SoulUI_BossHealth_Components_v1_6: 2870629565876143787
+      SoulUI_BossHealth_Components_v1_60: 3388184005976510971
+      SoulUI_BossHealth_Components_v1_61: 3761556673377963615
+      SoulUI_BossHealth_Components_v1_62: 7270378969047626001
+      SoulUI_BossHealth_Components_v1_63: 8577121281220832040
+      SoulUI_BossHealth_Components_v1_64: -6123485101763793372
+      SoulUI_BossHealth_Components_v1_65: 1171829713987471587
+      SoulUI_BossHealth_Components_v1_66: -7897089092621776083
+      SoulUI_BossHealth_Components_v1_67: -5312509301029960470
+      SoulUI_BossHealth_Components_v1_68: 7077908095477866757
+      SoulUI_BossHealth_Components_v1_69: 7274739077037159090
+      SoulUI_BossHealth_Components_v1_7: 4609848346337229610
+      SoulUI_BossHealth_Components_v1_70: 4912595621098177272
+      SoulUI_BossHealth_Components_v1_71: 7690614075451102024
+      SoulUI_BossHealth_Components_v1_72: 6217786051263377950
+      SoulUI_BossHealth_Components_v1_73: -6647480488128811584
+      SoulUI_BossHealth_Components_v1_74: 4943028292978436012
+      SoulUI_BossHealth_Components_v1_75: -7367822205280801000
+      SoulUI_BossHealth_Components_v1_76: 7142045007652057478
+      SoulUI_BossHealth_Components_v1_77: -7265967136752859717
+      SoulUI_BossHealth_Components_v1_8: 5058711888356166830
+      SoulUI_BossHealth_Components_v1_9: 1488562080969611993
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

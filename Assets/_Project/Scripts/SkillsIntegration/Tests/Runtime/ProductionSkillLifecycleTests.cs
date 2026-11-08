@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
@@ -205,6 +206,71 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(inventory.Count, Is.Zero);
         }
 
+        [UnityTest]
+        public IEnumerator SkillLossShattersTheRemovedHudSlotAndClearsOnNewRun()
+        {
+            var canvas = New("SkillLossHudCanvas");
+            canvas.AddComponent<Canvas>();
+            canvas.SetActive(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/HUD.prefab");
+            var hudObject = Object.Instantiate(prefab, canvas.transform, false);
+            var hud = hudObject.GetComponentInChildren(GameType("SoulShift.UI.HUDController"), true);
+            Set(hud, "player", player);
+            Set(hud, "gameFlow", flow);
+            canvas.SetActive(true);
+
+            var definitions = AllDefinitions();
+            Assert.That(inventory.TryStore(definitions[0], 1, out _), Is.True);
+            var definition = definitions[1];
+            Assert.That(inventory.TryStore(definition, 1, out var index), Is.True);
+            var slots = (Array)GetField(hud, "skillIconImages");
+            var slot = ((Component)slots.GetValue(index)).transform;
+            var firstSlot = ((Component)slots.GetValue(0)).transform;
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            Assert.That(slot.childCount, Is.Zero, "Direct possession has no loss effect.");
+
+            // Force the next random draw to choose the second occupied slot.
+            UnityEngine.Random.State beforeDraw;
+            do { beforeDraw = UnityEngine.Random.state; }
+            while (UnityEngine.Random.Range(0, inventory.Count) != index);
+            UnityEngine.Random.state = beforeDraw;
+            var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[index].IsEmpty, Is.True);
+            Assert.That(firstSlot.childCount, Is.Zero);
+            Assert.That(slot.childCount, Is.EqualTo(1));
+            var effect = slot.GetChild(0).GetComponent(GameType("SoulShift.Player.SkillLossShatter"));
+            var icon = GetField(effect, "icon");
+            Assert.That(icon.GetType().GetProperty("sprite").GetValue(icon), Is.SameAs(definition.Icon));
+            Assert.That(GetField(effect, "crackClip"), Is.Not.Null);
+            Assert.That(GetField(effect, "shatterClip"), Is.Not.Null);
+
+            Assert.That((bool)Call(flow, "Pause"), Is.True);
+            var elapsed = GetField(effect, "elapsed");
+            yield return null;
+            Assert.That(GetField(effect, "elapsed"), Is.EqualTo(elapsed));
+            Assert.That((bool)Call(flow, "Resume"), Is.True);
+            yield return new WaitUntil(() => effect == null || (bool)GetField(effect, "shattered"));
+            Assert.That(effect, Is.Not.Null, "The shatter phase plays after the crack.");
+
+            Assert.That((bool)Call(flow, "GameOver"), Is.True);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+            yield return null;
+            Assert.That(slot.childCount, Is.Zero, "Restart removes remaining shards.");
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(slot.childCount, Is.Zero, "An empty inventory produces no effect.");
+            Assert.That(firstSlot.childCount, Is.Zero);
+
+            Assert.That(inventory.TryStore(definition, 1, out _), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            var collapse = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Collapse");
+            Assert.That((bool)Call(player, "LeaveBody", collapse), Is.True);
+            Assert.That(firstSlot.childCount, Is.EqualTo(1));
+        }
+
         private void Possess(string bodyName)
         {
             var corpse = New("ProductionSkillCorpse");
@@ -243,6 +309,7 @@ namespace SoulShift.SkillsIntegration.Tests
         private GameObject New(string name) { var go = new GameObject(name); objects.Add(go); return go; }
         private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
         private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        private static object GetField(object target, string field) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
         private static object Call(object target, string method, params object[] args)
         {
             foreach (var candidate in target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public))
