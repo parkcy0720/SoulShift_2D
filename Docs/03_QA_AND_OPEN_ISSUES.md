@@ -10,15 +10,21 @@
 - 640×360 선택5장/Lv9→10·교체·코인 렌더 육안확인. 별도로 Unity Editor에서 실제Main의 기존 flow/selection 참조·카드5개/60핍을 읽고, 검증용5종 카탈로그로 선택창을 직접 확인했다. 프레임증가(frameCount4)·선택중timeScale0도 확인했다. 검증용카탈로그·검사스크립트는 저장/커밋하지 않았다. 실제게임풀은 여전히 육체별3종이며 신규8종은 별도다.
 - 로그/XML·렌더: `/private/tmp/soulshift-selection-ui-1108/edit-final.*`, `play-final.*`, `live-main.log`, `five-cards.png`, `replacement.png`, `coin.png`. Main에서 실제 빙의한 전체 플레이·실제장치 입력·청취·실전처치시간·Windows빌드는 NOT_RUN. Unity 생성 아트meta39개·미추적meta16개·TimeManager는 변경에서 제외했다.
 
+### #289 PR #312 리뷰 반영 (2026-11-09)
+
+- **도약 테스트 2개 원인 확인(최호석 리뷰 요청):** 같은 macOS·Unity 6000.0.82f1 환경에서 develop `ee9adb0` 전체 PlayMode 653/655(같은 2개 FAIL), develop `98ca779`(#305 병합 직전) `SkillLeapAdapterTests` 11/11 PASS, `0714283`(#305 병합) 9/11(같은 2개 FAIL)로 대조했다. 원인은 #305의 기본값(AD-Q09 허용 목록 빈 값)에서 `EnemySkillSetInstaller`가 `EnemyStatusAwareSkillSource`를 끄는데, C 테스트 fixture가 그 소스를 그대로 써서 `CanSimulate=false` → `TryBeginLeap=false`가 된 것이다. 이 PR(#289) 수치·UI 변경이나 실행 환경 문제는 아니다. #306 검증이 #305 이전 기준이면 통과한 것과 맞는다.
+- **수정:** C 소유 `SkillLeapAdapterTests`의 적 도약 fixture 2개에서 소스를 명시적으로 켠다(설치 정책이 아니라 도약 어댑터를 검사). 게임 코드·B 설치기·프리팹·허용 목록 기본값은 바꾸지 않는다.
+- **AD-Q08 표기:** 01 §9.2·03·02·요구사항 18.5의 #289 성장·밸런스 수치(피해×0.8·주기×1.25·2배 하한 해제)를 “C 담당 결정의 시험용 초기값, 제안·팀 합의 대기”로 명시했다. 합의가 다르면 에셋 레벨 데이터만 바꿔 조정한다.
+
 ### #289 C 단계 구현·인계 기록 (AD-S01·02, 2026-11-08)
 
-- 사용자 결정: 기존 12종 플레이어 최대 Lv10, 피해 ×0.8·반복 주기 ×1.25, 최대 개수·범위는 기존 Lv5 유지. 정수 +4는 Lv4·6·8·10, +2는 Lv6·10에서 증가한다. 기본 공격 대비 2배 피해 하한은 해제한다. 이는 시험용 초기값이며 실전 밸런스 확정을 뜻하지 않는다.
+- C 담당 결정(제안, 팀 합의 대기 · AD-Q08): 기존 12종 플레이어 최대 Lv10, 피해 ×0.8·반복 주기 ×1.25, 최대 개수·범위는 기존 Lv5 유지. 정수 +4는 Lv4·6·8·10, +2는 Lv6·10에서 증가한다. 기본 공격 대비 2배 피해 하한은 해제한다. 이는 시험용 초기값이며 실전 밸런스 확정을 뜻하지 않는다.
 - 적 수치: enemyLevels에 기존 Lv1~3 전체 효과를 보존하고 적 시전자일 때 해당 프로필을 읽는다. enemy_damage 우선 규칙도 유지한다. 피해뿐 아니라 개수·범위·주기·상태이상 값이 새 플레이어 성장에 따라 바뀌지 않는다.
 - 후보: C 세션은 Lv10 제외 후 최대 5종을 순서대로 모두 제공한다. 추첨하지 않는다. 모두 만렙이면 기존 코인100, 잘못된/빈 설정이면 무보상이다. 실제 카탈로그는 아직 육체별3종이며 신규8종은 별도 구현이다. 후보5종은 테스트 정의로 검증한다.
 - C 단계 인계 기록: 당시 사용자 지정으로 UI·프리팹을 제외하고 D 후속으로 넘겼다. 이후 사용자의 구현 요청으로 상단 선택 UI 후속 범위에 반영했다. 공용 Scene 파일은 그대로 유지한다.
 - 회귀 구분: 기존 전투 기하·수명 테스트는 이전 수치를 고정한 LegacySkillMechanicsProfiles로 검사한다. 실제 신규 에셋은 ApprovedSkillGrowthProfiles를 이용해 플레이어120·적36레벨의 모든 효과 읽기와 실제 시전 주기를 대조한다. 실제 빙의로 Lv1→10 재획득·동일 슬롯 유지·만렙 후보 제외 및 실제 충격파 피해/정지/리셋을 추가로 검사한다.
 - 1차 EditMode 832 중203 실패는 이전 수치/주기/최대5레벨 입력 전제에 따른 것으로 테스트 입력을 분리·갱신했다. 이후995/995 PASS. 1차 PlayMode655 중34실패에서 32개는 동일한 이전 스키마·Lv5 만렙·기존 플레이어 주기 전제였다. 해당 묶음과 신규 실피해 검사는113중111 PASS·도약2 FAIL.
-- 잔여 도약2: SkillLeapAdapterTests.DisabledLiveEnemyRestoresChasingAndBasicAttack, ProductionEnemyAdapterMovesAndRestoresBrain의 TryBeginLeap가false인 실패. 변경 전 원격 develop ee9adb0 독립 원문에서도 같은2개 모두 FAIL로 대조했다. 도약·적 이동 코드는 이번 범위에서 수정하지 않는다.
+- 잔여 도약2: SkillLeapAdapterTests.DisabledLiveEnemyRestoresChasingAndBasicAttack, ProductionEnemyAdapterMovesAndRestoresBrain의 TryBeginLeap가false인 실패. 변경 전 원격 develop ee9adb0 독립 원문에서도 같은2개 모두 FAIL로 대조했다. 도약·적 이동 코드는 이번 범위에서 수정하지 않는다. (2026-11-09 갱신: 원인은 #305 기본 설정의 소스 비활성화로 확인, 위 리뷰 반영 절에서 테스트 fixture 수정.)
 - 최종 Unity6000.0.82f1 전체 EditMode **1000/1000 PASS**, PlayMode **655/657 PASS·기존 도약2 FAIL**(스킵0·컴파일오류0). 최종 실패2개의 이름·메시지는 변경 전 원격원문 대조와 같다. 신규/갱신된 #289 검증은 모두 통과했다. 로그·XML은 /private/tmp/soulshift-skill-growth-1107/edit-final.* 및 play-final.* / baseline-leap.* 이다. Main 육안/청취·보스 처치 시간·Windows 빌드: NOT_RUN. 스킬 효과 수치 검증은 실전 처치시간이나 화면 가독성을 보증하지 않는다.
 
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
