@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2000}
+  - component: {fileID: 3000}
+  m_Layer: 5
+  m_Name: SkillLossShatter
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!224 &2000
+RectTransform:
+  m_GameObject: {fileID: 1000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3000
+MonoBehaviour:
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 21ac7787867942669a542b3af7911089, type: 3}
+  crackSeconds: 0.24
+  shatterSeconds: 0.38
+  crackClip: {fileID: 8300000, guid: 379aba075f4f4d3596def9537bf94416, type: 3}
+  shatterClip: {fileID: 8300000, guid: fe4c42d311e849b89e0b9294cd0439aa, type: 3}
+  volume: 0.55
