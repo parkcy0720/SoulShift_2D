@@ -158,6 +158,13 @@ namespace SoulShift.Bosses
             Spawn(definition);
         }
 
+        /// <summary>이 번호의 보스가 최종 보스인지. 정의가 없으면 false.</summary>
+        public bool IsFinalBoss(int index)
+        {
+            var definition = FindDefinition(index);
+            return definition != null && definition.IsFinal;
+        }
+
         private BossDefinition FindDefinition(int index)
         {
             foreach (var definition in bosses)

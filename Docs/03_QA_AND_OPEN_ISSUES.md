@@ -2,6 +2,13 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 보스전 제한 시간 표시와 최종 보스 제한 없음 (#315, 2026-11-08)
+
+- **동작:** 보스 등장 연출이나 전투가 진행 중이면 HUD 상단의 "다음 보스 m:ss" 자리에 중간 보스는 "제한 시간 m:ss"(120초에서 줄어듦, 30초 이하 경고색)를, 최종 보스와 등장 연출 중에는 빈 칸을 보여 준다. 전투가 끝나거나 런이 초기화되면 "다음 보스"로 돌아온다. `BossArrivalSequence`가 없는 Scene(Main 등)은 기존 표시 그대로다.
+- **최종 보스:** `BossDefinition.IsFinal` 보스는 제한 시간이 없다. 카운트다운이 흐르지 않고 타임아웃 게임 오버도 일어나지 않는다. 이를 위해 타 담당 파일 `BossArrivalSequence`(`IsEncounterActive`·`HasTimeLimit` 추가, 최종 보스는 타이머 건너뜀)와 `BossDirector`(`IsFinalBoss` 조회 1개)를 최소로 수정했다. 작성자 확인 필요.
+- **임시값·미정:** 경고 기준 30초와 색은 `HUDController` Inspector 값이다. 문서의 DEC-01("중간 보스 처치 제한 없음")과 #309의 120초 규칙이 충돌하고, 후자는 추가 개발 테스트 규칙으로만 들어가 있어 정식 규칙으로 바꿀지 팀 결정이 필요하다. `BossArrivalSequence`가 따로 그리는 "보스 제한 시간" 글자(테스트 씬)와 HUD 표시가 겹칠 수 있다(최종 보스에서는 그 글자도 숨김).
+- **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
+
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
 
 - 상태: **제안, 팀 합의 대기.** 전투 수치만 `Enemy_BossMid1/Mid2/Final.asset`에서 바꿨다. 공격 주기·사거리·돌진 폭·탐지 범위·alwaysChase·보상·BossDefinition은 그대로다. 값은 Inspector에서 조정한다.

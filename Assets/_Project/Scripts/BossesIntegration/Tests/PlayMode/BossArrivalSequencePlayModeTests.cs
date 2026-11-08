@@ -26,10 +26,17 @@ namespace SoulShift.Bosses.Tests
         private Behaviour spawner;
         private Behaviour collapse;
         private Behaviour movement;
+        private ScriptableObject forcedFinal;
 
         [UnityTearDown]
         public IEnumerator Unload()
         {
+            if (forcedFinal != null)
+            {
+                forcedFinal.GetType().GetField("isFinal", Fields).SetValue(forcedFinal, false);
+                forcedFinal = null;
+            }
+
             if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
             Time.timeScale = 1f;
         }
@@ -124,7 +131,49 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.Zero);
         }
 
-        private IEnumerator Load(float fightSeconds)
+        [UnityTest]
+        public IEnumerator MidBossShowsLimitCountdownInsteadOfNextBossAndNextBossReturnsAfterDefeat()
+        {
+            yield return Load(fightSeconds: 30f);
+            var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .First(component => component != null && component.GetType().Name == "HUDController");
+            var nextBossText = Get<UnityEngine.UI.Text>(hud, "nextBossText");
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            yield return null;
+            Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.True);
+            Assert.That(nextBossText.text, Does.StartWith("제한 시간"));
+            Assert.That(nextBossText.text, Does.Not.Contain("다음 보스"));
+
+            var boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
+                .First(actor => actor.gameObject.scene == scene &&
+                    actor.GetComponents<Component>().Any(c => c != null && c.GetType().Name == "BossEntrance"));
+            Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.False);
+            Assert.That(nextBossText.text, Does.StartWith("다음 보스"));
+        }
+
+        [UnityTest]
+        public IEnumerator FinalBossHasNoLimitNoCountdownAndNeverTimesOut()
+        {
+            yield return Load(fightSeconds: .4f, firstBossIsFinal: true);
+            var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .First(component => component != null && component.GetType().Name == "HUDController");
+            var nextBossText = Get<UnityEngine.UI.Text>(hud, "nextBossText");
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            yield return null;
+            Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.True);
+            Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.False);
+            var before = Property<float>(arrival, "RemainingSeconds");
+            var until = Time.realtimeSinceStartup + 1.2f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(flow.GetType().GetProperty("State").GetValue(flow).ToString(), Is.EqualTo("Play"));
+            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.EqualTo(before));
+            Assert.That(nextBossText.text, Is.Empty);
+        }
+
+        private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Additive));
@@ -137,6 +186,14 @@ namespace SoulShift.Bosses.Tests
             collapse = Get<Behaviour>(arrival, "collapse");
             movement = Get<Behaviour>(arrival, "movement");
             Get<float[]>(clock, "bossTimes")[0] = .3f;
+            if (firstBossIsFinal)
+            {
+                // 최종 보스 규칙(#315)을 첫 보스로 확인한다. 정의 값은 테스트가 끝나면 되돌린다.
+                var bosses = Get<ScriptableObject[]>(arrival.GetComponent("BossDirector"), "bosses");
+                forcedFinal = bosses.First(boss => boss != null &&
+                    (int)boss.GetType().GetProperty("SpawnIndex").GetValue(boss) == 0);
+                forcedFinal.GetType().GetField("isFinal", Fields).SetValue(forcedFinal, true);
+            }
             arrival.GetType().GetField("fightSeconds", Fields).SetValue(arrival, fightSeconds);
             Assert.That(flow.GetType().GetMethod("StartGame").Invoke(flow, null), Is.True);
         }
