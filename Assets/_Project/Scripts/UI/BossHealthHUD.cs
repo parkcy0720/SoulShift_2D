@@ -21,7 +21,9 @@ namespace SoulShift.UI
         [SerializeField] private Text bossName;
         [SerializeField] private Text hpText;
         [SerializeField] private Sprite[] bossFillSprites = Array.Empty<Sprite>();
-        [Tooltip("숫자 표시는 미정이므로 기본은 숨김. 이름은 항상 보스 정의에서 읽는다.")]
+        [Tooltip("보스 번호(집행관 0·감찰관 1·사냥꾼 2)별 표시 이름. 비어 있으면 보스 정의의 DisplayName을 쓴다. 문구는 임시(#313).")]
+        [SerializeField] private string[] bossDisplayNames = Array.Empty<string>();
+        [Tooltip("숫자 표시는 미정이므로 기본은 숨김.")]
         [SerializeField] private bool showNumbers;
         [SerializeField, Min(0f)] private float damageDelay = 0.25f;
         [SerializeField, Min(0.01f)] private float damageCatchupPerSecond = 0.8f;
@@ -149,13 +151,20 @@ namespace SoulShift.UI
             else if (delayRemaining > 0f) delayRemaining = Mathf.Max(0f, delayRemaining - dt);
             else damageFill.fillAmount = Mathf.MoveTowards(damageFill.fillAmount, ratio, Mathf.Max(0f, dt) * damageCatchupPerSecond);
             previousRatio = ratio;
-            bossName.text = health.Definition != null ? health.Definition.DisplayName : "보스";
+            bossName.text = ResolveName(bossDisplayNames, index, health.Definition != null ? health.Definition.DisplayName : null);
             if (hpText != null)
             {
                 hpText.enabled = showNumbers;
                 if (showNumbers) hpText.text = Mathf.CeilToInt(health.CurrentHealth) + " / " + Mathf.CeilToInt(health.MaxHealth);
             }
             SetVisible(true);
+        }
+
+        /// <summary>번호에 맞는 표시 이름을 쓰고, 없거나 비어 있으면 보스 정의 이름, 그것도 없으면 "보스".</summary>
+        public static string ResolveName(string[] names, int index, string fallback)
+        {
+            if (names != null && index >= 0 && index < names.Length && !string.IsNullOrWhiteSpace(names[index])) return names[index];
+            return string.IsNullOrWhiteSpace(fallback) ? "보스" : fallback;
         }
 
         public static float HealthRatio(float current, float max)

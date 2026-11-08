@@ -31,6 +31,35 @@ namespace SoulShift.UI.Tests
         }
 
         [Test]
+        public void ResolveName_UsesIndexedNameThenFallbackThenDefault()
+        {
+            var method = Type.GetType("SoulShift.UI.BossHealthHUD, Assembly-CSharp").GetMethod("ResolveName");
+            string Name(string[] names, int index, string fallback) => (string)method.Invoke(null, new object[] { names, index, fallback });
+            var names = new[] { "영혼 집행관", "", "영혼 사냥꾼" };
+            Assert.That(Name(names, 0, "Mid Boss 1"), Is.EqualTo("영혼 집행관"));
+            Assert.That(Name(names, 2, "Final Boss"), Is.EqualTo("영혼 사냥꾼"));
+            Assert.That(Name(names, 1, "Mid Boss 2"), Is.EqualTo("Mid Boss 2"), "빈 칸은 보스 정의 이름으로 돌아간다.");
+            Assert.That(Name(names, 5, "Final Boss"), Is.EqualTo("Final Boss"), "범위 밖 번호도 마찬가지다.");
+            Assert.That(Name(null, 0, null), Is.EqualTo("보스"));
+            Assert.That(Name(names, -1, "  "), Is.EqualTo("보스"));
+        }
+
+        [Test]
+        public void Prefab_HasKoreanBossNamesAndReadableNameStyle()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/BossHealthHUD.prefab");
+            var controller = prefab.GetComponent(Type.GetType("SoulShift.UI.BossHealthHUD, Assembly-CSharp"));
+            var names = new SerializedObject(controller).FindProperty("bossDisplayNames");
+            Assert.That(names.arraySize, Is.EqualTo(3));
+            for (var i = 0; i < 3; i++) Assert.That(names.GetArrayElementAtIndex(i).stringValue, Is.Not.Empty);
+            var text = prefab.transform.Find("BossName").GetComponent<Text>();
+            Assert.That(text.fontSize, Is.EqualTo(12));
+            Assert.That(text.font.name, Does.Contain("Galmuri11"));
+            Assert.That(text.color.r, Is.GreaterThan(0.9f));
+            Assert.That(text.color.b, Is.GreaterThan(0.8f));
+        }
+
+        [Test]
         public void Prefab_UsesExistingPanelAndSeparateFilledLayers()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/BossHealthHUD.prefab");
