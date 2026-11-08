@@ -13,6 +13,14 @@
 - **사용법·재생성:** `Art/UI/BossHealth_v1/README_KO.md`. `Tools > SoulShift > UI > Boss Health > Build Prefab`은 전용 에셋 설정/Prefab만 재생성한다. 수동 설정을 보존하려면 먼저 복제한다.
 - **남은 확인:** 담당자가 Main Canvas에 전용 Prefab을 직접 배치·저장하고 기본 Scene에서도 등장/처치·중첩을 확인한다. 공용 Scene을 수정하지 않는 규칙에 따라 이번 변경에는 영구 배치가 포함되지 않았다. 중첩 정책·정확한 위치·숫자 표시 여부는 팀 확인 대상이다.
 
+### 보스 체력바 한글 이름·글자 시안 반영 (#313, 2026-11-08)
+
+- **변경:** 시안(보스 전투 화면)에 맞춰 보스 이름을 한글로 보여 주고 글자를 키웠다. `BossHealthHUD`에 보스 번호별 표시 이름 목록 `bossDisplayNames`(Inspector)를 추가했고, 칸이 비어 있거나 번호가 범위 밖이면 기존처럼 `EnemyDefinition.DisplayName`, 그것도 없으면 "보스"를 쓴다(`ResolveName`). 이름 글자는 Galmuri11 12px·크림색(1, 1, 0.86)·그림자, 이름 상자 높이 12→14px, 체력바 위치 2px 아래(root 높이 45px). 체력바 에셋·채움 색·피해 잔상·숫자 숨김·Pause·재시작 처리는 그대로다.
+- **임시값(팀 확인):** 이름 문구는 시안의 "영혼 사냥꾼"만 근거가 있고 나머지는 같은 형식의 임시 이름이다: `영혼 집행관`(0)·`영혼 감찰관`(1)·`영혼 사냥꾼`(2). B의 보스·적 데이터는 바꾸지 않았다.
+- **범위 밖:** 시안에는 상단 시간 아래 "다음 보스" 칸이 없지만 이번에는 기존 HUD를 바꾸지 않았다(보스 생존 중 숨길지 미정). 시안의 나머지 HUD(생존 시간 표기, 코인·처치 칸 모양, 슬롯 바 프레임)도 이번 범위가 아니다.
+- **검증:** Unity 6000.0.82f1 batch. EditMode `SoulShift.UI.BossHealth.EditorTests` 5/5(신규 2개: `ResolveName` 우선순위, Prefab의 이름 3개·글꼴·색). 실제 Main PlayMode `Main_AllBossesDamageOverlapPauseReenableAndReset` 1/1 통과: 세 보스의 이름이 번호별 한글 이름과 일치하도록 기대값을 고쳤고(기존은 영어 `DisplayName`), 이름·체력바가 기존 HUD 글자와 겹치지 않는 검사도 통과했다. 프리팹 재생성 후 640x360 렌더로 세 보스의 이름·채움 색·잔상도 확인했다(`Docs/Images/BossHealthHUD/names_0~2.png`, 체력바 영역만 그린 이미지). 전체 EditMode·PlayMode 회귀는 실행하지 않았다.
+- **PR 순서:** #308(체력바 본체) 병합 후 이 변경을 병합한다.
+
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
 
 - 상태: **제안, 팀 합의 대기.** 전투 수치만 `Enemy_BossMid1/Mid2/Final.asset`에서 바꿨다. 공격 주기·사거리·돌진 폭·탐지 범위·alwaysChase·보상·BossDefinition은 그대로다. 값은 Inspector에서 조정한다.

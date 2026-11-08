@@ -12,6 +12,9 @@ namespace SoulShift.UI.EditorTools
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/BossHealthHUD.prefab";
         private const string Art = "Assets/_Project/Art/UI/BossHealth_v1/SoulUI_BossHealth_";
+        public static readonly Color NameColor = new Color(1f, 1f, 0.86f, 1f);
+        // 임시 문구(#313): 시안에는 "영혼 사냥꾼"만 있고 나머지 둘은 같은 형식으로 정했다. 팀 확인 필요.
+        public static readonly string[] DisplayNames = { "영혼 집행관", "영혼 감찰관", "영혼 사냥꾼" };
 
         [MenuItem("Tools/SoulShift/UI/Boss Health/Build Prefab")]
         public static void Build()
@@ -21,15 +24,17 @@ namespace SoulShift.UI.EditorTools
             var root = CreateRect("BossHealthHUD", null);
             try
             {
-                Place(root, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(300f, 42f));
+                Place(root, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(300f, 45f));
                 var group = root.gameObject.AddComponent<CanvasGroup>();
                 group.alpha = 0f; group.interactable = false; group.blocksRaycasts = false;
                 var panel = root.gameObject.AddComponent<UIPanel>();
                 var font = LoadPixelFont(NameFontPath);
-                var name = CreateShadowText("BossName", root, string.Empty, font, NameFontSize, TextAnchor.MiddleCenter, Color.white);
-                Place(name.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(300f, 12f));
+                // 시안의 보스 이름: 크고 밝은 크림색(약 255,255,220). Galmuri11 12px(메뉴 글꼴과 같은 크기).
+                var nameFont = LoadPixelFont(MenuFontPath);
+                var name = CreateShadowText("BossName", root, string.Empty, nameFont, MenuFontSize, TextAnchor.MiddleCenter, NameColor);
+                Place(name.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(300f, 14f));
                 var bar = CreateRect("BossBar", root);
-                Place(bar, new Vector2(0.5f, 1f), new Vector2(0f, -13f), new Vector2(300f, 22f));
+                Place(bar, new Vector2(0.5f, 1f), new Vector2(0f, -15f), new Vector2(300f, 22f));
                 Image Layer(string label, Sprite sprite, Vector2 size, bool filled)
                 {
                     var rect = CreateRect(label, bar);
@@ -53,6 +58,8 @@ namespace SoulShift.UI.EditorTools
                 serialized.FindProperty("damageFill").objectReferenceValue = damage;
                 serialized.FindProperty("bossName").objectReferenceValue = name;
                 serialized.FindProperty("hpText").objectReferenceValue = hp;
+                var names = serialized.FindProperty("bossDisplayNames"); names.arraySize = DisplayNames.Length;
+                for (var i = 0; i < DisplayNames.Length; i++) names.GetArrayElementAtIndex(i).stringValue = DisplayNames[i];
                 var sprites = serialized.FindProperty("bossFillSprites"); sprites.arraySize = 3;
                 var definitions = serialized.FindProperty("bossDefinitions"); definitions.arraySize = 3;
                 for (var i = 0; i < 3; i++)

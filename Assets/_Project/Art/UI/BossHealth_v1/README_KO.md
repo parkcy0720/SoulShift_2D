@@ -12,3 +12,5 @@
 배치: BossHealthHUD.prefab을 기존 Main Canvas 아래 HUD 다음에 한 개 배치한다. 공용 Main·HUD Prefab과 전투 코드는 변경하지 않는다. 최종 사용법·검증은 Docs/03_QA_AND_OPEN_ISSUES.md에 기록한다.
 
 최초 배치 이미지는 디자인 예시이며 실제 게임 캡처가 아니다. 실제 캡처는 reports/BossHealthHUD에 보관한다.
+
+보스 이름(#313): `BossHealthHUD`의 `Boss Display Names`(번호 0=집행관·1=감찰관·2=사냥꾼)를 Inspector에서 바꾼다. 비우면 보스 정의의 DisplayName을 쓴다. 이름은 Galmuri11 12px·크림색이며 문구는 임시다.
