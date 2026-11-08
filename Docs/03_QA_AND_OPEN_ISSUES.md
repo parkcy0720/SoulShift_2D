@@ -15,6 +15,7 @@
 - **도약 테스트 2개 원인 확인(최호석 리뷰 요청):** 같은 macOS·Unity 6000.0.82f1 환경에서 develop `ee9adb0` 전체 PlayMode 653/655(같은 2개 FAIL), develop `98ca779`(#305 병합 직전) `SkillLeapAdapterTests` 11/11 PASS, `0714283`(#305 병합) 9/11(같은 2개 FAIL)로 대조했다. 원인은 #305의 기본값(AD-Q09 허용 목록 빈 값)에서 `EnemySkillSetInstaller`가 `EnemyStatusAwareSkillSource`를 끄는데, C 테스트 fixture가 그 소스를 그대로 써서 `CanSimulate=false` → `TryBeginLeap=false`가 된 것이다. 이 PR(#289) 수치·UI 변경이나 실행 환경 문제는 아니다. #306 검증이 #305 이전 기준이면 통과한 것과 맞는다.
 - **수정:** C 소유 `SkillLeapAdapterTests`의 적 도약 fixture 2개에서 소스를 명시적으로 켠다(설치 정책이 아니라 도약 어댑터를 검사). 게임 코드·B 설치기·프리팹·허용 목록 기본값은 바꾸지 않는다.
 - **AD-Q08 표기:** 01 §9.2·03·02·요구사항 18.5의 #289 성장·밸런스 수치(피해×0.8·주기×1.25·2배 하한 해제)를 “C 담당 결정의 시험용 초기값, 제안·팀 합의 대기”로 명시했다. 합의가 다르면 에셋 레벨 데이터만 바꿔 조정한다.
+- **재검증:** 수정 후 PR 브랜치 전체 PlayMode 666/666, 최신 develop `64d5e7a`(#308·#314·#317) 결합본 전체 EditMode 1005/1005·PlayMode 668/668 PASS(실패·스킵0·컴파일오류0). 결합 시 03 문서 충돌만 양쪽 보존으로 해결했다. 로그/XML `/private/tmp/soulshift-pr312-fix-1109/`(`dev-play.*`, `bis-*.xml`, `br-*.xml`, `mg-*.xml`). Main 실제 플레이·청취·실전 처치 시간·Windows 빌드는 NOT_RUN.
 
 ### #289 C 단계 구현·인계 기록 (AD-S01·02, 2026-11-08)
 
