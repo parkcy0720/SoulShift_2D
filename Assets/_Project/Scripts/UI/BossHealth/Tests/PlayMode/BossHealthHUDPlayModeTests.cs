@@ -53,7 +53,7 @@ namespace SoulShift.UI.Tests
                     Assert.That(Property<bool>(hud, "IsVisible"), Is.True);
                     var id = index == 0 ? "boss.mid1" : index == 1 ? "boss.mid2" : "boss.final";
                     actors[index] = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None).First(h => h.Definition != null && h.Definition.Id == id);
-                    Assert.That(Field<Text>(hud, "bossName").text, Is.EqualTo(actors[index].Definition.DisplayName));
+                    Assert.That(Field<Text>(hud, "bossName").text, Is.EqualTo(Field<string[]>(hud, "bossDisplayNames")[index]), "#313: 보스 번호별 한글 이름을 쓴다.");
                     var max = actors[index].MaxHealth;
                     actors[index].IsInvulnerable = false;
                     Assert.That(actors[index].TryTakeDamage(new DamageInfo(max * 0.25f, instance)), Is.True);

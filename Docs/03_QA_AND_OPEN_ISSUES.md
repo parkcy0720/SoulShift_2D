@@ -18,7 +18,7 @@
 - **변경:** 시안(보스 전투 화면)에 맞춰 보스 이름을 한글로 보여 주고 글자를 키웠다. `BossHealthHUD`에 보스 번호별 표시 이름 목록 `bossDisplayNames`(Inspector)를 추가했고, 칸이 비어 있거나 번호가 범위 밖이면 기존처럼 `EnemyDefinition.DisplayName`, 그것도 없으면 "보스"를 쓴다(`ResolveName`). 이름 글자는 Galmuri11 12px·크림색(1, 1, 0.86)·그림자, 이름 상자 높이 12→14px, 체력바 위치 2px 아래(root 높이 45px). 체력바 에셋·채움 색·피해 잔상·숫자 숨김·Pause·재시작 처리는 그대로다.
 - **임시값(팀 확인):** 이름 문구는 시안의 "영혼 사냥꾼"만 근거가 있고 나머지는 같은 형식의 임시 이름이다: `영혼 집행관`(0)·`영혼 감찰관`(1)·`영혼 사냥꾼`(2). B의 보스·적 데이터는 바꾸지 않았다.
 - **범위 밖:** 시안에는 상단 시간 아래 "다음 보스" 칸이 없지만 이번에는 기존 HUD를 바꾸지 않았다(보스 생존 중 숨길지 미정). 시안의 나머지 HUD(생존 시간 표기, 코인·처치 칸 모양, 슬롯 바 프레임)도 이번 범위가 아니다.
-- **검증:** Unity 6000.0.82f1 batch. EditMode `SoulShift.UI.BossHealth.EditorTests` 5/5(신규 2개: `ResolveName` 우선순위, Prefab의 이름 3개·글꼴·색). 프리팹 재생성 후 640x360 렌더로 세 보스 이름·채움 색·잔상 확인(`Docs/Images/BossHealthHUD/names_0~2.png`, 체력바 영역만 그린 것이라 다른 HUD와의 간격은 아님). **Main PlayMode(`Main_AllBossesDamageOverlapPauseReenableAndReset`)는 이 변경과 무관하게 실패한다:** 변경을 stash한 기준 상태에서도 같은 오류(`PlayerSkillSelectionBinding.Awake`의 `inventory` null, `Drops` 오브젝트의 스크립트 누락 경고)로 실패했다. 원인은 확인하지 못했고 이 PR에서는 고치지 않았다. 따라서 실제 Main에서의 위치·겹침 확인은 `NOT_RUN`.
+- **검증:** Unity 6000.0.82f1 batch. EditMode `SoulShift.UI.BossHealth.EditorTests` 5/5(신규 2개: `ResolveName` 우선순위, Prefab의 이름 3개·글꼴·색). 실제 Main PlayMode `Main_AllBossesDamageOverlapPauseReenableAndReset` 1/1 통과: 세 보스의 이름이 번호별 한글 이름과 일치하도록 기대값을 고쳤고(기존은 영어 `DisplayName`), 이름·체력바가 기존 HUD 글자와 겹치지 않는 검사도 통과했다. 프리팹 재생성 후 640x360 렌더로 세 보스의 이름·채움 색·잔상도 확인했다(`Docs/Images/BossHealthHUD/names_0~2.png`, 체력바 영역만 그린 이미지). 전체 EditMode·PlayMode 회귀는 실행하지 않았다.
 - **PR 순서:** #308(체력바 본체) 병합 후 이 변경을 병합한다.
 
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
