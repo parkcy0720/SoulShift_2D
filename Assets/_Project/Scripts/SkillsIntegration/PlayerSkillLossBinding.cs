@@ -1,3 +1,4 @@
+using System;
 using SoulShift.Player;
 using SoulShift.Skills;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace SoulShift.SkillsIntegration
     {
         private PlayerStateController player;
         private SkillInventory inventory;
+        public event Action<int, SkillSlot> SkillLost;
 
         private void Awake()
         {
@@ -33,7 +35,8 @@ namespace SoulShift.SkillsIntegration
         {
             // 초기화·직접 육체 교체·HP 0에서는 A가 이 이벤트를 발생시키지 않는다.
             // 빈 인벤토리는 API에서 알림·난수 소비 없이 생략한다.
-            if (inventory != null) inventory.TryLoseRandomSkill(out _, out _);
+            if (inventory != null && inventory.TryLoseRandomSkill(out var slotIndex, out var lostSkill))
+                SkillLost?.Invoke(slotIndex, lostSkill);
         }
     }
 }
