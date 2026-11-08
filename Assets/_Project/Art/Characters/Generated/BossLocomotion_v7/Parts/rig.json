@@ -1,0 +1,4493 @@
+{
+  "version": 2,
+  "ppu": 32,
+  "anglesDegrees": {
+    "emptyArm": 5,
+    "carryingForearm": 2,
+    "chainCage": 4
+  },
+  "chainCagePhaseLagRadians": 0.7,
+  "directions": [
+    {
+      "direction": "S",
+      "torsoPivot": [
+        36.47746650426309,
+        0
+      ],
+      "emptyArmPivot": [
+        23.25,
+        3
+      ],
+      "carryingForearmPivot": [
+        3.5999999999999996,
+        18.72
+      ],
+      "carryingHandAnchor": [
+        21.9,
+        11.28
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              160
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            169,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              169,
+              177
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                182.5
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                184
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              160.98994949366116
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            169.17804629967642,
+            177.45391347412485
+          ],
+          "chainCage": {
+            "position": [
+              169.17804629967642,
+              177.45391347412485
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                182.3029437251523
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                184.63639610306788
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              162.4
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              173.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              185.44
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            169.24850438991606,
+            178.6431930366337
+          ],
+          "chainCage": {
+            "position": [
+              169.24850438991606,
+              178.6431930366337
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                181.6
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                186.4
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              160.98994949366116
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            169.17804629967642,
+            177.45391347412485
+          ],
+          "chainCage": {
+            "position": [
+              169.17804629967642,
+              177.45391347412485
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                181.24228355337246
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                185.6970562748477
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              160
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            169,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              169,
+              177
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                182.5
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                184
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              159.01005050633884
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            168.81080526877767,
+            176.55061900296263
+          ],
+          "chainCage": {
+            "position": [
+              168.81080526877767,
+              176.55061900296263
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                182.3029437251523
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                184.63639610306788
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              159.6
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              173.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              185.44
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            168.72919987898283,
+            177.36587145732216
+          ],
+          "chainCage": {
+            "position": [
+              168.72919987898283,
+              177.36587145732216
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                181.6
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                186.4
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              102,
+              159.01005050633884
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              152.35,
+              172.72
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              150.7,
+              184.44
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            168.81080526877767,
+            176.55061900296263
+          ],
+          "chainCage": {
+            "position": [
+              168.81080526877767,
+              176.55061900296263
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                112,
+                181.24228355337246
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                144,
+                185.6970562748477
+              ],
+              "pivot": [
+                12,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "SW",
+      "torsoPivot": [
+        34.56586021505376,
+        0
+      ],
+      "emptyArmPivot": [
+        25.5,
+        3
+      ],
+      "carryingForearmPivot": [
+        4.6499999999999995,
+        19.200000000000003
+      ],
+      "carryingHandAnchor": [
+        23.25,
+        11.52
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              109.618,
+              157.879
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            161,
+            178
+          ],
+          "chainCage": {
+            "position": [
+              161,
+              178
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                114.56700000000001,
+                180.379
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                137.191,
+                186.121
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.91810570798155,
+              158.57889429201845
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            161.18387816152386,
+            178.46139063163633
+          ],
+          "chainCage": {
+            "position": [
+              161.18387816152386,
+              178.46139063163633
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                113.36718121368267,
+                182.0181586145375
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                138.39081878631734,
+                184.92118121368267
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.62819999999999,
+              159.8688
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              175.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              186.68
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            161.2566975172304,
+            179.65380908715986
+          ],
+          "chainCage": {
+            "position": [
+              161.2566975172304,
+              179.65380908715986
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                112.87020000000001,
+                183.5758
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                138.8878,
+                184.4242
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.91810570798155,
+              158.57889429201845
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            161.18387816152386,
+            178.46139063163633
+          ],
+          "chainCage": {
+            "position": [
+              161.18387816152386,
+              178.46139063163633
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                113.36718121368267,
+                183.07881878631733
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                138.39081878631734,
+                183.86052104190284
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              109.618,
+              157.879
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            161,
+            178
+          ],
+          "chainCage": {
+            "position": [
+              161,
+              178
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                114.56700000000001,
+                181.879
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                137.191,
+                184.621
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.31789429201844,
+              157.17910570798153
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            160.8047906457574,
+            177.5432880543895
+          ],
+          "chainCage": {
+            "position": [
+              160.8047906457574,
+              177.5432880543895
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                115.76681878631734,
+                180.67918121368265
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                135.99118121368267,
+                186.26015861453752
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.6078,
+              157.8892
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              175.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              186.68
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            160.72064124788,
+            178.35554780982682
+          ],
+          "chainCage": {
+            "position": [
+              160.72064124788,
+              178.35554780982682
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                116.2638,
+                180.1822
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                135.4942,
+                187.8178
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.31789429201844,
+              157.17910570798153
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              144.39100000000002,
+              174.40050000000002
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              142.4,
+              185.68
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            160.8047906457574,
+            177.5432880543895
+          ],
+          "chainCage": {
+            "position": [
+              160.8047906457574,
+              177.5432880543895
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                115.76681878631734,
+                179.61852104190282
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                135.99118121368267,
+                187.32081878631735
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "W",
+      "torsoPivot": [
+        24.288732394366196,
+        0
+      ],
+      "emptyArmPivot": [
+        30,
+        3
+      ],
+      "carryingForearmPivot": [
+        25.419999999999998,
+        4.800000000000001
+      ],
+      "carryingHandAnchor": [
+        6.2,
+        18
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128,
+              157
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            143,
+            179
+          ],
+          "chainCage": {
+            "position": [
+              143,
+              179
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                125,
+                179.5
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                125,
+                187
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              127.01005050633883,
+              157
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            142.68007611570957,
+            178.52162625595238
+          ],
+          "chainCage": {
+            "position": [
+              142.68007611570957,
+              178.52162625595238
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                123.30294372515229,
+                179.93933982822017
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                126.69705627484771,
+                187
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              126.6,
+              158
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              165.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              166.8
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            142.55103494821995,
+            179.32119059003
+          ],
+          "chainCage": {
+            "position": [
+              142.55103494821995,
+              179.32119059003
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                122.6,
+                181
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                127.4,
+                187
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              127.01005050633883,
+              157
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            142.68007611570957,
+            178.52162625595238
+          ],
+          "chainCage": {
+            "position": [
+              142.68007611570957,
+              178.52162625595238
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                123.30294372515229,
+                181
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                126.69705627484771,
+                185.93933982822017
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128,
+              157
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            143,
+            179
+          ],
+          "chainCage": {
+            "position": [
+              143,
+              179
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                125,
+                181
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                125,
+                185.5
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128.98994949366116,
+              157
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            143.33163278343315,
+            179.47033225244078
+          ],
+          "chainCage": {
+            "position": [
+              143.33163278343315,
+              179.47033225244078
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                126.69705627484771,
+                181
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                123.30294372515229,
+                185.93933982822017
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              129.4,
+              158
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              165.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              166.8
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            143.472381661166,
+            180.66272724327413
+          ],
+          "chainCage": {
+            "position": [
+              143.472381661166,
+              180.66272724327413
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                127.4,
+                181
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                122.6,
+                187
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128.98994949366116,
+              157
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.11,
+              164.9
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              162.22,
+              165.8
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            143.33163278343315,
+            179.47033225244078
+          ],
+          "chainCage": {
+            "position": [
+              143.33163278343315,
+              179.47033225244078
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                126.69705627484771,
+                179.93933982822017
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                123.30294372515229,
+                187
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "NW",
+      "torsoPivot": [
+        35.40512048192771,
+        0
+      ],
+      "emptyArmPivot": [
+        24,
+        3
+      ],
+      "carryingForearmPivot": [
+        22.95,
+        19.68
+      ],
+      "carryingHandAnchor": [
+        6.75,
+        6.720000000000001
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              146.382,
+              157.879
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            94,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              94,
+              177
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                137.191,
+                180.379
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                114.56700000000001,
+                186.121
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.68210570798155,
+              157.17910570798153
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            94.32478964309577,
+            176.60412877704937
+          ],
+          "chainCage": {
+            "position": [
+              94.32478964309577,
+              176.60412877704937
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                135.99118121368267,
+                179.61852104190282
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                115.76681878631734,
+                187.32081878631735
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.3922,
+              157.8892
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              177.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              190.96
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            94.46216607955506,
+            177.442523035252
+          ],
+          "chainCage": {
+            "position": [
+              94.46216607955506,
+              177.442523035252
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                135.4942,
+                180.1822
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                116.2638,
+                187.8178
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.68210570798155,
+              157.17910570798153
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            94.32478964309577,
+            176.60412877704937
+          ],
+          "chainCage": {
+            "position": [
+              94.32478964309577,
+              176.60412877704937
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                135.99118121368267,
+                180.67918121368265
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                115.76681878631734,
+                186.26015861453752
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              146.382,
+              157.879
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            94,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              94,
+              177
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                137.191,
+                181.879
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                114.56700000000001,
+                184.621
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.08189429201846,
+              158.57889429201845
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            93.68507946023992,
+            177.40376650561922
+          ],
+          "chainCage": {
+            "position": [
+              93.68507946023992,
+              177.40376650561922
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                138.39081878631734,
+                183.07881878631733
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                113.36718121368267,
+                183.86052104190284
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.3718,
+              159.8688
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              177.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              190.96
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            93.55757112502624,
+            178.57326672841305
+          ],
+          "chainCage": {
+            "position": [
+              93.55757112502624,
+              178.57326672841305
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                138.8878,
+                183.5758
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                112.87020000000001,
+                184.4242
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.08189429201846,
+              158.57889429201845
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              109.90899999999999,
+              176.5405
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              110.2,
+              189.96
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            93.68507946023992,
+            177.40376650561922
+          ],
+          "chainCage": {
+            "position": [
+              93.68507946023992,
+              177.40376650561922
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                138.39081878631734,
+                182.0181586145375
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                113.36718121368267,
+                184.92118121368267
+              ],
+              "pivot": [
+                15,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "N",
+      "torsoPivot": [
+        43.44019138755981,
+        0
+      ],
+      "emptyArmPivot": [
+        8.25,
+        3
+      ],
+      "carryingForearmPivot": [
+        4.4,
+        20.4
+      ],
+      "carryingHandAnchor": [
+        15.399999999999999,
+        5.28
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              160
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            94,
+            176
+          ],
+          "chainCage": {
+            "position": [
+              94,
+              176
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                182.5
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                184
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              159.01005050633884
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            94.36981365182973,
+            176.27608752644147
+          ],
+          "chainCage": {
+            "position": [
+              94.36981365182973,
+              176.27608752644147
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                181.24228355337246
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                185.6970562748477
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              159.6
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              177.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              192.12
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            94.52097948735187,
+            177.39310515919877
+          ],
+          "chainCage": {
+            "position": [
+              94.52097948735187,
+              177.39310515919877
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                181.6
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                186.4
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              159.01005050633884
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            94.36981365182973,
+            176.27608752644147
+          ],
+          "chainCage": {
+            "position": [
+              94.36981365182973,
+              176.27608752644147
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                182.3029437251523
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                184.63639610306788
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              160
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            94,
+            176
+          ],
+          "chainCage": {
+            "position": [
+              94,
+              176
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                182.5
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                184
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              160.98994949366116
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            93.62348510516455,
+            175.73312363667185
+          ],
+          "chainCage": {
+            "position": [
+              93.62348510516455,
+              175.73312363667185
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                181.24228355337246
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                185.6970562748477
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              162.4
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              177.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              192.12
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            93.46561870706824,
+            176.62531623174377
+          ],
+          "chainCage": {
+            "position": [
+              93.46561870706824,
+              176.62531623174377
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                181.6
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                186.4
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              154,
+              160.98994949366116
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              92.5,
+              176.06
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83,
+              191.12
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            93.62348510516455,
+            175.73312363667185
+          ],
+          "chainCage": {
+            "position": [
+              93.62348510516455,
+              175.73312363667185
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                112,
+                182.3029437251523
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                144,
+                184.63639610306788
+              ],
+              "pivot": [
+                10,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "NE",
+      "torsoPivot": [
+        31.461988304093566,
+        0
+      ],
+      "emptyArmPivot": [
+        8.25,
+        3
+      ],
+      "carryingForearmPivot": [
+        3.48,
+        19.200000000000003
+      ],
+      "carryingHandAnchor": [
+        22.62,
+        10.08
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              146.382,
+              162.121
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            103,
+            176
+          ],
+          "chainCage": {
+            "position": [
+              103,
+              176
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                118.80900000000001,
+                181.879
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                141.43300000000002,
+                184.621
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.08189429201846,
+              161.42110570798155
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            103.21925313107134,
+            176.4751565539274
+          ],
+          "chainCage": {
+            "position": [
+              103.21925313107134,
+              176.4751565539274
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                117.60918121368267,
+                183.07881878631733
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                142.63281878631736,
+                183.86052104190284
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.3718,
+              162.1312
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              172.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              186.12
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            103.3066238390723,
+            177.67353202447174
+          ],
+          "chainCage": {
+            "position": [
+              103.3066238390723,
+              177.67353202447174
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                117.11220000000002,
+                183.5758
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                143.12980000000002,
+                184.4242
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              147.08189429201846,
+              161.42110570798155
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            103.21925313107134,
+            176.4751565539274
+          ],
+          "chainCage": {
+            "position": [
+              103.21925313107134,
+              176.4751565539274
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                117.60918121368267,
+                182.0181586145375
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                142.63281878631736,
+                184.92118121368267
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              146.382,
+              162.121
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            103,
+            176
+          ],
+          "chainCage": {
+            "position": [
+              103,
+              176
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                118.80900000000001,
+                180.379
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                141.43300000000002,
+                186.121
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.68210570798155,
+              162.82089429201847
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            102.76908670609869,
+            175.53039938572826
+          ],
+          "chainCage": {
+            "position": [
+              102.76908670609869,
+              175.53039938572826
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                120.00881878631735,
+                179.61852104190282
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                140.23318121368268,
+                187.32081878631735
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.3922,
+              164.1108
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              172.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              186.12
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            102.67005701921869,
+            176.33757929069998
+          ],
+          "chainCage": {
+            "position": [
+              102.67005701921869,
+              176.33757929069998
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                120.50580000000001,
+                180.1822
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                139.73620000000003,
+                187.8178
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              145.68210570798155,
+              162.82089429201847
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              96.739,
+              171.9995
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              83.86,
+              185.12
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            102.76908670609869,
+            175.53039938572826
+          ],
+          "chainCage": {
+            "position": [
+              102.76908670609869,
+              175.53039938572826
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                120.00881878631735,
+                180.67918121368265
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                140.23318121368268,
+                186.26015861453752
+              ],
+              "pivot": [
+                13,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "E",
+      "torsoPivot": [
+        33.10507246376812,
+        0
+      ],
+      "emptyArmPivot": [
+        21.75,
+        3
+      ],
+      "carryingForearmPivot": [
+        3.9000000000000004,
+        19.200000000000003
+      ],
+      "carryingHandAnchor": [
+        21.599999999999998,
+        10.8
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128,
+              163
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            122,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              122,
+              177
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                131,
+                181
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                131,
+                185.5
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128.98994949366116,
+              163
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            122.20192203058473,
+            177.43939778591687
+          ],
+          "chainCage": {
+            "position": [
+              122.20192203058473,
+              177.43939778591687
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                129.3029437251523,
+                181
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                132.6970562748477,
+                185.93933982822017
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              129.4,
+              164
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              172.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              186.4
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            122.28237341053901,
+            178.6228381446739
+          ],
+          "chainCage": {
+            "position": [
+              122.28237341053901,
+              178.6228381446739
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                128.6,
+                181
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                133.4,
+                187
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128.98994949366116,
+              163
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            122.20192203058473,
+            177.43939778591687
+          ],
+          "chainCage": {
+            "position": [
+              122.20192203058473,
+              177.43939778591687
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                129.3029437251523,
+                179.93933982822017
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                132.6970562748477,
+                187
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              128,
+              163
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            122,
+            177
+          ],
+          "chainCage": {
+            "position": [
+              122,
+              177
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                131,
+                179.5
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                131,
+                187
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              127.01005050633883,
+              163
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            121.78729506021519,
+            176.56571952692389
+          ],
+          "chainCage": {
+            "position": [
+              121.78729506021519,
+              176.56571952692389
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                132.6970562748477,
+                179.93933982822017
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                129.3029437251523,
+                187
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              126.6,
+              164
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              172.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              186.4
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            121.696061865937,
+            177.38739596140533
+          ],
+          "chainCage": {
+            "position": [
+              121.696061865937,
+              177.38739596140533
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                133.4,
+                181
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                128.6,
+                187
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              127.01005050633883,
+              163
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              116.15,
+              171.7
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              104.30000000000001,
+              185.4
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            121.78729506021519,
+            176.56571952692389
+          ],
+          "chainCage": {
+            "position": [
+              121.78729506021519,
+              176.56571952692389
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                132.6970562748477,
+                181
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                129.3029437251523,
+                185.93933982822017
+              ],
+              "pivot": [
+                14,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": "SE",
+      "torsoPivot": [
+        31.91187050359712,
+        0
+      ],
+      "emptyArmPivot": [
+        22.5,
+        3
+      ],
+      "carryingForearmPivot": [
+        3.48,
+        19.200000000000003
+      ],
+      "carryingHandAnchor": [
+        21.169999999999998,
+        11.52
+      ],
+      "chainPivot": [
+        11.5,
+        0
+      ],
+      "layers": [
+        "legs",
+        "arms",
+        "torso",
+        "chain_cage"
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "frame": 0,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              109.618,
+              162.121
+            ],
+            "rotation": 0
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": 0
+          },
+          "handGrip": [
+            163,
+            178
+          ],
+          "chainCage": {
+            "position": [
+              163,
+              178
+            ],
+            "rotation": -2.576870748950764
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                141.43300000000002,
+                181.879
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                118.80900000000001,
+                184.621
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 1,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.31789429201844,
+              162.82089429201847
+            ],
+            "rotation": 3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": 1.414213562373095
+          },
+          "handGrip": [
+            163.18415534930273,
+            178.4389316707413
+          ],
+          "chainCage": {
+            "position": [
+              163.18415534930273,
+              178.4389316707413
+            ],
+            "rotation": 0.3411776078413098
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                140.23318121368268,
+                180.67918121368265
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                120.00881878631735,
+                186.26015861453752
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 2,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.6078,
+              164.1108
+            ],
+            "rotation": 5
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              173.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              186.68
+            ],
+            "rotation": 2
+          },
+          "handGrip": [
+            163.25725186464302,
+            179.6220505451606
+          ],
+          "chainCage": {
+            "position": [
+              163.25725186464302,
+              179.6220505451606
+            ],
+            "rotation": 3.0593687491379535
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                139.73620000000003,
+                180.1822
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                120.50580000000001,
+                187.8178
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 3,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              110.31789429201844,
+              162.82089429201847
+            ],
+            "rotation": 3.5355339059327378
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": 1.4142135623730951
+          },
+          "handGrip": [
+            163.18415534930273,
+            178.4389316707413
+          ],
+          "chainCage": {
+            "position": [
+              163.18415534930273,
+              178.4389316707413
+            ],
+            "rotation": 3.9854231694899953
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                140.23318121368268,
+                179.61852104190282
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                120.00881878631735,
+                187.32081878631735
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 4,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              109.618,
+              162.121
+            ],
+            "rotation": 6.123233995736766e-16
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": 2.4492935982947064e-16
+          },
+          "handGrip": [
+            163,
+            178
+          ],
+          "chainCage": {
+            "position": [
+              163,
+              178
+            ],
+            "rotation": 2.576870748950765
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                141.43300000000002,
+                180.379
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                118.80900000000001,
+                186.121
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 5,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.91810570798155,
+              161.42110570798155
+            ],
+            "rotation": -3.5355339059327373
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": -1.414213562373095
+          },
+          "handGrip": [
+            162.80506783353627,
+            177.56574701528453
+          ],
+          "chainCage": {
+            "position": [
+              162.80506783353627,
+              177.56574701528453
+            ],
+            "rotation": -0.34117760784130846
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                142.63281878631736,
+                182.0181586145375
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                117.60918121368267,
+                184.92118121368267
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 6,
+          "torso": {
+            "position": [
+              128,
+              135
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.62819999999999,
+              162.1312
+            ],
+            "rotation": -5
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              173.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              186.68
+            ],
+            "rotation": -2
+          },
+          "handGrip": [
+            162.7211955952926,
+            178.38730635182608
+          ],
+          "chainCage": {
+            "position": [
+              162.7211955952926,
+              178.38730635182608
+            ],
+            "rotation": -3.0593687491379526
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                143.12980000000002,
+                183.5758
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                117.11220000000002,
+                184.4242
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "torso": {
+            "position": [
+              128,
+              134
+            ]
+          },
+          "emptyArm": {
+            "position": [
+              108.91810570798155,
+              161.42110570798155
+            ],
+            "rotation": -3.5355339059327386
+          },
+          "carryingUpperArm": {
+            "position": [
+              145.846,
+              172.27949999999998
+            ]
+          },
+          "carryingForearm": {
+            "position": [
+              145.31,
+              185.68
+            ],
+            "rotation": -1.4142135623730954
+          },
+          "handGrip": [
+            162.80506783353627,
+            177.56574701528453
+          ],
+          "chainCage": {
+            "position": [
+              162.80506783353627,
+              177.56574701528453
+            ],
+            "rotation": -3.9854231694899958
+          },
+          "legs": [
+            {
+              "part": "right_leg",
+              "position": [
+                142.63281878631736,
+                183.07881878631733
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            },
+            {
+              "part": "left_leg",
+              "position": [
+                117.60918121368267,
+                183.86052104190284
+              ],
+              "pivot": [
+                16,
+                0
+              ],
+              "rotation": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "change": "Corrected left/right limb placement along the character lateral axis; source part textures unchanged"
+}

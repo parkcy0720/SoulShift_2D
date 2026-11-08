@@ -6,7 +6,10 @@ using UnityEngine;
 namespace SoulShift.Integration
 {
     /// <summary>
-    /// 적이 생성될 때 자기 종류(EnemyDefinition)의 스킬 세트 3개를 자식으로 만들고 소스에 연결한다(FR-S11).
+    /// 적이 생성될 때 자기 종류(EnemyDefinition)의 스킬 중 "허용 목록"에 있는 것만 자식으로 만들고 소스에 연결한다(FR-S11, AD-E01).
+    /// 허용 목록(Entry.allowedSkillIds)의 기본값은 빈 목록이며, 비어 있으면 스킬을 설치하지 않고 기본 공격만 쓴다
+    /// (AD-Q09 임시안, 제안·팀 합의 대기). 나중에 "지정 스킬 1종"으로 바꾸려면 목록에 스킬 정의 ID를 넣기만 하면 된다.
+    /// 허용되지 않은 스킬은 만든 뒤 끄지 않고, 활성화 전에 제거해 Awake·OnEnable이 한 번도 돌지 않게 한다.
     /// Enemy_Warrior에 한 번만 붙이면 기사·마법사·암살자·골렘 변형이 상속받고, 정의가 표에 없는 보스·잡몹은 아무것도 만들지 않는다.
     /// 그래서 A 소유 잡몹 프리팹이나 보스 프리팹에 제거 오버라이드를 두지 않아도 된다.
     /// 스킬 세트는 C가 만든 *AutomaticSkills 프리팹을 그대로 쓴다(수치·시각 설정이 한 곳에 있다). 적 소스는 외부 레벨(EnemySkillLevel)을 쓰므로
@@ -23,6 +26,8 @@ namespace SoulShift.Integration
         {
             public EnemyDefinition definition;
             [Tooltip("C가 만든 종류별 스킬 세트 프리팹(스킬 3개)")] public GameObject skillSet;
+            [Tooltip("이 종류가 쓸 수 있는 스킬 정의 ID(SkillDefinition.Id). 비어 있으면 스킬을 설치하지 않고 기본 공격만 쓴다. 임시안(AD-Q09, 제안·팀 합의 대기)")]
+            public string[] allowedSkillIds = Array.Empty<string>();
             [Min(0f), Tooltip("플레이어가 이 거리 안일 때만 시전한다. 해당 스킬 정의의 사거리·반경 최대 + 1유닛. 임시값(TBD)")]
             public float activationDistance = EnemyStatusAwareSkillSource.DefaultActivationDistance;
         }
@@ -51,15 +56,42 @@ namespace SoulShift.Integration
             source = GetComponent<EnemyStatusAwareSkillSource>();
             var definition = GetComponent<EnemyLifecycle2D>().Definition;
             var entry = Find(definition);
-            if (entry == null || entry.skillSet == null)
+            if (entry == null || entry.skillSet == null || entry.allowedSkillIds == null || entry.allowedSkillIds.Length == 0)
             {
-                // 이 정의(보스·잡몹 등)는 스킬을 쓰지 않는다. 소스가 매 프레임 일하지 않게 끈다.
+                // 이 정의(보스·잡몹 등)이거나 허용된 스킬이 없다. 기본 공격만 쓰며, 소스가 매 프레임 일하지 않게 끈다.
                 source.enabled = false;
                 return;
             }
 
-            installed = Instantiate(entry.skillSet, transform);
+            // 비활성 보관소 아래에서 만들어 허용되지 않은 스킬을 활성화 전에 제거한다(Awake가 돌지 않는다).
+            var holder = new GameObject("SkillInstallHolder");
+            holder.SetActive(false);
+            var root = Instantiate(entry.skillSet, holder.transform);
+            int kept = 0;
+            foreach (var skill in root.GetComponentsInChildren<AutoSkillBehaviour>(true))
+            {
+                var id = skill.ConfiguredDefinition != null ? skill.ConfiguredDefinition.Id : null;
+                if (id != null && Array.IndexOf(entry.allowedSkillIds, id) >= 0)
+                {
+                    kept++;
+                }
+                else
+                {
+                    DestroyImmediate(skill);
+                }
+            }
+
+            if (kept == 0)
+            {
+                Destroy(holder);
+                source.enabled = false;
+                return;
+            }
+
+            installed = root;
             installed.name = "Skills";
+            installed.transform.SetParent(transform, false);
+            Destroy(holder);
             source.ActivationDistance = entry.activationDistance;
             foreach (var skill in installed.GetComponentsInChildren<AutoSkillBehaviour>(true))
             {

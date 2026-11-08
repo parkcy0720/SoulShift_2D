@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: boss.final
   displayName: Final Boss
-  maxHealth: 1000
+  maxHealth: 3000
   moveSpeed: 2
   detectionRange: 10
   alwaysChase: 1
   attackRange: 3.55
-  attackDamage: 50
+  attackDamage: 60
   attackInterval: 1
   leavesPossessableCorpse: 0
   corpseLifetime: 10

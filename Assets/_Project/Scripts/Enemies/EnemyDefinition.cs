@@ -19,6 +19,14 @@ namespace SoulShift.Enemies
         private float attackDamage = 10f;
         [SerializeField, Min(0.01f), Tooltip("공격 요청 사이의 시간(초). 실제 피해 적용은 공격 시스템 담당.")]
         private float attackInterval = 1f;
+        [SerializeField, Tooltip("접근 경로 모양. Straight=직선(기본), Detour=적마다 고정된 각도로 우회. AD-Q10 임시안(제안, 팀 합의 대기).")]
+        private EnemyChaseStyle chaseStyle = EnemyChaseStyle.Straight;
+        [SerializeField, Range(0f, EnemyChaseMath.MaxDetourAngle), Tooltip("Detour일 때 적마다 뽑는 우회 각도(도)의 최소값.")]
+        private float detourAngleMin = 20f;
+        [SerializeField, Range(0f, EnemyChaseMath.MaxDetourAngle), Tooltip("Detour일 때 우회 각도(도)의 최대값.")]
+        private float detourAngleMax = 55f;
+        [SerializeField, Min(0f), Tooltip("Detour일 때 대상까지 이 거리 이내면 직선으로 수렴한다(공격 사거리보다 작으면 사거리를 쓴다).")]
+        private float convergeDistance = 3f;
         [SerializeField] private bool leavesPossessableCorpse = true;
         [SerializeField, Min(0.1f)] private float corpseLifetime = 10f;
 
@@ -31,6 +39,10 @@ namespace SoulShift.Enemies
         public float AttackRange => attackRange;
         public float AttackDamage => attackDamage;
         public float AttackInterval => attackInterval;
+        public EnemyChaseStyle ChaseStyle => chaseStyle;
+        public float DetourAngleMin => detourAngleMin;
+        public float DetourAngleMax => detourAngleMax;
+        public float ConvergeDistance => convergeDistance;
         public bool LeavesPossessableCorpse => leavesPossessableCorpse;
         public float CorpseLifetime => corpseLifetime;
 
@@ -51,6 +63,8 @@ namespace SoulShift.Enemies
             detectionRange = Mathf.Max(attackRange, detectionRange);
             attackDamage = Mathf.Max(0f, attackDamage);
             attackInterval = Mathf.Max(0.01f, attackInterval);
+            convergeDistance = Mathf.Max(0f, convergeDistance);
+            detourAngleMax = Mathf.Max(detourAngleMin, detourAngleMax);
             corpseLifetime = Mathf.Max(0.1f, corpseLifetime);
         }
     }

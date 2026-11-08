@@ -83,7 +83,7 @@ namespace SoulShift.Enemies.Tests
 
         private Rig SpawnGolem(Vector2 position)
         {
-            var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + "Enemy_Golem.prefab"), position, Quaternion.identity);
+            var go = EnemySkillTestSpawn.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + "Enemy_Golem.prefab"), position, Quaternion.identity);
             created.Add(go);
             var rig = new Rig { Go = go, Enemy = go.GetComponent<EnemyLifecycle2D>(), Body = go.GetComponent<Rigidbody2D>() };
             rig.Enemy.SetTarget(player.transform);

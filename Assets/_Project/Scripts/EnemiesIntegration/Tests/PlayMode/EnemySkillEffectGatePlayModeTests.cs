@@ -77,7 +77,7 @@ namespace SoulShift.Enemies.Tests
 
         private Rig Spawn()
         {
-            var enemyObject = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + "Enemy_Warrior.prefab"), Vector2.zero, Quaternion.identity);
+            var enemyObject = EnemySkillTestSpawn.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + "Enemy_Warrior.prefab"), Vector2.zero, Quaternion.identity);
             created.Add(enemyObject);
             var enemy = enemyObject.GetComponent<EnemyLifecycle2D>();
             enemy.SetTarget(player.transform);
