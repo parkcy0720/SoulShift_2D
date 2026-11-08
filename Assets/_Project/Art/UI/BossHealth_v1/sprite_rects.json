@@ -1,0 +1,44 @@
+[
+  {
+    "File": "SoulUI_BossHealth_Frame_v1.png",
+    "X": 37,
+    "Y": 144,
+    "Width": 1180,
+    "Height": 109
+  },
+  {
+    "File": "SoulUI_BossHealth_Track_v1.png",
+    "X": 110,
+    "Y": 387,
+    "Width": 1034,
+    "Height": 36
+  },
+  {
+    "File": "SoulUI_BossHealth_Fill_Warden_v1.png",
+    "X": 110,
+    "Y": 565,
+    "Width": 1034,
+    "Height": 40
+  },
+  {
+    "File": "SoulUI_BossHealth_Fill_Inspector_v1.png",
+    "X": 110,
+    "Y": 741,
+    "Width": 1034,
+    "Height": 38
+  },
+  {
+    "File": "SoulUI_BossHealth_Fill_Hunter_v1.png",
+    "X": 108,
+    "Y": 909,
+    "Width": 1038,
+    "Height": 39
+  },
+  {
+    "File": "SoulUI_BossHealth_DamageTrail_v1.png",
+    "X": 110,
+    "Y": 1082,
+    "Width": 1035,
+    "Height": 39
+  }
+]
