@@ -1,0 +1,256 @@
+{
+  "profiles": [
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/Skill_Assassin_DeathMark.asset",
+      "id": "assassin.death_mark",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 4.0}]},
+        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 4.0}]},
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 3.0},{"effectId": "shards","value": 5.0}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 3.0},{"effectId": "shards","value": 5.0}]},
+        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 3.0},{"effectId": "shards","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 3.0},{"effectId": "shards","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 7.5},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 4.0},{"effectId": "shards","value": 7.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 30.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 6.0},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 34.5},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 6.0},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 2.0},{"effectId": "shards","value": 4.0}]},
+        {"effects": [{"effectId": "damage","value": 39.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 6.0},{"effectId": "duration","value": 5.0},{"effectId": "range","value": 2.0},{"effectId": "marks","value": 3.0},{"effectId": "shards","value": 5.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/Skill_Assassin_FanDaggers.asset",
+      "id": "assassin.fan_daggers",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 8.0},{"effectId": "pierce","value": 3.0},{"effectId": "width","value": 0.2}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 30.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 2.5},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 34.5},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 2.5},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 39.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 2.5},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/Skill_Assassin_ShadowPursuit.asset",
+      "id": "assassin.shadow_pursuit",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 3.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 34.13},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 3.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 36.27},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 3.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 4.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 40.53},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 4.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 42.67},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 5.0},{"effectId": "clones","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 44.8},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 5.0},{"effectId": "clones","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 46.93},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 6.0},{"effectId": "clones","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 49.07},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 6.0},{"effectId": "clones","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 51.2},{"effectId": "interval","value": 6.25},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 7.0},{"effectId": "clones","value": 3.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 40.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 3.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 46.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 4.0},{"effectId": "clones","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 52.0},{"effectId": "enemy_damage","value": 30.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 4.0},{"effectId": "targets","value": 5.0},{"effectId": "clones","value": 2.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Golem/Skill_GolemBoulderThrow.asset",
+      "id": "golem.boulder_throw",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 36.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.2},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.267},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 40.8},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.333},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 43.2},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.4},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 45.6},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.467},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 48.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.533},{"effectId": "boulder_count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 50.4},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.6},{"effectId": "boulder_count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 52.8},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.667},{"effectId": "boulder_count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 55.2},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.733},{"effectId": "boulder_count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 57.6},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.8},{"effectId": "boulder_count","value": 3.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 45.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 4.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.2},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 51.75},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 4.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.35},{"effectId": "boulder_count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 58.5},{"effectId": "enemy_damage","value": 30.0},{"effectId": "interval","value": 4.0},{"effectId": "range","value": 6.0},{"effectId": "radius","value": 1.5},{"effectId": "boulder_count","value": 2.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Golem/Skill_GolemEarthPulse.asset",
+      "id": "golem.earth_pulse",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 28.0},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 2.5},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 29.87},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 2.611},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 31.73},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 2.722},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 2.833},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 35.47},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 2.944},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 37.33},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 3.056},{"effectId": "pulse_count","value": 2.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 39.2},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 3.167},{"effectId": "pulse_count","value": 2.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 41.07},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 3.278},{"effectId": "pulse_count","value": 2.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 42.93},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 3.389},{"effectId": "pulse_count","value": 2.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 44.8},{"effectId": "interval","value": 6.25},{"effectId": "radius","value": 3.5},{"effectId": "pulse_count","value": 3.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 35.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 5.0},{"effectId": "radius","value": 2.5},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 40.25},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 5.0},{"effectId": "radius","value": 2.75},{"effectId": "pulse_count","value": 1.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 45.5},{"effectId": "enemy_damage","value": 30.0},{"effectId": "interval","value": 5.0},{"effectId": "radius","value": 3.0},{"effectId": "pulse_count","value": 2.0},{"effectId": "pulse_interval","value": 0.4},{"effectId": "knockback_distance","value": 1.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Golem/Skill_GolemSeismicDive.asset",
+      "id": "golem.seismic_dive",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 40.0},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.0},{"effectId": "stun_duration","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 42.67},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.111},{"effectId": "stun_duration","value": 1.111}]},
+        {"effects": [{"effectId": "damage","value": 45.33},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.222},{"effectId": "stun_duration","value": 1.222}]},
+        {"effects": [{"effectId": "damage","value": 48.0},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.333},{"effectId": "stun_duration","value": 1.333}]},
+        {"effects": [{"effectId": "damage","value": 50.67},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.444},{"effectId": "stun_duration","value": 1.444}]},
+        {"effects": [{"effectId": "damage","value": 53.33},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.556},{"effectId": "stun_duration","value": 1.556}]},
+        {"effects": [{"effectId": "damage","value": 56.0},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.667},{"effectId": "stun_duration","value": 1.667}]},
+        {"effects": [{"effectId": "damage","value": 58.67},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.778},{"effectId": "stun_duration","value": 1.778}]},
+        {"effects": [{"effectId": "damage","value": 61.33},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.889},{"effectId": "stun_duration","value": 1.889}]},
+        {"effects": [{"effectId": "damage","value": 64.0},{"effectId": "interval","value": 10.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 3.0},{"effectId": "stun_duration","value": 2.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 50.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 8.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.0},{"effectId": "stun_duration","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 57.5},{"effectId": "enemy_damage","value": 30.0},{"effectId": "interval","value": 8.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.25},{"effectId": "stun_duration","value": 1.25}]},
+        {"effects": [{"effectId": "damage","value": 65.0},{"effectId": "enemy_damage","value": 35.0},{"effectId": "interval","value": 8.0},{"effectId": "range","value": 5.0},{"effectId": "radius","value": 2.5},{"effectId": "stun_duration","value": 1.5}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_FallingSwords.asset",
+      "id": "knight.falling_swords",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 28.0},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.8},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 29.87},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.844},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 31.73},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.889},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.933},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 35.47},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.978},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 37.33},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.022},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 39.2},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.067},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 41.07},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.111},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 42.93},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.156},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 44.8},{"effectId": "interval","value": 5.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.2},{"effectId": "count","value": 4.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 35.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 4.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.8},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 40.25},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 4.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 0.9},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 45.5},{"effectId": "enemy_damage","value": 30.0},{"effectId": "interval","value": 4.0},{"effectId": "search_radius","value": 5.0},{"effectId": "radius","value": 1.0},{"effectId": "count","value": 3.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_OrbitingSwords.asset",
+      "id": "knight.orbiting_swords",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 16.0},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 1.5},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 17.07},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 1.611},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 18.13},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 1.722},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 19.2},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 1.833},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 20.27},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 1.944},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 21.33},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 2.056},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 22.4},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 2.167},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 3.0}]},
+        {"effects": [{"effectId": "damage","value": 23.47},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 2.278},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 4.0}]},
+        {"effects": [{"effectId": "damage","value": 24.53},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 2.389},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 4.0}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 1.0},{"effectId": "rehit_interval","value": 1.0},{"effectId": "radius","value": 2.5},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 5.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 20.0},{"effectId": "enemy_damage","value": 10.0},{"effectId": "interval","value": 0.8},{"effectId": "rehit_interval","value": 0.8},{"effectId": "radius","value": 1.5},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 23.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 0.8},{"effectId": "rehit_interval","value": 0.8},{"effectId": "radius","value": 1.75},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 26.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 0.8},{"effectId": "rehit_interval","value": 0.8},{"effectId": "radius","value": 2.0},{"effectId": "angular_speed","value": 180.0},{"effectId": "count","value": 3.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_SwordWave.asset",
+      "id": "knight.sword_wave",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.6},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.644},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.689},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.733},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.778},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.822},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.867},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.911},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.956},{"effectId": "count","value": 2.0}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 3.75},{"effectId": "range","value": 6.0},{"effectId": "width","value": 1.0},{"effectId": "count","value": 3.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 30.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 3.0},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.6},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 34.5},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 3.0},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.7},{"effectId": "count","value": 1.0}]},
+        {"effects": [{"effectId": "damage","value": 39.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 3.0},{"effectId": "range","value": 6.0},{"effectId": "width","value": 0.8},{"effectId": "count","value": 2.0}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/Skill_MageChainLightning.asset",
+      "id": "mage.chain_lightning",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 16.0},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.5},{"effectId": "jump_count","value": 2.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 17.07},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.611},{"effectId": "jump_count","value": 2.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 18.13},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.722},{"effectId": "jump_count","value": 2.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 19.2},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.833},{"effectId": "jump_count","value": 3.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 20.27},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.944},{"effectId": "jump_count","value": 3.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 21.33},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.056},{"effectId": "jump_count","value": 4.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 22.4},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.167},{"effectId": "jump_count","value": 4.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 23.47},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.278},{"effectId": "jump_count","value": 5.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 24.53},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.389},{"effectId": "jump_count","value": 5.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 3.75},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.5},{"effectId": "jump_count","value": 6.0},{"effectId": "jump_damage_multiplier","value": 0.9}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 20.0},{"effectId": "enemy_damage","value": 10.0},{"effectId": "interval","value": 3.0},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.5},{"effectId": "jump_count","value": 2.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 23.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 3.0},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 2.75},{"effectId": "jump_count","value": 3.0},{"effectId": "jump_damage_multiplier","value": 0.9}]},
+        {"effects": [{"effectId": "damage","value": 26.0},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 3.0},{"effectId": "search_radius","value": 4.0},{"effectId": "jump_distance","value": 3.0},{"effectId": "jump_count","value": 4.0},{"effectId": "jump_damage_multiplier","value": 0.9}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/Skill_MageFrostField.asset",
+      "id": "mage.frost_field",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 8.0},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.5},{"effectId": "duration","value": 3.0},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.3}]},
+        {"effects": [{"effectId": "damage","value": 8.53},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.567},{"effectId": "duration","value": 3.222},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.322}]},
+        {"effects": [{"effectId": "damage","value": 9.07},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.633},{"effectId": "duration","value": 3.444},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.344}]},
+        {"effects": [{"effectId": "damage","value": 9.6},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.7},{"effectId": "duration","value": 3.667},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.367}]},
+        {"effects": [{"effectId": "damage","value": 10.13},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.767},{"effectId": "duration","value": 3.889},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.389}]},
+        {"effects": [{"effectId": "damage","value": 10.67},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 2.0},{"effectId": "radius","value": 1.833},{"effectId": "duration","value": 4.111},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.411}]},
+        {"effects": [{"effectId": "damage","value": 11.2},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 2.0},{"effectId": "radius","value": 1.9},{"effectId": "duration","value": 4.333},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.433}]},
+        {"effects": [{"effectId": "damage","value": 11.73},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 2.0},{"effectId": "radius","value": 1.967},{"effectId": "duration","value": 4.556},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.456}]},
+        {"effects": [{"effectId": "damage","value": 12.27},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 2.0},{"effectId": "radius","value": 2.033},{"effectId": "duration","value": 4.778},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.478}]},
+        {"effects": [{"effectId": "damage","value": 12.8},{"effectId": "interval","value": 7.5},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 3.0},{"effectId": "radius","value": 2.1},{"effectId": "duration","value": 5.0},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.5}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 10.0},{"effectId": "enemy_damage","value": 5.0},{"effectId": "interval","value": 6.0},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.5},{"effectId": "duration","value": 3.0},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.3}]},
+        {"effects": [{"effectId": "damage","value": 11.5},{"effectId": "enemy_damage","value": 6.0},{"effectId": "interval","value": 6.0},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 1.0},{"effectId": "radius","value": 1.65},{"effectId": "duration","value": 3.5},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.35}]},
+        {"effects": [{"effectId": "damage","value": 13.0},{"effectId": "enemy_damage","value": 7.0},{"effectId": "interval","value": 6.0},{"effectId": "search_radius","value": 5.0},{"effectId": "field_count","value": 2.0},{"effectId": "radius","value": 1.8},{"effectId": "duration","value": 4.0},{"effectId": "tick_interval","value": 0.5},{"effectId": "slow_fraction","value": 0.4}]}
+      ]
+    },
+    {
+      "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/Skill_MageWanderingEmbers.asset",
+      "id": "mage.wandering_embers",
+      "levels": [
+        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.0},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.067},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.133},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.2},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.267},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 2.0},{"effectId": "radius","value": 1.333},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 2.0},{"effectId": "radius","value": 1.4},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 2.0},{"effectId": "radius","value": 1.467},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 2.0},{"effectId": "radius","value": 1.533},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 6.25},{"effectId": "ember_count","value": 3.0},{"effectId": "radius","value": 1.6},{"effectId": "lifetime","value": 6.0}]}
+      ],
+      "enemyLevels": [
+        {"effects": [{"effectId": "damage","value": 30.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 5.0},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.0},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 34.5},{"effectId": "enemy_damage","value": 20.0},{"effectId": "interval","value": 5.0},{"effectId": "ember_count","value": 1.0},{"effectId": "radius","value": 1.15},{"effectId": "lifetime","value": 6.0}]},
+        {"effects": [{"effectId": "damage","value": 39.0},{"effectId": "enemy_damage","value": 25.0},{"effectId": "interval","value": 5.0},{"effectId": "ember_count","value": 2.0},{"effectId": "radius","value": 1.3},{"effectId": "lifetime","value": 6.0}]}
+      ]
+    }
+  ]
+}

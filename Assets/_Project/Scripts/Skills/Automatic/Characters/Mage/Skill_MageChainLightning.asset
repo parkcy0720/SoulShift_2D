@@ -16,6 +16,147 @@ MonoBehaviour:
   displayName: 연쇄 번개
   icon: {fileID: 21300000, guid: 3b17c1228f57a764592c03bc23e77fa7, type: 3}
   levels:
+  - description: "3.75초마다 피해 16\n추가 전이 2회\n전이 거리 2.5"
+    effects:
+    - effectId: damage
+      value: 16
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.5
+    - effectId: jump_count
+      value: 2
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 17.07\n추가 전이 2회\n전이 거리 2.611"
+    effects:
+    - effectId: damage
+      value: 17.07
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.611
+    - effectId: jump_count
+      value: 2
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 18.13\n추가 전이 2회\n전이 거리 2.722"
+    effects:
+    - effectId: damage
+      value: 18.13
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.722
+    - effectId: jump_count
+      value: 2
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 19.2\n추가 전이 3회\n전이 거리 2.833"
+    effects:
+    - effectId: damage
+      value: 19.2
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.833
+    - effectId: jump_count
+      value: 3
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 20.27\n추가 전이 3회\n전이 거리 2.944"
+    effects:
+    - effectId: damage
+      value: 20.27
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 2.944
+    - effectId: jump_count
+      value: 3
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 21.33\n추가 전이 4회\n전이 거리 3.056"
+    effects:
+    - effectId: damage
+      value: 21.33
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.056
+    - effectId: jump_count
+      value: 4
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 22.4\n추가 전이 4회\n전이 거리 3.167"
+    effects:
+    - effectId: damage
+      value: 22.4
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.167
+    - effectId: jump_count
+      value: 4
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 23.47\n추가 전이 5회\n전이 거리 3.278"
+    effects:
+    - effectId: damage
+      value: 23.47
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.278
+    - effectId: jump_count
+      value: 5
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 24.53\n추가 전이 5회\n전이 거리 3.389"
+    effects:
+    - effectId: damage
+      value: 24.53
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.389
+    - effectId: jump_count
+      value: 5
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  - description: "3.75초마다 피해 25.6\n추가 전이 6회\n전이 거리 3.5"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 3.75
+    - effectId: search_radius
+      value: 4
+    - effectId: jump_distance
+      value: 3.5
+    - effectId: jump_count
+      value: 6
+    - effectId: jump_damage_multiplier
+      value: 0.9
+  enemyLevels:
   - description: "3초마다 번개가 적을 치고 2번 더 튕긴다"
     effects:
     - effectId: damage
@@ -62,33 +203,5 @@ MonoBehaviour:
       value: 3
     - effectId: jump_count
       value: 4
-    - effectId: jump_damage_multiplier
-      value: 0.9
-  - description: "튕기는 횟수가 5번으로 늘고 거리와 피해가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 29
-    - effectId: interval
-      value: 3
-    - effectId: search_radius
-      value: 4
-    - effectId: jump_distance
-      value: 3.25
-    - effectId: jump_count
-      value: 5
-    - effectId: jump_damage_multiplier
-      value: 0.9
-  - description: "튕기는 횟수가 6번으로 늘고 거리와 피해가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 32
-    - effectId: interval
-      value: 3
-    - effectId: search_radius
-      value: 4
-    - effectId: jump_distance
-      value: 3.5
-    - effectId: jump_count
-      value: 6
     - effectId: jump_damage_multiplier
       value: 0.9

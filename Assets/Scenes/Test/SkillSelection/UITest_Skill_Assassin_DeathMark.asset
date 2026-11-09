@@ -16,18 +16,34 @@ MonoBehaviour:
   displayName: "\uC8FD\uC74C\uC758 \uD45C\uC2DD"
   icon: {fileID: 21300000, guid: 193d3a44cae8fbf42ae6ee161bad9290, type: 3}
   levels:
-  - description: "\uC801 2\uBA85\uC5D0\uAC8C \uD45C\uC2DD. \uCC98\uCE58\uD558\uBA74
-      \uD30C\uD3B8\uC774 \uD37C\uC9C4\uB2E4."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 2\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 3\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 24"
     effects: []
-  - description: "\uC801 2\uBA85\uC5D0\uAC8C \uD45C\uC2DD. \uCC98\uCE58\uD558\uBA74
-      \uD30C\uD3B8\uC774 \uD37C\uC9C4\uB2E4."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 2\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 3\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 25.6"
     effects: []
-  - description: "\uC801 3\uBA85\uC5D0\uAC8C \uD45C\uC2DD. \uCC98\uCE58\uD558\uBA74
-      \uD30C\uD3B8\uC774 \uD37C\uC9C4\uB2E4."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 2\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 3\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 27.2"
     effects: []
-  - description: "\uC801 3\uBA85\uC5D0\uAC8C \uD45C\uC2DD. \uCC98\uCE58\uD558\uBA74
-      \uD30C\uD3B8\uC774 \uD37C\uC9C4\uB2E4."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 2\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 4\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 28.8"
     effects: []
-  - description: "\uC801 4\uBA85\uC5D0\uAC8C \uD45C\uC2DD. \uCC98\uCE58\uD558\uBA74
-      \uD30C\uD3B8\uC774 \uD37C\uC9C4\uB2E4."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 2\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 4\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 30.4"
     effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 3\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 5\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 32"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 3\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 5\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 33.6"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 3\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 6\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 35.2"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 3\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 6\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 36.8"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uD45C\uC2DD 4\uAC1C\n\uCC98\uCE58 \uC2DC
+      \uD30C\uD3B8 7\uAC1C\n\uD30C\uD3B8 \uD53C\uD574 38.4"
+    effects: []
+  enemyLevels: []

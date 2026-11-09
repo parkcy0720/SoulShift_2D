@@ -28,7 +28,7 @@ namespace SoulShift.Skills.Tests
             Set(entry, "candidates", new[] { skill });
             catalog = ScriptableObject.CreateInstance<BodySkillCandidateCatalog>();
             Set(catalog, "bodies", new[] { entry });
-            inventory.TryStore(skill, 5, out _);
+            inventory.TryStore(skill, SkillDefinition.MaxLevel, out _);
             session = new SkillSelectionSession(inventory);
             Assert.That(session.TryBegin("knight", catalog), Is.True);
         }

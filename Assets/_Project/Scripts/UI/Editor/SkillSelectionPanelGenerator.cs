@@ -31,9 +31,9 @@ namespace SoulShift.UI.EditorTools
         private const string Art = SkillSelectionAssetImporter.ArtRoot;
 
         // 패널 크기와 배치(640x360 기준, 모두 정수). 원본 에셋은 2배라 9-slice도 절반으로 그린다.
-        private static readonly Vector2 PanelSize = new Vector2(420f, 252f);
-        private static readonly Vector2 CardSize = new Vector2(110f, 150f);
-        private static readonly Vector2 ReplaceCardSize = new Vector2(110f, 146f);
+        private static readonly Vector2 PanelSize = new Vector2(620f, 284f);
+        private static readonly Vector2 CardSize = new Vector2(110f, 180f);
+        private static readonly Vector2 ReplaceCardSize = new Vector2(110f, 180f);
         private static readonly Vector2 ButtonSize = new Vector2(70f, 18f);
         private const float SlotSize = 32f;
         private const float SlotGap = 12f;
@@ -97,6 +97,68 @@ namespace SoulShift.UI.EditorTools
                       "Play → 오른쪽 StartGame → 왼쪽 '빙의' 버튼으로 선택 화면, '10칸 채우기' 뒤 기사 빙의로 교체 화면을 확인한다.");
         }
 
+        /// <summary>기존 프리팹의 참조와 Scene 오버라이드를 보존하며 #289 UI만 갱신한다.</summary>
+        [MenuItem("Tools/SoulShift/UI/Upgrade Skill Selection to Five Cards", priority = 4)]
+        public static void UpgradeExistingAssets()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            nameFont = LoadPixelFont(NameFontPath);
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var controller = root.GetComponent<SkillSelectionController>();
+                var so = new SerializedObject(controller);
+                var frame = (RectTransform)root.transform.Find("Frame");
+                frame.sizeDelta = PanelSize;
+                var choose = frame.Find("ChooseGroup");
+                var row = (RectTransform)choose.Find("Cards");
+                PlaceTopLeft(row, 19, 44, 582, (int)CardSize.y);
+                row.GetComponent<HorizontalLayoutGroup>().spacing = 8f;
+                var cards = so.FindProperty("cards");
+                cards.arraySize = 5;
+                for (var index = 0; index < 5; index++)
+                {
+                    var card = row.Find($"Card_{index}");
+                    if (card == null)
+                        WriteCard(cards.GetArrayElementAtIndex(index), CreateCard($"Card_{index}", row, 0, 0, CardSize, true));
+                    else
+                        UpgradePips((RectTransform)card, cards.GetArrayElementAtIndex(index));
+                }
+                var replace = (RectTransform)frame.Find("ReplaceGroup");
+                Place(replace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 284f));
+                var newCard = (RectTransform)replace.Find("NewSkillCard");
+                PlaceTopLeft(newCard, 33, 44, (int)ReplaceCardSize.x, (int)ReplaceCardSize.y);
+                UpgradePips(newCard, so.FindProperty("newSkillCard"));
+                PlaceTopLeft((RectTransform)replace.Find("ReplaceButton"), 130, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                PlaceTopLeft((RectTransform)replace.Find("CancelButton"), 220, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                PlaceTopLeft((RectTransform)choose.Find("Hint"), 24, 230, 572, 10);
+                PlaceTopLeft((RectTransform)choose.Find("ConfirmButton"), 275, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                so.FindProperty("maxCandidates").intValue = 5;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            CreateTestSkills();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SkillSelection] Updated existing prefab: 5 cards, 10 pips, 10-level test descriptions.");
+        }
+
+        private static void UpgradePips(RectTransform card, SerializedProperty property)
+        {
+            card.sizeDelta = CardSize;
+            PlaceTopLeft((RectTransform)card.Find("Description"), 16, 94, (int)CardSize.x - 32, (int)CardSize.y - 104);
+            var pips = property.FindPropertyRelative("levelPips");
+            pips.arraySize = SkillDefinition.MaxLevel;
+            var start = ((int)card.sizeDelta.x - (SkillDefinition.MaxLevel * 7 - 2)) / 2;
+            for (var index = 0; index < pips.arraySize; index++)
+            {
+                var pip = card.Find($"Pip_{index + 1}") as RectTransform;
+                if (pip == null) pip = CreateImage($"Pip_{index + 1}", card, ArtSprite("SoulUI_LevelPip_Empty_v1"));
+                PlaceTopLeft(pip, start + index * 7, 82, 5, 5);
+                pips.GetArrayElementAtIndex(index).objectReferenceValue = pip.GetComponent<Image>();
+            }
+        }
+
         // ---------------------------------------------------------------- 패널
 
         private static GameObject BuildPanel(Transform canvas)
@@ -122,35 +184,34 @@ namespace SoulShift.UI.EditorTools
                 };
             }
 
-            // 선택 화면: 카드 3장 + 안내 + 선택 버튼
+            // 선택 화면: 기존 크기 카드 최대 5장 + 안내 + 선택 버튼
             var choose = CreateRect("ChooseGroup", frame);
             Stretch(choose);
-            // 5레벨 제외로 카드가 1~2장이 되거나 코인 선택지 1장만 남아도 가운데에 오도록 가로 정렬을 쓴다.
-            // 폭 354 = 카드 3장(110) + 간격 2개(12). 1·2장일 때 왼쪽 여백 122·61로 정수 좌표가 유지된다.
+            // 110px 카드 5장 + 8px 간격 4개. 1~4장 및 코인 1장도 가운데 정렬한다.
             var cardRow = CreateRect("Cards", choose);
-            PlaceTopLeft(cardRow, 33, 44, 354, (int)CardSize.y);
+            PlaceTopLeft(cardRow, 19, 44, 582, (int)CardSize.y);
             var layout = cardRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 12f;
+            layout.spacing = 8f;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            var cards = new SkillCardView[3];
+            var cards = new SkillCardView[5];
             for (var index = 0; index < cards.Length; index++)
             {
                 cards[index] = CreateCard($"Card_{index}", cardRow, 0, 0, CardSize, true);
             }
 
             var hint = CreateShadowText("Hint", choose, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, HintColor);
-            PlaceTopLeft(hint.rectTransform, 24, 197, 372, 10);
-            var confirm = CreateButton("ConfirmButton", choose, "선택", 175, 208);
+            PlaceTopLeft(hint.rectTransform, 24, 230, 572, 10);
+            var confirm = CreateButton("ConfirmButton", choose, "선택", 275, 246);
 
             // 교체 화면: 새 스킬 카드 + 보유 10칸 + 안내 + 교체·취소
             var replace = CreateRect("ReplaceGroup", frame);
-            Stretch(replace);
-            var newCard = CreateCard("NewSkillCard", replace, 33, 56, ReplaceCardSize, false);
+            Place(replace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 284f));
+            var newCard = CreateCard("NewSkillCard", replace, 33, 44, ReplaceCardSize, false);
 
             var owned = CreateShadowText("OwnedLabel", replace, "보유 스킬", smallFont, SmallFontSize, TextAnchor.MiddleLeft, HintColor);
             PlaceTopLeft(owned.rectTransform, 174, 58, 208, 10);
@@ -166,13 +227,14 @@ namespace SoulShift.UI.EditorTools
             var info = CreateShadowText("Info", replace, string.Empty, smallFont, SmallFontSize, TextAnchor.UpperCenter, HintColor);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;
             PlaceTopLeft(info.rectTransform, 160, 164, 236, 20);
-            var replaceConfirm = CreateButton("ReplaceButton", replace, "교체", 130, 208);
-            var replaceCancel = CreateButton("CancelButton", replace, "취소", 220, 208);
+            var replaceConfirm = CreateButton("ReplaceButton", replace, "교체", 130, 246);
+            var replaceCancel = CreateButton("CancelButton", replace, "취소", 220, 246);
 
             choose.gameObject.SetActive(false);
             replace.gameObject.SetActive(false);
 
             var so = new SerializedObject(controller);
+            so.FindProperty("maxCandidates").intValue = 5;
             so.FindProperty("panel").objectReferenceValue = root.GetComponent<UIPanel>();
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("crestImage").objectReferenceValue = crest.GetComponent<Image>();
@@ -218,7 +280,7 @@ namespace SoulShift.UI.EditorTools
         }
 
         /// <summary>
-        /// 후보 카드. 위에서부터 NEW 배지, 아이콘(32), 이름, 레벨 변화, 레벨 점 5개, 효과 설명.
+        /// 후보 카드. 위에서부터 NEW 배지, 아이콘(32), 이름, 레벨 변화, 레벨 점 10개, 효과 설명.
         /// clickable이면 카드 전체가 버튼이다(교체 화면의 새 스킬 카드는 보여 주기만 한다).
         /// </summary>
         private static SkillCardView CreateCard(string name, Transform parent, int x, int y, Vector2 size, bool clickable)
@@ -250,9 +312,9 @@ namespace SoulShift.UI.EditorTools
             view.levelText = CreateShadowText("Level", frame, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, AccentColor);
             PlaceTopLeft(view.levelText.rectTransform, 6, 68, (int)size.x - 12, 10);
 
-            // 점 5개(5px, 간격 2px) = 33px. 카드 폭이 짝수라 정수 좌표를 지키려고 왼쪽으로 0.5px 치우친다.
+            // 최대 레벨 수만큼 5px 점과 2px 간격을 카드 중앙에 배치한다.
             view.levelPips = new Image[SkillDefinition.MaxLevel];
-            var pipStart = ((int)size.x - 33) / 2;
+            var pipStart = ((int)size.x - (SkillDefinition.MaxLevel * 7 - 2)) / 2;
             for (var index = 0; index < view.levelPips.Length; index++)
             {
                 var pip = CreateImage($"Pip_{index + 1}", frame, ArtSprite("SoulUI_LevelPip_Empty_v1"));
@@ -381,39 +443,59 @@ namespace SoulShift.UI.EditorTools
 
         private readonly struct TestSkill
         {
-            public TestSkill(string id, string name, string icon, Func<int, string> describe)
+            public TestSkill(string id, string name, string icon)
             {
                 Id = id;
                 Name = name;
                 Icon = icon;
-                Describe = describe;
             }
 
             public string Id { get; }
             public string Name { get; }
             public string Icon { get; }
-            public Func<int, string> Describe { get; }
         }
 
-        // 1·1·2·2·3처럼 3·5레벨에서 늘어나는 개수(01 §9.1 표).
-        private static int Step3(int level) => 1 + (level - 1) / 2;
-
-        // 이름·아이콘·설명은 01 §9 표를 줄인 것이다. 효과 수치(effects)는 비워 둔다(실제 데이터는 C).
+        // UI 전용 정의는 효과 없이 실제 승인된 10레벨 설명을 복사한다.
         private static readonly TestSkill[] TestSkills =
         {
-            new TestSkill("knight_ghost_sword", "유령 검진", "Knight_GhostSword", l => $"검 {l}개가 몸 주위를 돌며 벤다."),
-            new TestSkill("knight_sword_wave", "검기 파동", "Knight_SwordWave", l => $"검기 {Step3(l)}발을 날린다. 관통 제한 없음."),
-            new TestSkill("knight_sword_rain", "낙검의 비", "Knight_SwordRain", l => $"적 위로 낙검 {Step3(l) + 1}개를 떨어뜨린다."),
-            new TestSkill("mage_chain_lightning", "연쇄 번개", "Mage_ChainLightning", l => $"번개가 적 사이를 {l + 1}번 튄다."),
-            new TestSkill("mage_wandering_ember", "떠도는 불씨", "Mage_WanderingEmber", l => $"불씨 {Step3(l)}개가 떠돌다 닿으면 폭발한다."),
-            new TestSkill("mage_frost_field", "서리 지대", "Mage_FrostField", l => $"서리 지대 {Step3(l)}개. 적을 {25 + l * 5}% 둔화."),
-            new TestSkill("assassin_four_way_daggers", "사방 비수", "Assassin_FourWayDaggers", l => $"비수 {l + 3}개를 사방으로 던진다."),
-            new TestSkill("assassin_shadow_pursuit", "그림자 추격", "Assassin_ShadowPursuit", l => $"분신이 적 {l + 2}명을 차례로 찌른다."),
-            new TestSkill("assassin_death_mark", "죽음의 표식", "Assassin_DeathMark", l => $"적 {Step3(l) + 1}명에게 표식. 처치하면 파편이 퍼진다."),
-            new TestSkill("golem_earth_pulse", "대지의 맥동", "Golem_EarthPulse", l => $"충격파 {Step3(l)}회로 주변 적을 밀쳐낸다."),
-            new TestSkill("golem_seismic_drop", "진동 강하", "Golem_SeismicDrop", l => $"도약 후 착지 진동으로 {0.75f + l * 0.25f:0.##}초 기절."),
-            new TestSkill("golem_boulder_throw", "거석 투척", "Golem_BoulderThrow", l => $"바위 {Step3(l)}개를 던져 범위 피해."),
+            new TestSkill("knight_ghost_sword", "유령 검진", "Knight_GhostSword"),
+            new TestSkill("knight_sword_wave", "검기 파동", "Knight_SwordWave"),
+            new TestSkill("knight_sword_rain", "낙검의 비", "Knight_SwordRain"),
+            new TestSkill("mage_chain_lightning", "연쇄 번개", "Mage_ChainLightning"),
+            new TestSkill("mage_wandering_ember", "떠도는 불씨", "Mage_WanderingEmber"),
+            new TestSkill("mage_frost_field", "서리 지대", "Mage_FrostField"),
+            new TestSkill("assassin_four_way_daggers", "사방 비수", "Assassin_FourWayDaggers"),
+            new TestSkill("assassin_shadow_pursuit", "그림자 추격", "Assassin_ShadowPursuit"),
+            new TestSkill("assassin_death_mark", "죽음의 표식", "Assassin_DeathMark"),
+            new TestSkill("golem_earth_pulse", "대지의 맥동", "Golem_EarthPulse"),
+            new TestSkill("golem_seismic_drop", "진동 강하", "Golem_SeismicDrop"),
+            new TestSkill("golem_boulder_throw", "거석 투척", "Golem_BoulderThrow"),
         };
+
+        private static SkillDefinition FindProductionSkill(string icon)
+        {
+            string relative;
+            switch (icon)
+            {
+                case "Knight_GhostSword": relative = "Knight/Skill_Knight_OrbitingSwords"; break;
+                case "Knight_SwordWave": relative = "Knight/Skill_Knight_SwordWave"; break;
+                case "Knight_SwordRain": relative = "Knight/Skill_Knight_FallingSwords"; break;
+                case "Mage_ChainLightning": relative = "Mage/Skill_MageChainLightning"; break;
+                case "Mage_WanderingEmber": relative = "Mage/Skill_MageWanderingEmbers"; break;
+                case "Mage_FrostField": relative = "Mage/Skill_MageFrostField"; break;
+                case "Assassin_FourWayDaggers": relative = "Assassin/Skill_Assassin_FanDaggers"; break;
+                case "Assassin_ShadowPursuit": relative = "Assassin/Skill_Assassin_ShadowPursuit"; break;
+                case "Assassin_DeathMark": relative = "Assassin/Skill_Assassin_DeathMark"; break;
+                case "Golem_EarthPulse": relative = "Golem/Skill_GolemEarthPulse"; break;
+                case "Golem_SeismicDrop": relative = "Golem/Skill_GolemSeismicDive"; break;
+                case "Golem_BoulderThrow": relative = "Golem/Skill_GolemBoulderThrow"; break;
+                default: throw new InvalidDataException($"Unknown UI skill: {icon}");
+            }
+            var skill = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+                $"Assets/_Project/Scripts/Skills/Automatic/Characters/{relative}.asset");
+            if (skill == null || !skill.IsValid) throw new InvalidDataException($"Invalid skill: {relative}");
+            return skill;
+        }
 
         private static SkillDefinition[] CreateTestSkills()
         {
@@ -434,12 +516,15 @@ namespace SoulShift.UI.EditorTools
                 so.FindProperty("id").stringValue = data.Id;
                 so.FindProperty("displayName").stringValue = data.Name;
                 so.FindProperty("icon").objectReferenceValue = ArtSprite($"SoulUI_SkillIcon_{data.Icon}_v1");
+                var source = FindProductionSkill(data.Icon);
                 var levels = so.FindProperty("levels");
                 levels.arraySize = SkillDefinition.MaxLevel;
                 for (var level = 1; level <= SkillDefinition.MaxLevel; level++)
                 {
                     var element = levels.GetArrayElementAtIndex(level - 1);
-                    element.FindPropertyRelative("description").stringValue = data.Describe(level);
+                    if (!source.TryGetLevelData(level, out var sourceLevel))
+                        throw new InvalidDataException($"Missing production level: {data.Icon} Lv.{level}");
+                    element.FindPropertyRelative("description").stringValue = sourceLevel.Description;
                     element.FindPropertyRelative("effects").arraySize = 0;
                 }
 

@@ -48,7 +48,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
             inventory = owner.AddComponent<SkillInventory>();
             source = owner.AddComponent<DaggerTestSource>();
             skill = owner.AddComponent<FanDaggersSkill>();
-            definition = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetPath));
+            definition = Object.Instantiate(SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(AssetPath));
             Assert.That(definition, Is.Not.Null);
             created.Add(definition);
             skill.Configure(inventory, source, definition);
@@ -60,7 +60,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
         {
             for (var i = created.Count - 1; i >= 0; i--)
                 if (created[i] != null) Object.DestroyImmediate(created[i]);
-            created.Clear();
+            created.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
 
         [Test] public void PositionQuery_BeforeCastAndAfterResetIsSafe()
@@ -83,7 +83,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
         [TestCase(3, 6, 2, 39f)]
         [TestCase(4, 7, 2, 43.5f)]
         [TestCase(5, 8, 3, 48f)]
-        public void DefinitionContainsSpecGrowth(int level, int count, int pierce, float damage)
+        public void LegacyFixtureContainsSpecGrowth(int level, int count, int pierce, float damage)
         {
             Assert.That(definition.IsValid, Is.True);
             Assert.That(definition.Id, Is.EqualTo("assassin.fan_daggers"));

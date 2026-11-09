@@ -20,7 +20,7 @@ namespace SoulShift.Skills.Automatic.Tests
             inventory = owner.AddComponent<SkillInventory>();
         }
         [TearDown] public void Cleanup()
-        { for (var i=created.Count-1;i>=0;i--) if(created[i]!=null) Object.DestroyImmediate(created[i]); created.Clear(); }
+        { for (var i=created.Count-1;i>=0;i--) if(created[i]!=null) Object.DestroyImmediate(created[i]); created.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup(); }
 
         [TestCase(1,35f,2)] [TestCase(2,40.25f,2)] [TestCase(3,45.5f,3)]
         [TestCase(4,50.75f,3)] [TestCase(5,56f,4)]
@@ -117,7 +117,7 @@ namespace SoulShift.Skills.Automatic.Tests
         }
         private T Configure<T>(string name,int level) where T:AutoSkillBehaviour
         {var d=Definition(name); Assert.That(d.IsValid,Is.True);inventory.TryStore(d,level,out _);var s=owner.AddComponent<T>();s.Configure(inventory,source,d);return s;}
-        private static SkillDefinition Definition(string name)=>AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+        private static SkillDefinition Definition(string name)=>SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(
             "Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/Skill_Knight_"+name+".asset");
         private GameObject Make(Vector2 p){var g=new GameObject("Knight fixture");g.transform.position=p;created.Add(g);return g;}
         private RemainingKnightTarget Target(Vector2 p){var g=Make(p);g.AddComponent<CircleCollider2D>().radius=.05f;return g.AddComponent<RemainingKnightTarget>();}
