@@ -139,6 +139,15 @@ namespace SoulShift.Enemies
 
             if (distanceSquared > definition.AttackRange * definition.AttackRange)
             {
+                // 추적 차단(제안, 팀 합의 대기): 대상 방향 이동만 0으로 한다. 방향 계산(직선·우회) 앞에서 처리하며,
+                // 차단이 풀리면 다음 칸에서 바로 AlwaysChase 추적으로 돌아간다.
+                if (statusEffects != null && statusEffects.IsChaseBlocked)
+                {
+                    SetState(EnemyAiState.Idle);
+                    StopMoving();
+                    return;
+                }
+
                 SetState(EnemyAiState.Chasing);
                 var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
                 var direction = EnemyChaseMath.Direction(offset, definition.ChaseStyle, detourAngle,

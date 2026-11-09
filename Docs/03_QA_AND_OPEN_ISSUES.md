@@ -85,6 +85,20 @@
 - 건드리지 않음: 적 스킬 설치(#290), 보스 수치(#285)·패턴, SpawnDirector, 잡몹 에셋·프리팹.
 - 검증 결과: Unity 6000.0.82f1 batch mode, 전체 EditMode 822/822 PASS(신규 EnemyChaseMathTests 10개: 같은 시드 같은 각도, 각도 범위·좌우, 수렴 거리 이내 직선, 직선 설정은 기존 결과와 같음, 에셋 설정) · 전체 PlayMode 641/641 PASS(신규 EnemyChasePlayModeTests 9개: 4종 모두 우회하며 공격 사거리 도달, 6마리가 서로 다른 방향으로 접근, 잡몹 직선, 기절·밀쳐내기 중 추적 안 함, 재설정 후 상태 유지 없음). 실패·스킵 0, 컴파일 오류 0. 기존 EnemyPrefabPlayModeTests·EnemyStatusEffectsPlayModeTests의 9개가 직선 접근(동쪽에서 접근해 Walk_E·Death_E, 밀쳐내기 후 y 위치)을 가정해 처음에 실패했고, 같은 두 묶음은 develop에서 19/19 통과했다. 이 변경 때문이라 해당 테스트의 인스턴스만 직선 정의 복제본으로 고정해 고쳤다(에셋은 그대로). 보스는 프리팹 직접 이동 테스트 없이 에셋의 chaseStyle=Straight만 확인했다. 맵 경계·장애물 옆 접근과 여러 적이 에워싸는 모습의 실제 Play 육안 확인은 `NOT_RUN`.
 
+### 적 추적 차단 연결 지점 — AD-S07 B 쪽 (#296, 2026-11-09)
+
+- **제안, 팀 합의 대기.** C(정원엽)의 답변 댓글이 아직 없어 B 제안 임시안대로 구현했다. 1) 대상은 일반 적 4종이고 보스는 제외 2) 차단 중에는 대상을 향한 이동만 멈추고 사거리 안이면 기존 공격은 계속 3) 끝나면 기존 AlwaysChase 추적으로 복구하며 여러 적·재시작·스킬 상실에서 상태가 남지 않음 4) 기절·밀쳐내기·ActionLocked·timeScale 0은 기존 동작 그대로. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
+- **입구(계약):** `SoulShift.Combat.IEnemyChaseBlock`(구현체 `EnemyStatusEffects`). 스킬은 대상 Collider의 부모에서 `GetComponentInParent<IEnemyChaseBlock>()`를 찾아 호출한다. `ApplyChaseBlock(int sourceId, float seconds)`: 0 초과 유한 시간 동안 막는다. 사망·면역·잘못된 인자는 false. 같은 `sourceId`가 다시 걸면 남은 시간이 더 긴 쪽을 따르고, 다른 `sourceId`는 각자 만료되며 모두 끝나야 풀린다. `ReleaseChaseBlock(int sourceId)`: 그 출처만 즉시 해제(스킬 상실 시). `IsChaseBlocked`: 하나라도 남아 있으면 true. `sourceId`는 호출 스킬이 정하는 값이면 되고(예: 시전자 `GetInstanceID()`), 같은 스킬 인스턴스는 항상 같은 값을 써야 갱신·해제가 맞는다.
+- **상한(임시, TBD):** 한 번의 지속 시간은 `MaxChaseBlockSeconds`(10초)로 잘려 무한 지속이 없고, 동시 출처는 `MaxChaseBlockSources`(8개)까지다. 시간은 `Time.deltaTime`으로 세므로 일시정지 중에는 줄지 않는다.
+- **EnemyBrain2D:** 추적 분기(공격 사거리 밖)에서 방향 계산(`EnemyChaseMath`, 직선·우회) 앞에 차단을 확인해 이동 속도를 0으로 두고 상태를 Idle로 둔다. 풀리면 다음 FixedUpdate부터 바로 추적한다. 공격 사거리 판정·쿨다운, 기절·밀쳐내기·ActionLocked·timeScale 0·사망 처리 코드는 바꾸지 않았다. 차단은 AlwaysChase의 해제 조건이 아니라 일시적 덮어쓰기다.
+- **보스 제외:** `EnemyStatusEffects.immuneToChaseBlock`(프리팹 값, 일반 적 기본 꺼짐, 보스 3종 켬, `EnemyStatusEffectsPrefabSetup`도 같은 값). 보스가 받으면 true를 돌려주지 않아 상태가 쌓이지 않는다.
+- **정리:** 사망(`Died`)·컴포넌트 비활성(`OnDisable`, 풀·재사용 오브젝트 재활성 포함)·새 런(`EnemyStatusEffectsRunResetBinding`의 `ClearAll`)에서 모든 출처가 지워지고, 사망한 적은 새 차단을 받지 않는다.
+- **잡몹(A 영역)은 건드리지 않았다.** 잡몹 프리팹(`Mob_*`)은 일반 적과 같은 기본 프리팹의 변형이라 같은 `EnemyBrain2D`·`EnemyStatusEffects`를 쓰고 `immuneToChaseBlock`은 꺼져 있다. 즉 입구를 호출하면 잡몹도 막힌다(스킬이 호출하지 않으면 동작 변화 없음). 잡몹을 막을지 말지는 A·C·팀이 정할 일이며, 제외하려면 잡몹 프리팹의 `immuneToChaseBlock`을 켜야 하고 그 프리팹은 A 영역이라 이번에 바꾸지 않았다.
+- 열린 질문(C·팀 결정): 지속 시간·쿨다운·범위(일정 반경/전체/조준), 이미 발사된 투사체·진행 중 공격 처리, 보스 포함 여부, 대체 타깃(차단 중 적이 어디로 가는지) 처리.
+- 검증 결과: Unity 6000.0.82f1 batch mode, 컴파일 오류 0. 전체 EditMode 1040/1040 PASS(신규 `EnemyChaseBlockTests` 19개: 켜기/끄기·겹침·출처별 만료·상한·면역·사망·ClearAll, 브레인의 이동 정지·사거리 안 공격 유지·기절/밀쳐내기/ActionLocked/정지 조합), 종료 코드 0. 전체 PlayMode 692/694(신규 `EnemyChaseBlockPlayModeTests` 17개 PASS: 4종 차단 중 정지·만료 후 재추적, 사거리 안 공격 유지, 지정한 적만 정지, 기절·밀쳐내기 조합 복구, 새 런·사망·재활성 후 상태 없음, 보스 3종 제외, 차단 없을 때 4종 직선·우회 추적 유지), 종료 코드 2.
+- PlayMode 실패 2개(`BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`)는 `BossRewardGranter`가 1개가 아니라 4개로 중복돼 생기는 전체 실행 한정 실패이고, 두 클래스만 따로 돌리면 52/52 PASS다. 이 변경이 `BossRewardGranter`와 닿지 않고, 다른 세션(#293 워크트리, 이 변경이 없는 기준)의 전체 PlayMode 결과에도 같은 2개가 실패했다. 다만 develop에서 직접 대조 실행한 것은 아니다(추정).
+- NOT_RUN: 실제 Play 육안 확인(메인 Scene에서 차단 중 적 움직임), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 우회(Detour) 적이 차단 후 같은 우회 각도로 복귀하는 모습 육안 확인.
+
 ### 보스별 숲 맵 테마 (#279, 2026-11-06)
 
 - **담당·범위:** D — 박서현. 최신 develop `7d2e8214` 기준 `design/279-boss-map-themes`에서 작업. 공용 Scene·Prefab과 다른 담당 전투 코드는 변경하지 않고 `BossMapThemes.prefab`으로 제공한다. 메인 Scene 최종 배치는 담당자가 직접 한다.
