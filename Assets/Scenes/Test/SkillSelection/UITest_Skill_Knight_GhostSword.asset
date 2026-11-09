@@ -16,13 +16,34 @@ MonoBehaviour:
   displayName: "\uC720\uB839 \uAC80\uC9C4"
   icon: {fileID: 21300000, guid: b4c1c07623737434eb72bf65c277e913, type: 3}
   levels:
-  - description: "\uAC80 1\uAC1C\uAC00 \uBAB8 \uC8FC\uC704\uB97C \uB3CC\uBA70 \uBCA4\uB2E4."
+  - description: "\uD53C\uD574 16 \xB7 \uAC80 1\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      1.5\n\uC7AC\uD0C0\uACA9 1\uCD08"
     effects: []
-  - description: "\uAC80 2\uAC1C\uAC00 \uBAB8 \uC8FC\uC704\uB97C \uB3CC\uBA70 \uBCA4\uB2E4."
+  - description: "\uD53C\uD574 17.07 \xB7 \uAC80 1\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      1.611\n\uC7AC\uD0C0\uACA9 1\uCD08"
     effects: []
-  - description: "\uAC80 3\uAC1C\uAC00 \uBAB8 \uC8FC\uC704\uB97C \uB3CC\uBA70 \uBCA4\uB2E4."
+  - description: "\uD53C\uD574 18.13 \xB7 \uAC80 1\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      1.722\n\uC7AC\uD0C0\uACA9 1\uCD08"
     effects: []
-  - description: "\uAC80 4\uAC1C\uAC00 \uBAB8 \uC8FC\uC704\uB97C \uB3CC\uBA70 \uBCA4\uB2E4."
+  - description: "\uD53C\uD574 19.2 \xB7 \uAC80 2\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      1.833\n\uC7AC\uD0C0\uACA9 1\uCD08"
     effects: []
-  - description: "\uAC80 5\uAC1C\uAC00 \uBAB8 \uC8FC\uC704\uB97C \uB3CC\uBA70 \uBCA4\uB2E4."
+  - description: "\uD53C\uD574 20.27 \xB7 \uAC80 2\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      1.944\n\uC7AC\uD0C0\uACA9 1\uCD08"
     effects: []
+  - description: "\uD53C\uD574 21.33 \xB7 \uAC80 3\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      2.056\n\uC7AC\uD0C0\uACA9 1\uCD08"
+    effects: []
+  - description: "\uD53C\uD574 22.4 \xB7 \uAC80 3\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      2.167\n\uC7AC\uD0C0\uACA9 1\uCD08"
+    effects: []
+  - description: "\uD53C\uD574 23.47 \xB7 \uAC80 4\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      2.278\n\uC7AC\uD0C0\uACA9 1\uCD08"
+    effects: []
+  - description: "\uD53C\uD574 24.53 \xB7 \uAC80 4\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      2.389\n\uC7AC\uD0C0\uACA9 1\uCD08"
+    effects: []
+  - description: "\uD53C\uD574 25.6 \xB7 \uAC80 5\uAC1C\n\uACF5\uC804 \uBC18\uACBD
+      2.5\n\uC7AC\uD0C0\uACA9 1\uCD08"
+    effects: []
+  enemyLevels: []

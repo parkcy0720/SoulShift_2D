@@ -112,6 +112,8 @@ namespace SoulShift.SkillsIntegration.Tests
                 enemy.transform.position = Vector2.left * 8; Physics2D.SyncTransforms();
                 var enemySource = (AutoSkillSource)enemy.GetComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
                 if (enemySource == null) enemySource = (AutoSkillSource)enemy.AddComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
+                // #305 default (AD-Q09): an empty allow-list disables the installed source. This fixture tests the leap adapter, not install policy.
+                enemySource.enabled = true;
                 var distanceProperty = enemySource.GetType().GetProperty("ActivationDistance");
                 distanceProperty?.SetValue(enemySource, 0f);
                 Call(enemySource, "Configure", flow, null);
@@ -138,6 +140,8 @@ namespace SoulShift.SkillsIntegration.Tests
                 enemy.transform.position = Vector2.left * 8; Physics2D.SyncTransforms();
                 var enemySource = (AutoSkillSource)enemy.GetComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
                 if (enemySource == null) enemySource = (AutoSkillSource)enemy.AddComponent(TypeOf("SoulShift.SkillsIntegration.EnemyAutoSkillSource"));
+                // #305 default (AD-Q09): an empty allow-list disables the installed source. This fixture tests the leap adapter, not install policy.
+                enemySource.enabled = true;
                 enemySource.GetType().GetProperty("ActivationDistance")?.SetValue(enemySource, 0f);
                 Call(enemySource, "Configure", flow, null);
                 var brain = (Behaviour)enemy.GetComponent(TypeOf("SoulShift.Enemies.EnemyBrain2D"));

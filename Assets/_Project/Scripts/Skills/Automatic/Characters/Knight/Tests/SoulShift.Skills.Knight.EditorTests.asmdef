@@ -3,7 +3,8 @@
   "references": [
     "SoulShift.Skills.Automatic",
     "SoulShift.Skills",
-    "SoulShift.Combat"
+    "SoulShift.Combat",
+    "SoulShift.Skills.Automatic.EditorTests"
   ],
   "includePlatforms": [
     "Editor"

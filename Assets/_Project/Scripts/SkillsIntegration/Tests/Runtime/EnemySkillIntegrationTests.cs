@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var definition = ScriptableObject.CreateInstance<SkillDefinition>();
             objects.Add(definition);
             var levels = new List<string>();
-            for (var i = 1; i <= 5; i++)
+            for (var i = 1; i <= SkillDefinition.MaxLevel; i++)
                 levels.Add("{\"effects\":[{\"effectId\":\"interval\",\"value\":1},{\"effectId\":\"damage\",\"value\":" + i * 10 + "}]}");
             JsonUtility.FromJsonOverwrite("{\"id\":\"enemy-probe\",\"levels\":[" + string.Join(",", levels) + "]}", definition);
             var skill = enemy.AddComponent<EnemyProbeSkill>();
@@ -163,7 +163,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var definition = ScriptableObject.CreateInstance<SkillDefinition>();
             objects.Add(definition);
             var data = "{\"effects\":[{\"effectId\":\"interval\",\"value\":1},{\"effectId\":\"damage\",\"value\":30},{\"effectId\":\"range\",\"value\":6},{\"effectId\":\"width\",\"value\":0.6},{\"effectId\":\"count\",\"value\":1}]}";
-            JsonUtility.FromJsonOverwrite("{\"id\":\"base-wave\",\"levels\":[" + string.Join(",", new[] {data,data,data,data,data}) + "]}", definition);
+            JsonUtility.FromJsonOverwrite("{\"id\":\"base-wave\",\"levels\":[" + string.Join(",", System.Linq.Enumerable.Repeat(data, SkillDefinition.MaxLevel)) + "]}", definition);
             var wave = enemy.AddComponent<KnightWaveSkill>();
             wave.Configure(null, source, definition);
             Physics2D.SyncTransforms();

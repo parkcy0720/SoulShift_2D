@@ -96,7 +96,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var level = "{\"effects\":[{\"effectId\":\"damage\",\"value\":50},{\"effectId\":\"interval\",\"value\":"
                 + interval + "},{\"effectId\":\"range\",\"value\":5},{\"effectId\":\"radius\",\"value\":2},{\"effectId\":\""
                 + extra + "\",\"value\":1}]}";
-            JsonUtility.FromJsonOverwrite("{\"id\":\"" + id + "\",\"levels\":[" + string.Join(",", new[] { level, level, level, level, level }) + "]}", definition);
+            JsonUtility.FromJsonOverwrite("{\"id\":\"" + id + "\",\"levels\":[" + string.Join(",", System.Linq.Enumerable.Repeat(level, SkillDefinition.MaxLevel)) + "]}", definition);
             return definition;
         }
     }

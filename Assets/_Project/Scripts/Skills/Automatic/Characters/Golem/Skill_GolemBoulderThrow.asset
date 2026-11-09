@@ -16,6 +16,127 @@ MonoBehaviour:
   displayName: 거석 투척
   icon: {fileID: 21300000, guid: a72f47a287f6999468ad80938fea624f, type: 3}
   levels:
+  - description: "5초마다 바위 1개\n착탄 피해 36\n착탄 반경 1.2"
+    effects:
+    - effectId: damage
+      value: 36
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.2
+    - effectId: boulder_count
+      value: 1
+  - description: "5초마다 바위 1개\n착탄 피해 38.4\n착탄 반경 1.267"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.267
+    - effectId: boulder_count
+      value: 1
+  - description: "5초마다 바위 1개\n착탄 피해 40.8\n착탄 반경 1.333"
+    effects:
+    - effectId: damage
+      value: 40.8
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.333
+    - effectId: boulder_count
+      value: 1
+  - description: "5초마다 바위 1개\n착탄 피해 43.2\n착탄 반경 1.4"
+    effects:
+    - effectId: damage
+      value: 43.2
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.4
+    - effectId: boulder_count
+      value: 1
+  - description: "5초마다 바위 1개\n착탄 피해 45.6\n착탄 반경 1.467"
+    effects:
+    - effectId: damage
+      value: 45.6
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.467
+    - effectId: boulder_count
+      value: 1
+  - description: "5초마다 바위 2개\n착탄 피해 48\n착탄 반경 1.533"
+    effects:
+    - effectId: damage
+      value: 48
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.533
+    - effectId: boulder_count
+      value: 2
+  - description: "5초마다 바위 2개\n착탄 피해 50.4\n착탄 반경 1.6"
+    effects:
+    - effectId: damage
+      value: 50.4
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.6
+    - effectId: boulder_count
+      value: 2
+  - description: "5초마다 바위 2개\n착탄 피해 52.8\n착탄 반경 1.667"
+    effects:
+    - effectId: damage
+      value: 52.8
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.667
+    - effectId: boulder_count
+      value: 2
+  - description: "5초마다 바위 2개\n착탄 피해 55.2\n착탄 반경 1.733"
+    effects:
+    - effectId: damage
+      value: 55.2
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.733
+    - effectId: boulder_count
+      value: 2
+  - description: "5초마다 바위 3개\n착탄 피해 57.6\n착탄 반경 1.8"
+    effects:
+    - effectId: damage
+      value: 57.6
+    - effectId: interval
+      value: 5
+    - effectId: range
+      value: 6
+    - effectId: radius
+      value: 1.8
+    - effectId: boulder_count
+      value: 3
+  enemyLevels:
   - description: "4초마다 적 위치로 바위를 던져 범위 피해를 준다"
     effects:
     - effectId: damage
@@ -58,27 +179,3 @@ MonoBehaviour:
       value: 1.5
     - effectId: boulder_count
       value: 2
-  - description: "착탄 피해와 범위가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 65.25
-    - effectId: interval
-      value: 4
-    - effectId: range
-      value: 6
-    - effectId: radius
-      value: 1.65
-    - effectId: boulder_count
-      value: 2
-  - description: "바위가 3개로 늘고 착탄 피해와 범위가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 72
-    - effectId: interval
-      value: 4
-    - effectId: range
-      value: 6
-    - effectId: radius
-      value: 1.8
-    - effectId: boulder_count
-      value: 3
