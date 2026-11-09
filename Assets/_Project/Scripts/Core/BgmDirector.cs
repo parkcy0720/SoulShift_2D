@@ -19,6 +19,7 @@ namespace SoulShift.Core
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private RunClock runClock;
         [SerializeField] private BossDirector bossDirector;
+        [Tooltip("Inspector 클립이 우선이며 빈 슬롯만 Resources 음원으로 대체한다. 순서: 숲, 강화1, 강화2, 최종보스, 타이틀, 등장, 스토리")]
         [SerializeField] private AudioClip[] clips = new AudioClip[4];
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
         [SerializeField, Range(0f, 1f)] private float arrivalVolumeMultiplier = 0.35f;
@@ -34,6 +35,7 @@ namespace SoulShift.Core
         private bool finalDefeated;
         private bool storyPlaying;
         private bool musicPaused;
+        private BgmStage progressedStage;
 
         public BgmStage? CurrentStage { get; private set; }
 
@@ -103,7 +105,7 @@ namespace SoulShift.Core
             if (stage != CurrentStage) SwitchTo(stage);
 
             var duration = stage.HasValue ? crossfadeSeconds : fadeOutSeconds;
-            var step = duration > 0f ? Time.unscaledDeltaTime / duration : 1f;
+            var step = duration > 0f ? Time.unscaledDeltaTime * volume / duration : volume;
             for (var i = 0; i < sources.Length; i++)
             {
                 var source = sources[i];
@@ -124,14 +126,27 @@ namespace SoulShift.Core
             if (arrival != null && arrival.isActiveAndEnabled && arrival.IsCinematic)
                 return BgmStage.BossArrival;
 
-            // A newer boss takes priority once its entrance finishes.
+            // Progression music never falls back after a boss dies (FR-W05).
+            if (runClock != null)
+            {
+                for (var index = 0; index < Mathf.Min(3, runClock.BossCount); index++)
+                    if (runClock.Elapsed >= runClock.GetBossTime(index))
+                        AdvanceStage((BgmStage)(index + 1));
+            }
+
+            // A boss spawned ahead of the clock advances music after its entrance.
             for (var index = liveBosses.Length - 1; index >= 0; index--)
             {
                 if (liveBosses[index] != null && (entrances[index] == null || !entrances[index].IsPlaying))
-                    return (BgmStage)(index + 1);
+                    AdvanceStage((BgmStage)(index + 1));
             }
 
-            return BgmStage.Forest;
+            return progressedStage;
+        }
+
+        private void AdvanceStage(BgmStage stage)
+        {
+            if ((int)stage > (int)progressedStage) progressedStage = stage;
         }
 
         private void SwitchTo(BgmStage? stage)
@@ -176,10 +191,10 @@ namespace SoulShift.Core
             if (index < 0 || index >= liveBosses.Length) return;
             liveBosses[index] = null;
             entrances[index] = null;
+            AdvanceStage((BgmStage)(index + 1));
             if (index == liveBosses.Length - 1)
             {
                 finalDefeated = true;
-                StopTracks();
             }
         }
 
@@ -188,6 +203,7 @@ namespace SoulShift.Core
             System.Array.Clear(liveBosses, 0, liveBosses.Length);
             System.Array.Clear(entrances, 0, entrances.Length);
             finalDefeated = false;
+            progressedStage = BgmStage.Forest;
             storyPlaying = false;
             StopTracks();
         }
@@ -197,8 +213,7 @@ namespace SoulShift.Core
             if (to == GameState.Pause || (to == GameState.Play && from == GameState.Pause)) return;
 
             storyPlaying = false;
-            if (from == GameState.Pause || to == GameState.Clear || to == GameState.GameOver)
-                StopTracks();
+            // LateUpdate fades result screens using unscaled time, including timeScale == 0.
         }
 
         private void RefreshMusicPause()
