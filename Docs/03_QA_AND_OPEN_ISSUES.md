@@ -1,5 +1,13 @@
 # SOUL SHIFT QA와 미정 사항
 
+### 전체 PlayMode 실패 2건: 보스 테스트 간 오염 정리 (2026-11-10)
+- **증상:** `BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`가 전체 실행에서만 실패했다(Granter 4개). 관련 PR #307·#323·#324.
+- **기준선(Windows, Unity 6000.0.82f1, develop `0a52258`):** 전체 PlayMode 699개 중 697 통과·2 실패(위 2건), 종료 코드 2. 즉 PR 변경이 아니라 develop에 이미 있던 문제다. 같은 2건은 `SoulShift.Bosses.PlayModeTests` 어셈블리만(242개) 돌려도 재현된다.
+- **원인(재현 근거):** `BossRewardGranter.Bootstrap`이 `sceneLoaded`마다 `EnsureForScene`을 불러 BossDirector가 있는 씬에서 Granter를 활성 씬에 하나씩 만든다. `BossArrivalSequencePlayModeTests` 3개가 각각 `BossArrivalTest` 씬을 로드해 Granter 3개를 만들었고, 정리(UnloadScene)는 씬만 닫아 활성 씬에 생긴 Granter를 지우지 않았다. `EnsureForScene`에 임시로 넣은 생성 로그로 확인: Arrival 씬 로드 3번에 Granter 생성 3번(existing 0·1·2), 그다음이 BossReward 테스트의 director(existing 3). 이 3개가 남은 채 Preview(Granter 3개 발견)와 Reward(자기 것 포함 4개)가 실패했다. 운영 코드는 의도대로 동작한다.
+- **수정:** `BossArrivalSequencePlayModeTests`의 `[UnityTearDown]`에서 씬을 닫은 뒤 남은 `BossRewardGranter`를 지운다(테스트 파일 1개, 7줄). 두 실패 테스트의 검사는 그대로다.
+- **검증:** 수정 후 전체 PlayMode 699/699 통과(2회 실행, 실패·스킵 0, 종료 코드 0), 전체 EditMode 1053/1053 통과(종료 코드 0). 변이 확인: 수정을 되돌리고 Bosses 어셈블리만 돌리면 같은 2건이 다시 실패(240/242).
+- NOT_RUN: macOS 환경 실행, 다른 PR 브랜치에 합쳐진 상태의 전체 실행.
+
 ### #293 기본 공격 배율 연결 지점 (AD-S04, 2026-11-09)
 
 - **제안, 팀 합의 대기.** B 연결 지점만 구현했다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
