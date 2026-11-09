@@ -107,7 +107,7 @@ namespace SoulShift.SkillsIntegration.Tests
         [Test] public void PlayerSwordRemainsImmediateAndHasNoWarning()
         {
             source.Enemy = false;
-            var skill = Skill<FallingSwordsSkill>("Knight/Skill_Knight_FallingSwords"); skill.Step(4);
+            var skill = Skill<FallingSwordsSkill>("Knight/Skill_Knight_FallingSwords"); skill.Step(5);
             Assert.That(health.Hits, Is.EqualTo(1)); Assert.That(skill.PendingAttackCount, Is.Zero);
         }
         [TestCase(1, false, 1, 20f)]

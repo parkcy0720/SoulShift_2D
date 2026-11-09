@@ -217,7 +217,9 @@ namespace SoulShift.Skills.Automatic
             data = null;
             if (source != null && source.UsesExternalSkillLevel)
                 return definition != null && definition.IsValid
-                    && definition.TryGetLevelData(level, out data);
+                    && (source.IsEnemyCaster
+                        ? definition.TryGetEnemyLevelData(level, out data)
+                        : definition.TryGetLevelData(level, out data));
             return TryOwnedSlot(out var slot) && slot.Level == level
                 && slot.Definition.TryGetLevelData(level, out data);
         }

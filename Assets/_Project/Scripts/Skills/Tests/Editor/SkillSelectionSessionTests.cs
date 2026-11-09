@@ -143,12 +143,12 @@ namespace SoulShift.Skills.Tests
         {
             var max = Skill("max");
             var other = Skill("other");
-            inventory.TryStore(max, 5, out _);
+            inventory.TryStore(max, SkillDefinition.MaxLevel, out _);
             Begin(max, other);
             Assert.That(session.Candidates, Is.EqualTo(new[] { other }));
             Assert.That(session.TrySelect(session.SessionId, 1, out _, out _), Is.False);
             Assert.That(session.TrySelect(session.SessionId, 0, out _, out _), Is.True);
-            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(SkillDefinition.MaxLevel));
             Assert.That(inventory.Slots[1].Definition, Is.SameAs(other));
         }
 
@@ -353,7 +353,7 @@ namespace SoulShift.Skills.Tests
         public void ThreeSkillPool_FiltersMaxLevelAndPreservesOrder(int maxCount)
         {
             var skills = new[] { Skill("a"), Skill("b"), Skill("c") };
-            for (int i = 0; i < maxCount; i++) inventory.TryStore(skills[i], 5, out _);
+            for (int i = 0; i < maxCount; i++) inventory.TryStore(skills[i], SkillDefinition.MaxLevel, out _);
             var beforeRandom = UnityEngine.Random.state;
             Begin(skills);
             Assert.That(session.Candidates.Count, Is.EqualTo(3 - maxCount));
@@ -365,22 +365,22 @@ namespace SoulShift.Skills.Tests
         }
 
         [Test]
-        public void LevelFour_RemainsSelectable_AndReachesFiveInSameSlot()
+        public void LevelNine_RemainsSelectable_AndReachesTenInSameSlot()
         {
             var skill = Skill("a");
-            inventory.TryStore(skill, 4, out _);
+            inventory.TryStore(skill, SkillDefinition.MaxLevel - 1, out _);
             Begin(skill);
             Assert.That(session.HasCoinReward, Is.False);
             Assert.That(session.TrySelect(session.SessionId, 0, out var result, out var index), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.LeveledUp));
             Assert.That(index, Is.Zero);
-            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(SkillDefinition.MaxLevel));
         }
 
         [Test]
         public void MaxLevelFilter_UsesOwnedIdAcrossDifferentDefinitionReferences()
         {
-            inventory.TryStore(Skill("a"), 5, out _);
+            inventory.TryStore(Skill("a"), SkillDefinition.MaxLevel, out _);
             Begin(Skill("a"));
             Assert.That(session.Candidates, Is.Empty);
             Assert.That(session.HasCoinReward, Is.True);
@@ -401,7 +401,7 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(100));
             Assert.That(events, Is.EqualTo(1));
-            Assert.That(inventory.Slots[0].Level, Is.EqualTo(5));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(SkillDefinition.MaxLevel));
         }
 
         [Test]
@@ -507,7 +507,7 @@ namespace SoulShift.Skills.Tests
         public void SourceDefinitionEditedAfterOpening_CannotEarnCoins()
         {
             var skill = Skill("max");
-            inventory.TryStore(skill, 5, out _);
+            inventory.TryStore(skill, SkillDefinition.MaxLevel, out _);
             Begin(skill);
             SetId(skill, "");
             Assert.That(session.HasCoinReward, Is.False);
@@ -582,10 +582,32 @@ namespace SoulShift.Skills.Tests
             Assert.That(wallet.Balance, Is.Zero);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        public void FiveSkillPool_ReturnsAllEligibleCandidatesAndKeepsCommandIndices(int maxCount)
+        {
+            var skills = new[] { Skill("five-a"), Skill("five-b"), Skill("five-c"), Skill("five-d"), Skill("five-e") };
+            for (var i = 0; i < maxCount; i++) inventory.TryStore(skills[i], SkillDefinition.MaxLevel, out _);
+            Begin(skills);
+            Assert.That(session.Candidates.Count, Is.EqualTo(5 - maxCount));
+            Assert.That(session.HasCoinReward, Is.EqualTo(maxCount == 5));
+            for (var i = 0; i < session.Candidates.Count; i++)
+                Assert.That(session.Candidates[i], Is.SameAs(skills[maxCount + i]));
+            if (maxCount < 5)
+            {
+                Assert.That(session.TrySelect(session.SessionId, session.Candidates.Count - 1, out _, out _), Is.True);
+                Assert.That(inventory.FindSlotIndex("five-e"), Is.GreaterThanOrEqualTo(0));
+            }
+        }
+
         private void BeginExhausted()
         {
             var skill = Skill("max");
-            inventory.TryStore(skill, 5, out _);
+            inventory.TryStore(skill, SkillDefinition.MaxLevel, out _);
             Begin(skill);
         }
 

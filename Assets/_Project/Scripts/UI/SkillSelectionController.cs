@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace SoulShift.UI
 {
-    /// <summary>후보 카드 한 장의 화면 요소. 선택 화면 3장과 교체 화면의 새 스킬 카드가 같은 구조를 쓴다.</summary>
+    /// <summary>후보 카드 한 장의 화면 요소. 선택 화면 최대 5장과 교체 화면의 새 스킬 카드가 같은 구조를 쓴다.</summary>
     [Serializable]
     public sealed class SkillCardView
     {
@@ -90,8 +90,8 @@ namespace SoulShift.UI
         [SerializeField] private Sprite coinIcon;
 
         [Header("규칙 값")]
-        [Tooltip("한 번에 보여 줄 후보 수(01 §9: 3개 중 1개).")]
-        [SerializeField, Min(1)] private int maxCandidates = 3;
+        [Tooltip("만렙 제외 후 최대 5종을 카탈로그 순서대로 모두 표시한다.")]
+        [SerializeField, Min(1)] private int maxCandidates = 5;
 
         [SerializeField] private Color enabledLabelColor = Color.white;
         [SerializeField] private Color disabledLabelColor = new Color(0.45f, 0.5f, 0.55f, 1f);
@@ -242,8 +242,8 @@ namespace SoulShift.UI
                     return;
 
                 case SkillSelectionState.MaxLevelPolicyRequired:
-                    // 5레벨 후보는 표시 규칙에서 빼므로 정상 흐름에서는 오지 않는다. 멈춘 채로 두지 않고 닫는다.
-                    WarnOnce($"5레벨 스킬 재획득 상태가 되어 선택을 닫습니다(body {session.BodyId}).");
+                    // 만렙 후보는 표시 규칙에서 빼므로 정상 흐름에서는 오지 않는다. 멈춘 채로 두지 않고 닫는다.
+                    WarnOnce($"Lv.{SkillDefinition.MaxLevel} 스킬 재획득 상태가 되어 선택을 닫습니다(body {session.BodyId}).");
                     dismissedSessionId = session.SessionId;
                     Close();
                     return;
@@ -282,6 +282,14 @@ namespace SoulShift.UI
 
             offers.Clear();
             offers.AddRange(SkillSelectionRules.BuildOffers(session.Candidates, inventory, maxCandidates));
+            if (offers.Count == 0 && !session.HasCoinReward)
+            {
+                WarnOnce("표시할 유효 후보와 코인 보상이 없어 선택을 닫습니다.");
+                dismissedSessionId = session.SessionId;
+                Close();
+                return;
+            }
+
             view = offers.Count > 0 ? View.Choose : View.Coin;
             Open(session.SessionId, "스킬 선택");
             chooseGroup.SetActive(true);

@@ -44,14 +44,17 @@ namespace SoulShift.Skills
     [CreateAssetMenu(fileName = "SkillDefinition", menuName = "Soul Shift/Skills/Skill Definition")]
     public sealed class SkillDefinition : ScriptableObject
     {
-        public const int MaxLevel = 5;
+        public const int MaxLevel = 10;
+        public const int EnemyMaxLevel = 3;
 
         [SerializeField, Tooltip("표시 이름과 별개로 판정에 사용하는 고유 ID입니다. 실행 중 변경하지 않습니다.")]
         private string id;
         [SerializeField] private string displayName;
         [SerializeField] private Sprite icon;
-        [SerializeField, Tooltip("Element 0~4는 레벨 1~5입니다. 효과 단위와 수치는 팀 합의에 맞춰 입력합니다.")]
+        [SerializeField, Tooltip("Element 0~9는 플레이어 레벨 1~10입니다.")]
         private SkillLevelData[] levels = CreateLevels();
+        [SerializeField, Tooltip("적 전용 Lv1~3. 비어 있으면 공통 레벨 데이터를 사용합니다.")]
+        private SkillLevelData[] enemyLevels = Array.Empty<SkillLevelData>();
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -66,6 +69,10 @@ namespace SoulShift.Skills
                     return false;
                 foreach (var level in levels)
                     if (level == null || !level.IsValid) return false;
+                if (enemyLevels == null || (enemyLevels.Length != 0 && enemyLevels.Length != EnemyMaxLevel))
+                    return false;
+                foreach (var level in enemyLevels)
+                    if (level == null || !level.IsValid) return false;
                 return true;
             }
         }
@@ -75,6 +82,15 @@ namespace SoulShift.Skills
             data = null;
             if (level < 1 || level > MaxLevel || !IsValid) return false;
             data = levels[level - 1];
+            return true;
+        }
+
+        public bool TryGetEnemyLevelData(int level, out SkillLevelData data)
+        {
+            data = null;
+            if (!IsValid || level < 1 || level > EnemyMaxLevel) return false;
+            if (enemyLevels.Length == 0) return TryGetLevelData(level, out data);
+            data = enemyLevels[level - 1];
             return true;
         }
 

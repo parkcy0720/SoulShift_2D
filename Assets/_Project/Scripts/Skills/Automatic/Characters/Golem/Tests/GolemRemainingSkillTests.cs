@@ -29,8 +29,8 @@ namespace SoulShift.Skills.Automatic.Tests
             boulder = owner.AddComponent<BoulderThrowSkill>();
             dive = owner.AddComponent<SeismicDiveSkill>();
             movement = owner.AddComponent<GolemLeapTestReceiver>();
-            boulderDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Root + "Skill_GolemBoulderThrow.asset");
-            diveDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Root + "Skill_GolemSeismicDive.asset");
+            boulderDefinition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Root + "Skill_GolemBoulderThrow.asset");
+            diveDefinition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Root + "Skill_GolemSeismicDive.asset");
             Assert.That(boulderDefinition, Is.Not.Null);
             Assert.That(diveDefinition, Is.Not.Null);
             Assert.That(boulderDefinition.IsValid && diveDefinition.IsValid, Is.True);
@@ -45,7 +45,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             for (var i = objects.Count - 1; i >= 0; i--)
                 if (objects[i] != null) Object.DestroyImmediate(objects[i]);
-            objects.Clear();
+            objects.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
 
         [TestCase(1, 45f, 1.2f, 1)]

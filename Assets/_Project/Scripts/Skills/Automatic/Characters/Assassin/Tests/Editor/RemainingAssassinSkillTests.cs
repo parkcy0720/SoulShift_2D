@@ -67,7 +67,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
                 if (item is GameObject go && go != null)
                     foreach (var skill in go.GetComponents<AutoSkillBehaviour>()) skill.ResetRuntime();
             for (var i = created.Count - 1; i >= 0; i--) if (created[i] != null) Object.DestroyImmediate(created[i]);
-            created.Clear();
+            created.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
             ResetStaticMarks();
         }
         private static void ResetStaticMarks() => typeof(DeathMarkSkill)
@@ -75,7 +75,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
             .Invoke(null,null);
         [TestCase(1, 40f, 3, 1)] [TestCase(2, 46f, 4, 1)]
         [TestCase(3, 52f, 5, 2)] [TestCase(4, 58f, 6, 2)] [TestCase(5, 64f, 7, 3)]
-        public void ShadowDefinitionMatchesSpec(int level, float damage, int targets, int clones)
+        public void ShadowLegacyFixtureMatchesSpec(int level, float damage, int targets, int clones)
         {
             var definition = Load("ShadowPursuit");
             Assert.That(definition.IsValid, Is.True);
@@ -87,7 +87,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
         }
         [TestCase(1, 30f, 2, 3)] [TestCase(2, 34.5f, 2, 4)]
         [TestCase(3, 39f, 3, 5)] [TestCase(4, 43.5f, 3, 6)] [TestCase(5, 48f, 4, 7)]
-        public void MarkDefinitionMatchesSpec(int level, float damage, int marks, int shards)
+        public void MarkLegacyFixtureMatchesSpec(int level, float damage, int marks, int shards)
         {
             var definition = Load("DeathMark");
             Assert.That(definition.IsValid, Is.True);
@@ -407,7 +407,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
         }
         private SkillDefinition Load(string name)
         {
-            var definition = Object.Instantiate(AssetDatabase.LoadAssetAtPath<SkillDefinition>(Root + "Skill_Assassin_" + name + ".asset"));
+            var definition = Object.Instantiate(SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Root + "Skill_Assassin_" + name + ".asset"));
             Assert.That(definition, Is.Not.Null); created.Add(definition); return definition;
         }
         private static float Value(SkillDefinition definition, int level, string key)

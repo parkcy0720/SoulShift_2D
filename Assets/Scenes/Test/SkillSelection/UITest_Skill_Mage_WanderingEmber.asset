@@ -16,18 +16,34 @@ MonoBehaviour:
   displayName: "\uB5A0\uB3C4\uB294 \uBD88\uC528"
   icon: {fileID: 21300000, guid: feb6ad84a81c8ba49b587aa318c6324e, type: 3}
   levels:
-  - description: "\uBD88\uC528 1\uAC1C\uAC00 \uB5A0\uB3CC\uB2E4 \uB2FF\uC73C\uBA74
-      \uD3ED\uBC1C\uD55C\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      24\n\uD3ED\uBC1C \uBC18\uACBD 1"
     effects: []
-  - description: "\uBD88\uC528 1\uAC1C\uAC00 \uB5A0\uB3CC\uB2E4 \uB2FF\uC73C\uBA74
-      \uD3ED\uBC1C\uD55C\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      25.6\n\uD3ED\uBC1C \uBC18\uACBD 1.067"
     effects: []
-  - description: "\uBD88\uC528 2\uAC1C\uAC00 \uB5A0\uB3CC\uB2E4 \uB2FF\uC73C\uBA74
-      \uD3ED\uBC1C\uD55C\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      27.2\n\uD3ED\uBC1C \uBC18\uACBD 1.133"
     effects: []
-  - description: "\uBD88\uC528 2\uAC1C\uAC00 \uB5A0\uB3CC\uB2E4 \uB2FF\uC73C\uBA74
-      \uD3ED\uBC1C\uD55C\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      28.8\n\uD3ED\uBC1C \uBC18\uACBD 1.2"
     effects: []
-  - description: "\uBD88\uC528 3\uAC1C\uAC00 \uB5A0\uB3CC\uB2E4 \uB2FF\uC73C\uBA74
-      \uD3ED\uBC1C\uD55C\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      30.4\n\uD3ED\uBC1C \uBC18\uACBD 1.267"
     effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      32\n\uD3ED\uBC1C \uBC18\uACBD 1.333"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      33.6\n\uD3ED\uBC1C \uBC18\uACBD 1.4"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      35.2\n\uD3ED\uBC1C \uBC18\uACBD 1.467"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      36.8\n\uD3ED\uBC1C \uBC18\uACBD 1.533"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 3\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      38.4\n\uD3ED\uBC1C \uBC18\uACBD 1.6"
+    effects: []
+  enemyLevels: []

@@ -3,7 +3,7 @@ using SoulShift.Skills;
 
 namespace SoulShift.UI
 {
-    /// <summary>선택 화면에 보여 줄 후보 하나. CandidateIndex는 세션 명령(TrySelect)에 넘기는 원래 순서다.</summary>
+    /// <summary>선택 화면에 보여 줄 후보 하나. CandidateIndex는 세션 명령(TrySelect)에 넘기는 필터 후 Candidates 안의 순서다.</summary>
     public readonly struct SkillOffer
     {
         public SkillOffer(int candidateIndex, SkillDefinition definition, int currentLevel)
@@ -24,13 +24,13 @@ namespace SoulShift.UI
     }
 
     /// <summary>
-    /// 후보 표시 규칙(01 §9, FR-S01·S10). 세션은 카탈로그의 후보를 그대로 주므로 화면에 보일 후보는 여기서 정한다.
-    /// 5레벨 제외·후보 0개면 코인 선택지는 확정 규칙이지만 C 세션에 아직 없어 이 정책 함수에 모았다(#129, C와 위치 협의).
+    /// C가 만렙을 제외한 후보를 제공한다. UI는 그 순서와 세션 인덱스를 보존한다.
+    /// 코인 지급 가능 여부는 Session.HasCoinReward만 사용한다.
     /// </summary>
     public static class SkillSelectionRules
     {
         /// <summary>
-        /// 후보를 카탈로그 순서대로 보며 이미 5레벨인 스킬은 뺀다. 최대 maxCount개만 보여 준다.
+        /// 후보를 카탈로그 순서대로 보며 이미 만렙인 스킬은 뺀다. 최대 maxCount개만 보여 준다.
         /// 잘못된 정의(null·검증 실패)도 고를 수 없으니 뺀다.
         /// </summary>
         public static List<SkillOffer> BuildOffers(IReadOnlyList<SkillDefinition> candidates,

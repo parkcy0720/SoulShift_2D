@@ -73,7 +73,7 @@ namespace SoulShift.Integration
 
         /// <summary>
         /// 암살자 표창(#260): 사거리 안 가장 가까운 적 1명 방향으로 투사체 1발을 던진다. 피해는 Min(기본 공격 피해, 영혼 기본 공격 피해)이고
-        /// 사거리·쿨다운은 암살자 기존 값, 속도·수명·판정은 발사기(마법사 투사체) 값이다. 1발 1명 명중 후 소멸한다(관통 없음).
+        /// 사거리·쿨다운은 암살자 기존 값, 속도·수명·판정은 공용 발사기 값이다. 1발 1명 명중 후 소멸한다(관통 없음).
         /// </summary>
         private bool TryThrowShuriken(BodyDefinition body)
         {
@@ -86,7 +86,7 @@ namespace SoulShift.Integration
             var origin = (Vector2)transform.position;
             AimAtNearestCandidate(origin);
             var damage = SoulShift.Combat.ShurikenRules.Damage(body.AttackDamage, shurikenDamageLimit);
-            if (!projectileLauncher.Launch(origin, LastAttackDirection, new DamageInfo(damage, gameObject)))
+            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(damage, gameObject)))
             {
                 return false;
             }

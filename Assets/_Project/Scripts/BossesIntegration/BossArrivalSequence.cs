@@ -68,6 +68,7 @@ namespace SoulShift.Bosses
         private bool bound;
         private PlayerStateController attackOwner;
         private bool previousAttackSuspension;
+        private bool previousSoulTimerSuspension;
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         public float RemainingSeconds => remaining;
@@ -112,6 +113,8 @@ namespace SoulShift.Bosses
             {
                 previousAttackSuspension = attackOwner.IsAttackSuspended;
                 attackOwner.IsAttackSuspended = true;
+                previousSoulTimerSuspension = attackOwner.IsSoulTimerSuspended;
+                attackOwner.IsSoulTimerSuspended = true;
             }
             Suspend(spawner, encounterSuspended);
             Suspend(collapse, encounterSuspended);
@@ -383,7 +386,11 @@ namespace SoulShift.Bosses
 
         private void ReleaseIntro()
         {
-            if (attackOwner != null) attackOwner.IsAttackSuspended = previousAttackSuspension;
+            if (attackOwner != null)
+            {
+                attackOwner.IsAttackSuspended = previousAttackSuspension;
+                attackOwner.IsSoulTimerSuspended = previousSoulTimerSuspension;
+            }
             attackOwner = null;
             Restore(introSuspended);
         }

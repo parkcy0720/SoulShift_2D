@@ -16,13 +16,34 @@ MonoBehaviour:
   displayName: "\uC11C\uB9AC \uC9C0\uB300"
   icon: {fileID: 21300000, guid: 928a6579f09402049a0ea731a2a4a2c6, type: 3}
   levels:
-  - description: "\uC11C\uB9AC \uC9C0\uB300 1\uAC1C. \uC801\uC744 30% \uB454\uD654."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 1\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 8\n\uBC18\uACBD 1.5 \xB7 3\uCD08\n\uB454\uD654 30%"
     effects: []
-  - description: "\uC11C\uB9AC \uC9C0\uB300 1\uAC1C. \uC801\uC744 35% \uB454\uD654."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 1\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 8.53\n\uBC18\uACBD 1.567 \xB7 3.222\uCD08\n\uB454\uD654 32.2%"
     effects: []
-  - description: "\uC11C\uB9AC \uC9C0\uB300 2\uAC1C. \uC801\uC744 40% \uB454\uD654."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 1\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 9.07\n\uBC18\uACBD 1.633 \xB7 3.444\uCD08\n\uB454\uD654 34.4%"
     effects: []
-  - description: "\uC11C\uB9AC \uC9C0\uB300 2\uAC1C. \uC801\uC744 45% \uB454\uD654."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 1\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 9.6\n\uBC18\uACBD 1.7 \xB7 3.667\uCD08\n\uB454\uD654 36.7%"
     effects: []
-  - description: "\uC11C\uB9AC \uC9C0\uB300 3\uAC1C. \uC801\uC744 50% \uB454\uD654."
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 1\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 10.13\n\uBC18\uACBD 1.767 \xB7 3.889\uCD08\n\uB454\uD654 38.9%"
     effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 2\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 10.67\n\uBC18\uACBD 1.833 \xB7 4.111\uCD08\n\uB454\uD654 41.1%"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 2\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 11.2\n\uBC18\uACBD 1.9 \xB7 4.333\uCD08\n\uB454\uD654 43.3%"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 2\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 11.73\n\uBC18\uACBD 1.967 \xB7 4.556\uCD08\n\uB454\uD654 45.6%"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 2\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 12.27\n\uBC18\uACBD 2.033 \xB7 4.778\uCD08\n\uB454\uD654 47.8%"
+    effects: []
+  - description: "7.5\uCD08\uB9C8\uB2E4 \uC9C0\uB300 3\uAC1C\n0.5\uCD08\uB9C8\uB2E4
+      \uD53C\uD574 12.8\n\uBC18\uACBD 2.1 \xB7 5\uCD08\n\uB454\uD654 50%"
+    effects: []
+  enemyLevels: []

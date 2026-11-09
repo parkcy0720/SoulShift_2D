@@ -84,7 +84,7 @@ namespace SoulShift.Enemies.Tests
             var definition = ScriptableObject.CreateInstance<SkillDefinition>();
             created.Add(definition);
             var levels = new List<string>();
-            for (var i = 1; i <= 5; i++)
+            for (var i = 1; i <= SkillDefinition.MaxLevel; i++)
             {
                 levels.Add("{\"effects\":[{\"effectId\":\"interval\",\"value\":" + Interval + "},{\"effectId\":\"damage\",\"value\":" + i * 10 + "}]}");
             }
