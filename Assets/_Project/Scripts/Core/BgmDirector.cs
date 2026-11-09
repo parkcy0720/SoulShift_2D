@@ -93,7 +93,8 @@ namespace SoulShift.Core
             StopTracks();
         }
 
-        // The intro and ending cutscene controllers can bind these to their playback events.
+        // Integration API only: no story controller or scene event currently calls these.
+        // D's intro/ending controller must call Begin on playback start and End on finish/skip.
         public void BeginStoryCutscene() => storyPlaying = true;
         public void EndStoryCutscene() => storyPlaying = false;
 

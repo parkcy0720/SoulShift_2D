@@ -246,14 +246,15 @@
 
 ### 진행 구간별 BGM (2026-11-09, #170, #283, #316)
 
-- D(박서현) 담당 `Core/BgmDirector` 연결 변경. 단계 7개: Forest=숲(Myst on the Moor), Intensified1=5분 강화(The Descent), Intensified2=10분 강화(Volatile Reaction), FinalBoss=최종 보스(Darkling), Title=타이틀·상점(Mysterioso March), BossArrival=등장 대사(Chase Pulse), Story=도입·엔딩(Comfortable Mystery).
+- D(박서현) 담당 `Core/BgmDirector` 연결 변경. #316 완료 범위는 6단계 자동 재생: Forest=숲(Myst on the Moor), Intensified1=5분 강화(The Descent), Intensified2=10분 강화(Volatile Reaction), FinalBoss=최종 보스(Darkling), Title=타이틀·상점(Mysterioso March), BossArrival=등장 대사(Chase Pulse). Story=도입·엔딩(Comfortable Mystery)은 음원·API만 제공하며 실제 연출 연결은 미구현이다.
 - FR-W05 유지: `RunClock`의 Inspector 보스 시각(기본 300·600·900초)으로 구간을 올린다. 앞당겨 생성한 보스는 포탈 종료 뒤 구간을 올릴 수 있고 높은 구간이 우선한다. 보스를 처치해도 강화 곡은 유지하며 최종 보스 처치 뒤에는 페이드 아웃한다. 새 런은 숲부터 시작한다. Intensified1/2는 보스 생존 여부를 뜻하는 이름이 아니라 진행 구간 이름이다.
-- 등장 대사 중에는 등장 곡을 우선하며 종료 후 진행 구간 곡으로 전환한다. 영혼 전환·능력 선택/교체(Selection) 중에는 재생 위치를 유지한다. ESC(Menu) 중에만 음악을 정지·재개한다. 스토리 곡은 `BeginStoryCutscene`/`EndStoryCutscene` 호출로 연결한다.
+- 등장 대사 중에는 등장 곡을 우선하며 종료 후 진행 구간 곡으로 전환한다. 영혼 전환·능력 선택/교체(Selection) 중에는 재생 위치를 유지한다. ESC(Menu) 중에만 음악을 정지·재개한다. 스토리 곡은 현재 호출부·씬 이벤트 연결이 없어 자동 재생되지 않는다. D의 스토리 연출에서 시작 시 `BeginStoryCutscene()`을, 종료·건너뛰기 시 `EndStoryCutscene()`을 연결하고 실제 스토리 곡 전환·종료 후 해당 장면 곡 복귀를 검증해야 한다.
 - 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 기본 1초 페이드 아웃. 페이드는 실제 시간 기준이라 timeScale 0에서도 끝난다. 비활성화·새 런 초기화는 즉시 정리한다.
 - Inspector `clips`가 우선이며 빈 슬롯만 `Resources/SoulShiftBgm`의 7곡으로 대체한다. 기존 4칸의 순서는 유지한다. 음량 0.6·등장 곡 배율 0.35·페이드 시간은 TBD-12 임시값이다. MP3 7개는 총 43,799,283바이트(약 41.8 MiB), Streaming(loadType 2)이다. 빌드 용량 확인은 D의 제출물 점검에서 수행한다.
 - 출처는 `Audio/Bgm/ATTRIBUTION.md`, 실행 빌드 내 크레딧 표시는 D 후속 [#322](https://github.com/parkcy0720/SoulShift_2D/issues/322)로 추적한다.
 - 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BgmPlaybackReviewTests` PlayMode 4/4 통과. 실제 음원 7개 로드, Main 타이틀·상점·숲·선택 중 재생 위치 진행·ESC 정지/재개·새 런 숲·게임 오버/클리어 페이드, 보스 등장 대사→전투곡, 301/601/901초 구간 및 처치 후 구간 유지·최종 처치 정지를 확인했다. 씬 단독 로드와 TearDown 정리로 테스트 간 전역 조명 중복을 방지했다.
-- 별도 복사본에서 프로젝트 잠금·패키지/컴파일 초기화를 해결하고 재실행했다. 패키지는 기존과 같은 버전 캐시를 사용했고 임시 manifest·백그라운드 실행 설정·Unity가 재생성한 아트 메타데이터는 제출하지 않는다. 이전 #170 무음 클립 결과는 변경 전 이력이다. 실제 청취·Windows 빌드·스토리 컷씬 호출 연결은 `NOT_RUN`.
+- 별도 복사본에서 프로젝트 잠금·패키지/컴파일 초기화를 해결하고 재실행했다. 패키지는 기존과 같은 버전 캐시를 사용했고 임시 manifest·백그라운드 실행 설정·Unity가 재생성한 아트 메타데이터는 제출하지 않는다. 이전 #170 무음 클립 결과는 변경 전 이력이다. 실제 청취·Windows 빌드는 `NOT_RUN`. 스토리 컷씬 호출 연결은 미구현이며 위 4/4 결과는 스토리 연출 연동 검증을 포함하지 않는다.
+- 리뷰 반영(2026-11-10): Assets의 C#·Scene·Prefab을 검색해 스토리 API 정의 외 호출·연결이 없음을 확인했다. 완료 범위를 6단계 재생 + 스토리 음원·API 제공으로 정정했다. 이번 변경은 주석·문서 정정이며 Unity 테스트는 재실행하지 않았다.
 
 ## 코인 관리 API 구현·검증 (2026-10-27)
 
