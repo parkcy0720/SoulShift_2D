@@ -281,8 +281,8 @@
 - [ ] 적이 카메라 밖, 맵 경계 안의 유효 위치에 생성된다.
 - [ ] 잡몹은 사망 즉시 사라지고 코인을 항상 드롭하며 20% 확률로 물약도 추가 드롭한다(2026-11-02 수정).
 - [ ] 드롭은 시간으로 사라지지 않는다.
-- [ ] 육체 상태에서만 드롭이 자석 이동 후 획득된다.
-- [ ] 영혼이 드롭에 접근해도 획득·소비되지 않는다.
+- [ ] 코인은 육체·영혼 상태 모두 자석 이동 후 획득된다(2026-11-03 확정).
+- [ ] 영혼이 물약에 접근해도 이동·소비되지 않는다.
 - [ ] 장시간 플레이 후 풀링되지 않은 적·투사체·드롭이 계속 증가하지 않는다. (풀링 요구는 드롭에 한함, 적은 풀링 없이 Instantiate/Destroy로 `maxAlive`만 통제, 적 풀링 보류는 D 확인)
 
 ### 보스와 시간
@@ -1262,3 +1262,10 @@
 - 테스트: 스킬 설치를 기대하던 `EnemiesIntegration` PlayMode 시험은 시험용 도우미 `EnemySkillTestSpawn`(허용 목록을 채워 생성)을 쓰도록 바꿨다. 추가: 기본 설정 4종 설치 0개, 허용 ID만 설치(1개·3개·없는 ID), 골렘이 진동 강하 없이 도약 어댑터 없음, 플레이어 스킬 영향 없음, 재시작 뒤 적 스킬 오브젝트 없음. 보스·잡몹 무스킬은 기존 `BossesAndMob_GetNoSkills`가 확인한다.
 - 결과(Unity 6000.0.82f1 배치 모드): EditMode 812개 전부 통과. PlayMode `SoulShift.EnemiesIntegration.PlayModeTests` 153개 중 148개 통과, 5개 실패는 모두 `CombatImpactFeedbackPlayModeTests.HitStyle_PreservesDamageAndSpriteColor_AndCreatesVisibleFlashAndSparks`(오버레이 `enabled`가 거짓). 이 시험은 적 스킬과 무관하며 develop 기준 실행으로 원인을 확인하지 못했다(`-nographics` 때문일 가능성, 미확인).
 - **NOT_RUN:** 시작·5분·10분 구간에서 Main을 실제로 플레이해 일반 적이 기본 공격만 쓰는지 보는 확인. Windows 빌드·Profiler.
+
+## 영혼 상태 코인 획득 허용 (2026-11-09, 2026-11-03 정원엽 확정)
+
+- **정책:** 코인은 영혼·살아 있는 육체 모두 자석 이동·획득한다. 물약은 회복 가능한 육체(0<HP<최대 HP)에서만 이동·회복 요청하며 영혼에서는 맵에 남는다(생성 시점 10초 수명은 그대로 흐른다). PLAY·timeScale>0·게임 오버 요청 없음·활성 조건은 공통이다.
+- **구현:** C `PlayerDropCollectionSource.CanCollect`에서 육체 전용 조건을 `영혼 || 살아 있는 육체`로 바꾸고, `CanCollectPotion`에 살아 있는 육체 조건을 분리했다. `DropCollector`·A HP 코드·공용 Scene/Prefab은 변경하지 않았다. 01 게임 규칙·02 계획·TEAM_ROLES·이 문서의 TC 체크리스트를 같은 정책으로 고쳤다.
+- **검증:** develop `64d5e7a` 독립 복사본 Unity 6000.0.82f1 batch — `ProductionDropCollectionTests` PlayMode 20/20, 전체 EditMode 837/837 PASS, 전체 PlayMode 655/657(실패 2 = 기존 `SkillLeapAdapterTests` 도약 2건, 드롭과 무관하며 이전 원격 대조에서도 동일 FAIL·스킵 0).
+- **NOT_RUN:** Main 직접 플레이(영혼으로 코인 획득·HUD 반영 육안), 획득음 청취, Windows 빌드. Test_Boss 자석 값 0 설정은 이 변경과 별개다.
