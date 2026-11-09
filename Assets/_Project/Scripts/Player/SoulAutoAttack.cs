@@ -67,7 +67,8 @@ namespace SoulShift.Player
         /// <summary>영혼 상태이고 쿨타임이 끝났으며 사거리 안에 적이 있으면 한 번 공격한다.</summary>
         public bool TryAttack()
         {
-            if (player.Form != PlayerForm.Soul || player.IsGameOverRequested || PlayerPauseRule.IsGamePaused()) return false;
+            if (player.Form != PlayerForm.Soul || player.IsGameOverRequested || player.IsAttackSuspended ||
+                PlayerPauseRule.IsGamePaused()) return false;
             if (Time.time < nextAttackAt) return false;
 
             if (!TryFindNearestTarget(out var target, out var targetPosition)) return false;

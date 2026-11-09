@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Enemies;
@@ -30,6 +31,7 @@ namespace SoulShift.Integration
         private bool stepDustFired;
         private BossMovementFx movementFx;
         private float elapsed;
+        private Func<bool> holdCombat;
 
         /// <summary>등장 연출이 진행 중인지.</summary>
         public bool IsPlaying { get; private set; }
@@ -63,7 +65,8 @@ namespace SoulShift.Integration
 
             if (elapsed + 1e-5f >= Duration)
             {
-                Finish();
+                ClearFx();
+                if (holdCombat?.Invoke() != true) Finish();
             }
         }
 
@@ -126,6 +129,12 @@ namespace SoulShift.Integration
             return true;
         }
 
+        /// <summary>Keep the entrance's combat lock after the animation while a scene transition is active.</summary>
+        public void HoldCombatWhile(Func<bool> condition)
+        {
+            if (IsPlaying) holdCombat = condition;
+        }
+
         /// <summary>진행 중인 등장 연출을 건너뛰고 지금 끝낸다(무적·정지·충돌체 복구). 연출 중이 아니면 아무것도 하지 않는다. 테스트·디버그용.</summary>
         public void Skip()
         {
@@ -151,6 +160,7 @@ namespace SoulShift.Integration
 
         private void Finish()
         {
+            holdCombat = null;
             IsPlaying = false;
             IsFinished = true;
             if (health != null)

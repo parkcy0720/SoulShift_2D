@@ -56,6 +56,7 @@ namespace SoulShift.Integration
         private Transform poolRoot;
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
+        private PlayerStateController player;
         private Sprite shurikenSprite;
 
         /// <summary>
@@ -100,6 +101,7 @@ namespace SoulShift.Integration
 
         private void OnEnable()
         {
+            player = GetComponentInParent<PlayerStateController>();
             SubscribeRunReset();
         }
 
@@ -134,7 +136,7 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            if (active.Count == 0 || PlayerPauseRule.IsGamePaused())
+            if (active.Count == 0 || (player != null && player.IsAttackSuspended) || PlayerPauseRule.IsGamePaused())
             {
                 return;
             }
@@ -156,7 +158,8 @@ namespace SoulShift.Integration
 
         private bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage, Sprite spinningSprite)
         {
-            if (!damage.IsValid || direction.sqrMagnitude < 0.0001f)
+            if ((player != null && player.IsAttackSuspended) ||
+                !damage.IsValid || direction.sqrMagnitude < 0.0001f)
             {
                 return false;
             }

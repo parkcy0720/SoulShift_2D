@@ -1,0 +1,184 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Combat;
+using SoulShift.Enemies;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Bosses.Tests
+{
+    public sealed class BossArrivalSequencePlayModeTests
+    {
+        private const string ScenePath = "Assets/Scenes/Test/BossArrivalTest.unity";
+        private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        private Scene scene;
+        private Component arrival;
+        private Component flow;
+        private Behaviour clock;
+        private Behaviour spawner;
+        private Behaviour collapse;
+        private Behaviour movement;
+
+        [UnityTearDown]
+        public IEnumerator Unload()
+        {
+            if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
+            Time.timeScale = 1f;
+        }
+
+        [UnityTest]
+        public IEnumerator VisibleEnemyEscapesBeforeBossAndDefeatRestoresSuspendedSystems()
+        {
+            yield return Load(fightSeconds: 10f);
+            var camera = Get<Camera>(arrival, "view");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var position = camera.ViewportToWorldPoint(new Vector3(.28f, .5f, -camera.transform.position.z));
+            var enemy = Object.Instantiate(prefab, position, Quaternion.identity);
+            SceneManager.MoveGameObjectToScene(enemy, scene);
+            var offscreenPosition = camera.ViewportToWorldPoint(new Vector3(1.3f, .5f, -camera.transform.position.z));
+            var offscreen = Object.Instantiate(prefab, offscreenPosition, Quaternion.identity);
+            SceneManager.MoveGameObjectToScene(offscreen, scene);
+            var spawnedDuringEncounter = 0;
+            Action<GameObject> recordSpawn = _ => spawnedDuringEncounter++;
+            var player = collapse.GetComponents<MonoBehaviour>().First(component =>
+                component != null && component.GetType().Name == "PlayerStateController");
+            var skill = collapse.GetComponents<MonoBehaviour>().First(component =>
+                component != null && component.GetType().Name == "PlayerAutoSkillSource");
+            var launcher = collapse.GetComponents<MonoBehaviour>().First(component =>
+                component != null && component.GetType().Name == "PlayerProjectileLauncher");
+            var launch = launcher.GetType().GetMethod("Launch");
+            var projectile = new object[] { (Vector2)collapse.transform.position, Vector2.up, new DamageInfo(1f) };
+            Assert.That(launch.Invoke(launcher, projectile), Is.True);
+
+            yield return WaitFor(() => Property<bool>(arrival, "IsCinematic"));
+            spawner.GetType().GetEvent("EnemySpawned").AddEventHandler(spawner, recordSpawn);
+            Assert.That(offscreen.activeSelf, Is.False);
+            var elapsed = Property<float>(clock, "Elapsed");
+            Assert.That(clock.enabled || spawner.enabled || collapse.enabled || movement.enabled, Is.False);
+            Assert.That(Property<bool>(player, "IsAttackSuspended"), Is.True);
+            var soulTime = Property<float>(player, "SoulTimeRemaining");
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.True);
+            Assert.That(Property<bool>(skill, "CanSimulate"), Is.False);
+            Assert.That(launch.Invoke(launcher, projectile), Is.False);
+            Assert.That(launcher.GetType().GetMethod("LaunchShuriken", Fields).Invoke(launcher, projectile),
+                Is.False, "The shared private launch guard must also suspend assassin shuriken.");
+            var projectilePosition = launcher.GetType().GetMethod("GetActivePosition");
+            var projectileIndex = new object[] { 0 };
+            var frozenPosition = projectilePosition.Invoke(launcher, projectileIndex);
+            Assert.That(scene.GetRootGameObjects().Any(root => root.GetComponent<EnemyLifecycle2D>() != null &&
+                root.GetComponent<EnemyLifecycle2D>().Health.Definition.Id.StartsWith("boss.")), Is.False);
+
+            yield return WaitFor(() => enemy == null || enemy.transform.Find("BossArrivalAlert") != null);
+            Assert.That(enemy, Is.Not.Null);
+            Assert.That(Property<float>(clock, "Elapsed"), Is.EqualTo(elapsed));
+            Assert.That(projectilePosition.Invoke(launcher, projectileIndex), Is.EqualTo(frozenPosition));
+            var director = arrival.GetComponent<IBossDirector>();
+            yield return WaitFor(() => director.AliveCount == 1);
+            var boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
+                .First(actor => actor.gameObject.scene == scene &&
+                    actor.GetComponents<Component>().Any(c => c != null && c.GetType().Name == "BossEntrance"));
+            var arrivalPosition = boss.transform.position;
+            var mapTheme = scene.GetRootGameObjects().SelectMany(root => root.GetComponents<MonoBehaviour>())
+                .FirstOrDefault(component => component != null && component.GetType().Name == "BossMapThemeController");
+            Assert.That(mapTheme, Is.Not.Null, "BossArrivalTest must have the merged map prefab connected.");
+            Assert.That(Property<int>(mapTheme, "ActiveThemeIndex"), Is.Zero);
+            yield return WaitFor(() => Property<float>(mapTheme, "FrontRadius") > 4f);
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.EqualTo(soulTime));
+            Assert.That(Property<bool>(mapTheme, "IsTransitioning"), Is.True);
+            var rim = mapTheme.transform.Find("BossFieldRim");
+            Assert.That(rim, Is.Not.Null);
+            Assert.That(rim.GetComponentsInChildren<LineRenderer>().Any(line => line.enabled), Is.True);
+            Assert.That(boss.transform.position, Is.EqualTo(arrivalPosition));
+            Assert.That(boss.Brain.enabled, Is.False);
+            Assert.That(boss.Health.IsInvulnerable, Is.True);
+            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.Zero);
+            Assert.That(Property<bool>(player, "IsAttackSuspended"), Is.True);
+
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            Assert.That(Property<bool>(mapTheme, "IsTransitioning"), Is.False);
+            Assert.That(boss.Brain.enabled, Is.True);
+            Assert.That(enemy == null, Is.True);
+            Assert.That(clock.enabled && movement.enabled, Is.True);
+            Assert.That(Property<bool>(player, "IsAttackSuspended"), Is.False);
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.False);
+            yield return null;
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.LessThan(soulTime));
+            Assert.That(Property<bool>(skill, "CanSimulate"), Is.True);
+            Assert.That(spawner.enabled || collapse.enabled, Is.False);
+            Assert.That(offscreen.activeSelf, Is.False);
+
+            Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+            Assert.That(spawnedDuringEncounter, Is.Zero);
+            Assert.That(offscreen.activeSelf, Is.True);
+            Assert.That(spawner.enabled && collapse.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator InterruptedCinematicRestoresPreviousSoulTimerHold()
+        {
+            yield return Load(fightSeconds: 10f);
+            var player = collapse.GetComponents<MonoBehaviour>().First(component =>
+                component != null && component.GetType().Name == "PlayerStateController");
+            var hold = player.GetType().GetProperty("IsSoulTimerSuspended");
+            hold.SetValue(player, true);
+            yield return WaitFor(() => Property<bool>(arrival, "IsCinematic"));
+            ((Behaviour)arrival).enabled = false;
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.True);
+            hold.SetValue(player, false);
+            var before = Property<float>(player, "SoulTimeRemaining");
+            yield return null;
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.LessThan(before));
+            Assert.That(clock.enabled && spawner.enabled && collapse.enabled && movement.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator TimeoutForcesGameOverAndReleasesEncounterHolds()
+        {
+            yield return Load(fightSeconds: .4f);
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            Assert.That(spawner.enabled || collapse.enabled, Is.False);
+            yield return WaitFor(() => flow.GetType().GetProperty("State").GetValue(flow).ToString() == "GameOver");
+            Assert.That(clock.enabled && spawner.enabled && collapse.enabled && movement.enabled, Is.True);
+            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.Zero);
+        }
+
+        private IEnumerator Load(float fightSeconds)
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
+                new LoadSceneParameters(LoadSceneMode.Additive));
+            scene = SceneManager.GetSceneByPath(ScenePath);
+            arrival = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .First(component => component != null && component.GetType().Name == "BossArrivalSequence");
+            flow = Get<Component>(arrival, "flow");
+            clock = Get<Behaviour>(arrival, "clock");
+            spawner = Get<Behaviour>(arrival, "spawner");
+            collapse = Get<Behaviour>(arrival, "collapse");
+            movement = Get<Behaviour>(arrival, "movement");
+            Get<float[]>(clock, "bossTimes")[0] = .3f;
+            arrival.GetType().GetField("fightSeconds", Fields).SetValue(arrival, fightSeconds);
+            Assert.That(flow.GetType().GetMethod("StartGame").Invoke(flow, null), Is.True);
+        }
+
+        private static IEnumerator WaitFor(Func<bool> condition)
+        {
+            var deadline = Time.realtimeSinceStartup + 15f;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(condition(), Is.True, "Expected encounter phase was not reached.");
+        }
+
+        private static T Get<T>(Component component, string name) =>
+            (T)component.GetType().GetField(name, Fields).GetValue(component);
+
+        private static T Property<T>(Component component, string name) =>
+            (T)component.GetType().GetProperty(name).GetValue(component);
+    }
+}
+#endif

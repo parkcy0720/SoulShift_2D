@@ -1,5 +1,15 @@
 # SOUL SHIFT QA와 미정 사항
 
+## 보스 등장 연출 리뷰 반영 (#309, 2026-11-09)
+
+- 컷씬 동안 A의 `PlayerStateController.IsSoulTimerSuspended`로 영혼 제한 시간을 정지하고 종료·중단·비활성화 때 이전 값을 복구한다. 이동·공격·타이머를 복구한 뒤 보스전을 시작한다.
+- 최신 develop의 표창 발사 오버로드를 유지하고 공통 private `Launch(..., Sprite)`에서 공격 정지를 검사한다.
+- B(최호석) 변경 범위: `BossDirector` 생성 콜백, `BossEntrance.HoldCombatWhile`, `PlayerAutoAttackController` 및 `PlayerProjectileLauncher`의 공격 정지 검사. D(박서현) 파일 변경: `RunClock`, `SpawnDirector`, `BossMapThemeController`, `BossFieldSparkles`; 연출 컴포넌트가 없는 Main은 기존 규칙을 사용한다.
+- #307 환경 공격은 아직 미병합이다. 해당 head `1b02ecf` 정적 확인상 `BossSpawned`에서 즉시 시작하며 `BossEntrance.IsPlaying`을 기다리지 않는다. 이 PR의 `BossSpawned`는 도주 종료·포탈 시작 시점이라, #307을 통합할 때 B가 `BossEntrance.IsPlaying` 종료까지 환경 공격 타이머·피해를 보류해야 한다(필드 확장 보류도 이 값에 포함). 통합 실행은 `NOT_RUN`; Main 배치 전 확인 항목이다.
+- 120초 제한·보스전 붕괴/일반 적 생성 정지는 테스트 씬 한정이다. AD-Q05/Q06 합의 전 Main 배치 금지. 보스 HP 바는 `BossSpawned`(포탈 시작)부터 보여 줄 수 있는 기존 정책을 유지한다. 제한 시간은 현재 연출 UI 한 곳이며 #318 통합 시 HUD로 통일한다.
+- 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BossArrivalSequencePlayModeTests` 3/3 + 기존 `BossMapThemePlayModeTests` 1/1, `BossMapThemeTests` EditMode 10/10 통과. 영혼 시간 정지·재개·기존 정지값 복구, 표창 발사 정지, 필드 확장 후 복구·처치·시간 만료를 확인했다. 실제 Unity 참조를 쓴 런타임/보스 테스트 별도 C# 컴파일도 통과했다.
+- 검증은 최종 Assets를 동기화한 별도 복사본에서 수행했다. 첫 씬 로드의 180초 제한 초과 이후 캐시를 준비하고 재실행한 결과다. 테스트 복사본에만 백그라운드 실행을 켰다. 불씨의 실제 화면 수동 확인·Main 배치 후 플레이·#307 통합·Windows 빌드는 `NOT_RUN`.
+
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)

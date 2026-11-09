@@ -9,6 +9,8 @@ namespace SoulShift.Core
     /// 진행 시간 구간에 따라 일반 적을 카메라 밖·맵 경계 안 유효 위치에 생성한다(FR-E02, FR-E03).
     /// 보스 등장과 무관하게 계속 생성한다(FR-B04). 적의 행동·사망·시체는 B 담당 컴포넌트가 처리한다.
     /// </summary>
+    // A boss time reached this frame may suspend spawning before this Update runs.
+    [DefaultExecutionOrder(10)]
     public class SpawnDirector : MonoBehaviour
     {
         [SerializeField] private GameFlow gameFlow;

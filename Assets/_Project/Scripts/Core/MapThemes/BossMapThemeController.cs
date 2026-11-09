@@ -58,6 +58,9 @@ namespace SoulShift.Core
         [SerializeField, Min(0.02f)] private float rimWidth = 0.375f;
         [SerializeField, Min(0f)] private float rimShadowWidth = 1.5f;
         [SerializeField] private Color rimShadowColor = new Color(0.04f, 0.01f, 0.07f, 0.85f);
+        [SerializeField] private bool usePortalRimColor;
+        [SerializeField] private Color portalRimColor = new Color(.66f, .28f, .90f, .80f);
+        [SerializeField] private bool usePortalEmbers;
         [SerializeField, Range(32, 256)] private int rimSegments = 128;
 
         [Header("필드 반짝이 (임시 연출값)")]
@@ -114,6 +117,7 @@ namespace SoulShift.Core
         private LineRenderer[] rimShadows = Array.Empty<LineRenderer>();
         private Material runtimeRimMaterial;
         private BossFieldSparkles sparkles;
+        private Func<float, Vector2> portalEdgePoint;
         private BossFieldOverlay overlay;
         private Material runtimeTintMaterial;
         private BossMapTheme previousFieldTheme;
@@ -370,8 +374,21 @@ namespace SoulShift.Core
             var center = (Vector2)camera.transform.position;
             insideField ??= InsideField;
             // 테두리 색보다 밝게 해서 어두운 필드에서 점처럼 보이게 한다.
-            var color = Color.Lerp(theme.rimColor, Color.white, 0.25f);
-            sparkles.Tick(deltaTime, new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height), insideField, color, sparkleLifetime, sparkleDrift);
+            var color = Color.Lerp(transitioning && usePortalRimColor ? portalRimColor : theme.rimColor,
+                Color.white, 0.25f);
+            var burning = usePortalEmbers && transitioning && targetTheme != null && FrontRadius >= 0f;
+            if (burning) portalEdgePoint ??= PortalEmberPosition;
+            sparkles.Tick(deltaTime, new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height),
+                insideField, color, burning ? .34f : sparkleLifetime, burning ? 1.4f : sparkleDrift,
+                burning ? portalEdgePoint : null);
+        }
+
+        private Vector2 PortalEmberPosition(float angle)
+        {
+            var radius = FrontRadius;
+            var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);
+            var edge = radius + BossMapThemePolicy.EdgeOffset(angle, edgeSeed, amplitude);
+            return origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Mathf.Max(0f, edge - .17f);
         }
 
         // 지금 이 위치가 보스 필드인지. 숲으로 돌아가는 중에는 아직 경계가 오지 않은 바깥쪽이 필드다.
@@ -508,7 +525,7 @@ namespace SoulShift.Core
         {
             if (radius < 0f || !transitioning) { HideRim(); return; }
             if (!EnsureRim()) return;
-            var glow = rimTheme != null ? rimTheme.rimColor : Color.white;
+            var glow = usePortalRimColor ? portalRimColor : rimTheme != null ? rimTheme.rimColor : Color.white;
             var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);
             rimGlow.startColor = rimGlow.endColor = glow;
             rimGlow.startWidth = rimGlow.endWidth = rimWidth;
