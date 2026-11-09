@@ -44,7 +44,7 @@ namespace SoulShift.Integration
             var origin = (Vector2)transform.position;
             var offset = candidates[index].Position - origin;
             var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector2.down;
-            if (!projectileLauncher.Launch(origin, direction, new DamageInfo(body.AttackDamage, gameObject)))
+            if (!projectileLauncher.Launch(origin, direction, new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject)))
             {
                 return false;
             }
@@ -86,7 +86,7 @@ namespace SoulShift.Integration
             var origin = (Vector2)transform.position;
             AimAtNearestCandidate(origin);
             var damage = SoulShift.Combat.ShurikenRules.Damage(body.AttackDamage, shurikenDamageLimit);
-            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(damage, gameObject)))
+            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(ResolveAttackDamage(damage), gameObject)))
             {
                 return false;
             }
