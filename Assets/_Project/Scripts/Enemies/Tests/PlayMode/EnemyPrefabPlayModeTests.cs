@@ -40,6 +40,7 @@ namespace SoulShift.Enemies.Tests
             target.transform.position = targetPosition;
             var lifecycle = instance.GetComponent<EnemyLifecycle2D>();
             lifecycle.SetTarget(target.transform);
+            EnemyChaseTestUtil.PinStraight(lifecycle, target.transform); // 이 테스트는 직선 접근의 방향 애니메이션을 본다
             return lifecycle;
         }
 

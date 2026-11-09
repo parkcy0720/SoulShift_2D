@@ -151,7 +151,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
             var fields = new List<string> { "{\"effectId\":\"damage\",\"value\":30}", "{\"effectId\":\"interval\",\"value\":"+interval.ToString(System.Globalization.CultureInfo.InvariantCulture)+"}" };
             foreach (var effect in effects) fields.Add("{\"effectId\":\""+effect.Key+"\",\"value\":"+effect.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)+"}");
             var level="{\"description\":\"fixture\",\"effects\":["+string.Join(",",fields)+"]}";
-            JsonUtility.FromJsonOverwrite("{\"id\":\""+id+"\",\"levels\":["+string.Join(",",new[]{level,level,level,level,level})+"]}",definition);
+            JsonUtility.FromJsonOverwrite("{\"id\":\""+id+"\",\"levels\":["+string.Join(",",System.Linq.Enumerable.Repeat(level, SkillDefinition.MaxLevel))+"]}",definition);
             Assert.That(definition.IsValid, Is.True); return definition;
         }
         private MarkRuntimeTarget Target()

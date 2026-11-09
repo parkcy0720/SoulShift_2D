@@ -76,7 +76,7 @@ namespace SoulShift.Core
             Elapsed += Time.deltaTime * debugTimeScale;
 
             // 한 프레임에 여러 시각을 넘어도(가속·프레임 지연) 빠짐없이 순서대로 알린다.
-            while (HasNextBoss && Elapsed >= bossTimes[NextBossIndex])
+            while (isActiveAndEnabled && gameFlow.IsPlaying && HasNextBoss && Elapsed >= bossTimes[NextBossIndex])
             {
                 var index = NextBossIndex;
                 NextBossIndex++;

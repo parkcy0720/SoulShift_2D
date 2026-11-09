@@ -27,7 +27,7 @@ namespace SoulShift.Skills.Automatic.Tests
             inventory = owner.AddComponent<SkillInventory>();
             source = owner.AddComponent<GolemPulseTestSource>();
             skill = owner.AddComponent<GolemPulseSkill>();
-            definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetPath);
+            definition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(AssetPath);
             Assert.That(definition, Is.Not.Null);
             Assert.That(definition.IsValid, Is.True);
             skill.Configure(inventory, source, definition);
@@ -39,7 +39,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             for (var i = objects.Count - 1; i >= 0; i--)
                 if (objects[i] != null) Object.DestroyImmediate(objects[i]);
-            objects.Clear();
+            objects.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
 
         [TestCase(1, 35f, 2.5f, 1)]

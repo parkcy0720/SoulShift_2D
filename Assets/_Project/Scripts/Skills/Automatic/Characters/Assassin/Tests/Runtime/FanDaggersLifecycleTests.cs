@@ -39,7 +39,7 @@ namespace SoulShift.Skills.Automatic.AssassinTests
                 + "{\"effectId\":\"pierce\",\"value\":1},"
                 + "{\"effectId\":\"width\",\"value\":0.2}]}";
             JsonUtility.FromJsonOverwrite("{\"id\":\"assassin.lifecycle.fixture\",\"levels\":["
-                + string.Join(",", new[] { level, level, level, level, level }) + "]}", definition);
+                + string.Join(",", System.Linq.Enumerable.Repeat(level, SkillDefinition.MaxLevel)) + "]}", definition);
             Assert.That(definition.IsValid, Is.True);
             skill.Configure(inventory, source, definition);
             Assert.That(inventory.TryStore(definition, 1, out _), Is.True);

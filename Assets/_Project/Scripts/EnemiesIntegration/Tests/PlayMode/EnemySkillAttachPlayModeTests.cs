@@ -16,7 +16,8 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Enemies.Tests
 {
     /// <summary>
-    /// 적 4종이 프리팹 그대로 자기 종류의 스킬 3개를 쓰고 실제 PlayerStateController에 피해가 들어가는지 확인한다.
+    /// #290(AD-E01, AD-Q09 임시안·팀 합의 대기): 기본 설정에서는 적 4종이 스킬을 설치하지 않고(기본 공격만), 허용 목록에 스킬 ID를 넣으면
+    /// 그 스킬만 설치된다. 피해·레벨·정책 시험은 허용 목록에 종류별 3개를 모두 넣은 적(SpawnKind)으로 실제 PlayerStateController 피해를 확인한다.
     /// GameFlow·RunClock·Player·B의 통합 클래스는 Assembly-CSharp에 있어 리플렉션으로 만든다.
     /// 스킬 주기가 길어(최대 8초) Time.timeScale을 올려 빠르게 돌린다.
     /// PlayerSkillDamageReceiver는 Player 프리팹(#202)의 것을 쓰고, 없을 때만 테스트에서 붙인다.
@@ -103,7 +104,37 @@ namespace SoulShift.Enemies.Tests
             return enemy;
         }
 
-        private EnemyLifecycle2D SpawnKind(string kind) => Spawn(EnemyRoot + kind + ".prefab", Vector2.zero);
+        // 기본값(허용 목록 비어 있음)으로 만든다. 스킬이 설치되지 않는다.
+        private EnemyLifecycle2D SpawnDefault(string kind) => Spawn(EnemyRoot + kind + ".prefab", Vector2.zero);
+
+        // 허용 목록을 채운 채로 만든다. 비활성 보관소 아래에서 만들어 설치기 Awake 전에 목록을 넣는다. allowed가 null이면 종류별 3개 전부.
+        private EnemyLifecycle2D SpawnKind(string kind, string[] allowed = null)
+        {
+            var instance = Track(EnemySkillTestSpawn.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + kind + ".prefab"), Vector2.zero, Quaternion.identity, allowed));
+            var enemy = instance.GetComponent<EnemyLifecycle2D>();
+            enemy.SetTarget(player.transform);
+            enemy.Brain.enabled = false;
+            return enemy;
+        }
+
+        // 종류별 스킬 세트 프리팹(표의 첫 항목 기준)의 스킬 정의 ID. 같은 세트를 4종이 각자 다른 항목으로 가진다.
+        private static string[] AllIds(string kind)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + kind + ".prefab");
+            var entries = new SerializedObject(prefab.GetComponent("EnemySkillSetInstaller")).FindProperty("entries");
+            var definitionPath = "Assets/_Project/Data/Enemies/" + kind + ".asset";
+            var definition = AssetDatabase.LoadAssetAtPath<Object>(definitionPath);
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("definition").objectReferenceValue != definition) continue;
+                var set = (GameObject)entry.FindPropertyRelative("skillSet").objectReferenceValue;
+                return set.GetComponentsInChildren<AutoSkillBehaviour>(true).Select(k => k.ConfiguredDefinition.Id).ToArray();
+            }
+
+            Assert.Fail(kind + " 항목 없음");
+            return null;
+        }
 
         private static IEnumerator WaitUntil(Func<bool> condition, float timeout, string message)
         {
@@ -133,14 +164,65 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
-        public void EachKind_GetsItsOwnThreeSkills([ValueSource(nameof(Kinds))] string kind)
+        public void Default_EachKind_InstallsNoSkills([ValueSource(nameof(Kinds))] string kind)
+        {
+            var enemy = SpawnDefault(kind);
+
+            Assert.That(SkillsOf(enemy.gameObject), Is.Empty, "기본 설정은 기본 공격만 쓴다(AD-Q09 임시안, 팀 합의 대기)");
+            Assert.That(enemy.transform.Find("Skills"), Is.Null);
+            Assert.That(enemy.GetComponent("EnemySkillSetInstaller"), Is.Not.Null);
+            Assert.That(((Behaviour)enemy.GetComponent("EnemyStatusAwareSkillSource")).enabled, Is.False, "스킬이 없으면 소스를 꺼 둔다");
+            Assert.That(enemy.GetComponent("SkillLeapAdapter"), Is.Null);
+            foreach (var name in new[] { "EnemyStunSkillReceiver", "EnemySlowSkillReceiver", "EnemyKnockbackSkillReceiver" })
+            {
+                Assert.That(enemy.GetComponent(name), Is.Not.Null, name);
+            }
+        }
+
+        [Test]
+        public void AllowedList_OneId_InstallsOnlyThatSkill([ValueSource(nameof(Kinds))] string kind)
+        {
+            var one = AllIds(kind)[0];
+            var enemy = SpawnKind(kind, new[] { one });
+
+            var skills = SkillsOf(enemy.gameObject);
+            Assert.That(skills.Length, Is.EqualTo(1));
+            Assert.That(skills[0].ConfiguredDefinition.Id, Is.EqualTo(one));
+            Assert.That(enemy.transform.Find("Skills"), Is.Not.Null);
+            Assert.That(((Behaviour)enemy.GetComponent("EnemyStatusAwareSkillSource")).enabled, Is.True);
+        }
+
+        [Test]
+        public void AllowedList_AllIds_InstallsKindsOwnThreeSkills([ValueSource(nameof(Kinds))] string kind)
         {
             var enemy = SpawnKind(kind);
 
             var names = SkillsOf(enemy.gameObject).Select(s => s.GetType().Name).OrderBy(n => n).ToArray();
-            Assert.That(names, Is.EqualTo(ExpectedSkills[kind].OrderBy(n => n).ToArray()), "자기 종류의 스킬 3개만 쓴다");
-            Assert.That(enemy.GetComponent("EnemySkillSetInstaller"), Is.Not.Null);
-            Assert.That(enemy.transform.Find("Skills"), Is.Not.Null);
+            Assert.That(names, Is.EqualTo(ExpectedSkills[kind].OrderBy(n => n).ToArray()), "자기 종류의 스킬만 설치된다");
+        }
+
+        [Test]
+        public void AllowedList_UnknownId_InstallsNothing()
+        {
+            var enemy = SpawnKind("Enemy_Warrior", new[] { "no_such_skill" });
+
+            Assert.That(SkillsOf(enemy.gameObject), Is.Empty);
+            Assert.That(enemy.transform.Find("Skills"), Is.Null);
+            Assert.That(((Behaviour)enemy.GetComponent("EnemyStatusAwareSkillSource")).enabled, Is.False);
+        }
+
+        [Test]
+        public void AllowedList_GolemWithoutSeismicDive_HasNoLeapAdapter()
+        {
+            var ids = AllIds("Enemy_Golem");
+            var skills = SkillsOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Scripts/Skills/Automatic/Characters/Golem/GolemAutomaticSkills.prefab"));
+            var pulse = skills.First(k => k.GetType().Name == "GolemPulseSkill").ConfiguredDefinition.Id;
+            Assert.That(ids, Does.Contain(pulse));
+
+            var enemy = SpawnKind("Enemy_Golem", new[] { pulse });
+
+            Assert.That(SkillsOf(enemy.gameObject).Length, Is.EqualTo(1));
+            Assert.That(enemy.GetComponent("SkillLeapAdapter"), Is.Null, "도약 어댑터는 진동 강하가 있을 때만 생긴다");
         }
 
         [Test]
@@ -306,6 +388,36 @@ namespace SoulShift.Enemies.Tests
             Assert.That(second, Is.Not.Null);
         }
 
+        // ---- #290: 플레이어·재시작 ----
+
+        [Test]
+        public void PlayerSkills_AreUntouchedByEnemyLimit()
+        {
+            // 플레이어와 같은 스킬 세트 프리팹은 적 제한과 무관하게 그대로 3개를 가지고, 적 생성이 플레이어 스킬을 바꾸지 않는다.
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Scripts/Skills/Automatic/Characters/Knight/KnightAutomaticSkills.prefab");
+            Assert.That(prefab.GetComponentsInChildren<AutoSkillBehaviour>(true).Length, Is.EqualTo(3));
+            int before = SkillsOf(player).Length;
+            SpawnDefault("Enemy_Warrior");
+            SpawnKind("Enemy_Warrior");
+            Assert.That(SkillsOf(player).Length, Is.EqualTo(before));
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_LeavesNoPreviousRunEnemySkillObjects()
+        {
+            var enemy = SpawnKind("Enemy_Mage");
+            Assert.That(SkillsOf(enemy.gameObject).Length, Is.EqualTo(3));
+            yield return null;
+
+            Call(flow, "GameOver");
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            Object.Destroy(enemy.gameObject);
+            yield return null;
+
+            Assert.That(Object.FindObjectsByType<AutoSkillBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(k => k.GetComponentInParent<EnemyLifecycle2D>(true) != null), Is.False, "이전 런 적의 스킬 오브젝트가 남지 않는다");
+        }
+
         // ---- 성능 ----
 
         [UnityTest]
@@ -315,7 +427,8 @@ namespace SoulShift.Enemies.Tests
             for (int i = 0; i < 40; i++)
             {
                 var kind = Kinds.ElementAt(i % 4);
-                Spawn(EnemyRoot + kind + ".prefab", new Vector2((float)random.NextDouble() * 6f - 3f, (float)random.NextDouble() * 6f - 3f));
+                var enemy = SpawnKind(kind);
+                enemy.transform.position = new Vector2((float)random.NextDouble() * 6f - 3f, (float)random.NextDouble() * 6f - 3f);
             }
 
             yield return null;

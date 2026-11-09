@@ -19,11 +19,15 @@ namespace SoulShift.SkillsIntegration
 
         public override bool CanSimulate => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
-            && gameFlow.IsPlaying && Time.timeScale > 0f && !player.IsGameOverRequested
+            && gameFlow.IsPlaying && Time.timeScale > 0f && !player.IsGameOverRequested && !player.IsAttackSuspended
             && !player.IsSoulTimeExpired
             && (player.Form == PlayerForm.Soul || (player.CurrentBody != null && player.CurrentHp > 0f));
 
         public override MonoBehaviour ResolveLeapReceiver() => SkillLeapAdapter.Resolve(this);
+
+        /// <summary>Forward to A's existing Heal. A rejects soul/pause/game over/full HP and caps at max HP.</summary>
+        public override bool TryHealOwner(float amount) => isActiveAndEnabled && player != null
+            && player.isActiveAndEnabled && player.Heal(amount);
 
         public override bool TryGetPlayableArea(out Rect area)
         {

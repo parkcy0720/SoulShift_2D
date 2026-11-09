@@ -74,7 +74,7 @@ namespace SoulShift.Integration
         public bool TryAttack()
         {
             LastHitCount = 0;
-            if (player == null || player.Form != PlayerForm.Body || player.IsGameOverRequested
+            if (player == null || player.Form != PlayerForm.Body || player.IsGameOverRequested || player.IsAttackSuspended
                 || PlayerPauseRule.IsGamePaused())
             {
                 return false;

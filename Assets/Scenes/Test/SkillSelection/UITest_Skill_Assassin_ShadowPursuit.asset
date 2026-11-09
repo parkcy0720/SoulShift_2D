@@ -16,13 +16,34 @@ MonoBehaviour:
   displayName: "\uADF8\uB9BC\uC790 \uCD94\uACA9"
   icon: {fileID: 21300000, guid: eb4d5541aa305064a9efad6ca4a32b8e, type: 3}
   levels:
-  - description: "\uBD84\uC2E0\uC774 \uC801 3\uBA85\uC744 \uCC28\uB840\uB85C \uCC0C\uB978\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 1\uAC1C\n\uAC01 \uCD5C\uB300
+      3\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 32"
     effects: []
-  - description: "\uBD84\uC2E0\uC774 \uC801 4\uBA85\uC744 \uCC28\uB840\uB85C \uCC0C\uB978\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 1\uAC1C\n\uAC01 \uCD5C\uB300
+      3\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 34.13"
     effects: []
-  - description: "\uBD84\uC2E0\uC774 \uC801 5\uBA85\uC744 \uCC28\uB840\uB85C \uCC0C\uB978\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 1\uAC1C\n\uAC01 \uCD5C\uB300
+      3\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 36.27"
     effects: []
-  - description: "\uBD84\uC2E0\uC774 \uC801 6\uBA85\uC744 \uCC28\uB840\uB85C \uCC0C\uB978\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 1\uAC1C\n\uAC01 \uCD5C\uB300
+      4\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 38.4"
     effects: []
-  - description: "\uBD84\uC2E0\uC774 \uC801 7\uBA85\uC744 \uCC28\uB840\uB85C \uCC0C\uB978\uB2E4."
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 1\uAC1C\n\uAC01 \uCD5C\uB300
+      4\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 40.53"
     effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 2\uAC1C\n\uAC01 \uCD5C\uB300
+      5\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 42.67"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 2\uAC1C\n\uAC01 \uCD5C\uB300
+      5\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 44.8"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 2\uAC1C\n\uAC01 \uCD5C\uB300
+      6\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 46.93"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 2\uAC1C\n\uAC01 \uCD5C\uB300
+      6\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 49.07"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD84\uC2E0 3\uAC1C\n\uAC01 \uCD5C\uB300
+      7\uBA85 \uACF5\uACA9\n\uB300\uC0C1\uB2F9 \uD53C\uD574 51.2"
+    effects: []
+  enemyLevels: []

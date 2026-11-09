@@ -38,6 +38,7 @@ namespace SoulShift.Enemies
         private EnemyStatusEffects statusEffects;
         private EnemyDefinition definition;
         private float nextAttackAt;
+        private float detourAngle;
         private bool subscribedToDeath;
 
         public EnemyAiState State { get; private set; } = EnemyAiState.Idle;
@@ -140,7 +141,9 @@ namespace SoulShift.Enemies
             {
                 SetState(EnemyAiState.Chasing);
                 var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
-                body.linearVelocity = offset.normalized * (definition.MoveSpeed * slow);
+                var direction = EnemyChaseMath.Direction(offset, definition.ChaseStyle, detourAngle,
+                    definition.ConvergeDistance, definition.AttackRange);
+                body.linearVelocity = direction * (definition.MoveSpeed * slow);
                 return;
             }
 
@@ -171,6 +174,7 @@ namespace SoulShift.Enemies
             }
 
             nextAttackAt = 0f;
+            detourAngle = EnemyChaseMath.AngleFromSeed(GetInstanceID(), value.DetourAngleMin, value.DetourAngleMax);
             return true;
         }
 

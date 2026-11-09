@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.MapThemes.EditorTests",
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

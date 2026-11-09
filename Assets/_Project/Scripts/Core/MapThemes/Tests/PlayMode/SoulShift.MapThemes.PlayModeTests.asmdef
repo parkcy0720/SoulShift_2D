@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.MapThemes.PlayModeTests",
+  "references": ["SoulShift.Enemies", "SoulShift.Combat"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

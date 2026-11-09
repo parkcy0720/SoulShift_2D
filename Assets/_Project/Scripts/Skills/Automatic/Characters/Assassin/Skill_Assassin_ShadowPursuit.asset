@@ -16,6 +16,127 @@ MonoBehaviour:
   displayName: 그림자 추격
   icon: {fileID: 21300000, guid: eb4d5541aa305064a9efad6ca4a32b8e, type: 3}
   levels:
+  - description: "6.25초마다 분신 1개\n각 최대 3명 공격\n대상당 피해 32"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 3
+    - effectId: clones
+      value: 1
+  - description: "6.25초마다 분신 1개\n각 최대 3명 공격\n대상당 피해 34.13"
+    effects:
+    - effectId: damage
+      value: 34.13
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 3
+    - effectId: clones
+      value: 1
+  - description: "6.25초마다 분신 1개\n각 최대 3명 공격\n대상당 피해 36.27"
+    effects:
+    - effectId: damage
+      value: 36.27
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 3
+    - effectId: clones
+      value: 1
+  - description: "6.25초마다 분신 1개\n각 최대 4명 공격\n대상당 피해 38.4"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 4
+    - effectId: clones
+      value: 1
+  - description: "6.25초마다 분신 1개\n각 최대 4명 공격\n대상당 피해 40.53"
+    effects:
+    - effectId: damage
+      value: 40.53
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 4
+    - effectId: clones
+      value: 1
+  - description: "6.25초마다 분신 2개\n각 최대 5명 공격\n대상당 피해 42.67"
+    effects:
+    - effectId: damage
+      value: 42.67
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 5
+    - effectId: clones
+      value: 2
+  - description: "6.25초마다 분신 2개\n각 최대 5명 공격\n대상당 피해 44.8"
+    effects:
+    - effectId: damage
+      value: 44.8
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 5
+    - effectId: clones
+      value: 2
+  - description: "6.25초마다 분신 2개\n각 최대 6명 공격\n대상당 피해 46.93"
+    effects:
+    - effectId: damage
+      value: 46.93
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 6
+    - effectId: clones
+      value: 2
+  - description: "6.25초마다 분신 2개\n각 최대 6명 공격\n대상당 피해 49.07"
+    effects:
+    - effectId: damage
+      value: 49.07
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 6
+    - effectId: clones
+      value: 2
+  - description: "6.25초마다 분신 3개\n각 최대 7명 공격\n대상당 피해 51.2"
+    effects:
+    - effectId: damage
+      value: 51.2
+    - effectId: interval
+      value: 6.25
+    - effectId: range
+      value: 4
+    - effectId: targets
+      value: 7
+    - effectId: clones
+      value: 3
+  enemyLevels:
   - description: "5초마다 분신이 가까운 적 3명을 차례로 찌른다"
     effects:
     - effectId: damage
@@ -58,27 +179,3 @@ MonoBehaviour:
       value: 5
     - effectId: clones
       value: 2
-  - description: "분신마다 적 6명을 찌른다. 피해 증가"
-    effects:
-    - effectId: damage
-      value: 58
-    - effectId: interval
-      value: 5
-    - effectId: range
-      value: 4
-    - effectId: targets
-      value: 6
-    - effectId: clones
-      value: 2
-  - description: "분신 3개가 각각 적 7명을 찌른다. 피해 증가"
-    effects:
-    - effectId: damage
-      value: 64
-    - effectId: interval
-      value: 5
-    - effectId: range
-      value: 4
-    - effectId: targets
-      value: 7
-    - effectId: clones
-      value: 3

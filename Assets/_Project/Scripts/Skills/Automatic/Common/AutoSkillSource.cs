@@ -31,6 +31,12 @@ namespace SoulShift.Skills.Automatic
             level = 0;
             return false;
         }
+        /// <summary>
+        /// Ask the owner's HP owner to heal. The owner applies its own caps and state rules
+        /// (soul, pause, max HP). Default: no healable owner (enemies, tests).
+        /// </summary>
+        public virtual bool TryHealOwner(float amount) => false;
+
         public event Action ResetRequested;
 
         /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>

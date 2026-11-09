@@ -38,7 +38,7 @@ namespace SoulShift.Skills
         public IReadOnlyList<SkillDefinition> Candidates { get; private set; } = Empty;
         /// <summary>Positive reward configured by C, captured for this session owner.</summary>
         public int EmptyCandidateCoinReward { get; }
-        /// <summary>Only a nonempty valid pool exhausted by owned Lv5 skills earns coins.</summary>
+        /// <summary>Only a nonempty valid pool exhausted by owned Lv10 skills earns coins.</summary>
         public bool HasCoinReward => !disposed && inventory != null && State == SkillSelectionState.EmptyCandidatesPolicyRequired
             && AllSourceCandidatesAtMaxLevel();
         public event Action Changed;

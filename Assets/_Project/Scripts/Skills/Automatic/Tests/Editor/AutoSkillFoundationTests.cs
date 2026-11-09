@@ -583,7 +583,7 @@ namespace SoulShift.Skills.Automatic.Tests
         }
 
         [TestCase(0)]
-        [TestCase(6)]
+        [TestCase(SkillDefinition.MaxLevel + 1)]
         public void InvalidExternalLevel_ClearsEffectsAndDoesNotFallback(int level)
         {
             inventory.Acquire(definition, out _);

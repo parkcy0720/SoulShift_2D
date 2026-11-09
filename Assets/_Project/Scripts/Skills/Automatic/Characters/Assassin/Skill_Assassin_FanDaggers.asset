@@ -16,6 +16,147 @@ MonoBehaviour:
   displayName: 사방 비수
   icon: {fileID: 21300000, guid: c0f6098ad27030142acbc45b9b0edf95, type: 3}
   levels:
+  - description: "3.125초마다 비수 4발\n피해 24\n최대 1명 관통"
+    effects:
+    - effectId: damage
+      value: 24
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 4
+    - effectId: pierce
+      value: 1
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 4발\n피해 25.6\n최대 1명 관통"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 4
+    - effectId: pierce
+      value: 1
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 4발\n피해 27.2\n최대 1명 관통"
+    effects:
+    - effectId: damage
+      value: 27.2
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 4
+    - effectId: pierce
+      value: 1
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 5발\n피해 28.8\n최대 1명 관통"
+    effects:
+    - effectId: damage
+      value: 28.8
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 5
+    - effectId: pierce
+      value: 1
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 5발\n피해 30.4\n최대 1명 관통"
+    effects:
+    - effectId: damage
+      value: 30.4
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 5
+    - effectId: pierce
+      value: 1
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 6발\n피해 32\n최대 2명 관통"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 6
+    - effectId: pierce
+      value: 2
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 6발\n피해 33.6\n최대 2명 관통"
+    effects:
+    - effectId: damage
+      value: 33.6
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 6
+    - effectId: pierce
+      value: 2
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 7발\n피해 35.2\n최대 2명 관통"
+    effects:
+    - effectId: damage
+      value: 35.2
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 7
+    - effectId: pierce
+      value: 2
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 7발\n피해 36.8\n최대 2명 관통"
+    effects:
+    - effectId: damage
+      value: 36.8
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 7
+    - effectId: pierce
+      value: 2
+    - effectId: width
+      value: 0.2
+  - description: "3.125초마다 비수 8발\n피해 38.4\n최대 3명 관통"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 3.125
+    - effectId: range
+      value: 5
+    - effectId: count
+      value: 8
+    - effectId: pierce
+      value: 3
+    - effectId: width
+      value: 0.2
+  enemyLevels:
   - description: "2.5초마다 사방으로 비수 4개를 던진다"
     effects:
     - effectId: damage
@@ -62,33 +203,5 @@ MonoBehaviour:
       value: 6
     - effectId: pierce
       value: 2
-    - effectId: width
-      value: 0.2
-  - description: "비수가 7개로 늘고 피해가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 43.5
-    - effectId: interval
-      value: 2.5
-    - effectId: range
-      value: 5
-    - effectId: count
-      value: 7
-    - effectId: pierce
-      value: 2
-    - effectId: width
-      value: 0.2
-  - description: "비수 8개, 적 3명까지 꿰뚫는다. 피해 증가"
-    effects:
-    - effectId: damage
-      value: 48
-    - effectId: interval
-      value: 2.5
-    - effectId: range
-      value: 5
-    - effectId: count
-      value: 8
-    - effectId: pierce
-      value: 3
     - effectId: width
       value: 0.2

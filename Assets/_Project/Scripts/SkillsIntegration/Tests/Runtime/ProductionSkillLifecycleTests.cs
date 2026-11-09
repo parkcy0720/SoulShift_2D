@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
@@ -78,11 +79,13 @@ namespace SoulShift.SkillsIntegration.Tests
         {
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
-            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            catalog.GetCandidates(bodyId, out var pool);
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" ? 4 : 3), "#294 adds the mage heal veil");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
-            for (var level = 2; level <= 5; level++)
+            for (var level = 2; level <= SkillDefinition.MaxLevel; level++)
             {
                 Possess(bodyName);
                 Assert.That(inventory.Count, Is.EqualTo(1), "Direct possession must preserve the owned slot.");
@@ -92,7 +95,7 @@ namespace SoulShift.SkillsIntegration.Tests
                 Assert.That(inventory.Slots[slot].Level, Is.EqualTo(level));
             }
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(2));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count - 1));
             CollectionAssert.DoesNotContain(Session.Candidates, chosen);
             Assert.That(Session.HasCoinReward, Is.False);
         }
@@ -145,7 +148,7 @@ namespace SoulShift.SkillsIntegration.Tests
         public void ExhaustedPoolPaysOnceAndNewRunRejectsOldCommands(string id, string bodyName)
         {
             catalog.GetCandidates(id, out var candidates);
-            foreach (var definition in candidates) Assert.That(inventory.TryStore(definition, 5, out _), Is.True);
+            foreach (var definition in candidates) Assert.That(inventory.TryStore(definition, SkillDefinition.MaxLevel, out _), Is.True);
             Possess(bodyName);
             var oldId = Session.SessionId;
             Assert.That(Session.HasCoinReward, Is.True);
@@ -160,11 +163,11 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
             Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
         }
 
         [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
-        [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)]
+        [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)]
         [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)]
         public void ActualPrefabCooldownSurvivesPauseAndBodyChangeThenClearsOnLossAndNewRun(string character, int index)
@@ -172,10 +175,14 @@ namespace SoulShift.SkillsIntegration.Tests
             catalog.GetCandidates(character.ToLowerInvariant(), out var definitions);
             var definition = definitions[index];
             Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
+            var characterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
+            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil
+            var prefab = playerOnly ? AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab") : characterPrefab;
             var instance = Object.Instantiate(prefab);
             objects.Add(instance);
-            var skill = instance.GetComponents<AutoSkillBehaviour>()[index];
+            var skill = playerOnly
+                ? Array.Find(instance.transform.Find("PlayerOnlySkills").GetComponents<AutoSkillBehaviour>(), s => s.ConfiguredDefinition == definition)
+                : instance.GetComponents<AutoSkillBehaviour>()[index];
             skill.Configure(inventory, source, definition);
             skill.SetTargetLayers(0); // No combat receivers: this checks lifecycle, damage has separate tests.
             var interval = Effect(definition, 3, "interval");
@@ -203,6 +210,71 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That((bool)Call(flow, "StartGame"), Is.True);
             Assert.That(Elapsed(skill), Is.Zero);
             Assert.That(inventory.Count, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator SkillLossShattersTheRemovedHudSlotAndClearsOnNewRun()
+        {
+            var canvas = New("SkillLossHudCanvas");
+            canvas.AddComponent<Canvas>();
+            canvas.SetActive(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/HUD.prefab");
+            var hudObject = Object.Instantiate(prefab, canvas.transform, false);
+            var hud = hudObject.GetComponentInChildren(GameType("SoulShift.UI.HUDController"), true);
+            Set(hud, "player", player);
+            Set(hud, "gameFlow", flow);
+            canvas.SetActive(true);
+
+            var definitions = AllDefinitions();
+            Assert.That(inventory.TryStore(definitions[0], 1, out _), Is.True);
+            var definition = definitions[1];
+            Assert.That(inventory.TryStore(definition, 1, out var index), Is.True);
+            var slots = (Array)GetField(hud, "skillIconImages");
+            var slot = ((Component)slots.GetValue(index)).transform;
+            var firstSlot = ((Component)slots.GetValue(0)).transform;
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            Assert.That(slot.childCount, Is.Zero, "Direct possession has no loss effect.");
+
+            // Force the next random draw to choose the second occupied slot.
+            UnityEngine.Random.State beforeDraw;
+            do { beforeDraw = UnityEngine.Random.state; }
+            while (UnityEngine.Random.Range(0, inventory.Count) != index);
+            UnityEngine.Random.state = beforeDraw;
+            var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[index].IsEmpty, Is.True);
+            Assert.That(firstSlot.childCount, Is.Zero);
+            Assert.That(slot.childCount, Is.EqualTo(1));
+            var effect = slot.GetChild(0).GetComponent(GameType("SoulShift.Player.SkillLossShatter"));
+            var icon = GetField(effect, "icon");
+            Assert.That(icon.GetType().GetProperty("sprite").GetValue(icon), Is.SameAs(definition.Icon));
+            Assert.That(GetField(effect, "crackClip"), Is.Not.Null);
+            Assert.That(GetField(effect, "shatterClip"), Is.Not.Null);
+
+            Assert.That((bool)Call(flow, "Pause"), Is.True);
+            var elapsed = GetField(effect, "elapsed");
+            yield return null;
+            Assert.That(GetField(effect, "elapsed"), Is.EqualTo(elapsed));
+            Assert.That((bool)Call(flow, "Resume"), Is.True);
+            yield return new WaitUntil(() => effect == null || (bool)GetField(effect, "shattered"));
+            Assert.That(effect, Is.Not.Null, "The shatter phase plays after the crack.");
+
+            Assert.That((bool)Call(flow, "GameOver"), Is.True);
+            Assert.That((bool)Call(flow, "StartGame"), Is.True);
+            yield return null;
+            Assert.That(slot.childCount, Is.Zero, "Restart removes remaining shards.");
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(slot.childCount, Is.Zero, "An empty inventory produces no effect.");
+            Assert.That(firstSlot.childCount, Is.Zero);
+
+            Assert.That(inventory.TryStore(definition, 1, out _), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            var collapse = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Collapse");
+            Assert.That((bool)Call(player, "LeaveBody", collapse), Is.True);
+            Assert.That(firstSlot.childCount, Is.EqualTo(1));
         }
 
         private void Possess(string bodyName)
@@ -243,6 +315,7 @@ namespace SoulShift.SkillsIntegration.Tests
         private GameObject New(string name) { var go = new GameObject(name); objects.Add(go); return go; }
         private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
         private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        private static object GetField(object target, string field) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target);
         private static object Call(object target, string method, params object[] args)
         {
             foreach (var candidate in target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public))

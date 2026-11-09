@@ -23,8 +23,8 @@ namespace SoulShift.Skills.Automatic.Tests
             var owner = Create("MageRemaining"); owner.transform.position = Origin;
             inventory = owner.AddComponent<SkillInventory>(); source = owner.AddComponent<MageRemainingSource>();
             embers = owner.AddComponent<MageWanderingEmbersSkill>(); frost = owner.AddComponent<MageFrostFieldSkill>();
-            emberDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Folder + "Skill_MageWanderingEmbers.asset");
-            frostDefinition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Folder + "Skill_MageFrostField.asset");
+            emberDefinition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Folder + "Skill_MageWanderingEmbers.asset");
+            frostDefinition = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Folder + "Skill_MageFrostField.asset");
             Assert.That(emberDefinition != null && emberDefinition.IsValid, Is.True);
             Assert.That(frostDefinition != null && frostDefinition.IsValid, Is.True);
             embers.Configure(inventory, source, emberDefinition); frost.Configure(inventory, source, frostDefinition);
@@ -33,7 +33,7 @@ namespace SoulShift.Skills.Automatic.Tests
         [TearDown] public void TearDown()
         {
             for (var i = objects.Count - 1; i >= 0; i--) if (objects[i] != null) Object.DestroyImmediate(objects[i]);
-            objects.Clear();
+            objects.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
         [TestCase(1,30f,1,1f)] [TestCase(2,34.5f,1,1.15f)] [TestCase(3,39f,2,1.3f)]
         [TestCase(4,43.5f,2,1.45f)] [TestCase(5,48f,3,1.6f)]

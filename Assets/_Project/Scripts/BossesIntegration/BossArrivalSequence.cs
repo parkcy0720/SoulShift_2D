@@ -1,0 +1,429 @@
+using System;
+using System.Collections.Generic;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Integration;
+using SoulShift.Player;
+using UnityEngine;
+
+namespace SoulShift.Bosses
+{
+    /// <summary>Opt-in boss arrival and encounter rules. Bind on the BossDirector in the encounter scene.</summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(BossDirector))]
+    public sealed class BossArrivalSequence : MonoBehaviour
+    {
+        [SerializeField] private GameFlow flow;
+        [SerializeField] private RunClock clock;
+        [SerializeField] private SpawnDirector spawner;
+        [SerializeField] private CollapseSystem collapse;
+        [SerializeField] private PlayerMovement movement;
+        [SerializeField] private Camera view;
+        [SerializeField] private CameraShake shake;
+        [SerializeField] private Sprite alertSprite;
+        [SerializeField] private Material alertMaterial;
+        [SerializeField] private GameObject dialogue;
+        [SerializeField] private UnityEngine.UI.Text countdown;
+        [SerializeField] private UnityEngine.UI.Image timeoutFlash;
+        [SerializeField, Min(.1f)] private float dialogueSeconds = 1.08f;
+        [SerializeField, Min(.1f)] private float jumpSeconds = .44f;
+        [SerializeField, Min(.2f)] private float glanceSeconds = 1.18f;
+        [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
+        [SerializeField, Min(.1f)] private float fightSeconds = 120f;
+
+        private enum Phase { Idle, Warning, Entrance, Fight }
+
+        private sealed class Actor
+        {
+            public EnemyLifecycle2D Enemy;
+            public EnemyAnimator2D Visual;
+            public Transform VisualTransform;
+            public Vector3 VisualPosition;
+            public Vector3 Start;
+            public Vector3 Exit;
+            public Rigidbody2D Body;
+            public Vector2 Velocity;
+            public GameObject Alert;
+            public int InitialDirection;
+            public int ShownDirection = -1;
+            public bool Walking;
+            public bool LookAround;
+            public bool WasSimulated;
+            public bool WasBrainEnabled;
+            public bool WasInvulnerable;
+        }
+
+        private readonly List<Actor> actors = new List<Actor>();
+        private readonly List<GameObject> offscreenEnemies = new List<GameObject>();
+        private readonly List<Behaviour> encounterSuspended = new List<Behaviour>();
+        private readonly List<Behaviour> introSuspended = new List<Behaviour>();
+        private BossDirector director;
+        private Phase phase;
+        private Action spawn;
+        private BossEntrance entrance;
+        private int bossIndex = -1;
+        private float elapsed;
+        private float remaining;
+        private float flashRemaining;
+        private bool bound;
+        private PlayerStateController attackOwner;
+        private bool previousAttackSuspension;
+        private bool previousSoulTimerSuspension;
+
+        public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
+        public float RemainingSeconds => remaining;
+
+        private void OnEnable()
+        {
+            director = GetComponent<BossDirector>();
+            if (flow == null || clock == null || spawner == null || collapse == null || view == null) return;
+            director.BossSpawned += OnBossSpawned;
+            director.BossDefeated += OnBossDefeated;
+            flow.RunResetRequested += ResetSequence;
+            flow.StateChanged += OnStateChanged;
+            bound = true;
+            RefreshUi();
+        }
+
+        private void OnDisable()
+        {
+            if (bound)
+            {
+                director.BossSpawned -= OnBossSpawned;
+                director.BossDefeated -= OnBossDefeated;
+                flow.RunResetRequested -= ResetSequence;
+                flow.StateChanged -= OnStateChanged;
+                bound = false;
+            }
+            ResetSequence();
+        }
+
+        public bool TryBegin(Action spawnBoss)
+        {
+            if (!bound || !isActiveAndEnabled || !flow.IsPlaying || phase != Phase.Idle || spawnBoss == null)
+                return false;
+
+            phase = Phase.Warning;
+            elapsed = 0f;
+            spawn = spawnBoss;
+            Suspend(clock, introSuspended);
+            Suspend(movement, introSuspended);
+            attackOwner = collapse.GetComponent<PlayerStateController>();
+            if (attackOwner != null)
+            {
+                previousAttackSuspension = attackOwner.IsAttackSuspended;
+                attackOwner.IsAttackSuspended = true;
+                previousSoulTimerSuspension = attackOwner.IsSoulTimerSuspended;
+                attackOwner.IsSoulTimerSuspended = true;
+            }
+            Suspend(spawner, encounterSuspended);
+            Suspend(collapse, encounterSuspended);
+            CaptureActors();
+            if (shake != null) shake.Shake(ShakeLevel.Boss);
+            RefreshUi();
+            return true;
+        }
+
+        private void Update()
+        {
+            if (flashRemaining > 0f)
+            {
+                flashRemaining = Mathf.Max(0f, flashRemaining - Time.unscaledDeltaTime);
+                UpdateFlash();
+            }
+
+            if (!bound || !flow.IsPlaying) return;
+            if (phase == Phase.Warning)
+            {
+                elapsed += Time.deltaTime;
+                AnimateActors(elapsed - dialogueSeconds);
+                if (elapsed >= dialogueSeconds + jumpSeconds + glanceSeconds + fleeSeconds)
+                    BeginEntrance();
+                RefreshUi();
+            }
+            else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
+            {
+                ReleaseIntro();
+                remaining = Mathf.Max(.1f, fightSeconds);
+                phase = Phase.Fight;
+                RefreshUi();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            // Resolve after normal combat updates so a killing blow on the last frame can finish the fight.
+            if (phase != Phase.Fight || !flow.IsPlaying) return;
+            remaining = Mathf.Max(0f, remaining - Time.deltaTime);
+            RefreshUi();
+            if (remaining > 0f) return;
+            flashRemaining = .28f;
+            UpdateFlash();
+            flow.GameOver();
+        }
+
+        private void CaptureActors()
+        {
+            var glances = 0;
+            foreach (var enemy in FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.InstanceID))
+            {
+                if (enemy.gameObject.scene != gameObject.scene || enemy.Health == null ||
+                    !enemy.Health.IsAlive || enemy.Brain == null || enemy.GetComponent<BossEntrance>() != null)
+                    continue;
+
+                var position = enemy.transform.position;
+                var screen = view.WorldToViewportPoint(position);
+                if (screen.z <= 0f || screen.x < 0f || screen.x > 1f || screen.y < 0f || screen.y > 1f)
+                {
+                    // Existing enemies outside the shot must not walk in during the encounter.
+                    offscreenEnemies.Add(enemy.gameObject);
+                    enemy.gameObject.SetActive(false);
+                    continue;
+                }
+
+                var visual = enemy.GetComponentInChildren<EnemyAnimator2D>();
+                var body = enemy.GetComponent<Rigidbody2D>();
+                var actor = new Actor
+                {
+                    Enemy = enemy,
+                    Visual = visual,
+                    VisualTransform = visual != null && visual.transform != enemy.transform ? visual.transform : null,
+                    Start = position,
+                    Exit = ExitPosition(screen, position.z),
+                    InitialDirection = visual != null ? visual.DirectionIndex : 0,
+                    LookAround = glances++ < 2,
+                    Body = body,
+                    Velocity = body != null ? body.linearVelocity : Vector2.zero,
+                    WasSimulated = body != null && body.simulated,
+                    WasBrainEnabled = enemy.Brain.enabled,
+                    WasInvulnerable = enemy.Health.IsInvulnerable,
+                };
+                if (actor.VisualTransform != null) actor.VisualPosition = actor.VisualTransform.localPosition;
+                actors.Add(actor);
+                enemy.Health.IsInvulnerable = true;
+                enemy.Brain.enabled = false;
+                if (body != null) body.simulated = false;
+                Pose(actor, false, actor.InitialDirection);
+            }
+        }
+
+        private Vector3 ExitPosition(Vector3 screen, float worldZ)
+        {
+            var start = view.ViewportToWorldPoint(screen);
+            var left = view.ViewportToWorldPoint(new Vector3(-.10f, screen.y, screen.z));
+            var right = view.ViewportToWorldPoint(new Vector3(1.10f, screen.y, screen.z));
+            var bottom = view.ViewportToWorldPoint(new Vector3(screen.x, -.14f, screen.z));
+            var top = view.ViewportToWorldPoint(new Vector3(screen.x, 1.14f, screen.z));
+            var exit = (left - start).sqrMagnitude <= (right - start).sqrMagnitude ? left : right;
+            if ((bottom - start).sqrMagnitude < (exit - start).sqrMagnitude) exit = bottom;
+            if ((top - start).sqrMagnitude < (exit - start).sqrMagnitude) exit = top;
+            exit.z = worldZ;
+            return exit;
+        }
+
+        private void AnimateActors(float reactionTime)
+        {
+            if (reactionTime < 0f) return;
+            var runTime = reactionTime - jumpSeconds - glanceSeconds;
+            foreach (var actor in actors)
+            {
+                if (actor.Enemy == null) continue;
+                if (actor.Alert == null && runTime < 0f) actor.Alert = CreateAlert(actor);
+                var jumpT = Mathf.Clamp01(reactionTime / jumpSeconds);
+                var lift = runTime < 0f ? .55f * 4f * jumpT * (1f - jumpT) : 0f;
+                if (actor.VisualTransform != null)
+                    actor.VisualTransform.localPosition = actor.VisualPosition + Vector3.up * lift;
+                if (actor.Alert != null)
+                {
+                    actor.Alert.transform.position = AlertPosition(actor, lift);
+                    actor.Alert.SetActive(runTime < .12f);
+                }
+
+                if (runTime >= 0f)
+                {
+                    var t = Mathf.Clamp01(runTime / fleeSeconds);
+                    actor.Enemy.transform.position = Vector3.Lerp(actor.Start, actor.Exit, t);
+                    Pose(actor, true, EnemyAnimator2D.DirectionFromVector(actor.Exit - actor.Start));
+                }
+                else if (actor.LookAround && reactionTime >= jumpSeconds + .12f)
+                {
+                    var direction = reactionTime - jumpSeconds - .12f < (glanceSeconds - .12f) * .5f ? 2 : -2;
+                    Pose(actor, false, (actor.InitialDirection + direction + 8) % 8);
+                }
+            }
+        }
+
+        private static void Pose(Actor actor, bool walking, int direction)
+        {
+            if (actor.Visual == null || (actor.ShownDirection == direction && actor.Walking == walking)) return;
+            actor.ShownDirection = direction;
+            actor.Walking = walking;
+            actor.Visual.PlayOneShot(walking ? "Walk_" : "Idle_", direction, 60f);
+        }
+
+        private GameObject CreateAlert(Actor actor)
+        {
+            if (alertSprite == null) return null;
+            var marker = new GameObject("BossArrivalAlert");
+            marker.transform.SetParent(actor.Enemy.transform, false);
+            var renderer = marker.AddComponent<SpriteRenderer>();
+            renderer.sprite = alertSprite;
+            if (alertMaterial != null) renderer.sharedMaterial = alertMaterial;
+            var enemyRenderer = actor.Enemy.GetComponentInChildren<SpriteRenderer>();
+            if (enemyRenderer != null)
+            {
+                renderer.sortingLayerID = enemyRenderer.sortingLayerID;
+                renderer.sortingOrder = enemyRenderer.sortingOrder + 100;
+            }
+            return marker;
+        }
+
+        private static Vector3 AlertPosition(Actor actor, float lift)
+        {
+            var pos = actor.Enemy.transform.position;
+            var renderer = actor.Visual != null ? actor.Visual.GetComponent<SpriteRenderer>() : null;
+            pos.y = renderer != null ? renderer.bounds.max.y + .1f : pos.y + 1f + lift;
+            return pos;
+        }
+
+        private void BeginEntrance()
+        {
+            ReleaseActors(escaped: true);
+            phase = Phase.Entrance;
+            var callback = spawn;
+            spawn = null;
+            callback?.Invoke();
+            if (bossIndex < 0) ResetSequence();
+        }
+
+        private void OnBossSpawned(int index, GameObject boss)
+        {
+            if (phase != Phase.Entrance) return;
+            bossIndex = index;
+            entrance = boss.GetComponent<BossEntrance>();
+            if (entrance == null) return;
+            foreach (var theme in FindObjectsByType<BossMapThemeController>(FindObjectsSortMode.None))
+            {
+                if (theme.gameObject.scene != gameObject.scene) continue;
+                entrance.HoldCombatWhile(() => theme != null && theme.isActiveAndEnabled &&
+                    theme.ActiveThemeIndex == index && theme.IsTransitioning);
+                break;
+            }
+        }
+
+        private void OnBossDefeated(int index, int coins, int hp)
+        {
+            if (index == bossIndex) ResetSequence();
+        }
+
+        private void OnStateChanged(GameState previous, GameState next)
+        {
+            if (next != GameState.Play && next != GameState.Pause)
+            {
+                // Keep the timeout flash alive over the result screen.
+                EndEncounter();
+            }
+            RefreshUi();
+        }
+
+        private void ResetSequence()
+        {
+            EndEncounter();
+            flashRemaining = 0f;
+            UpdateFlash();
+            RefreshUi();
+        }
+
+        private void EndEncounter()
+        {
+            if (phase == Phase.Idle) return;
+            ReleaseActors(escaped: false);
+            foreach (var enemy in offscreenEnemies)
+                if (enemy != null) enemy.SetActive(true);
+            offscreenEnemies.Clear();
+            ReleaseIntro();
+            Restore(encounterSuspended);
+            if (IsCinematic && shake != null) shake.Cancel();
+            if (entrance != null && entrance.IsPlaying) entrance.Skip();
+            phase = Phase.Idle;
+            spawn = null;
+            entrance = null;
+            bossIndex = -1;
+            remaining = 0f;
+        }
+
+        private void ReleaseActors(bool escaped)
+        {
+            foreach (var actor in actors)
+            {
+                if (actor.Alert != null) Destroy(actor.Alert);
+                if (actor.Enemy == null) continue;
+                if (escaped)
+                {
+                    Destroy(actor.Enemy.gameObject);
+                    continue;
+                }
+                actor.Enemy.transform.position = actor.Start;
+                if (actor.VisualTransform != null) actor.VisualTransform.localPosition = actor.VisualPosition;
+                if (actor.Visual != null) actor.Visual.CancelOneShot();
+                if (actor.Body != null)
+                {
+                    actor.Body.simulated = actor.WasSimulated;
+                    actor.Body.linearVelocity = actor.Velocity;
+                }
+                actor.Enemy.Health.IsInvulnerable = actor.WasInvulnerable;
+                actor.Enemy.Brain.enabled = actor.WasBrainEnabled;
+            }
+            actors.Clear();
+        }
+
+        private static void Suspend(Behaviour item, List<Behaviour> suspended)
+        {
+            if (item == null || !item.enabled) return;
+            suspended.Add(item);
+            item.enabled = false;
+        }
+
+        private void ReleaseIntro()
+        {
+            if (attackOwner != null)
+            {
+                attackOwner.IsAttackSuspended = previousAttackSuspension;
+                attackOwner.IsSoulTimerSuspended = previousSoulTimerSuspension;
+            }
+            attackOwner = null;
+            Restore(introSuspended);
+        }
+
+        private static void Restore(List<Behaviour> suspended)
+        {
+            foreach (var item in suspended)
+                if (item != null) item.enabled = true;
+            suspended.Clear();
+        }
+
+        private void RefreshUi()
+        {
+            var playing = bound && flow.IsPlaying;
+            if (dialogue != null)
+                dialogue.SetActive(playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds);
+            if (countdown != null)
+            {
+                countdown.gameObject.SetActive(playing && phase == Phase.Fight);
+                if (playing && phase == Phase.Fight)
+                {
+                    var seconds = Mathf.CeilToInt(remaining);
+                    var label = $"보스 제한 시간  {seconds / 60:00}:{seconds % 60:00}";
+                    if (countdown.text != label) countdown.text = label;
+                }
+            }
+        }
+
+        private void UpdateFlash()
+        {
+            if (timeoutFlash == null) return;
+            timeoutFlash.gameObject.SetActive(flashRemaining > 0f);
+            timeoutFlash.color = new Color(.94f, .26f, .29f, .65f * Mathf.Clamp01(flashRemaining / .28f));
+        }
+    }
+}

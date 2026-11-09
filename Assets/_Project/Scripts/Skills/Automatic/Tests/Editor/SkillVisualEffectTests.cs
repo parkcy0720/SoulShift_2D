@@ -32,7 +32,7 @@ namespace SoulShift.Skills.Automatic.Tests
             foreach (var skill in skills) if (skill != null) skill.ResetRuntime();
             skills.Clear();
             for (var i = created.Count - 1; i >= 0; i--) if (created[i] != null) Object.DestroyImmediate(created[i]);
-            created.Clear();
+            created.Clear(); SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Cleanup();
         }
 
         [TestCase("Knight/KnightAutomaticSkills", typeof(KnightWaveSkill), "projectileSprite", "Knight_SwordWave")]
@@ -235,7 +235,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Characters + prefab + ".prefab");
             var instance = (GameObject)Object.Instantiate(asset);
             created.Add(instance);
-            var data = AssetDatabase.LoadAssetAtPath<SkillDefinition>(Characters + definition + ".asset");
+            var data = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Characters + definition + ".asset");
             Assert.That(data != null && data.IsValid, Is.True);
             Assert.That(inventory.TryStore(data, level, out _), Is.True);
             var skill = instance.GetComponent<T>();
