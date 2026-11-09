@@ -49,6 +49,7 @@ namespace SoulShift.Skills.Automatic
                 ember.Visual = MageEffectUtility.Visual("Skill Wandering Ember", emberSprite, origin,
                     emberVisualSize > 0f ? emberVisualSize : contactRadius * 2f, emberColor, Source.transform);
                 embers.Add(ember);
+                ReportSound(origin);
             }
         }
 
@@ -112,6 +113,7 @@ namespace SoulShift.Skills.Automatic
 
         private void Explode(Vector2 center, float radius, float damage)
         {
+            ReportSound(center, true);
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
             SkillTargetQuery.Collect(center, radius, TargetLayers, Source.transform, hits);

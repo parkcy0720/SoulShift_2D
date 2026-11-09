@@ -61,6 +61,7 @@ namespace SoulShift.Skills.Automatic
                     });
                 else
                 {
+                    ReportSound(origin);
                     flights.Add(new Flight { Center = center, Remaining = flightDuration,
                         Damage = damage, Radius = radius });
                     var flightSize = Mathf.Max(boulderVisualSize, radius);
@@ -105,6 +106,7 @@ namespace SoulShift.Skills.Automatic
         // 착탄 섬광은 판정 지름(radius*2) 이상으로 그린다. 판정 범위보다 그림이 작아 보이던 문제를 막는다.
         private void SpawnImpact(Vector2 center, float radius)
         {
+            ReportSound(center, true);
             var size = Mathf.Max(boulderVisualSize, radius);
             effects.Spawn(boulderSprite, Source.transform, center, center,
                 size, Mathf.Max(size * impactScale, radius * 2f), impactDuration);

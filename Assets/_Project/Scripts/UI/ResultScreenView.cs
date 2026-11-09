@@ -123,7 +123,8 @@ namespace SoulShift.UI
             if (next != showOn) return;
             if (player != null && player.Form == PlayerForm.Body && player.CurrentBody != null) lastBody = player.CurrentBody;
             Show();
-            if (audioSource != null && enterClip != null) audioSource.PlayOneShot(enterClip, volume);
+            if (SoulSfx.IsAvailable) SoulSfx.Play(next == GameState.Clear ? "result.clear" : "result.game_over", volume * 3f, true);
+            else if (audioSource != null && enterClip != null) audioSource.PlayOneShot(enterClip, volume);
         }
 
         /// <summary>지금 값으로 카드를 채우고 배치한다. 확인용으로 외부에서도 부를 수 있다.</summary>

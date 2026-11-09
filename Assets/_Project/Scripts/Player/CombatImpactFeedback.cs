@@ -53,8 +53,6 @@ namespace SoulShift.Player
 
         private readonly List<Flash> flashes = new List<Flash>();
         private readonly List<Burst> bursts = new List<Burst>();
-        private readonly AudioSource[] voices = new AudioSource[6];
-        private readonly AudioClip[] sounds = new AudioClip[6];
         private PlayerStateController player;
         private GameFlow flow;
         private Camera view;
@@ -65,7 +63,6 @@ namespace SoulShift.Player
         private float lastHp;
         private float nextSoundAt;
         private float nextShakeAt;
-        private int voiceIndex;
         private uint randomState = 8417;
 
         public int ActiveBurstCount { get; private set; }
@@ -96,16 +93,7 @@ namespace SoulShift.Player
             pixelTexture.SetPixel(0, 0, Color.white);
             pixelTexture.Apply();
             pixel = Sprite.Create(pixelTexture, new Rect(0, 0, 1, 1), Vector2.one * 0.5f, 32f);
-            for (int i = 0; i < voices.Length; i++)
-            {
-                var voiceObject = new GameObject("ImpactVoice" + i);
-                voiceObject.transform.SetParent(effectsRoot.transform, false);
-                var voice = voices[i] = voiceObject.AddComponent<AudioSource>();
-                voice.playOnAwake = false;
-                voice.spatialBlend = 0f;
-                voice.priority = 150;
-            }
-            for (int i = 0; i < sounds.Length; i++) sounds[i] = CreateSound(i);
+
         }
 
         private void OnEnable()
@@ -149,7 +137,9 @@ namespace SoulShift.Player
             if (!lethal && source != null)
                 FlashSprite(source, Color.Lerp(color, new Color(0.65f, 0.7f, 0.75f), 0.35f));
             SpawnBurst(center, direction.normalized, color, damage.Style, lethal, source);
-            PlaySound(lethal ? 5 : (int)damage.Style);
+            // Keep the player's light attack audible: the generic hit/kill accent must not dominate it.
+            var fromPlayer = damage.Source != null && damage.Source.GetComponent<PlayerStateController>() != null;
+            PlaySound(lethal ? 5 : (int)damage.Style, fromPlayer ? (lethal ? .3f : .5f) : 1f);
             if (damage.Style == ImpactStyle.Heavy && heavyCameraShake && Time.time >= nextShakeAt)
             {
                 if (shake == null) shake = FindFirstObjectByType<CameraShake>();
@@ -167,7 +157,7 @@ namespace SoulShift.Player
             if (source != null) FlashSprite(source, new Color(1f, 0.7f, 0.65f));
             var center = source != null ? (Vector2)source.bounds.center : (Vector2)transform.position;
             SpawnBurst(center, Vector2.up, new Color(1f, 0.4f, 0.28f), ImpactStyle.Pierce, false, source);
-            PlaySound(5);
+            SoulSfx.Play("player.hurt", soundVolume * 2f);
         }
 
         private void OnFormChanged(PlayerForm form)
@@ -327,41 +317,15 @@ namespace SoulShift.Player
             }
         }
 
-        private void PlaySound(int index)
+        private void PlaySound(int index, float gain = 1f)
         {
             if (soundVolume <= 0f || Time.time < nextSoundAt) return;
             nextSoundAt = Time.time + soundInterval;
-            var voice = voices[voiceIndex++ % voices.Length];
-            voice.Stop();
-            voice.clip = sounds[index];
-            voice.volume = soundVolume;
-            voice.pitch = 0.94f + Next01() * 0.12f;
-            voice.Play();
+            var id = index == 5 ? "impact.finish" : "impact." + ((ImpactStyle)index).ToString().ToLowerInvariant();
+            SoulSfx.Play(id, soundVolume * 2f * gain);
         }
 
         // 외부 음원 없이 생성하는 짧은 타격음. 공격별 음높이와 저음 비중을 나눈다.
-        private AudioClip CreateSound(int kind)
-        {
-            const int rate = 22050;
-            var seconds = kind == 3 || kind == 5 ? 0.16f : 0.095f;
-            var data = new float[Mathf.CeilToInt(rate * seconds)];
-            float phase = 0f;
-            for (int i = 0; i < data.Length; i++)
-            {
-                float t = i / (float)rate;
-                float p = t / seconds;
-                float frequency = kind == 3 ? 100f : kind == 2 ? 480f : kind == 4 ? 680f : kind == 5 ? 140f : 280f;
-                phase += 2f * Mathf.PI * frequency * (1f - 0.65f * p) / rate;
-                float noise = Next01() * 2f - 1f;
-                float tone = Mathf.Sin(phase);
-                float envelope = Mathf.Min(1f, t / 0.002f) * Mathf.Pow(1f - p, 3f);
-                data[i] = (tone * (kind == 3 || kind == 4 ? 0.7f : 0.35f) + noise * 0.3f * Mathf.Exp(-t * 45f)) * envelope * 0.7f;
-            }
-            var clip = AudioClip.Create("Impact_" + (kind == 5 ? "Finish" : ((ImpactStyle)kind).ToString()), data.Length, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
-        }
-
         private float Next01()
         {
             randomState ^= randomState << 13;
@@ -384,11 +348,7 @@ namespace SoulShift.Player
 
         private void OnStateChanged(GameState previous, GameState next)
         {
-            if (next == GameState.Pause)
-                foreach (var voice in voices) voice.Pause();
-            else if (next == GameState.Play && previous == GameState.Pause)
-                foreach (var voice in voices) voice.UnPause();
-            else if (next != GameState.Play) Clear();
+            if (next != GameState.Play && next != GameState.Pause) Clear();
         }
 
         private void Clear()
@@ -400,7 +360,6 @@ namespace SoulShift.Player
                 flash.Overlay.enabled = false;
             }
             foreach (var burst in bursts) { burst.Active = false; burst.Root.SetActive(false); }
-            foreach (var voice in voices) if (voice != null) voice.Stop();
             ActiveBurstCount = 0;
             AcceptedHitCount = 0;
             nextSoundAt = nextShakeAt = 0f;
@@ -418,7 +377,6 @@ namespace SoulShift.Player
         private void OnDestroy()
         {
             if (effectsRoot != null) Destroy(effectsRoot);
-            foreach (var clip in sounds) if (clip != null) Destroy(clip);
             if (pixel != null) Destroy(pixel);
             if (pixelTexture != null) Destroy(pixelTexture);
         }
