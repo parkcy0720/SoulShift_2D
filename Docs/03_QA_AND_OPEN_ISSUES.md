@@ -7,7 +7,8 @@
 - B(최호석) 변경 범위: `BossDirector` 생성 콜백, `BossEntrance.HoldCombatWhile`, `PlayerAutoAttackController` 및 `PlayerProjectileLauncher`의 공격 정지 검사. D(박서현) 파일 변경: `RunClock`, `SpawnDirector`, `BossMapThemeController`, `BossFieldSparkles`; 연출 컴포넌트가 없는 Main은 기존 규칙을 사용한다.
 - #307 환경 공격은 아직 미병합이다. 해당 head `1b02ecf` 정적 확인상 `BossSpawned`에서 즉시 시작하며 `BossEntrance.IsPlaying`을 기다리지 않는다. 이 PR의 `BossSpawned`는 도주 종료·포탈 시작 시점이라, #307을 통합할 때 B가 `BossEntrance.IsPlaying` 종료까지 환경 공격 타이머·피해를 보류해야 한다(필드 확장 보류도 이 값에 포함). 통합 실행은 `NOT_RUN`; Main 배치 전 확인 항목이다.
 - 120초 제한·보스전 붕괴/일반 적 생성 정지는 테스트 씬 한정이다. AD-Q05/Q06 합의 전 Main 배치 금지. 보스 HP 바는 `BossSpawned`(포탈 시작)부터 보여 줄 수 있는 기존 정책을 유지한다. 제한 시간은 현재 연출 UI 한 곳이며 #318 통합 시 HUD로 통일한다.
-- 최종 코드 검증 결과는 아래 리뷰 검증 기록에 남긴다.
+- 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BossArrivalSequencePlayModeTests` 3/3 + 기존 `BossMapThemePlayModeTests` 1/1, `BossMapThemeTests` EditMode 10/10 통과. 영혼 시간 정지·재개·기존 정지값 복구, 표창 발사 정지, 필드 확장 후 복구·처치·시간 만료를 확인했다. 실제 Unity 참조를 쓴 런타임/보스 테스트 별도 C# 컴파일도 통과했다.
+- 검증은 최종 Assets를 동기화한 별도 복사본에서 수행했다. 첫 씬 로드의 180초 제한 초과 이후 캐시를 준비하고 재실행한 결과다. 테스트 복사본에만 백그라운드 실행을 켰다. 불씨의 실제 화면 수동 확인·Main 배치 후 플레이·#307 통합·Windows 빌드는 `NOT_RUN`.
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
@@ -251,7 +252,8 @@
 - 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 기본 1초 페이드 아웃. 페이드는 실제 시간 기준이라 timeScale 0에서도 끝난다. 비활성화·새 런 초기화는 즉시 정리한다.
 - Inspector `clips`가 우선이며 빈 슬롯만 `Resources/SoulShiftBgm`의 7곡으로 대체한다. 기존 4칸의 순서는 유지한다. 음량 0.6·등장 곡 배율 0.35·페이드 시간은 TBD-12 임시값이다. MP3 7개는 총 43,799,283바이트(약 41.8 MiB), Streaming(loadType 2)이다. 빌드 용량 확인은 D의 제출물 점검에서 수행한다.
 - 출처는 `Audio/Bgm/ATTRIBUTION.md`, 실행 빌드 내 크레딧 표시는 D 후속 [#322](https://github.com/parkcy0720/SoulShift_2D/issues/322)로 추적한다.
-- 이전 #170의 무음 클립 테스트 결과는 변경 전 이력이다. #316 최종 코드 검증 결과는 아래 리뷰 검증 기록에 남긴다. 실제 청취·Windows 빌드는 이번 리뷰 수정에서 `NOT_RUN`.
+- 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BgmPlaybackReviewTests` PlayMode 4/4 통과. 실제 음원 7개 로드, Main 타이틀·상점·숲·선택 중 재생 위치 진행·ESC 정지/재개·새 런 숲·게임 오버/클리어 페이드, 보스 등장 대사→전투곡, 301/601/901초 구간 및 처치 후 구간 유지·최종 처치 정지를 확인했다. 씬 단독 로드와 TearDown 정리로 테스트 간 전역 조명 중복을 방지했다.
+- 별도 복사본에서 프로젝트 잠금·패키지/컴파일 초기화를 해결하고 재실행했다. 패키지는 기존과 같은 버전 캐시를 사용했고 임시 manifest·백그라운드 실행 설정·Unity가 재생성한 아트 메타데이터는 제출하지 않는다. 이전 #170 무음 클립 결과는 변경 전 이력이다. 실제 청취·Windows 빌드·스토리 컷씬 호출 연결은 `NOT_RUN`.
 
 ## 코인 관리 API 구현·검증 (2026-10-27)
 

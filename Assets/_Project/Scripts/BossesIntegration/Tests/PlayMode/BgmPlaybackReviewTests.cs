@@ -11,12 +11,22 @@ namespace SoulShift.Bosses.Tests
 {
     public sealed class BgmPlaybackReviewTests
     {
+        private Scene loadedScene;
+
+        [UnityTearDown]
+        public IEnumerator Unload()
+        {
+            if (loadedScene.isLoaded) yield return SceneManager.UnloadSceneAsync(loadedScene);
+            Time.timeScale = 1f;
+        }
+
         [UnityTest]
         public IEnumerator MainPlaybackAndPause()
         {
             const string path = "Assets/Scenes/Main.unity";
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
             var scene = SceneManager.GetSceneByPath(path);
+            loadedScene = scene;
             var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
             var flow = scene.GetRootGameObjects().SelectMany(root => root.GetComponents<MonoBehaviour>())
                 .Single(component => component != null && component.GetType().Name == "GameFlow");
@@ -71,8 +81,9 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator BossDialogueAndCombat()
         {
             const string path = "Assets/Scenes/Test/BossArrivalTest.unity";
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
             var scene = SceneManager.GetSceneByPath(path);
+            loadedScene = scene;
             var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
             var components = scene.GetRootGameObjects().SelectMany(root => root.GetComponents<MonoBehaviour>()).Where(component => component != null).ToArray();
             var flow = components.Single(component => component.GetType().Name == "GameFlow");
