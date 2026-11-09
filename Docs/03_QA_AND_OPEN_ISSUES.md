@@ -1,5 +1,15 @@
 # SOUL SHIFT QA와 미정 사항
 
+### #293 기본 공격 배율 연결 지점 (AD-S04, 2026-11-09)
+
+- **제안, 팀 합의 대기.** B 연결 지점만 구현했다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
+- 인터페이스: `SoulShift.Combat.IPlayerAttackModifier { float AttackMultiplier { get; } }` (`Assets/_Project/Scripts/Combat/IPlayerAttackModifier.cs`). 순수 규칙은 `PlayerAttackModifierRules.Resolve/Apply`다.
+- C가 구현할 계약: Player 오브젝트에 이 인터페이스를 구현한 컴포넌트를 붙인다. 1이면 변화 없음, 0 이하·NaN·무한대는 1로 처리된다. 값은 공격마다 읽으므로 바꾸면 다음 공격부터 반영된다(영구 누적 금지·종료/상실/초기화 때 1로 복귀는 C 책임). 컴포넌트를 런타임에 붙이거나 뗀 직후에는 `PlayerAutoAttackController.RefreshAttackModifier()`를 부르면 즉시 다시 찾는다(육체 전환·컴포넌트 활성화 때는 자동).
+- 적용 범위: `PlayerAutoAttackController`의 기본 공격 피해 생성 지점(근접 Slash, 범위 Heavy, 투사체, 표창, 발사기 없는 씬의 찌르기 폴백)이 모두 `ResolveAttackDamage` 한 곳을 지난다. **스킬 피해에는 적용하지 않는다**(스킬에 적용할지는 C 내부 규칙).
+- 임시값(TBD): 표창은 `Min(육체 피해, 영혼 상한)`을 먼저 구한 뒤 배율을 곱한다(상한 안에서 배율이 무력화되지 않게). 크리티컬·반올림 규칙은 기존 코드에 없다.
+- 영역: A 소유 파일·Skills·UI·Main.unity·ProjectSettings는 수정하지 않았다.
+- 테스트 결과는 PR 본문과 `_coord/status_attack-worker.md`에 기록한다. 실제 Play 육안 확인은 `NOT_RUN`.
+
 ## 보스 등장 연출 리뷰 반영 (#309, 2026-11-09)
 
 - 컷씬 동안 A의 `PlayerStateController.IsSoulTimerSuspended`로 영혼 제한 시간을 정지하고 종료·중단·비활성화 때 이전 값을 복구한다. 이동·공격·타이머를 복구한 뒤 보스전을 시작한다.

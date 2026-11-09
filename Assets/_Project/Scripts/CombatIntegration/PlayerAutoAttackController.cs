@@ -42,6 +42,8 @@ namespace SoulShift.Integration
 
         private float nextAttackAt;
         private bool subscribed;
+        private IPlayerAttackModifier attackModifier;
+        private bool attackModifierResolved;
 
         public Vector2 LastAttackDirection { get; private set; } = Vector2.down;
         public int LastHitCount { get; private set; }
@@ -56,6 +58,7 @@ namespace SoulShift.Integration
         private void OnEnable()
         {
             ResolvePlayer();
+            RefreshAttackModifier();
             Subscribe();
         }
 
@@ -114,7 +117,7 @@ namespace SoulShift.Integration
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
             int hitCount = 0;
-            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Slash);
+            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Slash);
             for (int i = 0; i < candidates.Count; i++)
             {
                 var candidate = candidates[i];
@@ -151,7 +154,7 @@ namespace SoulShift.Integration
             AimAtNearestCandidate((Vector2)transform.position);
 
             int hitCount = 0;
-            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Heavy);
+            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Heavy);
             for (int i = 0; i < candidates.Count; i++)
             {
                 var candidate = candidates[i];
@@ -232,7 +235,7 @@ namespace SoulShift.Integration
             }
 
             var target = AimAtNearestCandidate((Vector2)transform.position);
-            var damage = new DamageInfo(body.AttackDamage, gameObject, ImpactStyle.Pierce);
+            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Pierce);
             int hitCount = target.Damageable.IsAlive && target.Damageable.TryTakeDamage(damage) ? 1 : 0;
             return CompleteAttack(body, hitCount);
         }
@@ -287,6 +290,34 @@ namespace SoulShift.Integration
             return false;
         }
 
+        /// <summary>
+        /// 기본 공격 피해 배율(#293, 제안, 팀 합의 대기). Player에 붙은 <see cref="IPlayerAttackModifier"/>의 배율을 곱한다.
+        /// modifier가 없거나 배율이 0 이하·NaN이면 1이라 기존 피해와 같다. 참조만 캐시하고 값은 공격마다 읽는다.
+        /// </summary>
+        private float ResolveAttackDamage(float baseDamage)
+        {
+            if (!attackModifierResolved)
+            {
+                attackModifier = GetComponent<IPlayerAttackModifier>();
+                attackModifierResolved = true;
+            }
+
+            // 캐시된 컴포넌트가 파괴됐으면(Unity null) 없는 것으로 본다.
+            if (attackModifier is UnityEngine.Object unityObject && unityObject == null)
+            {
+                attackModifier = null;
+            }
+
+            return PlayerAttackModifierRules.Apply(baseDamage, attackModifier != null ? attackModifier.AttackMultiplier : 1f);
+        }
+
+        /// <summary>캐시한 modifier 참조를 버리고 다음 공격 때 다시 찾는다. 런타임에 modifier를 붙이거나 뗀 뒤 호출한다.</summary>
+        public void RefreshAttackModifier()
+        {
+            attackModifier = null;
+            attackModifierResolved = false;
+        }
+
         private void ResolvePlayer()
         {
             if (player == null)
@@ -319,6 +350,7 @@ namespace SoulShift.Integration
 
         private void OnFormChanged(PlayerForm _)
         {
+            RefreshAttackModifier();
             nextAttackAt = 0f;
             LastHitCount = 0;
             ClearQueryState();
