@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SoulShift.Combat;
 using UnityEngine;
 
@@ -12,14 +13,23 @@ namespace SoulShift.Enemies
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyHealth))]
-    public sealed class EnemyStatusEffects : MonoBehaviour, IEnemyStatusEffects
+    public sealed class EnemyStatusEffects : MonoBehaviour, IEnemyStatusEffects, IEnemyChaseBlock
     {
         /// <summary>PlayerStatusEffects.DefaultKnockbackSeconds와 같은 값.</summary>
         public const float DefaultKnockbackSeconds = 0.15f;
 
+        /// <summary>추적 차단 한 번의 최대 지속 시간(초). 이보다 길게 받아도 잘린다(임시, 제안, 팀 합의 대기).</summary>
+        public const float MaxChaseBlockSeconds = 10f;
+
+        /// <summary>동시에 들고 있는 차단 출처 수 상한. 넘으면 새 출처는 받지 않는다(임시, TBD).</summary>
+        public const int MaxChaseBlockSources = 8;
+
         [SerializeField, Tooltip("켜면 기절을 받지 않는다(보스 임시 규칙, TBD)")] private bool immuneToStun;
         [SerializeField, Tooltip("켜면 밀쳐내기를 받지 않는다(보스 임시 규칙, TBD)")] private bool immuneToKnockback;
+        [SerializeField, Tooltip("켜면 추적 차단을 받지 않는다(보스 제외 규칙, 제안, 팀 합의 대기)")] private bool immuneToChaseBlock;
 
+        private readonly List<int> chaseBlockIds = new List<int>(MaxChaseBlockSources);
+        private readonly List<float> chaseBlockRemaining = new List<float>(MaxChaseBlockSources);
         private EnemyHealth health;
         private bool subscribed;
         private float stunRemaining;
@@ -42,6 +52,11 @@ namespace SoulShift.Enemies
 
         /// <summary>밀쳐내기가 새로 적용될 때마다 1씩 늘어난다. 표시가 연속 밀쳐내기를 처음부터 다시 재생하는 데 쓴다.</summary>
         public int KnockbackSerial => knockbackSerial;
+
+        /// <summary>유효한 추적 차단 출처가 하나라도 있으면 true. 사망·면역이면 항상 false.</summary>
+        public bool IsChaseBlocked => chaseBlockIds.Count > 0;
+
+        public bool ImmuneToChaseBlock => immuneToChaseBlock;
 
         public bool ImmuneToStun => immuneToStun;
         public bool ImmuneToKnockback => immuneToKnockback;
@@ -99,6 +114,42 @@ namespace SoulShift.Enemies
             }
         }
 
+        /// <summary>추적 차단 면역을 바꾼다. 새로 면역이 되면 걸려 있던 차단은 바로 해제한다.</summary>
+        public void SetChaseBlockImmunity(bool value)
+        {
+            immuneToChaseBlock = value;
+            if (value) ClearChaseBlocks();
+        }
+
+        public bool ApplyChaseBlock(int sourceId, float seconds)
+        {
+            if (!CanReceive || immuneToChaseBlock || !IsPositive(seconds)) return false;
+
+            var capped = Mathf.Min(seconds, MaxChaseBlockSeconds);
+            var index = chaseBlockIds.IndexOf(sourceId);
+            if (index >= 0)
+            {
+                chaseBlockRemaining[index] = Mathf.Max(chaseBlockRemaining[index], capped);
+                return true;
+            }
+
+            if (chaseBlockIds.Count >= MaxChaseBlockSources) return false;
+
+            chaseBlockIds.Add(sourceId);
+            chaseBlockRemaining.Add(capped);
+            return true;
+        }
+
+        public bool ReleaseChaseBlock(int sourceId)
+        {
+            var index = chaseBlockIds.IndexOf(sourceId);
+            if (index < 0) return false;
+
+            chaseBlockIds.RemoveAt(index);
+            chaseBlockRemaining.RemoveAt(index);
+            return true;
+        }
+
         public bool ApplyStun(float seconds)
         {
             if (!CanReceive || immuneToStun || !IsPositive(seconds)) return false;
@@ -135,12 +186,33 @@ namespace SoulShift.Enemies
             slowMultiplier = 1f;
             knockbackRemaining = 0f;
             knockbackVelocity = Vector2.zero;
+            ClearChaseBlocks();
+        }
+
+        private void ClearChaseBlocks()
+        {
+            chaseBlockIds.Clear();
+            chaseBlockRemaining.Clear();
         }
 
         private void OnDied(EnemyDeathInfo _) => ClearAll();
 
+        private void TickChaseBlocks(float deltaTime)
+        {
+            for (var i = chaseBlockIds.Count - 1; i >= 0; i--)
+            {
+                chaseBlockRemaining[i] -= deltaTime;
+                if (chaseBlockRemaining[i] <= 0f)
+                {
+                    chaseBlockIds.RemoveAt(i);
+                    chaseBlockRemaining.RemoveAt(i);
+                }
+            }
+        }
+
         private void Tick(float deltaTime)
         {
+            TickChaseBlocks(deltaTime);
             if (!IsStunned && !IsSlowed && !IsKnockedBack) return;
 
             stunRemaining = Mathf.Max(0f, stunRemaining - deltaTime);
