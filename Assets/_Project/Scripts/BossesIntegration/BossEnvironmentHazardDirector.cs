@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.Integration;
 using SoulShift.Player;
 using UnityEngine;
 
@@ -54,6 +55,8 @@ namespace SoulShift.Bosses
             public BossHazardSettings Settings;
             public GameObject Boss;
             public EnemyLifecycle2D Lifecycle;
+            public BossEntrance Entrance;
+            public bool Stopped; // ClearRunner가 올린다. 치명타 등으로 StopAll된 뒤 순회·Begin을 중단하는 기준
             public BossHazardCadence Cadence;
             public readonly List<Hazard> Hazards = new List<Hazard>(4);
         }
@@ -171,6 +174,7 @@ namespace SoulShift.Bosses
                 Settings = setting,
                 Boss = boss,
                 Lifecycle = boss.GetComponent<EnemyLifecycle2D>(),
+                Entrance = boss.GetComponent<BossEntrance>(),
                 Cadence = new BossHazardCadence(setting.IntervalSeconds, setting.MaxConcurrent),
             });
         }
@@ -216,6 +220,7 @@ namespace SoulShift.Bosses
 
         private static void ClearRunner(Runner runner)
         {
+            runner.Stopped = true;
             foreach (var hazard in runner.Hazards)
             {
                 DestroyTelegraph(hazard);
@@ -244,12 +249,29 @@ namespace SoulShift.Bosses
                     continue;
                 }
 
+                // 등장 연출(포탈·필드 확장·이동 잠금) 중에는 주기와 예고를 보류한다. 연출 컴포넌트가 없으면 바로 시작한다.
+                if (IsEntrancePlaying(runner))
+                {
+                    continue;
+                }
+
                 TickHazards(runner, dt);
+                // 피해 처리 중 치명타로 StopAll이 불렸으면 runners·Hazards가 비워졌으므로 바깥 순회도 멈춘다.
+                if (runner.Stopped)
+                {
+                    return;
+                }
+
                 if (mapBounds != null && runner.Cadence.Tick(dt, runner.Hazards.Count))
                 {
                     Begin(runner);
                 }
             }
+        }
+
+        private static bool IsEntrancePlaying(Runner runner)
+        {
+            return runner.Entrance != null && runner.Entrance.IsPlaying;
         }
 
         private static bool IsBossAlive(Runner runner)
@@ -267,6 +289,11 @@ namespace SoulShift.Bosses
 
         private void Begin(Runner runner)
         {
+            if (runner.Stopped)
+            {
+                return;
+            }
+
             var playerPosition = player != null ? (Vector2)player.transform.position : mapBounds.PlayableArea.center;
             var shape = BossHazardMath.Build(runner.Settings, mapBounds.PlayableArea, playerPosition,
                 runner.Boss.transform.position, Random.insideUnitCircle);
@@ -292,6 +319,10 @@ namespace SoulShift.Bosses
                 runner.Hazards.RemoveAt(i);
                 DestroyTelegraph(hazard);
                 Detonate(runner, hazard.Shape);
+                if (runner.Stopped)
+                {
+                    return; // 치명타로 정리됐다. 남은 예고는 ClearRunner가 이미 지웠다.
+                }
             }
         }
 

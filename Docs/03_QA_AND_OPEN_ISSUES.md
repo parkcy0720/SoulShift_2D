@@ -27,6 +27,8 @@
 - 보스 등장 뒤 첫 주기가 지나야 첫 환경 공격이 시작한다. 동시 수가 가득 차면 빈자리를 기다린다. 피해 판정은 예고 종료 순간 플레이어 중심점 기준이다.
 - 예고는 기존 `Telegraph_Area`(원)·`Telegraph_Charge`(띠·균열선)와 `BossTelegraphScale`을 쓴다. 피해는 `PlayerStateController.TakeDamage` 경로라 영혼(FR-P04)·정지 중에는 무시되고 육체 HP 0은 기존대로 즉시 게임 오버이며 붕괴 게이지는 건드리지 않는다.
 - 정리: 보스 처치(`BossDefeated`)·보스 사망·컴포넌트 비활성·새 런·게임 오버·클리어·타이틀 복귀에서 진행 중인 예고와 판정을 지운다. 시간은 `PlayerPauseRule`(PLAY 아님 또는 timeScale 0)에서 멈춘다.
+- 치명타 정리 경로(PR #307 리뷰 반영): 환경 공격 피해로 육체 HP가 0이 되면 같은 호출 안에서 게임 오버가 `StopAll`을 실행한다. 피해 처리(`Detonate`) 직후 해당 보스 진행 상태가 정리됐는지 확인해 안쪽·바깥쪽 순회와 새 예고 생성(`Begin`)을 모두 중단하므로, 동시 예고·보스 중첩에서도 예외가 없고 게임 오버·재시작 뒤 예고가 남지 않는다.
+- 등장 연출 중 보류(PR #307 리뷰 반영, #309): 보스에 `BossEntrance`가 있고 `IsPlaying`인 동안(포탈·필드 확장·이동 잠금 포함) 주기와 예고·피해를 모두 보류하고, 연출이 끝난 시점부터 첫 주기를 센다. `BossEntrance`가 없는 보스·Scene(Main 등)은 기존처럼 바로 시작한다. 상태는 계속 제안, 팀 합의 대기(AD-Q04).
 - Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
 - 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)와의 어울림 확인, 보스 3종 실제 전투 체감 밸런스, 목록·수치 팀 합의(AD-Q04).
 

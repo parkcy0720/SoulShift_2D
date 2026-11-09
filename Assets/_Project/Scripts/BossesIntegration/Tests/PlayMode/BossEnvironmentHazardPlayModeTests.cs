@@ -104,9 +104,16 @@ namespace SoulShift.Bosses.Tests
         private IEnumerator CreateFlow()
         {
             flowType = FindType("SoulShift.Core.GameFlow");
+            // 앞선 테스트의 GameFlow가 아직 남아 있으면 싱글턴 중복으로 새 인스턴스가 파괴되므로 먼저 지운다.
+            foreach (var stale in Object.FindObjectsByType(flowType, FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(((Component)stale).gameObject);
+            }
+
             var go = new GameObject("GameFlow");
             spawned.Add(go);
             flow = go.AddComponent(flowType);
+            Assert.That(flowType.GetProperty("Instance").GetValue(null), Is.SameAs(flow), "새 GameFlow가 싱글턴이어야 한다(남은 인스턴스 없음)");
             Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
             yield return null;
         }
@@ -436,6 +443,160 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Get(setup.Director, "RunnerCount"), Is.EqualTo(0), "설정이 없는 보스는 환경 공격이 없다");
             yield return new WaitForSeconds(0.5f);
             Assert.That(Telegraphs(), Is.Empty);
+        }
+
+        // ---- 치명타 정리 경로 (PR #307 리뷰) ----
+
+        private BossHazardSettings MakeSettingsAt(int spawnIndex, float interval, float telegraph, int max)
+        {
+            var settings = ScriptableObject.CreateInstance<BossHazardSettings>();
+            settings.Configure(spawnIndex, "test" + spawnIndex, BossHazardKind.Circle, interval, telegraph, max, 0.5f, 1.5f, 0.1f, 1.5f, 10f);
+            assets.Add(settings);
+            return settings;
+        }
+
+        private static void SetHp(GameObject player, float hp)
+        {
+            var state = StateOf(player);
+            state.GetType().GetProperty("CurrentHp").SetValue(state, hp);
+        }
+
+        /// <summary>진행 중인 모든 예고의 남은 시간을 거의 0으로 맞춰 같은 프레임에 한꺼번에 터지게 한다.</summary>
+        private static void ExpireAllHazards(Component director)
+        {
+            var runners = (System.Collections.IEnumerable)director.GetType().GetField("runners", Any).GetValue(director);
+            foreach (var runner in runners)
+            {
+                var hazards = (System.Collections.IEnumerable)runner.GetType().GetField("Hazards").GetValue(runner);
+                foreach (var hazard in hazards) hazard.GetType().GetField("Remaining").SetValue(hazard, 0.001f);
+            }
+        }
+
+        private IEnumerator AssertCleanAfterFatal(Setup setup)
+        {
+            LogAssert.ignoreFailingMessages = false; // 예외·오류 로그가 하나라도 찍히면 이 테스트는 실패한다(Unity 기본 동작을 명시)
+            Assert.That(flowType.GetProperty("State").GetValue(flow).ToString(), Is.EqualTo("GameOver"), "치명타로 게임 오버");
+            Assert.That(ActiveCount(setup), Is.EqualTo(0));
+            Assert.That(Get(setup.Director, "RunnerCount"), Is.EqualTo(0));
+            yield return null;
+            Assert.That(Telegraphs().Where(t => t.activeInHierarchy), Is.Empty, "게임 오버 뒤 예고가 없다");
+            yield return new WaitForSecondsRealtime(0.8f); // 게임 오버는 timeScale 0이라 실시간으로 기다린다. 예전에는 Update로 돌아가 Begin이 예고를 새로 만들었다
+            Assert.That(Telegraphs().Where(t => t.activeInHierarchy), Is.Empty, "게임 오버 화면 동안에도 예고가 생기지 않는다");
+
+            Assert.That(flowType.GetMethod("BackToStart").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(ActiveCount(setup), Is.EqualTo(0), "재시작 뒤에도 환경 공격이 다시 시작하지 않는다");
+            Assert.That(Telegraphs().Where(t => t.activeInHierarchy), Is.Empty, "재시작 뒤에도 예고가 없다");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator FatalHit_WithTwoConcurrentTelegraphs_NoExceptionAndNothingLeft()
+        {
+            yield return CreateFlow();
+            var settings = MakeSettings(BossHazardKind.Circle, 0.1f, 1.0f, 2);
+            var setup = new Setup();
+            yield return Build(setup, settings, true);
+            yield return WaitUntil(() => ActiveCount(setup) == 2, 3f, "동시 예고 2개");
+
+            SetHp(setup.Player, 1f); // 다음 피해가 치명타
+            ExpireAllHazards((Component)setup.Director);
+            yield return WaitUntil(() => flowType.GetProperty("State").GetValue(flow).ToString() == "GameOver", 3f, "치명타 게임 오버");
+
+            yield return AssertCleanAfterFatal(setup);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator FatalHit_WithTwoActiveBosses_NoExceptionAndNothingLeft()
+        {
+            yield return CreateFlow();
+            var first = MakeSettingsAt(0, 0.1f, 1.0f, 2);
+            var second = MakeSettingsAt(1, 0.1f, 1.0f, 2);
+            var setup = new Setup();
+            yield return Build(setup, first, true);
+            Set(setup.Director, "settings", new[] { first, second });
+            var boss2 = CreateBoss(Origin + new Vector2(-20f, 5f), setup.Player.transform, out _);
+            setup.Director.GetType().GetMethod("BeginFor").Invoke(setup.Director, new object[] { 1, boss2 });
+            Assert.That(Get(setup.Director, "RunnerCount"), Is.EqualTo(2));
+            yield return WaitUntil(() => ActiveCount(setup) >= 4, 3f, "두 보스의 동시 예고");
+
+            SetHp(setup.Player, 1f);
+            ExpireAllHazards((Component)setup.Director);
+            yield return WaitUntil(() => flowType.GetProperty("State").GetValue(flow).ToString() == "GameOver", 3f, "치명타 게임 오버");
+
+            yield return AssertCleanAfterFatal(setup);
+        }
+
+        // ---- 등장 연출 중 보류 (PR #307 리뷰, #309) ----
+
+        private const string EntranceType = "SoulShift.Integration.BossEntrance";
+
+        /// <summary>보스에 BossEntrance를 달아 연출을 시작한다. holdOpen이 true인 동안 연출이 끝나지 않는다.</summary>
+        private static Component StartEntrance(GameObject boss, bool[] holdOpen)
+        {
+            var type = FindType(EntranceType);
+            var entrance = boss.GetComponent(type) ?? boss.AddComponent(type);
+            Assert.That(entrance.GetType().GetMethod("Begin").Invoke(entrance, new object[] { Vector2.right }), Is.EqualTo(true));
+            entrance.GetType().GetMethod("HoldCombatWhile").Invoke(entrance, new object[] { (Func<bool>)(() => holdOpen[0]) });
+            return entrance;
+        }
+
+        private static bool IsPlaying(Component entrance) => (bool)Get(entrance, "IsPlaying");
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator EntrancePlaying_HoldsCadence_ThenStartsAfterIntervalWhenFinished()
+        {
+            var settings = MakeSettings(BossHazardKind.Circle, 1.0f, 0.5f, 1);
+            var setup = new Setup();
+            var hold = new[] { true };
+            Component entrance = null;
+            yield return Build(setup, settings, true, s => entrance = StartEntrance(s.Boss, hold));
+            var hpBefore = HpOf(setup.Player);
+
+            yield return new WaitForSeconds(2.5f); // 주기(1초)의 두 배 이상 연출이 이어진다
+            Assert.That(IsPlaying(entrance), Is.True, "연출은 아직 진행 중");
+            Assert.That(Get(setup.Director, "RunnerCount"), Is.EqualTo(1), "환경 공격은 등록돼 있다");
+            Assert.That(ActiveCount(setup), Is.EqualTo(0), "연출 중에는 예고가 생기지 않는다");
+            Assert.That(Telegraphs(), Is.Empty);
+            Assert.That(setup.Resolved, Is.Empty);
+            Assert.That(HpOf(setup.Player), Is.EqualTo(hpBefore), "연출 중에는 피해가 없다");
+
+            hold[0] = false;
+            yield return WaitUntil(() => !IsPlaying(entrance), 2f, "연출 종료");
+            var finishedAt = Time.time;
+            yield return WaitUntil(() => ActiveCount(setup) > 0, 3f, "연출 뒤 첫 예고");
+            Assert.That(Time.time - finishedAt, Is.GreaterThan(0.7f), "연출이 끝난 시점부터 주기를 센다(그동안 쌓이지 않았다)");
+            yield return WaitUntil(() => setup.Resolved.Count > 0, 3f, "연출 뒤 첫 폭발");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BossWithoutEntranceComponent_StartsAsBefore()
+        {
+            var settings = MakeSettings(BossHazardKind.Circle, 0.3f, 0.5f, 1);
+            var setup = new Setup();
+            yield return Build(setup, settings, true, s => Object.DestroyImmediate(s.Boss.GetComponent(FindType(EntranceType))));
+            Assert.That(setup.Boss.GetComponent(FindType(EntranceType)), Is.Null, "연출 없는 보스");
+            yield return WaitUntil(() => ActiveCount(setup) > 0, 3f, "연출 없는 보스는 바로 시작");
+            yield return WaitUntil(() => setup.Resolved.Count > 0, 3f, "폭발");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator EntranceHold_ThenRunEnds_CleansUpWithoutHazards()
+        {
+            yield return CreateFlow();
+            var settings = MakeSettings(BossHazardKind.Circle, 0.2f, 0.5f, 1);
+            var setup = new Setup();
+            var hold = new[] { true };
+            yield return Build(setup, settings, true, s => StartEntrance(s.Boss, hold));
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(ActiveCount(setup), Is.EqualTo(0));
+
+            Assert.That(flowType.GetMethod("GameOver").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(Get(setup.Director, "RunnerCount"), Is.EqualTo(0), "연출 중 런이 끝나면 정리 경로가 그대로 동작한다");
+            hold[0] = false;
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.That(Telegraphs().Where(t => t.activeInHierarchy), Is.Empty);
+            Assert.That(setup.Resolved, Is.Empty);
         }
 
         private static void RaiseEvent(object source, string eventName, params object[] args)
