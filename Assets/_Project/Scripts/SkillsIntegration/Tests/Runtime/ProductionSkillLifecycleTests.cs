@@ -79,7 +79,9 @@ namespace SoulShift.SkillsIntegration.Tests
         {
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
-            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            catalog.GetCandidates(bodyId, out var pool);
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" ? 4 : 3), "#294 adds the mage heal veil");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
@@ -93,7 +95,7 @@ namespace SoulShift.SkillsIntegration.Tests
                 Assert.That(inventory.Slots[slot].Level, Is.EqualTo(level));
             }
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(2));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count - 1));
             CollectionAssert.DoesNotContain(Session.Candidates, chosen);
             Assert.That(Session.HasCoinReward, Is.False);
         }
@@ -161,11 +163,11 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
             Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
         }
 
         [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
-        [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)]
+        [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)]
         [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)]
         public void ActualPrefabCooldownSurvivesPauseAndBodyChangeThenClearsOnLossAndNewRun(string character, int index)
@@ -173,10 +175,14 @@ namespace SoulShift.SkillsIntegration.Tests
             catalog.GetCandidates(character.ToLowerInvariant(), out var definitions);
             var definition = definitions[index];
             Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
+            var characterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
+            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil
+            var prefab = playerOnly ? AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab") : characterPrefab;
             var instance = Object.Instantiate(prefab);
             objects.Add(instance);
-            var skill = instance.GetComponents<AutoSkillBehaviour>()[index];
+            var skill = playerOnly
+                ? Array.Find(instance.transform.Find("PlayerOnlySkills").GetComponents<AutoSkillBehaviour>(), s => s.ConfiguredDefinition == definition)
+                : instance.GetComponents<AutoSkillBehaviour>()[index];
             skill.Configure(inventory, source, definition);
             skill.SetTargetLayers(0); // No combat receivers: this checks lifecycle, damage has separate tests.
             var interval = Effect(definition, 3, "interval");
