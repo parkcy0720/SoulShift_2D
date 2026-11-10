@@ -1373,3 +1373,11 @@
 - **구현:** C `PlayerDropCollectionSource.CanCollect`에서 육체 전용 조건을 `영혼 || 살아 있는 육체`로 바꾸고, `CanCollectPotion`에 살아 있는 육체 조건을 분리했다. `DropCollector`·A HP 코드·공용 Scene/Prefab은 변경하지 않았다. 01 게임 규칙·02 계획·TEAM_ROLES·이 문서의 TC 체크리스트를 같은 정책으로 고쳤다.
 - **검증:** develop `64d5e7a` 독립 복사본 Unity 6000.0.82f1 batch — `ProductionDropCollectionTests` PlayMode 20/20, 전체 EditMode 837/837 PASS, 전체 PlayMode 655/657(실패 2 = 기존 `SkillLeapAdapterTests` 도약 2건, 드롭과 무관하며 이전 원격 대조에서도 동일 FAIL·스킵 0).
 - **NOT_RUN:** Main 직접 플레이(영혼으로 코인 획득·HUD 반영 육안), 획득음 청취, Windows 빌드. Test_Boss 자석 값 0 설정은 이 변경과 별개다.
+
+## HUD 스킬 슬롯 쿨다운 표시 (2026-11-10, 정원엽 요청)
+
+- 스킬이 발동하면 해당 HUD 슬롯 아이콘 전체가 어두워지고(기본 검정 60%), 남은 쿨다운 비율만큼 줄어들며 위쪽에서 반시계 방향으로 밝아진다. 다 밝아지면 다음 발동 가능. 첫 발동 전 대기도 같은 방식으로 표시한다.
+- 남은 시간은 아이콘 가운데에 올림한 초로 표시한다. 일시정지 중에는 C 타이머가 멈추므로 표시도 멈춘다. 빈 슬롯에는 표시하지 않는다.
+- C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
+- D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
+- 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
