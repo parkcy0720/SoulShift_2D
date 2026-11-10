@@ -19,6 +19,8 @@ namespace SoulShift.Core
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private RunClock runClock;
         [SerializeField] private BossDirector bossDirector;
+        [Tooltip("보스 등장 연출이 별도 오브젝트에 있으면 지정한다. 비워 두면 BossDirector와 같은 오브젝트에서 찾는다.")]
+        [SerializeField] private BossArrivalSequence arrival;
         [Tooltip("Inspector 클립이 우선이며 빈 슬롯만 Resources 음원으로 대체한다. 순서: 숲, 강화1, 강화2, 최종보스, 타이틀, 등장, 스토리")]
         [SerializeField] private AudioClip[] clips = new AudioClip[4];
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
@@ -30,7 +32,6 @@ namespace SoulShift.Core
         private readonly AudioClip[] resolvedClips = new AudioClip[TrackNames.Length];
         private readonly GameObject[] liveBosses = new GameObject[3];
         private readonly BossEntrance[] entrances = new BossEntrance[3];
-        private BossArrivalSequence arrival;
         private int active;
         private bool finalDefeated;
         private bool storyPlaying;
@@ -51,7 +52,7 @@ namespace SoulShift.Core
                 sources[i] = source;
             }
 
-            if (bossDirector != null)
+            if (arrival == null && bossDirector != null)
                 arrival = bossDirector.GetComponent<BossArrivalSequence>();
 
             if (gameFlow == null || runClock == null)

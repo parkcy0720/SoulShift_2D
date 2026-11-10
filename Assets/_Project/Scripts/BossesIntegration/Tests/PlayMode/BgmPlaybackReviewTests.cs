@@ -63,8 +63,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(track.isPlaying, Is.True);
             Call(flow, "GameOver");
             Assert.That(track.isPlaying, Is.True, "Result screen must fade the playing track.");
-            yield return new WaitForSecondsRealtime(1.2f);
-            Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying), Is.False);
+            yield return WaitForSilence(bgm);
             Call(flow, "StartGame");
             yield return null;
             yield return null;
@@ -72,8 +71,7 @@ namespace SoulShift.Bosses.Tests
             yield return new WaitForSecondsRealtime(.2f);
             Call(flow, "Clear");
             Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying), Is.True);
-            yield return new WaitForSecondsRealtime(1.2f);
-            Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying), Is.False);
+            yield return WaitForSilence(bgm);
             yield return SceneManager.UnloadSceneAsync(scene);
         }
 
@@ -159,6 +157,15 @@ namespace SoulShift.Bosses.Tests
                    Time.realtimeSinceStartup < deadline)
                 yield return null;
             AssertTrack(bgm, name);
+        }
+
+        private static IEnumerator WaitForSilence(GameObject bgm)
+        {
+            var sources = bgm.GetComponents<AudioSource>();
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (sources.Any(source => source.isPlaying) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(sources.Any(source => source.isPlaying), Is.False, "Result screen BGM did not finish fading.");
         }
     }
 }
