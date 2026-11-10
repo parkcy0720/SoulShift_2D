@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
             catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" ? 4 : 3), "#294 adds the mage heal veil");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" || bodyId == "knight" ? 4 : 3), "#294 heal veil, #293 battle roar");
             Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
@@ -104,9 +104,10 @@ namespace SoulShift.SkillsIntegration.Tests
         public void FullInventoryReplacementCancelAndConfirmUseActualTwelveSkills()
         {
             var all = AllDefinitions();
+            var golemOffer = ExcludeGolemPool(all); // #293: knight 4 shifted catalog order, so name the golem offer explicitly
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             Possess("Golem");
-            var selected = IndexOf(Session.Candidates, all[10]);
+            var selected = IndexOf(Session.Candidates, golemOffer);
             Assert.That(Session.TrySelect(Session.SessionId, selected, out var result, out _), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
             var stale = Session.SessionId;
@@ -116,10 +117,10 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(player.GetType().GetProperty("CurrentBody").GetValue(player), Is.Not.Null);
             Possess("Golem");
             Assert.That(Session.TryConfirmReplacement(stale, 0, out _), Is.False);
-            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, golemOffer), out _, out _), Is.True);
             Assert.That(Session.TryConfirmReplacement(Session.SessionId, 0, out var removed), Is.True);
             Assert.That(removed.Definition, Is.SameAs(all[0]));
-            Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[10]));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(golemOffer));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
             Assert.That(inventory.Count, Is.EqualTo(10));
         }
@@ -128,11 +129,12 @@ namespace SoulShift.SkillsIntegration.Tests
         public void NewRunWhileReplacementIsPendingClearsOfferAndRejectsStaleConfirmation()
         {
             var all = AllDefinitions();
+            var golemOffer = ExcludeGolemPool(all); // #293: knight 4 shifted catalog order, so name the golem offer explicitly
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             Possess("Golem");
-            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, golemOffer), out _, out _), Is.True);
             var oldId = Session.SessionId;
-            Assert.That(inventory.PendingReplacement, Is.SameAs(all[10]));
+            Assert.That(inventory.PendingReplacement, Is.SameAs(golemOffer));
             Assert.That((bool)Call(flow, "GameOver"), Is.True);
             Assert.That((bool)Call(flow, "StartGame"), Is.True);
             Assert.That(inventory.Count, Is.Zero);
@@ -166,7 +168,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
         }
 
-        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
+        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)] [TestCase("Knight", 3)]
         [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)]
         [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)]
@@ -176,7 +178,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var definition = definitions[index];
             Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
             var characterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
-            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil
+            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil, #293 battle roar
             var prefab = playerOnly ? AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab") : characterPrefab;
             var instance = Object.Instantiate(prefab);
             objects.Add(instance);
@@ -351,6 +353,15 @@ namespace SoulShift.SkillsIntegration.Tests
                 result.AddRange(definitions);
             }
             return result;
+        }
+        /// <summary>Removes the golem candidates from <paramref name="all"/> (10+ other skills fill the inventory) and returns the first golem skill.</summary>
+        private SkillDefinition ExcludeGolemPool(List<SkillDefinition> all)
+        {
+            Assert.That(catalog.GetCandidates("golem", out var pool), Is.EqualTo(SkillCandidateLookupResult.Success));
+            var golem = new List<SkillDefinition>(pool);
+            all.RemoveAll(golem.Contains);
+            Assert.That(all.Count, Is.GreaterThanOrEqualTo(10));
+            return golem[0];
         }
         private static int IndexOf(IReadOnlyList<SkillDefinition> candidates, SkillDefinition definition)
         {

@@ -37,6 +37,19 @@ namespace SoulShift.Skills.Automatic
         /// </summary>
         public virtual bool TryHealOwner(float amount) => false;
 
+        /// <summary>
+        /// Ask the owner to apply a temporary basic-attack multiplier on behalf of <paramref name="effectOwner"/>.
+        /// A value of 1 or less removes that owner's multiplier. Each owner keeps one value, so re-casting replaces
+        /// instead of stacking. Default: no attacking owner (enemies, tests).
+        /// </summary>
+        public virtual bool TrySetOwnerAttackMultiplier(UnityEngine.Object effectOwner, float multiplier) => false;
+
+        /// <summary>
+        /// Multiplier applied to this owner's attack-skill "damage" values when a skill reads them (전장의 포효, 01 §16).
+        /// Read at cast time, so an active cast keeps its snapshot. Enemy casters never use it. Default 1.
+        /// </summary>
+        public virtual float OwnerSkillDamageMultiplier => 1f;
+
         public event Action ResetRequested;
 
         /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>
