@@ -36,7 +36,9 @@ namespace SoulShift.UI.Tests
             var canvas = existingHUD.GetComponentInParent<Canvas>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/BossHealthHUD.prefab");
             Assert.That(prefab, Is.Not.Null);
-            var instance = Object.Instantiate(prefab, canvas.transform, false);
+            // Main에 이미 배치돼 있으면(#327) 그 인스턴스를 쓴다.
+            var placed = Source("UI.BossHealthHUD");
+            var instance = placed != null ? placed.gameObject : Object.Instantiate(prefab, canvas.transform, false);
             var hud = instance.GetComponent(Find("UI.BossHealthHUD"));
             try
             {

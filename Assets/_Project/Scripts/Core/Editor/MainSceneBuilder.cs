@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using SoulShift.Bosses;
+using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.UI;
 using SoulShift.UI.EditorTools;
@@ -58,6 +59,8 @@ namespace SoulShift.Core.EditorTools
         // 맵 분위기(#271). 기획서 그림 4의 밝기에 맞춘 임시값이며 Main의 조명·Volume Inspector에서 조정한다.
         private const string MoodProfilePath = "Assets/_Project/ScriptableObjects/Map/MapMoodVolumeProfile.asset";
         private const string MoodVolumeName = "MapMoodVolume";
+        private const string BossHudPath = UiRoot + "/BossHealthHUD.prefab";
+        private const string BossThemesPath = "Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab";
         private const string PlayerLightName = "PlayerLight";
         private const string PlayerGlowName = "PlayerSoulGlow";
         private const float MoodContrast = 12f;
@@ -159,6 +162,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(bgm, "bossDirector", bossDirector);
 
             BuildUi(flow, clock, state, camera, bossDirector);
+            BuildBossPresentation();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -275,11 +279,71 @@ namespace SoulShift.Core.EditorTools
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
                 RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet", "bossDirector");
 
+            var bossHud = RequireComponentInScene<BossHealthHUD>(scene, "BossHealthHUD");
+            RequireSceneReferences(scene, bossHud, "gameFlow", "bossDirector");
+            var themes = RequireComponentInScene<BossMapThemeController>(scene, "BossMapThemeController");
+            RequireSceneReferences(scene, themes, "mapBounds", "bossDirector", "gameFlow");
+            if (scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<BossArrivalSequence>(true) != null))
+                throw new InvalidOperationException("BossArrivalSequence는 AD-Q05/Q06 합의 전까지 Main에 둘 수 없습니다(03 문서).");
+
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
                 throw new InvalidOperationException("Main.unity가 Build Settings의 활성 첫 Scene이 아닙니다.");
 
             Debug.Log("[MainScene] 정적 연결 검사 통과");
+        }
+
+        /// <summary>
+        /// 이미 있는 Main에 보스 체력바와 보스별 맵 테마만 덧붙인다(#327). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// 등장 연출(BossArrivalSequence)은 120초 게임 오버·스폰 정지가 함께 켜지므로 AD-Q05/Q06 합의 전까지 넣지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Boss Presentation To Main", priority = 3)]
+        public static void ApplyBossPresentationToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildBossPresentation();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 여러 번 실행해도 같은 결과가 되도록 이전 배치를 지우고 다시 둔다. Scene을 연 뒤에 에셋을 불러야 연결이 비지 않는다.
+        private static void BuildBossPresentation()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var bossDirector = UnityEngine.Object.FindFirstObjectByType<BossDirector>();
+            var bounds = UnityEngine.Object.FindFirstObjectByType<MapBounds>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>();
+            if (flow == null || bossDirector == null || bounds == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·BossDirector·MapBounds·HUDController가 먼저 있어야 합니다.");
+
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossHealthHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossMapThemeController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+            // 체력바는 HUD와 같은 Canvas 아래, HUD 바로 다음 순서에 둔다(시야 마스크 위, 메뉴 패널 아래).
+            var canvasTransform = hud.GetComponentInParent<Canvas>().transform;
+            var barObject = Instantiate(BossHudPath, canvasTransform);
+            barObject.transform.SetSiblingIndex(hud.transform.GetSiblingIndex() + 1);
+            var bar = barObject.GetComponent<BossHealthHUD>();
+            SetSerialized(bar, "gameFlow", flow);
+            SetSerialized(bar, "bossDirector", bossDirector);
+
+            var themeObject = Instantiate(BossThemesPath, null);
+            var themes = themeObject.GetComponent<BossMapThemeController>();
+            SetSerialized(themes, "mapBounds", bounds);
+            SetSerialized(themes, "bossDirector", bossDirector);
+            SetSerialized(themes, "gameFlow", flow);
         }
 
         /// <summary>
