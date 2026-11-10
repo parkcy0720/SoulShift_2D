@@ -60,6 +60,9 @@ namespace SoulShift.Core.EditorTools
         private const string MoodProfilePath = "Assets/_Project/ScriptableObjects/Map/MapMoodVolumeProfile.asset";
         private const string MoodVolumeName = "MapMoodVolume";
         private const string BossHudPath = UiRoot + "/BossHealthHUD.prefab";
+        private const string HazardRoot = "Assets/_Project/Data/Bosses";
+        private const string AreaTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Area.prefab";
+        private const string LineTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Charge.prefab";
         private const string BossThemesPath = "Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab";
         private const string PlayerLightName = "PlayerLight";
         private const string PlayerGlowName = "PlayerSoulGlow";
@@ -283,8 +286,16 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, bossHud, "gameFlow", "bossDirector");
             var themes = RequireComponentInScene<BossMapThemeController>(scene, "BossMapThemeController");
             RequireSceneReferences(scene, themes, "mapBounds", "bossDirector", "gameFlow");
-            if (scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<BossArrivalSequence>(true) != null))
-                throw new InvalidOperationException("BossArrivalSequence는 AD-Q05/Q06 합의 전까지 Main에 둘 수 없습니다(03 문서).");
+            var hazardDirector = RequireComponentInScene<BossEnvironmentHazardDirector>(scene, "BossEnvironmentHazardDirector");
+            RequireSceneReferences(scene, hazardDirector, "bossDirector", "gameFlow", "mapBounds", "player");
+            RequireReferences(hazardDirector, "areaTelegraphPrefab", "lineTelegraphPrefab");
+            if (new SerializedObject(hazardDirector).FindProperty("settings").arraySize != BossAssets.Length)
+                throw new InvalidOperationException("BossEnvironmentHazardDirector.settings가 보스 수와 다릅니다.");
+            var arrival = RequireComponentInScene<BossArrivalSequence>(scene, "BossArrivalSequence");
+            RequireSceneReferences(scene, arrival, "flow", "clock", "spawner", "collapse", "movement", "view", "shake", "dialogue", "timeoutFlash");
+            RequireReferences(arrival, "alertSprite", "alertMaterial");
+            if (arrival.gameObject != bossDirector.gameObject)
+                throw new InvalidOperationException("BossArrivalSequence는 BossDirector와 같은 오브젝트에 있어야 합니다.");
 
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
@@ -293,9 +304,34 @@ namespace SoulShift.Core.EditorTools
             Debug.Log("[MainScene] 정적 연결 검사 통과");
         }
 
+        // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
+        // 보스 시각 300·600·900초와 spawnDistance는 Main 값 그대로다(테스트 씬만 25·175·325초, 4유닛).
+        private static void BuildBossArrival(GameFlow flow, BossDirector bossDirector)
+        {
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossArrivalSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old);
+            var overlay = GameObject.Find("BossArrivalOverlay");
+            if (overlay != null) UnityEngine.Object.DestroyImmediate(overlay);
+
+            var shake = UnityEngine.Object.FindFirstObjectByType<CameraShake>();
+            var arrival = bossDirector.gameObject.AddComponent<BossArrivalSequence>();
+            SetSerialized(arrival, "flow", flow);
+            SetSerialized(arrival, "clock", UnityEngine.Object.FindFirstObjectByType<RunClock>());
+            SetSerialized(arrival, "spawner", UnityEngine.Object.FindFirstObjectByType<SpawnDirector>());
+            SetSerialized(arrival, "collapse", UnityEngine.Object.FindFirstObjectByType<CollapseSystem>());
+            SetSerialized(arrival, "movement", UnityEngine.Object.FindFirstObjectByType<PlayerMovement>());
+            SetSerialized(arrival, "view", shake.GetComponent<Camera>());
+            SetSerialized(arrival, "shake", shake);
+            SetSerialized(arrival, "alertSprite", LoadRequired<Sprite>("Assets/_Project/Art/CombatFeedback/v1/BossEntranceAlert.png"));
+            SetSerialized(arrival, "alertMaterial", LoadRequired<Material>("Assets/_Project/Art/CombatFeedback/v1/Materials/CombatFeedback_Unlit.mat"));
+            var serialized = new SerializedObject(arrival);
+            SoulShift.EditorTools.BossArrivalTestScene.AddOverlay(serialized);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>
         /// 이미 있는 Main에 보스 체력바와 보스별 맵 테마만 덧붙인다(#327). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
-        /// 등장 연출(BossArrivalSequence)은 120초 게임 오버·스폰 정지가 함께 켜지므로 AD-Q05/Q06 합의 전까지 넣지 않는다.
+        /// 등장 연출(BossArrivalSequence)도 함께 둔다(#329): 중간 보스 120초·최종 보스 무제한, 연출과 보스전 동안 일반 적 생성·붕괴 정지(#330 정식 규칙).
         /// </summary>
         [MenuItem("Tools/SoulShift/Main/Apply Boss Presentation To Main", priority = 3)]
         public static void ApplyBossPresentationToMain()
@@ -344,6 +380,33 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(themes, "mapBounds", bounds);
             SetSerialized(themes, "bossDirector", bossDirector);
             SetSerialized(themes, "gameFlow", flow);
+            // 등장 연출의 포탈 색·불씨 설정은 연출 테스트 씬(BossArrivalTest)과 같다.
+            var themeSettings = new SerializedObject(themes);
+            themeSettings.FindProperty("usePortalRimColor").boolValue = true;
+            themeSettings.FindProperty("usePortalEmbers").boolValue = true;
+            themeSettings.FindProperty("rimWidth").floatValue = 0.25f;
+            themeSettings.FindProperty("rimShadowColor").colorValue = new Color(0.025f, 0.012f, 0.035f, 0.94f);
+            themeSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            BuildBossArrival(flow, bossDirector);
+
+            // 보스별 환경 공격(#286, B). 설정 3개는 BossDefinition.SpawnIndex 순서(집행관·감찰관·사냥꾼)로 연결한다.
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossEnvironmentHazardDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var hazard = new GameObject("BossEnvironmentHazardDirector").AddComponent<BossEnvironmentHazardDirector>();
+            SetSerialized(hazard, "bossDirector", bossDirector);
+            SetSerialized(hazard, "gameFlow", flow);
+            SetSerialized(hazard, "mapBounds", bounds);
+            SetSerialized(hazard, "player", UnityEngine.Object.FindFirstObjectByType<PlayerStateController>());
+            var settings = new SerializedObject(hazard).FindProperty("settings");
+            var keys = new[] { "Mid1", "Mid2", "Final" };
+            settings.serializedObject.Update();
+            settings.arraySize = keys.Length;
+            for (var i = 0; i < keys.Length; i++)
+                settings.GetArrayElementAtIndex(i).objectReferenceValue = LoadRequired<BossHazardSettings>($"{HazardRoot}/BossHazard_{keys[i]}.asset");
+            settings.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            SetSerialized(hazard, "areaTelegraphPrefab", LoadRequired<GameObject>(AreaTelegraphPath));
+            SetSerialized(hazard, "lineTelegraphPrefab", LoadRequired<GameObject>(LineTelegraphPath));
         }
 
         /// <summary>

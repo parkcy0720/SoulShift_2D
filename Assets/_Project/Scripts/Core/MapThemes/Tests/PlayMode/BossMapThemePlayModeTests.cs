@@ -25,24 +25,41 @@ namespace SoulShift.Core.Tests
         private static int Active(Component controller) => (int)controller.GetType().GetProperty("ActiveThemeIndex").GetValue(controller);
 
         [UnityTest]
-        public IEnumerator MainScene_HasOneBossHudAndOneThemeControllerAndNoArrivalSequence()
+        public IEnumerator MainScene_HasOneOfEachBossPresentationPart()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             Assert.That(Object.FindObjectsByType(Find("UI.BossHealthHUD"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#327: 보스 체력바는 Main에 하나만 있다.");
             Assert.That(Object.FindObjectsByType(Find("Core.BossMapThemeController"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#327: 맵 테마 컨트롤러는 Main에 하나만 있다.");
-            Assert.That(Object.FindObjectsByType(Find("Bosses.BossArrivalSequence"), FindObjectsSortMode.None), Is.Empty,
-                "등장 연출(120초 제한·스폰 정지)은 AD-Q05/Q06 합의 전 Main에 두지 않는다.");
+            Assert.That(Object.FindObjectsByType(Find("Bosses.BossEnvironmentHazardDirector"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#286: 보스 환경 공격 Director는 Main에 하나만 있다.");
+            Assert.That(Object.FindObjectsByType(Find("Bosses.BossArrivalSequence"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#329: 등장 연출은 Main에 하나만 있다.");
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+        }
+
+        [UnityTest]
+        public IEnumerator MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
             var flow = Component(Find("Core.GameFlow"));
             var director = Component(Find("Bosses.BossDirector"));
-            var controller = Component(Find("Core.BossMapThemeController"));
+            var arrival = Component(Find("Bosses.BossArrivalSequence"));
+            bool Get(string name) => (bool)arrival.GetType().GetProperty(name).GetValue(arrival);
             Call(flow, "StartGame");
             yield return null;
             Call(director, "OnBossTimeReached", 0);
-            Assert.That(Active(controller), Is.EqualTo(0), "실제 Main의 보스 생성이 맵 테마와 연결된다.");
-            var hud = Component(Find("UI.BossHealthHUD"));
             yield return null;
-            Assert.That((bool)hud.GetType().GetProperty("IsVisible").GetValue(hud), Is.True, "보스가 나오면 체력바가 보인다.");
+            Assert.That(Get("IsCinematic"), Is.True, "중간 보스 시각에 등장 연출이 시작된다.");
+            var deadline = Time.realtimeSinceStartup + 40f;
+            while (Get("IsCinematic") && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Get("IsCinematic"), Is.False, "연출이 끝나고 전투로 넘어간다.");
+            Assert.That(Get("HasTimeLimit"), Is.True, "중간 보스는 제한 시간이 있다.");
+            var remaining = (float)arrival.GetType().GetProperty("RemainingSeconds").GetValue(arrival);
+            Assert.That(remaining, Is.InRange(100f, 120f), "제한 시간은 120초에서 시작한다.");
+            Assert.That(Active(Component(Find("Core.BossMapThemeController"))), Is.EqualTo(0), "연출 뒤 생성된 보스가 맵 테마와 연결된다.");
+            var hud = Component(Find("UI.BossHealthHUD"));
+            Assert.That((bool)hud.GetType().GetProperty("IsVisible").GetValue(hud), Is.True, "보스전 중 체력바가 보인다.");
+            ((Behaviour)arrival).enabled = false; // 정지·생성 복구를 먼저 끝낸 뒤 정리한다.
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
         }
 
@@ -50,6 +67,9 @@ namespace SoulShift.Core.Tests
         public IEnumerator MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            // 이 테스트는 맵 테마만 본다. 등장 연출(보스 생성 지연)은 끄고 보스가 바로 나오게 한다.
+            var arrivalPart = Component(Find("Bosses.BossArrivalSequence"));
+            if (arrivalPart != null) ((Behaviour)arrivalPart).enabled = false;
             var flow = Component(Find("Core.GameFlow"));
             var director = Component(Find("Bosses.BossDirector"));
             var map = Component(Find("Core.MapBounds"));

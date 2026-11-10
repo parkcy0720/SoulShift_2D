@@ -39,6 +39,21 @@
 - **씬 생성기 수정(2026-11-10, 2차 리뷰):** `BossArrivalTestScene.AddOverlay`가 지운 `countdown` 필드를 계속 연결해 `NullReferenceException`이 나던 문제를 고쳤다. `BossCountdown` 생성·연결을 제거했다. `BossArrivalTest.unity`가 없는 사본에서 Unity 6000.0.82f1 batch로 `BuildForBatch`를 실행해 예외 없이 저장까지 끝났고, 생성된 씬에 `BossCountdown`이 없음을 확인했다(확인 뒤 생성본은 버리고 저장소 씬 유지). 화면 육안은 `NOT_RUN`.
 - **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
 
+### Main 보스 등장 연출 배치 (#329, 2026-11-10)
+
+- **규칙(#329/#330, 박채연 결정):** 중간 보스는 등장 연출·필드 확장이 끝난 뒤 120초 제한(만료 시 게임 오버), 최종 보스는 제한 없음. 연출과 보스전 동안 일반 적·잡몹 생성과 붕괴 정지, 도주한 일반 적은 제거. 영혼 제한 시간은 연출 중에만 정지. 위 문서 정리는 #330이 하며 이 변경은 Main 배치만 한다.
+- **변경:** `MainSceneBuilder.BuildBossArrival`이 `BossDirector`에 `BossArrivalSequence`를 붙이고 flow·clock·spawner·collapse·movement·view·shake(Scene 안 오브젝트)와 경고 스프라이트·재질을 연결한다. 등장 대사·타임아웃 번쩍임 오버레이는 `BossArrivalTestScene.AddOverlay`를 public으로 열어 그대로 쓴다(B 파일 1단어 변경). 맵 테마 컨트롤러에는 연출 테스트 씬과 같은 포탈 테두리·불씨 설정을 켠다. `ValidateMainScene`의 "합의 전 Main 배치 금지" 검사를 "연출 하나 + 참조 연결 + BossDirector와 같은 오브젝트" 검사로 바꿨다.
+- **그대로 둔 값:** 보스 시각은 Main의 300·600·900초(테스트 씬만 25·175·325초), 보스 `spawnDistance`는 Main 값(10)이다. 테스트 씬은 연출이 화면 안에서 보이도록 4로 줄였으므로, Main에서 포탈 등장이 화면 밖에서 일어나 안 보일 수 있다(직접 플레이 확인 필요, 값은 Inspector에서 조정).
+- **테스트:** Main PlayMode에 `MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone`(실제 Main에서 연출 → 전투 진입 → 제한 시간 100~120초, 맵 테마·체력바 연결)을 추가하고, 체력바·맵 테마 단독 테스트는 연출을 끄고 보스가 바로 나오게 고쳤다. 최종 보스 무제한은 `BossArrivalSequencePlayModeTests`가 확인한다.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1079/1079, PlayMode `BossMapThemePlayModeTests`·`BossHealthHUDPlayModeTests`·`BossEnvironmentHazardPlayModeTests`·`BossArrivalSequencePlayModeTests` 26/26, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 화면 육안(연출 순서·도주·포탈 위치·타임아웃 충격 연출), 전체 PlayMode 회귀, Windows 빌드. #318(HUD 제한 시간 표시) 위에 쌓여 있어 #318이 먼저 병합돼야 한다.
+
+### Main 보스 환경 공격 Director 배치 (#286, 2026-11-10)
+
+- **변경:** #307에서 병합된 `BossEnvironmentHazardDirector`가 Main에 없어 환경 공격이 게임에 나오지 않던 것을 배치했다. `MainSceneBuilder.BuildBossPresentation`이 Director를 만들고 bossDirector·gameFlow·mapBounds·player를 Scene 안 오브젝트로, `settings`를 `BossHazard_Mid1/Mid2/Final.asset` 순서(SpawnIndex 0·1·2)로, 예고 프리팹을 `Telegraph_Area`·`Telegraph_Charge`로 연결한다. `ValidateMainScene`이 참조·설정 3개·예고 프리팹을 검사한다. 적용은 `Tools > SoulShift > Main > Apply Boss Presentation To Main`(여러 번 실행해도 같음, 체력바·맵 테마를 다시 만들어 해당 Prefab 인스턴스 항목이 Scene 파일에서 재배열됨).
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1074/1074, PlayMode `BossEnvironmentHazardPlayModeTests`·`BossMapThemePlayModeTests`·`BossHealthHUDPlayModeTests` 20/20(Main에 Director 하나만 있음 확인 추가), `Validate Main Scene` 통과.
+- **NOT_RUN:** Main에서 실제 화면으로 예고·피해 위치 확인, 맵 테마와의 어울림, 보스 3종 실전 체감. 환경 공격 수치는 B의 임시안(AD-Q04, 팀 합의 대기)이다.
+
 ### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
 
 - **변경:** `Main.unity`에 `BossHealthHUD`(HUD Canvas, HUD 바로 다음 순서)와 `BossMapThemes`(Scene 루트)를 배치하고 gameFlow·bossDirector·mapBounds를 Scene 안 오브젝트로 연결했다. `Tools > SoulShift > Main > Apply Boss Presentation To Main`은 Main을 다시 만들지 않고 덧붙이며(패널 Prefab ID 유지) 여러 번 실행해도 같다. `Create Main Scene`도 같은 배치를 한다. `ValidateMainScene`이 두 컴포넌트의 Scene 내부 참조를 검사한다.
