@@ -74,6 +74,18 @@ namespace SoulShift.Integration
                 return;
             }
 
+            // 아군 전환 중(제안, 팀 합의 대기): 플레이어에게는 피해를 주지 않고 대상 적에게만 같은 피해량을 준다.
+            if (brain.IsAlly)
+            {
+                var victim = request.Target.GetComponentInParent<EnemyLifecycle2D>(true);
+                if (victim != null && victim != lifecycle && victim.Brain != null && !victim.Brain.IsAlly)
+                {
+                    victim.ApplyDamage(definition.AttackDamage * lifecycle.DamageMultiplier, gameObject);
+                }
+
+                return;
+            }
+
             var player = request.Target.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
             {
