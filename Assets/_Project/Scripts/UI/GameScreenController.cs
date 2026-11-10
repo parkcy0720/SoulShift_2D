@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SoulShift.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -23,14 +24,21 @@ namespace SoulShift.UI
         [SerializeField] private UIPanel gameOverPanel;
         [Tooltip("비워 두면 CLEAR 화면 없이 동작한다.")]
         [SerializeField] private UIPanel clearPanel;
+        [Tooltip("BGM 크레딧(CC BY 4.0, #322). 비워 두면 크레딧 화면 없이 동작한다. START 안의 화면이라 GameFlow 상태는 바뀌지 않는다.")]
+        [SerializeField] private UIPanel creditsPanel;
 
         [Header("START Buttons")]
         [SerializeField] private Button startGameButton;
         [SerializeField] private Button openShopButton;
         [SerializeField] private Button quitButton;
+        [Tooltip("크레딧 화면을 여는 버튼. creditsPanel·creditsBackButton과 함께 있어야 켜진다.")]
+        [SerializeField] private Button openCreditsButton;
 
         [Header("SHOP Buttons")]
         [SerializeField] private Button shopBackButton;
+
+        [Header("CREDITS Buttons")]
+        [SerializeField] private Button creditsBackButton;
 
         [Header("PAUSE Buttons")]
         [SerializeField] private Button resumeButton;
@@ -51,6 +59,9 @@ namespace SoulShift.UI
         private bool hasPause;
         private bool hasGameOver;
         private bool hasClear;
+        private bool hasCredits;
+        // 크레딧은 START 안에서만 열린다. GameFlow 상태를 늘리지 않고 컨트롤러가 화면 표시만 정한다.
+        private bool creditsOpen;
 
         private void OnEnable()
         {
@@ -73,10 +84,21 @@ namespace SoulShift.UI
                 (clearPanel, nameof(clearPanel)),
                 (clearTitleButton, nameof(clearTitleButton)));
 
+            hasCredits = HasOptionalReferences("CREDITS",
+                (creditsPanel, nameof(creditsPanel)),
+                (openCreditsButton, nameof(openCreditsButton)),
+                (creditsBackButton, nameof(creditsBackButton)));
+
             startGameButton.onClick.AddListener(OnStartGameClicked);
             openShopButton.onClick.AddListener(OnOpenShopClicked);
             quitButton.onClick.AddListener(OnQuitClicked);
             shopBackButton.onClick.AddListener(OnShopBackClicked);
+
+            if (hasCredits)
+            {
+                openCreditsButton.onClick.AddListener(OnOpenCreditsClicked);
+                creditsBackButton.onClick.AddListener(OnCreditsBackClicked);
+            }
 
             if (hasPause)
             {
@@ -168,6 +190,14 @@ namespace SoulShift.UI
             quitButton.onClick.RemoveListener(OnQuitClicked);
             shopBackButton.onClick.RemoveListener(OnShopBackClicked);
 
+            if (hasCredits)
+            {
+                openCreditsButton.onClick.RemoveListener(OnOpenCreditsClicked);
+                creditsBackButton.onClick.RemoveListener(OnCreditsBackClicked);
+            }
+
+            creditsOpen = false;
+
             if (hasPause)
             {
                 resumeButton.onClick.RemoveListener(OnResumeClicked);
@@ -189,7 +219,31 @@ namespace SoulShift.UI
             gameFlow.PauseReasonsChanged -= OnPauseReasonsChanged;
         }
 
-        private void OnStateChanged(GameState previous, GameState next) => Refresh(next);
+        // 크레딧이 열린 동안 ESC는 "이전 화면"이라 START로 돌아간다(01 §13). GameFlow는 START의 ESC를 쓰지 않는다.
+        private void Update()
+        {
+            if (!creditsOpen)
+            {
+                return;
+            }
+
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                CloseCredits();
+            }
+        }
+
+        private void OnStateChanged(GameState previous, GameState next)
+        {
+            // START를 벗어나면 크레딧은 닫는다. 다시 타이틀로 오면 처음 화면부터 보인다.
+            if (next != GameState.Start)
+            {
+                creditsOpen = false;
+            }
+
+            Refresh(next);
+        }
 
         // PAUSE가 유지된 채 사유만 바뀌면(선택 화면 위로 메뉴 열기 등) StateChanged가 오지 않는다.
         private void OnPauseReasonsChanged() => Refresh(gameFlow.State);
@@ -197,15 +251,21 @@ namespace SoulShift.UI
         // 상태에 맞는 패널 하나만 보인다.
         private void Refresh(GameState state)
         {
-            startPanel.SetVisible(state == GameState.Start);
+            var showCredits = hasCredits && creditsOpen && state == GameState.Start;
+            startPanel.SetVisible(state == GameState.Start && !showCredits);
             shopPanel.SetVisible(state == GameState.Shop);
+            if (hasCredits)
+            {
+                creditsPanel.SetVisible(showCredits);
+            }
 
             // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
             // 상태는 하나뿐이라 많아야 한 화면만 버튼을 돌려준다.
             // PAUSE 메뉴는 ESC 메뉴 사유일 때만 보인다. 능력 선택 때문에 멈춘 동안에는 선택 화면이 대신 보인다.
             // START·SHOP도 첫 버튼을 선택해 두어야 메뉴 커서가 보이고 키보드로 바로 고를 수 있다.
             var menuPaused = state == GameState.Pause && gameFlow.IsPausedFor(PauseReason.Menu);
-            var selected = state == GameState.Start ? startGameButton.gameObject
+            var selected = showCredits ? creditsBackButton.gameObject
+                : state == GameState.Start ? startGameButton.gameObject
                 : state == GameState.Shop ? shopBackButton.gameObject
                 : null;
             selected = ShowOptional(pausePanel, hasPause, menuPaused, resumeButton) ?? selected;
@@ -238,6 +298,30 @@ namespace SoulShift.UI
         private void OnStartGameClicked() => gameFlow.StartGame();
         private void OnOpenShopClicked() => gameFlow.OpenShop();
         private void OnShopBackClicked() => gameFlow.BackToStart();
+
+        private void OnOpenCreditsClicked()
+        {
+            if (gameFlow.State != GameState.Start)
+            {
+                return;
+            }
+
+            creditsOpen = true;
+            Refresh(gameFlow.State);
+        }
+
+        private void OnCreditsBackClicked() => CloseCredits();
+
+        private void CloseCredits()
+        {
+            creditsOpen = false;
+            Refresh(gameFlow.State);
+            // 닫은 뒤에는 CREDITS 버튼에 커서를 둬서 열기 전 위치로 돌아온 느낌을 준다.
+            if (hasCredits && gameFlow.State == GameState.Start && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(openCreditsButton.gameObject);
+            }
+        }
         private void OnResumeClicked() => gameFlow.Resume();
 
         // 런 초기화는 다음 START에서 GameFlow.RunResetRequested로 요청한다(TC-20).

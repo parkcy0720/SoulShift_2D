@@ -30,6 +30,25 @@ namespace SoulShift.UI.EditorTools
 
         private enum ResultKind { GameOver, Clear }
 
+        /// <summary>
+        /// BGM 크레딧(CC BY 4.0, #322). Assets/_Project/Audio/Bgm/ATTRIBUTION.md의 7곡·출처와 같아야 하며
+        /// CreditsPanelTests가 두 목록이 어긋나면 실패한다. 곡 옆 글자는 BgmDirector가 그 곡을 쓰는 곳이다.
+        /// </summary>
+        public static readonly (string track, string usage)[] BgmCredits =
+        {
+            ("Mysterioso March", "타이틀·상점"),
+            ("Myst on the Moor", "숲"),
+            ("The Descent", "5분 이후"),
+            ("Volatile Reaction", "10분 이후"),
+            ("Darkling", "최종 보스"),
+            ("Chase Pulse", "보스 등장"),
+            ("Comfortable Mystery", "도입·엔딩"),
+        };
+
+        public const string CreditsArtist = "Kevin MacLeod (incompetech.com)";
+        public const string CreditsLicense = "CC BY 4.0";
+        public const string CreditsLicenseUrl = "creativecommons.org/licenses/by/4.0";
+
         private static readonly (ResultStat stat, string label, string icon)[] Stats =
         {
             (ResultStat.SurvivalTime, "생존 시간", "SoulUI_ResultIcon_SurvivalTime_v1"),
@@ -53,7 +72,7 @@ namespace SoulShift.UI.EditorTools
 
         // ---------------------------------------------------------------- 시작 화면
 
-        /// <summary>새벽 숲 배경 + 로고 + START·SHOP·QUIT. 정렬 90(HUD 위, PAUSE·결과 아래).</summary>
+        /// <summary>새벽 숲 배경 + 로고 + START·SHOP·CREDITS·QUIT. 정렬 90(HUD 위, PAUSE·결과 아래).</summary>
         public static GameObject BuildStartPanel(Transform parent)
         {
             LoadFonts();
@@ -64,10 +83,56 @@ namespace SoulShift.UI.EditorTools
             logo.GetComponent<Image>().preserveAspect = true;
             PlaceTop(logo, 0, 40, LogoSize);
 
-            var start = CreateMenuButton("StartGameButton", root, "START", 184);
-            var shop = CreateMenuButton("OpenShopButton", root, "SHOP", 224);
-            var quit = CreateMenuButton("QuitButton", root, "QUIT", 264);
-            AddMenuCursor(root, (start, MenuSound.Confirm), (shop, MenuSound.Confirm), (quit, MenuSound.Cancel));
+            // 버튼 4개 간격 38(30+여백 8). 로고 아래(152)에서 시작해 마지막 버튼이 304에서 끝난다.
+            var start = CreateMenuButton("StartGameButton", root, "START", 164);
+            var shop = CreateMenuButton("OpenShopButton", root, "SHOP", 202);
+            var credits = CreateMenuButton("OpenCreditsButton", root, "CREDITS", 240);
+            var quit = CreateMenuButton("QuitButton", root, "QUIT", 278);
+            AddMenuCursor(root, (start, MenuSound.Confirm), (shop, MenuSound.Confirm), (credits, MenuSound.Confirm),
+                (quit, MenuSound.Cancel));
+            return root.gameObject;
+        }
+
+        /// <summary>
+        /// 상점과 같은 배경·중립 패널에 BGM 곡명·작곡가·라이선스를 보여 주고 BACK으로 닫는다. 정렬 90.
+        /// START 안의 화면이라 GameFlow 상태는 없고 GameScreenController가 열고 닫는다.
+        /// </summary>
+        public static GameObject BuildCreditsPanel(Transform parent)
+        {
+            LoadFonts();
+            var root = CreateScreenPanel("CreditsPanel", parent, Color.white, 90);
+            root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ShopBackground_v1");
+
+            var title = CreateShadowText("Title", root, "CREDITS", menuFont, 12, TextAnchor.MiddleCenter,
+                new Color(0.92f, 0.97f, 1f, 1f));
+            PlaceTop(title.rectTransform, 0, 40, new Vector2(200f, 16f));
+
+            var panel = CreateSliced("CreditsContent", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
+            PlaceTop(panel, 0, 70, new Vector2(300f, 208f));
+
+            var heading = CreateShadowText("Heading", root, "BGM", nameFont, 9, TextAnchor.MiddleCenter,
+                new Color(1f, 0.85f, 0.45f, 1f));
+            PlaceTop(heading.rectTransform, 0, 82, new Vector2(260f, 12f));
+
+            var info = CreateShadowText("License", root,
+                $"{CreditsArtist}\n{CreditsLicense}  {CreditsLicenseUrl}", smallFont, 8, TextAnchor.UpperCenter,
+                new Color(0.92f, 0.97f, 1f, 1f));
+            info.lineSpacing = 1.4f;
+            PlaceTop(info.rectTransform, 0, 98, new Vector2(280f, 26f));
+
+            var lines = new System.Text.StringBuilder();
+            foreach (var (track, usage) in BgmCredits)
+            {
+                lines.Append(track).Append("  (").Append(usage).Append(")\n");
+            }
+
+            var tracks = CreateShadowText("Tracks", root, lines.ToString().TrimEnd('\n'), smallFont, 8,
+                TextAnchor.UpperCenter, new Color(0.92f, 0.97f, 1f, 1f));
+            tracks.lineSpacing = 1.4f;
+            PlaceTop(tracks.rectTransform, 0, 134, new Vector2(280f, 92f));
+
+            var back = CreateMenuButton("CreditsBackButton", root, "BACK", 292);
+            AddMenuCursor(root, (back, MenuSound.Cancel));
             return root.gameObject;
         }
 

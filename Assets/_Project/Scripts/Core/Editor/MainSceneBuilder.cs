@@ -51,6 +51,7 @@ namespace SoulShift.Core.EditorTools
         // 육체 지속 시간 목표 약 1분(01 §7). 값은 Player.prefab에 있고 Main은 덮어쓰지 않는다.
         private const float CollapseDurationSeconds = 60f;
         private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
+        private const string CreditsPanelPath = UiRoot + "/CreditsPanel.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
@@ -272,8 +273,8 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
-            RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
-                "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
+            RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "creditsPanel", "pausePanel", "gameOverPanel",
+                "clearPanel", "startGameButton", "openShopButton", "quitButton", "openCreditsButton", "creditsBackButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
             foreach (var result in scene.GetRootGameObjects())
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
@@ -582,6 +583,7 @@ namespace SoulShift.Core.EditorTools
             // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
             var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);
             var shopPanel = RebuildPanel(ShopPanelPath, canvas.transform, GameScreenBuilder.BuildShopPanel);
+            var creditsPanel = RebuildPanel(CreditsPanelPath, canvas.transform, GameScreenBuilder.BuildCreditsPanel);
             var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
@@ -596,12 +598,15 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(controller, "gameFlow", flow);
             SetSerialized(controller, "startPanel", startPanel.GetComponent<UIPanel>());
             SetSerialized(controller, "shopPanel", shopPanel.GetComponent<UIPanel>());
+            SetSerialized(controller, "creditsPanel", creditsPanel.GetComponent<UIPanel>());
             SetSerialized(controller, "pausePanel", pause.GetComponent<UIPanel>());
             SetSerialized(controller, "gameOverPanel", gameOver.GetComponent<UIPanel>());
             SetSerialized(controller, "clearPanel", clear.GetComponent<UIPanel>());
             SetSerialized(controller, "startGameButton", FindButton(startPanel, "StartGameButton"));
             SetSerialized(controller, "openShopButton", FindButton(startPanel, "OpenShopButton"));
             SetSerialized(controller, "quitButton", FindButton(startPanel, "QuitButton"));
+            SetSerialized(controller, "openCreditsButton", FindButton(startPanel, "OpenCreditsButton"));
+            SetSerialized(controller, "creditsBackButton", FindButton(creditsPanel, "CreditsBackButton"));
             SetSerialized(controller, "shopBackButton", FindButton(shopPanel, "ShopBackButton"));
             SetSerialized(controller, "resumeButton", FindButton(pause, "ResumeButton"));
             SetSerialized(controller, "pauseSettingsButton", FindButton(pause, "SettingsButton"));
