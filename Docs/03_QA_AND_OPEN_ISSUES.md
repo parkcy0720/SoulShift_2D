@@ -30,6 +30,26 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 보스별 환경 공격 임시 구현 (#286, 2026-11-07)
+
+- AD-B03의 환경 공격(B) 부분을 `BossEnvironmentHazardDirector`로 구현했다. 맵 테마 프리팹·MainSceneBuilder·Main Scene(#279, D), BossDefinition, 기존 보스 패턴 코드는 바꾸지 않았다. **AD-Q04(환경 공격 목록)는 미정이며 아래는 전부 제안, 팀 합의 대기 값이다.**
+- 임시 목록(`Data/Bosses/BossHazard_*.asset`에서 조정): 
+
+| 보스 | 이름 | 모양 | 주기 | 예고 | 동시 | 피해 배율 | 크기 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 집행관(Mid1) | 화로 불꽃 | 플레이어 주변 무작위 원 | 4초 | 1.0초 | 2 | 0.5 | 반경 1.5, 흩어짐 4 |
+| 감찰관(Mid2) | 감시 광선 | 플레이어 높이 가로 띠 | 5초 | 1.2초 | 1 | 0.5 | 폭 1.5, 길이 24, 높이 흩어짐 3 |
+| 영혼 사냥꾼(Final) | 영혼 균열 | 보스→플레이어 방향 균열선 | 3.5초 | 1.0초 | 3 | 0.5 | 폭 1.5, 길이 10 |
+
+- 피해 = 해당 보스 `EnemyDefinition.AttackDamage` × 피해 배율 × 난이도 배율(`EnemyLifecycle2D.DamageMultiplier`). 위치는 항상 `MapBounds.PlayableArea` 안쪽(원은 반경, 띠는 폭의 절반만큼 안쪽, 균열선은 경계까지만).
+- 보스 등장 뒤 첫 주기가 지나야 첫 환경 공격이 시작한다. 동시 수가 가득 차면 빈자리를 기다린다. 피해 판정은 예고 종료 순간 플레이어 중심점 기준이다.
+- 예고는 기존 `Telegraph_Area`(원)·`Telegraph_Charge`(띠·균열선)와 `BossTelegraphScale`을 쓴다. 피해는 `PlayerStateController.TakeDamage` 경로라 영혼(FR-P04)·정지 중에는 무시되고 육체 HP 0은 기존대로 즉시 게임 오버이며 붕괴 게이지는 건드리지 않는다.
+- 정리: 보스 처치(`BossDefeated`)·보스 사망·컴포넌트 비활성·새 런·게임 오버·클리어·타이틀 복귀에서 진행 중인 예고와 판정을 지운다. 시간은 `PlayerPauseRule`(PLAY 아님 또는 timeScale 0)에서 멈춘다.
+- 치명타 정리 경로(PR #307 리뷰 반영): 환경 공격 피해로 육체 HP가 0이 되면 같은 호출 안에서 게임 오버가 `StopAll`을 실행한다. 피해 처리(`Detonate`) 직후 해당 보스 진행 상태가 정리됐는지 확인해 안쪽·바깥쪽 순회와 새 예고 생성(`Begin`)을 모두 중단하므로, 동시 예고·보스 중첩에서도 예외가 없고 게임 오버·재시작 뒤 예고가 남지 않는다.
+- 등장 연출 중 보류(PR #307 리뷰 반영, #309): 보스에 `BossEntrance`가 있고 `IsPlaying`인 동안(포탈·필드 확장·이동 잠금 포함) 주기와 예고·피해를 모두 보류하고, 연출이 끝난 시점부터 첫 주기를 센다. `BossEntrance`가 없는 보스·Scene(Main 등)은 기존처럼 바로 시작한다. 상태는 계속 제안, 팀 합의 대기(AD-Q04).
+- Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
+- 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)와의 어울림 확인, 보스 3종 실제 전투 체감 밸런스, 목록·수치 팀 합의(AD-Q04).
+
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
 - 사용자 결정: 대상은 플레이어 본인, 플레이어를 따라다니는 장막, 영혼 상태는 발동·유지하되 회복만 무효, 장막 1개·재발동 시 갱신(중첩 없음), 보수안 Lv1~10(15초/4초/1초당2 → 12초/6초/1초당4). 수치는 시험용 초기값이며 01 §9.2 표에 기록했다.
