@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SoulShift.UI
 {
     /// <summary>
-    /// 테스트 Scene 전용. 시체 없이 육체별 선택 화면을 열고, 10칸 채우기·5레벨 만들기로 교체·코인 화면을 확인한다.
+    /// 테스트 Scene 전용. 시체 없이 육체별 선택 화면을 열고, 10칸 채우기·만렙 만들기로 교체·코인 화면을 확인한다.
     /// 실제 게임에서는 A의 빙의(Possessed)가 C의 세션을 연다. 여기서는 같은 세션 API(TryBegin)를 직접 부른다.
     /// </summary>
     public class SkillSelectionDebugPanel : MonoBehaviour
@@ -42,7 +42,7 @@ namespace SoulShift.UI
 
             GUILayout.Space(6);
             if (GUILayout.Button("10칸 채우기(Lv.1)")) Fill(inventory);
-            if (GUILayout.Button("기사 3종 Lv.5로")) MaxBody(inventory, "knight");
+            if (GUILayout.Button($"기사 3종 Lv.{SkillDefinition.MaxLevel}로")) MaxBody(inventory, "knight");
             if (GUILayout.Button("인벤토리 비우기")) inventory.ResetInventory();
             GUILayout.EndArea();
         }

@@ -16,6 +16,187 @@ MonoBehaviour:
   displayName: 서리 지대
   icon: {fileID: 21300000, guid: 928a6579f09402049a0ea731a2a4a2c6, type: 3}
   levels:
+  - description: "7.5초마다 지대 1개\n0.5초마다 피해 8\n반경 1.5 · 3초\n둔화 30%"
+    effects:
+    - effectId: damage
+      value: 8
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.5
+    - effectId: duration
+      value: 3
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.3
+  - description: "7.5초마다 지대 1개\n0.5초마다 피해 8.53\n반경 1.567 · 3.222초\n둔화 32.2%"
+    effects:
+    - effectId: damage
+      value: 8.53
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.567
+    - effectId: duration
+      value: 3.222
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.322
+  - description: "7.5초마다 지대 1개\n0.5초마다 피해 9.07\n반경 1.633 · 3.444초\n둔화 34.4%"
+    effects:
+    - effectId: damage
+      value: 9.07
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.633
+    - effectId: duration
+      value: 3.444
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.344
+  - description: "7.5초마다 지대 1개\n0.5초마다 피해 9.6\n반경 1.7 · 3.667초\n둔화 36.7%"
+    effects:
+    - effectId: damage
+      value: 9.6
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.7
+    - effectId: duration
+      value: 3.667
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.367
+  - description: "7.5초마다 지대 1개\n0.5초마다 피해 10.13\n반경 1.767 · 3.889초\n둔화 38.9%"
+    effects:
+    - effectId: damage
+      value: 10.13
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 1
+    - effectId: radius
+      value: 1.767
+    - effectId: duration
+      value: 3.889
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.389
+  - description: "7.5초마다 지대 2개\n0.5초마다 피해 10.67\n반경 1.833 · 4.111초\n둔화 41.1%"
+    effects:
+    - effectId: damage
+      value: 10.67
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 1.833
+    - effectId: duration
+      value: 4.111
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.411
+  - description: "7.5초마다 지대 2개\n0.5초마다 피해 11.2\n반경 1.9 · 4.333초\n둔화 43.3%"
+    effects:
+    - effectId: damage
+      value: 11.2
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 1.9
+    - effectId: duration
+      value: 4.333
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.433
+  - description: "7.5초마다 지대 2개\n0.5초마다 피해 11.73\n반경 1.967 · 4.556초\n둔화 45.6%"
+    effects:
+    - effectId: damage
+      value: 11.73
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 1.967
+    - effectId: duration
+      value: 4.556
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.456
+  - description: "7.5초마다 지대 2개\n0.5초마다 피해 12.27\n반경 2.033 · 4.778초\n둔화 47.8%"
+    effects:
+    - effectId: damage
+      value: 12.27
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 2
+    - effectId: radius
+      value: 2.033
+    - effectId: duration
+      value: 4.778
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.478
+  - description: "7.5초마다 지대 3개\n0.5초마다 피해 12.8\n반경 2.1 · 5초\n둔화 50%"
+    effects:
+    - effectId: damage
+      value: 12.8
+    - effectId: interval
+      value: 7.5
+    - effectId: search_radius
+      value: 5
+    - effectId: field_count
+      value: 3
+    - effectId: radius
+      value: 2.1
+    - effectId: duration
+      value: 5
+    - effectId: tick_interval
+      value: 0.5
+    - effectId: slow_fraction
+      value: 0.5
+  enemyLevels:
   - description: "6초마다 적 위치에 냉기 지대. 지속 피해와 30% 둔화"
     effects:
     - effectId: damage
@@ -76,39 +257,3 @@ MonoBehaviour:
       value: 0.5
     - effectId: slow_fraction
       value: 0.4
-  - description: "지대 크기·지속시간·피해가 늘고 둔화 45%"
-    effects:
-    - effectId: damage
-      value: 14.5
-    - effectId: interval
-      value: 6
-    - effectId: search_radius
-      value: 5
-    - effectId: field_count
-      value: 2
-    - effectId: radius
-      value: 1.95
-    - effectId: duration
-      value: 4.5
-    - effectId: tick_interval
-      value: 0.5
-    - effectId: slow_fraction
-      value: 0.45
-  - description: "지대가 3개로 늘고 크기·지속시간·피해 증가. 둔화 50%"
-    effects:
-    - effectId: damage
-      value: 16
-    - effectId: interval
-      value: 6
-    - effectId: search_radius
-      value: 5
-    - effectId: field_count
-      value: 3
-    - effectId: radius
-      value: 2.1
-    - effectId: duration
-      value: 5
-    - effectId: tick_interval
-      value: 0.5
-    - effectId: slow_fraction
-      value: 0.5

@@ -56,7 +56,7 @@ namespace SoulShift.SkillsIntegration.Tests
             try
             {
                 const string level="{\"effects\":[{\"effectId\":\"interval\",\"value\":6},{\"effectId\":\"damage\",\"value\":30},{\"effectId\":\"duration\",\"value\":5},{\"effectId\":\"range\",\"value\":2},{\"effectId\":\"marks\",\"value\":2},{\"effectId\":\"shards\",\"value\":3}]}";
-                JsonUtility.FromJsonOverwrite("{\"id\":\"adapter.mark.lifecycle\",\"levels\":["+string.Join(",",new[]{level,level,level,level,level})+"]}",skillDefinition);
+                JsonUtility.FromJsonOverwrite("{\"id\":\"adapter.mark.lifecycle\",\"levels\":["+string.Join(",",System.Linq.Enumerable.Repeat(level, SkillDefinition.MaxLevel))+"]}",skillDefinition);
                 Assert.That(skillDefinition.IsValid,Is.True);
                 enemy.AddComponent<CircleCollider2D>().radius=.05f;
                 firstOwner.transform.position=secondOwner.transform.position=new Vector2(10,12);

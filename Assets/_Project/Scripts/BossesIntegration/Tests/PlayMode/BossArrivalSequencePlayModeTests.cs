@@ -71,8 +71,12 @@ namespace SoulShift.Bosses.Tests
             var elapsed = Property<float>(clock, "Elapsed");
             Assert.That(clock.enabled || spawner.enabled || collapse.enabled || movement.enabled, Is.False);
             Assert.That(Property<bool>(player, "IsAttackSuspended"), Is.True);
+            var soulTime = Property<float>(player, "SoulTimeRemaining");
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.True);
             Assert.That(Property<bool>(skill, "CanSimulate"), Is.False);
             Assert.That(launch.Invoke(launcher, projectile), Is.False);
+            Assert.That(launcher.GetType().GetMethod("LaunchShuriken", Fields).Invoke(launcher, projectile),
+                Is.False, "The shared private launch guard must also suspend assassin shuriken.");
             var projectilePosition = launcher.GetType().GetMethod("GetActivePosition");
             var projectileIndex = new object[] { 0 };
             var frozenPosition = projectilePosition.Invoke(launcher, projectileIndex);
@@ -94,6 +98,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(mapTheme, Is.Not.Null, "BossArrivalTest must have the merged map prefab connected.");
             Assert.That(Property<int>(mapTheme, "ActiveThemeIndex"), Is.Zero);
             yield return WaitFor(() => Property<float>(mapTheme, "FrontRadius") > 4f);
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.EqualTo(soulTime));
             Assert.That(Property<bool>(mapTheme, "IsTransitioning"), Is.True);
             var rim = mapTheme.transform.Find("BossFieldRim");
             Assert.That(rim, Is.Not.Null);
@@ -110,6 +115,9 @@ namespace SoulShift.Bosses.Tests
             Assert.That(enemy == null, Is.True);
             Assert.That(clock.enabled && movement.enabled, Is.True);
             Assert.That(Property<bool>(player, "IsAttackSuspended"), Is.False);
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.False);
+            yield return null;
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.LessThan(soulTime));
             Assert.That(Property<bool>(skill, "CanSimulate"), Is.True);
             Assert.That(spawner.enabled || collapse.enabled, Is.False);
             Assert.That(offscreen.activeSelf, Is.False);
@@ -118,6 +126,24 @@ namespace SoulShift.Bosses.Tests
             Assert.That(spawnedDuringEncounter, Is.Zero);
             Assert.That(offscreen.activeSelf, Is.True);
             Assert.That(spawner.enabled && collapse.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator InterruptedCinematicRestoresPreviousSoulTimerHold()
+        {
+            yield return Load(fightSeconds: 10f);
+            var player = collapse.GetComponents<MonoBehaviour>().First(component =>
+                component != null && component.GetType().Name == "PlayerStateController");
+            var hold = player.GetType().GetProperty("IsSoulTimerSuspended");
+            hold.SetValue(player, true);
+            yield return WaitFor(() => Property<bool>(arrival, "IsCinematic"));
+            ((Behaviour)arrival).enabled = false;
+            Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.True);
+            hold.SetValue(player, false);
+            var before = Property<float>(player, "SoulTimeRemaining");
+            yield return null;
+            Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.LessThan(before));
+            Assert.That(clock.enabled && spawner.enabled && collapse.enabled && movement.enabled, Is.True);
         }
 
         [UnityTest]

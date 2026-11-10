@@ -3,6 +3,7 @@ using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
+using SoulShift.SkillsIntegration;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -80,6 +81,8 @@ namespace SoulShift.UI
 
         private bool subscribed;
         private bool hasRunClock;
+        private PlayerSkillLossBinding skillLossBinding;
+        private SkillLossShatter skillLossEffect;
 
         // 같은 초를 매 프레임 다시 쓰지 않도록 마지막으로 표시한 값을 기억한다.
         private int shownSoulSeconds = -1;
@@ -110,6 +113,9 @@ namespace SoulShift.UI
             if (collapse != null) collapse.Changed += OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed += RefreshCoin;
             if (skillInventory != null) skillInventory.Changed += RefreshSkills;
+            skillLossBinding = player.GetComponent<PlayerSkillLossBinding>();
+            if (skillLossBinding != null) skillLossBinding.SkillLost += PlaySkillLoss;
+            gameFlow.RunResetRequested += ClearSkillLoss;
             if (bossDirector != null)
             {
                 bossDirector.BossSpawned += OnBossSpawned;
@@ -145,6 +151,9 @@ namespace SoulShift.UI
             if (collapse != null) collapse.Changed -= OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed -= RefreshCoin;
             if (skillInventory != null) skillInventory.Changed -= RefreshSkills;
+            if (skillLossBinding != null) skillLossBinding.SkillLost -= PlaySkillLoss;
+            gameFlow.RunResetRequested -= ClearSkillLoss;
+            ClearSkillLoss();
             if (bossDirector != null)
             {
                 bossDirector.BossSpawned -= OnBossSpawned;
@@ -225,7 +234,41 @@ namespace SoulShift.UI
             }
         }
 
-        private void OnStateChanged(GameState previous, GameState next) => RefreshVisibility(next);
+        private void OnStateChanged(GameState previous, GameState next)
+        {
+            RefreshVisibility(next);
+            if (skillLossEffect == null) return;
+            if (next == GameState.Play || next == GameState.Pause)
+                skillLossEffect.SetPaused(next == GameState.Pause);
+            else
+                ClearSkillLoss();
+        }
+
+        private void PlaySkillLoss(int slotIndex, SkillSlot lostSkill)
+        {
+            if (!isActiveAndEnabled || skillIconImages == null
+                || (gameFlow.State != GameState.Play && gameFlow.State != GameState.Pause)
+                || slotIndex < 0 || slotIndex >= skillIconImages.Length) return;
+
+            var icon = skillIconImages[slotIndex];
+            if (icon == null) return;
+
+            var prefab = Resources.Load<GameObject>("SkillLossShatter");
+            if (prefab == null || !prefab.TryGetComponent<SkillLossShatter>(out var effect)) return;
+
+            ClearSkillLoss();
+            skillLossEffect = Instantiate(effect, icon.rectTransform, false);
+            skillLossEffect.Play(lostSkill.Definition.Icon, icon.preserveAspect);
+            skillLossEffect.SetPaused(gameFlow.State == GameState.Pause);
+        }
+
+        private void ClearSkillLoss()
+        {
+            if (skillLossEffect == null) return;
+            skillLossEffect.gameObject.SetActive(false);
+            Destroy(skillLossEffect.gameObject);
+            skillLossEffect = null;
+        }
         private void OnFormChanged(PlayerForm form) => RefreshForm();
         private void OnHpChanged(float current, float max) => RefreshHp(current, max);
         private void OnCollapseChanged(float current, float max) => RefreshCollapse(current);

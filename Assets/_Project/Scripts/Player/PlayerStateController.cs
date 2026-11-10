@@ -47,6 +47,9 @@ namespace SoulShift.Player
         /// <summary>Stops player attacks while a cinematic owns the player.</summary>
         public bool IsAttackSuspended { get; set; }
 
+        /// <summary>조작 불가 컷씬 동안 영혼 제한 시간을 정지한다. 호출자가 이전 값을 복구한다.</summary>
+        public bool IsSoulTimerSuspended { get; set; }
+
         /// <summary>영혼과 빙의 연출 중에는 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
         public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f;
 
@@ -97,7 +100,7 @@ namespace SoulShift.Player
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 무적 시간도 줄지 않는다.
             if (invincibleRemaining > 0f) invincibleRemaining = Mathf.Max(0f, invincibleRemaining - Time.deltaTime);
 
-            if (Form != PlayerForm.Soul || soulTimeExpired) return;
+            if (Form != PlayerForm.Soul || soulTimeExpired || IsSoulTimerSuspended) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
             soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - Time.deltaTime);

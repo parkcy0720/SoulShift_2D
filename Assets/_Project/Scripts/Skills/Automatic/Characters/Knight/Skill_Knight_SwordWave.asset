@@ -16,6 +16,127 @@ MonoBehaviour:
   displayName: "검기 파동"
   icon: {fileID: 21300000, guid: b9eb8d42603926b4388d21783ebaf114, type: 3}
   levels:
+  - description: "3.75초마다 검기 1발\n피해 24\n검기 폭 0.6"
+    effects:
+    - effectId: damage
+      value: 24
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.6
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 25.6\n검기 폭 0.644"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.644
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 27.2\n검기 폭 0.689"
+    effects:
+    - effectId: damage
+      value: 27.2
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.689
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 28.8\n검기 폭 0.733"
+    effects:
+    - effectId: damage
+      value: 28.8
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.733
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 30.4\n검기 폭 0.778"
+    effects:
+    - effectId: damage
+      value: 30.4
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.778
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 2발\n피해 32\n검기 폭 0.822"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.822
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 33.6\n검기 폭 0.867"
+    effects:
+    - effectId: damage
+      value: 33.6
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.867
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 35.2\n검기 폭 0.911"
+    effects:
+    - effectId: damage
+      value: 35.2
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.911
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 36.8\n검기 폭 0.956"
+    effects:
+    - effectId: damage
+      value: 36.8
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.956
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 3발\n피해 38.4\n검기 폭 1"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 1
+    - effectId: count
+      value: 3
+  enemyLevels:
   - description: "3초마다 적을 꿰뚫는 검기 1발을 쏜다"
     effects:
     - effectId: damage
@@ -58,27 +179,3 @@ MonoBehaviour:
       value: 0.8
     - effectId: count
       value: 2
-  - description: "검기 피해와 폭이 늘어난다"
-    effects:
-    - effectId: damage
-      value: 43.5
-    - effectId: interval
-      value: 3
-    - effectId: range
-      value: 6
-    - effectId: width
-      value: 0.9
-    - effectId: count
-      value: 2
-  - description: "검기가 3발로 늘고 피해와 폭이 늘어난다"
-    effects:
-    - effectId: damage
-      value: 48
-    - effectId: interval
-      value: 3
-    - effectId: range
-      value: 6
-    - effectId: width
-      value: 1
-    - effectId: count
-      value: 3

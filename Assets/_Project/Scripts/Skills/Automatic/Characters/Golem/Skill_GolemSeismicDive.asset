@@ -16,6 +16,127 @@ MonoBehaviour:
   displayName: 진동 강하
   icon: {fileID: 21300000, guid: 6e0bfe59bf4427d4a8205b2f599dbe27, type: 3}
   levels:
+  - description: "10초마다 도약\n착지 피해 40 · 반경 2\n기절 1초"
+    effects:
+    - effectId: damage
+      value: 40
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2
+    - effectId: stun_duration
+      value: 1
+  - description: "10초마다 도약\n착지 피해 42.67 · 반경 2.111\n기절 1.111초"
+    effects:
+    - effectId: damage
+      value: 42.67
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.111
+    - effectId: stun_duration
+      value: 1.111
+  - description: "10초마다 도약\n착지 피해 45.33 · 반경 2.222\n기절 1.222초"
+    effects:
+    - effectId: damage
+      value: 45.33
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.222
+    - effectId: stun_duration
+      value: 1.222
+  - description: "10초마다 도약\n착지 피해 48 · 반경 2.333\n기절 1.333초"
+    effects:
+    - effectId: damage
+      value: 48
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.333
+    - effectId: stun_duration
+      value: 1.333
+  - description: "10초마다 도약\n착지 피해 50.67 · 반경 2.444\n기절 1.444초"
+    effects:
+    - effectId: damage
+      value: 50.67
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.444
+    - effectId: stun_duration
+      value: 1.444
+  - description: "10초마다 도약\n착지 피해 53.33 · 반경 2.556\n기절 1.556초"
+    effects:
+    - effectId: damage
+      value: 53.33
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.556
+    - effectId: stun_duration
+      value: 1.556
+  - description: "10초마다 도약\n착지 피해 56 · 반경 2.667\n기절 1.667초"
+    effects:
+    - effectId: damage
+      value: 56
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.667
+    - effectId: stun_duration
+      value: 1.667
+  - description: "10초마다 도약\n착지 피해 58.67 · 반경 2.778\n기절 1.778초"
+    effects:
+    - effectId: damage
+      value: 58.67
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.778
+    - effectId: stun_duration
+      value: 1.778
+  - description: "10초마다 도약\n착지 피해 61.33 · 반경 2.889\n기절 1.889초"
+    effects:
+    - effectId: damage
+      value: 61.33
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 2.889
+    - effectId: stun_duration
+      value: 1.889
+  - description: "10초마다 도약\n착지 피해 64 · 반경 3\n기절 2초"
+    effects:
+    - effectId: damage
+      value: 64
+    - effectId: interval
+      value: 10
+    - effectId: range
+      value: 5
+    - effectId: radius
+      value: 3
+    - effectId: stun_duration
+      value: 2
+  enemyLevels:
   - description: "8초마다 적에게 도약, 착지 진동으로 피해와 1초 기절"
     effects:
     - effectId: damage
@@ -58,27 +179,3 @@ MonoBehaviour:
       value: 2.5
     - effectId: stun_duration
       value: 1.5
-  - description: "진동 범위와 피해가 늘고 기절 1.75초"
-    effects:
-    - effectId: damage
-      value: 72.5
-    - effectId: interval
-      value: 8
-    - effectId: range
-      value: 5
-    - effectId: radius
-      value: 2.75
-    - effectId: stun_duration
-      value: 1.75
-  - description: "진동 범위와 피해가 늘고 기절 2초"
-    effects:
-    - effectId: damage
-      value: 80
-    - effectId: interval
-      value: 8
-    - effectId: range
-      value: 5
-    - effectId: radius
-      value: 3
-    - effectId: stun_duration
-      value: 2

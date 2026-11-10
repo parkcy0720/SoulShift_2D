@@ -16,6 +16,147 @@ MonoBehaviour:
   displayName: 죽음의 표식
   icon: {fileID: 21300000, guid: 193d3a44cae8fbf42ae6ee161bad9290, type: 3}
   levels:
+  - description: "7.5초마다 표식 2개\n처치 시 파편 3개\n파편 피해 24"
+    effects:
+    - effectId: damage
+      value: 24
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 2
+    - effectId: shards
+      value: 3
+  - description: "7.5초마다 표식 2개\n처치 시 파편 3개\n파편 피해 25.6"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 2
+    - effectId: shards
+      value: 3
+  - description: "7.5초마다 표식 2개\n처치 시 파편 3개\n파편 피해 27.2"
+    effects:
+    - effectId: damage
+      value: 27.2
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 2
+    - effectId: shards
+      value: 3
+  - description: "7.5초마다 표식 2개\n처치 시 파편 4개\n파편 피해 28.8"
+    effects:
+    - effectId: damage
+      value: 28.8
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 2
+    - effectId: shards
+      value: 4
+  - description: "7.5초마다 표식 2개\n처치 시 파편 4개\n파편 피해 30.4"
+    effects:
+    - effectId: damage
+      value: 30.4
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 2
+    - effectId: shards
+      value: 4
+  - description: "7.5초마다 표식 3개\n처치 시 파편 5개\n파편 피해 32"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 3
+    - effectId: shards
+      value: 5
+  - description: "7.5초마다 표식 3개\n처치 시 파편 5개\n파편 피해 33.6"
+    effects:
+    - effectId: damage
+      value: 33.6
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 3
+    - effectId: shards
+      value: 5
+  - description: "7.5초마다 표식 3개\n처치 시 파편 6개\n파편 피해 35.2"
+    effects:
+    - effectId: damage
+      value: 35.2
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 3
+    - effectId: shards
+      value: 6
+  - description: "7.5초마다 표식 3개\n처치 시 파편 6개\n파편 피해 36.8"
+    effects:
+    - effectId: damage
+      value: 36.8
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 3
+    - effectId: shards
+      value: 6
+  - description: "7.5초마다 표식 4개\n처치 시 파편 7개\n파편 피해 38.4"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 7.5
+    - effectId: duration
+      value: 5
+    - effectId: range
+      value: 2
+    - effectId: marks
+      value: 4
+    - effectId: shards
+      value: 7
+  enemyLevels:
   - description: "6초마다 적 2명에게 표식. 대상이 죽으면 파편 3개"
     effects:
     - effectId: damage
@@ -64,31 +205,3 @@ MonoBehaviour:
       value: 3
     - effectId: shards
       value: 5
-  - description: "파편이 6개로 늘고 피해가 늘어난다"
-    effects:
-    - effectId: damage
-      value: 43.5
-    - effectId: interval
-      value: 6
-    - effectId: duration
-      value: 5
-    - effectId: range
-      value: 2
-    - effectId: marks
-      value: 3
-    - effectId: shards
-      value: 6
-  - description: "표식 4명, 파편 7개. 피해 증가"
-    effects:
-    - effectId: damage
-      value: 48
-    - effectId: interval
-      value: 6
-    - effectId: duration
-      value: 5
-    - effectId: range
-      value: 2
-    - effectId: marks
-      value: 4
-    - effectId: shards
-      value: 7

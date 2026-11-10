@@ -16,13 +16,34 @@ MonoBehaviour:
   displayName: "\uB099\uAC80\uC758 \uBE44"
   icon: {fileID: 21300000, guid: b1b2905600c61864e8d31ea8116fdb90, type: 3}
   levels:
-  - description: "\uC801 \uC704\uB85C \uB099\uAC80 2\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB9B0\uB2E4."
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 2\uAC1C\n\uD53C\uD574 28\n\uBC18\uACBD
+      0.8"
     effects: []
-  - description: "\uC801 \uC704\uB85C \uB099\uAC80 2\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB9B0\uB2E4."
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 2\uAC1C\n\uD53C\uD574 29.87\n\uBC18\uACBD
+      0.844"
     effects: []
-  - description: "\uC801 \uC704\uB85C \uB099\uAC80 3\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB9B0\uB2E4."
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 2\uAC1C\n\uD53C\uD574 31.73\n\uBC18\uACBD
+      0.889"
     effects: []
-  - description: "\uC801 \uC704\uB85C \uB099\uAC80 3\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB9B0\uB2E4."
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 2\uAC1C\n\uD53C\uD574 33.6\n\uBC18\uACBD
+      0.933"
     effects: []
-  - description: "\uC801 \uC704\uB85C \uB099\uAC80 4\uAC1C\uB97C \uB5A8\uC5B4\uB728\uB9B0\uB2E4."
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 2\uAC1C\n\uD53C\uD574 35.47\n\uBC18\uACBD
+      0.978"
     effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 3\uAC1C\n\uD53C\uD574 37.33\n\uBC18\uACBD
+      1.022"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 3\uAC1C\n\uD53C\uD574 39.2\n\uBC18\uACBD
+      1.067"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 3\uAC1C\n\uD53C\uD574 41.07\n\uBC18\uACBD
+      1.111"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 3\uAC1C\n\uD53C\uD574 42.93\n\uBC18\uACBD
+      1.156"
+    effects: []
+  - description: "5\uCD08\uB9C8\uB2E4 \uAC80 4\uAC1C\n\uD53C\uD574 44.8\n\uBC18\uACBD
+      1.2"
+    effects: []
+  enemyLevels: []

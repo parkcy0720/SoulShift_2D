@@ -59,7 +59,7 @@ namespace SoulShift.Skills.Tests
         }
 
         [TestCase(0)]
-        [TestCase(6)]
+        [TestCase(SkillDefinition.MaxLevel + 1)]
         public void InvalidLevel_DoesNotChangeInventory(int level)
         {
             Assert.That(inventory.TryStore(CreateSkill("test-a"), level, out var index), Is.False);
@@ -131,13 +131,13 @@ namespace SoulShift.Skills.Tests
         }
 
         [Test]
-        public void Definition_MapsFiveLevels_AndRejectsInvalidEffectId()
+        public void Definition_MapsTenLevels_AndRejectsInvalidEffectId()
         {
             var skill = CreateSkill("test-a");
             var serialized = new SerializedObject(skill);
             var levels = serialized.FindProperty("levels");
-            Assert.That(levels.arraySize, Is.EqualTo(5));
-            for (var i = 0; i < 5; i++)
+            Assert.That(levels.arraySize, Is.EqualTo(SkillDefinition.MaxLevel));
+            for (var i = 0; i < SkillDefinition.MaxLevel; i++)
             {
                 var effects = levels.GetArrayElementAtIndex(i).FindPropertyRelative("effects");
                 effects.arraySize = 1;
@@ -145,13 +145,13 @@ namespace SoulShift.Skills.Tests
                 effects.GetArrayElementAtIndex(0).FindPropertyRelative("value").floatValue = i + 1;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            for (var level = 1; level <= 5; level++)
+            for (var level = 1; level <= SkillDefinition.MaxLevel; level++)
             {
                 Assert.That(skill.TryGetLevelData(level, out var data), Is.True);
                 Assert.That(data.Effects[0].Value, Is.EqualTo(level));
             }
             Assert.That(skill.TryGetLevelData(0, out _), Is.False);
-            Assert.That(skill.TryGetLevelData(6, out _), Is.False);
+            Assert.That(skill.TryGetLevelData(SkillDefinition.MaxLevel + 1, out _), Is.False);
             levels.GetArrayElementAtIndex(0).FindPropertyRelative("effects")
                 .GetArrayElementAtIndex(0).FindPropertyRelative("effectId").stringValue = "";
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -220,7 +220,7 @@ namespace SoulShift.Skills.Tests
         public void Acquire_MaxLevelRequestsPolicy_WithoutMutationOrNotification(bool full)
         {
             var skill = CreateSkill("max");
-            inventory.TryStore(skill, 5, out _);
+            inventory.TryStore(skill, SkillDefinition.MaxLevel, out _);
             if (full)
                 for (var i = 1; i < SkillInventory.Capacity; i++)
                     inventory.TryStore(CreateSkill($"test-{i}"), 1, out _);
@@ -318,6 +318,11 @@ namespace SoulShift.Skills.Tests
         [TestCase(3)]
         [TestCase(4)]
         [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
+        [TestCase(9)]
+        [TestCase(10)]
         public void LoseRandom_OnlySkillIsRemovedEntirely_AndCanBeReacquired(int level)
         {
             var state = Random.state;

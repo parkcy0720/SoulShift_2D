@@ -23,7 +23,6 @@ namespace SoulShift.Bosses
         [SerializeField] private Sprite alertSprite;
         [SerializeField] private Material alertMaterial;
         [SerializeField] private GameObject dialogue;
-        [SerializeField] private UnityEngine.UI.Text countdown;
         [SerializeField] private UnityEngine.UI.Image timeoutFlash;
         [SerializeField, Min(.1f)] private float dialogueSeconds = 1.08f;
         [SerializeField, Min(.1f)] private float jumpSeconds = .44f;
@@ -69,6 +68,7 @@ namespace SoulShift.Bosses
         private bool bound;
         private PlayerStateController attackOwner;
         private bool previousAttackSuspension;
+        private bool previousSoulTimerSuspension;
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         public float RemainingSeconds => remaining;
@@ -117,6 +117,8 @@ namespace SoulShift.Bosses
             {
                 previousAttackSuspension = attackOwner.IsAttackSuspended;
                 attackOwner.IsAttackSuspended = true;
+                previousSoulTimerSuspension = attackOwner.IsSoulTimerSuspended;
+                attackOwner.IsSoulTimerSuspended = true;
             }
             Suspend(spawner, encounterSuspended);
             Suspend(collapse, encounterSuspended);
@@ -391,7 +393,11 @@ namespace SoulShift.Bosses
 
         private void ReleaseIntro()
         {
-            if (attackOwner != null) attackOwner.IsAttackSuspended = previousAttackSuspension;
+            if (attackOwner != null)
+            {
+                attackOwner.IsAttackSuspended = previousAttackSuspension;
+                attackOwner.IsSoulTimerSuspended = previousSoulTimerSuspension;
+            }
             attackOwner = null;
             Restore(introSuspended);
         }
@@ -408,16 +414,7 @@ namespace SoulShift.Bosses
             var playing = bound && flow.IsPlaying;
             if (dialogue != null)
                 dialogue.SetActive(playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds);
-            if (countdown != null)
-            {
-                countdown.gameObject.SetActive(playing && phase == Phase.Fight && limited);
-                if (playing && phase == Phase.Fight && limited)
-                {
-                    var seconds = Mathf.CeilToInt(remaining);
-                    var label = $"보스 제한 시간  {seconds / 60:00}:{seconds % 60:00}";
-                    if (countdown.text != label) countdown.text = label;
-                }
-            }
+            // 제한 시간 글자는 HUDController 한 곳에서만 보여 준다(#318). 여기서는 표시하지 않는다.
         }
 
         private void UpdateFlash()

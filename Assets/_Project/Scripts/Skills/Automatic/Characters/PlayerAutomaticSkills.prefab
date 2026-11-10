@@ -34,6 +34,7 @@ Transform:
   - {fileID: 2644828255656673333}
   - {fileID: 5968813007507810339}
   - {fileID: 1718498471346782817}
+  - {fileID: 2093756148827364519}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5167800181722058457
@@ -301,3 +302,55 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4083848178890207604, guid: 8a05438a3eca540be89344ccebdcf645, type: 3}
   m_PrefabInstance: {fileID: 7672380621403691351}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6290417753118020461
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2093756148827364519}
+  - component: {fileID: 4810259736104471932}
+  m_Layer: 0
+  m_Name: PlayerOnlySkills
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2093756148827364519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 388494077803249882}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4810259736104471932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1150a311c74d4312bde8f471528afe7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 4d73759f1a1c4ad9bb3ad15192210085, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  veilSprite: {fileID: 21300000, guid: 1d9f488f7414447c92d427d77d0cfdb0, type: 3}
+  veilColor: {r: 1, g: 1, b: 1, a: 0.6}

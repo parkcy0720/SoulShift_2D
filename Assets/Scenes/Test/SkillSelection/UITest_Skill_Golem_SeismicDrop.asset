@@ -16,18 +16,34 @@ MonoBehaviour:
   displayName: "\uC9C4\uB3D9 \uAC15\uD558"
   icon: {fileID: 21300000, guid: 6e0bfe59bf4427d4a8205b2f599dbe27, type: 3}
   levels:
-  - description: "\uB3C4\uC57D \uD6C4 \uCC29\uC9C0 \uC9C4\uB3D9\uC73C\uB85C 1\uCD08
-      \uAE30\uC808."
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 40
+      \xB7 \uBC18\uACBD 2\n\uAE30\uC808 1\uCD08"
     effects: []
-  - description: "\uB3C4\uC57D \uD6C4 \uCC29\uC9C0 \uC9C4\uB3D9\uC73C\uB85C 1.25\uCD08
-      \uAE30\uC808."
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 42.67
+      \xB7 \uBC18\uACBD 2.111\n\uAE30\uC808 1.111\uCD08"
     effects: []
-  - description: "\uB3C4\uC57D \uD6C4 \uCC29\uC9C0 \uC9C4\uB3D9\uC73C\uB85C 1.5\uCD08
-      \uAE30\uC808."
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 45.33
+      \xB7 \uBC18\uACBD 2.222\n\uAE30\uC808 1.222\uCD08"
     effects: []
-  - description: "\uB3C4\uC57D \uD6C4 \uCC29\uC9C0 \uC9C4\uB3D9\uC73C\uB85C 1.75\uCD08
-      \uAE30\uC808."
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 48
+      \xB7 \uBC18\uACBD 2.333\n\uAE30\uC808 1.333\uCD08"
     effects: []
-  - description: "\uB3C4\uC57D \uD6C4 \uCC29\uC9C0 \uC9C4\uB3D9\uC73C\uB85C 2\uCD08
-      \uAE30\uC808."
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 50.67
+      \xB7 \uBC18\uACBD 2.444\n\uAE30\uC808 1.444\uCD08"
     effects: []
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 53.33
+      \xB7 \uBC18\uACBD 2.556\n\uAE30\uC808 1.556\uCD08"
+    effects: []
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 56
+      \xB7 \uBC18\uACBD 2.667\n\uAE30\uC808 1.667\uCD08"
+    effects: []
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 58.67
+      \xB7 \uBC18\uACBD 2.778\n\uAE30\uC808 1.778\uCD08"
+    effects: []
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 61.33
+      \xB7 \uBC18\uACBD 2.889\n\uAE30\uC808 1.889\uCD08"
+    effects: []
+  - description: "10\uCD08\uB9C8\uB2E4 \uB3C4\uC57D\n\uCC29\uC9C0 \uD53C\uD574 64
+      \xB7 \uBC18\uACBD 3\n\uAE30\uC808 2\uCD08"
+    effects: []
+  enemyLevels: []
