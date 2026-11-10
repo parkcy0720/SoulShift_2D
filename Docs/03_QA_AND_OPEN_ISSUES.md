@@ -1373,3 +1373,11 @@
 - **구현:** C `PlayerDropCollectionSource.CanCollect`에서 육체 전용 조건을 `영혼 || 살아 있는 육체`로 바꾸고, `CanCollectPotion`에 살아 있는 육체 조건을 분리했다. `DropCollector`·A HP 코드·공용 Scene/Prefab은 변경하지 않았다. 01 게임 규칙·02 계획·TEAM_ROLES·이 문서의 TC 체크리스트를 같은 정책으로 고쳤다.
 - **검증:** develop `64d5e7a` 독립 복사본 Unity 6000.0.82f1 batch — `ProductionDropCollectionTests` PlayMode 20/20, 전체 EditMode 837/837 PASS, 전체 PlayMode 655/657(실패 2 = 기존 `SkillLeapAdapterTests` 도약 2건, 드롭과 무관하며 이전 원격 대조에서도 동일 FAIL·스킵 0).
 - **NOT_RUN:** Main 직접 플레이(영혼으로 코인 획득·HUD 반영 육안), 획득음 청취, Windows 빌드. Test_Boss 자석 값 0 설정은 이 변경과 별개다.
+
+## 육체→육체 직접 빙의 시 HP 비율 유지 (2026-11-10, 정원엽 사용자 확정·A 확인 필요)
+
+- **정책:** 육체에서 다른 시체로 바로 빙의하면 직전 HP 비율을 새 최대 HP에 적용한다. 예: 50/150 → 60/180, 70/150 → 56/120. 정수로 일반 반올림(62.5 → 63)하고 최소 1을 보장한다. 영혼에서 빙의하면 기존처럼 최대치로 시작한다. 기존 01 '새 육체 HP는 최대치'(직접 빙의)를 대체한다.
+- **이유:** 기존 규칙에서는 다른 시체로 갈아타는 것만으로 HP가 전부 회복되어 물약·회복 장막의 의미가 줄어들었다.
+- **구현:** A `PlayerStateController.EnterBody`에서 `ResolveEntryHp`로 시작 HP를 정한다(살아 있는 육체에서 넘어올 때만 비율 적용). `HpChanged`는 새 (HP, 최대 HP)로 1회 발생하고, 무적 초기화·이동 속도·`Possessed` 이벤트 순서는 그대로다. 담당 경계상 A 소유 코드이므로 PR에서 A 확인을 요청한다.
+- **자동 검증:** `PossessionHpRatioTests`(SkillsIntegration PlayMode) — 50/150→60/180, 영혼 경유 최대치, 최대 HP 유지, 반올림 5건, 최소 1, HpChanged 값, 교체 뒤 Heal 상한.
+- **NOT_RUN:** Main 직접 플레이(HUD HP바 육안), Windows 빌드, 밸런스(교체 회복이 사라진 뒤 생존 난이도) 확인.
