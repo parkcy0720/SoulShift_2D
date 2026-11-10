@@ -156,8 +156,7 @@
 - **잡몹·일반 적 구분(A 영역 미변경):** 코드에 종류 플래그가 없고 구분은 프리팹이 한다. `Mob_ShadowA`는 `Enemy_Warrior` 변형이라 지금은 일반 적 4종과 잡몹이 모두 전환 가능하다. "잡몹만 전환"을 프리팹으로 하려면 `Enemy_*` 4종 면역을 켜고 `Mob_ShadowA`는 끄면 되며, 잡몹 프리팹이 A 영역이라 이번에 바꾸지 않았다. 그 전까지는 호출자(C)의 대상 선택이 맡는다.
 - 열린 질문(C·A·팀 결정): 수·지속·쿨다운, 대상 지정 방식, 아군끼리·아군과 플레이어 충돌, 적이 아군을 공격할지, 만료 시 처리, 아군 사망 드롭·시체, 일반 적 4종 전환 여부.
 - 참고(미해결): 몸집이 큰 적(골렘)은 콜라이더 때문에 근접 아군(사거리 0.8)이 사거리 안으로 못 들어가 공격하지 못할 수 있다. 일반 적끼리의 충돌 규칙이 정해질 때 함께 봐야 한다.
-- 검증 결과: Unity 6000.0.82f1 batch mode. 전체 EditMode 1069/1069 PASS(신규 `EnemyAllyConversionTests` 포함), 종료 코드 0. 전체 PlayMode 713/715, 종료 코드 2(신규 `EnemyAllyConversionPlayModeTests` 16개 PASS: 근접·원거리 아군이 플레이어에게 피해 없이 가장 가까운 비아군 적 공격, 비아군은 아군 비공격, 대상 없으면 대기, 만료·사망·새 런 원복, 보스 거부, 전환 없으면 기존 동작).
-- PlayMode 실패 2개(`BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`)는 PR #325가 고치는 develop의 기존 실패다.
+- 검증 결과(최신 develop `4d49782` 병합 후): Unity 6000.0.82f1 batch mode. 전체 EditMode 1090/1090 PASS, 종료 코드 0. 전체 PlayMode 733/733 PASS, 종료 코드 0. 실패·스킵 0(신규 `EnemyAllyConversionTests` 16개, `EnemyAllyConversionPlayModeTests` 16개 포함: 근접·원거리 아군이 플레이어에게 피해 없이 가장 가까운 비아군 적 공격, 비아군은 아군 비공격, 대상 없으면 대기, 만료·사망·새 런 원복, 보스 거부, 전환 없으면 기존 동작). 테스트 대상 적은 아군에게 밀리지 않게 Rigidbody2D를 Kinematic으로 고정했다.
 - NOT_RUN: 실제 Play 육안 확인(메인 Scene), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 일시정지·게임 오버 중 원복의 육안 확인.
 
 ### 보스별 숲 맵 테마 (#279, 2026-11-06)
