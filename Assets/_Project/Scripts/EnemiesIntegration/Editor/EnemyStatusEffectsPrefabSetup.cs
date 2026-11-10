@@ -48,6 +48,7 @@ namespace SoulShift.IntegrationEditor
                 var data = new SerializedObject(effects);
                 data.FindProperty("immuneToStun").boolValue = boss;
                 data.FindProperty("immuneToKnockback").boolValue = boss;
+                data.FindProperty("immuneToChaseBlock").boolValue = boss;
                 data.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }

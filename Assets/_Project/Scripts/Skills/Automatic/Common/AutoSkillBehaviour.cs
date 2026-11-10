@@ -133,7 +133,7 @@ namespace SoulShift.Skills.Automatic
             if (!source.CanMaintainWarning) ClearWarnings();
             if (!Finite(deltaTime) || deltaTime <= 0f || !CanAdvanceEffects()) return;
             if (!TryRead(level, "interval", out var interval) || interval <= 0f
-                || !TryRead(level, "damage", out var damage) || damage <= 0f)
+                || (RequiresDamage && (!TryRead(level, "damage", out var damage) || damage <= 0f)))
             {
                 ResetRuntime();
                 return;
@@ -223,6 +223,9 @@ namespace SoulShift.Skills.Automatic
             return TryOwnedSlot(out var slot) && slot.Level == level
                 && slot.Definition.TryGetLevelData(level, out data);
         }
+
+        /// <summary>Damage skills require a positive "damage" value per level; support skills (heal) opt out.</summary>
+        protected virtual bool RequiresDamage => true;
 
         protected abstract void Cast(int level);
         protected virtual void AdvanceEffects(float deltaTime) { }
