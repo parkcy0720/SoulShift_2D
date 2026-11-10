@@ -23,7 +23,6 @@ namespace SoulShift.Bosses
         [SerializeField] private Sprite alertSprite;
         [SerializeField] private Material alertMaterial;
         [SerializeField] private GameObject dialogue;
-        [SerializeField] private UnityEngine.UI.Text countdown;
         [SerializeField] private UnityEngine.UI.Image timeoutFlash;
         [SerializeField, Min(.1f)] private float dialogueSeconds = 1.08f;
         [SerializeField, Min(.1f)] private float jumpSeconds = .44f;
@@ -64,6 +63,7 @@ namespace SoulShift.Bosses
         private int bossIndex = -1;
         private float elapsed;
         private float remaining;
+        private bool limited;
         private float flashRemaining;
         private bool bound;
         private PlayerStateController attackOwner;
@@ -72,6 +72,10 @@ namespace SoulShift.Bosses
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         public float RemainingSeconds => remaining;
+        /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
+        public bool IsEncounterActive => phase != Phase.Idle;
+        /// <summary>처치 제한 시간이 흐르는 중인지. 최종 보스 전투와 등장 연출 중에는 false(#315).</summary>
+        public bool HasTimeLimit => limited;
 
         private void OnEnable()
         {
@@ -145,6 +149,8 @@ namespace SoulShift.Bosses
             {
                 ReleaseIntro();
                 remaining = Mathf.Max(.1f, fightSeconds);
+                // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
+                limited = !director.IsFinalBoss(bossIndex);
                 phase = Phase.Fight;
                 RefreshUi();
             }
@@ -153,7 +159,7 @@ namespace SoulShift.Bosses
         private void LateUpdate()
         {
             // Resolve after normal combat updates so a killing blow on the last frame can finish the fight.
-            if (phase != Phase.Fight || !flow.IsPlaying) return;
+            if (phase != Phase.Fight || !flow.IsPlaying || !limited) return;
             remaining = Mathf.Max(0f, remaining - Time.deltaTime);
             RefreshUi();
             if (remaining > 0f) return;
@@ -350,6 +356,7 @@ namespace SoulShift.Bosses
             entrance = null;
             bossIndex = -1;
             remaining = 0f;
+            limited = false;
         }
 
         private void ReleaseActors(bool escaped)
@@ -407,16 +414,7 @@ namespace SoulShift.Bosses
             var playing = bound && flow.IsPlaying;
             if (dialogue != null)
                 dialogue.SetActive(playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds);
-            if (countdown != null)
-            {
-                countdown.gameObject.SetActive(playing && phase == Phase.Fight);
-                if (playing && phase == Phase.Fight)
-                {
-                    var seconds = Mathf.CeilToInt(remaining);
-                    var label = $"보스 제한 시간  {seconds / 60:00}:{seconds % 60:00}";
-                    if (countdown.text != label) countdown.text = label;
-                }
-            }
+            // 제한 시간 글자는 HUDController 한 곳에서만 보여 준다(#318). 여기서는 표시하지 않는다.
         }
 
         private void UpdateFlash()

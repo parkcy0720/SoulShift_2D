@@ -50,6 +50,13 @@ namespace SoulShift.UI
 
         [Tooltip("선택. 연결하면 보스 표시를 대기 → 등장 → 처치로 바꾼다. 비우면 RunClock 시각만으로 표시한다.")]
         [SerializeField] private BossDirector bossDirector;
+
+        [Tooltip("선택. 보스 전투 규칙(BossArrivalSequence)이 있는 Scene에서 연결하면 보스전 중 '다음 보스' 자리에 제한 시간을 보여 준다. 비우면 시작 때 한 번 찾고, 없으면 기존 표시만 쓴다.")]
+        [SerializeField] private BossArrivalSequence bossArrival;
+
+        [Tooltip("남은 제한 시간이 이 값(초) 이하이면 경고 색으로 바꾼다(임시값, #315).")]
+        [SerializeField, Min(0f)] private float limitWarnSeconds = 30f;
+        [SerializeField] private Color limitWarnColor = new Color(0.94f, 0.26f, 0.29f, 1f);
         [SerializeField] private CollapseSystem collapse;
         [SerializeField] private Image collapseStateImage;
         [SerializeField] private Sprite[] collapseStateSprites = System.Array.Empty<Sprite>();
@@ -82,6 +89,9 @@ namespace SoulShift.UI
         private int shownPlaySeconds = -1;
         private int shownBossSeconds = -1;
         private int shownBossIndex = -1;
+        private bool arrivalSearched;
+        private bool nextBossColorCaptured;
+        private Color nextBossBaseColor = Color.white;
 
         // 이번 런에서 등장·처치된 보스 번호. 새 런(RunResetRequested)에서 비운다.
         private readonly HashSet<int> spawnedBosses = new HashSet<int>();
@@ -364,12 +374,21 @@ namespace SoulShift.UI
                 playTimeText.text = RunClock.FormatTime(playSeconds);
             }
 
-            // 최종 보스 시각이 지나면 다음 보스가 없으므로 표시를 비운다.
-            int bossSeconds = runClock.HasNextBoss ? Mathf.CeilToInt(runClock.TimeUntilNextBoss) : -2;
-            if (bossSeconds != shownBossSeconds)
+            // 보스전 중에는 '다음 보스' 대신 제한 시간을 보여 준다. 제한 없는 보스(최종)·등장 연출 중에는 비운다.
+            // 최종 보스 시각이 지나 다음 보스가 없을 때도 표시를 비운다.
+            var arrival = ResolveBossArrival();
+            bool encounter = arrival != null && arrival.IsEncounterActive;
+            bool limited = encounter && arrival.HasTimeLimit;
+            int limitSeconds = limited ? Mathf.CeilToInt(arrival.RemainingSeconds) : 0;
+            int nextSeconds = runClock.HasNextBoss ? Mathf.CeilToInt(runClock.TimeUntilNextBoss) : -2;
+            // 표시가 바뀌었는지 보는 키: 모드(다음 보스·제한 시간·비움)와 초를 한 값으로 묶는다.
+            int bossKey = encounter ? (limited ? 1000000 + limitSeconds : 2000000) : nextSeconds;
+            if (bossKey != shownBossSeconds)
             {
-                shownBossSeconds = bossSeconds;
-                nextBossText.text = runClock.HasNextBoss ? $"다음 보스 {RunClock.FormatTime(bossSeconds)}" : string.Empty;
+                shownBossSeconds = bossKey;
+                nextBossText.text = BossSlotText(encounter, limited, limitSeconds, runClock.HasNextBoss, nextSeconds);
+                if (!nextBossColorCaptured) { nextBossBaseColor = nextBossText.color; nextBossColorCaptured = true; }
+                nextBossText.color = limited && IsLimitWarning(limitSeconds, limitWarnSeconds) ? limitWarnColor : nextBossBaseColor;
             }
 
             if (runClock.NextBossIndex != shownBossIndex)
@@ -377,6 +396,27 @@ namespace SoulShift.UI
                 shownBossIndex = runClock.NextBossIndex;
                 RefreshBossStates();
             }
+        }
+
+        /// <summary>'다음 보스' 자리에 쓸 문구. 보스전 중이면 제한 시간(없으면 빈 칸), 아니면 다음 보스 시간.</summary>
+        public static string BossSlotText(bool encounterActive, bool hasTimeLimit, int limitSeconds, bool hasNextBoss, int nextBossSeconds)
+        {
+            if (encounterActive) return hasTimeLimit ? $"제한 시간 {RunClock.FormatTime(limitSeconds)}" : string.Empty;
+            return hasNextBoss ? $"다음 보스 {RunClock.FormatTime(nextBossSeconds)}" : string.Empty;
+        }
+
+        /// <summary>남은 제한 시간이 경고 기준 이하인지(임시 정책).</summary>
+        public static bool IsLimitWarning(int limitSeconds, float warnSeconds) => limitSeconds <= warnSeconds;
+
+        private BossArrivalSequence ResolveBossArrival()
+        {
+            if (bossArrival == null && !arrivalSearched)
+            {
+                arrivalSearched = true;
+                bossArrival = FindFirstObjectByType<BossArrivalSequence>();
+            }
+
+            return bossArrival;
         }
 
         private void ResolveOptionalSources()

@@ -149,11 +149,7 @@ namespace SoulShift.EditorTools
             dialogue.gameObject.SetActive(false);
             Set(settings, "dialogue", dialogue.gameObject);
 
-            var countdown = UIBuildUtil.CreateShadowText("BossCountdown", overlay.transform, "",
-                font, 12, TextAnchor.MiddleCenter, new Color(1f, .82f, .60f));
-            UIBuildUtil.Place(countdown.rectTransform, new Vector2(.5f, 1f), new Vector2(0f, -42f), new Vector2(180f, 18f));
-            countdown.gameObject.SetActive(false);
-            Set(settings, "countdown", countdown);
+            // 제한 시간은 HUD 상단 한 곳에서만 표시한다(#315). 연출 자체 카운트다운은 만들지 않는다.
 
             var flashRect = UIBuildUtil.CreateRect("TimeoutFlash", overlay.transform);
             UIBuildUtil.Stretch(flashRect);
