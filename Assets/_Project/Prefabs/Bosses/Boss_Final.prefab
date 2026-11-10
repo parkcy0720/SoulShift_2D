@@ -107,6 +107,10 @@ PrefabInstance:
       propertyPath: immuneToChaseBlock
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToAllyConversion
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Name
       value: Boss_Final
