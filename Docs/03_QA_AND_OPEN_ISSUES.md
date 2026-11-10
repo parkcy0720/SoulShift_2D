@@ -312,6 +312,18 @@
 - Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
 - 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
 
+### BGM 크레딧 화면 (#322, 2026-11-10)
+
+- **동작:** 시작 화면에 CREDITS 버튼을 추가했다(START·SHOP·CREDITS·QUIT). 누르면 곡명(사용처), Kevin MacLeod (incompetech.com), CC BY 4.0, 라이선스 주소(creativecommons.org/licenses/by/4.0)를 보여 주고 BACK 또는 ESC로 닫는다. 곡 7개는 `Audio/Bgm/ATTRIBUTION.md`와 같다.
+- **상태 정책:** 크레딧은 START 안의 화면이라 `GameFlow` 상태를 늘리지 않는다. `GameScreenController`가 표시만 정하고(`creditsOpen`), START를 벗어나면 닫힌다. 플레이 중에는 열리지 않아 일시정지·결과 화면과 겹치지 않는다. 크레딧 참조(`creditsPanel`·`openCreditsButton`·`creditsBackButton`)는 선택 사항이라 비어 있는 Scene(TitleShopTest 등)은 기존처럼 동작한다.
+- **구현:** `GameScreenBuilder.BuildCreditsPanel`·4버튼 시작 화면, `MainSceneBuilder`가 `CreditsPanel.prefab`을 만들고 연결·검사한다. Main을 다시 생성했고 패널 Prefab 내부 ID가 바뀐다(함께 커밋). 버튼 간격은 38(로고 아래 164부터 278까지).
+- **테스트:** EditMode `CreditsPanelTests` 5개(ATTRIBUTION.md의 7곡이 화면에 모두 있음, 작곡가·라이선스·주소 표시, 화면의 곡이 모두 실제 음원 파일로 존재, 컨트롤러 선택 참조), PlayMode `CreditsPlayModeTests` 3개(열기·BACK·커서 위치, ESC로 닫기와 START를 벗어나면 초기화, 플레이 중 열리지 않음).
+- **검증:** Unity 6000.0.82f1 batch. 새 테스트 EditMode 5/5·PlayMode 3/3, EditMode 전체 1079/1079, `Validate Main Scene` 통과. PlayMode 전체는 `BgmPlaybackReviewTests`(#316)를 제외하고 715/720이며 실패 5개는 `CombatImpactFeedbackPlayModeTests.HitStyle_…`로, 크레딧 변경이 없는 다른 작업 사본에서도 같게 실패한다(기존 문제로 보이며 batch `-nographics` 영향 여부는 미확인).
+- **#316 테스트 영향:** `BgmPlaybackReviewTests`를 포함해 전체 PlayMode를 돌리면 157개가 실패한다(`More than one global light`, 파괴된 `SpriteRenderer` 접근 등). 이 클래스만 빼면 같은 묶음 55/55가 통과하고, 크레딧을 넣기 전 Main으로 되돌려도 같은 34개가 실패해 이 PR이 아니라 #316 테스트가 뒤 테스트를 오염시키는 것으로 본다. #316에서 정리가 필요하다.
+- **화면 확인:** 640x360 렌더 캡처로 시작 화면 4버튼과 크레딧 화면(곡 7개·라이선스·BACK)의 글자가 패널 안에 들어가는 것을 확인했다(패널을 직접 켠 정지 화면 기준).
+- **미확인(`NOT_RUN`):** 실제 키보드·마우스 입력, Windows 빌드와 최종 제출물에서의 표시. 이슈 #322의 마지막 완료 조건(빌드·제출물 확인)은 아직 남는다.
+- **의존:** #316(`ATTRIBUTION.md`·음원)이 먼저 병합돼야 한다. 병합 후 #322를 닫는다.
+
 ### 진행 구간별 BGM (2026-11-09, #170, #283, #316)
 
 - D(박서현) 담당 `Core/BgmDirector` 연결 변경. #316 완료 범위는 6단계 자동 재생: Forest=숲(Myst on the Moor), Intensified1=5분 강화(The Descent), Intensified2=10분 강화(Volatile Reaction), FinalBoss=최종 보스(Darkling), Title=타이틀·상점(Mysterioso March), BossArrival=등장 대사(Chase Pulse). Story=도입·엔딩(Comfortable Mystery)은 음원·API만 제공하며 실제 연출 연결은 미구현이다.
