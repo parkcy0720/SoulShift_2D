@@ -1,5 +1,13 @@
 # SOUL SHIFT QA와 미정 사항
 
+### 전체 PlayMode 실패 2건: 보스 테스트 간 오염 정리 (2026-11-10)
+- **증상:** `BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`가 전체 실행에서만 실패했다(Granter 4개). 관련 PR #307·#323·#324.
+- **기준선(Windows, Unity 6000.0.82f1, develop `0a52258`):** 전체 PlayMode 699개 중 697 통과·2 실패(위 2건), 종료 코드 2. 즉 PR 변경이 아니라 develop에 이미 있던 문제다. 같은 2건은 `SoulShift.Bosses.PlayModeTests` 어셈블리만(242개) 돌려도 재현된다.
+- **원인(재현 근거):** `BossRewardGranter.Bootstrap`이 `sceneLoaded`마다 `EnsureForScene`을 불러 BossDirector가 있는 씬에서 Granter를 활성 씬에 하나씩 만든다. `BossArrivalSequencePlayModeTests` 3개가 각각 `BossArrivalTest` 씬을 로드해 Granter 3개를 만들었고, 정리(UnloadScene)는 씬만 닫아 활성 씬에 생긴 Granter를 지우지 않았다. `EnsureForScene`에 임시로 넣은 생성 로그로 확인: Arrival 씬 로드 3번에 Granter 생성 3번(existing 0·1·2), 그다음이 BossReward 테스트의 director(existing 3). 이 3개가 남은 채 Preview(Granter 3개 발견)와 Reward(자기 것 포함 4개)가 실패했다. 운영 코드는 의도대로 동작한다.
+- **수정:** `BossArrivalSequencePlayModeTests`의 `[UnityTearDown]`에서 씬을 닫은 뒤 남은 `BossRewardGranter`를 지운다(테스트 파일 1개, 7줄). 두 실패 테스트의 검사는 그대로다.
+- **검증:** 수정 후 전체 PlayMode 699/699 통과(2회 실행, 실패·스킵 0, 종료 코드 0), 전체 EditMode 1053/1053 통과(종료 코드 0). 변이 확인: 수정을 되돌리고 Bosses 어셈블리만 돌리면 같은 2건이 다시 실패(240/242).
+- NOT_RUN: macOS 환경 실행, 다른 PR 브랜치에 합쳐진 상태의 전체 실행.
+
 ### #293 기본 공격 배율 연결 지점 (AD-S04, 2026-11-09)
 
 - **제안, 팀 합의 대기.** B 연결 지점만 구현했다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
@@ -21,6 +29,33 @@
 - 검증은 최종 Assets를 동기화한 별도 복사본에서 수행했다. 첫 씬 로드의 180초 제한 초과 이후 캐시를 준비하고 재실행한 결과다. 테스트 복사본에만 백그라운드 실행을 켰다. 불씨의 실제 화면 수동 확인·Main 배치 후 플레이·#307 통합·Windows 빌드는 `NOT_RUN`.
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
+
+### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
+
+- **변경:** `Main.unity`에 `BossHealthHUD`(HUD Canvas, HUD 바로 다음 순서)와 `BossMapThemes`(Scene 루트)를 배치하고 gameFlow·bossDirector·mapBounds를 Scene 안 오브젝트로 연결했다. `Tools > SoulShift > Main > Apply Boss Presentation To Main`은 Main을 다시 만들지 않고 덧붙이며(패널 Prefab ID 유지) 여러 번 실행해도 같다. `Create Main Scene`도 같은 배치를 한다. `ValidateMainScene`이 두 컴포넌트의 Scene 내부 참조를 검사한다.
+- **제외:** `BossArrivalSequence`(등장 연출)는 넣지 않았다. 120초 게임 오버·보스전 중 스폰/붕괴 정지가 함께 켜져 DEC-01·FR-B04/B05와 충돌하고 AD-Q05/Q06이 미결이다. 검사가 Main에 이 컴포넌트가 있으면 실패하게 막아 둔다.
+- **테스트:** 이미 Main에 있으면 그 인스턴스를 쓰도록 기존 Main PlayMode 2개를 고쳤고(둘을 두면 맵을 서로 덮어씀), 하나씩만 있고 보스 등장 시 체력바가 보이며 맵 테마가 0번으로 바뀌는 `MainScene_HasOneBossHudAndOneThemeControllerAndNoArrivalSequence`를 추가했다.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1053/1053, PlayMode `BossMapThemePlayModeTests` 2/2·`BossHealthHUDPlayModeTests` 1/1·`BossArrivalSequencePlayModeTests` 3/3, `Validate Main Scene` 통과. 화면 육안 확인은 하지 않았다(NOT_RUN). 보스 등장 위치가 Main 기본 10유닛이라 화면 밖일 수 있어 맵 전환은 직접 플레이로 확인이 필요하다.
+
+### 보스별 환경 공격 임시 구현 (#286, 2026-11-07)
+
+- AD-B03의 환경 공격(B) 부분을 `BossEnvironmentHazardDirector`로 구현했다. 맵 테마 프리팹·MainSceneBuilder·Main Scene(#279, D), BossDefinition, 기존 보스 패턴 코드는 바꾸지 않았다. **AD-Q04(환경 공격 목록)는 미정이며 아래는 전부 제안, 팀 합의 대기 값이다.**
+- 임시 목록(`Data/Bosses/BossHazard_*.asset`에서 조정): 
+
+| 보스 | 이름 | 모양 | 주기 | 예고 | 동시 | 피해 배율 | 크기 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 집행관(Mid1) | 화로 불꽃 | 플레이어 주변 무작위 원 | 4초 | 1.0초 | 2 | 0.5 | 반경 1.5, 흩어짐 4 |
+| 감찰관(Mid2) | 감시 광선 | 플레이어 높이 가로 띠 | 5초 | 1.2초 | 1 | 0.5 | 폭 1.5, 길이 24, 높이 흩어짐 3 |
+| 영혼 사냥꾼(Final) | 영혼 균열 | 보스→플레이어 방향 균열선 | 3.5초 | 1.0초 | 3 | 0.5 | 폭 1.5, 길이 10 |
+
+- 피해 = 해당 보스 `EnemyDefinition.AttackDamage` × 피해 배율 × 난이도 배율(`EnemyLifecycle2D.DamageMultiplier`). 위치는 항상 `MapBounds.PlayableArea` 안쪽(원은 반경, 띠는 폭의 절반만큼 안쪽, 균열선은 경계까지만).
+- 보스 등장 뒤 첫 주기가 지나야 첫 환경 공격이 시작한다. 동시 수가 가득 차면 빈자리를 기다린다. 피해 판정은 예고 종료 순간 플레이어 중심점 기준이다.
+- 예고는 기존 `Telegraph_Area`(원)·`Telegraph_Charge`(띠·균열선)와 `BossTelegraphScale`을 쓴다. 피해는 `PlayerStateController.TakeDamage` 경로라 영혼(FR-P04)·정지 중에는 무시되고 육체 HP 0은 기존대로 즉시 게임 오버이며 붕괴 게이지는 건드리지 않는다.
+- 정리: 보스 처치(`BossDefeated`)·보스 사망·컴포넌트 비활성·새 런·게임 오버·클리어·타이틀 복귀에서 진행 중인 예고와 판정을 지운다. 시간은 `PlayerPauseRule`(PLAY 아님 또는 timeScale 0)에서 멈춘다.
+- 치명타 정리 경로(PR #307 리뷰 반영): 환경 공격 피해로 육체 HP가 0이 되면 같은 호출 안에서 게임 오버가 `StopAll`을 실행한다. 피해 처리(`Detonate`) 직후 해당 보스 진행 상태가 정리됐는지 확인해 안쪽·바깥쪽 순회와 새 예고 생성(`Begin`)을 모두 중단하므로, 동시 예고·보스 중첩에서도 예외가 없고 게임 오버·재시작 뒤 예고가 남지 않는다.
+- 등장 연출 중 보류(PR #307 리뷰 반영, #309): 보스에 `BossEntrance`가 있고 `IsPlaying`인 동안(포탈·필드 확장·이동 잠금 포함) 주기와 예고·피해를 모두 보류하고, 연출이 끝난 시점부터 첫 주기를 센다. `BossEntrance`가 없는 보스·Scene(Main 등)은 기존처럼 바로 시작한다. 상태는 계속 제안, 팀 합의 대기(AD-Q04).
+- Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
+- 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)와의 어울림 확인, 보스 3종 실제 전투 체감 밸런스, 목록·수치 팀 합의(AD-Q04).
 
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
