@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_Knight_BattleRoar
+  m_EditorClassIdentifier: 
+  id: knight.battle_roar
+  displayName: 전장의 포효
+  icon: {fileID: 21300000, guid: 479202c5dd114b03b6028fe70439393e, type: 3}
+  levels:
+  - description: "15초마다 4초 동안\n기본 공격 피해 +20%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 15
+    - effectId: duration
+      value: 4
+    - effectId: attack_bonus
+      value: 0.2
+  - description: "14.667초마다 4.222초 동안\n기본 공격 피해 +23.3%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 14.667
+    - effectId: duration
+      value: 4.222
+    - effectId: attack_bonus
+      value: 0.2333
+  - description: "14.333초마다 4.444초 동안\n기본 공격 피해 +26.7%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 14.333
+    - effectId: duration
+      value: 4.444
+    - effectId: attack_bonus
+      value: 0.2667
+  - description: "14초마다 4.667초 동안\n기본 공격 피해 +30%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 14
+    - effectId: duration
+      value: 4.667
+    - effectId: attack_bonus
+      value: 0.3
+  - description: "13.667초마다 4.889초 동안\n기본 공격 피해 +33.3%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 13.667
+    - effectId: duration
+      value: 4.889
+    - effectId: attack_bonus
+      value: 0.3333
+  - description: "13.333초마다 5.111초 동안\n기본 공격 피해 +36.7%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 13.333
+    - effectId: duration
+      value: 5.111
+    - effectId: attack_bonus
+      value: 0.3667
+  - description: "13초마다 5.333초 동안\n기본 공격 피해 +40%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 13
+    - effectId: duration
+      value: 5.333
+    - effectId: attack_bonus
+      value: 0.4
+  - description: "12.667초마다 5.556초 동안\n기본 공격 피해 +43.3%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 12.667
+    - effectId: duration
+      value: 5.556
+    - effectId: attack_bonus
+      value: 0.4333
+  - description: "12.333초마다 5.778초 동안\n기본 공격 피해 +46.7%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 12.333
+    - effectId: duration
+      value: 5.778
+    - effectId: attack_bonus
+      value: 0.4667
+  - description: "12초마다 6초 동안\n기본 공격 피해 +50%\n스킬 피해는 그대로"
+    effects:
+    - effectId: interval
+      value: 12
+    - effectId: duration
+      value: 6
+    - effectId: attack_bonus
+      value: 0.5
+  enemyLevels: []
