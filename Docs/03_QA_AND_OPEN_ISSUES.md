@@ -30,6 +30,13 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
+
+- **변경:** `Main.unity`에 `BossHealthHUD`(HUD Canvas, HUD 바로 다음 순서)와 `BossMapThemes`(Scene 루트)를 배치하고 gameFlow·bossDirector·mapBounds를 Scene 안 오브젝트로 연결했다. `Tools > SoulShift > Main > Apply Boss Presentation To Main`은 Main을 다시 만들지 않고 덧붙이며(패널 Prefab ID 유지) 여러 번 실행해도 같다. `Create Main Scene`도 같은 배치를 한다. `ValidateMainScene`이 두 컴포넌트의 Scene 내부 참조를 검사한다.
+- **제외:** `BossArrivalSequence`(등장 연출)는 넣지 않았다. 120초 게임 오버·보스전 중 스폰/붕괴 정지가 함께 켜져 DEC-01·FR-B04/B05와 충돌하고 AD-Q05/Q06이 미결이다. 검사가 Main에 이 컴포넌트가 있으면 실패하게 막아 둔다.
+- **테스트:** 이미 Main에 있으면 그 인스턴스를 쓰도록 기존 Main PlayMode 2개를 고쳤고(둘을 두면 맵을 서로 덮어씀), 하나씩만 있고 보스 등장 시 체력바가 보이며 맵 테마가 0번으로 바뀌는 `MainScene_HasOneBossHudAndOneThemeControllerAndNoArrivalSequence`를 추가했다.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1053/1053, PlayMode `BossMapThemePlayModeTests` 2/2·`BossHealthHUDPlayModeTests` 1/1·`BossArrivalSequencePlayModeTests` 3/3, `Validate Main Scene` 통과. 화면 육안 확인은 하지 않았다(NOT_RUN). 보스 등장 위치가 Main 기본 10유닛이라 화면 밖일 수 있어 맵 전환은 직접 플레이로 확인이 필요하다.
+
 ### 보스별 환경 공격 임시 구현 (#286, 2026-11-07)
 
 - AD-B03의 환경 공격(B) 부분을 `BossEnvironmentHazardDirector`로 구현했다. 맵 테마 프리팹·MainSceneBuilder·Main Scene(#279, D), BossDefinition, 기존 보스 패턴 코드는 바꾸지 않았다. **AD-Q04(환경 공격 목록)는 미정이며 아래는 전부 제안, 팀 합의 대기 값이다.**
