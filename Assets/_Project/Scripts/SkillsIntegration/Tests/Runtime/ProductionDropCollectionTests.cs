@@ -86,24 +86,35 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
-        public void SoulPreservesCoinAndPotionAcrossNineHundredSimulatedSeconds()
+        public void SoulCollectsCoinWhileStationaryPotionFadesAndExpires()
         {
-            Assert.That(drops.SpawnRewardsFromSettings(settings, 0f, Vector3.right), Is.EqualTo(2));
-            var items = drops.GetComponentsInChildren<DropItem>();
-            Assert.That(items.Length, Is.EqualTo(2));
+            var receiver = source.gameObject.AddComponent<DropIntegrationPotionProbe>();
+            receiver.Accept = true;
+            Set(collector, "potionReceiver", receiver);
+            var item = Spawn(coin, Vector3.right);
+            var retained = Spawn(potion, Vector3.right);
             var notifications = 0;
             drops.Collected += _ => notifications++;
-            Assert.That(source.CanCollect, Is.False);
-            for (var second = 0; second < 900; second++) collector.ProcessDrops(1f);
-            foreach (var item in items)
+            Assert.That(source.CanCollect, Is.True);
+            Assert.That(source.CanCollectPotion, Is.False);
+            for (var second = 0; second < 9; second++)
             {
-                Assert.That(item.IsInitialized, Is.True);
-                Assert.That(item.gameObject.activeSelf, Is.True);
-                Assert.That(item.transform.position, Is.EqualTo(Vector3.right));
+                collector.ProcessDrops(1f);
+                drops.AdvanceFading(1f);
             }
-            Assert.That(drops.Count, Is.EqualTo(2));
-            Assert.That(wallet.Balance, Is.Zero);
-            Assert.That(notifications, Is.Zero);
+            Assert.That(item.IsInitialized, Is.False);
+            Assert.That(retained.IsInitialized, Is.True);
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right));
+            Assert.That(receiver.Calls, Is.Zero);
+            Assert.That(drops.Count, Is.EqualTo(1));
+            Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
+            Assert.That(notifications, Is.EqualTo(1));
+            Assert.That(retained.IsFading, Is.True);
+            Assert.That(retained.GetComponent<SpriteRenderer>().color.a, Is.EqualTo(0.1f).Within(1e-4f));
+            drops.AdvanceFading(1f);
+            Assert.That(retained.IsInitialized, Is.False);
+            Assert.That(receiver.Calls, Is.Zero);
+            Assert.That(notifications, Is.EqualTo(1));
         }
 
         [Test]
@@ -131,7 +142,7 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
-        public void BodyToSoulStopsInFlightAndAnotherBodyResumesCollection()
+        public void BodyToSoulContinuesInFlightCoinCollection()
         {
             EnterBody();
             var item = Spawn(coin, Vector3.right * 2);
@@ -139,11 +150,8 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(item.transform.position.x, Is.EqualTo(1.5f));
             Assert.That((bool)Call(player, "LeaveBody", EnumValue("SoulShift.Player.BodyLeaveReason", "Voluntary")), Is.True);
             collector.ProcessDrops(900f);
-            Assert.That(source.CanCollect, Is.False);
-            Assert.That(item.transform.position.x, Is.EqualTo(1.5f));
-            Assert.That(wallet.Balance, Is.Zero);
-            EnterBody("Mage");
-            collector.ProcessDrops(2f);
+            Assert.That(source.CanCollect, Is.True);
+            Assert.That(item.IsInitialized, Is.False);
             Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
             Assert.That(drops.Count, Is.Zero);
         }
@@ -151,7 +159,6 @@ namespace SoulShift.SkillsIntegration.Tests
         [Test]
         public void SelectionAndMenuPauseBothMustEndBeforePickupResumes()
         {
-            EnterBody();
             var item = Spawn(coin, Vector3.zero);
             var selection = EnumValue("SoulShift.Core.PauseReason", "Selection");
             var menu = EnumValue("SoulShift.Core.PauseReason", "Menu");
@@ -173,7 +180,6 @@ namespace SoulShift.SkillsIntegration.Tests
         [TestCase("Clear")]
         public void EndedRunDoesNotCollectOverlappingRewards(string endCommand)
         {
-            EnterBody();
             var item = Spawn(coin, Vector3.zero);
             Assert.That((bool)Call(flow, endCommand), Is.True);
             collector.ProcessDrops(900f);
@@ -221,7 +227,7 @@ namespace SoulShift.SkillsIntegration.Tests
             camera.aspect = 1f;
             Set(collector, "sleepCamera", camera);
             var item = Spawn(coin, Vector3.right * 50);
-            for (var second = 0; second < 900; second++) collector.ProcessDrops(1f);
+            for (var second = 0; second < 9; second++) collector.ProcessDrops(1f);
             Assert.That(item.IsInitialized, Is.True);
             Assert.That(item.transform.position, Is.EqualTo(Vector3.right * 50));
             Assert.That(drops.Count, Is.EqualTo(1));
@@ -289,17 +295,23 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
-        public void WalletCallbackSoulReturnStopsRemainingBatch()
+        public void WalletCallbackSoulReturnContinuesCoinsButSkipsPotion()
         {
             EnterBody();
             Spawn(coin, Vector3.zero);
             var remaining = Spawn(coin, Vector3.zero);
+            var receiver = source.gameObject.AddComponent<DropIntegrationPotionProbe>();
+            receiver.Accept = true;
+            Set(collector, "potionReceiver", receiver);
+            var retained = Spawn(potion, Vector3.right);
             wallet.Changed += () => Call(player, "LeaveBody", EnumValue("SoulShift.Player.BodyLeaveReason", "Voluntary"));
             collector.ProcessDrops(1f);
-            Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
+            Assert.That(wallet.Balance, Is.EqualTo(coin.Amount * 2));
             Assert.That(drops.Count, Is.EqualTo(1));
-            Assert.That(remaining.IsInitialized, Is.True);
-            Assert.That(source.CanCollect, Is.False);
+            Assert.That(remaining.IsInitialized, Is.False);
+            Assert.That(source.CanCollect, Is.True);
+            Assert.That(receiver.Calls, Is.Zero);
+            Assert.That(retained.transform.position, Is.EqualTo(Vector3.right));
         }
 
         [Test]
@@ -349,7 +361,7 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [UnityTest]
-        public IEnumerator RealFramesAdvanceAndSoulPickupRemainsBlocked()
+        public IEnumerator RealFramesAdvanceAndSoulPicksUpCoin()
         {
             var item = Spawn(coin, Vector3.zero);
             var frame = Time.frameCount;
@@ -357,11 +369,8 @@ namespace SoulShift.SkillsIntegration.Tests
             for (var i = 0; i < 5; i++) yield return null;
             Assert.That(Time.frameCount, Is.GreaterThan(frame));
             Assert.That(Time.time, Is.GreaterThan(time));
-            Assert.That(item.IsInitialized, Is.True);
-            Assert.That(wallet.Balance, Is.Zero);
-            EnterBody();
-            // Exercise the actual Update, rather than only explicit ProcessDrops calls.
-            for (var i = 0; i < 5 && drops.Count > 0; i++) yield return null;
+            // Exercise the actual Update in soul form, without entering a body.
+            Assert.That(item.IsInitialized, Is.False);
             Assert.That(drops.Count, Is.Zero);
             Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
         }

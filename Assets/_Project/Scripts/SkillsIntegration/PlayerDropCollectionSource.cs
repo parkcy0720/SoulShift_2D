@@ -17,9 +17,14 @@ namespace SoulShift.SkillsIntegration
         public override bool CanCollect => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
             && gameFlow.IsPlaying && Time.timeScale > 0f
-            && player.Form == PlayerForm.Body && player.CurrentBody != null
-            && player.CurrentHp > 0f && !player.IsGameOverRequested;
-        // Read HP before moving potions; coins continue using CanCollect.
-        public override bool CanCollectPotion => CanCollect && player.CurrentHp < player.MaxHp;
+            && !player.IsGameOverRequested
+            && (player.Form == PlayerForm.Soul || HasLivingBody);
+
+        // Coins are available in both forms; potions must not move or request healing in soul form.
+        public override bool CanCollectPotion => CanCollect && HasLivingBody
+            && player.CurrentHp < player.MaxHp;
+
+        private bool HasLivingBody => player != null && player.Form == PlayerForm.Body
+            && player.CurrentBody != null && player.CurrentHp > 0f;
     }
 }

@@ -61,3 +61,16 @@
 최신 develop에 B 상태이상 수신기가 병합되어 `EnemySlowSkillReceiver`도 제공한다. EnemyHealth 루트에 부착하면 B EnemyStatusEffects.ApplySlow로 전달하며, B의 생존·면역·중첩 규칙을 따른다. A/B 게임 코드는 변경하지 않는다. 실제 Scene/Enemy Prefab 부착은 D/B 배선 후속이다.
 
 최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
+
+## 회복 장막 (#294, 2026-11-09)
+
+`MageHealVeilSkill`에 `Skill_MageHealVeil.asset`(ID `mage.heal_veil`)을 지정한다. 적 설치기가 재사용하는 `MageAutomaticSkills.prefab`에는 넣지 않고, 플레이어 전용 `PlayerAutomaticSkills.prefab`의 `PlayerOnlySkills` 자식에 두었다. `AutoSkillSetBinding`이 자식 전체를 연결하므로 Main에는 추가 배치가 필요 없다. 마법사 후보 카탈로그와 전체 카탈로그에도 네 번째 후보로 추가했다.
+
+- 대상: 플레이어 본인만. 장막은 플레이어를 따라다니고, 지속시간 동안 1초마다 `AutoSkillSource.TryHealOwner`를 호출한다. 실제 회복은 `PlayerAutoSkillSource`가 A의 `PlayerStateController.Heal`로 전달한다. HP·최대 HP 상한·영혼/정지/게임오버 거부는 A가 판단하며 C는 HP를 따로 관리하지 않는다.
+- 영혼 상태에서도 장막은 발동·유지되며 회복 요청만 거부된다. 빙의하면 남은 시간 동안 새 육체가 회복된다.
+- 장막은 1개만 존재한다. 재발동 시 지속시간·레벨 수치를 갱신하고 진행 중인 tick 시간은 유지한다. 펼친 장막은 생성 당시 수치를 쓰므로 레벨업은 다음 발동부터 반영된다.
+- 정지 중 멈추고, 스킬 상실·새 런·비활성화에서 즉시 제거된다. 적 시전자(`IsEnemyCaster`)는 발동하지 않으며, 적 설치기의 허용 ID 목록에도 넣지 않는다.
+- 레벨 데이터 키: `interval`, `duration`, `tick_interval`, `heal`, `radius`(표시 반경). 피해 키가 없으므로 공통 스케줄러의 `RequiresDamage`를 끈다. Lv1~10 수치표는 01 §9.2 회복 장막 결정을 따른다(시험용 초기값).
+- 연출: Veil Sprite에 임시 원형 `Art/SkillVfx/Mage_HealVeil_Placeholder_v1.png`, 선택 아이콘은 `Art/UI/SkillSelection/SoulUI_SkillIcon_Mage_HealVeil_v1.png`(임시)다. Veil Color로 투명도를 조정한다. 효과음은 #284 범위다.
+
+직접 확인: 마법사에 빙의해 회복 장막을 고르고 피해를 입은 뒤 15초 기다리면 초록 원이 플레이어를 따라다니며 1초마다 HP 2씩 4회 회복된다. 최대 HP에서 멈추는지, 영혼일 때 원은 남지만 HP가 바뀌지 않는지, ESC·선택 화면에서 원과 회복이 멈추는지, 재시작 시 원이 사라지는지 확인한다.

@@ -25,6 +25,28 @@ namespace SoulShift.Core.Tests
         private static int Active(Component controller) => (int)controller.GetType().GetProperty("ActiveThemeIndex").GetValue(controller);
 
         [UnityTest]
+        public IEnumerator MainScene_HasOneBossHudAndOneThemeControllerAndNoArrivalSequence()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            Assert.That(Object.FindObjectsByType(Find("UI.BossHealthHUD"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#327: 보스 체력바는 Main에 하나만 있다.");
+            Assert.That(Object.FindObjectsByType(Find("Core.BossMapThemeController"), FindObjectsSortMode.None).Length, Is.EqualTo(1), "#327: 맵 테마 컨트롤러는 Main에 하나만 있다.");
+            Assert.That(Object.FindObjectsByType(Find("Bosses.BossArrivalSequence"), FindObjectsSortMode.None), Is.Empty,
+                "등장 연출(120초 제한·스폰 정지)은 AD-Q05/Q06 합의 전 Main에 두지 않는다.");
+            var flow = Component(Find("Core.GameFlow"));
+            var director = Component(Find("Bosses.BossDirector"));
+            var controller = Component(Find("Core.BossMapThemeController"));
+            Call(flow, "StartGame");
+            yield return null;
+            Call(director, "OnBossTimeReached", 0);
+            Assert.That(Active(controller), Is.EqualTo(0), "실제 Main의 보스 생성이 맵 테마와 연결된다.");
+            var hud = Component(Find("UI.BossHealthHUD"));
+            yield return null;
+            Assert.That((bool)hud.GetType().GetProperty("IsVisible").GetValue(hud), Is.True, "보스가 나오면 체력바가 보인다.");
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+        }
+
+        [UnityTest]
         public IEnumerator MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
@@ -37,7 +59,9 @@ namespace SoulShift.Core.Tests
             var originalFlags = ground.GetTileFlags(cell);
             var originalColliders = map.GetComponentsInChildren<Collider2D>(true).Length;
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab");
-            var instance = Object.Instantiate(prefab);
+            // Main에 이미 배치돼 있으면(#327) 그 인스턴스를 쓴다. 두 개를 두면 서로 맵을 덮어쓴다.
+            var placed = Component(Find("Core.BossMapThemeController"));
+            var instance = placed != null ? placed.gameObject : Object.Instantiate(prefab);
             var controller = instance.GetComponent(Find("Core.BossMapThemeController"));
             try
             {
