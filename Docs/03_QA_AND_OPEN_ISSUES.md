@@ -28,6 +28,7 @@
 - **최종 보스:** `BossDefinition.IsFinal` 보스는 제한 시간이 없다. 카운트다운이 흐르지 않고 타임아웃 게임 오버도 일어나지 않는다. 이를 위해 타 담당 파일 `BossArrivalSequence`(`IsEncounterActive`·`HasTimeLimit` 추가, 최종 보스는 타이머 건너뜀)와 `BossDirector`(`IsFinalBoss` 조회 1개)를 최소로 수정했다. 작성자 확인 필요.
 - **임시값·미정:** 경고 기준 30초와 색은 `HUDController` Inspector 값이다. 문서의 DEC-01("중간 보스 처치 제한 없음")과 #309의 120초 규칙이 충돌하고, 후자는 추가 개발 테스트 규칙으로만 들어가 있어 정식 규칙으로 바꿀지 팀 결정이 필요하다. `BossArrivalSequence`가 따로 그리는 "보스 제한 시간" 글자(테스트 씬)와 HUD 표시가 겹칠 수 있다(최종 보스에서는 그 글자도 숨김).
 - **리뷰 반영(2026-11-10):** 제한 시간 중복 표시(P2)를 없앴다. `BossArrivalSequence`의 자체 카운트다운 글자와 `countdown` 필드를 지우고 `BossArrivalTest.unity`의 연결도 제거해, 제한 시간은 HUD 한 곳에서만 보인다. #309 병합 후 develop(영혼 타이머 정지·복구 포함)을 합쳤고, 최종 head에서 EditMode `HudBossSlot`·`BossHealth` 10/10, PlayMode `BossArrivalSequencePlayModeTests` 5/5(develop 3 + 신규 2) 통과. 테스트 씬에는 안 쓰는 카운트다운 Text 오브젝트가 비활성으로 남아 있다.
+- **씬 생성기 수정(2026-11-10, 2차 리뷰):** `BossArrivalTestScene.AddOverlay`가 지운 `countdown` 필드를 계속 연결해 `NullReferenceException`이 나던 문제를 고쳤다. `BossCountdown` 생성·연결을 제거했다. `BossArrivalTest.unity`가 없는 사본에서 Unity 6000.0.82f1 batch로 `BuildForBatch`를 실행해 예외 없이 저장까지 끝났고, 생성된 씬에 `BossCountdown`이 없음을 확인했다(확인 뒤 생성본은 버리고 저장소 씬 유지). 화면 육안은 `NOT_RUN`.
 - **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
 
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
