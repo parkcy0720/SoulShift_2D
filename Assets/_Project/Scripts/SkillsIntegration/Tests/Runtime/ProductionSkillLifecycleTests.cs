@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
             catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" ? 4 : 3), "#294 adds the mage heal veil");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" || bodyId == "knight" ? 4 : 3), "#294 mage heal veil, #292 knight indomitable will");
             Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
@@ -106,7 +106,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var all = AllDefinitions();
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             Possess("Golem");
-            var selected = IndexOf(Session.Candidates, all[10]);
+            var selected = IndexOf(Session.Candidates, all[11]);
             Assert.That(Session.TrySelect(Session.SessionId, selected, out var result, out _), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
             var stale = Session.SessionId;
@@ -116,10 +116,10 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(player.GetType().GetProperty("CurrentBody").GetValue(player), Is.Not.Null);
             Possess("Golem");
             Assert.That(Session.TryConfirmReplacement(stale, 0, out _), Is.False);
-            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[11]), out _, out _), Is.True);
             Assert.That(Session.TryConfirmReplacement(Session.SessionId, 0, out var removed), Is.True);
             Assert.That(removed.Definition, Is.SameAs(all[0]));
-            Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[10]));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[11]));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
             Assert.That(inventory.Count, Is.EqualTo(10));
         }
@@ -130,9 +130,9 @@ namespace SoulShift.SkillsIntegration.Tests
             var all = AllDefinitions();
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             Possess("Golem");
-            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[10]), out _, out _), Is.True);
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, all[11]), out _, out _), Is.True);
             var oldId = Session.SessionId;
-            Assert.That(inventory.PendingReplacement, Is.SameAs(all[10]));
+            Assert.That(inventory.PendingReplacement, Is.SameAs(all[11]));
             Assert.That((bool)Call(flow, "GameOver"), Is.True);
             Assert.That((bool)Call(flow, "StartGame"), Is.True);
             Assert.That(inventory.Count, Is.Zero);

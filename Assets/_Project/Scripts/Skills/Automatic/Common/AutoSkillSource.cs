@@ -13,6 +13,9 @@ namespace SoulShift.Skills.Automatic
         public virtual bool IsEnemyCaster => false;
         public virtual MonoBehaviour ResolveLeapReceiver() => null;
 
+        /// <summary>플레이어 피해 필터(불굴의 의지·가시 갑주)를 등록받는 쪽. 플레이어가 아니면 null.</summary>
+        public virtual SoulShift.Combat.IPlayerDamageFilterHost DamageFilterHost => null;
+
         /// <summary>New casts and cooldown only. Action restrictions belong here; already-created effects keep running.</summary>
         public virtual bool CanStartNewCast => true;
 
