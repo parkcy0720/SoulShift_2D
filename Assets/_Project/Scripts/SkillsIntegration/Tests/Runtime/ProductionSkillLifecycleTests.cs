@@ -277,6 +277,59 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(firstSlot.childCount, Is.EqualTo(1));
         }
 
+        [UnityTest]
+        public IEnumerator HudSkillSlotDarkensAfterCastAndBrightensCounterClockwise()
+        {
+            var skills = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab"), owner.transform);
+            var set = skills.GetComponent<AutoSkillSetBinding>();
+            Assert.That(set.Configure(inventory, source, 1 << 31), Is.True);
+            var canvas = New("CooldownHudCanvas");
+            canvas.AddComponent<Canvas>();
+            canvas.SetActive(false);
+            var hudObject = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/HUD.prefab"), canvas.transform, false);
+            var hud = hudObject.GetComponentInChildren(GameType("SoulShift.UI.HUDController"), true);
+            Set(hud, "player", player);
+            Set(hud, "gameFlow", flow);
+            canvas.SetActive(true);
+
+            var definition = AllDefinitions()[0];
+            Assert.That(inventory.TryStore(definition, 1, out var index), Is.True);
+            var skill = Array.Find(skills.GetComponentsInChildren<AutoSkillBehaviour>(true), s => s.ConfiguredDefinition == definition);
+            var icon = (UnityEngine.UI.Image)((Array)GetField(hud, "skillIconImages")).GetValue(index);
+            var fill = (UnityEngine.UI.Image)((Array)GetField(hud, "cooldownFills")).GetValue(index);
+            var seconds = (UnityEngine.UI.Text)((Array)GetField(hud, "cooldownTexts")).GetValue(index);
+            Assert.That(fill.transform.parent, Is.SameAs(icon.transform.parent));
+            Assert.That(fill.transform.GetSiblingIndex(), Is.EqualTo(icon.transform.GetSiblingIndex() + 1));
+            Assert.That(icon.transform.childCount, Is.Zero, "Icon children stay reserved for the loss effect.");
+            Assert.That(fill.type, Is.EqualTo(UnityEngine.UI.Image.Type.Filled));
+            Assert.That(fill.fillMethod, Is.EqualTo(UnityEngine.UI.Image.FillMethod.Radial360));
+            Assert.That(fill.fillOrigin, Is.EqualTo((int)UnityEngine.UI.Image.Origin360.Top));
+            Assert.That(fill.fillClockwise, Is.True, "Shrinking clockwise dark area reveals brightness counter-clockwise.");
+
+            var interval = Effect(definition, 1, "interval");
+            typeof(AutoSkillBehaviour).GetField("elapsed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(skill, 0f);
+            Assert.That((bool)Call(flow, "Pause"), Is.True);
+            yield return null;
+            Assert.That(fill.enabled, Is.True);
+            Assert.That(fill.fillAmount, Is.EqualTo(1f).Within(0.0001f), "Right after a cast the slot is fully dark.");
+            Assert.That(seconds.text, Is.EqualTo(Mathf.CeilToInt(interval).ToString()));
+            yield return null;
+            Assert.That(fill.fillAmount, Is.EqualTo(1f).Within(0.0001f), "Pause holds the overlay.");
+
+            typeof(AutoSkillBehaviour).GetField("elapsed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(skill, interval * 0.75f);
+            yield return null;
+            Assert.That(fill.fillAmount, Is.EqualTo(0.25f).Within(0.0001f));
+            Assert.That((bool)Call(flow, "Resume"), Is.True);
+            yield return new WaitUntil(() => Elapsed(skill) < interval * 0.5f);
+            yield return null;
+            Assert.That(fill.fillAmount, Is.GreaterThan(0.5f), "The next cast darkens the slot again.");
+
+            inventory.ResetInventory();
+            yield return null;
+            Assert.That(fill.enabled, Is.False, "Empty slots show no cooldown.");
+            Assert.That(seconds.text, Is.Empty);
+        }
+
         private void Possess(string bodyName)
         {
             var corpse = New("ProductionSkillCorpse");
