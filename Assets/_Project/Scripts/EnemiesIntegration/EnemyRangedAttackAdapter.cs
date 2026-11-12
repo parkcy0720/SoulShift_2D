@@ -64,7 +64,7 @@ namespace SoulShift.Integration
             }
 
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
-                    collider => TryDamagePlayer(collider, damage), transform))
+                    collider => TryDamagePlayer(collider, damage, gameObject), transform))
             {
                 Destroy(projectile.gameObject);
             }
@@ -83,7 +83,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -91,7 +91,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
     }
