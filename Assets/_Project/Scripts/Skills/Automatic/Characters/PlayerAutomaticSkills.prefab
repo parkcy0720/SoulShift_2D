@@ -352,5 +352,5 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 0
-  veilSprite: {fileID: 21300000, guid: 1d9f488f7414447c92d427d77d0cfdb0, type: 3}
+  veilSprite: {fileID: 21300000, guid: 6bda8abdd14044d4b67c37fd8295b74a, type: 3}
   veilColor: {r: 1, g: 1, b: 1, a: 0.6}
