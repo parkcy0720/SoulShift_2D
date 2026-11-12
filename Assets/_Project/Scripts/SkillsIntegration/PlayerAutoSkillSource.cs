@@ -25,6 +25,8 @@ namespace SoulShift.SkillsIntegration
 
         public override MonoBehaviour ResolveLeapReceiver() => SkillLeapAdapter.Resolve(this);
 
+        public override SoulShift.Combat.IPlayerDamageFilterHost DamageFilterHost => player;
+
         /// <summary>Forward to A's existing Heal. A rejects soul/pause/game over/full HP and caps at max HP.</summary>
         public override bool TryHealOwner(float amount) => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && player.Heal(amount);
