@@ -16,6 +16,7 @@ namespace SoulShift.Player
         private PlayerStateController player;
         private PlayerMovement movement;
         private Rigidbody2D body;
+        private PlayerCollisionByForm collision;
         private Vector2 startPosition;
         private GameFlow subscribedFlow;
 
@@ -24,6 +25,7 @@ namespace SoulShift.Player
             player = GetComponent<PlayerStateController>();
             movement = GetComponent<PlayerMovement>();
             body = GetComponent<Rigidbody2D>();
+            collision = GetComponent<PlayerCollisionByForm>();
             startPosition = transform.position;
         }
 
@@ -52,6 +54,7 @@ namespace SoulShift.Player
         {
             player.ResetForNewRun();
             movement.ResetForNewRun();
+            if (collision != null) collision.ClearSkillPass();
             body.linearVelocity = Vector2.zero;
             body.position = startPosition;
             transform.position = startPosition;
