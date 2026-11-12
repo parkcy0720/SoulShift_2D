@@ -68,6 +68,15 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 보스전 제한 시간 표시와 최종 보스 제한 없음 (#315, 2026-11-08)
+
+- **동작:** 보스 등장 연출이나 전투가 진행 중이면 HUD 상단의 "다음 보스 m:ss" 자리에 중간 보스는 "제한 시간 m:ss"(120초에서 줄어듦, 30초 이하 경고색)를, 최종 보스와 등장 연출 중에는 빈 칸을 보여 준다. 전투가 끝나거나 런이 초기화되면 "다음 보스"로 돌아온다. `BossArrivalSequence`가 없는 Scene(Main 등)은 기존 표시 그대로다.
+- **최종 보스:** `BossDefinition.IsFinal` 보스는 제한 시간이 없다. 카운트다운이 흐르지 않고 타임아웃 게임 오버도 일어나지 않는다. 이를 위해 타 담당 파일 `BossArrivalSequence`(`IsEncounterActive`·`HasTimeLimit` 추가, 최종 보스는 타이머 건너뜀)와 `BossDirector`(`IsFinalBoss` 조회 1개)를 최소로 수정했다. 작성자 확인 필요.
+- **임시값·미정:** 경고 기준 30초와 색은 `HUDController` Inspector 값이다. 문서의 DEC-01("중간 보스 처치 제한 없음")과 #309의 120초 규칙이 충돌하고, 후자는 추가 개발 테스트 규칙으로만 들어가 있어 정식 규칙으로 바꿀지 팀 결정이 필요하다. `BossArrivalSequence`가 따로 그리는 "보스 제한 시간" 글자(테스트 씬)와 HUD 표시가 겹칠 수 있다(최종 보스에서는 그 글자도 숨김).
+- **리뷰 반영(2026-11-10):** 제한 시간 중복 표시(P2)를 없앴다. `BossArrivalSequence`의 자체 카운트다운 글자와 `countdown` 필드를 지우고 `BossArrivalTest.unity`의 연결도 제거해, 제한 시간은 HUD 한 곳에서만 보인다. #309 병합 후 develop(영혼 타이머 정지·복구 포함)을 합쳤고, 최종 head에서 EditMode `HudBossSlot`·`BossHealth` 10/10, PlayMode `BossArrivalSequencePlayModeTests` 5/5(develop 3 + 신규 2) 통과. 테스트 씬에는 안 쓰는 카운트다운 Text 오브젝트가 비활성으로 남아 있다.
+- **씬 생성기 수정(2026-11-10, 2차 리뷰):** `BossArrivalTestScene.AddOverlay`가 지운 `countdown` 필드를 계속 연결해 `NullReferenceException`이 나던 문제를 고쳤다. `BossCountdown` 생성·연결을 제거했다. `BossArrivalTest.unity`가 없는 사본에서 Unity 6000.0.82f1 batch로 `BuildForBatch`를 실행해 예외 없이 저장까지 끝났고, 생성된 씬에 `BossCountdown`이 없음을 확인했다(확인 뒤 생성본은 버리고 저장소 씬 유지). 화면 육안은 `NOT_RUN`.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
+
 ### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
 
 - **변경:** `Main.unity`에 `BossHealthHUD`(HUD Canvas, HUD 바로 다음 순서)와 `BossMapThemes`(Scene 루트)를 배치하고 gameFlow·bossDirector·mapBounds를 Scene 안 오브젝트로 연결했다. `Tools > SoulShift > Main > Apply Boss Presentation To Main`은 Main을 다시 만들지 않고 덧붙이며(패널 Prefab ID 유지) 여러 번 실행해도 같다. `Create Main Scene`도 같은 배치를 한다. `ValidateMainScene`이 두 컴포넌트의 Scene 내부 참조를 검사한다.
@@ -351,12 +360,19 @@
 - Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
 - 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
 
-### 진행 구간별 BGM (2026-11-02, #170)
+### 진행 구간별 BGM (2026-11-09, #170, #283, #316)
 
-- `Core/BgmDirector`(FR-W05): 구간 4개 숲 → 5분 이후 → 10분 이후 → 최종 보스. 구간은 `RunClock`의 보스 시각(300·600·900초)을 지난 개수로 정하고(`StageFor`), `BossDirector.BossSpawned`로 최종 보스가 실제 등장하면 최종 보스 테마로 올린다. Main에 `BgmDirector`로 배치.
-- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 1초 페이드 아웃, PAUSE는 일시정지·재개, 새 런은 숲부터 다시. 페이드는 실제 시간 기준이라 클리어(timeScale 0)에서도 끝난다.
-- 임시값(TBD-12): 음량 0.6, 페이드 시간. 클립 4개는 Inspector 슬롯이고 **최종 음원이 없어 비어 있다**(비면 무음, 경고 1회). 타이틀·상점 BGM, 음량 설정 화면은 범위 밖.
-- 검증: Main 빌드 후 batch Play 18/18(구간 판정·시작 숲·301초 전환·크로스페이드 후 1개만 재생·Pause 무음/재개·601초·최종 보스 등장·게임 오버 페이드 아웃·새 런 숲), EditMode 309/309. 생성한 무음 클립의 재생 상태 확인이며 실제 청취는 `NOT_RUN`.
+- D(박서현) 담당 `Core/BgmDirector` 연결 변경. #316 완료 범위는 6단계 자동 재생: Forest=숲(Myst on the Moor), Intensified1=5분 강화(The Descent), Intensified2=10분 강화(Volatile Reaction), FinalBoss=최종 보스(Darkling), Title=타이틀·상점(Mysterioso March), BossArrival=등장 대사(Chase Pulse). Story=도입·엔딩(Comfortable Mystery)은 음원·API만 제공하며 실제 연출 연결은 미구현이다.
+- FR-W05 유지: `RunClock`의 Inspector 보스 시각(기본 300·600·900초)으로 구간을 올린다. 앞당겨 생성한 보스는 포탈 종료 뒤 구간을 올릴 수 있고 높은 구간이 우선한다. 보스를 처치해도 강화 곡은 유지하며 최종 보스 처치 뒤에는 페이드 아웃한다. 새 런은 숲부터 시작한다. Intensified1/2는 보스 생존 여부를 뜻하는 이름이 아니라 진행 구간 이름이다.
+- 등장 대사 중에는 등장 곡을 우선하며 종료 후 진행 구간 곡으로 전환한다. 영혼 전환·능력 선택/교체(Selection) 중에는 재생 위치를 유지한다. ESC(Menu) 중에만 음악을 정지·재개한다. 스토리 곡은 현재 호출부·씬 이벤트 연결이 없어 자동 재생되지 않는다. D의 스토리 연출에서 시작 시 `BeginStoryCutscene()`을, 종료·건너뛰기 시 `EndStoryCutscene()`을 연결하고 실제 스토리 곡 전환·종료 후 해당 장면 곡 복귀를 검증해야 한다.
+- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 기본 1초 페이드 아웃. 페이드는 실제 시간 기준이라 timeScale 0에서도 끝난다. 비활성화·새 런 초기화는 즉시 정리한다.
+- Inspector `clips`가 우선이며 빈 슬롯만 `Resources/SoulShiftBgm`의 7곡으로 대체한다. 기존 4칸의 순서는 유지한다. 음량 0.6·등장 곡 배율 0.35·페이드 시간은 TBD-12 임시값이다. MP3 7개는 총 43,799,283바이트(약 41.8 MiB), Streaming(loadType 2)이다. 빌드 용량 확인은 D의 제출물 점검에서 수행한다.
+- 출처는 `Audio/Bgm/ATTRIBUTION.md`, 실행 빌드 내 크레딧 표시는 D 후속 [#322](https://github.com/parkcy0720/SoulShift_2D/issues/322)로 추적한다.
+- 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BgmPlaybackReviewTests` PlayMode 4/4 통과. 실제 음원 7개 로드, Main 타이틀·상점·숲·선택 중 재생 위치 진행·ESC 정지/재개·새 런 숲·게임 오버/클리어 페이드, 보스 등장 대사→전투곡, 301/601/901초 구간 및 처치 후 구간 유지·최종 처치 정지를 확인했다. 씬 단독 로드와 TearDown 정리로 테스트 간 전역 조명 중복을 방지했다.
+- 별도 복사본에서 프로젝트 잠금·패키지/컴파일 초기화를 해결하고 재실행했다. 패키지는 기존과 같은 버전 캐시를 사용했고 임시 manifest·백그라운드 실행 설정·Unity가 재생성한 아트 메타데이터는 제출하지 않는다. 이전 #170 무음 클립 결과는 변경 전 이력이다. 실제 청취·Windows 빌드는 `NOT_RUN`. 스토리 컷씬 호출 연결은 미구현이며 위 4/4 결과는 스토리 연출 연동 검증을 포함하지 않는다.
+- 리뷰 반영(2026-11-10): Assets의 C#·Scene·Prefab을 검색해 스토리 API 정의 외 호출·연결이 없음을 확인했다. 스토리 자동 재생은 D 후속 [#334](https://github.com/parkcy0720/SoulShift_2D/issues/334)에서 추적한다.
+- D가 등장 연출을 별도 오브젝트에 두면 `BgmDirector`의 Inspector에서 `Arrival`에 해당 `BossArrivalSequence`를 지정한다. 비어 있으면 `BossDirector`와 같은 오브젝트를 확인한다. BGM 회귀 테스트의 유지보수는 D가 담당하고 보스 연출 테스트 씬의 구성이 바뀌면 B와 함께 확인한다. 결과 화면 테스트는 실제 재생이 멈출 때까지 최대 5초 기다린다.
+- develop `4d49782b9` 통합 후 diff 공백 검사 통과. BGM 및 보스 등장 PlayMode 재실행은 Unity CLI에서 420초 시간 초과로 결과 파일을 얻지 못했다. 위 4/4는 이전 검증 기록이다.
 
 ## 코인 관리 API 구현·검증 (2026-10-27)
 

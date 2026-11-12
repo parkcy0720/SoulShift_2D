@@ -1,183 +1,244 @@
 using SoulShift.Bosses;
+using SoulShift.Integration;
 using UnityEngine;
 
 namespace SoulShift.Core
 {
-    /// <summary>BGM 구간. 숲 → 5분 이후 → 10분 이후 → 최종 보스 순서다.</summary>
-    public enum BgmStage { Forest, Intensified1, Intensified2, FinalBoss }
+    // The first four values match the existing Inspector clip slots.
+    public enum BgmStage { Forest, Intensified1, Intensified2, FinalBoss, Title, BossArrival, Story }
 
-    /// <summary>
-    /// 진행 구간에 맞춰 BGM을 재생하고 크로스페이드로 전환한다(FR-W05).
-    /// 구간은 RunClock의 보스 시각을 몇 개 지났는지로 정하고, 최종 보스가 실제로 등장하면 최종 보스 테마로 올린다.
-    /// 최종 음원·음량은 TBD-12라 클립은 Inspector 슬롯이고, 비어 있으면 무음으로 두고 경고를 한 번만 낸다.
-    /// </summary>
     [DisallowMultipleComponent]
     public sealed class BgmDirector : MonoBehaviour
     {
+        private static readonly string[] TrackNames =
+        {
+            "Myst on the Moor", "The Descent", "Volatile Reaction", "Darkling",
+            "Mysterioso March", "Chase Pulse", "Comfortable Mystery"
+        };
+
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private RunClock runClock;
-
-        [Tooltip("선택 사항. 최종 보스가 실제로 등장하면 최종 보스 테마로 바꾼다.")]
         [SerializeField] private BossDirector bossDirector;
-
-        [Header("클립 (TBD-12, 순서는 Forest·Intensified1·Intensified2·FinalBoss)")]
+        [Tooltip("보스 등장 연출이 별도 오브젝트에 있으면 지정한다. 비워 두면 BossDirector와 같은 오브젝트에서 찾는다.")]
+        [SerializeField] private BossArrivalSequence arrival;
+        [Tooltip("Inspector 클립이 우선이며 빈 슬롯만 Resources 음원으로 대체한다. 순서: 숲, 강화1, 강화2, 최종보스, 타이틀, 등장, 스토리")]
         [SerializeField] private AudioClip[] clips = new AudioClip[4];
-
-        [Header("설정 (TBD-12 임시값)")]
-        [Tooltip("BGM 기본 음량. 믹서·설정 화면 연결 전 임시값.")]
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float arrivalVolumeMultiplier = 0.35f;
+        [SerializeField, Min(0f)] private float crossfadeSeconds = 2f;
+        [SerializeField, Min(0f)] private float fadeOutSeconds = 1f;
 
-        [Tooltip("구간이 바뀔 때 섞이는 시간(초).")]
-        [SerializeField] private float crossfadeSeconds = 2f;
-
-        [Tooltip("게임 오버·클리어에서 사라지는 시간(초).")]
-        [SerializeField] private float fadeOutSeconds = 1f;
-
-        private AudioSource[] sources;
+        private readonly AudioSource[] sources = new AudioSource[2];
+        private readonly AudioClip[] resolvedClips = new AudioClip[TrackNames.Length];
+        private readonly GameObject[] liveBosses = new GameObject[3];
+        private readonly BossEntrance[] entrances = new BossEntrance[3];
         private int active;
-        private BgmStage? current;
-        private bool finalBossSpawned;
-        private bool warnedMissing;
-        private bool subscribed;
+        private bool finalDefeated;
+        private bool storyPlaying;
+        private bool musicPaused;
+        private BgmStage progressedStage;
 
-        public BgmStage? CurrentStage => current;
-
-        /// <summary>RunClock 보스 시각을 지난 개수로 구하는 구간. 최종 보스가 등장했으면 항상 최종 보스.</summary>
-        public static BgmStage StageFor(float elapsed, float[] bossTimes, bool finalBossSpawned)
-        {
-            if (finalBossSpawned) return BgmStage.FinalBoss;
-            var passed = 0;
-            if (bossTimes != null)
-            {
-                foreach (var time in bossTimes)
-                {
-                    if (elapsed >= time) passed++;
-                }
-            }
-
-            return (BgmStage)Mathf.Clamp(passed, 0, (int)BgmStage.FinalBoss);
-        }
+        public BgmStage? CurrentStage { get; private set; }
 
         private void Awake()
         {
-            sources = new AudioSource[2];
             for (var i = 0; i < sources.Length; i++)
             {
                 var source = gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.loop = true;
+                source.spatialBlend = 0f;
                 source.volume = 0f;
                 sources[i] = source;
             }
 
-            if (gameFlow == null || runClock == null)
-            {
-                Debug.LogError("[BgmDirector] Inspector 참조가 없습니다: gameFlow, runClock", this);
-                return;
-            }
+            if (arrival == null && bossDirector != null)
+                arrival = bossDirector.GetComponent<BossArrivalSequence>();
 
-            gameFlow.StateChanged += OnStateChanged;
-            gameFlow.RunResetRequested += OnRunReset;
-            subscribed = true;
+            if (gameFlow == null || runClock == null)
+                Debug.LogError("[BgmDirector] GameFlow and RunClock references are required.", this);
         }
 
         private void OnEnable()
         {
-            if (bossDirector != null) bossDirector.BossSpawned += OnBossSpawned;
+            if (gameFlow != null)
+            {
+                gameFlow.StateChanged += OnStateChanged;
+                gameFlow.PauseReasonsChanged += RefreshMusicPause;
+                gameFlow.RunResetRequested += ResetRun;
+                RefreshMusicPause();
+            }
+
+            if (bossDirector != null)
+            {
+                bossDirector.BossSpawned += OnBossSpawned;
+                bossDirector.BossDefeated += OnBossDefeated;
+            }
         }
 
         private void OnDisable()
         {
-            if (bossDirector != null) bossDirector.BossSpawned -= OnBossSpawned;
-        }
-
-        private void OnDestroy()
-        {
-            if (!subscribed) return;
-            subscribed = false;
             if (gameFlow != null)
             {
                 gameFlow.StateChanged -= OnStateChanged;
-                gameFlow.RunResetRequested -= OnRunReset;
+                gameFlow.PauseReasonsChanged -= RefreshMusicPause;
+                gameFlow.RunResetRequested -= ResetRun;
             }
+
+            if (bossDirector != null)
+            {
+                bossDirector.BossSpawned -= OnBossSpawned;
+                bossDirector.BossDefeated -= OnBossDefeated;
+            }
+
+            StopTracks();
         }
 
-        private void Update()
+        // Integration API only: no story controller or scene event currently calls these.
+        // D's intro/ending controller must call Begin on playback start and End on finish/skip.
+        public void BeginStoryCutscene() => storyPlaying = true;
+        public void EndStoryCutscene() => storyPlaying = false;
+
+        private void LateUpdate()
         {
-            if (gameFlow == null || runClock == null) return;
+            if (gameFlow == null || musicPaused) return;
 
-            // 전환은 실제 시간 기준이라 timeScale 0(클리어 등)에서도 페이드가 끝난다.
-            var dt = Time.unscaledDeltaTime;
-            var playing = gameFlow.State == GameState.Play;
-            var fadeSeconds = playing ? crossfadeSeconds : fadeOutSeconds;
-            var step = fadeSeconds > 0f ? dt / fadeSeconds * volume : volume;
+            var stage = SelectStage();
+            if (stage != CurrentStage) SwitchTo(stage);
 
-            if (playing)
-            {
-                var stage = StageFor(runClock.Elapsed, BossTimes(), finalBossSpawned);
-                if (current != stage) SwitchTo(stage);
-            }
-
+            var duration = stage.HasValue ? crossfadeSeconds : fadeOutSeconds;
+            var step = duration > 0f ? Time.unscaledDeltaTime * volume / duration : volume;
             for (var i = 0; i < sources.Length; i++)
             {
-                var wanted = playing && i == active && sources[i].clip != null ? volume : 0f;
-                // PAUSE는 소리를 그대로 두고 멈추기만 하므로 페이드 대상이 아니다.
-                if (gameFlow.State == GameState.Pause) continue;
-                sources[i].volume = Mathf.MoveTowards(sources[i].volume, wanted, step);
-                if (wanted == 0f && sources[i].volume <= 0f && sources[i].isPlaying) sources[i].Stop();
+                var source = sources[i];
+                var wanted = stage.HasValue && i == active && source.clip != null
+                    ? volume * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
+                    : 0f;
+                source.volume = Mathf.MoveTowards(source.volume, wanted, step);
+                if (wanted == 0f && source.volume == 0f && source.isPlaying) source.Stop();
             }
         }
 
-        private float[] BossTimes()
+        private BgmStage? SelectStage()
         {
-            var times = new float[runClock.BossCount];
-            for (var i = 0; i < times.Length; i++) times[i] = runClock.GetBossTime(i);
-            return times;
+            if (storyPlaying) return BgmStage.Story;
+            if (gameFlow.State == GameState.Start || gameFlow.State == GameState.Shop)
+                return BgmStage.Title;
+            if ((!gameFlow.IsPlaying && gameFlow.State != GameState.Pause) || finalDefeated) return null;
+            if (arrival != null && arrival.isActiveAndEnabled && arrival.IsCinematic)
+                return BgmStage.BossArrival;
+
+            // Progression music never falls back after a boss dies (FR-W05).
+            if (runClock != null)
+            {
+                for (var index = 0; index < Mathf.Min(3, runClock.BossCount); index++)
+                    if (runClock.Elapsed >= runClock.GetBossTime(index))
+                        AdvanceStage((BgmStage)(index + 1));
+            }
+
+            // A boss spawned ahead of the clock advances music after its entrance.
+            for (var index = liveBosses.Length - 1; index >= 0; index--)
+            {
+                if (liveBosses[index] != null && (entrances[index] == null || !entrances[index].IsPlaying))
+                    AdvanceStage((BgmStage)(index + 1));
+            }
+
+            return progressedStage;
         }
 
-        private void SwitchTo(BgmStage stage)
+        private void AdvanceStage(BgmStage stage)
         {
-            current = stage;
-            var clip = (int)stage < clips.Length ? clips[(int)stage] : null;
+            if ((int)stage > (int)progressedStage) progressedStage = stage;
+        }
+
+        private void SwitchTo(BgmStage? stage)
+        {
+            CurrentStage = stage;
+            if (!stage.HasValue) return;
+
+            var index = (int)stage.Value;
+            var clip = index < clips.Length ? clips[index] : null;
             if (clip == null)
             {
-                if (!warnedMissing)
-                {
-                    warnedMissing = true;
-                    Debug.LogWarning($"[BgmDirector] BGM 클립이 비어 있어 무음입니다: {stage} (TBD-12)", this);
-                }
-
-                // 앞 구간 소리는 페이드 아웃되도록 다음 원본을 비운다.
-                active = 1 - active;
-                sources[active].clip = null;
-                return;
+                if (resolvedClips[index] == null)
+                    resolvedClips[index] = Resources.Load<AudioClip>("SoulShiftBgm/" + TrackNames[index]);
+                clip = resolvedClips[index];
             }
 
             active = 1 - active;
             var next = sources[active];
+            next.Stop();
             next.clip = clip;
             next.volume = 0f;
+            if (clip == null)
+            {
+                Debug.LogWarning($"[BgmDirector] Missing BGM clip: {TrackNames[index]}", this);
+                return;
+            }
+
             next.Play();
+            if (stage == BgmStage.BossArrival)
+                next.volume = volume * arrivalVolumeMultiplier;
         }
 
         private void OnBossSpawned(int index, GameObject boss)
         {
-            if (index == runClock.BossCount - 1) finalBossSpawned = true;
+            if (index < 0 || index >= liveBosses.Length || boss == null) return;
+            liveBosses[index] = boss;
+            entrances[index] = boss.GetComponent<BossEntrance>();
         }
 
-        private void OnRunReset()
+        private void OnBossDefeated(int index, int rewardCoin, int rewardHp)
         {
-            finalBossSpawned = false;
-            current = null;
+            if (index < 0 || index >= liveBosses.Length) return;
+            liveBosses[index] = null;
+            entrances[index] = null;
+            AdvanceStage((BgmStage)(index + 1));
+            if (index == liveBosses.Length - 1)
+            {
+                finalDefeated = true;
+            }
+        }
+
+        private void ResetRun()
+        {
+            System.Array.Clear(liveBosses, 0, liveBosses.Length);
+            System.Array.Clear(entrances, 0, entrances.Length);
+            finalDefeated = false;
+            progressedStage = BgmStage.Forest;
+            storyPlaying = false;
+            StopTracks();
         }
 
         private void OnStateChanged(GameState from, GameState to)
         {
-            if (sources == null) return;
+            if (to == GameState.Pause || (to == GameState.Play && from == GameState.Pause)) return;
+
+            storyPlaying = false;
+            // LateUpdate fades result screens using unscaled time, including timeScale == 0.
+        }
+
+        private void RefreshMusicPause()
+        {
+            var paused = gameFlow.IsPausedFor(PauseReason.Menu);
+            if (paused == musicPaused) return;
+
+            musicPaused = paused;
             foreach (var source in sources)
             {
-                if (to == GameState.Pause) source.Pause();
-                else if (from == GameState.Pause) source.UnPause();
+                if (paused) source.Pause();
+                else source.UnPause();
+            }
+        }
+
+        private void StopTracks()
+        {
+            CurrentStage = null;
+            foreach (var source in sources)
+            {
+                source.Stop();
+                source.clip = null;
+                source.volume = 0f;
             }
         }
     }

@@ -1,0 +1,171 @@
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace SoulShift.Bosses.Tests
+{
+    public sealed class BgmPlaybackReviewTests
+    {
+        private Scene loadedScene;
+
+        [UnityTearDown]
+        public IEnumerator Unload()
+        {
+            if (loadedScene.isLoaded) yield return SceneManager.UnloadSceneAsync(loadedScene);
+            Time.timeScale = 1f;
+        }
+
+        [UnityTest]
+        public IEnumerator MainPlaybackAndPause()
+        {
+            const string path = "Assets/Scenes/Main.unity";
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+            var scene = SceneManager.GetSceneByPath(path);
+            loadedScene = scene;
+            var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
+            var flow = scene.GetRootGameObjects().SelectMany(root => root.GetComponents<MonoBehaviour>())
+                .Single(component => component != null && component.GetType().Name == "GameFlow");
+            yield return null;
+            yield return null;
+            AssertTrack(bgm, "Mysterioso March");
+            Call(flow, "OpenShop");
+            yield return null;
+            AssertTrack(bgm, "Mysterioso March");
+            Call(flow, "BackToStart");
+            Call(flow, "StartGame");
+            yield return null;
+            yield return null;
+            AssertTrack(bgm, "Myst on the Moor");
+            Call(flow, "Pause");
+            Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying), Is.False);
+            Call(flow, "Resume");
+            AssertTrack(bgm, "Myst on the Moor");
+            var selectionReason = flow.GetType().Assembly.GetType("SoulShift.Core.PauseReason");
+            var selection = System.Enum.Parse(selectionReason, "Selection");
+            var pause = flow.GetType().GetMethod("Pause", new[] { selectionReason });
+            var resume = flow.GetType().GetMethod("Resume", new[] { selectionReason });
+            var track = bgm.GetComponents<AudioSource>().Single(source => source.clip != null && source.clip.name == "Myst on the Moor");
+            var beforeSelection = track.timeSamples;
+            Assert.That(pause.Invoke(flow, new[] { selection }), Is.True);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(track.isPlaying, Is.True);
+            Assert.That(track.timeSamples, Is.GreaterThan(beforeSelection));
+            Call(flow, "Pause");
+            Assert.That(track.isPlaying, Is.False);
+            Call(flow, "Resume");
+            Assert.That(track.isPlaying, Is.True);
+            Assert.That(resume.Invoke(flow, new[] { selection }), Is.True);
+            Assert.That(track.isPlaying, Is.True);
+            Call(flow, "GameOver");
+            Assert.That(track.isPlaying, Is.True, "Result screen must fade the playing track.");
+            yield return WaitForSilence(bgm);
+            Call(flow, "StartGame");
+            yield return null;
+            yield return null;
+            AssertTrack(bgm, "Myst on the Moor");
+            yield return new WaitForSecondsRealtime(.2f);
+            Call(flow, "Clear");
+            Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying), Is.True);
+            yield return WaitForSilence(bgm);
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
+        [UnityTest]
+        public IEnumerator BossDialogueAndCombat()
+        {
+            const string path = "Assets/Scenes/Test/BossArrivalTest.unity";
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+            var scene = SceneManager.GetSceneByPath(path);
+            loadedScene = scene;
+            var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
+            var components = scene.GetRootGameObjects().SelectMany(root => root.GetComponents<MonoBehaviour>()).Where(component => component != null).ToArray();
+            var flow = components.Single(component => component.GetType().Name == "GameFlow");
+            var clock = components.Single(component => component.GetType().Name == "RunClock");
+            var times = (float[])clock.GetType().GetField("bossTimes", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(clock);
+            times[0] = .3f;
+            Call(flow, "StartGame");
+            yield return WaitForTrack(bgm, "Chase Pulse");
+            yield return WaitForTrack(bgm, "The Descent");
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
+        [Test]
+        public void ProgressionSurvivesBossDefeatAndFinalDefeatStopsMusic()
+        {
+            var type = System.Type.GetType("SoulShift.Core.BgmDirector, Assembly-CSharp", true);
+            var clockType = System.Type.GetType("SoulShift.Core.RunClock, Assembly-CSharp", true);
+            var flowType = System.Type.GetType("SoulShift.Core.GameFlow, Assembly-CSharp", true);
+            var root = new GameObject("BgmReview");
+            root.SetActive(false);
+            try
+            {
+                var flow = root.AddComponent(flowType);
+                var clock = root.AddComponent(clockType);
+                var bgm = root.AddComponent(type);
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                type.GetField("gameFlow", flags).SetValue(bgm, flow);
+                type.GetField("runClock", flags).SetValue(bgm, clock);
+                var state = flowType.GetProperty("State");
+                state.SetValue(flow, System.Enum.Parse(state.PropertyType, "Play"));
+                var elapsed = clockType.GetProperty("Elapsed");
+                var select = type.GetMethod("SelectStage", flags);
+                var defeat = type.GetMethod("OnBossDefeated", flags);
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Forest"));
+                elapsed.SetValue(clock, 301f);
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                defeat.Invoke(bgm, new object[] { 0, 0, 0 });
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                elapsed.SetValue(clock, 601f);
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                defeat.Invoke(bgm, new object[] { 1, 0, 0 });
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                elapsed.SetValue(clock, 901f);
+                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("FinalBoss"));
+                defeat.Invoke(bgm, new object[] { 2, 0, 0 });
+                Assert.That(select.Invoke(bgm, null), Is.Null);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void AllClipsImport()
+        {
+            foreach (var name in new[] { "Mysterioso March", "Myst on the Moor", "Chase Pulse", "The Descent",
+                         "Volatile Reaction", "Darkling", "Comfortable Mystery" })
+            {
+                var clip = Resources.Load<AudioClip>("SoulShiftBgm/" + name);
+                Assert.That(clip, Is.Not.Null, name);
+                Assert.That(clip.length, Is.GreaterThan(60f), name);
+            }
+        }
+
+        private static void Call(Component component, string name) =>
+            Assert.That(component.GetType().GetMethod(name, System.Type.EmptyTypes).Invoke(component, null), Is.True);
+
+        private static void AssertTrack(GameObject bgm, string name) =>
+            Assert.That(bgm.GetComponents<AudioSource>().Any(source => source.isPlaying && source.clip != null && source.clip.name == name), Is.True, name);
+
+        private static IEnumerator WaitForTrack(GameObject bgm, string name)
+        {
+            var deadline = Time.realtimeSinceStartup + 20f;
+            while (!bgm.GetComponents<AudioSource>().Any(source => source.isPlaying && source.clip != null && source.clip.name == name) &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            AssertTrack(bgm, name);
+        }
+
+        private static IEnumerator WaitForSilence(GameObject bgm)
+        {
+            var sources = bgm.GetComponents<AudioSource>();
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (sources.Any(source => source.isPlaying) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(sources.Any(source => source.isPlaying), Is.False, "Result screen BGM did not finish fading.");
+        }
+    }
+}
