@@ -120,6 +120,14 @@
 - **검증:** Unity 6000.0.82f1 batch. EditMode `SoulShift.UI.BossHealth.EditorTests` 5/5(신규 2개: `ResolveName` 우선순위, Prefab의 이름 3개·글꼴·색). 실제 Main PlayMode `Main_AllBossesDamageOverlapPauseReenableAndReset` 1/1 통과: 세 보스의 이름이 번호별 한글 이름과 일치하도록 기대값을 고쳤고(기존은 영어 `DisplayName`), 이름·체력바가 기존 HUD 글자와 겹치지 않는 검사도 통과했다. 프리팹 재생성 후 640x360 렌더로 세 보스의 이름·채움 색·잔상도 확인했다(`Docs/Images/BossHealthHUD/names_0~2.png`, 체력바 영역만 그린 이미지). 전체 EditMode·PlayMode 회귀는 실행하지 않았다.
 - **PR 순서:** #308(체력바 본체) 병합 후 이 변경을 병합한다.
 
+### BGM 크레딧 화면 (#322, 2026-11-10)
+
+- **변경:** 시작 화면에 CREDITS 버튼(START·SHOP 아래, QUIT 위)을 추가하고, 누르면 `CreditsPanel`(`CreditsView`, 정렬 95)이 열려 BGM 7곡 곡명, Kevin MacLeod (incompetech.com), CC BY 4.0, 라이선스 주소를 보여 준다. BACK 버튼이나 ESC로 닫고 선택은 CREDITS 버튼으로 돌아간다. 시작 화면(START)에서만 열리며 게임 상태·일시정지는 바꾸지 않는다(`CreditsView.CanOpen`). `GameScreenBuilder.BuildCreditsPanel`·`ConnectCredits`, `MainSceneBuilder`(패널 생성·연결·검사)로 만든다.
+- **곡 목록 출처:** #316의 `Audio/Bgm/ATTRIBUTION.md` 7곡과 #283 청음 목록. #316이 병합되기 전이라 이 저장소에는 그 파일이 아직 없고, 곡이 바뀌면 `CreditsView.Tracks`를 같이 고쳐야 한다.
+- **Main:** 시작 화면이 바뀌어 `Create Main Scene`으로 다시 만들고 `Apply Map Mood To Main`을 이어서 실행했다(패널 Prefab 5개 내부 ID 변경, `CreditsPanel.prefab` 신규).
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1076/1076(신규 2: 곡·라이선스 글자, 시작 화면에서만 열림), PlayMode 4/4(신규 `CreditsViewPlayModeTests`: 실제 Main에서 버튼으로 열기·BACK·가상 ESC로 닫기·게임 중에는 열리지 않음, 체력바·맵 테마 기존 테스트), 640x360 캡처 `Docs/Images/Credits/`.
+- **NOT_RUN:** 실제 키보드·마우스 조작, Windows 빌드와 최종 제출물에서의 표시 확인(#322 완료 조건), 결과 화면에서의 크레딧(이번 범위는 시작 화면).
+
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
 
 - 상태: **제안, 팀 합의 대기.** 전투 수치만 `Enemy_BossMid1/Mid2/Final.asset`에서 바꿨다. 공격 주기·사거리·돌진 폭·탐지 범위·alwaysChase·보상·BossDefinition은 그대로다. 값은 Inspector에서 조정한다.
