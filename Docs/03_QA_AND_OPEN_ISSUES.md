@@ -1405,3 +1405,13 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 키보드로 스킬 선택·교체 (2026-11-13, #370, AD-U01)
+
+- 선택 화면: 화살표·A/D로 카드를 옮기면 그 카드가 고른 카드가 되고, Enter·Space로 확정한다(이동으로 고르기 → 확정의 2단계). 마우스는 그대로 쓴다. 코인 선택지는 Enter·Space로 받는다.
+- 교체 화면(5열 2줄): 화살표·WASD로 칸을 옮기고 Enter로 확정, Esc로 취소한다. 선택 화면의 Esc는 아무 일도 하지 않고 일시정지도 열지 않는다(`GameFlow.allowMenuDuringSelection` 기본 false 유지).
+- 열린 뒤 0.3초(`SkillSelectionController.inputIgnoreSeconds`, 실제 시간) 동안 키 입력을 무시한다. 키는 새로 눌린 것만 받으므로 빙의 전부터 누르고 있던 이동 키도 반응하지 않는다.
+- D 코드: `SkillSelectionController`(키 처리, 이 화면 버튼의 UI 자동 이동 끔), `SkillSelectionRules.MoveInRow`·`MoveInGrid`. Prefab·Main Scene·C 세션 코드는 바꾸지 않았다. 키 처리는 `LateUpdate`에서 한다. Esc로 취소한 프레임에 `GameFlow.Update`가 같은 Esc로 일시정지를 여는 것을 막기 위해서다.
+- 문서에 없어 임시로 정한 것(팀 확인 필요): 끝에서 반대편으로 넘어가지 않고 멈춘다 / 아직 고른 것이 없을 때 첫 이동은 방향과 무관하게 첫 카드·첫 칸 / 0.3초 무시는 키보드에만 적용하고 마우스 클릭은 바로 받는다 / 교체 화면 확정은 01 §17 문구대로 Enter만(Space 제외, `IsConfirmPressed` 한 곳). 01 §17 원문은 PR #330(미병합)에 있다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch, `SkillSelectionUIPlayModeTests` 15/15 PASS(신규 6: 카드 이동·끝에서 멈춤·Space 확정, 열린 직후 입력 무시, 코인 Enter 한 번 지급, 교체 격자 이동·Esc 취소·Enter 확정·메뉴 안 열림, 선택 화면 Esc 무시, 이동 규칙), 전체 EditMode 1082/1082 PASS. 키는 가상 키보드로 넣었다.
+- **NOT_RUN:** 실제 키보드로 Main 직접 플레이(빙의 직후 E·이동 키가 넘어오지 않는지 체감), 화면 육안, 전체 PlayMode, Windows 빌드. 키 안내 문구는 화면에 아직 없다(#367에서 배치와 함께 다룬다).
