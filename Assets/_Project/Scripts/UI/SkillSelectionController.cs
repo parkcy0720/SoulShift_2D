@@ -5,6 +5,7 @@ using SoulShift.Skills;
 using SoulShift.SkillsIntegration;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -96,6 +97,13 @@ namespace SoulShift.UI
         [SerializeField] private Color enabledLabelColor = Color.white;
         [SerializeField] private Color disabledLabelColor = new Color(0.45f, 0.5f, 0.55f, 1f);
 
+        [Header("키보드 조작 (AD-U01)")]
+        [Tooltip("화면이 열린 뒤 이 시간(초) 동안 키보드 입력을 무시한다. 빙의 때 누른 E·이동 입력이 넘어오지 않게 한다. 실제 시간 기준.")]
+        [SerializeField, Min(0f)] private float inputIgnoreSeconds = 0.3f;
+
+        [Tooltip("교체 화면 칸의 열 수. 패널 배치(5열 2줄)와 같아야 위·아래 이동이 맞는다.")]
+        [SerializeField, Min(1)] private int slotColumns = 5;
+
         private SkillSelectionSession session;
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
         private View view = View.None;
@@ -106,6 +114,8 @@ namespace SoulShift.UI
         private int chosenSlot = -1;
         private bool pausedBySelection;
         private bool started;
+        // 이 시각(Time.unscaledTime) 전에는 키보드 입력을 받지 않는다. 정지 중이라 실제 시간으로 잰다.
+        private float keyboardReadyAt;
 
         /// <summary>지금 열린 화면이 있는지(확인·테스트용).</summary>
         public bool IsOpen => view != View.None;
@@ -190,6 +200,106 @@ namespace SoulShift.UI
             chooseConfirmButton.onClick.AddListener(ConfirmChoice);
             replaceConfirmButton.onClick.AddListener(ConfirmReplacement);
             replaceCancelButton.onClick.AddListener(CancelReplacement);
+
+            // 포커스 이동은 이 컨트롤러가 직접 한다(아래 LateUpdate). UI 기본 이동이 함께 움직이면
+            // 고른 카드와 UI가 선택한 버튼이 어긋나므로 이 화면 버튼의 자동 이동은 끈다.
+            var none = new Navigation { mode = Navigation.Mode.None };
+            foreach (var card in cards) if (card.button != null) card.button.navigation = none;
+            foreach (var slot in slots) if (slot.button != null) slot.button.navigation = none;
+            chooseConfirmButton.navigation = none;
+            replaceConfirmButton.navigation = none;
+            replaceCancelButton.navigation = none;
+        }
+
+        // ---------------------------------------------------------------- 키보드 조작 (AD-U01)
+
+        // 정지(timeScale 0) 중에도 매 프레임 돌고, 키는 그 프레임에 새로 눌린 것만 본다.
+        // 그래서 빙의 전부터 누르고 있던 이동 키는 반응하지 않고, 열린 직후 새로 누른 키는 inputIgnoreSeconds가 막는다.
+        // Update가 아니라 LateUpdate인 이유: Esc로 교체를 취소하면 그 자리에서 PLAY로 돌아가는데,
+        // GameFlow.Update가 이 뒤에 돌면 같은 Esc로 일시정지 메뉴를 연다. 모든 Update가 끝난 뒤에 처리해 이를 막는다.
+        private void LateUpdate()
+        {
+            if (!started || view == View.None)
+            {
+                return;
+            }
+
+            // Pause 메뉴가 위에 열려 있으면(GameFlow.allowMenuDuringSelection) 키는 메뉴가 쓴다.
+            var keyboard = Keyboard.current;
+            if (keyboard == null || gameFlow.IsPausedFor(PauseReason.Menu) || Time.unscaledTime < keyboardReadyAt)
+            {
+                return;
+            }
+
+            var dx = (Pressed(keyboard.rightArrowKey, keyboard.dKey) ? 1 : 0) - (Pressed(keyboard.leftArrowKey, keyboard.aKey) ? 1 : 0);
+            var dy = (Pressed(keyboard.downArrowKey, keyboard.sKey) ? 1 : 0) - (Pressed(keyboard.upArrowKey, keyboard.wKey) ? 1 : 0);
+
+            if (view == View.Replace)
+            {
+                // 교체 화면의 Esc는 취소다. 선택 화면에서는 Esc로 할 일이 없고 일시정지도 열지 않는다(GameFlow 기본값).
+                if (keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    CancelReplacement();
+                }
+                else if (dx != 0 || dy != 0)
+                {
+                    FocusSlot(SkillSelectionRules.MoveInGrid(chosenSlot, slots.Length, slotColumns, dx, dy));
+                }
+                else if (IsConfirmPressed(keyboard, View.Replace))
+                {
+                    ConfirmReplacement();
+                }
+
+                return;
+            }
+
+            // 코인 화면은 선택지가 하나라 이동이 없고 확정만 받는다.
+            if (view == View.Choose && dx != 0)
+            {
+                FocusCard(SkillSelectionRules.MoveInRow(chosenCard, offers.Count, dx));
+            }
+            else if (IsConfirmPressed(keyboard, view))
+            {
+                ConfirmChoice();
+            }
+        }
+
+        /// <summary>
+        /// 확정 키 정책(01 §17). 선택 화면은 Enter·Space, 교체 화면은 Enter만 받는다.
+        /// 교체는 스킬을 버리는 결정이라 문서가 Enter만 적었다. 바꾸려면 여기만 고친다.
+        /// </summary>
+        private static bool IsConfirmPressed(Keyboard keyboard, View current)
+        {
+            var enter = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
+            return current == View.Replace ? enter : enter || keyboard.spaceKey.wasPressedThisFrame;
+        }
+
+        private static bool Pressed(UnityEngine.InputSystem.Controls.KeyControl first, UnityEngine.InputSystem.Controls.KeyControl second) =>
+            first.wasPressedThisFrame || second.wasPressedThisFrame;
+
+        // 키보드에서는 포커스가 곧 고른 카드다(1단계: 이동으로 고르기, 2단계: Enter·Space로 확정).
+        private void FocusCard(int index)
+        {
+            if (index < 0 || index >= offers.Count) return;
+            ChooseCard(index);
+            SelectForKeyboard(cards[index].button);
+        }
+
+        private void FocusSlot(int index)
+        {
+            if (index < 0 || index >= slots.Length) return;
+            ChooseSlot(index);
+            if (chosenSlot == index) SelectForKeyboard(slots[index].button);
+        }
+
+        // 새로 열린 화면: 입력 무시 시간을 다시 재고, UI가 선택해 둔 버튼을 비워 Enter가 엉뚱한 버튼을 누르지 않게 한다.
+        private void BeginKeyboardInput()
+        {
+            keyboardReadyAt = Time.unscaledTime + inputIgnoreSeconds;
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
         }
 
         // START·결과 화면으로 가면 선택 화면도 닫는다. 정지 사유는 PAUSE를 벗어날 때 GameFlow가 모두 푼다.
@@ -325,7 +435,7 @@ namespace SoulShift.UI
             SetButtonEnabled(chooseConfirmButton, chosenCard >= 0);
             if (!sameSession)
             {
-                SelectForKeyboard(cards[0].button);
+                BeginKeyboardInput();
             }
         }
 
@@ -403,7 +513,7 @@ namespace SoulShift.UI
             RefreshReplaceInfo();
             if (!sameSession)
             {
-                SelectForKeyboard(slots[0].button);
+                BeginKeyboardInput();
             }
         }
 
@@ -606,7 +716,7 @@ namespace SoulShift.UI
             if (text != null) text.text = value;
         }
 
-        // 키보드로도 고를 수 있게 첫 버튼을 선택해 둔다(마우스 선택이 기본, FR-U08).
+        // 키보드로 고른 버튼을 UI 선택에도 맞춘다. Enter가 UI 기본 동작으로 버튼을 눌러도 같은 버튼이라 결과가 같다.
         private static void SelectForKeyboard(Button button)
         {
             if (button != null && EventSystem.current != null)
