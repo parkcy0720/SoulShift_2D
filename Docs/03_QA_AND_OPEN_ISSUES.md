@@ -120,7 +120,7 @@
 - 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 마법사·전체 후보 카탈로그(마법사 5종, 실제 게임 풀 14종)에 등록했다.
 - **선행 PR:** 이 브랜치는 B의 #332 커밋 4개(`2adce6e`~`211b5bb`)를 포함한다. #332가 develop에 병합되면 이 PR의 diff에서 빠진다. #332 병합 전에는 병합하지 않는다.
 - **B/A 후속(이번 범위 밖):** 아군 잡몹이 적 잡몹·일반 적·보스를 공격하는 규칙, 일반 적·적 잡몹이 아군 잡몹을 공격하는 규칙(보스는 플레이어 유지)은 #332가 아직 구현하지 않는다(현재 아군은 가장 가까운 비아군 적을 공격하고, 비아군 적은 아군을 공격하지 않는다). 아군 상태에서 죽었을 때 기존 잡몹 드롭 규칙 적용 여부도 확인이 필요하다.
-- 검증(Unity 6000.0.82f1, 최신 develop + #332 선행 커밋): **전체 EditMode 1121/1121·전체 PlayMode 751/751 PASS**, 실패·스킵 0. 신규 `MageMindControlTests` EditMode 25개(수치, 올림·최소 1, 화면 안·면역 제외, 무작위성, 만료·출처별 해제, 재발동, 정지, 새 런·상실, 사망·파괴 정리, 후보·시야 없음, 적 시전자)를 포함한다. 일부 PlayMode만 묶어 돌렸을 때 #332의 `AllyWithAutoSkills_DoesNotHurtPlayer_AndSkillsResumeAfterExpiry`가 한 번 실패했으나 단독·전체 실행에서는 통과해 실행 순서 의존으로 보이며 B 확인이 필요하다. Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
+- 검증(Unity 6000.0.82f1, 최신 develop + #332 선행 커밋): **전체 EditMode 1121/1121·전체 PlayMode 751/751 PASS**, 실패·스킵 0. 신규 `MageMindControlTests` EditMode 23개(수치, 올림·최소 1, 화면 안·면역 제외, 무작위성, 만료·출처별 해제, 재발동, 정지, 새 런·상실, 사망·파괴 정리, 후보·시야 없음, 적 시전자)를 포함한다. 일부 PlayMode만 묶어 돌렸을 때 #332의 `AllyWithAutoSkills_DoesNotHurtPlayer_AndSkillsResumeAfterExpiry`가 한 번 실패했으나 단독·전체 실행에서는 통과해 실행 순서 의존으로 보이며 B 확인이 필요하다. Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
 
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
