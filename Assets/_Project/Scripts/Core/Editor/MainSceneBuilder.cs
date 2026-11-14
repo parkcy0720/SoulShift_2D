@@ -163,6 +163,7 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(bgm, "bossDirector", bossDirector);
 
             BuildUi(flow, clock, state, camera, bossDirector);
+            BuildRunStats();
             BuildBossPresentation();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
@@ -269,7 +270,9 @@ namespace SoulShift.Core.EditorTools
                 scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
             ValidateMapMood(scene, follow.GetComponent<Camera>(), RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController"));
-            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector");
+            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector", "killCounter");
+            var kills = RequireComponentInScene<RunKillCounter>(scene, "RunKillCounter");
+            RequireSceneReferences(scene, kills, "gameFlow");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
@@ -347,6 +350,42 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(themes, "mapBounds", bounds);
             SetSerialized(themes, "bossDirector", bossDirector);
             SetSerialized(themes, "gameFlow", flow);
+        }
+
+        /// <summary>
+        /// 이미 있는 Main에 처치 수 집계기만 덧붙이고 HUD에 연결한다(#366). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Run Stats To Main", priority = 4)]
+        public static void ApplyRunStatsToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildRunStats();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 집계기는 GameFlow와 같은 오브젝트에 둔다. 여러 번 실행해도 하나만 남고 연결만 다시 맞춘다.
+        private static void BuildRunStats()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>();
+            if (flow == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·HUDController가 먼저 있어야 합니다.");
+
+            var kills = flow.GetComponent<RunKillCounter>();
+            if (kills == null) kills = flow.gameObject.AddComponent<RunKillCounter>();
+            SetSerialized(kills, "gameFlow", flow);
+            SetSerialized(hud, "killCounter", kills);
         }
 
         /// <summary>
