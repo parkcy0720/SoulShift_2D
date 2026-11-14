@@ -206,6 +206,38 @@ namespace SoulShift.Skills
             return false;
         }
 
+        /// <summary>
+        /// Removes the skill in one occupied slot and returns the removed snapshot. Other slots keep
+        /// their indices. Used by the QA developer window (#393); gameplay skill loss uses TryLoseRandomSkill.
+        /// Active effects stop through the normal Changed path.
+        /// </summary>
+        public bool TryRemoveAt(int slotIndex, out SkillSlot removedSkill)
+        {
+            removedSkill = default;
+            if (slotIndex < 0 || slotIndex >= Capacity || slots[slotIndex].IsEmpty) return false;
+
+            removedSkill = slots[slotIndex];
+            slots[slotIndex] = default;
+            Count--;
+            NotifyInventoryChanged();
+            return true;
+        }
+
+        /// <summary>
+        /// Sets the level of one occupied slot. The level must be valid for the owned definition
+        /// (1..MaxLevel). Used by the QA developer window (#393); pickups keep using Acquire.
+        /// </summary>
+        public bool TrySetLevel(int slotIndex, int level)
+        {
+            if (slotIndex < 0 || slotIndex >= Capacity) return false;
+            var slot = slots[slotIndex];
+            if (slot.IsEmpty || slot.Level == level || !slot.Definition.TryGetLevelData(level, out _)) return false;
+
+            slots[slotIndex] = new SkillSlot(slot.Definition, level);
+            NotifyInventoryChanged();
+            return true;
+        }
+
         /// <summary>D calls this when starting a new run; body changes do not reset slots.</summary>
         public void ResetInventory()
         {

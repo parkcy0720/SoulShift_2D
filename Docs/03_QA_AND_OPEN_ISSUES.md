@@ -1405,3 +1405,11 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## QA용 개발자 창 (2026-11-14, #393)
+
+- 에디터·개발 빌드 전용. `Ctrl + Shift + D`로 열고 닫으며 `PauseReason.DeveloperTool`만 걸고 푼다(ESC·스킬 선택 정지 유지). 단축키로 누른 D는 뗄 때까지 이동 입력에서 뺀다.
+- 보스 시점 이동(`RunClock.JumpTo` → 기존 `BossTimeReached` 경로), 스킬 관리(검색·추가·교체·제거·레벨 −/+), 플레이어 테스트(빙의용 시체·붕괴 100/30/10/1·무적)를 제공한다. 공용 Scene은 수정하지 않고 `Prefabs/Player/Resources/DeveloperWindow.prefab`을 자동 생성한다(batch mode·릴리스 빌드 제외).
+- 다른 담당 API 추가(기존 동작 불변): D `PauseReason.DeveloperTool`·`RunClock.JumpTo`, C `SkillInventory.TryRemoveAt`·`TrySetLevel`. **C·D 확인 요청.**
+- Main에는 `BossArrivalSequence`가 없어 중간 보스 120초 제한은 그 규칙을 연결한 Scene에서만 적용된다.
+- 검증: Unity 6000.0.82f1 batch mode `Docs/Checks/DeveloperWindowChecks.cs` 60개 PASS, 전체 EditMode 1082/1082·PlayMode 732/732 PASS. 실제 키 입력(D 이동·단축키 D 차단)과 Main 직접 플레이 육안 확인은 NOT_RUN.

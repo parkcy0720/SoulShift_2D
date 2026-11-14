@@ -29,6 +29,10 @@ namespace SoulShift.Player
         private float rollSpeed;
         private Vector2 rollDirection;
 
+        // 개발자 창 단축키(Ctrl + Shift + D)로 누른 D는 키를 뗄 때까지 이동 입력에서 뺀다(#393).
+        // 창을 닫는 프레임에 정지가 풀려도 아직 누르고 있는 D 때문에 오른쪽으로 미끄러지지 않게 한다.
+        private bool ignoreShortcutD;
+
         /// <summary>현재 입력 방향(길이 0~1). 정지 중이면 Vector2.zero.</summary>
         public Vector2 MoveInput => moveInput;
 
@@ -81,6 +85,9 @@ namespace SoulShift.Player
         {
             if (moveAction == null) return;
 
+            var keyboard = Keyboard.current;
+            TrackShortcutD(keyboard);
+
             // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
             if (PlayerPauseRule.IsGamePaused())
             {
@@ -89,7 +96,9 @@ namespace SoulShift.Player
             }
 
             // 키보드 대각선 입력은 (1,1)이 되므로 길이를 1로 제한해 직선과 같은 속도로 맞춘다.
-            moveInput = Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f);
+            var rawInput = moveAction.action.ReadValue<Vector2>();
+            if (ignoreShortcutD) rawInput = WithoutShortcutD(rawInput, keyboard);
+            moveInput = Vector2.ClampMagnitude(rawInput, 1f);
 
             if (moveInput.sqrMagnitude > 0.01f)
             {
@@ -102,6 +111,35 @@ namespace SoulShift.Player
         private void FixedUpdate()
         {
             body.linearVelocity = DesiredVelocity;
+        }
+
+        // D를 Ctrl + Shift와 함께 누른 순간부터 D를 뗄 때까지 단축키 입력으로 본다.
+        // D를 먼저 누르고 이동하던 중 Ctrl + Shift를 누른 경우는 단축키가 아니므로 이동을 유지한다.
+        private void TrackShortcutD(Keyboard keyboard)
+        {
+            if (keyboard == null || !keyboard.dKey.isPressed)
+            {
+                ignoreShortcutD = false;
+                return;
+            }
+
+            if (DeveloperShortcut.WasPressedThisFrame(keyboard)) ignoreShortcutD = true;
+        }
+
+        /// <summary>
+        /// 키보드가 만든 이동 입력에서 D만 뺀 값을 다시 계산한다. 키 목록은 InputSystem_Actions의 Move(WASD·방향키)와 같다.
+        /// 게임패드 등 다른 장치가 입력을 만들었으면 그대로 둔다.
+        /// </summary>
+        private Vector2 WithoutShortcutD(Vector2 rawInput, Keyboard keyboard)
+        {
+            if (keyboard == null || !(moveAction.action.activeControl?.device is Keyboard)) return rawInput;
+
+            float x = (keyboard.rightArrowKey.isPressed ? 1f : 0f)
+                - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
+            float y = (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
+                - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
+            var input = new Vector2(x, y);
+            return input.sqrMagnitude > 1f ? input.normalized : input;
         }
 
         /// <summary>재시작 시 입력과 방향을 처음 상태로 되돌린다. 이동 속도는 PlayerStateController가 정한다.</summary>
