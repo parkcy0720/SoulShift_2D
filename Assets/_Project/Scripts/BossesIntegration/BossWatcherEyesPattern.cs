@@ -133,7 +133,8 @@ namespace SoulShift.Integration
 
         public void BeginActive()
         {
-            ResetState(true);
+            // 새 패턴 시작은 이전 패턴이 남긴 탄을 지우지 않는다(탄은 수명·취소로만 사라진다).
+            ResetState(false);
             ShotsFired = 0;
             VolleysFired = 0;
             host.Body.linearVelocity = Vector2.zero;

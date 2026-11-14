@@ -19,6 +19,7 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("발사할 투사체 프리팹(EnemyProjectile.prefab). 비우면 발사하지 않는다.")] private EnemyProjectile2D projectilePrefab;
 
         private readonly List<EnemyProjectile2D> projectiles = new List<EnemyProjectile2D>(16);
+        private readonly List<BossHomingProjectile> homingProjectiles = new List<BossHomingProjectile>(8);
         private MapBounds mapBounds;
         private bool mapBoundsSearched;
 
@@ -28,7 +29,17 @@ namespace SoulShift.Integration
             get
             {
                 projectiles.RemoveAll(p => p == null);
-                return projectiles.Count;
+                return projectiles.Count + HomingCount;
+            }
+        }
+
+        /// <summary>지금 살아 있는 유도탄 수(테스트·표시용). Count에 포함된다.</summary>
+        public int HomingCount
+        {
+            get
+            {
+                homingProjectiles.RemoveAll(p => p == null);
+                return homingProjectiles.Count;
             }
         }
 
@@ -69,6 +80,44 @@ namespace SoulShift.Integration
             return true;
         }
 
+        /// <summary>
+        /// origin에서 direction으로 시작해 target을 느리게 쫓는 유도탄(#357)을 쏜다. 기존 투사체 프리팹은 겉모습으로만 쓰고
+        /// (EnemyProjectile2D는 Launch하지 않으므로 움직이지 않는다) 움직임은 BossHomingProjectile이 맡는다.
+        /// 프리팹이 없거나 값이 잘못되면 false(아무것도 만들지 않는다). 맵 경계(PlayableArea)에 닿으면 사라지고 장애물은 통과한다.
+        /// </summary>
+        public bool FireHoming(Vector2 origin, Vector2 direction, float speed, float lifetime, float hitRadius, float damage,
+            float turnSpeedDegrees, Transform target, Transform launcher)
+        {
+            if (projectilePrefab == null)
+            {
+                return false;
+            }
+
+            ResolveMapBounds();
+            var instance = Instantiate(projectilePrefab, origin, Quaternion.identity);
+            var homing = instance.gameObject.AddComponent<BossHomingProjectile>();
+            instance.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            if (gameObject.scene.IsValid() && instance.gameObject.scene != gameObject.scene)
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(instance.gameObject, gameObject.scene);
+            }
+
+            if (mapBounds != null)
+            {
+                homing.SetBounds(mapBounds.PlayableArea);
+            }
+
+            if (!homing.Launch(direction, speed, lifetime, hitRadius, turnSpeedDegrees, target, collider => TryDamagePlayer(collider, damage), launcher))
+            {
+                Destroy(instance.gameObject);
+                return false;
+            }
+
+            homingProjectiles.RemoveAll(p => p == null);
+            homingProjectiles.Add(homing);
+            return true;
+        }
+
         /// <summary>쏜 탄을 모두 지운다.</summary>
         public void ClearAll()
         {
@@ -82,6 +131,16 @@ namespace SoulShift.Integration
             }
 
             projectiles.Clear();
+            for (int i = 0; i < homingProjectiles.Count; i++)
+            {
+                if (homingProjectiles[i] != null)
+                {
+                    homingProjectiles[i].gameObject.SetActive(false);
+                    Destroy(homingProjectiles[i].gameObject);
+                }
+            }
+
+            homingProjectiles.Clear();
         }
 
         private static bool TryDamagePlayer(Collider2D collider, float damage)

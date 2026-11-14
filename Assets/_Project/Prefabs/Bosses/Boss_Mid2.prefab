@@ -243,6 +243,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3014432212206562715}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3044261158961035050}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2643427716436374404}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!4 &1044227879881159481 stripped
 Transform:
@@ -349,7 +355,7 @@ MonoBehaviour:
   radialCastFxFrames: []
   shockwaveFxFrames: []
   cooldownSeconds: 4
-  patternOrder: 2c0100002d010000
+  patternOrder: 2c0100002d0100002f0100002e010000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3
@@ -429,4 +435,52 @@ MonoBehaviour:
   eyeScale: 1.2
   telegraphRadius: 0.9
   eyeTelegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+  placementSeed: 0
+--- !u!114 &3044261158961035050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3340697495528945110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dec74fdcf8fc9d4a8244e65226059b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shotCount: 4
+  spreadDegrees: 90
+  windupSeconds: 0.8
+  lingerSeconds: 0.5
+  shotSpeed: 3.5
+  shotLifetime: 4
+  turnSpeedDegrees: 60
+  shotHitRadius: 0.3
+  damageMultiplier: 0.8
+  telegraphRadius: 1.5
+  telegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+--- !u!114 &2643427716436374404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3340697495528945110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bd631d8ed325744d9ffbd4ce02ee686, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vanishSeconds: 0.4
+  hiddenSeconds: 0.6
+  warnSeconds: 0.6
+  recoverSeconds: 0.3
+  minDistance: 2.5
+  maxDistance: 5
+  strikeRadius: 3
+  damageMultiplier: 1
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  telegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
   placementSeed: 0

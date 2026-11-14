@@ -43,6 +43,12 @@ namespace SoulShift.IntegrationEditor
                     eyeData.ApplyModifiedPropertiesWithoutUndo();
                 }
 
+                // 유도탄 살포(#357)·순간이동(#356). 순서: 추적 광선 → 감시안 → 유도탄 → 순간이동(번호는 303 → 302 순으로 더함).
+                var homing = EnsureModule<BossHomingBarragePattern>(root, controller, BossPatternKind.HomingBarrage);
+                FillIfEmpty(homing, "telegraphPrefab", LoadPrefab(BossPatternPrefabSetup.ShockwaveTelegraphPath));
+                var teleport = EnsureModule<BossTeleportPattern>(root, controller, BossPatternKind.Teleport);
+                FillIfEmpty(teleport, "telegraphPrefab", LoadPrefab(BossPatternPrefabSetup.ShockwaveTelegraphPath));
+                SetBlockingLayersIfUnset(teleport);
                 PrefabUtility.SaveAsPrefabAsset(root, InspectorBossPrefabPath);
             }
             finally
@@ -76,6 +82,31 @@ namespace SoulShift.IntegrationEditor
             data.FindProperty("chargeTelegraphPrefab").objectReferenceValue = LoadPrefab(BossPatternPrefabSetup.ChargeTelegraphPath);
             data.ApplyModifiedPropertiesWithoutUndo();
             return controller;
+        }
+
+        private static void FillIfEmpty(Component component, string field, Object value)
+        {
+            var data = new SerializedObject(component);
+            var property = data.FindProperty(field);
+            if (property.objectReferenceValue == null)
+            {
+                // 비어 있을 때만 채운다(Inspector에서 바꾼 값은 유지).
+                property.objectReferenceValue = value;
+                data.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        // 순간이동 도착 위치가 겹치면 안 되는 레이어: Obstacle 레이어가 있으면 그것(없으면 0). 이미 값이 있으면 건드리지 않는다.
+        private static void SetBlockingLayersIfUnset(Component teleport)
+        {
+            var data = new SerializedObject(teleport);
+            var property = data.FindProperty("blockingLayers");
+            if (property.FindPropertyRelative("m_Bits").uintValue == 0u)
+            {
+                int layer = LayerMask.NameToLayer("Obstacle");
+                property.FindPropertyRelative("m_Bits").uintValue = layer >= 0 ? 1u << layer : 0u;
+                data.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         /// <summary>공용 탄 발사 컴포넌트(#355·#357 공유)를 하나만 붙이고 투사체 프리팹을 연결한다.</summary>

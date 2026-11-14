@@ -222,8 +222,8 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Get(Find(prefab, "BossWatcherEyesPattern"), "eyeTelegraphPrefab"), Is.Not.Null, "눈알 충전 예고 프리팹이 연결돼 있다");
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
-            Assert.That(order, Is.EqualTo(new[] { BossPatternKind.TrackingBeam, BossPatternKind.WatcherEyes }),
-                "감찰관 순서: 추적 광선 → 감시안 소환(임시, 팀 합의 대기)");
+            Assert.That(order, Is.EqualTo(new[] { BossPatternKind.TrackingBeam, BossPatternKind.WatcherEyes, BossPatternKind.HomingBarrage, BossPatternKind.Teleport }),
+                "감찰관 순서: 추적 광선 → 감시안 → 유도탄 → 순간이동(임시, 팀 합의 대기)");
         }
 
         [Test]
