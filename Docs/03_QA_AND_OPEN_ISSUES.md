@@ -161,19 +161,19 @@
 - PlayMode 실패 2개(`BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`)는 `BossRewardGranter`가 1개가 아니라 4개로 중복돼 생기는 전체 실행 한정 실패이고, 두 클래스만 따로 돌리면 52/52 PASS다. 이 변경이 `BossRewardGranter`와 닿지 않고, 다른 세션(#293 워크트리, 이 변경이 없는 기준)의 전체 PlayMode 결과에도 같은 2개가 실패했다. 다만 develop에서 직접 대조 실행한 것은 아니다(추정).
 - NOT_RUN: 실제 Play 육안 확인(메인 Scene에서 차단 중 적 움직임), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 우회(Detour) 적이 차단 후 같은 우회 각도로 복귀하는 모습 육안 확인.
 
-### 적 아군 전환 연결 지점 — AD-S06 B 쪽 (#295, 2026-11-10)
+### 적 아군 전환 연결 지점 — AD-S06 B 쪽 (#295, 2026-11-10, PR #332 리뷰 반영 2026-11-14)
 
 - **제안, 팀 합의 대기.** 수·지속·타깃·충돌·적대 관계·만료·드롭 규칙이 모두 미정이라 B는 연결 지점만 만들었다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다. 아래 수치는 임시(TBD)다.
 - **입구(계약):** `SoulShift.Combat.IEnemyAllyConversion`(구현체 `EnemyStatusEffects`). 스킬은 대상 Collider의 부모에서 `GetComponentInParent<IEnemyAllyConversion>()`를 찾아 `ConvertToAlly(int sourceId, float seconds)`를 부른다. 사망·면역·잘못된 시간·동시 상한 초과는 false. `ReleaseAlly(int sourceId)`는 그 출처만 해제하고, `IsAlly`는 하나라도 남아 있으면 true.
 - **동작:** 아군은 ① 플레이어를 타깃·피해 대상으로 삼지 않고 ② 켜져 있는 가장 가까운 비아군 적(자신·아군·사망 제외)을 타깃으로 삼아 기존 사거리·쿨다운으로 근접/원거리 공격한다. 대상이 없으면 대기하고 플레이어를 쫓지 않는다. 원래 `target`은 건드리지 않아 풀리면 바로 플레이어 추적으로 돌아간다. 원거리는 발사 순간의 아군 여부를 투사체에 고정한다.
-- **비아군 적은 아군을 공격하지 않는다(후속 결정, TBD).** 계속 플레이어를 노린다.
+- **대상 판정 위치와 잡몹 한정(리뷰 P2, 박채연·박서현 반영):** 판정은 `EnemyStatusEffects.immuneToAllyConversion`(프리팹 필드)이 한다. `Enemy_Warrior` 프리팹이 켜고(Mage·Assassin·Golem·Mob_ShadowA·보스 3종은 모두 Warrior 변형), `Mob_ShadowA`만 override로 끈다(보스 3종은 override로 켠 채 유지). 그래서 일반 적 4종과 보스 3종은 `ConvertToAlly`가 false, 잡몹만 true다. `EnemyStatusEffectsPrefabSetup`도 같은 값을 만든다. **타 담당 파일 수정:** `Enemy_Warrior.prefab` 1줄(필드 추가)과 `Mob_ShadowA.prefab` override 1개(A 영역, 고쳐야만 "잡몹 한정"이 동작해서 최소 변경). 기본값은 꺼짐이라 호출자가 없으면 기존 동작은 같다.
+- **자동 스킬 방어(리뷰 P1, 정원엽 반영):** 자동 스킬의 대상 레이어는 플레이어라 아군이 쏘면 플레이어가 맞는다. `EnemyStatusAwareSkillSource`가 아군인 동안(그리고 해제 후 Update가 정리하기 전까지) `CanSimulate`와 `CanStartNewCast`를 모두 거짓으로 해 새 시전·쿨다운·이미 날아간 효과의 진행을 멈추고, 아군 상태가 바뀌는 순간 `RequestReset`으로 비행 중 투사체·장판·경고를 정리한다. 해제·만료·사망·새 런 뒤에는 기존 정책으로 돌아간다. 면역이 풀린 적(잘못된 호출·후속 규칙 변경)이 전환돼도 플레이어에게 피해가 가지 않게 하는 이중 방어다.
+- **#330 §16과의 차이(#365로 넘김):** §16은 "아군 잡몹이 일반 적·적 잡몹·보스도 공격, 일반 적·적 잡몹도 아군 잡몹을 공격(보스의 대상은 플레이어 유지), 전환 대상은 화면 안 잡몹, 아군 상태로 죽어도 기존 잡몹 드롭"이다. 이 PR은 ① **비아군 적은 아군을 공격하지 않는다**(계속 플레이어를 노림) ② 아군이 보스를 공격하는지 ③ 화면 안 대상 제한 ④ 아군 사망 드롭은 구현하지 않았다. 적이 아군을 공격하는 규칙과 아군 행동 전반은 이슈 #365의 몫이다. "잡몹만 전환"은 이 PR에서 맞췄다.
 - **상한(임시, TBD):** 지속 `MaxAllySeconds` 30초로 잘림, 동시 아군 `MaxConcurrentAllies` 16, 적 하나당 출처 `MaxSourcesPerEnemy` 8. 시간은 `Time.deltaTime`이라 일시정지 중 줄지 않는다.
-- **보스 제외:** `EnemyStatusEffects.immuneToAllyConversion`(기본 꺼짐, `Boss_Final/Mid1/Mid2` 프리팹만 켬, `EnemyStatusEffectsPrefabSetup`도 같은 값).
 - **정리:** 사망·컴포넌트 비활성·새 런(`ClearAll`)·만료에서 원복한다.
-- **잡몹·일반 적 구분(A 영역 미변경):** 코드에 종류 플래그가 없고 구분은 프리팹이 한다. `Mob_ShadowA`는 `Enemy_Warrior` 변형이라 지금은 일반 적 4종과 잡몹이 모두 전환 가능하다. "잡몹만 전환"을 프리팹으로 하려면 `Enemy_*` 4종 면역을 켜고 `Mob_ShadowA`는 끄면 되며, 잡몹 프리팹이 A 영역이라 이번에 바꾸지 않았다. 그 전까지는 호출자(C)의 대상 선택이 맡는다.
-- 열린 질문(C·A·팀 결정): 수·지속·쿨다운, 대상 지정 방식, 아군끼리·아군과 플레이어 충돌, 적이 아군을 공격할지, 만료 시 처리, 아군 사망 드롭·시체, 일반 적 4종 전환 여부.
+- 열린 질문(C·A·팀 결정): 수·지속·쿨다운, 대상 지정 방식, 아군끼리·아군과 플레이어 충돌, 적이 아군을 공격할지(#365), 만료 시 처리, 아군 사망 드롭·시체.
 - 참고(미해결): 몸집이 큰 적(골렘)은 콜라이더 때문에 근접 아군(사거리 0.8)이 사거리 안으로 못 들어가 공격하지 못할 수 있다. 일반 적끼리의 충돌 규칙이 정해질 때 함께 봐야 한다.
-- 검증 결과(최신 develop `4d49782` 병합 후): Unity 6000.0.82f1 batch mode. 전체 EditMode 1090/1090 PASS, 종료 코드 0. 전체 PlayMode 733/733 PASS, 종료 코드 0. 실패·스킵 0(신규 `EnemyAllyConversionTests` 16개, `EnemyAllyConversionPlayModeTests` 16개 포함: 근접·원거리 아군이 플레이어에게 피해 없이 가장 가까운 비아군 적 공격, 비아군은 아군 비공격, 대상 없으면 대기, 만료·사망·새 런 원복, 보스 거부, 전환 없으면 기존 동작). 테스트 대상 적은 아군에게 밀리지 않게 Rigidbody2D를 Kinematic으로 고정했다.
+- 검증 결과: 아래 "리뷰 반영 후 검증" 줄 참고.
 - NOT_RUN: 실제 Play 육안 확인(메인 Scene), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 일시정지·게임 오버 중 원복의 육안 확인.
 
 ### 보스별 숲 맵 테마 (#279, 2026-11-06)
