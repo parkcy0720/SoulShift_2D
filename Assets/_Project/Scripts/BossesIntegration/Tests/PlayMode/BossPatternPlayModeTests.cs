@@ -169,9 +169,11 @@ namespace SoulShift.Bosses.Tests
         public void OnlyFinalBossPrefabHasPatternController()
         {
             Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab)), Is.Not.Null);
+            // 감찰관(Boss_Mid2)은 #354·#355 모듈 패턴을 위해 컨트롤러를 갖는다(BossTrackingBeamPlayModeTests가 확인). 집행관(Mid1)은 W2-1이 같은 일반화를 한다.
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab")), Is.Not.Null);
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab",
+                         "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Mage.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Golem.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Assassin.prefab",
                      })

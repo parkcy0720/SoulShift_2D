@@ -21,6 +21,8 @@ namespace SoulShift.Bosses
         // 집행관 모듈 패턴 (2xx): #350 사슬 당기기, #351 사슬 회전, #352 내리찍기, #353 창살 가두기
 
         // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
+        TrackingBeam = 300,
+        WatcherEyes = 301,
     }
 
     public enum BossPatternPhase

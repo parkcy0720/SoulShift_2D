@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Player;
+using UnityEngine;
+
+namespace SoulShift.Integration
+{
+    /// <summary>
+    /// 보스 모듈 패턴이 탄을 쏠 때 쓰는 공용 발사 컴포넌트(#355 감시안 소환, #357 유도탄 살포가 공유, 제안, 팀 합의 대기).
+    /// 기존 EnemyProjectile2D(직선 탄)를 수정하지 않고 그대로 쓴다. 발사한 탄을 목록으로 추적해 ClearAll에서 지운다
+    /// (모듈 Cancel이 부른다: 보스 사망·새 런·게임 오버·비활성). 보스가 먼저 파괴돼도 새 런에는 탄 자신이 사라지도록 EnemyProjectileRunResetCleanup을 붙인다.
+    /// 피해는 PlayerStateController.TakeDamage 경로로만 주며(영혼·무적 판정은 그쪽), 플레이어에게 닿으면 피해가 무시돼도 탄은 사라진다(기존 방사형과 같은 규칙).
+    /// 유도 탄(#357)은 EnemyProjectile2D를 고치지 않고 새 투사체 클래스를 만든 뒤 이 컴포넌트에 발사 메서드를 더하는 방식을 권장한다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class BossProjectileLauncher : MonoBehaviour
+    {
+        [SerializeField, Tooltip("발사할 투사체 프리팹(EnemyProjectile.prefab). 비우면 발사하지 않는다.")] private EnemyProjectile2D projectilePrefab;
+
+        private readonly List<EnemyProjectile2D> projectiles = new List<EnemyProjectile2D>(16);
+        private MapBounds mapBounds;
+        private bool mapBoundsSearched;
+
+        /// <summary>지금 살아 있는 탄 수(테스트·표시용).</summary>
+        public int Count
+        {
+            get
+            {
+                projectiles.RemoveAll(p => p == null);
+                return projectiles.Count;
+            }
+        }
+
+        public bool HasPrefab => projectilePrefab != null;
+
+        /// <summary>
+        /// origin에서 direction으로 직선 탄을 쏜다. 프리팹이 없거나 방향·속도·수명이 잘못되면 false(아무것도 만들지 않는다).
+        /// damage는 호출한 쪽이 계산해 넘긴다(host.ScaledDamage).
+        /// </summary>
+        public bool Fire(Vector2 origin, Vector2 direction, float speed, float lifetime, float hitRadius, float damage, Transform launcher)
+        {
+            if (projectilePrefab == null)
+            {
+                return false;
+            }
+
+            ResolveMapBounds();
+            var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
+            projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            if (gameObject.scene.IsValid() && projectile.gameObject.scene != gameObject.scene)
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(projectile.gameObject, gameObject.scene);
+            }
+
+            if (mapBounds != null)
+            {
+                projectile.SetBounds(mapBounds.PlayableArea);
+            }
+
+            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage), launcher))
+            {
+                Destroy(projectile.gameObject);
+                return false;
+            }
+
+            projectiles.RemoveAll(p => p == null);
+            projectiles.Add(projectile);
+            return true;
+        }
+
+        /// <summary>쏜 탄을 모두 지운다.</summary>
+        public void ClearAll()
+        {
+            for (int i = 0; i < projectiles.Count; i++)
+            {
+                if (projectiles[i] != null)
+                {
+                    projectiles[i].gameObject.SetActive(false);
+                    Destroy(projectiles[i].gameObject);
+                }
+            }
+
+            projectiles.Clear();
+        }
+
+        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        {
+            var player = collider.GetComponentInParent<PlayerStateController>(true);
+            if (player == null)
+            {
+                return false;
+            }
+
+            player.TakeDamage(damage);
+            return true;
+        }
+
+        private void ResolveMapBounds()
+        {
+            if (mapBounds != null || mapBoundsSearched)
+            {
+                return;
+            }
+
+            mapBoundsSearched = true;
+            mapBounds = FindFirstObjectByType<MapBounds>();
+        }
+    }
+}
