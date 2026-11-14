@@ -36,10 +36,12 @@ namespace SoulShift.Player
         private SpriteRenderer possessionRenderer;
         private SpriteRenderer soul;
         private float elapsed;
+        private PossessionEffect effect;
 
         private void Awake()
         {
             state = GetComponent<PlayerStateController>();
+            effect = GetComponent<PossessionEffect>();
             mainRenderer = GetComponent<SpriteRenderer>();
             for (int i = 0; i < outlines.Length; i++)
             {
@@ -90,9 +92,11 @@ namespace SoulShift.Player
                 renderer.transform.localPosition += (Vector3)(Offsets[i] * (outlinePixels / source.sprite.pixelsPerUnit));
             }
 
-            soul.enabled = visible && state.Form == PlayerForm.Body && soulFrames.Length > 0;
+            soul.enabled = visible && state.Form == PlayerForm.Body && soulFrames.Length > 0
+                && (effect == null || !effect.IsPlaying || effect.MarkerOpacity > 0f);
             if (!soul.enabled) { elapsed = 0f; return; }
             if (!PlayerPauseRule.IsGamePaused()) elapsed += Time.deltaTime;
+            soul.color = new Color(1f, 1f, 1f, effect != null && effect.IsPlaying ? effect.MarkerOpacity : 1f);
             soul.sprite = soulFrames[Mathf.FloorToInt(elapsed * soulFps) % soulFrames.Length];
             soul.sortingLayerID = source.sortingLayerID;
             soul.sortingOrder = source.sortingOrder + 2;
@@ -102,6 +106,15 @@ namespace SoulShift.Player
                 soulScale / Mathf.Max(Mathf.Abs(scale.y), 0.001f), 1f);
             float bob = Mathf.Sin(elapsed * bobFrequency * Mathf.PI * 2f) * bobHeight;
             soul.transform.position = transform.position + Vector3.up * (soulHeight + bob);
+        }
+
+        internal bool TryGetSoulMarker(out Sprite sprite, out Material material, out Vector3 position, out float scale)
+        {
+            sprite = soul != null && soul.enabled ? soul.sprite : soulFrames.Length > 0 ? soulFrames[0] : null;
+            material = soulMarkerMaterial;
+            position = soul != null && soul.enabled ? soul.transform.position : transform.position + Vector3.up * soulHeight;
+            scale = soulScale;
+            return sprite != null;
         }
 
         private void OnDisable()

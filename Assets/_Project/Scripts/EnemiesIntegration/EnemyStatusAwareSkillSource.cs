@@ -55,6 +55,8 @@ namespace SoulShift.Integration
             }
         }
 
+        public override float SimulationSpeed => brain != null ? brain.ActionTimeScale : 1f;
+
         public override bool CanStartNewCast => !IsAllyHeld && (status == null || !status.IsActionBlocked) && IsPlayerInRange();
 
         // 아군인 동안(그리고 전환이 끝난 뒤 정리 전까지)은 자동 스킬 전체를 멈춘다. 스킬의 대상 레이어는 플레이어라서

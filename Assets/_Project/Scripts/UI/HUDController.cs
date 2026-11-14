@@ -30,7 +30,10 @@ namespace SoulShift.UI
         [SerializeField] private Image hpFillImage;
         [SerializeField] private Text hpText;
 
-        [Tooltip("BodyDefinition에 초상화 필드가 확정되기 전까지 쓰는 임시 이미지.")]
+        [Tooltip("육체별 초상화. 스킬 선택 화면과 같은 육체 문장을 쓴다(BodyDefinition.Id 기준).")]
+        [SerializeField] private BodyCrest[] bodyPortraits = System.Array.Empty<BodyCrest>();
+
+        [Tooltip("목록에 없는 육체에 쓰는 이미지. 비우면 초상화를 숨긴다.")]
         [SerializeField] private Sprite placeholderPortrait;
 
         [Header("영혼 상태")]
@@ -72,6 +75,11 @@ namespace SoulShift.UI
             new Color(1f, 0.72f, 0.22f, 1f),
             new Color(0.95f, 0.25f, 0.25f, 1f),
         };
+
+        [Header("처치 수 (선택)")]
+        [Tooltip("비우면 Scene에서 한 번 찾는다. 없으면 처치 수는 '-'로 남는다.")]
+        [SerializeField] private RunKillCounter killCounter;
+        [SerializeField] private Text killText;
 
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
@@ -126,6 +134,7 @@ namespace SoulShift.UI
             player.HpChanged += OnHpChanged;
             if (collapse != null) collapse.Changed += OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed += RefreshCoin;
+            if (killCounter != null) killCounter.Changed += OnKillsChanged;
             if (skillInventory != null) skillInventory.Changed += RefreshSkills;
             skillLossBinding = player.GetComponent<PlayerSkillLossBinding>();
             if (skillLossBinding != null) skillLossBinding.SkillLost += PlaySkillLoss;
@@ -164,6 +173,7 @@ namespace SoulShift.UI
             player.HpChanged -= OnHpChanged;
             if (collapse != null) collapse.Changed -= OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed -= RefreshCoin;
+            if (killCounter != null) killCounter.Changed -= OnKillsChanged;
             if (skillInventory != null) skillInventory.Changed -= RefreshSkills;
             if (skillLossBinding != null) skillLossBinding.SkillLost -= PlaySkillLoss;
             gameFlow.RunResetRequested -= ClearSkillLoss;
@@ -288,6 +298,7 @@ namespace SoulShift.UI
         private void OnFormChanged(PlayerForm form) => RefreshForm();
         private void OnHpChanged(float current, float max) => RefreshHp(current, max);
         private void OnCollapseChanged(float current, float max) => RefreshCollapse(current);
+        private void OnKillsChanged(int count) => RefreshKills();
 
         private void OnBossSpawned(int index, GameObject instance)
         {
@@ -313,6 +324,7 @@ namespace SoulShift.UI
             RefreshVisibility(gameFlow.State);
             RefreshForm();
             RefreshCoin();
+            RefreshKills();
             RefreshSkills();
 
             if (hasRunClock)
@@ -340,8 +352,9 @@ namespace SoulShift.UI
             if (isBody)
             {
                 bodyNameText.text = player.CurrentBody.DisplayName;
-                portraitImage.sprite = placeholderPortrait;
-                portraitImage.enabled = placeholderPortrait != null;
+                var portrait = PortraitFor(player.CurrentBody.Id);
+                portraitImage.sprite = portrait;
+                portraitImage.enabled = portrait != null;
                 RefreshHp(player.CurrentHp, player.MaxHp);
                 RefreshCollapse(collapse != null ? collapse.Value : 100f);
             }
@@ -442,6 +455,24 @@ namespace SoulShift.UI
             if (coinWallet == null) coinWallet = player.GetComponent<CoinWallet>();
             if (skillInventory == null) skillInventory = player.GetComponent<SkillInventory>();
             if (autoSkills == null) autoSkills = player.GetComponentInChildren<AutoSkillSetBinding>(true);
+            if (killCounter == null) killCounter = FindFirstObjectByType<RunKillCounter>();
+        }
+
+        // 육체 id에 맞는 초상화. 목록에 없으면 임시 이미지(비어 있으면 숨김)를 쓴다.
+        private Sprite PortraitFor(string bodyId)
+        {
+            if (bodyPortraits != null)
+            {
+                foreach (var entry in bodyPortraits)
+                {
+                    if (entry.sprite != null && string.Equals(entry.bodyId, bodyId, System.StringComparison.Ordinal))
+                    {
+                        return entry.sprite;
+                    }
+                }
+            }
+
+            return placeholderPortrait;
         }
 
         /// <summary>100~51 안정, 50~11 경고, 10~1 위험, 0은 숨김.</summary>
@@ -469,6 +500,12 @@ namespace SoulShift.UI
                             && state < collapseStateSprites.Length && collapseStateSprites[state] != null;
             collapseStateImage.enabled = player.Form == PlayerForm.Body && hasSprite;
             if (hasSprite) collapseStateImage.sprite = collapseStateSprites[state];
+        }
+
+        // 집계기가 없는 Scene에서는 '-'로 둔다. 새 런에서는 집계기가 0으로 돌아가며 알려 준다.
+        private void RefreshKills()
+        {
+            if (killText != null) killText.text = killCounter != null ? killCounter.Count.ToString() : "-";
         }
 
         private void RefreshCoin()
