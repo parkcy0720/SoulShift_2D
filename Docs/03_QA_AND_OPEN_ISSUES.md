@@ -1452,3 +1452,11 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 육체→육체 직접 빙의 시 HP 비율 유지 (2026-11-10, 정원엽 사용자 확정·A 확인 필요)
+
+- **정책:** 육체에서 다른 시체로 바로 빙의하면 직전 HP 비율을 새 최대 HP에 적용한다. 예: 50/150 → 60/180, 70/150 → 56/120. 정수로 일반 반올림(62.5 → 63)하고 최소 1을 보장한다. 영혼에서 빙의하면 기존처럼 최대치로 시작한다. 기존 01 '새 육체 HP는 최대치'(직접 빙의)를 대체한다.
+- **이유:** 기존 규칙에서는 다른 시체로 갈아타는 것만으로 HP가 전부 회복되어 물약·회복 장막의 의미가 줄어들었다.
+- **구현:** A `PlayerStateController.EnterBody`에서 `ResolveEntryHp`로 시작 HP를 정한다(살아 있는 육체에서 넘어올 때만 비율 적용). `HpChanged`는 새 (HP, 최대 HP)로 1회 발생하고, 무적 초기화·이동 속도·`Possessed` 이벤트 순서는 그대로다. 담당 경계상 A 소유 코드이므로 PR에서 A 확인을 요청한다.
+- **자동 검증:** `PossessionHpRatioTests`(SkillsIntegration PlayMode) — 50/150→60/180, 영혼 경유 최대치, 최대 HP 유지, 반올림 5건, 최소 1, HpChanged 값, 교체 뒤 Heal 상한.
+- **NOT_RUN:** Main 직접 플레이(HUD HP바 육안), Windows 빌드, 밸런스(교체 회복이 사라진 뒤 생존 난이도) 확인.
