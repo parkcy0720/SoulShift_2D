@@ -173,7 +173,7 @@
 - **정리:** 사망·컴포넌트 비활성·새 런(`ClearAll`)·만료에서 원복한다.
 - 열린 질문(C·A·팀 결정): 수·지속·쿨다운, 대상 지정 방식, 아군끼리·아군과 플레이어 충돌, 적이 아군을 공격할지(#365), 만료 시 처리, 아군 사망 드롭·시체.
 - 참고(미해결): 몸집이 큰 적(골렘)은 콜라이더 때문에 근접 아군(사거리 0.8)이 사거리 안으로 못 들어가 공격하지 못할 수 있다. 일반 적끼리의 충돌 규칙이 정해질 때 함께 봐야 한다.
-- 검증 결과: 아래 "리뷰 반영 후 검증" 줄 참고.
+- 리뷰 반영 후 검증(Unity 6000.0.82f1 batch, develop `702b954` 병합 상태): 전체 EditMode 1098/1098 PASS, 종료 코드 0. 전체 PlayMode 751개 중 593 PASS·실패 156·보류(Inconclusive) 2·스킵 0, 종료 코드 2. 실패 156개는 이 변경을 임시로 치운 같은 HEAD의 PlayMode(748개 중 592 PASS·실패 156, 종료 코드 2)와 같은 클래스·개수이고 Boss·Mage 투사체 등 전체 실행에서만 나는 선행 실패다(`EnemyAllyConversionPlayModeTests.RangedAlly_ProjectileSkipsPlayer_HitsNonAlly` 포함, 새 PR 변경과 무관). develop 자체와의 직접 비교는 아니다. 신규: 잡몹 성공·일반 적 4종 거부, 자동 스킬 설치 마법사(면역을 시험에서만 해제)의 아군 중 플레이어 무피해·만료/해제/새 런/사망 뒤 복귀. 이 신규 테스트와 `EnemyAllyConversionPlayModeTests`·`EnemyMageProjectilePlayModeTests`만 따로 돌리면 33/33 PASS, 전체 실행에서는 마법사 공격이 안 나가는 선행 실패 때문에 대조군 2개가 Inconclusive가 된다.
 - NOT_RUN: 실제 Play 육안 확인(메인 Scene), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 일시정지·게임 오버 중 원복의 육안 확인.
 
 ### 보스별 숲 맵 테마 (#279, 2026-11-06)
