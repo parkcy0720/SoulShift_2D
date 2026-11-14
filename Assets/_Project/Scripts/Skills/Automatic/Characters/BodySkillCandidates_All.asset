@@ -29,6 +29,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a6329fd20c104a808b4d1d394351eb66, type: 2}
     - {fileID: 11400000, guid: 4efc4d7a17a2471aa0d74c065ae09590, type: 2}
     - {fileID: 11400000, guid: afe03c3e9d8f496e9918d9d660317cb0, type: 2}
+    - {fileID: 11400000, guid: 1d66f8aa78e74a71bcf63e10a9a14753, type: 2}
   - bodyId: golem
     candidates:
     - {fileID: 11400000, guid: a0ea9db354fa4c608a06b9a330eb2a04, type: 2}

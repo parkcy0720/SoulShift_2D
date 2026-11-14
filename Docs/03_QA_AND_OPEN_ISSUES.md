@@ -112,6 +112,15 @@
 - Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
 - 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)의 어울림 확인, 보스 3종 전투 체감·환경 공격 크기 조정.
 
+### #296 망자의 발걸음 C 몫 구현 (AD-S07, 2026-11-14)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초. 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`(#324)으로 추적 차단을 건다. 이동 가능 영역을 읽을 수 있으면 영역 전체를, 못 읽으면 반경 200을 훑는다.
+- 지속 중 새로 생긴 적도 0.25초 간격 재탐색으로 남은 시간만큼 차단한다. 재발동은 남은 시간을 다시 채울 뿐 중첩하지 않고, 종료·상실·새 런·비활성화 때 이 스킬이 건 출처만 해제한다(다른 출처는 유지). 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
+- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
+- 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 암살자·전체 후보 카탈로그(암살자 4종, 실제 게임 풀 14종)에 등록했다. A/B/D 코드·공용 Scene은 수정하지 않았다.
+- 검증(Unity 6000.0.82f1, 변경 범위 한정): EditMode 75/75(신규 `DeadFootstepsTests` 15개 + 암살자·카탈로그 기존 테스트)·PlayMode 65/65(`AutoSkillSetBindingTests`·`ProductionSkillLifecycleTests`, 후보 14종 기준으로 갱신) PASS. 전체 스위트·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
+- **B 후속(이번 PR 범위 밖):** 현재 #324는 일반 적의 추적 이동만 막고 보스는 면역이며 새 공격 중단·배회·물음표 연출은 없다. §16의 보스 포함·새 공격 중단·주변 배회는 B가 연결 지점을 만들면 C가 호출만 추가한다. 잡몹 추적 차단은 A 쪽 연결이 필요하다. 직접 빙의 시 한시 효과 종료도 이번에 연결하지 않았다(영혼·정지·상실·새 런만 처리).
+
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
 - 사용자 결정: 대상은 플레이어 본인, 플레이어를 따라다니는 장막, 영혼 상태는 발동·유지하되 회복만 무효, 장막 1개·재발동 시 갱신(중첩 없음), 보수안 Lv1~10(15초/4초/1초당2 → 12초/6초/1초당4). 수치는 시험용 초기값이며 01 §9.2 표에 기록했다.

@@ -8,13 +8,13 @@ namespace SoulShift.Skills.Automatic.Tests
 {
     public sealed class AssassinCompositionTests
     {
-        [Test] public void CatalogAndPrefabContainThreeDistinctConfirmedDefinitions()
+        [Test] public void CatalogAndPrefabContainDistinctConfirmedDefinitions()
         {
             const string path="Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/";
             var catalog=AssetDatabase.LoadAssetAtPath<BodySkillCandidateCatalog>(path+"BodySkillCandidates_Assassin.asset");
             Assert.That(catalog,Is.Not.Null);Assert.That(catalog.IsValid,Is.True);
             Assert.That(catalog.GetCandidates("assassin",out var candidates),Is.EqualTo(SkillCandidateLookupResult.Success));
-            Assert.That(candidates.Count,Is.EqualTo(3));
+            Assert.That(candidates.Count,Is.EqualTo(4)); // 기존 3종 + #296 망자의 발걸음(플레이어 전용 프리팹)
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path+"AssassinAutomaticSkills.prefab");
             Assert.That(prefab,Is.Not.Null);var skills=prefab.GetComponents<AutoSkillBehaviour>();Assert.That(skills.Length,Is.EqualTo(3));
             for(var i=0;i<skills.Length;i++)
