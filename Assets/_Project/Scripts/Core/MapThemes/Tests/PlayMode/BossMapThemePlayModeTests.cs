@@ -45,14 +45,27 @@ namespace SoulShift.Core.Tests
             var director = Component(Find("Bosses.BossDirector"));
             var arrival = Component(Find("Bosses.BossArrivalSequence"));
             bool Get(string name) => (bool)arrival.GetType().GetProperty(name).GetValue(arrival);
+            var spawner = (Behaviour)Component(Find("Core.SpawnDirector"));
+            var collapse = (Behaviour)Component(Find("Player.CollapseSystem"));
             Call(flow, "StartGame");
             yield return null;
+            // 화면 밖에 있던 적. 연출 동안 대기했다가 전투가 시작되면 돌아와야 한다.
+            var camera = Camera.main;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var offscreen = Object.Instantiate(prefab,
+                camera.ViewportToWorldPoint(new Vector3(1.3f, .5f, -camera.transform.position.z)), Quaternion.identity);
             Call(director, "OnBossTimeReached", 0);
             yield return null;
             Assert.That(Get("IsCinematic"), Is.True, "중간 보스 시각에 등장 연출이 시작된다.");
+            Assert.That(spawner.enabled || collapse.enabled, Is.False, "등장 연출 동안 생성·붕괴가 멈춘다.");
+            Assert.That(offscreen.activeSelf, Is.False, "등장 연출 동안 화면 밖 적은 대기한다.");
             var deadline = Time.realtimeSinceStartup + 40f;
             while (Get("IsCinematic") && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(Get("IsCinematic"), Is.False, "연출이 끝나고 전투로 넘어간다.");
+            // 2026-11-12 개정(01 §17): 필드 확장이 끝나면 보스전 중에도 생성·붕괴가 재개되고 화면 밖 적이 돌아온다.
+            Assert.That(Get("IsEncounterActive"), Is.True, "아직 보스전 중이다.");
+            Assert.That(spawner.enabled && collapse.enabled, Is.True, "전투 시작과 함께 생성·붕괴가 재개된다.");
+            Assert.That(offscreen != null && offscreen.activeSelf, Is.True, "화면 밖에서 대기하던 적이 돌아온다.");
             Assert.That(Get("HasTimeLimit"), Is.True, "중간 보스는 제한 시간이 있다.");
             var remaining = (float)arrival.GetType().GetProperty("RemainingSeconds").GetValue(arrival);
             Assert.That(remaining, Is.InRange(100f, 120f), "제한 시간은 120초에서 시작한다.");

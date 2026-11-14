@@ -148,6 +148,9 @@ namespace SoulShift.Bosses
             else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
             {
                 ReleaseIntro();
+                // 2026-11-12 개정(01 §17): 생성·붕괴와 화면 밖 적은 등장 연출(컷씬·필드 확장) 동안만 멈춘다.
+                // 필드 확장이 끝나 전투가 시작되면 보스전 중에도 다시 돌아간다.
+                ReleaseEncounterHolds();
                 remaining = Mathf.Max(.1f, fightSeconds);
                 // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
                 limited = !director.IsFinalBoss(bossIndex);
@@ -344,11 +347,9 @@ namespace SoulShift.Bosses
         {
             if (phase == Phase.Idle) return;
             ReleaseActors(escaped: false);
-            foreach (var enemy in offscreenEnemies)
-                if (enemy != null) enemy.SetActive(true);
-            offscreenEnemies.Clear();
             ReleaseIntro();
-            Restore(encounterSuspended);
+            // 연출 도중에 끝난 경우(재시작·게임 오버·중단)에도 남은 정지를 모두 푼다. 전투 중이면 이미 풀려 있다.
+            ReleaseEncounterHolds();
             if (IsCinematic && shake != null) shake.Cancel();
             if (entrance != null && entrance.IsPlaying) entrance.Skip();
             phase = Phase.Idle;
@@ -400,6 +401,16 @@ namespace SoulShift.Bosses
             }
             attackOwner = null;
             Restore(introSuspended);
+        }
+
+        // 연출 동안 꺼 둔 생성·붕괴를 다시 켜고, 화면 밖에서 대기시킨 적을 되돌려 다시 추적하게 한다.
+        // 여러 번 불러도 안전하다(목록을 비운다).
+        private void ReleaseEncounterHolds()
+        {
+            foreach (var enemy in offscreenEnemies)
+                if (enemy != null) enemy.SetActive(true);
+            offscreenEnemies.Clear();
+            Restore(encounterSuspended);
         }
 
         private static void Restore(List<Behaviour> suspended)

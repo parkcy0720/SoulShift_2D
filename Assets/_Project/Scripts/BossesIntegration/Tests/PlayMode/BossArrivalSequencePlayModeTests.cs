@@ -60,8 +60,8 @@ namespace SoulShift.Bosses.Tests
             var offscreenPosition = camera.ViewportToWorldPoint(new Vector3(1.3f, .5f, -camera.transform.position.z));
             var offscreen = Object.Instantiate(prefab, offscreenPosition, Quaternion.identity);
             SceneManager.MoveGameObjectToScene(offscreen, scene);
-            var spawnedDuringEncounter = 0;
-            Action<GameObject> recordSpawn = _ => spawnedDuringEncounter++;
+            var spawnedDuringCinematic = 0;
+            Action<GameObject> recordSpawn = _ => { if (Property<bool>(arrival, "IsCinematic")) spawnedDuringCinematic++; };
             var player = collapse.GetComponents<MonoBehaviour>().First(component =>
                 component != null && component.GetType().Name == "PlayerStateController");
             var skill = collapse.GetComponents<MonoBehaviour>().First(component =>
@@ -126,11 +126,12 @@ namespace SoulShift.Bosses.Tests
             yield return null;
             Assert.That(Property<float>(player, "SoulTimeRemaining"), Is.LessThan(soulTime));
             Assert.That(Property<bool>(skill, "CanSimulate"), Is.True);
-            Assert.That(spawner.enabled || collapse.enabled, Is.False);
-            Assert.That(offscreen.activeSelf, Is.False);
+            // 2026-11-12 개정: 필드 확장이 끝나 전투가 시작되면 생성·붕괴가 재개되고 화면 밖 적이 돌아온다.
+            Assert.That(spawnedDuringCinematic, Is.Zero, "등장 연출 동안에는 적이 생성되지 않는다.");
+            Assert.That(spawner.enabled && collapse.enabled, Is.True, "전투 시작과 함께 생성·붕괴가 재개된다.");
+            Assert.That(offscreen.activeSelf, Is.True, "화면 밖에서 대기하던 적이 전투 시작과 함께 돌아온다.");
 
             Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
-            Assert.That(spawnedDuringEncounter, Is.Zero);
             Assert.That(offscreen.activeSelf, Is.True);
             Assert.That(spawner.enabled && collapse.enabled, Is.True);
         }
@@ -158,7 +159,7 @@ namespace SoulShift.Bosses.Tests
         {
             yield return Load(fightSeconds: .4f);
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
-            Assert.That(spawner.enabled || collapse.enabled, Is.False);
+            Assert.That(spawner.enabled && collapse.enabled, Is.True, "전투 중에는 생성·붕괴가 돌아간다(2026-11-12 개정).");
             yield return WaitFor(() => flow.GetType().GetProperty("State").GetValue(flow).ToString() == "GameOver");
             Assert.That(clock.enabled && spawner.enabled && collapse.enabled && movement.enabled, Is.True);
             Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.Zero);
