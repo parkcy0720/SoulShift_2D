@@ -1000,6 +1000,10 @@
 - 검증(Unity 6000.0.82f1 batch mode, Windows): 전체 EditMode **1102 통과 / 실패 0 / 건너뜀 0**(신규 20: `BossChainChargeSequenceTests` 12·`BossPatternMathTests` 4·`BossChargeStepMathTests` 4), 종료 코드 0. PlayMode는 신규 `BossChainChargePlayModeTests` 13개(예고 뒤 지정 횟수 돌진·돌진마다 피해 1회·재예고·재조준·영혼 무피해·일시정지·사망·새 런·등장 연출·환경 공격 동시·모듈 없는 종류 건너뜀·프리팹 순서)와 기존 `BossPatternPlayModeTests` 10개(수정 없음)를 포함해 패턴 관련 15개 클래스 **210 통과 / 실패 0 / 건너뜀 0**(공통 규칙 `BossPatternFoundationPlayModeTests` 9개 포함: 이벤트 순서·추가 예고·게임 오버/클리어 정리), 종료 코드 0. **전체 PlayMode는 이 환경에서 develop 기준선도 실패한다:** develop `702b954` 732개 중 576 통과·156 실패, 이 브랜치 744개 중 621 통과·123 실패, 종료 코드 모두 2. 실패는 `BossArrivalSequencePlayModeTests`가 먼저 `More than one global light on layer Default` 오류를 내며 뒤 테스트로 번지는 오염 유형이다. 이 브랜치에만 있는 실패 4건(신규 연속 돌진 3건 + `EnemySkillAttachPlayModeTests.DisabledThenEnabledEnemy_ResumesCasting`)은 같은 오염 구간의 시간 초과이며 단독·관련 묶음 실행에서는 통과한다(위 201). 오염 원인 정리는 이번 범위가 아니다.
 - NOT_RUN: 화면 캡처·육안 확인(예고 모양·돌진 모션·카메라 흔들림 체감), 중간 보스에 붙인 실행, macOS 실행, 다른 PR 브랜치와 합친 상태의 전체 실행, 패턴 효과음(#372).
 
+### 영혼 사냥꾼 나선형 탄막 (AD-B09, 2026-11-14, #360, 제안, 팀 합의 대기)
+
+- 기존 방사형(`Radial`)은 그대로 두고 신규 패턴 `SpiralBarrage = 102`(`BossSpiralBarragePattern`, 모듈)를 `Boss_Final` 순서 맨 끝에 더했다(`Tools > SoulShift > Bosses > Setup Spiral Barrage Pattern (#360)`, 멱등). 흐름: 예고 0.9초(팔마다 방향 선 하나, 시작 방향 = 예고 때 플레이어 쪽) → 실행 시작과 함께 예고가 지워지고 첫 발사 → 0.12초마다 팔 2개(180° 간격)가 한 번에 14°씩 시계 방향으로 돌며 24회 발사(탄 48발) → 0.4초 마무리. 각도·간격 계산은 `BossSpiralMath`·`BossSpiralBarrageSequence`(순수 C#), 탄은 `BossSpiralProjectileFirer`가 `EnemyProjectile2D`(수정 없음)로 쏜다(감찰관 세션의 `BossProjectileLauncher`와 이름을 달리했고 통합 때 합친다). 탄 속도 6·수명 3.5초·판정 0.2·피해 배율 0.6(탄 하나에 최대 1회, 영혼·무적은 `TakeDamage`가 처리)은 모두 Inspector 임시값(TBD)이다. 일시정지(timeScale 0)에서는 발사와 탄이 함께 멈추고, 보스 사망·새 런·게임 오버·비활성에서는 예고와 날아가는 탄을 모두 지운다(정상 종료 때는 이미 쏜 탄이 수명·경계까지 남는다, 방사형과 같다). 이 PR은 육안 확인·효과음(#372)·전체 PlayMode를 실행하지 않았다.
+
 ### 드롭 획득 완료 알림 (2026-10-30, #110)
 
 - C `DropSystem.Collected`는 코인/물약 요청이 true로 완료되고 풀 반환까지 끝난 후 종류·생성 시 요청량·획득 좌표의 불변 값 스냅샷을 1회 전달한다. 물약 요청량과 실제 HP 회복량은 구분한다.
