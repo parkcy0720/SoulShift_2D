@@ -1405,3 +1405,8 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 영혼 60초 타이머 보스 등장 연출 중 정지 검증 (2026-11-14, #344)
+
+- 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
+- 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.
