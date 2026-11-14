@@ -18,8 +18,11 @@ namespace SoulShift.Skills.Automatic
 
         protected override bool RequiresDamage => false;
 
-        /// <summary>주기 발동을 쓰지 않으므로 호출되지 않는다.</summary>
-        protected sealed override void Cast(int level) { }
+        /// <summary>
+        /// 기본은 주기 발동을 쓰지 않으므로 호출되지 않는다. 주기마다 한시 효과를 켜는 스킬(가시 갑주, #298)은
+        /// 이 메서드와 <c>Update</c>(Step 호출)를 덮어써 주기 발동과 피해 필터를 함께 쓴다.
+        /// </summary>
+        protected override void Cast(int level) { }
 
         protected override void OnEnable()
         {

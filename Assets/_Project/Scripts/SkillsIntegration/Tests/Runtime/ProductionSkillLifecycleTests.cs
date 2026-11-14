@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
             catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" || bodyId == "knight" ? 4 : 3), "#294 mage heal veil, #292 knight indomitable will");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" || bodyId == "knight" || bodyId == "golem" ? 4 : 3), "#294 mage heal veil, #292 knight indomitable will, #298 golem thorn armor");
             Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);

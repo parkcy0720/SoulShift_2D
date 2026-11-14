@@ -27,6 +27,10 @@ namespace SoulShift.SkillsIntegration
 
         public override SoulShift.Combat.IPlayerDamageFilterHost DamageFilterHost => player;
 
+        public override SoulShift.Combat.IPlayerDamageNotifier DamageNotifier => player;
+
+        public override object OwnerBodyToken => player != null ? player.CurrentBody : null;
+
         /// <summary>Forward to A's existing Heal. A rejects soul/pause/game over/full HP and caps at max HP.</summary>
         public override bool TryHealOwner(float amount) => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && player.Heal(amount);

@@ -16,6 +16,15 @@ namespace SoulShift.Skills.Automatic
         /// <summary>플레이어 피해 필터(불굴의 의지·가시 갑주)를 등록받는 쪽. 플레이어가 아니면 null.</summary>
         public virtual SoulShift.Combat.IPlayerDamageFilterHost DamageFilterHost => null;
 
+        /// <summary>HP 피해가 실제로 반영된 순간을 알려 주는 플레이어(가시 갑주 반사). 플레이어가 아니면 null.</summary>
+        public virtual SoulShift.Combat.IPlayerDamageNotifier DamageNotifier => null;
+
+        /// <summary>
+        /// 소유자의 현재 육체를 가리키는 비교용 토큰. 영혼이거나 플레이어가 아니면 null.
+        /// 육체→다른 육체(직접 빙의)로 바뀌면 값이 바뀌므로, 직접 빙의 때 끝나야 하는 한시 효과가 변화를 감지한다.
+        /// </summary>
+        public virtual object OwnerBodyToken => null;
+
         /// <summary>New casts and cooldown only. Action restrictions belong here; already-created effects keep running.</summary>
         public virtual bool CanStartNewCast => true;
 
