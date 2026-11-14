@@ -47,6 +47,9 @@
 - **테스트:** Main PlayMode에 `MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone`(실제 Main에서 연출 → 전투 진입 → 제한 시간 100~120초, 맵 테마·체력바 연결)을 추가하고, 체력바·맵 테마 단독 테스트는 연출을 끄고 보스가 바로 나오게 고쳤다. 최종 보스 무제한은 `BossArrivalSequencePlayModeTests`가 확인한다.
 - **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1079/1079, PlayMode `BossMapThemePlayModeTests`·`BossHealthHUDPlayModeTests`·`BossEnvironmentHazardPlayModeTests`·`BossArrivalSequencePlayModeTests` 26/26, `Validate Main Scene` 통과.
 - **NOT_RUN:** 실제 화면 육안(연출 순서·도주·포탈 위치·타임아웃 충격 연출), 전체 PlayMode 회귀, Windows 빌드. #318(HUD 제한 시간 표시) 위에 쌓여 있어 #318이 먼저 병합돼야 한다.
+- **2026-11-12 규칙 반영(2026-11-14, #343, PR #335 리뷰 P1):** 생성·붕괴와 화면 밖 적은 이제 **등장 연출(컷씬·필드 확장) 동안만** 멈춘다. `BossArrivalSequence`가 Entrance → Fight로 넘어갈 때(필드 확장 종료) `ReleaseEncounterHolds`로 `SpawnDirector`·`CollapseSystem`을 다시 켜고 대기시킨 화면 밖 적을 되돌린다. 연출 도중 끝난 경우(재시작·게임 오버·중단)에도 같은 함수로 남은 정지를 푼다. 위 "규칙" 줄의 "연출과 보스전 동안 정지"는 이 개정 이전 기준이다(01 §17, #330).
+- **develop 통합(2026-11-14):** #318이 병합돼 base를 develop으로 바꾸고 최신 develop(`702b954e`)을 합쳤다. Main.unity 충돌은 develop 쪽(#339에서 다시 생성)을 받고 `Apply Boss Presentation To Main`으로 이 변경의 배치를 다시 적용했다.
+- **재검증(2026-11-14):** Unity 6000.0.82f1 batch, 최신 develop 병합 후. `MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone`에 실제 Main 확인을 추가했다(연출 중 생성·붕괴 꺼짐·화면 밖 적 대기 → 전투 시작 뒤 보스전 중에 생성·붕괴 켜짐·화면 밖 적 복귀). `BossArrivalSequencePlayModeTests`의 기대값도 같은 기준으로 고쳤다. PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`) 45/45, EditMode 전체 1082/1082, `Validate Main Scene` 통과. 전체 PlayMode·화면 육안·Windows 빌드는 `NOT_RUN`.
 
 ### Main 보스 환경 공격 Director 배치 (#286, 2026-11-10)
 
