@@ -1508,3 +1508,8 @@
 - `PossessionScreenFx`(CombatIntegration)가 `PossessionSystem.Possessed`를 구독해 빙의 1회당 `CameraShake.Shake` 1회(기본 Medium)와 전체 화면 플래시 1회를 낸다. 씬·프리팹은 바꾸지 않고 플레이어의 PossessionSystem에 자동으로 붙는다. 기존 D·A 파일은 수정하지 않았다(CameraShake는 공개 `Shake`만 호출). 겹친 흔들림은 CameraShake 규칙(약한 요청 무시·강한 요청 덮어쓰기)을 따라 원위치로 돌아온다.
 - 플래시: 비PLAY 전환(일시정지·선택창·게임 오버)·새 런·비활성에서 즉시 지우고 timeScale 0(히트스톱)에서는 시간이 멈춘다. 임시값(TBD, Inspector): 색 청록 연한색, 불투명도 0.22(상한 0.35 고정), 0.14초 선형 감소, 재시작 최소 간격 0.34초(초당 3회 이하).
 - 검증: 전체 EditMode 1085/1085, 신규 PlayMode 9/9. 전체 PlayMode는 develop 기준선(전역 라이트 오염)과 같은 실패 구간이다. 육안(Main 직접 플레이)·#348 히트스톱과 합친 상태 NOT_RUN.
+
+## 영혼 60초 타이머 보스 등장 연출 중 정지 검증 (2026-11-14, #344)
+
+- 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
+- 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.
