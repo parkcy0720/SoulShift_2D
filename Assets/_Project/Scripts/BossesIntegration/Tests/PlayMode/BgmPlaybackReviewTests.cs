@@ -98,7 +98,7 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
-        public void ProgressionSurvivesBossDefeatAndFinalDefeatStopsMusic()
+        public void BossMusicReturnsToForestAfterDefeatAndFinalDefeatStopsMusic()
         {
             var type = System.Type.GetType("SoulShift.Core.BgmDirector, Assembly-CSharp", true);
             var clockType = System.Type.GetType("SoulShift.Core.RunClock, Assembly-CSharp", true);
@@ -117,18 +117,41 @@ namespace SoulShift.Bosses.Tests
                 state.SetValue(flow, System.Enum.Parse(state.PropertyType, "Play"));
                 var elapsed = clockType.GetProperty("Elapsed");
                 var select = type.GetMethod("SelectStage", flags);
+                var spawn = type.GetMethod("OnBossSpawned", flags);
                 var defeat = type.GetMethod("OnBossDefeated", flags);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Forest"));
+                var mid1 = new GameObject("Mid1");
+                var mid2 = new GameObject("Mid2");
+                var final = new GameObject("Final");
+                mid1.transform.SetParent(root.transform);
+                mid2.transform.SetParent(root.transform);
+                final.transform.SetParent(root.transform);
+                string Stage() => select.Invoke(bgm, null)?.ToString();
+
+                Assert.That(Stage(), Is.EqualTo("Forest"));
                 elapsed.SetValue(clock, 301f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "보스 시각이 지나도 보스가 없으면 숲");
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                Assert.That(Stage(), Is.EqualTo("Intensified1"));
                 defeat.Invoke(bgm, new object[] { 0, 0, 0 });
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "중간 보스 1 처치 후 숲 복귀");
+
                 elapsed.SetValue(clock, 601f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                spawn.Invoke(bgm, new object[] { 1, mid2 });
+                Assert.That(Stage(), Is.EqualTo("Intensified2"));
                 defeat.Invoke(bgm, new object[] { 1, 0, 0 });
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "중간 보스 2 처치 후 숲 복귀");
+
+                // 겹친 보스: 뒤 단계 곡을 쓰고, 그 보스만 잡으면 남은 보스 곡으로 내려간다.
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                spawn.Invoke(bgm, new object[] { 1, mid2 });
+                Assert.That(Stage(), Is.EqualTo("Intensified2"));
+                defeat.Invoke(bgm, new object[] { 1, 0, 0 });
+                Assert.That(Stage(), Is.EqualTo("Intensified1"));
+                defeat.Invoke(bgm, new object[] { 0, 0, 0 });
+
                 elapsed.SetValue(clock, 901f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("FinalBoss"));
+                spawn.Invoke(bgm, new object[] { 2, final });
+                Assert.That(Stage(), Is.EqualTo("FinalBoss"));
                 defeat.Invoke(bgm, new object[] { 2, 0, 0 });
                 Assert.That(select.Invoke(bgm, null), Is.Null);
             }

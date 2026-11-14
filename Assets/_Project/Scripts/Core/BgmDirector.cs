@@ -36,7 +36,6 @@ namespace SoulShift.Core
         private bool finalDefeated;
         private bool storyPlaying;
         private bool musicPaused;
-        private BgmStage progressedStage;
 
         public BgmStage? CurrentStage { get; private set; }
 
@@ -128,27 +127,22 @@ namespace SoulShift.Core
             if (arrival != null && arrival.isActiveAndEnabled && arrival.IsCinematic)
                 return BgmStage.BossArrival;
 
-            // Progression music never falls back after a boss dies (FR-W05).
-            if (runClock != null)
-            {
-                for (var index = 0; index < Mathf.Min(3, runClock.BossCount); index++)
-                    if (runClock.Elapsed >= runClock.GetBossTime(index))
-                        AdvanceStage((BgmStage)(index + 1));
-            }
-
-            // A boss spawned ahead of the clock advances music after its entrance.
+            // 보스 곡은 그 보스가 살아 있는 동안만 튼다(#396). 살아 있는 보스 중 가장 뒤 단계의 곡을 쓰고,
+            // 모두 처치되면 숲 곡으로 돌아온다. 보스 시각에 맞춰 나온 보스는 바로, 시각보다 앞당겨 나온 보스는
+            // 등장 연출(포탈)이 끝난 뒤 곡을 바꾼다.
             for (var index = liveBosses.Length - 1; index >= 0; index--)
             {
-                if (liveBosses[index] != null && (entrances[index] == null || !entrances[index].IsPlaying))
-                    AdvanceStage((BgmStage)(index + 1));
+                if (IsBossMusicActive(index)) return (BgmStage)(index + 1);
             }
 
-            return progressedStage;
+            return BgmStage.Forest;
         }
 
-        private void AdvanceStage(BgmStage stage)
+        private bool IsBossMusicActive(int index)
         {
-            if ((int)stage > (int)progressedStage) progressedStage = stage;
+            if (liveBosses[index] == null) return false;
+            if (entrances[index] == null || !entrances[index].IsPlaying) return true;
+            return runClock != null && index < runClock.BossCount && runClock.Elapsed >= runClock.GetBossTime(index);
         }
 
         private void SwitchTo(BgmStage? stage)
@@ -193,7 +187,6 @@ namespace SoulShift.Core
             if (index < 0 || index >= liveBosses.Length) return;
             liveBosses[index] = null;
             entrances[index] = null;
-            AdvanceStage((BgmStage)(index + 1));
             if (index == liveBosses.Length - 1)
             {
                 finalDefeated = true;
@@ -205,7 +198,6 @@ namespace SoulShift.Core
             System.Array.Clear(liveBosses, 0, liveBosses.Length);
             System.Array.Clear(entrances, 0, entrances.Length);
             finalDefeated = false;
-            progressedStage = BgmStage.Forest;
             storyPlaying = false;
             StopTracks();
         }
