@@ -61,6 +61,7 @@ namespace SoulShift.Integration
         private bool wasActionBlocked;
         private Collider2D bossCollider;
         private BossPatternScheduler scheduler;
+        private IBossPatternModule[] modules = System.Array.Empty<IBossPatternModule>();
         private MapBounds mapBounds;
         private bool mapBoundsSearched;
         private GameFlow subscribedFlow;
@@ -124,6 +125,12 @@ namespace SoulShift.Integration
             attackSequence = GetComponent<BossAttackSequence>();
             entrance = GetComponent<BossEntrance>();
             movementFx = GetComponent<BossMovementFx>();
+            modules = GetComponents<IBossPatternModule>();
+            for (int i = 0; i < modules.Length; i++)
+            {
+                modules[i].Bind(this);
+            }
+
             scheduler = new BossPatternScheduler(cooldownSeconds, BuildTimings());
             scheduler.TelegraphStarted += OnTelegraphStarted;
             scheduler.ActiveStarted += OnActiveStarted;
@@ -135,24 +142,46 @@ namespace SoulShift.Integration
             var order = patternOrder != null && patternOrder.Length > 0
                 ? patternOrder
                 : new[] { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
-            var timings = new BossPatternTiming[order.Length];
+            var timings = new List<BossPatternTiming>(order.Length);
             for (int i = 0; i < order.Length; i++)
             {
+                BossPatternTiming timing;
                 switch (order[i])
                 {
                     case BossPatternKind.Charge:
-                        timings[i] = new BossPatternTiming(order[i], chargeTelegraphSeconds, chargeSeconds);
+                        timing = new BossPatternTiming(order[i], chargeTelegraphSeconds, chargeSeconds);
                         break;
                     case BossPatternKind.Shockwave:
-                        timings[i] = new BossPatternTiming(order[i], shockwaveTelegraphSeconds, 0f);
+                        timing = new BossPatternTiming(order[i], shockwaveTelegraphSeconds, 0f);
+                        break;
+                    case BossPatternKind.Radial:
+                        timing = new BossPatternTiming(order[i], 0f, 0f);
                         break;
                     default:
-                        timings[i] = new BossPatternTiming(order[i], 0f, 0f);
+                        // 모듈 패턴: 모듈이 시간을 정한다. 모듈이 없는 종류는 건너뛴다.
+                        var module = FindModule(order[i]);
+                        if (module == null)
+                        {
+                            Debug.LogWarning("BossPatternController: " + order[i] + " 패턴 모듈이 없어 순서에서 건너뜁니다.", this);
+                            continue;
+                        }
+
+                        timing = module.Timing;
                         break;
                 }
+
+                timings.Add(timing);
             }
 
-            return timings;
+            if (timings.Count == 0)
+            {
+                // 모듈 없는 종류만 있으면 기본 3패턴으로 돌린다(스케줄러는 빈 목록을 받지 않는다).
+                timings.Add(new BossPatternTiming(BossPatternKind.Charge, chargeTelegraphSeconds, chargeSeconds));
+                timings.Add(new BossPatternTiming(BossPatternKind.Radial, 0f, 0f));
+                timings.Add(new BossPatternTiming(BossPatternKind.Shockwave, shockwaveTelegraphSeconds, 0f));
+            }
+
+            return timings.ToArray();
         }
 
         private void OnEnable()
@@ -172,6 +201,7 @@ namespace SoulShift.Integration
             UnsubscribeRunReset();
             UnsubscribeDeath();
             // 꺼진 보스의 예고·FX가 화면에 남지 않게 한다.
+            CancelModules();
             ClearTelegraph();
             ClearFx();
             if (visual != null)
@@ -202,6 +232,12 @@ namespace SoulShift.Integration
                 return;
             }
 
+            var module = ActiveModule;
+            if (module != null)
+            {
+                module.Tick(Time.deltaTime);
+            }
+
             scheduler.Tick(Time.deltaTime);
         }
 
@@ -214,7 +250,13 @@ namespace SoulShift.Integration
                 return;
             }
 
-            if (stopped || scheduler.Phase != BossPatternPhase.Active || scheduler.Current != BossPatternKind.Charge)
+            if (stopped || scheduler.Phase != BossPatternPhase.Active)
+            {
+                return;
+            }
+
+            var module = ActiveModule;
+            if (module == null && scheduler.Current != BossPatternKind.Charge)
             {
                 return;
             }
@@ -222,6 +264,12 @@ namespace SoulShift.Integration
             if (PlayerPauseRule.IsGamePaused())
             {
                 body.linearVelocity = Vector2.zero;
+                return;
+            }
+
+            if (module != null)
+            {
+                module.FixedTick();
                 return;
             }
 
@@ -279,6 +327,10 @@ namespace SoulShift.Integration
             {
                 ShowChargeTelegraph();
             }
+            else
+            {
+                FindModule(kind)?.BeginTelegraph();
+            }
         }
 
         private void OnActiveStarted(BossPatternKind kind)
@@ -304,6 +356,9 @@ namespace SoulShift.Integration
                 case BossPatternKind.Charge:
                     PlayHeld(FinalBossMotion.ChargeRun, chargeDirection);
                     if (movementFx != null) movementFx.PlayDashLaunch(chargeDirection);
+                    break;
+                default:
+                    FindModule(kind)?.BeginActive();
                     break;
             }
         }
@@ -338,6 +393,7 @@ namespace SoulShift.Integration
             body.linearVelocity = Vector2.zero;
             ClearTelegraph();
             SetBrainActive(true);
+            FindModule(kind)?.Finished();
             if (kind == BossPatternKind.Charge && !stopped && lifecycle.Health != null && lifecycle.Health.IsAlive)
             {
                 PlayTimed(FinalBossMotion.ChargeRecover, chargeDirection);
@@ -410,7 +466,7 @@ namespace SoulShift.Integration
         // ── 몸체 모션·FX ─────────────────────────────────────────────
 
         /// <summary>다음 PlayHeld/PlayTimed/취소까지 유지하는 몸체 상태. 방향은 시작 때 정한 방향으로 고정한다.</summary>
-        private void PlayHeld(FinalBossMotion.Clip clip, Vector2 direction)
+        internal void PlayHeld(FinalBossMotion.Clip clip, Vector2 direction)
         {
             if (visual != null)
             {
@@ -419,7 +475,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>클립 길이만큼만 재생하는 몸체 상태(패턴 시간과 무관한 시각 전용).</summary>
-        private void PlayTimed(FinalBossMotion.Clip clip, Vector2 direction)
+        internal void PlayTimed(FinalBossMotion.Clip clip, Vector2 direction)
         {
             if (visual != null)
             {
@@ -504,12 +560,12 @@ namespace SoulShift.Integration
             return true;
         }
 
-        private float ScaledDamage(float multiplier)
+        internal float ScaledDamage(float multiplier)
         {
-            return lifecycle.Definition.AttackDamage * multiplier * lifecycle.DamageMultiplier;
+            return BossPatternMath.ScaledDamage(lifecycle.Definition.AttackDamage, multiplier, lifecycle.DamageMultiplier);
         }
 
-        private Vector2 DirectionToTarget()
+        internal Vector2 DirectionToTarget()
         {
             var target = lifecycle.Brain != null ? lifecycle.Brain.Target : null;
             var direction = target != null ? (Vector2)target.position - (Vector2)transform.position : Vector2.right;
@@ -537,7 +593,10 @@ namespace SoulShift.Integration
         /// 돌진 방향에 수직인 충돌체 폭(월드 유닛). 돌진 접촉 판정이 충돌체 겹침이므로 예고 폭을 이 값으로 맞춘다(판정 폭 = 예고 폭).
         /// 충돌체가 없거나 꺼져 있으면 chargeTelegraphWidth를 쓴다.
         /// </summary>
-        public float ChargeWidth()
+        public float ChargeWidth() => ChargeWidthFor(chargeDirection);
+
+        /// <summary>돌진 방향이 direction일 때의 충돌체 폭. 연속 돌진 같은 모듈 패턴이 방향마다 폭을 구할 때 쓴다.</summary>
+        internal float ChargeWidthFor(Vector2 direction)
         {
             if (bossCollider == null || !bossCollider.enabled)
             {
@@ -545,16 +604,18 @@ namespace SoulShift.Integration
             }
 
             var size = bossCollider.bounds.size;
-            var width = Mathf.Abs(chargeDirection.y) * size.x + Mathf.Abs(chargeDirection.x) * size.y;
+            var width = Mathf.Abs(direction.y) * size.x + Mathf.Abs(direction.x) * size.y;
             return width > 0.0001f ? width : chargeTelegraphWidth;
         }
 
         // 다음 FixedUpdate의 이동 위치(+0.1 여유)로 충돌체를 옮겼을 때 X·Y 양쪽이 모두 PlayableArea 안인지(BossBodyFit.IsInsideArea).
         // 충돌체가 없거나 꺼져 있으면 중심점만 본다.
-        private bool IsChargeStepInsidePlayable()
+        private bool IsChargeStepInsidePlayable() => IsStepInsidePlayable(chargeDirection, chargeSpeedMultiplier);
+
+        private bool IsStepInsidePlayable(Vector2 direction, float speedMultiplier)
         {
-            var speed = lifecycle.Definition.MoveSpeed * chargeSpeedMultiplier;
-            var next = body.position + chargeDirection * (speed * Time.fixedDeltaTime + 0.1f);
+            var speed = lifecycle.Definition.MoveSpeed * speedMultiplier;
+            var next = body.position + direction * (speed * Time.fixedDeltaTime + 0.1f);
             if (bossCollider == null || !bossCollider.enabled)
             {
                 return mapBounds.IsInsidePlayable(next);
@@ -596,7 +657,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>예고 프리팹을 하나만 만든다. 이미 있으면 먼저 지우고, 프리팹이 비어 있으면 예고 없이 넘어간다.</summary>
-        private void CreateTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
+        internal void CreateTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
         {
             ClearTelegraph();
             if (prefab == null)
@@ -613,7 +674,7 @@ namespace SoulShift.Integration
             }
         }
 
-        private void ClearTelegraph()
+        internal void ClearTelegraph()
         {
             if (telegraph == null)
             {
@@ -642,6 +703,7 @@ namespace SoulShift.Integration
 
         private void ClearVisuals()
         {
+            CancelModules();
             ClearTelegraph();
             ClearProjectiles();
             ClearFx();
@@ -722,6 +784,93 @@ namespace SoulShift.Integration
 
             subscribedFlow.RunResetRequested -= OnRunResetRequested;
             subscribedFlow = null;
+        }
+
+        // ── 모듈 패턴 연결 지점 (IBossPatternModule, #358) ─────────────
+
+        internal Rigidbody2D Body => body;
+        internal BossMovementFx MovementFx => movementFx;
+        internal float MoveSpeed => lifecycle.Definition.MoveSpeed;
+        internal GameObject ChargeTelegraphPrefab => chargeTelegraphPrefab;
+
+        /// <summary>지금 실행 중(예고 제외)인 모듈 패턴. 내장 패턴이거나 쿨다운이면 null.</summary>
+        private IBossPatternModule ActiveModule =>
+            scheduler.Phase == BossPatternPhase.Active ? FindModule(scheduler.Current) : null;
+
+        private IBossPatternModule FindModule(BossPatternKind kind)
+        {
+            for (int i = 0; i < modules.Length; i++)
+            {
+                if (modules[i].Kind == kind)
+                {
+                    return modules[i];
+                }
+            }
+
+            return null;
+        }
+
+        private void CancelModules()
+        {
+            for (int i = 0; i < modules.Length; i++)
+            {
+                modules[i].Cancel();
+            }
+        }
+
+        /// <summary>모듈이 실행 구간을 시간이 다 되기 전에 끝낸다(스케줄러 EndActive). 실행 중이 아니면 무시한다.</summary>
+        internal void EndPattern()
+        {
+            scheduler.EndActive();
+        }
+
+        /// <summary>
+        /// direction으로 돌진 한 걸음을 움직인다. 다음 물리 이동 위치가 PlayableArea 밖이면 움직이지 않고 false(돌진 종료).
+        /// 둔화(slow)는 반영한다. 기존 돌진과 같은 규칙이다.
+        /// </summary>
+        internal bool StepCharge(Vector2 direction, float speedMultiplier)
+        {
+            ResolveMapBounds();
+            if (mapBounds != null && !IsStepInsidePlayable(direction, speedMultiplier))
+            {
+                body.linearVelocity = Vector2.zero;
+                return false;
+            }
+
+            var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
+            body.linearVelocity = direction * (lifecycle.Definition.MoveSpeed * speedMultiplier * slow);
+            return true;
+        }
+
+        /// <summary>
+        /// 보스 충돌체가 플레이어와 겹치면 피해(공격력 × multiplier × 난이도)를 한 번 주고 true를 반환한다(겹치지 않으면 false, 피해 없음).
+        /// 영혼·무적으로 피해가 무시돼도 닿은 것으로 본다(호출한 쪽이 한 번만 부르게 한다).
+        /// </summary>
+        internal bool TryDamagePlayerOnContact(float multiplier)
+        {
+            if (bossCollider == null)
+            {
+                return false;
+            }
+
+            var filter = new ContactFilter2D { useTriggers = true };
+            overlaps.Clear();
+            bossCollider.Overlap(filter, overlaps);
+            for (int i = 0; i < overlaps.Count; i++)
+            {
+                var player = overlaps[i] != null ? overlaps[i].GetComponentInParent<PlayerStateController>(true) : null;
+                if (player == null)
+                {
+                    continue;
+                }
+
+                overlaps.Clear();
+                player.TakeDamage(ScaledDamage(multiplier));
+                return true;
+            }
+
+            overlaps.Clear();
+            return false;
         }
 
         private void ResolveMapBounds()
