@@ -164,6 +164,7 @@ namespace SoulShift.Core.EditorTools
 
             BuildUi(flow, clock, state, camera, bossDirector);
             BuildBossPresentation();
+            BuildPossessionHitStop();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -204,6 +205,8 @@ namespace SoulShift.Core.EditorTools
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
             var screens = RequireComponentInScene<GameScreenController>(scene, "GameScreenController");
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
+            var hitStop = RequireComponentInScene<PossessionHitStop>(scene, "PossessionHitStop");
+            RequireSceneReferences(scene, hitStop, "gameFlow", "possession");
 
             RequireReferences(director, "settings");
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
@@ -347,6 +350,42 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(themes, "mapBounds", bounds);
             SetSerialized(themes, "bossDirector", bossDirector);
             SetSerialized(themes, "gameFlow", flow);
+        }
+
+        /// <summary>
+        /// 이미 있는 Main의 Player 인스턴스에 빙의 히트스톱만 덧붙인다(#348). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Possession Hit Stop To Main", priority = 5)]
+        public static void ApplyPossessionHitStopToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildPossessionHitStop();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
+        private static void BuildPossessionHitStop()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var possession = UnityEngine.Object.FindFirstObjectByType<PossessionSystem>();
+            if (flow == null || possession == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·PossessionSystem이 먼저 있어야 합니다.");
+
+            var hitStop = possession.GetComponent<PossessionHitStop>();
+            if (hitStop == null) hitStop = possession.gameObject.AddComponent<PossessionHitStop>();
+            SetSerialized(hitStop, "gameFlow", flow);
+            SetSerialized(hitStop, "possession", possession);
         }
 
         /// <summary>
