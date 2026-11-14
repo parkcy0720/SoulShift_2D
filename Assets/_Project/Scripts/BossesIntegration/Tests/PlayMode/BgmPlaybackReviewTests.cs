@@ -17,6 +17,9 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator Unload()
         {
             if (loadedScene.isLoaded) yield return SceneManager.UnloadSceneAsync(loadedScene);
+            // 씬 로드 때 BossRewardGranter.Bootstrap(sceneLoaded)이 만드는 Granter는 씬 언로드로 지워지지 않아 직접 정리한다.
+            foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
             Time.timeScale = 1f;
         }
 
@@ -24,7 +27,7 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator MainPlaybackAndPause()
         {
             const string path = "Assets/Scenes/Main.unity";
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
             var scene = SceneManager.GetSceneByPath(path);
             loadedScene = scene;
             var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
@@ -79,7 +82,7 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator BossDialogueAndCombat()
         {
             const string path = "Assets/Scenes/Test/BossArrivalTest.unity";
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
             var scene = SceneManager.GetSceneByPath(path);
             loadedScene = scene;
             var bgm = scene.GetRootGameObjects().Single(root => root.name == "BgmDirector");
