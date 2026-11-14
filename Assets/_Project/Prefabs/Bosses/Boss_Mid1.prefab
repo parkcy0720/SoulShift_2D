@@ -234,6 +234,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1369355539504193959}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3398545887000006155}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4599971181492671111}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 488925465644545434}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!4 &494555373924342883 stripped
 Transform:
@@ -344,3 +353,76 @@ MonoBehaviour:
   - {fileID: 5578491540993246070, guid: ced6570376cd5a5cbf4948236deca345, type: 3}
   - {fileID: -2221481891338263666, guid: ced6570376cd5a5cbf4948236deca345, type: 3}
   - {fileID: -5071586616289893523, guid: ced6570376cd5a5cbf4948236deca345, type: 3}
+--- !u!114 &3398545887000006155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809224082559556236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8cd59d1f86eed5428a7f3b519edcff7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shockwaveTelegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+  chargeTelegraphPrefab: {fileID: 6180311394894665, guid: c8aa8d416722b4241805a76252bf63c8, type: 3}
+  radialCastFxFrames: []
+  shockwaveFxFrames: []
+  cooldownSeconds: 4
+  patternOrder: ca000000c9000000
+  chargeTelegraphSeconds: 1
+  chargeSeconds: 1
+  chargeSpeedMultiplier: 3
+  chargeDamageMultiplier: 1.5
+  chargeTelegraphWidth: 2
+  projectilePrefab: {fileID: 0}
+  radialCount: 8
+  projectileSpeed: 8
+  projectileLifetime: 2
+  projectileHitRadius: 0.2
+  radialDamageMultiplier: 1
+  shockwaveTelegraphSeconds: 1
+  shockwaveRadius: 4
+  shockwaveDamageMultiplier: 1.2
+--- !u!114 &4599971181492671111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809224082559556236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c9186a8f19cb04aa2db967103a20aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  telegraphSeconds: 1.2
+  radius: 2.5
+  damageMultiplier: 1.5
+  stunSeconds: 1
+  recoverySeconds: 0.6
+  impactFlashSeconds: 0.25
+  telegraphPrefab: {fileID: 0}
+--- !u!114 &488925465644545434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809224082559556236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e62668e8a50cbe043a269c8a435f799d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  telegraphSeconds: 1
+  length: 4.5
+  halfWidth: 0.4
+  degreesPerSecond: 180
+  totalDegrees: 720
+  clockwise: 1
+  startOffsetDegrees: 180
+  damageMultiplier: 0.8
+  hitIntervalSeconds: 0.5
+  telegraphPrefab: {fileID: 0}
