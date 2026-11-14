@@ -37,6 +37,20 @@ namespace SoulShift.Skills.Automatic
         /// </summary>
         public virtual bool TryHealOwner(float amount) => false;
 
+        /// <summary>
+        /// #297 그림자 질주: owner(스킬)가 이동 속도 배율과 적 통과를 요청한다. 이동·충돌 처리는 소유자(A)의 시스템이 맡는다.
+        /// 기본값은 이동 가능한 소유자가 없음(적·테스트)이다. 같은 owner가 다시 호출하면 배율만 갱신한다.
+        /// </summary>
+        public virtual bool TryBeginPhaseDash(object owner, float speedMultiplier) => false;
+
+        /// <summary>#297: owner의 질주를 끝낸다. 속도는 즉시 원복되고 겹친 적이 있으면 빠져나올 때까지만 통과가 유지된다.</summary>
+        public virtual void EndPhaseDash(object owner) { }
+
+        /// <summary>소유 플레이어의 형태·육체가 바뀔 때(영혼 전환·직접 빙의 포함) 발생한다. 한시 이동 효과를 즉시 끝내는 데 쓴다.</summary>
+        public event Action OwnerFormChanged;
+
+        protected void RaiseOwnerFormChanged() => OwnerFormChanged?.Invoke();
+
         public event Action ResetRequested;
 
         /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>

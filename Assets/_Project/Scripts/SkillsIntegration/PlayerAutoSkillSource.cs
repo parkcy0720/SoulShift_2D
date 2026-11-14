@@ -29,6 +29,33 @@ namespace SoulShift.SkillsIntegration
         public override bool TryHealOwner(float amount) => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && player.Heal(amount);
 
+        /// <summary>A의 PlayerMovement 배율 요청과 PlayerCollisionByForm 적 통과 요청(#364)으로 전달한다.</summary>
+        public override bool TryBeginPhaseDash(object owner, float speedMultiplier)
+        {
+            if (!isActiveAndEnabled || owner == null || player == null || !player.isActiveAndEnabled) return false;
+            var movement = GetComponent<PlayerMovement>();
+            var collision = GetComponent<PlayerCollisionByForm>();
+            if (movement == null || collision == null || !movement.isActiveAndEnabled) return false;
+            if (!movement.SetSkillSpeedMultiplier(owner, speedMultiplier)) return false;
+            collision.RequestEnemyPass(owner);
+            return true;
+        }
+
+        public override void EndPhaseDash(object owner)
+        {
+            var movement = GetComponent<PlayerMovement>();
+            var collision = GetComponent<PlayerCollisionByForm>();
+            if (movement != null) movement.ClearSkillSpeedMultiplier(owner);
+            if (collision != null) collision.ReleaseEnemyPass(owner);
+        }
+
+        private void OnFormChanged(PlayerForm _) => RaiseOwnerFormChanged();
+
+        private void OnDisable()
+        {
+            if (player != null) player.FormChanged -= OnFormChanged;
+        }
+
         public override bool TryGetPlayableArea(out Rect area)
         {
             var sceneHandle = gameObject.scene.handle;
@@ -68,7 +95,12 @@ namespace SoulShift.SkillsIntegration
         }
 
         private void Start() => Bind();
-        private void OnEnable() => Bind();
+        private void OnEnable()
+        {
+            Bind();
+            if (player == null) player = GetComponent<PlayerStateController>();
+            if (player != null) { player.FormChanged -= OnFormChanged; player.FormChanged += OnFormChanged; }
+        }
 
         /// <summary>D may wire the flow explicitly without touching A/D code.</summary>
         public void Configure(GameFlow flow)
