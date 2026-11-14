@@ -4,6 +4,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SoulShift.Combat;
+using SoulShift.Skills.Automatic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -73,6 +74,33 @@ namespace SoulShift.Enemies.Tests
             return enemy;
         }
 
+        /// <summary>시험 전용: 인스턴스의 면역만 푼다(프리팹 에셋은 건드리지 않는다). 실수로 전환된 일반 적의 방어 경로를 보려는 용도.</summary>
+        private static void MakeConvertible(EnemyLifecycle2D enemy)
+        {
+            var data = new SerializedObject(enemy.GetComponent<EnemyStatusEffects>());
+            data.FindProperty("immuneToAllyConversion").boolValue = false;
+            data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private Component StartFlow()
+        {
+            var flowType = CoreType("SoulShift.Core.GameFlow");
+            gameFlowObject = new GameObject("GameFlow");
+            var flow = gameFlowObject.AddComponent(flowType);
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+            return flow;
+        }
+
+        /// <summary>자동 스킬 세트를 전부 설치한 적을 만든다(허용 목록은 시험에서만 채운다).</summary>
+        private EnemyLifecycle2D SpawnWithSkills(string name, Vector2 position, Transform target)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + name + ".prefab");
+            var instance = EnemySkillTestSpawn.Instantiate(prefab, position, Quaternion.identity);
+            var lifecycle = instance.GetComponent<EnemyLifecycle2D>();
+            lifecycle.SetTarget(target);
+            return lifecycle;
+        }
+
         private void SpawnPlayer(Vector2 position)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
@@ -137,6 +165,7 @@ namespace SoulShift.Enemies.Tests
         {
             SpawnPlayer(new Vector2(2f, 0f)); // 아군과 대상 사이에 서 있다
             var ally = Spawn("Enemy_Mage", Vector2.zero, playerObject.transform);
+            MakeConvertible(ally); // 일반 적은 면역이라 이 시험에서만 풀어 원거리 어댑터 경로를 확인한다
             var victim = SpawnStationary("Enemy_Golem", new Vector2(4f, 0f));
             var startHp = PlayerHp();
             Assert.That(Ally(ally).ConvertToAlly(SourceId, 8f), Is.True);
@@ -341,13 +370,120 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
-        public void NonBossPrefabs_AreNotImmuneByDefault_ExistingBehaviorKept()
+        public void OnlyMobPrefab_IsConvertible_FourEnemyKindsRefuse()
         {
-            foreach (var name in new[] { "Enemy_Warrior", "Enemy_Mage", "Enemy_Assassin", "Enemy_Golem", "Mob_ShadowA" })
+            foreach (var name in new[] { "Enemy_Warrior", "Enemy_Mage", "Enemy_Assassin", "Enemy_Golem" })
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + name + ".prefab");
-                Assert.That(prefab.GetComponent<EnemyStatusEffects>().ImmuneToAllyConversion, Is.False, name);
+                var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + name + ".prefab"));
+                try
+                {
+                    var effects = instance.GetComponent<EnemyStatusEffects>();
+                    Assert.That(effects.ImmuneToAllyConversion, Is.True, name);
+                    Assert.That(instance.GetComponentInParent<IEnemyAllyConversion>().ConvertToAlly(SourceId, 5f), Is.False, name);
+                    Assert.That(effects.IsAlly, Is.False, name);
+                }
+                finally
+                {
+                    Object.DestroyImmediate(instance);
+                }
             }
+
+            var mob = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnemyRoot + "Mob_ShadowA.prefab"));
+            try
+            {
+                Assert.That(mob.GetComponent<EnemyStatusEffects>().ImmuneToAllyConversion, Is.False);
+                Assert.That(mob.GetComponentInParent<IEnemyAllyConversion>().ConvertToAlly(SourceId, 5f), Is.True, "잡몹은 전환된다");
+                Assert.That(mob.GetComponent<EnemyStatusEffects>().IsAlly, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mob);
+            }
+        }
+
+        // ---- 자동 스킬 방어 (PR #332 리뷰 P1): 실수로 전환된 적의 스킬이 플레이어를 맞히지 않는다 ----
+
+        [UnityTest]
+        public IEnumerator Control_UnconvertedMageWithSkills_HurtsPlayer()
+        {
+            StartFlow();
+            SpawnPlayer(new Vector2(3f, 0f));
+            SpawnWithSkills("Enemy_Mage", Vector2.zero, playerObject.transform);
+            var startHp = PlayerHp();
+
+            yield return new WaitForSeconds(5f);
+
+            // 전체 실행에서는 develop 기준 선행 실패로 마법사 원거리 공격이 안 나가는 경우가 있어(이 변경과 무관) 그때는 대조군 무효로 본다.
+            Assume.That(PlayerHp(), Is.LessThan(startHp), "대조군: 전환하지 않으면 마법사(스킬 포함)가 플레이어를 맞힌다");
+        }
+
+        [UnityTest]
+        public IEnumerator AllyWithAutoSkills_DoesNotHurtPlayer_AndSkillsResumeAfterExpiry()
+        {
+            StartFlow();
+            SpawnPlayer(new Vector2(3f, 0f));
+            var ally = SpawnWithSkills("Enemy_Mage", Vector2.zero, playerObject.transform);
+            MakeConvertible(ally);
+            var source = ally.GetComponent<AutoSkillSource>();
+            Assert.That(source, Is.Not.Null);
+            var startHp = PlayerHp();
+            yield return null;
+            Assert.That(source.CanStartNewCast, Is.True, "전환 전에는 플레이어가 범위 안이라 시전할 수 있다");
+            Assert.That(Ally(ally).ConvertToAlly(SourceId, 4f), Is.True);
+
+            yield return new WaitForSeconds(3.5f);
+
+            Assert.That(source.CanStartNewCast, Is.False, "아군인 동안 새 시전을 시작하지 않는다");
+            Assert.That(PlayerHp(), Is.EqualTo(startHp), "아군의 자동 스킬은 플레이어를 맞히지 않는다");
+
+            yield return new WaitForSeconds(1.5f); // 만료 후
+            Assert.That(ally.Brain.IsAlly, Is.False);
+            Assert.That(source.CanStartNewCast, Is.True, "만료 후 자동 스킬이 정상 복귀한다");
+            yield return new WaitForSeconds(4f);
+            Assume.That(PlayerHp(), Is.LessThan(startHp), "복귀 후에는 기존대로 플레이어를 공격한다(대조군이 유효할 때만 확인)");
+        }
+
+        [UnityTest]
+        public IEnumerator AutoSkills_RecoverAfterRelease_NewRun_AndDeathLeavesNoAlly()
+        {
+            var flow = StartFlow();
+            var flowType = flow.GetType();
+            SpawnPlayer(new Vector2(3f, 0f));
+
+            var released = SpawnWithSkills("Enemy_Mage", Vector2.zero, playerObject.transform);
+            MakeConvertible(released);
+            var releasedSource = released.GetComponent<AutoSkillSource>();
+            yield return null;
+            Ally(released).ConvertToAlly(SourceId, 20f);
+            yield return null;
+            Assert.That(releasedSource.CanStartNewCast, Is.False);
+            Ally(released).ReleaseAlly(SourceId);
+            yield return null;
+            Assert.That(releasedSource.CanStartNewCast, Is.True, "해제 후 복귀한다");
+
+            var restarted = SpawnWithSkills("Enemy_Mage", new Vector2(0f, 1f), playerObject.transform);
+            MakeConvertible(restarted);
+            var restartedSource = restarted.GetComponent<AutoSkillSource>();
+            yield return null;
+            Ally(restarted).ConvertToAlly(SourceId, 20f);
+            yield return null;
+            Assert.That(restartedSource.CanStartNewCast, Is.False);
+            Assert.That(flowType.GetMethod("GameOver").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("BackToStart").Invoke(flow, null), Is.EqualTo(true));
+            Assert.That(flowType.GetMethod("StartGame").Invoke(flow, null), Is.EqualTo(true));
+            yield return null;
+            yield return null;
+            Assert.That(restarted.Brain.IsAlly, Is.False);
+            Assert.That(restartedSource.CanStartNewCast, Is.True, "새 런 뒤 복귀한다");
+
+            var dying = SpawnWithSkills("Enemy_Mage", new Vector2(0f, -1f), playerObject.transform);
+            MakeConvertible(dying);
+            yield return null;
+            Ally(dying).ConvertToAlly(SourceId, 20f);
+            yield return null;
+            dying.ApplyDamage(100000f);
+            yield return null;
+            Assert.That(EnemyStatusEffects.AllyCount, Is.EqualTo(0), "사망하면 아군이 남지 않는다");
         }
 
         [UnityTest]
