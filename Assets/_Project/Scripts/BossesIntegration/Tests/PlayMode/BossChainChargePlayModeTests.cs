@@ -249,7 +249,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Started, Is.EqualTo(new[] { BossPatternKind.ChainCharge }));
             Assert.That(HasPatternTelegraph(), Is.False, "끝나면 예고가 남지 않는다");
             Assert.That(Step(boss), Is.EqualTo("Idle"));
-            Assert.That(boss.Object.GetComponent<Rigidbody2D>().linearVelocity, Is.EqualTo(Vector2.zero), "끝나면 속도가 0");
+            Assert.That(boss.Object.GetComponent<Rigidbody2D>().linearVelocity.magnitude, Is.LessThan(3f), "끝나면 돌진 속도(6)가 남지 않는다(추적이 다시 켜져 이속 2로 움직일 수 있다)");
         }
 
         [UnityTest, Timeout(30000)]
@@ -389,7 +389,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Get(boss.Controller, "Phase").ToString(), Is.EqualTo("Cooldown"));
             Assert.That(HasPatternTelegraph(), Is.False);
             Assert.That(Step(boss), Is.EqualTo("Idle"));
-            Assert.That(boss.Object.GetComponent<Rigidbody2D>().linearVelocity, Is.EqualTo(Vector2.zero));
+            Assert.That(boss.Object.GetComponent<Rigidbody2D>().linearVelocity.magnitude, Is.LessThan(3f), "돌진 속도(6)가 남지 않는다(추적이 다시 켜져 이속 2로 움직일 수 있다)");
             StopTicking(boss);
         }
 
