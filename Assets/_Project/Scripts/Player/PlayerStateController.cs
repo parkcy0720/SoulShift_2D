@@ -123,7 +123,9 @@ namespace SoulShift.Player
         }
 
         /// <summary>
-        /// 육체로 전환한다. HP는 최대치로 시작한다.
+        /// 육체로 전환한다. 영혼에서 빙의하면 HP는 최대치로 시작한다.
+        /// 육체→육체 직접 전환은 이전 HP 비율을 새 최대 HP에 적용한다(예: 50/150 → 60/180). 2026-11-10 사용자 확정.
+        /// 결과는 정수로 반올림하고, 살아 있는 몸에서 넘어왔으므로 최소 1을 보장한다.
         /// 영혼→육체, 육체→육체 직접 전환 모두 이 함수를 통한다. 시체 유효 검사는 호출하는 쪽(빙의)이 맡는다.
         /// </summary>
         public bool EnterBody(BodyDefinition body)
@@ -136,9 +138,10 @@ namespace SoulShift.Player
 
             if (gameOverRequested) return false;
 
+            var entryHp = ResolveEntryHp(body.MaxHp);
             CurrentBody = body;
             invincibleRemaining = 0f; // 직접 전환에서 이전 몸의 무적이 새 몸에 남지 않게 한다.
-            CurrentHp = body.MaxHp;
+            CurrentHp = entryHp;
             Form = PlayerForm.Body;
             movement.SetMoveSpeed(body.MoveSpeed);
 
@@ -218,6 +221,18 @@ namespace SoulShift.Player
 
         /// <summary>연출이 중간에 끊길 때 남은 무적을 즉시 해제한다.</summary>
         public void ClearInvincibility() => invincibleRemaining = 0f;
+
+        /// <summary>새 육체의 시작 HP. 살아 있는 육체에서 넘어오면 이전 HP 비율을 유지하고, 그 외에는 최대치다.</summary>
+        private float ResolveEntryHp(float newMaxHp)
+        {
+            var previousMax = CurrentBody != null ? CurrentBody.MaxHp : 0f;
+            if (Form != PlayerForm.Body || previousMax <= 0f || !(CurrentHp > 0f)) return newMaxHp;
+
+            var ratio = Mathf.Clamp01(CurrentHp / previousMax);
+            // Mathf.Round는 .5를 짝수로 보내므로 일반 반올림(올림 쪽)을 쓴다.
+            var rounded = Mathf.Floor(ratio * newMaxHp + 0.5f);
+            return Mathf.Clamp(rounded, 1f, newMaxHp);
+        }
 
         private void EnterSoul()
         {
