@@ -18,6 +18,7 @@ namespace SoulShift.Player
         [SerializeField, Min(0f)] private float moveSpeed = 4f;
 
         private Rigidbody2D body;
+        private PlayerStateController player;
         private Vector2 moveInput;
         private float statusSpeedMultiplier = 1f;
         private Vector2 statusVelocity;
@@ -38,7 +39,8 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
 
         /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
-        public Vector2 DesiredVelocity => BaseVelocity * statusSpeedMultiplier + statusVelocity;
+        public Vector2 DesiredVelocity => player != null && player.IsPossessionAnimating
+            ? Vector2.zero : BaseVelocity * statusSpeedMultiplier + statusVelocity;
 
         /// <summary>스킬이 요청한 이동 속도 배율들의 곱(요청이 없으면 1).</summary>
         public float SkillSpeedMultiplier => skillSpeedMultiplier;
@@ -56,6 +58,7 @@ namespace SoulShift.Player
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            player = GetComponent<PlayerStateController>();
         }
 
         private void OnEnable()
@@ -82,7 +85,7 @@ namespace SoulShift.Player
             if (moveAction == null) return;
 
             // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
-            if (PlayerPauseRule.IsGamePaused())
+            if (PlayerPauseRule.IsGamePaused() || (player != null && player.IsPossessionAnimating))
             {
                 moveInput = Vector2.zero;
                 return;
@@ -112,6 +115,12 @@ namespace SoulShift.Player
             statusSpeedMultiplier = 1f;
             statusVelocity = Vector2.zero;
             ClearSkillMovement();
+        }
+
+        internal void FaceDirection(int index)
+        {
+            float angle = index * (Mathf.PI / 4f);
+            FacingDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
         }
 
         public void SetMoveSpeed(float speed)

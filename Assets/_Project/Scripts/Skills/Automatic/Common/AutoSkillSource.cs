@@ -8,6 +8,8 @@ namespace SoulShift.Skills.Automatic
     {
         /// <summary>Common progress gate: pause, owner alive and game running.</summary>
         public abstract bool CanSimulate { get; }
+
+        public virtual float SimulationSpeed => 1f;
         /// <summary>Interrupt pending enemy warnings on pause/status, independently of new-cast distance.</summary>
         public virtual bool CanMaintainWarning => CanSimulate;
         public virtual bool IsEnemyCaster => false;
