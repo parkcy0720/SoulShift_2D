@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
             catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "mage" || bodyId == "assassin" ? 4 : 3), "#294 mage heal veil, #297 assassin shadow dash");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId != "knight" ? 4 : 3), "#294 heal veil, #297 shadow dash, #299 rampage");
             Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
@@ -169,7 +169,7 @@ namespace SoulShift.SkillsIntegration.Tests
         [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
         [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)] [TestCase("Assassin", 3)]
-        [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)]
+        [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)] [TestCase("Golem", 3)]
         public void ActualPrefabCooldownSurvivesPauseAndBodyChangeThenClearsOnLossAndNewRun(string character, int index)
         {
             catalog.GetCandidates(character.ToLowerInvariant(), out var definitions);

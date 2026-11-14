@@ -104,6 +104,22 @@ namespace SoulShift.Player
             body.linearVelocity = DesiredVelocity;
         }
 
+        private void OnCollisionEnter2D(Collision2D collision) => BounceOffWall(collision);
+        private void OnCollisionStay2D(Collision2D collision) => BounceOffWall(collision);
+
+        // 구르는 중 벽·장애물(적 제외)에 부딪히면 법선 기준으로 방향을 바꿔 남은 시간 동안 계속 구른다(#299).
+        private void BounceOffWall(Collision2D collision)
+        {
+            if (!IsRolling || collision.collider.gameObject.layer == LayerMask.NameToLayer("Enemy")) return;
+            for (var i = 0; i < collision.contactCount; i++)
+            {
+                var normal = collision.GetContact(i).normal;
+                if (Vector2.Dot(rollDirection, normal) >= -0.1f) continue;
+                rollDirection = Vector2.Reflect(rollDirection, normal).normalized;
+                return;
+            }
+        }
+
         /// <summary>재시작 시 입력과 방향을 처음 상태로 되돌린다. 이동 속도는 PlayerStateController가 정한다.</summary>
         public void ResetForNewRun()
         {

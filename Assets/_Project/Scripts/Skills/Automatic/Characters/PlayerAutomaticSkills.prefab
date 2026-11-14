@@ -313,6 +313,7 @@ GameObject:
   - component: {fileID: 2093756148827364519}
   - component: {fileID: 4810259736104471932}
   - component: {fileID: 7310259736104471933}
+  - component: {fileID: 7310259736104471934}
   m_Layer: 0
   m_Name: PlayerOnlySkills
   m_TagString: Untagged
@@ -370,6 +371,24 @@ MonoBehaviour:
   inventory: {fileID: 0}
   source: {fileID: 0}
   definition: {fileID: 11400000, guid: 7f9e62c096594956899973f40a0d97b9, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+--- !u!114 &7310259736104471934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b52ab356cb604a4b86a02414450b98d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 08add09d5aaa494f93b5d4601def992c, type: 2}
   targetLayers:
     serializedVersion: 2
     m_Bits: 0

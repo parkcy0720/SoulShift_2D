@@ -46,6 +46,15 @@ namespace SoulShift.Skills.Automatic
         /// <summary>#297: owner의 질주를 끝낸다. 속도는 즉시 원복되고 겹친 적이 있으면 빠져나올 때까지만 통과가 유지된다.</summary>
         public virtual void EndPhaseDash(object owner) { }
 
+        /// <summary>
+        /// #299 거석 폭주: owner(스킬)가 구르기를 요청한다. 속도는 소유자의 현재 이동 속도 × speedMultiplier이며
+        /// WASD 즉시 조향·벽 반사·기절 중 정지는 소유자의 이동 시스템이 맡는다. 기본값은 이동 가능한 소유자 없음.
+        /// </summary>
+        public virtual bool TryBeginRoll(object owner, float speedMultiplier) => false;
+
+        /// <summary>#299: owner의 구르기를 끝내고 일반 입력 이동으로 즉시 돌아간다.</summary>
+        public virtual void EndRoll(object owner) { }
+
         /// <summary>소유 플레이어의 형태·육체가 바뀔 때(영혼 전환·직접 빙의 포함) 발생한다. 한시 이동 효과를 즉시 끝내는 데 쓴다.</summary>
         public event Action OwnerFormChanged;
 

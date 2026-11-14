@@ -49,6 +49,22 @@ namespace SoulShift.SkillsIntegration
             if (collision != null) collision.ReleaseEnemyPass(owner);
         }
 
+        /// <summary>현재 육체 이동 속도 × 배율로 A의 PlayerMovement 구르기(#364)를 요청한다.</summary>
+        public override bool TryBeginRoll(object owner, float speedMultiplier)
+        {
+            if (!isActiveAndEnabled || owner == null || player == null || !player.isActiveAndEnabled
+                || float.IsNaN(speedMultiplier) || speedMultiplier <= 0f) return false;
+            var movement = GetComponent<PlayerMovement>();
+            if (movement == null || !movement.isActiveAndEnabled) return false;
+            return movement.BeginRoll(owner, movement.MoveSpeed * speedMultiplier, movement.FacingDirection);
+        }
+
+        public override void EndRoll(object owner)
+        {
+            var movement = GetComponent<PlayerMovement>();
+            if (movement != null) movement.EndRoll(owner);
+        }
+
         private void OnFormChanged(PlayerForm _) => RaiseOwnerFormChanged();
 
         private void OnDisable()
