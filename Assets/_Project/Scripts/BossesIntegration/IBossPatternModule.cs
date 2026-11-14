@@ -14,6 +14,9 @@ namespace SoulShift.Integration
     /// - Finished는 실행이 끝났을 때(시간 만료, host.EndPattern) 호출된다. 이미 추적이 다시 켜진 뒤다.
     /// - Cancel은 보스 사망·새 런·컴포넌트 비활성에서 호출된다. 예고·FX·소환물·속도를 정리하고 내부 상태를 처음으로 돌린다(이벤트는 없다).
     ///   예고(host.CreateTelegraph)와 몸체 FX는 컨트롤러도 정리하지만, 모듈이 만든 다른 객체(소환물·투사체 등)는 모듈이 직접 지운다.
+    /// - 게임 오버·클리어·타이틀에서도 Cancel이 불린다(몸체 자세와 스케줄러는 새 런까지 유지). 예고가 2개 이상 필요하면 host.CreateExtraTelegraph를 쓴다(컨트롤러가 추적·정리).
+    /// - 이벤트는 컨트롤러가 낸다: PatternStarted(예고 시작) → PatternActivated(실행 시작) → PatternFinished(종료). 모듈이 직접 내지 않는다.
+    /// - 돌진 계열 이동은 host.StepCharge(BossChargeStepMath)를 쓴다.
     /// - 피해는 host.ScaledDamage(배율)로 계산하고 PlayerStateController.TakeDamage 경로로만 준다(영혼·무적 판정은 그쪽이 맡는다).
     /// </summary>
     public interface IBossPatternModule
