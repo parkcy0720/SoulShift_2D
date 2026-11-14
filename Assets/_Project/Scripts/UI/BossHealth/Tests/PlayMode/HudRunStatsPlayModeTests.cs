@@ -89,6 +89,63 @@ namespace SoulShift.UI.Tests
             Time.timeScale = 1f;
         }
 
+        [UnityTest]
+        public IEnumerator Main_ResultScreenShowsKillCountOfFinishedRun()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flow = Source("Core.GameFlow");
+            Call(flow, "StartGame");
+            yield return null;
+            Kill(SpawnEnemy());
+            Kill(SpawnEnemy());
+            Kill(SpawnEnemy());
+            Call(flow, "GameOver");
+            yield return null;
+
+            var kills = Enum.Parse(Find("UI.ResultStat"), "Kills");
+            var views = Object.FindObjectsByType(Find("UI.ResultScreenView"), FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Assert.That(views.Length, Is.GreaterThanOrEqualTo(2), "게임 오버·클리어 결과 화면이 있다.");
+            foreach (Component view in views)
+            {
+                Assert.That(Call(view, "IsAvailable", kills), Is.EqualTo(true), "결과 화면이 처치 수 집계기에 연결되어 있다.");
+                Assert.That(Call(view, "ValueText", kills), Is.EqualTo("3"), "끝난 런의 처치 수를 보여 준다.");
+            }
+
+            // 게임 오버 화면에서 처치 카드가 실제로 보이고 값이 같다.
+            var shown = views.Cast<Component>().First(v => Field<object>(v, "showOn").ToString() == "GameOver");
+            var cards = Field<Array>(shown, "cards").Cast<object>().ToArray();
+            var card = cards.First(c => c.GetType().GetField("stat").GetValue(c).ToString() == "Kills");
+            var root = (RectTransform)card.GetType().GetField("root").GetValue(card);
+            var value = (Text)card.GetType().GetField("valueText").GetValue(card);
+            Assert.That(root.gameObject.activeInHierarchy, Is.True, "처치 카드가 보인다.");
+            Assert.That(value.text, Is.EqualTo("3"));
+
+            // 보이는 카드끼리 겹치지 않는다(640x360 기준 배치).
+            Canvas.ForceUpdateCanvases();
+            var rects = cards.Select(c => (RectTransform)c.GetType().GetField("root").GetValue(c))
+                .Where(r => r != null && r.gameObject.activeInHierarchy).Select(WorldRect).ToArray();
+            for (var i = 0; i < rects.Length; i++)
+                for (var j = i + 1; j < rects.Length; j++)
+                    Assert.That(rects[i].Overlaps(rects[j]), Is.False, "결과 카드가 서로 겹치지 않는다.");
+
+            // 재시작하면 새 런이라 0에서 다시 센다.
+            Call(flow, "StartGame");
+            yield return null;
+            Assert.That(Call(shown, "ValueText", kills), Is.EqualTo("0"));
+
+            foreach (var sceneRoot in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(sceneRoot);
+            Time.timeScale = 1f;
+        }
+
+        private static Rect WorldRect(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            // 맞닿은 변은 겹침으로 보지 않도록 아주 조금 줄인다.
+            return new Rect(corners[0].x + 0.01f, corners[0].y + 0.01f, corners[2].x - corners[0].x - 0.02f, corners[2].y - corners[0].y - 0.02f);
+        }
+
         private static EnemyHealth SpawnEnemy()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");

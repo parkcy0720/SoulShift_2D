@@ -273,6 +273,9 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector", "killCounter");
             var kills = RequireComponentInScene<RunKillCounter>(scene, "RunKillCounter");
             RequireSceneReferences(scene, kills, "gameFlow");
+            var results = UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (results.Length == 0) throw new InvalidOperationException("Main.unity에 결과 화면(ResultScreenView)이 없습니다.");
+            foreach (var result in results) RequireSceneReferences(scene, result, "killCounter");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
@@ -386,6 +389,9 @@ namespace SoulShift.Core.EditorTools
             if (kills == null) kills = flow.gameObject.AddComponent<RunKillCounter>();
             SetSerialized(kills, "gameFlow", flow);
             SetSerialized(hud, "killCounter", kills);
+            // 게임 오버·클리어 결과 카드도 같은 집계기를 읽는다(숨겨진 패널 포함).
+            foreach (var result in UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                SetSerialized(result, "killCounter", kills);
         }
 
         /// <summary>

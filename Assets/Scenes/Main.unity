@@ -2567,6 +2567,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 921256346}
     - target: {fileID: 7290822253378044539, guid: 33f40d53dfd7a6b40b0163417910e600, type: 3}
+      propertyPath: killCounter
+      value: 
+      objectReference: {fileID: 921256348}
+    - target: {fileID: 7290822253378044539, guid: 33f40d53dfd7a6b40b0163417910e600, type: 3}
       propertyPath: bossDirector
       value: 
       objectReference: {fileID: 2145195186}
@@ -2630,6 +2634,10 @@ PrefabInstance:
       propertyPath: runClock
       value: 
       objectReference: {fileID: 921256346}
+    - target: {fileID: 447538902255544609, guid: f212c36e0b30ace4381a9e78dd1dd72e, type: 3}
+      propertyPath: killCounter
+      value: 
+      objectReference: {fileID: 921256348}
     - target: {fileID: 447538902255544609, guid: f212c36e0b30ace4381a9e78dd1dd72e, type: 3}
       propertyPath: bossDirector
       value: 
