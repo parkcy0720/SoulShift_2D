@@ -1405,3 +1405,9 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 빙의 순간 카메라 흔들림·화면 플래시 (2026-11-14, #347, 제안·팀 합의 대기)
+
+- `PossessionScreenFx`(CombatIntegration)가 `PossessionSystem.Possessed`를 구독해 빙의 1회당 `CameraShake.Shake` 1회(기본 Medium)와 전체 화면 플래시 1회를 낸다. 씬·프리팹은 바꾸지 않고 플레이어의 PossessionSystem에 자동으로 붙는다. 기존 D·A 파일은 수정하지 않았다(CameraShake는 공개 `Shake`만 호출). 겹친 흔들림은 CameraShake 규칙(약한 요청 무시·강한 요청 덮어쓰기)을 따라 원위치로 돌아온다.
+- 플래시: 비PLAY 전환(일시정지·선택창·게임 오버)·새 런·비활성에서 즉시 지우고 timeScale 0(히트스톱)에서는 시간이 멈춘다. 임시값(TBD, Inspector): 색 청록 연한색, 불투명도 0.22(상한 0.35 고정), 0.14초 선형 감소, 재시작 최소 간격 0.34초(초당 3회 이하).
+- 검증: 전체 EditMode 1085/1085, 신규 PlayMode 9/9. 전체 PlayMode는 develop 기준선(전역 라이트 오염)과 같은 실패 구간이다. 육안(Main 직접 플레이)·#348 히트스톱과 합친 상태 NOT_RUN.
