@@ -1405,3 +1405,14 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 전투 HUD 수정: 처치 수 연결·육체 초상화 (2026-11-14, #366, AD-U02)
+
+- 점검: 실제 Main을 640x360으로 그려 영혼·육체 4종·스킬 10칸(쿨다운 표시 포함)·코인 5자리·진행 14:59 상태를 확인했다. HUD 글자가 칸을 넘거나 겹치는 곳은 없었다. 고칠 곳은 아래 두 가지였다.
+- 처치 수: `-`만 보이던 우상단 처치 수를 실제 값으로 연결했다. D의 `Core/RunKillCounter`가 적 담당의 공개 사망 이벤트(`EnemyDeathEvents.Died`)를 세고, 새 런(START·GAME_OVER → PLAY)에서 0으로 돌아간다. 일시정지 → 계속하기는 유지한다. 적 담당 코드는 바꾸지 않았다.
+- 초상화: 회색 임시 이미지를 육체 문장(`SoulUI_BodyCrest_*_v1`, 32x32, 스킬 선택 화면과 같은 그림)으로 바꿨다. 1배로 그리도록 자리를 36x36 → 32x32(링 중심 그대로)로 맞췄다. 목록에 없는 육체는 초상화를 숨긴다.
+- 적용 방법: `Tools > SoulShift > UI > Apply HUD Portraits and Kill Counter (existing prefab)`, `Tools > SoulShift > Main > Apply Run Stats To Main`. HUD.prefab과 Main.unity를 다시 생성하지 않아 내부 ID가 그대로다. `Create Main Scene`·HUD 생성 도구도 같은 구성으로 만든다. `Validate Main Scene`이 집계기와 HUD 연결을 검사한다.
+- 임시로 정한 것(팀 확인 필요): 처치 수는 PLAY 중에 죽은 모든 적(일반 적 4종·잡몹·보스)을 세고, 누가 죽였는지는 구분하지 않는다(`RunKillCounter.CountsAsKill` 한 곳). 위 §2의 "처치 수 데이터 소유자 없음" 기록은 이 변경으로 HUD에 한해 해소했다. 결과 화면의 처치 수 카드는 아직 연결하지 않았다(#369에서 같은 집계기를 쓴다).
+- 집계기가 없는 Scene(HUDTest 등)에서는 처치 수가 `-`로 남는다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `HudRunStatsPlayModeTests` 2/2 PASS(실제 Main: 적 사망마다 처치 수 증가·일시정지 후 유지·재시작 0, 육체 4종 초상화), UI PlayMode 묶음 13/13, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 장치로 Main 직접 플레이, 화면 육안(초상화가 붕괴 링과 어울리는지), Windows 빌드.
