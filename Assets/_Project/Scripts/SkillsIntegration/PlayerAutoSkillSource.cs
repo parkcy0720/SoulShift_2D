@@ -19,7 +19,7 @@ namespace SoulShift.SkillsIntegration
 
         public override bool CanSimulate => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
-            && gameFlow.IsPlaying && Time.timeScale > 0f && !player.IsGameOverRequested && !player.IsAttackSuspended
+            && gameFlow.IsPlaying && Time.timeScale > 0f && !player.IsGameOverRequested && !player.IsAttackSuspended && !player.IsPossessionAnimating
             && !player.IsSoulTimeExpired
             && (player.Form == PlayerForm.Soul || (player.CurrentBody != null && player.CurrentHp > 0f));
 
