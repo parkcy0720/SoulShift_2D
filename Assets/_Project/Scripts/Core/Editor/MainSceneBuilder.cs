@@ -299,6 +299,11 @@ namespace SoulShift.Core.EditorTools
             RequireReferences(arrival, "alertSprite", "alertMaterial");
             if (arrival.gameObject != bossDirector.gameObject)
                 throw new InvalidOperationException("BossArrivalSequence는 BossDirector와 같은 오브젝트에 있어야 합니다.");
+            // 등장 포탈이 화면 밖에 생기지 않게 생성 거리가 카메라 세로 반경보다 작아야 한다.
+            var bossSpawnDistance = new SerializedObject(bossDirector).FindProperty("spawnDistance").floatValue;
+            var viewCamera = follow.GetComponent<Camera>();
+            if (viewCamera == null || bossSpawnDistance >= viewCamera.orthographicSize)
+                throw new InvalidOperationException($"BossDirector.spawnDistance({bossSpawnDistance})가 카메라 세로 반경 이상이라 보스 등장이 화면 밖에서 일어날 수 있습니다.");
 
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
@@ -308,7 +313,12 @@ namespace SoulShift.Core.EditorTools
         }
 
         // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
-        // 보스 시각 300·600·900초와 spawnDistance는 Main 값 그대로다(테스트 씬만 25·175·325초, 4유닛).
+        // 보스 시각 300·600·900초는 Main 값 그대로다(테스트 씬만 25·175·325초).
+        // 보스 생성 거리는 연출 테스트 씬과 같은 값으로 맞춘다. BossDirector가 후보를 맵 안으로 당기므로
+        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경(5.625)보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
+        // 너무 가까운지는 직접 플레이로 확인한다(임시값).
+        public const float BossArrivalSpawnDistance = 4f;
+
         private static void BuildBossArrival(GameFlow flow, BossDirector bossDirector)
         {
             foreach (var old in UnityEngine.Object.FindObjectsByType<BossArrivalSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -330,6 +340,10 @@ namespace SoulShift.Core.EditorTools
             var serialized = new SerializedObject(arrival);
             SoulShift.EditorTools.BossArrivalTestScene.AddOverlay(serialized);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var director = new SerializedObject(bossDirector);
+            director.FindProperty("spawnDistance").floatValue = BossArrivalSpawnDistance;
+            director.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>

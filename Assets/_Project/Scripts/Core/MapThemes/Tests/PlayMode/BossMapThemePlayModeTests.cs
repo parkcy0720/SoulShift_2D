@@ -62,6 +62,13 @@ namespace SoulShift.Core.Tests
             var deadline = Time.realtimeSinceStartup + 40f;
             while (Get("IsCinematic") && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(Get("IsCinematic"), Is.False, "연출이 끝나고 전투로 넘어간다.");
+            // PR #335 리뷰 P2: 보스가 화면 밖에서 등장하면 연출이 보이지 않는다. 생성된 자리가 카메라 안이어야 한다.
+            var boss = Array.Find(Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None),
+                a => a.Definition != null && a.Definition.Id.StartsWith("boss.", StringComparison.Ordinal));
+            Assert.That(boss, Is.Not.Null, "연출 뒤 보스가 생성된다.");
+            var onScreen = camera.WorldToViewportPoint(boss.transform.position);
+            Assert.That(onScreen.x, Is.InRange(0f, 1f), "보스가 화면 가로 안에 나타난다.");
+            Assert.That(onScreen.y, Is.InRange(0f, 1f), "보스가 화면 세로 안에 나타난다.");
             // 2026-11-12 개정(01 §17): 필드 확장이 끝나면 보스전 중에도 생성·붕괴가 재개되고 화면 밖 적이 돌아온다.
             Assert.That(Get("IsEncounterActive"), Is.True, "아직 보스전 중이다.");
             Assert.That(spawner.enabled && collapse.enabled, Is.True, "전투 시작과 함께 생성·붕괴가 재개된다.");
