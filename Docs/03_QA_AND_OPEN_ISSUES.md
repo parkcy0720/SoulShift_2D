@@ -1405,3 +1405,12 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 플레이어 끌어당김 수신 연결 지점 (2026-11-14, #362, 제안 · 팀 합의 대기)
+
+- 보스 패턴(사슬 당기기 #350, 영혼 흡수 #359)이 플레이어를 한 지점으로 끌어당길 수 있는 수신 지점만 추가했다. 실제 보스 패턴 호출은 B가 나중에 붙인다. 호출자가 없으면 기존 이동은 바뀌지 않는다.
+- **연결 지점:** `SoulShift.Combat.IPlayerPullReceiver`(`BeginPull(source, target, speed, maxSeconds, PullKind)`, `EndPull(source)`, `IsPulled`) — 구현은 `PlayerStatusEffects`(허용 판단)와 `PlayerMovement`(이동, `PullEnded(source, PullEndReason)` 이벤트). 순수 계산은 `PlayerPullRules`.
+- **규칙(제안):** 육체는 `Chain`·`SoulAbsorb` 모두, 영혼은 `SoulAbsorb`만 받는다(피해 없음). 영혼의 기절·둔화·밀쳐내기 면역은 그대로다. 끌리는 동안은 입력·구르기보다 끌림이 우선하고, 이동은 Rigidbody2D 속도로만 하므로 맵 경계·장애물 충돌 규칙(영혼은 돌 통과·경계 불가, #259)을 그대로 따른다.
+- **종료:** 도착(목표 0.1유닛 이내) / 최대 시간 / `EndPull` / 새 기절·밀쳐내기 / 형태 전환(빙의 포함)·새 런·비활성화·게임 오버. 일시정지 중에는 이동과 남은 시간이 함께 멈춘다. 빙의 연출 중(무적)인 육체와 게임 오버 요청 뒤에는 새 끌림을 거부한다.
+- **미정(TBD):** 도착 반경 0.1, 다른 호출자 재호출 시 "새 호출이 대체", 기절·밀쳐내기가 끌림을 끊는 규칙, 속도·시간 수치(호출자가 정함), 끌림 중 표시·연출. 팀 합의 필요.
+- **검증:** EditMode 전체 1088/1088 PASS(신규 6건 포함). PlayMode 신규 15건 PASS, 전체 PlayMode는 이 환경에서 기준선(develop 702b954)도 156건 실패(Bosses·Enemies 쪽, 조명 오류 등)로 동일해 새 실패 없음 — 불안정한 1건은 단독 재실행 PASS. NOT_RUN: Main 직접 플레이, Windows 빌드.
