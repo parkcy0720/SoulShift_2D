@@ -37,6 +37,16 @@ namespace SoulShift.Skills.Automatic
         /// </summary>
         public virtual bool TryHealOwner(float amount) => false;
 
+        /// <summary>Read-only world-space rect the player currently sees (정신 지배의 "화면 안"). Default: unknown.</summary>
+        public virtual bool TryGetVisibleArea(out Rect area)
+        {
+            area = default;
+            return false;
+        }
+
+        /// <summary>Whether mind control may convert this target (잡몹만, 일반 적·보스 제외). Default: allow; adapters narrow it.</summary>
+        public virtual bool CanMindControl(Component target) => true;
+
         public event Action ResetRequested;
 
         /// <summary>Optional read-only world-space map limit supplied by the integration adapter.</summary>

@@ -44,7 +44,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var owner = New("SkillSetOwner");
             inventory = owner.AddComponent<SkillInventory>();
             source = owner.AddComponent<SkillSetTestSource>();
-            Assert.That(skills.Length, Is.EqualTo(13)); // 12 + #294 heal veil
+            Assert.That(skills.Length, Is.EqualTo(14)); // 12 + #294 heal veil + #295 mind control
         }
 
         [TearDown]
@@ -57,7 +57,7 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
-        public void PrefabKeepsFourNestedSourcesAndThirteenOriginalDefinitions()
+        public void PrefabKeepsFourNestedSourcesAndFourteenOriginalDefinitions()
         {
             Assert.That(root.transform.childCount, Is.EqualTo(5)); // + PlayerOnlySkills (#294)
             var ids = new HashSet<string>();
@@ -73,7 +73,7 @@ namespace SoulShift.SkillsIntegration.Tests
                 Assert.That(root.transform.GetChild(i).GetComponents<AutoSkillBehaviour>().Length, Is.EqualTo(3));
             }
             originals.AddRange(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath).transform.Find("PlayerOnlySkills").GetComponents<AutoSkillBehaviour>());
-            Assert.That(originals.Count, Is.EqualTo(13));
+            Assert.That(originals.Count, Is.EqualTo(14));
             for (var i = 0; i < skills.Length; i++)
             {
                 var skill = skills[i];
@@ -94,7 +94,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(inventory.TryStore(skills[0].ConfiguredDefinition, 3, out _), Is.True);
             Assert.That(binding.Configure(inventory, source, 1 << 9), Is.True);
             Assert.That(binding.IsBound, Is.True);
-            Assert.That(binding.BoundSkillCount, Is.EqualTo(13));
+            Assert.That(binding.BoundSkillCount, Is.EqualTo(14));
             foreach (var skill in skills)
             {
                 Assert.That(Read(skill, "source"), Is.SameAs(source));

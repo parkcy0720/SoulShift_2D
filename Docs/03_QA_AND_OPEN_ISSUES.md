@@ -112,6 +112,16 @@
 - Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
 - 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)의 어울림 확인, 보스 3종 전투 체감·환경 공격 크기 조정.
 
+### #295 정신 지배 C 몫 구현 (AD-S06, 2026-11-14)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초, 지속 5초, 현재 화면 안 전환 가능한 적 잡몹 중 무작위로 10% → 100%(Lv1→10 균등, 올림, 대상이 있으면 최소 1마리)를 B의 `IEnemyAllyConversion`(#332)으로 아군화하고 종료 시 복귀한다. 후보가 없으면 발동 효과가 없다.
+- 화면 영역은 C `PlayerAutoSkillSource.TryGetVisibleArea`가 메인 카메라(정사영)에서 읽고, 전환 가능 여부는 `CanMindControl`이 B의 `EnemyStatusEffects.ImmuneToAllyConversion`을 읽기만 해서 판단한다(잡몹만 허용, 일반 적·보스 제외). B·A·D 코드는 수정하지 않았다.
+- 재발동은 이전 전환을 풀고 새로 고른다(중첩 없음). 종료·상실·새 런·비활성화 때 이 스킬 출처의 전환만 해제하고(다른 출처 유지) 표시를 지운다. 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다. 아군 표시는 `Mage_MindControl_v1.png`를 쓰는 임시 연출이다.
+- 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 마법사·전체 후보 카탈로그(마법사 5종, 실제 게임 풀 14종)에 등록했다.
+- **선행 PR:** 이 브랜치는 B의 #332 커밋 4개(`2adce6e`~`211b5bb`)를 포함한다. #332가 develop에 병합되면 이 PR의 diff에서 빠진다. #332 병합 전에는 병합하지 않는다.
+- **B/A 후속(이번 범위 밖):** 아군 잡몹이 적 잡몹·일반 적·보스를 공격하는 규칙, 일반 적·적 잡몹이 아군 잡몹을 공격하는 규칙(보스는 플레이어 유지)은 #332가 아직 구현하지 않는다(현재 아군은 가장 가까운 비아군 적을 공격하고, 비아군 적은 아군을 공격하지 않는다). 아군 상태에서 죽었을 때 기존 잡몹 드롭 규칙 적용 여부도 확인이 필요하다.
+- 검증(Unity 6000.0.82f1, 최신 develop + #332 선행 커밋): **전체 EditMode 1121/1121·전체 PlayMode 751/751 PASS**, 실패·스킵 0. 신규 `MageMindControlTests` EditMode 25개(수치, 올림·최소 1, 화면 안·면역 제외, 무작위성, 만료·출처별 해제, 재발동, 정지, 새 런·상실, 사망·파괴 정리, 후보·시야 없음, 적 시전자)를 포함한다. 일부 PlayMode만 묶어 돌렸을 때 #332의 `AllyWithAutoSkills_DoesNotHurtPlayer_AndSkillsResumeAfterExpiry`가 한 번 실패했으나 단독·전체 실행에서는 통과해 실행 순서 의존으로 보이며 B 확인이 필요하다. Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
+
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
 - 사용자 결정: 대상은 플레이어 본인, 플레이어를 따라다니는 장막, 영혼 상태는 발동·유지하되 회복만 무효, 장막 1개·재발동 시 갱신(중첩 없음), 보수안 Lv1~10(15초/4초/1초당2 → 12초/6초/1초당4). 수치는 시험용 초기값이며 01 §9.2 표에 기록했다.
