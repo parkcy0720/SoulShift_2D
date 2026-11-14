@@ -1412,7 +1412,17 @@
 - 처치 수: `-`만 보이던 우상단 처치 수를 실제 값으로 연결했다. D의 `Core/RunKillCounter`가 적 담당의 공개 사망 이벤트(`EnemyDeathEvents.Died`)를 세고, 새 런(START·GAME_OVER → PLAY)에서 0으로 돌아간다. 일시정지 → 계속하기는 유지한다. 적 담당 코드는 바꾸지 않았다.
 - 초상화: 회색 임시 이미지를 육체 문장(`SoulUI_BodyCrest_*_v1`, 32x32, 스킬 선택 화면과 같은 그림)으로 바꿨다. 1배로 그리도록 자리를 36x36 → 32x32(링 중심 그대로)로 맞췄다. 목록에 없는 육체는 초상화를 숨긴다.
 - 적용 방법: `Tools > SoulShift > UI > Apply HUD Portraits and Kill Counter (existing prefab)`, `Tools > SoulShift > Main > Apply Run Stats To Main`. HUD.prefab과 Main.unity를 다시 생성하지 않아 내부 ID가 그대로다. `Create Main Scene`·HUD 생성 도구도 같은 구성으로 만든다. `Validate Main Scene`이 집계기와 HUD 연결을 검사한다.
-- 임시로 정한 것(팀 확인 필요): 처치 수는 PLAY 중에 죽은 모든 적(일반 적 4종·잡몹·보스)을 세고, 누가 죽였는지는 구분하지 않는다(`RunKillCounter.CountsAsKill` 한 곳). 위 §2의 "처치 수 데이터 소유자 없음" 기록은 이 변경으로 HUD에 한해 해소했다. 결과 화면의 처치 수 카드는 아직 연결하지 않았다(#369에서 같은 집계기를 쓴다).
+- 임시로 정한 것(팀 확인 필요): 처치 수는 PLAY 중에 죽은 모든 적(일반 적 4종·잡몹·보스)을 세고, 누가 죽였는지는 구분하지 않는다(`RunKillCounter.CountsAsKill` 한 곳). 위 §2의 "처치 수 데이터 소유자 없음" 기록은 이 변경으로 HUD에 한해 해소했다. 결과 화면의 처치 수 카드는 아래 "결과 화면 처치 수 연결" 절에서 같은 집계기에 연결했다.
 - 집계기가 없는 Scene(HUDTest 등)에서는 처치 수가 `-`로 남는다.
 - 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `HudRunStatsPlayModeTests` 2/2 PASS(실제 Main: 적 사망마다 처치 수 증가·일시정지 후 유지·재시작 0, 육체 4종 초상화), UI PlayMode 묶음 13/13, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
 - **NOT_RUN:** 실제 장치로 Main 직접 플레이, 화면 육안(초상화가 붕괴 링과 어울리는지), Windows 빌드.
+
+## 결과 화면 처치 수 연결 (2026-11-14, #369 일부, AD-U02)
+
+- 게임 오버·클리어 결과 카드의 "처치" 항목이 항상 숨겨져 있던 것을 HUD와 같은 `RunKillCounter`에 연결했다. `ResultScreenView.killCounter`가 비어 있으면 기존처럼 숨김(`hideUnavailable`) 또는 `-`다.
+- 집계기는 다음 런이 시작될 때 0으로 돌아가므로, 결과 화면에서는 끝난 런의 값이 그대로 보인다.
+- Main 적용: `Tools > SoulShift > Main > Apply Run Stats To Main`이 결과 화면 두 개에도 집계기를 연결한다(다시 생성하지 않음). `Validate Main Scene`이 이 연결을 검사한다.
+- 지금 Main의 결과 카드는 생존 시간·처치·코인·처치한 보스·마지막 육체 5장(위 3·아래 2)이다. 어떤 항목을 보일지는 여전히 TBD-12(Inspector `stats`)다.
+- 카드 그림·배치 디자인은 바꾸지 않았다. #369의 나머지(타이틀·결과·일시정지 화면 디자인 수정)는 에셋 작업과 함께 뒤에 한다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `Main_ResultScreenShowsKillCountOfFinishedRun` PASS(실제 Main: 3마리 처치 → 게임 오버 → 두 결과 화면 값 3·처치 카드 표시·카드끼리 겹치지 않음 → 재시작 뒤 0), UI PlayMode 묶음 14/14, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 화면 육안(5장 배치가 버튼과 어울리는지), 전체 PlayMode, Windows 빌드.
