@@ -67,7 +67,7 @@ namespace SoulShift.Integration
             var self = lifecycle;
             System.Func<Collider2D, bool> hitHandler = brain.IsAlly
                 ? collider => TryDamageEnemy(collider, damage, self)
-                : collider => TryDamagePlayer(collider, damage);
+                : collider => TryDamagePlayerOrAlly(collider, damage, self);
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius, hitHandler, transform))
             {
                 Destroy(projectile.gameObject);
@@ -91,6 +91,24 @@ namespace SoulShift.Integration
         {
             var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
             if (victim == null || victim == owner || victim.Brain == null || victim.Brain.IsAlly
+                || victim.Health == null || !victim.Health.IsAlive)
+            {
+                return false;
+            }
+
+            victim.ApplyDamage(damage, owner != null ? owner.gameObject : null);
+            return true;
+        }
+
+        /// <summary>
+        /// 비아군 투사체: 플레이어 또는 살아 있는 아군에게 피해를 준다(#365, 제안). 같은 편 적·사망한 적은 통과한다.
+        /// </summary>
+        private static bool TryDamagePlayerOrAlly(Collider2D collider, float damage, EnemyLifecycle2D owner)
+        {
+            var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim == null) return TryDamagePlayer(collider, damage);
+
+            if (victim == owner || victim.Brain == null || !victim.Brain.IsAlly
                 || victim.Health == null || !victim.Health.IsAlive)
             {
                 return false;

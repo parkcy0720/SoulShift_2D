@@ -30,6 +30,8 @@ namespace SoulShift.Integration
         private void OnEnable()
         {
             Resolve();
+            // 보스는 아군이 가까이 있어도 계속 플레이어를 노린다(#365, 제안, 팀 합의 대기).
+            if (lifecycle != null && lifecycle.Brain != null) lifecycle.Brain.TargetsAllies = false;
             if (!subscribed)
             {
                 sequence.HitReached += OnHit;

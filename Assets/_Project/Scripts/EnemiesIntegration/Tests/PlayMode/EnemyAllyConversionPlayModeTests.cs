@@ -176,24 +176,7 @@ namespace SoulShift.Enemies.Tests
             Assert.That(victim.Health.CurrentHealth, Is.LessThan(victim.Health.MaxHealth), "비아군 적에게 맞는다");
         }
 
-        // ---- 비아군은 아군을 공격하지 않음 ----
-
-        [UnityTest]
-        public IEnumerator NonAllyEnemy_DoesNotAttackAlly()
-        {
-            SpawnPlayer(new Vector2(1.6f, 0f)); // 적은 아군 바로 옆에서 플레이어를 때린다
-            var ally = Spawn("Mob_ShadowA", Vector2.zero, playerObject.transform);
-            var hostile = Spawn("Enemy_Warrior", new Vector2(0.8f, 0f), playerObject.transform);
-            ally.Brain.ActionLocked = true; // 아군이 움직이지 않아도 적 근처에 둔다
-            var startHp = PlayerHp();
-            Assert.That(Ally(ally).ConvertToAlly(SourceId, 8f), Is.True);
-
-            yield return new WaitForSeconds(1.5f);
-
-            Assert.That(PlayerHp(), Is.LessThan(startHp), "적은 계속 플레이어를 공격한다");
-            Assert.That(ally.Health.CurrentHealth, Is.EqualTo(ally.Health.MaxHealth), "적은 아군을 대신 공격하지 않는다(후속 결정 TBD)");
-            Assert.That(hostile.Brain.Target, Is.EqualTo(playerObject.transform));
-        }
+        // 비아군 적이 아군을 공격하는 규칙(#365)은 EnemyAllyBehaviorPlayModeTests에서 확인한다.
 
         // ---- 대상이 없을 때 ----
 

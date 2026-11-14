@@ -26,6 +26,15 @@ namespace SoulShift.Enemies
             return alreadyAlly || currentAllyCount < MaxConcurrentAllies;
         }
 
+        /// <summary>
+        /// 비아군 적이 플레이어 대신 아군을 노릴지(#365, 제안). 플레이어가 없으면 아군, 있으면 아군이 플레이어보다 엄격히 가까울 때만 아군.
+        /// </summary>
+        public static bool PrefersAlly(Vector2 origin, Vector2 allyPosition, bool hasPlayer, Vector2 playerPosition)
+        {
+            if (!hasPlayer) return true;
+            return (allyPosition - origin).sqrMagnitude < (playerPosition - origin).sqrMagnitude;
+        }
+
         /// <summary>origin에서 가장 가까운 후보의 인덱스. 후보가 없으면 -1. 같은 거리면 앞쪽 후보를 쓴다.</summary>
         public static int PickNearest(Vector2 origin, IReadOnlyList<Vector2> candidates)
         {

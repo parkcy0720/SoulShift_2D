@@ -47,11 +47,19 @@ namespace SoulShift.Enemies
         private static readonly List<Vector2> CandidatePositions = new List<Vector2>(32);
         private static readonly List<EnemyBrain2D> CandidateBrains = new List<EnemyBrain2D>(32);
         private Transform allyTarget;
+        private Transform aggroAllyTarget;
 
         public EnemyAiState State { get; private set; } = EnemyAiState.Idle;
 
-        /// <summary>아군 전환 중이면 가장 가까운 비아군 적(없으면 null), 아니면 플레이어 등 원래 대상.</summary>
-        public Transform Target => IsAlly ? allyTarget : target;
+        /// <summary>
+        /// 아군 전환 중이면 가장 가까운 비아군 적(없으면 null). 아니면 플레이어 등 원래 대상이며, 비아군 적이 플레이어보다 가까운 아군을 대신 노리는 중이면 그 아군(#365, 제안, 팀 합의 대기). 보스는 항상 플레이어를 노린다.
+        /// </summary>
+        public Transform Target => IsAlly ? allyTarget : (aggroAllyTarget != null ? aggroAllyTarget : target);
+
+        /// <summary>
+        /// 꺼져 있으면 아군이 가까이 있어도 플레이어만 노린다(보스용, #365). 기본 켜짐. 보스 쪽 어댑터가 켜질 때 끈다.
+        /// </summary>
+        public bool TargetsAllies { get; set; } = true;
 
         /// <summary>아군으로 전환돼 있으면 true(제안, 팀 합의 대기). 원래 대상(target)은 건드리지 않아 풀리면 그대로 돌아간다.</summary>
         public bool IsAlly => statusEffects != null && statusEffects.IsAlly;
@@ -86,6 +94,7 @@ namespace SoulShift.Enemies
         {
             ActiveBrains.Remove(this);
             allyTarget = null;
+            aggroAllyTarget = null;
             if (health != null && subscribedToDeath)
             {
                 health.Died -= OnDied;
@@ -152,6 +161,9 @@ namespace SoulShift.Enemies
             else
             {
                 allyTarget = null;
+                // 비아군 적(보스 제외): 플레이어보다 가까운 아군이 있으면 그 아군을 노린다. 없으면 기존대로 플레이어.
+                aggroAllyTarget = TargetsAllies && EnemyStatusEffects.AllyCount > 0 ? FindAggroAlly(target) : null;
+                if (aggroAllyTarget != null) current = aggroAllyTarget;
             }
 
             if (current == null)
@@ -200,6 +212,30 @@ namespace SoulShift.Enemies
 
             nextAttackAt = Time.time + definition.AttackInterval;
             AttackRequested?.Invoke(new EnemyAttackRequest(this, current, Time.time));
+        }
+
+        /// <summary>살아 있는 아군 중 가장 가까운 것의 Transform. 플레이어(playerTarget)가 그보다 가깝거나 같으면 null.</summary>
+        private Transform FindAggroAlly(Transform playerTarget)
+        {
+            CandidatePositions.Clear();
+            CandidateBrains.Clear();
+            for (var i = 0; i < ActiveBrains.Count; i++)
+            {
+                var other = ActiveBrains[i];
+                if (other == null || other == this || other.State == EnemyAiState.Dead || !other.IsAlly) continue;
+                if (other.health == null || !other.health.IsAlive) continue;
+
+                CandidateBrains.Add(other);
+                CandidatePositions.Add(other.transform.position);
+            }
+
+            var index = EnemyAllyRules.PickNearest(transform.position, CandidatePositions);
+            if (index < 0) return null;
+
+            var allyPosition = CandidatePositions[index];
+            var preferAlly = EnemyAllyRules.PrefersAlly(transform.position, allyPosition,
+                playerTarget != null, playerTarget != null ? (Vector2)playerTarget.position : Vector2.zero);
+            return preferAlly ? CandidateBrains[index].transform : null;
         }
 
         /// <summary>자기 자신·아군·사망한 적을 뺀 가장 가까운 적의 Transform. 없으면 null.</summary>
