@@ -66,9 +66,53 @@ namespace SoulShift.UI.EditorTools
 
             var start = CreateMenuButton("StartGameButton", root, "START", 184);
             var shop = CreateMenuButton("OpenShopButton", root, "SHOP", 224);
-            var quit = CreateMenuButton("QuitButton", root, "QUIT", 264);
-            AddMenuCursor(root, (start, MenuSound.Confirm), (shop, MenuSound.Confirm), (quit, MenuSound.Cancel));
+            var credits = CreateMenuButton("CreditsButton", root, "CREDITS", 264);
+            var quit = CreateMenuButton("QuitButton", root, "QUIT", 304);
+            AddMenuCursor(root, (start, MenuSound.Confirm), (shop, MenuSound.Confirm), (credits, MenuSound.Confirm), (quit, MenuSound.Cancel));
             return root.gameObject;
+        }
+
+        // ---------------------------------------------------------------- 크레딧 화면(#322)
+
+        /// <summary>어두운 덮개 + CREDITS + 중립 패널 + BGM 곡·작곡가·라이선스 글자 + BACK. 정렬 95(시작 화면 위).</summary>
+        public static GameObject BuildCreditsPanel(Transform parent)
+        {
+            LoadFonts();
+            var root = CreateScreenPanel("CreditsPanel", parent, new Color(0.02f, 0.03f, 0.07f, 1f), 95);
+
+            var title = CreateShadowText("Title", root, "CREDITS", menuFont, MenuFontSize, TextAnchor.MiddleCenter, Color.white);
+            PlaceTop(title.rectTransform, 0, 20, new Vector2(240f, 18f));
+
+            var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
+            PlaceTop(panel, 0, 48, new Vector2(300f, 148f));
+
+            var body = CreateShadowText("Body", root, SoulShift.UI.CreditsView.BuildText(), nameFont, SmallFontSize,
+                TextAnchor.UpperCenter, new Color(0.92f, 0.97f, 1f, 1f));
+            body.horizontalOverflow = HorizontalWrapMode.Overflow;
+            body.verticalOverflow = VerticalWrapMode.Overflow;
+            PlaceTop(body.rectTransform, 0, 60, new Vector2(280f, 130f));
+
+            var back = CreateMenuButton("CreditsBackButton", root, "BACK", 216);
+            back.navigation = new Navigation { mode = Navigation.Mode.None };
+            AddMenuCursor(root, (back, MenuSound.Cancel));
+            return root.gameObject;
+        }
+
+        /// <summary>크레딧 화면이 시작 화면의 CREDITS 버튼과 게임 흐름을 읽도록 연결한다.</summary>
+        public static void ConnectCredits(GameObject credits, GameObject startPanel, GameFlow flow)
+        {
+            var view = credits.GetComponent<SoulShift.UI.CreditsView>() ?? credits.AddComponent<SoulShift.UI.CreditsView>();
+            SetSerialized(view, "gameFlow", flow);
+            SetSerialized(view, "panel", credits.GetComponent<UIPanel>());
+            SetSerialized(view, "openButton", FindChildButton(startPanel, "CreditsButton"));
+            SetSerialized(view, "backButton", FindChildButton(credits, "CreditsBackButton"));
+        }
+
+        private static Button FindChildButton(GameObject root, string name)
+        {
+            foreach (var button in root.GetComponentsInChildren<Button>(true))
+                if (button.name == name) return button;
+            throw new System.InvalidOperationException($"{root.name}에서 {name} 버튼을 찾지 못했습니다.");
         }
 
         // ---------------------------------------------------------------- Pause·상점 화면(#160)

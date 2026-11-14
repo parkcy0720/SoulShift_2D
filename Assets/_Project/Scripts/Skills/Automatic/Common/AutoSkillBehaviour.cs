@@ -79,6 +79,24 @@ namespace SoulShift.Skills.Automatic
             public Action Attack;
         }
 
+        /// <summary>
+        /// Read-only cooldown for HUD display. True only while the skill is owned/resolved and has a
+        /// positive interval. remaining counts down to the next cast; it holds still while paused.
+        /// </summary>
+        public bool TryGetCooldown(out float remaining, out float interval)
+        {
+            remaining = 0f;
+            interval = 0f;
+            if (source == null || source.IsTerminal || !TryResolveLevel(out var level)
+                || !TryRead(level, "interval", out interval) || interval <= 0f)
+            {
+                interval = 0f;
+                return false;
+            }
+            remaining = Mathf.Clamp(interval - elapsed, 0f, interval);
+            return true;
+        }
+
         /// <summary>Shared asset configured on this component; runtime ownership stays in Inventory.</summary>
         public SkillDefinition ConfiguredDefinition => definition;
 

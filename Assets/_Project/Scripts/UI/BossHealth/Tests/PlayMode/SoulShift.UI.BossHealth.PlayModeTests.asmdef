@@ -1,1 +1,1 @@
-{"name":"SoulShift.UI.BossHealth.PlayModeTests","references":["SoulShift.Enemies","SoulShift.Combat","Unity.ugui"],"optionalUnityReferences":["TestAssemblies"]}
+{"name":"SoulShift.UI.BossHealth.PlayModeTests","references":["SoulShift.Enemies","SoulShift.Combat","Unity.ugui","Unity.InputSystem"],"optionalUnityReferences":["TestAssemblies"]}

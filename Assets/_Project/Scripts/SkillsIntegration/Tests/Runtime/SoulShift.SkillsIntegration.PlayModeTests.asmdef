@@ -3,7 +3,8 @@
   "references": [
     "SoulShift.Skills.Automatic",
     "SoulShift.Skills",
-    "SoulShift.Combat"
+    "SoulShift.Combat",
+    "Unity.ugui"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

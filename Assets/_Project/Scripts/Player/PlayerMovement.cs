@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -21,6 +22,13 @@ namespace SoulShift.Player
         private float statusSpeedMultiplier = 1f;
         private Vector2 statusVelocity;
 
+        // 스킬이 요청하는 이동 속도 배율(요청자별). 곱해서 적용하며 해제하면 즉시 원복된다(#364).
+        private readonly Dictionary<object, float> skillSpeedMultipliers = new Dictionary<object, float>();
+        private float skillSpeedMultiplier = 1f;
+        private object rollOwner;
+        private float rollSpeed;
+        private Vector2 rollDirection;
+
         /// <summary>현재 입력 방향(길이 0~1). 정지 중이면 Vector2.zero.</summary>
         public Vector2 MoveInput => moveInput;
 
@@ -30,7 +38,20 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
 
         /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
-        public Vector2 DesiredVelocity => moveInput * moveSpeed * statusSpeedMultiplier + statusVelocity;
+        public Vector2 DesiredVelocity => BaseVelocity * statusSpeedMultiplier + statusVelocity;
+
+        /// <summary>스킬이 요청한 이동 속도 배율들의 곱(요청이 없으면 1).</summary>
+        public float SkillSpeedMultiplier => skillSpeedMultiplier;
+
+        /// <summary>구르기 중인지. 구르기 중에는 WASD가 방향만 즉시 정하고 속도는 구르기 속도를 쓴다.</summary>
+        public bool IsRolling => rollOwner != null;
+
+        /// <summary>구르기 진행 방향(길이 1). 구르기 중이 아니면 (0, 0).</summary>
+        public Vector2 RollDirection => IsRolling ? rollDirection : Vector2.zero;
+
+        private Vector2 BaseVelocity => IsRolling
+            ? rollDirection * rollSpeed
+            : moveInput * moveSpeed * skillSpeedMultiplier;
 
         private void Awake()
         {
@@ -52,6 +73,7 @@ namespace SoulShift.Player
         private void OnDisable()
         {
             moveInput = Vector2.zero;
+            ClearSkillMovement();
             body.linearVelocity = Vector2.zero;
         }
 
@@ -72,6 +94,8 @@ namespace SoulShift.Player
             if (moveInput.sqrMagnitude > 0.01f)
             {
                 FacingDirection = moveInput.normalized;
+                // 구르기는 입력이 있는 프레임에 방향을 바로 바꾼다. 입력이 없으면 가던 방향을 유지한다.
+                if (IsRolling) rollDirection = moveInput.normalized;
             }
         }
 
@@ -87,6 +111,7 @@ namespace SoulShift.Player
             FacingDirection = Vector2.down;
             statusSpeedMultiplier = 1f;
             statusVelocity = Vector2.zero;
+            ClearSkillMovement();
         }
 
         public void SetMoveSpeed(float speed)
@@ -102,6 +127,68 @@ namespace SoulShift.Player
         {
             statusSpeedMultiplier = Mathf.Clamp01(speedMultiplier);
             statusVelocity = externalVelocity;
+        }
+
+        /// <summary>
+        /// 스킬이 입력 이동 속도에 곱할 배율을 요청한다. 같은 source가 다시 호출하면 값만 바꾼다.
+        /// 배율은 0보다 큰 유한 값이어야 한다. 기절·둔화는 이 배율과 별개로 곱해진다.
+        /// </summary>
+        public bool SetSkillSpeedMultiplier(object source, float multiplier)
+        {
+            if (source == null || float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier <= 0f) return false;
+
+            skillSpeedMultipliers[source] = multiplier;
+            RecalculateSkillSpeedMultiplier();
+            return true;
+        }
+
+        /// <summary>source가 요청한 배율을 해제한다. 속도는 즉시 원복된다.</summary>
+        public void ClearSkillSpeedMultiplier(object source)
+        {
+            if (source == null || !skillSpeedMultipliers.Remove(source)) return;
+            RecalculateSkillSpeedMultiplier();
+        }
+
+        /// <summary>
+        /// 구르기를 시작한다. 구르기 중에는 입력 크기와 상관없이 speed로 이동하고 WASD가 방향을 즉시 정한다.
+        /// 맵 경계·장애물은 Rigidbody2D 충돌이 그대로 막는다. 이미 다른 요청자가 구르는 중이면 거부한다.
+        /// </summary>
+        public bool BeginRoll(object source, float speed, Vector2 initialDirection)
+        {
+            if (source == null || float.IsNaN(speed) || float.IsInfinity(speed) || speed <= 0f) return false;
+            if (rollOwner != null && !ReferenceEquals(rollOwner, source)) return false;
+
+            rollOwner = source;
+            rollSpeed = speed;
+            if (initialDirection.sqrMagnitude > 0.0001f) rollDirection = initialDirection.normalized;
+            else if (rollDirection.sqrMagnitude < 0.0001f) rollDirection = FacingDirection;
+            return true;
+        }
+
+        /// <summary>source의 구르기를 끝낸다. 일반 입력 이동으로 즉시 돌아간다.</summary>
+        public void EndRoll(object source)
+        {
+            if (source == null || !ReferenceEquals(rollOwner, source)) return;
+            rollOwner = null;
+            rollSpeed = 0f;
+            rollDirection = Vector2.zero;
+        }
+
+        /// <summary>모든 스킬 이동 요청(배율·구르기)을 해제한다. 재시작·비활성화에서 호출된다.</summary>
+        public void ClearSkillMovement()
+        {
+            skillSpeedMultipliers.Clear();
+            skillSpeedMultiplier = 1f;
+            rollOwner = null;
+            rollSpeed = 0f;
+            rollDirection = Vector2.zero;
+        }
+
+        private void RecalculateSkillSpeedMultiplier()
+        {
+            var product = 1f;
+            foreach (var value in skillSpeedMultipliers.Values) product *= value;
+            skillSpeedMultiplier = product;
         }
     }
 }

@@ -130,6 +130,30 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.CastCount, Is.EqualTo(2));
         }
 
+        [Test]
+        public void CooldownRead_TracksRemainingTime_ResetsOnCast_AndHoldsWhilePaused()
+        {
+            Assert.That(skill.TryGetCooldown(out _, out _), Is.False, "Unowned skill has no HUD cooldown.");
+            inventory.Acquire(definition, out _);
+            Assert.That(skill.TryGetCooldown(out var remaining, out var interval), Is.True);
+            Assert.That(interval, Is.EqualTo(2f));
+            Assert.That(remaining, Is.EqualTo(2f), "The first cast waits a full interval.");
+            skill.Step(0.75f);
+            skill.TryGetCooldown(out remaining, out _);
+            Assert.That(remaining, Is.EqualTo(1.25f).Within(0.0001f));
+            source.Playing = false;
+            skill.Step(1f);
+            skill.TryGetCooldown(out remaining, out _);
+            Assert.That(remaining, Is.EqualTo(1.25f).Within(0.0001f), "Pause holds the cooldown.");
+            source.Playing = true;
+            skill.Step(1.25f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+            skill.TryGetCooldown(out remaining, out _);
+            Assert.That(remaining, Is.EqualTo(2f), "A cast restarts the full cooldown.");
+            source.Terminal = true;
+            Assert.That(skill.TryGetCooldown(out _, out _), Is.False);
+        }
+
         [TestCase(1)]
         [TestCase(3)]
         [TestCase(5)]

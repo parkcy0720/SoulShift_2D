@@ -30,6 +30,15 @@
 
 구현 완료 여부와 기획 미정 항목을 한곳에서 관리한다. 게임 규칙은 [01_GAME_SPEC.md](01_GAME_SPEC.md)를 따른다.
 
+### 보스전 제한 시간 표시와 최종 보스 제한 없음 (#315, 2026-11-08)
+
+- **동작:** 보스 등장 연출이나 전투가 진행 중이면 HUD 상단의 "다음 보스 m:ss" 자리에 중간 보스는 "제한 시간 m:ss"(120초에서 줄어듦, 30초 이하 경고색)를, 최종 보스와 등장 연출 중에는 빈 칸을 보여 준다. 전투가 끝나거나 런이 초기화되면 "다음 보스"로 돌아온다. `BossArrivalSequence`가 없는 Scene(Main 등)은 기존 표시 그대로다.
+- **최종 보스:** `BossDefinition.IsFinal` 보스는 제한 시간이 없다. 카운트다운이 흐르지 않고 타임아웃 게임 오버도 일어나지 않는다. 이를 위해 타 담당 파일 `BossArrivalSequence`(`IsEncounterActive`·`HasTimeLimit` 추가, 최종 보스는 타이머 건너뜀)와 `BossDirector`(`IsFinalBoss` 조회 1개)를 최소로 수정했다. 작성자 확인 필요.
+- **임시값·미정:** 경고 기준 30초와 색은 `HUDController` Inspector 값이다. 문서의 DEC-01("중간 보스 처치 제한 없음")과 #309의 120초 규칙이 충돌하고, 후자는 추가 개발 테스트 규칙으로만 들어가 있어 정식 규칙으로 바꿀지 팀 결정이 필요하다. `BossArrivalSequence`가 따로 그리는 "보스 제한 시간" 글자(테스트 씬)와 HUD 표시가 겹칠 수 있다(최종 보스에서는 그 글자도 숨김).
+- **리뷰 반영(2026-11-10):** 제한 시간 중복 표시(P2)를 없앴다. `BossArrivalSequence`의 자체 카운트다운 글자와 `countdown` 필드를 지우고 `BossArrivalTest.unity`의 연결도 제거해, 제한 시간은 HUD 한 곳에서만 보인다. #309 병합 후 develop(영혼 타이머 정지·복구 포함)을 합쳤고, 최종 head에서 EditMode `HudBossSlot`·`BossHealth` 10/10, PlayMode `BossArrivalSequencePlayModeTests` 5/5(develop 3 + 신규 2) 통과. 테스트 씬에는 안 쓰는 카운트다운 Text 오브젝트가 비활성으로 남아 있다.
+- **씬 생성기 수정(2026-11-10, 2차 리뷰):** `BossArrivalTestScene.AddOverlay`가 지운 `countdown` 필드를 계속 연결해 `NullReferenceException`이 나던 문제를 고쳤다. `BossCountdown` 생성·연결을 제거했다. `BossArrivalTest.unity`가 없는 사본에서 Unity 6000.0.82f1 batch로 `BuildForBatch`를 실행해 예외 없이 저장까지 끝났고, 생성된 씬에 `BossCountdown`이 없음을 확인했다(확인 뒤 생성본은 버리고 저장소 씬 유지). 화면 육안은 `NOT_RUN`.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
+
 ### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
 
 - **변경:** `Main.unity`에 `BossHealthHUD`(HUD Canvas, HUD 바로 다음 순서)와 `BossMapThemes`(Scene 루트)를 배치하고 gameFlow·bossDirector·mapBounds를 Scene 안 오브젝트로 연결했다. `Tools > SoulShift > Main > Apply Boss Presentation To Main`은 Main을 다시 만들지 않고 덧붙이며(패널 Prefab ID 유지) 여러 번 실행해도 같다. `Create Main Scene`도 같은 배치를 한다. `ValidateMainScene`이 두 컴포넌트의 Scene 내부 참조를 검사한다.
@@ -110,6 +119,14 @@
 - **범위 밖:** 시안에는 상단 시간 아래 "다음 보스" 칸이 없지만 이번에는 기존 HUD를 바꾸지 않았다(보스 생존 중 숨길지 미정). 시안의 나머지 HUD(생존 시간 표기, 코인·처치 칸 모양, 슬롯 바 프레임)도 이번 범위가 아니다.
 - **검증:** Unity 6000.0.82f1 batch. EditMode `SoulShift.UI.BossHealth.EditorTests` 5/5(신규 2개: `ResolveName` 우선순위, Prefab의 이름 3개·글꼴·색). 실제 Main PlayMode `Main_AllBossesDamageOverlapPauseReenableAndReset` 1/1 통과: 세 보스의 이름이 번호별 한글 이름과 일치하도록 기대값을 고쳤고(기존은 영어 `DisplayName`), 이름·체력바가 기존 HUD 글자와 겹치지 않는 검사도 통과했다. 프리팹 재생성 후 640x360 렌더로 세 보스의 이름·채움 색·잔상도 확인했다(`Docs/Images/BossHealthHUD/names_0~2.png`, 체력바 영역만 그린 이미지). 전체 EditMode·PlayMode 회귀는 실행하지 않았다.
 - **PR 순서:** #308(체력바 본체) 병합 후 이 변경을 병합한다.
+
+### BGM 크레딧 화면 (#322, 2026-11-10)
+
+- **변경:** 시작 화면에 CREDITS 버튼(START·SHOP 아래, QUIT 위)을 추가하고, 누르면 `CreditsPanel`(`CreditsView`, 정렬 95)이 열려 BGM 7곡 곡명, Kevin MacLeod (incompetech.com), CC BY 4.0, 라이선스 주소를 보여 준다. BACK 버튼이나 ESC로 닫고 선택은 CREDITS 버튼으로 돌아간다. 시작 화면(START)에서만 열리며 게임 상태·일시정지는 바꾸지 않는다(`CreditsView.CanOpen`). `GameScreenBuilder.BuildCreditsPanel`·`ConnectCredits`, `MainSceneBuilder`(패널 생성·연결·검사)로 만든다.
+- **곡 목록 출처:** #316의 `Audio/Bgm/ATTRIBUTION.md` 7곡과 #283 청음 목록. #316이 병합되기 전이라 이 저장소에는 그 파일이 아직 없고, 곡이 바뀌면 `CreditsView.Tracks`를 같이 고쳐야 한다.
+- **Main:** 시작 화면이 바뀌어 `Create Main Scene`으로 다시 만들고 `Apply Map Mood To Main`을 이어서 실행했다(패널 Prefab 5개 내부 ID 변경, `CreditsPanel.prefab` 신규).
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1076/1076(신규 2: 곡·라이선스 글자, 시작 화면에서만 열림), PlayMode 4/4(신규 `CreditsViewPlayModeTests`: 실제 Main에서 버튼으로 열기·BACK·가상 ESC로 닫기·게임 중에는 열리지 않음, 체력바·맵 테마 기존 테스트), 640x360 캡처 `Docs/Images/Credits/`.
+- **NOT_RUN:** 실제 키보드·마우스 조작, Windows 빌드와 최종 제출물에서의 표시 확인(#322 완료 조건), 결과 화면에서의 크레딧(이번 범위는 시작 화면).
 
 ### 보스 능력치 재설정 (#285, AD-B01·AD-Q03, 2026-11-07)
 
@@ -327,12 +344,19 @@
 - Main.unity·TitleShopTest.unity와 화면 패널 Prefab 5개는 생성 도구가 다시 저장해 내부 ID가 바뀌었다.
 - 남은 일: 설정 항목(TBD-12), Pause 열기·닫기 전용 효과음(없어서 기존 확인·취소음 사용), 상점 상품·구매(EX-01).
 
-### 진행 구간별 BGM (2026-11-02, #170)
+### 진행 구간별 BGM (2026-11-09, #170, #283, #316)
 
-- `Core/BgmDirector`(FR-W05): 구간 4개 숲 → 5분 이후 → 10분 이후 → 최종 보스. 구간은 `RunClock`의 보스 시각(300·600·900초)을 지난 개수로 정하고(`StageFor`), `BossDirector.BossSpawned`로 최종 보스가 실제 등장하면 최종 보스 테마로 올린다. Main에 `BgmDirector`로 배치.
-- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 1초 페이드 아웃, PAUSE는 일시정지·재개, 새 런은 숲부터 다시. 페이드는 실제 시간 기준이라 클리어(timeScale 0)에서도 끝난다.
-- 임시값(TBD-12): 음량 0.6, 페이드 시간. 클립 4개는 Inspector 슬롯이고 **최종 음원이 없어 비어 있다**(비면 무음, 경고 1회). 타이틀·상점 BGM, 음량 설정 화면은 범위 밖.
-- 검증: Main 빌드 후 batch Play 18/18(구간 판정·시작 숲·301초 전환·크로스페이드 후 1개만 재생·Pause 무음/재개·601초·최종 보스 등장·게임 오버 페이드 아웃·새 런 숲), EditMode 309/309. 생성한 무음 클립의 재생 상태 확인이며 실제 청취는 `NOT_RUN`.
+- D(박서현) 담당 `Core/BgmDirector` 연결 변경. #316 완료 범위는 6단계 자동 재생: Forest=숲(Myst on the Moor), Intensified1=5분 강화(The Descent), Intensified2=10분 강화(Volatile Reaction), FinalBoss=최종 보스(Darkling), Title=타이틀·상점(Mysterioso March), BossArrival=등장 대사(Chase Pulse). Story=도입·엔딩(Comfortable Mystery)은 음원·API만 제공하며 실제 연출 연결은 미구현이다.
+- FR-W05 유지: `RunClock`의 Inspector 보스 시각(기본 300·600·900초)으로 구간을 올린다. 앞당겨 생성한 보스는 포탈 종료 뒤 구간을 올릴 수 있고 높은 구간이 우선한다. 보스를 처치해도 강화 곡은 유지하며 최종 보스 처치 뒤에는 페이드 아웃한다. 새 런은 숲부터 시작한다. Intensified1/2는 보스 생존 여부를 뜻하는 이름이 아니라 진행 구간 이름이다.
+- 등장 대사 중에는 등장 곡을 우선하며 종료 후 진행 구간 곡으로 전환한다. 영혼 전환·능력 선택/교체(Selection) 중에는 재생 위치를 유지한다. ESC(Menu) 중에만 음악을 정지·재개한다. 스토리 곡은 현재 호출부·씬 이벤트 연결이 없어 자동 재생되지 않는다. D의 스토리 연출에서 시작 시 `BeginStoryCutscene()`을, 종료·건너뛰기 시 `EndStoryCutscene()`을 연결하고 실제 스토리 곡 전환·종료 후 해당 장면 곡 복귀를 검증해야 한다.
+- 소스 2개로 크로스페이드(기본 2초), 게임 오버·클리어는 기본 1초 페이드 아웃. 페이드는 실제 시간 기준이라 timeScale 0에서도 끝난다. 비활성화·새 런 초기화는 즉시 정리한다.
+- Inspector `clips`가 우선이며 빈 슬롯만 `Resources/SoulShiftBgm`의 7곡으로 대체한다. 기존 4칸의 순서는 유지한다. 음량 0.6·등장 곡 배율 0.35·페이드 시간은 TBD-12 임시값이다. MP3 7개는 총 43,799,283바이트(약 41.8 MiB), Streaming(loadType 2)이다. 빌드 용량 확인은 D의 제출물 점검에서 수행한다.
+- 출처는 `Audio/Bgm/ATTRIBUTION.md`, 실행 빌드 내 크레딧 표시는 D 후속 [#322](https://github.com/parkcy0720/SoulShift_2D/issues/322)로 추적한다.
+- 최종 코드 검증(2026-11-09, Unity 6000.0.82f1): `BgmPlaybackReviewTests` PlayMode 4/4 통과. 실제 음원 7개 로드, Main 타이틀·상점·숲·선택 중 재생 위치 진행·ESC 정지/재개·새 런 숲·게임 오버/클리어 페이드, 보스 등장 대사→전투곡, 301/601/901초 구간 및 처치 후 구간 유지·최종 처치 정지를 확인했다. 씬 단독 로드와 TearDown 정리로 테스트 간 전역 조명 중복을 방지했다.
+- 별도 복사본에서 프로젝트 잠금·패키지/컴파일 초기화를 해결하고 재실행했다. 패키지는 기존과 같은 버전 캐시를 사용했고 임시 manifest·백그라운드 실행 설정·Unity가 재생성한 아트 메타데이터는 제출하지 않는다. 이전 #170 무음 클립 결과는 변경 전 이력이다. 실제 청취·Windows 빌드는 `NOT_RUN`. 스토리 컷씬 호출 연결은 미구현이며 위 4/4 결과는 스토리 연출 연동 검증을 포함하지 않는다.
+- 리뷰 반영(2026-11-10): Assets의 C#·Scene·Prefab을 검색해 스토리 API 정의 외 호출·연결이 없음을 확인했다. 스토리 자동 재생은 D 후속 [#334](https://github.com/parkcy0720/SoulShift_2D/issues/334)에서 추적한다.
+- D가 등장 연출을 별도 오브젝트에 두면 `BgmDirector`의 Inspector에서 `Arrival`에 해당 `BossArrivalSequence`를 지정한다. 비어 있으면 `BossDirector`와 같은 오브젝트를 확인한다. BGM 회귀 테스트의 유지보수는 D가 담당하고 보스 연출 테스트 씬의 구성이 바뀌면 B와 함께 확인한다. 결과 화면 테스트는 실제 재생이 멈출 때까지 최대 5초 기다린다.
+- develop `4d49782b9` 통합 후 diff 공백 검사 통과. BGM 및 보스 등장 PlayMode 재실행은 Unity CLI에서 420초 시간 초과로 결과 파일을 얻지 못했다. 위 4/4는 이전 검증 기록이다.
 
 ## 코인 관리 API 구현·검증 (2026-10-27)
 
@@ -1388,3 +1412,11 @@
 - **구현:** C `PlayerDropCollectionSource.CanCollect`에서 육체 전용 조건을 `영혼 || 살아 있는 육체`로 바꾸고, `CanCollectPotion`에 살아 있는 육체 조건을 분리했다. `DropCollector`·A HP 코드·공용 Scene/Prefab은 변경하지 않았다. 01 게임 규칙·02 계획·TEAM_ROLES·이 문서의 TC 체크리스트를 같은 정책으로 고쳤다.
 - **검증:** develop `64d5e7a` 독립 복사본 Unity 6000.0.82f1 batch — `ProductionDropCollectionTests` PlayMode 20/20, 전체 EditMode 837/837 PASS, 전체 PlayMode 655/657(실패 2 = 기존 `SkillLeapAdapterTests` 도약 2건, 드롭과 무관하며 이전 원격 대조에서도 동일 FAIL·스킵 0).
 - **NOT_RUN:** Main 직접 플레이(영혼으로 코인 획득·HUD 반영 육안), 획득음 청취, Windows 빌드. Test_Boss 자석 값 0 설정은 이 변경과 별개다.
+
+## HUD 스킬 슬롯 쿨다운 표시 (2026-11-10, 정원엽 요청)
+
+- 스킬이 발동하면 해당 HUD 슬롯 아이콘 전체가 어두워지고(기본 검정 60%), 남은 쿨다운 비율만큼 줄어들며 위쪽에서 반시계 방향으로 밝아진다. 다 밝아지면 다음 발동 가능. 첫 발동 전 대기도 같은 방식으로 표시한다.
+- 남은 시간은 아이콘 가운데에 올림한 초로 표시한다. 일시정지 중에는 C 타이머가 멈추므로 표시도 멈춘다. 빈 슬롯에는 표시하지 않는다.
+- C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
+- D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
+- 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
