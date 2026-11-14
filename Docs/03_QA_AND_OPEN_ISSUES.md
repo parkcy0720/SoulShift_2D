@@ -1405,3 +1405,15 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 빙의 순간 히트스톱 (2026-11-14, #348, AD-P01)
+
+- 빙의에 성공한 순간 게임 시간을 약 0.08초(실제 시간) 멈춘다. 영혼→육체, 육체→육체 직접 빙의 모두 같다.
+- 공통 정지 규칙(D): `GameFlow.RequestHitStop(seconds)`를 추가했다. PLAY 중에만 받고, 상태는 PLAY 그대로 두고 `timeScale`만 0으로 만든다. `timeScale`은 여전히 `GameFlow.ApplyTimeScale` 한 곳에서만 정한다.
+- 다른 정지와의 관계: ESC·능력 선택·결과 화면처럼 상태가 바뀌면 히트스톱은 그 자리에서 끝나고 그 화면의 정지가 우선한다. 히트스톱이 끝날 시각이 지나도 일시정지·결과 화면을 풀지 않는다. PLAY가 아닐 때의 요청은 거부한다.
+- 겹친 요청은 더 늦게 끝나는 쪽을 따르고, 한 번의 멈춤은 최대 0.5초(`GameFlow.MaxHitStopSeconds`)로 제한한다.
+- 호출: `Core/PossessionHitStop`이 A의 공개 이벤트 `PossessionSystem.Possessed`를 구독해 요청한다. 빙의·플레이어 코드와 `Player.prefab`은 바꾸지 않고 Main의 Player 인스턴스에만 붙였다(`Tools > SoulShift > Main > Apply Possession Hit Stop To Main`, 다시 생성하지 않음). `Validate Main Scene`이 검사한다.
+- 임시값(Inspector): 길이 `seconds` 0.08(01 §17 결정값), 켜고 끄기 `hitStopEnabled`. 타격 히트스톱 등 다른 곳에서도 같은 `RequestHitStop`을 쓸 수 있다.
+- 알아 둘 점: 멈춘 동안 `Time.timeScale`이 0이라, 이 값을 정지로 보는 기존 코드(적 AI·투사체·자동 스킬·드롭 획득·플레이어 이동 입력)가 함께 멈춘다. 효과음은 상태 기준(`SfxPauseGate`)이라 끊기지 않는다. 시야 페이드·BGM처럼 실제 시간을 쓰는 연출은 계속 진행한다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `GameFlowHitStopPlayModeTests` 6/6(잠깐 멈췄다 재개·PLAY 유지 / PLAY 밖·잘못된 값 거부 / 히트스톱 중 일시정지 우선·재개 전까지 정지 유지 / 게임 오버 우선·새 런 정상 / 긴 요청 우선·최대 길이 / 실제 Main에서 빙의 이벤트로 멈췄다 재개), 관련 PlayMode 묶음 22/22, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 플레이 체감(0.08초가 눈에 띄는지), 전체 PlayMode, Windows 빌드. 카메라 흔들림·플래시(#347), 효과음(#349), 연출 길이(#345)는 이 변경에 없다.
