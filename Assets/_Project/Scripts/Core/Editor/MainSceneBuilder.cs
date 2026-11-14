@@ -54,6 +54,7 @@ namespace SoulShift.Core.EditorTools
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
+        private const string CreditsPanelPath = UiRoot + "/CreditsPanel.prefab";
         private const int TilePixels = 32;
 
         // 맵 분위기(#271). 기획서 그림 4의 밝기에 맞춘 임시값이며 Main의 조명·Volume Inspector에서 조정한다.
@@ -278,6 +279,8 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
+            var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
+            RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
                 RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet", "bossDirector");
@@ -648,6 +651,9 @@ namespace SoulShift.Core.EditorTools
             var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
+            // BGM 크레딧(#322): 시작 화면의 CREDITS 버튼이 연다.
+            var credits = RebuildPanel(CreditsPanelPath, canvas.transform, GameScreenBuilder.BuildCreditsPanel);
+            GameScreenBuilder.ConnectCredits(credits, startPanel, flow);
             var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
             GameScreenBuilder.ConnectResult(gameOver, flow, clock, player, wallet);
             GameScreenBuilder.ConnectResult(clear, flow, clock, player, wallet);
