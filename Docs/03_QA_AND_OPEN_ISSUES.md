@@ -1529,3 +1529,7 @@
 
 - 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
 - 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.
+
+### 영혼 사냥꾼 영혼 흡수 (#359, 제안 · 팀 합의 대기)
+
+- 신규 모듈 패턴 `BossSoulAbsorbPattern`(`BossPatternKind.SoulAbsorb = 101`, Boss_Final 순서 맨 끝)을 추가했다. 보스 중심 원형 구역(반지름 6) 안의 플레이어를 보스 쪽으로 끌어당기고(공용 수신 `IPlayerPullReceiver.BeginPull(..., PullKind.SoulAbsorb)`, 영혼도 끌린다), 육체만 0.5초마다 `AttackDamage × 0.25` 틱 피해를 받는다(영혼은 끌림만, FR-P10 예외). 예고 1초 → 흡수 3초(구역 표시 유지) → 마무리 0.4초. 임시값(TBD, 모두 Inspector): 반지름 6, 끌림 속도 2.5, 정지 거리 1.2, 틱 간격 0.5초, 틱 배율 0.25. 육체↔영혼 전환 때 수신 쪽이 끌림을 한 번 취소하고 구역 안이면 다음 물리 프레임에 다시 건다. 정지·사망·새 런·게임 오버·비활성에서 끌림·구역 표시를 해제한다. 효과음은 #372, 피해 공격자 인자는 #381 병합 뒤 `DealTickDamage` 한 곳에 붙인다.
