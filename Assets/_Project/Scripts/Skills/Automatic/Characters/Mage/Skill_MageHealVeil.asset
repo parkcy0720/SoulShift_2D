@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: mage.heal_veil
   displayName: 회복 장막
-  icon: {fileID: 21300000, guid: 45a28b41641e4f8589b2aa0ee01f95eb, type: 3}
+  icon: {fileID: 21300000, guid: c7f06283eef149d281787d0632486bfe, type: 3}
   levels:
   - description: "15초마다 장막 4초\n1초마다 HP 2 회복\n플레이어를 따라다님"
     effects:
