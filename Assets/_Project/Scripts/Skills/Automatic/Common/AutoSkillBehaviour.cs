@@ -157,6 +157,7 @@ namespace SoulShift.Skills.Automatic
                 return;
             }
 
+            deltaTime *= source.SimulationSpeed;
             stepping = true;
             var version = RuntimeVersion;
             try

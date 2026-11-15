@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.Core.HitStop.PlayModeTests",
+  "references": [],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

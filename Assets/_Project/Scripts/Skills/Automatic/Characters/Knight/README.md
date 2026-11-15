@@ -52,3 +52,11 @@ C 전용 `KnightAutomaticSkills.prefab`은 3종 Definition을 연결한 구성 �
 - 연출: Aura Sprite `Art/SkillVfx/Knight_BattleCry_v1.png`, 선택 아이콘 `Art/UI/SkillSelection/SoulUI_SkillIcon_Knight_BattleCry_v1.png`. 크기·투명도는 Aura Diameter·Aura Color로 조정한다. 효과음은 #284 범위다.
 
 직접 확인: 기사에 빙의해 전장의 포효를 고르고 20초 기다리면 5초 동안 포효 이미지가 플레이어를 따라다니며 기본 공격과 검기 파동 같은 공격 스킬 피해가 1.1배가 된다(Console이나 적 체력바로 확인). 끝나면 원래 피해로 돌아오는지, 영혼일 때 이미지는 남지만 영혼 공격은 그대로인지, ESC·선택 화면에서 멈추는지, 재시작·스킬 상실 시 이미지와 배율이 사라지는지 확인한다.
+
+## 불굴의 의지 (#292, 2026-11-12)
+
+- `KnightIndomitableWillSkill`(`PlayerDamageFilterSkill` 기반)은 `Skill_Knight_IndomitableWill`의 `block_chance`(Lv1 5% → Lv10 20%, 레벨마다 일정 증가, 0~1 값)로 **피격마다 쿨타임 없이** 해당 피해 전부를 방어한다. 죽을 피해에만 한정하지 않는다(01 §16).
+- #363 피해 필터(`IPlayerDamageFilter`, Order -100)로 `PlayerStateController.TakeDamage`가 영혼·무적·정지·게임 오버 거부 뒤 HP를 깎기 전에 호출한다. 막히면 HP 변화 없이 `DamageBlocked`가 발생하고 `Damaged`가 없으므로 가시 갑주는 반사하지 않는다. 영혼 무적·120초 만료 패배는 이 경로로 막히지 않는다.
+- 플레이어 전용이라 `PlayerAutomaticSkills.prefab`의 `PlayerOnlySkills`에 있고 `AutoSkillSetBinding`이 Inventory·Source를 연결한다. Source(`PlayerAutoSkillSource`)가 플레이어를 피해 필터 호스트로 제공하므로 스킬 오브젝트가 플레이어의 자식일 필요는 없다. 스킬 상실·새 런 초기화·정지 중에는 방어하지 않는다. 기사 후보는 4종(`BodySkillCandidates_Knight`/`_All`)이다.
+- 방어 연출은 `blockSprite`를 지정하면 플레이어 위치에 확대되는 원으로 표시한다. 미지정이면 판정만 한다. 전용 아이콘·방어 이펙트 아트는 후속이며 `Blocked(amount, attacker)` 이벤트를 HUD/연출이 구독할 수 있다.
+- 임시/미확인: 난수는 `UnityEngine.Random`(테스트는 `SetRandomSource`로 주입). Main Scene 실제 플레이·육안 연출은 미검증.

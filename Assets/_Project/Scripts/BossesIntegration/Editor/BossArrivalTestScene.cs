@@ -125,7 +125,8 @@ namespace SoulShift.EditorTools
             target.FindProperty(name).objectReferenceValue = value != null ? value :
                 throw new InvalidOperationException("Missing arrival test reference: " + name);
 
-        private static void AddOverlay(SerializedObject settings)
+        /// <summary>등장 대사·타임아웃 번쩍임 오버레이. Main 생성기도 같은 구성을 쓴다(#329).</summary>
+        public static void AddOverlay(SerializedObject settings)
         {
             var overlay = new GameObject("BossArrivalOverlay", typeof(RectTransform), typeof(Canvas));
             var canvas = overlay.GetComponent<Canvas>();

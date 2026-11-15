@@ -15,6 +15,7 @@ namespace SoulShift.Skills.Automatic
         [SerializeField, Tooltip("Horizontal bolt drawn along each strike segment; no gameplay dependency.")]
         private Sprite boltSprite;
         [SerializeField, Min(0.01f)] private float boltVisualDuration = 0.25f;
+        [SerializeField, Min(0.01f)] private float boltVisualThickness = 1f;
         private readonly SkillSpriteEffects effects = new SkillSpriteEffects();
         public int EffectVisualCount => effects.Count;
 
@@ -104,7 +105,8 @@ namespace SoulShift.Skills.Automatic
             var length = segment.magnitude;
             if (length < 0.01f) return;
             effects.Spawn(boltSprite, Source.transform, (from + to) * 0.5f, (from + to) * 0.5f, length, length,
-                boltVisualDuration, Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg);
+                boltVisualDuration, Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg,
+                heightMultiplier: boltVisualThickness);
         }
 
         private void ClearVisual()
