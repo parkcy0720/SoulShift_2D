@@ -1121,6 +1121,10 @@
 - 검증(Unity 6000.0.82f1 batch mode, Windows): 전체 EditMode **1102 통과 / 실패 0 / 건너뜀 0**(신규 20: `BossChainChargeSequenceTests` 12·`BossPatternMathTests` 4·`BossChargeStepMathTests` 4), 종료 코드 0. PlayMode는 신규 `BossChainChargePlayModeTests` 13개(예고 뒤 지정 횟수 돌진·돌진마다 피해 1회·재예고·재조준·영혼 무피해·일시정지·사망·새 런·등장 연출·환경 공격 동시·모듈 없는 종류 건너뜀·프리팹 순서)와 기존 `BossPatternPlayModeTests` 10개(수정 없음)를 포함해 패턴 관련 15개 클래스 **210 통과 / 실패 0 / 건너뜀 0**(공통 규칙 `BossPatternFoundationPlayModeTests` 9개 포함: 이벤트 순서·추가 예고·게임 오버/클리어 정리), 종료 코드 0. **전체 PlayMode는 이 환경에서 develop 기준선도 실패한다:** develop `702b954` 732개 중 576 통과·156 실패, 이 브랜치 744개 중 621 통과·123 실패, 종료 코드 모두 2. 실패는 `BossArrivalSequencePlayModeTests`가 먼저 `More than one global light on layer Default` 오류를 내며 뒤 테스트로 번지는 오염 유형이다. 이 브랜치에만 있는 실패 4건(신규 연속 돌진 3건 + `EnemySkillAttachPlayModeTests.DisabledThenEnabledEnemy_ResumesCasting`)은 같은 오염 구간의 시간 초과이며 단독·관련 묶음 실행에서는 통과한다(위 201). 오염 원인 정리는 이번 범위가 아니다.
 - NOT_RUN: 화면 캡처·육안 확인(예고 모양·돌진 모션·카메라 흔들림 체감), 중간 보스에 붙인 실행, macOS 실행, 다른 PR 브랜치와 합친 상태의 전체 실행, 패턴 효과음(#372).
 
+### 철쇄 집행관 내리찍기·사슬 회전 (#352 #351, 2026-11-14, 제안, 팀 합의 대기)
+
+- **범위:** 중간 보스 1(`Boss_Mid1`)에 `BossPatternController`와 신규 모듈 `BossGroundSlamPattern`(`GroundSlam=202`)·`BossChainSweepPattern`(`ChainSweep=201`)을 붙였다(순서 내리찍기 → 사슬 회전, 멱등 설치 메뉴 `Setup Executioner Patterns`). 내리찍기: 예고 시작 때 플레이어 위치에 원형 예고(고정), 예고가 끝나면 원 안 육체에 피해 1회+기절, 놓쳐도 재시도 없음. 사슬 회전: 보스는 제자리, 사슬이 틱(프레임 누적 각도 구간)으로 훑으며 맞으면 재피격 간격, 영혼·무적은 `TakeDamage`가 걸러 피해 없음, 무적이 끝나면 다음 닿는 틱부터 맞음(Q6 추천). 사슬 표현은 임시 `BossChainVisual`(LineRenderer, #350도 재사용). #353 창살 가두기는 구현하지 않고 설계만 남겼다. **임시값(TBD):** 내리찍기 예고 1.2초·반경 2.5·피해 ×1.5·기절 1초·후딜 0.6초 / 사슬 회전 예고 1초·길이 4.5·굵기 0.8·180도/초·720도(두 바퀴)·시계 방향·피해 ×0.8·재피격 0.5초. 효과음은 #372, 모션·사슬 아트는 연결하지 않았다.
+
 ### 드롭 획득 완료 알림 (2026-10-30, #110)
 
 - C `DropSystem.Collected`는 코인/물약 요청이 true로 완료되고 풀 반환까지 끝난 후 종류·생성 시 요청량·획득 좌표의 불변 값 스냅샷을 1회 전달한다. 물약 요청량과 실제 HP 회복량은 구분한다.
