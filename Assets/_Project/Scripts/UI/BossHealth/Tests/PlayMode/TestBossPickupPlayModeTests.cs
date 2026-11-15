@@ -74,6 +74,52 @@ namespace SoulShift.UI.Tests
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
             Time.timeScale = 1f;
         }
+
+        /// <summary>
+        /// 위 테스트는 TrySpawn으로 드롭을 직접 만든다. 여기서는 실제 잡몹을 죽여 MobDropOnDeath → DropSystem →
+        /// DropCollector 경로로 코인이 생기고 주워지는지 본다(PR #402 리뷰 참고 의견).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TestBoss_MobDeathDropIsCollected()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Test/Test_Boss.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            GameObject mob = null;
+            try
+            {
+                var flow = Source("Core.GameFlow");
+                var player = Source("Player.PlayerStateController");
+                var collector = Source("Skills.DropCollector");
+                var wallet = Field<Component>(collector, "wallet");
+
+                Call(flow, "StartGame");
+                yield return null;
+                var coinsBefore = Get<int>(wallet, "Balance");
+
+                // 잡몹 DropSettings는 코인 확정이라 한 마리면 코인이 반드시 하나 이상 나온다.
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Mob_ShadowA.prefab");
+                Assert.That(prefab.GetComponent("MobDropOnDeath"), Is.Not.Null, "잡몹에 사망 드롭이 붙어 있다.");
+                mob = Object.Instantiate(prefab, player.transform.position + new Vector3(1.5f, 0f, 0f), Quaternion.identity);
+                yield return null;
+
+                var health = mob.GetComponent<SoulShift.Enemies.EnemyHealth>();
+                Assert.That(health.IsAlive, Is.True, "생성 직후 살아 있다.");
+                Assert.That(health.TryTakeDamage(new SoulShift.Combat.DamageInfo(10000f)), Is.True);
+                Assert.That(health.IsAlive, Is.False);
+
+                var deadline = Time.realtimeSinceStartup + 5f;
+                while (Time.realtimeSinceStartup < deadline && Get<int>(wallet, "Balance") <= coinsBefore)
+                    yield return null;
+
+                Assert.That(Get<int>(wallet, "Balance"), Is.GreaterThan(coinsBefore), "잡몹이 떨어뜨린 코인을 자석으로 줍는다.");
+            }
+            finally
+            {
+                if (mob != null) Object.DestroyImmediate(mob);
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+                Time.timeScale = 1f;
+            }
+        }
     }
 }
 #endif

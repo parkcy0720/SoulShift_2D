@@ -1532,4 +1532,5 @@
 - 수정: Main과 같은 값으로 맞췄다. 자석 반경 3·속도 8·획득 반경 0.5(`MainSceneBuilder`의 `MagnetRadius`·`MagnetSpeed`·`PickupRadius`와 같음, 임시값 TBD-12), 물약 수신기는 `Player.prefab`에 이미 있는 `PlayerPotionReceiver`를 연결, 드롭 Prefab은 `Prefabs/Drops/DropItem.prefab`.
 - 범위: `Test_Boss.unity`만 바꿨다(A가 만든 테스트 씬이고 #254 범위). `Player.prefab`·드롭 코드(C)는 바꾸지 않았다. 2026-11-03에 `SoulShift_2D_reward`에서 하던 옛 수정은 바탕이 오래돼 쓰지 않고 최신 develop에서 새로 했다. 당시 API로 저장되지 않던 `itemPrefab`은 이번에는 `SerializedObject`로 정상 저장됐다.
 - 검증: Unity 6000.0.82f1 독립 worktree batch, 최신 develop(`57a03aec`) 병합 후. 신규 `TestBossPickupPlayModeTests` PASS(실제 Test_Boss: 연결값 확인 → 기사 육체로 피해 20 → 코인·물약 생성 → 자석으로 코인 +1, HP +5), 함께 돌린 `BossRewardPlayModeTests` 포함 22/22, 전체 EditMode 1112/1112.
-- **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(드롭이 실제 적 사망에서 나오는지), 전체 PlayMode.
+- **실제 적 사망 경로 확인(2026-11-15, PR #402 리뷰 참고 의견 — hosuck1012):** 위 테스트는 `TrySpawn`으로 드롭을 직접 만들어 `MobDropOnDeath` 경로를 거치지 않는다. `TestBoss_MobDeathDropIsCollected`를 추가했다. Test_Boss에서 `Mob_ShadowA`를 플레이어 옆에 만들고 `EnemyHealth.TryTakeDamage`로 죽이면 `MobDropOnDeath` → `DropSystem`이 코인을 떨어뜨리고(잡몹 `DropSettings`는 코인 확정) `DropCollector`가 자석으로 주워 지갑이 늘어나는지 본다. 일반 적 4종과 보스는 드롭 연결 대상이 아니라(02·03 드롭 절) 잡몹만 확인한다. 최신 develop(`eecadefe`) 병합 후 `SoulShift.UI.BossHealth.PlayModeTests` 7/7 PASS.
+- **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(화면에서 드롭·획득 육안), 전체 PlayMode.
