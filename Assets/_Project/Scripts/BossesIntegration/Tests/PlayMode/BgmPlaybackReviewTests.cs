@@ -98,7 +98,7 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
-        public void ProgressionSurvivesBossDefeatAndFinalDefeatStopsMusic()
+        public void BossMusicReturnsToForestAfterDefeatAndFinalDefeatStopsMusic()
         {
             var type = System.Type.GetType("SoulShift.Core.BgmDirector, Assembly-CSharp", true);
             var clockType = System.Type.GetType("SoulShift.Core.RunClock, Assembly-CSharp", true);
@@ -117,20 +117,94 @@ namespace SoulShift.Bosses.Tests
                 state.SetValue(flow, System.Enum.Parse(state.PropertyType, "Play"));
                 var elapsed = clockType.GetProperty("Elapsed");
                 var select = type.GetMethod("SelectStage", flags);
+                var spawn = type.GetMethod("OnBossSpawned", flags);
                 var defeat = type.GetMethod("OnBossDefeated", flags);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Forest"));
+                var mid1 = new GameObject("Mid1");
+                var mid2 = new GameObject("Mid2");
+                var final = new GameObject("Final");
+                mid1.transform.SetParent(root.transform);
+                mid2.transform.SetParent(root.transform);
+                final.transform.SetParent(root.transform);
+                string Stage() => select.Invoke(bgm, null)?.ToString();
+
+                Assert.That(Stage(), Is.EqualTo("Forest"));
                 elapsed.SetValue(clock, 301f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "보스 시각이 지나도 보스가 없으면 숲");
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                Assert.That(Stage(), Is.EqualTo("Intensified1"));
                 defeat.Invoke(bgm, new object[] { 0, 0, 0 });
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified1"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "중간 보스 1 처치 후 숲 복귀");
+
                 elapsed.SetValue(clock, 601f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                spawn.Invoke(bgm, new object[] { 1, mid2 });
+                Assert.That(Stage(), Is.EqualTo("Intensified2"));
                 defeat.Invoke(bgm, new object[] { 1, 0, 0 });
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("Intensified2"));
+                Assert.That(Stage(), Is.EqualTo("Forest"), "중간 보스 2 처치 후 숲 복귀");
+
+                // 겹친 보스: 뒤 단계 곡을 쓰고, 그 보스만 잡으면 남은 보스 곡으로 내려간다.
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                spawn.Invoke(bgm, new object[] { 1, mid2 });
+                Assert.That(Stage(), Is.EqualTo("Intensified2"));
+                defeat.Invoke(bgm, new object[] { 1, 0, 0 });
+                Assert.That(Stage(), Is.EqualTo("Intensified1"));
+                defeat.Invoke(bgm, new object[] { 0, 0, 0 });
+
                 elapsed.SetValue(clock, 901f);
-                Assert.That(select.Invoke(bgm, null).ToString(), Is.EqualTo("FinalBoss"));
+                spawn.Invoke(bgm, new object[] { 2, final });
+                Assert.That(Stage(), Is.EqualTo("FinalBoss"));
                 defeat.Invoke(bgm, new object[] { 2, 0, 0 });
                 Assert.That(select.Invoke(bgm, null), Is.Null);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void EarlyBossSwitchesMusicAfterEntranceEnds()
+        {
+            var type = System.Type.GetType("SoulShift.Core.BgmDirector, Assembly-CSharp", true);
+            var clockType = System.Type.GetType("SoulShift.Core.RunClock, Assembly-CSharp", true);
+            var flowType = System.Type.GetType("SoulShift.Core.GameFlow, Assembly-CSharp", true);
+            var entranceType = System.Type.GetType("SoulShift.Integration.BossEntrance, Assembly-CSharp", true);
+            var root = new GameObject("BgmEarlyBossReview");
+            root.SetActive(false);
+            try
+            {
+                var flow = root.AddComponent(flowType);
+                var clock = root.AddComponent(clockType);
+                var bgm = root.AddComponent(type);
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                type.GetField("gameFlow", flags).SetValue(bgm, flow);
+                type.GetField("runClock", flags).SetValue(bgm, clock);
+                var state = flowType.GetProperty("State");
+                state.SetValue(flow, System.Enum.Parse(state.PropertyType, "Play"));
+                var elapsed = clockType.GetProperty("Elapsed");
+                var select = type.GetMethod("SelectStage", flags);
+                var spawn = type.GetMethod("OnBossSpawned", flags);
+                var defeat = type.GetMethod("OnBossDefeated", flags);
+                // 비활성 부모 아래라 Awake가 돌지 않으므로 IsPlaying만 직접 바꿔 등장 연출 중/종료를 흉내 낸다.
+                var mid1 = new GameObject("EarlyMid1");
+                mid1.transform.SetParent(root.transform);
+                var entrance = mid1.AddComponent(entranceType);
+                var isPlaying = entranceType.GetProperty("IsPlaying");
+                string Stage() => select.Invoke(bgm, null)?.ToString();
+
+                // 보스 시각(300초)보다 앞당겨 나온 보스: 등장 연출 중에는 숲 곡을 유지한다.
+                elapsed.SetValue(clock, 100f);
+                isPlaying.SetValue(entrance, true);
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                Assert.That(Stage(), Is.EqualTo("Forest"), "앞당긴 보스는 등장 연출 중 숲 곡 유지");
+
+                // 연출이 끝나면 보스 곡으로 바뀐다.
+                isPlaying.SetValue(entrance, false);
+                Assert.That(Stage(), Is.EqualTo("Intensified1"), "앞당긴 보스는 등장 연출 종료 뒤 보스 곡");
+
+                // 연출이 아직 진행 중이어도 보스 시각이 지나면 바로 보스 곡이다.
+                isPlaying.SetValue(entrance, true);
+                elapsed.SetValue(clock, 301f);
+                Assert.That(Stage(), Is.EqualTo("Intensified1"), "보스 시각에 나온 보스는 연출 중에도 보스 곡");
+
+                defeat.Invoke(bgm, new object[] { 0, 0, 0 });
+                Assert.That(Stage(), Is.EqualTo("Forest"), "처치 후 숲 복귀");
             }
             finally { Object.DestroyImmediate(root); }
         }
