@@ -58,6 +58,14 @@ namespace SoulShift.UI
         [Tooltip("선택. 보스 전투 규칙(BossArrivalSequence)이 있는 Scene에서 연결하면 보스전 중 '다음 보스' 자리에 제한 시간을 보여 준다. 비우면 시작 때 한 번 찾고, 없으면 기존 표시만 쓴다.")]
         [SerializeField] private BossArrivalSequence bossArrival;
 
+        [Tooltip("선택. 보스 체력바 위 카운트다운 판(#368). 제한 시간이 있는 중간 보스전에서만 켜고, 최종 보스·등장 연출·보스 없음에서는 끈다.")]
+        [SerializeField] private GameObject bossTimerRoot;
+        [SerializeField] private Text bossTimerText;
+
+        [Header("빙의 스택 (선택)")]
+        [Tooltip("기사·마법사·암살자·골렘 순서의 '현재/50' 칸(AD-PS03). 스택 집계(#424) 전에는 '-'로 둔다.")]
+        [SerializeField] private Text[] possessionStackTexts = System.Array.Empty<Text>();
+
         [Tooltip("남은 제한 시간이 이 값(초) 이하이면 경고 색으로 바꾼다(임시값, #315).")]
         [SerializeField, Min(0f)] private float limitWarnSeconds = 30f;
         [SerializeField] private Color limitWarnColor = new Color(0.94f, 0.26f, 0.29f, 1f);
@@ -113,6 +121,8 @@ namespace SoulShift.UI
         private bool arrivalSearched;
         private bool nextBossColorCaptured;
         private Color nextBossBaseColor = Color.white;
+        private bool bossTimerColorCaptured;
+        private Color bossTimerBaseColor = Color.white;
 
         // 이번 런에서 등장·처치된 보스 번호. 새 런(RunResetRequested)에서 비운다.
         private readonly HashSet<int> spawnedBosses = new HashSet<int>();
@@ -232,19 +242,19 @@ namespace SoulShift.UI
         }
 
         // 진행 시간 연결. 모두 비면 시간 없는 Scene으로 보고, 일부만 비면 경고 후 시간 표시만 끈다.
+        // '다음 보스' 글자(nextBossText)는 선택이다. HUD v2는 프로필에 보스 시간을 두지 않는다(2026-11-15 사용자 결정).
         private bool HasRunClockReferences()
         {
             var missing = new List<string>();
             Check(runClock, nameof(runClock), missing);
             Check(playTimeText, nameof(playTimeText), missing);
-            Check(nextBossText, nameof(nextBossText), missing);
 
             if (missing.Count == 0)
             {
                 return true;
             }
 
-            if (missing.Count < 3)
+            if (missing.Count < 2)
             {
                 Debug.LogWarning($"[HUDController] 진행 시간 참조가 일부 없어 시간 표시를 끕니다: {string.Join(", ", missing)}", this);
             }
@@ -326,6 +336,7 @@ namespace SoulShift.UI
             RefreshCoin();
             RefreshKills();
             RefreshSkills();
+            RefreshPossessionStacks();
 
             if (hasRunClock)
             {
@@ -334,6 +345,28 @@ namespace SoulShift.UI
                 shownBossIndex = -1;
                 RefreshRunTime();
             }
+            else
+            {
+                SetBossTimer(false, 0);
+            }
+        }
+
+        // 스택 집계(A, #424)가 아직 없어 자리 표시만 둔다. 집계가 생기면 여기서 '현재/50'(50은 MAX)을 쓴다.
+        private void RefreshPossessionStacks()
+        {
+            if (possessionStackTexts == null) return;
+            foreach (var text in possessionStackTexts)
+                if (text != null) text.text = "-";
+        }
+
+        /// <summary>보스 체력바 위 카운트다운. 제한 시간이 있는 보스전에서만 보인다.</summary>
+        private void SetBossTimer(bool visible, int seconds)
+        {
+            if (bossTimerRoot != null && bossTimerRoot.activeSelf != visible) bossTimerRoot.SetActive(visible);
+            if (!visible || bossTimerText == null) return;
+            if (!bossTimerColorCaptured) { bossTimerBaseColor = bossTimerText.color; bossTimerColorCaptured = true; }
+            bossTimerText.text = RunClock.FormatTime(seconds);
+            bossTimerText.color = IsLimitWarning(seconds, limitWarnSeconds) ? limitWarnColor : bossTimerBaseColor;
         }
 
         // PAUSE에서도 HUD는 뒤에 남겨 둔다. START·SHOP·결과 화면에서는 숨긴다.
@@ -415,9 +448,13 @@ namespace SoulShift.UI
             if (bossKey != shownBossSeconds)
             {
                 shownBossSeconds = bossKey;
-                nextBossText.text = BossSlotText(encounter, limited, limitSeconds, runClock.HasNextBoss, nextSeconds);
-                if (!nextBossColorCaptured) { nextBossBaseColor = nextBossText.color; nextBossColorCaptured = true; }
-                nextBossText.color = limited && IsLimitWarning(limitSeconds, limitWarnSeconds) ? limitWarnColor : nextBossBaseColor;
+                if (nextBossText != null)
+                {
+                    nextBossText.text = BossSlotText(encounter, limited, limitSeconds, runClock.HasNextBoss, nextSeconds);
+                    if (!nextBossColorCaptured) { nextBossBaseColor = nextBossText.color; nextBossColorCaptured = true; }
+                    nextBossText.color = limited && IsLimitWarning(limitSeconds, limitWarnSeconds) ? limitWarnColor : nextBossBaseColor;
+                }
+                SetBossTimer(limited, limitSeconds);
             }
 
             if (runClock.NextBossIndex != shownBossIndex)

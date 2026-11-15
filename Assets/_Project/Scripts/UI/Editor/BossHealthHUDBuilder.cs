@@ -13,8 +13,9 @@ namespace SoulShift.UI.EditorTools
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/BossHealthHUD.prefab";
         private const string Art = "Assets/_Project/Art/UI/BossHealth_v1/SoulUI_BossHealth_";
         public static readonly Color NameColor = new Color(1f, 1f, 0.86f, 1f);
-        // 임시 문구(#313): 시안에는 "영혼 사냥꾼"만 있고 나머지 둘은 같은 형식으로 정했다. 팀 확인 필요.
-        public static readonly string[] DisplayNames = { "영혼 집행관", "영혼 감찰관", "영혼 사냥꾼" };
+        // 2026-11-10 이름 결정(01 §12, 03): 1차 철쇄 집행관·2차 영혼 감찰관·최종 영혼 사냥꾼.
+        public static readonly string[] DisplayNames = { "철쇄 집행관", "영혼 감찰관", "영혼 사냥꾼" };
+        private static readonly string[] IconNames = { "Warden", "Inspector", "Hunter" };
 
         [MenuItem("Tools/SoulShift/UI/Boss Health/Build Prefab")]
         public static void Build()
@@ -74,7 +75,61 @@ namespace SoulShift.UI.EditorTools
                 AssetDatabase.SaveAssets();
             }
             finally { Object.DestroyImmediate(root.gameObject); }
+            ApplyLayoutV2ToPrefab();
+            AssetDatabase.SaveAssets();
             Debug.Log("[BossHealthHUD] 전용 HUD Prefab 생성 완료. 공용 Scene·Prefab은 변경하지 않았습니다.");
+        }
+
+        /// <summary>
+        /// 기존 BossHealthHUD.prefab을 HUD v2 체력판(#368)으로 바꾼다. 오브젝트·컨트롤러 참조는 유지하고 그림·위치·이름만 바꾼다.
+        /// 판 그림이 체력 칸 바탕을 가지므로 예전 Track은 끄고, 판을 맨 뒤·채움을 그 위·이름을 맨 위에 둔다.
+        /// </summary>
+        public static void ApplyLayoutV2ToPrefab()
+        {
+            HUDLayoutV2Builder.ImportArt();
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabPath))
+            {
+                var root = (RectTransform)scope.prefabContentsRoot.transform;
+                Place(root, new Vector2(0.5f, 1f), new Vector2(0f, -HUDLayoutV2Builder.BossTop), HUDLayoutV2Builder.BossSize);
+                var bar = (RectTransform)root.Find("BossBar");
+                var name = (RectTransform)root.Find("BossName");
+                if (bar == null || name == null) throw new System.InvalidOperationException("[BossHealthHUD] BossBar·BossName이 없습니다.");
+                Stretch(bar);
+
+                var frame = (RectTransform)bar.Find("Frame");
+                frame.GetComponent<Image>().sprite = HUDLayoutV2Builder.Sprite("SoulUI_HUD2_BossFrame");
+                HUDLayoutV2Builder.PlaceLocal(frame, new Rect(0f, 0f, HUDLayoutV2Builder.BossSize.x, HUDLayoutV2Builder.BossSize.y));
+                frame.SetSiblingIndex(0);
+                var track = bar.Find("Track");
+                if (track != null) track.GetComponent<Image>().enabled = false;
+                var hpRect = new Rect(52f, 20f, 177f, 7f);
+                foreach (var layer in new[] { "DamageTrail", "Health", "HpText" })
+                    HUDLayoutV2Builder.PlaceLocal((RectTransform)bar.Find(layer), hpRect);
+
+                var iconRect = (RectTransform)bar.Find("BossIcon");
+                if (iconRect == null) iconRect = CreateRect("BossIcon", bar);
+                HUDLayoutV2Builder.PlaceLocal(iconRect, new Rect(21f, 11f, 21f, 21f));
+                var icon = iconRect.GetComponent<Image>() ?? iconRect.gameObject.AddComponent<Image>();
+                icon.raycastTarget = false;
+                icon.enabled = false;
+
+                HUDLayoutV2Builder.PlaceLocal(name, new Rect(66f, 7f, 119f, 9f));
+                var nameText = name.GetComponent<Text>();
+                nameText.font = LoadPixelFont(NameFontPath);
+                nameText.fontSize = NameFontSize;
+                nameText.color = NameColor;
+                name.SetAsLastSibling();
+
+                var controller = root.GetComponent<BossHealthHUD>();
+                var serialized = new SerializedObject(controller);
+                serialized.FindProperty("bossIcon").objectReferenceValue = icon;
+                var icons = serialized.FindProperty("bossIconSprites"); icons.arraySize = IconNames.Length;
+                for (var i = 0; i < IconNames.Length; i++)
+                    icons.GetArrayElementAtIndex(i).objectReferenceValue = HUDLayoutV2Builder.Sprite("SoulUI_HUD2_BossIcon_" + IconNames[i]);
+                var names = serialized.FindProperty("bossDisplayNames"); names.arraySize = DisplayNames.Length;
+                for (var i = 0; i < DisplayNames.Length; i++) names.GetArrayElementAtIndex(i).stringValue = DisplayNames[i];
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         private static Sprite Import(string name)

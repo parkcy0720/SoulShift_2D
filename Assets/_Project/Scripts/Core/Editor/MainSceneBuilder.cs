@@ -296,6 +296,11 @@ namespace SoulShift.Core.EditorTools
 
             var bossHud = RequireComponentInScene<BossHealthHUD>(scene, "BossHealthHUD");
             RequireSceneReferences(scene, bossHud, "gameFlow", "bossDirector");
+            // HUD v2(#368): 체력판은 카운트다운 아래 정해진 자리여야 한다. Prefab을 바꿨는데 Main 인스턴스가 예전 값이면 잡는다.
+            var bossHudSource = (RectTransform)AssetDatabase.LoadAssetAtPath<GameObject>(BossHudPath).transform;
+            var bossHudRect = (RectTransform)bossHud.transform;
+            if (bossHudRect.anchoredPosition != bossHudSource.anchoredPosition || bossHudRect.sizeDelta != bossHudSource.sizeDelta)
+                throw new InvalidOperationException("BossHealthHUD 위치·크기가 Prefab과 다릅니다. 'Apply HUD Layout v2 To Main'을 실행하세요.");
             var themes = RequireComponentInScene<BossMapThemeController>(scene, "BossMapThemeController");
             RequireSceneReferences(scene, themes, "mapBounds", "bossDirector", "gameFlow");
             var hazardDirector = RequireComponentInScene<BossEnvironmentHazardDirector>(scene, "BossEnvironmentHazardDirector");
@@ -479,6 +484,41 @@ namespace SoulShift.Core.EditorTools
         /// <summary>
         /// 이미 있는 Main에 처치 수 집계기만 덧붙이고 HUD에 연결한다(#366). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
         /// </summary>
+        /// <summary>
+        /// HUD v2(#368)를 Main에 맞춘다. HUD·보스 체력바 Prefab에 v2 배치를 적용한 뒤(Tools > SoulShift > UI > Apply HUD Layout v2),
+        /// Main의 보스 체력바 인스턴스에 남은 예전 루트 위치·크기 덮어쓰기를 되돌려 Prefab 값을 쓰게 한다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply HUD Layout v2 To Main", priority = 6)]
+        public static void ApplyHudLayoutV2ToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            SoulShift.UI.EditorTools.HUDLayoutV2Builder.ApplyToPrefab();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var bossHud = UnityEngine.Object.FindFirstObjectByType<BossHealthHUD>(FindObjectsInactive.Include);
+            if (bossHud == null) throw new InvalidOperationException("Main.unity에 BossHealthHUD가 없습니다. 'Apply Boss Presentation To Main'을 먼저 실행하세요.");
+            // 루트 RectTransform의 위치·크기는 인스턴스에 늘 저장되는 기본 덮어쓰기라 되돌릴 수 없다. Prefab 값을 그대로 써 넣는다.
+            var rect = (RectTransform)bossHud.transform;
+            var source = (RectTransform)AssetDatabase.LoadAssetAtPath<GameObject>(BossHudPath).transform;
+            rect.anchorMin = source.anchorMin;
+            rect.anchorMax = source.anchorMax;
+            rect.pivot = source.pivot;
+            rect.anchoredPosition = source.anchoredPosition;
+            rect.sizeDelta = source.sizeDelta;
+            EditorUtility.SetDirty(rect);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
         [MenuItem("Tools/SoulShift/Main/Apply Run Stats To Main", priority = 4)]
         public static void ApplyRunStatsToMain()
         {
