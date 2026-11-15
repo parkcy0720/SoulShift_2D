@@ -13,8 +13,14 @@ namespace SoulShift.Enemies
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyHealth))]
-    public sealed class EnemyStatusEffects : MonoBehaviour, IEnemyStatusEffects, IEnemyChaseBlock
+    public sealed class EnemyStatusEffects : MonoBehaviour, IEnemyStatusEffects, IEnemyChaseBlock, IEnemyAllyConversion
     {
+        // 지금 아군인 적들(동시 아군 수 상한 확인용). 아군이 되거나 풀릴 때만 갱신한다.
+        private static readonly HashSet<EnemyStatusEffects> LiveAllies = new HashSet<EnemyStatusEffects>();
+
+        /// <summary>지금 아군으로 전환돼 있는 적 수.</summary>
+        public static int AllyCount => LiveAllies.Count;
+
         /// <summary>PlayerStatusEffects.DefaultKnockbackSeconds와 같은 값.</summary>
         public const float DefaultKnockbackSeconds = 0.15f;
 
@@ -28,6 +34,10 @@ namespace SoulShift.Enemies
         [SerializeField, Tooltip("켜면 밀쳐내기를 받지 않는다(보스 임시 규칙, TBD)")] private bool immuneToKnockback;
         [SerializeField, Tooltip("켜면 추적 차단을 받지 않는다(보스 제외 규칙, 제안, 팀 합의 대기)")] private bool immuneToChaseBlock;
 
+        [SerializeField, Tooltip("켜면 아군 전환을 받지 않는다(보스 제외 규칙, 제안, 팀 합의 대기). 기본 꺼짐 = 기존 동작")] private bool immuneToAllyConversion;
+
+        private readonly List<int> allyIds = new List<int>(EnemyAllyRules.MaxSourcesPerEnemy);
+        private readonly List<float> allyRemaining = new List<float>(EnemyAllyRules.MaxSourcesPerEnemy);
         private readonly List<int> chaseBlockIds = new List<int>(MaxChaseBlockSources);
         private readonly List<float> chaseBlockRemaining = new List<float>(MaxChaseBlockSources);
         private EnemyHealth health;
@@ -57,6 +67,11 @@ namespace SoulShift.Enemies
         public bool IsChaseBlocked => chaseBlockIds.Count > 0;
 
         public bool ImmuneToChaseBlock => immuneToChaseBlock;
+
+        /// <summary>유효한 아군 전환 출처가 하나라도 있으면 true. 사망·면역이면 항상 false.</summary>
+        public bool IsAlly => allyIds.Count > 0;
+
+        public bool ImmuneToAllyConversion => immuneToAllyConversion;
 
         public bool ImmuneToStun => immuneToStun;
         public bool ImmuneToKnockback => immuneToKnockback;
@@ -119,6 +134,45 @@ namespace SoulShift.Enemies
         {
             immuneToChaseBlock = value;
             if (value) ClearChaseBlocks();
+        }
+
+        /// <summary>아군 전환 면역을 바꾼다. 새로 면역이 되면 걸려 있던 전환은 바로 해제한다.</summary>
+        public void SetAllyConversionImmunity(bool value)
+        {
+            immuneToAllyConversion = value;
+            if (value) ClearAllies();
+        }
+
+        public bool ConvertToAlly(int sourceId, float seconds)
+        {
+            var index = allyIds.IndexOf(sourceId);
+            var canReceive = CanReceive;
+            if (!EnemyAllyRules.CanConvert(canReceive, immuneToAllyConversion, seconds, IsAlly, LiveAllies.Count)) return false;
+
+            var capped = EnemyAllyRules.ClampSeconds(seconds);
+            if (index >= 0)
+            {
+                allyRemaining[index] = Mathf.Max(allyRemaining[index], capped);
+                return true;
+            }
+
+            if (allyIds.Count >= EnemyAllyRules.MaxSourcesPerEnemy) return false;
+
+            allyIds.Add(sourceId);
+            allyRemaining.Add(capped);
+            LiveAllies.Add(this);
+            return true;
+        }
+
+        public bool ReleaseAlly(int sourceId)
+        {
+            var index = allyIds.IndexOf(sourceId);
+            if (index < 0) return false;
+
+            allyIds.RemoveAt(index);
+            allyRemaining.RemoveAt(index);
+            if (allyIds.Count == 0) LiveAllies.Remove(this);
+            return true;
         }
 
         public bool ApplyChaseBlock(int sourceId, float seconds)
@@ -187,6 +241,29 @@ namespace SoulShift.Enemies
             knockbackRemaining = 0f;
             knockbackVelocity = Vector2.zero;
             ClearChaseBlocks();
+            ClearAllies();
+        }
+
+        private void ClearAllies()
+        {
+            allyIds.Clear();
+            allyRemaining.Clear();
+            LiveAllies.Remove(this);
+        }
+
+        private void TickAllies(float deltaTime)
+        {
+            for (var i = allyIds.Count - 1; i >= 0; i--)
+            {
+                allyRemaining[i] -= deltaTime;
+                if (allyRemaining[i] <= 0f)
+                {
+                    allyIds.RemoveAt(i);
+                    allyRemaining.RemoveAt(i);
+                }
+            }
+
+            if (allyIds.Count == 0) LiveAllies.Remove(this);
         }
 
         private void ClearChaseBlocks()
@@ -213,6 +290,7 @@ namespace SoulShift.Enemies
         private void Tick(float deltaTime)
         {
             TickChaseBlocks(deltaTime);
+            TickAllies(deltaTime);
             if (!IsStunned && !IsSlowed && !IsKnockedBack) return;
 
             stunRemaining = Mathf.Max(0f, stunRemaining - deltaTime);

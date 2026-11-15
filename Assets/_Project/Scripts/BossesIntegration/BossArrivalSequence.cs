@@ -30,6 +30,10 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
 
+        // 이동이 잠긴 등장 연출 동안 플레이어를 지키는 무적 시간. 매 프레임 이 길이로 갱신하고, 연출이 끝나면 자연히 풀린다.
+        // 다른 무적(빙의 연출 등)보다 짧으면 GrantInvincibility가 더 긴 쪽을 유지하므로 덮어쓰지 않는다.
+        private const float CinematicProtectionSeconds = 0.25f;
+
         private enum Phase { Idle, Warning, Entrance, Fight }
 
         private sealed class Actor
@@ -122,6 +126,9 @@ namespace SoulShift.Bosses
             }
             Suspend(spawner, encounterSuspended);
             Suspend(collapse, encounterSuspended);
+            // 연출 동안 플레이어는 움직일 수 없으므로 이미 날아오던 적 투사체를 없앤다(PR #335 리뷰 P1).
+            EnemyProjectile2D.DestroyAll();
+            ProtectPlayer();
             CaptureActors();
             if (shake != null) shake.Shake(ShakeLevel.Boss);
             RefreshUi();
@@ -137,6 +144,7 @@ namespace SoulShift.Bosses
             }
 
             if (!bound || !flow.IsPlaying) return;
+            if (IsCinematic) ProtectPlayer();
             if (phase == Phase.Warning)
             {
                 elapsed += Time.deltaTime;
@@ -148,6 +156,9 @@ namespace SoulShift.Bosses
             else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
             {
                 ReleaseIntro();
+                // 2026-11-12 개정(01 §17): 생성·붕괴와 화면 밖 적은 등장 연출(컷씬·필드 확장) 동안만 멈춘다.
+                // 필드 확장이 끝나 전투가 시작되면 보스전 중에도 다시 돌아간다.
+                ReleaseEncounterHolds();
                 remaining = Mathf.Max(.1f, fightSeconds);
                 // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
                 limited = !director.IsFinalBoss(bossIndex);
@@ -344,11 +355,9 @@ namespace SoulShift.Bosses
         {
             if (phase == Phase.Idle) return;
             ReleaseActors(escaped: false);
-            foreach (var enemy in offscreenEnemies)
-                if (enemy != null) enemy.SetActive(true);
-            offscreenEnemies.Clear();
             ReleaseIntro();
-            Restore(encounterSuspended);
+            // 연출 도중에 끝난 경우(재시작·게임 오버·중단)에도 남은 정지를 모두 푼다. 전투 중이면 이미 풀려 있다.
+            ReleaseEncounterHolds();
             if (IsCinematic && shake != null) shake.Cancel();
             if (entrance != null && entrance.IsPlaying) entrance.Skip();
             phase = Phase.Idle;
@@ -384,6 +393,12 @@ namespace SoulShift.Bosses
             actors.Clear();
         }
 
+        // 피할 수 없는 연출 중에 남은 공격(지속 피해·늦게 도착한 판정 등)으로 죽지 않게 짧은 무적을 갱신한다.
+        private void ProtectPlayer()
+        {
+            if (attackOwner != null) attackOwner.GrantInvincibility(CinematicProtectionSeconds);
+        }
+
         private static void Suspend(Behaviour item, List<Behaviour> suspended)
         {
             if (item == null || !item.enabled) return;
@@ -400,6 +415,16 @@ namespace SoulShift.Bosses
             }
             attackOwner = null;
             Restore(introSuspended);
+        }
+
+        // 연출 동안 꺼 둔 생성·붕괴를 다시 켜고, 화면 밖에서 대기시킨 적을 되돌려 다시 추적하게 한다.
+        // 여러 번 불러도 안전하다(목록을 비운다).
+        private void ReleaseEncounterHolds()
+        {
+            foreach (var enemy in offscreenEnemies)
+                if (enemy != null) enemy.SetActive(true);
+            offscreenEnemies.Clear();
+            Restore(encounterSuspended);
         }
 
         private static void Restore(List<Behaviour> suspended)
