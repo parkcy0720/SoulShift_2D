@@ -64,7 +64,9 @@ namespace SoulShift.Player
         /// <summary>
         /// QA용 개발자 창(#393)에서 현재 육체의 붕괴 값을 바꾼다. 1~100으로 자르고, 정지 중에도 바꿀 수 있다.
         /// 영혼 상태이거나 게임 오버를 요청한 뒤면 false. 바꾼 뒤에는 이 값에서 평소처럼 줄어든다.
+        /// 에디터·개발 빌드 전용이며 릴리스 빌드에는 컴파일되지 않는다.
         /// </summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool TrySetValueForTesting(float newValue)
         {
             if (player == null || player.Form != PlayerForm.Body || player.IsGameOverRequested) return false;
@@ -73,6 +75,7 @@ namespace SoulShift.Player
             SetValue(Mathf.Clamp(newValue, 1f, MaxCollapse));
             return true;
         }
+#endif
 
         private void SetValue(float newValue)
         {

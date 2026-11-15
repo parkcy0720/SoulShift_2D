@@ -99,7 +99,9 @@ namespace SoulShift.Core
         /// QA용 개발자 창(#393) 전용. 런 시간을 seconds로 바꾸고, 이 시각과 같거나 뒤인 첫 보스부터 다시 알리도록 다음 보스 번호를 맞춘다.
         /// 이 시각보다 앞선 보스는 알리지 않고 건너뛴다. 실제 알림은 다음 PLAY 프레임의 Update에서 기존 BossTimeReached 경로로 나간다.
         /// HUD 시간·적 생성 구간처럼 Elapsed를 읽는 쪽은 별도 처리 없이 새 시간을 쓴다.
+        /// 에디터·개발 빌드 전용이며 릴리스 빌드에는 컴파일되지 않는다.
         /// </summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void JumpTo(float seconds)
         {
             Elapsed = Mathf.Max(0f, seconds);
@@ -108,6 +110,7 @@ namespace SoulShift.Core
             NextBossIndex = next;
             Debug.Log($"[RunClock] 런 시간 이동: {FormatTime(Elapsed)} (다음 보스 {NextBossIndex})", this);
         }
+#endif
 
         /// <summary>초를 m:ss로 표시한다. HUD와 로그가 같은 형식을 쓴다.</summary>
         public static string FormatTime(float seconds)

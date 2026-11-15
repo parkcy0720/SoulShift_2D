@@ -30,6 +30,8 @@ namespace SoulShift.Integration
         private void OnEnable()
         {
             Resolve();
+            // 보스는 아군이 가까이 있어도 계속 플레이어를 노린다(#365, 제안, 팀 합의 대기).
+            if (lifecycle != null && lifecycle.Brain != null) lifecycle.Brain.TargetsAllies = false;
             if (!subscribed)
             {
                 sequence.HitReached += OnHit;
@@ -67,7 +69,7 @@ namespace SoulShift.Integration
             }
 
             // 영혼 상태·빙의 직후 무적·일시정지에서는 TakeDamage가 false라 HP가 그대로다. 실제로 들어간 피해만 센다.
-            if (player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier))
+            if (player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier, gameObject))
             {
                 DamageCount++;
             }

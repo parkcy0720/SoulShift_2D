@@ -209,8 +209,9 @@ namespace SoulShift.Skills
         /// <summary>
         /// Removes the skill in one occupied slot and returns the removed snapshot. Other slots keep
         /// their indices. Used by the QA developer window (#393); gameplay skill loss uses TryLoseRandomSkill.
-        /// Active effects stop through the normal Changed path.
+        /// Active effects stop through the normal Changed path. Editor/development builds only.
         /// </summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public bool TryRemoveAt(int slotIndex, out SkillSlot removedSkill)
         {
             removedSkill = default;
@@ -225,7 +226,7 @@ namespace SoulShift.Skills
 
         /// <summary>
         /// Sets the level of one occupied slot. The level must be valid for the owned definition
-        /// (1..MaxLevel). Used by the QA developer window (#393); pickups keep using Acquire.
+        /// (1..MaxLevel). Used by the QA developer window (#393); pickups keep using Acquire. Editor/development builds only.
         /// </summary>
         public bool TrySetLevel(int slotIndex, int level)
         {
@@ -237,6 +238,7 @@ namespace SoulShift.Skills
             NotifyInventoryChanged();
             return true;
         }
+#endif
 
         /// <summary>D calls this when starting a new run; body changes do not reset slots.</summary>
         public void ResetInventory()

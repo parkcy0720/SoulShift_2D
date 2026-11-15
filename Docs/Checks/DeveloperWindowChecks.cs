@@ -58,6 +58,7 @@ public static class DeveloperWindowChecks
             CheckPrefab();
             CheckToggleAndPauseReasons();
             CheckBossJump();
+            CheckFinalBossJump();
             CheckSkills();
             CheckPlayerTools();
             return $"Developer window: {passed} checks PASS";
@@ -201,6 +202,37 @@ public static class DeveloperWindowChecks
             Check(!view.bossButtons[2].interactable && !string.IsNullOrEmpty(view.bossReasonText.text), "이미 등장한 보스는 버튼 비활성·이유 표시");
             Check(!window.JumpToBoss(2) && window.IsOpen, "막힌 보스는 이동하지 않음");
             window.Close();
+        }
+        finally { Cleanup(objects); }
+    }
+
+    // 최종 보스로 바로 이동(리뷰 P3): 앞선 중간 보스 두 개를 건너뛰고 최종 보스만 알린다.
+    // 이동 자체로는 클리어되지 않는다. 클리어는 BossDirector가 최종 보스 사망 때(IsFinal) 중간 보스 처치 여부와 무관하게 요청한다.
+    private static void CheckFinalBossJump()
+    {
+        var objects = new List<Object>();
+        try
+        {
+            var flow = CreateFlow(objects, GameState.Play);
+            var host = Track(objects, new GameObject("Run"));
+            var clock = host.AddComponent<RunClock>();
+            SetField(clock, "gameFlow", flow);
+            Invoke(clock, "Awake");
+            var director = host.AddComponent<BossDirector>();
+            SetField(director, "gameFlow", flow);
+            SetField(director, "runClock", clock);
+            Invoke(director, "Awake");
+            var reached = new List<int>();
+            clock.BossTimeReached += reached.Add;
+            CreatePlayer(objects);
+
+            var window = CreateWindow(objects);
+            window.Open();
+            Check(window.JumpToBoss(2), "최종 보스 이동 성공");
+            Check(Mathf.Approximately(clock.Elapsed, clock.GetBossTime(2)) && clock.NextBossIndex == 2, "런 시간 15:00, 중간 보스 1·2 건너뜀");
+            LogAssertIgnore(() => Invoke(clock, "Update"));
+            Check(reached.Count == 1 && reached[0] == 2, "최종 보스(2)만 한 번 알림");
+            Check(flow.State == GameState.Play, "이동만으로는 클리어되지 않음");
         }
         finally { Cleanup(objects); }
     }

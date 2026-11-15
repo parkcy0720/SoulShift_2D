@@ -1,3 +1,5 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+// QA용 개발자 기능(#393). 릴리스 빌드에는 컴파일되지 않는다.
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,3 +28,4 @@ namespace SoulShift.Player
         }
     }
 }
+#endif

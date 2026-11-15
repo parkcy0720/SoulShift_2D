@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulShift.Enemies
@@ -38,11 +39,33 @@ namespace SoulShift.Enemies
         private EnemyStatusEffects statusEffects;
         private EnemyDefinition definition;
         private float nextAttackAt;
+
+        /// <summary>외부 연출이 이 적의 이동과 행동 시간에 곱하는 배율.</summary>
+        public float ActionTimeScale { get; set; } = 1f;
         private float detourAngle;
         private bool subscribedToDeath;
 
+        // 켜져 있는(살아 움직이는) 브레인 목록. 아군이 가장 가까운 비아군 적을 찾는 데만 쓴다. 사망(enabled=false)·비활성이면 빠진다.
+        private static readonly List<EnemyBrain2D> ActiveBrains = new List<EnemyBrain2D>(32);
+        private static readonly List<Vector2> CandidatePositions = new List<Vector2>(32);
+        private static readonly List<EnemyBrain2D> CandidateBrains = new List<EnemyBrain2D>(32);
+        private Transform allyTarget;
+        private Transform aggroAllyTarget;
+
         public EnemyAiState State { get; private set; } = EnemyAiState.Idle;
-        public Transform Target => target;
+
+        /// <summary>
+        /// 아군 전환 중이면 가장 가까운 비아군 적(없으면 null). 아니면 플레이어 등 원래 대상이며, 비아군 적이 플레이어보다 가까운 아군을 대신 노리는 중이면 그 아군(#365, 제안, 팀 합의 대기). 보스는 항상 플레이어를 노린다.
+        /// </summary>
+        public Transform Target => IsAlly ? allyTarget : (aggroAllyTarget != null ? aggroAllyTarget : target);
+
+        /// <summary>
+        /// 꺼져 있으면 아군이 가까이 있어도 플레이어만 노린다(보스용, #365). 기본 켜짐. 보스 쪽 어댑터가 켜질 때 끈다.
+        /// </summary>
+        public bool TargetsAllies { get; set; } = true;
+
+        /// <summary>아군으로 전환돼 있으면 true(제안, 팀 합의 대기). 원래 대상(target)은 건드리지 않아 풀리면 그대로 돌아간다.</summary>
+        public bool IsAlly => statusEffects != null && statusEffects.IsAlly;
 
         /// <summary>
         /// 켜져 있는 동안 이동·추적·새 공격 요청을 하지 않는다(보스 공격 모션처럼 제자리에서 끝내야 하는 행동용).
@@ -62,6 +85,7 @@ namespace SoulShift.Enemies
         {
             ResolveComponents();
             SubscribeToDeath();
+            if (!ActiveBrains.Contains(this)) ActiveBrains.Add(this);
         }
 
         private void Start()
@@ -71,6 +95,9 @@ namespace SoulShift.Enemies
 
         private void OnDisable()
         {
+            ActiveBrains.Remove(this);
+            allyTarget = null;
+            aggroAllyTarget = null;
             if (health != null && subscribedToDeath)
             {
                 health.Died -= OnDied;
@@ -106,20 +133,45 @@ namespace SoulShift.Enemies
             {
                 if (statusEffects.IsKnockedBack)
                 {
-                    HoldAttackCooldown();
+                    DelayAttackCooldown(Time.fixedDeltaTime);
                     body.linearVelocity = statusEffects.KnockbackVelocity;
                     return;
                 }
 
                 if (statusEffects.IsStunned)
                 {
-                    HoldAttackCooldown();
+                    DelayAttackCooldown(Time.fixedDeltaTime);
                     StopMoving();
                     return;
                 }
             }
 
-            if (target == null)
+            DelayAttackCooldown(Time.fixedDeltaTime * (1f - ActionTimeScale));
+
+            // 아군 전환(제안, 팀 합의 대기): 플레이어 대신 가장 가까운 비아군 적을 대상으로 삼는다. 없으면 대기한다.
+            // 원래 target 필드는 바꾸지 않으므로 전환이 풀리면 바로 플레이어 추적으로 돌아간다.
+            var current = target;
+            if (statusEffects != null && statusEffects.IsAlly)
+            {
+                allyTarget = FindNearestNonAlly();
+                if (allyTarget == null)
+                {
+                    SetState(EnemyAiState.Idle);
+                    StopMoving();
+                    return;
+                }
+
+                current = allyTarget;
+            }
+            else
+            {
+                allyTarget = null;
+                // 비아군 적(보스 제외): 플레이어보다 가까운 아군이 있으면 그 아군을 노린다. 없으면 기존대로 플레이어.
+                aggroAllyTarget = TargetsAllies && EnemyStatusEffects.AllyCount > 0 ? FindAggroAlly(target) : null;
+                if (aggroAllyTarget != null) current = aggroAllyTarget;
+            }
+
+            if (current == null)
             {
                 TryFindPlayerTarget();
                 SetState(EnemyAiState.Idle);
@@ -127,7 +179,7 @@ namespace SoulShift.Enemies
                 return;
             }
 
-            var offset = (Vector2)(target.position - transform.position);
+            var offset = (Vector2)(current.position - transform.position);
             var distanceSquared = offset.sqrMagnitude;
             if (!definition.AlwaysChase
                 && distanceSquared > definition.DetectionRange * definition.DetectionRange)
@@ -152,7 +204,7 @@ namespace SoulShift.Enemies
                 var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
                 var direction = EnemyChaseMath.Direction(offset, definition.ChaseStyle, detourAngle,
                     definition.ConvergeDistance, definition.AttackRange);
-                body.linearVelocity = direction * (definition.MoveSpeed * slow);
+                body.linearVelocity = direction * (definition.MoveSpeed * slow * ActionTimeScale);
                 return;
             }
 
@@ -164,7 +216,50 @@ namespace SoulShift.Enemies
             }
 
             nextAttackAt = Time.time + definition.AttackInterval;
-            AttackRequested?.Invoke(new EnemyAttackRequest(this, target, Time.time));
+            AttackRequested?.Invoke(new EnemyAttackRequest(this, current, Time.time));
+        }
+
+        /// <summary>살아 있는 아군 중 가장 가까운 것의 Transform. 플레이어(playerTarget)가 그보다 가깝거나 같으면 null.</summary>
+        private Transform FindAggroAlly(Transform playerTarget)
+        {
+            CandidatePositions.Clear();
+            CandidateBrains.Clear();
+            for (var i = 0; i < ActiveBrains.Count; i++)
+            {
+                var other = ActiveBrains[i];
+                if (other == null || other == this || other.State == EnemyAiState.Dead || !other.IsAlly) continue;
+                if (other.health == null || !other.health.IsAlive) continue;
+
+                CandidateBrains.Add(other);
+                CandidatePositions.Add(other.transform.position);
+            }
+
+            var index = EnemyAllyRules.PickNearest(transform.position, CandidatePositions);
+            if (index < 0) return null;
+
+            var allyPosition = CandidatePositions[index];
+            var preferAlly = EnemyAllyRules.PrefersAlly(transform.position, allyPosition,
+                playerTarget != null, playerTarget != null ? (Vector2)playerTarget.position : Vector2.zero);
+            return preferAlly ? CandidateBrains[index].transform : null;
+        }
+
+        /// <summary>자기 자신·아군·사망한 적을 뺀 가장 가까운 적의 Transform. 없으면 null.</summary>
+        private Transform FindNearestNonAlly()
+        {
+            CandidatePositions.Clear();
+            CandidateBrains.Clear();
+            for (var i = 0; i < ActiveBrains.Count; i++)
+            {
+                var other = ActiveBrains[i];
+                if (other == null || other == this || other.State == EnemyAiState.Dead || other.IsAlly) continue;
+                if (other.health == null || !other.health.IsAlive) continue;
+
+                CandidateBrains.Add(other);
+                CandidatePositions.Add(other.transform.position);
+            }
+
+            var index = EnemyAllyRules.PickNearest(transform.position, CandidatePositions);
+            return index < 0 ? null : CandidateBrains[index].transform;
         }
 
         public bool Configure(EnemyDefinition value, Transform valueTarget = null)
@@ -189,17 +284,10 @@ namespace SoulShift.Enemies
 
         public void SetTarget(Transform value) => target = value;
 
-        /// <summary>
-        /// 기절·밀쳐내기로 멈춘 FixedUpdate 한 칸마다 남은 쿨다운이 있을 때만 그 칸만큼 다음 공격 시각을 뒤로 민다.
-        /// 남은 쿨다운이 없으면(이미 만료) 밀지 않으므로 음수나 과도한 지연이 생기지 않고, 효과가 겹쳐 갱신돼도 한 칸에 한 번만 민다.
-        /// 일시정지(timeScale 0)는 이 경로에 오기 전에 반환되고 Time.time도 멈춰 있어 따로 밀지 않는다.
-        /// </summary>
-        private void HoldAttackCooldown()
+        private void DelayAttackCooldown(float delay)
         {
-            if (nextAttackAt > Time.time)
-            {
-                nextAttackAt += Time.fixedDeltaTime;
-            }
+            if (delay > 0f && nextAttackAt > Time.time - delay)
+                nextAttackAt += delay;
         }
 
         public void MarkDead()

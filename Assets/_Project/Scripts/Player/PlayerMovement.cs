@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using SoulShift.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +20,7 @@ namespace SoulShift.Player
         [SerializeField, Min(0f)] private float moveSpeed = 4f;
 
         private Rigidbody2D body;
+        private PlayerStateController player;
         private Vector2 moveInput;
         private float statusSpeedMultiplier = 1f;
         private Vector2 statusVelocity;
@@ -33,6 +36,16 @@ namespace SoulShift.Player
         // 창을 닫는 프레임에 정지가 풀려도 아직 누르고 있는 D 때문에 오른쪽으로 미끄러지지 않게 한다.
         private bool ignoreShortcutD;
 
+        // 보스가 거는 끌어당김(#362). 걸려 있는 동안 입력·상태이상·구르기 속도 대신 목표 쪽 속도를 쓴다.
+        private object pullOwner;
+        private Vector2 pullTarget;
+        private float pullSpeed;
+        private float pullRemaining;
+        private Vector2 pullVelocity;
+
+        /// <summary>끌어당김이 끝났을 때(source, 이유). 호출자가 도착·만료를 알 수 있다.</summary>
+        public event Action<object, PullEndReason> PullEnded;
+
         /// <summary>현재 입력 방향(길이 0~1). 정지 중이면 Vector2.zero.</summary>
         public Vector2 MoveInput => moveInput;
 
@@ -42,7 +55,8 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
 
         /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
-        public Vector2 DesiredVelocity => BaseVelocity * statusSpeedMultiplier + statusVelocity;
+        public Vector2 DesiredVelocity => player != null && player.IsPossessionAnimating
+            ? Vector2.zero : IsPulled ? pullVelocity : BaseVelocity * statusSpeedMultiplier + statusVelocity;
 
         /// <summary>스킬이 요청한 이동 속도 배율들의 곱(요청이 없으면 1).</summary>
         public float SkillSpeedMultiplier => skillSpeedMultiplier;
@@ -53,6 +67,9 @@ namespace SoulShift.Player
         /// <summary>구르기 진행 방향(길이 1). 구르기 중이 아니면 (0, 0).</summary>
         public Vector2 RollDirection => IsRolling ? rollDirection : Vector2.zero;
 
+        /// <summary>끌어당김을 받는 중인지. 끌리는 동안은 입력·기절·둔화·구르기보다 끌림이 우선한다.</summary>
+        public bool IsPulled => pullOwner != null;
+
         private Vector2 BaseVelocity => IsRolling
             ? rollDirection * rollSpeed
             : moveInput * moveSpeed * skillSpeedMultiplier;
@@ -60,6 +77,7 @@ namespace SoulShift.Player
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            player = GetComponent<PlayerStateController>();
         }
 
         private void OnEnable()
@@ -89,7 +107,7 @@ namespace SoulShift.Player
             TrackShortcutD(keyboard);
 
             // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
-            if (PlayerPauseRule.IsGamePaused())
+            if (PlayerPauseRule.IsGamePaused() || (player != null && player.IsPossessionAnimating))
             {
                 moveInput = Vector2.zero;
                 return;
@@ -110,6 +128,7 @@ namespace SoulShift.Player
 
         private void FixedUpdate()
         {
+            if (IsPulled) TickPull(Time.fixedDeltaTime);
             body.linearVelocity = DesiredVelocity;
         }
 
@@ -123,7 +142,10 @@ namespace SoulShift.Player
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // 릴리스 빌드에는 개발자 창이 없으므로 D를 빼지 않는다.
             if (DeveloperShortcut.WasPressedThisFrame(keyboard)) ignoreShortcutD = true;
+#endif
         }
 
         /// <summary>
@@ -142,6 +164,38 @@ namespace SoulShift.Player
             return input.sqrMagnitude > 1f ? input.normalized : input;
         }
 
+        private void OnCollisionEnter2D(Collision2D collision) => BounceOffWall(collision);
+        private void OnCollisionStay2D(Collision2D collision) => BounceOffWall(collision);
+
+        // 구르는 중 벽·장애물(적 제외)에 부딪히면 법선 기준으로 방향을 바꿔 남은 시간 동안 계속 구른다(#299).
+        private void BounceOffWall(Collision2D collision)
+        {
+            if (!IsRolling || collision.collider.gameObject.layer == LayerMask.NameToLayer("Enemy")) return;
+            for (var i = 0; i < collision.contactCount; i++)
+            {
+                var normal = collision.GetContact(i).normal;
+                if (Vector2.Dot(rollDirection, normal) >= -0.1f) continue;
+                rollDirection = Vector2.Reflect(rollDirection, normal).normalized;
+                return;
+            }
+        }
+
+        // 정지 중에는 제자리에 멈추고 시간도 세지 않는다. 도착·만료되면 같은 프레임부터 일반 이동으로 돌아간다.
+        private void TickPull(float deltaTime)
+        {
+            if (PlayerPauseRule.IsGamePaused())
+            {
+                pullVelocity = Vector2.zero;
+                return;
+            }
+
+            pullRemaining -= deltaTime;
+            pullVelocity = PlayerPullRules.Velocity(body.position, pullTarget, pullSpeed, deltaTime,
+                PlayerPullRules.DefaultArriveRadius, out var arrived);
+            if (arrived) EndPullInternal(PullEndReason.Arrived);
+            else if (pullRemaining <= 0f) EndPullInternal(PullEndReason.Expired);
+        }
+
         /// <summary>재시작 시 입력과 방향을 처음 상태로 되돌린다. 이동 속도는 PlayerStateController가 정한다.</summary>
         public void ResetForNewRun()
         {
@@ -150,6 +204,52 @@ namespace SoulShift.Player
             statusSpeedMultiplier = 1f;
             statusVelocity = Vector2.zero;
             ClearSkillMovement();
+        }
+
+        /// <summary>
+        /// source가 target 쪽으로 speed(유닛/초)로 최대 maxSeconds 동안 끌어당긴다. 맵 경계·장애물은 Rigidbody2D 충돌이 막는다.
+        /// 같은 source는 값만 갱신하고, 다른 source는 이전 끌림을 대체한다(Replaced). 형태별 허용 여부는 PlayerStatusEffects가 정한다.
+        /// </summary>
+        public bool BeginPull(object source, Vector2 target, float speed, float maxSeconds)
+        {
+            if (source == null || !PlayerPullRules.IsValid(target, speed, maxSeconds)) return false;
+
+            if (pullOwner != null && !ReferenceEquals(pullOwner, source)) EndPullInternal(PullEndReason.Replaced);
+            pullOwner = source;
+            pullTarget = target;
+            pullSpeed = speed;
+            pullRemaining = maxSeconds;
+            pullVelocity = Vector2.zero;
+            return true;
+        }
+
+        /// <summary>source의 끌어당김을 끝낸다. source가 다르면 무시한다.</summary>
+        public void EndPull(object source)
+        {
+            if (source == null || !ReferenceEquals(pullOwner, source)) return;
+            EndPullInternal(PullEndReason.Cancelled);
+        }
+
+        /// <summary>누가 걸었든 끌어당김을 끝낸다. 기절·밀쳐내기·영혼 전환·재시작에서 호출된다.</summary>
+        public void CancelPull()
+        {
+            if (pullOwner != null) EndPullInternal(PullEndReason.Cancelled);
+        }
+
+        private void EndPullInternal(PullEndReason reason)
+        {
+            var owner = pullOwner;
+            pullOwner = null;
+            pullSpeed = 0f;
+            pullRemaining = 0f;
+            pullVelocity = Vector2.zero;
+            if (owner != null) PullEnded?.Invoke(owner, reason);
+        }
+
+        internal void FaceDirection(int index)
+        {
+            float angle = index * (Mathf.PI / 4f);
+            FacingDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
         }
 
         public void SetMoveSpeed(float speed)
@@ -215,6 +315,7 @@ namespace SoulShift.Player
         /// <summary>모든 스킬 이동 요청(배율·구르기)을 해제한다. 재시작·비활성화에서 호출된다.</summary>
         public void ClearSkillMovement()
         {
+            CancelPull();
             skillSpeedMultipliers.Clear();
             skillSpeedMultiplier = 1f;
             rollOwner = null;

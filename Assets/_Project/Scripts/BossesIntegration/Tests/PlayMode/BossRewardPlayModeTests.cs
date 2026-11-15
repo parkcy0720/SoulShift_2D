@@ -437,7 +437,7 @@ namespace SoulShift.Bosses.Tests
         {
             BuildWithRealPlayer(50f);
             yield return WaitSpawn(0);
-            playerState.GetType().GetMethod("TakeDamage").Invoke(playerState, new object[] { 1000f }); // 게임 오버 요청
+            playerState.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(playerState, new object[] { 1000f }); // 게임 오버 요청
             Kill(0);
             yield return null;
 
