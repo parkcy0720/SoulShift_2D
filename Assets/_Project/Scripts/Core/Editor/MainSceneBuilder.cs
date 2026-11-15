@@ -306,6 +306,7 @@ namespace SoulShift.Core.EditorTools
             var arrival = RequireComponentInScene<BossArrivalSequence>(scene, "BossArrivalSequence");
             RequireSceneReferences(scene, arrival, "flow", "clock", "spawner", "collapse", "movement", "view", "shake", "dialogue", "timeoutFlash");
             RequireReferences(arrival, "alertSprite", "alertMaterial");
+            RequireSceneReferences(scene, vision, "bossArrival");
             if (arrival.gameObject != bossDirector.gameObject)
                 throw new InvalidOperationException("BossArrivalSequence는 BossDirector와 같은 오브젝트에 있어야 합니다.");
             // 등장 포탈이 화면 밖에 생기지 않게 생성 거리가 카메라 세로 반경보다 작아야 한다.
@@ -353,6 +354,10 @@ namespace SoulShift.Core.EditorTools
             var director = new SerializedObject(bossDirector);
             director.FindProperty("spawnDistance").floatValue = BossArrivalSpawnDistance;
             director.ApplyModifiedPropertiesWithoutUndo();
+
+            // 등장 연출 동안 붕괴 시야가 포탈을 가리지 않게 시야 마스크에 연출을 연결한다(PR #335 리뷰 P2).
+            var vision = UnityEngine.Object.FindFirstObjectByType<CollapseVisionMask>(FindObjectsInactive.Include);
+            if (vision != null) SetSerialized(vision, "bossArrival", arrival);
         }
 
         /// <summary>

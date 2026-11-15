@@ -30,6 +30,10 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
 
+        // 이동이 잠긴 등장 연출 동안 플레이어를 지키는 무적 시간. 매 프레임 이 길이로 갱신하고, 연출이 끝나면 자연히 풀린다.
+        // 다른 무적(빙의 연출 등)보다 짧으면 GrantInvincibility가 더 긴 쪽을 유지하므로 덮어쓰지 않는다.
+        private const float CinematicProtectionSeconds = 0.25f;
+
         private enum Phase { Idle, Warning, Entrance, Fight }
 
         private sealed class Actor
@@ -122,6 +126,9 @@ namespace SoulShift.Bosses
             }
             Suspend(spawner, encounterSuspended);
             Suspend(collapse, encounterSuspended);
+            // 연출 동안 플레이어는 움직일 수 없으므로 이미 날아오던 적 투사체를 없앤다(PR #335 리뷰 P1).
+            EnemyProjectile2D.DestroyAll();
+            ProtectPlayer();
             CaptureActors();
             if (shake != null) shake.Shake(ShakeLevel.Boss);
             RefreshUi();
@@ -137,6 +144,7 @@ namespace SoulShift.Bosses
             }
 
             if (!bound || !flow.IsPlaying) return;
+            if (IsCinematic) ProtectPlayer();
             if (phase == Phase.Warning)
             {
                 elapsed += Time.deltaTime;
@@ -383,6 +391,12 @@ namespace SoulShift.Bosses
                 actor.Enemy.Brain.enabled = actor.WasBrainEnabled;
             }
             actors.Clear();
+        }
+
+        // 피할 수 없는 연출 중에 남은 공격(지속 피해·늦게 도착한 판정 등)으로 죽지 않게 짧은 무적을 갱신한다.
+        private void ProtectPlayer()
+        {
+            if (attackOwner != null) attackOwner.GrantInvincibility(CinematicProtectionSeconds);
         }
 
         private static void Suspend(Behaviour item, List<Behaviour> suspended)

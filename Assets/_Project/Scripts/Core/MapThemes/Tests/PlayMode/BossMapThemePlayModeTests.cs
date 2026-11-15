@@ -83,6 +83,90 @@ namespace SoulShift.Core.Tests
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
         }
 
+        // PR #335 리뷰 P1·P2: 이동이 잠긴 연출 중 적 투사체에 맞아 죽지 않고, 붕괴가 낮아도 포탈·보스가 시야에 가려지지 않는다.
+        [UnityTest]
+        public IEnumerator MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flow = Component(Find("Core.GameFlow"));
+            var director = Component(Find("Bosses.BossDirector"));
+            var arrival = Component(Find("Bosses.BossArrivalSequence"));
+            var player = Component(Find("Player.PlayerStateController"));
+            var collapse = Component(Find("Player.CollapseSystem"));
+            var mask = Component(Find("UI.CollapseVisionMask"));
+            var camera = Camera.main;
+            bool Get(string name) => (bool)arrival.GetType().GetProperty(name).GetValue(arrival);
+            float Hp() => (float)player.GetType().GetProperty("CurrentHp").GetValue(player);
+            float Radius() => (float)mask.GetType().GetProperty("CurrentRadius").GetValue(mask);
+            var softness = (float)mask.GetType().GetField("edgeSoftness", Instance).GetValue(mask);
+
+            try
+            {
+                Call(flow, "StartGame");
+                yield return null;
+                var body = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+                Assert.That(Call(player, "EnterBody", body), Is.EqualTo(true));
+                Call(player, "ClearInvincibility");
+                // 붕괴 6: 시야가 3.5유닛보다 좁아 4유닛 거리의 보스는 평소라면 어둠 속이다.
+                collapse.GetType().GetField("value", Instance).SetValue(collapse, 6f);
+                var settle = Time.realtimeSinceStartup + 1f;
+                while (Time.realtimeSinceStartup < settle) yield return null;
+                Assert.That(Radius(), Is.LessThan(3.5f), "붕괴가 낮아 시야가 좁다.");
+
+                // 연출 직전에 플레이어를 향해 날아오는 적 투사체.
+                var shot = new GameObject("IncomingEnemyShot").AddComponent<EnemyProjectile2D>();
+                shot.transform.position = player.transform.position + Vector3.right * 3f;
+                Assert.That(shot.Launch(Vector2.left, 6f, 5f, 0.2f, _ => true), Is.True);
+                Assert.That(EnemyProjectile2D.LiveCount, Is.GreaterThanOrEqualTo(1));
+
+                Call(director, "OnBossTimeReached", 0);
+                yield return null;
+                Assert.That(Get("IsCinematic"), Is.True);
+                Assert.That(EnemyProjectile2D.LiveCount, Is.Zero, "연출이 시작되면 날아오던 적 투사체가 사라진다.");
+                var hp = Hp();
+                Assert.That(Call(player, "TakeDamage", 50f), Is.EqualTo(false), "이동이 잠긴 연출 중에는 피해를 받지 않는다.");
+                Assert.That(Hp(), Is.EqualTo(hp));
+
+                // 연출 동안 시야는 화면 전체로 넓어진다(가장 먼 화면 모서리까지 밝다).
+                // 반경은 0.35초 보간으로 따라가므로 충분히 기다린 뒤 잰다(경고 단계만 약 3.4초다).
+                settle = Time.realtimeSinceStartup + 1.6f;
+                while (Time.realtimeSinceStartup < settle && Get("IsCinematic")) yield return null;
+                Assert.That(Get("IsCinematic"), Is.True, "확인하는 동안 아직 연출 중이다.");
+                var halfHeight = camera.orthographicSize;
+                var corner = new Vector2(halfHeight * camera.aspect, halfHeight).magnitude;
+                Assert.That(Radius() - softness * 0.5f, Is.GreaterThanOrEqualTo(corner - 0.5f), "연출 중에는 화면 전체가 보인다.");
+
+                // 보스가 나타난 뒤에도 연출 중이면 보스 자리는 밝은 범위 안이다.
+                var deadline = Time.realtimeSinceStartup + 20f;
+                EnemyLifecycle2D boss = null;
+                while (Time.realtimeSinceStartup < deadline && boss == null && Get("IsCinematic"))
+                {
+                    boss = Array.Find(Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None),
+                        a => a.Definition != null && a.Definition.Id.StartsWith("boss.", StringComparison.Ordinal));
+                    yield return null;
+                }
+
+                Assert.That(boss, Is.Not.Null, "연출 중에 보스가 나타난다.");
+                var distance = Vector2.Distance(player.transform.position, boss.transform.position);
+                Assert.That(distance, Is.LessThan(Radius() - softness * 0.5f), "포탈·보스 자리가 시야 마스크에 가려지지 않는다.");
+                Assert.That(Hp(), Is.EqualTo(hp), "연출 내내 HP가 유지된다.");
+
+                // 전투가 시작되면 시야는 다시 붕괴 값 반경으로 돌아간다.
+                while (Time.realtimeSinceStartup < deadline && Get("IsCinematic")) yield return null;
+                settle = Time.realtimeSinceStartup + 1.2f;
+                while (Time.realtimeSinceStartup < settle) yield return null;
+                Assert.That(Radius(), Is.LessThan(3.5f), "전투가 시작되면 붕괴 시야로 돌아간다.");
+            }
+            finally
+            {
+                // 중간에 실패해도 연출 정지를 먼저 풀고 씬을 정리해 다음 테스트를 오염시키지 않는다.
+                if (arrival != null) ((Behaviour)arrival).enabled = false;
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+                Time.timeScale = 1f;
+            }
+        }
+
         [UnityTest]
         public IEnumerator MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap()
         {
