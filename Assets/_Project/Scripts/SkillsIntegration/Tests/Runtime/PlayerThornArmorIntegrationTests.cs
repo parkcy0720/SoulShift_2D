@@ -122,7 +122,7 @@ namespace SoulShift.SkillsIntegration.Tests
             indomitable.SetRandomSource(() => 0f);
             StartArmor(10);
             var max = Hp;
-            Assert.That((bool)Call(player, "TakeDamage", 9f, attackerObject), Is.True);
+            Assert.That((bool)Call(player, "TakeDamage", 9f, attackerObject), Is.False);
             Assert.That(Hp, Is.EqualTo(max));
             Assert.That(attacker.Hits, Is.Empty, "불굴로 전부 막힌 피해는 반사하지 않는다");
             Assert.That(skill.ReflectCount, Is.EqualTo(0));

@@ -55,6 +55,8 @@ namespace SoulShift.Integration
             }
 
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             ResolveMapBounds();
@@ -64,7 +66,7 @@ namespace SoulShift.Integration
             }
 
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
-                    collider => TryDamagePlayer(collider, damage, gameObject), transform))
+                    collider => TryDamagePlayer(collider, damage, attacker), transform))
             {
                 Destroy(projectile.gameObject);
             }

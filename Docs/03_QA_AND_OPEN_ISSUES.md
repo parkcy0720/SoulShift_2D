@@ -1,5 +1,30 @@
 # SOUL SHIFT QA와 미정 사항
 
+### #298 가시 갑주 선행 수정 동기화 (2026-11-15)
+
+- #381·#382와 같은 선행 피해 처리 코드를 포함하므로 투사체 수명 회귀와 완전 방어 false 계약을 이 브랜치에도 반영했다. 완전 방어 시 가시 갑주 반사가 발생하지 않는 검사를 유지한다.
+- 최신 develop의 거석 폭주와 가시 갑주를 모두 보존했다. 골렘 후보 5종·기타 육체 4종·전체 17종이며 기존 프리팹 컴포넌트·후보를 지우지 않고 충돌을 해결했다.
+- 파괴된 공격자(Source의 Unity-null)는 기존 가시 갑주 구현에서 반사하지 않는다. Main 수동 플레이·보스 반사 밸런스·Windows 빌드는 NOT_RUN.
+
+
+### #292 불굴의 의지 PR #382 리뷰 수정 (2026-11-15)
+
+- 결정 근거는 PR #330과 현재 `01_GAME_SPEC.md` §16이다. #330은 이미 develop에 병합되어 이번 갱신에 포함된다. 매 피격마다 5%→20%, 쿨타임 없음, 공격자 null인 환경 피해도 방어 대상이며 영혼·무적·정지·게임 오버는 선행 거부한다.
+- 선행 #381의 투사체 수명 회귀·완전 방어 반환값 수정과 최신 develop을 함께 병합했다. 완전 방어 통합 테스트도 false 계약으로 맞췄다.
+- #379 그림자 질주·#380 거석 폭주·불굴의 의지를 모두 보존해 실제 카탈로그는 각 육체 4종·전체 16종이다. 프리팹의 기존 세 스킬 컴포넌트를 모두 유지하고 개수 검사를 갱신했다.
+- A·B 담당 확인은 #381 기록처럼 대기 중이다. Main 수동 플레이·환경 공격 체감 밸런스·Windows 빌드는 NOT_RUN.
+
+
+### #363 피해 필터 PR #381 리뷰 수정 (2026-11-15)
+
+- **타 담당 파일 수정:** C 스킬 연결을 위해 A 소유 `Player/PlayerStateController.cs`, B 소유 `Combat/`·`BossesIntegration/`·`EnemiesIntegration/`를 수정한다. A·B 담당의 최종 확인은 아직 받지 않았으며 이 기록은 승인을 대신하지 않는다.
+- **투사체 수명 회귀:** 보스 방사형·일반 적 원거리 발사 시 공격자 GameObject를 지역 변수로 저장해 콜백에서 파괴된 발사 컴포넌트의 `gameObject`를 다시 읽지 않는다. 발사 컴포넌트만 파괴/발사 오브젝트 전체 파괴 후 실제 `EnemyProjectile2D.Step` 충돌을 각 발사 경로에서 검사한다(4건).
+- **반환 계약:** `TakeDamage`는 실제 HP 피해를 적용한 경우에만 true다. 완전 방어는 HP를 보존하고 `DamageBlocked`를 1회 호출한 뒤 false를 반환하므로 기존 피해 횟수·피격 효과음 호출자의 의미를 보존한다. 투사체 충돌 어댑터는 플레이어 접촉 시 그대로 소모 처리한다.
+- **환경 피해:** 공격자 null인 환경·바닥 피해도 거부 조건을 통과한 육체 피격이므로 필터의 방어 대상이다. 반사 가능한 공격자가 없다는 것과 방어 여부는 별개다. 무적·영혼·정지·게임 오버 거부는 필터 조회보다 먼저다.
+- 같은 Order의 필터 순서를 유지하는 안정 정렬에 맞게 주석을 수정했다. `IsReflected`는 반사 출처 표시이며 실제 스킬 사용 경로는 #298 범위다.
+- 최신 develop `57a03ae`를 병합해 빙의 보호·피격 정지 및 기존 변경을 보존했다. 검증 결과는 아래 후속 기록 및 PR 본문에 남긴다. Main 수동 플레이·Windows 빌드는 NOT_RUN.
+
+
 ## 팀 규칙 추가 확정 (2026-11-12, 박채연 사용자)
 
 - 원문은 [01 §17](01_GAME_SPEC.md#17-2026-11-12-사용자-확정-규칙-차주-목표), 요구사항은 명세서 18.8(AD-P01·AD-B07~09·AD-U01~02·AD-A03·AD-G01)이다. 아래 11-10 기록 중 "보스전 동안 생성·붕괴·영혼 60초 정지"는 이 결정으로 대체한다.
@@ -1452,3 +1477,64 @@
 - C: `AutoSkillBehaviour.TryGetCooldown`, `AutoSkillSetBinding.TryGetCooldown(skillId, …)` 읽기 전용 API 추가(타이머 동작 불변).
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
+
+## 육체→육체 직접 빙의 시 HP 비율 유지 (2026-11-10, 정원엽 사용자 확정·A 확인 필요)
+
+- **정책:** 육체에서 다른 시체로 바로 빙의하면 직전 HP 비율을 새 최대 HP에 적용한다. 예: 50/150 → 60/180, 70/150 → 56/120. 정수로 일반 반올림(62.5 → 63)하고 최소 1을 보장한다. 영혼에서 빙의하면 기존처럼 최대치로 시작한다. 기존 01 '새 육체 HP는 최대치'(직접 빙의)를 대체한다.
+- **이유:** 기존 규칙에서는 다른 시체로 갈아타는 것만으로 HP가 전부 회복되어 물약·회복 장막의 의미가 줄어들었다.
+- **구현:** A `PlayerStateController.EnterBody`에서 `ResolveEntryHp`로 시작 HP를 정한다(살아 있는 육체에서 넘어올 때만 비율 적용). `HpChanged`는 새 (HP, 최대 HP)로 1회 발생하고, 무적 초기화·이동 속도·`Possessed` 이벤트 순서는 그대로다. 담당 경계상 A 소유 코드이므로 PR에서 A 확인을 요청한다.
+- **자동 검증:** `PossessionHpRatioTests`(SkillsIntegration PlayMode) — 50/150→60/180, 영혼 경유 최대치, 최대 HP 유지, 반올림 5건, 최소 1, HpChanged 값, 교체 뒤 Heal 상한.
+- **NOT_RUN:** Main 직접 플레이(HUD HP바 육안), Windows 빌드, 밸런스(교체 회복이 사라진 뒤 생존 난이도) 확인.
+
+## 전투 HUD 수정: 처치 수 연결·육체 초상화 (2026-11-14, #366, AD-U02)
+
+- 점검: 실제 Main을 640x360으로 그려 영혼·육체 4종·스킬 10칸(쿨다운 표시 포함)·코인 5자리·진행 14:59 상태를 확인했다. HUD 글자가 칸을 넘거나 겹치는 곳은 없었다. 고칠 곳은 아래 두 가지였다.
+- 처치 수: `-`만 보이던 우상단 처치 수를 실제 값으로 연결했다. D의 `Core/RunKillCounter`가 적 담당의 공개 사망 이벤트(`EnemyDeathEvents.Died`)를 세고, 새 런(START·GAME_OVER → PLAY)에서 0으로 돌아간다. 일시정지 → 계속하기는 유지한다. 적 담당 코드는 바꾸지 않았다.
+- 초상화: 회색 임시 이미지를 육체 문장(`SoulUI_BodyCrest_*_v1`, 32x32, 스킬 선택 화면과 같은 그림)으로 바꿨다. 1배로 그리도록 자리를 36x36 → 32x32(링 중심 그대로)로 맞췄다. 목록에 없는 육체는 초상화를 숨긴다.
+- 적용 방법: `Tools > SoulShift > UI > Apply HUD Portraits and Kill Counter (existing prefab)`, `Tools > SoulShift > Main > Apply Run Stats To Main`. HUD.prefab과 Main.unity를 다시 생성하지 않아 내부 ID가 그대로다. `Create Main Scene`·HUD 생성 도구도 같은 구성으로 만든다. `Validate Main Scene`이 집계기와 HUD 연결을 검사한다.
+- 임시로 정한 것(팀 확인 필요): 처치 수는 PLAY 중에 죽은 모든 적(일반 적 4종·잡몹·보스)을 세고, 누가 죽였는지는 구분하지 않는다(`RunKillCounter.CountsAsKill` 한 곳). 위 §2의 "처치 수 데이터 소유자 없음" 기록은 이 변경으로 HUD에 한해 해소했다. 결과 화면의 처치 수 카드는 아래 "결과 화면 처치 수 연결" 절에서 같은 집계기에 연결했다.
+- 집계기가 없는 Scene(HUDTest 등)에서는 처치 수가 `-`로 남는다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `HudRunStatsPlayModeTests` 2/2 PASS(실제 Main: 적 사망마다 처치 수 증가·일시정지 후 유지·재시작 0, 육체 4종 초상화), UI PlayMode 묶음 13/13, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 장치로 Main 직접 플레이, 화면 육안(초상화가 붕괴 링과 어울리는지), Windows 빌드.
+
+## 결과 화면 처치 수 연결 (2026-11-14, #369 일부, AD-U02)
+
+- 게임 오버·클리어 결과 카드의 "처치" 항목이 항상 숨겨져 있던 것을 HUD와 같은 `RunKillCounter`에 연결했다. `ResultScreenView.killCounter`가 비어 있으면 기존처럼 숨김(`hideUnavailable`) 또는 `-`다.
+- 집계기는 다음 런이 시작될 때 0으로 돌아가므로, 결과 화면에서는 끝난 런의 값이 그대로 보인다.
+- Main 적용: `Tools > SoulShift > Main > Apply Run Stats To Main`이 결과 화면 두 개에도 집계기를 연결한다(다시 생성하지 않음). `Validate Main Scene`이 이 연결을 검사한다.
+- 지금 Main의 결과 카드는 생존 시간·처치·코인·처치한 보스·마지막 육체 5장(위 3·아래 2)이다. 어떤 항목을 보일지는 여전히 TBD-12(Inspector `stats`)다.
+- 카드 그림·배치 디자인은 바꾸지 않았다. #369의 나머지(타이틀·결과·일시정지 화면 디자인 수정)는 에셋 작업과 함께 뒤에 한다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `Main_ResultScreenShowsKillCountOfFinishedRun` PASS(실제 Main: 3마리 처치 → 게임 오버 → 두 결과 화면 값 3·처치 카드 표시·카드끼리 겹치지 않음 → 재시작 뒤 0), UI PlayMode 묶음 14/14, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 화면 육안(5장 배치가 버튼과 어울리는지), 전체 PlayMode, Windows 빌드.
+
+## 빙의 순간 히트스톱 (2026-11-14, #348, AD-P01)
+
+- 빙의에 성공한 순간 게임 시간을 약 0.08초(실제 시간) 멈춘다. 영혼→육체, 육체→육체 직접 빙의 모두 같다.
+- 공통 정지 규칙(D): `GameFlow.RequestHitStop(seconds)`를 추가했다. PLAY 중에만 받고, 상태는 PLAY 그대로 두고 `timeScale`만 0으로 만든다. `timeScale`은 여전히 `GameFlow.ApplyTimeScale` 한 곳에서만 정한다.
+- 다른 정지와의 관계: ESC·능력 선택·결과 화면처럼 상태가 바뀌면 히트스톱은 그 자리에서 끝나고 그 화면의 정지가 우선한다. 히트스톱이 끝날 시각이 지나도 일시정지·결과 화면을 풀지 않는다. PLAY가 아닐 때의 요청은 거부한다.
+- 겹친 요청은 더 늦게 끝나는 쪽을 따르고, 한 번의 멈춤은 최대 0.5초(`GameFlow.MaxHitStopSeconds`)로 제한한다.
+- 호출: `Core/PossessionHitStop`이 A의 공개 이벤트 `PossessionSystem.Possessed`를 구독해 요청한다. 빙의·플레이어 코드와 `Player.prefab`은 바꾸지 않고 Main의 Player 인스턴스에만 붙였다(`Tools > SoulShift > Main > Apply Possession Hit Stop To Main`, 다시 생성하지 않음). `Validate Main Scene`이 검사한다.
+- 임시값(Inspector): 길이 `seconds` 0.08(01 §17 결정값), 켜고 끄기 `hitStopEnabled`. 타격 히트스톱 등 다른 곳에서도 같은 `RequestHitStop`을 쓸 수 있다.
+- 알아 둘 점: 멈춘 동안 `Time.timeScale`이 0이라, 이 값을 정지로 보는 기존 코드(적 AI·투사체·자동 스킬·드롭 획득·플레이어 이동 입력)가 함께 멈춘다. 효과음은 상태 기준(`SfxPauseGate`)이라 끊기지 않는다. 시야 페이드·BGM처럼 실제 시간을 쓰는 연출은 계속 진행한다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch. 신규 `GameFlowHitStopPlayModeTests` 6/6(잠깐 멈췄다 재개·PLAY 유지 / PLAY 밖·잘못된 값 거부 / 히트스톱 중 일시정지 우선·재개 전까지 정지 유지 / 게임 오버 우선·새 런 정상 / 긴 요청 우선·최대 길이 / 실제 Main에서 빙의 이벤트로 멈췄다 재개), 관련 PlayMode 묶음 22/22, 전체 EditMode 1082/1082, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 플레이 체감(0.08초가 눈에 띄는지), 전체 PlayMode, Windows 빌드. 카메라 흔들림·플래시(#347), 효과음(#349), 연출 길이(#345)는 이 변경에 없다.
+
+## 플레이어 끌어당김 수신 연결 지점 (2026-11-14, #362, 제안 · 팀 합의 대기)
+
+- 보스 패턴(사슬 당기기 #350, 영혼 흡수 #359)이 플레이어를 한 지점으로 끌어당길 수 있는 수신 지점만 추가했다. 실제 보스 패턴 호출은 B가 나중에 붙인다. 호출자가 없으면 기존 이동은 바뀌지 않는다.
+- **연결 지점:** `SoulShift.Combat.IPlayerPullReceiver`(`BeginPull(source, target, speed, maxSeconds, PullKind)`, `EndPull(source)`, `IsPulled`) — 구현은 `PlayerStatusEffects`(허용 판단)와 `PlayerMovement`(이동, `PullEnded(source, PullEndReason)` 이벤트). 순수 계산은 `PlayerPullRules`.
+- **규칙(제안):** 육체는 `Chain`·`SoulAbsorb` 모두, 영혼은 `SoulAbsorb`만 받는다(피해 없음). 영혼의 기절·둔화·밀쳐내기 면역은 그대로다. 끌리는 동안은 입력·구르기보다 끌림이 우선하고, 이동은 Rigidbody2D 속도로만 하므로 맵 경계·장애물 충돌 규칙(영혼은 돌 통과·경계 불가, #259)을 그대로 따른다.
+- **종료:** 도착(목표 0.1유닛 이내) / 최대 시간 / `EndPull` / 새 기절·밀쳐내기 / 형태 전환(빙의 포함)·새 런·비활성화·게임 오버. 일시정지 중에는 이동과 남은 시간이 함께 멈춘다. 빙의 연출 중(무적)인 육체와 게임 오버 요청 뒤에는 새 끌림을 거부한다.
+- **미정(TBD):** 도착 반경 0.1, 다른 호출자 재호출 시 "새 호출이 대체", 기절·밀쳐내기가 끌림을 끊는 규칙, 속도·시간 수치(호출자가 정함), 끌림 중 표시·연출. 팀 합의 필요.
+- **검증:** EditMode 전체 1088/1088 PASS(신규 6건 포함). PlayMode 신규 15건 PASS, 전체 PlayMode는 이 환경에서 기준선(develop 702b954)도 156건 실패(Bosses·Enemies 쪽, 조명 오류 등)로 동일해 새 실패 없음 — 불안정한 1건은 단독 재실행 PASS. NOT_RUN: Main 직접 플레이, Windows 빌드.
+
+## 빙의 순간 카메라 흔들림·화면 플래시 (2026-11-14, #347, 제안·팀 합의 대기)
+
+- `PossessionScreenFx`(CombatIntegration)가 `PossessionSystem.Possessed`를 구독해 빙의 1회당 `CameraShake.Shake` 1회(기본 Medium)와 전체 화면 플래시 1회를 낸다. 씬·프리팹은 바꾸지 않고 플레이어의 PossessionSystem에 자동으로 붙는다. 기존 D·A 파일은 수정하지 않았다(CameraShake는 공개 `Shake`만 호출). 겹친 흔들림은 CameraShake 규칙(약한 요청 무시·강한 요청 덮어쓰기)을 따라 원위치로 돌아온다.
+- 플래시: 비PLAY 전환(일시정지·선택창·게임 오버)·새 런·비활성에서 즉시 지우고 timeScale 0(히트스톱)에서는 시간이 멈춘다. 임시값(TBD, Inspector): 색 청록 연한색, 불투명도 0.22(상한 0.35 고정), 0.14초 선형 감소, 재시작 최소 간격 0.34초(초당 3회 이하).
+- 검증: 전체 EditMode 1085/1085, 신규 PlayMode 9/9. 전체 PlayMode는 develop 기준선(전역 라이트 오염)과 같은 실패 구간이다. 육안(Main 직접 플레이)·#348 히트스톱과 합친 상태 NOT_RUN.
+
+## 영혼 60초 타이머 보스 등장 연출 중 정지 검증 (2026-11-14, #344)
+
+- 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
+- 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.

@@ -22,6 +22,12 @@ namespace SoulShift.Core
         // 정지를 건 이유들. 비어 있지 않을 때만 PAUSE다.
         private readonly HashSet<PauseReason> pauseReasons = new HashSet<PauseReason>();
 
+        /// <summary>히트스톱 한 번의 최대 길이(초). 실수로 긴 값이 들어와도 게임이 오래 멈추지 않게 한다.</summary>
+        public const float MaxHitStopSeconds = 0.5f;
+
+        // 히트스톱이 끝나는 시각(Time.unscaledTime). 히트스톱 중이 아니면 음수다.
+        private float hitStopUntil = -1f;
+
         /// <summary>(이전 상태, 새 상태). 상태가 실제로 바뀐 뒤에 호출된다.</summary>
         public event Action<GameState, GameState> StateChanged;
 
@@ -41,6 +47,9 @@ namespace SoulShift.Core
         public GameState State { get; private set; }
         public bool IsPlaying => State == GameState.Play;
 
+        /// <summary>히트스톱(타격·빙의 순간의 짧은 멈춤)으로 시간이 멈춰 있는지. 상태는 PLAY 그대로다.</summary>
+        public bool IsHitStopActive => hitStopUntil >= 0f;
+
         /// <summary>그 사유로 정지 중인지. PAUSE 메뉴 표시처럼 사유별로 다르게 보여줄 때 쓴다.</summary>
         public bool IsPausedFor(PauseReason reason) => pauseReasons.Contains(reason);
 
@@ -59,6 +68,13 @@ namespace SoulShift.Core
 
         private void Update()
         {
+            // 히트스톱은 실제 시간으로 잰다(멈춘 동안 게임 시간은 흐르지 않는다).
+            if (hitStopUntil >= 0f && Time.unscaledTime >= hitStopUntil)
+            {
+                hitStopUntil = -1f;
+                ApplyTimeScale();
+            }
+
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
             {
@@ -174,6 +190,29 @@ namespace SoulShift.Core
             return true;
         }
 
+        /// <summary>
+        /// PLAY 중에 게임 시간을 seconds(실제 시간)만큼 잠깐 멈춘다. 상태는 PLAY 그대로이고 timeScale만 0이 된다.
+        /// ESC·능력 선택·결과 화면 같은 상태 전환이 오면 히트스톱은 그 자리에서 끝나고 그 화면의 정지가 우선한다.
+        /// 그래서 히트스톱이 다른 정지를 풀거나 덮어쓰는 일이 없다. PLAY가 아니거나 값이 0 이하면 false.
+        /// 이미 히트스톱 중이면 더 늦게 끝나는 쪽을 따른다(짧은 요청이 긴 멈춤을 줄이지 않는다).
+        /// </summary>
+        public bool RequestHitStop(float seconds)
+        {
+            if (!IsPlaying || float.IsNaN(seconds) || seconds <= 0f)
+            {
+                return false;
+            }
+
+            var until = Time.unscaledTime + Mathf.Min(seconds, MaxHitStopSeconds);
+            if (until > hitStopUntil)
+            {
+                hitStopUntil = until;
+            }
+
+            ApplyTimeScale();
+            return true;
+        }
+
         /// <summary>허용된 전이일 때만 상태를 바꾸고 true를 반환한다.</summary>
         public bool TryChangeState(GameState next)
         {
@@ -225,6 +264,8 @@ namespace SoulShift.Core
                 reasonsChanged = true;
             }
 
+            // 상태가 바뀌면 진행 중이던 히트스톱은 끝낸다. 이후 시간은 새 상태가 정한다.
+            hitStopUntil = -1f;
             State = next;
             ApplyTimeScale();
 
@@ -280,10 +321,10 @@ namespace SoulShift.Core
         }
 
         // PLAY 외 상태에서는 이동·공격·스폰·타이머·붕괴가 모두 멈춰야 한다.
-        // UI 연출은 unscaled time을 써야 한다.
+        // UI 연출은 unscaled time을 써야 한다. timeScale은 여기 한 곳에서만 정한다(히트스톱 포함).
         private void ApplyTimeScale()
         {
-            Time.timeScale = State == GameState.Play ? 1f : 0f;
+            Time.timeScale = State == GameState.Play && hitStopUntil < 0f ? 1f : 0f;
         }
     }
 }

@@ -97,7 +97,7 @@ namespace SoulShift.SkillsIntegration.Tests
             EnterBody();
             var max = Hp;
             var filter = AddFilter(-100, c => 0f);
-            Assert.That((bool)Call(player, "TakeDamage", 9f, attacker), Is.True);
+            Assert.That((bool)Call(player, "TakeDamage", 9f, attacker), Is.False);
             Assert.That(Hp, Is.EqualTo(max));
             Assert.That(damaged, Is.Empty);
             Assert.That(blocked, Has.Count.EqualTo(1));
@@ -105,6 +105,18 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(blocked[0].IsFullyBlocked, Is.True);
             Assert.That(blocked[0].Source, Is.SameAs(attacker));
             Assert.That(filter.Calls, Is.EqualTo(1), "one filter call per damage");
+        }
+
+        [Test] public void EnvironmentDamageCanBeBlockedWithoutAnAttacker()
+        {
+            EnterBody();
+            var before = Hp;
+            AddFilter(-100, c => 0f);
+            Assert.That((bool)Call(player, "TakeDamage", 9f), Is.False);
+            Assert.That(Hp, Is.EqualTo(before));
+            Assert.That(blocked, Has.Count.EqualTo(1));
+            Assert.That(blocked[0].Source, Is.Null);
+            Assert.That(damaged, Is.Empty);
         }
 
         [Test] public void ReductionAppliesReducedAmountAndKeepsOriginalForReflection()

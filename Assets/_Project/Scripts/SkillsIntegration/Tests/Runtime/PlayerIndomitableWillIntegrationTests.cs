@@ -73,7 +73,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That((bool)Call(player, "EnterBody", body), Is.True);
             skill.SetRandomSource(() => 0f);
             var max = Hp;
-            Assert.That((bool)Call(player, "TakeDamage", 9f, attacker), Is.True);
+            Assert.That((bool)Call(player, "TakeDamage", 9f, attacker), Is.False);
             Assert.That(Hp, Is.EqualTo(max));
             Assert.That(blocked, Has.Count.EqualTo(1));
             Assert.That(blocked[0].OriginalAmount, Is.EqualTo(9f));
