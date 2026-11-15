@@ -55,6 +55,8 @@ namespace SoulShift.Integration
             }
 
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             ResolveMapBounds();
@@ -67,7 +69,7 @@ namespace SoulShift.Integration
             var self = lifecycle;
             System.Func<Collider2D, bool> hitHandler = brain.IsAlly
                 ? collider => TryDamageEnemy(collider, damage, self)
-                : collider => TryDamagePlayer(collider, damage);
+                : collider => TryDamagePlayer(collider, damage, attacker);
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius, hitHandler, transform))
             {
                 Destroy(projectile.gameObject);
@@ -101,7 +103,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -109,7 +111,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
     }
