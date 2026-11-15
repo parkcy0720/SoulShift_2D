@@ -80,6 +80,21 @@ namespace SoulShift.Bosses.Tests
             Assert.That(OrderOf(prefab), Is.EqualTo(orderBefore));
         }
 
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Slam_Damage_CarriesTheBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(4f, 1f));
+            var sources = CaptureDamageSources();
+            var boss = SpawnSlamBoss(Vector2.zero, player.transform);
+            Action<BossPatternKind> stop = _ => StopTicking(boss);
+            boss.Controller.GetType().GetEvent("PatternFinished").AddEventHandler(boss.Controller, stop);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 4f, "내리찍기 종료");
+
+            Assert.That(sources.Count, Is.EqualTo(1));
+            Assert.That(sources[0], Is.EqualTo(boss.Object), "피해의 공격자는 보스다(#381)");
+        }
+
         // ---- 예고 → 판정 1회 → 종료 ----
 
         [UnityTest, Timeout(30000)]

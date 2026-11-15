@@ -247,7 +247,8 @@ namespace SoulShift.Integration
                 return;
             }
 
-            if (player.TakeDamage(host.ScaledDamage(damageMultiplier)))
+            GameObject attacker = host.gameObject;
+            if (player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker))
             {
                 HitCount++;
                 hitCooldown = hitIntervalSeconds;

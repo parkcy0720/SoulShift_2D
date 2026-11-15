@@ -106,6 +106,20 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator Sweep_Damage_CarriesTheBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(3f, 0f));
+            var sources = CaptureDamageSources();
+            var boss = SpawnSweepBoss(Vector2.zero, player.transform, telegraph: 0.3f, degreesPerSecond: 360f, totalDegrees: 720f, hitInterval: 0.5f);
+            StopWhenFinished(boss);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 6f, "회전 종료");
+
+            Assert.That(sources.Count, Is.GreaterThan(0));
+            Assert.That(sources, Is.All.EqualTo(boss.Object), "피해의 공격자는 보스다(#381)");
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator Sweep_HitInterval_PreventsRepeatedDamage_WhenTheChainKeepsOverlapping()
         {
             CreatePlayer(new Vector2(3f, 0f));

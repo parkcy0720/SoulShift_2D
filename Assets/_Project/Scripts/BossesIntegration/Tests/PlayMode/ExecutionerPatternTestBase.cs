@@ -111,6 +111,16 @@ namespace SoulShift.Bosses.Tests
 
         protected Component PlayerState() => player.GetComponents<Component>().First(c => c.GetType().Name == "PlayerStateController");
 
+        /// <summary>플레이어가 피해를 받을 때마다 그 피해의 공격자(Source)를 목록에 모은다(#381 attacker 인자 확인용).</summary>
+        protected System.Collections.Generic.List<GameObject> CaptureDamageSources()
+        {
+            var sources = new System.Collections.Generic.List<GameObject>();
+            var state = PlayerState();
+            state.GetType().GetEvent("Damaged").AddEventHandler(state,
+                (Action<SoulShift.Combat.PlayerDamageResult>)(result => sources.Add(result.Source)));
+            return sources;
+        }
+
         protected float PlayerHp() => (float)PlayerState().GetType().GetProperty("CurrentHp").GetValue(PlayerState());
 
         protected bool PlayerStunned()

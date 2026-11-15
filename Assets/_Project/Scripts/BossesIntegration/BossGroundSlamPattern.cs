@@ -157,7 +157,8 @@ namespace SoulShift.Integration
                 effects.ApplyStun(stunSeconds);
             }
 
-            LastImpactHit = player.TakeDamage(host.ScaledDamage(damageMultiplier));
+            GameObject attacker = host.gameObject;
+            LastImpactHit = player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
         }
 
         private void OnCompleted()
