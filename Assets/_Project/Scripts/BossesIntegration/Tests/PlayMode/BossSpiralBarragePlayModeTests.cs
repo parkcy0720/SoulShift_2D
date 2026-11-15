@@ -212,10 +212,12 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Get(Find(prefab, "BossSpiralProjectileFirer"), "projectilePrefab"), Is.Not.Null, "발사 컴포넌트에 투사체 프리팹이 연결돼 있어야 한다");
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
-            Assert.That(order, Is.EqualTo(new[]
+            // 영혼 흡수(#359)·분신(#361) 등 다른 모듈도 뒤에 더해지므로 앞 4개만 고정하고 나선형 탄막은 포함 여부만 본다.
+            Assert.That(order.Take(4).ToArray(), Is.EqualTo(new[]
             {
-                BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave, BossPatternKind.ChainCharge, BossPatternKind.SpiralBarrage
-            }), "기존 4패턴 순서는 그대로이고 나선형 탄막은 맨 끝에 더한다(임시, TBD)");
+                BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave, BossPatternKind.ChainCharge
+            }), "기존 4패턴 순서는 그대로");
+            Assert.That(order.Count(k => k == BossPatternKind.SpiralBarrage), Is.EqualTo(1), "나선형 탄막이 순서에 한 번 들어 있다(임시, TBD)");
             Assert.That((int)BossPatternKind.SpiralBarrage, Is.EqualTo(102));
         }
 
