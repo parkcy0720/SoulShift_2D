@@ -821,6 +821,16 @@ namespace SoulShift.Integration
         internal float MoveSpeed => lifecycle.Definition.MoveSpeed;
         internal GameObject ChargeTelegraphPrefab => chargeTelegraphPrefab;
 
+        /// <summary>패턴이 노리는 플레이어(추적 대상에 붙은 PlayerStateController). 대상이 없으면 null. 범위·지속 판정 모듈이 쓴다.</summary>
+        internal PlayerStateController TargetPlayer
+        {
+            get
+            {
+                var target = lifecycle != null && lifecycle.Brain != null ? lifecycle.Brain.Target : null;
+                return target != null ? target.GetComponentInParent<PlayerStateController>(true) : null;
+            }
+        }
+
         /// <summary>지금 실행 중(예고 제외)인 모듈 패턴. 내장 패턴이거나 쿨다운이면 null.</summary>
         private IBossPatternModule ActiveModule =>
             scheduler.Phase == BossPatternPhase.Active ? FindModule(scheduler.Current) : null;
