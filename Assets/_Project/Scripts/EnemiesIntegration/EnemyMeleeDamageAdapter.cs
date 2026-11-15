@@ -98,7 +98,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier);
+            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier, gameObject);
         }
     }
 }

@@ -112,7 +112,7 @@ namespace SoulShift.SkillsIntegration.Tests
                 var player = owner.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
                 Assert.IsTrue((bool)player.GetType().GetMethod("EnterBody").Invoke(player, new object[] { body }));
                 Assert.IsTrue(source.CanSimulate);
-                Assert.IsTrue((bool)player.GetType().GetMethod("TakeDamage").Invoke(player, new object[] { 100000f }));
+                Assert.IsTrue((bool)player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] { 100000f }));
                 Assert.IsFalse(source.CanSimulate);
             }
             finally { UnityEngine.Object.DestroyImmediate(body); }
