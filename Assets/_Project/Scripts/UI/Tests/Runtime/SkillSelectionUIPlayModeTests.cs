@@ -401,6 +401,60 @@ namespace SoulShift.UI.Tests
             Assert.That(Grid(2, 0, -1), Is.EqualTo(2));
         }
 
+        // PR #383 리뷰 P2: UI 모듈의 Submit(Enter)도 열린 직후 잠금 시간에는 막혀야 한다.
+        // 실제 EventSystem + InputSystemUIInputModule로 Enter를 보내 LateUpdate를 거치지 않는 경로를 확인한다.
+        [UnityTest]
+        public IEnumerator UiSubmitRespectsOpeningGuardAndWorksAfterIt()
+        {
+            var settings = InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var eventSystem = New("UIEventSystem");
+            var system = eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            eventSystem.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            try
+            {
+                yield return null;
+                var pool = Pool(3);
+                session.TryBegin("knight", Catalog(pool));
+                yield return null;
+
+                // 마우스로 카드를 고른 것처럼 카드를 누르고(잠금 중에도 마우스는 받는다) 확인 버튼에 포커스를 둔다.
+                Button(Cards[0]).onClick.Invoke();
+                Assert.That(ChosenCard, Is.EqualTo(0), "잠금 중에도 마우스 선택은 받는다.");
+                Assert.That(Confirm.interactable, Is.True);
+                system.SetSelectedGameObject(Confirm.gameObject);
+
+                // 잠금 시간(기본 0.3초) 안에 Enter: UI 모듈이 Submit을 보내도 확정되지 않는다.
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.That(inventory.Count, Is.Zero, "열린 직후 Enter(UI Submit)로는 확정되지 않는다.");
+                Assert.That(Open, Is.True);
+
+                // 잠금이 끝난 뒤에는 같은 Enter로 확정된다.
+                yield return new WaitForSecondsRealtime(0.35f);
+                system.SetSelectedGameObject(Confirm.gameObject);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.That(inventory.Count, Is.EqualTo(1), "잠금이 끝나면 Enter로 확정된다.");
+                Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[0]));
+                Assert.That(Open, Is.False);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+
         private int ChosenCard => Field<int>(controller, "chosenCard");
         private int ChosenSlot => Field<int>(controller, "chosenSlot");
 

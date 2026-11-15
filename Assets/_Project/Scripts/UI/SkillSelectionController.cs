@@ -185,21 +185,23 @@ namespace SoulShift.UI
 
         private void BindButtons()
         {
+            // 버튼 클릭은 마우스뿐 아니라 EventSystem의 Submit(Enter·Space)으로도 들어온다.
+            // Submit도 키보드 입력이라 열린 직후 잠금 시간에는 막는다(PR #383 리뷰 P2). 마우스 클릭은 바로 받는다.
             for (var index = 0; index < cards.Length; index++)
             {
                 var captured = index;
-                cards[index].button?.onClick.AddListener(() => ChooseCard(captured));
+                cards[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ChooseCard(captured); });
             }
 
             for (var index = 0; index < slots.Length; index++)
             {
                 var captured = index;
-                slots[index].button?.onClick.AddListener(() => ChooseSlot(captured));
+                slots[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ChooseSlot(captured); });
             }
 
-            chooseConfirmButton.onClick.AddListener(ConfirmChoice);
-            replaceConfirmButton.onClick.AddListener(ConfirmReplacement);
-            replaceCancelButton.onClick.AddListener(CancelReplacement);
+            chooseConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmChoice(); });
+            replaceConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmReplacement(); });
+            replaceCancelButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) CancelReplacement(); });
 
             // 포커스 이동은 이 컨트롤러가 직접 한다(아래 LateUpdate). UI 기본 이동이 함께 움직이면
             // 고른 카드와 UI가 선택한 버튼이 어긋나므로 이 화면 버튼의 자동 이동은 끈다.
@@ -272,6 +274,23 @@ namespace SoulShift.UI
         {
             var enter = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
             return current == View.Replace ? enter : enter || keyboard.spaceKey.wasPressedThisFrame;
+        }
+
+        /// <summary>
+        /// 지금 들어온 버튼 클릭이 잠금 시간 안의 키보드 Submit인지. 이번 프레임에 Enter·Space가 눌렸고
+        /// 마우스 왼쪽 버튼 입력은 없으면 키보드에서 온 클릭으로 본다.
+        /// </summary>
+        private bool IsLockedKeyboardSubmit()
+        {
+            if (Time.unscaledTime >= keyboardReadyAt) return false;
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return false;
+            var submit = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
+                         || keyboard.spaceKey.wasPressedThisFrame;
+            if (!submit) return false;
+            var mouse = Mouse.current;
+            var clicked = mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.leftButton.wasReleasedThisFrame);
+            return !clicked;
         }
 
         private static bool Pressed(UnityEngine.InputSystem.Controls.KeyControl first, UnityEngine.InputSystem.Controls.KeyControl second) =>
