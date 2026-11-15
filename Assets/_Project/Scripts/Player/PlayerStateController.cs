@@ -176,7 +176,7 @@ namespace SoulShift.Player
         /// <summary>
         /// 육체 HP를 줄인다. 영혼 상태, 일시정지 중, 이미 게임 오버를 요청한 뒤라면 무시하고 false를 반환한다.
         /// 거부 조건을 통과하면 Player에 붙은 <see cref="IPlayerDamageFilter"/>가 피해를 막거나 줄일 수 있다(#363).
-        /// 필터가 전부 막으면 HP는 그대로이고 <see cref="DamageBlocked"/>가 호출되며 true를 반환한다(피해 요청은 처리됨).
+        /// 필터가 전부 막으면 HP는 그대로이고 <see cref="DamageBlocked"/>가 호출되며 false를 반환한다. 반환값은 실제 HP 피해 적용 여부다.
         /// <paramref name="source"/>는 공격한 적·보스이며, 공격자가 없는 환경·바닥 피해는 null이다.
         /// HP가 0이 되면 영혼으로 전환하지 않고 게임 오버를 요청한다.
         /// </summary>
@@ -191,7 +191,7 @@ namespace SoulShift.Player
             if (!(applied > 0f))
             {
                 DamageBlocked?.Invoke(new PlayerDamageResult(amount, 0f, source));
-                return true;
+                return false;
             }
 
             CurrentHp = Mathf.Max(0f, CurrentHp - applied);

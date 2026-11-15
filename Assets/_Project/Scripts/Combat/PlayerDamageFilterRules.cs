@@ -6,7 +6,7 @@ namespace SoulShift.Combat
     /// <summary>플레이어 피해 필터 체인의 순수 규칙(#363). 유니티 오브젝트 없이 EditMode에서 검증한다.</summary>
     public static class PlayerDamageFilterRules
     {
-        /// <summary>Order 기준 정렬(안정적이지 않음). 필터 목록을 호출 순서대로 둔다.</summary>
+        /// <summary>Order 기준 안정 정렬(같은 Order의 상대 순서 유지). 필터 목록을 호출 순서대로 둔다.</summary>
         public static void SortByOrder(List<IPlayerDamageFilter> filters)
         {
             if (filters == null || filters.Count < 2) return;

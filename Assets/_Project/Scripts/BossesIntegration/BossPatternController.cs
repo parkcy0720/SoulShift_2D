@@ -383,6 +383,8 @@ namespace SoulShift.Integration
 
             ResolveMapBounds();
             float damage = ScaledDamage(radialDamageMultiplier);
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var origin = (Vector2)transform.position;
             for (int i = 0; i < radialCount; i++)
             {
@@ -397,7 +399,7 @@ namespace SoulShift.Integration
                 }
 
                 if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, projectileHitRadius,
-                        collider => TryDamagePlayer(collider, damage, gameObject), transform))
+                        collider => TryDamagePlayer(collider, damage, attacker), transform))
                 {
                     Destroy(projectile.gameObject);
                     continue;
