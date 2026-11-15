@@ -145,7 +145,9 @@ namespace SoulShift.UI
         // 영혼→육체, 육체→육체 빙의. 새 런의 영혼 시작은 Body가 아니라서 페이드하지 않는다.
         private void OnFormChanged(PlayerForm form)
         {
-            if (form == PlayerForm.Body) BeginFade(false);
+            if (form != PlayerForm.Body) return;
+            if (player.IsPossessionAnimating) fadeActive = false;
+            else BeginFade(false);
         }
 
         // 붕괴 0은 화면이 이미 검어서 밝아지기만 하고, 자발 이탈은 어두워졌다가 밝아진다.
@@ -186,6 +188,15 @@ namespace SoulShift.UI
                 CurrentDarkness = 0f;
                 TransitionFade = 0f;
                 fadeActive = false;
+                maskImage.enabled = false;
+                snapPending = true;
+                return;
+            }
+
+            if (player.IsPossessionAnimating)
+            {
+                // 빙의 전용 조명과 붕괴 마스크가 겹쳐서 화면을 이중으로 어둡게 하지 않는다.
+                TransitionFade = 0f;
                 maskImage.enabled = false;
                 snapPending = true;
                 return;
