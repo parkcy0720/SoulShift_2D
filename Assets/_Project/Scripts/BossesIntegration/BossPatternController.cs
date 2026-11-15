@@ -957,7 +957,9 @@ namespace SoulShift.Integration
                 }
 
                 overlaps.Clear();
-                player.TakeDamage(ScaledDamage(multiplier));
+                // 공격자는 호출 시점의 보스 오브젝트(방어·감소·반사 필터가 공격자를 안다).
+                var attacker = gameObject;
+                player.TakeDamage(ScaledDamage(multiplier), attacker);
                 return true;
             }
 
