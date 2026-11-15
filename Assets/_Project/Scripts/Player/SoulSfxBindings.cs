@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using SoulShift.Bosses;
+using SoulShift.Combat;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Integration;
+using SoulShift.Skills;
+using SoulShift.Skills.Automatic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SoulShift.Player
+{
+    /// <summary>Read-only adapters. Installs at scene load without changing shared scenes/prefabs or gameplay state.</summary>
+    public sealed class SoulSfxBindings : MonoBehaviour
+    {
+        private PlayerStateController player;
+        private PossessionSystem possession;
+        private SoulAutoAttack soulAttack;
+        private PlayerAutoAttackController bodyAttack;
+        private SkillInventory inventory;
+        private PlayerStatusEffects status;
+        private CollapseSystem collapse;
+        private BossDirector bosses;
+        private BossArrivalSequence arrival;
+        private BossMapThemeController mapTheme;
+        private CoinWallet wallet;
+        private int previousCoins;
+        private bool cinematic, fieldExpanding, bossTimerWarned;
+        private GameFlow flow;
+        private readonly Dictionary<string, int> previousSkills = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> currentSkills = new Dictionary<string, int>();
+        private bool resetting, collapseWarned, soulWarned, stunned, slowed;
+        private int knockbackSerial;
+        private float nextScan, nextStep;
+        private Vector3 lastPosition;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Install()
+        {
+            SceneManager.sceneLoaded -= Loaded;
+            SceneManager.sceneLoaded += Loaded;
+        }
+        private static void Loaded(Scene scene, LoadSceneMode mode)
+        {
+            if (FindFirstObjectByType<SoulSfx>() != null) return;
+            var player = FindFirstObjectByType<PlayerStateController>();
+            if (player == null) return;
+            var prefab = Resources.Load<GameObject>("SoulSfxRig");
+            var root = prefab != null ? Instantiate(prefab) : new GameObject("Soul SFX — original soft bank");
+            SceneManager.MoveGameObjectToScene(root, player.gameObject.scene);
+            if (root.GetComponent<SoulSfx>() == null) root.AddComponent<SoulSfx>();
+            if (root.GetComponent<SoulSfxBindings>() == null) root.AddComponent<SoulSfxBindings>();
+            if (root.GetComponent<SoulAmbientSfx>() == null) root.AddComponent<SoulAmbientSfx>();
+        }
+        private void Start()
+        {
+            player = FindFirstObjectByType<PlayerStateController>();
+            if (player == null) return;
+            possession = player.GetComponent<PossessionSystem>();
+            soulAttack = player.GetComponent<SoulAutoAttack>();
+            bodyAttack = player.GetComponent<PlayerAutoAttackController>();
+            status = player.GetComponent<PlayerStatusEffects>();
+            collapse = player.GetComponent<CollapseSystem>();
+            inventory = FindFirstObjectByType<SkillInventory>();
+            bosses = FindFirstObjectByType<BossDirector>();
+            arrival = FindFirstObjectByType<BossArrivalSequence>();
+            mapTheme = FindFirstObjectByType<BossMapThemeController>();
+            wallet = FindFirstObjectByType<CoinWallet>();
+            if (wallet != null) { previousCoins = wallet.Balance; wallet.Changed += CoinsChanged; }
+            flow = GameFlow.Instance;
+            player.BodyDissolved += Dissolved;
+            player.BodyDied += Died;
+            player.SoulTimeExpired += Expired;
+            if (possession != null) possession.Possessed += Possessed;
+            if (soulAttack != null) soulAttack.AttackPerformed += SoulAttack;
+            if (bodyAttack != null) bodyAttack.AttackPerformed += BodyAttack;
+            if (inventory != null) { Capture(previousSkills); inventory.Changed += InventoryChanged; }
+            if (bosses != null) { bosses.BossSpawned += BossSpawned; bosses.BossDefeated += BossDefeated; }
+            if (flow != null) flow.RunResetRequested += ResetRun;
+            AutoSkillBehaviour.SoundRequested += SkillSound;
+            DropCollectionFeedback.SoundRequested += DropSound;
+            lastPosition = player.transform.position;
+            Scan();
+        }
+        private void Update()
+        {
+            if (player == null) return;
+            if (resetting) { Capture(previousSkills); resetting = false; }
+            if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + .5f; Scan(); }
+            if (flow != null && !flow.IsPlaying) { lastPosition = player.transform.position; return; }
+            if (Time.timeScale <= 0f) return;
+            if (arrival != null)
+            {
+                if (arrival.IsCinematic && !cinematic)
+                { SoulSfx.Play("cinematic.rumble", .45f); SoulSfx.Play("cinematic.alarm", .25f); bossTimerWarned = false; }
+                cinematic = arrival.IsCinematic;
+                if (!cinematic && arrival.RemainingSeconds > 0f && arrival.RemainingSeconds <= 10f && !bossTimerWarned)
+                { bossTimerWarned = true; SoulSfx.Play("warning.boss_timer", .5f); }
+            }
+            if (mapTheme != null)
+            {
+                var expanding = mapTheme.IsTransitioning && mapTheme.FrontRadius >= 0f;
+                if (expanding && !fieldExpanding) SoulSfx.Play("cinematic.field", .35f);
+                fieldExpanding = expanding;
+            }
+            if (player.Form == PlayerForm.Body)
+            {
+                soulWarned = false;
+                if (collapse != null && collapse.Value <= 10f && collapse.Value > 0f && !collapseWarned)
+                { collapseWarned = true; SoulSfx.Play("warning.collapse", .5f); }
+                if (collapse != null && collapse.Value > 10f) collapseWarned = false;
+                if ((player.transform.position - lastPosition).sqrMagnitude > .0001f && Time.time >= nextStep)
+                { SoulSfx.Play("step.body", .12f); nextStep = Time.time + .38f; }
+            }
+            else if (player.SoulTimeRemaining <= 10f && player.SoulTimeRemaining > 0f && !soulWarned)
+            { soulWarned = true; SoulSfx.Play("warning.soul", .5f); }
+            lastPosition = player.transform.position;
+            if (status == null) return;
+            if (status.IsStunned && !stunned) SoulSfx.Play("status.stun", .35f);
+            if (status.IsSlowed && !slowed) SoulSfx.Play("status.slow", .3f);
+            if (status.KnockbackSerial != knockbackSerial) SoulSfx.Play("status.knockback", .3f);
+            stunned = status.IsStunned; slowed = status.IsSlowed; knockbackSerial = status.KnockbackSerial;
+        }
+        private void Scan()
+        {
+            foreach (var health in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
+                if (health.GetComponent<SoulEnemySfx>() == null) health.gameObject.AddComponent<SoulEnemySfx>();
+        }
+        private void SoulAttack(Vector2 _) => SoulSfx.Play("attack.soul", .4f);
+        private void BodyAttack(PlayerBasicAttackInfo info) { if (info.Body != null) SoulSfx.Play("attack." + info.Body.Id, .45f); }
+        private void Possessed(BodyDefinition body, PossessionKind kind)
+        {
+            collapseWarned = soulWarned = false;
+            SoulSfx.Play(kind == PossessionKind.FromBody ? "player.transfer" : "player.possess", .65f, true);
+        }
+        private void Dissolved(BodyDefinition body, BodyLeaveReason reason) => SoulSfx.Play(reason == BodyLeaveReason.Collapse ? "player.collapse" : "player.leave", .6f);
+        private void Died() => SoulSfx.Play("player.death", .55f, true);
+        private void Expired() => SoulSfx.Play("player.soul_expire", .55f, true);
+        private void BossSpawned(int index, GameObject obj) => SoulSfx.Play("boss." + BossName(index) + ".arrival", .7f, true);
+        private void BossDefeated(int index, int coins, int hp) => SoulSfx.Play("boss.reward", .55f, true);
+        private void CoinsChanged()
+        {
+            var earned = wallet.Balance - previousCoins;
+            previousCoins = wallet.Balance;
+            if (!resetting && earned == 100 && flow != null && flow.IsPausedFor(PauseReason.Selection))
+                SoulSfx.Play("skill.coin_reward", .5f, true);
+        }
+        internal static string BossName(int index) => index == 0 ? "warden" : index == 1 ? "inspector" : "hunter";
+        private static void SkillSound(string id, Vector3 position, bool impact)
+        {
+            if (SoulSfx.IsAudible(position)) SoulSfx.Play("skill." + id + (impact ? ".impact" : ""), impact ? .4f : .55f);
+        }
+        private static bool DropSound(DropKind kind)
+        {
+            if (!SoulSfx.IsAvailable) return false;
+            SoulSfx.Play(kind == DropKind.Coin ? "item.coin" : "item.potion", .5f);
+            return true;
+        }
+        private void Capture(Dictionary<string, int> destination)
+        {
+            destination.Clear();
+            if (inventory == null) return;
+            foreach (var slot in inventory.Slots) if (!slot.IsEmpty) destination[slot.Definition.Id] = slot.Level;
+        }
+        private void InventoryChanged()
+        {
+            Capture(currentSkills);
+            if (!resetting)
+            {
+                var added = false; var upgraded = false;
+                foreach (var pair in currentSkills)
+                    if (!previousSkills.TryGetValue(pair.Key, out var level)) added = true;
+                    else if (pair.Value > level) upgraded = true;
+                if (upgraded) SoulSfx.Play("skill.level_up", .6f, true);
+                else if (added) SoulSfx.Play(currentSkills.Count == previousSkills.Count ? "skill.replace" : "skill.acquire", .6f, true);
+            }
+            Capture(previousSkills);
+        }
+        private void ResetRun()
+        {
+            resetting = true; previousSkills.Clear(); collapseWarned = soulWarned = stunned = slowed = false;
+            knockbackSerial = 0; nextStep = 0f;
+            cinematic = fieldExpanding = bossTimerWarned = false;
+        }
+        private void OnDestroy()
+        {
+            if (player != null) { player.BodyDissolved -= Dissolved; player.BodyDied -= Died; player.SoulTimeExpired -= Expired; }
+            if (possession != null) possession.Possessed -= Possessed;
+            if (soulAttack != null) soulAttack.AttackPerformed -= SoulAttack;
+            if (bodyAttack != null) bodyAttack.AttackPerformed -= BodyAttack;
+            if (inventory != null) inventory.Changed -= InventoryChanged;
+            if (bosses != null) { bosses.BossSpawned -= BossSpawned; bosses.BossDefeated -= BossDefeated; }
+            if (flow != null) flow.RunResetRequested -= ResetRun;
+            if (wallet != null) wallet.Changed -= CoinsChanged;
+            AutoSkillBehaviour.SoundRequested -= SkillSound;
+            DropCollectionFeedback.SoundRequested -= DropSound;
+        }
+    }
+}

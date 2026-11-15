@@ -50,6 +50,7 @@ namespace SoulShift.Skills.Automatic
             {
                 var radians = (orientationDegrees + 360f * i / count) * Mathf.Deg2Rad;
                 var direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+                ReportSound(origin);
                 runner.Launch(origin, direction, damage, projectileSpeed, range, width, pierce);
             }
         }
@@ -71,7 +72,7 @@ namespace SoulShift.Skills.Automatic
             runnerOwner = Source.transform;
             runnerLayers = TargetLayers.value;
             runner = new SkillProjectileRunner(runnerOwner, TargetLayers, projectileSprite,
-                projectileColor, sortingOrder, CanContinueEffects, projectileVisualSize);
+                projectileColor, sortingOrder, CanContinueEffects, projectileVisualSize, p => ReportSound(p, true));
         }
 
         private static bool PositiveInteger(float value, out int integer)

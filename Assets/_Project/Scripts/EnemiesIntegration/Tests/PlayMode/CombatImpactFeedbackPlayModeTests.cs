@@ -165,18 +165,18 @@ namespace SoulShift.Enemies.Tests
         }
 
         [Test]
-        public void GeneratedSounds_AreShortNonSilentAndBounded()
+        public void ReplacementImpactClips_AreNonSilentAndBounded_WithoutPerPlayerAudioPools()
         {
-            var clips = Field<AudioClip[]>(feedback, "sounds");
-            Assert.That(clips.Length, Is.EqualTo(6));
-            foreach (var clip in clips)
+            foreach (var id in new[] { "magic", "slash", "pierce", "heavy", "soul", "finish" })
             {
-                Assert.That(clip.length, Is.InRange(0.09f, 0.17f));
+                var clip = Resources.Load<AudioClip>("SoulSfx/impact." + id);
+                Assert.That(clip, Is.Not.Null);
+                Assert.That(clip.length, Is.InRange(0.15f, 0.5f));
                 var data = new float[clip.samples];
                 Assert.That(clip.GetData(data, 0), Is.True);
-                Assert.That(data.Max(v => Mathf.Abs(v)), Is.InRange(0.01f, 0.75f));
+                Assert.That(data.Max(v => Mathf.Abs(v)), Is.InRange(0.01f, 0.43f));
             }
-            Assert.That(Field<AudioSource[]>(feedback, "voices").Length, Is.EqualTo(6));
+            Assert.That(feedback.GetComponentsInChildren<AudioSource>(), Is.Empty);
         }
 
         [Test]

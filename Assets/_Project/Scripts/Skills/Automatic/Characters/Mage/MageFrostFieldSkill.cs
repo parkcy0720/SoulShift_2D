@@ -41,6 +41,7 @@ namespace SoulShift.Skills.Automatic
                     field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
                         radius * 2f, fieldColor, Source.transform);
                     fields.Add(field);
+                    ReportSound(field.Position);
                 });
                 added++;
             }
@@ -71,6 +72,7 @@ namespace SoulShift.Skills.Automatic
                         if (!hit.IsValid || (hasArea && !MageEffectUtility.Inside(area, hit.Position))) continue;
                         var accepted = hit.Damageable.TryTakeDamage(new DamageInfo(field.Damage, Source.gameObject));
                         if (this == null || !IsRuntimeCurrent(version)) return;
+                        if (accepted) ReportSound(field.Position, true);
                         if (!accepted || !hit.IsValid || slowSeconds <= 0f) continue;
                         receivers.Clear();
                         hit.Component.GetComponentsInParent(false, receivers);

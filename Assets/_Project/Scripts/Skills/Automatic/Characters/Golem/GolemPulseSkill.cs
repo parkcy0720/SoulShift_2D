@@ -75,6 +75,8 @@ namespace SoulShift.Skills.Automatic
         }
         private void ApplyPulse(Vector2 center, float radius, float damage, float knockback)
         {
+            ReportSound(center);
+            ReportSound(center, true);
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
             DrawRing(center, radius);

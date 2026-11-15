@@ -87,8 +87,8 @@ namespace SoulShift.Skills.Tests
             Assert.That(audio.clip, Is.Null, "Clips are chosen by the accepted reward kind.");
         }
 
-        [TestCase("coinClip", "Coin", .16f)]
-        [TestCase("potionClip", "Potion", .24f)]
+        [TestCase("coinClip", "Coin", .23f)]
+        [TestCase("potionClip", "Potion", .38f)]
         public void ImportedClipsAreRealNonClippingMonoSignals(string field, string kind, float duration)
         {
             var clip = Reference<AudioClip>(feedback, field);
