@@ -243,6 +243,16 @@ namespace SoulShift.Bosses.Tests
             boss.Controller.GetType().GetMethod("FireRadial", Any).Invoke(boss.Controller, null);
             var projectiles = Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None);
             Assert.That(projectiles, Has.Length.EqualTo(8));
+            if (!destroyWholeObject)
+            {
+                // 모듈 컴포넌트가 [RequireComponent(BossPatternController)]로 컨트롤러 제거를 막으므로 먼저 치운다.
+                foreach (var module in boss.Object.GetComponents<MonoBehaviour>()
+                             .Where(c => c != null && c.GetType().GetInterfaces().Any(i => i.Name == "IBossPatternModule")).ToArray())
+                {
+                    Object.DestroyImmediate(module);
+                }
+            }
+
             Object.DestroyImmediate(destroyWholeObject ? (Object)boss.Object : boss.Controller);
             Physics2D.SyncTransforms();
             foreach (var projectile in projectiles) projectile.Step(1f);

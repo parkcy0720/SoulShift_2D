@@ -3,11 +3,24 @@ using UnityEngine;
 
 namespace SoulShift.Bosses
 {
+    /// <summary>
+    /// 패턴 종류. 번호는 직렬화(Inspector의 patternOrder)에 저장되므로 한 번 정한 번호는 바꾸지 않는다.
+    /// 새 패턴은 아래 보스별 구역에 번호를 명시해 한 줄씩 추가한다. 구역 사이를 주석 줄로 띄워 병렬 PR이 같은 줄을 건드리지 않게 한다.
+    /// 번호만 있고 IBossPatternModule이 없는 종류는 BossPatternController가 건너뛴다(경고).
+    /// </summary>
     public enum BossPatternKind
     {
-        Charge,
-        Radial,
-        Shockwave
+        // 기본 패턴 3개(컨트롤러 내장, 최종 보스)
+        Charge = 0,
+        Radial = 1,
+        Shockwave = 2,
+
+        // 영혼 사냥꾼 모듈 패턴 (1xx): #358 연속 돌진, #359 영혼 흡수, #360 나선형 탄막, #361 분신 소환
+        ChainCharge = 100,
+
+        // 집행관 모듈 패턴 (2xx): #350 사슬 당기기, #351 사슬 회전, #352 내리찍기, #353 창살 가두기
+
+        // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
     }
 
     public enum BossPatternPhase
