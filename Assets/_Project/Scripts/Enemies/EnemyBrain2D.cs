@@ -39,6 +39,9 @@ namespace SoulShift.Enemies
         private EnemyStatusEffects statusEffects;
         private EnemyDefinition definition;
         private float nextAttackAt;
+
+        /// <summary>외부 연출이 이 적의 이동과 행동 시간에 곱하는 배율.</summary>
+        public float ActionTimeScale { get; set; } = 1f;
         private float detourAngle;
         private bool subscribedToDeath;
 
@@ -130,18 +133,20 @@ namespace SoulShift.Enemies
             {
                 if (statusEffects.IsKnockedBack)
                 {
-                    HoldAttackCooldown();
+                    DelayAttackCooldown(Time.fixedDeltaTime);
                     body.linearVelocity = statusEffects.KnockbackVelocity;
                     return;
                 }
 
                 if (statusEffects.IsStunned)
                 {
-                    HoldAttackCooldown();
+                    DelayAttackCooldown(Time.fixedDeltaTime);
                     StopMoving();
                     return;
                 }
             }
+
+            DelayAttackCooldown(Time.fixedDeltaTime * (1f - ActionTimeScale));
 
             // 아군 전환(제안, 팀 합의 대기): 플레이어 대신 가장 가까운 비아군 적을 대상으로 삼는다. 없으면 대기한다.
             // 원래 target 필드는 바꾸지 않으므로 전환이 풀리면 바로 플레이어 추적으로 돌아간다.
@@ -199,7 +204,7 @@ namespace SoulShift.Enemies
                 var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
                 var direction = EnemyChaseMath.Direction(offset, definition.ChaseStyle, detourAngle,
                     definition.ConvergeDistance, definition.AttackRange);
-                body.linearVelocity = direction * (definition.MoveSpeed * slow);
+                body.linearVelocity = direction * (definition.MoveSpeed * slow * ActionTimeScale);
                 return;
             }
 
@@ -279,17 +284,10 @@ namespace SoulShift.Enemies
 
         public void SetTarget(Transform value) => target = value;
 
-        /// <summary>
-        /// 기절·밀쳐내기로 멈춘 FixedUpdate 한 칸마다 남은 쿨다운이 있을 때만 그 칸만큼 다음 공격 시각을 뒤로 민다.
-        /// 남은 쿨다운이 없으면(이미 만료) 밀지 않으므로 음수나 과도한 지연이 생기지 않고, 효과가 겹쳐 갱신돼도 한 칸에 한 번만 민다.
-        /// 일시정지(timeScale 0)는 이 경로에 오기 전에 반환되고 Time.time도 멈춰 있어 따로 밀지 않는다.
-        /// </summary>
-        private void HoldAttackCooldown()
+        private void DelayAttackCooldown(float delay)
         {
-            if (nextAttackAt > Time.time)
-            {
-                nextAttackAt += Time.fixedDeltaTime;
-            }
+            if (delay > 0f && nextAttackAt > Time.time - delay)
+                nextAttackAt += delay;
         }
 
         public void MarkDead()

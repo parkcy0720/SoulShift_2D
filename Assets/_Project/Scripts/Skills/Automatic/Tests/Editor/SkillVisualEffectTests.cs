@@ -116,6 +116,37 @@ namespace SoulShift.Skills.Automatic.Tests
         }
 
         [Test]
+        public void PlayerEmberExplosion_UsesProductionSpriteOnDamageFrame_AndClears()
+        {
+            var skill = FromPrefab<MageWanderingEmbersSkill>("PlayerAutomaticSkills", "Mage/Skill_MageWanderingEmbers", 1);
+            var target = Target(Vector2.right);
+            skill.Step(5f);
+            Assert.That(target.Hits, Is.Zero);
+
+            skill.Step(.5f);
+            Assert.That(target.Hits, Is.EqualTo(1));
+            var explosion = GameObject.Find("Skill Effect Mage_EmberExplosion_v1");
+            Assert.That(explosion, Is.Not.Null);
+            var renderer = explosion.GetComponent<SpriteRenderer>();
+            var startWidth = renderer.bounds.size.x;
+            source.Allowed = false;
+            skill.Step(1f);
+            Assert.That(renderer.bounds.size.x, Is.EqualTo(startWidth));
+            source.Allowed = true;
+            skill.Step(.1f);
+            Assert.That(renderer.bounds.size.x, Is.GreaterThan(startWidth));
+            skill.Step(.3f);
+            Assert.That(explosion == null, Is.True);
+            Assert.That(target.Hits, Is.EqualTo(1));
+
+            skill.Step(5f);
+            skill.Step(.5f);
+            Assert.That(GameObject.Find("Skill Effect Mage_EmberExplosion_v1"), Is.Not.Null);
+            source.RequestReset();
+            Assert.That(GameObject.Find("Skill Effect Mage_EmberExplosion_v1"), Is.Null);
+        }
+
+        [Test]
         public void EarthPulse_ShockwaveFollowsEachPulse_AndExpires()
         {
             var skill = FromPrefab<GolemPulseSkill>("Golem/GolemAutomaticSkills", "Golem/Skill_GolemEarthPulse", 1);
@@ -238,7 +269,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var data = SoulShift.Skills.Automatic.Tests.SkillMechanicsFixture.Load(Characters + definition + ".asset");
             Assert.That(data != null && data.IsValid, Is.True);
             Assert.That(inventory.TryStore(data, level, out _), Is.True);
-            var skill = instance.GetComponent<T>();
+            var skill = instance.GetComponentInChildren<T>();
             skill.Configure(inventory, source, data);
             skill.SetTargetLayers(~0);
             skills.Add(skill);
