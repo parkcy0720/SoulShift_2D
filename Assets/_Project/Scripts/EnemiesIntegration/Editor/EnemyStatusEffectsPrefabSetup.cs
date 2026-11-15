@@ -14,6 +14,9 @@ namespace SoulShift.IntegrationEditor
         private const string EnemyRoot = "Assets/_Project/Prefabs/Enemies/";
         private const string BossRoot = "Assets/_Project/Prefabs/Bosses/";
 
+        // 정신 지배(AD-S06, §9.2) 대상은 잡몹뿐이라 일반 적 4종과 보스는 면역이고 잡몹만 면역이 아니다.
+        private const string MobPrefab = EnemyRoot + "Mob_ShadowA.prefab";
+
         private static readonly string[] EnemyPrefabs =
         {
             EnemyRoot + "Enemy_Warrior.prefab", EnemyRoot + "Enemy_Mage.prefab", EnemyRoot + "Enemy_Assassin.prefab",
@@ -28,12 +31,12 @@ namespace SoulShift.IntegrationEditor
         [MenuItem("Tools/SoulShift/Enemies/Setup Status Effects")]
         public static void Setup()
         {
-            foreach (var path in EnemyPrefabs) Apply(path, false);
-            foreach (var path in BossPrefabs) Apply(path, true);
+            foreach (var path in EnemyPrefabs) Apply(path, false, path != MobPrefab);
+            foreach (var path in BossPrefabs) Apply(path, true, true);
             AssetDatabase.SaveAssets();
         }
 
-        private static void Apply(string path, bool boss)
+        private static void Apply(string path, bool boss, bool immuneToAlly)
         {
             var root = PrefabUtility.LoadPrefabContents(path);
             try
@@ -49,6 +52,7 @@ namespace SoulShift.IntegrationEditor
                 data.FindProperty("immuneToStun").boolValue = boss;
                 data.FindProperty("immuneToKnockback").boolValue = boss;
                 data.FindProperty("immuneToChaseBlock").boolValue = boss;
+                data.FindProperty("immuneToAllyConversion").boolValue = immuneToAlly;
                 data.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }

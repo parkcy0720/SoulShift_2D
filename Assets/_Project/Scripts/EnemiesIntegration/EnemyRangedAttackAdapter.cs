@@ -65,8 +65,12 @@ namespace SoulShift.Integration
                 projectile.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
-                    collider => TryDamagePlayer(collider, damage, attacker), transform))
+            // 발사 순간 아군이면 그 투사체는 플레이어를 통과하고 비아군 적만 맞힌다(제안, 팀 합의 대기). 이후 전환이 풀려도 발사 때 값을 유지한다.
+            var self = lifecycle;
+            System.Func<Collider2D, bool> hitHandler = brain.IsAlly
+                ? collider => TryDamageEnemy(collider, damage, self)
+                : collider => TryDamagePlayer(collider, damage, attacker);
+            if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius, hitHandler, transform))
             {
                 Destroy(projectile.gameObject);
             }
@@ -82,6 +86,20 @@ namespace SoulShift.Integration
 
             mapBoundsSearched = true;
             mapBounds = FindFirstObjectByType<MapBounds>();
+        }
+
+        /// <summary>아군 투사체: 자기 자신·아군·사망한 적과 플레이어는 통과하고, 살아 있는 비아군 적에게만 피해를 준다.</summary>
+        private static bool TryDamageEnemy(Collider2D collider, float damage, EnemyLifecycle2D owner)
+        {
+            var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim == null || victim == owner || victim.Brain == null || victim.Brain.IsAlly
+                || victim.Health == null || !victim.Health.IsAlive)
+            {
+                return false;
+            }
+
+            victim.ApplyDamage(damage, owner != null ? owner.gameObject : null);
+            return true;
         }
 
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>

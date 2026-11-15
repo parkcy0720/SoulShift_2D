@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulShift.Enemies
@@ -44,8 +45,19 @@ namespace SoulShift.Enemies
         private float detourAngle;
         private bool subscribedToDeath;
 
+        // 켜져 있는(살아 움직이는) 브레인 목록. 아군이 가장 가까운 비아군 적을 찾는 데만 쓴다. 사망(enabled=false)·비활성이면 빠진다.
+        private static readonly List<EnemyBrain2D> ActiveBrains = new List<EnemyBrain2D>(32);
+        private static readonly List<Vector2> CandidatePositions = new List<Vector2>(32);
+        private static readonly List<EnemyBrain2D> CandidateBrains = new List<EnemyBrain2D>(32);
+        private Transform allyTarget;
+
         public EnemyAiState State { get; private set; } = EnemyAiState.Idle;
-        public Transform Target => target;
+
+        /// <summary>아군 전환 중이면 가장 가까운 비아군 적(없으면 null), 아니면 플레이어 등 원래 대상.</summary>
+        public Transform Target => IsAlly ? allyTarget : target;
+
+        /// <summary>아군으로 전환돼 있으면 true(제안, 팀 합의 대기). 원래 대상(target)은 건드리지 않아 풀리면 그대로 돌아간다.</summary>
+        public bool IsAlly => statusEffects != null && statusEffects.IsAlly;
 
         /// <summary>
         /// 켜져 있는 동안 이동·추적·새 공격 요청을 하지 않는다(보스 공격 모션처럼 제자리에서 끝내야 하는 행동용).
@@ -65,6 +77,7 @@ namespace SoulShift.Enemies
         {
             ResolveComponents();
             SubscribeToDeath();
+            if (!ActiveBrains.Contains(this)) ActiveBrains.Add(this);
         }
 
         private void Start()
@@ -74,6 +87,8 @@ namespace SoulShift.Enemies
 
         private void OnDisable()
         {
+            ActiveBrains.Remove(this);
+            allyTarget = null;
             if (health != null && subscribedToDeath)
             {
                 health.Died -= OnDied;
@@ -124,7 +139,27 @@ namespace SoulShift.Enemies
 
             DelayAttackCooldown(Time.fixedDeltaTime * (1f - ActionTimeScale));
 
-            if (target == null)
+            // 아군 전환(제안, 팀 합의 대기): 플레이어 대신 가장 가까운 비아군 적을 대상으로 삼는다. 없으면 대기한다.
+            // 원래 target 필드는 바꾸지 않으므로 전환이 풀리면 바로 플레이어 추적으로 돌아간다.
+            var current = target;
+            if (statusEffects != null && statusEffects.IsAlly)
+            {
+                allyTarget = FindNearestNonAlly();
+                if (allyTarget == null)
+                {
+                    SetState(EnemyAiState.Idle);
+                    StopMoving();
+                    return;
+                }
+
+                current = allyTarget;
+            }
+            else
+            {
+                allyTarget = null;
+            }
+
+            if (current == null)
             {
                 TryFindPlayerTarget();
                 SetState(EnemyAiState.Idle);
@@ -132,7 +167,7 @@ namespace SoulShift.Enemies
                 return;
             }
 
-            var offset = (Vector2)(target.position - transform.position);
+            var offset = (Vector2)(current.position - transform.position);
             var distanceSquared = offset.sqrMagnitude;
             if (!definition.AlwaysChase
                 && distanceSquared > definition.DetectionRange * definition.DetectionRange)
@@ -169,7 +204,26 @@ namespace SoulShift.Enemies
             }
 
             nextAttackAt = Time.time + definition.AttackInterval;
-            AttackRequested?.Invoke(new EnemyAttackRequest(this, target, Time.time));
+            AttackRequested?.Invoke(new EnemyAttackRequest(this, current, Time.time));
+        }
+
+        /// <summary>자기 자신·아군·사망한 적을 뺀 가장 가까운 적의 Transform. 없으면 null.</summary>
+        private Transform FindNearestNonAlly()
+        {
+            CandidatePositions.Clear();
+            CandidateBrains.Clear();
+            for (var i = 0; i < ActiveBrains.Count; i++)
+            {
+                var other = ActiveBrains[i];
+                if (other == null || other == this || other.State == EnemyAiState.Dead || other.IsAlly) continue;
+                if (other.health == null || !other.health.IsAlive) continue;
+
+                CandidateBrains.Add(other);
+                CandidatePositions.Add(other.transform.position);
+            }
+
+            var index = EnemyAllyRules.PickNearest(transform.position, CandidatePositions);
+            return index < 0 ? null : CandidateBrains[index].transform;
         }
 
         public bool Configure(EnemyDefinition value, Transform valueTarget = null)
