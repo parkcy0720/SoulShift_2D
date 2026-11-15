@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SoulShift.Skills;
 
@@ -69,5 +70,31 @@ namespace SoulShift.UI
             definition != null && definition.TryGetLevelData(level, out var data) && data.Description != null
                 ? data.Description
                 : string.Empty;
+
+        /// <summary>
+        /// 한 줄로 놓인 카드에서 키보드 포커스를 옮긴다(AD-U01). 아직 고른 카드가 없으면 방향과 무관하게 첫 카드,
+        /// 끝에서는 넘어가지 않고 멈춘다(반대편으로 돌아가는 방식은 정하지 않아 쓰지 않는다). 카드가 없으면 -1.
+        /// </summary>
+        public static int MoveInRow(int current, int count, int dx)
+        {
+            if (count <= 0) return -1;
+            if (current < 0 || current >= count) return 0;
+            return Math.Max(0, Math.Min(count - 1, current + dx));
+        }
+
+        /// <summary>
+        /// 격자(교체 화면 10칸 = 5열 2줄)에서 키보드 포커스를 옮긴다. dy는 아래가 +1이다.
+        /// 아직 고른 칸이 없으면 첫 칸, 격자 밖으로는 나가지 않고 제자리에 멈춘다. 칸이 없으면 -1.
+        /// </summary>
+        public static int MoveInGrid(int current, int count, int columns, int dx, int dy)
+        {
+            if (count <= 0 || columns <= 0) return -1;
+            if (current < 0 || current >= count) return 0;
+
+            var column = Math.Max(0, Math.Min(columns - 1, current % columns + dx));
+            var row = current / columns + dy;
+            var next = row * columns + column;
+            return row >= 0 && next < count ? next : current;
+        }
     }
 }

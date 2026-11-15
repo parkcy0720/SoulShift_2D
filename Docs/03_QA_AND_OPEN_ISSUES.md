@@ -1604,6 +1604,19 @@
 - 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
 - 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.
 
+## 키보드로 스킬 선택·교체 (2026-11-13, #370, AD-U01)
+
+- 선택 화면: 화살표·A/D로 카드를 옮기면 그 카드가 고른 카드가 되고, Enter·Space로 확정한다(이동으로 고르기 → 확정의 2단계). 마우스는 그대로 쓴다. 코인 선택지는 Enter·Space로 받는다.
+- 교체 화면(5열 2줄): 화살표·WASD로 칸을 옮기고 Enter로 확정, Esc로 취소한다. 선택 화면의 Esc는 아무 일도 하지 않고 일시정지도 열지 않는다(`GameFlow.allowMenuDuringSelection` 기본 false 유지).
+- 열린 뒤 0.3초(`SkillSelectionController.inputIgnoreSeconds`, 실제 시간) 동안 키 입력을 무시한다. 키는 새로 눌린 것만 받으므로 빙의 전부터 누르고 있던 이동 키도 반응하지 않는다.
+- D 코드: `SkillSelectionController`(키 처리, 이 화면 버튼의 UI 자동 이동 끔), `SkillSelectionRules.MoveInRow`·`MoveInGrid`. Prefab·Main Scene·C 세션 코드는 바꾸지 않았다. 키 처리는 `LateUpdate`에서 한다. Esc로 취소한 프레임에 `GameFlow.Update`가 같은 Esc로 일시정지를 여는 것을 막기 위해서다.
+- 문서에 없어 임시로 정한 것(팀 확인 필요): 끝에서 반대편으로 넘어가지 않고 멈춘다 / 아직 고른 것이 없을 때 첫 이동은 방향과 무관하게 첫 카드·첫 칸 / 0.3초 무시는 키보드에만 적용하고 마우스 클릭은 바로 받는다 / 교체 화면 확정은 01 §17 문구대로 Enter만(Space 제외, `IsConfirmPressed` 한 곳). 01 §17 원문은 PR #330(미병합)에 있다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch, `SkillSelectionUIPlayModeTests` 15/15 PASS(신규 6: 카드 이동·끝에서 멈춤·Space 확정, 열린 직후 입력 무시, 코인 Enter 한 번 지급, 교체 격자 이동·Esc 취소·Enter 확정·메뉴 안 열림, 선택 화면 Esc 무시, 이동 규칙), 전체 EditMode 1082/1082 PASS. 키는 가상 키보드로 넣었다.
+- **리뷰 반영(2026-11-15, PR #383 P2 — Wanaby4751):** `Navigation.Mode.None`은 방향 이동만 끄고 버튼의 Submit은 그대로라, 확인 버튼에 포커스가 있으면 EventSystem(`InputSystemUIInputModule`)이 Enter로 `onClick`을 불러 0.3초 잠금을 우회했다. 버튼 리스너에 `IsLockedKeyboardSubmit`(잠금 시간 안이고 이번 프레임에 Enter·Space가 눌렸으며 마우스 왼쪽 버튼 입력이 없으면 막음)을 넣어 카드·교체 칸·확인·취소 버튼 모두 같은 잠금을 따르게 했다. 마우스 클릭은 그대로 바로 받는다.
+- 회귀 테스트 `UiSubmitRespectsOpeningGuardAndWorksAfterIt`: 실제 EventSystem + `InputSystemUIInputModule`로 확인 버튼에 포커스를 둔 채 Enter → 잠금 안에서는 확정 안 됨, 0.35초 뒤에는 확정. 수정을 끄면 리뷰 재현과 같이 실패(기대 0, 실제 1)하고 되돌리면 통과하는 것을 확인했다. 최신 develop(`57a03aec`) 병합 후 UI PlayMode 21/21 PASS.
+- **의도한 동작(2026-11-15, PR #383 P3 — hosuck1012 확인 요청):** 이 화면에서는 EventSystem의 방향키·게임패드 UI 자동 이동(`Navigation.Mode.None`)을 일부러 끈다. 카드·칸 이동은 `SkillSelectionController`가 화살표·WASD로 직접 처리해야 고른 카드와 포커스가 하나로 맞고, 자동 이동이 켜져 있으면 같은 키에 두 번 움직인다. 01·명세서의 입력 대상은 키보드·마우스뿐이라 게임패드는 지원하지 않는다(필요해지면 `LateUpdate` 입력 처리에 추가).
+- **NOT_RUN:** 실제 키보드로 Main 직접 플레이(빙의 직후 E·이동 키가 넘어오지 않는지 체감), 화면 육안, 전체 PlayMode, Windows 빌드. 키 안내 문구는 화면에 아직 없다(#367에서 배치와 함께 다룬다).
+
 ## Test_Boss 코인·물약 획득 보정 (2026-11-15, #254 나머지)
 
 - 문제: 보스 확인용 `Test_Boss.unity`의 `DropCollector`가 물약 수신기 없이 자석 반경·속도·획득 반경이 모두 0이었고, `DropSystem.itemPrefab`도 비어 있었다. 그래서 Test_Boss에서는 코인과 물약을 하나도 줍지 못했다. Main은 #254 앞부분(2026-11-04)에서 이미 고쳤다.
