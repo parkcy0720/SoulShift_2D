@@ -59,6 +59,8 @@ namespace SoulShift.Integration
                 return false;
             }
 
+            // 발사 시점에 attacker를 지역 변수로 잡는다(콜백에서 gameObject를 읽으면 보스 파괴 뒤 MissingReferenceException).
+            var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             if (mapBounds != null)
@@ -66,7 +68,7 @@ namespace SoulShift.Integration
                 projectile.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage), owner))
+            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage, attacker), owner))
             {
                 Destroy(projectile.gameObject);
                 return false;
@@ -97,7 +99,7 @@ namespace SoulShift.Integration
             ClearAll();
         }
 
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -105,7 +107,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
     }

@@ -358,6 +358,62 @@ namespace SoulShift.Bosses.Tests
             Assert.That(PlayerHp(), Is.EqualTo(before), "영혼은 피해를 받지 않는다");
         }
 
+        // ---- 피해 출처(#381 attacker) ----
+
+        private sealed class DamageSink
+        {
+            public readonly List<GameObject> Sources = new List<GameObject>();
+
+            public void On<T>(T result) => Sources.Add((GameObject)typeof(T).GetProperty("Source").GetValue(result));
+        }
+
+        private DamageSink SubscribeDamaged()
+        {
+            var state = PlayerState();
+            var evt = state.GetType().GetEvent("Damaged");
+            var sink = new DamageSink();
+            var resultType = evt.EventHandlerType.GetGenericArguments()[0];
+            var handler = Delegate.CreateDelegate(evt.EventHandlerType, sink, typeof(DamageSink).GetMethod("On").MakeGenericMethod(resultType));
+            evt.AddEventHandler(state, handler);
+            return sink;
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Spiral_Damage_ReportsBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(2f, 0f));
+            var sink = SubscribeDamaged();
+            // 빙의 직후 무적에 첫 탄이 가려지지 않도록 예고를 길게 둔다.
+            var boss = SpawnBoss(Vector2.zero, player.transform, Spiral, arms: 1, volleys: 2, step: 0f, interval: 0.3f, telegraph: 2.5f);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 15f, "나선형 탄막 종료");
+            yield return WaitUntil(() => LiveProjectiles().Length == 0, 3f, "탄이 모두 맞고 사라짐");
+            StopTicking(boss);
+
+            Assert.That(sink.Sources.Count, Is.GreaterThan(0), "피해가 들어와야 한다");
+            Assert.That(sink.Sources.All(s => s == boss.Object), Is.True, "Damaged.Source는 보스여야 한다");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Spiral_BossDestroyedAfterFiring_NoExceptionAndBulletsCleared()
+        {
+            CreatePlayer(new Vector2(30f, 0f)); // 멀리 둬서 탄이 맞기 전에 보스를 지운다
+            var sink = SubscribeDamaged();
+            float before = PlayerHp();
+            var boss = SpawnBoss(Vector2.zero, player.transform, Spiral, arms: 1, volleys: 6, step: 0f, interval: 0.05f, telegraph: 0.2f);
+
+            yield return WaitUntil(() => TotalFired(boss) >= 2, 6f, "탄 발사");
+            Object.Destroy(boss.Object);
+            yield return null;
+            yield return null;
+            yield return new WaitForSeconds(0.3f);
+
+            // 보스 파괴 뒤 탄 콜백이 gameObject를 읽어 MissingReferenceException이 나면 Unity 테스트가 로그 오류로 실패한다.
+            Assert.That(LiveProjectiles().Length, Is.EqualTo(0), "보스가 파괴되면 탄도 사라진다");
+            Assert.That(PlayerHp(), Is.EqualTo(before), "파괴 뒤에는 피해가 없다");
+            Assert.That(sink.Sources.Count, Is.EqualTo(0));
+        }
+
         // ---- 정지·취소 ----
 
         [UnityTest, Timeout(30000)]
