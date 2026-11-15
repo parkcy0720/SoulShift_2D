@@ -52,6 +52,8 @@ namespace SoulShift.Integration
             }
         }
 
+        public override float SimulationSpeed => brain != null ? brain.ActionTimeScale : 1f;
+
         public override bool CanStartNewCast => (status == null || !status.IsActionBlocked) && IsPlayerInRange();
 
         // 레벨 제공부는 매번 부모에서 찾지 않고 캐시한다. 파괴·비활성이 되면 다시 찾는다.

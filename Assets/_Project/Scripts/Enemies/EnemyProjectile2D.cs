@@ -21,6 +21,7 @@ namespace SoulShift.Enemies
         private float hitRadius;
         private Func<Collider2D, bool> tryHit;
         private Transform owner;
+        private EnemyBrain2D ownerBrain;
         private bool hasBounds;
         private Rect bounds;
 
@@ -44,6 +45,7 @@ namespace SoulShift.Enemies
             hitRadius = Mathf.Max(0.01f, radius);
             tryHit = hitHandler;
             owner = launcher;
+            ownerBrain = launcher != null ? launcher.GetComponent<EnemyBrain2D>() : null;
             return true;
         }
 
@@ -85,7 +87,7 @@ namespace SoulShift.Enemies
                 return;
             }
 
-            Step(Time.deltaTime);
+            Step(Time.deltaTime * (ownerBrain != null ? ownerBrain.ActionTimeScale : 1f));
         }
 
         /// <summary>deltaTime만큼 진행한다. 이번 구간 안에서 처음 유효하게 맞은 대상에서 소멸한다.</summary>

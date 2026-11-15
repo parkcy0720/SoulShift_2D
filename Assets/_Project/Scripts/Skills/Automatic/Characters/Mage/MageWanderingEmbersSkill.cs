@@ -19,6 +19,9 @@ namespace SoulShift.Skills.Automatic
         [SerializeField] private Color emberColor = new Color(1f, 0.45f, 0.1f);
         [SerializeField, Min(0f), Tooltip("임시 연출값: 불씨 이미지 지름(유닛). 0이면 접촉 지름과 같습니다. 피해 판정에는 영향이 없습니다.")]
         private float emberVisualSize;
+        [SerializeField] private Sprite explosionSprite;
+        [SerializeField, Min(0.01f)] private float explosionVisualDuration = 0.35f;
+        private readonly SkillSpriteEffects explosions = new SkillSpriteEffects();
         private readonly List<Ember> embers = new List<Ember>();
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
@@ -55,6 +58,7 @@ namespace SoulShift.Skills.Automatic
         protected override void AdvanceEffects(float deltaTime)
         {
             if (!ValidTuning()) { ClearEffects(); return; }
+            explosions.Advance(deltaTime);
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
             for (var i = embers.Count - 1; i >= 0; i--)
@@ -114,6 +118,8 @@ namespace SoulShift.Skills.Automatic
         {
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
+            explosions.Spawn(explosionSprite, Source.transform, center, center,
+                radius * 1.35f, radius * 2f, explosionVisualDuration);
             SkillTargetQuery.Collect(center, radius, TargetLayers, Source.transform, hits);
             for (var h = 0; h < hits.Count; h++)
             {
@@ -156,6 +162,7 @@ namespace SoulShift.Skills.Automatic
             && MageEffectUtility.Positive(wanderDegreesPerSecond);
         protected override void ClearEffects()
         {
+            explosions.Clear();
             for (var i = embers.Count - 1; i >= 0; i--) Remove(i);
             candidates.Clear(); hits.Clear(); boundaryHits.Clear();
         }
