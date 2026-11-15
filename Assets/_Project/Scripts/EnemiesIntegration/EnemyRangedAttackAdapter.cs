@@ -55,6 +55,8 @@ namespace SoulShift.Integration
             }
 
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             ResolveMapBounds();
@@ -67,7 +69,7 @@ namespace SoulShift.Integration
             var self = lifecycle;
             System.Func<Collider2D, bool> hitHandler = brain.IsAlly
                 ? collider => TryDamageEnemy(collider, damage, self)
-                : collider => TryDamagePlayer(collider, damage);
+                : collider => TryDamagePlayerOrAlly(collider, damage, self, attacker);
             if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius, hitHandler, transform))
             {
                 Destroy(projectile.gameObject);
@@ -100,8 +102,26 @@ namespace SoulShift.Integration
             return true;
         }
 
+        /// <summary>
+        /// 비아군 투사체: 플레이어 또는 살아 있는 아군에게 피해를 준다(#365, 제안). 같은 편 적·사망한 적은 통과한다.
+        /// </summary>
+        private static bool TryDamagePlayerOrAlly(Collider2D collider, float damage, EnemyLifecycle2D owner, GameObject attacker)
+        {
+            var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim == null) return TryDamagePlayer(collider, damage, attacker);
+
+            if (victim == owner || victim.Brain == null || !victim.Brain.IsAlly
+                || victim.Health == null || !victim.Health.IsAlive)
+            {
+                return false;
+            }
+
+            victim.ApplyDamage(damage, owner != null ? owner.gameObject : null);
+            return true;
+        }
+
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -109,7 +129,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
     }

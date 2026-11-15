@@ -32,6 +32,7 @@ namespace SoulShift.Player
         private readonly List<Collider2D> hits = new List<Collider2D>(32);
         private PlayerStateController player;
         private ContactFilter2D filter;
+        private PossessionEffect effect;
 
         /// <summary>빙의에 성공한 직후 한 번 호출된다. 인자는 새 육체와 전환 경로. 능력 선택(C·D)이 사용한다.</summary>
         public event Action<BodyDefinition, PossessionKind> Possessed;
@@ -39,6 +40,7 @@ namespace SoulShift.Player
         private void Awake()
         {
             player = GetComponent<PlayerStateController>();
+            effect = GetComponent<PossessionEffect>();
             if (!TryGetComponent<CorpsePossessionHighlight>(out _))
                 gameObject.AddComponent<CorpsePossessionHighlight>();
         }
@@ -72,7 +74,7 @@ namespace SoulShift.Player
         /// </summary>
         public bool HandleInteract()
         {
-            if (PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested) return false;
+            if (InteractionBlocked()) return false;
 
             var corpse = FindNearestCorpse();
             if (corpse != null) return PossessCorpse(corpse);
@@ -86,22 +88,31 @@ namespace SoulShift.Player
         /// </summary>
         public bool TryPossess()
         {
-            if (PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested) return false;
+            if (InteractionBlocked()) return false;
 
             var corpse = FindNearestCorpse();
             return corpse != null && PossessCorpse(corpse);
         }
+
+        private bool InteractionBlocked() => PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested
+            || (effect != null && effect.IsPlaying);
 
         private bool PossessCorpse(IPossessableCorpse corpse)
         {
             // 시체가 만료되기 직전의 입력을 위해 소비 시점에 시체 쪽에서 다시 검사한다.
             // 소비에 실패해도 같은 입력으로 자발 이탈하지 않는다.
             var body = corpse.Body;
+            var kind = player.Form == PlayerForm.Body ? PossessionKind.FromBody : PossessionKind.FromSoul;
+            bool animated = effect != null && effect.WillPlayFor(body);
+            var position = corpse.Position;
+            var shot = animated ? PossessionEffect.CorpseShot.Capture(corpse as Component) : default;
             if (!corpse.TryConsume()) return false;
 
-            var kind = player.Form == PlayerForm.Body ? PossessionKind.FromBody : PossessionKind.FromSoul;
+            // FormChanged 구독자가 전용 연출 여부를 알 수 있게 먼저 준비한다.
+            if (animated) effect.Begin(body, kind, position, shot);
             if (!player.EnterBody(body))
             {
+                if (animated) effect.Cancel();
                 Debug.LogWarning($"{name}: 시체를 소비했지만 육체 전환에 실패했습니다.", this);
                 return false;
             }
@@ -114,6 +125,7 @@ namespace SoulShift.Player
         /// <summary>범위 안의 유효 시체 중 가장 가까운 것. 없으면 null. 빙의 안내 표시(D)도 이 값을 쓸 수 있다.</summary>
         public IPossessableCorpse FindNearestCorpse()
         {
+            if (effect != null && effect.IsPlaying) return null;
             filter.useTriggers = true;
             filter.useLayerMask = true;
             filter.layerMask = corpseLayers;

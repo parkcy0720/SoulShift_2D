@@ -8,10 +8,24 @@ namespace SoulShift.Skills.Automatic
     {
         /// <summary>Common progress gate: pause, owner alive and game running.</summary>
         public abstract bool CanSimulate { get; }
+
+        public virtual float SimulationSpeed => 1f;
         /// <summary>Interrupt pending enemy warnings on pause/status, independently of new-cast distance.</summary>
         public virtual bool CanMaintainWarning => CanSimulate;
         public virtual bool IsEnemyCaster => false;
         public virtual MonoBehaviour ResolveLeapReceiver() => null;
+
+        /// <summary>플레이어 피해 필터(불굴의 의지·가시 갑주)를 등록받는 쪽. 플레이어가 아니면 null.</summary>
+        public virtual SoulShift.Combat.IPlayerDamageFilterHost DamageFilterHost => null;
+
+        /// <summary>HP 피해가 실제로 반영된 순간을 알려 주는 플레이어(가시 갑주 반사). 플레이어가 아니면 null.</summary>
+        public virtual SoulShift.Combat.IPlayerDamageNotifier DamageNotifier => null;
+
+        /// <summary>
+        /// 소유자의 현재 육체를 가리키는 비교용 토큰. 영혼이거나 플레이어가 아니면 null.
+        /// 육체→다른 육체(직접 빙의)로 바뀌면 값이 바뀌므로, 직접 빙의 때 끝나야 하는 한시 효과가 변화를 감지한다.
+        /// </summary>
+        public virtual object OwnerBodyToken => null;
 
         /// <summary>New casts and cooldown only. Action restrictions belong here; already-created effects keep running.</summary>
         public virtual bool CanStartNewCast => true;
@@ -46,6 +60,42 @@ namespace SoulShift.Skills.Automatic
 
         /// <summary>Whether mind control may convert this target (잡몹만, 일반 적·보스 제외). Default: allow; adapters narrow it.</summary>
         public virtual bool CanMindControl(Component target) => true;
+
+        /// <summary>
+        /// Ask the owner to apply a temporary basic-attack multiplier on behalf of <paramref name="effectOwner"/>.
+        /// A value of 1 or less removes that owner's multiplier. Each owner keeps one value, so re-casting replaces
+        /// instead of stacking. Default: no attacking owner (enemies, tests).
+        /// </summary>
+        public virtual bool TrySetOwnerAttackMultiplier(UnityEngine.Object effectOwner, float multiplier) => false;
+
+        /// <summary>
+        /// Multiplier applied to this owner's attack-skill "damage" values when a skill reads them (전장의 포효, 01 §16).
+        /// Read at cast time, so an active cast keeps its snapshot. Enemy casters never use it. Default 1.
+        /// </summary>
+        public virtual float OwnerSkillDamageMultiplier => 1f;
+
+        /// <summary>
+        /// #297 그림자 질주: owner(스킬)가 이동 속도 배율과 적 통과를 요청한다. 이동·충돌 처리는 소유자(A)의 시스템이 맡는다.
+        /// 기본값은 이동 가능한 소유자가 없음(적·테스트)이다. 같은 owner가 다시 호출하면 배율만 갱신한다.
+        /// </summary>
+        public virtual bool TryBeginPhaseDash(object owner, float speedMultiplier) => false;
+
+        /// <summary>#297: owner의 질주를 끝낸다. 속도는 즉시 원복되고 겹친 적이 있으면 빠져나올 때까지만 통과가 유지된다.</summary>
+        public virtual void EndPhaseDash(object owner) { }
+
+        /// <summary>
+        /// #299 거석 폭주: owner(스킬)가 구르기를 요청한다. 속도는 소유자의 현재 이동 속도 × speedMultiplier이며
+        /// WASD 즉시 조향·벽 반사·기절 중 정지는 소유자의 이동 시스템이 맡는다. 기본값은 이동 가능한 소유자 없음.
+        /// </summary>
+        public virtual bool TryBeginRoll(object owner, float speedMultiplier) => false;
+
+        /// <summary>#299: owner의 구르기를 끝내고 일반 입력 이동으로 즉시 돌아간다.</summary>
+        public virtual void EndRoll(object owner) { }
+
+        /// <summary>소유 플레이어의 형태·육체가 바뀔 때(영혼 전환·직접 빙의 포함) 발생한다. 한시 이동 효과를 즉시 끝내는 데 쓴다.</summary>
+        public event Action OwnerFormChanged;
+
+        protected void RaiseOwnerFormChanged() => OwnerFormChanged?.Invoke();
 
         public event Action ResetRequested;
 

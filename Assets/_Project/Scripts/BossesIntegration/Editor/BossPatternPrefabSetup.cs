@@ -1,3 +1,4 @@
+using SoulShift.Bosses;
 using SoulShift.Enemies;
 using SoulShift.Integration;
 using UnityEditor;
@@ -52,6 +53,7 @@ namespace SoulShift.IntegrationEditor
                 data.FindProperty("shockwaveTelegraphPrefab").objectReferenceValue = LoadPrefab(ShockwaveTelegraphPath);
                 data.FindProperty("chargeTelegraphPrefab").objectReferenceValue = LoadPrefab(ChargeTelegraphPath);
                 data.ApplyModifiedPropertiesWithoutUndo();
+                EnsureChainCharge(root, controller);
                 PrefabUtility.SaveAsPrefabAsset(root, FinalBossPrefabPath);
             }
             finally
@@ -60,6 +62,32 @@ namespace SoulShift.IntegrationEditor
             }
 
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// 연속 돌진 모듈(#358)을 붙이고, 패턴 순서에 ChainCharge가 없으면 맨 끝에 더한다(앞 3개 순서는 그대로).
+        /// 이미 ChainCharge가 순서에 있으면 순서를 건드리지 않는다. 여러 번 실행해도 컴포넌트는 하나만 유지한다.
+        /// </summary>
+        private static void EnsureChainCharge(GameObject root, BossPatternController controller)
+        {
+            if (root.GetComponent<BossChainChargePattern>() == null)
+            {
+                root.AddComponent<BossChainChargePattern>();
+            }
+
+            var data = new SerializedObject(controller);
+            var order = data.FindProperty("patternOrder");
+            for (int i = 0; i < order.arraySize; i++)
+            {
+                if (order.GetArrayElementAtIndex(i).intValue == (int)BossPatternKind.ChainCharge)
+                {
+                    return;
+                }
+            }
+
+            order.arraySize++;
+            order.GetArrayElementAtIndex(order.arraySize - 1).intValue = (int)BossPatternKind.ChainCharge;
+            data.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

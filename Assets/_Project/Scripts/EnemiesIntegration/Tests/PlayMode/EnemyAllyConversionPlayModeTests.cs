@@ -176,24 +176,7 @@ namespace SoulShift.Enemies.Tests
             Assert.That(victim.Health.CurrentHealth, Is.LessThan(victim.Health.MaxHealth), "비아군 적에게 맞는다");
         }
 
-        // ---- 비아군은 아군을 공격하지 않음 ----
-
-        [UnityTest]
-        public IEnumerator NonAllyEnemy_DoesNotAttackAlly()
-        {
-            SpawnPlayer(new Vector2(1.6f, 0f)); // 적은 아군 바로 옆에서 플레이어를 때린다
-            var ally = Spawn("Mob_ShadowA", Vector2.zero, playerObject.transform);
-            var hostile = Spawn("Enemy_Warrior", new Vector2(0.8f, 0f), playerObject.transform);
-            ally.Brain.ActionLocked = true; // 아군이 움직이지 않아도 적 근처에 둔다
-            var startHp = PlayerHp();
-            Assert.That(Ally(ally).ConvertToAlly(SourceId, 8f), Is.True);
-
-            yield return new WaitForSeconds(1.5f);
-
-            Assert.That(PlayerHp(), Is.LessThan(startHp), "적은 계속 플레이어를 공격한다");
-            Assert.That(ally.Health.CurrentHealth, Is.EqualTo(ally.Health.MaxHealth), "적은 아군을 대신 공격하지 않는다(후속 결정 TBD)");
-            Assert.That(hostile.Brain.Target, Is.EqualTo(playerObject.transform));
-        }
+        // 비아군 적이 아군을 공격하는 규칙(#365)은 EnemyAllyBehaviorPlayModeTests에서 확인한다.
 
         // ---- 대상이 없을 때 ----
 
@@ -426,6 +409,11 @@ namespace SoulShift.Enemies.Tests
             MakeConvertible(ally);
             var source = ally.GetComponent<AutoSkillSource>();
             Assert.That(source, Is.Not.Null);
+            // 마법사의 기본 원거리 공격(EnemyRangedAttackAdapter)은 전환 전 첫 프레임에 이미 발사될 수 있고, 그 탄은 비아군으로 쏜 것이라 플레이어를 맞힌다(발사 순간 값 유지).
+            // 이 시험은 자동 스킬만 확인하므로 전환이 끝날 때까지 기본 공격 어댑터를 끈다(기본 투사체 경로는 RangedAlly_ProjectileSkipsPlayer_HitsNonAlly가 확인한다).
+            var basicAttack = ally.GetComponents<MonoBehaviour>().FirstOrDefault(c => c.GetType().Name == "EnemyRangedAttackAdapter"); // 통합 어셈블리를 참조하지 않으려고 이름으로 찾는다
+            Assert.That(basicAttack, Is.Not.Null);
+            basicAttack.enabled = false;
             var startHp = PlayerHp();
             yield return null;
             Assert.That(source.CanStartNewCast, Is.True, "전환 전에는 플레이어가 범위 안이라 시전할 수 있다");
@@ -439,6 +427,7 @@ namespace SoulShift.Enemies.Tests
             yield return new WaitForSeconds(1.5f); // 만료 후
             Assert.That(ally.Brain.IsAlly, Is.False);
             Assert.That(source.CanStartNewCast, Is.True, "만료 후 자동 스킬이 정상 복귀한다");
+            basicAttack.enabled = true; // 만료 후에는 기본 공격도 복귀시켜 아래 대조군이 유효하게 한다
             yield return new WaitForSeconds(4f);
             Assume.That(PlayerHp(), Is.LessThan(startHp), "복귀 후에는 기존대로 플레이어를 공격한다(대조군이 유효할 때만 확인)");
         }

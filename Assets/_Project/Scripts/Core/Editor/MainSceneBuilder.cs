@@ -61,6 +61,9 @@ namespace SoulShift.Core.EditorTools
         private const string MoodProfilePath = "Assets/_Project/ScriptableObjects/Map/MapMoodVolumeProfile.asset";
         private const string MoodVolumeName = "MapMoodVolume";
         private const string BossHudPath = UiRoot + "/BossHealthHUD.prefab";
+        private const string HazardRoot = "Assets/_Project/Data/Bosses";
+        private const string AreaTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Area.prefab";
+        private const string LineTelegraphPath = "Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Charge.prefab";
         private const string BossThemesPath = "Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab";
         private const string PlayerLightName = "PlayerLight";
         private const string PlayerGlowName = "PlayerSoulGlow";
@@ -163,7 +166,9 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(bgm, "bossDirector", bossDirector);
 
             BuildUi(flow, clock, state, camera, bossDirector);
+            BuildRunStats();
             BuildBossPresentation();
+            BuildPossessionHitStop();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -204,6 +209,8 @@ namespace SoulShift.Core.EditorTools
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
             var screens = RequireComponentInScene<GameScreenController>(scene, "GameScreenController");
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
+            var hitStop = RequireComponentInScene<PossessionHitStop>(scene, "PossessionHitStop");
+            RequireSceneReferences(scene, hitStop, "gameFlow", "possession");
 
             RequireReferences(director, "settings");
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
@@ -269,7 +276,12 @@ namespace SoulShift.Core.EditorTools
                 scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
             ValidateMapMood(scene, follow.GetComponent<Camera>(), RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController"));
-            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector");
+            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector", "killCounter");
+            var kills = RequireComponentInScene<RunKillCounter>(scene, "RunKillCounter");
+            RequireSceneReferences(scene, kills, "gameFlow");
+            var results = UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (results.Length == 0) throw new InvalidOperationException("Main.unity에 결과 화면(ResultScreenView)이 없습니다.");
+            foreach (var result in results) RequireSceneReferences(scene, result, "killCounter");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
@@ -286,8 +298,22 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, bossHud, "gameFlow", "bossDirector");
             var themes = RequireComponentInScene<BossMapThemeController>(scene, "BossMapThemeController");
             RequireSceneReferences(scene, themes, "mapBounds", "bossDirector", "gameFlow");
-            if (scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<BossArrivalSequence>(true) != null))
-                throw new InvalidOperationException("BossArrivalSequence는 AD-Q05/Q06 합의 전까지 Main에 둘 수 없습니다(03 문서).");
+            var hazardDirector = RequireComponentInScene<BossEnvironmentHazardDirector>(scene, "BossEnvironmentHazardDirector");
+            RequireSceneReferences(scene, hazardDirector, "bossDirector", "gameFlow", "mapBounds", "player");
+            RequireReferences(hazardDirector, "areaTelegraphPrefab", "lineTelegraphPrefab");
+            if (new SerializedObject(hazardDirector).FindProperty("settings").arraySize != BossAssets.Length)
+                throw new InvalidOperationException("BossEnvironmentHazardDirector.settings가 보스 수와 다릅니다.");
+            var arrival = RequireComponentInScene<BossArrivalSequence>(scene, "BossArrivalSequence");
+            RequireSceneReferences(scene, arrival, "flow", "clock", "spawner", "collapse", "movement", "view", "shake", "dialogue", "timeoutFlash");
+            RequireReferences(arrival, "alertSprite", "alertMaterial");
+            RequireSceneReferences(scene, vision, "bossArrival");
+            if (arrival.gameObject != bossDirector.gameObject)
+                throw new InvalidOperationException("BossArrivalSequence는 BossDirector와 같은 오브젝트에 있어야 합니다.");
+            // 등장 포탈이 화면 밖에 생기지 않게 생성 거리가 카메라 세로 반경보다 작아야 한다.
+            var bossSpawnDistance = new SerializedObject(bossDirector).FindProperty("spawnDistance").floatValue;
+            var viewCamera = follow.GetComponent<Camera>();
+            if (viewCamera == null || bossSpawnDistance >= viewCamera.orthographicSize)
+                throw new InvalidOperationException($"BossDirector.spawnDistance({bossSpawnDistance})가 카메라 세로 반경 이상이라 보스 등장이 화면 밖에서 일어날 수 있습니다.");
 
             var buildScenes = EditorBuildSettings.scenes;
             if (buildScenes.Length == 0 || !buildScenes[0].enabled || buildScenes[0].path != ScenePath)
@@ -296,9 +322,47 @@ namespace SoulShift.Core.EditorTools
             Debug.Log("[MainScene] 정적 연결 검사 통과");
         }
 
+        // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
+        // 보스 시각 300·600·900초는 Main 값 그대로다(테스트 씬만 25·175·325초).
+        // 보스 생성 거리는 연출 테스트 씬과 같은 값으로 맞춘다. BossDirector가 후보를 맵 안으로 당기므로
+        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경(5.625)보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
+        // 너무 가까운지는 직접 플레이로 확인한다(임시값).
+        public const float BossArrivalSpawnDistance = 4f;
+
+        private static void BuildBossArrival(GameFlow flow, BossDirector bossDirector)
+        {
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossArrivalSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old);
+            var overlay = GameObject.Find("BossArrivalOverlay");
+            if (overlay != null) UnityEngine.Object.DestroyImmediate(overlay);
+
+            var shake = UnityEngine.Object.FindFirstObjectByType<CameraShake>();
+            var arrival = bossDirector.gameObject.AddComponent<BossArrivalSequence>();
+            SetSerialized(arrival, "flow", flow);
+            SetSerialized(arrival, "clock", UnityEngine.Object.FindFirstObjectByType<RunClock>());
+            SetSerialized(arrival, "spawner", UnityEngine.Object.FindFirstObjectByType<SpawnDirector>());
+            SetSerialized(arrival, "collapse", UnityEngine.Object.FindFirstObjectByType<CollapseSystem>());
+            SetSerialized(arrival, "movement", UnityEngine.Object.FindFirstObjectByType<PlayerMovement>());
+            SetSerialized(arrival, "view", shake.GetComponent<Camera>());
+            SetSerialized(arrival, "shake", shake);
+            SetSerialized(arrival, "alertSprite", LoadRequired<Sprite>("Assets/_Project/Art/CombatFeedback/v1/BossEntranceAlert.png"));
+            SetSerialized(arrival, "alertMaterial", LoadRequired<Material>("Assets/_Project/Art/CombatFeedback/v1/Materials/CombatFeedback_Unlit.mat"));
+            var serialized = new SerializedObject(arrival);
+            SoulShift.EditorTools.BossArrivalTestScene.AddOverlay(serialized);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var director = new SerializedObject(bossDirector);
+            director.FindProperty("spawnDistance").floatValue = BossArrivalSpawnDistance;
+            director.ApplyModifiedPropertiesWithoutUndo();
+
+            // 등장 연출 동안 붕괴 시야가 포탈을 가리지 않게 시야 마스크에 연출을 연결한다(PR #335 리뷰 P2).
+            var vision = UnityEngine.Object.FindFirstObjectByType<CollapseVisionMask>(FindObjectsInactive.Include);
+            if (vision != null) SetSerialized(vision, "bossArrival", arrival);
+        }
+
         /// <summary>
         /// 이미 있는 Main에 보스 체력바와 보스별 맵 테마만 덧붙인다(#327). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
-        /// 등장 연출(BossArrivalSequence)은 120초 게임 오버·스폰 정지가 함께 켜지므로 AD-Q05/Q06 합의 전까지 넣지 않는다.
+        /// 등장 연출(BossArrivalSequence)도 함께 둔다(#329): 중간 보스 120초·최종 보스 무제한, 등장 연출(컷씬·필드 확장) 동안만 일반 적 생성·붕괴를 멈추고 전투가 시작되면 재개한다(2026-11-12 개정, 01 §17).
         /// </summary>
         [MenuItem("Tools/SoulShift/Main/Apply Boss Presentation To Main", priority = 3)]
         public static void ApplyBossPresentationToMain()
@@ -347,6 +411,108 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(themes, "mapBounds", bounds);
             SetSerialized(themes, "bossDirector", bossDirector);
             SetSerialized(themes, "gameFlow", flow);
+            // 등장 연출의 포탈 색·불씨 설정은 연출 테스트 씬(BossArrivalTest)과 같다.
+            var themeSettings = new SerializedObject(themes);
+            themeSettings.FindProperty("usePortalRimColor").boolValue = true;
+            themeSettings.FindProperty("usePortalEmbers").boolValue = true;
+            themeSettings.FindProperty("rimWidth").floatValue = 0.25f;
+            themeSettings.FindProperty("rimShadowColor").colorValue = new Color(0.025f, 0.012f, 0.035f, 0.94f);
+            themeSettings.ApplyModifiedPropertiesWithoutUndo();
+
+            BuildBossArrival(flow, bossDirector);
+
+            // 보스별 환경 공격(#286, B). 설정 3개는 BossDefinition.SpawnIndex 순서(집행관·감찰관·사냥꾼)로 연결한다.
+            foreach (var old in UnityEngine.Object.FindObjectsByType<BossEnvironmentHazardDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var hazard = new GameObject("BossEnvironmentHazardDirector").AddComponent<BossEnvironmentHazardDirector>();
+            SetSerialized(hazard, "bossDirector", bossDirector);
+            SetSerialized(hazard, "gameFlow", flow);
+            SetSerialized(hazard, "mapBounds", bounds);
+            SetSerialized(hazard, "player", UnityEngine.Object.FindFirstObjectByType<PlayerStateController>());
+            var settings = new SerializedObject(hazard).FindProperty("settings");
+            var keys = new[] { "Mid1", "Mid2", "Final" };
+            settings.serializedObject.Update();
+            settings.arraySize = keys.Length;
+            for (var i = 0; i < keys.Length; i++)
+                settings.GetArrayElementAtIndex(i).objectReferenceValue = LoadRequired<BossHazardSettings>($"{HazardRoot}/BossHazard_{keys[i]}.asset");
+            settings.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            SetSerialized(hazard, "areaTelegraphPrefab", LoadRequired<GameObject>(AreaTelegraphPath));
+            SetSerialized(hazard, "lineTelegraphPrefab", LoadRequired<GameObject>(LineTelegraphPath));
+        }
+
+        /// <summary>
+        /// 이미 있는 Main의 Player 인스턴스에 빙의 히트스톱만 덧붙인다(#348). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Possession Hit Stop To Main", priority = 5)]
+        public static void ApplyPossessionHitStopToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildPossessionHitStop();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
+        private static void BuildPossessionHitStop()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var possession = UnityEngine.Object.FindFirstObjectByType<PossessionSystem>();
+            if (flow == null || possession == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·PossessionSystem이 먼저 있어야 합니다.");
+
+            var hitStop = possession.GetComponent<PossessionHitStop>();
+            if (hitStop == null) hitStop = possession.gameObject.AddComponent<PossessionHitStop>();
+            SetSerialized(hitStop, "gameFlow", flow);
+            SetSerialized(hitStop, "possession", possession);
+        }
+
+        /// <summary>
+        /// 이미 있는 Main에 처치 수 집계기만 덧붙이고 HUD에 연결한다(#366). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Run Stats To Main", priority = 4)]
+        public static void ApplyRunStatsToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildRunStats();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 집계기는 GameFlow와 같은 오브젝트에 둔다. 여러 번 실행해도 하나만 남고 연결만 다시 맞춘다.
+        private static void BuildRunStats()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>();
+            if (flow == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·HUDController가 먼저 있어야 합니다.");
+
+            var kills = flow.GetComponent<RunKillCounter>();
+            if (kills == null) kills = flow.gameObject.AddComponent<RunKillCounter>();
+            SetSerialized(kills, "gameFlow", flow);
+            SetSerialized(hud, "killCounter", kills);
+            // 게임 오버·클리어 결과 카드도 같은 집계기를 읽는다(숨겨진 패널 포함).
+            foreach (var result in UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                SetSerialized(result, "killCounter", kills);
         }
 
         /// <summary>
