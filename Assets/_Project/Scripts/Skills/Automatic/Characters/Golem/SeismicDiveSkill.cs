@@ -72,6 +72,7 @@ namespace SoulShift.Skills.Automatic
                 return;
             }
             operation = requestedOperation;
+            ReportSound(Source.transform.position);
             landingDamage = damage;
             landingRadius = radius;
             landingStun = stun;
@@ -96,6 +97,7 @@ namespace SoulShift.Skills.Automatic
             if (!Finite(center.x) || !Finite(center.y) || !IsInsidePlayableArea(center)) return;
             effects.Spawn(landingSprite, Source.transform, center, center, landingRadius * 1.2f, landingRadius * 2f,
                 landingVisualDuration);
+            ReportSound(center, true);
             Impact(center, landingDamage, landingRadius, landingStun);
         }
 

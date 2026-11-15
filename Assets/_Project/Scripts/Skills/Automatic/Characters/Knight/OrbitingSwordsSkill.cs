@@ -76,7 +76,8 @@ namespace SoulShift.Skills.Automatic
                 if (!hit) continue;
                 // Reserve before foreign code so reset/reentrant requests cannot duplicate this hit.
                 nextHits[target.Component] = time + rehit;
-                target.Damageable.TryTakeDamage(new DamageInfo(damage, owner.gameObject));
+                if (target.Damageable.TryTakeDamage(new DamageInfo(damage, owner.gameObject)))
+                    ReportSound(target.Position, true);
             }
             targets.Clear();
         }
@@ -112,6 +113,7 @@ namespace SoulShift.Skills.Automatic
                 // 궤도 반지름에 비해 칼이 작아 보이지 않도록 반지름의 80% 이상으로 그린다. 판정에는 영향이 없다.
                 SkillSpriteEffects.Fit(obj.transform, swordSprite, Mathf.Max(swordVisualSize, radius * 0.8f));
                 swords.Add(renderer);
+                ReportSound(owner.position);
             }
             for (var i = 0; i < swords.Count; i++)
             {

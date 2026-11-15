@@ -49,6 +49,8 @@ namespace SoulShift.Skills.Automatic
         }
         private void Hit(Vector2 center, float radius, float damage)
         {
+            ReportSound(center);
+            ReportSound(center, true);
             var version = RuntimeVersion;
             var owner = Source.transform;
             var bounded = Source.TryGetPlayableArea(out var area);

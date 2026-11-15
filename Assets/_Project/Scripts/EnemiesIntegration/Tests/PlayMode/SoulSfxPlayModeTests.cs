@@ -1,0 +1,132 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Enemies.Tests
+{
+    public sealed class SoulSfxPlayModeTests
+    {
+        private GameObject root, flowRoot;
+        private Component bank, flow;
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static Type Core(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        private static object Call(object target, string method, params object[] args)
+            => target.GetType().GetMethods(Flags).Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
+        private bool Play(string key) => (bool)Call(bank, "TryPlay", key, .5f, false);
+        private int Active => (int)bank.GetType().GetProperty("ActiveVoiceCount").GetValue(bank);
+
+        [SetUp]
+        public void SetUp()
+        {
+            Time.timeScale = 1f;
+            flowRoot = new GameObject("SfxTestFlow");
+            flow = flowRoot.AddComponent(Core("SoulShift.Core.GameFlow"));
+            Call(flow, "StartGame");
+            root = new GameObject("SfxTestBank");
+            bank = root.AddComponent(Core("SoulShift.Player.SoulSfx"));
+        }
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(root); Object.DestroyImmediate(flowRoot); Time.timeScale = 1f;
+        }
+
+        [Test]
+        public void EveryCue_ImportsAsFiniteNonSilentPcm_WithHeadroomAndSmoothEdges()
+        {
+            var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Resources/SoulSfx" })
+                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            Assert.That(paths.Length, Is.EqualTo(107));
+            foreach (var path in paths)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                Assert.That(clip.channels, Is.EqualTo(1), path);
+                Assert.That(clip.frequency, Is.EqualTo(44100), path);
+                var samples = new float[clip.samples];
+                Assert.That(clip.GetData(samples, 0), Is.True, path);
+                Assert.That(samples.All(v => !float.IsNaN(v) && !float.IsInfinity(v)), Is.True, path);
+                Assert.That(samples.Max(v => Mathf.Abs(v)), Is.InRange(.01f, .43f), path);
+                Assert.That(Mathf.Abs(samples[0]) + Mathf.Abs(samples[samples.Length - 1]), Is.LessThan(.001f), path);
+                Assert.That(Resources.Load<AudioClip>("SoulSfx/" + clip.name), Is.EqualTo(clip), path);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator VoicePool_IsBounded_RejectsRepeats_AndDoesNotStealTails()
+        {
+            yield return null;
+            Assert.That(Play("cinematic.rumble"), Is.True);
+            Assert.That(Play("cinematic.rumble"), Is.False);
+            var keys = new[] { "result.clear", "result.game_over", "boss.death", "boss.warden.arrival",
+                "boss.inspector.arrival", "boss.hunter.arrival", "cinematic.portal", "cinematic.field",
+                "ambient.wind", "ambient.leaves", "boss.shockwave" };
+            foreach (var key in keys) Assert.That(Play(key), Is.True, key);
+            Assert.That(Active, Is.EqualTo(12));
+            var before = root.GetComponentsInChildren<AudioSource>().Select(s => s.clip).ToArray();
+            Assert.That(Play("attack.knight"), Is.False);
+            CollectionAssert.AreEqual(before, root.GetComponentsInChildren<AudioSource>().Select(s => s.clip).ToArray());
+            Assert.That(root.GetComponentsInChildren<AudioSource>().Length, Is.EqualTo(12));
+        }
+
+        [UnityTest]
+        public IEnumerator BossWarning_PlaysWhenPoolIsFull_WithoutCuttingPresentationOrOtherPriority()
+        {
+            yield return null;
+            var playPriority = bank.GetType().GetMethod("PlayPriority", BindingFlags.Static | BindingFlags.Public);
+            // 표시용 1개 + 우선 1개 + 일반 전투음 10개로 12개를 모두 채운다.
+            Assert.That((bool)Call(bank, "TryPlay", "result.clear", .5f, true), Is.True);
+            Assert.That((bool)playPriority.Invoke(null, new object[] { "boss.hunter.arrival", .5f }), Is.True);
+            var combat = new[] { "cinematic.rumble", "result.game_over", "boss.death", "boss.warden.arrival",
+                "boss.inspector.arrival", "cinematic.portal", "cinematic.field", "ambient.wind", "ambient.leaves", "boss.shockwave" };
+            foreach (var key in combat) Assert.That(Play(key), Is.True, key);
+            Assert.That(Active, Is.EqualTo(12));
+            Assert.That(Play("attack.knight"), Is.False, "일반 소리는 여전히 꼬리를 끊지 않는다");
+
+            Assert.That((bool)playPriority.Invoke(null, new object[] { "boss.warning", .4f }), Is.True, "보스 예고음 우선");
+            var clips = root.GetComponentsInChildren<AudioSource>().Where(s => s.isPlaying).Select(s => s.clip.name).ToArray();
+            Assert.That(clips, Has.Member("boss.warning"));
+            Assert.That(clips, Has.Member("result.clear"), "표시용 소리는 끊지 않는다");
+            Assert.That(clips, Has.Member("boss.hunter.arrival"), "다른 우선 소리는 끊지 않는다");
+            Assert.That(Active, Is.EqualTo(12));
+        }
+
+        [UnityTest]
+        public IEnumerator PauseAndRestart_StopOldVoices_RejectCombatWhilePaused_AndAllowUi()
+        {
+            yield return null;
+            Assert.That(Play("cinematic.rumble"), Is.True);
+            // Use the real shared pause API, then real run reset event.
+            var reason = Enum.Parse(Core("SoulShift.Core.PauseReason"), "Selection");
+            Call(flow, "Pause", reason);
+            Assert.That(Active, Is.Zero);
+            Assert.That(Play("attack.soul"), Is.False);
+            Assert.That((bool)Call(bank, "TryPlay", "skill.acquire", .4f, true), Is.True);
+            Call(bank, "StopAll");
+            Call(flow, "Resume", reason);
+            Assert.That(Play("cinematic.rumble"), Is.True);
+            Call(flow, "GameOver");
+            Assert.That(Active, Is.Zero);
+            Call(flow, "StartGame");
+            Assert.That(Play("cinematic.rumble"), Is.True);
+            ((Behaviour)bank).enabled = false;
+            Assert.That(Active, Is.Zero);
+            Assert.That(Play("attack.soul"), Is.False);
+        }
+
+        [Test]
+        public void InvalidGain_IsRejectedWithoutSpawningVoices()
+        {
+            foreach (var gain in new[] { float.NaN, float.PositiveInfinity, -1f, 0f })
+                Assert.That((bool)Call(bank, "TryPlay", "ui.confirm", gain, true), Is.False);
+            Assert.That(Active, Is.Zero);
+        }
+    }
+}
+#endif

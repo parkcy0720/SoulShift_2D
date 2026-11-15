@@ -20,6 +20,7 @@ namespace SoulShift.Skills.Automatic
         private readonly int sortingOrder;
         private readonly float visualSize;
         private readonly Func<bool> canContinue;
+        private readonly Action<Vector2> hitSound;
         private readonly List<Flight> active = new List<Flight>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
         private int generation;
@@ -27,7 +28,7 @@ namespace SoulShift.Skills.Automatic
 
         public SkillProjectileRunner(Transform owner, LayerMask targetLayers,
             Sprite sprite = null, Color? color = null, int sortingOrder = 10, Func<bool> canContinue = null,
-            float visualSize = 0f)
+            float visualSize = 0f, Action<Vector2> hitSound = null)
         {
             this.owner = owner;
             layers = targetLayers;
@@ -37,6 +38,7 @@ namespace SoulShift.Skills.Automatic
             this.color = color ?? Color.white;
             this.sortingOrder = sortingOrder;
             this.canContinue = canContinue;
+            this.hitSound = hitSound;
             // Presentation only: 0 keeps the sprite as wide as the collision diameter.
             this.visualSize = Positive(visualSize) ? visualSize : 0f;
         }
@@ -120,10 +122,18 @@ namespace SoulShift.Skills.Automatic
                             || Vector2.Dot(hit.Position - flight.Position, flight.Direction) > boundaryTravel
                             || !flight.HitIds.Add(hit.Component.GetInstanceID())) continue;
                         // Reserve before the callback. A reset/loss callback invalidates the whole step.
+                        var soundPosition = hit.Position;
                         var accepted = hit.Damageable.TryTakeDamage(new DamageInfo(flight.Damage, owner.gameObject));
                         if (version != generation) return;
                         if (owner == null) { Clear(); return; }
-                        if (accepted) flight.AcceptedHits++;
+                        if (accepted)
+                        {
+                            flight.AcceptedHits++;
+                            // Optional presentation must never interrupt projectile damage/cleanup.
+                            try { hitSound?.Invoke(soundPosition); }
+                            catch (Exception exception) { Debug.LogException(exception); }
+                            if (version != generation) return;
+                        }
                         if (canContinue != null && !canContinue()) return;
                         if (flight.MaxTargets > 0 && flight.AcceptedHits >= flight.MaxTargets) break;
                     }

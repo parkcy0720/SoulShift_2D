@@ -436,7 +436,8 @@ namespace SoulShift.Integration
 
                 // 닿은 순간 이번 돌진의 피해는 끝난다(영혼·무적으로 피해가 무시돼도 다시 시도하지 않는다).
                 chargeHit = true;
-                player.TakeDamage(ScaledDamage(chargeDamageMultiplier), gameObject);
+                if (player.TakeDamage(ScaledDamage(chargeDamageMultiplier), gameObject))
+                    SoulSfx.Play("boss.charge_hit", .45f);
                 break;
             }
 

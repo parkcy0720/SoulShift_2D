@@ -60,6 +60,17 @@ namespace SoulShift.Player
         /// <summary>조작 불가 컷씬 동안 영혼 제한 시간을 정지한다. 호출자가 이전 값을 복구한다.</summary>
         public bool IsSoulTimerSuspended { get; set; }
 
+        /// <summary>
+        /// QA용 개발자 창(#393)의 무적 토글. 켜져 있으면 TakeDamage가 HP를 줄이지 않는다.
+        /// 피해만 막고 붕괴·영혼 제한 시간·상태이상·빙의 규칙은 그대로 둔다. 새 런(ResetForNewRun)에서 꺼진다.
+        /// 릴리스 빌드에서는 항상 false이고 설정해도 무시한다.
+        /// </summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public bool IsDamageBlockedForTesting { get; set; }
+#else
+        public bool IsDamageBlockedForTesting { get => false; set { } }
+#endif
+
         /// <summary>영혼과 빙의 연출 중에는 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
         public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f || PossessionProtection;
 
@@ -138,6 +149,7 @@ namespace SoulShift.Player
         {
             gameOverRequested = false;
             pendingGameOverReason = null;
+            IsDamageBlockedForTesting = false;
             EnterSoul();
         }
 
@@ -184,6 +196,7 @@ namespace SoulShift.Player
         public bool TakeDamage(float amount, GameObject source)
         {
             if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested || IsInvincible) return false;
+            if (IsDamageBlockedForTesting) return false;
 
             // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
             if (PlayerPauseRule.IsGamePaused()) return false;

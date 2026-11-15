@@ -61,6 +61,7 @@ namespace SoulShift.Skills.Automatic
                     }
                 }
                 if (!next.IsValid) break;
+                ReportSound(next.Position, strike > 0);
                 struck.Add(next.Component.GetInstanceID());
                 center = next.Position;
                 var point = new Vector3(center.x, center.y, Source.transform.position.z);

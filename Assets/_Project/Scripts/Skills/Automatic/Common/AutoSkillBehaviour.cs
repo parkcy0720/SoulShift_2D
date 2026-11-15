@@ -11,6 +11,21 @@ namespace SoulShift.Skills.Automatic
     /// </summary>
     public abstract class AutoSkillBehaviour : MonoBehaviour
     {
+        /// <summary>Optional presentation notification at an actual effect, not at an empty cooldown attempt.</summary>
+        public static event Action<string, Vector3, bool> SoundRequested;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSoundObservers() => SoundRequested = null;
+
+        protected void ReportSound(Vector3 position, bool impact = false)
+        {
+            if (definition == null || source == null) return;
+            var handlers = SoundRequested;
+            if (handlers == null) return;
+            foreach (Action<string, Vector3, bool> handler in handlers.GetInvocationList())
+                try { handler(definition.Id, position, impact); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+        }
         [SerializeField] private SkillInventory inventory;
         [SerializeField] private AutoSkillSource source;
         [SerializeField] private SkillDefinition definition;
