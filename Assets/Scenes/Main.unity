@@ -500,6 +500,7 @@ GameObject:
   - component: {fileID: 921256347}
   - component: {fileID: 921256345}
   - component: {fileID: 921256346}
+  - component: {fileID: 921256348}
   m_Layer: 0
   m_Name: GameFlow
   m_TagString: Untagged
@@ -555,6 +556,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &921256348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921256344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b13d9b27efb5824794cf4cb98b2cd57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameFlow: {fileID: 921256345}
 --- !u!1 &930982389
 GameObject:
   m_ObjectHideFlags: 0
@@ -976,6 +990,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6592793111787574007, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1067894675}
+    - targetCorrespondingSourceObject: {fileID: 6592793111787574007, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1252165194}
   m_SourcePrefab: {fileID: 100100000, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
 --- !u!4 &1067894668 stripped
 Transform:
@@ -1228,6 +1245,33 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f67746f40077675498e34362de5acb90, type: 3}
+--- !u!114 &1252165193 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3734037580549702871, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
+  m_PrefabInstance: {fileID: 1067894667}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067894672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53f99e09971bd5b49b25a4f5c2925141, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1252165194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067894672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 089c350d87f0997419322c949d1e86cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameFlow: {fileID: 921256345}
+  possession: {fileID: 1252165193}
+  hitStopEnabled: 1
+  seconds: 0.08
 --- !u!1001 &1256168635
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1952,12 +1996,14 @@ MonoBehaviour:
   gameFlow: {fileID: 921256345}
   runClock: {fileID: 921256346}
   bossDirector: {fileID: 2145195186}
+  arrival: {fileID: 0}
   clips:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
   volume: 0.6
+  arrivalVolumeMultiplier: 0.35
   crossfadeSeconds: 2
   fadeOutSeconds: 1
 --- !u!4 &2025612047
@@ -2075,6 +2121,10 @@ PrefabInstance:
       propertyPath: runClock
       value: 
       objectReference: {fileID: 921256346}
+    - target: {fileID: 7543240139048165105, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
+      propertyPath: killCounter
+      value: 
+      objectReference: {fileID: 921256348}
     - target: {fileID: 7543240139048165105, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
       propertyPath: bossDirector
       value: 
@@ -2547,6 +2597,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 921256346}
     - target: {fileID: 7290822253378044539, guid: 33f40d53dfd7a6b40b0163417910e600, type: 3}
+      propertyPath: killCounter
+      value: 
+      objectReference: {fileID: 921256348}
+    - target: {fileID: 7290822253378044539, guid: 33f40d53dfd7a6b40b0163417910e600, type: 3}
       propertyPath: bossDirector
       value: 
       objectReference: {fileID: 2145195186}
@@ -2610,6 +2664,10 @@ PrefabInstance:
       propertyPath: runClock
       value: 
       objectReference: {fileID: 921256346}
+    - target: {fileID: 447538902255544609, guid: f212c36e0b30ace4381a9e78dd1dd72e, type: 3}
+      propertyPath: killCounter
+      value: 
+      objectReference: {fileID: 921256348}
     - target: {fileID: 447538902255544609, guid: f212c36e0b30ace4381a9e78dd1dd72e, type: 3}
       propertyPath: bossDirector
       value: 
