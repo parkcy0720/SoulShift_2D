@@ -159,6 +159,57 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
+        public void EarlyBossSwitchesMusicAfterEntranceEnds()
+        {
+            var type = System.Type.GetType("SoulShift.Core.BgmDirector, Assembly-CSharp", true);
+            var clockType = System.Type.GetType("SoulShift.Core.RunClock, Assembly-CSharp", true);
+            var flowType = System.Type.GetType("SoulShift.Core.GameFlow, Assembly-CSharp", true);
+            var entranceType = System.Type.GetType("SoulShift.Integration.BossEntrance, Assembly-CSharp", true);
+            var root = new GameObject("BgmEarlyBossReview");
+            root.SetActive(false);
+            try
+            {
+                var flow = root.AddComponent(flowType);
+                var clock = root.AddComponent(clockType);
+                var bgm = root.AddComponent(type);
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                type.GetField("gameFlow", flags).SetValue(bgm, flow);
+                type.GetField("runClock", flags).SetValue(bgm, clock);
+                var state = flowType.GetProperty("State");
+                state.SetValue(flow, System.Enum.Parse(state.PropertyType, "Play"));
+                var elapsed = clockType.GetProperty("Elapsed");
+                var select = type.GetMethod("SelectStage", flags);
+                var spawn = type.GetMethod("OnBossSpawned", flags);
+                var defeat = type.GetMethod("OnBossDefeated", flags);
+                // 비활성 부모 아래라 Awake가 돌지 않으므로 IsPlaying만 직접 바꿔 등장 연출 중/종료를 흉내 낸다.
+                var mid1 = new GameObject("EarlyMid1");
+                mid1.transform.SetParent(root.transform);
+                var entrance = mid1.AddComponent(entranceType);
+                var isPlaying = entranceType.GetProperty("IsPlaying");
+                string Stage() => select.Invoke(bgm, null)?.ToString();
+
+                // 보스 시각(300초)보다 앞당겨 나온 보스: 등장 연출 중에는 숲 곡을 유지한다.
+                elapsed.SetValue(clock, 100f);
+                isPlaying.SetValue(entrance, true);
+                spawn.Invoke(bgm, new object[] { 0, mid1 });
+                Assert.That(Stage(), Is.EqualTo("Forest"), "앞당긴 보스는 등장 연출 중 숲 곡 유지");
+
+                // 연출이 끝나면 보스 곡으로 바뀐다.
+                isPlaying.SetValue(entrance, false);
+                Assert.That(Stage(), Is.EqualTo("Intensified1"), "앞당긴 보스는 등장 연출 종료 뒤 보스 곡");
+
+                // 연출이 아직 진행 중이어도 보스 시각이 지나면 바로 보스 곡이다.
+                isPlaying.SetValue(entrance, true);
+                elapsed.SetValue(clock, 301f);
+                Assert.That(Stage(), Is.EqualTo("Intensified1"), "보스 시각에 나온 보스는 연출 중에도 보스 곡");
+
+                defeat.Invoke(bgm, new object[] { 0, 0, 0 });
+                Assert.That(Stage(), Is.EqualTo("Forest"), "처치 후 숲 복귀");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
         public void AllClipsImport()
         {
             foreach (var name in new[] { "Mysterioso March", "Myst on the Moor", "Chase Pulse", "The Descent",
