@@ -54,6 +54,7 @@ namespace SoulShift.Core.EditorTools
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
+        private const string CreditsPanelPath = UiRoot + "/CreditsPanel.prefab";
         private const int TilePixels = 32;
 
         // 맵 분위기(#271). 기획서 그림 4의 밝기에 맞춘 임시값이며 Main의 조명·Volume Inspector에서 조정한다.
@@ -162,7 +163,9 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(bgm, "bossDirector", bossDirector);
 
             BuildUi(flow, clock, state, camera, bossDirector);
+            BuildRunStats();
             BuildBossPresentation();
+            BuildPossessionHitStop();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -203,6 +206,8 @@ namespace SoulShift.Core.EditorTools
             var vision = RequireComponentInScene<CollapseVisionMask>(scene, "CollapseVisionMask");
             var screens = RequireComponentInScene<GameScreenController>(scene, "GameScreenController");
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
+            var hitStop = RequireComponentInScene<PossessionHitStop>(scene, "PossessionHitStop");
+            RequireSceneReferences(scene, hitStop, "gameFlow", "possession");
 
             RequireReferences(director, "settings");
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
@@ -268,13 +273,20 @@ namespace SoulShift.Core.EditorTools
                 scene, "PlayerDropCollectionSource"), "gameFlow");
             RequireSceneReferences(scene, follow, "target", "bounds", "gameFlow");
             ValidateMapMood(scene, follow.GetComponent<Camera>(), RequireComponentInScene<PlayerStateController>(scene, "PlayerStateController"));
-            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector");
+            RequireSceneReferences(scene, hud, "gameFlow", "player", "runClock", "bossDirector", "killCounter");
+            var kills = RequireComponentInScene<RunKillCounter>(scene, "RunKillCounter");
+            RequireSceneReferences(scene, kills, "gameFlow");
+            var results = UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (results.Length == 0) throw new InvalidOperationException("Main.unity에 결과 화면(ResultScreenView)이 없습니다.");
+            foreach (var result in results) RequireSceneReferences(scene, result, "killCounter");
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
                 "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
+            var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
+            RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
                 RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet", "bossDirector");
@@ -344,6 +356,81 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(themes, "mapBounds", bounds);
             SetSerialized(themes, "bossDirector", bossDirector);
             SetSerialized(themes, "gameFlow", flow);
+        }
+
+        /// <summary>
+        /// 이미 있는 Main의 Player 인스턴스에 빙의 히트스톱만 덧붙인다(#348). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Possession Hit Stop To Main", priority = 5)]
+        public static void ApplyPossessionHitStopToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildPossessionHitStop();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
+        private static void BuildPossessionHitStop()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var possession = UnityEngine.Object.FindFirstObjectByType<PossessionSystem>();
+            if (flow == null || possession == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·PossessionSystem이 먼저 있어야 합니다.");
+
+            var hitStop = possession.GetComponent<PossessionHitStop>();
+            if (hitStop == null) hitStop = possession.gameObject.AddComponent<PossessionHitStop>();
+            SetSerialized(hitStop, "gameFlow", flow);
+            SetSerialized(hitStop, "possession", possession);
+        }
+
+        /// <summary>
+        /// 이미 있는 Main에 처치 수 집계기만 덧붙이고 HUD에 연결한다(#366). 다시 생성하지 않아 패널 Prefab ID가 바뀌지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Run Stats To Main", priority = 4)]
+        public static void ApplyRunStatsToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildRunStats();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 집계기는 GameFlow와 같은 오브젝트에 둔다. 여러 번 실행해도 하나만 남고 연결만 다시 맞춘다.
+        private static void BuildRunStats()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>();
+            if (flow == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·HUDController가 먼저 있어야 합니다.");
+
+            var kills = flow.GetComponent<RunKillCounter>();
+            if (kills == null) kills = flow.gameObject.AddComponent<RunKillCounter>();
+            SetSerialized(kills, "gameFlow", flow);
+            SetSerialized(hud, "killCounter", kills);
+            // 게임 오버·클리어 결과 카드도 같은 집계기를 읽는다(숨겨진 패널 포함).
+            foreach (var result in UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                SetSerialized(result, "killCounter", kills);
         }
 
         /// <summary>
@@ -585,6 +672,9 @@ namespace SoulShift.Core.EditorTools
             var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
+            // BGM 크레딧(#322): 시작 화면의 CREDITS 버튼이 연다.
+            var credits = RebuildPanel(CreditsPanelPath, canvas.transform, GameScreenBuilder.BuildCreditsPanel);
+            GameScreenBuilder.ConnectCredits(credits, startPanel, flow);
             var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
             GameScreenBuilder.ConnectResult(gameOver, flow, clock, player, wallet);
             GameScreenBuilder.ConnectResult(clear, flow, clock, player, wallet);

@@ -4135,8 +4135,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 11, y: -23}
-  m_SizeDelta: {x: 36, y: 36}
+  m_AnchoredPosition: {x: 13, y: -25}
+  m_SizeDelta: {x: 32, y: 32}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5355750610276543574
 CanvasRenderer:
@@ -4159,7 +4159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4263,7 +4263,16 @@ MonoBehaviour:
   bodyNameText: {fileID: 1548868652230217540}
   hpFillImage: {fileID: 4509564022870598937}
   hpText: {fileID: 1669739560492192003}
-  placeholderPortrait: {fileID: 21300000, guid: c6ef44d293a8a4646aabc28ed75bae2f, type: 3}
+  bodyPortraits:
+  - bodyId: knight
+    sprite: {fileID: 21300000, guid: e48451a0764de714caf5efd6b80a1d1f, type: 3}
+  - bodyId: mage
+    sprite: {fileID: 21300000, guid: b6f08abc5399e144aa20f8d77e3d5131, type: 3}
+  - bodyId: assassin
+    sprite: {fileID: 21300000, guid: eb0ada3dc2c223d4e87d97565989edfc, type: 3}
+  - bodyId: golem
+    sprite: {fileID: 21300000, guid: f06f555de07c7cb40abc6f90855ed56b, type: 3}
+  placeholderPortrait: {fileID: 0}
   soulGroup: {fileID: 4184369950202847443}
   soulTimeText: {fileID: 784067290948697218}
   soulFillImage: {fileID: 3532089973526501545}
@@ -4274,6 +4283,10 @@ MonoBehaviour:
   - {fileID: 7039849260258864386}
   - {fileID: 1868055635318675215}
   - {fileID: 3662048584352208171}
+  bossDirector: {fileID: 0}
+  bossArrival: {fileID: 0}
+  limitWarnSeconds: 30
+  limitWarnColor: {r: 0.94, g: 0.26, b: 0.29, a: 1}
   collapse: {fileID: 0}
   collapseStateImage: {fileID: 8855432992773826881}
   collapseStateSprites:
@@ -4285,6 +4298,8 @@ MonoBehaviour:
   - {r: 0.35, g: 0.95, b: 1, a: 1}
   - {r: 1, g: 0.72, b: 0.22, a: 1}
   - {r: 0.95, g: 0.25, b: 0.25, a: 1}
+  killCounter: {fileID: 0}
+  killText: {fileID: 3952847984432769550}
   coinWallet: {fileID: 0}
   coinText: {fileID: 1016907371803162566}
   skillInventory: {fileID: 0}
@@ -4310,6 +4325,8 @@ MonoBehaviour:
   - {fileID: 1741484523850886799}
   - {fileID: 1093982977829493837}
   - {fileID: 5602792126270232073}
+  autoSkills: {fileID: 0}
+  skillCooldownColor: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!1 &8913600632982749529
 GameObject:
   m_ObjectHideFlags: 0
