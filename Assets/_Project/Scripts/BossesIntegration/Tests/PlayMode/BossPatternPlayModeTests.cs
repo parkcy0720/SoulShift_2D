@@ -168,12 +168,13 @@ namespace SoulShift.Bosses.Tests
         [Test]
         public void OnlyBossesWithPatternsHavePatternController()
         {
-            // Boss_Final과 Boss_Mid1(철쇄 집행관, #351·#352)만 패턴 컨트롤러가 있다. Boss_Mid2(감찰관)는 W2-3이 붙인다.
+            // 보스 3종 모두 패턴 컨트롤러가 있고 일반 적에는 없다.
             Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab)), Is.Not.Null);
+            // 집행관(Boss_Mid1, #351·#352)과 감찰관(Boss_Mid2, #354~#357)도 모듈 패턴을 위해 컨트롤러를 갖는다.
             Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab")), Is.Not.Null);
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab")), Is.Not.Null);
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Mage.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Golem.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Assassin.prefab",
                      })

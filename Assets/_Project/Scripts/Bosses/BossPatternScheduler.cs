@@ -24,6 +24,10 @@ namespace SoulShift.Bosses
         ChainFence = 203,
 
         // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
+        TrackingBeam = 300,
+        WatcherEyes = 301,
+        Teleport = 302,
+        HomingBarrage = 303,
     }
 
     public enum BossPatternPhase
