@@ -1538,3 +1538,12 @@
 - 회귀 테스트 `UiSubmitRespectsOpeningGuardAndWorksAfterIt`: 실제 EventSystem + `InputSystemUIInputModule`로 확인 버튼에 포커스를 둔 채 Enter → 잠금 안에서는 확정 안 됨, 0.35초 뒤에는 확정. 수정을 끄면 리뷰 재현과 같이 실패(기대 0, 실제 1)하고 되돌리면 통과하는 것을 확인했다. 최신 develop(`57a03aec`) 병합 후 UI PlayMode 21/21 PASS.
 - **의도한 동작(2026-11-15, PR #383 P3 — hosuck1012 확인 요청):** 이 화면에서는 EventSystem의 방향키·게임패드 UI 자동 이동(`Navigation.Mode.None`)을 일부러 끈다. 카드·칸 이동은 `SkillSelectionController`가 화살표·WASD로 직접 처리해야 고른 카드와 포커스가 하나로 맞고, 자동 이동이 켜져 있으면 같은 키에 두 번 움직인다. 01·명세서의 입력 대상은 키보드·마우스뿐이라 게임패드는 지원하지 않는다(필요해지면 `LateUpdate` 입력 처리에 추가).
 - **NOT_RUN:** 실제 키보드로 Main 직접 플레이(빙의 직후 E·이동 키가 넘어오지 않는지 체감), 화면 육안, 전체 PlayMode, Windows 빌드. 키 안내 문구는 화면에 아직 없다(#367에서 배치와 함께 다룬다).
+
+## Test_Boss 코인·물약 획득 보정 (2026-11-15, #254 나머지)
+
+- 문제: 보스 확인용 `Test_Boss.unity`의 `DropCollector`가 물약 수신기 없이 자석 반경·속도·획득 반경이 모두 0이었고, `DropSystem.itemPrefab`도 비어 있었다. 그래서 Test_Boss에서는 코인과 물약을 하나도 줍지 못했다. Main은 #254 앞부분(2026-11-04)에서 이미 고쳤다.
+- 수정: Main과 같은 값으로 맞췄다. 자석 반경 3·속도 8·획득 반경 0.5(`MainSceneBuilder`의 `MagnetRadius`·`MagnetSpeed`·`PickupRadius`와 같음, 임시값 TBD-12), 물약 수신기는 `Player.prefab`에 이미 있는 `PlayerPotionReceiver`를 연결, 드롭 Prefab은 `Prefabs/Drops/DropItem.prefab`.
+- 범위: `Test_Boss.unity`만 바꿨다(A가 만든 테스트 씬이고 #254 범위). `Player.prefab`·드롭 코드(C)는 바꾸지 않았다. 2026-11-03에 `SoulShift_2D_reward`에서 하던 옛 수정은 바탕이 오래돼 쓰지 않고 최신 develop에서 새로 했다. 당시 API로 저장되지 않던 `itemPrefab`은 이번에는 `SerializedObject`로 정상 저장됐다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch, 최신 develop(`57a03aec`) 병합 후. 신규 `TestBossPickupPlayModeTests` PASS(실제 Test_Boss: 연결값 확인 → 기사 육체로 피해 20 → 코인·물약 생성 → 자석으로 코인 +1, HP +5), 함께 돌린 `BossRewardPlayModeTests` 포함 22/22, 전체 EditMode 1112/1112.
+- **실제 적 사망 경로 확인(2026-11-15, PR #402 리뷰 참고 의견 — hosuck1012):** 위 테스트는 `TrySpawn`으로 드롭을 직접 만들어 `MobDropOnDeath` 경로를 거치지 않는다. `TestBoss_MobDeathDropIsCollected`를 추가했다. Test_Boss에서 `Mob_ShadowA`를 플레이어 옆에 만들고 `EnemyHealth.TryTakeDamage`로 죽이면 `MobDropOnDeath` → `DropSystem`이 코인을 떨어뜨리고(잡몹 `DropSettings`는 코인 확정) `DropCollector`가 자석으로 주워 지갑이 늘어나는지 본다. 01 §10 드롭 규칙상 바닥 드롭은 잡몹만 하고(일반 적은 시체, 보스는 처치 보상) 잡몹만 확인한다. 최신 develop(`eecadefe`) 병합 후 `SoulShift.UI.BossHealth.PlayModeTests` 7/7 PASS.
+- **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(화면에서 드롭·획득 육안), 전체 PlayMode.
