@@ -19,18 +19,21 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5218e3c01123414f9d0f00819dfc0b11, type: 2}
     - {fileID: 11400000, guid: 97d276d5e79f45f4b3fa0ca6204e2aba, type: 2}
     - {fileID: 11400000, guid: 5f13f5e6535f40fe97279529ee9e355c, type: 2}
+    - {fileID: 11400000, guid: e3dbb1d03dda4b96bdfa6cb85773dab2, type: 2}
   - bodyId: mage
     candidates:
     - {fileID: 11400000, guid: 1e7eb04b0eb84dd1b3f98d99699f22cb, type: 2}
     - {fileID: 11400000, guid: c9792248bb4f4feca24201baf615b7b4, type: 2}
     - {fileID: 11400000, guid: 2db9893c81a7479b8bfe5037e3247ccf, type: 2}
     - {fileID: 11400000, guid: 4d73759f1a1c4ad9bb3ad15192210085, type: 2}
+    - {fileID: 11400000, guid: ffb5fb9372c549c48d40d3c6b75b3a87, type: 2}
   - bodyId: assassin
     candidates:
     - {fileID: 11400000, guid: a6329fd20c104a808b4d1d394351eb66, type: 2}
     - {fileID: 11400000, guid: 4efc4d7a17a2471aa0d74c065ae09590, type: 2}
     - {fileID: 11400000, guid: afe03c3e9d8f496e9918d9d660317cb0, type: 2}
     - {fileID: 11400000, guid: 7f9e62c096594956899973f40a0d97b9, type: 2}
+    - {fileID: 11400000, guid: 1d66f8aa78e74a71bcf63e10a9a14753, type: 2}
   - bodyId: golem
     candidates:
     - {fileID: 11400000, guid: a0ea9db354fa4c608a06b9a330eb2a04, type: 2}

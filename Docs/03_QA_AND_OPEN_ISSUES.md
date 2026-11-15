@@ -83,6 +83,14 @@
 - **검증:** 수정 후 전체 PlayMode 699/699 통과(2회 실행, 실패·스킵 0, 종료 코드 0), 전체 EditMode 1053/1053 통과(종료 코드 0). 변이 확인: 수정을 되돌리고 Bosses 어셈블리만 돌리면 같은 2건이 다시 실패(240/242).
 - NOT_RUN: macOS 환경 실행, 다른 PR 브랜치에 합쳐진 상태의 전체 실행.
 
+### #293 전장의 포효 구현 (AD-S04, 2026-11-14 개정)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초, 지속 5초, 기본 공격·공격 스킬 피해 +10% → +30%(레벨 균등), 끝나면 원복. 이전 보수안(15→12초/4→6초/+20→+50%, 기본 공격만)은 폐기했다. 버프 1개·재발동 시 갱신(중첩·영구 누적 없음), 영혼 상태는 발동·유지하되 배율 1.
+- 기본 공격: C `KnightBattleRoarSkill` → `AutoSkillSource.TrySetOwnerAttackMultiplier` → C `PlayerAutoSkillSource`(B `IPlayerAttackModifier` 구현)로 전달하고 B `PlayerAutoAttackController`가 공격마다 곱한다. B·A 코드 변경 없음.
+- 공격 스킬: 공통 `AutoSkillBehaviour.TryRead("damage")`가 `AutoSkillSource.OwnerSkillDamageMultiplier`를 곱한다(`PlayerAutoSkillSource`는 `AttackMultiplier`, 기본·적 시전자는 1). 발동 시점의 배율을 쓰며 개별 스킬 코드는 바꾸지 않았다.
+- 적이 기사 공용 프리팹을 재사용하므로 `PlayerAutomaticSkills/PlayerOnlySkills`에만 배치했다. 기사 후보·전체 카탈로그는 4종이 된다. 이전 PR #331은 닫혔고, 최신 develop에서 새로 올린 PR이다. 연출은 #337에서 등록한 `Knight_BattleCry_v1`(포효 이미지)·아이콘을 연결했다.
+- 검증(Unity 6000.0.82f1, 최신 develop 기준): 전체 EditMode 1096개 중 1095개 통과 후 실패 1건(적 시전자 기대값 오류, 테스트 수정)을 고쳐 `KnightBattleRoarTests` 14/14 재통과, `SoulShift.SkillsIntegration.Tests` PlayMode 170/170 PASS. 신규 공격 스킬 배율 테스트 포함. 전체 PlayMode·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN. #296 PR과 후보 수(14→15종)·프리팹이 겹치므로 먼저 병합되는 쪽 기준으로 나머지를 갱신해야 한다.
+
 ### #293 기본 공격 배율 연결 지점 (AD-S04, 2026-11-09)
 
 - **제안, 팀 합의 대기.** B 연결 지점만 구현했다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
@@ -165,6 +173,25 @@
 - 전투 시작 기준은 기존 제안(#307)과 사용자 결정을 합쳤다. `BossEntrance`가 재생 중이면 환경 공격 주기는 시작하지 않고, 컷씬과 필드 확장이 끝난 뒤 첫 주기를 센다.
 - Main 배치(D 담당): Main에 빈 오브젝트를 만들어 `BossEnvironmentHazardDirector`를 붙이고 `BossDirector`·`MapBounds`(비우면 Scene에서 찾음), `settings`에 `BossHazard_Mid1/Mid2/Final.asset` 3개, `areaTelegraphPrefab`=`Telegraph_Area`, `lineTelegraphPrefab`=`Telegraph_Charge`를 연결한다. 이 PR은 Scene·Prefab을 바꾸지 않았다.
 - 남은 일(`NOT_RUN`): Main에서 실제 화면으로 예고·피해 위치와 맵 테마(#279)의 어울림 확인, 보스 3종 전투 체감·환경 공격 크기 조정.
+
+### #295 정신 지배 C 몫 구현 (AD-S06, 2026-11-14)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초, 지속 5초, 현재 화면 안 전환 가능한 적 잡몹 중 무작위로 10% → 100%(Lv1→10 균등, 올림, 대상이 있으면 최소 1마리)를 B의 `IEnemyAllyConversion`(#332)으로 아군화하고 종료 시 복귀한다. 후보가 없으면 발동 효과가 없다.
+- 화면 영역은 C `PlayerAutoSkillSource.TryGetVisibleArea`가 메인 카메라(정사영)에서 읽고, 전환 가능 여부는 `CanMindControl`이 B의 `EnemyStatusEffects.ImmuneToAllyConversion`을 읽기만 해서 판단한다(잡몹만 허용, 일반 적·보스 제외). B·A·D 코드는 수정하지 않았다.
+- 재발동은 이전 전환을 풀고 새로 고른다(중첩 없음). 종료·상실·새 런·비활성화 때 이 스킬 출처의 전환만 해제하고(다른 출처 유지) 표시를 지운다. 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다. 아군 표시는 `Mage_MindControl_v1.png`를 쓰는 임시 연출이다.
+- 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 마법사·전체 후보 카탈로그(마법사 5종, 실제 게임 풀 14종)에 등록했다.
+- **선행 PR:** B의 #332(`IEnemyAllyConversion`)는 2026-11-15에 develop에 병합됐다. 이 브랜치의 #332 사본 커밋은 병합 시 develop의 최종본으로 정리했고, 이 PR의 변경은 C 몫(스킬·데이터·`AutoSkillSource` 가상 멤버)만 남는다.
+- **B/A 후속(이번 범위 밖):** 아군 잡몹이 적 잡몹·일반 적·보스를 공격하는 규칙, 일반 적·적 잡몹이 아군 잡몹을 공격하는 규칙(보스는 플레이어 유지)은 #332가 아직 구현하지 않는다(현재 아군은 가장 가까운 비아군 적을 공격하고, 비아군 적은 아군을 공격하지 않는다). 아군 상태에서 죽었을 때 기존 잡몹 드롭 규칙 적용 여부도 확인이 필요하다.
+- 검증(Unity 6000.0.82f1, 최신 develop + #332 선행 커밋): **전체 EditMode 1121/1121·전체 PlayMode 751/751 PASS**, 실패·스킵 0. 신규 `MageMindControlTests` EditMode 23개(수치, 올림·최소 1, 화면 안·면역 제외, 무작위성, 만료·출처별 해제, 재발동, 정지, 새 런·상실, 사망·파괴 정리, 후보·시야 없음, 적 시전자)를 포함한다. 일부 PlayMode만 묶어 돌렸을 때 #332의 `AllyWithAutoSkills_DoesNotHurtPlayer_AndSkillsResumeAfterExpiry`가 한 번 실패했으나 단독·전체 실행에서는 통과해 실행 순서 의존으로 보이며 B 확인이 필요하다. Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
+
+### #296 망자의 발걸음 C 몫 구현 (AD-S07, 2026-11-14)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초. 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`(#324)으로 추적 차단을 건다. 이동 가능 영역을 읽을 수 있으면 영역 전체를, 못 읽으면 반경 200을 훑는다.
+- 지속 중 새로 생긴 적도 0.25초 간격 재탐색으로 남은 시간만큼 차단한다. 재발동은 남은 시간을 다시 채울 뿐 중첩하지 않고, 종료·상실·새 런·비활성화 때 이 스킬이 건 출처만 해제한다(다른 출처는 유지). 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
+- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
+- 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 암살자·전체 후보 카탈로그(암살자 4종, 실제 게임 풀 14종)에 등록했다. A/B/D 코드·공용 Scene은 수정하지 않았다.
+- 검증(Unity 6000.0.82f1, 변경 범위 한정): EditMode 75/75(신규 `DeadFootstepsTests` 15개 + 암살자·카탈로그 기존 테스트)·PlayMode 65/65(`AutoSkillSetBindingTests`·`ProductionSkillLifecycleTests`, 후보 14종 기준으로 갱신) PASS. 전체 스위트·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
+- **B 후속(이번 PR 범위 밖):** 현재 #324는 일반 적의 추적 이동만 막고 보스는 면역이며 새 공격 중단·배회·물음표 연출은 없다. §16의 보스 포함·새 공격 중단·주변 배회는 B가 연결 지점을 만들면 C가 호출만 추가한다. 잡몹 추적 차단은 A 쪽 연결이 필요하다. 직접 빙의 시 한시 효과 종료도 이번에 연결하지 않았다(영혼·정지·상실·새 런만 처리).
 
 ### #294 회복 장막 구현 (AD-S05, 2026-11-09)
 
@@ -1637,6 +1664,14 @@
 
 - 정지 구현은 이미 develop에 있다(`PlayerStateController.IsSoulTimerSuspended`를 `BossArrivalSequence`가 컷씬 시작에 켜고 연출·필드 확장 종료 시 이전 값으로 복구). 이번 작업은 검증 테스트만 추가했고 A 파일(PlayerStateController)과 운영 코드는 수정하지 않았다.
 - 추가 테스트 `BossArrivalSoulTimerPlayModeTests` 4건: 연출 전 구간 매 프레임 정지 후 남은 값부터 재개, 연출 중 게임 오버·재시작 뒤 정지 잔존 없음, 보스전 중 영혼 시간 만료 시 게임 오버(TC-16), 일시정지·능력 선택과 연출·전투가 겹쳐도 정지·재개 정상. 단독 실행 4/4 PASS. 전체 PlayMode에서는 기존 기준선의 전역 라이트 중복 오염으로 같이 실패한다(단독 실행 시 통과). Main 씬 실제 연결 검증은 #335 병합 전이라 NOT_RUN.
+
+### 영혼 사냥꾼 분신 소환 (AD-B09, 2026-11-15, #361, 제안, 팀 합의 대기)
+
+- 모듈 패턴 `BossShadowClonePattern`(`BossPatternKind.ShadowClone = 103`)으로 구현했다. 약한 분신 2기가 보스 양옆(플레이어를 보는 방향 ±90°, 거리 2.5)에 나타나 예고(0.8초, 분신마다 기존 Telegraph_Charge) 뒤 플레이어 쪽으로 0.6초 돌진하고, 돌진이 끝나거나 패턴이 취소되면 즉시 제거된다. 분신은 보스와 별도 GameObject인 `BossShadowClone`(IDamageable만 구현)이라 EnemyHealth·EnemyLifecycle2D·EnemyCorpse·MobDropOnDeath·IPossessableCorpse가 없다. 따라서 처치 수(EnemyDeathEvents→RunKillCounter)·코인/드롭·시체·빙의 대상에 들어가지 않으며 기존 로직은 수정하지 않았다. 영혼 상태는 `TakeDamage`에서 자동 면역. 임시값(TBD, Inspector): 분신 수 2, 예고 0.8초, 돌진 0.6초, 속도 배율 ×3, 피해 배율 0.5(분신 하나에 최대 1회), 분신 체력 20, 거리 2.5, 양옆 각도 90°. 피해 호출은 `BossShadowClone.TryDamagePlayerOnContact` 한 곳(#381 병합 뒤 attacker 인자 추가 필요). `Boss_Final` 순서는 설치 메뉴(`Tools/SoulShift/Bosses/Setup Shadow Clone Pattern`, 멱등)로 끝에 추가한다.
+
+### 영혼 사냥꾼 영혼 흡수 (#359, 제안 · 팀 합의 대기)
+
+- 신규 모듈 패턴 `BossSoulAbsorbPattern`(`BossPatternKind.SoulAbsorb = 101`, Boss_Final 순서 맨 끝)을 추가했다. 보스 중심 원형 구역(반지름 6) 안의 플레이어를 보스 쪽으로 끌어당기고(공용 수신 `IPlayerPullReceiver.BeginPull(..., PullKind.SoulAbsorb)`, 영혼도 끌린다), 육체만 0.5초마다 `AttackDamage × 0.25` 틱 피해를 받는다(영혼은 끌림만, FR-P10 예외). 예고 1초 → 흡수 3초(구역 표시 유지) → 마무리 0.4초. 임시값(TBD, 모두 Inspector): 반지름 6, 끌림 속도 2.5, 정지 거리 1.2, 틱 간격 0.5초, 틱 배율 0.25. 육체↔영혼 전환 때 수신 쪽이 끌림을 한 번 취소하고 구역 안이면 다음 물리 프레임에 다시 건다. 정지·사망·새 런·게임 오버·비활성에서 끌림·구역 표시를 해제한다. 효과음은 #372, 피해 공격자 인자는 #381 병합 뒤 `DealTickDamage` 한 곳에 붙인다.
 
 ## 키보드로 스킬 선택·교체 (2026-11-13, #370, AD-U01)
 

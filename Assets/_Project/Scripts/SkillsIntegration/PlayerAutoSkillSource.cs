@@ -1,13 +1,20 @@
+using System.Collections.Generic;
+using SoulShift.Combat;
 using SoulShift.Core;
+using SoulShift.Enemies;
 using SoulShift.Player;
 using SoulShift.Skills.Automatic;
 using UnityEngine;
 
 namespace SoulShift.SkillsIntegration
 {
-    /// <summary>C-owned bridge: reads A/D state without managing HP, pause or inventory.</summary>
+    /// <summary>
+    /// C-owned bridge: reads A/D state without managing HP, pause or inventory.
+    /// Also B's <see cref="IPlayerAttackModifier"/> on the Player root (#293): B's PlayerAutoAttackController
+    /// reads the product of active skill multipliers every basic attack. Soul form always reads 1.
+    /// </summary>
     [DisallowMultipleComponent, RequireComponent(typeof(PlayerStateController))]
-    public sealed class PlayerAutoSkillSource : AutoSkillSource
+    public sealed class PlayerAutoSkillSource : AutoSkillSource, IPlayerAttackModifier
     {
         [SerializeField] private GameFlow gameFlow;
         [Tooltip("비우면 같은 Scene에서 찾는다. D 소유 이동 가능 영역을 읽기만 한다.")]
@@ -16,6 +23,7 @@ namespace SoulShift.SkillsIntegration
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
         private int mapBoundsSceneHandle = -1;
+        private readonly List<AttackBonus> attackBonuses = new List<AttackBonus>(2);
 
         public override bool CanSimulate => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && gameFlow != null && gameFlow.isActiveAndEnabled
@@ -34,6 +42,63 @@ namespace SoulShift.SkillsIntegration
         /// <summary>Forward to A's existing Heal. A rejects soul/pause/game over/full HP and caps at max HP.</summary>
         public override bool TryHealOwner(float amount) => isActiveAndEnabled && player != null
             && player.isActiveAndEnabled && player.Heal(amount);
+
+        /// <summary>D의 카메라가 보여주는 월드 영역(정사영 카메라만). 읽기 전용이다.</summary>
+        public override bool TryGetVisibleArea(out Rect area)
+        {
+            area = default;
+            var view = Camera.main;
+            if (view == null || !view.orthographic) return false;
+            var height = view.orthographicSize * 2f;
+            var width = height * view.aspect;
+            var center = view.transform.position;
+            area = new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height);
+            return width > 0f && height > 0f;
+        }
+
+        /// <summary>B의 아군 전환 면역(보스·일반 적 4종)을 읽어 잡몹만 허용한다. 읽기만 하고 B 코드는 바꾸지 않는다.</summary>
+        public override bool CanMindControl(Component target)
+        {
+            if (target == null) return false;
+            var status = target.GetComponentInParent<EnemyStatusEffects>();
+            return status != null && !status.ImmuneToAllyConversion;
+        }
+
+        /// <summary>One value per effect owner: re-casting replaces it, 1 or less removes it. Invalid input is rejected.</summary>
+        public override bool TrySetOwnerAttackMultiplier(Object effectOwner, float multiplier)
+        {
+            if (effectOwner == null || float.IsNaN(multiplier) || float.IsInfinity(multiplier)) return false;
+            for (var i = attackBonuses.Count - 1; i >= 0; i--)
+            {
+                if (attackBonuses[i].Owner != effectOwner) continue;
+                attackBonuses.RemoveAt(i);
+            }
+            if (multiplier > 1f) attackBonuses.Add(new AttackBonus(effectOwner, multiplier));
+            return true;
+        }
+
+        /// <summary>B reads this every basic attack. Destroyed owners are ignored; soul form has no bonus.</summary>
+        public float AttackMultiplier
+        {
+            get
+            {
+                if (player == null || player.Form == PlayerForm.Soul) return 1f;
+                var result = 1f;
+                for (var i = attackBonuses.Count - 1; i >= 0; i--)
+                {
+                    if (attackBonuses[i].Owner == null)
+                    {
+                        attackBonuses.RemoveAt(i);
+                        continue;
+                    }
+                    result *= attackBonuses[i].Multiplier;
+                }
+                return result;
+            }
+        }
+
+        /// <summary>공격 스킬 피해도 기본 공격과 같은 배율을 받는다(01 §16). 영혼 상태는 1.</summary>
+        public override float OwnerSkillDamageMultiplier => AttackMultiplier;
 
         /// <summary>A의 PlayerMovement 배율 요청과 PlayerCollisionByForm 적 통과 요청(#364)으로 전달한다.</summary>
         public override bool TryBeginPhaseDash(object owner, float speedMultiplier)
@@ -108,6 +173,8 @@ namespace SoulShift.SkillsIntegration
         {
             RefreshMapBounds();
             RequestReset();
+            // Skills clear their own bonus on reset; drop any left by a broken observer as well.
+            attackBonuses.Clear();
         }
 
         private void Awake()
@@ -145,6 +212,17 @@ namespace SoulShift.SkillsIntegration
 
         // Keep the new-run subscription while disabled so no previous-run timer survives.
         private void OnDestroy() => Unbind();
+
+        private readonly struct AttackBonus
+        {
+            public readonly Object Owner;
+            public readonly float Multiplier;
+            public AttackBonus(Object owner, float multiplier)
+            {
+                Owner = owner;
+                Multiplier = multiplier;
+            }
+        }
 
         private void Unbind()
         {

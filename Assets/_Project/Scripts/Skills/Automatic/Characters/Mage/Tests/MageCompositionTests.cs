@@ -14,7 +14,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var catalog=AssetDatabase.LoadAssetAtPath<BodySkillCandidateCatalog>(path+"BodySkillCandidates_Mage.asset");
             Assert.That(catalog,Is.Not.Null);Assert.That(catalog.IsValid,Is.True);
             Assert.That(catalog.GetCandidates("mage",out var candidates),Is.EqualTo(SkillCandidateLookupResult.Success));
-            Assert.That(candidates.Count,Is.EqualTo(4)); // #294: 4th lives in PlayerAutomaticSkills/PlayerOnlySkills
+            Assert.That(candidates.Count,Is.EqualTo(5)); // #294·#295: 4th·5th live in PlayerAutomaticSkills/PlayerOnlySkills
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path+"MageAutomaticSkills.prefab");
             Assert.That(prefab,Is.Not.Null);var skills=prefab.GetComponents<AutoSkillBehaviour>();Assert.That(skills.Length,Is.EqualTo(3));
             for(var i=0;i<skills.Length;i++)
