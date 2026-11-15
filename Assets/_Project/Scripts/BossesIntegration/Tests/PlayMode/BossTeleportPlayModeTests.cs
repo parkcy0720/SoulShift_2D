@@ -249,6 +249,30 @@ namespace SoulShift.Bosses.Tests
 
         // ---- 사라짐 → 숨음(예고) → 나타남 → 타격 ----
 
+        private List<GameObject> CaptureDamageSources()
+        {
+            var sources = new List<GameObject>();
+            var state = PlayerState();
+            state.GetType().GetEvent("Damaged").AddEventHandler(state,
+                (Action<SoulShift.Combat.PlayerDamageResult>)(result => sources.Add(result.Source)));
+            return sources;
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Teleport_Strike_CarriesTheBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(12f, 0f));
+            var sources = CaptureDamageSources();
+            var boss = SpawnBoss(Vector2.zero, player.transform, strikeRadius: 8f);
+            Action<BossPatternKind> stop = _ => Freeze(boss);
+            boss.Controller.GetType().GetEvent("PatternFinished").AddEventHandler(boss.Controller, stop);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 8f, "패턴 종료");
+
+            Assert.That(sources.Count, Is.GreaterThan(0), "피해가 들어갔다");
+            Assert.That(sources, Is.All.EqualTo(boss.Object), "피해의 공격자는 보스다(#381)");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Teleport_VanishesInvulnerable_Reappears_AtDestinationNearPlayer_ThenStrikesOnce()
         {

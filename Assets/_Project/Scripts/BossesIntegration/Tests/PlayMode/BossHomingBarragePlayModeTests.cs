@@ -264,6 +264,31 @@ namespace SoulShift.Bosses.Tests
             Freeze(boss);
         }
 
+        private List<GameObject> CaptureDamageSources()
+        {
+            var sources = new List<GameObject>();
+            var state = PlayerState();
+            state.GetType().GetEvent("Damaged").AddEventHandler(state,
+                (Action<SoulShift.Combat.PlayerDamageResult>)(result => sources.Add(result.Source)));
+            return sources;
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Shots_Damage_CarriesTheBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(6f, 0f));
+            var sources = CaptureDamageSources();
+            var boss = SpawnBoss(Vector2.zero, player.transform, spread: 120f, turn: 360f, speed: 4f, lifetime: 6f);
+            Action<BossPatternKind> stop = _ => Freeze(boss);
+            boss.Controller.GetType().GetEvent("PatternFinished").AddEventHandler(boss.Controller, stop);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 5f, "패턴 종료");
+            yield return WaitUntil(() => Live(boss) == 0, 8f, "탄이 모두 맞거나 사라진다");
+
+            Assert.That(sources.Count, Is.GreaterThan(0), "피해가 들어갔다");
+            Assert.That(sources, Is.All.EqualTo(boss.Object), "피해의 공격자는 보스다(#381)");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Shots_HomeInOnThePlayer_AndHit()
         {

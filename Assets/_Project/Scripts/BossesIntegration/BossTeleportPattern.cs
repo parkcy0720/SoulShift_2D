@@ -172,7 +172,8 @@ namespace SoulShift.Integration
             if (offset.sqrMagnitude <= strikeRadius * strikeRadius)
             {
                 StrikeHits++;
-                player.TakeDamage(host.ScaledDamage(damageMultiplier));
+                GameObject attacker = host.gameObject;
+                player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
             }
         }
 

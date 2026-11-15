@@ -197,7 +197,8 @@ namespace SoulShift.Integration
 
                 overlaps.Clear();
                 // 영혼·무적으로 피해가 무시돼도 이 틱은 맞은 것으로 센다. 틱마다 한 번만 부른다.
-                player.TakeDamage(host.ScaledDamage(damageMultiplierPerTick));
+                GameObject attacker = host.gameObject;
+                player.TakeDamage(host.ScaledDamage(damageMultiplierPerTick), attacker);
                 return true;
             }
 
