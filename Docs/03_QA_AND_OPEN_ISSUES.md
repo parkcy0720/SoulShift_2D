@@ -1600,6 +1600,7 @@
 
 - **PR #395 리뷰 반영(2026-11-15):**
   - 릴리스 빌드 제외 규칙: 개발자 창 코드(`Player/DeveloperMode/*`, `DeveloperShortcut`)와 테스트용 API(`RunClock.JumpTo`, `SkillInventory.TryRemoveAt`·`TrySetLevel`, `CollapseSystem.TrySetValueForTesting`)는 `#if UNITY_EDITOR || DEVELOPMENT_BUILD`로 감싸 릴리스 빌드에 컴파일되지 않는다. `PlayerStateController.IsDamageBlockedForTesting`은 릴리스에서 항상 false(설정 무시), `PlayerMovement`의 단축키 D 제외도 릴리스에서는 꺼진다. Development Build에서는 QA용으로 계속 열린다.
+  - 릴리스 빌드에 남는 것(2026-11-15, PR #395 리뷰 P2 확인): `Resources/DeveloperWindow.prefab`(약 585KB)은 `Resources/` 규칙상 릴리스 빌드에도 포함된다. 이 프리팹을 불러오는 `DeveloperWindowBootstrap`이 릴리스에는 컴파일되지 않아 어디서도 로드·생성되지 않고, 단축키·창·테스트용 API도 모두 없다. 프리팹이 참조하는 글꼴·UI 스프라이트·육체 데이터는 기존 게임 에셋이다. 용량이 문제가 되면 릴리스 빌드 전처리로 이 프리팹을 빌드에서 빼는 방법이 있으나, 지금은 실패 시 파일이 옮겨진 채 남는 위험이 더 커서 적용하지 않았다.
   - `Prefabs/Player/Resources/DeveloperWindow.prefab`은 Resources라 릴리스 빌드에도 에셋으로 들어가지만, 로드하는 코드(`DeveloperWindowBootstrap`)가 컴파일되지 않아 쓰이지 않는다. 완전히 빼야 하면 빌드 전처리 단계로 후속 처리한다.
   - 최종 보스로 이동: 앞선 중간 보스 1·2를 건너뛰고 최종 보스만 알리며, 이동만으로는 클리어되지 않는다. 클리어는 `BossDirector`가 최종 보스 사망 때(`IsFinal`) 중간 보스 처치 여부와 무관하게 요청한다(코드 확인, 점검 `CheckFinalBossJump` 추가).
   - develop 병합: `PlayerStateController.TakeDamage`는 develop의 `IsInvincible` 판정을 유지하고 `IsDamageBlockedForTesting` 줄만 더했다. `PlayerMovement`는 끌어당김(#362)·구르기 벽 반사(#299)와 단축키 D 제외를 모두 살렸다.
