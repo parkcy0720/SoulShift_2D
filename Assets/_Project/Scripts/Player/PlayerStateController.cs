@@ -23,7 +23,7 @@ namespace SoulShift.Player
     /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
-    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost
+    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost, IPlayerDamageNotifier
     {
         [Header("영혼")]
         [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]

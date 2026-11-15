@@ -27,7 +27,7 @@ namespace SoulShift.Skills.Automatic.Tests
                 Assert.That(body, Is.Not.Null);
                 var bodyId = new SerializedObject(body).FindProperty("id").stringValue;
                 Assert.That(all.GetCandidates(bodyId, out var candidates), Is.EqualTo(SkillCandidateLookupResult.Success));
-                var expected = 4; // #294 회복 장막, #297 그림자 질주, #299 거석 폭주, #292 불굴의 의지
+                var expected = character == "Golem" ? 5 : 4; // #294 회복 장막, #297 그림자 질주, #299 거석 폭주, #292 불굴의 의지
                 Assert.That(candidates.Count, Is.EqualTo(expected), bodyId);
                 var single = AssetDatabase.LoadAssetAtPath<BodySkillCandidateCatalog>(Root + character + "/BodySkillCandidates_" + character + ".asset");
                 Assert.That(single.GetCandidates(bodyId, out var original), Is.EqualTo(SkillCandidateLookupResult.Success));
@@ -47,7 +47,7 @@ namespace SoulShift.Skills.Automatic.Tests
                         Assert.That(candidates[j].TryGetLevelData(level, out _), Is.True, candidates[j].Id + " Lv" + level);
                 }
             }
-            Assert.That(ids.Count, Is.EqualTo(16));
+            Assert.That(ids.Count, Is.EqualTo(17));
         }
 
         private static List<AutoSkillBehaviour> PlayerOnly() => new List<AutoSkillBehaviour>(

@@ -91,6 +91,15 @@ C는 `ISkillLeapReceiver.TryBeginLeap(destination, out operation)`을 요청하�
 
 현재 PR은 C SkillLeapAdapter를 제공한다. A/B가 관리하는 전용 이동 수신기로의 대체와 Main 배선·장기전투 검증은 후속이다. 담당자 동의를 받았다는 뜻은 아니며 리뷰에서 A/B 확인이 요청된 상태다.
 
+## 가시 갑주 (#298, 2026-11-14)
+
+- `GolemThornArmorSkill`(`PlayerDamageFilterSkill` 기반)은 `Skill_Golem_ThornArmor`로 **15초마다 5초 동안** 켜지는 자동 주기 효과다(상시 적용 아님, 01 §16). 발동 간격은 시작부터 다음 시작까지다. 켜진 동안 받는 피해 감소(`damage_reduction`, Lv1 20% → Lv10 40%)와 반사(`reflect_rate`, Lv1 30% → Lv10 100%)가 적용되며 두 값은 레벨마다 일정하게 증가한다. 켜진 순간의 수치가 그 효과가 끝날 때까지 유지된다.
+- **감소**는 #363 피해 필터(Order 0)다. 불굴의 의지(Order -100)가 전부 막은 피해는 이 필터까지 오지 않는다.
+- **반사**는 `IPlayerDamageNotifier.Damaged`(HP에 실제로 반영된 피해)에서만 일어나고, 기준은 **방어 전 원래 피해**(`PlayerDamageResult.OriginalAmount`)다. 그래서 불굴로 전부 막힌 피해·영혼 무적·정지 중 거부된 피해는 반사하지 않는다. 공격자가 없는 환경·바닥 피해(Source null)와 파괴된 공격자도 반사하지 않는다. 반사 피해는 `DamageInfo.IsReflected`를 달아 공격자(`IDamageable`, 자식 Source는 부모에서 찾음)에게만 가며 플레이어에게 되돌아오지 않는다.
+- 직접 빙의(육체→다른 육체)하면 진행 중인 효과를 즉시 끝낸다(`AutoSkillSource.OwnerBodyToken` 변화로 감지). 영혼을 거치는 빙의는 끝내지 않는다. 스킬 상실·새 런·비활성화는 즉시 끝내고 공통 정지 중에는 지속시간이 흐르지 않는다. 영혼 상태에서도 주기·지속시간은 흐르지만 영혼은 피해를 받지 않는다.
+- 플레이어 전용이라 `PlayerAutomaticSkills.prefab`의 `PlayerOnlySkills`에 있고 적 공용 `GolemAutomaticSkills.prefab`에는 없다. 골렘 후보는 5종(`BodySkillCandidates_Golem`/`_All`)이다.
+- 연출은 `Golem_ThornArmor_v1` 스프라이트를 플레이어를 따라다니는 임시 표시로 쓴다(`armorSprite`·`armorColor`·`armorVisualSize`는 Inspector). 반사 연출은 `Reflected(amount, attacker)` 이벤트를 구독해 붙이면 되며 아직 없다.
+- 임시/미확인: 15/5초, 감소·반사 Lv1~10은 01 §16 확정값이지만 실전 밸런스는 플레이 후 조정한다. 반사가 보스에도 들어가는지·보스 투사체 공격자 정보(B)·Main Scene 실제 플레이·육안 연출·효과음은 미검증.
 ## 거석 폭주 (#299, 2026-11-10 결정 §16)
 
 - `GolemBoulderRampageSkill` + `Skill_Golem_BoulderRampage`(Lv1~10). 30초마다 3초 동안 구르기: 현재 육체 이동 속도 ×1.5(Lv1)→×3(Lv10), 접촉 피해 10→30, 같은 적 재피해 간격 0.5초. 레벨 사이 값은 일정하게 증가한다. 아이콘은 대지의 맥동 것을 임시로 재사용한다.
