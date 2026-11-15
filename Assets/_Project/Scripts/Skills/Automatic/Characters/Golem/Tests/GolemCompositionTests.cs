@@ -14,7 +14,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var catalog=AssetDatabase.LoadAssetAtPath<BodySkillCandidateCatalog>(path+"BodySkillCandidates_Golem.asset");
             Assert.That(catalog,Is.Not.Null);Assert.That(catalog.IsValid,Is.True);
             Assert.That(catalog.GetCandidates("golem",out var candidates),Is.EqualTo(SkillCandidateLookupResult.Success));
-            Assert.That(candidates.Count,Is.EqualTo(4));
+            Assert.That(candidates.Count,Is.EqualTo(5));
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path+"GolemAutomaticSkills.prefab");
             Assert.That(prefab,Is.Not.Null);var skills=prefab.GetComponents<AutoSkillBehaviour>();Assert.That(skills.Length,Is.EqualTo(3));
             for(var i=0;i<skills.Length;i++)

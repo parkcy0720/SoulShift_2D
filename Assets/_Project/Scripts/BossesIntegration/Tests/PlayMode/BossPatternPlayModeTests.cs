@@ -166,12 +166,15 @@ namespace SoulShift.Bosses.Tests
         // ---- 구조 ----
 
         [Test]
-        public void OnlyFinalBossPrefabHasPatternController()
+        public void OnlyBossesWithPatternsHavePatternController()
         {
+            // 보스 3종 모두 패턴 컨트롤러가 있고 일반 적에는 없다.
             Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab)), Is.Not.Null);
+            // 집행관(Boss_Mid1, #351·#352)과 감찰관(Boss_Mid2, #354~#357)도 모듈 패턴을 위해 컨트롤러를 갖는다.
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab")), Is.Not.Null);
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab")), Is.Not.Null);
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Mage.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Golem.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Assassin.prefab",
                      })
@@ -243,6 +246,16 @@ namespace SoulShift.Bosses.Tests
             boss.Controller.GetType().GetMethod("FireRadial", Any).Invoke(boss.Controller, null);
             var projectiles = Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None);
             Assert.That(projectiles, Has.Length.EqualTo(8));
+            if (!destroyWholeObject)
+            {
+                // 모듈 컴포넌트가 [RequireComponent(BossPatternController)]로 컨트롤러 제거를 막으므로 먼저 치운다.
+                foreach (var module in boss.Object.GetComponents<MonoBehaviour>()
+                             .Where(c => c != null && c.GetType().GetInterfaces().Any(i => i.Name == "IBossPatternModule")).ToArray())
+                {
+                    Object.DestroyImmediate(module);
+                }
+            }
+
             Object.DestroyImmediate(destroyWholeObject ? (Object)boss.Object : boss.Controller);
             Physics2D.SyncTransforms();
             foreach (var projectile in projectiles) projectile.Step(1f);
