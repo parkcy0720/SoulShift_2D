@@ -41,6 +41,11 @@ namespace SoulShift.UI.EditorTools
         private static readonly Color HpColor = new Color(0.85f, 0.2f, 0.2f, 1f);
         private static readonly Color SoulColor = new Color(0.45f, 0.95f, 0.9f, 1f); // 플레이어 청록과 맞춘다.
 
+        private static readonly Vector2 PortraitPosition = new Vector2(13f, -25f);
+        private static readonly Vector2 PortraitSize = new Vector2(32f, 32f);
+        private static readonly string[] PortraitBodyIds = { "knight", "mage", "assassin", "golem" };
+        private static readonly string[] PortraitFiles = { "Knight", "Mage", "Assassin", "Golem" };
+
         private static Font smallFont;
         private static Font nameFont;
         private static Sprite white;
@@ -82,6 +87,57 @@ namespace SoulShift.UI.EditorTools
                       "Play → 오른쪽 StartGame 버튼, B: 육체 전환, K: 피해, ESC: 일시정지로 확인한다.");
         }
 
+        /// <summary>
+        /// 이미 있는 HUD.prefab에 초상화(육체 문장)와 처치 수 글자 연결만 덧붙인다(#366).
+        /// 다시 생성하지 않아 Prefab 내부 ID와 Main 배치가 그대로다. 여러 번 실행해도 결과가 같다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply HUD Portraits and Kill Counter (existing prefab)", priority = 1)]
+        public static void ApplyPortraitsAndKillCounter()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[HUD] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabPath))
+            {
+                var root = scope.prefabContentsRoot;
+                var controller = root.GetComponent<HUDController>();
+                var portrait = root.transform.Find("PlayerStatus/BodyGroup/Portrait");
+                var killText = root.transform.Find("KillCounter/Value");
+                if (controller == null || portrait == null || killText == null)
+                    throw new System.InvalidOperationException("HUD.prefab 구조가 예상과 다릅니다(HUDController, Portrait, KillCounter/Value).");
+
+                portrait.GetComponent<Image>().color = Color.white;
+                Place((RectTransform)portrait, new Vector2(0f, 1f), PortraitPosition, PortraitSize);
+                SetSerialized(controller, "placeholderPortrait", null);
+                SetSerialized(controller, "killText", killText.GetComponent<Text>());
+                WritePortraits(controller);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[HUD] 초상화·처치 수 연결 적용: {PrefabPath}");
+        }
+
+        private static void WritePortraits(HUDController controller)
+        {
+            var so = new SerializedObject(controller);
+            var array = so.FindProperty("bodyPortraits");
+            array.arraySize = PortraitBodyIds.Length;
+            for (var index = 0; index < PortraitBodyIds.Length; index++)
+            {
+                var path = $"{SkillSelectionAssetImporter.ArtRoot}/SoulUI_BodyCrest_{PortraitFiles[index]}_v1.png";
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (sprite == null) throw new FileNotFoundException($"육체 문장 이미지가 없습니다: {path}");
+                var element = array.GetArrayElementAtIndex(index);
+                element.FindPropertyRelative("bodyId").stringValue = PortraitBodyIds[index];
+                element.FindPropertyRelative("sprite").objectReferenceValue = sprite;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ---------------------------------------------------------------- HUD Prefab
 
         private static GameObject BuildHUD(Transform canvas)
@@ -114,8 +170,9 @@ namespace SoulShift.UI.EditorTools
             var body = CreateRect("BodyGroup", area);
             Stretch(body);
 
-            var portrait = CreateImage("Portrait", body, Color.gray);
-            Place(portrait, new Vector2(0f, 1f), new Vector2(11f, -23f), new Vector2(36f, 36f));
+            // 육체 문장(32x32)을 1배로 그린다. 링 중심(29, 41)에 맞추면 왼쪽 위가 (13, 25)다.
+            var portrait = CreateImage("Portrait", body, Color.white);
+            Place(portrait, new Vector2(0f, 1f), PortraitPosition, PortraitSize);
 
             var bodyName = CreateText("BodyName", body, "육체", nameFont, NameFontSize, TextAnchor.LowerLeft, Color.white);
             Place(bodyName, new Vector2(0f, 1f), new Vector2(59f, -22f), new Vector2(88f, 12f));
@@ -160,7 +217,8 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "bodyNameText", bodyName.GetComponent<Text>());
             SetSerialized(controller, "hpFillImage", hpFill);
             SetSerialized(controller, "hpText", hpText.GetComponent<Text>());
-            SetSerialized(controller, "placeholderPortrait", white);
+            SetSerialized(controller, "placeholderPortrait", null);
+            WritePortraits(controller);
             SetSerialized(controller, "soulGroup", soul.gameObject);
             SetSerialized(controller, "soulTimeText", soulTime.GetComponent<Text>());
             SetSerialized(controller, "soulFillImage", soulFill);
@@ -200,7 +258,7 @@ namespace SoulShift.UI.EditorTools
         }
 
         /// <summary>
-        /// 우상단: 처치 수·코인. 처치 수는 데이터 담당이 없어(03 문서) 코인과 같은 모양으로 "-"만 둔다.
+        /// 우상단: 처치 수·코인. 처치 수는 Scene의 RunKillCounter를 읽고, 없으면 "-"로 남는다.
         /// 좌표는 배지 이미지(192x64를 96x32로 표시)의 어두운 칸 기준: x 34~81, 처치 y 12~24, 코인 y 6~19.
         /// </summary>
         private static void BuildKillCoin(RectTransform root, HUDController controller)
@@ -209,6 +267,7 @@ namespace SoulShift.UI.EditorTools
             Place(kills, new Vector2(1f, 1f), new Vector2(-6f, -4f), new Vector2(96f, 32f));
             var killText = CreateText("Value", kills, "-", smallFont, SmallFontSize, TextAnchor.MiddleRight, Color.white);
             Place(killText, new Vector2(0f, 1f), new Vector2(35f, -11f), new Vector2(44f, 14f));
+            SetSerialized(controller, "killText", killText.GetComponent<Text>());
 
             var coins = CreateImage("CoinCounter", root, LoadSprite(CounterPath, "CoinBadge"), Color.white);
             Place(coins, new Vector2(1f, 1f), new Vector2(-6f, -36f), new Vector2(96f, 32f));

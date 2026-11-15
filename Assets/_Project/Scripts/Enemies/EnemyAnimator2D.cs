@@ -27,7 +27,8 @@ namespace SoulShift.Enemies
         private bool corpseShown;
         private bool subscribed;
         private bool oneShotActive;
-        private float oneShotUntil;
+        private float oneShotRemaining;
+        private int oneShotStartFrame;
 
         /// <summary>PlayOneShot으로 시작한 일회성 상태(공격·패턴 등)가 재생 중인지. 이동·대기 전환은 이 동안 멈춘다.</summary>
         public bool IsPlayingOneShot => oneShotActive;
@@ -87,8 +88,9 @@ namespace SoulShift.Enemies
 
             if (oneShotActive)
             {
-                // Time.time은 timeScale을 따라가므로 일시정지 중에는 애니메이션과 함께 끝나는 시각도 멈춘다.
-                if (Time.time < oneShotUntil)
+                if (oneShotStartFrame != Time.frameCount)
+                    oneShotRemaining -= Time.deltaTime * (brain != null ? brain.ActionTimeScale : 1f);
+                if (oneShotRemaining > 0f)
                 {
                     return;
                 }
@@ -153,7 +155,8 @@ namespace SoulShift.Enemies
             direction = index;
             currentState = hash;
             oneShotActive = duration > 0f;
-            oneShotUntil = Time.time + duration;
+            oneShotRemaining = duration;
+            oneShotStartFrame = Time.frameCount;
             animator.Play(hash, 0, 0f);
             animator.Update(0f);
             return true;

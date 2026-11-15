@@ -49,12 +49,15 @@ namespace SoulShift.UI
         [SerializeField] private CoinWallet wallet;
         [SerializeField] private BossDirector bossDirector;
 
+        [Tooltip("이번 런 처치 수. HUD와 같은 집계기를 읽는다. 비우면 처치 수 카드는 '-' 또는 숨김.")]
+        [SerializeField] private RunKillCounter killCounter;
+
         [Header("표시 항목 (TBD-12)")]
         [Tooltip("보일 항목과 순서. 위 3개·아래 2개 순으로 가운데 정렬한다.")]
         [SerializeField] private ResultStat[] stats =
             { ResultStat.SurvivalTime, ResultStat.Kills, ResultStat.Coins, ResultStat.Bosses, ResultStat.LastBody };
 
-        [Tooltip("켜면 데이터 연결이 없는 항목(처치 수, 보스 미배치 등)은 카드를 숨긴다. 끄면 '-'로 보인다.")]
+        [Tooltip("켜면 데이터 연결이 없는 항목(집계기·보스 미배치 등)은 카드를 숨긴다. 끄면 '-'로 보인다.")]
         [SerializeField] private bool hideUnavailable = true;
 
         [Header("화면")]
@@ -123,7 +126,7 @@ namespace SoulShift.UI
             if (next != showOn) return;
             if (player != null && player.Form == PlayerForm.Body && player.CurrentBody != null) lastBody = player.CurrentBody;
             Show();
-            if (SoulSfx.IsAvailable) SoulSfx.Play(next == GameState.Clear ? "result.clear" : "result.game_over", volume * 3f, true);
+            if (SoulSfx.IsAvailable) SoulSfx.Play(next == GameState.Clear ? "result.clear" : "result.game_over", volume * SoulSfx.LegacyVolumeToBankGain, true);
             else if (audioSource != null && enterClip != null) audioSource.PlayOneShot(enterClip, volume);
         }
 
@@ -152,7 +155,7 @@ namespace SoulShift.UI
             switch (stat)
             {
                 case ResultStat.SurvivalTime: return runClock != null;
-                case ResultStat.Kills: return false; // 처치 수 집계 담당이 아직 없다(03 미정).
+                case ResultStat.Kills: return killCounter != null;
                 case ResultStat.Coins: return wallet != null;
                 case ResultStat.Bosses: return bossDirector != null;
                 case ResultStat.LastBody: return player != null;
@@ -167,6 +170,8 @@ namespace SoulShift.UI
             switch (stat)
             {
                 case ResultStat.SurvivalTime: return RunClock.FormatTime(runClock.Elapsed);
+                // 집계기는 다음 런이 시작될 때 0으로 돌아가므로 결과 화면에서는 끝난 런의 값이 그대로다.
+                case ResultStat.Kills: return killCounter.Count.ToString("N0", CultureInfo.InvariantCulture);
                 case ResultStat.Coins: return wallet.Balance.ToString("N0", CultureInfo.InvariantCulture);
                 case ResultStat.Bosses: return bossesDefeated.ToString(CultureInfo.InvariantCulture);
                 case ResultStat.LastBody: return lastBody != null ? lastBody.DisplayName : "-";

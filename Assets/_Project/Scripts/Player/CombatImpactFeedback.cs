@@ -357,9 +357,13 @@ namespace SoulShift.Player
             {
                 flash.Remaining = 0f;
                 flash.LastStartedAt = float.NegativeInfinity;
-                flash.Overlay.enabled = false;
+                if (flash.Overlay != null) flash.Overlay.enabled = false;
             }
-            foreach (var burst in bursts) { burst.Active = false; burst.Root.SetActive(false); }
+            foreach (var burst in bursts)
+            {
+                burst.Active = false;
+                if (burst.Root != null) burst.Root.SetActive(false);
+            }
             ActiveBurstCount = 0;
             AcceptedHitCount = 0;
             nextSoundAt = nextShakeAt = 0f;

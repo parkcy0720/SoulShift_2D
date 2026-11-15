@@ -17,7 +17,6 @@ namespace SoulShift.Player
         private bool portalPlaying;
         private Vector3 lastPosition;
         private float nextStep;
-        private BossPatternPhase previousPhase;
         private bool bound;
         private string Id => health != null && health.Definition != null ? health.Definition.Id.ToLowerInvariant() : "";
         private bool IsBoss => Id.Contains("boss");
@@ -35,7 +34,7 @@ namespace SoulShift.Player
             health.Damaged += Hurt;
             if (attack != null) attack.AttackStarted += BossAttack;
             else if (brain != null) brain.AttackRequested += Attack;
-            if (pattern != null) pattern.PatternStarted += PatternStarted;
+            if (pattern != null) { pattern.PatternStarted += PatternStarted; pattern.PatternActivated += PatternActivated; }
             bound = true; lastPosition = transform.position;
         }
         private void OnDisable()
@@ -44,7 +43,7 @@ namespace SoulShift.Player
             if (health != null) { health.Died -= Died; health.Damaged -= Hurt; }
             if (attack != null) attack.AttackStarted -= BossAttack;
             else if (brain != null) brain.AttackRequested -= Attack;
-            if (pattern != null) pattern.PatternStarted -= PatternStarted;
+            if (pattern != null) { pattern.PatternStarted -= PatternStarted; pattern.PatternActivated -= PatternActivated; }
             bound = false;
         }
         private void Update()
@@ -55,20 +54,20 @@ namespace SoulShift.Player
                 if (entrance.IsPlaying && !portalPlaying) Play("cinematic.portal", .35f);
                 portalPlaying = entrance.IsPlaying;
             }
-            if (pattern != null)
-            {
-                var phase = pattern.Phase;
-                if (phase == BossPatternPhase.Active && previousPhase != phase)
-                    Play(pattern.CurrentPattern == BossPatternKind.Charge ? "boss.charge"
-                        : pattern.CurrentPattern == BossPatternKind.Radial ? "boss.radial" : "boss.shockwave", .55f);
-                previousPhase = phase;
-            }
             if ((transform.position - lastPosition).sqrMagnitude > .0001f && Time.time >= nextStep)
             { Play(IsBoss ? "step.boss" : "step.enemy", IsBoss ? .17f : .055f); nextStep = Time.time + (IsBoss ? .65f : .48f); }
             lastPosition = transform.position;
         }
-        private void Play(string id, float gain)
-        { if (SoulSfx.IsAudible(transform.position)) SoulSfx.Play(id, gain); }
+        // 적 이벤트(피해·사망)를 내는 쪽으로 예외가 번지지 않게 표현 처리 전체를 막는다.
+        private void Play(string id, float gain, bool priority = false)
+        {
+            try
+            {
+                if (!SoulSfx.IsAudible(transform.position)) return;
+                if (priority) SoulSfx.PlayPriority(id, gain); else SoulSfx.Play(id, gain);
+            }
+            catch (System.Exception exception) { Debug.LogException(exception, this); }
+        }
         private void BossAttack(EnemyAttackRequest request) => Play("boss." + BossName + ".attack", .5f);
         private void Attack(EnemyAttackRequest request)
         {
@@ -79,6 +78,10 @@ namespace SoulShift.Player
         }
         private void Hurt(float amount) { if (IsBoss) Play("boss.hurt", .22f); else if (IsMob) Play("mob.hurt", .13f); }
         private void Died(EnemyDeathInfo info) => Play(IsBoss ? "boss.death" : IsMob ? "mob.death" : "enemy.death", IsBoss ? .65f : .22f);
-        private void PatternStarted(BossPatternKind kind) => Play("boss.warning", .4f);
+        // 보스 공격 예고음은 겹쳐도 우선 재생한다(2026-11-10 확정 규칙).
+        private void PatternStarted(BossPatternKind kind) => Play("boss.warning", .4f, true);
+        // 실행 시작 이벤트로 받아야 실행 시간 0초인 방사형·충격파도 한 번 소리가 난다.
+        private void PatternActivated(BossPatternKind kind) =>
+            Play(kind == BossPatternKind.Charge ? "boss.charge" : kind == BossPatternKind.Radial ? "boss.radial" : "boss.shockwave", .55f);
     }
 }

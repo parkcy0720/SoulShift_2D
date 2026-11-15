@@ -1881,7 +1881,6 @@ MonoBehaviour:
   alertSprite: {fileID: 21300000, guid: 50f201d643a146fb99a1d2b397732d34, type: 3}
   alertMaterial: {fileID: 2100000, guid: a03ecb24d2d640c40b460e402f493019, type: 2}
   dialogue: {fileID: 333271218}
-  countdown: {fileID: 1294686195}
   timeoutFlash: {fileID: 1121316064}
   dialogueSeconds: 1.08
   jumpSeconds: 0.44

@@ -23,6 +23,21 @@ namespace SoulShift.Skills.Automatic
         public bool IsBound => bound && isActiveAndEnabled && inventory != null && source != null;
         public int BoundSkillCount => IsBound ? boundSkills.Length : 0;
 
+        /// <summary>HUD read: cooldown of the bound child skill with this definition id.</summary>
+        public bool TryGetCooldown(string skillId, out float remaining, out float interval)
+        {
+            remaining = 0f;
+            interval = 0f;
+            if (!IsBound || string.IsNullOrEmpty(skillId)) return false;
+            foreach (var skill in boundSkills)
+            {
+                if (skill == null || skill.ConfiguredDefinition == null
+                    || !string.Equals(skill.ConfiguredDefinition.Id, skillId, StringComparison.Ordinal)) continue;
+                return skill.TryGetCooldown(out remaining, out interval);
+            }
+            return false;
+        }
+
         private void OnEnable() => TryBind();
         private void OnDisable() => ClearBindings();
         private void OnDestroy() => ClearBindings();

@@ -166,12 +166,15 @@ namespace SoulShift.Bosses.Tests
         // ---- 구조 ----
 
         [Test]
-        public void OnlyFinalBossPrefabHasPatternController()
+        public void OnlyBossesWithPatternsHavePatternController()
         {
+            // 보스 3종 모두 패턴 컨트롤러가 있고 일반 적에는 없다.
             Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab)), Is.Not.Null);
+            // 집행관(Boss_Mid1, #351·#352)과 감찰관(Boss_Mid2, #354~#357)도 모듈 패턴을 위해 컨트롤러를 갖는다.
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab")), Is.Not.Null);
+            Assert.That(ControllerOf(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab")), Is.Not.Null);
             foreach (var path in new[]
                      {
-                         "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Mage.prefab",
                          "Assets/_Project/Prefabs/Enemies/Enemy_Golem.prefab", "Assets/_Project/Prefabs/Enemies/Enemy_Assassin.prefab",
                      })
@@ -219,6 +222,80 @@ namespace SoulShift.Bosses.Tests
 
             float expected = AssetDatabase.LoadAssetAtPath<BossDefinition>(BossDefinitionPath).Enemy.AttackDamage;
             Assert.That(before - PlayerHp(), Is.EqualTo(expected), "플레이어 방향 투사체 1발만 맞아 공격력만큼 1회");
+        }
+
+        [UnityTest]
+        public IEnumerator Radial_AfterLauncherComponentDestroyed_StillHitsPlayer()
+        {
+            AssertRadialHitAfterLauncherDestroyed(false);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Radial_AfterLauncherObjectDestroyed_StillHitsPlayer()
+        {
+            AssertRadialHitAfterLauncherDestroyed(true);
+            yield return null;
+        }
+
+        private void AssertRadialHitAfterLauncherDestroyed(bool destroyWholeObject)
+        {
+            CreatePlayer(new Vector2(3f, 0f));
+            float before = PlayerHp();
+            var boss = SpawnBoss(Vector2.zero, player.transform, new[] { BossPatternKind.Radial });
+            boss.Controller.GetType().GetMethod("FireRadial", Any).Invoke(boss.Controller, null);
+            var projectiles = Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None);
+            Assert.That(projectiles, Has.Length.EqualTo(8));
+            if (!destroyWholeObject)
+            {
+                // 모듈 컴포넌트가 [RequireComponent(BossPatternController)]로 컨트롤러 제거를 막으므로 먼저 치운다.
+                foreach (var module in boss.Object.GetComponents<MonoBehaviour>()
+                             .Where(c => c != null && c.GetType().GetInterfaces().Any(i => i.Name == "IBossPatternModule")).ToArray())
+                {
+                    Object.DestroyImmediate(module);
+                }
+            }
+
+            Object.DestroyImmediate(destroyWholeObject ? (Object)boss.Object : boss.Controller);
+            Physics2D.SyncTransforms();
+            foreach (var projectile in projectiles) projectile.Step(1f);
+            float expected = AssetDatabase.LoadAssetAtPath<BossDefinition>(BossDefinitionPath).Enemy.AttackDamage;
+            Assert.That(before - PlayerHp(), Is.EqualTo(expected));
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest]
+        public IEnumerator Ranged_AfterLauncherComponentDestroyed_StillHitsPlayer()
+        {
+            AssertRangedHitAfterLauncherDestroyed(false);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Ranged_AfterLauncherObjectDestroyed_StillHitsPlayer()
+        {
+            AssertRangedHitAfterLauncherDestroyed(true);
+            yield return null;
+        }
+
+        private void AssertRangedHitAfterLauncherDestroyed(bool destroyWholeObject)
+        {
+            CreatePlayer(new Vector2(3f, 0f));
+            float before = PlayerHp();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Mage.prefab");
+            var enemy = Object.Instantiate(prefab, Vector2.zero, Quaternion.identity);
+            var lifecycle = enemy.GetComponent<EnemyLifecycle2D>();
+            var adapter = enemy.GetComponent("EnemyRangedAttackAdapter");
+            adapter.GetType().GetMethod("OnAttackRequested", Any).Invoke(adapter,
+                new object[] { new EnemyAttackRequest(lifecycle.Brain, player.transform, Time.time) });
+            var projectiles = Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None);
+            Assert.That(projectiles, Has.Length.EqualTo(1));
+            float expected = lifecycle.Definition.AttackDamage * lifecycle.DamageMultiplier;
+            Object.DestroyImmediate(destroyWholeObject ? (Object)enemy : adapter);
+            Physics2D.SyncTransforms();
+            projectiles[0].Step(1f);
+            Assert.That(before - PlayerHp(), Is.EqualTo(expected));
+            LogAssert.NoUnexpectedReceived();
         }
 
         [UnityTest]

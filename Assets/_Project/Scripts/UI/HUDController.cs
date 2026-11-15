@@ -3,6 +3,7 @@ using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
+using SoulShift.Skills.Automatic;
 using SoulShift.SkillsIntegration;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,7 +30,10 @@ namespace SoulShift.UI
         [SerializeField] private Image hpFillImage;
         [SerializeField] private Text hpText;
 
-        [Tooltip("BodyDefinition에 초상화 필드가 확정되기 전까지 쓰는 임시 이미지.")]
+        [Tooltip("육체별 초상화. 스킬 선택 화면과 같은 육체 문장을 쓴다(BodyDefinition.Id 기준).")]
+        [SerializeField] private BodyCrest[] bodyPortraits = System.Array.Empty<BodyCrest>();
+
+        [Tooltip("목록에 없는 육체에 쓰는 이미지. 비우면 초상화를 숨긴다.")]
         [SerializeField] private Sprite placeholderPortrait;
 
         [Header("영혼 상태")]
@@ -50,6 +54,13 @@ namespace SoulShift.UI
 
         [Tooltip("선택. 연결하면 보스 표시를 대기 → 등장 → 처치로 바꾼다. 비우면 RunClock 시각만으로 표시한다.")]
         [SerializeField] private BossDirector bossDirector;
+
+        [Tooltip("선택. 보스 전투 규칙(BossArrivalSequence)이 있는 Scene에서 연결하면 보스전 중 '다음 보스' 자리에 제한 시간을 보여 준다. 비우면 시작 때 한 번 찾고, 없으면 기존 표시만 쓴다.")]
+        [SerializeField] private BossArrivalSequence bossArrival;
+
+        [Tooltip("남은 제한 시간이 이 값(초) 이하이면 경고 색으로 바꾼다(임시값, #315).")]
+        [SerializeField, Min(0f)] private float limitWarnSeconds = 30f;
+        [SerializeField] private Color limitWarnColor = new Color(0.94f, 0.26f, 0.29f, 1f);
         [SerializeField] private CollapseSystem collapse;
         [SerializeField] private Image collapseStateImage;
         [SerializeField] private Sprite[] collapseStateSprites = System.Array.Empty<Sprite>();
@@ -65,6 +76,11 @@ namespace SoulShift.UI
             new Color(0.95f, 0.25f, 0.25f, 1f),
         };
 
+        [Header("처치 수 (선택)")]
+        [Tooltip("비우면 Scene에서 한 번 찾는다. 없으면 처치 수는 '-'로 남는다.")]
+        [SerializeField] private RunKillCounter killCounter;
+        [SerializeField] private Text killText;
+
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
         [SerializeField] private Text coinText;
@@ -72,16 +88,31 @@ namespace SoulShift.UI
         [SerializeField] private Image[] skillIconImages = System.Array.Empty<Image>();
         [SerializeField] private Text[] skillLevelTexts = System.Array.Empty<Text>();
 
+        [Tooltip("선택. 비우면 플레이어 아래 AutoSkillSetBinding을 찾아 슬롯 쿨다운을 표시한다.")]
+        [SerializeField] private AutoSkillSetBinding autoSkills;
+        [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 반시계 방향으로 밝아진다.")]
+        [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.6f);
+
         private bool subscribed;
         private bool hasRunClock;
         private PlayerSkillLossBinding skillLossBinding;
         private SkillLossShatter skillLossEffect;
+
+        // 슬롯별 쿨다운 덮개·남은 초. Prefab을 바꾸지 않도록 런타임으로 만든다.
+        private Image[] cooldownFills = System.Array.Empty<Image>();
+        private Text[] cooldownTexts = System.Array.Empty<Text>();
+        private string[] slotSkillIds = System.Array.Empty<string>();
+        private int[] shownCooldownSeconds = System.Array.Empty<int>();
+        private static Sprite cooldownSprite;
 
         // 같은 초를 매 프레임 다시 쓰지 않도록 마지막으로 표시한 값을 기억한다.
         private int shownSoulSeconds = -1;
         private int shownPlaySeconds = -1;
         private int shownBossSeconds = -1;
         private int shownBossIndex = -1;
+        private bool arrivalSearched;
+        private bool nextBossColorCaptured;
+        private Color nextBossBaseColor = Color.white;
 
         // 이번 런에서 등장·처치된 보스 번호. 새 런(RunResetRequested)에서 비운다.
         private readonly HashSet<int> spawnedBosses = new HashSet<int>();
@@ -95,6 +126,7 @@ namespace SoulShift.UI
             }
 
             ResolveOptionalSources();
+            EnsureCooldownViews();
             hasRunClock = HasRunClockReferences();
 
             gameFlow.StateChanged += OnStateChanged;
@@ -102,6 +134,7 @@ namespace SoulShift.UI
             player.HpChanged += OnHpChanged;
             if (collapse != null) collapse.Changed += OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed += RefreshCoin;
+            if (killCounter != null) killCounter.Changed += OnKillsChanged;
             if (skillInventory != null) skillInventory.Changed += RefreshSkills;
             skillLossBinding = player.GetComponent<PlayerSkillLossBinding>();
             if (skillLossBinding != null) skillLossBinding.SkillLost += PlaySkillLoss;
@@ -140,6 +173,7 @@ namespace SoulShift.UI
             player.HpChanged -= OnHpChanged;
             if (collapse != null) collapse.Changed -= OnCollapseChanged;
             if (coinWallet != null) coinWallet.Changed -= RefreshCoin;
+            if (killCounter != null) killCounter.Changed -= OnKillsChanged;
             if (skillInventory != null) skillInventory.Changed -= RefreshSkills;
             if (skillLossBinding != null) skillLossBinding.SkillLost -= PlaySkillLoss;
             gameFlow.RunResetRequested -= ClearSkillLoss;
@@ -169,6 +203,8 @@ namespace SoulShift.UI
             {
                 RefreshRunTime();
             }
+
+            RefreshCooldowns();
         }
 
         // Inspector 연결이 빠졌을 때 어떤 항목이 비었는지 알려준다. 임시 초상화는 없어도 된다.
@@ -262,6 +298,7 @@ namespace SoulShift.UI
         private void OnFormChanged(PlayerForm form) => RefreshForm();
         private void OnHpChanged(float current, float max) => RefreshHp(current, max);
         private void OnCollapseChanged(float current, float max) => RefreshCollapse(current);
+        private void OnKillsChanged(int count) => RefreshKills();
 
         private void OnBossSpawned(int index, GameObject instance)
         {
@@ -287,6 +324,7 @@ namespace SoulShift.UI
             RefreshVisibility(gameFlow.State);
             RefreshForm();
             RefreshCoin();
+            RefreshKills();
             RefreshSkills();
 
             if (hasRunClock)
@@ -314,8 +352,9 @@ namespace SoulShift.UI
             if (isBody)
             {
                 bodyNameText.text = player.CurrentBody.DisplayName;
-                portraitImage.sprite = placeholderPortrait;
-                portraitImage.enabled = placeholderPortrait != null;
+                var portrait = PortraitFor(player.CurrentBody.Id);
+                portraitImage.sprite = portrait;
+                portraitImage.enabled = portrait != null;
                 RefreshHp(player.CurrentHp, player.MaxHp);
                 RefreshCollapse(collapse != null ? collapse.Value : 100f);
             }
@@ -364,12 +403,21 @@ namespace SoulShift.UI
                 playTimeText.text = RunClock.FormatTime(playSeconds);
             }
 
-            // 최종 보스 시각이 지나면 다음 보스가 없으므로 표시를 비운다.
-            int bossSeconds = runClock.HasNextBoss ? Mathf.CeilToInt(runClock.TimeUntilNextBoss) : -2;
-            if (bossSeconds != shownBossSeconds)
+            // 보스전 중에는 '다음 보스' 대신 제한 시간을 보여 준다. 제한 없는 보스(최종)·등장 연출 중에는 비운다.
+            // 최종 보스 시각이 지나 다음 보스가 없을 때도 표시를 비운다.
+            var arrival = ResolveBossArrival();
+            bool encounter = arrival != null && arrival.IsEncounterActive;
+            bool limited = encounter && arrival.HasTimeLimit;
+            int limitSeconds = limited ? Mathf.CeilToInt(arrival.RemainingSeconds) : 0;
+            int nextSeconds = runClock.HasNextBoss ? Mathf.CeilToInt(runClock.TimeUntilNextBoss) : -2;
+            // 표시가 바뀌었는지 보는 키: 모드(다음 보스·제한 시간·비움)와 초를 한 값으로 묶는다.
+            int bossKey = encounter ? (limited ? 1000000 + limitSeconds : 2000000) : nextSeconds;
+            if (bossKey != shownBossSeconds)
             {
-                shownBossSeconds = bossSeconds;
-                nextBossText.text = runClock.HasNextBoss ? $"다음 보스 {RunClock.FormatTime(bossSeconds)}" : string.Empty;
+                shownBossSeconds = bossKey;
+                nextBossText.text = BossSlotText(encounter, limited, limitSeconds, runClock.HasNextBoss, nextSeconds);
+                if (!nextBossColorCaptured) { nextBossBaseColor = nextBossText.color; nextBossColorCaptured = true; }
+                nextBossText.color = limited && IsLimitWarning(limitSeconds, limitWarnSeconds) ? limitWarnColor : nextBossBaseColor;
             }
 
             if (runClock.NextBossIndex != shownBossIndex)
@@ -379,12 +427,52 @@ namespace SoulShift.UI
             }
         }
 
+        /// <summary>'다음 보스' 자리에 쓸 문구. 보스전 중이면 제한 시간(없으면 빈 칸), 아니면 다음 보스 시간.</summary>
+        public static string BossSlotText(bool encounterActive, bool hasTimeLimit, int limitSeconds, bool hasNextBoss, int nextBossSeconds)
+        {
+            if (encounterActive) return hasTimeLimit ? $"제한 시간 {RunClock.FormatTime(limitSeconds)}" : string.Empty;
+            return hasNextBoss ? $"다음 보스 {RunClock.FormatTime(nextBossSeconds)}" : string.Empty;
+        }
+
+        /// <summary>남은 제한 시간이 경고 기준 이하인지(임시 정책).</summary>
+        public static bool IsLimitWarning(int limitSeconds, float warnSeconds) => limitSeconds <= warnSeconds;
+
+        private BossArrivalSequence ResolveBossArrival()
+        {
+            if (bossArrival == null && !arrivalSearched)
+            {
+                arrivalSearched = true;
+                bossArrival = FindFirstObjectByType<BossArrivalSequence>();
+            }
+
+            return bossArrival;
+        }
+
         private void ResolveOptionalSources()
         {
             if (player == null) return;
             if (collapse == null) collapse = player.GetComponent<CollapseSystem>();
             if (coinWallet == null) coinWallet = player.GetComponent<CoinWallet>();
             if (skillInventory == null) skillInventory = player.GetComponent<SkillInventory>();
+            if (autoSkills == null) autoSkills = player.GetComponentInChildren<AutoSkillSetBinding>(true);
+            if (killCounter == null) killCounter = FindFirstObjectByType<RunKillCounter>();
+        }
+
+        // 육체 id에 맞는 초상화. 목록에 없으면 임시 이미지(비어 있으면 숨김)를 쓴다.
+        private Sprite PortraitFor(string bodyId)
+        {
+            if (bodyPortraits != null)
+            {
+                foreach (var entry in bodyPortraits)
+                {
+                    if (entry.sprite != null && string.Equals(entry.bodyId, bodyId, System.StringComparison.Ordinal))
+                    {
+                        return entry.sprite;
+                    }
+                }
+            }
+
+            return placeholderPortrait;
         }
 
         /// <summary>100~51 안정, 50~11 경고, 10~1 위험, 0은 숨김.</summary>
@@ -412,6 +500,12 @@ namespace SoulShift.UI
                             && state < collapseStateSprites.Length && collapseStateSprites[state] != null;
             collapseStateImage.enabled = player.Form == PlayerForm.Body && hasSprite;
             if (hasSprite) collapseStateImage.sprite = collapseStateSprites[state];
+        }
+
+        // 집계기가 없는 Scene에서는 '-'로 둔다. 새 런에서는 집계기가 0으로 돌아가며 알려 준다.
+        private void RefreshKills()
+        {
+            if (killText != null) killText.text = killCounter != null ? killCounter.Count.ToString() : "-";
         }
 
         private void RefreshCoin()
@@ -444,6 +538,107 @@ namespace SoulShift.UI
                     level.gameObject.SetActive(occupied);
                     level.text = occupied ? slot.Level.ToString() : string.Empty;
                 }
+
+                if (index < slotSkillIds.Length) slotSkillIds[index] = occupied ? slot.Definition.Id : null;
+            }
+
+            RefreshCooldowns();
+        }
+
+        private void EnsureCooldownViews()
+        {
+            var count = skillIconImages != null ? skillIconImages.Length : 0;
+            if (cooldownFills.Length == count) return;
+            cooldownFills = new Image[count];
+            cooldownTexts = new Text[count];
+            slotSkillIds = new string[count];
+            shownCooldownSeconds = new int[count];
+            if (cooldownSprite == null)
+            {
+                var texture = Texture2D.whiteTexture;
+                cooldownSprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), texture.width);
+            }
+
+            for (var index = 0; index < count; index++)
+            {
+                shownCooldownSeconds[index] = -1;
+                var icon = skillIconImages[index];
+                if (icon == null) continue;
+
+                var fillObject = new GameObject("Cooldown", typeof(RectTransform), typeof(Image));
+                var fillRect = (RectTransform)fillObject.transform;
+                // 아이콘 자식은 스킬 상실 연출 자리이므로, 같은 칸에서 아이콘 바로 위 형제로 둔다(레벨 글자는 그 위).
+                var iconRect = icon.rectTransform;
+                fillRect.SetParent(iconRect.parent, false);
+                fillRect.SetSiblingIndex(iconRect.GetSiblingIndex() + 1);
+                fillRect.anchorMin = iconRect.anchorMin;
+                fillRect.anchorMax = iconRect.anchorMax;
+                fillRect.pivot = iconRect.pivot;
+                fillRect.anchoredPosition = iconRect.anchoredPosition;
+                fillRect.sizeDelta = iconRect.sizeDelta;
+                var fill = fillObject.GetComponent<Image>();
+                fill.sprite = cooldownSprite;
+                fill.color = skillCooldownColor;
+                fill.raycastTarget = false;
+                fill.type = Image.Type.Filled;
+                fill.fillMethod = Image.FillMethod.Radial360;
+                fill.fillOrigin = (int)Image.Origin360.Top;
+                // 어두운 부분이 위에서 시계 방향으로 덮여 있다가 줄어들어, 밝은 부분은 반시계 방향으로 넓어진다.
+                fill.fillClockwise = true;
+                fill.enabled = false;
+                cooldownFills[index] = fill;
+
+                var level = skillLevelTexts != null && index < skillLevelTexts.Length ? skillLevelTexts[index] : null;
+                if (level == null || level.font == null) continue;
+                var textObject = new GameObject("CooldownSeconds", typeof(RectTransform), typeof(Text));
+                var textRect = (RectTransform)textObject.transform;
+                textRect.SetParent(fillRect, false);
+                StretchToParent(textRect);
+                var text = textObject.GetComponent<Text>();
+                text.font = level.font;
+                text.fontSize = level.fontSize;
+                text.alignment = TextAnchor.MiddleCenter;
+                text.color = Color.white;
+                text.raycastTarget = false;
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                text.verticalOverflow = VerticalWrapMode.Overflow;
+                text.text = string.Empty;
+                cooldownTexts[index] = text;
+            }
+        }
+
+        private static void StretchToParent(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        // 남은 쿨다운 비율만큼 아이콘을 덮고, 남은 시간은 올림한 초로 보여 준다. 일시정지 중에는 값이 멈춘다.
+        private void RefreshCooldowns()
+        {
+            for (var index = 0; index < cooldownFills.Length; index++)
+            {
+                var fill = cooldownFills[index];
+                if (fill == null) continue;
+                var id = slotSkillIds[index];
+                var ratio = 0f;
+                var seconds = 0;
+                if (id != null && autoSkills != null
+                    && autoSkills.TryGetCooldown(id, out var remaining, out var interval) && remaining > 0f)
+                {
+                    ratio = Mathf.Clamp01(remaining / interval);
+                    seconds = Mathf.CeilToInt(remaining);
+                }
+
+                fill.enabled = ratio > 0f;
+                fill.fillAmount = ratio;
+                var text = cooldownTexts[index];
+                if (text == null || seconds == shownCooldownSeconds[index]) continue;
+                shownCooldownSeconds[index] = seconds;
+                text.text = seconds > 0 ? seconds.ToString() : string.Empty;
             }
         }
 

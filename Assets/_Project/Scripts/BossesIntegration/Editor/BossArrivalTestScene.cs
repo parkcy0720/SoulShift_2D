@@ -125,7 +125,8 @@ namespace SoulShift.EditorTools
             target.FindProperty(name).objectReferenceValue = value != null ? value :
                 throw new InvalidOperationException("Missing arrival test reference: " + name);
 
-        private static void AddOverlay(SerializedObject settings)
+        /// <summary>등장 대사·타임아웃 번쩍임 오버레이. Main 생성기도 같은 구성을 쓴다(#329).</summary>
+        public static void AddOverlay(SerializedObject settings)
         {
             var overlay = new GameObject("BossArrivalOverlay", typeof(RectTransform), typeof(Canvas));
             var canvas = overlay.GetComponent<Canvas>();
@@ -149,11 +150,7 @@ namespace SoulShift.EditorTools
             dialogue.gameObject.SetActive(false);
             Set(settings, "dialogue", dialogue.gameObject);
 
-            var countdown = UIBuildUtil.CreateShadowText("BossCountdown", overlay.transform, "",
-                font, 12, TextAnchor.MiddleCenter, new Color(1f, .82f, .60f));
-            UIBuildUtil.Place(countdown.rectTransform, new Vector2(.5f, 1f), new Vector2(0f, -42f), new Vector2(180f, 18f));
-            countdown.gameObject.SetActive(false);
-            Set(settings, "countdown", countdown);
+            // 제한 시간은 HUD 상단 한 곳에서만 표시한다(#315). 연출 자체 카운트다운은 만들지 않는다.
 
             var flashRect = UIBuildUtil.CreateRect("TimeoutFlash", overlay.transform);
             UIBuildUtil.Stretch(flashRect);

@@ -74,13 +74,31 @@ namespace SoulShift.Integration
                 return;
             }
 
+            // 대상이 적 개체면(#365, 제안, 팀 합의 대기) 아군과 비아군 사이에서만 피해를 주고 플레이어 피해로는 가지 않는다.
+            // 아군 -> 비아군 적, 비아군 적 -> 아군. 같은 편끼리와 자기 자신은 무시한다.
+            var victim = request.Target.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim != null)
+            {
+                if (victim != lifecycle && victim.Brain != null && victim.Brain.IsAlly != brain.IsAlly)
+                {
+                    victim.ApplyDamage(definition.AttackDamage * lifecycle.DamageMultiplier, gameObject);
+                }
+
+                return;
+            }
+
+            if (brain.IsAlly)
+            {
+                return;
+            }
+
             var player = request.Target.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
             {
                 return;
             }
 
-            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier);
+            player.TakeDamage(definition.AttackDamage * lifecycle.DamageMultiplier, gameObject);
         }
     }
 }

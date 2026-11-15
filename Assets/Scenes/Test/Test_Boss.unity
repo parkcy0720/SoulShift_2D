@@ -723,6 +723,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1381827770 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4318207755102936611, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
+  m_PrefabInstance: {fileID: 1754280151}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754280155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b09b713dc9cfcb4bb76552396a3ed6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1432153080
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -821,7 +832,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8377ff1d3fc3484197d96698813c217d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemPrefab: {fileID: 0}
+  itemPrefab: {fileID: 8571614425377053294, guid: 3443dd928f1d14770bcd6f272d42729a, type: 3}
+  potionFadeSeconds: 10
 --- !u!114 &1465658005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -836,11 +848,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   drops: {fileID: 1465658004}
   wallet: {fileID: 1754280162}
-  potionReceiver: {fileID: 0}
+  potionReceiver: {fileID: 1381827770}
   source: {fileID: 1754280156}
-  magnetRadius: 0
-  magnetSpeed: 0
-  pickupRadius: 0
+  magnetRadius: 3
+  magnetSpeed: 8
+  pickupRadius: 0.5
   sleepCamera: {fileID: 0}
   sleepMargin: 0
 --- !u!4 &1465658006
@@ -1364,6 +1376,7 @@ MonoBehaviour:
   frameRate: 12
   projectileColor: {r: 0.55, g: 0.8, b: 1, a: 1}
   visualSize: 0.25
+  shurikenVisualSize: 0.5
   sortingOrder: 50
 --- !u!114 &1754280161
 MonoBehaviour:
@@ -1382,6 +1395,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  shurikenDamageLimit: 10
 --- !u!114 &1754280162
 MonoBehaviour:
   m_ObjectHideFlags: 0

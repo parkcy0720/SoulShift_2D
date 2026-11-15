@@ -55,6 +55,8 @@ namespace SoulShift.Integration
             }
 
             float damage = definition.AttackDamage * lifecycle.DamageMultiplier;
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
             projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
             ResolveMapBounds();
@@ -63,8 +65,12 @@ namespace SoulShift.Integration
                 projectile.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius,
-                    collider => TryDamagePlayer(collider, damage), transform))
+            // 발사 순간 아군이면 그 투사체는 플레이어를 통과하고 비아군 적만 맞힌다(제안, 팀 합의 대기). 이후 전환이 풀려도 발사 때 값을 유지한다.
+            var self = lifecycle;
+            System.Func<Collider2D, bool> hitHandler = brain.IsAlly
+                ? collider => TryDamageEnemy(collider, damage, self)
+                : collider => TryDamagePlayerOrAlly(collider, damage, self, attacker);
+            if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, hitRadius, hitHandler, transform))
             {
                 Destroy(projectile.gameObject);
             }
@@ -82,8 +88,40 @@ namespace SoulShift.Integration
             mapBounds = FindFirstObjectByType<MapBounds>();
         }
 
+        /// <summary>아군 투사체: 자기 자신·아군·사망한 적과 플레이어는 통과하고, 살아 있는 비아군 적에게만 피해를 준다.</summary>
+        private static bool TryDamageEnemy(Collider2D collider, float damage, EnemyLifecycle2D owner)
+        {
+            var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim == null || victim == owner || victim.Brain == null || victim.Brain.IsAlly
+                || victim.Health == null || !victim.Health.IsAlive)
+            {
+                return false;
+            }
+
+            victim.ApplyDamage(damage, owner != null ? owner.gameObject : null);
+            return true;
+        }
+
+        /// <summary>
+        /// 비아군 투사체: 플레이어 또는 살아 있는 아군에게 피해를 준다(#365, 제안). 같은 편 적·사망한 적은 통과한다.
+        /// </summary>
+        private static bool TryDamagePlayerOrAlly(Collider2D collider, float damage, EnemyLifecycle2D owner, GameObject attacker)
+        {
+            var victim = collider.GetComponentInParent<EnemyLifecycle2D>(true);
+            if (victim == null) return TryDamagePlayer(collider, damage, attacker);
+
+            if (victim == owner || victim.Brain == null || !victim.Brain.IsAlly
+                || victim.Health == null || !victim.Health.IsAlive)
+            {
+                return false;
+            }
+
+            victim.ApplyDamage(damage, owner != null ? owner.gameObject : null);
+            return true;
+        }
+
         /// <summary>플레이어에게만 피해를 준다. 플레이어가 아닌 collider는 무시하고 통과한다.</summary>
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -91,7 +129,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
     }

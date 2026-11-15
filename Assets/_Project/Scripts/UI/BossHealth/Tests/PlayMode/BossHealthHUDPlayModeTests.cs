@@ -30,13 +30,18 @@ namespace SoulShift.UI.Tests
         public IEnumerator Main_AllBossesDamageOverlapPauseReenableAndReset()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            // 이 테스트는 체력바만 본다. 등장 연출(보스 생성 지연)은 끄고 보스가 바로 나오게 한다.
+            var arrivalPart = Source("Bosses.BossArrivalSequence");
+            if (arrivalPart != null) ((Behaviour)arrivalPart).enabled = false;
             var flow = Source("Core.GameFlow");
             var director = Source("Bosses.BossDirector");
             var existingHUD = Source("UI.HUDController");
             var canvas = existingHUD.GetComponentInParent<Canvas>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/BossHealthHUD.prefab");
             Assert.That(prefab, Is.Not.Null);
-            var instance = Object.Instantiate(prefab, canvas.transform, false);
+            // Main에 이미 배치돼 있으면(#327) 그 인스턴스를 쓴다.
+            var placed = Source("UI.BossHealthHUD");
+            var instance = placed != null ? placed.gameObject : Object.Instantiate(prefab, canvas.transform, false);
             var hud = instance.GetComponent(Find("UI.BossHealthHUD"));
             try
             {

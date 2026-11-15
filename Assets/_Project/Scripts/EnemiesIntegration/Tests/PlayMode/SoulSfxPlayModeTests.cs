@@ -76,6 +76,28 @@ namespace SoulShift.Enemies.Tests
         }
 
         [UnityTest]
+        public IEnumerator BossWarning_PlaysWhenPoolIsFull_WithoutCuttingPresentationOrOtherPriority()
+        {
+            yield return null;
+            var playPriority = bank.GetType().GetMethod("PlayPriority", BindingFlags.Static | BindingFlags.Public);
+            // 표시용 1개 + 우선 1개 + 일반 전투음 10개로 12개를 모두 채운다.
+            Assert.That((bool)Call(bank, "TryPlay", "result.clear", .5f, true), Is.True);
+            Assert.That((bool)playPriority.Invoke(null, new object[] { "boss.hunter.arrival", .5f }), Is.True);
+            var combat = new[] { "cinematic.rumble", "result.game_over", "boss.death", "boss.warden.arrival",
+                "boss.inspector.arrival", "cinematic.portal", "cinematic.field", "ambient.wind", "ambient.leaves", "boss.shockwave" };
+            foreach (var key in combat) Assert.That(Play(key), Is.True, key);
+            Assert.That(Active, Is.EqualTo(12));
+            Assert.That(Play("attack.knight"), Is.False, "일반 소리는 여전히 꼬리를 끊지 않는다");
+
+            Assert.That((bool)playPriority.Invoke(null, new object[] { "boss.warning", .4f }), Is.True, "보스 예고음 우선");
+            var clips = root.GetComponentsInChildren<AudioSource>().Where(s => s.isPlaying).Select(s => s.clip.name).ToArray();
+            Assert.That(clips, Has.Member("boss.warning"));
+            Assert.That(clips, Has.Member("result.clear"), "표시용 소리는 끊지 않는다");
+            Assert.That(clips, Has.Member("boss.hunter.arrival"), "다른 우선 소리는 끊지 않는다");
+            Assert.That(Active, Is.EqualTo(12));
+        }
+
+        [UnityTest]
         public IEnumerator PauseAndRestart_StopOldVoices_RejectCombatWhilePaused_AndAllowUi()
         {
             yield return null;

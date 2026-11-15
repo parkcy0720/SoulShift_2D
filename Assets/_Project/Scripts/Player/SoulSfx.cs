@@ -14,13 +14,23 @@ namespace SoulShift.Player
         [SerializeField, Min(0f)] private float repeatInterval = 0.14f;
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> ready = new Dictionary<string, float>();
+        /// <summary>
+        /// 기존 AudioSource 직접 재생 음량(Inspector `volume`, 예: UI 0.18)을 뱅크 gain으로 옮길 때 곱하는 배수.
+        /// 뱅크 경로 최종 음량은 masterVolume(0.65) × volume × 3 ≈ volume × 1.95로, 폴백(PlayOneShot volume)보다 약 +5.8dB 크다.
+        /// 새 WAV의 RMS가 기존 음원보다 낮아 청취로 맞춘 임시값이며 측정 dB 근거는 없다(AD-Q02에서 최종 믹스 때 재조정).
+        /// </summary>
+        public const float LegacyVolumeToBankGain = 3f;
+
         private AudioSource[] voices;
         private bool[] presentationVoices;
+        private bool[] priorityVoices;
         private bool menuPaused;
         private GameFlow flow;
         private static SoulSfx instance;
         public static bool IsAvailable => instance != null && instance.isActiveAndEnabled;
         public int AcceptedCount { get; private set; }
+        /// <summary>재생을 승인한 효과음 ID. 시험·진단용이며 게임 규칙은 구독하지 않는다.</summary>
+        public static event System.Action<string> Accepted;
         public int DroppedCount { get; private set; }
         public int ActiveVoiceCount
         {
@@ -28,7 +38,7 @@ namespace SoulShift.Player
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatic() => instance = null;
+        private static void ResetStatic() { instance = null; Accepted = null; }
 
         private void Awake()
         {
@@ -42,6 +52,7 @@ namespace SoulShift.Player
             }
             voices = new AudioSource[Mathf.Clamp(voiceLimit, 1, 24)];
             presentationVoices = new bool[voices.Length];
+            priorityVoices = new bool[voices.Length];
             for (var i = 0; i < voices.Length; i++)
             {
                 var child = new GameObject("SfxVoice " + i);
@@ -65,13 +76,26 @@ namespace SoulShift.Player
             flow.RunResetRequested += StopAll;
         }
 
-        /// <summary>Returns false on silence, rate limit or full pool. Never steals/cuts an audible tail.</summary>
-        public static bool Play(string id, float gain = 1f, bool presentation = false)
+        /// <summary>Returns false on silence, rate limit or full pool. Never steals/cuts an audible tail (PlayPriority만 예외).</summary>
+        public static bool Play(string id, float gain = 1f, bool presentation = false) => SafePlay(id, gain, presentation, false);
+
+        /// <summary>
+        /// 겹칠 때 우선하는 소리(보스 공격 예고음, 2026-11-10 확정 규칙). 음성이 모두 차 있으면
+        /// 표시용(UI·결과)·다른 우선 소리가 아닌 일반 전투음 중 가장 끝에 가까운 것을 끊고 재생한다.
+        /// </summary>
+        public static bool PlayPriority(string id, float gain = 1f) => SafePlay(id, gain, false, true);
+
+        // 효과음은 표현 전용이므로 실패가 사망·피해 처리 같은 호출자로 번지지 않게 막는다.
+        private static bool SafePlay(string id, float gain, bool presentation, bool priority)
         {
-            return instance != null && instance.TryPlay(id, gain, presentation);
+            if (instance == null) return false;
+            try { return instance.TryPlay(id, gain, presentation, priority); }
+            catch (System.Exception exception) { Debug.LogException(exception, instance); return false; }
         }
 
-        public bool TryPlay(string id, float gain = 1f, bool presentation = false)
+        public bool TryPlay(string id, float gain = 1f, bool presentation = false) => TryPlay(id, gain, presentation, false);
+
+        public bool TryPlay(string id, float gain, bool presentation, bool priority)
         {
             if (!isActiveAndEnabled || string.IsNullOrEmpty(id) || !IsFinite(gain) || gain <= 0f
                 || (!presentation && ((GameFlow.Instance != null && !GameFlow.Instance.IsPlaying) || Time.timeScale <= 0f))) return false;
@@ -81,6 +105,7 @@ namespace SoulShift.Player
             var active = 0;
             foreach (var voice in voices)
                 if (voice.clip != null && voice.isPlaying) active++; else if (free == null) free = voice;
+            if (free == null && priority) free = FindStealableVoice();
             if (free == null) { DroppedCount++; return false; }
             if (!clips.TryGetValue(id, out var clip))
             {
@@ -90,13 +115,30 @@ namespace SoulShift.Player
             }
             if (clip == null) return false;
             ready[id] = now + repeatInterval;
+            if (free.isPlaying) { free.Stop(); active--; }
             free.clip = clip;
-            for (var i = 0; i < voices.Length; i++) if (voices[i] == free) presentationVoices[i] = presentation;
+            for (var i = 0; i < voices.Length; i++)
+                if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; }
             free.pitch = 1f;
             free.volume = Mathf.Clamp01(masterVolume * gain) / Mathf.Sqrt(Mathf.Max(1, active + 1));
             free.Play();
             AcceptedCount++;
+            Accepted?.Invoke(id);
             return true;
+        }
+
+        private AudioSource FindStealableVoice()
+        {
+            AudioSource best = null;
+            var bestProgress = -1f;
+            for (var i = 0; i < voices.Length; i++)
+            {
+                var voice = voices[i];
+                if (presentationVoices[i] || priorityVoices[i] || voice.clip == null || voice.clip.length <= 0f) continue;
+                var progress = voice.time / voice.clip.length;
+                if (progress > bestProgress) { bestProgress = progress; best = voice; }
+            }
+            return best;
         }
 
         public static bool IsAudible(Vector3 position)
