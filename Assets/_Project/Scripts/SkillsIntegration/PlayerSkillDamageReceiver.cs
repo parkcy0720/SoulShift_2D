@@ -15,6 +15,6 @@ namespace SoulShift.SkillsIntegration
         public float CurrentHealth => player != null ? player.CurrentHp : 0f;
         public float MaxHealth => player != null ? player.MaxHp : 0f;
         public bool TryTakeDamage(DamageInfo damage) => IsAlive && damage.IsValid
-            && player.TakeDamage(damage.Amount);
+            && player.TakeDamage(damage.Amount, damage.Source);
     }
 }
