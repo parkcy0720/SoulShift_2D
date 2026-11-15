@@ -37,6 +37,16 @@ Play 중 4종 테스트 시체는 메뉴 `Tools/SoulShift/테스트 시체 소�
 | B — 시체 | `IPossessableCorpse` 구현 + Trigger Collider2D |
 | D — 재시작 | `GameFlow.RunResetRequested`를 `PlayerRunReset`이 받아 플레이어를 초기화한다. D는 플레이어를 직접 호출하지 않아도 된다 |
 
+## QA용 개발자 창 (#393)
+
+- 에디터와 Development Build에서만 동작한다. `Ctrl + Shift + D`로 열고 닫으며, 열린 동안 `PauseReason.DeveloperTool`로 정지한다. 닫을 때는 이 사유만 풀어 ESC·스킬 선택 정지는 유지된다.
+- Main 등 GameFlow와 플레이어가 있는 Scene을 열면 `DeveloperWindowBootstrap`이 `Prefabs/Player/Resources/DeveloperWindow.prefab`을 자동으로 띄운다. 공용 Scene은 수정하지 않는다. batch mode(자동 테스트)와 릴리스 빌드에서는 만들지 않는다.
+- 화면을 바꾸려면 `DeveloperWindowPrefabBuilder`를 고친 뒤 메뉴 `SoulShift/Player/Build Developer Window Prefab`으로 다시 만든다. 기존 화면과 같은 SoulUI 9-slice 패널·메뉴 버튼과 Galmuri 폰트, 640x360 Canvas를 쓴다.
+- 보스 시점 이동: `RunClock.JumpTo`로 런 시간을 그 보스 시각으로 바꾸고, 다음 PLAY 프레임에 기존 `BossTimeReached` 경로로 그 보스만 등장한다. 보스 등장 연출(`BossEntrance`)·보스 등장 규칙(`BossArrivalSequence`) 진행 중이거나 이번 런에 이미 등장한 보스는 버튼을 끄고 이유를 보여 준다.
+- 스킬 관리: 플레이어 자동 스킬 세트(`PlayerAutomaticSkills`)에 붙은 스킬을 검색해 `SkillInventory.TryStore`로 추가한다. 교체·제거·레벨은 `TryRemoveAt`·`TrySetLevel`을 쓰고, HUD·자동 발동은 `SkillInventory.Changed`로 갱신된다. 스킬 선택 화면이 열려 있으면 바꾸지 않는다.
+- 플레이어 테스트: 시체는 `PlayerTestCorpse`(처치 수·드롭과 무관)를 플레이어 옆에 만들고 실제 E 입력으로 빙의한다. 붕괴는 `CollapseSystem.TrySetValueForTesting`(영혼이면 거부), 무적은 `PlayerStateController.IsDamageBlockedForTesting`(피해만 차단, 새 런에서 꺼짐)이다.
+- 점검: `Docs/Checks/DeveloperWindowChecks.cs`(60개). Editor 폴더에 복사한 뒤 batch mode `-executeMethod DeveloperWindowChecks.Run`으로 실행하고, 끝나면 복사본을 지운다.
+
 ## 알려진 임시값·미정
 
 - 충돌체 크기: 적(`Enemy_Warrior`)의 0.85에 맞춘 임시값

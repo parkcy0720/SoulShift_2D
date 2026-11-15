@@ -1590,6 +1590,21 @@
 - D 코드: `HUDController`가 플레이어 아래 `AutoSkillSetBinding`을 찾아 덮개를 런타임에 아이콘 바로 위 형제로 만든다. HUD Prefab·Main Scene은 바꾸지 않았다. 덮개 색은 Inspector `Skill Cooldown Color`. **D 확인 요청.**
 - 검증: Unity 6000.0.82f1 독립 worktree 전체 EditMode 1075/1075·PlayMode 718/718 PASS(신규 2건 포함). Main 직접 플레이 육안·Windows 빌드 NOT_RUN.
 
+## QA용 개발자 창 (2026-11-14, #393)
+
+- 에디터·개발 빌드 전용. `Ctrl + Shift + D`로 열고 닫으며 `PauseReason.DeveloperTool`만 걸고 푼다(ESC·스킬 선택 정지 유지). 단축키로 누른 D는 뗄 때까지 이동 입력에서 뺀다.
+- 보스 시점 이동(`RunClock.JumpTo` → 기존 `BossTimeReached` 경로), 스킬 관리(검색·추가·교체·제거·레벨 −/+), 플레이어 테스트(빙의용 시체·붕괴 100/30/10/1·무적)를 제공한다. 공용 Scene은 수정하지 않고 `Prefabs/Player/Resources/DeveloperWindow.prefab`을 자동 생성한다(batch mode·릴리스 빌드 제외).
+- 다른 담당 API 추가(기존 동작 불변): D `PauseReason.DeveloperTool`·`RunClock.JumpTo`, C `SkillInventory.TryRemoveAt`·`TrySetLevel`. **C·D 확인 요청.**
+- Main에는 `BossArrivalSequence`가 없어 중간 보스 120초 제한은 그 규칙을 연결한 Scene에서만 적용된다.
+- 검증: Unity 6000.0.82f1 batch mode `Docs/Checks/DeveloperWindowChecks.cs` 60개 PASS, 전체 EditMode 1082/1082·PlayMode 732/732 PASS. 실제 키 입력(D 이동·단축키 D 차단)과 Main 직접 플레이 육안 확인은 NOT_RUN.
+
+- **PR #395 리뷰 반영(2026-11-15):**
+  - 릴리스 빌드 제외 규칙: 개발자 창 코드(`Player/DeveloperMode/*`, `DeveloperShortcut`)와 테스트용 API(`RunClock.JumpTo`, `SkillInventory.TryRemoveAt`·`TrySetLevel`, `CollapseSystem.TrySetValueForTesting`)는 `#if UNITY_EDITOR || DEVELOPMENT_BUILD`로 감싸 릴리스 빌드에 컴파일되지 않는다. `PlayerStateController.IsDamageBlockedForTesting`은 릴리스에서 항상 false(설정 무시), `PlayerMovement`의 단축키 D 제외도 릴리스에서는 꺼진다. Development Build에서는 QA용으로 계속 열린다.
+  - 릴리스 빌드에 남는 것(2026-11-15, PR #395 리뷰 P2 확인): `Resources/DeveloperWindow.prefab`(약 585KB)은 `Resources/` 규칙상 릴리스 빌드에도 포함된다. 이 프리팹을 불러오는 `DeveloperWindowBootstrap`이 릴리스에는 컴파일되지 않아 어디서도 로드·생성되지 않고, 단축키·창·테스트용 API도 모두 없다. 프리팹이 참조하는 글꼴·UI 스프라이트·육체 데이터는 기존 게임 에셋이다. 용량이 문제가 되면 릴리스 빌드 전처리로 이 프리팹을 빌드에서 빼는 방법이 있으나, 지금은 실패 시 파일이 옮겨진 채 남는 위험이 더 커서 적용하지 않았다.
+  - `Prefabs/Player/Resources/DeveloperWindow.prefab`은 Resources라 릴리스 빌드에도 에셋으로 들어가지만, 로드하는 코드(`DeveloperWindowBootstrap`)가 컴파일되지 않아 쓰이지 않는다. 완전히 빼야 하면 빌드 전처리 단계로 후속 처리한다.
+  - 최종 보스로 이동: 앞선 중간 보스 1·2를 건너뛰고 최종 보스만 알리며, 이동만으로는 클리어되지 않는다. 클리어는 `BossDirector`가 최종 보스 사망 때(`IsFinal`) 중간 보스 처치 여부와 무관하게 요청한다(코드 확인, 점검 `CheckFinalBossJump` 추가).
+  - develop 병합: `PlayerStateController.TakeDamage`는 develop의 `IsInvincible` 판정을 유지하고 `IsDamageBlockedForTesting` 줄만 더했다. `PlayerMovement`는 끌어당김(#362)·구르기 벽 반사(#299)와 단축키 D 제외를 모두 살렸다.
+
 ## 육체→육체 직접 빙의 시 HP 비율 유지 (2026-11-10, 정원엽 사용자 확정·A 확인 필요)
 
 - **정책:** 육체에서 다른 시체로 바로 빙의하면 직전 HP 비율을 새 최대 HP에 적용한다. 예: 50/150 → 60/180, 70/150 → 56/120. 정수로 일반 반올림(62.5 → 63)하고 최소 1을 보장한다. 영혼에서 빙의하면 기존처럼 최대치로 시작한다. 기존 01 '새 육체 HP는 최대치'(직접 빙의)를 대체한다.

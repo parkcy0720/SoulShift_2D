@@ -9,6 +9,9 @@ namespace SoulShift.Core
         Menu,
 
         /// <summary>능력 선택·교체 화면(FR-G04).</summary>
-        Selection
+        Selection,
+
+        /// <summary>QA용 개발자 창(에디터·개발 빌드 전용, #393). 창을 닫을 때 이 사유만 푼다.</summary>
+        DeveloperTool
     }
 }
