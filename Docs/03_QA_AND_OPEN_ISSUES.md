@@ -6,7 +6,7 @@
 - **0초 패턴 실행음(정원엽 P2):** 실행음을 `Phase == Active` 관찰 대신 develop의 `BossPatternController.PatternActivated`(#372)에 연결했다. 실행 시간 0초인 방사형·충격파도 패턴마다 한 번 소리가 난다. 시험용으로 `SoulSfx.Accepted`(승인한 ID 알림, 게임 규칙은 구독하지 않음)를 추가했다.
 - **예외 격리(최호석 P3):** `SoulSfx.Play`/`PlayPriority`와 `SoulEnemySfx`의 재생 처리를 try/catch로 감싸 효과음 예외가 적의 피해·사망 처리로 번지지 않게 했다.
 - **UI·결과음 배수(박서현 제안 1):** `MenuCursor`·`ResultScreenView`의 `volume * 3f`를 `SoulSfx.LegacyVolumeToBankGain`(3) 상수로 뺐다. 뱅크 경로 최종 음량은 master 0.65 × volume × 3 ≈ volume × 1.95(폴백보다 약 +5.8dB)이며, 청취로 맞춘 임시값이고 측정 dB 근거는 없다. 최종 믹스는 AD-Q02에서 재조정한다.
-- **효과음 오브젝트 배치 방침(박서현 확인 요청):** 현재는 `SoulSfxBindings`가 Scene 로드 때 `SoulSfx`가 없으면 `SoulSfxRig`를 자동 생성한다. 이미 Scene에 `SoulSfx`가 있으면 만들지 않으므로, D가 권한 ②(`MainSceneBuilder`가 Main에 `SoulSfxRig` 배치·`ValidateMainScene` 검사 추가)를 병합 뒤 반영하면 Main은 배치본을 쓰고 자동 생성은 시험·확인용 Scene의 대체 경로로만 남는다. 공용 Scene은 A가 수정하지 않는다. **D 확인 대기.**
+- **효과음 오브젝트 배치 방침(박서현 ②로 확정, 2026-11-15):** 현재는 `SoulSfxBindings`가 Scene 로드 때 `SoulSfx`가 없으면 `SoulSfxRig`를 자동 생성한다. 이미 Scene에 `SoulSfx`가 있으면 만들지 않으므로, D가 권한 ②(`MainSceneBuilder`가 Main에 `SoulSfxRig` 배치·`ValidateMainScene` 검사 추가)를 병합 뒤 반영하면 Main은 배치본을 쓰고 자동 생성은 시험·확인용 Scene의 대체 경로로만 남는다. 공용 Scene은 A가 수정하지 않는다. **D가 이 PR 병합 뒤 반영한다(확정).**
 - **크레딧:** 효과음 107종은 자체 절차적 합성(외부 샘플·다운로드·생성 모델 없음)이라 외부 라이선스 표기가 필요 없다고 판단해 크레딧(#339)에는 넣지 않는다. 팀이 제작자 표기를 원하면 별도로 추가한다.
 - **신규 스킬 7종 음원 14개:** 연결 대상 목록은 `Audio/sfx_manifest.csv`의 "음원 준비 / 기능 구현 후 연결" 14행이다. develop에 7종 일부가 구현됐으므로 연결은 후속 작업으로 진행한다(이 PR 범위 밖).
 - **develop 병합:** `BossPatternController` 돌진 명중음은 develop의 `TakeDamage(amount, gameObject)` 공격자 전달을 유지하며 합쳤고, `CombatImpactFeedback.Clear`는 develop의 null 방어를 유지하고 제거된 자체 음성 정지 줄만 뺐다. 03은 양쪽 기록을 모두 살렸다.
