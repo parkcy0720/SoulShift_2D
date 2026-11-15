@@ -19,6 +19,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 5218e3c01123414f9d0f00819dfc0b11, type: 2}
     - {fileID: 11400000, guid: 97d276d5e79f45f4b3fa0ca6204e2aba, type: 2}
     - {fileID: 11400000, guid: 5f13f5e6535f40fe97279529ee9e355c, type: 2}
+    - {fileID: 11400000, guid: e3dbb1d03dda4b96bdfa6cb85773dab2, type: 2}
   - bodyId: mage
     candidates:
     - {fileID: 11400000, guid: 1e7eb04b0eb84dd1b3f98d99699f22cb, type: 2}

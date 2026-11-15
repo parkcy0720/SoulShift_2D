@@ -52,6 +52,19 @@ namespace SoulShift.Skills.Automatic
         public virtual bool TryHealOwner(float amount) => false;
 
         /// <summary>
+        /// Ask the owner to apply a temporary basic-attack multiplier on behalf of <paramref name="effectOwner"/>.
+        /// A value of 1 or less removes that owner's multiplier. Each owner keeps one value, so re-casting replaces
+        /// instead of stacking. Default: no attacking owner (enemies, tests).
+        /// </summary>
+        public virtual bool TrySetOwnerAttackMultiplier(UnityEngine.Object effectOwner, float multiplier) => false;
+
+        /// <summary>
+        /// Multiplier applied to this owner's attack-skill "damage" values when a skill reads them (전장의 포효, 01 §16).
+        /// Read at cast time, so an active cast keeps its snapshot. Enemy casters never use it. Default 1.
+        /// </summary>
+        public virtual float OwnerSkillDamageMultiplier => 1f;
+
+        /// <summary>
         /// #297 그림자 질주: owner(스킬)가 이동 속도 배율과 적 통과를 요청한다. 이동·충돌 처리는 소유자(A)의 시스템이 맡는다.
         /// 기본값은 이동 가능한 소유자가 없음(적·테스트)이다. 같은 owner가 다시 호출하면 배율만 갱신한다.
         /// </summary>

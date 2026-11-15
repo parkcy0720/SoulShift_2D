@@ -80,7 +80,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
             catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "golem" ? 5 : 4), "#294 heal veil, #297 shadow dash, #299 rampage + #292 indomitable will");
+            Assert.That(Session.Candidates.Count, Is.EqualTo(bodyId == "golem" || bodyId == "knight" ? 5 : 4), "#294 heal veil, #297 shadow dash, #299 rampage, #298 thorn armor + #292 indomitable will, #293 battle roar");
             Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
@@ -170,7 +170,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
         }
 
-        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)]
+        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)] [TestCase("Knight", 4)] // Knight 3 = 불굴의 의지(피격 반응형, interval 없음)라 쿨다운 시험 대상이 아니다
         [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)] [TestCase("Assassin", 3)]
         [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)] [TestCase("Golem", 3)]
@@ -180,7 +180,7 @@ namespace SoulShift.SkillsIntegration.Tests
             var definition = definitions[index];
             Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
             var characterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + character + "/" + character + "AutomaticSkills.prefab");
-            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil
+            var playerOnly = index >= characterPrefab.GetComponents<AutoSkillBehaviour>().Length; // #294 heal veil, #293 battle roar
             var prefab = playerOnly ? AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab") : characterPrefab;
             var instance = Object.Instantiate(prefab);
             objects.Add(instance);

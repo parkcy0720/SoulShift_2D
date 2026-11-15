@@ -83,6 +83,14 @@
 - **검증:** 수정 후 전체 PlayMode 699/699 통과(2회 실행, 실패·스킵 0, 종료 코드 0), 전체 EditMode 1053/1053 통과(종료 코드 0). 변이 확인: 수정을 되돌리고 Bosses 어셈블리만 돌리면 같은 2건이 다시 실패(240/242).
 - NOT_RUN: macOS 환경 실행, 다른 PR 브랜치에 합쳐진 상태의 전체 실행.
 
+### #293 전장의 포효 구현 (AD-S04, 2026-11-14 개정)
+
+- 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초, 지속 5초, 기본 공격·공격 스킬 피해 +10% → +30%(레벨 균등), 끝나면 원복. 이전 보수안(15→12초/4→6초/+20→+50%, 기본 공격만)은 폐기했다. 버프 1개·재발동 시 갱신(중첩·영구 누적 없음), 영혼 상태는 발동·유지하되 배율 1.
+- 기본 공격: C `KnightBattleRoarSkill` → `AutoSkillSource.TrySetOwnerAttackMultiplier` → C `PlayerAutoSkillSource`(B `IPlayerAttackModifier` 구현)로 전달하고 B `PlayerAutoAttackController`가 공격마다 곱한다. B·A 코드 변경 없음.
+- 공격 스킬: 공통 `AutoSkillBehaviour.TryRead("damage")`가 `AutoSkillSource.OwnerSkillDamageMultiplier`를 곱한다(`PlayerAutoSkillSource`는 `AttackMultiplier`, 기본·적 시전자는 1). 발동 시점의 배율을 쓰며 개별 스킬 코드는 바꾸지 않았다.
+- 적이 기사 공용 프리팹을 재사용하므로 `PlayerAutomaticSkills/PlayerOnlySkills`에만 배치했다. 기사 후보·전체 카탈로그는 4종이 된다. 이전 PR #331은 닫혔고, 최신 develop에서 새로 올린 PR이다. 연출은 #337에서 등록한 `Knight_BattleCry_v1`(포효 이미지)·아이콘을 연결했다.
+- 검증(Unity 6000.0.82f1, 최신 develop 기준): 전체 EditMode 1096개 중 1095개 통과 후 실패 1건(적 시전자 기대값 오류, 테스트 수정)을 고쳐 `KnightBattleRoarTests` 14/14 재통과, `SoulShift.SkillsIntegration.Tests` PlayMode 170/170 PASS. 신규 공격 스킬 배율 테스트 포함. 전체 PlayMode·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN. #296 PR과 후보 수(14→15종)·프리팹이 겹치므로 먼저 병합되는 쪽 기준으로 나머지를 갱신해야 한다.
+
 ### #293 기본 공격 배율 연결 지점 (AD-S04, 2026-11-09)
 
 - **제안, 팀 합의 대기.** B 연결 지점만 구현했다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다.
