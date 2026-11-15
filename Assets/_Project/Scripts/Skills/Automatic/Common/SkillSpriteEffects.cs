@@ -16,7 +16,7 @@ namespace SoulShift.Skills.Automatic
         /// <summary>Moves from start to end (optional upward arc), scaling between sizes, optionally fading out.</summary>
         public void Spawn(Sprite sprite, Transform owner, Vector2 start, Vector2 end, float startSize,
             float endSize, float duration, float angle = 0f, float arcHeight = 0f, bool fadeOut = true,
-            int sortingOrder = 10)
+            int sortingOrder = 10, float heightMultiplier = 1f)
         {
             if (sprite == null || owner == null || !Positive(duration) || !Positive(startSize)
                 || !Positive(endSize)) return;
@@ -30,7 +30,7 @@ namespace SoulShift.Skills.Automatic
             {
                 Renderer = renderer, Start = start, End = end, Z = owner.position.z, StartSize = startSize,
                 EndSize = endSize, Duration = duration, ArcHeight = arcHeight, FadeOut = fadeOut,
-                Bounds = sprite.bounds.size
+                Bounds = sprite.bounds.size, HeightMultiplier = heightMultiplier
             };
             Apply(entry);
             entries.Add(entry);
@@ -86,7 +86,7 @@ namespace SoulShift.Skills.Automatic
             transform.position = new Vector3(p.x, p.y, entry.Z);
             var size = Mathf.Lerp(entry.StartSize, entry.EndSize, t);
             transform.localScale = new Vector3(entry.Bounds.x > 0f ? size / entry.Bounds.x : 1f,
-                entry.Bounds.y > 0f ? size / entry.Bounds.y : 1f, 1f);
+                entry.Bounds.y > 0f ? size * entry.HeightMultiplier / entry.Bounds.y : 1f, 1f);
             // Hold full opacity for the first 60%, then fade out.
             entry.Renderer.color = new Color(1f, 1f, 1f, !entry.FadeOut || t < .6f ? 1f : 1f - (t - .6f) / .4f);
         }
@@ -98,7 +98,7 @@ namespace SoulShift.Skills.Automatic
             public SpriteRenderer Renderer;
             public Vector2 Start, End;
             public Vector3 Bounds;
-            public float Z, StartSize, EndSize, Duration, ArcHeight, Elapsed;
+            public float Z, StartSize, EndSize, Duration, ArcHeight, Elapsed, HeightMultiplier;
             public bool FadeOut;
         }
     }
