@@ -31,6 +31,9 @@ namespace SoulShift.UI
 
         [SerializeField] private Image maskImage;
 
+        [Tooltip("선택. 보스 등장 연출 동안 시야를 화면 전체로 넓혀 포탈·보스가 가려지지 않게 한다. 비우면 시작 때 한 번 찾는다.")]
+        [SerializeField] private SoulShift.Bosses.BossArrivalSequence bossArrival;
+
         [Tooltip("밝음에서 완전한 어둠까지 그라데이션 전체 폭(월드 유닛). 시야 반경 앞뒤로 절반씩 걸친다. 임시값(TBD-08).")]
         [SerializeField, Min(0f)] private float edgeSoftness = 4.5f;
 
@@ -58,6 +61,7 @@ namespace SoulShift.UI
         private bool fadeActive;
         private float fadeElapsed;
         private float shownFadeElapsed;
+        private bool arrivalSearched;
 
         /// <summary>지금 적용 중인 FR-D05 단계(0~4). 영혼 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
@@ -240,6 +244,12 @@ namespace SoulShift.UI
                 CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
                 ref fullScreenRadiusLimit);
             var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius, edgeSoftness);
+            // 보스 등장 연출(컷씬·필드 확장) 동안은 붕괴와 상관없이 화면 전체를 보여 준다(PR #335 리뷰 P2).
+            // 붕괴는 연출 동안 멈춰 있고, 전투가 시작되면 원래 반경으로 부드럽게 돌아간다.
+            if (IsBossCinematic())
+            {
+                targetRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
+            }
             var stage = StageIndex(collapse.Value);
             CurrentStage = stage;
             CurrentDarkness = 1f;
@@ -256,6 +266,17 @@ namespace SoulShift.UI
             }
 
             Apply(cam, center, screenHeight, CurrentRadius);
+        }
+
+        private bool IsBossCinematic()
+        {
+            if (bossArrival == null && !arrivalSearched)
+            {
+                arrivalSearched = true;
+                bossArrival = FindFirstObjectByType<SoulShift.Bosses.BossArrivalSequence>();
+            }
+
+            return bossArrival != null && bossArrival.isActiveAndEnabled && bossArrival.IsCinematic;
         }
 
         private void Apply(Camera cam, Vector2 center, float screenHeight, float radius)
