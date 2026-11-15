@@ -74,9 +74,9 @@ namespace SoulShift.Integration
         /// <summary>
         /// 분신 충돌체가 플레이어와 겹치면 피해를 한 번 주고 true. 이미 한 번 닿았으면 false.
         /// 영혼·무적으로 피해가 무시돼도 닿은 것으로 본다(PlayerStateController.TakeDamage가 판정).
-        /// 분신의 플레이어 피해 호출 지점은 여기 한 곳이다(#381 병합 뒤 공격자 인자 추가). 콜백·람다 없음.
+        /// 분신의 플레이어 피해 호출 지점은 여기 한 곳이다(공격자 인자 source는 보스 오브젝트, #381 병합 반영). 콜백·람다 없음.
         /// </summary>
-        public bool TryDamagePlayerOnContact(float damage)
+        public bool TryDamagePlayerOnContact(float damage, GameObject source)
         {
             if (!IsAlive || HasHit || body == null)
             {
@@ -98,7 +98,7 @@ namespace SoulShift.Integration
 
                 overlaps.Clear();
                 HasHit = true;
-                player.TakeDamage(damage);
+                player.TakeDamage(damage, source);
                 return true;
             }
 

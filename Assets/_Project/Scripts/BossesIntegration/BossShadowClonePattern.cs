@@ -129,7 +129,7 @@ namespace SoulShift.Integration
                 }
 
                 // 닿은 순간 이 분신의 피해는 끝난다(영혼·무적으로 무시돼도 다시 시도하지 않는다).
-                clone.TryDamagePlayerOnContact(host.ScaledDamage(damageMultiplier));
+                clone.TryDamagePlayerOnContact(host.ScaledDamage(damageMultiplier), host.gameObject);
                 anyMoving |= !clone.Blocked;
             }
 
