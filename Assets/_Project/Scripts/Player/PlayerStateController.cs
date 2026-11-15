@@ -23,7 +23,7 @@ namespace SoulShift.Player
     /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
-    public class PlayerStateController : MonoBehaviour
+    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost
     {
         [Header("영혼")]
         [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]
@@ -43,6 +43,7 @@ namespace SoulShift.Player
 
         // 피해 필터 조회용 재사용 목록(#363). 피해마다 새로 할당하지 않는다.
         private readonly List<IPlayerDamageFilter> damageFilterBuffer = new List<IPlayerDamageFilter>(4);
+        private readonly List<IPlayerDamageFilter> registeredDamageFilters = new List<IPlayerDamageFilter>(4);
         private readonly List<MonoBehaviour> damageFilterComponentBuffer = new List<MonoBehaviour>(4);
 
         public PlayerForm Form { get; private set; }
@@ -208,15 +209,30 @@ namespace SoulShift.Player
             return true;
         }
 
+        /// <summary>플레이어의 자식이 아닌 곳에 있는 필터를 명시적으로 등록한다(#292·#298). 중복 등록은 무시한다.</summary>
+        public void RegisterDamageFilter(IPlayerDamageFilter filter)
+        {
+            if (filter != null && !registeredDamageFilters.Contains(filter)) registeredDamageFilters.Add(filter);
+        }
+
+        public void UnregisterDamageFilter(IPlayerDamageFilter filter) => registeredDamageFilters.Remove(filter);
+
         private float ResolveDamageFilters(float amount, GameObject source)
         {
             damageFilterBuffer.Clear();
             damageFilterComponentBuffer.Clear();
+            for (int i = 0; i < registeredDamageFilters.Count; i++)
+            {
+                var registered = registeredDamageFilters[i];
+                if (registered is MonoBehaviour behaviour && !behaviour.isActiveAndEnabled) continue;
+                damageFilterBuffer.Add(registered);
+            }
+
             GetComponentsInChildren(false, damageFilterComponentBuffer);
             for (int i = 0; i < damageFilterComponentBuffer.Count; i++)
             {
                 var component = damageFilterComponentBuffer[i];
-                if (component is IPlayerDamageFilter filter && component.isActiveAndEnabled) damageFilterBuffer.Add(filter);
+                if (component is IPlayerDamageFilter filter && component.isActiveAndEnabled && !damageFilterBuffer.Contains(filter)) damageFilterBuffer.Add(filter);
             }
 
             damageFilterComponentBuffer.Clear();
