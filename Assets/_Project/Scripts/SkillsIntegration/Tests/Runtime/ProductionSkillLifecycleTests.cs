@@ -170,7 +170,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
         }
 
-        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)] [TestCase("Knight", 3)]
+        [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)] [TestCase("Knight", 4)] // Knight 3 = 불굴의 의지(피격 반응형, interval 없음)라 쿨다운 시험 대상이 아니다
         [TestCase("Mage", 0)] [TestCase("Mage", 1)] [TestCase("Mage", 2)] [TestCase("Mage", 3)]
         [TestCase("Assassin", 0)] [TestCase("Assassin", 1)] [TestCase("Assassin", 2)] [TestCase("Assassin", 3)]
         [TestCase("Golem", 0)] [TestCase("Golem", 1)] [TestCase("Golem", 2)] [TestCase("Golem", 3)]
