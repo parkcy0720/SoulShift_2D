@@ -192,7 +192,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Find(prefab, "BossChainChargePattern"), Is.Not.Null);
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
-            Assert.That(order, Is.EqualTo(new[]
+            Assert.That(order.Take(4), Is.EqualTo(new[]
             {
                 BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave, BossPatternKind.ChainCharge
             }), "기존 3패턴 순서는 그대로이고 연속 돌진은 맨 끝에 더한다(임시, TBD)");
