@@ -17,11 +17,21 @@ namespace SoulShift.Bosses
 
         // 영혼 사냥꾼 모듈 패턴 (1xx): #358 연속 돌진, #359 영혼 흡수, #360 나선형 탄막, #361 분신 소환
         ChainCharge = 100,
+        SoulAbsorb = 101,
+        SpiralBarrage = 102,
+        ShadowClone = 103,
 
-        // 집행관 모듈 패턴 (2xx): #350 사슬 당기기(200), #351 사슬 회전, #352 내리찍기, #353 창살 가두기
+        // 집행관 모듈 패턴 (2xx): #350 사슬 당기기, #351 사슬 회전, #352 내리찍기, #353 창살 가두기
         ChainPull = 200,
+        ChainSweep = 201,
+        GroundSlam = 202,
+        ChainFence = 203,
 
         // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
+        TrackingBeam = 300,
+        WatcherEyes = 301,
+        Teleport = 302,
+        HomingBarrage = 303,
     }
 
     public enum BossPatternPhase

@@ -823,6 +823,9 @@ namespace SoulShift.Integration
         internal float MoveSpeed => lifecycle.Definition.MoveSpeed;
         internal GameObject ChargeTelegraphPrefab => chargeTelegraphPrefab;
 
+        /// <summary>원형 예고 프리팹(충격파 예고와 같은 Telegraph_Area). 범위 패턴 모듈이 자기 프리팹이 비었을 때 쓴다.</summary>
+        internal GameObject AreaTelegraphPrefab => shockwaveTelegraphPrefab;
+
         /// <summary>패턴이 노리는 플레이어(추적 대상에 붙은 PlayerStateController). 대상이 없으면 null. 범위·지속 판정 모듈이 쓴다.</summary>
         internal PlayerStateController TargetPlayer
         {

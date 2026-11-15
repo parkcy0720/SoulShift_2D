@@ -107,6 +107,10 @@ PrefabInstance:
       propertyPath: immuneToChaseBlock
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToAllyConversion
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: m_Name
       value: Boss_Final
@@ -240,6 +244,18 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7618269806345971892}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 705334822464102704}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5771395827187619689}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7902878528290006091}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 891286444372695998}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!1 &1804953758565715964 stripped
 GameObject:
@@ -277,7 +293,7 @@ MonoBehaviour:
   - {fileID: 1945992972542397602, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   - {fileID: -806603236208471071, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   cooldownSeconds: 4
-  patternOrder: 00000000010000000200000064000000
+  patternOrder: 00000000010000000200000064000000650000006600000067000000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3
@@ -499,6 +515,89 @@ MonoBehaviour:
   dashSeconds: 0.6
   speedMultiplier: 3
   damageMultiplier: 1
+  telegraphPrefab: {fileID: 0}
+--- !u!114 &891286444372695998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcee3459483c3442bfaf75193161f95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cloneCount: 2
+  telegraphSeconds: 0.8
+  dashSeconds: 0.6
+  speedMultiplier: 3
+  damageMultiplier: 0.5
+  cloneHealth: 20
+  spawnDistance: 2.5
+  sideAngleDegrees: 90
+  cloneRadius: 0.5
+  cloneTint: {r: 0.35, g: 0.4, b: 0.7, a: 0.75}
+  telegraphPrefab: {fileID: 0}
+--- !u!114 &7902878528290006091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a3c2d8e7d1c0554199ec72f61eec880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  zoneRadius: 6
+  telegraphSeconds: 1
+  absorbSeconds: 3
+  recoverSeconds: 0.4
+  pullSpeed: 2.5
+  stopDistance: 1.2
+  tickIntervalSeconds: 0.5
+  tickDamageMultiplier: 0.25
+  zoneTelegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}
+--- !u!114 &705334822464102704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8196ac8f2c0dca4fb05e9403680bff1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  projectilePrefab: {fileID: 1444091793903524728, guid: 847de41de5657ef4a9b037b7b5fd0821, type: 3}
+  speed: 6
+  lifetime: 3.5
+  hitRadius: 0.2
+--- !u!114 &5771395827187619689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 269c66673adc9da4a987e691b120b7b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  armCount: 2
+  volleyCount: 24
+  intervalSeconds: 0.12
+  stepDegrees: 14
+  clockwise: 1
+  telegraphSeconds: 0.9
+  endSeconds: 0.4
+  damageMultiplier: 0.6
+  telegraphLength: 5
+  telegraphWidth: 0.5
   telegraphPrefab: {fileID: 0}
 --- !u!4 &4119992063942641939 stripped
 Transform:

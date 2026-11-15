@@ -171,13 +171,14 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
-        public void ThisPatternDoesNotTouchTheMidBossPrefabs()
+        public void ChainPull_IsOnlyOnMid1Prefab_NotOnMid2OrFinal()
         {
-            foreach (var path in new[] { "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab" })
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                Assert.That(prefab.GetComponents<Component>().Any(c => c != null && c.GetType().Name == "BossChainPullPattern"), Is.False, path);
-            }
+            bool Has(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponents<Component>()
+                .Any(c => c != null && c.GetType().Name == "BossChainPullPattern");
+
+            Assert.That(Has("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab"), Is.True, "집행관(Mid1)에는 붙어 있어야 한다");
+            Assert.That(Has("Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab"), Is.False);
+            Assert.That(Has("Assets/_Project/Prefabs/Bosses/Boss_Final.prefab"), Is.False);
         }
 
         // ---- 예고 → 던지기 → 맞으면 피해 1회 + 당김 → 회수 ----
