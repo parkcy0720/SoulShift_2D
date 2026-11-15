@@ -279,6 +279,31 @@ namespace SoulShift.Bosses.Tests
             Assert.That(PlayerIsPulled(), Is.False, "끝나면 끌림이 풀린다");
         }
 
+        private sealed class DamageSink
+        {
+            public readonly List<GameObject> Sources = new List<GameObject>();
+
+            public void On<T>(T result) => Sources.Add((GameObject)typeof(T).GetProperty("Source").GetValue(result));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Absorb_TickDamage_ReportsBossAsAttacker()
+        {
+            CreatePlayer(new Vector2(4f, 0f), true);
+            var state = PlayerState();
+            var evt = state.GetType().GetEvent("Damaged");
+            var sink = new DamageSink();
+            var resultType = evt.EventHandlerType.GetGenericArguments()[0];
+            evt.AddEventHandler(state, Delegate.CreateDelegate(evt.EventHandlerType, sink, typeof(DamageSink).GetMethod("On").MakeGenericMethod(resultType)));
+            var boss = SpawnBoss(Vector2.zero, player.transform, AbsorbOnly);
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 6f, "흡수 종료");
+            StopTicking(boss);
+
+            Assert.That(sink.Sources.Count, Is.GreaterThan(0), "틱 피해가 들어와야 한다");
+            Assert.That(sink.Sources.All(s => s == boss.Object), Is.True, "Damaged.Source는 보스여야 한다");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Absorb_Body_IsPulledTowardTheBossAndStopsNearTheStopDistance()
         {

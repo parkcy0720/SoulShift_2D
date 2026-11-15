@@ -217,11 +217,12 @@ namespace SoulShift.Integration
             DealTickDamage(playerState, host.ScaledDamage(tickDamageMultiplier));
         }
 
-        /// <summary>지속 피해를 주는 유일한 지점. #381(공격자 인자)이 병합되면 여기 한 군데만 바꾼다. 콜백에서 gameObject를 읽지 않는다.</summary>
+        /// <summary>지속 피해를 주는 유일한 지점. 공격자(#381)는 보스이며 호출 시점에 지역 변수로 잡는다(콜백에서 gameObject를 읽지 않는다).</summary>
         private void DealTickDamage(PlayerStateController target, float damage)
         {
             DamageAttempts++;
-            target.TakeDamage(damage);
+            var attacker = gameObject;
+            target.TakeDamage(damage, attacker);
         }
 
         private void OnAbsorbEnded()
