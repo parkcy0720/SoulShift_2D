@@ -380,6 +380,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2093756148827364519}
   - component: {fileID: 4810259736104471932}
+  - component: {fileID: 7391025518374620011}
+  - component: {fileID: 7391025518374620012}
   - component: {fileID: 7310259736104471933}
   - component: {fileID: 7310259736104471934}
   m_Layer: 0
@@ -460,3 +462,45 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 0
+--- !u!114 &7391025518374620011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9468657c3d944ea90c0c291726e996d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 5f13f5e6535f40fe97279529ee9e355c, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  blockSprite: {fileID: 0}
+  blockVisualSize: 1.6
+  blockVisualDuration: 0.35
+--- !u!114 &7391025518374620012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 451f7e8ed64e47a4ab567c0946b567fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 0c73b506a30e492688e45eb85885cbb9, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  armorSprite: {fileID: 21300000, guid: 7091b86426a846e2b4b5a027cada75c9, type: 3}
+  armorColor: {r: 1, g: 1, b: 1, a: 0.7}
+  armorVisualSize: 2.2

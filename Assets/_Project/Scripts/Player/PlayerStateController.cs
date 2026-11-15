@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using SoulShift.Combat;
 using SoulShift.Core;
 using UnityEngine;
 
@@ -21,7 +23,7 @@ namespace SoulShift.Player
     /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
-    public class PlayerStateController : MonoBehaviour
+    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost, IPlayerDamageNotifier
     {
         [Header("영혼")]
         [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]
@@ -38,6 +40,11 @@ namespace SoulShift.Player
 
         // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
         private string pendingGameOverReason;
+
+        // 피해 필터 조회용 재사용 목록(#363). 피해마다 새로 할당하지 않는다.
+        private readonly List<IPlayerDamageFilter> damageFilterBuffer = new List<IPlayerDamageFilter>(4);
+        private readonly List<IPlayerDamageFilter> registeredDamageFilters = new List<IPlayerDamageFilter>(4);
+        private readonly List<MonoBehaviour> damageFilterComponentBuffer = new List<MonoBehaviour>(4);
 
         public PlayerForm Form { get; private set; }
 
@@ -82,6 +89,15 @@ namespace SoulShift.Player
 
         /// <summary>육체 HP가 0이 되었을 때 한 번 호출된다. 영혼으로 전환하지 않는다.</summary>
         public event Action BodyDied;
+
+        /// <summary>
+        /// 피해가 실제로 HP에 반영된 직후 호출된다(#363). Applied &gt; 0. 공격자·원래 피해를 함께 전달한다.
+        /// 가시 갑주 반사가 이 이벤트를 쓴다. 영혼·무적·정지로 거부된 피해와 전부 방어된 피해에는 호출되지 않는다.
+        /// </summary>
+        public event Action<PlayerDamageResult> Damaged;
+
+        /// <summary>필터(불굴의 의지 등)가 피해를 전부 막았을 때 호출된다(#363). HP는 변하지 않는다. 방어 연출용.</summary>
+        public event Action<PlayerDamageResult> DamageBlocked;
 
         /// <summary>
         /// 붕괴 0·자발 이탈로 육체가 소멸해 영혼이 된 직후 한 번 호출된다. 인자는 사라진 육체와 사유.
@@ -154,17 +170,32 @@ namespace SoulShift.Player
         }
 
         /// <summary>
+        /// 육체 HP를 줄인다. 공격자 정보 없이 받는 기존 진입점이며 <see cref="TakeDamage(float, GameObject)"/>에 source = null로 위임한다.
+        /// </summary>
+        public bool TakeDamage(float amount) => TakeDamage(amount, null);
+
+        /// <summary>
         /// 육체 HP를 줄인다. 영혼 상태, 일시정지 중, 이미 게임 오버를 요청한 뒤라면 무시하고 false를 반환한다.
+        /// 거부 조건을 통과하면 Player에 붙은 <see cref="IPlayerDamageFilter"/>가 피해를 막거나 줄일 수 있다(#363).
+        /// 필터가 전부 막으면 HP는 그대로이고 <see cref="DamageBlocked"/>가 호출되며 false를 반환한다. 반환값은 실제 HP 피해 적용 여부다.
+        /// <paramref name="source"/>는 공격한 적·보스이며, 공격자가 없는 환경·바닥 피해는 null이다.
         /// HP가 0이 되면 영혼으로 전환하지 않고 게임 오버를 요청한다.
         /// </summary>
-        public bool TakeDamage(float amount)
+        public bool TakeDamage(float amount, GameObject source)
         {
             if (amount <= 0f || Form != PlayerForm.Body || gameOverRequested || IsInvincible) return false;
 
             // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
             if (PlayerPauseRule.IsGamePaused()) return false;
 
-            CurrentHp = Mathf.Max(0f, CurrentHp - amount);
+            float applied = ResolveDamageFilters(amount, source);
+            if (!(applied > 0f))
+            {
+                DamageBlocked?.Invoke(new PlayerDamageResult(amount, 0f, source));
+                return false;
+            }
+
+            CurrentHp = Mathf.Max(0f, CurrentHp - applied);
             HpChanged?.Invoke(CurrentHp, MaxHp);
 
             if (CurrentHp <= 0f)
@@ -173,7 +204,44 @@ namespace SoulShift.Player
                 RequestGameOver("육체 HP 0");
             }
 
+            // HP 반영과 사망 처리를 끝낸 뒤 알린다. 구독자 예외가 피해 처리를 되돌리지 않는다.
+            Damaged?.Invoke(new PlayerDamageResult(amount, applied, source));
             return true;
+        }
+
+        /// <summary>플레이어의 자식이 아닌 곳에 있는 필터를 명시적으로 등록한다(#292·#298). 중복 등록은 무시한다.</summary>
+        public void RegisterDamageFilter(IPlayerDamageFilter filter)
+        {
+            if (filter != null && !registeredDamageFilters.Contains(filter)) registeredDamageFilters.Add(filter);
+        }
+
+        public void UnregisterDamageFilter(IPlayerDamageFilter filter) => registeredDamageFilters.Remove(filter);
+
+        private float ResolveDamageFilters(float amount, GameObject source)
+        {
+            damageFilterBuffer.Clear();
+            damageFilterComponentBuffer.Clear();
+            for (int i = 0; i < registeredDamageFilters.Count; i++)
+            {
+                var registered = registeredDamageFilters[i];
+                if (registered is MonoBehaviour behaviour && !behaviour.isActiveAndEnabled) continue;
+                damageFilterBuffer.Add(registered);
+            }
+
+            GetComponentsInChildren(false, damageFilterComponentBuffer);
+            for (int i = 0; i < damageFilterComponentBuffer.Count; i++)
+            {
+                var component = damageFilterComponentBuffer[i];
+                if (component is IPlayerDamageFilter filter && component.isActiveAndEnabled && !damageFilterBuffer.Contains(filter)) damageFilterBuffer.Add(filter);
+            }
+
+            damageFilterComponentBuffer.Clear();
+            if (damageFilterBuffer.Count == 0) return amount;
+
+            PlayerDamageFilterRules.SortByOrder(damageFilterBuffer);
+            float result = PlayerDamageFilterRules.Resolve(damageFilterBuffer, amount, source);
+            damageFilterBuffer.Clear();
+            return result;
         }
 
         /// <summary>

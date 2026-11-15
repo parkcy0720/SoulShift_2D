@@ -18,6 +18,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 97e8a64ec8944dbda9b2be0e64c84531, type: 2}
     - {fileID: 11400000, guid: 5218e3c01123414f9d0f00819dfc0b11, type: 2}
     - {fileID: 11400000, guid: 97d276d5e79f45f4b3fa0ca6204e2aba, type: 2}
+    - {fileID: 11400000, guid: 5f13f5e6535f40fe97279529ee9e355c, type: 2}
   - bodyId: mage
     candidates:
     - {fileID: 11400000, guid: 1e7eb04b0eb84dd1b3f98d99699f22cb, type: 2}
@@ -35,4 +36,5 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a0ea9db354fa4c608a06b9a330eb2a04, type: 2}
     - {fileID: 11400000, guid: 2d849b240e18464a9fb00d291ed70dde, type: 2}
     - {fileID: 11400000, guid: 6bccbef9125441d19fbcb5fbd0991864, type: 2}
+    - {fileID: 11400000, guid: 0c73b506a30e492688e45eb85885cbb9, type: 2}
     - {fileID: 11400000, guid: 08add09d5aaa494f93b5d4601def992c, type: 2}

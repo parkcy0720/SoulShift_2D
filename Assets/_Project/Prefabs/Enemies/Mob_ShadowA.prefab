@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 2656246935961502639, guid: 0c9f2ec0a11b457eb4ee832868384a9d, type: 3}
+    - target: {fileID: 4638842212178200581, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      propertyPath: immuneToAllyConversion
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8463758386532288510, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       propertyPath: definition
       value: 
