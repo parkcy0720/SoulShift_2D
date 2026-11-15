@@ -216,6 +216,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   immuneToStun: 0
   immuneToKnockback: 0
+  immuneToAllyConversion: 1
 --- !u!114 &4430418725184203208
 MonoBehaviour:
   m_ObjectHideFlags: 0

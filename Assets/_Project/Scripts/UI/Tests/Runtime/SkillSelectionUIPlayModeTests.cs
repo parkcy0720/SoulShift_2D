@@ -268,6 +268,224 @@ namespace SoulShift.UI.Tests
             CapturePreview("five-cards");
         }
 
+        // ---- 키보드 조작 (#370, AD-U01)
+
+        [UnityTest]
+        public IEnumerator KeyboardMovesCardFocusAndConfirmsWithSpace()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            var pool = Pool(5);
+            session.TryBegin("knight", Catalog(pool));
+            yield return null;
+            Press(Key.Space);
+            Assert.That(Open, Is.True, "고른 카드가 없으면 확정되지 않는다.");
+            Assert.That(inventory.Count, Is.Zero);
+            Press(Key.A);
+            Assert.That(ChosenCard, Is.EqualTo(0), "첫 이동은 방향과 무관하게 첫 카드");
+            Press(Key.LeftArrow);
+            Assert.That(ChosenCard, Is.EqualTo(0), "왼쪽 끝에서 멈춘다.");
+            Press(Key.D); Press(Key.RightArrow);
+            Assert.That(ChosenCard, Is.EqualTo(2));
+            Assert.That(Confirm.interactable, Is.True);
+            for (var i = 0; i < 5; i++) Press(Key.D);
+            Assert.That(ChosenCard, Is.EqualTo(4), "오른쪽 끝에서 멈춘다.");
+            Press(Key.W); Press(Key.DownArrow);
+            Assert.That(ChosenCard, Is.EqualTo(4), "카드는 한 줄이라 위·아래는 움직이지 않는다.");
+            Press(Key.Space);
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[4]));
+            Assert.That(Open, Is.False);
+            Assert.That(Paused("Selection"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardInputIsIgnoredRightAfterOpening()
+        {
+            var pool = Pool(3);
+            session.TryBegin("knight", Catalog(pool));
+            yield return null;
+            Press(Key.D); Press(Key.Enter); Press(Key.Space);
+            Assert.That(ChosenCard, Is.EqualTo(-1), "열린 직후(기본 0.3초)에는 키 입력을 받지 않는다.");
+            Assert.That(inventory.Count, Is.Zero);
+            Assert.That(Open, Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+            Press(Key.D); Press(Key.Enter);
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[0]));
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardCoinChoiceConfirmsWithEnterOnce()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            var pool = Pool(5);
+            foreach (var skill in pool) inventory.TryStore(skill, 10, out _);
+            session.TryBegin("knight", Catalog(pool));
+            yield return null;
+            Press(Key.D);
+            Assert.That(Open, Is.True);
+            Press(Key.Enter); Press(Key.Enter);
+            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(Open, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardReplacementMovesGridCancelsWithEscapeAndConfirmsWithEnter()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            Set(flow, "allowMenuDuringSelection", false);
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 10, out _);
+            var fresh = Skill("replacement");
+            var catalog = Catalog(new[] { fresh });
+            session.TryBegin("knight", catalog);
+            yield return null;
+            Press(Key.D); Press(Key.Enter);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Press(Key.Enter);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing), "고른 칸이 없으면 교체되지 않는다.");
+            Press(Key.S);
+            Assert.That(ChosenSlot, Is.EqualTo(0));
+            Press(Key.DownArrow);
+            Assert.That(ChosenSlot, Is.EqualTo(5));
+            Press(Key.RightArrow);
+            Assert.That(ChosenSlot, Is.EqualTo(6));
+            Press(Key.S);
+            Assert.That(ChosenSlot, Is.EqualTo(6), "아랫줄에서 더 내려가지 않는다.");
+            Press(Key.Space);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing), "교체 화면은 Enter만 확정한다.");
+            var old = inventory.Slots[6].Definition;
+            Press(Key.Escape, true);
+            Assert.That(Open, Is.False, "Esc는 교체를 취소한다.");
+            Assert.That(inventory.Slots[6].Definition, Is.SameAs(old));
+            Assert.That(Paused("Menu"), Is.False, "Esc가 일시정지 메뉴를 열지 않는다.");
+            Assert.That(Paused("Selection"), Is.False);
+
+            session.TryBegin("knight", catalog);
+            Press(Key.D); Press(Key.Enter);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Press(Key.W); Press(Key.D); Press(Key.Enter);
+            Assert.That(inventory.Slots[1].Definition, Is.SameAs(fresh));
+            Assert.That(inventory.Slots[1].Level, Is.EqualTo(1));
+            Assert.That(Open, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardEscapeOnChooseScreenKeepsSelectionOpenWithoutMenu()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            Set(flow, "allowMenuDuringSelection", false);
+            session.TryBegin("knight", Catalog(Pool(2)));
+            yield return null;
+            Press(Key.Escape, true);
+            Assert.That(Open, Is.True);
+            Assert.That(Paused("Selection"), Is.True);
+            Assert.That(Paused("Menu"), Is.False);
+        }
+
+        [Test]
+        public void KeyboardFocusRulesClampInsideRowAndGrid()
+        {
+            var rules = Type("SoulShift.UI.SkillSelectionRules");
+            int Row(int current, int count, int dx) => (int)rules.GetMethod("MoveInRow").Invoke(null, new object[] { current, count, dx });
+            int Grid(int current, int dx, int dy) => (int)rules.GetMethod("MoveInGrid").Invoke(null, new object[] { current, 10, 5, dx, dy });
+            Assert.That(Row(-1, 0, 1), Is.EqualTo(-1));
+            Assert.That(Row(-1, 3, -1), Is.EqualTo(0));
+            Assert.That(Row(2, 3, 1), Is.EqualTo(2));
+            Assert.That(Row(1, 3, -1), Is.EqualTo(0));
+            Assert.That(Grid(-1, 0, -1), Is.EqualTo(0));
+            Assert.That(Grid(4, 1, 0), Is.EqualTo(4), "오른쪽 끝에서 다음 줄로 넘어가지 않는다.");
+            Assert.That(Grid(4, 0, 1), Is.EqualTo(9));
+            Assert.That(Grid(9, 0, 1), Is.EqualTo(9));
+            Assert.That(Grid(5, -1, 0), Is.EqualTo(5), "왼쪽 끝에서 윗줄로 넘어가지 않는다.");
+            Assert.That(Grid(7, 0, -1), Is.EqualTo(2));
+            Assert.That(Grid(2, 0, -1), Is.EqualTo(2));
+        }
+
+        // PR #383 리뷰 P2: UI 모듈의 Submit(Enter)도 열린 직후 잠금 시간에는 막혀야 한다.
+        // 실제 EventSystem + InputSystemUIInputModule로 Enter를 보내 LateUpdate를 거치지 않는 경로를 확인한다.
+        [UnityTest]
+        public IEnumerator UiSubmitRespectsOpeningGuardAndWorksAfterIt()
+        {
+            var settings = InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var eventSystem = New("UIEventSystem");
+            var system = eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            eventSystem.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            try
+            {
+                yield return null;
+                var pool = Pool(3);
+                session.TryBegin("knight", Catalog(pool));
+                yield return null;
+
+                // 마우스로 카드를 고른 것처럼 카드를 누르고(잠금 중에도 마우스는 받는다) 확인 버튼에 포커스를 둔다.
+                Button(Cards[0]).onClick.Invoke();
+                Assert.That(ChosenCard, Is.EqualTo(0), "잠금 중에도 마우스 선택은 받는다.");
+                Assert.That(Confirm.interactable, Is.True);
+                system.SetSelectedGameObject(Confirm.gameObject);
+
+                // 잠금 시간(기본 0.3초) 안에 Enter: UI 모듈이 Submit을 보내도 확정되지 않는다.
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.That(inventory.Count, Is.Zero, "열린 직후 Enter(UI Submit)로는 확정되지 않는다.");
+                Assert.That(Open, Is.True);
+
+                // 잠금이 끝난 뒤에는 같은 Enter로 확정된다.
+                yield return new WaitForSecondsRealtime(0.35f);
+                system.SetSelectedGameObject(Confirm.gameObject);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Assert.That(inventory.Count, Is.EqualTo(1), "잠금이 끝나면 Enter로 확정된다.");
+                Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[0]));
+                Assert.That(Open, Is.False);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+
+        private int ChosenCard => Field<int>(controller, "chosenCard");
+        private int ChosenSlot => Field<int>(controller, "chosenSlot");
+
+        // 가상 키보드로 키를 한 번 눌렀다 뗀다. 그 프레임의 키 처리(필요하면 GameFlow.Update 먼저, 그다음 선택 화면)를 직접 돌린다.
+        private void Press(Key key, bool alsoFlow = false)
+        {
+            var settings = InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                InputSystem.Update();
+                Assert.That(keyboard[key].wasPressedThisFrame, Is.True, "Virtual key must reach the game input update.");
+                // 엔진 순서대로 GameFlow.Update가 먼저, 선택 화면의 LateUpdate가 나중이다.
+                if (alsoFlow) flow.GetType().GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(flow, null);
+                controller.GetType().GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(controller, null);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.Update();
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+
         private void CapturePreview(string label)
         {
             var output = Environment.GetEnvironmentVariable("SOULSHIFT_UI_PREVIEW");

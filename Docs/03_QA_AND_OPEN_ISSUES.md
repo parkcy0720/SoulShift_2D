@@ -1,5 +1,22 @@
 # SOUL SHIFT QA와 미정 사항
 
+### #298 가시 갑주 선행 수정 동기화 (2026-11-15)
+
+- #381·#382와 같은 선행 피해 처리 코드를 포함하므로 투사체 수명 회귀와 완전 방어 false 계약을 이 브랜치에도 반영했다. 완전 방어 시 가시 갑주 반사가 발생하지 않는 검사를 유지한다.
+- 최신 develop의 거석 폭주와 가시 갑주를 모두 보존했다. 골렘 후보 5종·기타 육체 4종·전체 17종이며 기존 프리팹 컴포넌트·후보를 지우지 않고 충돌을 해결했다.
+- **검증(macOS, Unity 6000.0.82f1):** 전체 EditMode **1150/1150 PASS**. 전체 PlayMode 첫 실행은 **819/821 PASS·2 FAIL**이며 두 실패는 모두 `ProductionSkillLifecycleTests`의 `all[11]` 고정 인덱스가 카탈로그 증가 뒤 암살자 스킬을 가리켜 발생했다. 골렘 후보를 명시적으로 조회하도록 테스트만 보정한 뒤 **해당 클래스 27/27 PASS**(두 실패 포함). 나머지 PlayMode 테스트는 첫 전체 실행에서 통과했다. 최종 전체 PlayMode 재실행은 하지 않았다. 로그/XML: `/private/tmp/soulshift-comment-397-*`.
+- 파괴된 공격자(Source의 Unity-null)는 기존 가시 갑주 구현에서 반사하지 않는다. Main 수동 플레이·보스 반사 밸런스·Windows 빌드는 NOT_RUN.
+
+
+### #292 불굴의 의지 PR #382 리뷰 수정 (2026-11-15)
+
+- 결정 근거는 PR #330과 현재 `01_GAME_SPEC.md` §16이다. #330은 이미 develop에 병합되어 이번 갱신에 포함된다. 매 피격마다 5%→20%, 쿨타임 없음, 공격자 null인 환경 피해도 방어 대상이며 영혼·무적·정지·게임 오버는 선행 거부한다.
+- 선행 #381의 투사체 수명 회귀·완전 방어 반환값 수정과 최신 develop을 함께 병합했다. 완전 방어 통합 테스트도 false 계약으로 맞췄다.
+- #379 그림자 질주·#380 거석 폭주·불굴의 의지를 모두 보존해 실제 카탈로그는 각 육체 4종·전체 16종이다. 프리팹의 기존 세 스킬 컴포넌트를 모두 유지하고 개수 검사를 갱신했다.
+- **검증(macOS, Unity 6000.0.82f1):** 전체 EditMode **1132/1132 PASS**. 전체 PlayMode 첫 실행은 **809/811 PASS·2 FAIL**이며 두 실패는 모두 `ProductionSkillLifecycleTests`의 `all[11]` 고정 인덱스가 카탈로그 증가 뒤 암살자 스킬을 가리켜 발생했다. 골렘 후보를 명시적으로 조회하도록 테스트만 보정한 뒤 **해당 클래스 27/27 PASS**(두 실패 포함). 나머지 PlayMode 테스트는 첫 전체 실행에서 통과했다. 최종 전체 PlayMode 재실행은 하지 않았다. 로그/XML: `/private/tmp/soulshift-comment-382-*`.
+- A·B 담당 확인은 #381 기록처럼 대기 중이다. Main 수동 플레이·환경 공격 체감 밸런스·Windows 빌드는 NOT_RUN.
+
+
 ### #363 피해 필터 PR #381 리뷰 수정 (2026-11-15)
 
 - **타 담당 파일 수정:** C 스킬 연결을 위해 A 소유 `Player/PlayerStateController.cs`, B 소유 `Combat/`·`BossesIntegration/`·`EnemiesIntegration/`를 수정한다. A·B 담당의 최종 확인은 아직 받지 않았으며 이 기록은 승인을 대신하지 않는다.
@@ -96,6 +113,31 @@
 - **리뷰 반영(2026-11-10):** 제한 시간 중복 표시(P2)를 없앴다. `BossArrivalSequence`의 자체 카운트다운 글자와 `countdown` 필드를 지우고 `BossArrivalTest.unity`의 연결도 제거해, 제한 시간은 HUD 한 곳에서만 보인다. #309 병합 후 develop(영혼 타이머 정지·복구 포함)을 합쳤고, 최종 head에서 EditMode `HudBossSlot`·`BossHealth` 10/10, PlayMode `BossArrivalSequencePlayModeTests` 5/5(develop 3 + 신규 2) 통과. 테스트 씬에는 안 쓰는 카운트다운 Text 오브젝트가 비활성으로 남아 있다.
 - **씬 생성기 수정(2026-11-10, 2차 리뷰):** `BossArrivalTestScene.AddOverlay`가 지운 `countdown` 필드를 계속 연결해 `NullReferenceException`이 나던 문제를 고쳤다. `BossCountdown` 생성·연결을 제거했다. `BossArrivalTest.unity`가 없는 사본에서 Unity 6000.0.82f1 batch로 `BuildForBatch`를 실행해 예외 없이 저장까지 끝났고, 생성된 씬에 `BossCountdown`이 없음을 확인했다(확인 뒤 생성본은 버리고 저장소 씬 유지). 화면 육안은 `NOT_RUN`.
 - **검증:** Unity 6000.0.82f1 batch. EditMode 문구 정책 5/5(신규 `HudBossSlotTests`). PlayMode `BossArrivalSequencePlayModeTests` 4/4(기존 2개 + 신규 2개: 중간 보스 전투 중 "제한 시간" 표시·"다음 보스" 없음·처치 후 "다음 보스" 복귀, 최종 보스는 제한 없음·빈 칸·1.2초(제한 0.4초) 후에도 Play 유지). 실제 화면 육안과 Main 배치는 `NOT_RUN`(Main에는 `BossArrivalSequence`가 없다). 이 브랜치는 #309 위에서 시작했으므로 #309 병합 후 병합한다.
+
+### Main 보스 등장 연출 배치 (#329, 2026-11-10)
+
+- **규칙(#329/#330, 박채연 결정):** 중간 보스는 등장 연출·필드 확장이 끝난 뒤 120초 제한(만료 시 게임 오버), 최종 보스는 제한 없음. 등장 연출(컷씬·필드 확장) 동안만 일반 적·잡몹 생성과 붕괴 정지, 필드 확장이 끝나면 보스전 중에도 재개(2026-11-12 개정, 01 §17), 도주한 일반 적은 제거. 영혼 제한 시간은 연출 중에만 정지. 위 문서 정리는 #330이 하며 이 변경은 Main 배치만 한다.
+- **변경:** `MainSceneBuilder.BuildBossArrival`이 `BossDirector`에 `BossArrivalSequence`를 붙이고 flow·clock·spawner·collapse·movement·view·shake(Scene 안 오브젝트)와 경고 스프라이트·재질을 연결한다. 등장 대사·타임아웃 번쩍임 오버레이는 `BossArrivalTestScene.AddOverlay`를 public으로 열어 그대로 쓴다(B 파일 1단어 변경). 맵 테마 컨트롤러에는 연출 테스트 씬과 같은 포탈 테두리·불씨 설정을 켠다. `ValidateMainScene`의 "합의 전 Main 배치 금지" 검사를 "연출 하나 + 참조 연결 + BossDirector와 같은 오브젝트" 검사로 바꿨다.
+- **그대로 둔 값:** 보스 시각은 Main의 300·600·900초(테스트 씬만 25·175·325초), 보스 `spawnDistance`는 처음에 Main 값(10)이었으나 아래 리뷰 반영으로 4로 맞췄다.
+- **테스트:** Main PlayMode에 `MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone`(실제 Main에서 연출 → 전투 진입 → 제한 시간 100~120초, 맵 테마·체력바 연결)을 추가하고, 체력바·맵 테마 단독 테스트는 연출을 끄고 보스가 바로 나오게 고쳤다. 최종 보스 무제한은 `BossArrivalSequencePlayModeTests`가 확인한다.
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1079/1079, PlayMode `BossMapThemePlayModeTests`·`BossHealthHUDPlayModeTests`·`BossEnvironmentHazardPlayModeTests`·`BossArrivalSequencePlayModeTests` 26/26, `Validate Main Scene` 통과.
+- **NOT_RUN:** 실제 화면 육안(연출 순서·도주·포탈 위치·타임아웃 충격 연출), 전체 PlayMode 회귀, Windows 빌드. 선행 PR #318(HUD 제한 시간 표시)은 병합됐다(아래 develop 통합 참고).
+- **2026-11-12 규칙 반영(2026-11-14, #343, PR #335 리뷰 P1):** 생성·붕괴와 화면 밖 적은 이제 **등장 연출(컷씬·필드 확장) 동안만** 멈춘다. `BossArrivalSequence`가 Entrance → Fight로 넘어갈 때(필드 확장 종료) `ReleaseEncounterHolds`로 `SpawnDirector`·`CollapseSystem`을 다시 켜고 대기시킨 화면 밖 적을 되돌린다. 연출 도중 끝난 경우(재시작·게임 오버·중단)에도 같은 함수로 남은 정지를 푼다. 위 "규칙" 줄도 이 기준으로 고쳤다(01 §17, #330).
+- **보스 등장 위치(2026-11-14, PR #335 리뷰 P2 — parkcy0720·hosuck1012):** Main의 `BossDirector.spawnDistance`가 10이라(카메라 세로 반경 5.625) 위·아래로 뽑히면 포탈이 화면 밖에 생길 수 있었다. `MainSceneBuilder.BossArrivalSpawnDistance` = 4(연출 테스트 씬과 같은 값, 임시값)로 맞췄다. `BossDirector`가 후보를 맵 안으로 당기므로 보스는 항상 플레이어에서 4유닛 이내, 화면 안에 생긴다. `Validate Main Scene`이 "생성 거리 < 카메라 세로 반경"을 검사하고, Main 테스트가 실제로 생성된 보스의 화면 좌표가 0~1 안인지 확인한다. 너무 가까워 바로 맞는지는 직접 플레이로 확인해야 한다. 재검증: 최신 develop 병합 후 같은 PlayMode 묶음 45/45(보스 화면 안 확인 포함), EditMode 전체 1082/1082, `Validate Main Scene` 통과.
+- **연출 중 플레이어 보호·포탈 시야(2026-11-15, PR #335 리뷰 P1·P2 — parkcy0720·Wanaby4751):**
+  - P1: 연출은 플레이어 이동을 끄지만 이미 날아오던 적 투사체는 계속 움직여, HP가 낮으면 피할 수 없이 죽을 수 있었다. `BossArrivalSequence.TryBegin`이 `EnemyProjectile2D.DestroyAll()`로 날아오던 적 투사체를 없애고, 연출(경고·등장) 동안 매 프레임 `PlayerStateController.GrantInvincibility(0.25초)`로 짧은 무적을 갱신한다. 전투가 시작되면 갱신이 멈춰 0.25초 안에 풀리고, 더 긴 다른 무적(빙의 연출 등)은 덮어쓰지 않는다(`GrantInvincibility`가 더 긴 쪽을 유지). A의 플레이어 코드는 바꾸지 않았다.
+  - P2: 붕괴가 낮으면 시야 마스크가 4유닛 거리의 포탈을 가렸다. `CollapseVisionMask`가 등장 연출 동안 목표 반경을 화면 전체(`FullScreenRadius`)로 바꾸고, 전투가 시작되면 붕괴 값 반경으로 0.35초 보간해 돌아간다. 붕괴는 연출 동안 멈춰 있다. Main에서는 `BuildBossArrival`이 시야 마스크의 `bossArrival`을 연결하고 `Validate Main Scene`이 검사한다(비어 있으면 시작 때 한 번 찾는다).
+  - 테스트: Main PlayMode `MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse` — 기사 육체·붕괴 6(시야 3.5 미만)에서 플레이어 쪽으로 적 투사체를 쏜 뒤 연출 시작 → 투사체 0, 피해 50 거부·HP 유지 → 연출 중 시야가 화면 모서리까지 → 나타난 보스 자리가 밝은 범위 안 → 전투 시작 뒤 시야가 다시 3.5 미만. 정리는 `finally`로 옮겨 실패해도 다음 테스트를 오염시키지 않게 했다.
+  - 검증: Unity 6000.0.82f1 batch, 최신 develop(`57a03aec`) 병합 후. PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`·`GameFlowHitStop`) 55/55, EditMode 전체 1112/1112, `Validate Main Scene` 통과. 화면 육안·전체 PlayMode·빌드 실행 확인은 `NOT_RUN`.
+- **참고(hosuck1012 의견, C와 확인 필요):** 연출이 `PlayerMovement`를 끄면 `OnDisable`이 스킬 이동 요청을 지운다. 그림자 질주(#379)·거석 폭주(#380)가 연출 직전에 켜져 있었다면 남은 시간 동안 이동 효과 없이 이어질 수 있다. 두 PR은 2026-11-14에 병합됐지만, 스킬 이동 상태를 누가 보존·복구할지는 A(`PlayerMovement`)·C(스킬)와 정할 일이라 이 PR에서는 고치지 않고 별도 이슈로 추적한다.
+- **develop 통합(2026-11-14):** #318이 병합돼 base를 develop으로 바꾸고 최신 develop(`702b954e`)을 합쳤다. Main.unity 충돌은 develop 쪽(#339에서 다시 생성)을 받고 `Apply Boss Presentation To Main`으로 이 변경의 배치를 다시 적용했다.
+- **재검증(2026-11-14):** Unity 6000.0.82f1 batch, 최신 develop 병합 후. `MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone`에 실제 Main 확인을 추가했다(연출 중 생성·붕괴 꺼짐·화면 밖 적 대기 → 전투 시작 뒤 보스전 중에 생성·붕괴 켜짐·화면 밖 적 복귀). `BossArrivalSequencePlayModeTests`의 기대값도 같은 기준으로 고쳤다. PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`) 45/45, EditMode 전체 1082/1082, `Validate Main Scene` 통과. 전체 PlayMode·화면 육안·Windows 빌드는 `NOT_RUN`.
+
+### Main 보스 환경 공격 Director 배치 (#286, 2026-11-10)
+
+- **변경:** #307에서 병합된 `BossEnvironmentHazardDirector`가 Main에 없어 환경 공격이 게임에 나오지 않던 것을 배치했다. `MainSceneBuilder.BuildBossPresentation`이 Director를 만들고 bossDirector·gameFlow·mapBounds·player를 Scene 안 오브젝트로, `settings`를 `BossHazard_Mid1/Mid2/Final.asset` 순서(SpawnIndex 0·1·2)로, 예고 프리팹을 `Telegraph_Area`·`Telegraph_Charge`로 연결한다. `ValidateMainScene`이 참조·설정 3개·예고 프리팹을 검사한다. 적용은 `Tools > SoulShift > Main > Apply Boss Presentation To Main`(여러 번 실행해도 같음, 체력바·맵 테마를 다시 만들어 해당 Prefab 인스턴스 항목이 Scene 파일에서 재배열됨).
+- **검증:** Unity 6000.0.82f1 batch. EditMode 전체 1074/1074, PlayMode `BossEnvironmentHazardPlayModeTests`·`BossMapThemePlayModeTests`·`BossHealthHUDPlayModeTests` 20/20(Main에 Director 하나만 있음 확인 추가), `Validate Main Scene` 통과.
+- **NOT_RUN:** Main에서 실제 화면으로 예고·피해 위치 확인, 맵 테마와의 어울림, 보스 3종 실전 체감. 환경 공격 수치는 B의 임시안(AD-Q04, 팀 합의 대기)이다.
 
 ### Main 보스 체력바·맵 테마 배치 (#327, 2026-11-10)
 
@@ -218,6 +260,25 @@
 - 검증 결과: Unity 6000.0.82f1 batch mode, 컴파일 오류 0. 전체 EditMode 1040/1040 PASS(신규 `EnemyChaseBlockTests` 19개: 켜기/끄기·겹침·출처별 만료·상한·면역·사망·ClearAll, 브레인의 이동 정지·사거리 안 공격 유지·기절/밀쳐내기/ActionLocked/정지 조합), 종료 코드 0. 전체 PlayMode 692/694(신규 `EnemyChaseBlockPlayModeTests` 17개 PASS: 4종 차단 중 정지·만료 후 재추적, 사거리 안 공격 유지, 지정한 적만 정지, 기절·밀쳐내기 조합 복구, 새 런·사망·재활성 후 상태 없음, 보스 3종 제외, 차단 없을 때 4종 직선·우회 추적 유지), 종료 코드 2.
 - PlayMode 실패 2개(`BossPreviewPlayModeTests.Scene_HasCameraLightAndControllerWithAllBossReferences`, `BossRewardPlayModeTests.Bootstrap_CreatesOneGranterPerDirector_NoDuplicates`)는 `BossRewardGranter`가 1개가 아니라 4개로 중복돼 생기는 전체 실행 한정 실패이고, 두 클래스만 따로 돌리면 52/52 PASS다. 이 변경이 `BossRewardGranter`와 닿지 않고, 다른 세션(#293 워크트리, 이 변경이 없는 기준)의 전체 PlayMode 결과에도 같은 2개가 실패했다. 다만 develop에서 직접 대조 실행한 것은 아니다(추정).
 - NOT_RUN: 실제 Play 육안 확인(메인 Scene에서 차단 중 적 움직임), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 우회(Detour) 적이 차단 후 같은 우회 각도로 복귀하는 모습 육안 확인.
+
+### 적 아군 전환 연결 지점 — AD-S06 B 쪽 (#295, 2026-11-10, PR #332 리뷰 반영 2026-11-14)
+
+- **제안, 팀 합의 대기.** 수·지속·타깃·충돌·적대 관계·만료·드롭 규칙이 모두 미정이라 B는 연결 지점만 만들었다. 스킬 본체·데이터·수치는 C 몫이라 만들지 않았다. 아래 수치는 임시(TBD)다.
+- **입구(계약):** `SoulShift.Combat.IEnemyAllyConversion`(구현체 `EnemyStatusEffects`). 스킬은 대상 Collider의 부모에서 `GetComponentInParent<IEnemyAllyConversion>()`를 찾아 `ConvertToAlly(int sourceId, float seconds)`를 부른다. 사망·면역·잘못된 시간·동시 상한 초과는 false. `ReleaseAlly(int sourceId)`는 그 출처만 해제하고, `IsAlly`는 하나라도 남아 있으면 true.
+- **동작:** 아군은 ① 플레이어를 타깃·피해 대상으로 삼지 않고 ② 켜져 있는 가장 가까운 비아군 적(자신·아군·사망 제외)을 타깃으로 삼아 기존 사거리·쿨다운으로 근접/원거리 공격한다. 대상이 없으면 대기하고 플레이어를 쫓지 않는다. 원래 `target`은 건드리지 않아 풀리면 바로 플레이어 추적으로 돌아간다. 원거리는 발사 순간의 아군 여부를 투사체에 고정한다.
+- **대상 판정 위치와 잡몹 한정(리뷰 P2, 박채연·박서현 반영):** 판정은 `EnemyStatusEffects.immuneToAllyConversion`(프리팹 필드)이 한다. `Enemy_Warrior` 프리팹이 켜고(Mage·Assassin·Golem·Mob_ShadowA·보스 3종은 모두 Warrior 변형), `Mob_ShadowA`만 override로 끈다(보스 3종은 override로 켠 채 유지). 그래서 일반 적 4종과 보스 3종은 `ConvertToAlly`가 false, 잡몹만 true다. `EnemyStatusEffectsPrefabSetup`도 같은 값을 만든다. **타 담당 파일 수정:** `Enemy_Warrior.prefab` 1줄(필드 추가)과 `Mob_ShadowA.prefab` override 1개(A 영역, 고쳐야만 "잡몹 한정"이 동작해서 최소 변경). 기본값은 꺼짐이라 호출자가 없으면 기존 동작은 같다.
+- **자동 스킬 방어(리뷰 P1, 정원엽 반영):** 자동 스킬의 대상 레이어는 플레이어라 아군이 쏘면 플레이어가 맞는다. `EnemyStatusAwareSkillSource`가 아군인 동안(그리고 해제 후 Update가 정리하기 전까지) `CanSimulate`와 `CanStartNewCast`를 모두 거짓으로 해 새 시전·쿨다운·이미 날아간 효과의 진행을 멈추고, 아군 상태가 바뀌는 순간 `RequestReset`으로 비행 중 투사체·장판·경고를 정리한다. 해제·만료·사망·새 런 뒤에는 기존 정책으로 돌아간다. 면역이 풀린 적(잘못된 호출·후속 규칙 변경)이 전환돼도 플레이어에게 피해가 가지 않게 하는 이중 방어다.
+- **#330 §16과의 차이(#365로 넘김):** §16은 "아군 잡몹이 일반 적·적 잡몹·보스도 공격, 일반 적·적 잡몹도 아군 잡몹을 공격(보스의 대상은 플레이어 유지), 전환 대상은 화면 안 잡몹, 아군 상태로 죽어도 기존 잡몹 드롭"이다. 이 PR은 ① **비아군 적은 아군을 공격하지 않는다**(계속 플레이어를 노림) ② 아군이 보스를 공격하는지 ③ 화면 안 대상 제한 ④ 아군 사망 드롭은 구현하지 않았다. 적이 아군을 공격하는 규칙과 아군 행동 전반은 이슈 #365의 몫이다. "잡몹만 전환"은 이 PR에서 맞췄다.
+- **상한(임시, TBD):** 지속 `MaxAllySeconds` 30초로 잘림, 동시 아군 `MaxConcurrentAllies` 16, 적 하나당 출처 `MaxSourcesPerEnemy` 8. 시간은 `Time.deltaTime`이라 일시정지 중 줄지 않는다.
+- **정리:** 사망·컴포넌트 비활성·새 런(`ClearAll`)·만료에서 원복한다.
+- 열린 질문(C·A·팀 결정): 수·지속·쿨다운, 대상 지정 방식, 아군끼리·아군과 플레이어 충돌, 적이 아군을 공격할지(#365), 만료 시 처리, 아군 사망 드롭·시체.
+- 참고(미해결): 몸집이 큰 적(골렘)은 콜라이더 때문에 근접 아군(사거리 0.8)이 사거리 안으로 못 들어가 공격하지 못할 수 있다. 일반 적끼리의 충돌 규칙이 정해질 때 함께 봐야 한다.
+- 리뷰 반영 후 검증(Unity 6000.0.82f1 batch, develop `702b954` 병합 상태): 전체 EditMode 1098/1098 PASS, 종료 코드 0. 전체 PlayMode 751개 중 593 PASS·실패 156·보류(Inconclusive) 2·스킵 0, 종료 코드 2. 실패 156개는 이 변경을 임시로 치운 같은 HEAD의 PlayMode(748개 중 592 PASS·실패 156, 종료 코드 2)와 같은 클래스·개수이고 Boss·Mage 투사체 등 전체 실행에서만 나는 선행 실패다(`EnemyAllyConversionPlayModeTests.RangedAlly_ProjectileSkipsPlayer_HitsNonAlly` 포함, 새 PR 변경과 무관). develop 자체와의 직접 비교는 아니다. 신규: 잡몹 성공·일반 적 4종 거부, 자동 스킬 설치 마법사(면역을 시험에서만 해제)의 아군 중 플레이어 무피해·만료/해제/새 런/사망 뒤 복귀. 이 신규 테스트와 `EnemyAllyConversionPlayModeTests`·`EnemyMageProjectilePlayModeTests`만 따로 돌리면 33/33 PASS, 전체 실행에서는 마법사 공격이 안 나가는 선행 실패 때문에 대조군 2개가 Inconclusive가 된다.
+
+#### 정신 지배된 잡몹의 아군 행동 (#365, 2026-11-14, 제안, 팀 합의 대기)
+
+#332 위에서 시작한 브랜치다. #332는 아군이 플레이어 대신 가장 가까운 비아군 적(보스 포함)을 근접·원거리로 공격하고 플레이어에게 피해를 주지 않게까지 만들어 두었고, 아군 상태로 죽어도 `Died`는 그대로 한 번 나가 `MobDropOnDeath`의 기존 잡몹 드롭 규칙을 따른다. #365는 남은 한 가지, **비아군 적(보스 제외)이 아군을 공격하는 규칙**을 더한다: 살아 있는 아군 중 가장 가까운 것이 플레이어보다 엄격히 가까우면 그 아군을 노리고(근접·원거리 모두, 같은 편 적은 투사체가 통과), 아니면 기존대로 플레이어를 노린다. 보스는 `BossMeleeDamageAdapter`가 켜질 때 `EnemyBrain2D.TargetsAllies`를 꺼서 아군이 가까워도 계속 플레이어를 노린다. 임시값(TBD): "플레이어보다 가까울 때만 아군을 노린다"는 기준, 탐지 범위는 기존 `EnemyDefinition` 값 그대로, 아군이 받는 피해는 해당 적의 기존 공격 피해량. 이 PR에서 하지 않은 것: "전환 대상은 화면 안 잡몹" 제한은 전환을 호출하는 스킬(C)의 대상 선택이라 B 코드에 넣지 않았고, 아군 사망 시 별도 드롭·시체 규칙은 만들지 않았다(기존 드롭 유지). 처치 수 집계(D, `RunKillCounter`)는 이 브랜치에 아직 없고 열린 PR #384에 있다. 거기서는 사망 주체·아군 여부와 관계없이 모든 적 사망 이벤트를 세므로 아군이 죽어도 처치 수가 오른다. 그대로 둘지는 D와 병합 후 정할 사항이다.
+- NOT_RUN: 실제 Play 육안 확인(메인 Scene), 실제 스킬 호출을 통한 확인(C 스킬 본체 병합 후), 일시정지·게임 오버 중 원복의 육안 확인.
 
 ### 보스별 숲 맵 테마 (#279, 2026-11-06)
 
@@ -1056,8 +1117,29 @@
 - **임시값(TBD, Inspector):** 횟수 3(2~5 허용, 이슈 기준 2~3) · 첫 예고 0.8초 · 재예고 0.5초 · 돌진 0.6초(속도 배율 3 → 최대 거리 이속 2 × 3 × 0.6 = 3.6) · 피해 배율 1.0 · 예고 폭은 보스 충돌체 폭. `Boss_Final` 기본 순서는 돌진 → 방사형 → 충격파 → **연속 돌진**(앞 3개 순서 불변, 마지막 추가는 임시, Inspector에서 뺄 수 있다). `Tools > SoulShift > Bosses > Setup Final Boss Patterns`가 모듈을 붙이고 순서에 없으면 끝에 더한다(멱등).
 - **중간 보스에 같은 컨트롤러를 붙일 수 있는가:** 코드상 가능하다(필수 의존은 `EnemyLifecycle2D`·`Rigidbody2D`뿐이고 몸체 모션이 없으면 `EnemyAnimator2D.PlayOneShot`이 false로 무시한다). 이번엔 붙이지 않았다. 붙일 때 필요한 것: 프리팹에 컨트롤러+모듈, 보스별 `patternOrder`, `BossPatternPlayModeTests.OnlyFinalBossPrefabHasPatternController` 갱신, `BossPatternPrefabSetup` 일반화.
 - **열린 PR과 충돌 가능:** #381(`BossPatternController` 피해 호출 4줄 — 기존 줄은 건드리지 않았고 새 `TryDamagePlayerOnContact`의 `TakeDamage`는 병합 뒤 attacker 인자 추가 필요), #332(`Boss_Final.prefab` immuneToAllyConversion 한 줄), #335·#384·#330(Docs/03). 병합 순서에 따라 프리팹·문서는 수동 해결이 필요할 수 있다.
+- **#381 병합 반영(2026-11-15):** 패턴 피해가 호출 시점에 잡은 보스 `GameObject`를 attacker 인자로 넘긴다(`TryDamagePlayerOnContact`에 `TakeDamage(amount, attacker)` 적용, 기존 돌진·충격파·투사체는 #381에서 이미 반영). 테스트 `BossPatternAttackerPlayModeTests`.
 - 검증(Unity 6000.0.82f1 batch mode, Windows): 전체 EditMode **1102 통과 / 실패 0 / 건너뜀 0**(신규 20: `BossChainChargeSequenceTests` 12·`BossPatternMathTests` 4·`BossChargeStepMathTests` 4), 종료 코드 0. PlayMode는 신규 `BossChainChargePlayModeTests` 13개(예고 뒤 지정 횟수 돌진·돌진마다 피해 1회·재예고·재조준·영혼 무피해·일시정지·사망·새 런·등장 연출·환경 공격 동시·모듈 없는 종류 건너뜀·프리팹 순서)와 기존 `BossPatternPlayModeTests` 10개(수정 없음)를 포함해 패턴 관련 15개 클래스 **210 통과 / 실패 0 / 건너뜀 0**(공통 규칙 `BossPatternFoundationPlayModeTests` 9개 포함: 이벤트 순서·추가 예고·게임 오버/클리어 정리), 종료 코드 0. **전체 PlayMode는 이 환경에서 develop 기준선도 실패한다:** develop `702b954` 732개 중 576 통과·156 실패, 이 브랜치 744개 중 621 통과·123 실패, 종료 코드 모두 2. 실패는 `BossArrivalSequencePlayModeTests`가 먼저 `More than one global light on layer Default` 오류를 내며 뒤 테스트로 번지는 오염 유형이다. 이 브랜치에만 있는 실패 4건(신규 연속 돌진 3건 + `EnemySkillAttachPlayModeTests.DisabledThenEnabledEnemy_ResumesCasting`)은 같은 오염 구간의 시간 초과이며 단독·관련 묶음 실행에서는 통과한다(위 201). 오염 원인 정리는 이번 범위가 아니다.
 - NOT_RUN: 화면 캡처·육안 확인(예고 모양·돌진 모션·카메라 흔들림 체감), 중간 보스에 붙인 실행, macOS 실행, 다른 PR 브랜치와 합친 상태의 전체 실행, 패턴 효과음(#372).
+
+### 영혼 사냥꾼 나선형 탄막 (AD-B09, 2026-11-14, #360, 제안, 팀 합의 대기)
+
+- 기존 방사형(`Radial`)은 그대로 두고 신규 패턴 `SpiralBarrage = 102`(`BossSpiralBarragePattern`, 모듈)를 `Boss_Final` 순서 맨 끝에 더했다(`Tools > SoulShift > Bosses > Setup Spiral Barrage Pattern (#360)`, 멱등). 흐름: 예고 0.9초(팔마다 방향 선 하나, 시작 방향 = 예고 때 플레이어 쪽) → 실행 시작과 함께 예고가 지워지고 첫 발사 → 0.12초마다 팔 2개(180° 간격)가 한 번에 14°씩 시계 방향으로 돌며 24회 발사(탄 48발) → 0.4초 마무리. 각도·간격 계산은 `BossSpiralMath`·`BossSpiralBarrageSequence`(순수 C#), 탄은 `BossSpiralProjectileFirer`가 `EnemyProjectile2D`(수정 없음)로 쏜다(감찰관 세션의 `BossProjectileLauncher`와 이름을 달리했고 통합 때 합친다). 탄 속도 6·수명 3.5초·판정 0.2·피해 배율 0.6(탄 하나에 최대 1회, 영혼·무적은 `TakeDamage`가 처리)은 모두 Inspector 임시값(TBD)이다. 일시정지(timeScale 0)에서는 발사와 탄이 함께 멈추고, 보스 사망·새 런·게임 오버·비활성에서는 예고와 날아가는 탄을 모두 지운다(정상 종료 때는 이미 쏜 탄이 수명·경계까지 남는다, 방사형과 같다). 이 PR은 육안 확인·효과음(#372)·전체 PlayMode를 실행하지 않았다.
+
+### 영혼 감찰관 추적 광선·감시안 소환 (AD-B08, 2026-11-14, #354 #355, 제안, 팀 합의 대기)
+
+- `Boss_Mid2`에 `BossPatternController`와 모듈 2개를 붙였다(순서 TrackingBeam=300 → WatcherEyes=301, 기존 돌진·방사형·충격파는 쓰지 않음). 두 패턴은 예고(조준선 추적·눈알 충전)에 시간이 흘러야 해서 스케줄러 예고 시간을 0으로 두고 예고·판정을 실행 구간 안에서 센다(그래서 `PatternActivated`가 추적·충전 시작에 온다, 효과음 #372 연결 시 유의). 추적 광선: 추적 1.6초(최대 90도/초) → 고정 0.5초(폭 1.2로 넓어짐) → 발사 0.9초, 틱 0.3초마다 빔 안 플레이어에게 피해 배율 0.5(틱당 최대 1회, 길이 16·맵 경계에서 자름). 감시안: 눈알 3개(동시 상한 6)를 플레이어 둘레 4~8에 설치, 충전 1.2초(예고 원) 뒤 조준 직선탄 2회(탄 속도 7·수명 3·배율 0.6). 눈알은 체력·충돌체가 없는 표시 전용이라 처치 수·드롭·아군 전환(#332)·스킬 대상이 아니며, 패턴 종료·사망·새 런·게임 오버·비활성에서 모두 사라진다(날아가던 탄은 정상 종료에서는 수명까지, 취소에서는 즉시 제거). 탄 발사는 #357과 공유할 `BossProjectileLauncher`로 분리했고 `EnemyProjectile2D`는 수정하지 않았다. 열린 질문: 눈알이 장애물 위에 놓여도 되는가, 눈알을 부술 수 있어야 하는가, #357 장애물 정의(§68 충돌). 모든 수치는 Inspector 임시값(TBD)이다.
+
+### 영혼 감찰관 유도탄 살포·순간이동 (AD-B08, 2026-11-14, #357 #356, 제안, 팀 합의 대기)
+
+- `Boss_Mid2` 순서가 추적 광선(300) → 감시안(301) → 유도탄 살포(303) → 순간이동(302)이 됐다(조율 담당이 확정한 추천안). 유도탄(`BossHomingBarragePattern`, `BossHomingProjectile`): 보스 둘레 예고 0.8초 뒤 플레이어 방향 90도 부채꼴로 4발, 탄은 속도 3.5·수명 4초·최대 회전 60도/초로 플레이어를 느리게 쫓고 수명이 끝나거나 맵 경계에 닿으면 사라진다. 장애물은 통과하고(GAME_SPEC §68) 영혼일 때도 유도는 계속되며 피해만 TakeDamage에서 무시된다. `EnemyProjectile2D`는 수정하지 않았고 발사·정리는 #355와 공유하는 `BossProjectileLauncher.FireHoming`이 맡는다(정상 종료에서는 탄이 수명까지 남고 취소·사망·새 런·게임 오버에서는 즉시 제거). 순간이동(`BossTeleportPattern`): 사라짐 0.4초(무적) → 숨음 0.6초(충돌체·스프라이트 끔, 도착 위치에 예고 원) → 도착해 나타남 0.6초(예고 유지, 무적 해제) → 반지름 3 원형 타격 1회(배율 1.0) → 마무리 0.3초. 도착 위치는 플레이어 둘레 2.5~5에서 몸체 전체가 맵 안이고 Obstacle 레이어와 겹치지 않는 곳만 쓰며 못 찾으면 제자리에 나타난다. 무적·충돌체·스프라이트는 이 모듈이 바꾼 것만 나타날 때·종료·취소(사망·새 런·게임 오버·비활성)에서 원복하며 `EnemyHealth`·`EnemyLifecycle2D`는 수정하지 않았다. 모든 수치는 Inspector 임시값(TBD)이다.
+
+### #353 철쇄 집행관 창살 가두기 (2026-11-15, #353, 제안, 팀 합의 대기)
+
+- 신규 패턴 `ChainFence = 203`(`BossChainFencePattern`, 순수 계산 `Bosses/BossFenceLayout`, 울타리 오브젝트 `BossChainFence`). 예고(Telegraph_Area, 위치 고정) → 실행 시작에 플레이어 주위 링 울타리 생성(플레이어가 링 안일 때만, 피했으면 울타리 없이 종료) → 지속 시간 유지 → 종료·취소 때 즉시 제거. 울타리는 Obstacle 레이어 충돌체라 육체만 막고 영혼은 기존 규칙대로 통과하며, 플레이어·맵 경계·카메라 코드는 수정하지 않는다. 피해는 주지 않는다. 링 중심은 맵 안쪽(PlayableArea)으로 당기되 플레이어가 링 밖이 되면 당기지 않고 맵 밖 조각만 뺀다. 임시값(TBD, Inspector): 예고 1초 · 지속 4초 · 반지름 3.5 · 두께 0.5 · 조각 16개. 집행관 프리팹 연결은 멱등 메뉴 `Tools/SoulShift/Bosses/Add Chain Fence Pattern (Boss_Mid1)`로 #351·#352 병합 뒤 한 번 실행한다(이 브랜치는 프리팹 무수정).
+
+### 철쇄 집행관 내리찍기·사슬 회전 (#352 #351, 2026-11-14, 제안, 팀 합의 대기)
+
+- **범위:** 중간 보스 1(`Boss_Mid1`)에 `BossPatternController`와 신규 모듈 `BossGroundSlamPattern`(`GroundSlam=202`)·`BossChainSweepPattern`(`ChainSweep=201`)을 붙였다(순서 내리찍기 → 사슬 회전, 멱등 설치 메뉴 `Setup Executioner Patterns`). 내리찍기: 예고 시작 때 플레이어 위치에 원형 예고(고정), 예고가 끝나면 원 안 육체에 피해 1회+기절, 놓쳐도 재시도 없음. 사슬 회전: 보스는 제자리, 사슬이 틱(프레임 누적 각도 구간)으로 훑으며 맞으면 재피격 간격, 영혼·무적은 `TakeDamage`가 걸러 피해 없음, 무적이 끝나면 다음 닿는 틱부터 맞음(Q6 추천). 사슬 표현은 임시 `BossChainVisual`(LineRenderer, #350도 재사용). #353 창살 가두기는 구현하지 않고 설계만 남겼다. **임시값(TBD):** 내리찍기 예고 1.2초·반경 2.5·피해 ×1.5·기절 1초·후딜 0.6초 / 사슬 회전 예고 1초·길이 4.5·굵기 0.8·180도/초·720도(두 바퀴)·시계 방향·피해 ×0.8·재피격 0.5초. 효과음은 #372, 모션·사슬 아트는 연결하지 않았다.
 
 ### 드롭 획득 완료 알림 (2026-10-30, #110)
 
@@ -1545,3 +1627,29 @@
 ### 영혼 사냥꾼 분신 소환 (AD-B09, 2026-11-15, #361, 제안, 팀 합의 대기)
 
 - 모듈 패턴 `BossShadowClonePattern`(`BossPatternKind.ShadowClone = 103`)으로 구현했다. 약한 분신 2기가 보스 양옆(플레이어를 보는 방향 ±90°, 거리 2.5)에 나타나 예고(0.8초, 분신마다 기존 Telegraph_Charge) 뒤 플레이어 쪽으로 0.6초 돌진하고, 돌진이 끝나거나 패턴이 취소되면 즉시 제거된다. 분신은 보스와 별도 GameObject인 `BossShadowClone`(IDamageable만 구현)이라 EnemyHealth·EnemyLifecycle2D·EnemyCorpse·MobDropOnDeath·IPossessableCorpse가 없다. 따라서 처치 수(EnemyDeathEvents→RunKillCounter)·코인/드롭·시체·빙의 대상에 들어가지 않으며 기존 로직은 수정하지 않았다. 영혼 상태는 `TakeDamage`에서 자동 면역. 임시값(TBD, Inspector): 분신 수 2, 예고 0.8초, 돌진 0.6초, 속도 배율 ×3, 피해 배율 0.5(분신 하나에 최대 1회), 분신 체력 20, 거리 2.5, 양옆 각도 90°. 피해 호출은 `BossShadowClone.TryDamagePlayerOnContact` 한 곳(#381 병합 뒤 attacker 인자 추가 필요). `Boss_Final` 순서는 설치 메뉴(`Tools/SoulShift/Bosses/Setup Shadow Clone Pattern`, 멱등)로 끝에 추가한다.
+
+### 영혼 사냥꾼 영혼 흡수 (#359, 제안 · 팀 합의 대기)
+
+- 신규 모듈 패턴 `BossSoulAbsorbPattern`(`BossPatternKind.SoulAbsorb = 101`, Boss_Final 순서 맨 끝)을 추가했다. 보스 중심 원형 구역(반지름 6) 안의 플레이어를 보스 쪽으로 끌어당기고(공용 수신 `IPlayerPullReceiver.BeginPull(..., PullKind.SoulAbsorb)`, 영혼도 끌린다), 육체만 0.5초마다 `AttackDamage × 0.25` 틱 피해를 받는다(영혼은 끌림만, FR-P10 예외). 예고 1초 → 흡수 3초(구역 표시 유지) → 마무리 0.4초. 임시값(TBD, 모두 Inspector): 반지름 6, 끌림 속도 2.5, 정지 거리 1.2, 틱 간격 0.5초, 틱 배율 0.25. 육체↔영혼 전환 때 수신 쪽이 끌림을 한 번 취소하고 구역 안이면 다음 물리 프레임에 다시 건다. 정지·사망·새 런·게임 오버·비활성에서 끌림·구역 표시를 해제한다. 효과음은 #372, 피해 공격자 인자는 #381 병합 뒤 `DealTickDamage` 한 곳에 붙인다.
+
+## 키보드로 스킬 선택·교체 (2026-11-13, #370, AD-U01)
+
+- 선택 화면: 화살표·A/D로 카드를 옮기면 그 카드가 고른 카드가 되고, Enter·Space로 확정한다(이동으로 고르기 → 확정의 2단계). 마우스는 그대로 쓴다. 코인 선택지는 Enter·Space로 받는다.
+- 교체 화면(5열 2줄): 화살표·WASD로 칸을 옮기고 Enter로 확정, Esc로 취소한다. 선택 화면의 Esc는 아무 일도 하지 않고 일시정지도 열지 않는다(`GameFlow.allowMenuDuringSelection` 기본 false 유지).
+- 열린 뒤 0.3초(`SkillSelectionController.inputIgnoreSeconds`, 실제 시간) 동안 키 입력을 무시한다. 키는 새로 눌린 것만 받으므로 빙의 전부터 누르고 있던 이동 키도 반응하지 않는다.
+- D 코드: `SkillSelectionController`(키 처리, 이 화면 버튼의 UI 자동 이동 끔), `SkillSelectionRules.MoveInRow`·`MoveInGrid`. Prefab·Main Scene·C 세션 코드는 바꾸지 않았다. 키 처리는 `LateUpdate`에서 한다. Esc로 취소한 프레임에 `GameFlow.Update`가 같은 Esc로 일시정지를 여는 것을 막기 위해서다.
+- 문서에 없어 임시로 정한 것(팀 확인 필요): 끝에서 반대편으로 넘어가지 않고 멈춘다 / 아직 고른 것이 없을 때 첫 이동은 방향과 무관하게 첫 카드·첫 칸 / 0.3초 무시는 키보드에만 적용하고 마우스 클릭은 바로 받는다 / 교체 화면 확정은 01 §17 문구대로 Enter만(Space 제외, `IsConfirmPressed` 한 곳). 01 §17 원문은 PR #330(미병합)에 있다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch, `SkillSelectionUIPlayModeTests` 15/15 PASS(신규 6: 카드 이동·끝에서 멈춤·Space 확정, 열린 직후 입력 무시, 코인 Enter 한 번 지급, 교체 격자 이동·Esc 취소·Enter 확정·메뉴 안 열림, 선택 화면 Esc 무시, 이동 규칙), 전체 EditMode 1082/1082 PASS. 키는 가상 키보드로 넣었다.
+- **리뷰 반영(2026-11-15, PR #383 P2 — Wanaby4751):** `Navigation.Mode.None`은 방향 이동만 끄고 버튼의 Submit은 그대로라, 확인 버튼에 포커스가 있으면 EventSystem(`InputSystemUIInputModule`)이 Enter로 `onClick`을 불러 0.3초 잠금을 우회했다. 버튼 리스너에 `IsLockedKeyboardSubmit`(잠금 시간 안이고 이번 프레임에 Enter·Space가 눌렸으며 마우스 왼쪽 버튼 입력이 없으면 막음)을 넣어 카드·교체 칸·확인·취소 버튼 모두 같은 잠금을 따르게 했다. 마우스 클릭은 그대로 바로 받는다.
+- 회귀 테스트 `UiSubmitRespectsOpeningGuardAndWorksAfterIt`: 실제 EventSystem + `InputSystemUIInputModule`로 확인 버튼에 포커스를 둔 채 Enter → 잠금 안에서는 확정 안 됨, 0.35초 뒤에는 확정. 수정을 끄면 리뷰 재현과 같이 실패(기대 0, 실제 1)하고 되돌리면 통과하는 것을 확인했다. 최신 develop(`57a03aec`) 병합 후 UI PlayMode 21/21 PASS.
+- **의도한 동작(2026-11-15, PR #383 P3 — hosuck1012 확인 요청):** 이 화면에서는 EventSystem의 방향키·게임패드 UI 자동 이동(`Navigation.Mode.None`)을 일부러 끈다. 카드·칸 이동은 `SkillSelectionController`가 화살표·WASD로 직접 처리해야 고른 카드와 포커스가 하나로 맞고, 자동 이동이 켜져 있으면 같은 키에 두 번 움직인다. 01·명세서의 입력 대상은 키보드·마우스뿐이라 게임패드는 지원하지 않는다(필요해지면 `LateUpdate` 입력 처리에 추가).
+- **NOT_RUN:** 실제 키보드로 Main 직접 플레이(빙의 직후 E·이동 키가 넘어오지 않는지 체감), 화면 육안, 전체 PlayMode, Windows 빌드. 키 안내 문구는 화면에 아직 없다(#367에서 배치와 함께 다룬다).
+
+## Test_Boss 코인·물약 획득 보정 (2026-11-15, #254 나머지)
+
+- 문제: 보스 확인용 `Test_Boss.unity`의 `DropCollector`가 물약 수신기 없이 자석 반경·속도·획득 반경이 모두 0이었고, `DropSystem.itemPrefab`도 비어 있었다. 그래서 Test_Boss에서는 코인과 물약을 하나도 줍지 못했다. Main은 #254 앞부분(2026-11-04)에서 이미 고쳤다.
+- 수정: Main과 같은 값으로 맞췄다. 자석 반경 3·속도 8·획득 반경 0.5(`MainSceneBuilder`의 `MagnetRadius`·`MagnetSpeed`·`PickupRadius`와 같음, 임시값 TBD-12), 물약 수신기는 `Player.prefab`에 이미 있는 `PlayerPotionReceiver`를 연결, 드롭 Prefab은 `Prefabs/Drops/DropItem.prefab`.
+- 범위: `Test_Boss.unity`만 바꿨다(A가 만든 테스트 씬이고 #254 범위). `Player.prefab`·드롭 코드(C)는 바꾸지 않았다. 2026-11-03에 `SoulShift_2D_reward`에서 하던 옛 수정은 바탕이 오래돼 쓰지 않고 최신 develop에서 새로 했다. 당시 API로 저장되지 않던 `itemPrefab`은 이번에는 `SerializedObject`로 정상 저장됐다.
+- 검증: Unity 6000.0.82f1 독립 worktree batch, 최신 develop(`57a03aec`) 병합 후. 신규 `TestBossPickupPlayModeTests` PASS(실제 Test_Boss: 연결값 확인 → 기사 육체로 피해 20 → 코인·물약 생성 → 자석으로 코인 +1, HP +5), 함께 돌린 `BossRewardPlayModeTests` 포함 22/22, 전체 EditMode 1112/1112.
+- **실제 적 사망 경로 확인(2026-11-15, PR #402 리뷰 참고 의견 — hosuck1012):** 위 테스트는 `TrySpawn`으로 드롭을 직접 만들어 `MobDropOnDeath` 경로를 거치지 않는다. `TestBoss_MobDeathDropIsCollected`를 추가했다. Test_Boss에서 `Mob_ShadowA`를 플레이어 옆에 만들고 `EnemyHealth.TryTakeDamage`로 죽이면 `MobDropOnDeath` → `DropSystem`이 코인을 떨어뜨리고(잡몹 `DropSettings`는 코인 확정) `DropCollector`가 자석으로 주워 지갑이 늘어나는지 본다. 01 §10 드롭 규칙상 바닥 드롭은 잡몹만 하고(일반 적은 시체, 보스는 처치 보상) 잡몹만 확인한다. 최신 develop(`eecadefe`) 병합 후 `SoulShift.UI.BossHealth.PlayModeTests` 7/7 PASS.
+- **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(화면에서 드롭·획득 육안), 전체 PlayMode.
