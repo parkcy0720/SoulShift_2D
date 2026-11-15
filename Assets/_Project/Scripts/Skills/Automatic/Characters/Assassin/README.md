@@ -81,3 +81,11 @@ EditMode의 수치·고유 대상·분신별 예산·외부 레벨·실제 사�
 - B 후속: 보스 포함·새 공격 중단·주변 배회. A 후속: 잡몹 추적 차단.
 
 직접 확인: 암살자에 빙의해 망자의 발걸음을 고르고 20초 기다리면 적 머리 위에 물음표가 뜨고 3초 동안 적이 따라오지 않아야 한다. 정지·영혼 전환·스킬 상실·재시작에서 물음표가 남지 않는지 확인한다.
+
+## 그림자 질주 (#297, 2026-11-10 결정 §16)
+
+- `AssassinShadowDashSkill` + `Skill_Assassin_ShadowDash`(Lv1~10). 15초마다 3초 동안 이동 속도 +30%(Lv1)→+60%(Lv10), 적 통과. 무적이 아니며 피해는 평소처럼 받는다. 레벨 사이 값은 일정하게 증가한다.
+- 데이터 키: `interval`, `duration`, `speed_multiplier`(1.3~1.6). 피해 키가 없으므로 `RequiresDamage`를 끈다. 아이콘은 그림자 추격 아이콘을 임시로 재사용한다(전용 아트 후속).
+- 이동·충돌은 A의 #364 연결 지점을 쓴다: `AutoSkillSource.TryBeginPhaseDash/EndPhaseDash` → `PlayerAutoSkillSource` → `PlayerMovement.SetSkillSpeedMultiplier`, `PlayerCollisionByForm.RequestEnemyPass`. 종료 시 속도는 즉시 원복하고, 적과 겹쳐 있으면 빠져나올 때까지만 통과가 유지된다. 장애물·맵 경계는 계속 막는다.
+- 상실·새 런·인벤토리 초기화·비활성화·직접 빙의(`OwnerFormChanged`)에서 즉시 해제한다. 공통 정지 중에는 지속시간이 멈춘다. 적 시전자는 발동하지 않는다. 적에게 재사용되는 `AssassinAutomaticSkills.prefab`이 아니라 `PlayerAutomaticSkills.prefab/PlayerOnlySkills`에 배치했다.
+- 직접 확인: 암살자에 빙의해 그림자 질주를 고르고 15초 뒤 3초 동안 평소보다 빠르고 적을 통과하는지, 끝난 뒤 겹친 적에서 빠져나오면 다시 막히는지, 직접 빙의·재시작 시 즉시 정상 속도인지 확인한다. 연출·소리는 없다.

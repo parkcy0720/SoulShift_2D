@@ -10,16 +10,22 @@ namespace SoulShift.Combat
     {
         public DamageInfo(float amount, GameObject source = null) : this(amount, source, ImpactStyle.Magic) { }
 
-        public DamageInfo(float amount, GameObject source, ImpactStyle style)
+        public DamageInfo(float amount, GameObject source, ImpactStyle style) : this(amount, source, style, false) { }
+
+        public DamageInfo(float amount, GameObject source, ImpactStyle style, bool isReflected)
         {
             Amount = amount;
             Source = source;
             Style = style;
+            IsReflected = isReflected;
         }
 
         public float Amount { get; }
         public GameObject Source { get; }
         public ImpactStyle Style { get; }
+
+        /// <summary>가시 갑주 반사로 생긴 피해(#363). 반사가 다시 반사를 일으키지 않도록 받는 쪽이 확인한다.</summary>
+        public bool IsReflected { get; }
 
         public bool IsValid => Amount > 0f && !float.IsNaN(Amount) && !float.IsInfinity(Amount);
     }
