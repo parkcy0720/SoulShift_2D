@@ -1047,6 +1047,10 @@
 - 검증(Unity 6000.0.82f1 batch mode, Windows): 전체 EditMode **1102 통과 / 실패 0 / 건너뜀 0**(신규 20: `BossChainChargeSequenceTests` 12·`BossPatternMathTests` 4·`BossChargeStepMathTests` 4), 종료 코드 0. PlayMode는 신규 `BossChainChargePlayModeTests` 13개(예고 뒤 지정 횟수 돌진·돌진마다 피해 1회·재예고·재조준·영혼 무피해·일시정지·사망·새 런·등장 연출·환경 공격 동시·모듈 없는 종류 건너뜀·프리팹 순서)와 기존 `BossPatternPlayModeTests` 10개(수정 없음)를 포함해 패턴 관련 15개 클래스 **210 통과 / 실패 0 / 건너뜀 0**(공통 규칙 `BossPatternFoundationPlayModeTests` 9개 포함: 이벤트 순서·추가 예고·게임 오버/클리어 정리), 종료 코드 0. **전체 PlayMode는 이 환경에서 develop 기준선도 실패한다:** develop `702b954` 732개 중 576 통과·156 실패, 이 브랜치 744개 중 621 통과·123 실패, 종료 코드 모두 2. 실패는 `BossArrivalSequencePlayModeTests`가 먼저 `More than one global light on layer Default` 오류를 내며 뒤 테스트로 번지는 오염 유형이다. 이 브랜치에만 있는 실패 4건(신규 연속 돌진 3건 + `EnemySkillAttachPlayModeTests.DisabledThenEnabledEnemy_ResumesCasting`)은 같은 오염 구간의 시간 초과이며 단독·관련 묶음 실행에서는 통과한다(위 201). 오염 원인 정리는 이번 범위가 아니다.
 - NOT_RUN: 화면 캡처·육안 확인(예고 모양·돌진 모션·카메라 흔들림 체감), 중간 보스에 붙인 실행, macOS 실행, 다른 PR 브랜치와 합친 상태의 전체 실행, 패턴 효과음(#372).
 
+### #353 철쇄 집행관 창살 가두기 (2026-11-15, #353, 제안, 팀 합의 대기)
+
+- 신규 패턴 `ChainFence = 203`(`BossChainFencePattern`, 순수 계산 `Bosses/BossFenceLayout`, 울타리 오브젝트 `BossChainFence`). 예고(Telegraph_Area, 위치 고정) → 실행 시작에 플레이어 주위 링 울타리 생성(플레이어가 링 안일 때만, 피했으면 울타리 없이 종료) → 지속 시간 유지 → 종료·취소 때 즉시 제거. 울타리는 Obstacle 레이어 충돌체라 육체만 막고 영혼은 기존 규칙대로 통과하며, 플레이어·맵 경계·카메라 코드는 수정하지 않는다. 피해는 주지 않는다. 링 중심은 맵 안쪽(PlayableArea)으로 당기되 플레이어가 링 밖이 되면 당기지 않고 맵 밖 조각만 뺀다. 임시값(TBD, Inspector): 예고 1초 · 지속 4초 · 반지름 3.5 · 두께 0.5 · 조각 16개. 집행관 프리팹 연결은 멱등 메뉴 `Tools/SoulShift/Bosses/Add Chain Fence Pattern (Boss_Mid1)`로 #351·#352 병합 뒤 한 번 실행한다(이 브랜치는 프리팹 무수정).
+
 ### 드롭 획득 완료 알림 (2026-10-30, #110)
 
 - C `DropSystem.Collected`는 코인/물약 요청이 true로 완료되고 풀 반환까지 끝난 후 종류·생성 시 요청량·획득 좌표의 불변 값 스냅샷을 1회 전달한다. 물약 요청량과 실제 HP 회복량은 구분한다.
