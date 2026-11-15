@@ -436,7 +436,7 @@ namespace SoulShift.Integration
 
                 // 닿은 순간 이번 돌진의 피해는 끝난다(영혼·무적으로 피해가 무시돼도 다시 시도하지 않는다).
                 chargeHit = true;
-                player.TakeDamage(ScaledDamage(chargeDamageMultiplier));
+                player.TakeDamage(ScaledDamage(chargeDamageMultiplier), gameObject);
                 break;
             }
 
@@ -452,6 +452,8 @@ namespace SoulShift.Integration
 
             ResolveMapBounds();
             float damage = ScaledDamage(radialDamageMultiplier);
+            // 발사 컴포넌트가 먼저 파괴되어도 콜백은 발사 당시 공격자만 참조한다.
+            var attacker = gameObject;
             var origin = (Vector2)transform.position;
             for (int i = 0; i < radialCount; i++)
             {
@@ -466,7 +468,7 @@ namespace SoulShift.Integration
                 }
 
                 if (!projectile.Launch(direction, projectileSpeed, projectileLifetime, projectileHitRadius,
-                        collider => TryDamagePlayer(collider, damage), transform))
+                        collider => TryDamagePlayer(collider, damage, attacker), transform))
                 {
                     Destroy(projectile.gameObject);
                     continue;
@@ -557,11 +559,11 @@ namespace SoulShift.Integration
             var offset = (Vector2)player.transform.position - (Vector2)transform.position;
             if (offset.sqrMagnitude <= shockwaveRadius * shockwaveRadius)
             {
-                player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier));
+                player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier), gameObject);
             }
         }
 
-        private static bool TryDamagePlayer(Collider2D collider, float damage)
+        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -569,7 +571,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, attacker);
             return true;
         }
 
@@ -965,7 +967,9 @@ namespace SoulShift.Integration
                 }
 
                 overlaps.Clear();
-                player.TakeDamage(ScaledDamage(multiplier));
+                // 공격자는 호출 시점의 보스 오브젝트(방어·감소·반사 필터가 공격자를 안다).
+                var attacker = gameObject;
+                player.TakeDamage(ScaledDamage(multiplier), attacker);
                 return true;
             }
 

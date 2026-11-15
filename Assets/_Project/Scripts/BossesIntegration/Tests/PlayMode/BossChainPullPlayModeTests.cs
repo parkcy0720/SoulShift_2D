@@ -214,6 +214,32 @@ namespace SoulShift.Bosses.Tests
             Assert.That((bool)Get(boss.Module, "DidPull"), Is.False, "상태가 초기화됐다");
         }
 
+        /// <summary>PlayerStateController.Damaged 이벤트의 Source를 모은다. 결과 구조체 타입을 컴파일 시점에 몰라 제네릭 메서드로 연결한다.</summary>
+        private sealed class SourceRecorder
+        {
+            public readonly List<GameObject> Sources = new List<GameObject>();
+
+            public void On<T>(T result) => Sources.Add((GameObject)typeof(T).GetProperty("Source").GetValue(result));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ChainHit_PassesBossAsAttacker()
+        {
+            CreateBodyPlayer(new Vector2(5f, 0f));
+            var recorder = new SourceRecorder();
+            var state = PlayerState();
+            var evt = state.GetType().GetEvent("Damaged");
+            var resultType = evt.EventHandlerType.GetGenericArguments()[0];
+            evt.AddEventHandler(state, Delegate.CreateDelegate(evt.EventHandlerType, recorder,
+                typeof(SourceRecorder).GetMethod("On").MakeGenericMethod(resultType)));
+            var boss = SpawnBoss(Vector2.zero, player.transform);
+
+            yield return WaitUntil(() => recorder.Sources.Count > 0, 4f, "사슬 피해");
+
+            Assert.That(recorder.Sources, Has.Count.EqualTo(1));
+            Assert.That(recorder.Sources[0], Is.EqualTo(boss.Object), "사슬 피해의 공격자는 보스(#381 방어·감소·반사 필터용)");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator PullStopsNearTheStopDistance_AndTheBossStaysPut()
         {
