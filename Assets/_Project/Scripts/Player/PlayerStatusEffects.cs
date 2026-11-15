@@ -1,3 +1,4 @@
+using SoulShift.Combat;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -10,7 +11,7 @@ namespace SoulShift.Player
     /// </summary>
     [RequireComponent(typeof(PlayerStateController), typeof(PlayerMovement))]
     [DisallowMultipleComponent]
-    public sealed class PlayerStatusEffects : MonoBehaviour
+    public sealed class PlayerStatusEffects : MonoBehaviour, IPlayerPullReceiver
     {
         /// <summary>밀쳐내기 시간을 따로 주지 않을 때 쓰는 기본값(초).</summary>
         public const float DefaultKnockbackSeconds = 0.15f;
@@ -37,6 +38,8 @@ namespace SoulShift.Player
 
         /// <summary>현재 둔화로 곱해지는 이동 속도 배율(둔화 중이 아니면 1).</summary>
         public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
+
+        public bool IsPulled => movement != null && movement.IsPulled;
 
         private bool CanReceive =>
             player.Form == PlayerForm.Body && !player.IsInvincible && !player.IsGameOverRequested;
@@ -70,6 +73,7 @@ namespace SoulShift.Player
             if (!CanReceive || seconds <= 0f) return false;
 
             stunRemaining = Mathf.Max(stunRemaining, seconds);
+            movement.CancelPull();
             Push();
             return true;
         }
@@ -95,9 +99,26 @@ namespace SoulShift.Player
             knockbackVelocity = direction.normalized * (distance / seconds);
             knockbackRemaining = seconds;
             knockbackSerial++;
+            movement.CancelPull();
             Push();
             return true;
         }
+
+        /// <summary>
+        /// 보스 패턴의 끌어당김(#362, 제안). 육체는 모든 종류를, 영혼은 SoulAbsorb만 받는다(피해 없음, 다른 상태이상 면역은 그대로).
+        /// 빙의 연출 중(무적)·게임 오버 요청 후에는 받지 않는다. 끌리는 동안 새로 걸린 기절·밀쳐내기는 끌림을 끝낸다.
+        /// </summary>
+        public bool BeginPull(object source, Vector2 target, float speed, float maxSeconds, PullKind kind)
+        {
+            if (player.IsGameOverRequested || !isActiveAndEnabled) return false;
+            var isBody = player.Form == PlayerForm.Body;
+            if (isBody && player.IsInvincible) return false;
+            if (!PlayerPullRules.Accepts(isBody, kind)) return false;
+
+            return movement.BeginPull(source, target, speed, maxSeconds);
+        }
+
+        public void EndPull(object source) => movement.EndPull(source);
 
         /// <summary>모든 상태이상을 해제한다. 영혼 전환·육체 교체·재시작에서 호출된다.</summary>
         public void ClearAll()
@@ -107,6 +128,7 @@ namespace SoulShift.Player
             slowMultiplier = 1f;
             knockbackRemaining = 0f;
             knockbackVelocity = Vector2.zero;
+            if (movement != null) movement.CancelPull();
             Push();
         }
 

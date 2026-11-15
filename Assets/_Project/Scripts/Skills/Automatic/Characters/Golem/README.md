@@ -90,3 +90,11 @@ C는 `ISkillLeapReceiver.TryBeginLeap(destination, out operation)`을 요청하�
 - `Landed`의 landingPosition은 요청 목적지가 아닌 **실제** 착지 좌표다. 착지 전 피해 없음, 취소 시 피해 없음, 착지 1회 피해·기절, Pause/재개, 죽음·풀 재사용·새 런·벽/맵 경계를 A/B 실제 이동 수신기로 검증한다.
 
 현재 PR은 C SkillLeapAdapter를 제공한다. A/B가 관리하는 전용 이동 수신기로의 대체와 Main 배선·장기전투 검증은 후속이다. 담당자 동의를 받았다는 뜻은 아니며 리뷰에서 A/B 확인이 요청된 상태다.
+
+## 거석 폭주 (#299, 2026-11-10 결정 §16)
+
+- `GolemBoulderRampageSkill` + `Skill_Golem_BoulderRampage`(Lv1~10). 30초마다 3초 동안 구르기: 현재 육체 이동 속도 ×1.5(Lv1)→×3(Lv10), 접촉 피해 10→30, 같은 적 재피해 간격 0.5초. 레벨 사이 값은 일정하게 증가한다. 아이콘은 대지의 맥동 것을 임시로 재사용한다.
+- 데이터 키: `interval`, `duration`, `speed_multiplier`, `contact_damage`, `hit_interval`, `contact_radius`(0.6), `knockback_distance`(1.0). **접촉 반경과 밀쳐내기 거리는 정하지 않은 값이라 시험용 임시값**이며 에셋에서 조정한다.
+- 이동은 A의 #364 연결 지점을 쓴다: `AutoSkillSource.TryBeginRoll/EndRoll` → `PlayerAutoSkillSource` → `PlayerMovement.BeginRoll`. WASD는 관성 없이 방향을 즉시 바꾸고, 벽·장애물(적 제외)에 닿으면 법선 기준으로 방향을 바꿔 계속 구른다. 맵 경계는 통과하지 않는다. 기절 중 이동은 멈추지만 3초는 계속 흐르며 풀리면 남은 시간 동안 다시 구른다. 피해는 평소처럼 받는다.
+- 상실·새 런·인벤토리 초기화·비활성화·직접 빙의(`OwnerFormChanged`)에서 즉시 종료한다. 공통 정지 중에는 지속시간이 멈춘다. 적 시전자는 발동하지 않으며 적이 재사용하는 `GolemAutomaticSkills.prefab`이 아니라 `PlayerAutomaticSkills.prefab/PlayerOnlySkills`에 배치했다.
+- 직접 확인: 골렘에 빙의해 거석 폭주를 고르고 30초 뒤 3초 동안 WASD로 즉시 방향이 바뀌며 빠르게 구르는지, 적에게 피해·밀쳐내기가 들어가는지(적 쪽 밀쳐내기 수신기 유무 확인), 벽에서 튕기는지, 기절 중 멈췄다 재개되는지, 직접 빙의·재시작 시 즉시 정상 이동인지 확인한다. 연출·소리는 없다.
