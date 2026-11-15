@@ -221,6 +221,9 @@ namespace SoulShift.Skills.Automatic
             {
                 if (effect.EffectId != key) continue;
                 value = effect.Value;
+                // 플레이어 공격 스킬 피해만 소유자 배율을 받는다(전장의 포효). 적 시전자는 배율 1.
+                if (key == "damage" && source != null && !source.IsEnemyCaster)
+                    value *= source.OwnerSkillDamageMultiplier;
                 return Finite(value);
             }
             return false;

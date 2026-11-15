@@ -192,7 +192,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Find(prefab, "BossChainChargePattern"), Is.Not.Null);
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
-            // 뒤에 다른 패턴(#360 나선형 탄막 등)이 더해질 수 있어 앞 4개만 고정한다.
+            // 뒤에 다른 패턴(#359 영혼 흡수, #360 나선형 탄막, #361 분신 등)이 더해질 수 있어 앞 4개만 고정한다.
             Assert.That(order.Take(4).ToArray(), Is.EqualTo(new[]
             {
                 BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave, BossPatternKind.ChainCharge

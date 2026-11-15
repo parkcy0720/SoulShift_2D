@@ -384,6 +384,9 @@ GameObject:
   - component: {fileID: 7391025518374620012}
   - component: {fileID: 7310259736104471933}
   - component: {fileID: 7310259736104471934}
+  - component: {fileID: 1639876355027165045}
+  - component: {fileID: 7340211985612094451}
+  - component: {fileID: 3194827650183746105}
   m_Layer: 0
   m_Name: PlayerOnlySkills
   m_TagString: Untagged
@@ -426,6 +429,71 @@ MonoBehaviour:
     m_Bits: 0
   veilSprite: {fileID: 21300000, guid: 6bda8abdd14044d4b67c37fd8295b74a, type: 3}
   veilColor: {r: 1, g: 1, b: 1, a: 0.6}
+--- !u!114 &3194827650183746105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f729c15cd3a340c08019e39b15bcf6ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: ffb5fb9372c549c48d40d3c6b75b3a87, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  markSprite: {fileID: 21300000, guid: d0c8e0b856e6452c8d5f73b2afeb3008, type: 3}
+  markSize: 0.7
+  markHeight: 1.1
+  markColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &7340211985612094451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8483df8258104f1fbd66804fa3862efd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 1d66f8aa78e74a71bcf63e10a9a14753, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  markSprite: {fileID: 21300000, guid: 9de7140092e54dd089f33d8983633c1b, type: 3}
+  markSize: 0.6
+  markHeight: 1.2
+  markColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &1639876355027165045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6290417753118020461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 080fbc540b5445e3bbbf93cded48ab41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: e3dbb1d03dda4b96bdfa6cb85773dab2, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  auraSprite: {fileID: 21300000, guid: 439d62b86cea46b488b5d7c3b056c5a2, type: 3}
+  auraColor: {r: 1, g: 1, b: 1, a: 0.6}
+  auraDiameter: 2
 --- !u!114 &7310259736104471933
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -69,6 +69,19 @@ EditMode의 수치·고유 대상·분신별 예산·외부 레벨·실제 사�
 
 최종 자동검증: 최신 develop bce8eb9 + 12종 결합, Unity6000.0.82f1 Edit620/620·Play158/158 PASS(실패/스킵0), C#206개 바이트/GUID/asmdef PASS. 육체별 단독 재실행·Main실제플레이·육안/청취/Profiler/빌드는 NOT_RUN. XML·요약은 `/private/tmp/soulshift-eight-skills-1102`에 보관했다.
 
+
+## 망자의 발걸음 (#296, 2026-11-14)
+
+`AssassinDeadFootstepsSkill`에 `Skill_Assassin_DeadFootsteps.asset`(ID `assassin.dead_footsteps`)을 지정한다. 적 설치기가 재사용하는 `AssassinAutomaticSkills.prefab`에는 넣지 않고, 플레이어 전용 `PlayerAutomaticSkills.prefab`의 `PlayerOnlySkills`에 두었다. 암살자 후보 카탈로그와 전체 카탈로그에 네 번째 후보로 추가했다.
+
+- 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초(01 §16). 데이터 키는 `interval`, `duration`뿐이며 피해 키가 없어 `RequiresDamage`를 끈다.
+- 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`을 건다. 면역(현재 보스)·사망이면 건너뛰며 표시도 달지 않는다. 지속 중 새로 생긴 적은 0.25초 간격 재탐색으로 남은 시간만큼 차단한다.
+- 재발동은 남은 시간을 새로 채울 뿐 중첩하지 않는다. 종료·상실·새 런·비활성화에서 이 스킬 출처의 차단만 해제하고 물음표를 지운다. 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
+- 물음표(`markSprite`)는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`, 크기·높이는 Inspector의 임시 값이다.
+- B 후속: 보스 포함·새 공격 중단·주변 배회. A 후속: 잡몹 추적 차단.
+
+직접 확인: 암살자에 빙의해 망자의 발걸음을 고르고 20초 기다리면 적 머리 위에 물음표가 뜨고 3초 동안 적이 따라오지 않아야 한다. 정지·영혼 전환·스킬 상실·재시작에서 물음표가 남지 않는지 확인한다.
+
 ## 그림자 질주 (#297, 2026-11-10 결정 §16)
 
 - `AssassinShadowDashSkill` + `Skill_Assassin_ShadowDash`(Lv1~10). 15초마다 3초 동안 이동 속도 +30%(Lv1)→+60%(Lv10), 적 통과. 무적이 아니며 피해는 평소처럼 받는다. 레벨 사이 값은 일정하게 증가한다.
