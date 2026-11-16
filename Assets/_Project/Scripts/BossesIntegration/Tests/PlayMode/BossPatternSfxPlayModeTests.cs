@@ -39,6 +39,19 @@ namespace SoulShift.Bosses.Tests
             spawned.Clear();
         }
 
+        [Test]
+        public void PatternSoundId_OnlyBasePatternsHaveSound_ModulePatternsAreSilent()
+        {
+            var map = FindType("SoulShift.Player.SoulEnemySfx").GetMethod("PatternSoundId", BindingFlags.Public | BindingFlags.Static);
+            string Id(BossPatternKind k) => (string)map.Invoke(null, new object[] { k });
+            Assert.That(Id(BossPatternKind.Charge), Is.EqualTo("boss.charge"));
+            Assert.That(Id(BossPatternKind.Radial), Is.EqualTo("boss.radial"));
+            Assert.That(Id(BossPatternKind.Shockwave), Is.EqualTo("boss.shockwave"));
+            var modules = Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100).ToArray();
+            Assert.That(modules.Length, Is.EqualTo(12));
+            foreach (var kind in modules) Assert.That(Id(kind), Is.Null, kind + "은 소리가 없어야 한다(#372에서 채움).");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator ZeroLengthRadialAndShockwave_EachPlayExecutionSoundOnce()
         {

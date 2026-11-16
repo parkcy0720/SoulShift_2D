@@ -28,6 +28,8 @@ namespace SoulShift.UI
         [SerializeField] private string[] bossDisplayNames = Array.Empty<string>();
         [Tooltip("숫자 표시는 미정이므로 기본은 숨김.")]
         [SerializeField] private bool showNumbers;
+        [Tooltip("스킬 선택·교체 화면이 열린 동안 체력판을 숨긴다(#367). 선택 패널 위쪽과 겹치지 않게 한다.")]
+        [SerializeField] private bool hideDuringSelection = true;
         [SerializeField, Min(0f)] private float damageDelay = 0.25f;
         [SerializeField, Min(0.01f)] private float damageCatchupPerSecond = 0.8f;
 
@@ -166,7 +168,7 @@ namespace SoulShift.UI
                 hpText.enabled = showNumbers;
                 if (showNumbers) hpText.text = Mathf.CeilToInt(health.CurrentHealth) + " / " + Mathf.CeilToInt(health.MaxHealth);
             }
-            SetVisible(true);
+            SetVisible(!SkillSelectionRules.HidesHud(gameFlow.State, gameFlow.IsPausedFor(PauseReason.Selection), hideDuringSelection));
         }
 
         /// <summary>번호에 맞는 표시 이름을 쓰고, 없거나 비어 있으면 보스 정의 이름, 그것도 없으면 "보스".</summary>
