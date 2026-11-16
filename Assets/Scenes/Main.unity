@@ -2332,6 +2332,79 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7193805040309370746, guid: 50f8dd3eecbcb9942bc226407069c52f, type: 3}
   m_PrefabInstance: {fileID: 1503774311}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1538237632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1538237635}
+  - component: {fileID: 1538237634}
+  - component: {fileID: 1538237633}
+  m_Layer: 0
+  m_Name: ShopEffects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1538237633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1538237632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d223f76492b4d845beb01d5a3c03e49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1538237634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1538237632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5339c3a589f8dc4b8f34e0a2a91232c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  meteorCount: 8
+  spawnInterval: 0.12
+  blastRadius: 2
+  damage: 40
+  bodyDiameter: 1
+  fallSeconds: 0.35
+  fallHeight: 6
+  edgeMargin: 0.5
+  meteorColor: {r: 1, g: 0.45, b: 0.1, a: 1}
+  blastColor: {r: 1, g: 0.6, b: 0.15, a: 0.6}
+  blastFlashSeconds: 0.25
+  sortingOrder: 60
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  viewCamera: {fileID: 1000390604}
+--- !u!4 &1538237635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1538237632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1569483267 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3305666397086657565, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
@@ -3807,3 +3880,4 @@ SceneRoots:
   - {fileID: 1261268256}
   - {fileID: 679188306}
   - {fileID: 1463484336}
+  - {fileID: 1538237635}
