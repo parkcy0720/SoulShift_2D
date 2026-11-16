@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Player.Editor
+{
+    /// <summary>
+    /// 빙의 스택(#424, TC-50·TC-51) Editor 회귀 검사. Preview Scene에서 실제 PossessionStacks·PlayerStateController를 연결한다.
+    /// 메뉴 Tools/Soul Shift/Check Possession Stacks 또는 batch -executeMethod SoulShift.Player.Editor.PossessionStackChecks.Run.
+    /// </summary>
+    public static class PossessionStackChecks
+    {
+        private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [MenuItem("Tools/Soul Shift/Check Possession Stacks")]
+        public static void Run()
+        {
+            Debug.Log(Main());
+        }
+
+        public static string Main()
+        {
+            Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit mode에서 실행하세요.");
+            CheckRules();
+
+            var preview = EditorSceneManager.NewPreviewScene();
+            var assets = new List<Object>();
+            GameObject owner = null;
+            try
+            {
+                owner = new GameObject("PossessionStackChecks");
+                owner.SetActive(false);
+                SceneManager.MoveGameObjectToScene(owner, preview);
+                owner.AddComponent<Rigidbody2D>();
+                owner.AddComponent<PlayerMovement>();
+                var player = owner.AddComponent<PlayerStateController>();
+                var stacks = owner.AddComponent<PossessionStacks>();
+                Call(owner.GetComponent<PlayerMovement>(), "Awake");
+                Call(player, "Awake");
+                Call(stacks, "Awake");
+
+                var knight = MakeBody("knight", 100f, 10f, assets);
+                var mage = MakeBody("mage", 80f, 8f, assets);
+
+                // 종류별 집계와 50 상한
+                for (var i = 0; i < 60; i++) stacks.RecordPossession(knight);
+                stacks.RecordPossession(mage);
+                Check(stacks.GetStacks(knight) == 50, "기사 50스택 상한: " + stacks.GetStacks(knight));
+                Check(stacks.GetStacks(mage) == 1, "마법사는 따로 집계");
+                Check(stacks.GetTier(knight) == 5, "50스택 단계 5");
+                Check(Mathf.Approximately(stacks.GetAttackMultiplier(knight), 1.25f), "50스택 공격력 ×1.25");
+                Check(Mathf.Approximately(stacks.GetAttackDamage(knight), 12.5f), "공격력 소수 유지 12.5");
+                Check(stacks.GetMaxHp(knight) == 125f, "50스택 최대 HP 125");
+
+                // 초기화
+                stacks.ResetForNewRun();
+                Check(stacks.GetStacks(knight) == 0 && stacks.GetStacks(mage) == 0, "새 런 초기화");
+
+                // 임계 도달 빙의: 보너스 반영 최대 HP로 시작, TierReached 1회
+                var tierEvents = 0;
+                var stackEvents = 0;
+                stacks.TierReached += (_, __) => tierEvents++;
+                stacks.StackChanged += (_, __) => stackEvents++;
+                PossessionStacks.Record record = default;
+                for (var i = 0; i < 9; i++) stacks.Announce(stacks.RecordPossession(knight));
+                Check(tierEvents == 0 && stackEvents == 9, "9스택까지 임계 이벤트 없음");
+                record = stacks.RecordPossession(knight);
+                Check(record.ReachedNewTier && record.Tier == 1, "10번째에서 단계 1 도달");
+                Check(player.EnterBody(knight), "육체 진입");
+                Check(player.MaxHp == 105f, "10스택 최대 HP 105: " + player.MaxHp);
+                Check(player.CurrentHp == 105f, "영혼→육체는 보너스 반영 최대 HP로 시작: " + player.CurrentHp);
+                stacks.Announce(record);
+                Check(tierEvents == 1, "TierReached 1회: " + tierEvents);
+
+                // 직접 전환은 이전 HP 비율을 보너스 반영 최대 HP에 적용한다.
+                Check(player.TakeDamage(52.5f), "피해 적용");
+                var mageRecord = stacks.RecordPossession(mage);
+                Check(player.EnterBody(mage), "직접 전환");
+                Check(player.MaxHp == 80f && player.CurrentHp == 40f, $"이전 HP 비율 50% → 40/80: {player.CurrentHp}/{player.MaxHp}");
+                stacks.Announce(mageRecord);
+
+                // 전환 실패 시 기록 되돌리기
+                var before = stacks.GetStacks(mage);
+                var undo = stacks.RecordPossession(mage);
+                stacks.Undo(undo);
+                Check(stacks.GetStacks(mage) == before, "Undo가 스택을 되돌림");
+
+                return "PossessionStackChecks 통과";
+            }
+            finally
+            {
+                if (owner != null) Object.DestroyImmediate(owner);
+                foreach (var asset in assets) if (asset != null) Object.DestroyImmediate(asset);
+                EditorSceneManager.ClosePreviewScene(preview);
+            }
+        }
+
+        private static void CheckRules()
+        {
+            Check(PossessionStackRules.Tier(9, 10, 50) == 0, "9스택 단계 0");
+            Check(PossessionStackRules.Tier(10, 10, 50) == 1 && PossessionStackRules.Tier(19, 10, 50) == 1, "10~19스택 단계 1");
+            Check(PossessionStackRules.Tier(99, 10, 50) == 5, "상한 이후 단계 5");
+            Check(Mathf.Approximately(PossessionStackRules.Multiplier(50, 10, 50, 0.05f), 1.25f), "50스택 ×1.25");
+            Check(PossessionStackRules.ScaledMaxHp(150f, 10, 10, 50, 0.05f) == 158f, "157.5 → 158 반올림");
+            Check(Mathf.Approximately(PossessionStackRules.ScaledAttack(10f, 10, 10, 50, 0.05f), 10.5f), "공격력 10.5");
+        }
+
+        private static BodyDefinition MakeBody(string id, float maxHp, float attack, List<Object> assets)
+        {
+            var body = ScriptableObject.CreateInstance<BodyDefinition>();
+            assets.Add(body);
+            typeof(BodyDefinition).GetField("id", Private).SetValue(body, id);
+            typeof(BodyDefinition).GetField("maxHp", Private).SetValue(body, maxHp);
+            typeof(BodyDefinition).GetField("attackDamage", Private).SetValue(body, attack);
+            return body;
+        }
+
+        private static void Call(object target, string method)
+        {
+            target.GetType().GetMethod(method, Private).Invoke(target, null);
+        }
+
+        private static void Check(bool condition, string message)
+        {
+            if (!condition) throw new InvalidOperationException("빙의 스택 점검 실패: " + message);
+        }
+    }
+}
