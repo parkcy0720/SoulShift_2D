@@ -70,6 +70,8 @@ namespace SoulShift.UI.EditorTools
             var canvas = CreateCanvas();
 
             var hud = BuildHUD(canvas.transform);
+            // v1 구조를 만든 뒤 v2 배치(#368)를 얹는다. 기존 Prefab에 적용하는 메뉴와 결과가 같다.
+            HUDLayoutV2Builder.ApplyLayout(hud);
             EnsureFolder(Path.GetDirectoryName(PrefabPath));
             PrefabUtility.SaveAsPrefabAssetAndConnect(hud, PrefabPath, InteractionMode.AutomatedAction);
 

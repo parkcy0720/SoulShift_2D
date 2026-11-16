@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SoulShift.IntegrationEditor
 {
     /// <summary>
-    /// 중간 보스 1(철쇄 집행관, Boss_Mid1)에 BossPatternController와 내리찍기(#352)·사슬 회전(#351) 모듈을 붙이고 순서를 정한다(제안, 팀 합의 대기).
+    /// 중간 보스 1(철쇄 집행관, Boss_Mid1)에 BossPatternController와 내리찍기(#352)·사슬 회전(#351)·사슬 당기기(#350) 모듈을 붙이고 순서를 정한다(제안, 팀 합의 대기).
     /// Boss_Final 설치(BossPatternPrefabSetup)는 건드리지 않고, 보스별 설정은 이 파일처럼 보스마다 새 파일·새 메서드로 둔다.
     /// 여러 번 실행해도 컴포넌트는 하나씩만 유지하고 같은 값으로 수렴한다(멱등). 프리팹은 손으로 열지 않고 이 메뉴로만 고친다.
     /// 감찰관(Mid2)이 같은 일반화를 하면 EnsureController 같은 줄이 겹칠 수 있다. 병합 때 합친다.
@@ -15,8 +15,12 @@ namespace SoulShift.IntegrationEditor
     {
         public const string Mid1PrefabPath = "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab";
 
-        /// <summary>집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전. 사슬 당기기(#350)·창살 가두기(#353)는 구현되면 여기에 더한다.</summary>
-        public static readonly BossPatternKind[] ExecutionerOrder = { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep };
+        /// <summary>
+        /// 집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전 → 사슬 당기기. 창살 가두기(#353)는 자기 설치 메뉴(BossChainFencePrefabSetup)가 순서 끝에 더하고,
+        /// 이 설치를 다시 실행해도 프리팹에 창살 가두기 모듈이 있으면 순서 끝에 ChainFence를 유지한다.
+        /// </summary>
+        public static readonly BossPatternKind[] ExecutionerOrder =
+            { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep, BossPatternKind.ChainPull };
 
         [MenuItem("Tools/SoulShift/Bosses/Setup Executioner Patterns (Boss_Mid1)")]
         public static void Setup()
@@ -42,15 +46,22 @@ namespace SoulShift.IntegrationEditor
                 data.FindProperty("shockwaveTelegraphPrefab").objectReferenceValue = area;
                 data.FindProperty("chargeTelegraphPrefab").objectReferenceValue = charge;
                 var order = data.FindProperty("patternOrder");
-                order.arraySize = ExecutionerOrder.Length;
+                bool keepFence = root.GetComponent<BossChainFencePattern>() != null;
+                order.arraySize = ExecutionerOrder.Length + (keepFence ? 1 : 0);
                 for (int i = 0; i < ExecutionerOrder.Length; i++)
                 {
                     order.GetArrayElementAtIndex(i).intValue = (int)ExecutionerOrder[i];
                 }
 
+                if (keepFence)
+                {
+                    order.GetArrayElementAtIndex(ExecutionerOrder.Length).intValue = (int)BossPatternKind.ChainFence;
+                }
+
                 data.ApplyModifiedPropertiesWithoutUndo();
                 EnsureModule<BossGroundSlamPattern>(root);
                 EnsureModule<BossChainSweepPattern>(root);
+                EnsureModule<BossChainPullPattern>(root);
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally

@@ -74,8 +74,10 @@ namespace SoulShift.Player
         /// <summary>
         /// E 입력의 판정 순서(확정 2026-10-26, #53). 입력 분기는 이 함수 한 곳에서만 처리한다.
         /// 1) 범위 안에 유효 시체가 있으면 빙의한다. 영혼은 새 육체로, 육체는 직접 전환한다.
-        /// 2) 시체가 없고 육체 상태면 자발 이탈한다(몸 소멸, 스킬 1개 상실은 BodyDissolved를 받은 쪽이 처리).
-        /// 3) 시체가 없고 영혼 상태면 아무 동작도 하지 않는다.
+        /// 2) 열 수 있는 보스 상자도 범위 안에 있으면 더 가까운 쪽만 처리한다. 같은 거리면 빙의 우선(#422, §18.2).
+        ///    상자만 있으면 자발 이탈 대신 상자를 열고, 영혼 상태에서도 연다. 상자 열기가 실패해도 이탈하지 않는다.
+        /// 3) 둘 다 없고 육체 상태면 자발 이탈한다(몸 소멸, 스킬 1개 상실은 BodyDissolved를 받은 쪽이 처리).
+        /// 4) 둘 다 없고 영혼 상태면 아무 동작도 하지 않는다.
         /// 정지 중·게임 오버 요청 뒤에는 모두 무시한다. 한 번의 호출에서 한 동작만 실행한다.
         /// </summary>
         public bool HandleInteract()
@@ -83,9 +85,52 @@ namespace SoulShift.Player
             if (InteractionBlocked()) return false;
 
             var corpse = FindNearestCorpse();
-            if (corpse != null) return PossessCorpse(corpse);
+            var chest = FindNearestChest();
+            var origin = (Vector2)transform.position;
 
-            return player.Form == PlayerForm.Body && player.LeaveBody(BodyLeaveReason.Voluntary);
+            var action = PossessionInteractionRules.Choose(
+                corpse != null, corpse != null ? (corpse.Position - origin).sqrMagnitude : 0f,
+                chest != null, chest != null ? (chest.Position - origin).sqrMagnitude : 0f,
+                player.Form == PlayerForm.Body);
+
+            switch (action)
+            {
+                case PossessionInteraction.Possess: return PossessCorpse(corpse);
+                case PossessionInteraction.OpenChest: return chest.TryOpen();
+                case PossessionInteraction.LeaveBody: return player.LeaveBody(BodyLeaveReason.Voluntary);
+                default: return false;
+            }
+        }
+
+        /// <summary>범위(빙의 거리와 같음) 안에서 열 수 있는 가장 가까운 보스 상자. 없으면 null.</summary>
+        public IOpenableChest FindNearestChest()
+        {
+            filter.useTriggers = true;
+            filter.useLayerMask = true;
+            filter.layerMask = corpseLayers;
+
+            Vector2 origin = transform.position;
+            int count = Physics2D.OverlapCircle(origin, possessRange, filter, hits);
+
+            IOpenableChest nearest = null;
+            float nearestSqr = float.MaxValue;
+            float rangeSqr = possessRange * possessRange;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (!hits[i].TryGetComponent(out IOpenableChest chest)) continue;
+                if (!chest.CanOpen) continue;
+
+                float sqr = (chest.Position - origin).sqrMagnitude;
+                if (sqr > rangeSqr) continue;
+                if (sqr < nearestSqr)
+                {
+                    nearestSqr = sqr;
+                    nearest = chest;
+                }
+            }
+
+            return nearest;
         }
 
         /// <summary>

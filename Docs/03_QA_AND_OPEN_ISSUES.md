@@ -1191,6 +1191,17 @@
 - 검증(Unity 6000.0.82f1 batch mode): 전체 EditMode **269 통과 / 실패 0 / 건너뜀 0**(기준선 260 + 스케줄러 9), 전체 PlayMode **50 통과 / 실패 0 / 건너뜀 0**(기준선 39 + 패턴 11), 종료 코드 모두 0. 사망 시 투사체 정리·돌진 중복 피해·투사체 런 초기화 정리·쿨다운 재시작을 각각 제거한 변이에서 해당 테스트가 실패함을 확인했다.
 - 미실행: 육안 확인(예고 모양·돌진 체감·충격파 범위), 패턴 컴포넌트가 붙은 실제 프리팹으로의 CLEAR 전 과정(기존 `BossDirector` PlayMode 테스트는 통과), 메인 Scene에서의 실제 플레이. 보스 HP 1000(명세서 100)은 기존 값 그대로다.
 
+### 철쇄 집행관 사슬 당기기 (AD-B07, 2026-11-15, #350, 제안, 팀 합의 대기)
+
+- **범위:** 보스 패턴 모듈 1개(`BossChainPullPattern`, `BossPatternKind.ChainPull = 200`, #358의 `IBossPatternModule`)와 순수 단계 계산(`BossChainPullSequence`·`BossChainPullMath`)을 추가했다. 끌어당김은 병합된 #362의 `IPlayerPullReceiver`(`PullKind.Chain`)를 쓰며 플레이어 쪽 코드는 고치지 않았다. #351 사슬 회전·#352 내리찍기·#353 창살 가두기, 효과음(#372), 보스 수치(#374)는 하지 않았다. **의존:** #358 PR #388(패턴 공통 구조)은 develop에 병합됐고, 이 브랜치에는 develop을 병합해 반영했다(처음 올릴 때 포함한 #388 커밋 3개는 내용이 같아 중복되지 않는다).
+- **흐름:** 예고선(스케줄러 예고 단계, 방향은 예고 시작 때 플레이어 위치로 고정) → 사슬 던지기(끝이 `throwSpeed`로 사거리까지) → 사슬 선분이 육체 플레이어에 닿으면 수신 지점에 `BeginPull`을 걸고 그 순간 피해 1회(`AttackDamage × damageMultiplier`) → 끌려오는 동안 사슬은 보스–플레이어를 이어 보인다 → 끌어당김이 끝나면(도착·만료·기절·영혼 전환) 사슬 회수 → 끝. 놓치면(사거리 끝) 피해·끌림 없이 회수만 한다. 끌어당김 종료는 수신 쪽 `IsPulled`로 확인하고, 알림이 없어도 `pullMaxSeconds + 0.25초` 뒤 회수로 넘어간다(안전 시간).
+- **규칙:** 맞은 순간 피해는 1회뿐이다. 영혼은 사슬을 통과한다(피해·끌림 없음, `Chain`은 육체만 받는다). 빙의 연출 중 무적인 육체도 수신 쪽이 거절해 맞지 않은 것으로 보고 사슬은 계속 날아간다. 끌림 이동·벽·장애물은 플레이어의 `Rigidbody2D`가 처리해 맵 경계를 넘지 않는다. 정지(ESC·선택창)·기절·밀쳐내기·사망 중에는 컨트롤러가 모듈 호출을 멈추고, 사망·새 런·게임 오버·클리어·비활성에서는 `Cancel`/`OnDisable`이 예고·사슬·끌어당김(`EndPull`)을 지운다. 사슬 동안 보스 속도는 0으로 고정한다(끌려온 플레이어가 보스 충돌체를 밀어 보스가 미끄러지는 것을 막기 위함, 큰 보스에서 확인).
+- **임시값(TBD, Inspector):** 예고 1.0초 · 사거리 6 · 판정 반폭 0.35(예고선 폭 0.7) · 던지기 속도 18 · 회수 0.25초 · 피해 ×0.8 · 끌림 속도 10 · 멈춤 거리 1.2(보스 중심 기준, 보스 충돌체 반지름보다 작으면 충돌로 먼저 멈춘다) · 끌림 최대 1.5초 · 플레이어 판정 반지름 0.3. 사슬 표현은 최호석의 `feat/351-352-executioner-patterns` 브랜치에 있는 임시 `BossChainVisual`(LineRenderer)을 같은 내용·같은 `.meta`로 가져왔다(그쪽이 먼저 병합되면 충돌 없이 합쳐진다). 번호 `ChainPull = 200`도 그쪽이 예약한 값이다.
+- **중간 보스 부착(2026-11-15 리뷰 반영):** #407이 병합돼 `BossExecutionerPatternPrefabSetup`(메뉴 `Setup Executioner Patterns (Boss_Mid1)`)에 사슬 당기기를 더했다. 모듈 `BossChainPullPattern`을 붙이고 기본 순서는 내리찍기 → 사슬 회전 → 사슬 당기기(임시, TBD)다. 설치를 다시 실행해도 프리팹에 창살 가두기(#353) 모듈이 있으면 순서 끝에 ChainFence를 유지한다. `Boss_Mid1.prefab`에는 이 설치를 실행한 결과(모듈 1개·순서 끝 `ChainPull`)를 반영했다. 창살 가두기 부착은 #353 쪽 메뉴(`Add Chain Fence Pattern (Boss_Mid1)`)로 따로 하며 이 PR에서는 붙이지 않았다.
+- **열린 PR과 충돌 가능:** #388(선행), 351/352 브랜치(`BossPatternScheduler`의 enum 구역 주석 줄, `Boss_Mid1.prefab`), #381은 병합되어 이 모듈의 피해 호출도 호출 시점의 보스 `GameObject`를 attacker로 넘긴다(2026-11-15).
+- 검증(Unity 6000.0.82f1 batch mode, macOS, develop `92a27a23` 병합 후 로컬): 신규 EditMode `BossChainPullSequenceTests` 14개·`BossChainPullMathTests` 8개 포함 전체 EditMode **1435 통과 / 실패 0 / 건너뜀 0**, 전체 PlayMode **1076 통과 / 실패 0 / 건너뜀 0**(`BossChainPullPlayModeTests` 12개와 집행관 부착 확인 테스트 포함, 종료 코드 모두 0). 전체 PlayMode 실행 중 일부 테스트가 `Boss_Final.prefab`·`TimeManager.asset`을 고쳐서 커밋 전에 되돌렸다. 게임 화면에서 사슬 당기기가 실제로 나오는지 눈으로는 확인하지 않았다(D 확인 예정).
+- NOT_RUN: 화면 캡처·육안 확인(예고선과 사슬 모양, 끌림 체감), 중간 보스에 붙인 실제 Main 실행, 사슬 효과음(#372), 사슬·모션 아트(A), 전체 PlayMode, Windows 실행, 다른 PR 브랜치와 합친 상태의 실행.
+
 ### 보스 패턴 공통 구조와 #358 연속 돌진 (AD-B09, 2026-11-14, #358, 제안, 팀 합의 대기)
 
 - **범위:** 나머지 보스 패턴 11개(#350~357, #359~361)가 서로 다른 파일에 쌓이도록 확장 지점을 만들고, 첫 사례로 영혼 사냥꾼 연속 돌진 1개만 구현했다. 중간 보스에 패턴을 붙이는 작업·다른 패턴·보스 수치(#374)·효과음(#372)·플레이어 끌어당김(#362)은 하지 않았다. **제안, 팀 합의 대기:** 구조·번호 규칙·기본 순서·수치 모두 임시안이다.
@@ -1756,6 +1767,38 @@
 - **실제 적 사망 경로 확인(2026-11-15, PR #402 리뷰 참고 의견 — hosuck1012):** 위 테스트는 `TrySpawn`으로 드롭을 직접 만들어 `MobDropOnDeath` 경로를 거치지 않는다. `TestBoss_MobDeathDropIsCollected`를 추가했다. Test_Boss에서 `Mob_ShadowA`를 플레이어 옆에 만들고 `EnemyHealth.TryTakeDamage`로 죽이면 `MobDropOnDeath` → `DropSystem`이 코인을 떨어뜨리고(잡몹 `DropSettings`는 코인 확정) `DropCollector`가 자석으로 주워 지갑이 늘어나는지 본다. 01 §10 드롭 규칙상 바닥 드롭은 잡몹만 하고(일반 적은 시체, 보스는 처치 보상) 잡몹만 확인한다. 최신 develop(`eecadefe`) 병합 후 `SoulShift.UI.BossHealth.PlayModeTests` 7/7 PASS.
 - **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(화면에서 드롭·획득 육안), 전체 PlayMode.
 
+## 인게임 HUD v2 전면 배치 (2026-11-15, #368, #425·#413 일부)
+
+- **배치(사용자 레퍼런스: 롤 인게임 화면):** 좌상단 프로필(초상화·육체 이름·플레이 타임·빙의 스택 4칸), 우상단 처치 수·코인·상점 버튼, 하단 중앙 스킬 10칸·HP 막대·붕괴 막대·아이템 6칸(숫자키 1~6), 상단 중앙 보스 체력판(왼쪽 원에 보스 얼굴)과 그 위 중간 보스 카운트다운. 상단 중앙의 보스 진행 표시 3칸은 사용자 결정으로 뺐다.
+- **프로필의 보스 시간 제거(2026-11-15 사용자 결정):** 프로필 원본을 v3(`HUD_Rework_20261115_v3`, 오른쪽 2줄: 이름·플레이 타임)로 바꾸고 '다음 보스/제한 시간' 줄을 지웠다. 중간 보스 제한 시간은 체력판 위 카운트다운만 보여 준다. 그래서 HUD에 **다음 보스까지 남은 시간은 표시하지 않는다.** 명세서 FR-U01·01 §13의 'HUD에 다음 보스 시간 표시'와 01 §12의 "HUD는 '다음 보스' 대신 남은 제한 시간" 문구는 이 결정에 맞게 고쳐야 한다(문서 수정 필요). `HUDController.nextBossText`는 선택 항목으로 바꿨다(없어도 플레이 타임·카운트다운은 동작).
+- **에셋:** `Art/UI/HUD_v2`(README_KO 참고). 요구사항 명세서 v1.7(#411) 기준 고해상도 원본 8장을 2배 텍스처로 줄이고 잘랐다. 원본·가공 스크립트는 커밋하지 않았다. 상품 7종·환경 공격 3종 아이콘(14px·32px)도 함께 넣었다.
+- **적용 방식:** `Tools > SoulShift > UI > Apply HUD Layout v2 (existing prefab)`(`HUDLayoutV2Builder`)가 HUD.prefab의 기존 오브젝트(컨트롤러가 참조하는 Text·Image)를 새 자리로 옮기고 새 칸만 더한다. Prefab 내부 ID와 Main 연결이 유지되고, 두 번 실행해도 결과가 같다(파일 비교로 확인). BossHealthHUD.prefab도 같은 메뉴에서 바꾼다. Main은 `Tools > SoulShift > Main > Apply HUD Layout v2 To Main`이 보스 체력판 인스턴스의 루트 위치·크기를 Prefab 값으로 써 넣는다(루트 RectTransform은 되돌리기로 지워지지 않는 기본 덮어쓰기라서). `Validate Main Scene`이 이 값이 Prefab과 같은지 검사한다. `HUDGenerator`(새로 만들기)도 마지막에 같은 배치를 얹는다.
+- **코드:** `HUDController`의 `nextBossText`를 선택 항목으로 바꾸고, `bossTimerRoot`·`bossTimerText`(제한 시간이 있는 중간 보스전에서만 켬, 30초 이하 경고 색), `possessionStackTexts`(4칸) 추가. `BossHealthHUD`에 `bossIcon`·`bossIconSprites` 추가. 보스 이름을 결정대로 "철쇄 집행관"으로 고쳤다(이전 "영혼 집행관"은 결정 전 문구).
+- **아직 데이터가 없는 칸(자리만):** 빙의 스택은 '-'(집계 #424 후 `현재/50`·MAX), 아이템 6칸은 빈 칸과 키 번호만(상품·환경 공격 #414·#423 후), 상점 버튼은 누를 수 없음(#413 후).
+- **임시로 정한 것:** 표시 크기(프로필 176×81, 카운터 150×22, 하단 판 320×70, 보스판 250×46, 타이머 100×16), HP 막대 초록·영혼 시간 청록·붕괴는 기존 단계 색, 스킬 아이콘 16px·아이템 아이콘 14px. 화면 차지 비율은 직접 플레이로 확인이 필요하다.
+- **검증:** Unity 6000.0.82f1 batch, develop `6702f145` 기준. 적용 메뉴 2회 실행 후 HUD.prefab 동일, `Validate Generated SoulUI HUD`·`Validate Main Scene` 통과. EditMode 전체 1413/1413(보스 체력판 테스트 2개는 v2 규격으로 갱신: 이름 Galmuri9 10·결정 이름 3개, 너비 250), PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`·`GameFlowHitStop`·`BossHealth`·`SkillSelection`) 70/70. 실제 Main을 640×360으로 렌더해 영혼·육체(스킬 7개)·보스 경고·중간 보스전(카운트다운·보스 얼굴)·일시정지 화면을 캡처로 확인했다.
+- **NOT_RUN:** 에디터·빌드 직접 플레이(화면 차지 비율·글자 가독성 체감), 전체 PlayMode. 일시정지 화면의 큰 PAUSE 로고가 보스 체력판을 덮는 것은 #369(일시정지 화면 수정)에서 다룬다.
+
+## 일시정지·크레딧 화면 수정 (2026-11-16, #369, AD-U02)
+
+- **확인(640×360 실제 Main 캡처, HUD v2 기준):** 일시정지 화면의 PAUSE 로고(y 26~90)가 좌상단 프로필과 상단 중간 보스 카운트다운·체력판을 덮었다. 크레딧 화면은 배경이 단색이었다. 타이틀(#439 이후 START·CREDITS·QUIT)·게임 오버·클리어 화면은 HUD가 숨겨진 상태라 겹침·잘림이 없었고, 재시작 뒤 결과 카드 값(생존 시간·마지막 육체)이 초기화되는 것도 확인했다. 부활권 개정(AD-SH07)은 결과 화면을 바꾸지 않는다.
+- **일시정지:** 일시정지 중에도 HUD를 뒤에 보이게 두는 기존 방식은 유지하고, 로고·메뉴를 HUD의 위(y 85까지)·아래(y 286부터) 띠 사이로 옮겼다. 로고 y 92(320×64), 메뉴 패널 y 160(240×120), RESUME·SETTINGS·TITLE 버튼 y 170·205·240.
+- **크레딧:** 단색 대신 타이틀 배경 그림을 어둡게(색 0.32, 0.36, 0.44) 깔아 시작 화면과 이어 보이게 했다. 글자·패널·BACK은 그대로다.
+- **적용:** `Tools > SoulShift > UI > Apply Pause and Credits Layout (existing prefabs)`가 PausePanel·CreditsPanel Prefab을 다시 만들지 않고 그 자리에서 고친다(Main·TitleShopTest·B의 Test_Boss·BossArrivalTest가 같은 Prefab의 버튼을 가리켜 내부 ID를 유지). Scene 파일은 바뀌지 않는다. 새로 만들기(`GameScreenBuilder.BuildPausePanel`·`BuildCreditsPanel`)도 같은 값을 쓴다.
+- **임시로 정한 것:** 일시정지 배치 값, 크레딧 배경 색.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 EditMode `PauseLayoutTests`(Prefab 값으로 640×360 화면 사각형을 계산해 PAUSE 로고·메뉴가 HUD 프로필·처치/코인·카운트다운·하단 판·보스 체력판과 겹치지 않고 버튼이 메뉴 패널 안에 있는지) 통과. EditMode 전체 1436/1436, PlayMode 묶음(`CreditsView`·`SoulShift.UI.Tests`·`BossArrivalSequence`·`MainBossArrival`·`GameFlowHitStop`·`BossHealth`·`HudRunStats`·`SkillSelection`) 40/40, `Validate Main Scene` 통과. 중간 보스전 중 일시정지·크레딧·게임 오버·클리어를 캡처로 확인했다.
+- **NOT_RUN:** 에디터·빌드 직접 플레이, 전체 PlayMode. 설정 버튼은 TBD-12라 계속 비활성이다.
+
+## 스킬 선택·교체 화면 수정 (2026-11-16, #367, AD-U02)
+
+- **확인한 문제(640×360 실제 Main 캡처, HUD v2 기준):** 선택 패널(620×284, 화면 가운데)이 좌상단 프로필·하단 판·상단 보스 체력판에 걸쳐, 반쯤 가려진 HUD 테두리가 패널 밖으로 삐져나와 보였다. 조작 키 안내가 없었다. 카드 5장·교체 10칸·코인 카드 자체의 겹침·잘림은 없었다.
+- **HUD 숨김:** 선택·교체 화면이 열린 동안(`PauseReason.Selection`) HUD와 보스 체력판을 숨기고, 닫히면(선택·교체·교체 취소) 다시 보인다. 규칙은 `SkillSelectionRules.HidesHud` 한 곳이고, 각 HUD의 Inspector `hideDuringSelection`(기본 켬)으로 끌 수 있다. ESC 메뉴·상점 정지에서는 HUD를 그대로 남긴다. 교체 화면은 자기 10칸을 보여 주므로 HUD 스킬 줄이 없어도 정보가 빠지지 않는다.
+- **조작 키 안내:** 패널 아래 버튼 줄 밑에 한 줄(`KeyGuide`, Galmuri7). 선택 화면 "방향키 이동 · Enter 선택", 교체 화면 "방향키 이동 · Enter 교체 · Esc 취소", 코인 화면 "Enter 받기". 문구는 `SkillSelectionController`의 Inspector 값이다. **#428(일반 선택창 취소·Esc, C)이 들어오면 선택 화면 문구에 'Esc 취소'를 더한다.**
+- **적용:** `Tools > SoulShift > UI > Apply Skill Selection Key Guide (existing prefab)`가 기존 SkillSelectionPanel.prefab에 안내 줄만 더한다(여러 번 실행해도 같음). Main의 패널은 Prefab 인스턴스라 Main 파일은 바뀌지 않는다. 새로 만들기(`Create Skill Selection Panel and Test Scene`)도 같은 줄을 만든다.
+- **임시로 정한 것:** 선택 중 HUD 숨김 기본값, 안내 문구와 색(0.55, 0.65, 0.72).
+- **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
+- **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
 ## 육체별 빙의 스택·10단위 보너스 (2026-11-16, #424, TC-50·TC-51)
 
 - 성공한 빙의마다 새 육체 종류에 +1(영혼→육체·육체→육체, 부활 복귀 제외), 50에서 집계 중단, 새 런 초기화. 10스택마다 최대 HP·공격력 +5%(50스택 ×1.25, HP는 정수 반올림·공격력은 소수 유지). 값(10·50·5%)은 01 §18.3 확정값이며 플레이테스트 후 조정한다. `PossessionStacks`가 값을 관리하고 HUD(#425)는 읽기만 한다.

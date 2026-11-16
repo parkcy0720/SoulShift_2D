@@ -1,0 +1,375 @@
+fileFormatVersion: 2
+guid: e47edfeb0fe274f42af6ee63048635c0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5716403164770089806
+    second: possession_stack_levelup_0
+  - first:
+      213: -6063929938859560263
+    second: possession_stack_levelup_1
+  - first:
+      213: -288973992211902899
+    second: possession_stack_levelup_2
+  - first:
+      213: 5185941128081779591
+    second: possession_stack_levelup_3
+  - first:
+      213: -8264740530985443229
+    second: possession_stack_levelup_4
+  - first:
+      213: 5168819132889957980
+    second: possession_stack_levelup_5
+  - first:
+      213: 5145679006452766815
+    second: possession_stack_levelup_6
+  - first:
+      213: -425601524624109426
+    second: possession_stack_levelup_7
+  - first:
+      213: 6434510908466936601
+    second: possession_stack_levelup_8
+  - first:
+      213: -1799633776577115844
+    second: possession_stack_levelup_9
+  - first:
+      213: 2149553290494241717
+    second: possession_stack_levelup_10
+  - first:
+      213: -8267423118620483328
+    second: possession_stack_levelup_11
+  - first:
+      213: 6904410001787613998
+    second: possession_stack_levelup_12
+  - first:
+      213: -4668589628770875690
+    second: possession_stack_levelup_13
+  - first:
+      213: 2663392573988646677
+    second: possession_stack_levelup_14
+  - first:
+      213: -7109709785831221621
+    second: possession_stack_levelup_15
+  - first:
+      213: 8142885833973547258
+    second: possession_stack_levelup_16
+  - first:
+      213: -739678095122064431
+    second: possession_stack_levelup_17
+  - first:
+      213: -7443686809759328893
+    second: possession_stack_levelup_18
+  - first:
+      213: 107065115931022897
+    second: possession_stack_levelup_19
+  - first:
+      213: 1134309987825306898
+    second: possession_stack_levelup_20
+  - first:
+      213: 8214369801590211182
+    second: possession_stack_levelup_21
+  - first:
+      213: -3993786519709502220
+    second: possession_stack_levelup_22
+  - first:
+      213: 2731055311120449045
+    second: possession_stack_levelup_23
+  - first:
+      213: -8661714487044950474
+    second: possession_stack_levelup_24
+  - first:
+      213: -8412819546388221489
+    second: possession_stack_levelup_25
+  - first:
+      213: 7091597456865114064
+    second: possession_stack_levelup_26
+  - first:
+      213: -837312953211089661
+    second: possession_stack_levelup_27
+  - first:
+      213: -154917413933457509
+    second: possession_stack_levelup_28
+  - first:
+      213: 6213976324936128696
+    second: possession_stack_levelup_29
+  - first:
+      213: 3864850164780786807
+    second: possession_stack_levelup_30
+  - first:
+      213: -2182842907407138113
+    second: possession_stack_levelup_31
+  - first:
+      213: 450930148522407255
+    second: possession_stack_levelup_32
+  - first:
+      213: 5640501729962019799
+    second: possession_stack_levelup_33
+  - first:
+      213: -8278199359953888864
+    second: possession_stack_levelup_34
+  - first:
+      213: 6616996852950291389
+    second: possession_stack_levelup_35
+  - first:
+      213: -4889588487597751351
+    second: possession_stack_levelup_36
+  - first:
+      213: 2097387234180874135
+    second: possession_stack_levelup_37
+  - first:
+      213: -2405879742830315144
+    second: possession_stack_levelup_38
+  - first:
+      213: -7009611502339502663
+    second: possession_stack_levelup_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: possession_stack_levelup_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffc5e40f3e0cc534fb7bcc50c4b8d9d0
+      internalID: 223813871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: possession_stack_levelup_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fdb4ca8585b59c409e5397f445c7560
+      internalID: 513776800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: possession_stack_levelup_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf18ef30a7783724b91b2904f1133dd7
+      internalID: 679826430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: possession_stack_levelup_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4385dcc20c283b84bac2d5d948cab214
+      internalID: 2058078647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: possession_stack_levelup_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a8568d6262877443a0445dfab155f1b
+      internalID: -1213602913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: possession_stack_levelup_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c923fb899c5cec4f869ed776cebb6fa
+      internalID: -1193795186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 685fe1f001b08c44fbefa73ae0ddfd52
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      possession_stack_levelup_00: 223813871
+      possession_stack_levelup_01: 513776800
+      possession_stack_levelup_02: 679826430
+      possession_stack_levelup_03: 2058078647
+      possession_stack_levelup_04: -1213602913
+      possession_stack_levelup_05: -1193795186
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

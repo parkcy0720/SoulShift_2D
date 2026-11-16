@@ -69,10 +69,11 @@ namespace SoulShift.UI.Tests
                     if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
                         Capture(canvas, "boss_" + index);
                 }
-                var nextBossText = (Text)existingHUD.GetType().GetField("nextBossText", Flags).GetValue(existingHUD);
-                var oldBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas.transform, nextBossText.rectTransform);
+                // HUD v2(#368): 체력판 위 카운트다운 판과 보스 이름이 겹치지 않는다.
+                var timerText = (Text)existingHUD.GetType().GetField("bossTimerText", Flags).GetValue(existingHUD);
+                var timerBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas.transform, timerText.rectTransform);
                 var nameBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas.transform, Field<Text>(hud, "bossName").rectTransform);
-                Assert.That(oldBounds.Intersects(nameBounds), Is.False, "기존 다음 보스 문구와 새 이름은 겹치지 않는다.");
+                Assert.That(timerBounds.Intersects(nameBounds), Is.False, "카운트다운과 보스 이름은 겹치지 않는다.");
                 var ratio = Property<float>(hud, "DisplayedRatio");
                 Call(flow, "Pause");
                 var trail = Field<Image>(hud, "damageFill").fillAmount;

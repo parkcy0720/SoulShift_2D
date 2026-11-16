@@ -31,6 +31,9 @@ namespace SoulShift.Skills
         private bool executing;
         private bool disposed;
 
+        /// <summary>AD-SK01(#428): 모든 후보가 만렙일 때 코인 지급액. 100에서 10으로 줄였다(시험값).</summary>
+        public const int DefaultCoinReward = 10;
+
         public long SessionId { get; private set; }
         public string BodyId { get; private set; }
         public SkillSelectionState State { get; private set; }
@@ -43,7 +46,7 @@ namespace SoulShift.Skills
             && AllSourceCandidatesAtMaxLevel();
         public event Action Changed;
 
-        public SkillSelectionSession(SkillInventory inventory, int emptyCandidateCoinReward = 100)
+        public SkillSelectionSession(SkillInventory inventory, int emptyCandidateCoinReward = DefaultCoinReward)
         {
             if (inventory == null) throw new ArgumentNullException(nameof(inventory));
             if (emptyCandidateCoinReward <= 0)
@@ -183,7 +186,21 @@ namespace SoulShift.Skills
             return true;
         }
 
-        /// <summary>Only replacement cancellation is a settled game rule. No generic skip-selection policy.</summary>
+        /// <summary>
+        /// AD-SK02(#428): 일반 선택창(후보 1~5장)을 닫고 이번 선택만 포기한다. 스킬·코인 지급 없음, 빙의·보유 스킬 유지.
+        /// 세션 상태가 Cancelled가 되므로 같은 빙의에서 선택창이 다시 열리지 않는다.
+        /// 코인 선택지만 있는 화면(EmptyCandidatesPolicyRequired)은 취소할 수 없다(AD-SK01).
+        /// 10슬롯 교체 화면의 취소(TryCancelReplacement)와는 별개다.
+        /// </summary>
+        public bool TryCancelSelection(long sessionId)
+        {
+            if (!CanCommand(sessionId) || State != SkillSelectionState.Choosing) return false;
+            State = SkillSelectionState.Cancelled;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Replacement cancellation (FR-S04): drops only the new skill; kept separate from TryCancelSelection.</summary>
         public bool TryCancelReplacement(long sessionId)
         {
             if (!CanCommand(sessionId) || State != SkillSelectionState.Replacing) return false;
