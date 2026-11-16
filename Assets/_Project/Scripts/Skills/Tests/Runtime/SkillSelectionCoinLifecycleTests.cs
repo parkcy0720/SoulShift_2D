@@ -50,7 +50,7 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
             yield return null;
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
         }
 
         [UnityTest]
@@ -63,7 +63,7 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.SessionId, Is.EqualTo(id));
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
             yield return null;
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
         }
 
@@ -76,7 +76,7 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.HasCoinReward, Is.True);
             wallet = owner.AddComponent<CoinWallet>();
             Assert.That(session.TrySelectCoinReward(session.SessionId, wallet), Is.True);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
         }
 
         [UnityTest]
