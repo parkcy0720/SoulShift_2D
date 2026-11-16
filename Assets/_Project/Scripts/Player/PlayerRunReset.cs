@@ -54,6 +54,7 @@ namespace SoulShift.Player
         {
             player.ResetForNewRun();
             if (TryGetComponent<PossessionStacks>(out var stacks)) stacks.ResetForNewRun(); // 4종 빙의 스택 초기화(#424)
+            if (TryGetComponent<PossessionSkinSweep>(out var sweep)) sweep.Cancel(); // 스킨 전환 연출 중 새 판이면 ghost를 바로 지운다(Reset 구독이 없을 때의 안전망)
             movement.ResetForNewRun();
             if (collision != null) collision.ClearSkillPass();
             body.linearVelocity = Vector2.zero;

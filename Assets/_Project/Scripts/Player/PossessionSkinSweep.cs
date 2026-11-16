@@ -81,6 +81,9 @@ namespace SoulShift.Player
             material.SetFloat(ProgressId, progress);
         }
 
+        /// <summary>재생 중인 훑기를 즉시 멈추고 얹어 둔 직전 모습을 지운다(새 판 시작 등).</summary>
+        public void Cancel() => Clear();
+
         private void Clear()
         {
             if (ghost != null) Destroy(ghost.gameObject);

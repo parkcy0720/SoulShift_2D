@@ -66,6 +66,7 @@ namespace SoulShift.Player
                 if (stacks != null && !skinSubscribed)
                 {
                     stacks.SkinRevealed += OnSkinRevealed;
+                    stacks.Reset += OnStacksReset;
                     skinSubscribed = true;
                 }
                 form = PossessionStackSkin.PreferredId(stacks, state.CurrentBody);
@@ -137,9 +138,19 @@ namespace SoulShift.Player
             sweep.Play(bodyRenderer.sprite);
         }
 
+        // 새 판 초기화: 전환 연출 중이면 얼린 직전 모습(ghost)을 바로 지운다. 스킨 자체는 스택 초기화로 원래 외형으로 돌아간다.
+        private void OnStacksReset()
+        {
+            if (TryGetComponent(out PossessionSkinSweep sweep)) sweep.Cancel();
+        }
+
         private void OnDisable()
         {
-            if (skinSubscribed && stacks != null) stacks.SkinRevealed -= OnSkinRevealed;
+            if (skinSubscribed && stacks != null)
+            {
+                stacks.SkinRevealed -= OnSkinRevealed;
+                stacks.Reset -= OnStacksReset;
+            }
             skinSubscribed = false;
             hasState = false;
             IsVisualOverridden = false;
