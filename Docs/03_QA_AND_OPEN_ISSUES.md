@@ -1799,3 +1799,13 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+
+## 스킬·드롭 수치 조정 (2026-11-16, #375, AD-G01, 임시값 · 팀 플레이테스트 대기)
+
+- **방법:** 플레이어 스킬 20종의 Lv1·5·10 데이터를 읽고, 모든 타격이 한 대상에 맞는다고 가정한 `피해×발수÷주기`(비교용, 실제 DPS 아님)로 이상치만 골랐다. 플레이 측정은 하지 않았다.
+- **바꾼 값(1건):** 사방 비수 `interval` **3.125 → 5**(Lv1~10 전부). 피해·개수·관통·사거리 유지, 적 `enemyLevels` 유지. 이유: 같은 계산으로 Lv1 30.7·Lv10 98.3이라 검기 파동(6.4→30.7)·낙검의 비(11.2→35.8)·유령 검진(16→25.6)의 2~3배였다. 조정 후 Lv1 19.2·Lv10 61.4. 적용 근거와 되돌리는 방법은 01 §9.2 #375 항목.
+- **바꾸지 않은 것:** 진동 강하(Lv1 4→Lv10 6.4로 가장 낮지만 기절 1→2초가 값이다)와 나머지 공격·보조 스킬은 비교 계산만으로 고칠 근거가 없어 그대로 둔다. 잡몹 드롭(코인 1 확정·물약 10%·HP 5)은 #450(빙의 시 HP +5 회복) 병합 전이라 회복 총량이 정해지지 않아 건드리지 않았다.
+- **팀 플레이테스트에 가져갈 것:** 사방 비수가 실제로 같은 계열보다 강한지(비수가 퍼지므로 한 대상 명중 수), 조정 후 너무 약하지 않은지, 물약 10%·HP 5가 #450 이후에도 적당한지.
+- **파일:** `Skill_Assassin_FanDaggers.asset`, `ApprovedSkillGrowthProfiles.json`(승인 프로필), `UITest_Skill_Assassin_FourWayDaggers.asset`(선택창 시험 설명 글), 01 §9.2, 03.
+- **검증:** Unity 6000.0.82f1 batch EditMode, 프로젝트 임시 복사본(열려 있는 에디터와 분리). `SkillGrowthTests`(에셋과 승인 프로필 일치 등 159)·`FanDaggersSkillTests`(22)·`SkillVisualEffectTests`(32) 합계 203/203 통과.
+- **NOT_RUN:** 직접 플레이·청취, 팀 플레이테스트, 보스 처치 시간 재측정(#377).

@@ -25,16 +25,16 @@
       "path": "Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/Skill_Assassin_FanDaggers.asset",
       "id": "assassin.fan_daggers",
       "levels": [
-        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
-        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 3.125},{"effectId": "range","value": 5.0},{"effectId": "count","value": 8.0},{"effectId": "pierce","value": 3.0},{"effectId": "width","value": 0.2}]}
+        {"effects": [{"effectId": "damage","value": 24.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 25.6},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 27.2},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 28.8},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 30.4},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 5.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 32.0},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 33.6},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 6.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 35.2},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 36.8},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 7.0},{"effectId": "pierce","value": 2.0},{"effectId": "width","value": 0.2}]},
+        {"effects": [{"effectId": "damage","value": 38.4},{"effectId": "interval","value": 5.0},{"effectId": "range","value": 5.0},{"effectId": "count","value": 8.0},{"effectId": "pierce","value": 3.0},{"effectId": "width","value": 0.2}]}
       ],
       "enemyLevels": [
         {"effects": [{"effectId": "damage","value": 30.0},{"effectId": "enemy_damage","value": 15.0},{"effectId": "interval","value": 2.5},{"effectId": "range","value": 5.0},{"effectId": "count","value": 4.0},{"effectId": "pierce","value": 1.0},{"effectId": "width","value": 0.2}]},
