@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -23,6 +23,7 @@ namespace SoulShift.Player
         public float Value => value;
         public float Max => MaxCollapse;
         public float Normalized => value / MaxCollapse;
+        public float RemainingSeconds => Normalized * Mathf.Max(1f, durationSeconds);
 
         /// <summary>(현재 값, 최대값 100). 값이 바뀐 뒤 호출된다.</summary>
         public event Action<float, float> Changed;

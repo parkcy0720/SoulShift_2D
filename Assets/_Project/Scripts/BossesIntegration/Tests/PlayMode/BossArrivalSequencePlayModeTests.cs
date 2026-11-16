@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -172,13 +172,42 @@ namespace SoulShift.Bosses.Tests
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "HUDController");
             // HUD v2(#368): 제한 시간은 보스 체력판 위 카운트다운 판에만 보인다(프로필에는 보스 시간 없음).
-            var timerRoot = Get<GameObject>(hud, "bossTimerRoot");
-            var timerText = Get<UnityEngine.UI.Text>(hud, "bossTimerText");
+            var bossHud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .First(component => component != null && component.GetType().Name == "BossHealthHUD");
+            var timerText = Get<UnityEngine.UI.Text>(bossHud, "countdownText");
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
             yield return null;
             Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.True);
-            Assert.That(timerRoot.activeInHierarchy, Is.True, "중간 보스전에는 카운트다운이 보인다.");
-            Assert.That(timerText.text, Does.Match(@"^\d+:\d\d$"));
+            Assert.That(timerText.text, Is.Not.Empty, "중간 보스전에는 카운트다운이 보인다.");
+            Assert.That(timerText.text, Does.Match(@"^남은 시간 \d+:\d\d$"));
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                var camera = Camera.main;
+                var canvas = timerText.GetComponentInParent<Canvas>();
+                var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+                var oldMode = canvas.renderMode; var oldCamera = canvas.worldCamera;
+                var oldScaleMode = scaler.uiScaleMode; var oldScale = scaler.scaleFactor;
+                var oldTarget = camera.targetTexture; var previous = RenderTexture.active;
+                var rt = RenderTexture.GetTemporary(640,360,24);
+                try
+                {
+                    camera.targetTexture = rt; canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                    canvas.worldCamera = camera; canvas.planeDistance = 1;
+                    scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize; scaler.scaleFactor = 1;
+                    Canvas.ForceUpdateCanvases(); camera.Render(); RenderTexture.active = rt;
+                    var image = new Texture2D(640,360,TextureFormat.RGB24,false);
+                    image.ReadPixels(new Rect(0,0,640,360),0,0); image.Apply();
+                    System.IO.File.WriteAllBytes("reports/HUD_InGame_Implementation/boss_countdown.png",image.EncodeToPNG());
+                    Object.DestroyImmediate(image);
+                }
+                finally
+                {
+                    RenderTexture.active = previous; camera.targetTexture = oldTarget;
+                    canvas.renderMode = oldMode; canvas.worldCamera = oldCamera;
+                    scaler.uiScaleMode = oldScaleMode; scaler.scaleFactor = oldScale;
+                    RenderTexture.ReleaseTemporary(rt); Canvas.ForceUpdateCanvases();
+                }
+            }
 
             var boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
                 .First(actor => actor.gameObject.scene == scene &&
@@ -187,7 +216,7 @@ namespace SoulShift.Bosses.Tests
             yield return null;
             yield return null;
             Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.False);
-            Assert.That(timerRoot.activeSelf, Is.False, "처치하면 카운트다운이 사라진다.");
+            Assert.That(timerText.text, Is.Empty, "처치하면 카운트다운이 사라진다.");
         }
 
         [UnityTest]
@@ -196,7 +225,9 @@ namespace SoulShift.Bosses.Tests
             yield return Load(fightSeconds: .4f, firstBossIsFinal: true);
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "HUDController");
-            var timerRoot = Get<GameObject>(hud, "bossTimerRoot");
+            var bossHud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .First(component => component != null && component.GetType().Name == "BossHealthHUD");
+            var timerText = Get<UnityEngine.UI.Text>(bossHud, "countdownText");
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
             yield return null;
             Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.True);
@@ -206,7 +237,7 @@ namespace SoulShift.Bosses.Tests
             while (Time.realtimeSinceStartup < until) yield return null;
             Assert.That(flow.GetType().GetProperty("State").GetValue(flow).ToString(), Is.EqualTo("Play"));
             Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.EqualTo(before));
-            Assert.That(timerRoot.activeSelf, Is.False, "최종 보스에는 카운트다운이 없다.");
+            Assert.That(timerText.text, Is.Empty, "최종 보스에는 카운트다운이 없다.");
         }
 
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)
@@ -214,6 +245,9 @@ namespace SoulShift.Bosses.Tests
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Additive));
             scene = SceneManager.GetSceneByPath(ScenePath);
+            var hudCanvas = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<UnityEngine.UI.CanvasScaler>(true)).First().transform;
+            var bossPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/UI/BossHealthHUD.prefab");
+            Object.Instantiate(bossPrefab, hudCanvas, false);
             arrival = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "BossArrivalSequence");
             flow = Get<Component>(arrival, "flow");
