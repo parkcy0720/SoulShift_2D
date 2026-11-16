@@ -237,9 +237,12 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
-        public void ExistingBossPrefabs_AreNotChangedByThisBranch()
+        public void ChainFenceModule_IsOnlyOnMid1_AfterInstallMenuRun()
         {
-            foreach (var path in new[] { BossPrefab, "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab" })
+            // 설치 메뉴(Add Chain Fence Pattern)가 병합 뒤 실행돼 Boss_Mid1에만 하나 붙어 있다.
+            var mid1 = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab");
+            Assert.That(mid1.GetComponents<Component>().Count(c => c != null && c.GetType().Name == "BossChainFencePattern"), Is.EqualTo(1));
+            foreach (var path in new[] { BossPrefab, "Assets/_Project/Prefabs/Bosses/Boss_Mid2.prefab" })
             {
                 Assert.That(Find(AssetDatabase.LoadAssetAtPath<GameObject>(path), "BossChainFencePattern"), Is.Null, path);
             }
