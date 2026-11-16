@@ -116,6 +116,24 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(source.Ends, Is.EqualTo(1), "이미 끝난 질주에는 다시 해제를 요청하지 않는다");
         }
 
+        // #284: 질주가 실제로 시작된 때만 발동음을 알린다. 거부된 요청은 소리가 없다.
+        [Test] public void ReportsTheCueOnlyWhenTheDashActuallyStarts()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(1); source.Accept = false;
+                dash.Step(15f);
+                Assert.That(cues, Is.Empty, "거부된 요청은 소리가 없다");
+                source.Accept = true;
+                dash.Step(15f);
+                Assert.That(cues, Is.EqualTo(new[] { "assassin.shadow_dash" }));
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void RejectedRequestDoesNotStartDash()
         {
             Own(1); source.Accept = false;

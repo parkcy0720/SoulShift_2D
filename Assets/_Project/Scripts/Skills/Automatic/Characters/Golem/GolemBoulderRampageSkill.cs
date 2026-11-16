@@ -48,6 +48,7 @@ namespace SoulShift.Skills.Automatic
             radius = contactRadius;
             knockback = distance;
             hitCooldowns.Clear();
+            ReportSound(Source.transform.position);
         }
 
         protected override void AdvanceEffects(float deltaTime)
@@ -88,6 +89,7 @@ namespace SoulShift.Skills.Automatic
                 hitCooldowns[id] = hitInterval;
                 var accepted = target.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
                 if (this == null || !IsRuntimeCurrent(version) || !active) return;
+                if (accepted) ReportSound(target.Position, true);
                 if (!accepted || !target.IsValid || knockback <= 0f || direction.sqrMagnitude <= 0.000001f) continue;
                 foreach (var behaviour in target.Component.GetComponentsInParent<MonoBehaviour>(false))
                 {

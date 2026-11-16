@@ -109,7 +109,7 @@ SKILLS = [
     ('assassin.fan_daggers','사방 비수','metal',280,4),
     ('assassin.shadow_pursuit','그림자 추격','air',145,3),
     ('assassin.death_mark','죽음의 표식','dark',180,2),
-    ('assassin.dead_mans_steps','망자의 발걸음','air',125,2),
+    ('assassin.dead_footsteps','망자의 발걸음','air',125,2),
     ('assassin.shadow_dash','그림자 질주','air',230,1),
     ('golem.earth_pulse','대지의 맥동','stone',65,2),
     ('golem.seismic_dive','진동 강하','stone',80,1),
@@ -262,7 +262,8 @@ def main():
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
     for c in CUES:
-        planned = ('indomitable_will','battle_roar','mind_control','dead_mans_steps','shadow_dash','thorn_armor','boulder_rampage')
+        # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
+        planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
