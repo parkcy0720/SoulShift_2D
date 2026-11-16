@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -73,7 +73,7 @@ namespace SoulShift.UI.Tests
             Assert.That(prefab.GetComponent(panelType), Is.Not.Null);
             Assert.That(prefab.GetComponentsInChildren<Canvas>(true), Is.Empty, "기존 Canvas 아래에 조립한다.");
             var bar = prefab.transform.Find("BossBar");
-            Assert.That(((RectTransform)bar).rect.width, Is.EqualTo(250), "HUD v2 체력판 너비(#368).");
+            Assert.That(((RectTransform)bar).rect.width, Is.EqualTo(200), "HUD v2 체력판 너비(#368).");
             foreach (var layer in new[] { "Health", "DamageTrail" })
             {
                 var image = bar.Find(layer).GetComponent<Image>();
