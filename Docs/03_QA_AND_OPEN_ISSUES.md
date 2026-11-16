@@ -1,5 +1,17 @@
 # SOUL SHIFT QA와 미정 사항
 
+### #414 상점 구매·보유·숫자키 슬롯 (2026-11-16, C 정원엽)
+
+- **구현:** `ShopInventory`(Skills)가 상품 7종 가격·효과 수치(Inspector), `CoinWallet.TrySpend` 코인 차감 구매, 종류당 5개 보유, 숫자키 1~6 슬롯 자동 배치(비어 있는 가장 앞 번호, 기존 번호 유지, 비워진 번호 재사용), 부활권·최대 체력 증가 집계, 새 판 초기화를 맡는다. `ShopSlotInput`이 숫자키를 잇고 `ShopItemSlotsHud`가 HUD 하단 6칸을 표시한다. Main에는 `Apply Shop Inventory To Main`으로 연결했다.
+- **연결 계약:** 효과는 각 상품 담당이 `SetUseEffect(id, Func<bool>)`로 등록한다(true=소비, false=수량 유지). 최대 체력 증가 적용(A)은 `Purchased`·`MaxHealthBonus`, 부활권 소비(A)는 `TryConsumeResurrectionTicket()`, 환경 공격(#423)은 `TryGrant`를 쓴다. 효과가 등록되지 않은 아이템은 숫자키로 쓰여도 수량이 줄지 않는다.
+- **임시값:** 부활권 1,000코인 외 가격과 효과 수치는 01 §18.1 시험값이다. 상품 아이콘은 `Apply Shop Inventory To Main`이 HUD v2(#433) `SoulUI_ItemIcon_*_v1`(14px)을 `ShopProduct.icon`에 연결한다. 에셋이 없는 상품만 `placeholderTint` 색 칸으로 남는다. 환경 공격(#423) 아이콘은 연결 때 D(HUD)가 맞춘다.
+- **이 PR에 없는 것:** 상점 패널 구매 버튼(#413 PR #439), 상품별 효과 실행(#415~#420, 메테오는 PR #449), 최대 체력 증가의 실제 HP 반영(A), 부활권 자동 발동(A).
+- **리뷰 반영(2026-11-16):** 최신 develop(#439 상점 틀·#455 등)을 병합하고 Main.unity는 develop 쪽을 받은 뒤 `Apply Shop Inventory To Main`으로 다시 적용했다(`BuildInGameShop`·`BuildSoulSfxRig`·`BuildPossessionHeal` 뒤에 `BuildShopInventory`). `ValidateMainScene`에 `ShopInventory`·`ShopSlotInput`·`ShopItemSlotsHud`·`RunInventoryReset.shop` 연결 검사를 추가했고, HUD 탐색 경로를 `BottomPanel/ItemSlots`로 고쳤다. 앞서 적은 `ShopInventoryTests 61`은 오기이며 실제 27개다.
+- **미정(팀 확인, P2):** 보스 등장 연출(`BossArrivalSequence.IsCinematic`) 중 숫자키 아이템 사용은 01 §18.1에 규칙이 없다(상점 열기만 금지). 지금은 허용 상태이며 버그로 보지 않는다. 막기로 정하면 `ShopSlotInput.CanUseNow`에 조건을 더한다.
+- **슬롯 풀 일원화(P2, #456 협의):** 슬롯 수량의 기준은 `ShopInventory` 하나다. 환경 공격은 `TryGrant(kind)` + `SetUseEffect(kind, () => attack.Use(kind))`로 붙이는 안을 #456 쪽(B)이 맞춘다.
+- **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
+- **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
+
 ### #284 신규 스킬 7종 효과음 연결 (2026-11-16, C 정원엽)
 
 - **범위:** #326에서 "음원 준비 / 기능 구현 후 연결"로 남긴 14개 음원(불굴의 의지·전장의 포효·정신 지배·망자의 발걸음·그림자 질주·가시 갑주·거석 폭주 × 발동·명중)을 각 스킬의 `ReportSound`에 연결했다. 피해량·쿨타임·지속·보상 규칙은 바꾸지 않았고 소리 알림만 추가했다.
@@ -1808,3 +1820,63 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+
+## 육체별 빙의 스택·10단위 보너스 (2026-11-16, #424, TC-50·TC-51)
+
+- 성공한 빙의마다 새 육체 종류에 +1(영혼→육체·육체→육체, 부활 복귀 제외), 50에서 집계 중단, 새 런 초기화. 10스택마다 최대 HP·공격력 +5%(50스택 ×1.25, HP는 정수 반올림·공격력은 소수 유지). 값(10·50·5%)은 01 §18.3 확정값이며 플레이테스트 후 조정한다. `PossessionStacks`가 값을 관리하고 HUD(#425)는 읽기만 한다.
+- **ID가 없는 육체:** `BodyDefinition.Id`가 비어 있으면 스택 집계만 건너뛰고 빙의는 그대로 진행한다(PR #435 리뷰 P1). `GetStacks(string bodyId)`로 ID로도 읽을 수 있다.
+- **남은 연결:** 공격력 배율은 B가 `GetAttackMultiplier`를 기본 공격 피해에 곱해야 게임에 반영된다(수리검 상한·스킬 피해 적용 여부는 기획 확인). HUD는 D(#425), 이펙트·사운드는 #426·#427(`TierReached`), 상점 가산(#419)은 `ResolveMaxHp`에서 합산한다.
+- **검증:** Editor 점검 `PossessionStackChecks`(`-executeMethod SoulShift.Player.Editor.PossessionStackChecks.Run`)에 ID 없는 육체 검사를 추가했다.
+
+## 인게임 상점 틀 (2026-11-16, #413, AD-SH01·AD-SH02, TC-40)
+
+- **열기:** HUD 코인 표시 옆 상점 버튼(#368의 `ShopButton`)을 마우스로 눌러서만 연다. 단축키는 없고 버튼의 키보드 이동(Navigation)은 꺼 두었다. 열기 규칙은 `InGameShopRules.CanOpen` 한 곳에서 정한다. PLAY 중(육체·영혼 모두)에만 열리고 Pause·선택·교체·결과·타이틀에서는 GameState가 PLAY가 아니라 막힌다. 보스 등장 연출(`BossArrivalSequence.IsCinematic`, 컷씬~필드 확장 종료)·빙의 연출(`PossessionEffect.IsPlaying`)·히트스톱(`GameFlow.IsHitStopActive`) 중에도 막는다. 연출이 끝난 보스 전투 중에는 열 수 있다. 열 수 없을 때는 상점 버튼을 눌러도 반응하지 않는다(`interactable` 끔).
+- **정지:** 새 정지 사유 `PauseReason.Shop`. 열린 동안 PAUSE라 진행 시간·붕괴·영혼 잔여·적·중간 보스 120초가 멈추고, 닫을 때 자기가 건 정지만 푼다(다른 정지 사유가 남으면 PAUSE 유지). BGM은 `BgmDirector`가 Menu 사유에서만 멈추므로 상점 중에도 계속되고, 게임 효과음은 기존 PAUSE 규칙(`SfxPauseGate`·`SoulSfx`)대로 멈춘다(01 §18.1). 코드 변경 없이 기존 규칙으로 맞는 것을 확인했다.
+- **닫기:** 패널의 CLOSE 버튼, 또는 ESC. ESC는 `GameFlow`의 ESC 처리가 끝난 뒤(LateUpdate) 닫아서, 같은 ESC로 Pause 메뉴가 열리지 않는다. 타이틀로 나가거나 새 판을 시작하면 닫힌 채로 돌아간다.
+- **화면:** `Prefabs/UI/InGameShopPanel.prefab`(정렬 95, HUD·선택 위, PAUSE 아래). 반투명 덮개와 위·아래 HUD 사이(y 90~280)의 중립 패널 하나에 SHOP 글자, 상품 자리 `ProductList`, '상품 준비 중', CLOSE를 둔다. 기존 상점 화면 에셋(#160)의 패널·빈 상자 그림을 재사용했다. 우상단 코인 표시는 가리지 않는다.
+- **타이틀 SHOP 삭제(FR-U04·TC-22 폐기):** 시작 화면은 START·CREDITS·QUIT. `StartPanel.prefab`은 다시 만들지 않고 그 자리에서 SHOP 버튼만 지우고 CREDITS·QUIT를 한 칸씩 올렸다(B의 `Test_Boss`·`BossArrivalTest` Scene이 같은 Prefab의 다른 버튼을 가리켜서 내부 ID를 유지). Main의 ShopPanel 인스턴스와 `GameScreenController`의 SHOP 연결을 지웠다. `GameScreenController`의 타이틀 SHOP 참조는 선택 항목이 되어 여는 버튼이 없으면 경고 없이 쓰지 않는다. `GameState.Shop`과 `GameFlow.OpenShop`은 A·C 파일(`SoulSfx` 등)도 참조해 이번에는 남겼다(UI로 들어갈 길은 없음, 정리는 후속).
+- **적용:** `Tools > SoulShift > Main > Apply In-Game Shop To Main`(Main 재생성 없음). `Validate Main Scene`이 타이틀 SHOP이 남지 않았는지, 상점이 HUD `ShopButton`·`GameFlow`·연출 참조를 가졌는지, 버튼 키보드 이동이 꺼졌는지 검사한다. `Create Main Scene`도 같은 함수로 상점을 둔다.
+- **임시로 정한 것:** ESC로 닫기(`closeWithEscape`, 01 §13 'ESC는 이전 화면' 해석, 문서 미정), 패널 크기 320×190.
+- **#414(C)와 연결:** 상품 목록·가격·구매·보유 수량은 `ProductList` 안에 채운다. 채우면 `EmptyIcon`·`EmptyLabel`을 숨긴다. 상점이 열렸는지는 `InGameShopController.IsOpen`, 구매 중 정지는 이미 걸려 있다.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치(develop `bb5bd4d9` 병합) 위. 신규 `InGameShopPlayModeTests` 4개(열기 규칙 조합, 실제 Main에서 HUD 버튼으로 열기·진행 시간과 영혼 잔여 정지·닫으면 재개, Pause 메뉴·히트스톱 중 거부·다른 정지 사유 유지·타이틀 복귀 시 닫힘, 가상 키보드 ESC로 닫고 Pause 메뉴 안 열림) 통과. EditMode 전체 1435/1435, PlayMode 묶음(상점·크레딧·`SoulShift.UI.Tests`·`GameFlowHitStop`·`MainBossArrival`·`BossArrivalSequence`·`SkillSelection`·`HudRunStats`·`BossHealth`) 44/44, `Validate Main Scene` 통과. 640×360 렌더 캡처로 상점이 위·아래 HUD와 겹치지 않는 것, 타이틀 버튼 3개를 확인했다.
+- **NOT_RUN:** 실제 마우스로 상점 버튼 클릭(테스트는 `onClick` 호출), 보스 등장 연출·빙의 연출 중 실제 거부(규칙 함수 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751 P2):** 상점과 Pause 메뉴가 함께 열린 상태에서 ESC 한 번에 두 화면이 모두 닫혔다(`GameFlow.Update`가 Menu를 푼 뒤 상점 `LateUpdate`가 같은 ESC로 Shop까지 풂). `GameFlow.EscapeHandledFrame`(ESC로 메뉴를 열거나 닫은 프레임)을 공개하고 상점은 같은 프레임이면 건너뛰어, ESC 한 번에 맨 위 화면 하나만 닫는다. 또 `allowMenuDuringSelection`을 이름대로 선택 화면 정지(`PauseReason.Selection`)일 때만 적용해, 이 값을 켜도 상점 정지에서는 ESC가 메뉴를 열지 않고 상점을 닫는다. 회귀 테스트 `Main_EscapeWithMenuOverShopClosesOnlyMenu`(가상 ESC: 메뉴+상점 → 메뉴만 닫힘 → 다음 ESC에 상점 닫힘, 허용값 켠 상태에서 상점 ESC → 상점만 닫힘)를 추가했고, 수정 줄을 빼면 이 테스트가 실패하는 것을 확인했다.
+
+## Main 효과음 묶음 배치 (2026-11-16, #326 배치 방침 ②)
+
+- #326(효과음) 리뷰에서 확정한 방침 ②대로 D가 Main에 `SoulSfxRig.prefab`(`SoulSfx`·`SoulSfxBindings`·`SoulAmbientSfx`)을 Scene 최상위 인스턴스로 배치했다. Scene에 `SoulSfx`가 있으면 `SoulSfxBindings`의 자동 생성이 건너뛰므로 Main은 배치본을 쓰고, 자동 생성은 시험·확인용 Scene의 대체 경로로만 남는다. 효과음 컴포넌트는 Start에서 플레이어·보스·지갑을 직접 찾아 Scene에서 연결할 값은 없다. A의 Prefab·코드는 바꾸지 않았다.
+- **적용:** `Tools > SoulShift > Main > Apply Soul SFX Rig To Main`(Main 재생성 없음, 이미 있으면 그대로 둠). `Create Main Scene`도 같은 함수로 둔다. `Validate Main Scene`이 Main의 `SoulSfx`가 하나이고 SoulSfxRig.prefab 인스턴스인지, 세 컴포넌트가 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #439 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainSoulSfxRigPlayModeTests`(실제 Main 로드 후 `SoulSfx`가 배치본 하나뿐이고 자동 생성 복제본이 없음) 통과. PlayMode 묶음(`SoulSfx`·상점·크레딧·`MainBossArrival`·`GameFlowHitStop`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`) 39/39, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 청취(배치본과 자동 생성본의 소리가 같은 Prefab이라 차이는 없을 것으로 보지만 확인 안 함), 릴리스 빌드.
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751 P2):** 적용 메뉴가 기존 `SoulSfx`를 모두 `DestroyImmediate(gameObject)`로 지워, 다른 컴포넌트·자식이 붙은 일반 오브젝트까지 삭제한 뒤 Main을 저장할 수 있었다. 이제 지우는 것은 이 도구가 관리하는 리그(Scene 최상위의 SoulSfxRig.prefab 바깥쪽 인스턴스 루트)의 중복뿐이고, 그 밖의 위치에 붙은 `SoulSfx`는 지우지 않고 위치를 오류로 알린 뒤 저장 전에 멈춘다. 신규 EditMode `MainSoulSfxRigBuilderTests` 4개(빈 Scene 1개 배치·반복 유지, 관리 리그 중복 정리, 관리 밖 SoulSfx와 자식 보존·오류 중단, 다른 오브젝트 아래 둔 리그는 관리 대상 아님) 통과. 빈 임시 Scene에서만 실행하고 Main에는 실행하지 않았다.
+
+## 빙의할 때마다 현재 HP +5 회복 (2026-11-16, #450, 박서현 결정·시험값)
+
+- **결정:** 플레이해 보니 체력이 너무 약해, 빙의에 성공할 때마다(영혼→육체·육체→육체) **현재 HP를 5 회복**한다. 최대 HP는 바뀌지 않고 회복 후 HP는 최대 HP를 넘지 않는다. 회복량 5는 Inspector(`healPerPossession`) 시험값이다.
+- **실제 효과 범위:** 영혼→육체 빙의는 기존 규칙(01 §6)상 HP가 가득 찬 상태로 시작하므로, 체감되는 효과는 육체→육체 직접 빙의(기존 HP 비율 유지)에서 난다. 영혼 빙의 때도 효과를 주려면 시작 HP 규칙(A)을 바꿔야 한다.
+- **구현:** D의 `Core/PossessionHeal`이 `PossessionSystem.Possessed`를 구독하고 A의 공개 API `PlayerStateController.Heal`만 호출한다(A 파일 변경 없음, `PossessionHitStop`과 같은 방식). 빙의 직후 히트스톱(0.08초)으로 시간이 멈춘 동안은 `Heal`이 거부되므로 회복량을 들고 있다가 시간이 다시 흐르면 회복한다. 그 사이 영혼으로 돌아가거나 새 판이 시작되면 취소한다. 부활권 복귀는 빙의 이벤트를 거치지 않아 회복하지 않는다.
+- **적용:** `Tools > SoulShift > Main > Apply Possession Heal To Main`(Main 재생성 없음, 멱등). `Create Main Scene`도 같은 함수를 쓰고, `Validate Main Scene`이 빙의 히트스톱과 같은 Player 인스턴스에 참조가 연결됐는지 검사한다.
+- **유지:** 잡몹 회복 물약 확률은 현재 게임 값 20%(`DropSettings_MobShadowA.asset`, 2026-11-02 #145)를 그대로 둔다. 01 §8·§16의 "10%"(2026-11-10 결정)는 에셋에 반영된 적이 없어 문서와 실제 값이 다르다. 문서 정리는 C 확인이 필요하다.
+- **검증:** Unity 6000.0.82f1 batch, #440 브랜치 위. 신규 `PossessionHealPlayModeTests` 2개(실제 Main: 히트스톱이 먼저 시간을 멈춰도 끝난 뒤 HP +5·최대 HP 그대로, 최대 HP 직전에서는 최대까지만, 히트스톱 중 게임 오버 후 새 판에서 대기 회복 취소) 통과. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. PlayMode 묶음(`PossessionHeal`·`GameFlowHitStop`·`MainSoulSfxRig`·`InGameShop`·`MainBossArrival`·`SoulShift.UI.Tests`·`SkillSelection`·`HudRunStats`) 42/42, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 빙의 입력으로 회복되는 화면 확인, 체감 밸런스(직접 플레이 필요, #376·#377과 함께).
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751):** 기존 테스트가 빙의 이벤트 구독자만 직접 불러서, 실제 E 빙의 통합 테스트 2개를 더했다. (1) 실제 Main에서 마법사 육체 HP를 30 깎고 오른쪽 1유닛의 시체(기사)에 가상 키보드 E로 빙의 → 빙의 연출·히트스톱 → 스킬 선택 창이 열리면 카드를 골라 닫은 뒤 HP가 "직접 전환 시작 HP(이전 HP 비율 유지) + 5"와 같고 0.3초 뒤에도 그대로인지(한 번만 회복). (2) 영혼 상태에서 만피로 E 빙의하면 HP가 최대이고 대기 회복이 남지 않는지. 두 테스트 모두 통과했다.
+
+### #374 B 수치 현황과 조정 제안 (2026-11-16, 임시)
+
+- **범위:** 적·보스·보스 패턴·환경 공격 수치를 `develop 4d8377fd`의 에셋·프리팹·코드에서 읽어 현황표와 이론 분석을 만들고 조정 후보를 적었다. **값은 바꾸지 않았다**(제안만). 전체 표와 계산식·파일:줄은 [BALANCE_BASELINE_B.md](BALANCE_BASELINE_B.md)에 있다. 모든 제안은 **임시값이며 팀 플레이테스트(#377)에서 확정**한다.
+- **현황 요약:** 일반 적 HP 70~150·접촉/투사체 DPS 7.5~10·이속 1.5~3.9, 잡몹 HP 30·DPS 2. 보스 HP 900/1500/3000, 접촉 DPS 13.3/29.2/60. 새 패턴은 Mid1 3·Mid2 4·Final 4개가 프리팹에 배치돼 있고 사슬 가두기(ChainFence)는 어느 프리팹에도 없다.
+- **분석 요약(이론, 스킬 제외·전부 직격 가정, 실측 아님):** 기본 공격만으로 처치하면 Mid1 90~94초, Mid2 150~156초(120초 제한 초과), Final 300~312초다. 보스전 동안 직격률이 Mid1 25%, Mid2 약 7~11%, Final 약 2~8% 이하여야 육체 HP 150으로 버틴다. Final은 접촉 60/초·돌진 90·연속 돌진 3×60 등 단일 직격이 크다.
+- **제안(임시값 후보):** ① Mid2 HP 1500→1100 ② Final HP 3000→2000 ③ Final 공격력 60→45 ④ Final 연속 돌진 배율 1.0→0.6 ⑤ Mid1 사슬 회전 재피격 간격 0.5→0.75. 겹치는 효과가 있어 하나씩 측정한다. 근거와 측정 항목은 BALANCE_BASELINE_B.md §6.
+- **불일치와 팀 결정 필요:** 환경 공격 개수 결정문(발동당 4/5줄/3갈래)과 코드(주기당 1개)가 다르다. 처치 시간 60~90초는 시험 기준뿐이고 받는 피해·난이도 목표는 문서에 기준이 없다. 질문 목록은 BALANCE_BASELINE_B.md §8.
+- **플레이테스트 측정:** 육체 4종 × 3회 처치 시간, 스킬 수·레벨, 보스전 중 받은 총 피해, 패턴별 피격 횟수, 사망 패턴, 중간 보스 120초 만료 여부(§7).
+- **NOT_RUN:** Unity 실행·Play 모드·테스트는 하지 않았다(문서 작업). 위 숫자는 모두 이론 값이다.
+
+## 스킬·드롭 수치 조정 (2026-11-16, #375, AD-G01, 임시값 · 팀 플레이테스트 대기)
+
+- **방법:** 플레이어 스킬 20종의 Lv1·5·10 데이터를 읽고, 모든 타격이 한 대상에 맞는다고 가정한 `피해×발수÷주기`(비교용, 실제 DPS 아님)로 이상치만 골랐다. 플레이 측정은 하지 않았다.
+- **바꾼 값(1건):** 사방 비수 `interval` **3.125 → 5**(Lv1~10 전부). 피해·개수·관통·사거리 유지, 적 `enemyLevels` 유지. 이유: 같은 계산으로 Lv1 30.7·Lv10 98.3이라 검기 파동(6.4→30.7)·낙검의 비(11.2→35.8)·유령 검진(16→25.6)의 2~3배였다. 조정 후 Lv1 19.2·Lv10 61.4. 적용 근거와 되돌리는 방법은 01 §9.2 #375 항목.
+- **바꾸지 않은 것:** 진동 강하(Lv1 4→Lv10 6.4로 가장 낮지만 기절 1→2초가 값이다)와 나머지 공격·보조 스킬은 비교 계산만으로 고칠 근거가 없어 그대로 둔다. 잡몹 드롭(코인 1 확정·물약 10%·HP 5)은 #450(빙의 시 HP +5 회복)이 막 병합돼 물약과 빙의 회복을 합친 회복 총량을 플레이로 보기 전이라 건드리지 않았다.
+- **팀 플레이테스트에 가져갈 것:** 사방 비수가 실제로 같은 계열보다 강한지(비수가 퍼지므로 한 대상 명중 수), 조정 후 너무 약하지 않은지, 물약 10%·HP 5가 #450의 빙의 시 HP +5와 합쳐서도 적당한지.
+- **파일:** `Skill_Assassin_FanDaggers.asset`, `ApprovedSkillGrowthProfiles.json`(승인 프로필), `UITest_Skill_Assassin_FourWayDaggers.asset`(선택창 시험 설명 글), 01 §9.2, 03.
+- **검증:** Unity 6000.0.82f1 batch EditMode, 프로젝트 임시 복사본(열려 있는 에디터와 분리). `SkillGrowthTests`(에셋과 승인 프로필 일치 등 159)·`FanDaggersSkillTests`(22)·`SkillVisualEffectTests`(32) 합계 203/203 통과.
+- **NOT_RUN:** 직접 플레이·청취, 팀 플레이테스트, 보스 처치 시간 재측정(#377).
