@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SoulShift.Player
+{
+    /// <summary>
+    /// 거석 폭주(#299) 구르기 연출. 골렘뿐 아니라 구르는 모든 육체와 영혼이 돌이 된다. PlayerMovement.IsRolling을 읽어 Start(바위가 모임) → Roll(구르기 루프) → End(돌조각으로 흩어짐)를
+    /// 몸 렌더러에 직접 그리고, 구르는 동안 뒤로 먼지·파편(Trail)을 남긴다. 구르기 시작·종료·지속시간은 스킬(C)이 정하고 이 컴포넌트는 표시만 한다.
+    /// 상태 교체·직접 빙의·비활성화·재시작으로 구르기가 끊기면 End 없이 바로 원래 외형으로 돌아간다.
+    /// 피해가 적용된 접촉의 Impact는 스킬의 피해 신호가 필요해 아직 연결하지 않았다.
+    /// </summary>
+    [RequireComponent(typeof(PlayerMovement), typeof(PlayerStateController), typeof(PlayerSpriteAnimator))]
+    [RequireComponent(typeof(SpriteRenderer))]
+    [DisallowMultipleComponent]
+    public sealed class GolemRampageVisual : MonoBehaviour
+    {
+        private const int DirectionCount = 8;
+        private const int DirectionalFrames = 5;
+
+        [Header("스프라이트 (Tools/SoulShift/Art/Apply Golem Rampage Visual 이 채운다)")]
+        [SerializeField, Tooltip("구르기 루프 6프레임(방향 공통).")] private Sprite[] rollFrames = Array.Empty<Sprite>();
+        [SerializeField, Tooltip("방향 8 × 5프레임, 방향 순서 S,SW,W,NW,N,NE,E,SE.")] private Sprite[] startFrames = Array.Empty<Sprite>();
+        [SerializeField] private Sprite[] endFrames = Array.Empty<Sprite>();
+        [SerializeField] private Sprite[] trailFrames = Array.Empty<Sprite>();
+
+        [Header("재생 속도 (임시값, README_KO 기준)")]
+        [SerializeField, Min(1f)] private float startFps = 20f;
+        [SerializeField, Min(1f)] private float rollFps = 12f;
+        [SerializeField, Min(1f)] private float endFps = 20f;
+        [SerializeField, Min(1f)] private float trailFps = 16f;
+        [SerializeField, Min(0.01f)] private float trailInterval = 0.09f;
+
+        private enum Phase { None, Start, Roll, End }
+
+        private struct Puff
+        {
+            public GameObject Object;
+            public SpriteRenderer Renderer;
+            public float Age;
+            public int Row;
+        }
+
+        private PlayerMovement movement;
+        private PlayerStateController state;
+        private PlayerSpriteAnimator spriteAnimator;
+        private SpriteRenderer mainRenderer;
+        private Phase phase;
+        private float phaseTime;
+        private int row;
+        private bool ownsOverride;
+        private float nextTrail;
+        private readonly List<Puff> puffs = new List<Puff>();
+
+        public bool IsPlaying => phase != Phase.None;
+
+        private bool HasSprites => rollFrames.Length > 0 && startFrames.Length >= DirectionCount * DirectionalFrames
+                                   && endFrames.Length >= DirectionCount * DirectionalFrames;
+
+        private void Awake()
+        {
+            movement = GetComponent<PlayerMovement>();
+            state = GetComponent<PlayerStateController>();
+            spriteAnimator = GetComponent<PlayerSpriteAnimator>();
+            mainRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        private bool IsPossessionPlaying()
+        {
+            var possession = GetComponent<PossessionEffect>();
+            return possession != null && possession.IsPlaying;
+        }
+
+        private void LateUpdate()
+        {
+            AdvancePuffs(Time.deltaTime);
+            if (!HasSprites) return;
+
+            // 육체든 영혼이든 구르는 동안은 돌이 된다. 형태가 바뀌어 구르기가 끊기면 End를 거쳐 돌아온다.
+            bool rolling = movement.IsRolling;
+
+            switch (phase)
+            {
+                case Phase.None:
+                    // 공격 포즈 같은 다른 연출이 외형을 쥐고 있어도 구르기가 우선한다. 빙의 연출 중에만 양보한다.
+                    if (rolling && !IsPossessionPlaying()) Begin();
+                    break;
+                case Phase.Start:
+                    if (!rolling) { EnterEnd(); break; }
+                    row = PlayerSpriteAnimator.DirectionIndex(movement.RollDirection);
+                    if (Draw(startFrames, row * DirectionalFrames, DirectionalFrames, startFps)) EnterRoll();
+                    SpawnTrail();
+                    break;
+                case Phase.Roll:
+                    if (!rolling) { EnterEnd(); break; }
+                    row = PlayerSpriteAnimator.DirectionIndex(movement.RollDirection);
+                    DrawLoop(rollFrames, rollFps);
+                    SpawnTrail();
+                    break;
+                case Phase.End:
+                    if (rolling) { Begin(); break; }
+                    if (Draw(endFrames, row * DirectionalFrames, DirectionalFrames, endFps)) Finish();
+                    break;
+            }
+        }
+
+        private void Begin()
+        {
+            if (!ownsOverride)
+            {
+                spriteAnimator.SetVisualOverride(true);
+                ownsOverride = true;
+            }
+
+            row = PlayerSpriteAnimator.DirectionIndex(movement.RollDirection);
+            phase = Phase.Start;
+            phaseTime = 0f;
+            nextTrail = 0f;
+            Draw(startFrames, row * DirectionalFrames, DirectionalFrames, startFps);
+        }
+
+        private void EnterRoll() { phase = Phase.Roll; phaseTime = 0f; }
+
+        private void EnterEnd() { phase = Phase.End; phaseTime = 0f; }
+
+        /// <summary>한 번 재생. 마지막 프레임까지 보여 준 뒤 true.</summary>
+        private bool Draw(Sprite[] frames, int start, int count, float fps)
+        {
+            phaseTime += Time.deltaTime;
+            int index = Mathf.FloorToInt(phaseTime * fps);
+            mainRenderer.sprite = frames[start + Mathf.Min(count - 1, index)];
+            return index >= count;
+        }
+
+        private void DrawLoop(Sprite[] frames, float fps)
+        {
+            phaseTime += Time.deltaTime;
+            mainRenderer.sprite = frames[Mathf.FloorToInt(phaseTime * fps) % frames.Length];
+        }
+
+        private void SpawnTrail()
+        {
+            if (trailFrames.Length < DirectionCount * DirectionalFrames) return;
+            nextTrail -= Time.deltaTime;
+            if (nextTrail > 0f) return;
+            nextTrail = trailInterval;
+
+            // 월드 공간에 남겨 몸을 따라오지 않게 한다. 몸 스프라이트 바로 뒤에 그린다.
+            var go = new GameObject("GolemRampageTrail");
+            go.transform.position = transform.position;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sortingLayerID = mainRenderer.sortingLayerID;
+            renderer.sortingOrder = mainRenderer.sortingOrder - 1;
+            renderer.sprite = trailFrames[row * DirectionalFrames];
+            puffs.Add(new Puff { Object = go, Renderer = renderer, Age = 0f, Row = row });
+        }
+
+        private void AdvancePuffs(float deltaTime)
+        {
+            for (int i = puffs.Count - 1; i >= 0; i--)
+            {
+                var puff = puffs[i];
+                puff.Age += deltaTime;
+                int index = Mathf.FloorToInt(puff.Age * trailFps);
+                if (puff.Object == null || index >= DirectionalFrames)
+                {
+                    if (puff.Object != null) Destroy(puff.Object);
+                    puffs.RemoveAt(i);
+                    continue;
+                }
+
+                puff.Renderer.sprite = trailFrames[puff.Row * DirectionalFrames + index];
+                puffs[i] = puff;
+            }
+        }
+
+        private void Finish()
+        {
+            phase = Phase.None;
+            if (!ownsOverride) return;
+            ownsOverride = false;
+            // 빙의 연출이 외형을 쓰는 중이면 그쪽이 정리하도록 놓지 않는다.
+            var possession = GetComponent<PossessionEffect>();
+            if (possession == null || !possession.IsPlaying) spriteAnimator.SetVisualOverride(false);
+        }
+
+        private void OnDisable()
+        {
+            foreach (var puff in puffs) if (puff.Object != null) Destroy(puff.Object);
+            puffs.Clear();
+            if (phase != Phase.None) Finish();
+        }
+    }
+}
