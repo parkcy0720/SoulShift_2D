@@ -185,6 +185,58 @@ namespace SoulShift.UI.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator Main_EscapeWithMenuOverShopClosesOnlyMenu()
+        {
+            yield return LoadMain();
+            Call(flow, "StartGame");
+            yield return null;
+
+            var oldEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            var oldBackground = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var keyboard = InputSystem.AddDevice<Keyboard>("ShopMenuVirtualKB");
+            try
+            {
+                // 상점 위에 Pause 메뉴 정지가 함께 걸린 상태(리뷰 재현과 같다).
+                Assert.That(Open(), Is.True);
+                Assert.That(Call(flow, "Pause", Reason("Menu")), Is.EqualTo(true));
+                yield return PressEscape(keyboard);
+                Assert.That(PausedFor("Menu"), Is.False, "ESC 한 번에 맨 위 메뉴가 닫힌다.");
+                Assert.That(IsOpen, Is.True, "같은 ESC로 상점까지 닫히지 않는다.");
+                Assert.That(PausedFor("Shop"), Is.True, "상점 정지가 남는다.");
+                Assert.That(State, Is.EqualTo("Pause"));
+
+                // 다음 ESC에서 이제 맨 위인 상점이 닫힌다.
+                yield return PressEscape(keyboard);
+                Assert.That(IsOpen, Is.False);
+                Assert.That(State, Is.EqualTo("Play"));
+
+                // 선택 화면 중 메뉴 허용을 켜도 상점 정지에서는 ESC가 메뉴를 열지 않고 상점을 닫는다.
+                flow.GetType().GetField("allowMenuDuringSelection", Flags).SetValue(flow, true);
+                Assert.That(Open(), Is.True);
+                yield return PressEscape(keyboard);
+                Assert.That(PausedFor("Menu"), Is.False, "상점 위에 메뉴가 열리지 않는다.");
+                Assert.That(IsOpen, Is.False, "ESC로 상점이 닫힌다.");
+                Assert.That(State, Is.EqualTo("Play"));
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorInput;
+                InputSystem.settings.backgroundBehavior = oldBackground;
+            }
+        }
+
+        private static IEnumerator PressEscape(Keyboard keyboard)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+        }
+
         // 640x360 1배 화면으로 그려 reports/Shop에 저장한다(육안 확인용). 그래픽 장치가 없으면 건너뛴다.
         private static void Capture(Canvas canvas, string name)
         {

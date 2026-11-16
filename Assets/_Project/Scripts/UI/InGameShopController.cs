@@ -66,11 +66,13 @@ namespace SoulShift.UI
 
         private void Update() => RefreshButton();
 
-        // GameFlow의 ESC 처리(Update)가 끝난 뒤에 본다. 같은 프레임에 상점을 닫아 PLAY가 된 뒤
-        // GameFlow가 그 ESC로 Pause 메뉴를 여는 일이 없게 하고, 상점 위에 메뉴가 열렸으면 메뉴 쪽을 우선한다.
+        // GameFlow의 ESC 처리(Update)가 끝난 뒤에 본다. ESC 한 번에는 맨 위 화면 하나만 닫는다(#439 리뷰):
+        // GameFlow가 이 프레임의 ESC로 Pause 메뉴를 열거나 닫았으면 상점은 그대로 둔다.
+        // 상점을 먼저 닫아 PLAY가 된 뒤 같은 ESC로 메뉴가 열리는 일도 없다(GameFlow가 먼저 처리하므로).
         private void LateUpdate()
         {
             if (!closeWithEscape || !IsOpen || gameFlow == null || gameFlow.IsPausedFor(PauseReason.Menu)) return;
+            if (gameFlow.EscapeHandledFrame == Time.frameCount) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Close();
         }
