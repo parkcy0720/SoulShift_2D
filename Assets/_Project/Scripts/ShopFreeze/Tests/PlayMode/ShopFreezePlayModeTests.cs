@@ -231,6 +231,40 @@ namespace SoulShift.ShopFreeze.Tests
             Assert.That(Get(indicator, "IsFreezeShown"), Is.False);
         }
 
+        // #452 선제 점검: 실제 새 런 이벤트(GameOver→StartGame)로 적·보스의 얼림·색조·남은 시간이 모두 정리된다.
+        [UnityTest]
+        public IEnumerator RealNewRunEvent_ClearsFreezeTintAndRemaining_ForEnemyAndBoss()
+        {
+            var gameFlowType = System.Type.GetType("SoulShift.Core.GameFlow, Assembly-CSharp", true);
+            var flowObject = new GameObject("FreezeReset Flow");
+            created.Add(flowObject);
+            var flow = flowObject.AddComponent(gameFlowType);
+            Assert.That((bool)gameFlowType.GetMethod("StartGame").Invoke(flow, null), Is.True);
+
+            var enemy = Spawn(EnemyRoot + "Enemy_Warrior", new Vector2(0f, 2f));
+            var boss = Spawn(BossRoot + "Boss_Mid1", new Vector2(4f, 3f));
+            yield return Fixed(3);
+            Assert.That(effect.Cast(out var frozen), Is.True);
+            Assert.That(frozen, Is.GreaterThanOrEqualTo(2));
+            yield return Frames(2);
+            var statuses = new[] { enemy.GetComponent<EnemyStatusEffects>(), boss.GetComponent<EnemyStatusEffects>() };
+            Assert.That(statuses.All(x => x.IsFrozen), Is.True);
+            var indicators = new[] { enemy, boss }.Select(x => x.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusIndicator")).ToArray();
+            Assert.That(indicators.All(i => Get(i, "IsFreezeShown")), Is.True);
+
+            gameFlowType.GetMethod("GameOver").Invoke(flow, null);
+            Assert.That((bool)gameFlowType.GetMethod("StartGame").Invoke(flow, null), Is.True);
+            yield return Frames(2);
+
+            foreach (var status in statuses)
+            {
+                Assert.That(status.IsFrozen, Is.False);
+                Assert.That(status.FreezeRemaining, Is.EqualTo(0f));
+            }
+
+            Assert.That(indicators.Any(i => Get(i, "IsFreezeShown")), Is.False, "색조가 남지 않는다");
+        }
+
         [Test]
         public void Cast_WithoutCamera_ReturnsFalse()
         {
