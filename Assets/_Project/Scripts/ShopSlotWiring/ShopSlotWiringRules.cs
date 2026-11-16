@@ -5,6 +5,19 @@ using SoulShift.Skills;
 
 namespace SoulShift.ShopSlotWiring
 {
+    /// <summary>환경 공격 지급 결과(#423). 선택창이 "슬롯 6칸 가득"과 "종류당 5개 가득"을 다른 문구로 보여 줄 때 쓴다.</summary>
+    public enum EnvironmentGrantResult
+    {
+        /// <summary>지급했다(미리 보기에서는 지급할 수 있다).</summary>
+        Granted,
+        /// <summary>이미 가진 종류가 종류당 최대 수량(5)이다.</summary>
+        KindFull,
+        /// <summary>아직 안 가진 종류인데 빈 슬롯이 없다.</summary>
+        SlotsFull,
+        /// <summary>종류가 잘못됐거나 인벤토리가 없다.</summary>
+        Invalid
+    }
+
     /// <summary>
     /// 상점 슬롯 연결 정책(순수). 상품 데이터(ShopProduct)가 효과 수치의 기준이고, 환경 공격(#423)은 같은 슬롯 풀을 "env.*" 키로 쓴다.
     /// </summary>
@@ -25,6 +38,16 @@ namespace SoulShift.ShopSlotWiring
                 case EnvironmentAttackKind.SoulRift: return SoulRiftId;
                 default: return null;
             }
+        }
+
+        /// <summary>
+        /// 지급 판정(순수). heldCount는 같은 종류를 가진 수량(없으면 0), hasEmptySlot은 빈 슬롯 유무다.
+        /// 같은 종류가 있으면 수량만 보고(가득이면 KindFull), 없으면 빈 슬롯만 본다(없으면 SlotsFull).
+        /// </summary>
+        public static EnvironmentGrantResult ClassifyGrant(int heldCount, bool hasEmptySlot, int maxHold)
+        {
+            if (heldCount > 0) return heldCount >= System.Math.Max(1, maxHold) ? EnvironmentGrantResult.KindFull : EnvironmentGrantResult.Granted;
+            return hasEmptySlot ? EnvironmentGrantResult.Granted : EnvironmentGrantResult.SlotsFull;
         }
 
         /// <summary>슬롯 풀 키에서 환경 공격 종류를 읽는다. 환경 공격 키가 아니면 false.</summary>

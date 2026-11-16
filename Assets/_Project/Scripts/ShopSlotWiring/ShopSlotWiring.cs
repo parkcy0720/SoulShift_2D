@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SoulShift.EnvironmentAttacks;
 using SoulShift.ShopEffects;
 using SoulShift.ShopFreeze;
@@ -30,6 +31,10 @@ namespace SoulShift.ShopSlotWiring
         [SerializeField] private PlayerEnvironmentAttack environmentAttack;
         [SerializeField, Tooltip("실행기가 씬에 없을 때 사용 시점에 이 오브젝트에 만든다. 끄면 실행기가 없을 때 사용이 거부된다(수량 유지).")] private bool createMissingExecutors = true;
 
+        // ShopInventory는 등록된 효과를 읽을 수 없어서(C 소유) "누가 마지막에 등록했는지"를 여기서 직접 센다.
+        // 해제는 자기가 마지막 등록자일 때만 한다(다른 연결이 등록한 효과를 지우지 않는다).
+        private static readonly Dictionary<(ShopInventory, string), ShopSlotWiring> Owners = new Dictionary<(ShopInventory, string), ShopSlotWiring>();
+
         private ShopInventory registered;
         private float nextSearchTime;
 
@@ -39,6 +44,7 @@ namespace SoulShift.ShopSlotWiring
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void InstallHooks()
         {
+            Owners.Clear();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -58,18 +64,30 @@ namespace SoulShift.ShopSlotWiring
             return new GameObject(InstalledName).AddComponent<ShopSlotWiring>();
         }
 
-        /// <summary>환경 공격(#423) 지급: 코인 없이 슬롯 풀에 넣는다. 종류당 최대 5개, 슬롯이 가득 차면 false(아무것도 바뀌지 않음).</summary>
-        public static bool TryGrantEnvironmentAttack(ShopInventory shop, EnvironmentAttackKind kind)
+        /// <summary>
+        /// 환경 공격(#423) 지급: 코인 없이 슬롯 풀에 넣는다. 종류당 최대 5개.
+        /// Granted면 지급했고, KindFull(이미 가진 종류가 5개)·SlotsFull(새 종류인데 빈 슬롯 없음)·Invalid면 아무것도 바뀌지 않는다.
+        /// </summary>
+        public static EnvironmentGrantResult TryGrantEnvironmentAttack(ShopInventory shop, EnvironmentAttackKind kind)
         {
-            var id = ShopSlotWiringRules.EnvironmentItemId(kind);
-            return shop != null && id != null && shop.TryGrant(id, EnvironmentAttackRules.MaxHoldPerKind);
+            var result = CanGrantEnvironmentAttack(shop, kind);
+            if (result != EnvironmentGrantResult.Granted) return result;
+
+            return shop.TryGrant(ShopSlotWiringRules.EnvironmentItemId(kind), EnvironmentAttackRules.MaxHoldPerKind)
+                ? EnvironmentGrantResult.Granted
+                : EnvironmentGrantResult.SlotsFull; // 판정과 지급 사이에 상태가 바뀐 드문 경우
         }
 
-        /// <summary>선택창이 카드를 보여 주기 전에 지급 가능한지 묻는다(상자 선택 보류 규칙 #421에 쓴다).</summary>
-        public static bool CanGrantEnvironmentAttack(ShopInventory shop, EnvironmentAttackKind kind)
+        /// <summary>선택창이 카드를 보여 주기 전에 지급 결과를 미리 본다(아무것도 바꾸지 않음. 상자 선택 보류 규칙 #421). Granted면 지급 가능.</summary>
+        public static EnvironmentGrantResult CanGrantEnvironmentAttack(ShopInventory shop, EnvironmentAttackKind kind)
         {
             var id = ShopSlotWiringRules.EnvironmentItemId(kind);
-            return shop != null && id != null && shop.CanGrant(id, EnvironmentAttackRules.MaxHoldPerKind);
+            if (shop == null || id == null) return EnvironmentGrantResult.Invalid;
+
+            var hasEmptySlot = false;
+            for (var i = 0; i < ShopInventory.SlotCount && !hasEmptySlot; i++) hasEmptySlot = shop.GetSlot(i).IsEmpty;
+
+            return ShopSlotWiringRules.ClassifyGrant(shop.CountOf(id), hasEmptySlot, EnvironmentAttackRules.MaxHoldPerKind);
         }
 
         /// <summary>코드·테스트에서 대상을 직접 지정한다. null인 항목은 그대로 둔다. 바로 다시 등록한다.</summary>
@@ -110,15 +128,21 @@ namespace SoulShift.ShopSlotWiring
             if (registered != null && registered != shop) Unregister();
 
             registered = shop;
-            shop.SetUseEffect(ShopProductIds.Meteor, UseMeteor);
-            shop.SetUseEffect(ShopProductIds.Freeze, UseFreeze);
+            Register(shop, ShopProductIds.Meteor, UseMeteor);
+            Register(shop, ShopProductIds.Freeze, UseFreeze);
             foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
             {
                 var captured = kind;
-                shop.SetUseEffect(ShopSlotWiringRules.EnvironmentItemId(kind), () => UseEnvironment(captured));
+                Register(shop, ShopSlotWiringRules.EnvironmentItemId(kind), () => UseEnvironment(captured));
             }
 
             return true;
+        }
+
+        private void Register(ShopInventory shop, string itemId, Func<bool> effect)
+        {
+            Owners[(shop, itemId)] = this;
+            shop.SetUseEffect(itemId, effect);
         }
 
         private void Unregister()
@@ -127,12 +151,21 @@ namespace SoulShift.ShopSlotWiring
             registered = null;
             if (shop == null) return;
 
-            shop.SetUseEffect(ShopProductIds.Meteor, null);
-            shop.SetUseEffect(ShopProductIds.Freeze, null);
+            ReleaseIfOwner(shop, ShopProductIds.Meteor);
+            ReleaseIfOwner(shop, ShopProductIds.Freeze);
             foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
             {
-                shop.SetUseEffect(ShopSlotWiringRules.EnvironmentItemId(kind), null);
+                ReleaseIfOwner(shop, ShopSlotWiringRules.EnvironmentItemId(kind));
             }
+        }
+
+        private void ReleaseIfOwner(ShopInventory shop, string itemId)
+        {
+            var key = (shop, itemId);
+            if (!Owners.TryGetValue(key, out var current) || current != this) return;
+
+            Owners.Remove(key);
+            shop.SetUseEffect(itemId, null);
         }
 
         /// <summary>메테오를 쓴다. 상품 피해(Amount)를 실행기에 먼저 반영한다. 실행기가 불가하면 false(수량 유지).</summary>

@@ -12,6 +12,11 @@
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
+### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
+
+- **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
+- **환경 공격 지급 결과:** `ShopSlotWiring.TryGrantEnvironmentAttack`은 `EnvironmentGrantResult`(Granted/KindFull/SlotsFull/Invalid)를 돌려준다. 선택창은 KindFull(종류당 5개)과 SlotsFull(슬롯 6칸)을 다른 문구로 안내한다.
+
 ### #284 신규 스킬 7종 효과음 연결 (2026-11-16, C 정원엽)
 
 - **범위:** #326에서 "음원 준비 / 기능 구현 후 연결"로 남긴 14개 음원(불굴의 의지·전장의 포효·정신 지배·망자의 발걸음·그림자 질주·가시 갑주·거석 폭주 × 발동·명중)을 각 스킬의 `ReportSound`에 연결했다. 피해량·쿨타임·지속·보상 규칙은 바꾸지 않았고 소리 알림만 추가했다.

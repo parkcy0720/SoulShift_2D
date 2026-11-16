@@ -249,8 +249,8 @@ namespace SoulShift.ShopSlotWiring.Tests
         [Test]
         public void Environment_Grant_Use_ConsumesOne_RejectedWithoutTargetKeepsCount()
         {
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.True);
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.True);
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.EqualTo(EnvironmentGrantResult.Granted));
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.EqualTo(EnvironmentGrantResult.Granted));
             var id = ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.BrazierFlame);
             var slot = SlotOf(id);
             Assert.That(shop.CountOf(id), Is.EqualTo(2));
@@ -272,7 +272,7 @@ namespace SoulShift.ShopSlotWiring.Tests
             SpawnTarget(Vector2.zero);
             foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
             {
-                Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, kind), Is.True, kind.ToString());
+                Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, kind), Is.EqualTo(EnvironmentGrantResult.Granted), kind.ToString());
             }
 
             shop.TryPurchase(ShopProductIds.Meteor);
@@ -291,32 +291,55 @@ namespace SoulShift.ShopSlotWiring.Tests
         }
 
         [Test]
-        public void Environment_GrantRefused_WhenKindIsFull_OrAllSlotsAreTaken()
+        public void Environment_GrantRefused_WhenKindIsFull_ReportsKindFull()
         {
             for (var i = 0; i < EnvironmentAttackRules.MaxHoldPerKind; i++)
             {
-                Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.True);
+                Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.Granted));
             }
 
             var id = ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.WatcherBeam);
-            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.False);
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.False, "종류당 최대 5");
+            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.KindFull));
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.KindFull), "종류당 최대 5");
             Assert.That(shop.CountOf(id), Is.EqualTo(5));
-
-            // 나머지 5칸을 다른 아이템으로 채우면 새 종류는 받을 수 없다(상자 선택 보류 규칙 #421).
-            for (var i = 0; i < ShopInventory.SlotCount - 1; i++) Assert.That(shop.TryGrant("filler." + i), Is.True);
-
-            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.SoulRift), Is.False);
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.SoulRift), Is.False, "슬롯 가득 → 지급 거부");
-            Assert.That(shop.CountOf(ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.SoulRift)), Is.EqualTo(0));
         }
 
         [Test]
-        public void Environment_NullInventoryOrInvalidKind_IsRefused()
+        public void Environment_NewKindWhenAllSlotsTaken_ReportsSlotsFull()
         {
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(null, EnvironmentAttackKind.SoulRift), Is.False);
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, (EnvironmentAttackKind)9), Is.False);
-            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, (EnvironmentAttackKind)9), Is.False);
+            for (var i = 0; i < ShopInventory.SlotCount; i++) Assert.That(shop.TryGrant("filler." + i), Is.True);
+
+            var soulRift = ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.SoulRift);
+            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.SoulRift), Is.EqualTo(EnvironmentGrantResult.SlotsFull));
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.SoulRift), Is.EqualTo(EnvironmentGrantResult.SlotsFull), "슬롯 가득 → 지급 거부(종류 가득 아님)");
+            Assert.That(shop.CountOf(soulRift), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Environment_OwnedKindBelowMax_IsGranted_EvenWhenAllSlotsAreTaken()
+        {
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.Granted));
+            for (var i = 0; i < ShopInventory.SlotCount - 1; i++) Assert.That(shop.TryGrant("filler." + i), Is.True);
+
+            var id = ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.WatcherBeam);
+            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.Granted));
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.WatcherBeam), Is.EqualTo(EnvironmentGrantResult.Granted), "6칸 가득이어도 가진 종류는 수량 여유가 있으면 지급");
+            Assert.That(shop.CountOf(id), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Environment_CanGrant_DoesNotChangeState()
+        {
+            ShopSlotWiring.CanGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame);
+            Assert.That(shop.CountOf(ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.BrazierFlame)), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Environment_NullInventoryOrInvalidKind_IsInvalid()
+        {
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(null, EnvironmentAttackKind.SoulRift), Is.EqualTo(EnvironmentGrantResult.Invalid));
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, (EnvironmentAttackKind)9), Is.EqualTo(EnvironmentGrantResult.Invalid));
+            Assert.That(ShopSlotWiring.CanGrantEnvironmentAttack(shop, (EnvironmentAttackKind)9), Is.EqualTo(EnvironmentGrantResult.Invalid));
         }
 
         // ── 등록 정책 ──
@@ -358,6 +381,29 @@ namespace SoulShift.ShopSlotWiring.Tests
         }
 
         [Test]
+        public void Unregister_OfNonOwnerWiring_KeepsTheOtherWiringsEffects()
+        {
+            var second = new GameObject("Wiring2");
+            created.Add(second);
+            var otherFreeze = second.AddComponent<ShopFreezeEffect>();
+            var secondWiring = second.AddComponent<ShopSlotWiring>();
+            secondWiring.Bind(shop, null, otherFreeze, null); // 두 번째가 마지막 등록자
+
+            wiring.gameObject.SetActive(false); // 첫 번째를 끈다 → 두 번째 등록은 남아야 한다
+
+            shop.TryPurchase(ShopProductIds.Freeze);
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used), "다른 연결이 등록한 효과 유지");
+        }
+
+        [Test]
+        public void Unregister_OfOwnerWiring_RemovesTheEffects()
+        {
+            shop.TryPurchase(ShopProductIds.Freeze);
+            wiring.gameObject.SetActive(false);
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.NoEffect), "마지막 등록자가 꺼지면 등록 해제");
+        }
+
+        [Test]
         public void Registration_SurvivesNewRunReset_AndExecutorIsFoundLazily()
         {
             shop.TryPurchase(ShopProductIds.Freeze);
@@ -382,6 +428,30 @@ namespace SoulShift.ShopSlotWiring.Tests
             Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Meteor)), Is.EqualTo(ShopUseResult.Used));
             Assert.That(go.GetComponent<ShopMeteorEffect>(), Is.Not.Null);
             Assert.That(go.GetComponent<ShopMeteorEffect>().ActiveRunCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Wiring_CreatedExecutors_ReceiveProductSpecValues()
+        {
+            Object.DestroyImmediate(meteor.gameObject);
+            var go = new GameObject("BareWiringSpec");
+            created.Add(go);
+            go.AddComponent<ShopSlotWiring>().Bind(shop);
+
+            shop.TryPurchase(ShopProductIds.Meteor);
+            shop.TryPurchase(ShopProductIds.Freeze);
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Meteor)), Is.EqualTo(ShopUseResult.Used));
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used));
+
+            var meteorProduct = shop.FindProduct(ShopProductIds.Meteor);
+            var freezeProduct = shop.FindProduct(ShopProductIds.Freeze);
+            var createdMeteor = go.GetComponent<ShopMeteorEffect>();
+            Assert.That(createdMeteor, Is.Not.Null);
+            Assert.That(createdMeteor.Damage, Is.EqualTo(meteorProduct.Amount).Within(0.001f), "만들어진 메테오 실행기가 상품 피해를 받음");
+            Assert.That(createdMeteor.Damage, Is.GreaterThan(0f));
+            Assert.That(go.GetComponent<ShopFreezeEffect>(), Is.Not.Null);
+            Assert.That(freezeProduct.DurationSeconds, Is.GreaterThan(0f));
+            Assert.That(go.GetComponent<ShopFreezeEffect>().FreezeSeconds, Is.EqualTo(freezeProduct.DurationSeconds).Within(0.001f), "만들어진 얼리기 실행기가 상품 시간을 받음");
         }
 
         [Test]
@@ -446,7 +516,7 @@ namespace SoulShift.ShopSlotWiring.Tests
 
             SpawnTarget(Vector2.zero);
             shop.TryPurchase(ShopProductIds.Meteor);
-            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.True);
+            Assert.That(ShopSlotWiring.TryGrantEnvironmentAttack(shop, EnvironmentAttackKind.BrazierFlame), Is.EqualTo(EnvironmentGrantResult.Granted));
             Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Meteor)), Is.EqualTo(ShopUseResult.Used));
             Assert.That(shop.TryUseSlot(SlotOf(ShopSlotWiringRules.EnvironmentItemId(EnvironmentAttackKind.BrazierFlame))), Is.EqualTo(ShopUseResult.Used));
             var createdMeteor = go.GetComponent<ShopMeteorEffect>();

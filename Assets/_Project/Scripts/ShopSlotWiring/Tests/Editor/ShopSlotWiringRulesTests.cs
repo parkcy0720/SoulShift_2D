@@ -92,5 +92,15 @@ namespace SoulShift.ShopSlotWiring.Tests
             Assert.That(ShopSlotWiringRules.EnvironmentItemId((EnvironmentAttackKind)9), Is.Null);
             Assert.That(ShopSlotWiringRules.TryParseEnvironmentItemId(null, out _), Is.False);
         }
+
+        [Test]
+        public void ClassifyGrant_DistinguishesKindFullFromSlotsFull()
+        {
+            Assert.That(ShopSlotWiringRules.ClassifyGrant(5, true, 5), Is.EqualTo(EnvironmentGrantResult.KindFull));
+            Assert.That(ShopSlotWiringRules.ClassifyGrant(5, false, 5), Is.EqualTo(EnvironmentGrantResult.KindFull), "가진 종류가 가득이면 빈 슬롯과 무관");
+            Assert.That(ShopSlotWiringRules.ClassifyGrant(0, false, 5), Is.EqualTo(EnvironmentGrantResult.SlotsFull));
+            Assert.That(ShopSlotWiringRules.ClassifyGrant(0, true, 5), Is.EqualTo(EnvironmentGrantResult.Granted));
+            Assert.That(ShopSlotWiringRules.ClassifyGrant(3, false, 5), Is.EqualTo(EnvironmentGrantResult.Granted), "가진 종류는 6칸 가득이어도 지급");
+        }
     }
 }
