@@ -255,6 +255,76 @@ namespace SoulShift.Enemies.Tests
             Assert.That(PlayerHp, Is.EqualTo(start), "도중 밀쳐내기면 착지 피해가 없다");
         }
 
+        // ---- 도약 중 얼림 (PR #452 리뷰, #418) ----
+
+        [UnityTest]
+        public IEnumerator Freeze_DuringLeap_StopsMoveAndLandingDamage_ThenResumesAndLands()
+        {
+            var rig = SpawnGolem(Vector2.zero);
+            float start = PlayerHp;
+            BeginDive(rig);
+            yield return new WaitForSeconds(0.1f);
+            Assert.That(rig.Dive.IsLeaping, Is.True);
+
+            Assert.That(rig.Status.ApplyFreeze(5f), Is.True);
+            yield return new WaitForFixedUpdate();
+            var frozenAt = rig.Body.position;
+            yield return new WaitForSeconds(0.8f); // 도약 시간(0.4초)보다 길게
+            Assert.That(rig.Status.IsFrozen, Is.True);
+            Assert.That(rig.Dive.IsLeaping, Is.True, "얼린 동안 도약은 끝나지 않고 멈춘다");
+            Assert.That(Vector2.Distance(rig.Body.position, frozenAt), Is.LessThan(0.01f), "얼린 동안 이동하지 않는다");
+            Assert.That(PlayerHp, Is.EqualTo(start), "얼린 동안 착지 피해가 없다");
+
+            rig.Status.ReleaseFreeze();
+            yield return WaitUntil(() => !rig.Dive.IsLeaping, 3f, "해제 뒤 착지");
+            yield return new WaitForFixedUpdate();
+            Assert.That(PlayerHp, Is.LessThan(start), "해제 뒤 이어서 착지 피해");
+            Assert.That(rig.Brain.enabled, Is.True, "착지 뒤 AI 복귀");
+        }
+
+        [UnityTest]
+        public IEnumerator FreezeThenStun_DuringLeap_Cancels_NoDamage_AiReturnsAfterRelease()
+        {
+            var rig = SpawnGolem(Vector2.zero);
+            float start = PlayerHp;
+            BeginDive(rig);
+            yield return new WaitForSeconds(0.1f);
+            Assert.That(rig.Status.ApplyFreeze(5f), Is.True);
+            yield return new WaitForFixedUpdate();
+
+            rig.Status.ApplyStun(0.3f);
+            yield return WaitUntil(() => !rig.Dive.IsLeaping, 1f, "기절로 도약 취소");
+            Assert.That(rig.Brain.enabled, Is.True, "취소되면 AI 컴포넌트가 복구된다");
+
+            rig.Status.ReleaseFreeze();
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(PlayerHp, Is.EqualTo(start), "취소된 도약은 착지 피해가 없다");
+            int attacks = rig.Attacks;
+            yield return WaitUntil(() => rig.Attacks > attacks || rig.Status.IsActionBlocked == false && rig.Brain.enabled, 4f, "해제 뒤 AI 복귀");
+            Assert.That(rig.Brain.enabled, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FreezeThenKnockback_DuringLeap_Cancels_NoDamage_AiReturnsAfterRelease()
+        {
+            var rig = SpawnGolem(Vector2.zero);
+            float start = PlayerHp;
+            BeginDive(rig);
+            yield return new WaitForSeconds(0.1f);
+            Assert.That(rig.Status.ApplyFreeze(5f), Is.True);
+            yield return new WaitForFixedUpdate();
+
+            rig.Status.ApplyKnockback(Vector2.down, 0.5f, 0.3f);
+            yield return WaitUntil(() => !rig.Dive.IsLeaping, 1f, "밀쳐내기로 도약 취소");
+            Assert.That(rig.Brain.enabled, Is.True);
+
+            rig.Status.ReleaseFreeze();
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(PlayerHp, Is.EqualTo(start), "취소된 도약은 착지 피해가 없다");
+            Assert.That(rig.Status.IsActionBlocked, Is.False, "해제·만료 뒤 행동 가능");
+            Assert.That(rig.Brain.enabled, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator Slow_DuringLeap_DoesNotCancel_StillLands()
         {
