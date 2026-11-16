@@ -611,3 +611,17 @@ Inspector 설정과 직접 확인:
 - 수신기 거절·반복 접근·자석 이동은 생성 당시 타이머를 초기화하지 않는다. 풀 재사용·새 런 초기화 때 색과 수명을 복원한다. 자연 소멸은 `Collected` 알림·획득 효과·소리를 내지 않는다.
 - 시간은 `DropSystem.Update`의 `Time.deltaTime`을 사용하므로 일시정지·선택 정지 중에는 멈춘다. Inspector `potionFadeSeconds`(기본 10)로 조정하며 이전 `rejectedPotionFadeSeconds` 값은 `FormerlySerializedAs`로 보존한다.
 - 이 절은 앞선 개발 이력 중 물약의 영구 보존 및 회복 거절 시 페이드 시작 설명을 대체한다. A의 HP 값은 읽기만 하며 회복·상한은 기존 수신기를 따른다.
+
+## 상점 구매·보유·숫자키 슬롯 (#414, 01 §18.1)
+
+`ShopInventory`가 한 판의 상점 구매 상태를 소유한다. 플레이어의 `CoinWallet`과 같은 오브젝트에 두며(`Tools > SoulShift > Main > Apply Shop Inventory To Main`이 Main에 붙인다), 새 판 초기화는 `RunInventoryReset`의 `shop` 참조로 호출된다.
+
+- **상품 데이터:** Inspector `products`(`ShopProduct` 목록). 비우면 01 §18.1 가격표 기본 7종(체력 포션 50·순간이동 70·최대 체력 증가 100·쉴드 120·메테오 160·얼리기 200·부활권 1,000)을 쓴다. 부활권 외 가격과 `amount`·`durationSeconds` 수치는 첫 플레이테스트 시험값이다.
+- **구매:** `TryPurchase(id)`. 코인 부족·종류당 5개 보유 한도·슬롯 6칸 가득(새 종류)·최대 체력 증가 5회 한도에서는 거부하고 코인을 차감하지 않는다. 결과는 `ShopPurchaseResult`.
+- **슬롯:** 슬롯을 쓰는 상품(체력 포션·순간이동·쉴드·메테오·얼리기)은 비어 있는 가장 앞 번호에 놓고 같은 종류는 수량으로 센다. 기존 번호는 바꾸지 않고, 0개가 되어 비워진 번호는 재사용한다. 부활권·최대 체력 증가는 슬롯을 쓰지 않는다.
+- **효과 연결(각 상품 담당):** `SetUseEffect(id, Func<bool>)`로 효과를 등록한다. 효과가 실제로 쓰였으면 true(수량 -1), 막혔으면 false(수량 유지: 만피 포션·영혼 상태·지속 중 쉴드). 등록하지 않은 아이템은 `NoEffect`로 수량을 유지한다. 순간이동처럼 공간이 없어도 소비하는 아이템은 true를 돌려준다.
+- **최대 체력 증가(A):** 구매 성공 때 `Purchased` 이벤트가 오고, 누적량은 `MaxHealthBonus`로 읽는다. 같은 판의 모든 육체에 적용하고 새 판 초기화 때 0이 된다.
+- **부활권(A):** 영혼 제한 시간 만료 처리에서 `TryConsumeResurrectionTicket()`을 호출한다.
+- **환경 공격(#423):** 보스 상자 보상은 `TryGrant(itemId)`로 같은 슬롯 풀에 넣는다(코인 없음).
+- **입력·HUD:** `SkillsIntegration/ShopSlotInput`이 숫자키 1~6을 `TryUseSlot`으로 잇고, GameFlow가 PLAY(히트스톱 아님)일 때만 받는다. `UI/ShopItemSlotsHud`가 HUD 하단 `ItemSlots/Item_1~6`의 아이콘·수량을 갱신한다. 아이콘 에셋이 없는 상품은 `placeholderTint` 색 칸으로 보이며 이는 임시 표시다.
+- **직접 확인:** Test Runner EditMode `SoulShift.Skills.Tests.ShopInventoryTests`·`CoinWalletTests`, PlayMode `SoulShift.UI.Tests.ShopSlotsPlayModeTests`. 상점 패널(#413)·상품 효과(#415~#420)가 연결된 뒤 실제 구매→슬롯→숫자키 사용을 Main에서 확인한다.

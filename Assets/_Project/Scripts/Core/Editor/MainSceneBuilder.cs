@@ -175,6 +175,7 @@ namespace SoulShift.Core.EditorTools
             BuildInGameShop();
             BuildSoulSfxRig();
             BuildPossessionHeal();
+            BuildShopInventory();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -300,6 +301,7 @@ namespace SoulShift.Core.EditorTools
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
             ValidateInGameShop(scene, screens, hud);
             ValidateSoulSfxRig(scene);
+            ValidateShopInventory(scene);
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -719,6 +721,120 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
 
             ValidateMainScene();
+        }
+
+        /// <summary>
+        /// 상점 구매·보유·숫자키 슬롯(#414)을 이미 있는 Main에 덧붙인다. 여러 번 실행해도 같은 결과다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Shop Inventory To Main", priority = 7)]
+        public static void ApplyShopInventoryToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildShopInventory();
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 구매 상태는 코인 지갑과 같은 플레이어 오브젝트에 둔다. 새 판 초기화는 RunInventoryReset이 부르고,
+        // 슬롯 표시는 HUD 하단 아이템 칸(Item_1~6)에 붙는다. 이미 있으면 연결만 다시 맞춘다.
+        private static void BuildShopInventory()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var wallet = UnityEngine.Object.FindFirstObjectByType<SoulShift.Skills.CoinWallet>();
+            var runReset = UnityEngine.Object.FindFirstObjectByType<RunInventoryReset>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>();
+            if (flow == null || wallet == null || runReset == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·CoinWallet·RunInventoryReset·HUDController가 먼저 있어야 합니다.");
+
+            var owner = wallet.gameObject;
+            var shop = owner.GetComponent<SoulShift.Skills.ShopInventory>();
+            if (shop == null) shop = owner.AddComponent<SoulShift.Skills.ShopInventory>();
+            SetSerialized(shop, "wallet", wallet);
+
+            var input = owner.GetComponent<SoulShift.SkillsIntegration.ShopSlotInput>();
+            if (input == null) input = owner.AddComponent<SoulShift.SkillsIntegration.ShopSlotInput>();
+            SetSerialized(input, "gameFlow", flow);
+            SetSerialized(input, "inventory", shop);
+
+            SetSerialized(runReset, "shop", shop);
+            ApplyShopProductIcons(shop);
+
+            var slotsRoot = hud.transform.Find("BottomPanel/ItemSlots");
+            if (slotsRoot == null)
+            {
+                // 판 이름이 달라져도 찾도록 이름으로 한 번 더 찾는다.
+                foreach (var candidate in hud.GetComponentsInChildren<Transform>(true))
+                {
+                    if (candidate.name == "ItemSlots") { slotsRoot = candidate; break; }
+                }
+            }
+
+            if (slotsRoot == null)
+                throw new InvalidOperationException("HUD에 ItemSlots가 없습니다. 'Apply HUD Layout v2 To Main'을 먼저 실행하세요.");
+
+            var slotsHud = hud.GetComponent<ShopItemSlotsHud>();
+            if (slotsHud == null) slotsHud = hud.gameObject.AddComponent<ShopItemSlotsHud>();
+            SetSerialized(slotsHud, "inventory", shop);
+            SetSerialized(slotsHud, "slotsRoot", slotsRoot);
+        }
+
+        // HUD v2(#433) 아이템 아이콘(14px)을 상품에 연결한다. 이미 연결된 값도 같은 에셋으로 다시 맞추고,
+        // 에셋이 없으면 임시 색 칸으로 남긴다. 상품 목록이 비어 있으면(기본값 사용 중) 건드리지 않는다.
+        private static readonly (string productId, string asset)[] ShopIconAssets =
+        {
+            (SoulShift.Skills.ShopProductIds.HealthPotion, "HealthPotion"),
+            (SoulShift.Skills.ShopProductIds.Teleport, "Teleport"),
+            (SoulShift.Skills.ShopProductIds.MaxHealthUp, "MaxHealth"),
+            (SoulShift.Skills.ShopProductIds.Shield, "Shield"),
+            (SoulShift.Skills.ShopProductIds.Meteor, "Meteor"),
+            (SoulShift.Skills.ShopProductIds.Freeze, "Freeze"),
+            (SoulShift.Skills.ShopProductIds.ResurrectionTicket, "RevivalTicket"),
+        };
+
+        private static void ApplyShopProductIcons(SoulShift.Skills.ShopInventory shop)
+        {
+            var serialized = new SerializedObject(shop);
+            var products = serialized.FindProperty("products");
+            if (products == null || products.arraySize == 0) return;
+
+            for (var i = 0; i < products.arraySize; i++)
+            {
+                var element = products.GetArrayElementAtIndex(i);
+                var id = element.FindPropertyRelative("id").stringValue;
+                foreach (var (productId, asset) in ShopIconAssets)
+                {
+                    if (productId != id) continue;
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Project/Art/UI/HUD_v2/SoulUI_ItemIcon_{asset}_v1.png");
+                    if (sprite == null) Debug.LogWarning($"[MainScene] 상점 아이콘이 없어 임시 색 칸으로 남깁니다: {asset}");
+                    else element.FindPropertyRelative("icon").objectReferenceValue = sprite;
+                    break;
+                }
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // 상점 구매·보유·숫자키 슬롯(#414) 연결 검사. 재적용(Apply)이나 병합 뒤 연결이 빠진 경우를 잡는다.
+        private static void ValidateShopInventory(UnityEngine.SceneManagement.Scene scene)
+        {
+            var shop = RequireComponentInScene<SoulShift.Skills.ShopInventory>(scene, "ShopInventory");
+            RequireSceneReferences(scene, shop, "wallet");
+            var input = RequireComponentInScene<SoulShift.SkillsIntegration.ShopSlotInput>(scene, "ShopSlotInput");
+            RequireSceneReferences(scene, input, "gameFlow", "inventory");
+            var slotsHud = RequireComponentInScene<ShopItemSlotsHud>(scene, "ShopItemSlotsHud");
+            RequireSceneReferences(scene, slotsHud, "inventory", "slotsRoot");
+            var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
+            RequireSceneReferences(scene, runReset, "shop");
         }
 
         [MenuItem("Tools/SoulShift/Main/Apply Run Stats To Main", priority = 4)]

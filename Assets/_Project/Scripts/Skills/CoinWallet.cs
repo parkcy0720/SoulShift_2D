@@ -25,6 +25,20 @@ namespace SoulShift.Skills
             return true;
         }
 
+        /// <summary>
+        /// Spends the whole positive amount or rejects it without changing the balance.
+        /// A zero price is allowed and changes nothing.
+        /// </summary>
+        public bool TrySpend(int amount)
+        {
+            if (amount < 0 || amount > Balance) return false;
+            if (amount == 0) return true;
+
+            Balance -= amount;
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>D calls this for a new run, including while the component is inactive.</summary>
         public void ResetForNewRun()
         {
