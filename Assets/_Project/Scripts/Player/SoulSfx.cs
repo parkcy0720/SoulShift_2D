@@ -154,6 +154,9 @@ namespace SoulShift.Player
             return p.z > 0f && p.x >= -0.05f && p.x <= 1.05f && p.y >= -0.05f && p.y <= 1.05f;
         }
 
+        /// <summary>빙의 스택 임계 도달 소리(player.stack_levelup·player.stack_unlock)인지.</summary>
+        public static bool IsStackSound(string id) => id != null && id.StartsWith("player.stack_", System.StringComparison.Ordinal);
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private void StateChanged(GameState previous, GameState current)
         {
@@ -161,6 +164,8 @@ namespace SoulShift.Player
             if (current != GameState.Play)
                 for (var i = 0; i < voices.Length; i++) if (!presentationVoices[i]) voices[i].Stop();
             if (current == GameState.Start || current == GameState.Shop) StopAll();
+            // 빙의 스택 소리(#427)는 빙의 직후 능력 선택 화면에서는 끝까지 들려주지만, ESC 메뉴·상점 같은 정지에서는 끊는다.
+            if (current == GameState.Pause && !flow.IsPausedFor(PauseReason.Selection)) StopVoices(IsStackSound);
             if (current == GameState.Pause)
             {
                 menuPaused = flow.IsPausedFor(PauseReason.Menu);
