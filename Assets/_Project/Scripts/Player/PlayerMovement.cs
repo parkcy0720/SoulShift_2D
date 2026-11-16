@@ -248,8 +248,65 @@ namespace SoulShift.Player
 
         internal void FaceDirection(int index)
         {
+            FacingDirection = DirectionFromIndex(index);
+        }
+
+        /// <summary>8방향 인덱스(아래부터 시계방향 S, SW, W, NW, N, NE, E, SE)를 길이 1의 방향 벡터로 바꾼다.</summary>
+        internal static Vector2 DirectionFromIndex(int index)
+        {
             float angle = index * (Mathf.PI / 4f);
-            FacingDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
+            return new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
+        }
+
+        /// <summary>순간이동 직후 호출된다(출발 위치, 도착 위치). 이펙트·효과음이 쓴다. 이동할 공간이 없으면 두 값이 같다.</summary>
+        public event Action<Vector2, Vector2> Teleported;
+
+        /// <summary>벽 앞에서 멈출 때 남기는 여유 거리(유닛). 충돌체가 벽에 파묻히지 않게 한다.</summary>
+        private const float TeleportWallSkin = 0.02f;
+
+        /// <summary>
+        /// 지금 표시 중인 8방향으로 최대 maxDistance(유닛)만큼 순간이동한다(상점 순간이동, 01 §18.1).
+        /// 벽·맵 경계(움직이지 않는 충돌체)는 직전까지만 가고, 살아 있는 적(움직이는 충돌체)은 통과한다.
+        /// 이동할 공간이 전혀 없어도 사용은 성립해 true를 돌려준다(아이템 소비). 육체가 아니거나 정지 중이거나 빙의 연출 중이거나
+        /// 끌려가는 중이면 사용하지 않고 false를 돌려준다. 기절·구르기 중 허용 여부는 기획서에 없어 막지 않는다.
+        /// </summary>
+        public bool TryTeleport(float maxDistance, out Vector2 destination)
+        {
+            destination = body != null ? body.position : (Vector2)transform.position;
+            if (body == null || !(maxDistance > 0f) || float.IsInfinity(maxDistance)) return false;
+            if (player == null || player.Form != PlayerForm.Body || player.IsPossessionAnimating) return false;
+            if (PlayerPauseRule.IsGamePaused() || IsPulled) return false;
+
+            var origin = body.position;
+            var direction = DirectionFromIndex(PlayerSpriteAnimator.DirectionIndex(FacingDirection));
+            var distance = PlayerTeleportRules.ClearDistance(maxDistance, NearestWallDistance(direction, maxDistance), TeleportWallSkin);
+            destination = origin + direction * distance;
+
+            if (distance > 0f)
+            {
+                body.position = destination;
+                transform.position = destination; // 보간 중 잔상이 남지 않게 Transform도 같이 옮긴다.
+            }
+
+            Teleported?.Invoke(origin, destination);
+            return true;
+        }
+
+        /// <summary>direction으로 maxDistance 안에서 가장 가까운 벽(움직이지 않는 충돌체)까지의 거리. 없으면 무한대.</summary>
+        private float NearestWallDistance(Vector2 direction, float maxDistance)
+        {
+            var filter = new ContactFilter2D { useTriggers = false };
+            var hits = new RaycastHit2D[8];
+            var count = body.Cast(direction, filter, hits, maxDistance);
+            var nearest = float.PositiveInfinity;
+            for (var i = 0; i < count; i++)
+            {
+                var rigidbody = hits[i].collider.attachedRigidbody;
+                if (rigidbody != null && rigidbody.bodyType != RigidbodyType2D.Static) continue; // 적·투사체 등 움직이는 것은 통과
+                nearest = Mathf.Min(nearest, hits[i].distance);
+            }
+
+            return nearest;
         }
 
         public void SetMoveSpeed(float speed)
