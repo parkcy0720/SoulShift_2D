@@ -1788,6 +1788,7 @@
 - **임시로 정한 것:** 일시정지 배치 값, 크레딧 배경 색.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 EditMode `PauseLayoutTests`(Prefab 값으로 640×360 화면 사각형을 계산해 PAUSE 로고·메뉴가 HUD 프로필·처치/코인·카운트다운·하단 판·보스 체력판과 겹치지 않고 버튼이 메뉴 패널 안에 있는지) 통과. EditMode 전체 1436/1436, PlayMode 묶음(`CreditsView`·`SoulShift.UI.Tests`·`BossArrivalSequence`·`MainBossArrival`·`GameFlowHitStop`·`BossHealth`·`HudRunStats`·`SkillSelection`) 40/40, `Validate Main Scene` 통과. 중간 보스전 중 일시정지·크레딧·게임 오버·클리어를 캡처로 확인했다.
 - **NOT_RUN:** 에디터·빌드 직접 플레이, 전체 PlayMode. 설정 버튼은 TBD-12라 계속 비활성이다.
+
 ## 스킬 선택·교체 화면 수정 (2026-11-16, #367, AD-U02)
 
 - **확인한 문제(640×360 실제 Main 캡처, HUD v2 기준):** 선택 패널(620×284, 화면 가운데)이 좌상단 프로필·하단 판·상단 보스 체력판에 걸쳐, 반쯤 가려진 HUD 테두리가 패널 밖으로 삐져나와 보였다. 조작 키 안내가 없었다. 카드 5장·교체 10칸·코인 카드 자체의 겹침·잘림은 없었다.
