@@ -17,6 +17,7 @@ namespace SoulShift.Player
     {
         private PlayerStateController player;
         private PossessionSystem possession;
+        private PossessionStacks stacks;
         private SoulAutoAttack soulAttack;
         private PlayerAutoAttackController bodyAttack;
         private SkillInventory inventory;
@@ -76,6 +77,8 @@ namespace SoulShift.Player
             player.BodyDied += Died;
             player.SoulTimeExpired += Expired;
             if (possession != null) possession.Possessed += Possessed;
+            stacks = player.GetComponent<PossessionStacks>();
+            if (stacks != null) stacks.TierReached += StackTierReached;
             if (soulAttack != null) soulAttack.AttackPerformed += SoulAttack;
             if (bodyAttack != null) bodyAttack.AttackPerformed += BodyAttack;
             if (inventory != null) { Capture(previousSkills); inventory.Changed += InventoryChanged; }
@@ -136,6 +139,22 @@ namespace SoulShift.Player
         {
             collapseWarned = soulWarned = false;
             SoulSfx.Play(kind == PossessionKind.FromBody ? "player.transfer" : "player.possess", .65f, true);
+        }
+        // 임계 단계(10·20·30·40·50스택) 도달 1회당 한 번 호출된다(PossessionStacks.TierReached).
+        private void StackTierReached(BodyDefinition body, int tier)
+        {
+            foreach (var id in StackTierSoundIds(tier, stacks != null ? PossessionStackRules.Tier(stacks.MaxStacks, stacks.StepSize, stacks.MaxStacks) : 5))
+                SoulSfx.Play(id, .6f, true);
+        }
+
+        /// <summary>
+        /// 임계 단계에 도달했을 때 재생할 소리 ID. 모든 단계에서 레벨업음 1회, 최대 단계(50스택)는 '뾰로롱'을 더한다(#427 임시 해석:
+        /// 50스택에서 레벨업음을 빼려면 이 함수만 고친다).
+        /// </summary>
+        public static string[] StackTierSoundIds(int tier, int maxTier)
+        {
+            if (tier <= 0) return System.Array.Empty<string>();
+            return tier >= maxTier ? new[] { "player.stack_levelup", "player.stack_unlock" } : new[] { "player.stack_levelup" };
         }
         private void Dissolved(BodyDefinition body, BodyLeaveReason reason) => SoulSfx.Play(reason == BodyLeaveReason.Collapse ? "player.collapse" : "player.leave", .6f);
         private void Died() => SoulSfx.Play("player.death", .55f, true);
@@ -198,6 +217,7 @@ namespace SoulShift.Player
         {
             if (player != null) { player.BodyDissolved -= Dissolved; player.BodyDied -= Died; player.SoulTimeExpired -= Expired; }
             if (possession != null) possession.Possessed -= Possessed;
+            if (stacks != null) stacks.TierReached -= StackTierReached;
             if (soulAttack != null) soulAttack.AttackPerformed -= SoulAttack;
             if (bodyAttack != null) bodyAttack.AttackPerformed -= BodyAttack;
             if (inventory != null) inventory.Changed -= InventoryChanged;
