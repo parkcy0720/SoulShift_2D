@@ -43,6 +43,9 @@ namespace SoulShift.Player.Editor
                 Call(owner.GetComponent<PlayerMovement>(), "Awake");
                 Call(player, "Awake");
                 Call(stacks, "Awake");
+                var fx = owner.AddComponent<PossessionStackFx>();
+                Call(fx, "Awake");
+                Call(fx, "OnEnable");
 
                 var knight = MakeBody("knight", 100f, 10f, assets);
                 var mage = MakeBody("mage", 80f, 8f, assets);
@@ -76,6 +79,12 @@ namespace SoulShift.Player.Editor
                 Check(player.CurrentHp == 105f, "영혼→육체는 보너스 반영 최대 HP로 시작: " + player.CurrentHp);
                 stacks.Announce(record);
                 Check(tierEvents == 1, "TierReached 1회: " + tierEvents);
+                Check(fx.IsPlaying, "임계 도달 시 레벨업 이펙트 재생");
+                var levelUpFx = owner.transform.Find("StackLevelUpFx");
+                Check(levelUpFx != null && levelUpFx.GetComponent<SpriteRenderer>().enabled && levelUpFx.GetComponent<SpriteRenderer>().sprite != null, "레벨업 이펙트 스프라이트 표시");
+                Check(owner.transform.Find("StackUnlockFx") == null, "10스택(단계 1)에는 뾰로롱 없음");
+                stacks.ResetForNewRun();
+                Check(!fx.IsPlaying, "새 런 초기화 시 이펙트 정지");
 
                 // 직접 전환은 이전 HP 비율을 보너스 반영 최대 HP에 적용한다.
                 Check(player.TakeDamage(52.5f), "피해 적용");
@@ -123,6 +132,7 @@ namespace SoulShift.Player.Editor
             Check(Mathf.Approximately(PossessionStackRules.ScaledAttack(10f, 10, 10, 50, 0.05f), 10.5f), "공격력 10.5");
 
             // 임계 도달 소리(#427): 단계 1~4는 레벨업음, 최대 단계는 레벨업음 + 뾰로롱. 클립은 Resources/SoulSfx에 있어야 한다.
+            Check(!PossessionStackFx.EffectsForTier(0, 5).levelUp && PossessionStackFx.EffectsForTier(1, 5) == (true, false) && PossessionStackFx.EffectsForTier(5, 5) == (true, true), "단계별 이펙트 규칙");
             Check(SoulSfxBindings.StackTierSoundIds(0, 5).Length == 0, "단계 0은 소리 없음");
             CheckSequence(SoulSfxBindings.StackTierSoundIds(1, 5), "player.stack_levelup");
             CheckSequence(SoulSfxBindings.StackTierSoundIds(4, 5), "player.stack_levelup");
