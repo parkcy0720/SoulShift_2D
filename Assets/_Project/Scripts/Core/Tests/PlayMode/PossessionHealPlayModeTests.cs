@@ -7,6 +7,8 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -106,6 +108,107 @@ namespace SoulShift.Core.Tests
             Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero, "새 판에서 회복이 취소된다.");
             Assert.That(Get<object>(player, "Form").ToString(), Is.EqualTo("Soul"));
             yield return null;
+            Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero);
+        }
+
+        // ---------------------------------------------------------------- 실제 E 빙의 통합(#451 리뷰)
+
+        private const string CorpsePrefab = "Assets/_Project/Prefabs/Player/PlayerTestCorpse.prefab";
+        private static ScriptableObject BodyAsset(string name) => AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_" + name + ".asset");
+
+        private IEnumerator LoadMainSoul()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            flow = Source("Core.GameFlow");
+            player = Source("Player.PlayerStateController");
+            possession = Source("Player.PossessionSystem");
+            hitStop = Source("Core.PossessionHitStop");
+            heal = Source("Core.PossessionHeal");
+            Call(flow, "StartGame");
+            yield return null;
+        }
+
+        // 플레이어 오른쪽 1유닛에 시체를 두고 가상 키보드 E를 눌러 실제 입력 경로(Possess Action → HandleInteract)로 빙의한다.
+        // 빙의 연출(히트스톱 포함)과 몸이 일어나는 장면이 끝나 스킬 선택 창이 열리면 첫 카드를 골라 닫는다.
+        private IEnumerator PossessWithE(string bodyName)
+        {
+            var corpse = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CorpsePrefab),
+                player.transform.position + Vector3.right, Quaternion.identity);
+            Call(corpse.GetComponent(Find("Player.PlayerTestCorpse")), "SetBody", BodyAsset(bodyName));
+            Physics2D.SyncTransforms();
+
+            var oldEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            var oldBackground = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var keyboard = InputSystem.AddDevice<Keyboard>("HealVirtualKB");
+            try
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorInput;
+                InputSystem.settings.backgroundBehavior = oldBackground;
+            }
+
+            var current = Get<ScriptableObject>(player, "CurrentBody");
+            Assert.That(current, Is.SameAs(BodyAsset(bodyName)), "E로 시체에 빙의했다.");
+
+            var binding = possession.GetComponent(Find("SkillsIntegration.PlayerSkillSelectionBinding"));
+            var session = Get<object>(binding, "Session");
+            var deadline = Time.realtimeSinceStartup + 6f;
+            while (Get<object>(session, "State").ToString() != "Choosing" && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Get<object>(session, "State").ToString(), Is.EqualTo("Choosing"), "빙의 연출이 끝나면 스킬 선택 창이 열린다.");
+            Assert.That(Call(flow, "IsPausedFor", Enum.Parse(Find("Core.PauseReason"), "Selection")), Is.EqualTo(true));
+
+            var args = new object[] { Get<long>(session, "SessionId"), 0, null, -1 };
+            Assert.That(session.GetType().GetMethod("TrySelect").Invoke(session, args), Is.EqualTo(true));
+            yield return null;
+            yield return null;
+            Assert.That(Get<object>(flow, "State").ToString(), Is.EqualTo("Play"), "고르면 선택 창이 닫히고 다시 진행한다.");
+        }
+
+        [UnityTest]
+        public IEnumerator Main_RealBodyToBodyPossessionWithE_HealsFiveOnceThroughHitStopAndSelection()
+        {
+            yield return LoadMainSoul();
+            Assert.That(Call(player, "EnterBody", BodyAsset("Mage")), Is.EqualTo(true));
+            yield return null;
+            Assert.That(Call(player, "TakeDamage", 30f), Is.EqualTo(true));
+
+            // 직접 전환의 시작 HP는 이전 HP 비율을 유지한다(A 규칙). 같은 계산으로 기대값을 구하고 +5(최대 HP 상한)를 더한다.
+            var warrior = BodyAsset("Warrior");
+            var warriorMax = (float)warrior.GetType().GetProperty("MaxHp").GetValue(warrior);
+            var resolveMax = player.GetType().GetMethod("ResolveMaxHp", Flags);
+            if (resolveMax != null) warriorMax = (float)resolveMax.Invoke(player, new object[] { warrior });
+            var entry = (float)player.GetType().GetMethod("ResolveEntryHp", Flags).Invoke(player, new object[] { warriorMax });
+            var expected = Mathf.Min(warriorMax, entry + 5f);
+            Assert.That(expected, Is.GreaterThan(entry), "이 조건에서는 회복이 눈에 보여야 한다.");
+
+            yield return PossessWithE("Warrior");
+            Assert.That(Hp, Is.EqualTo(expected), "빙의 → 히트스톱 → 스킬 선택을 거친 뒤 HP는 시작 HP + 5다.");
+            Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero);
+            yield return new WaitForSeconds(0.3f);
+            Assert.That(Hp, Is.EqualTo(expected), "회복은 한 번만 들어간다.");
+        }
+
+        [UnityTest]
+        public IEnumerator Main_RealSoulToBodyPossessionAtFullHp_LeavesNoPendingHeal()
+        {
+            yield return LoadMainSoul();
+            Assert.That(Get<object>(player, "Form").ToString(), Is.EqualTo("Soul"));
+
+            yield return PossessWithE("Warrior");
+            Assert.That(Hp, Is.EqualTo(MaxHp), "영혼→육체 빙의는 가득 찬 HP로 시작한다.");
+            Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero, "만피라 더할 것이 없고 대기 회복도 남지 않는다.");
+            yield return new WaitForSeconds(0.3f);
+            Assert.That(Hp, Is.EqualTo(MaxHp));
             Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero);
         }
     }
