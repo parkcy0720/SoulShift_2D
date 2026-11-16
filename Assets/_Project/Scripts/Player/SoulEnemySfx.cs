@@ -43,7 +43,7 @@ namespace SoulShift.Player
             if (health != null) { health.Died -= Died; health.Damaged -= Hurt; }
             if (attack != null) attack.AttackStarted -= BossAttack;
             else if (brain != null) brain.AttackRequested -= Attack;
-            if (pattern != null) { pattern.PatternStarted -= PatternStarted; pattern.PatternActivated -= PatternActivated; }
+            if (pattern != null) { pattern.PatternStarted -= PatternStarted; pattern.PatternActivated -= PatternActivated; StopPatternSounds(); }
             bound = false;
         }
         private void Update()
@@ -77,9 +77,15 @@ namespace SoulShift.Player
             Play("attack." + kind, .25f);
         }
         private void Hurt(float amount) { if (IsBoss) Play("boss.hurt", .22f); else if (IsMob) Play("mob.hurt", .13f); }
-        private void Died(EnemyDeathInfo info) => Play(IsBoss ? "boss.death" : IsMob ? "mob.death" : "enemy.death", IsBoss ? .65f : .22f);
+        private void Died(EnemyDeathInfo info)
+        {
+            // 처치 뒤에는 진행 중이던 보스 패턴 예고·실행음을 먼저 끊고 사망음만 낸다(#372).
+            if (pattern != null) StopPatternSounds();
+            Play(IsBoss ? "boss.death" : IsMob ? "mob.death" : "enemy.death", IsBoss ? .65f : .22f);
+        }
         // 보스 공격 예고음은 겹쳐도 우선 재생한다(2026-11-10 확정 규칙).
-        private void PatternStarted(BossPatternKind kind) => Play("boss.warning", .4f, true);
+        // 기본 3종은 공통 boss.warning, 모듈 12종은 패턴별 예고음(PatternWarningSoundId).
+        private void PatternStarted(BossPatternKind kind) => Play(PatternWarningSoundId(kind), .4f, true);
         // 실행 시작 이벤트로 받아야 실행 시간 0초인 방사형·충격파도 한 번 소리가 난다.
         private void PatternActivated(BossPatternKind kind)
         {
@@ -88,8 +94,8 @@ namespace SoulShift.Player
         }
 
         /// <summary>
-        /// 패턴 종류 → 실행음 ID. 소리가 없는 종류는 null(소리 없음). 패턴별 소리는 #372(B)가 이 표에 채운다.
-        /// 새 종류가 생겨도 기본값이 null이라 엉뚱한 소리(충격파음)가 나지 않는다.
+        /// 패턴 종류 → 실행음 ID. 소리가 없는 종류는 null(소리 없음). 새 종류가 생겨도 기본값이 null이라 엉뚱한 소리가 나지 않는다.
+        /// 모듈 12종은 서로 다른 ID다(#372). 클립은 전용 파일이 없으면 SoulSfxTemporaryClips의 임시 클립을 쓴다.
         /// </summary>
         public static string PatternSoundId(BossPatternKind kind)
         {
@@ -98,23 +104,73 @@ namespace SoulShift.Player
                 case BossPatternKind.Charge: return "boss.charge";
                 case BossPatternKind.Radial: return "boss.radial";
                 case BossPatternKind.Shockwave: return "boss.shockwave";
-                // 영혼 사냥꾼 모듈 (1xx) — #372에서 채움
-                case BossPatternKind.ChainCharge: return null;
-                case BossPatternKind.SoulAbsorb: return null;
-                case BossPatternKind.SpiralBarrage: return null;
-                case BossPatternKind.ShadowClone: return null;
+                // 영혼 사냥꾼 모듈 (1xx)
+                case BossPatternKind.ChainCharge: return "boss.chain_charge";
+                case BossPatternKind.SoulAbsorb: return "boss.soul_absorb";
+                case BossPatternKind.SpiralBarrage: return "boss.spiral_barrage";
+                case BossPatternKind.ShadowClone: return "boss.shadow_clone";
                 // 집행관 모듈 (2xx)
-                case BossPatternKind.ChainPull: return null;
-                case BossPatternKind.ChainSweep: return null;
-                case BossPatternKind.GroundSlam: return null;
-                case BossPatternKind.ChainFence: return null;
+                case BossPatternKind.ChainPull: return "boss.chain_pull";
+                case BossPatternKind.ChainSweep: return "boss.chain_sweep";
+                case BossPatternKind.GroundSlam: return "boss.ground_slam";
+                case BossPatternKind.ChainFence: return "boss.chain_fence";
                 // 감찰관 모듈 (3xx)
-                case BossPatternKind.TrackingBeam: return null;
-                case BossPatternKind.WatcherEyes: return null;
-                case BossPatternKind.Teleport: return null;
-                case BossPatternKind.HomingBarrage: return null;
+                case BossPatternKind.TrackingBeam: return "boss.tracking_beam";
+                case BossPatternKind.WatcherEyes: return "boss.watcher_eyes";
+                case BossPatternKind.Teleport: return "boss.teleport";
+                case BossPatternKind.HomingBarrage: return "boss.homing_barrage";
                 default: return null;
             }
+        }
+
+        /// <summary>
+        /// 패턴 종류 → 예고음 ID(우선 재생). 모듈 12종은 패턴별 ID, 기본 3종과 알 수 없는 종류는 공통 "boss.warning"을 유지한다.
+        /// </summary>
+        public static string PatternWarningSoundId(BossPatternKind kind)
+        {
+            switch (kind)
+            {
+                case BossPatternKind.ChainCharge: return "boss.warning.chain_charge";
+                case BossPatternKind.SoulAbsorb: return "boss.warning.soul_absorb";
+                case BossPatternKind.SpiralBarrage: return "boss.warning.spiral_barrage";
+                case BossPatternKind.ShadowClone: return "boss.warning.shadow_clone";
+                case BossPatternKind.ChainPull: return "boss.warning.chain_pull";
+                case BossPatternKind.ChainSweep: return "boss.warning.chain_sweep";
+                case BossPatternKind.GroundSlam: return "boss.warning.ground_slam";
+                case BossPatternKind.ChainFence: return "boss.warning.chain_fence";
+                case BossPatternKind.TrackingBeam: return "boss.warning.tracking_beam";
+                case BossPatternKind.WatcherEyes: return "boss.warning.watcher_eyes";
+                case BossPatternKind.Teleport: return "boss.warning.teleport";
+                case BossPatternKind.HomingBarrage: return "boss.warning.homing_barrage";
+                default: return "boss.warning";
+            }
+        }
+
+        private static System.Collections.Generic.HashSet<string> patternSoundIds;
+
+        /// <summary>보스 패턴 예고·실행음 ID인지(사망음·보상음·기본 공격음은 아니다). 처치·비활성 뒤 정리에 쓴다.</summary>
+        public static bool IsPatternSound(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            if (patternSoundIds == null)
+            {
+                var set = new System.Collections.Generic.HashSet<string>();
+                foreach (BossPatternKind kind in System.Enum.GetValues(typeof(BossPatternKind)))
+                {
+                    set.Add(PatternWarningSoundId(kind));
+                    var execution = PatternSoundId(kind);
+                    if (execution != null) set.Add(execution);
+                }
+                patternSoundIds = set;
+            }
+            return patternSoundIds.Contains(id);
+        }
+
+        // 처치·새 판·비활성 뒤 이 보스의 패턴 소리가 남지 않게 한다(다른 소리는 끊지 않는다).
+        private void StopPatternSounds()
+        {
+            try { SoulSfx.StopMatching(IsPatternSound); }
+            catch (System.Exception exception) { Debug.LogException(exception, this); }
         }
     }
 }
