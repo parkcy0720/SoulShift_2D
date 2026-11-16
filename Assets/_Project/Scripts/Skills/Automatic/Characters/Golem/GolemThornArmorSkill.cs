@@ -94,6 +94,7 @@ namespace SoulShift.Skills.Automatic
             if (armor.Visual == null)
                 armor.Visual = MageEffectUtility.Visual("Skill Thorn Armor", armorSprite, Source.transform.position,
                     armorVisualSize, armorColor, Source.transform);
+            ReportSound(Source.transform.position);
         }
 
         protected override void AdvanceEffects(float deltaTime)
@@ -155,6 +156,7 @@ namespace SoulShift.Skills.Automatic
             if (!target.TryTakeDamage(new DamageInfo(amount, Source.gameObject, ImpactStyle.Heavy, true))) return;
             ReflectCount++;
             LastReflectedAmount = amount;
+            ReportSound(attacker.transform.position, true);
             Reflected?.Invoke(amount, attacker);
         }
 

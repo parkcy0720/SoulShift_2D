@@ -74,7 +74,16 @@ namespace SoulShift.Skills.Automatic
                 };
             }
             candidates.Clear();
-            if (converted.Count > 0) remaining = duration;
+            if (converted.Count == 0) return;
+            remaining = duration;
+            // 실제로 전환된 뒤에만 울린다. 명중·효과음은 첫 아군 위치에서 한 번만 낸다.
+            ReportSound(Source.transform.position);
+            foreach (var entry in converted.Values)
+            {
+                if (entry.Target == null) continue;
+                ReportSound(entry.Target.transform.position, true);
+                break;
+            }
         }
 
         protected override void AdvanceEffects(float deltaTime)

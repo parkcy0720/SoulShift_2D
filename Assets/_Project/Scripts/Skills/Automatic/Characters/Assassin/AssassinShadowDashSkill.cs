@@ -40,6 +40,7 @@ namespace SoulShift.Skills.Automatic
             active = true;
             multiplier = speed;
             remaining = duration;
+            ReportSound(Source.transform.position);
         }
 
         protected override void AdvanceEffects(float deltaTime)
