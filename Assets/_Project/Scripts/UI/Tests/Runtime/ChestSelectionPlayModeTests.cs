@@ -1,0 +1,239 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.UI.Tests
+{
+    /// <summary>보스 상자 일회용 환경 공격 선택창(#461): 받음·슬롯 없음·닫기(미룸)·재개방·정지·키보드.</summary>
+    public sealed class ChestSelectionPlayModeTests
+    {
+        private const string Prefab = "Assets/_Project/Prefabs/UI/ChestSelectionPanel.prefab";
+        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
+        private static object Call(object obj, string name, params object[] args) =>
+            obj.GetType().GetMethods(Flags).First(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(obj, args);
+        private static T Get<T>(object obj, string name) => (T)obj.GetType().GetProperty(name, Flags).GetValue(obj);
+        private static T Field<T>(object obj, string name) => (T)obj.GetType().GetField(name, Flags).GetValue(obj);
+
+        private readonly List<Object> cleanup = new List<Object>();
+        private Component flow, controller;
+        private Keyboard keyboard;
+        private InputSettings.EditorInputBehaviorInPlayMode oldEditorInput;
+        private InputSettings.BackgroundBehavior oldBackground;
+        private readonly List<int> chosen = new List<int>();
+        private int deferredCount;
+        private string nextOutcome = "Granted";
+
+        [UnitySetUp]
+        public IEnumerator Setup()
+        {
+            // NUnit은 테스트 클래스 인스턴스를 재사용하므로 기록 값을 매번 비운다.
+            chosen.Clear();
+            deferredCount = 0;
+            nextOutcome = "Granted";
+            var flowObject = new GameObject("ChestFlow");
+            cleanup.Add(flowObject);
+            flow = flowObject.AddComponent(Find("Core.GameFlow"));
+            flow.GetType().GetField("logTransitions", Flags)?.SetValue(flow, false);
+            var canvas = new GameObject("ChestCanvas", typeof(Canvas));
+            cleanup.Add(canvas);
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var panel = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab), canvas.transform);
+            panel.SetActive(false);
+            controller = panel.GetComponent(Find("UI.ChestSelectionController"));
+            controller.GetType().GetField("gameFlow", Flags).SetValue(controller, flow);
+            panel.SetActive(true);
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+
+            oldEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+            oldBackground = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            keyboard = InputSystem.AddDevice<Keyboard>("ChestVirtualKB");
+            yield return null;
+        }
+
+        [TearDown]
+        public void Teardown()
+        {
+            if (keyboard != null) InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.editorInputBehaviorInPlayMode = oldEditorInput;
+            InputSystem.settings.backgroundBehavior = oldBackground;
+            foreach (var item in cleanup) if (item != null) Object.DestroyImmediate(item);
+            cleanup.Clear();
+            Time.timeScale = 1f;
+        }
+
+        private bool Open()
+        {
+            var outcomeType = Find("UI.ChestChoiceOutcome");
+            var funcType = typeof(Func<,>).MakeGenericType(typeof(int), outcomeType);
+            var choose = Delegate.CreateDelegate(funcType, this, GetType().GetMethod(nameof(OnChoose), BindingFlags.Instance | BindingFlags.NonPublic)
+                .MakeGenericMethod(outcomeType));
+            Action deferred = () => deferredCount++;
+            return (bool)Call(controller, "Open", choose, deferred);
+        }
+
+        private T OnChoose<T>(int index)
+        {
+            chosen.Add(index);
+            return (T)Enum.Parse(typeof(T), nextOutcome);
+        }
+
+        private bool IsOpen => Get<bool>(controller, "IsOpen");
+        private string State => Get<object>(flow, "State").ToString();
+        private bool PausedFor(string reason) => (bool)Call(flow, "IsPausedFor", Enum.Parse(Find("Core.PauseReason"), reason));
+        private string Hint => Field<Text>(controller, "hintText").text;
+
+        private IEnumerator Press(Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator OpenShowsThreeAttacksAndPausesForSelection()
+        {
+            Assert.That(Open(), Is.True);
+            Assert.That(IsOpen, Is.True);
+            Assert.That(State, Is.EqualTo("Pause"));
+            Assert.That(PausedFor("Selection"), Is.True, "선택 화면 정지로 멈춘다(HUD도 숨는다, #442).");
+            var cards = (Array)controller.GetType().GetField("cards", Flags).GetValue(controller);
+            var names = cards.Cast<object>().Select(c => ((Text)c.GetType().GetField("nameText").GetValue(c)).text).ToArray();
+            Assert.That(names, Is.EqualTo(new[] { "화로 불꽃", "감시 광선", "영혼 균열" }), "순서는 EnvironmentAttackKind와 같다.");
+            foreach (var card in cards)
+                Assert.That(((Image)card.GetType().GetField("icon").GetValue(card)).sprite, Is.Not.Null, "32px 아이콘이 있다.");
+            Assert.That(Field<Button>(controller, "confirmButton").interactable, Is.False, "고르기 전에는 받을 수 없다.");
+            Assert.That(Open(), Is.False, "이미 열려 있으면 다시 열지 않는다.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator GrantedClosesAndResumesWithoutDeferral()
+        {
+            Assert.That(Open(), Is.True);
+            Call(controller, "Choose", 1);
+            Call(controller, "Confirm");
+            Assert.That(chosen, Is.EqualTo(new[] { 1 }), "고른 번호를 넘긴다.");
+            Assert.That(IsOpen, Is.False);
+            Assert.That(State, Is.EqualTo("Play"), "받으면 닫고 진행한다.");
+            Assert.That(deferredCount, Is.Zero);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator SlotsFullKeepsWindowOpenWithHintThenAnotherCardCanBeTaken()
+        {
+            Assert.That(Open(), Is.True);
+            nextOutcome = "SlotsFull";
+            Call(controller, "Choose", 0);
+            Call(controller, "Confirm");
+            Assert.That(IsOpen, Is.True, "슬롯이 없으면 창을 닫지 않는다.");
+            Assert.That(PausedFor("Selection"), Is.True);
+            Assert.That(Hint, Is.EqualTo(Field<string>(controller, "slotsFullHint")));
+
+            nextOutcome = "KindFull";
+            Call(controller, "Confirm");
+            Assert.That(Hint, Is.EqualTo(Field<string>(controller, "kindFullHint")));
+
+            // 같은 종류를 이미 가진 카드라면 받을 수 있다(받는 쪽 판단).
+            nextOutcome = "Granted";
+            Call(controller, "Choose", 2);
+            Call(controller, "Confirm");
+            Assert.That(IsOpen, Is.False);
+            Assert.That(chosen, Is.EqualTo(new[] { 0, 0, 2 }));
+            Assert.That(deferredCount, Is.Zero);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CloseButtonDefersOnceAndWindowCanReopen()
+        {
+            Assert.That(Open(), Is.True);
+            Field<Button>(controller, "closeButton").onClick.Invoke();
+            Assert.That(IsOpen, Is.False);
+            Assert.That(deferredCount, Is.EqualTo(1), "닫으면 선택을 미룬 것으로 한 번 알린다(상자가 남는다).");
+            Assert.That(State, Is.EqualTo("Play"));
+
+            Assert.That(Open(), Is.True, "같은 상자에서 다시 열 수 있다.");
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(-1), "다시 열면 고른 카드가 초기화된다.");
+            Call(controller, "Choose", 0);
+            Call(controller, "Confirm");
+            Assert.That(chosen, Is.EqualTo(new[] { 0 }));
+            Assert.That(deferredCount, Is.EqualTo(1));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardIgnoresOpeningInputThenMovesConfirmsAndEscapeDefers()
+        {
+            Assert.That(Open(), Is.True);
+            yield return Press(Key.D);
+            yield return Press(Key.Enter);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(-1), "열린 직후 0.3초 입력은 무시한다(상자를 연 E·이동 입력).");
+            Assert.That(chosen, Is.Empty);
+
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Press(Key.RightArrow);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(0), "첫 이동은 첫 카드를 고른다.");
+            yield return Press(Key.D);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(1));
+            yield return Press(Key.Enter);
+            Assert.That(chosen, Is.EqualTo(new[] { 1 }));
+            Assert.That(IsOpen, Is.False);
+
+            Assert.That(Open(), Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return Press(Key.Escape);
+            Assert.That(IsOpen, Is.False, "Esc는 닫기와 같다.");
+            Assert.That(deferredCount, Is.EqualTo(1));
+            Assert.That(State, Is.EqualTo("Play"));
+            Assert.That(PausedFor("Menu"), Is.False, "같은 Esc로 Pause 메뉴가 열리지 않는다.");
+        }
+
+        [UnityTest]
+        public IEnumerator RefusesOutsidePlayAndKeysAreIgnoredUnderPauseMenu()
+        {
+            Assert.That(Call(flow, "Pause", Enum.Parse(Find("Core.PauseReason"), "Menu")), Is.EqualTo(true));
+            Assert.That(Open(), Is.False, "PLAY가 아니면 열지 않는다.");
+            Call(flow, "Resume", Enum.Parse(Find("Core.PauseReason"), "Menu"));
+
+            Assert.That(Open(), Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+            Assert.That(Call(flow, "Pause", Enum.Parse(Find("Core.PauseReason"), "Menu")), Is.EqualTo(true));
+            yield return Press(Key.RightArrow);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(-1), "메뉴가 위에 있으면 키는 메뉴가 쓴다.");
+            Call(flow, "Resume", Enum.Parse(Find("Core.PauseReason"), "Menu"));
+            Assert.That(IsOpen, Is.True);
+            Assert.That(PausedFor("Selection"), Is.True, "메뉴를 닫아도 선택창 정지는 남는다.");
+        }
+
+        [UnityTest]
+        public IEnumerator ReceiverErrorClosesAsDeferredSoGameDoesNotStayPaused()
+        {
+            Assert.That(Open(), Is.True);
+            nextOutcome = "NotAnOutcome"; // Enum.Parse가 예외를 던져 받는 쪽 오류를 흉내 낸다.
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("ArgumentException"));
+            Call(controller, "Choose", 0);
+            Call(controller, "Confirm");
+            Assert.That(IsOpen, Is.False);
+            Assert.That(deferredCount, Is.EqualTo(1), "오류면 미룬 것으로 닫는다.");
+            Assert.That(State, Is.EqualTo("Play"));
+            yield return null;
+        }
+    }
+}
+#endif

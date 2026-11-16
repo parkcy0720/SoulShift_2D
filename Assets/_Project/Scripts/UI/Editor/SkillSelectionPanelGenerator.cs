@@ -226,6 +226,98 @@ namespace SoulShift.UI.EditorTools
             }
         }
 
+        // ---------------------------------------------------------------- 보스 상자 선택창(#461)
+
+        private const string ChestPrefabPath = "Assets/_Project/Prefabs/UI/ChestSelectionPanel.prefab";
+        private const string HudArt = "Assets/_Project/Art/UI/HUD_v2";
+        private static readonly Vector2 ChestPanelSize = new Vector2(400f, 284f);
+
+        // 순서는 EnvironmentAttackKind(#456)와 같다. 설명은 01 §12·§18.2의 보스 환경 공격 규칙을 줄인 것이다(시험 문구).
+        private static readonly (string name, string description, string icon)[] ChestOptions =
+        {
+            ("화로 불꽃", "화면 안 적 자리에 불꽃 장판 4개. 1초 뒤 터져 범위 안 적에게 피해.", "BrazierFlame"),
+            ("감시 광선", "화면 안 적 높이에 가로 광선 5줄. 1.2초 뒤 범위 안 적에게 피해.", "SurveillanceBeams"),
+            ("영혼 균열", "가장 가까운 적 방향으로 부채꼴 균열 3갈래. 1초 뒤 범위 안 적에게 피해.", "SoulRift"),
+        };
+
+        /// <summary>
+        /// 보스 상자 일회용 환경 공격 선택창 Prefab을 만든다. 스킬 선택창과 같은 그림(판·카드·버튼)을 쓴다.
+        /// Scene에는 두지 않는다. Main 배치와 상자·보유·슬롯 연결은 #448·#456·#453 병합 후 따로 한다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Create Chest Selection Panel Prefab", priority = 6)]
+        public static void CreateChestSelectionPrefab()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            nameFont = LoadPixelFont(NameFontPath);
+            var root = BuildChestPanel(null);
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ChestPrefabPath));
+                if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, ChestPrefabPath) == null)
+                    throw new InvalidOperationException($"Prefab 저장에 실패했습니다: {ChestPrefabPath}");
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[ChestSelection] Prefab 생성: {ChestPrefabPath}");
+        }
+
+        private static RectTransform BuildChestPanel(Transform canvas)
+        {
+            var root = CreateScreenPanel("ChestSelectionPanel", canvas, DimColor, SortingOrder);
+            var controller = root.gameObject.AddComponent<ChestSelectionController>();
+
+            var frame = CreateSliced("Frame", root, ArtSprite("SoulUI_SkillPanel_9Slice_v1"));
+            Place(frame, new Vector2(0.5f, 0.5f), Vector2.zero, ChestPanelSize);
+            var title = CreateShadowText("Title", frame, "보스 상자", nameFont, NameFontSize, TextAnchor.MiddleLeft, Color.white);
+            PlaceTopLeft(title.rectTransform, 30, 24, 200, 16);
+
+            // 110px 카드 3장 + 8px 간격 2개(346px)를 판 가운데에.
+            var cards = new SkillCardView[ChestOptions.Length];
+            var startX = ((int)ChestPanelSize.x - (3 * (int)CardSize.x + 2 * 8)) / 2;
+            for (var index = 0; index < cards.Length; index++)
+            {
+                cards[index] = CreateCard($"Card_{index}", frame, startX + index * ((int)CardSize.x + 8), 44, CardSize, true);
+                cards[index].button.navigation = new Navigation { mode = Navigation.Mode.None };
+            }
+
+            var width = (int)ChestPanelSize.x - 48;
+            var hint = CreateShadowText("Hint", frame, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, HintColor);
+            PlaceTopLeft(hint.rectTransform, 24, 230, width, 10);
+            var center = (int)ChestPanelSize.x / 2;
+            var confirm = CreateButton("ConfirmButton", frame, "선택", center - (int)ButtonSize.x - 5, 246);
+            var close = CreateButton("CloseButton", frame, "닫기", center + 5, 246);
+            confirm.navigation = new Navigation { mode = Navigation.Mode.None };
+            close.navigation = new Navigation { mode = Navigation.Mode.None };
+            var guide = CreateShadowText("KeyGuide", frame, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, KeyGuideColor);
+            PlaceTopLeft(guide.rectTransform, 24, 266, width, 10);
+
+            var so = new SerializedObject(controller);
+            so.FindProperty("panel").objectReferenceValue = root.GetComponent<UIPanel>();
+            var cardsProperty = so.FindProperty("cards");
+            cardsProperty.arraySize = cards.Length;
+            for (var index = 0; index < cards.Length; index++) WriteCard(cardsProperty.GetArrayElementAtIndex(index), cards[index]);
+            so.FindProperty("confirmButton").objectReferenceValue = confirm;
+            so.FindProperty("closeButton").objectReferenceValue = close;
+            so.FindProperty("hintText").objectReferenceValue = hint;
+            so.FindProperty("keyGuideText").objectReferenceValue = guide;
+            so.FindProperty("cardNormal").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Normal_9Slice_v1");
+            so.FindProperty("cardChosen").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Hover_9Slice_v1");
+            var options = so.FindProperty("options");
+            options.arraySize = ChestOptions.Length;
+            for (var index = 0; index < ChestOptions.Length; index++)
+            {
+                var option = options.GetArrayElementAtIndex(index);
+                option.FindPropertyRelative("displayName").stringValue = ChestOptions[index].name;
+                option.FindPropertyRelative("description").stringValue = ChestOptions[index].description;
+                var iconPath = $"{HudArt}/SoulUI_ItemIcon_{ChestOptions[index].icon}_Large_v1.png";
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+                if (icon == null) throw new InvalidDataException($"[ChestSelection] 아이콘을 찾지 못했습니다: {iconPath}");
+                option.FindPropertyRelative("icon").objectReferenceValue = icon;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return root;
+        }
+
         // ---------------------------------------------------------------- 패널
 
         private static GameObject BuildPanel(Transform canvas)
