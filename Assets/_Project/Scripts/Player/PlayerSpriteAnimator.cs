@@ -28,6 +28,7 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private PlayerStateController state;
         private PossessionStacks stacks;
+        private bool skinSubscribed;
         private string selectedForm;
         private int selectedState;
         private bool hasState;
@@ -62,6 +63,11 @@ namespace SoulShift.Player
             {
                 // 50스택에 도달한 육체는 스킨 외형(예: knight_stack50)을 쓴다. 스킨이 등록되지 않았으면 원래 외형을 쓴다.
                 if (stacks == null) TryGetComponent(out stacks); // PossessionSystem이 Awake에서 붙이므로 쓸 때 가져온다.
+                if (stacks != null && !skinSubscribed)
+                {
+                    stacks.SkinRevealed += OnSkinRevealed;
+                    skinSubscribed = true;
+                }
                 form = PossessionStackSkin.PreferredId(stacks, state.CurrentBody);
                 if (!controllers.ContainsKey(form)) form = state.CurrentBody.Id;
             }
@@ -122,8 +128,19 @@ namespace SoulShift.Player
             return (Mathf.RoundToInt(angle / 45f) + 8) % 8;
         }
 
+        // 스킨이 드러나는 순간: 아직 원래 외형이 그려져 있으므로 그 모습을 얼려 머리부터 발끝까지 그라데이션으로 지우며 새 스킨을 보여 준다.
+        private void OnSkinRevealed(BodyDefinition body)
+        {
+            if (body == null || !controllers.ContainsKey(PossessionStackSkin.SkinId(body.Id))) return;
+            if (!TryGetComponent(out SpriteRenderer bodyRenderer) || bodyRenderer.sprite == null) return;
+            if (!TryGetComponent(out PossessionSkinSweep sweep)) sweep = gameObject.AddComponent<PossessionSkinSweep>();
+            sweep.Play(bodyRenderer.sprite);
+        }
+
         private void OnDisable()
         {
+            if (skinSubscribed && stacks != null) stacks.SkinRevealed -= OnSkinRevealed;
+            skinSubscribed = false;
             hasState = false;
             IsVisualOverridden = false;
             if (targetAnimator != null) targetAnimator.enabled = true;
