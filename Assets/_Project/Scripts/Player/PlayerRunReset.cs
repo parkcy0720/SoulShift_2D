@@ -53,6 +53,7 @@ namespace SoulShift.Player
         public void ResetRun()
         {
             player.ResetForNewRun();
+            if (TryGetComponent<PossessionStacks>(out var stacks)) stacks.ResetForNewRun(); // 4종 빙의 스택 초기화(#424)
             movement.ResetForNewRun();
             if (collision != null) collision.ClearSkillPass();
             body.linearVelocity = Vector2.zero;

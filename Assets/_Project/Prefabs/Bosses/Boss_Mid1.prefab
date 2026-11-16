@@ -250,6 +250,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1000724507771995920}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4671496275594014287}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!4 &494555373924342883 stripped
 Transform:
@@ -377,7 +380,7 @@ MonoBehaviour:
   radialCastFxFrames: []
   shockwaveFxFrames: []
   cooldownSeconds: 4
-  patternOrder: ca000000c9000000c8000000
+  patternOrder: ca000000c9000000c8000000cb000000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3
@@ -457,3 +460,21 @@ MonoBehaviour:
   playerRadius: 0.3
   telegraphPrefab: {fileID: 0}
   chainVisualWidth: 0.3
+--- !u!114 &4671496275594014287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809224082559556236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5914cb91e8e9949ad6ae8ef2957740, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  telegraphSeconds: 1
+  fenceSeconds: 4
+  radius: 3.5
+  thickness: 0.5
+  segmentCount: 16
+  telegraphPrefab: {fileID: 1308664345017959703, guid: 525f5ac45c9d98d45a3d3afcd3e76349, type: 3}

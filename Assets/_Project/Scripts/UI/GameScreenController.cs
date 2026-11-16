@@ -16,6 +16,7 @@ namespace SoulShift.UI
 
         [Header("Panels")]
         [SerializeField] private UIPanel startPanel;
+        [Tooltip("타이틀 SHOP 화면. 2026-11-15 폐기(01 §18.1, #413)라 Main에서는 비워 둔다. 예전 테스트 Scene 호환용.")]
         [SerializeField] private UIPanel shopPanel;
         [Tooltip("비워 두면 PAUSE 화면 없이 START·SHOP만 동작한다.")]
         [SerializeField] private UIPanel pausePanel;
@@ -26,6 +27,7 @@ namespace SoulShift.UI
 
         [Header("START Buttons")]
         [SerializeField] private Button startGameButton;
+        [Tooltip("타이틀 SHOP 버튼(폐기). 비어 있으면 타이틀 SHOP 화면을 쓰지 않는다.")]
         [SerializeField] private Button openShopButton;
         [SerializeField] private Button quitButton;
 
@@ -51,6 +53,7 @@ namespace SoulShift.UI
         private bool hasPause;
         private bool hasGameOver;
         private bool hasClear;
+        private bool hasTitleShop;
 
         private void OnEnable()
         {
@@ -59,7 +62,7 @@ namespace SoulShift.UI
                 return;
             }
 
-            // 선택 화면은 참조가 일부만 빠져도 START·SHOP까지 막지 않도록 화면별로 따로 판단한다.
+            // 선택 화면은 참조가 일부만 빠져도 START까지 막지 않도록 화면별로 따로 판단한다.
             hasPause = HasOptionalReferences("PAUSE",
                 (pausePanel, nameof(pausePanel)),
                 (resumeButton, nameof(resumeButton)),
@@ -72,11 +75,19 @@ namespace SoulShift.UI
             hasClear = HasOptionalReferences("CLEAR",
                 (clearPanel, nameof(clearPanel)),
                 (clearTitleButton, nameof(clearTitleButton)));
+            // 타이틀 SHOP은 폐기됐다(#413). 여는 버튼이 없으면 들어갈 길이 없으므로 경고 없이 쓰지 않는다.
+            hasTitleShop = openShopButton != null && HasOptionalReferences("SHOP",
+                (shopPanel, nameof(shopPanel)),
+                (openShopButton, nameof(openShopButton)),
+                (shopBackButton, nameof(shopBackButton)));
 
             startGameButton.onClick.AddListener(OnStartGameClicked);
-            openShopButton.onClick.AddListener(OnOpenShopClicked);
             quitButton.onClick.AddListener(OnQuitClicked);
-            shopBackButton.onClick.AddListener(OnShopBackClicked);
+            if (hasTitleShop)
+            {
+                openShopButton.onClick.AddListener(OnOpenShopClicked);
+                shopBackButton.onClick.AddListener(OnShopBackClicked);
+            }
 
             if (hasPause)
             {
@@ -104,17 +115,14 @@ namespace SoulShift.UI
             Refresh(gameFlow.State);
         }
 
-        // START·SHOP에 꼭 필요한 연결. 빠지면 어떤 항목이 비었는지 알려주고 동작하지 않는다.
+        // START에 꼭 필요한 연결. 빠지면 어떤 항목이 비었는지 알려주고 동작하지 않는다.
         private bool HasRequiredReferences()
         {
             var missing = new List<string>();
             Check(gameFlow, nameof(gameFlow), missing);
             Check(startPanel, nameof(startPanel), missing);
-            Check(shopPanel, nameof(shopPanel), missing);
             Check(startGameButton, nameof(startGameButton), missing);
-            Check(openShopButton, nameof(openShopButton), missing);
             Check(quitButton, nameof(quitButton), missing);
-            Check(shopBackButton, nameof(shopBackButton), missing);
 
             if (missing.Count == 0)
             {
@@ -164,9 +172,12 @@ namespace SoulShift.UI
 
             subscribed = false;
             startGameButton.onClick.RemoveListener(OnStartGameClicked);
-            openShopButton.onClick.RemoveListener(OnOpenShopClicked);
             quitButton.onClick.RemoveListener(OnQuitClicked);
-            shopBackButton.onClick.RemoveListener(OnShopBackClicked);
+            if (hasTitleShop)
+            {
+                openShopButton.onClick.RemoveListener(OnOpenShopClicked);
+                shopBackButton.onClick.RemoveListener(OnShopBackClicked);
+            }
 
             if (hasPause)
             {
@@ -198,16 +209,14 @@ namespace SoulShift.UI
         private void Refresh(GameState state)
         {
             startPanel.SetVisible(state == GameState.Start);
-            shopPanel.SetVisible(state == GameState.Shop);
 
             // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
             // 상태는 하나뿐이라 많아야 한 화면만 버튼을 돌려준다.
             // PAUSE 메뉴는 ESC 메뉴 사유일 때만 보인다. 능력 선택 때문에 멈춘 동안에는 선택 화면이 대신 보인다.
             // START·SHOP도 첫 버튼을 선택해 두어야 메뉴 커서가 보이고 키보드로 바로 고를 수 있다.
             var menuPaused = state == GameState.Pause && gameFlow.IsPausedFor(PauseReason.Menu);
-            var selected = state == GameState.Start ? startGameButton.gameObject
-                : state == GameState.Shop ? shopBackButton.gameObject
-                : null;
+            var selected = state == GameState.Start ? startGameButton.gameObject : null;
+            selected = ShowOptional(shopPanel, hasTitleShop, state == GameState.Shop, shopBackButton) ?? selected;
             selected = ShowOptional(pausePanel, hasPause, menuPaused, resumeButton) ?? selected;
             selected = ShowOptional(gameOverPanel, hasGameOver, state == GameState.GameOver, gameOverRestartButton) ?? selected;
             selected = ShowOptional(clearPanel, hasClear, state == GameState.Clear, clearTitleButton) ?? selected;
