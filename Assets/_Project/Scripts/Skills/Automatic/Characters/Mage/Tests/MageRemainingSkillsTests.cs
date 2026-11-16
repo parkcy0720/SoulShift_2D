@@ -48,9 +48,10 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(target.Hits.Count, Is.EqualTo(count));
             foreach (var hit in target.Hits) Assert.That(hit.Amount, Is.EqualTo(damage).Within(.0001));
         }
+        // #429: the player always gets exactly one field, so the legacy fixture's field_count (1/2/3) is ignored.
         [TestCase(1,10f,1,1.5f,3f,.7f)] [TestCase(2,11.5f,1,1.65f,3.5f,.65f)]
-        [TestCase(3,13f,2,1.8f,4f,.6f)] [TestCase(4,14.5f,2,1.95f,4.5f,.55f)]
-        [TestCase(5,16f,3,2.1f,5f,.5f)]
+        [TestCase(3,13f,1,1.8f,4f,.6f)] [TestCase(4,14.5f,1,1.95f,4.5f,.55f)]
+        [TestCase(5,16f,1,2.1f,5f,.5f)]
         public void FrostProfileAndFirstTickUseAllLevels(int level,float damage,int count,float radius,float duration,float multiplier)
         {
             Own(frostDefinition, level);
@@ -84,7 +85,7 @@ namespace SoulShift.Skills.Automatic.Tests
         [Test] public void FrostSixTicksThenExpiresAndDoesNotMoveWithTarget()
         {
             Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms(); frost.Step(6f);
-            Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin+Vector2.right));
+            Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin));
             frost.Step(3f); Assert.That(target.Hits.Count,Is.EqualTo(6));
             Assert.That(frost.ActiveFieldCount,Is.Zero);
             Assert.That(target.Slows,Is.Empty,"A single 3-second catch-up frame outlives every slow window");
@@ -93,7 +94,7 @@ namespace SoulShift.Skills.Automatic.Tests
         {
             Own(frostDefinition,1); var target=Target(Vector2.right); Physics2D.SyncTransforms(); frost.Step(6f);
             target.transform.position=Origin+Vector2.right*4; Physics2D.SyncTransforms(); frost.Step(.5f);
-            Assert.That(target.Hits,Is.Empty); Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin+Vector2.right));
+            Assert.That(target.Hits,Is.Empty); Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin));
         }
         [Test] public void MultiColliderIsOneExplosionAndOneFrostTick()
         {
@@ -138,11 +139,11 @@ namespace SoulShift.Skills.Automatic.Tests
             Physics2D.SyncTransforms(); embers.Step(5f); embers.Step(1f);
             Assert.That(outside.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.Zero);
         }
-        [Test] public void FrostSkipsOutsideCentersAtCreationAndEveryTick()
+        [Test] public void FrostSkipsTargetsOutsideAreaEveryTick()
         {
             Own(frostDefinition,1); source.Area=new Rect(Origin-Vector2.one,Vector2.one*2);
             var outside=Target(Vector2.right*1.2f); var inside=Target(Vector2.left*.5f);
-            Physics2D.SyncTransforms(); frost.Step(6f); Assert.That(frost.GetFieldPosition(0),Is.EqualTo((Vector2)inside.transform.position));
+            Physics2D.SyncTransforms(); frost.Step(6f); Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin));
             inside.transform.position=Origin+Vector2.left*1.1f; Physics2D.SyncTransforms(); frost.Step(.5f);
             Assert.That(outside.Hits,Is.Empty); Assert.That(inside.Hits,Is.Empty);
         }
@@ -176,18 +177,40 @@ namespace SoulShift.Skills.Automatic.Tests
             Own(emberDefinition,1);var target=Target(Vector2.right*4);Physics2D.SyncTransforms();embers.Step(5);
             embers.Step(2);Assert.That(target.Hits.Count,Is.EqualTo(1));Assert.That(embers.ActiveEmberCount,Is.Zero);
         }
-        [Test] public void FrostTargetShortageCreatesOneFieldPerTargetWithoutRepeating()
-        {
-            Own(frostDefinition,5);var target=Target(Vector2.right);Physics2D.SyncTransforms();frost.Step(6);
-            Assert.That(frost.ActiveFieldCount,Is.EqualTo(1));frost.Step(.5f);
-            Assert.That(target.Hits.Count,Is.EqualTo(1));Assert.That(target.Hits[0].Amount,Is.EqualTo(16));
-        }
-        [Test] public void OverlappingFrostFieldsEachApplyTheirOwnDamage()
+        [Test] public void FrostFieldCountStaysOneAtEveryLevel()
         {
             Own(frostDefinition,5);var first=Target(Vector2.right);var second=Target(Vector2.right*1.25f);
-            Physics2D.SyncTransforms();frost.Step(6);Assert.That(frost.ActiveFieldCount,Is.EqualTo(2));frost.Step(.5f);
-            Assert.That(first.Hits.Count,Is.EqualTo(2));Assert.That(second.Hits.Count,Is.EqualTo(2));
-            Assert.That(first.Hits[0].Amount+first.Hits[1].Amount,Is.EqualTo(32));
+            Physics2D.SyncTransforms();frost.Step(6);Assert.That(frost.ActiveFieldCount,Is.EqualTo(1));frost.Step(.5f);
+            Assert.That(first.Hits.Count,Is.EqualTo(1));Assert.That(second.Hits.Count,Is.EqualTo(1));
+            Assert.That(first.Hits[0].Amount,Is.EqualTo(16));
+        }
+        [Test] public void PlayerFrostCastsAtOwnPositionEvenWithoutTargets()
+        {
+            Own(frostDefinition,1);frost.Step(6);
+            Assert.That(frost.ActiveFieldCount,Is.EqualTo(1));Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin));
+        }
+        [Test] public void PlayerFrostStaysWhereCastWhenPlayerMoves()
+        {
+            Own(frostDefinition,1);var target=Target(Vector2.zero);Physics2D.SyncTransforms();frost.Step(6);
+            source.transform.position=Origin+Vector2.right*5;Physics2D.SyncTransforms();frost.Step(.5f);
+            Assert.That(frost.GetFieldPosition(0),Is.EqualTo(Origin));Assert.That(target.Hits.Count,Is.EqualTo(1));
+            Assert.That(frost.ActiveFieldCount,Is.EqualTo(1),"Field must not be recreated at the new position");
+        }
+        [Test] public void PlayerFrostDoesNotCastWhenPlayerIsOutsidePlayableArea()
+        {
+            Own(frostDefinition,1);source.Area=new Rect(Origin+Vector2.one*10,Vector2.one);frost.Step(6);
+            Assert.That(frost.ActiveFieldCount,Is.Zero);
+        }
+        [Test] public void ProductionFrostRadiusGrowsFrom2Point5ToFourWithOneField()
+        {
+            var production=UnityEditor.AssetDatabase.LoadAssetAtPath<SkillDefinition>(Folder+"Skill_MageFrostField.asset");
+            Assert.That(production,Is.Not.Null);
+            for(var level=1;level<=SkillDefinition.MaxLevel;level++)
+            {
+                var expected=2.5f+(level-1)*1.5f/9f;
+                Assert.That(Read(production,level,"radius"),Is.EqualTo(expected).Within(.001f),"level "+level);
+                Assert.That(Read(production,level,"duration"),Is.LessThan(Read(production,level,"interval")),"fields must not overlap");
+            }
         }
         [Test] public void FrostCatchUpToExpiryDoesNotRequestHistoricalSlows()
         {
