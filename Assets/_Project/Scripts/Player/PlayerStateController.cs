@@ -39,6 +39,7 @@ namespace SoulShift.Player
         private bool soulTimeExpired;
         private float invincibleRemaining;
         private bool gameOverRequested;
+        private Func<bool> soulExpiryInterceptor;
 
         // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
         private string pendingGameOverReason;
@@ -86,6 +87,9 @@ namespace SoulShift.Player
 
         /// <summary>현재 육체 데이터. 영혼 상태면 null.</summary>
         public BodyDefinition CurrentBody { get; private set; }
+
+        /// <summary>이번 판에서 마지막으로 진입한 육체(#420 부활권 복귀용). 영혼이 돼도 유지되고 새 판(ResetForNewRun)에서 null로 돌아간다.</summary>
+        public BodyDefinition LastBody { get; private set; }
 
         public float CurrentHp { get; private set; }
 
@@ -140,6 +144,9 @@ namespace SoulShift.Player
 
             if (soulTimeRemaining <= 0f)
             {
+                // #420: 부활권 같은 쪽이 만료를 가로채면(복귀·연장) 게임 오버를 요청하지 않는다.
+                if (TryInterceptSoulExpiry()) return;
+
                 soulTimeExpired = true;
                 Debug.Log($"{name}: 영혼 제한 시간 만료", this);
                 SoulTimeExpired?.Invoke();
@@ -153,7 +160,40 @@ namespace SoulShift.Player
             gameOverRequested = false;
             pendingGameOverReason = null;
             IsDamageBlockedForTesting = false;
+            LastBody = null;
             EnterSoul();
+        }
+
+        /// <summary>
+        /// 영혼 제한 시간 만료를 가로챌 처리기를 하나 등록한다(#420 부활권). null이면 해제.
+        /// 처리기는 만료 순간(영혼, 게임 오버 요청 전)에 호출되며, 복귀(<see cref="EnterBody"/>)나 연장(<see cref="ExtendSoulTime"/>)을
+        /// 실제로 수행했으면 true를 돌려준다. false나 예외면 기존대로 게임 오버를 요청한다.
+        /// </summary>
+        public void SetSoulExpiryInterceptor(Func<bool> interceptor) => soulExpiryInterceptor = interceptor;
+
+        /// <summary>영혼 상태의 남은 시간을 이 값(초)으로 다시 채운다. 영혼이 아니거나 게임 오버 요청 뒤, 0 이하면 false.</summary>
+        public bool ExtendSoulTime(float seconds)
+        {
+            if (Form != PlayerForm.Soul || gameOverRequested || !(seconds > 0f) || float.IsInfinity(seconds)) return false;
+
+            soulTimeRemaining = seconds;
+            soulTimeExpired = false;
+            return true;
+        }
+
+        private bool TryInterceptSoulExpiry()
+        {
+            if (soulExpiryInterceptor == null || gameOverRequested) return false;
+
+            try
+            {
+                return soulExpiryInterceptor();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                return false;
+            }
         }
 
         /// <summary>
@@ -176,6 +216,7 @@ namespace SoulShift.Player
             var newMaxHp = ResolveMaxHp(body);
             var entryHp = ResolveEntryHp(newMaxHp);
             CurrentBody = body;
+            LastBody = body;
             bodyMaxHp = newMaxHp;
             invincibleRemaining = 0f; // 직접 전환에서 이전 몸의 무적이 새 몸에 남지 않게 한다.
             CurrentHp = entryHp;
