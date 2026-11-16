@@ -1636,8 +1636,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d77f914ada7bd504ba339da29a465d45, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 10
-  range: 4
+  damage: 20
+  range: 5
   intervalSeconds: 1
   targetLayers:
     serializedVersion: 2
