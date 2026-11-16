@@ -33,6 +33,8 @@ namespace SoulShift.Player
         [SerializeField, Min(0f)] private float soulMoveSpeed = 4f;
 
         private PlayerMovement movement;
+        private PossessionStacks possessionStacks;
+        private float bodyMaxHp;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
         private float invincibleRemaining;
@@ -87,7 +89,8 @@ namespace SoulShift.Player
 
         public float CurrentHp { get; private set; }
 
-        public float MaxHp => CurrentBody != null ? CurrentBody.MaxHp : 0f;
+        /// <summary>현재 육체의 최대 HP. 빙의 스택 보너스(#424)가 반영된 값이며 육체에 진입할 때 정해진다. 영혼이면 0.</summary>
+        public float MaxHp => CurrentBody != null ? bodyMaxHp : 0f;
 
         /// <summary>상태가 바뀐 뒤 한 번 호출된다.</summary>
         public event Action<PlayerForm> FormChanged;
@@ -169,8 +172,11 @@ namespace SoulShift.Player
 
             if (gameOverRequested) return false;
 
-            var entryHp = ResolveEntryHp(body.MaxHp);
+            // 스택 보너스는 호출 전에 기록돼 있어야 임계 도달 빙의가 보너스 반영 최대 HP로 시작한다(§18.6).
+            var newMaxHp = ResolveMaxHp(body);
+            var entryHp = ResolveEntryHp(newMaxHp);
             CurrentBody = body;
+            bodyMaxHp = newMaxHp;
             invincibleRemaining = 0f; // 직접 전환에서 이전 몸의 무적이 새 몸에 남지 않게 한다.
             CurrentHp = entryHp;
             Form = PlayerForm.Body;
@@ -309,7 +315,8 @@ namespace SoulShift.Player
         /// <summary>새 육체의 시작 HP. 살아 있는 육체에서 넘어오면 이전 HP 비율을 유지하고, 그 외에는 최대치다.</summary>
         private float ResolveEntryHp(float newMaxHp)
         {
-            var previousMax = CurrentBody != null ? CurrentBody.MaxHp : 0f;
+            // 이전 몸이 진입할 때의 최대 HP(스택 보너스 포함)를 기준으로 비율을 구한다.
+            var previousMax = CurrentBody != null ? bodyMaxHp : 0f;
             if (Form != PlayerForm.Body || previousMax <= 0f || !(CurrentHp > 0f)) return newMaxHp;
 
             var ratio = Mathf.Clamp01(CurrentHp / previousMax);
@@ -318,9 +325,17 @@ namespace SoulShift.Player
             return Mathf.Clamp(rounded, 1f, newMaxHp);
         }
 
+        /// <summary>육체의 최대 HP. PossessionStacks가 있으면 빙의 스택 보너스를 반영하고, 없으면 기본값이다.</summary>
+        private float ResolveMaxHp(BodyDefinition body)
+        {
+            if (possessionStacks == null) TryGetComponent(out possessionStacks);
+            return possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+        }
+
         private void EnterSoul()
         {
             CurrentBody = null;
+            bodyMaxHp = 0f;
             invincibleRemaining = 0f;
             CurrentHp = 0f;
             Form = PlayerForm.Soul;

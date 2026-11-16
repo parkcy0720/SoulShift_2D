@@ -71,6 +71,8 @@ namespace SoulShift.UI
         [SerializeField] private GameObject chooseGroup;
         [SerializeField] private SkillCardView[] cards = Array.Empty<SkillCardView>();
         [SerializeField] private Button chooseConfirmButton;
+        [Tooltip("일반 선택창(후보 1~5장)의 취소 버튼(AD-SK02). Esc와 같은 동작이며 코인만 있는 화면에서는 숨긴다. 비워도 Esc는 동작한다.")]
+        [SerializeField] private Button chooseCancelButton;
         [SerializeField] private Text chooseHintText;
 
         [Header("교체 화면")]
@@ -108,7 +110,7 @@ namespace SoulShift.UI
         [Tooltip("선택. 패널 아래 한 줄. 비우면 안내를 쓰지 않는다.")]
         [SerializeField] private Text keyGuideText;
         [Tooltip("일반 선택 화면. 취소 버튼·Esc(#428)가 생기면 함께 고친다.")]
-        [SerializeField] private string chooseKeyGuide = "방향키 이동 · Enter 선택";
+        [SerializeField] private string chooseKeyGuide = "방향키 이동 · Enter 선택 · Esc 취소";
         [SerializeField] private string coinKeyGuide = "Enter 받기";
         [SerializeField] private string replaceKeyGuide = "방향키 이동 · Enter 교체 · Esc 취소";
 
@@ -208,6 +210,7 @@ namespace SoulShift.UI
             }
 
             chooseConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmChoice(); });
+            chooseCancelButton?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) CancelSelection(); });
             replaceConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmReplacement(); });
             replaceCancelButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) CancelReplacement(); });
 
@@ -217,6 +220,7 @@ namespace SoulShift.UI
             foreach (var card in cards) if (card.button != null) card.button.navigation = none;
             foreach (var slot in slots) if (slot.button != null) slot.button.navigation = none;
             chooseConfirmButton.navigation = none;
+            if (chooseCancelButton != null) chooseCancelButton.navigation = none;
             replaceConfirmButton.navigation = none;
             replaceCancelButton.navigation = none;
         }
@@ -246,7 +250,7 @@ namespace SoulShift.UI
 
             if (view == View.Replace)
             {
-                // 교체 화면의 Esc는 취소다. 선택 화면에서는 Esc로 할 일이 없고 일시정지도 열지 않는다(GameFlow 기본값).
+                // 교체 화면의 Esc는 교체 취소(새 스킬만 포기)다. 일반 선택창의 Esc는 아래에서 이번 선택 포기로 처리한다.
                 if (keyboard.escapeKey.wasPressedThisFrame)
                 {
                     CancelReplacement();
@@ -260,6 +264,13 @@ namespace SoulShift.UI
                     ConfirmReplacement();
                 }
 
+                return;
+            }
+
+            // 일반 선택창의 Esc는 취소 버튼과 같다(AD-SK02). 코인만 있는 화면은 취소할 수 없어 Esc도 닫지 않는다.
+            if (view == View.Choose && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                CancelSelection();
                 return;
             }
 
@@ -462,6 +473,13 @@ namespace SoulShift.UI
             }
 
             SetButtonEnabled(chooseConfirmButton, chosenCard >= 0);
+            if (chooseCancelButton != null)
+            {
+                // AD-SK01: 코인만 있는 화면은 취소 없이 코인을 받아야 닫힌다.
+                chooseCancelButton.gameObject.SetActive(view == View.Choose);
+                SetButtonEnabled(chooseCancelButton, true);
+            }
+
             if (!sameSession)
             {
                 BeginKeyboardInput();
@@ -510,6 +528,21 @@ namespace SoulShift.UI
             if (!session.TrySelect(openedSessionId, offers[chosenCard].CandidateIndex, out var result, out _))
             {
                 Debug.LogWarning($"[SkillSelection] 선택이 거부되었습니다({result}, 상태 {session.State}).", this);
+                Refresh();
+            }
+        }
+
+        // AD-SK02: 취소 버튼과 Esc는 같은 동작이다. 빙의·보유 스킬은 그대로, 스킬·코인 지급 없이 이번 선택만 포기하고,
+        // 세션이 Cancelled가 되어 같은 빙의에서는 선택창이 다시 열리지 않는다. 교체 화면의 취소(CancelReplacement)와 별개다.
+        private void CancelSelection()
+        {
+            if (view != View.Choose)
+            {
+                return;
+            }
+
+            if (!session.TryCancelSelection(openedSessionId))
+            {
                 Refresh();
             }
         }

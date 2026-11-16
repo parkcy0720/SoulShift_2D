@@ -15,7 +15,7 @@ namespace SoulShift.Integration
     /// 판정: 탄이 닿은 대상이 플레이어면 PlayerStateController.TakeDamage를 한 번 부르고 탄이 사라진다(영혼·무적은 TakeDamage가 처리).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class BossSpiralProjectileFirer : MonoBehaviour
+    public sealed class BossSpiralProjectileFirer : BossProjectileFirerBase
     {
         [Header("나선 탄 (임시값, TBD, #360)")]
         [SerializeField, Tooltip("적 투사체 프리팹(EnemyProjectile2D). 비우면 쏘지 않는다.")] private EnemyProjectile2D projectilePrefab;
@@ -23,7 +23,6 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.01f)] private float lifetime = 3.5f;
         [SerializeField, Min(0.01f)] private float hitRadius = 0.2f;
 
-        private readonly List<EnemyProjectile2D> projectiles = new List<EnemyProjectile2D>(64);
         private MapBounds mapBounds;
 
         /// <summary>지금 살아 있는 이 컴포넌트의 탄 수(테스트·표시용).</summary>
@@ -62,7 +61,7 @@ namespace SoulShift.Integration
             // 발사 시점에 attacker를 지역 변수로 잡는다(콜백에서 gameObject를 읽으면 보스 파괴 뒤 MissingReferenceException).
             var attacker = gameObject;
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
-            projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            AttachRunResetCleanup(projectile.gameObject);
             if (mapBounds != null)
             {
                 projectile.SetBounds(mapBounds.PlayableArea);
@@ -79,36 +78,5 @@ namespace SoulShift.Integration
             return true;
         }
 
-        /// <summary>쏜 탄을 모두 지운다(취소·사망·새 런·게임 오버).</summary>
-        public void ClearAll()
-        {
-            for (int i = 0; i < projectiles.Count; i++)
-            {
-                if (projectiles[i] != null)
-                {
-                    projectiles[i].gameObject.SetActive(false);
-                    Destroy(projectiles[i].gameObject);
-                }
-            }
-
-            projectiles.Clear();
-        }
-
-        private void OnDestroy()
-        {
-            ClearAll();
-        }
-
-        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
-        {
-            var player = collider.GetComponentInParent<PlayerStateController>(true);
-            if (player == null)
-            {
-                return false;
-            }
-
-            player.TakeDamage(damage, attacker);
-            return true;
-        }
     }
 }
