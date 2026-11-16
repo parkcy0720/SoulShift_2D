@@ -335,9 +335,12 @@ MonoBehaviour:
   stunPrefab: {fileID: 7098236082066012737, guid: 48db79bbe0e978a43a82f39a047332b1, type: 3}
   slowPrefab: {fileID: 3955595073245245028, guid: d184172db362cf343bb50a0549bc0222, type: 3}
   knockbackPrefab: {fileID: 1420947709281534575, guid: b46664961eb58fe46a4c8988c7482541, type: 3}
+  snowflakePrefab: {fileID: 1642427610895027717, guid: 72d00fd9c5dce4e5cbb9df3b9dc5637b, type: 3}
   referenceBodySize: 0.85
   stunHeight: 1.9
   slowHeight: -0.95
+  snowflakeHeight: 1.65
+  snowflakeSideOffsetWhenStunned: 0.55
   knockbackTrailOffset: 0.6
   scale: 1
   sortingBehind: 2

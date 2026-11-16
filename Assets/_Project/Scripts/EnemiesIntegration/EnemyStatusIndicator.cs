@@ -23,6 +23,8 @@ namespace SoulShift.Integration
         [SerializeField] private GameObject stunPrefab;
         [SerializeField] private GameObject slowPrefab;
         [SerializeField] private GameObject knockbackPrefab;
+        [Tooltip("서리 지대 둔화 때만 머리 위에 천천히 움직이는 눈송이(#430).")]
+        [SerializeField] private GameObject snowflakePrefab;
 
         [Header("기준 몸 크기에서의 위치 (몸 중심 기준, 월드 유닛)")]
         [Tooltip("이 크기(월드 유닛)의 몸에서 아래 값이 그대로 쓰인다. 몸이 커지면 비례해 커진다. 플레이어 충돌체와 같은 0.85.")]
@@ -31,6 +33,10 @@ namespace SoulShift.Integration
         [SerializeField] private float stunHeight = 1.9f;
         [Tooltip("둔화 표시 높이(발 주변이므로 음수).")]
         [SerializeField] private float slowHeight = -0.95f;
+        [Tooltip("서리 둔화 눈송이 높이(머리 위). 기절 별보다 조금 낮다.")]
+        [SerializeField] private float snowflakeHeight = 1.65f;
+        [Tooltip("기절과 눈송이가 함께 보일 때 눈송이를 옆으로 비키는 거리.")]
+        [SerializeField, Min(0f)] private float snowflakeSideOffsetWhenStunned = 0.55f;
         [Tooltip("밀쳐내기 표시를 밀려나는 반대쪽으로 얼마나 물려 둘지.")]
         [SerializeField, Min(0f)] private float knockbackTrailOffset = 0.6f;
 
@@ -55,6 +61,7 @@ namespace SoulShift.Integration
         private readonly Marker stun = new Marker();
         private readonly Marker slow = new Marker();
         private readonly Marker knockback = new Marker();
+        private readonly Marker snowflake = new Marker();
         private EnemyStatusEffects effects;
         private EnemyHealth health;
         private Collider2D body;
@@ -70,6 +77,7 @@ namespace SoulShift.Integration
         public bool IsStunShown => stun.Shown;
         public bool IsSlowShown => slow.Shown;
         public bool IsKnockbackShown => knockback.Shown;
+        public bool IsSnowflakeShown => snowflake.Shown;
 
         /// <summary>얼림 파란 필터가 지금 적용 중인지.</summary>
         public bool IsFreezeShown => freezeShown;
@@ -78,6 +86,7 @@ namespace SoulShift.Integration
         public GameObject StunInstance => stun.Instance;
         public GameObject SlowInstance => slow.Instance;
         public GameObject KnockbackInstance => knockback.Instance;
+        public GameObject SnowflakeInstance => snowflake.Instance;
 
         /// <summary>프리팹을 코드에서 지정한다(테스트·에디터 설치용).</summary>
         public void SetPrefabs(GameObject stunValue, GameObject slowValue, GameObject knockbackValue)
@@ -86,6 +95,9 @@ namespace SoulShift.Integration
             slowPrefab = slowValue;
             knockbackPrefab = knockbackValue;
         }
+
+        /// <summary>서리 둔화 눈송이 프리팹을 코드에서 지정한다(테스트·에디터 설치용).</summary>
+        public void SetSnowflakePrefab(GameObject value) => snowflakePrefab = value;
 
         private void Awake()
         {
@@ -141,10 +153,11 @@ namespace SoulShift.Integration
             bool stunned = alive && effects.IsStunned;
             bool slowed = alive && effects.IsSlowed;
             bool knocked = alive && effects.IsKnockedBack;
+            bool frosted = alive && effects.IsFrostSlowed;
             bool frozen = alive && effects.IsFrozen;
             if (frozen) ApplyFreezeTint();
             else ClearFreezeTint();
-            if (!stunned && !slowed && !knocked)
+            if (!stunned && !slowed && !knocked && !frosted)
             {
                 HideAll();
                 lastKnockbackSerial = effects.KnockbackSerial;
@@ -157,6 +170,9 @@ namespace SoulShift.Integration
 
             Refresh(stun, stunPrefab, "StatusStun", stunned, center + Vector3.up * (stunHeight * factor), 0f, factor, paused);
             Refresh(slow, slowPrefab, "StatusSlow", slowed, center + Vector3.up * (slowHeight * factor), 0f, factor, paused);
+            var snowflakePosition = center + Vector3.up * (snowflakeHeight * factor);
+            if (stunned) snowflakePosition += Vector3.right * (snowflakeSideOffsetWhenStunned * factor);
+            Refresh(snowflake, snowflakePrefab, "StatusSnowflake", frosted, snowflakePosition, 0f, factor, paused);
 
             float angle = 0f;
             var position = center;
@@ -295,7 +311,7 @@ namespace SoulShift.Integration
 
         private bool IsMarkerRenderer(SpriteRenderer renderer)
         {
-            return IsUnder(stun, renderer) || IsUnder(slow, renderer) || IsUnder(knockback, renderer);
+            return IsUnder(stun, renderer) || IsUnder(slow, renderer) || IsUnder(knockback, renderer) || IsUnder(snowflake, renderer);
         }
 
         private static bool IsUnder(Marker marker, SpriteRenderer renderer)
@@ -308,6 +324,7 @@ namespace SoulShift.Integration
             Hide(stun);
             Hide(slow);
             Hide(knockback);
+            Hide(snowflake);
         }
 
         private void SubscribeToFlow()
