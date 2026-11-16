@@ -13,6 +13,20 @@ namespace SoulShift.Integration
     [RequireComponent(typeof(ShopMeteorEffect))]
     public sealed class ShopEffectRunResetBinding : MonoBehaviour
     {
+        // ShopMeteorEffect 한 개만 붙여도 새 런 정리가 연결되도록 컴포넌트가 켜질 때 이 바인딩을 자동으로 붙인다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void InstallAutoBinding()
+        {
+            ShopMeteorEffect.Enabled -= EnsureBinding;
+            ShopMeteorEffect.Enabled += EnsureBinding;
+        }
+
+        private static void EnsureBinding(ShopMeteorEffect effect)
+        {
+            if (effect != null && !effect.TryGetComponent<ShopEffectRunResetBinding>(out _))
+                effect.gameObject.AddComponent<ShopEffectRunResetBinding>();
+        }
+
         private ShopMeteorEffect meteor;
         private GameFlow subscribedFlow;
 

@@ -55,6 +55,7 @@ namespace SoulShift.ShopEffects
         }
 
         private readonly List<Run> runs = new List<Run>(2);
+        private readonly List<ShopEffectFlash> flashes = new List<ShopEffectFlash>(8);
         private readonly List<Collider2D> overlaps = new List<Collider2D>(32);
         private readonly List<EnemyHealth> victims = new List<EnemyHealth>(16);
         private readonly HashSet<EnemyHealth> seen = new HashSet<EnemyHealth>();
@@ -62,6 +63,11 @@ namespace SoulShift.ShopEffects
 
         /// <summary>착탄(폭발)할 때마다 폭발 중심과 이번 폭발이 피해를 준 대상 수로 불린다.</summary>
         public event Action<Vector2, int> Exploded;
+
+        /// <summary>
+        /// 컴포넌트가 켜질 때마다 불린다. Core를 참조하지 않는 이 어셈블리 대신 Integration이 새 런 정리 연결을 자동 설치하는 접점이다.
+        /// </summary>
+        public static event Action<ShopMeteorEffect> Enabled;
 
         public int MeteorCount => meteorCount;
         public float SpawnInterval => spawnInterval;
@@ -105,7 +111,7 @@ namespace SoulShift.ShopEffects
             return true;
         }
 
-        /// <summary>진행 중인 모든 운석을 폭발 없이 지운다(새 런·비활성).</summary>
+        /// <summary>진행 중인 모든 운석과 폭발 표시를 폭발 없이 지운다(새 런·비활성·파괴).</summary>
         public void CancelAll()
         {
             for (var i = 0; i < runs.Count; i++)
@@ -114,6 +120,12 @@ namespace SoulShift.ShopEffects
             }
 
             runs.Clear();
+            foreach (var flash in flashes)
+            {
+                if (flash != null) Object.Destroy(flash.gameObject);
+            }
+
+            flashes.Clear();
         }
 
         /// <summary>시간을 dt초 진행한다. Update가 scaled deltaTime으로 부른다(시험은 직접 불러 결정적으로 확인한다).</summary>
@@ -136,7 +148,11 @@ namespace SoulShift.ShopEffects
             Advance(Time.deltaTime);
         }
 
+        private void OnEnable() => Enabled?.Invoke(this);
+
         private void OnDisable() => CancelAll();
+
+        private void OnDestroy() => CancelAll();
 
         private void SpawnDue(Run run)
         {
@@ -173,7 +189,8 @@ namespace SoulShift.ShopEffects
 
         private void Explode(Vector2 center)
         {
-            ShopEffectFlash.Spawn(center, blastColor, blastRadius * 0.4f, blastRadius * 2f, blastFlashSeconds, sortingOrder);
+            flashes.RemoveAll(flash => flash == null); // 자연 종료된 표시는 목록에서 뺀다
+            flashes.Add(ShopEffectFlash.Spawn(center, blastColor, blastRadius * 0.4f, blastRadius * 2f, blastFlashSeconds, sortingOrder));
             var hits = ApplyBlast(center);
             Exploded?.Invoke(center, hits);
         }
