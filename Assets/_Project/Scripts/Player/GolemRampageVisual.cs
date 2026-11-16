@@ -60,6 +60,9 @@ namespace SoulShift.Player
 
         public bool IsPlaying => phase != Phase.None;
 
+        /// <summary>점검용. 월드에 남아 있는 먼지 오브젝트 수.</summary>
+        public int PuffCount => puffs.Count;
+
         private bool HasSprites => rollFrames.Length > 0 && startFrames.Length >= DirectionCount * DirectionalFrames
                                    && endFrames.Length >= DirectionCount * DirectionalFrames;
 
@@ -202,10 +205,36 @@ namespace SoulShift.Player
             if (!IsOverrideHeldByOthers()) spriteAnimator.SetVisualOverride(false);
         }
 
+        /// <summary>
+        /// 새 런(재시작)에서 구르기 연출을 End 없이 즉시 지운다. 먼지·단계·시간을 비우고, 이 컴포넌트가 쥔 외형 제어를 놓는다
+        /// (다른 연출이 쥐고 있으면 그쪽이 놓는다). 꺼진 상태에서도 호출할 수 있다.
+        /// </summary>
+        public void ResetForNewRun()
+        {
+            ClearPuffs();
+            phase = Phase.None;
+            phaseTime = 0f;
+            nextTrail = 0f;
+            row = 0;
+            if (!ownsOverride) return;
+            ownsOverride = false;
+            if (spriteAnimator != null && !IsOverrideHeldByOthers()) spriteAnimator.SetVisualOverride(false);
+        }
+
+        private void ClearPuffs()
+        {
+            foreach (var puff in puffs)
+            {
+                if (puff.Object == null) continue;
+                if (Application.isPlaying) Destroy(puff.Object);
+                else DestroyImmediate(puff.Object); // Editor 점검(Edit mode)에서는 Destroy를 쓸 수 없다.
+            }
+            puffs.Clear();
+        }
+
         private void OnDisable()
         {
-            foreach (var puff in puffs) if (puff.Object != null) Destroy(puff.Object);
-            puffs.Clear();
+            ClearPuffs();
             if (phase != Phase.None) Finish();
         }
     }
