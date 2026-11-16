@@ -37,15 +37,16 @@ namespace SoulShift.Bosses.Tests
         // ---- 구조 ----
 
         [Test]
-        public void Mid1Prefab_HasController_AndBothExecutionerModules_WithOrderSlamThenSweep()
+        public void Mid1Prefab_HasController_AndExecutionerModules_WithOrderSlamSweepPull()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab);
 
             Assert.That(Find(prefab, "BossPatternController"), Is.Not.Null);
             Assert.That(Find(prefab, Module), Is.Not.Null);
             Assert.That(Find(prefab, "BossChainSweepPattern"), Is.Not.Null);
-            Assert.That(OrderOf(prefab), Is.EqualTo(new[] { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep }),
-                "집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전");
+            Assert.That(Find(prefab, "BossChainPullPattern"), Is.Not.Null);
+            Assert.That(OrderOf(prefab), Is.EqualTo(new[] { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep, BossPatternKind.ChainPull }),
+                "집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전 → 사슬 당기기");
         }
 
         [Test]
@@ -60,6 +61,7 @@ namespace SoulShift.Bosses.Tests
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 Assert.That(Find(prefab, Module), Is.Null, path);
                 Assert.That(Find(prefab, "BossChainSweepPattern"), Is.Null, path);
+                Assert.That(Find(prefab, "BossChainPullPattern"), Is.Null, path);
             }
         }
 

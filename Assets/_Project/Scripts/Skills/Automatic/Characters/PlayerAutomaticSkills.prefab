@@ -548,7 +548,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 0
-  blockSprite: {fileID: 0}
+  blockSprite: {fileID: 21300000, guid: b30766ab282c4c98b724a2a501cecc70, type: 3}
   blockVisualSize: 1.6
   blockVisualDuration: 0.35
 --- !u!114 &7391025518374620012

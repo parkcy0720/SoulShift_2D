@@ -74,6 +74,7 @@ namespace SoulShift.Skills.Automatic
             }
             candidates.Clear();
             if (sequence.Count == 0) { clones = 0; return; }
+            ReportSound(origin);
             for (var i = 0; i < clones; i++)
             {
                 GameObject visual = null;
@@ -114,6 +115,7 @@ namespace SoulShift.Skills.Automatic
             if (!target.IsValid || (target.Position - center).sqrMagnitude > EnemyStrikeRadius * EnemyStrikeRadius)
                 return;
             target.Damageable.TryTakeDamage(new DamageInfo(amount, Source.gameObject));
+            if (this != null && Source != null) ReportSound(center, true);
         }
 
         protected override void AdvanceEffects(float deltaTime)
@@ -131,6 +133,7 @@ namespace SoulShift.Skills.Automatic
 
         private void StrikeWave()
         {
+            ReportSound(Source.transform.position, true);
             var version = RuntimeVersion;
             var hasArea = Source.TryGetPlayableArea(out var area);
             for (var i = 0; i < clones && next < sequence.Count && IsRuntimeCurrent(version); i++)

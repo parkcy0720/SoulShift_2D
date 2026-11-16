@@ -6,6 +6,10 @@ namespace SoulShift.Skills
     [DisallowMultipleComponent]
     public sealed class DropCollectionFeedback : MonoBehaviour
     {
+        /// <summary>Optional audio sink. Return true when handled, including intentional rate-limit silence.</summary>
+        public static event System.Func<DropKind, bool> SoundRequested;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSoundObservers() => SoundRequested = null;
         [SerializeField] private DropSystem drops;
         [SerializeField, Tooltip("전용 World 공간 파티클. 자동 Emission과 Play On Awake는 끕니다.")]
         private ParticleSystem coinParticles;
@@ -57,7 +61,14 @@ namespace SoulShift.Skills
                 if (!particles.isPlaying) particles.Play(false);
                 particles.Emit(emission, particlesPerCollection);
             }
-            if (audioSource != null && audioSource.isActiveAndEnabled && clip != null)
+            var handled = false;
+            if (SoundRequested != null)
+                foreach (System.Func<DropKind, bool> listener in SoundRequested.GetInvocationList())
+                {
+                    try { handled |= listener(collected.Kind); }
+                    catch (System.Exception exception) { Debug.LogException(exception, this); }
+                }
+            if (!handled && audioSource != null && audioSource.isActiveAndEnabled && clip != null)
                 audioSource.PlayOneShot(clip);
         }
 

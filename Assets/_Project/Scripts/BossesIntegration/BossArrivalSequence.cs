@@ -66,6 +66,7 @@ namespace SoulShift.Bosses
         private BossEntrance entrance;
         private int bossIndex = -1;
         private float elapsed;
+        private bool fleeSoundPlayed;
         private float remaining;
         private bool limited;
         private float flashRemaining;
@@ -112,6 +113,7 @@ namespace SoulShift.Bosses
                 return false;
 
             phase = Phase.Warning;
+            fleeSoundPlayed = false;
             elapsed = 0f;
             spawn = spawnBoss;
             Suspend(clock, introSuspended);
@@ -242,6 +244,11 @@ namespace SoulShift.Bosses
         {
             if (reactionTime < 0f) return;
             var runTime = reactionTime - jumpSeconds - glanceSeconds;
+            if (runTime >= 0f && !fleeSoundPlayed)
+            {
+                fleeSoundPlayed = true;
+                SoulSfx.Play("cinematic.flee", .25f);
+            }
             foreach (var actor in actors)
             {
                 if (actor.Enemy == null) continue;

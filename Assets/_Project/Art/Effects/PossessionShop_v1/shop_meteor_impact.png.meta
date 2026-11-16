@@ -1,0 +1,370 @@
+fileFormatVersion: 2
+guid: 169e83a1beb50fa4e9f1b03198d8fca4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 9160130820653525085
+    second: shop_meteor_impact_0
+  - first:
+      213: 2133598704219179502
+    second: shop_meteor_impact_1
+  - first:
+      213: -6755467550447662140
+    second: shop_meteor_impact_2
+  - first:
+      213: -7598111591488434937
+    second: shop_meteor_impact_3
+  - first:
+      213: -7170795618438485238
+    second: shop_meteor_impact_4
+  - first:
+      213: -7382979985547372361
+    second: shop_meteor_impact_5
+  - first:
+      213: -9161852791169511453
+    second: shop_meteor_impact_6
+  - first:
+      213: -5196161842068672944
+    second: shop_meteor_impact_7
+  - first:
+      213: -6390974221452693745
+    second: shop_meteor_impact_8
+  - first:
+      213: 4604392664084087433
+    second: shop_meteor_impact_9
+  - first:
+      213: -2099842663994277961
+    second: shop_meteor_impact_10
+  - first:
+      213: 3922480681136049107
+    second: shop_meteor_impact_11
+  - first:
+      213: -6135283752337999378
+    second: shop_meteor_impact_12
+  - first:
+      213: -8316908444974040731
+    second: shop_meteor_impact_13
+  - first:
+      213: -5906055823267991982
+    second: shop_meteor_impact_14
+  - first:
+      213: -4148136945682625825
+    second: shop_meteor_impact_15
+  - first:
+      213: 5897849674342438001
+    second: shop_meteor_impact_16
+  - first:
+      213: 534489463874572131
+    second: shop_meteor_impact_17
+  - first:
+      213: -2568253137862353214
+    second: shop_meteor_impact_18
+  - first:
+      213: -7000238675300474719
+    second: shop_meteor_impact_19
+  - first:
+      213: 4280493132956588605
+    second: shop_meteor_impact_20
+  - first:
+      213: 2901958917378271075
+    second: shop_meteor_impact_21
+  - first:
+      213: 4800837657096950199
+    second: shop_meteor_impact_22
+  - first:
+      213: 8582388494421224532
+    second: shop_meteor_impact_23
+  - first:
+      213: -2178019626662031320
+    second: shop_meteor_impact_24
+  - first:
+      213: 1201624218910629041
+    second: shop_meteor_impact_25
+  - first:
+      213: -3092432147340451062
+    second: shop_meteor_impact_26
+  - first:
+      213: -1082649437713250651
+    second: shop_meteor_impact_27
+  - first:
+      213: -2793222845917058531
+    second: shop_meteor_impact_28
+  - first:
+      213: -2527637445162830959
+    second: shop_meteor_impact_29
+  - first:
+      213: 5589316818750921207
+    second: shop_meteor_impact_30
+  - first:
+      213: 3318871495239247840
+    second: shop_meteor_impact_31
+  - first:
+      213: -3458437645826941428
+    second: shop_meteor_impact_32
+  - first:
+      213: 4532232816744357869
+    second: shop_meteor_impact_33
+  - first:
+      213: -8564395251780439269
+    second: shop_meteor_impact_34
+  - first:
+      213: -448056517036939062
+    second: shop_meteor_impact_35
+  - first:
+      213: 1374479013647403551
+    second: shop_meteor_impact_36
+  - first:
+      213: -8156628318078147112
+    second: shop_meteor_impact_37
+  - first:
+      213: -7498868962146388986
+    second: shop_meteor_impact_38
+  - first:
+      213: -6026042697419043484
+    second: shop_meteor_impact_39
+  - first:
+      213: 2601636759161217149
+    second: shop_meteor_impact_40
+  - first:
+      213: 7020977044109523165
+    second: shop_meteor_impact_41
+  - first:
+      213: -1128197833241338513
+    second: shop_meteor_impact_42
+  - first:
+      213: -3737834487251701032
+    second: shop_meteor_impact_43
+  - first:
+      213: 6735588301063296054
+    second: shop_meteor_impact_44
+  - first:
+      213: 7880847220931187385
+    second: shop_meteor_impact_45
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: shop_meteor_impact_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a4bca1be7b033c4db64826f27f0f5f5
+      internalID: 706215885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shop_meteor_impact_01
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 0
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bb8cbe10e5bbb04d8da37f6bc097980
+      internalID: 275209626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shop_meteor_impact_02
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f4f06229021904da4913756cfb2acc
+      internalID: -1312491854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shop_meteor_impact_03
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fd17ac62f1c10c438f8012f9725791b
+      internalID: -727206170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shop_meteor_impact_04
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5772b08cdccd75a4eaf64eda7faf3155
+      internalID: -1101259187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 388e01bfeaf40fb4b8e4cff88397ecdc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      shop_meteor_impact_00: 706215885
+      shop_meteor_impact_01: 275209626
+      shop_meteor_impact_02: -1312491854
+      shop_meteor_impact_03: -727206170
+      shop_meteor_impact_04: -1101259187
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

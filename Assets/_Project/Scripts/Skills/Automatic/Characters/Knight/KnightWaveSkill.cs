@@ -52,7 +52,7 @@ namespace SoulShift.Skills.Automatic
             if (projectiles == null)
                 projectiles = new SkillProjectileRunner(owner, TargetLayers,
                     projectileSprite, projectileColor, sortingOrder,
-                    CanContinueEffects, projectileVisualSize);
+                    CanContinueEffects, projectileVisualSize, p => ReportSound(p, true));
             var count = (int)countValue;
             for (var i = 0; i < count && CanContinueCast(version); i++)
             {
@@ -62,6 +62,7 @@ namespace SoulShift.Skills.Automatic
                 var radians = angle * Mathf.Deg2Rad;
                 var rotated = new Vector2(direction.x * Mathf.Cos(radians) - direction.y * Mathf.Sin(radians),
                     direction.x * Mathf.Sin(radians) + direction.y * Mathf.Cos(radians));
+                ReportSound(owner.position);
                 projectiles.Launch(owner.position, rotated, damage, projectileSpeed, range, width, 0);
             }
         }

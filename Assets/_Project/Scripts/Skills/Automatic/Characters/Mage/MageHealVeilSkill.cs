@@ -53,6 +53,7 @@ namespace SoulShift.Skills.Automatic
             veil.Heal = heal;
             veil.Radius = radius;
             veil.Position = position;
+            ReportSound(position);
             if (veil.Visual == null)
                 veil.Visual = MageEffectUtility.Visual("Skill Heal Veil", veilSprite, position, radius * 2f,
                     veilColor, Source.transform);
@@ -70,7 +71,8 @@ namespace SoulShift.Skills.Automatic
                 veil.Remaining = Mathf.Max(0f, veil.Remaining - step);
                 veil.TickRemaining = veil.TickInterval;
                 // 거부(영혼·만피·정지)여도 장막과 tick은 그대로 진행한다.
-                Source.TryHealOwner(veil.Heal);
+                var healed = Source.TryHealOwner(veil.Heal);
+                if (this != null && IsRuntimeCurrent(version) && healed) ReportSound(Source.transform.position, true);
                 if (this == null || !IsRuntimeCurrent(version) || veil == null) return;
             }
             veil.Remaining = Mathf.Max(0f, veil.Remaining - remainingStep);

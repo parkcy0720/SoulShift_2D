@@ -57,7 +57,11 @@ namespace SoulShift.Player
         private void Update()
         {
             if (paused || Time.deltaTime <= 0f || icon == null) return;
-            if (elapsed == 0f && crackClip != null) audioSource.PlayOneShot(crackClip, volume);
+            if (elapsed == 0f && crackClip != null)
+            {
+                if (SoulSfx.IsAvailable) SoulSfx.Play("skill.loss_crack", volume * 2f);
+                else audioSource.PlayOneShot(crackClip, volume);
+            }
             elapsed += Time.deltaTime;
             if (elapsed < crackSeconds)
             {
@@ -69,7 +73,11 @@ namespace SoulShift.Player
             {
                 shattered = true;
                 foreach (var line in cracks) line.gameObject.SetActive(false);
-                if (shatterClip != null) audioSource.PlayOneShot(shatterClip, volume);
+                if (shatterClip != null)
+                {
+                    if (SoulSfx.IsAvailable) SoulSfx.Play("skill.loss_shatter", volume * 2f);
+                    else audioSource.PlayOneShot(shatterClip, volume);
+                }
             }
 
             var progress = Mathf.Clamp01((elapsed - crackSeconds) / shatterSeconds);

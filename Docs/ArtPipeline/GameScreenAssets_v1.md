@@ -28,7 +28,7 @@
   - `SoulUI_MenuButton_Pressed_9Slice_v1.png`
   - `SoulUI_MenuButton_Disabled_9Slice_v1.png`
 - 통합 시트: `SoulUI_MenuButtonStates_v1.png`
-- START·SHOP·QUIT, RESTART·TITLE, RESUME·SETTINGS·TITLE, BACK에 공통 사용
+- START·SHOP·QUIT(2026-11-15: 타이틀 SHOP 버튼은 삭제 예정, 명세서 19장), RESTART·TITLE, RESUME·SETTINGS·TITLE, BACK에 공통 사용
 
 ## 공통 패널
 

@@ -1,0 +1,302 @@
+"""SOUL SHIFT original procedural sound design. Python 3 + NumPy only.
+
+No recordings, downloaded samples, pretrained audio models or third-party audio.
+Reproducible seed per cue; 44.1 kHz mono PCM16; headroom and spectral checks.
+Run from any directory: python Tools/Audio/build_sfx.py
+"""
+from pathlib import Path
+import csv
+import hashlib
+import json
+import wave
+import html
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+DEST = ROOT / 'Assets/_Project/Audio/Resources/SoulSfx'
+RATE = 44100
+CUES = []
+
+
+def cue(key, label, family, seconds=.45, pitch=180, stages=1, status='연결 대기'):
+    CUES.append(dict(id=key, label=label, family=family, seconds=seconds,
+                     pitch=pitch, stages=stages, status=status))
+
+
+for key, label, family, dur, pitch in [
+    ('ui.move','UI 이동','wood',.14,260),
+    ('ui.confirm','UI 확인·시작','chime',.32,330),
+    ('ui.cancel','UI 취소·뒤로','wood',.25,180),
+    ('ui.pause','일시정지','air',.32,150),
+    ('ui.resume','재개','air',.32,220),
+    ('result.game_over','게임 오버','dark',1.7,110),
+    ('result.clear','클리어','chime',2.2,220),
+    ('item.coin','코인 획득','chime',.23,420),
+    ('item.potion','물약 획득·회복','water',.38,240),
+    ('skill.acquire','새 스킬 획득','chime',.65,280),
+    ('skill.level_up','스킬 레벨업','chime',.65,350),
+    ('skill.replace','스킬 교체','air',.5,240),
+    ('skill.loss_crack','스킬 상실 균열','stone',.32,180),
+    ('skill.loss_shatter','스킬 상실 파쇄','glass',.6,260),
+    ('skill.coin_reward','후보 소진 코인 보상','chime',.55,390),
+    ('player.possess','영혼→육체 빙의','air',.65,190),
+    ('player.transfer','육체→육체 빙의','air',.55,230),
+    ('player.leave','자발 이탈·영혼 전환','dark',.6,170),
+    ('player.collapse','붕괴·육체 소멸','stone',.8,100),
+    ('player.hurt','플레이어 피격','wood',.25,120),
+    ('player.death','육체 사망','dark',.8,85),
+    ('player.soul_expire','영혼 시간 만료','dark',.9,120),
+    ('warning.collapse','붕괴 임박','pulse',.65,120),
+    ('warning.soul','영혼 시간 임박','pulse',.65,200),
+    ('status.stun','기절 적용','wood',.3,160),
+    ('status.slow','둔화 적용','ice',.35,240),
+    ('status.knockback','밀쳐내기 적용','air',.3,140),
+    ('attack.soul','영혼 공격','air',.25,300),
+    ('attack.knight','기사 검 휘두르기','metal',.25,190),
+    ('attack.mage','마법사 투사체 발사','water',.3,280),
+    ('attack.assassin','암살자 표창 투척','air',.2,350),
+    ('attack.golem','골렘 지면 공격','stone',.45,85),
+    ('impact.magic','마법 명중','water',.23,220),
+    ('impact.slash','검 베기 명중','metal',.2,170),
+    ('impact.pierce','찌르기·표창 명중','wood',.18,260),
+    ('impact.heavy','중량 공격 명중','stone',.38,75),
+    ('impact.soul','영혼 공격 명중','air',.28,240),
+    ('impact.finish','적 처치 타격','stone',.33,110),
+    ('enemy.death','일반 적 사망','dark',.4,150),
+    ('mob.attack','잡몹 공격','wood',.2,230),
+    ('mob.hurt','잡몹 피격','wood',.16,180),
+    ('mob.death','잡몹 사망','stone',.25,160),
+    ('boss.warden.arrival','집행관 등장','dark',1.7,65),
+    ('boss.inspector.arrival','감찰관 등장','metal',1.5,105),
+    ('boss.hunter.arrival','사냥꾼 등장','dark',1.8,85),
+    ('boss.warden.attack','집행관 기본 공격','stone',.6,70),
+    ('boss.inspector.attack','감찰관 기본 공격','metal',.4,155),
+    ('boss.hunter.attack','사냥꾼 기본 공격','air',.42,170),
+    ('boss.hurt','보스 피격','stone',.3,90),
+    ('boss.death','보스 사망','dark',1.6,60),
+    ('boss.reward','보스 처치 보상','chime',.85,240),
+    ('boss.warning','보스 패턴 예고','pulse',.65,130),
+    ('boss.charge','보스 돌진 시작','air',.7,95),
+    ('boss.charge_hit','보스 돌진 충돌','stone',.6,65),
+    ('boss.radial','보스 방사형 투사체','metal',.7,210),
+    ('boss.shockwave','보스 범위 충격파','stone',.9,55),
+    ('cinematic.rumble','등장 컷씬 지면 진동','dark',2.0,50),
+    ('cinematic.alarm','적 놀람','wood',.25,280),
+    ('cinematic.flee','적 무리 도주','wood',1.0,160),
+    ('cinematic.portal','보스 포탈 열림','air',1.8,100),
+    ('cinematic.field','보스 필드 확장','air',1.8,75),
+    ('warning.boss_timer','보스 제한시간 임박','pulse',.7,155),
+    ('step.body','육체 발걸음','wood',.16,110),
+    ('step.enemy','적 발걸음','wood',.16,140),
+    ('step.boss','보스 발걸음','stone',.34,65),
+    ('ambient.wind','숲 바람','air',8.0,65),
+    ('ambient.leaves','숲 나뭇잎','leaf',6.0,180),
+]:
+    cue(key,label,family,dur,pitch)
+
+# Every skill has a distinct cast and impact/activation-resolution cue.
+SKILLS = [
+    ('knight.orbiting_swords','유령 검진','metal',210,3),
+    ('knight.sword_wave','검기 파동','air',170,1),
+    ('knight.falling_swords','낙검의 비','metal',140,3),
+    ('knight.indomitable_will','불굴의 의지','metal',150,1),
+    ('knight.battle_roar','전장의 포효','dark',115,2),
+    ('mage.chain_lightning','연쇄 번개','electric',190,3),
+    ('mage.wandering_embers','떠도는 불씨','fire',130,2),
+    ('mage.frost_field','서리 지대','ice',290,2),
+    ('mage.heal_veil','회복 장막','water',320,3),
+    ('mage.mind_control','정신 지배','dark',210,2),
+    ('assassin.fan_daggers','사방 비수','metal',280,4),
+    ('assassin.shadow_pursuit','그림자 추격','air',145,3),
+    ('assassin.death_mark','죽음의 표식','dark',180,2),
+    ('assassin.dead_mans_steps','망자의 발걸음','air',125,2),
+    ('assassin.shadow_dash','그림자 질주','air',230,1),
+    ('golem.earth_pulse','대지의 맥동','stone',65,2),
+    ('golem.seismic_dive','진동 강하','stone',80,1),
+    ('golem.boulder_throw','거석 투척','stone',100,2),
+    ('golem.thorn_armor','가시 갑주','metal',160,2),
+    ('golem.boulder_rampage','거석 폭주','stone',55,4),
+]
+for key,label,family,pitch,stages in SKILLS:
+    cue('skill.'+key, label+' 발동', family,.7,pitch,stages)
+    cue('skill.'+key+'.impact', label+' 명중·효과',family,.42,pitch*.8)
+
+# Light, articulate revision: shorter attacks and clear upper harmonics rather than muffled low notes.
+for c in CUES:
+    if c['id'].startswith(('ambient.', 'step.')): continue
+    c['pitch'] *= {'metal':2.1,'wood':1.8,'chime':1.6,'water':1.8,'ice':1.7,
+                   'glass':1.7,'air':1.7,'electric':2.0,'fire':1.6,'stone':1.4,'dark':1.3,'pulse':2.2}.get(c['family'],1)
+    if c['id'] in ('ui.move','ui.cancel'):
+        c['family']='pluck'; c['pitch']=740 if c['id']=='ui.move' else 520
+    if c['id'] in ('ui.confirm','skill.acquire','skill.level_up','result.clear','item.coin'):
+        c['stages']=2 if c['id'] in ('ui.confirm','item.coin') else 3
+
+BASIC_ATTACKS = {
+    'attack.knight': (.14, 'light_blade', 800),
+    'attack.mage': (.17, 'light_magic', 920),
+    'attack.assassin': (.10, 'light_throw', 1300),
+    'attack.golem': (.16, 'light_pebble', 280),
+    'attack.soul': (.17, 'light_wisp', 1100),
+}
+for c in CUES:
+    if c['id'] in BASIC_ATTACKS:
+        c['seconds'], c['family'], c['pitch'] = BASIC_ATTACKS[c['id']]
+        c['stages'] = 1
+
+LEGACY = {
+    'ui.move':'UI/GameScreens/SoulSFX_UI_Move_v1.wav',
+    'ui.confirm':'UI/GameScreens/SoulSFX_UI_Confirm_v1.wav',
+    'ui.cancel':'UI/GameScreens/SoulSFX_UI_Cancel_v1.wav',
+    'result.game_over':'UI/GameScreens/SoulSFX_GameOver_v1.wav',
+    'result.clear':'UI/GameScreens/SoulSFX_Clear_v1.wav',
+    'item.coin':'Skills/SoulSFX_CoinPickup_v1.wav',
+    'item.potion':'Skills/SoulSFX_PotionPickup_v1.wav',
+    'skill.loss_crack':'Skills/SkillLossCrack.wav',
+    'skill.loss_shatter':'Skills/SkillLossShatter.wav',
+}
+
+
+def filtered_noise(rng,n,cutoff,low=45):
+    freqs=np.fft.rfftfreq(n,1/RATE)
+    spectrum=np.fft.rfft(rng.standard_normal(n))
+    shape=(1/(1+(freqs/cutoff)**6))*(freqs/np.maximum(freqs+low,1))
+    y=np.fft.irfft(spectrum*shape,n)
+    return y/max(np.std(y),1e-9)
+
+
+def synth(c):
+    n=round(RATE*c['seconds']); t=np.arange(n)/RATE
+    seed=int.from_bytes(hashlib.sha256(c['id'].encode()).digest()[:8],'little')
+    rng=np.random.default_rng(seed); f=c['pitch']; family=c['family']
+    if c['id'] in BASIC_ATTACKS:
+        # Purpose-made short gestures, not the generic resonant instrument used by skills.
+        air=filtered_noise(rng,n,2700,low=550)
+        if family=='light_blade':
+            env=(1-np.exp(-t/.004))*np.exp(-t/.022)
+            y=air*env+.025*np.sin(2*np.pi*1750*t)*np.exp(-t/.013)
+        elif family=='light_magic':
+            phase=2*np.pi*(440*t+480*.025*(1-np.exp(-t/.025)))
+            env=(1-np.exp(-t/.003))*np.exp(-t/.027)
+            y=(.6*np.sin(phase)+.09*np.sin(1.5*phase)+.22*air)*env
+        elif family=='light_throw':
+            env=(1-np.exp(-t/.002))*np.exp(-t/.011)
+            y=air*env+.04*np.sin(2*np.pi*1200*t)*np.exp(-t/.007)
+        elif family=='light_pebble':
+            grit=filtered_noise(rng,n,1900,low=300)
+            env=(1-np.exp(-t/.002))*np.exp(-t/.019)
+            y=(.65*grit+.22*np.sin(2*np.pi*280*t)*np.exp(-t/.014))*env
+            u=np.maximum(0,t-.017)
+            y+=.16*grit*(1-np.exp(-u/.002))*np.exp(-u/.012)*(t>=.017)
+        else:
+            phase=2*np.pi*(700*t+400*.035*(1-np.exp(-t/.035)))
+            env=(1-np.exp(-t/.006))*np.exp(-t/.034)
+            y=(.24*np.sin(phase)+.09*np.sin(2*phase)+.55*air)*env
+        # Dry, light attacks: no bass bed or reverb tail. Keep comfortable headroom.
+        freq=np.fft.rfftfreq(n,1/RATE)
+        y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4800)**10),n)
+        front=min(round(.002*RATE),n//4); tail=min(round(.015*RATE),n//4)
+        y[:front]*=np.sin(np.linspace(0,np.pi/2,front))**2
+        y[-tail:]*=np.cos(np.linspace(0,np.pi/2,tail))**2
+        y*=min(.055/max(np.sqrt(np.mean(y*y)),1e-9),.30/max(np.max(np.abs(y)),1e-9))
+        y[0]=y[-1]=0
+        return y
+    y=np.zeros(n); stages=c['stages']
+    ambient=c['id'].startswith(('ambient.','step.'))
+    attack=.012 if ambient else (.0035 if family in ('wood','metal','stone','pluck','chime') else .008)
+    for j in range(stages):
+        onset=j*min(.11,c['seconds']/(stages+1)); u=np.maximum(0,t-onset)
+        active=(t>=onset)
+        env=(1-np.exp(-u/attack))*np.exp(-u/max(.035,(c['seconds']-onset)/(4 if ambient else 6)))*active
+        pitch=f*([1,1.25,1.5,2][j%4] if family in ('chime','pluck') else 1+.12*j)
+        if family in ('chime','pluck','water','ice','glass'):
+            ratios=[1,2,3,4.02] if family in ('chime','pluck') else [1,1.5,2,3.01]
+            tone=sum(np.sin(2*np.pi*pitch*r*u)*np.exp(-u*(2+k*5)) /(1+k*1.7)
+                     for k,r in enumerate(ratios))
+            noise=filtered_noise(rng,n,2400)
+            layer=.65*tone+.035*noise*np.exp(-u*35)
+        elif family in ('stone','wood','metal'):
+            ratios=[1,1.42,2.18,3.13] if family=='metal' else [1,1.63,2.47]
+            tone=sum(np.sin(2*np.pi*pitch*r*u)*np.exp(-u*k*9)/(1+k*2)
+                     for k,r in enumerate(ratios))
+            noise=filtered_noise(rng,n,3400 if family=='metal' else 1900)
+            tick=np.sin(2*np.pi*(1500 if family=='metal' else 950)*u)*np.exp(-u*70)
+            layer=.25*tone+.22*noise*np.exp(-u*22)+.18*tick
+        elif family=='pulse':
+            layer=np.sin(2*np.pi*f*t)*(np.sin(2*np.pi*3*t)**8)
+        else:
+            noise=filtered_noise(rng,n,{'electric':3400,'fire':2100,'leaf':1200}.get(family,650 if ambient else 2400))
+            tone=np.sin(2*np.pi*(f*t+f*.13*c['seconds']*(1-np.exp(-t/c['seconds']))))
+            modulation=1+.18*np.sin(2*np.pi*(14 if family=='electric' else 3.7)*t)
+            layer=noise*.22*modulation+tone*(.22 if family=='dark' else .09)
+        y+=layer*env
+    # A small diffuse tail, never a hard click or a bright square/saw wave.
+    dry=y.copy()
+    for delay,gain in ((.035,.07),(.067,.035),(.101,.018)):
+        d=int(delay*RATE)
+        if d<n:y[d:]+=dry[:-d]*gain
+    freq=np.fft.rfftfreq(n,1/RATE)
+    cutoff=2400 if ambient else 6500
+    # Gentle presence control, keeping the lively attack instead of cutting the whole upper range.
+    presence=1-.28*np.exp(-.5*((freq-3400)/650)**2)
+    y=np.fft.irfft(np.fft.rfft(y)*presence/(1+(freq/cutoff)**10),n)
+    y-=y.mean()
+    fade=min(int(.018*RATE),n//4)
+    front=min(int((.012 if ambient else .0025)*RATE),n//4)
+    y[:front]*=np.sin(np.linspace(0,np.pi/2,front))**2
+    y[-fade:]*=np.cos(np.linspace(0,np.pi/2,fade))**2
+    rms=np.sqrt(np.mean(y*y)); peak=np.max(np.abs(y))
+    target=.075 if c['id'].startswith(('ui.','item.','step.')) else .09
+    y*=min(target/max(rms,1e-9),.42/max(peak,1e-9))
+    y[0]=y[-1]=0
+    return y
+
+
+def write_wav(path,y):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with wave.open(str(path),'wb') as out:
+        out.setparams((1,2,RATE,0,'NONE','not compressed'))
+        out.writeframes(np.round(y*32767).astype('<i2').tobytes())
+
+
+def main():
+    DEST.mkdir(parents=True,exist_ok=True)
+    manifest=[]
+    for c in CUES:
+        planned = ('indomitable_will','battle_roar','mind_control','dead_mans_steps','shadow_dash','thorn_armor','boulder_rampage')
+        c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
+        y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
+        if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
+        # Stable GUIDs and PCM import. Existing legacy .meta/GUIDs stay intact.
+        meta=Path(str(path)+'.meta')
+        if not meta.exists():
+            template=(ROOT/'Assets/_Project/Audio/UI/GameScreens/SoulSFX_UI_Move_v1.wav.meta').read_text()
+            import re
+            guid=hashlib.md5(('SoulSfx.v2.'+c['id']).encode()).hexdigest()
+            template=re.sub(r'guid: \w+', 'guid: '+guid,template,count=1)
+            template=template.replace('normalize: 1','normalize: 0').replace('compressionFormat: 1','compressionFormat: 0')
+            meta.write_text('\n'.join(line.rstrip() for line in template.splitlines())+'\n',encoding='utf-8')
+        power=np.abs(np.fft.rfft(y))**2; freq=np.fft.rfftfreq(len(y),1/RATE)
+        high=float(power[freq>4000].sum()/max(power.sum(),1e-15))
+        assert high<.15 and np.max(np.abs(y))<.43 and np.isfinite(y).all(),c['id']
+        manifest.append({**c,'path':str(path.relative_to(ROOT)).replace('\\','/'),
+            'source':'SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)',
+            'timbre_revision':'basic-light-v4' if c['id'] in BASIC_ATTACKS else 'light-crisp-v3',
+            'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
+            'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
+            'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+    (DEST.parent.parent/'sfx_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    with (DEST.parent.parent/'sfx_manifest.csv').open('w',encoding='utf-8-sig',newline='') as out:
+        writer=csv.DictWriter(out,fieldnames=manifest[0].keys());writer.writeheader();writer.writerows(manifest)
+    rows='\n'.join('<tr><td>'+html.escape(c['label'])+'</td><td>'+html.escape(c['id'])+'</td><td>'+c['status']+'</td><td><button data-cue="'+c['id']+'">듣기</button></td></tr>' for c in manifest)
+    preview='''<!doctype html><html lang="ko"><meta charset="utf-8"><title>SOUL SHIFT 효과음 미리듣기</title>
+<style>body{font:15px system-ui;background:#172022;color:#dbe6df;max-width:1100px;margin:40px auto;padding:0 20px}header{position:sticky;top:0;background:#172022;padding:12px 0}h1{font-size:26px}input{padding:10px;width:65%}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #40504b;text-align:left;padding:10px}button{padding:7px 16px;cursor:pointer}audio{width:100%;margin-top:10px}small{color:#b9c9c0}</style>
+<header><h1>SOUL SHIFT · 기본 공격 가벼운 v4 · 107종</h1><p>출처: 프로젝트 자체 제작 / Codex 절차적 합성. 외부 샘플·녹음·음원 생성 모델 미사용.</p>
+<p>UI·결과·아이템·빙의·전투·스킬·보스·환경음. 한 번에 한 소리만 재생합니다. 게임 속 최종 음량과는 다릅니다.</p>
+<input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
+<table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
+<script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
+    (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
+    print(f'{len(manifest)} original cues built; 9 legacy WAVs replaced; spectral/peak checks PASS')
+
+
+if __name__=='__main__':main()

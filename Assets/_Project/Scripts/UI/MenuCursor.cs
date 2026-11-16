@@ -116,6 +116,12 @@ namespace SoulShift.UI
 
         private void Play(AudioClip clip)
         {
+            if (clip != null && SoulShift.Player.SoulSfx.IsAvailable)
+            {
+                var id = clip == moveClip ? "ui.move" : clip == cancelClip ? "ui.cancel" : "ui.confirm";
+                SoulShift.Player.SoulSfx.Play(id, volume * SoulShift.Player.SoulSfx.LegacyVolumeToBankGain, true);
+                return;
+            }
             if (audioSource != null && clip != null) audioSource.PlayOneShot(clip, volume);
         }
     }

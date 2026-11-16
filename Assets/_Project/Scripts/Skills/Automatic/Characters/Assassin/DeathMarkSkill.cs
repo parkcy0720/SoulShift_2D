@@ -94,6 +94,7 @@ namespace SoulShift.Skills.Automatic
                     notifier.SkillDied += mark.OnDeath;
                     notifier.SkillDeathInvalidated += mark.OnInvalidated;
                     assigned++;
+                    ReportSound(target.Position);
                     break;
                 }
             }
@@ -126,6 +127,7 @@ namespace SoulShift.Skills.Automatic
 
         private void Emit(Mark mark, int version)
         {
+            ReportSound(mark.DeathPosition, true);
             EnsureRunner();
             for (var i = 0; i < mark.Shards && IsRuntimeCurrent(version); i++)
             {
@@ -161,7 +163,7 @@ namespace SoulShift.Skills.Automatic
             runnerOwner = Source.transform;
             runnerLayers = TargetLayers.value;
             runner = new SkillProjectileRunner(runnerOwner, TargetLayers, shardSprite, shardColor,
-                sortingOrder, CanContinueEffects, shardVisualSize);
+                sortingOrder, CanContinueEffects, shardVisualSize, p => ReportSound(p, true));
         }
         protected override void ClearEffects()
         {
