@@ -5,7 +5,7 @@ namespace SoulShift.Player
     /// <summary>
     /// 빙의 스택 보너스 계산(#424, 기획서 §18.3·§18.6). 상태가 없는 순수 함수만 둔다.
     /// 10·20·30·40·50스택마다 기본값의 5%씩 누적 상향하고, 임계 사이에서는 변하지 않는다.
-    /// 단계 간격·상한·비율은 시험값이라 호출하는 쪽(PossessionStacks의 Inspector)이 넘긴다.
+    /// 단계 간격·상한·비율은 기획서 §18.3 확정값(플레이테스트 후 조정)이라 호출하는 쪽(PossessionStacks의 Inspector)이 넘긴다.
     /// </summary>
     public static class PossessionStackRules
     {

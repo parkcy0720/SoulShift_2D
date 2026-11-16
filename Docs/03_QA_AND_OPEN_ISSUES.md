@@ -1755,3 +1755,10 @@
 - 검증: Unity 6000.0.82f1 독립 worktree batch, 최신 develop(`57a03aec`) 병합 후. 신규 `TestBossPickupPlayModeTests` PASS(실제 Test_Boss: 연결값 확인 → 기사 육체로 피해 20 → 코인·물약 생성 → 자석으로 코인 +1, HP +5), 함께 돌린 `BossRewardPlayModeTests` 포함 22/22, 전체 EditMode 1112/1112.
 - **실제 적 사망 경로 확인(2026-11-15, PR #402 리뷰 참고 의견 — hosuck1012):** 위 테스트는 `TrySpawn`으로 드롭을 직접 만들어 `MobDropOnDeath` 경로를 거치지 않는다. `TestBoss_MobDeathDropIsCollected`를 추가했다. Test_Boss에서 `Mob_ShadowA`를 플레이어 옆에 만들고 `EnemyHealth.TryTakeDamage`로 죽이면 `MobDropOnDeath` → `DropSystem`이 코인을 떨어뜨리고(잡몹 `DropSettings`는 코인 확정) `DropCollector`가 자석으로 주워 지갑이 늘어나는지 본다. 01 §10 드롭 규칙상 바닥 드롭은 잡몹만 하고(일반 적은 시체, 보스는 처치 보상) 잡몹만 확인한다. 최신 develop(`eecadefe`) 병합 후 `SoulShift.UI.BossHealth.PlayModeTests` 7/7 PASS.
 - **NOT_RUN:** 에디터에서 Test_Boss 직접 플레이(화면에서 드롭·획득 육안), 전체 PlayMode.
+
+## 육체별 빙의 스택·10단위 보너스 (2026-11-16, #424, TC-50·TC-51)
+
+- 성공한 빙의마다 새 육체 종류에 +1(영혼→육체·육체→육체, 부활 복귀 제외), 50에서 집계 중단, 새 런 초기화. 10스택마다 최대 HP·공격력 +5%(50스택 ×1.25, HP는 정수 반올림·공격력은 소수 유지). 값(10·50·5%)은 01 §18.3 확정값이며 플레이테스트 후 조정한다. `PossessionStacks`가 값을 관리하고 HUD(#425)는 읽기만 한다.
+- **ID가 없는 육체:** `BodyDefinition.Id`가 비어 있으면 스택 집계만 건너뛰고 빙의는 그대로 진행한다(PR #435 리뷰 P1). `GetStacks(string bodyId)`로 ID로도 읽을 수 있다.
+- **남은 연결:** 공격력 배율은 B가 `GetAttackMultiplier`를 기본 공격 피해에 곱해야 게임에 반영된다(수리검 상한·스킬 피해 적용 여부는 기획 확인). HUD는 D(#425), 이펙트·사운드는 #426·#427(`TierReached`), 상점 가산(#419)은 `ResolveMaxHp`에서 합산한다.
+- **검증:** Editor 점검 `PossessionStackChecks`(`-executeMethod SoulShift.Player.Editor.PossessionStackChecks.Run`)에 ID 없는 육체 검사를 추가했다.
