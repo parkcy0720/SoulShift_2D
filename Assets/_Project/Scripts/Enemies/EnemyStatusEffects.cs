@@ -49,6 +49,7 @@ namespace SoulShift.Enemies
         private float stunRemaining;
         private float slowRemaining;
         private float slowMultiplier = 1f;
+        private float frostSlowRemaining;
         private float knockbackRemaining;
         private float freezeRemaining;
         private Vector2 knockbackVelocity;
@@ -56,6 +57,9 @@ namespace SoulShift.Enemies
 
         public bool IsStunned => stunRemaining > 0f;
         public bool IsSlowed => slowRemaining > 0f;
+
+        /// <summary>서리 지대 둔화(<see cref="ApplyFrostSlow"/>)가 걸려 있는 동안 true. 눈송이 표시(#430)가 쓴다.</summary>
+        public bool IsFrostSlowed => frostSlowRemaining > 0f && IsSlowed;
         public bool IsKnockedBack => knockbackRemaining > 0f;
         public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
 
@@ -258,6 +262,18 @@ namespace SoulShift.Enemies
             return true;
         }
 
+        /// <summary>
+        /// 서리 지대가 거는 둔화. 이동 속도 효과는 <see cref="ApplySlow"/>와 같고(겹침 규칙 포함), 눈송이 표시용 출처만 따로 기억한다.
+        /// 다른 둔화(빙의·보스 패턴 등)는 눈송이를 띄우지 않는다.
+        /// </summary>
+        public bool ApplyFrostSlow(float speedMultiplier, float seconds)
+        {
+            if (!ApplySlow(speedMultiplier, seconds)) return false;
+
+            frostSlowRemaining = Mathf.Max(frostSlowRemaining, seconds);
+            return true;
+        }
+
         public bool ApplyKnockback(Vector2 direction, float distance, float seconds = DefaultKnockbackSeconds)
         {
             var sqrMagnitude = direction.sqrMagnitude;
@@ -275,6 +291,7 @@ namespace SoulShift.Enemies
             stunRemaining = 0f;
             slowRemaining = 0f;
             slowMultiplier = 1f;
+            frostSlowRemaining = 0f;
             knockbackRemaining = 0f;
             knockbackVelocity = Vector2.zero;
             freezeRemaining = 0f;
@@ -333,6 +350,7 @@ namespace SoulShift.Enemies
 
             stunRemaining = Mathf.Max(0f, stunRemaining - deltaTime);
             slowRemaining = Mathf.Max(0f, slowRemaining - deltaTime);
+            frostSlowRemaining = Mathf.Max(0f, frostSlowRemaining - deltaTime);
             knockbackRemaining = Mathf.Max(0f, knockbackRemaining - deltaTime);
             freezeRemaining = Mathf.Max(0f, freezeRemaining - deltaTime);
         }

@@ -214,6 +214,31 @@ namespace SoulShift.ShopFreeze.Tests
         }
 
         [UnityTest]
+        public IEnumerator FrostSlowSnowflake_IsNotTintedBlue_WhenFrozenAfterwards()
+        {
+            var enemy = Spawn(EnemyRoot + "Enemy_Warrior", new Vector2(0f, 2f));
+            yield return null;
+            var status = enemy.GetComponent<EnemyStatusEffects>();
+            var indicator = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusIndicator");
+
+            Assert.That(status.ApplyFrostSlow(0.5f, 5f), Is.True);
+            yield return Frames(3);
+            Assert.That(Get(indicator, "IsSnowflakeShown"), Is.True);
+            var flake = (GameObject)indicator.GetType().GetProperty("SnowflakeInstance", Any).GetValue(indicator);
+            var flakeRenderers = flake.GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.That(flakeRenderers, Is.Not.Empty);
+            var before = flakeRenderers.Select(r => r.color).ToArray();
+
+            effect.Cast();
+            yield return Frames(3);
+
+            Assert.That(Get(indicator, "IsFreezeShown"), Is.True);
+            Assert.That(Get(indicator, "IsSnowflakeShown"), Is.True, "눈송이와 파란 필터가 둘 다 보인다");
+            for (var i = 0; i < flakeRenderers.Length; i++)
+                Assert.That(flakeRenderers[i].color, Is.EqualTo(before[i]).Using(new UnityEngine.TestTools.Utils.ColorEqualityComparer(0.01f)), "눈송이는 파란 색조를 받지 않는다");
+        }
+
+        [UnityTest]
         public IEnumerator RunReset_ClearAll_RemovesFreezeAndTint()
         {
             var enemy = Spawn(EnemyRoot + "Enemy_Warrior", new Vector2(0f, 2f));
