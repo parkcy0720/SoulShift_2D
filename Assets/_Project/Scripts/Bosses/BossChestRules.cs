@@ -83,5 +83,11 @@ namespace SoulShift.Bosses
 
         /// <summary>드롭은 최초 개봉 때만 만든다. 선택을 미뤘다가 다시 여는 경우는 이미 열린 상자다.</summary>
         public static bool ShouldGenerateDrops(bool alreadyOpened) => !alreadyOpened;
+
+        /// <summary>
+        /// 개봉 뒤 선택 상태를 고정할지. 선택창 구독자가 없으면 응답(완료·보류)이 올 수 없으므로 고정하지 않고
+        /// 보류 상태로 둬서 E로 다시 열 수 있게 한다(§18.2).
+        /// </summary>
+        public static bool ShouldLockSelection(bool hasSelectionListener) => hasSelectionListener;
     }
 }

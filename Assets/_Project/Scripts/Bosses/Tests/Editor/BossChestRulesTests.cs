@@ -65,5 +65,12 @@ namespace SoulShift.Bosses.Tests
             Assert.IsTrue(BossChestRules.IsInOpenRange(3.61f)); // 1.9유닛
             Assert.IsFalse(BossChestRules.IsInOpenRange(4.01f));
         }
+
+        [Test]
+        public void SelectionLocksOnlyWhenListenerExists()
+        {
+            Assert.IsTrue(BossChestRules.ShouldLockSelection(true));
+            Assert.IsFalse(BossChestRules.ShouldLockSelection(false), "구독자가 없으면 보류로 둬서 재개봉 가능");
+        }
     }
 }

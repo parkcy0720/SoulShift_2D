@@ -53,8 +53,9 @@ namespace SoulShift.Bosses
 
             var first = BossChestRules.ShouldGenerateDrops(IsOpened);
             IsOpened = true;
-            selectionDeferred = false;
-            selectionActive = true;
+            // 구독자가 없으면 선택 상태를 고정하지 않고 보류로 둬서 다시 열 수 있게 한다.
+            selectionActive = BossChestRules.ShouldLockSelection(SelectionRequested != null);
+            selectionDeferred = !selectionActive;
 
             if (first)
             {

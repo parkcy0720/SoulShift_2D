@@ -46,7 +46,7 @@ namespace SoulShift.Bosses
             {
                 var potion = Find(DropKind.Potion, tier.potionHeal);
                 if (potion == null) Warn("물약", tier.potionHeal);
-                else any |= dropSystem.TrySpawn(potion, info.Position, out _);
+                else any |= dropSystem.TrySpawn(potion, info.Position, out _, true); // 상자 물약은 소멸하지 않는다(§18.6)
             }
 
             return any;
