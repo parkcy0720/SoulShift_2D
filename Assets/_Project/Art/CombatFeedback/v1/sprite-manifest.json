@@ -75,12 +75,12 @@
             "pixelsPerUnit": 32,
             "visiblePixelBounds": {
                 "serializedVersion": "2",
-                "x": 9.0,
-                "y": 13.0,
-                "width": 48.0,
-                "height": 29.0
+                "x": 2.0,
+                "y": 18.0,
+                "width": 60.0,
+                "height": 28.0
             },
-            "visibleRadiusUnits": 0.78125,
+            "visibleRadiusUnits": 0.9375,
             "forward": "none",
             "loop": true,
             "animationSeconds": 1.2000000476837159
@@ -101,6 +101,23 @@
             "forward": "+X",
             "loop": false,
             "animationSeconds": 0.23999999463558198
+        },
+        {
+            "id": "Status_Snowflake",
+            "width": 32,
+            "height": 32,
+            "pixelsPerUnit": 32,
+            "visiblePixelBounds": {
+                "serializedVersion": "2",
+                "x": 5.0,
+                "y": 3.0,
+                "width": 23.0,
+                "height": 26.0
+            },
+            "visibleRadiusUnits": 0.40625,
+            "forward": "none",
+            "loop": true,
+            "animationSeconds": 2.4000000953674318
         }
     ]
 }

@@ -239,6 +239,25 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(mob.IsAlly, Is.False);
         }
 
+        // #284: 실제로 전환된 뒤에만 발동음 1회와 명중·효과음 1회를 알린다. 대상이 없으면 소리가 없다.
+        [Test] public void ReportsCuesOnlyWhenAMobIsActuallyConverted()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(10);
+                skill.Step(20f);
+                Assert.That(cues, Is.Empty, "화면에 잡몹이 없으면 소리가 없다");
+                Mobs(6, Vector2.zero);
+                skill.Step(20f);
+                Assert.That(cues, Is.EqualTo(new[] { "mage.mind_control", "mage.mind_control.impact" }),
+                    "여러 마리를 전환해도 소리는 발동 1회·효과 1회");
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void EnemyCasterNeverConverts()
         {
             var mob = Mobs(1, Vector2.zero)[0];

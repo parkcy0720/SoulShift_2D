@@ -23,6 +23,9 @@ namespace SoulShift.Core
         [Tooltip("선택 사항. 런 단위 코인 지갑.")]
         [SerializeField] private CoinWallet wallet;
 
+        [Tooltip("선택 사항. 상점 구매 상태(보유 상품·숫자키 슬롯·부활권·최대 체력 증가 횟수, #414).")]
+        [SerializeField] private ShopInventory shop;
+
         [Tooltip("선택 사항. 바닥에 남은 드롭을 새 런에서 되돌린다. 같은 오브젝트의 획득 연출(DropCollectionFeedback)도 함께 비운다.")]
         [SerializeField] private DropSystem drops;
 
@@ -67,6 +70,11 @@ namespace SoulShift.Core
             if (wallet != null)
             {
                 wallet.ResetForNewRun();
+            }
+
+            if (shop != null)
+            {
+                shop.ResetForNewRun();
             }
 
             if (drops != null)

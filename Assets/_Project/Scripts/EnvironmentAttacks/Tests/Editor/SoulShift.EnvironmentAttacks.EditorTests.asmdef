@@ -1,0 +1,16 @@
+{
+  "name": "SoulShift.EnvironmentAttacks.EditorTests",
+  "rootNamespace": "SoulShift.EnvironmentAttacks.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses",
+    "SoulShift.EnvironmentAttacks"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

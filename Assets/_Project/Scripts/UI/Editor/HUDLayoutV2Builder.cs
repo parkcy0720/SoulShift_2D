@@ -189,7 +189,7 @@ namespace SoulShift.UI.EditorTools
             if (bossInfo != null) Object.DestroyImmediate(bossInfo.gameObject);
             SetSerialized(controller, "nextBossText", null);
 
-            // 빙의 스택 4칸(기사·마법사·암살자·골렘). 집계는 A의 #424 이후 연결하므로 지금은 자리 표시만 둔다.
+            // 빙의 스택 4칸(기사·마법사·암살자·골렘). 값은 HUDController가 PossessionStacks(#424)에서 읽어 채운다(#425). 처음 글자는 자리 표시.
             var stackTexts = new Text[StackRects.Length];
             for (var i = 0; i < StackRects.Length; i++)
             {

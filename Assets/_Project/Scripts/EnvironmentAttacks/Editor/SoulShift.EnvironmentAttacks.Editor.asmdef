@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.EnvironmentAttacks.Editor",
+  "rootNamespace": "SoulShift.EnvironmentAttacks.EditorTools",
+  "references": [
+    "SoulShift.EnvironmentAttacks"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
