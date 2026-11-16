@@ -6,6 +6,7 @@ using SoulShift.Enemies;
 using SoulShift.Integration;
 using SoulShift.Skills;
 using SoulShift.Skills.Automatic;
+using SoulShift.SkillsIntegration;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -25,6 +26,7 @@ namespace SoulShift.Player
         private BossArrivalSequence arrival;
         private BossMapThemeController mapTheme;
         private CoinWallet wallet;
+        private PlayerSkillSelectionBinding selection;
         private int previousCoins;
         private bool cinematic, fieldExpanding, bossTimerWarned;
         private GameFlow flow;
@@ -67,6 +69,7 @@ namespace SoulShift.Player
             arrival = FindFirstObjectByType<BossArrivalSequence>();
             mapTheme = FindFirstObjectByType<BossMapThemeController>();
             wallet = FindFirstObjectByType<CoinWallet>();
+            selection = FindFirstObjectByType<PlayerSkillSelectionBinding>();
             if (wallet != null) { previousCoins = wallet.Balance; wallet.Changed += CoinsChanged; }
             flow = GameFlow.Instance;
             player.BodyDissolved += Dissolved;
@@ -143,8 +146,16 @@ namespace SoulShift.Player
         {
             var earned = wallet.Balance - previousCoins;
             previousCoins = wallet.Balance;
-            if (!resetting && earned == 100 && flow != null && flow.IsPausedFor(PauseReason.Selection))
+            if (!resetting && IsSelectionCoinReward(earned) && flow != null && flow.IsPausedFor(PauseReason.Selection))
                 SoulSfx.Play("skill.coin_reward", .5f, true);
+        }
+        // 만렙 코인 보상(AD-SK01)은 세션이 설정된 지급액으로 정산하며 Completed를 먼저 기록한 뒤 지갑을 올린다.
+        // 지급액을 코드에 고정하지 않고 세션의 값과 완료 상태를 함께 본다.
+        private bool IsSelectionCoinReward(int earned)
+        {
+            var session = selection != null ? selection.Session : null;
+            return session != null && earned > 0 && earned == session.EmptyCandidateCoinReward
+                && session.State == SkillSelectionState.Completed;
         }
         internal static string BossName(int index) => index == 0 ? "warden" : index == 1 ? "inspector" : "hunter";
         private static void SkillSound(string id, Vector3 position, bool impact)
