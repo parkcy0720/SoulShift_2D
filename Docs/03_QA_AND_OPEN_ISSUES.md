@@ -1788,3 +1788,13 @@
 - **임시로 정한 것:** 일시정지 배치 값, 크레딧 배경 색.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 EditMode `PauseLayoutTests`(Prefab 값으로 640×360 화면 사각형을 계산해 PAUSE 로고·메뉴가 HUD 프로필·처치/코인·카운트다운·하단 판·보스 체력판과 겹치지 않고 버튼이 메뉴 패널 안에 있는지) 통과. EditMode 전체 1436/1436, PlayMode 묶음(`CreditsView`·`SoulShift.UI.Tests`·`BossArrivalSequence`·`MainBossArrival`·`GameFlowHitStop`·`BossHealth`·`HudRunStats`·`SkillSelection`) 40/40, `Validate Main Scene` 통과. 중간 보스전 중 일시정지·크레딧·게임 오버·클리어를 캡처로 확인했다.
 - **NOT_RUN:** 에디터·빌드 직접 플레이, 전체 PlayMode. 설정 버튼은 TBD-12라 계속 비활성이다.
+## 스킬 선택·교체 화면 수정 (2026-11-16, #367, AD-U02)
+
+- **확인한 문제(640×360 실제 Main 캡처, HUD v2 기준):** 선택 패널(620×284, 화면 가운데)이 좌상단 프로필·하단 판·상단 보스 체력판에 걸쳐, 반쯤 가려진 HUD 테두리가 패널 밖으로 삐져나와 보였다. 조작 키 안내가 없었다. 카드 5장·교체 10칸·코인 카드 자체의 겹침·잘림은 없었다.
+- **HUD 숨김:** 선택·교체 화면이 열린 동안(`PauseReason.Selection`) HUD와 보스 체력판을 숨기고, 닫히면(선택·교체·교체 취소) 다시 보인다. 규칙은 `SkillSelectionRules.HidesHud` 한 곳이고, 각 HUD의 Inspector `hideDuringSelection`(기본 켬)으로 끌 수 있다. ESC 메뉴·상점 정지에서는 HUD를 그대로 남긴다. 교체 화면은 자기 10칸을 보여 주므로 HUD 스킬 줄이 없어도 정보가 빠지지 않는다.
+- **조작 키 안내:** 패널 아래 버튼 줄 밑에 한 줄(`KeyGuide`, Galmuri7). 선택 화면 "방향키 이동 · Enter 선택", 교체 화면 "방향키 이동 · Enter 교체 · Esc 취소", 코인 화면 "Enter 받기". 문구는 `SkillSelectionController`의 Inspector 값이다. **#428(일반 선택창 취소·Esc, C)이 들어오면 선택 화면 문구에 'Esc 취소'를 더한다.**
+- **적용:** `Tools > SoulShift > UI > Apply Skill Selection Key Guide (existing prefab)`가 기존 SkillSelectionPanel.prefab에 안내 줄만 더한다(여러 번 실행해도 같음). Main의 패널은 Prefab 인스턴스라 Main 파일은 바뀌지 않는다. 새로 만들기(`Create Skill Selection Panel and Test Scene`)도 같은 줄을 만든다.
+- **임시로 정한 것:** 선택 중 HUD 숨김 기본값, 안내 문구와 색(0.55, 0.65, 0.72).
+- **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
+- **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
