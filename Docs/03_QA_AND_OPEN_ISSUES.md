@@ -1859,3 +1859,11 @@
 - **파일:** `Skill_Assassin_FanDaggers.asset`, `ApprovedSkillGrowthProfiles.json`(승인 프로필), `UITest_Skill_Assassin_FourWayDaggers.asset`(선택창 시험 설명 글), 01 §9.2, 03.
 - **검증:** Unity 6000.0.82f1 batch EditMode, 프로젝트 임시 복사본(열려 있는 에디터와 분리). `SkillGrowthTests`(에셋과 승인 프로필 일치 등 159)·`FanDaggersSkillTests`(22)·`SkillVisualEffectTests`(32) 합계 203/203 통과.
 - **NOT_RUN:** 직접 플레이·청취, 팀 플레이테스트, 보스 처치 시간 재측정(#377).
+
+## 빙의 스택 HUD (2026-11-16, #425, AD-PS03)
+
+- **표시:** 좌상단 프로필의 스택 4칸(기사·마법사·암살자·골렘, #433에서 만든 `Stack_0~3`)에 `현재/50`을 쓰고, 상한에 도달하면 `MAX`(노란 강조 색)로 바꾼다(AD-Q20 결정). 집계가 없으면(`PossessionStacks`가 없는 Scene) 예전처럼 '-'다. 상한 값은 `PossessionStacks.MaxStacks`(Inspector)를 따른다.
+- **연결:** `HUDController`가 플레이어의 `PossessionStacks`(#424, `PossessionSystem`이 실행 중에 붙임)를 찾아 `StackChanged`·`Reset`을 구독한다. HUD가 먼저 켜져 아직 없으면 Update에서 다시 찾는다. 칸 순서는 Inspector `possessionStackBodyIds`(knight·mage·assassin·golem), 값은 `GetStacks(id)`로 읽는다. 표시 형식은 `HUDController.FormatPossessionStack`(정적) 한 곳이다. **Main·HUD.prefab은 바뀌지 않는다**(칸 글자는 #433에서 이미 가로 넘침 허용).
+- **임시로 정한 것:** MAX 강조 색(1, 0.84, 0.32).
+- **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 기준. 신규 `PossessionStackHudPlayModeTests` 2개(표시 형식 0/50·12/50·49/50·MAX·음수·상한 0, 실제 Main에서 기록·알림 순서대로 칸별 증가·50에서 MAX와 강조 색·50 이후 집계 멈춤·게임 오버 후 재시작 시 0/50과 원래 색) 통과. PlayMode 묶음(`PossessionStackHud`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`·`SkillSelection`·`InGameShop`·`PossessionHeal`·`MainBossArrival`) 50/50, EditMode 전체 1474/1474, `Validate Main Scene` 통과. 640×360 캡처로 두 자리 값(49/50·12/50)과 MAX가 칸 안에 들어가는 것을 확인했다(기사 칸은 아이콘과 숫자 사이가 약 1px로 빠듯).
+- **NOT_RUN:** 실제 E 빙의 반복으로 오르는 화면(스택 기록·알림은 `PossessionSystem`과 같은 순서로 호출), 에디터·빌드 플레이.
