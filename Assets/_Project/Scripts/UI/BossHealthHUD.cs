@@ -21,7 +21,10 @@ namespace SoulShift.UI
         [SerializeField] private Text bossName;
         [SerializeField] private Text hpText;
         [SerializeField] private Sprite[] bossFillSprites = Array.Empty<Sprite>();
-        [Tooltip("보스 번호(집행관 0·감찰관 1·사냥꾼 2)별 표시 이름. 비어 있으면 보스 정의의 DisplayName을 쓴다. 문구는 임시(#313).")]
+        [Tooltip("선택. 체력판 왼쪽 원 안의 보스 얼굴(#368). 번호는 보스 번호와 같다. 비우면 원을 비워 둔다.")]
+        [SerializeField] private Image bossIcon;
+        [SerializeField] private Sprite[] bossIconSprites = Array.Empty<Sprite>();
+        [Tooltip("보스 번호(집행관 0·감찰관 1·사냥꾼 2)별 표시 이름. 비어 있으면 보스 정의의 DisplayName을 쓴다. 이름은 2026-11-10 결정(01 §12).")]
         [SerializeField] private string[] bossDisplayNames = Array.Empty<string>();
         [Tooltip("숫자 표시는 미정이므로 기본은 숨김.")]
         [SerializeField] private bool showNumbers;
@@ -144,6 +147,12 @@ namespace SoulShift.UI
                 delayRemaining = 0f;
                 previousRatio = ratio;
                 if (index >= 0 && index < bossFillSprites.Length && bossFillSprites[index] != null) healthFill.sprite = bossFillSprites[index];
+                if (bossIcon != null)
+                {
+                    var icon = index >= 0 && index < bossIconSprites.Length ? bossIconSprites[index] : null;
+                    bossIcon.sprite = icon;
+                    bossIcon.enabled = icon != null;
+                }
             }
             if (ratio < previousRatio) delayRemaining = damageDelay;
             healthFill.fillAmount = ratio;
