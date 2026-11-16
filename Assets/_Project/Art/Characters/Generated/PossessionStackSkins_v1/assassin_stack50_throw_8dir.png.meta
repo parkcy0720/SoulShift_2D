@@ -1,0 +1,1383 @@
+fileFormatVersion: 2
+guid: 99f956a9559fddd45a754169bad5c390
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1430197858248132940
+    second: assassin_stack50_throw_8dir_0
+  - first:
+      213: 6657318772721282984
+    second: assassin_stack50_throw_8dir_1
+  - first:
+      213: 891795750392610216
+    second: assassin_stack50_throw_8dir_2
+  - first:
+      213: -3106718030711503585
+    second: assassin_stack50_throw_8dir_3
+  - first:
+      213: 1638778770752640702
+    second: assassin_stack50_throw_8dir_4
+  - first:
+      213: -9133767782679870748
+    second: assassin_stack50_throw_8dir_5
+  - first:
+      213: 4913800851773861462
+    second: assassin_stack50_throw_8dir_6
+  - first:
+      213: 1272607589290295682
+    second: assassin_stack50_throw_8dir_7
+  - first:
+      213: 1142276436430192627
+    second: assassin_stack50_throw_8dir_8
+  - first:
+      213: -4469924732986555113
+    second: assassin_stack50_throw_8dir_9
+  - first:
+      213: -7599505248588394819
+    second: assassin_stack50_throw_8dir_10
+  - first:
+      213: 2401962171273779870
+    second: assassin_stack50_throw_8dir_11
+  - first:
+      213: -3332522149013031087
+    second: assassin_stack50_throw_8dir_12
+  - first:
+      213: -7053417460467078357
+    second: assassin_stack50_throw_8dir_13
+  - first:
+      213: -3970379685268824831
+    second: assassin_stack50_throw_8dir_14
+  - first:
+      213: 488887860535571079
+    second: assassin_stack50_throw_8dir_15
+  - first:
+      213: 1434084950577282684
+    second: assassin_stack50_throw_8dir_16
+  - first:
+      213: -5094032281465514312
+    second: assassin_stack50_throw_8dir_17
+  - first:
+      213: -4646507763131304628
+    second: assassin_stack50_throw_8dir_18
+  - first:
+      213: 1310728927655298285
+    second: assassin_stack50_throw_8dir_19
+  - first:
+      213: 28028130322384245
+    second: assassin_stack50_throw_8dir_20
+  - first:
+      213: -6361775185080219823
+    second: assassin_stack50_throw_8dir_21
+  - first:
+      213: -6376955853321923727
+    second: assassin_stack50_throw_8dir_22
+  - first:
+      213: 438517246510946318
+    second: assassin_stack50_throw_8dir_23
+  - first:
+      213: 7971511543891746069
+    second: assassin_stack50_throw_8dir_24
+  - first:
+      213: 3574254088594361117
+    second: assassin_stack50_throw_8dir_25
+  - first:
+      213: -3685693771598545025
+    second: assassin_stack50_throw_8dir_26
+  - first:
+      213: -7344488292993387449
+    second: assassin_stack50_throw_8dir_27
+  - first:
+      213: -8903823908626861835
+    second: assassin_stack50_throw_8dir_28
+  - first:
+      213: -2650218987810018101
+    second: assassin_stack50_throw_8dir_29
+  - first:
+      213: 2624507835950661225
+    second: assassin_stack50_throw_8dir_30
+  - first:
+      213: -8638959050457631354
+    second: assassin_stack50_throw_8dir_31
+  - first:
+      213: -7560640049132435256
+    second: assassin_stack50_throw_8dir_32
+  - first:
+      213: -2832305774041359936
+    second: assassin_stack50_throw_8dir_33
+  - first:
+      213: 9077782627765627595
+    second: assassin_stack50_throw_8dir_34
+  - first:
+      213: 4428512723148090762
+    second: assassin_stack50_throw_8dir_35
+  - first:
+      213: -5888870942720554614
+    second: assassin_stack50_throw_8dir_36
+  - first:
+      213: -5187404440068551651
+    second: assassin_stack50_throw_8dir_37
+  - first:
+      213: -4760710864501033072
+    second: assassin_stack50_throw_8dir_38
+  - first:
+      213: -6319806296248932003
+    second: assassin_stack50_throw_8dir_39
+  - first:
+      213: 2761353506149962377
+    second: assassin_stack50_throw_8dir_40
+  - first:
+      213: -250692011429442252
+    second: assassin_stack50_throw_8dir_41
+  - first:
+      213: 7207657642114021967
+    second: assassin_stack50_throw_8dir_42
+  - first:
+      213: 3193165535087305267
+    second: assassin_stack50_throw_8dir_43
+  - first:
+      213: -29401636410675720
+    second: assassin_stack50_throw_8dir_44
+  - first:
+      213: 8302424806308872042
+    second: assassin_stack50_throw_8dir_45
+  - first:
+      213: -5701593989668356824
+    second: assassin_stack50_throw_8dir_46
+  - first:
+      213: -2702797888085628480
+    second: assassin_stack50_throw_8dir_47
+  - first:
+      213: 1231107021933741780
+    second: assassin_stack50_throw_8dir_48
+  - first:
+      213: 8548881826452901384
+    second: assassin_stack50_throw_8dir_49
+  - first:
+      213: -5748895361916175937
+    second: assassin_stack50_throw_8dir_50
+  - first:
+      213: 4739964682010256481
+    second: assassin_stack50_throw_8dir_51
+  - first:
+      213: -3779489067291685484
+    second: assassin_stack50_throw_8dir_52
+  - first:
+      213: 3473625415887407971
+    second: assassin_stack50_throw_8dir_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbe0c258d32298690800000000000000
+      internalID: -7599505248588394819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9a13be5edb755120800000000000000
+      internalID: 2401962171273779870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 157f4fd03c080c1d0800000000000000
+      internalID: -3332522149013031087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2b6258b03a3d1e90800000000000000
+      internalID: -7053417460467078357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10ddf1456b066e8c0800000000000000
+      internalID: -3970379685268824831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782393e3be0e8c600800000000000000
+      internalID: 488887860535571079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7e74e81aa4e6e310800000000000000
+      internalID: 1434084950577282684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b610ec11ac5e49b0800000000000000
+      internalID: -5094032281465514312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c45b674cec9448fb0800000000000000
+      internalID: -4646507763131304628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de409b1e305a03210800000000000000
+      internalID: 1310728927655298285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 575859f9f63936000800000000000000
+      internalID: 28028130322384245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1570660ec2f66b7a0800000000000000
+      internalID: -6361775185080219823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 173166e10708087a0800000000000000
+      internalID: -6376955853321923727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e08da22cc1de51600800000000000000
+      internalID: 438517246510946318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51dd798a38f70ae60800000000000000
+      internalID: 7971511543891746069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1b87a7082d4a9130800000000000000
+      internalID: 3574254088594361117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7fbff8da09c9dcc0800000000000000
+      internalID: -3685693771598545025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7443d1f6fc2231a90800000000000000
+      internalID: -7344488292993387449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f07aaf54534f6480800000000000000
+      internalID: -8903823908626861835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcca69e3fd7883bd0800000000000000
+      internalID: -2650218987810018101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96e7118b8ff1c6420800000000000000
+      internalID: 2624507835950661225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 685b358c3804c1880800000000000000
+      internalID: -8638959050457631354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c88edceee5331790800000000000000
+      internalID: -7560640049132435256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c91afa97e0a1b8d0800000000000000
+      internalID: -2832305774041359936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcaae2c2433cafd70800000000000000
+      internalID: 9077782627765627595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8d2a82cbdc357d30800000000000000
+      internalID: 4428512723148090762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8985030417864ea0800000000000000
+      internalID: -5888870942720554614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1c0e635523a208b0800000000000000
+      internalID: -5187404440068551651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 097b21b21be8eedb0800000000000000
+      internalID: -4760710864501033072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d592ec648a98b48a0800000000000000
+      internalID: -6319806296248932003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9821951326c425620800000000000000
+      internalID: 2761353506149962377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43d48be91fc558cf0800000000000000
+      internalID: -250692011429442252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4af5dc007eb60460800000000000000
+      internalID: 7207657642114021967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33226e3d227605c20800000000000000
+      internalID: 3193165535087305267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fd2de11e5b879ff0800000000000000
+      internalID: -29401636410675720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6f7e6a8f53283370800000000000000
+      internalID: 8302424806308872042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82db058897edfd0b0800000000000000
+      internalID: -5701593989668356824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9eafc04abbd7ad0800000000000000
+      internalID: -2702797888085628480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c34b03f6e3e8714287e6c9553135d85
+      internalID: -108545034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd348d417dafb1d4db090a04849c60c6
+      internalID: 185973202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c235325f5ced546479718837ca9be751
+      internalID: -2074492506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43d2ab5308fb9364ab62f63595feaae7
+      internalID: 1821523663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c83c91a54a0eca24ba362b55f8a149f0
+      internalID: -1469176744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4b9b4bae97bb08409fedc757dce0843
+      internalID: -223035499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_06
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 388863c0446b4384c87c6ab7c810ffe4
+      internalID: -108426365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_07
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50fa6083ca3c6a34694b7da4b2aa9273
+      internalID: -1336683848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_08
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c6c534a43fb00b4a86b72b5f9c89be1
+      internalID: 2118887795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: assassin_stack50_throw_8dir_09
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b3f8064281e71b4aa1fbd8c18f7ba6d
+      internalID: 733943044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e08789916c7fb2c4f8adf4757be03d3d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      assassin_stack50_throw_8dir_00: -108545034
+      assassin_stack50_throw_8dir_01: 185973202
+      assassin_stack50_throw_8dir_02: -2074492506
+      assassin_stack50_throw_8dir_03: 1821523663
+      assassin_stack50_throw_8dir_04: -1469176744
+      assassin_stack50_throw_8dir_05: -223035499
+      assassin_stack50_throw_8dir_06: -108426365
+      assassin_stack50_throw_8dir_07: -1336683848
+      assassin_stack50_throw_8dir_08: 2118887795
+      assassin_stack50_throw_8dir_09: 733943044
+      assassin_stack50_throw_8dir_10: -7599505248588394819
+      assassin_stack50_throw_8dir_11: 2401962171273779870
+      assassin_stack50_throw_8dir_12: -3332522149013031087
+      assassin_stack50_throw_8dir_13: -7053417460467078357
+      assassin_stack50_throw_8dir_14: -3970379685268824831
+      assassin_stack50_throw_8dir_15: 488887860535571079
+      assassin_stack50_throw_8dir_16: 1434084950577282684
+      assassin_stack50_throw_8dir_17: -5094032281465514312
+      assassin_stack50_throw_8dir_18: -4646507763131304628
+      assassin_stack50_throw_8dir_19: 1310728927655298285
+      assassin_stack50_throw_8dir_20: 28028130322384245
+      assassin_stack50_throw_8dir_21: -6361775185080219823
+      assassin_stack50_throw_8dir_22: -6376955853321923727
+      assassin_stack50_throw_8dir_23: 438517246510946318
+      assassin_stack50_throw_8dir_24: 7971511543891746069
+      assassin_stack50_throw_8dir_25: 3574254088594361117
+      assassin_stack50_throw_8dir_26: -3685693771598545025
+      assassin_stack50_throw_8dir_27: -7344488292993387449
+      assassin_stack50_throw_8dir_28: -8903823908626861835
+      assassin_stack50_throw_8dir_29: -2650218987810018101
+      assassin_stack50_throw_8dir_30: 2624507835950661225
+      assassin_stack50_throw_8dir_31: -8638959050457631354
+      assassin_stack50_throw_8dir_32: -7560640049132435256
+      assassin_stack50_throw_8dir_33: -2832305774041359936
+      assassin_stack50_throw_8dir_34: 9077782627765627595
+      assassin_stack50_throw_8dir_35: 4428512723148090762
+      assassin_stack50_throw_8dir_36: -5888870942720554614
+      assassin_stack50_throw_8dir_37: -5187404440068551651
+      assassin_stack50_throw_8dir_38: -4760710864501033072
+      assassin_stack50_throw_8dir_39: -6319806296248932003
+      assassin_stack50_throw_8dir_40: 2761353506149962377
+      assassin_stack50_throw_8dir_41: -250692011429442252
+      assassin_stack50_throw_8dir_42: 7207657642114021967
+      assassin_stack50_throw_8dir_43: 3193165535087305267
+      assassin_stack50_throw_8dir_44: -29401636410675720
+      assassin_stack50_throw_8dir_45: 8302424806308872042
+      assassin_stack50_throw_8dir_46: -5701593989668356824
+      assassin_stack50_throw_8dir_47: -2702797888085628480
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
