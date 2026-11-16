@@ -1234,7 +1234,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   catalog: {fileID: 11400000, guid: 6d33733832e54dfd9fc6df7cc545d84d, type: 2}
-  emptyCandidateCoinReward: 100
+  emptyCandidateCoinReward: 10
 --- !u!114 &1067894677
 MonoBehaviour:
   m_ObjectHideFlags: 0

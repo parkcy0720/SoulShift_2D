@@ -35,6 +35,7 @@ namespace SoulShift.UI.EditorTools
         private static readonly Vector2 CardSize = new Vector2(110f, 180f);
         private static readonly Vector2 ReplaceCardSize = new Vector2(110f, 180f);
         private static readonly Vector2 ButtonSize = new Vector2(70f, 18f);
+        private const int ChooseCancelX = 526; // 선택 화면 오른쪽 아래. 가운데 선택 버튼과 겹치지 않는다.
         private const float SlotSize = 32f;
         private const float SlotGap = 12f;
         private const int SortingOrder = 90; // PAUSE(100) 아래, HUD 위.
@@ -133,6 +134,8 @@ namespace SoulShift.UI.EditorTools
                 PlaceTopLeft((RectTransform)replace.Find("CancelButton"), 220, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 PlaceTopLeft((RectTransform)choose.Find("Hint"), 24, 230, 572, 10);
                 PlaceTopLeft((RectTransform)choose.Find("ConfirmButton"), 275, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                var chooseCancel = choose.Find("CancelButton") as RectTransform;
+                if (chooseCancel != null) PlaceTopLeft(chooseCancel, ChooseCancelX, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 so.FindProperty("maxCandidates").intValue = 5;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -141,6 +144,39 @@ namespace SoulShift.UI.EditorTools
             CreateTestSkills();
             AssetDatabase.SaveAssets();
             Debug.Log("[SkillSelection] Updated existing prefab: 5 cards, 10 pips, 10-level test descriptions.");
+        }
+
+        /// <summary>기존 프리팹의 참조와 Scene 오버라이드를 보존하며 일반 선택창 취소 버튼(AD-SK02, #428)만 추가한다.</summary>
+        [MenuItem("Tools/SoulShift/UI/Add Skill Selection Cancel Button", priority = 5)]
+        public static void AddSelectionCancelButton()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            nameFont = LoadPixelFont(NameFontPath);
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var controller = root.GetComponent<SkillSelectionController>();
+                var so = new SerializedObject(controller);
+                var choose = (RectTransform)root.transform.Find("Frame/ChooseGroup");
+                var cancel = choose.Find("CancelButton") as RectTransform;
+                Button button;
+                if (cancel == null)
+                {
+                    button = CreateButton("CancelButton", choose, "취소", ChooseCancelX, 246);
+                }
+                else
+                {
+                    button = cancel.GetComponent<Button>();
+                    PlaceTopLeft(cancel, ChooseCancelX, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                }
+
+                so.FindProperty("chooseCancelButton").objectReferenceValue = button;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SkillSelection] Added choose-screen cancel button (AD-SK02).");
         }
 
         private static void UpgradePips(RectTransform card, SerializedProperty property)
@@ -207,6 +243,7 @@ namespace SoulShift.UI.EditorTools
             var hint = CreateShadowText("Hint", choose, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, HintColor);
             PlaceTopLeft(hint.rectTransform, 24, 230, 572, 10);
             var confirm = CreateButton("ConfirmButton", choose, "선택", 275, 246);
+            var chooseCancel = CreateButton("CancelButton", choose, "취소", ChooseCancelX, 246); // AD-SK02(#428)
 
             // 교체 화면: 새 스킬 카드 + 보유 10칸 + 안내 + 교체·취소
             var replace = CreateRect("ReplaceGroup", frame);
@@ -240,6 +277,7 @@ namespace SoulShift.UI.EditorTools
             so.FindProperty("crestImage").objectReferenceValue = crest.GetComponent<Image>();
             so.FindProperty("chooseGroup").objectReferenceValue = choose.gameObject;
             so.FindProperty("chooseConfirmButton").objectReferenceValue = confirm;
+            so.FindProperty("chooseCancelButton").objectReferenceValue = chooseCancel;
             so.FindProperty("chooseHintText").objectReferenceValue = hint;
             so.FindProperty("replaceGroup").objectReferenceValue = replace.gameObject;
             so.FindProperty("replaceInfoText").objectReferenceValue = info;

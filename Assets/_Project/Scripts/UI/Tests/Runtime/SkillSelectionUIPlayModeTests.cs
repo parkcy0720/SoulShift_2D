@@ -144,18 +144,19 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator AllMaxOffersHundredCoinsOnceAndHidesPips()
+        public IEnumerator AllMaxOffersTenCoinsOnceAndHidesPipsAndCancel()
         {
             var pool = Pool(5);
             foreach (var skill in pool) inventory.TryStore(skill, 10, out _);
             session.TryBegin("knight", Catalog(pool));
             yield return null;
-            Assert.That(Field<Text>(Cards[0], "nameText").text, Is.EqualTo("코인 100"));
+            Assert.That(Field<Text>(Cards[0], "nameText").text, Is.EqualTo("코인 10"));
             Assert.That(Field<Image[]>(Cards[0], "levelPips").All(x => !x.enabled), Is.True);
             Assert.That(Button(Cards[1]).gameObject.activeSelf, Is.False);
+            Assert.That(CancelButton.gameObject.activeSelf, Is.False, "AD-SK01: 코인만 있는 화면에는 취소 버튼이 없다.");
             CapturePreview("coin");
             Confirm.onClick.Invoke(); Confirm.onClick.Invoke();
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(Open, Is.False);
         }
 
@@ -325,7 +326,7 @@ namespace SoulShift.UI.Tests
             Press(Key.D);
             Assert.That(Open, Is.True);
             Press(Key.Enter); Press(Key.Enter);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(Open, Is.False);
         }
 
@@ -369,17 +370,81 @@ namespace SoulShift.UI.Tests
             Assert.That(Open, Is.False);
         }
 
+        // AD-SK02: 일반 선택창(후보 1~5장)의 취소 버튼과 Esc는 같은 결과를 낸다.
         [UnityTest]
-        public IEnumerator KeyboardEscapeOnChooseScreenKeepsSelectionOpenWithoutMenu()
+        public IEnumerator CancelButtonAndEscapeGiveUpThisSelectionOnlyForOneToFiveCards([ValueSource(nameof(CancelModes))] bool useEscape,
+            [Values(1, 3, 5)] int count)
         {
             Set(controller, "inputIgnoreSeconds", 0f);
             Set(flow, "allowMenuDuringSelection", false);
+            var owned = Skill("owned_before");
+            inventory.TryStore(owned, 3, out _);
+            var catalog = Catalog(Pool(count));
+            session.TryBegin("knight", catalog);
+            yield return null;
+            Assert.That(Open, Is.True);
+            Assert.That(CancelButton.gameObject.activeInHierarchy, Is.True, "후보 1~5장 화면에는 취소 버튼이 있다.");
+            var sessionId = session.SessionId;
+
+            if (useEscape) Press(Key.Escape, true);
+            else CancelButton.onClick.Invoke();
+
+            Assert.That(Open, Is.False);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(Paused("Selection"), Is.False, "플레이가 재개된다.");
+            Assert.That(Paused("Menu"), Is.False, "Esc가 일시정지 메뉴를 열지 않는다.");
+            Assert.That(inventory.Count, Is.EqualTo(1), "빙의 중 보유 스킬은 그대로, 새 스킬은 없다.");
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(owned));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(3));
+            Assert.That(wallet.Balance, Is.Zero, "코인도 지급하지 않는다.");
+            Assert.That(session.SessionId, Is.EqualTo(sessionId));
+            yield return null;
+            Assert.That(Open, Is.False, "같은 빙의에서 선택창이 다시 열리지 않는다.");
+
+            // 다음 빙의에서는 정상적으로 다시 열린다.
+            session.TryBegin("knight", catalog);
+            yield return null;
+            Assert.That(Open, Is.True);
+        }
+
+        private static readonly bool[] CancelModes = { false, true };
+
+        [UnityTest]
+        public IEnumerator EscapeOnCoinOnlyScreenDoesNotCloseOrOpenMenu()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            Set(flow, "allowMenuDuringSelection", false);
+            var pool = Pool(5);
+            foreach (var skill in pool) inventory.TryStore(skill, 10, out _);
+            session.TryBegin("knight", Catalog(pool));
+            yield return null;
+            Assert.That(Open, Is.True);
+            Press(Key.Escape, true);
+            Assert.That(Open, Is.True, "코인만 있는 화면은 Esc로 닫히지 않는다.");
+            Assert.That(Paused("Selection"), Is.True);
+            Assert.That(Paused("Menu"), Is.False, "Esc가 일시정지를 열지 않는다.");
+            Assert.That(wallet.Balance, Is.Zero);
+            Confirm.onClick.Invoke();
+            Assert.That(wallet.Balance, Is.EqualTo(10));
+            Assert.That(Open, Is.False);
+        }
+
+        // 교체 화면의 취소는 기존대로 새 스킬만 포기하고 일반 선택창 취소와 섞이지 않는다(FR-S04).
+        [UnityTest]
+        public IEnumerator ReplacementCancelStaysSeparateFromSelectionCancel()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            for (var i = 0; i < SkillInventory.Capacity; i++) inventory.TryStore(Skill("full_" + i), 1, out _);
             session.TryBegin("knight", Catalog(Pool(2)));
             yield return null;
-            Press(Key.Escape, true);
-            Assert.That(Open, Is.True);
-            Assert.That(Paused("Selection"), Is.True);
-            Assert.That(Paused("Menu"), Is.False);
+            Button(Cards[0]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Assert.That(CancelButton.gameObject.activeInHierarchy, Is.False, "교체 화면에서는 선택창 취소 버튼이 보이지 않는다.");
+            Field<Button>(controller, "replaceCancelButton").onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(Open, Is.False);
+            Assert.That(inventory.Count, Is.EqualTo(SkillInventory.Capacity));
+            Assert.That(wallet.Balance, Is.Zero);
         }
 
         [Test]
@@ -510,6 +575,7 @@ namespace SoulShift.UI.Tests
 
         private object[] Cards => Field<Array>(controller, "cards").Cast<object>().ToArray();
         private Button Confirm => Field<Button>(controller, "chooseConfirmButton");
+        private Button CancelButton => Field<Button>(controller, "chooseCancelButton");
         private bool Open => (bool)controller.GetType().GetProperty("IsOpen").GetValue(controller);
         private static Button Button(object card) => Field<Button>(card, "button");
         private static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(target);
