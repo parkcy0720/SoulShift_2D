@@ -1799,3 +1799,9 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+## 육체별 빙의 스택·10단위 보너스 (2026-11-16, #424, TC-50·TC-51)
+
+- 성공한 빙의마다 새 육체 종류에 +1(영혼→육체·육체→육체, 부활 복귀 제외), 50에서 집계 중단, 새 런 초기화. 10스택마다 최대 HP·공격력 +5%(50스택 ×1.25, HP는 정수 반올림·공격력은 소수 유지). 값(10·50·5%)은 01 §18.3 확정값이며 플레이테스트 후 조정한다. `PossessionStacks`가 값을 관리하고 HUD(#425)는 읽기만 한다.
+- **ID가 없는 육체:** `BodyDefinition.Id`가 비어 있으면 스택 집계만 건너뛰고 빙의는 그대로 진행한다(PR #435 리뷰 P1). `GetStacks(string bodyId)`로 ID로도 읽을 수 있다.
+- **남은 연결:** 공격력 배율은 B가 `GetAttackMultiplier`를 기본 공격 피해에 곱해야 게임에 반영된다(수리검 상한·스킬 피해 적용 여부는 기획 확인). HUD는 D(#425), 이펙트·사운드는 #426·#427(`TierReached`), 상점 가산(#419)은 `ResolveMaxHp`에서 합산한다.
+- **검증:** Editor 점검 `PossessionStackChecks`(`-executeMethod SoulShift.Player.Editor.PossessionStackChecks.Run`)에 ID 없는 육체 검사를 추가했다.
