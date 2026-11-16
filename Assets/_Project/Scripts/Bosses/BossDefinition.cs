@@ -20,10 +20,10 @@ namespace SoulShift.Bosses
         [SerializeField, Tooltip("켜면 이 보스의 처치가 클리어(GameFlow.Clear)로 이어진다.")]
         private bool isFinal;
 
-        [SerializeField, Min(0), Tooltip("처치 보상 코인. 지급은 BossDefeated를 구독하는 쪽이 처리한다.")]
+        [SerializeField, Min(0), Tooltip("(폐지, #421) 처치 즉시 코인 지급은 없어졌다. 상자 드롭은 BossChestSettings가 정한다. 값은 호환을 위해 남겨 둔 미사용 필드.")]
         private int rewardCoin;
 
-        [SerializeField, Min(0), Tooltip("처치 보상 HP(기획 수치). 지급은 BossDefeated를 구독하는 쪽이 처리한다.")]
+        [SerializeField, Min(0), Tooltip("(폐지, #421) 처치 즉시 HP 지급은 없어졌다. 물약 회복량은 BossChestSettings가 정한다. 미사용 필드.")]
         private int rewardHp;
 
         [SerializeField, Tooltip("생성할 프리팹. EnemyLifecycle2D 등 적 컴포넌트를 가진 Prefab Variant.")]
