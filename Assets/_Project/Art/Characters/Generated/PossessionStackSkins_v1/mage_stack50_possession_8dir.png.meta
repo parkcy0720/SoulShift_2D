@@ -1077,7 +1077,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_00
+      name: mage_stack50_possession_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -1092,14 +1092,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f28c95a3f2fada848aca415d8c9117d5
-      internalID: 787896492
+      spriteID: 380af785cae5d9a418c365fba667d1c7
+      internalID: 1308184540
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_01
+      name: mage_stack50_possession_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -1114,14 +1114,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d076146a05a185747b768985bf61daaa
-      internalID: -929293295
+      spriteID: 3136e1a14c816da47a8c921c8224aa1b
+      internalID: 863591768
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_02
+      name: mage_stack50_possession_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -1136,14 +1136,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dee306ca52858ef4590ad1b7188bea97
-      internalID: -1898426860
+      spriteID: a347810cbfa15c54bb219d521df78bce
+      internalID: -739298009
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_03
+      name: mage_stack50_possession_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -1158,14 +1158,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1bb7c9c58cb927942ade172a100e0264
-      internalID: -538277770
+      spriteID: 79ddc286703ebc0408d23dc4f9aeaf6a
+      internalID: 9818643
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_04
+      name: mage_stack50_possession_8dir_4
       rect:
         serializedVersion: 2
         x: 512
@@ -1180,14 +1180,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5054d3ba52da5cc4c805eef4824a304f
-      internalID: -650138864
+      spriteID: 82c2b596c474422418cef5b03648ef99
+      internalID: 1647121810
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_05
+      name: mage_stack50_possession_8dir_5
       rect:
         serializedVersion: 2
         x: 640
@@ -1202,14 +1202,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 25c05d23a5eb9a14ab9073bb69a2c743
-      internalID: -1989459948
+      spriteID: e1689ec16384b68499c25c50c85794f7
+      internalID: 983740249
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_06
+      name: mage_stack50_possession_8dir_6
       rect:
         serializedVersion: 2
         x: 0
@@ -1224,14 +1224,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4f744efe30fe9eb48b13ee8862b768c0
-      internalID: 152969089
+      spriteID: 5ece29ee58eef78448b5b921b40f65c8
+      internalID: -1110306085
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_07
+      name: mage_stack50_possession_8dir_7
       rect:
         serializedVersion: 2
         x: 128
@@ -1246,14 +1246,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9d5d7a27e18edee48ab2ce2ac399d826
-      internalID: 1141746743
+      spriteID: 2b56d3fcf8c09ac4a94eff003c681867
+      internalID: -1770997668
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_08
+      name: mage_stack50_possession_8dir_8
       rect:
         serializedVersion: 2
         x: 256
@@ -1268,14 +1268,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b780817cf194a364a8e685103cc17324
-      internalID: -1451662239
+      spriteID: 68c51f5e62f1ecc4191c91fc011e687f
+      internalID: 1334123797
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_possession_8dir_09
+      name: mage_stack50_possession_8dir_9
       rect:
         serializedVersion: 2
         x: 384
@@ -1290,8 +1290,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f0c1c9b31d149da4590fdff244453ed0
-      internalID: -270650569
+      spriteID: 394f3916348136c4aa16ccde2bcbf5ed
+      internalID: 435509124
       vertices: []
       indices: 
       edges: []
@@ -1310,16 +1310,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      mage_stack50_possession_8dir_00: 787896492
-      mage_stack50_possession_8dir_01: -929293295
-      mage_stack50_possession_8dir_02: -1898426860
-      mage_stack50_possession_8dir_03: -538277770
-      mage_stack50_possession_8dir_04: -650138864
-      mage_stack50_possession_8dir_05: -1989459948
-      mage_stack50_possession_8dir_06: 152969089
-      mage_stack50_possession_8dir_07: 1141746743
-      mage_stack50_possession_8dir_08: -1451662239
-      mage_stack50_possession_8dir_09: -270650569
+      mage_stack50_possession_8dir_0: 1308184540
+      mage_stack50_possession_8dir_1: 863591768
       mage_stack50_possession_8dir_10: -4532715231614725836
       mage_stack50_possession_8dir_11: -2636668492970656032
       mage_stack50_possession_8dir_12: 6225295788776736812
@@ -1330,6 +1322,7 @@ TextureImporter:
       mage_stack50_possession_8dir_17: 4545833177389570095
       mage_stack50_possession_8dir_18: 1028285415455336818
       mage_stack50_possession_8dir_19: 8238203450495690232
+      mage_stack50_possession_8dir_2: -739298009
       mage_stack50_possession_8dir_20: 8105683301273937224
       mage_stack50_possession_8dir_21: 3387037003292439362
       mage_stack50_possession_8dir_22: 466520163765922830
@@ -1340,6 +1333,7 @@ TextureImporter:
       mage_stack50_possession_8dir_27: -2500357581591462147
       mage_stack50_possession_8dir_28: -5400378701295924324
       mage_stack50_possession_8dir_29: 3367544019929902271
+      mage_stack50_possession_8dir_3: 9818643
       mage_stack50_possession_8dir_30: -5144283981712926576
       mage_stack50_possession_8dir_31: -3165609448769474144
       mage_stack50_possession_8dir_32: -1445464297232600570
@@ -1350,6 +1344,7 @@ TextureImporter:
       mage_stack50_possession_8dir_37: 8906512005845581856
       mage_stack50_possession_8dir_38: 6085459482860780372
       mage_stack50_possession_8dir_39: 8266667627085701200
+      mage_stack50_possession_8dir_4: 1647121810
       mage_stack50_possession_8dir_40: -5637432423450577160
       mage_stack50_possession_8dir_41: -8560242087716005162
       mage_stack50_possession_8dir_42: 2862892130003482942
@@ -1358,6 +1353,11 @@ TextureImporter:
       mage_stack50_possession_8dir_45: 3781895920017018848
       mage_stack50_possession_8dir_46: 867464369358127579
       mage_stack50_possession_8dir_47: 6334344150198545669
+      mage_stack50_possession_8dir_5: 983740249
+      mage_stack50_possession_8dir_6: -1110306085
+      mage_stack50_possession_8dir_7: -1770997668
+      mage_stack50_possession_8dir_8: 1334123797
+      mage_stack50_possession_8dir_9: 435509124
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

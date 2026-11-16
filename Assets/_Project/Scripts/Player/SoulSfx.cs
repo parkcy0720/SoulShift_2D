@@ -81,6 +81,18 @@ namespace SoulShift.Player
         /// <summary>Returns false on silence, rate limit or full pool. Never steals/cuts an audible tail (PlayPriority만 예외).</summary>
         public static bool Play(string id, float gain = 1f, bool presentation = false) => SafePlay(id, gain, presentation, false);
 
+        // 이번 한 번의 재생에만 쓰는 피치. TryPlay가 읽고 PlayWithPitch가 1로 되돌린다(한 스레드에서만 호출).
+        private float pendingPitch = 1f;
+
+        /// <summary>피치를 바꿔 한 번 재생한다. 피치를 올리면 소리가 높아지고 그만큼 짧아진다. 0.5~2 밖의 값은 잘라 쓴다.</summary>
+        public static bool PlayWithPitch(string id, float gain, float pitch, bool presentation = false)
+        {
+            if (instance == null) return false;
+            instance.pendingPitch = Mathf.Clamp(IsFinite(pitch) ? pitch : 1f, 0.5f, 2f);
+            try { return instance.TryPlay(id, gain, presentation, false); }
+            finally { instance.pendingPitch = 1f; }
+        }
+
         /// <summary>
         /// 겹칠 때 우선하는 소리(보스 공격 예고음, 2026-11-10 확정 규칙). 음성이 모두 차 있으면
         /// 표시용(UI·결과)·다른 우선 소리가 아닌 일반 전투음 중 가장 끝에 가까운 것을 끊고 재생한다.
@@ -124,7 +136,7 @@ namespace SoulShift.Player
             free.clip = clip;
             for (var i = 0; i < voices.Length; i++)
                 if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; voiceIds[i] = id; }
-            free.pitch = 1f;
+            free.pitch = pendingPitch;
             free.volume = Mathf.Clamp01(masterVolume * gain) / Mathf.Sqrt(Mathf.Max(1, active + 1));
             free.Play();
             AcceptedCount++;
@@ -154,6 +166,9 @@ namespace SoulShift.Player
             return p.z > 0f && p.x >= -0.05f && p.x <= 1.05f && p.y >= -0.05f && p.y <= 1.05f;
         }
 
+        /// <summary>빙의 스택 임계 도달 소리(player.stack_levelup·player.stack_unlock)인지.</summary>
+        public static bool IsStackSound(string id) => id != null && id.StartsWith("player.stack_", System.StringComparison.Ordinal);
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private void StateChanged(GameState previous, GameState current)
         {
@@ -161,6 +176,8 @@ namespace SoulShift.Player
             if (current != GameState.Play)
                 for (var i = 0; i < voices.Length; i++) if (!presentationVoices[i]) voices[i].Stop();
             if (current == GameState.Start || current == GameState.Shop) StopAll();
+            // 빙의 스택 소리(#427)는 빙의 직후 능력 선택 화면에서는 끝까지 들려주지만, ESC 메뉴·상점 같은 정지에서는 끊는다.
+            if (current == GameState.Pause && !flow.IsPausedFor(PauseReason.Selection)) StopVoices(IsStackSound);
             if (current == GameState.Pause)
             {
                 menuPaused = flow.IsPausedFor(PauseReason.Menu);

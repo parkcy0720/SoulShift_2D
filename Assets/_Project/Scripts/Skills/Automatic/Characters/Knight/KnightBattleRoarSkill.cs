@@ -43,6 +43,7 @@ namespace SoulShift.Skills.Automatic
             buff.Multiplier = multiplier;
             if (buff.Visual == null) buff.Visual = CreateAura();
             Follow();
+            ReportSound(Source.transform.position);
         }
 
         protected override void AdvanceEffects(float deltaTime)

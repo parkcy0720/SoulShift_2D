@@ -1,0 +1,21 @@
+namespace SoulShift.Player
+{
+    /// <summary>
+    /// 50스택 스킨(#426, 기획서 §18.3). 육체 종류의 스택이 상한에 닿으면 그 육체는 스킨 외형을 쓴다.
+    /// 스킨 외형은 원래 ID 뒤에 <see cref="Suffix"/>를 붙인 ID(예: knight_stack50)로 등록한다. 스택은 판마다 초기화되므로 새 판에는 원래 외형으로 돌아간다.
+    /// </summary>
+    public static class PossessionStackSkin
+    {
+        public const string Suffix = "_stack50";
+
+        public static string SkinId(string bodyId) => bodyId + Suffix;
+
+        /// <summary>이 육체 종류가 50스택(상한)에 도달해 스킨을 써야 하는지.</summary>
+        public static bool IsActive(PossessionStacks stacks, BodyDefinition body) =>
+            stacks != null && body != null && !string.IsNullOrEmpty(body.Id) && stacks.GetStacks(body) >= stacks.MaxStacks;
+
+        /// <summary>스킨이 활성이면 스킨 ID, 아니면 원래 ID. 외형이 등록됐는지는 호출하는 쪽이 확인하고 없으면 원래 ID로 되돌린다.</summary>
+        public static string PreferredId(PossessionStacks stacks, BodyDefinition body) =>
+            body == null ? null : IsActive(stacks, body) ? SkinId(body.Id) : body.Id;
+    }
+}

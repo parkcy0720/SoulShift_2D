@@ -1077,7 +1077,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_00
+      name: mage_stack50_attack_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -1092,14 +1092,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e088903a380d5cd4e834d55312f89171
-      internalID: -2110050542
+      spriteID: a2997d67595627a418c4601bef4e449a
+      internalID: 1386802236
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_01
+      name: mage_stack50_attack_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -1114,14 +1114,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: baf417f595fa6f941baad709981c378d
-      internalID: 777495562
+      spriteID: 7288a529559b0b642bc964a6c8eb83ff
+      internalID: 1603449624
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_02
+      name: mage_stack50_attack_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -1136,14 +1136,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 623ceb16973fa044c9f54a9803445717
-      internalID: 1947873019
+      spriteID: 48620162aacd3a7409659259046bb615
+      internalID: -164031906
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_03
+      name: mage_stack50_attack_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -1158,14 +1158,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d0b4b0a5c2493c84b97f256dcf0703ac
-      internalID: -69411730
+      spriteID: f50650486fd24a84fbf6530c30ddde17
+      internalID: 951119557
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_04
+      name: mage_stack50_attack_8dir_4
       rect:
         serializedVersion: 2
         x: 512
@@ -1180,14 +1180,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 65519706b7ff30e40bccb4a7acd593d9
-      internalID: -2110929961
+      spriteID: 02461fbc4d0fe0a4481221848e683754
+      internalID: -276884728
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_05
+      name: mage_stack50_attack_8dir_5
       rect:
         serializedVersion: 2
         x: 640
@@ -1202,14 +1202,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 27b0d426e9301c74f839b72aa512d0fa
-      internalID: -547253611
+      spriteID: a5e64b8108ce1d14092b250732a86275
+      internalID: -1382125295
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_06
+      name: mage_stack50_attack_8dir_6
       rect:
         serializedVersion: 2
         x: 0
@@ -1224,14 +1224,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bfcc8ba3f3af8274eb5f6b73af9a5158
-      internalID: 1890836828
+      spriteID: 00c8ff8402f902d4c9e139932f7ad7cf
+      internalID: -783463170
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_07
+      name: mage_stack50_attack_8dir_7
       rect:
         serializedVersion: 2
         x: 128
@@ -1246,14 +1246,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 867491994717ee24e907f8bac8c770c8
-      internalID: -2073305882
+      spriteID: d477cd42b1f6b9148aaea981f601bb55
+      internalID: -1104585067
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_08
+      name: mage_stack50_attack_8dir_8
       rect:
         serializedVersion: 2
         x: 256
@@ -1268,14 +1268,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3ed008eaace5b484d8668faeac05c6f3
-      internalID: -1932508706
+      spriteID: 3662d9d5c1a9972448be7e112be2c6d4
+      internalID: -1146272979
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: mage_stack50_attack_8dir_09
+      name: mage_stack50_attack_8dir_9
       rect:
         serializedVersion: 2
         x: 384
@@ -1290,8 +1290,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c088d02c17ccd204e93c8fe7d5c9a55b
-      internalID: 1562027510
+      spriteID: c8ce3faf16e2b1848a13a633ab927d7b
+      internalID: 149783943
       vertices: []
       indices: 
       edges: []
@@ -1310,16 +1310,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      mage_stack50_attack_8dir_00: -2110050542
-      mage_stack50_attack_8dir_01: 777495562
-      mage_stack50_attack_8dir_02: 1947873019
-      mage_stack50_attack_8dir_03: -69411730
-      mage_stack50_attack_8dir_04: -2110929961
-      mage_stack50_attack_8dir_05: -547253611
-      mage_stack50_attack_8dir_06: 1890836828
-      mage_stack50_attack_8dir_07: -2073305882
-      mage_stack50_attack_8dir_08: -1932508706
-      mage_stack50_attack_8dir_09: 1562027510
+      mage_stack50_attack_8dir_0: 1386802236
+      mage_stack50_attack_8dir_1: 1603449624
       mage_stack50_attack_8dir_10: -2005244692118571522
       mage_stack50_attack_8dir_11: 6908933095556522078
       mage_stack50_attack_8dir_12: -7429578831854212426
@@ -1330,6 +1322,7 @@ TextureImporter:
       mage_stack50_attack_8dir_17: -5959076094290580975
       mage_stack50_attack_8dir_18: -570666982616923809
       mage_stack50_attack_8dir_19: -2999870593604754652
+      mage_stack50_attack_8dir_2: -164031906
       mage_stack50_attack_8dir_20: 2163986324854616396
       mage_stack50_attack_8dir_21: 6052610550593068151
       mage_stack50_attack_8dir_22: 1469013362051238546
@@ -1340,6 +1333,7 @@ TextureImporter:
       mage_stack50_attack_8dir_27: 8333811945869603955
       mage_stack50_attack_8dir_28: -6112559716569940367
       mage_stack50_attack_8dir_29: -6263536477940380969
+      mage_stack50_attack_8dir_3: 951119557
       mage_stack50_attack_8dir_30: -6849002399784823988
       mage_stack50_attack_8dir_31: -7925367808190438564
       mage_stack50_attack_8dir_32: 2236384014285801147
@@ -1350,6 +1344,7 @@ TextureImporter:
       mage_stack50_attack_8dir_37: -105126427914053954
       mage_stack50_attack_8dir_38: 9094141074230429981
       mage_stack50_attack_8dir_39: 3338180296553605021
+      mage_stack50_attack_8dir_4: -276884728
       mage_stack50_attack_8dir_40: -5162603616469518204
       mage_stack50_attack_8dir_41: -859255227044900522
       mage_stack50_attack_8dir_42: 2403620883853859246
@@ -1358,6 +1353,11 @@ TextureImporter:
       mage_stack50_attack_8dir_45: -7755512947727384317
       mage_stack50_attack_8dir_46: -4634122308717806080
       mage_stack50_attack_8dir_47: 1562122154411575079
+      mage_stack50_attack_8dir_5: -1382125295
+      mage_stack50_attack_8dir_6: -783463170
+      mage_stack50_attack_8dir_7: -1104585067
+      mage_stack50_attack_8dir_8: -1146272979
+      mage_stack50_attack_8dir_9: 149783943
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

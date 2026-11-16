@@ -104,6 +104,23 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(Run(7f, 0.201f), Is.EqualTo(7f));
         }
 
+        // #284: 막은 순간에만 발동·명중 효과음을 알린다. 막지 못한 피해는 소리가 없다.
+        [Test] public void ReportsTheCuesOnlyWhenADamageIsBlocked()
+        {
+            Assert.That(inventory.TryStore(definition, 10, out _), Is.True);
+            var cues = new System.Collections.Generic.List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Assert.That(Run(7f, 0.9f), Is.EqualTo(7f));
+                Assert.That(cues, Is.Empty);
+                Assert.That(Run(7f, 0.1f), Is.EqualTo(0f));
+                Assert.That(cues, Is.EqualTo(new[] { "knight.indomitable_will", "knight.indomitable_will.impact" }));
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void EveryHitRollsIndependentlyWithoutCooldown()
         {
             Assert.That(inventory.TryStore(definition, 10, out _), Is.True);
