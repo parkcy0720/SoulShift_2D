@@ -52,6 +52,8 @@ namespace SoulShift.Core.EditorTools
         private const float CollapseDurationSeconds = 60f;
         // 인게임 상점(#413). 타이틀 SHOP 화면(ShopPanel.prefab)은 폐기돼 Main에 두지 않는다.
         private const string InGameShopPanelPath = UiRoot + "/InGameShopPanel.prefab";
+        // 효과음 묶음(#326, A). 배치 방침 ②: Main에는 D가 배치하고, 자동 생성은 시험 Scene 대체 경로로만 남는다.
+        private const string SoulSfxRigPath = "Assets/_Project/Scripts/Player/Resources/SoulSfxRig.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
@@ -171,6 +173,7 @@ namespace SoulShift.Core.EditorTools
             BuildBossPresentation();
             BuildPossessionHitStop();
             BuildInGameShop();
+            BuildSoulSfxRig();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -291,6 +294,7 @@ namespace SoulShift.Core.EditorTools
                 "clearPanel", "startGameButton", "quitButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
             ValidateInGameShop(scene, screens, hud);
+            ValidateSoulSfxRig(scene);
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -550,6 +554,55 @@ namespace SoulShift.Core.EditorTools
         }
 
         // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
+        /// <summary>
+        /// 효과음 묶음 SoulSfxRig(#326)를 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// Scene에 SoulSfx가 있으면 SoulSfxBindings의 자동 생성이 건너뛰므로 Main은 이 배치본을 쓴다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Soul SFX Rig To Main", priority = 8)]
+        public static void ApplySoulSfxRigToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildSoulSfxRig();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // Prefab 인스턴스 하나만 Scene 최상위에 둔다. 이미 있으면 그대로 두어 여러 번 실행해도 같다.
+        // 효과음 컴포넌트는 Start에서 플레이어·보스·지갑을 직접 찾으므로 Scene에서 연결할 값은 없다.
+        private static void BuildSoulSfxRig()
+        {
+            var existing = UnityEngine.Object.FindObjectsByType<SoulSfx>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (existing.Length == 1 && PrefabUtility.GetCorrespondingObjectFromSource(existing[0].gameObject)
+                == LoadRequired<GameObject>(SoulSfxRigPath)) return;
+            foreach (var old in existing) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var rig = Instantiate(SoulSfxRigPath, null);
+            rig.name = "SoulSfxRig";
+        }
+
+        // Main에 효과음 묶음이 하나만 있고, 세 컴포넌트를 모두 가진 Prefab 인스턴스인지 확인한다.
+        private static void ValidateSoulSfxRig(UnityEngine.SceneManagement.Scene scene)
+        {
+            var sfx = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SoulSfx>(true)).ToArray();
+            if (sfx.Length != 1)
+                throw new InvalidOperationException($"Main의 SoulSfx가 {sfx.Length}개입니다(1개여야 효과음이 겹치지 않습니다). 'Apply Soul SFX Rig To Main'을 실행하세요.");
+            var rig = sfx[0].gameObject;
+            if (PrefabUtility.GetCorrespondingObjectFromSource(rig) != AssetDatabase.LoadAssetAtPath<GameObject>(SoulSfxRigPath))
+                throw new InvalidOperationException("Main의 SoulSfx가 SoulSfxRig.prefab 인스턴스가 아닙니다.");
+            if (rig.GetComponent<SoulSfxBindings>() == null || rig.GetComponent<SoulAmbientSfx>() == null)
+                throw new InvalidOperationException("SoulSfxRig에 SoulSfxBindings·SoulAmbientSfx가 없습니다.");
+        }
+
         private static void BuildPossessionHitStop()
         {
             var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
