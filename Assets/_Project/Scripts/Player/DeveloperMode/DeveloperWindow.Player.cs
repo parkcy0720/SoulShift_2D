@@ -25,8 +25,8 @@ namespace SoulShift.Player.DeveloperMode
         [Tooltip("시체 위치가 이보다 멀어지면(맵 가장자리 보정 등) 다른 방향을 찾는다.")]
         [SerializeField, Min(0.5f)] private float corpseMaxDistance = 1.7f;
 
-        [Tooltip("스택 버튼을 한 번 누를 때 올라가는 스택. 기획서 기준 보너스 단계가 10마다 오른다.")]
-        [SerializeField, Min(1)] private int stackStep = 10;
+        [Tooltip("스택 버튼을 한 번 누를 때 올라가는 스택. 보너스 단계는 기획서 기준 10마다 오르므로 5면 두 번 눌러 한 단계다.")]
+        [SerializeField, Min(1)] private int stackStep = 5;
 
         private const float CorpseClearance = 0.3f;
         private readonly List<PlayerTestCorpse> spawnedCorpses = new List<PlayerTestCorpse>();
@@ -54,7 +54,7 @@ namespace SoulShift.Player.DeveloperMode
             }
         }
 
-        /// <summary>시체 버튼과 같은 순서의 육체 종류에 빙의 스택을 한 단계(기본 10) 올린다. 최대 HP 보너스는 다음 빙의 때 반영된다.</summary>
+        /// <summary>시체 버튼과 같은 순서의 육체 종류에 빙의 스택을 stackStep(기본 5)만큼 올린다. 최대 HP 보너스는 다음 빙의 때 반영된다.</summary>
         public bool AddStacks(int bodyIndex)
         {
             ResolveReferences();
