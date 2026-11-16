@@ -21,6 +21,8 @@ namespace SoulShift.UI
 
         [Header("Panel")]
         [SerializeField] private UIPanel hudPanel;
+        [Tooltip("스킬 선택·교체 화면이 열린 동안 HUD를 숨긴다(#367). 선택 패널이 화면 대부분을 덮어 HUD 테두리가 걸쳐 보이지 않게 한다.")]
+        [SerializeField] private bool hideDuringSelection = true;
 
         [Header("육체 상태")]
         [SerializeField] private GameObject bodyGroup;
@@ -140,6 +142,7 @@ namespace SoulShift.UI
             hasRunClock = HasRunClockReferences();
 
             gameFlow.StateChanged += OnStateChanged;
+            gameFlow.PauseReasonsChanged += OnPauseReasonsChanged;
             player.FormChanged += OnFormChanged;
             player.HpChanged += OnHpChanged;
             if (collapse != null) collapse.Changed += OnCollapseChanged;
@@ -179,6 +182,7 @@ namespace SoulShift.UI
 
             subscribed = false;
             gameFlow.StateChanged -= OnStateChanged;
+            gameFlow.PauseReasonsChanged -= OnPauseReasonsChanged;
             player.FormChanged -= OnFormChanged;
             player.HpChanged -= OnHpChanged;
             if (collapse != null) collapse.Changed -= OnCollapseChanged;
@@ -369,11 +373,16 @@ namespace SoulShift.UI
             bossTimerText.color = IsLimitWarning(seconds, limitWarnSeconds) ? limitWarnColor : bossTimerBaseColor;
         }
 
-        // PAUSE에서도 HUD는 뒤에 남겨 둔다. START·SHOP·결과 화면에서는 숨긴다.
+        // PAUSE 메뉴에서도 HUD는 뒤에 남겨 둔다. START·SHOP·결과 화면과 스킬 선택·교체 화면(#367)에서는 숨긴다.
         private void RefreshVisibility(GameState state)
         {
-            hudPanel.SetVisible(state == GameState.Play || state == GameState.Pause);
+            var inRun = state == GameState.Play || state == GameState.Pause;
+            var selecting = SkillSelectionRules.HidesHud(state, gameFlow.IsPausedFor(PauseReason.Selection), hideDuringSelection);
+            hudPanel.SetVisible(inRun && !selecting);
         }
+
+        // PAUSE가 유지된 채 사유만 바뀌면(선택 화면 열기·닫기) StateChanged가 오지 않는다.
+        private void OnPauseReasonsChanged() => RefreshVisibility(gameFlow.State);
 
         // 육체·영혼 중 한쪽 그룹만 켠다. 전환할 때마다 현재 값으로 다시 채워 이전 값이 남지 않게 한다.
         private void RefreshForm()
