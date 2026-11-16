@@ -553,7 +553,6 @@ namespace SoulShift.Core.EditorTools
             ValidateMainScene();
         }
 
-        // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
         /// <summary>
         /// 효과음 묶음 SoulSfxRig(#326)를 Main에 둔다. Main을 다시 생성하지 않는다.
         /// Scene에 SoulSfx가 있으면 SoulSfxBindings의 자동 생성이 건너뛰므로 Main은 이 배치본을 쓴다.
@@ -603,6 +602,7 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException("SoulSfxRig에 SoulSfxBindings·SoulAmbientSfx가 없습니다.");
         }
 
+        // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
         private static void BuildPossessionHitStop()
         {
             var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
