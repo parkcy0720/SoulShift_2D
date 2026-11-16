@@ -43,7 +43,7 @@ namespace SoulShift.Enemies.Tests
         {
             var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Resources/SoulSfx" })
                 .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.That(paths.Length, Is.EqualTo(107));
+            Assert.That(paths.Length, Is.EqualTo(109)); // 107 + 빙의 스택 레벨업·뾰로롱(#427)
             foreach (var path in paths)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
@@ -118,6 +118,32 @@ namespace SoulShift.Enemies.Tests
             ((Behaviour)bank).enabled = false;
             Assert.That(Active, Is.Zero);
             Assert.That(Play("attack.soul"), Is.False);
+        }
+
+        // #466 리뷰: 빙의 스택 소리는 능력 선택 화면(Selection 정지)에서는 끝까지 들리고, ESC 메뉴 정지와 새 판에서는 끊긴다.
+        [UnityTest]
+        public IEnumerator StackSound_SurvivesSelectionPause_ButStopsOnMenuPauseAndNewRun()
+        {
+            yield return null;
+            var pauseReason = Core("SoulShift.Core.PauseReason");
+            Assert.That((bool)Call(bank, "TryPlay", "player.stack_levelup", .6f, true), Is.True);
+            Call(flow, "Pause", Enum.Parse(pauseReason, "Selection"));
+            Assert.That(Active, Is.EqualTo(1), "능력 선택 화면에서는 스택 소리가 이어진다");
+            Call(flow, "Resume", Enum.Parse(pauseReason, "Selection"));
+
+            Assert.That((bool)Call(bank, "TryPlay", "player.stack_unlock", .6f, true), Is.True);
+            Assert.That(Active, Is.EqualTo(2));
+            Call(flow, "Pause", Enum.Parse(pauseReason, "Menu"));
+            // 메뉴 정지는 ui.pause 소리를 따로 내므로 개수 대신 스택 소리만 남지 않았는지 본다.
+            var playing = root.GetComponentsInChildren<AudioSource>().Where(s => s.isPlaying && s.clip != null).Select(s => s.clip.name).ToArray();
+            Assert.That(playing.Any(name => name.StartsWith("player.stack_")), Is.False, "ESC 메뉴 정지에서는 스택 소리가 끊긴다: " + string.Join(",", playing));
+            Call(flow, "Resume", Enum.Parse(pauseReason, "Menu"));
+
+            yield return new WaitForSecondsRealtime(.2f); // 같은 소리의 재생 간격 제한(0.14초)을 넘긴다.
+            Assert.That((bool)Call(bank, "TryPlay", "player.stack_levelup", .6f, true), Is.True);
+            Call(flow, "GameOver");
+            Call(flow, "StartGame"); // 결과 화면에서 새 판을 시작하면 런 초기화가 일어나 남은 소리를 모두 정리한다.
+            Assert.That(Active, Is.Zero, "새 판에서는 스택 소리가 남지 않는다");
         }
 
         [Test]

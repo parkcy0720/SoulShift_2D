@@ -121,6 +121,14 @@ namespace SoulShift.Player.Editor
             Check(Mathf.Approximately(PossessionStackRules.Multiplier(50, 10, 50, 0.05f), 1.25f), "50스택 ×1.25");
             Check(PossessionStackRules.ScaledMaxHp(150f, 10, 10, 50, 0.05f) == 158f, "157.5 → 158 반올림");
             Check(Mathf.Approximately(PossessionStackRules.ScaledAttack(10f, 10, 10, 50, 0.05f), 10.5f), "공격력 10.5");
+
+            // 임계 도달 소리(#427): 단계 1~4는 레벨업음, 최대 단계는 레벨업음 + 뾰로롱. 클립은 Resources/SoulSfx에 있어야 한다.
+            Check(SoulSfxBindings.StackTierSoundIds(0, 5).Length == 0, "단계 0은 소리 없음");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(1, 5), "player.stack_levelup");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(4, 5), "player.stack_levelup");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(5, 5), "player.stack_levelup", "player.stack_unlock");
+            Check(Resources.Load<AudioClip>("SoulSfx/player.stack_levelup") != null, "레벨업 클립이 Resources/SoulSfx에 있어야 함");
+            Check(Resources.Load<AudioClip>("SoulSfx/player.stack_unlock") != null, "뾰로롱 클립이 Resources/SoulSfx에 있어야 함");
         }
 
         private static BodyDefinition MakeBody(string id, float maxHp, float attack, List<Object> assets)
@@ -136,6 +144,11 @@ namespace SoulShift.Player.Editor
         private static void Call(object target, string method)
         {
             target.GetType().GetMethod(method, Private).Invoke(target, null);
+        }
+
+        private static void CheckSequence(string[] actual, params string[] expected)
+        {
+            Check(string.Join(",", actual) == string.Join(",", expected), "소리 ID " + string.Join(",", actual) + " != " + string.Join(",", expected));
         }
 
         private static void Check(bool condition, string message)
