@@ -1779,6 +1779,16 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `6702f145` 기준. 적용 메뉴 2회 실행 후 HUD.prefab 동일, `Validate Generated SoulUI HUD`·`Validate Main Scene` 통과. EditMode 전체 1413/1413(보스 체력판 테스트 2개는 v2 규격으로 갱신: 이름 Galmuri9 10·결정 이름 3개, 너비 250), PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`·`GameFlowHitStop`·`BossHealth`·`SkillSelection`) 70/70. 실제 Main을 640×360으로 렌더해 영혼·육체(스킬 7개)·보스 경고·중간 보스전(카운트다운·보스 얼굴)·일시정지 화면을 캡처로 확인했다.
 - **NOT_RUN:** 에디터·빌드 직접 플레이(화면 차지 비율·글자 가독성 체감), 전체 PlayMode. 일시정지 화면의 큰 PAUSE 로고가 보스 체력판을 덮는 것은 #369(일시정지 화면 수정)에서 다룬다.
 
+## 일시정지·크레딧 화면 수정 (2026-11-16, #369, AD-U02)
+
+- **확인(640×360 실제 Main 캡처, HUD v2 기준):** 일시정지 화면의 PAUSE 로고(y 26~90)가 좌상단 프로필과 상단 중간 보스 카운트다운·체력판을 덮었다. 크레딧 화면은 배경이 단색이었다. 타이틀(#439 이후 START·CREDITS·QUIT)·게임 오버·클리어 화면은 HUD가 숨겨진 상태라 겹침·잘림이 없었고, 재시작 뒤 결과 카드 값(생존 시간·마지막 육체)이 초기화되는 것도 확인했다. 부활권 개정(AD-SH07)은 결과 화면을 바꾸지 않는다.
+- **일시정지:** 일시정지 중에도 HUD를 뒤에 보이게 두는 기존 방식은 유지하고, 로고·메뉴를 HUD의 위(y 85까지)·아래(y 286부터) 띠 사이로 옮겼다. 로고 y 92(320×64), 메뉴 패널 y 160(240×120), RESUME·SETTINGS·TITLE 버튼 y 170·205·240.
+- **크레딧:** 단색 대신 타이틀 배경 그림을 어둡게(색 0.32, 0.36, 0.44) 깔아 시작 화면과 이어 보이게 했다. 글자·패널·BACK은 그대로다.
+- **적용:** `Tools > SoulShift > UI > Apply Pause and Credits Layout (existing prefabs)`가 PausePanel·CreditsPanel Prefab을 다시 만들지 않고 그 자리에서 고친다(Main·TitleShopTest·B의 Test_Boss·BossArrivalTest가 같은 Prefab의 버튼을 가리켜 내부 ID를 유지). Scene 파일은 바뀌지 않는다. 새로 만들기(`GameScreenBuilder.BuildPausePanel`·`BuildCreditsPanel`)도 같은 값을 쓴다.
+- **임시로 정한 것:** 일시정지 배치 값, 크레딧 배경 색.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 EditMode `PauseLayoutTests`(Prefab 값으로 640×360 화면 사각형을 계산해 PAUSE 로고·메뉴가 HUD 프로필·처치/코인·카운트다운·하단 판·보스 체력판과 겹치지 않고 버튼이 메뉴 패널 안에 있는지) 통과. EditMode 전체 1436/1436, PlayMode 묶음(`CreditsView`·`SoulShift.UI.Tests`·`BossArrivalSequence`·`MainBossArrival`·`GameFlowHitStop`·`BossHealth`·`HudRunStats`·`SkillSelection`) 40/40, `Validate Main Scene` 통과. 중간 보스전 중 일시정지·크레딧·게임 오버·클리어를 캡처로 확인했다.
+- **NOT_RUN:** 에디터·빌드 직접 플레이, 전체 PlayMode. 설정 버튼은 TBD-12라 계속 비활성이다.
+
 ## 스킬 선택·교체 화면 수정 (2026-11-16, #367, AD-U02)
 
 - **확인한 문제(640×360 실제 Main 캡처, HUD v2 기준):** 선택 패널(620×284, 화면 가운데)이 좌상단 프로필·하단 판·상단 보스 체력판에 걸쳐, 반쯤 가려진 HUD 테두리가 패널 밖으로 삐져나와 보였다. 조작 키 안내가 없었다. 카드 5장·교체 10칸·코인 카드 자체의 겹침·잘림은 없었다.
