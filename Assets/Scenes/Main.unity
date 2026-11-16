@@ -2373,6 +2373,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameFlow: {fileID: 921256345}
   inventory: {fileID: 1569483270}
+  bossArrival: {fileID: 2145195188}
 --- !u!114 &1569483270
 MonoBehaviour:
   m_ObjectHideFlags: 0

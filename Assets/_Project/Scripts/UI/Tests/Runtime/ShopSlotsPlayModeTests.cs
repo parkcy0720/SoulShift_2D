@@ -5,6 +5,7 @@ using NUnit.Framework;
 using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -86,6 +87,38 @@ namespace SoulShift.UI.Tests
 
             Assert.That((bool)Call(input, "PressSlot", 0), Is.False);
             Assert.That(shop.CountOf(ShopProductIds.Teleport), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SlotKey_IsIgnoredDuringBossCinematic_AndWorksAfter()
+        {
+            shop.TryPurchase(ShopProductIds.Meteor);
+            var uses = 0;
+            shop.SetUseEffect(ShopProductIds.Meteor, () => { uses++; return true; });
+            var input = NewInput();
+            Call(flow, "StartGame");
+
+            // BossArrivalSequence는 BossDirector가 필요하다. 연출 단계(phase)만 직접 바꿔 확인한다.
+            // 참조 없는 BossDirector가 Awake에서 오류 로그를 남기므로 이 구간만 로그 실패를 무시한다.
+            var arrivalObject = new GameObject("ShopArrival");
+            Component arrival;
+            LogAssert.ignoreFailingMessages = true;
+            try { arrival = arrivalObject.AddComponent(Find("Bosses.BossArrivalSequence")); }
+            finally { LogAssert.ignoreFailingMessages = false; }
+            Call(input, "BindBossArrival", arrival);
+            var phaseField = arrival.GetType().GetField("phase", Flags);
+
+            phaseField.SetValue(arrival, Enum.Parse(phaseField.FieldType, "Warning"));
+            Assert.That((bool)arrival.GetType().GetProperty("IsCinematic").GetValue(arrival), Is.True);
+            Assert.That((bool)Call(input, "PressSlot", 0), Is.False, "경고 연출 중에는 막힌다");
+            phaseField.SetValue(arrival, Enum.Parse(phaseField.FieldType, "Entrance"));
+            Assert.That((bool)Call(input, "PressSlot", 0), Is.False, "입장 연출 중에는 막힌다");
+            Assert.That(uses, Is.Zero);
+            Assert.That(shop.CountOf(ShopProductIds.Meteor), Is.EqualTo(1), "막힌 동안 수량은 그대로다");
+
+            phaseField.SetValue(arrival, Enum.Parse(phaseField.FieldType, "Fight"));
+            Assert.That((bool)Call(input, "PressSlot", 0), Is.True, "전투가 시작되면 다시 쓸 수 있다");
+            Assert.That(uses, Is.EqualTo(1));
         }
 
         [Test]

@@ -7,9 +7,9 @@
 - **임시값:** 부활권 1,000코인 외 가격과 효과 수치는 01 §18.1 시험값이다. 상품 아이콘은 `Apply Shop Inventory To Main`이 HUD v2(#433) `SoulUI_ItemIcon_*_v1`(14px)을 `ShopProduct.icon`에 연결한다. 에셋이 없는 상품만 `placeholderTint` 색 칸으로 남는다. 환경 공격(#423) 아이콘은 연결 때 D(HUD)가 맞춘다.
 - **이 PR에 없는 것:** 상점 패널 구매 버튼(#413 PR #439), 상품별 효과 실행(#415~#420, 메테오는 PR #449), 최대 체력 증가의 실제 HP 반영(A), 부활권 자동 발동(A).
 - **리뷰 반영(2026-11-16):** 최신 develop(#439 상점 틀·#455 등)을 병합하고 Main.unity는 develop 쪽을 받은 뒤 `Apply Shop Inventory To Main`으로 다시 적용했다(`BuildInGameShop`·`BuildSoulSfxRig`·`BuildPossessionHeal` 뒤에 `BuildShopInventory`). `ValidateMainScene`에 `ShopInventory`·`ShopSlotInput`·`ShopItemSlotsHud`·`RunInventoryReset.shop` 연결 검사를 추가했고, HUD 탐색 경로를 `BottomPanel/ItemSlots`로 고쳤다. 앞서 적은 `ShopInventoryTests 61`은 오기이며 실제 27개다.
-- **미정(팀 확인, P2):** 보스 등장 연출(`BossArrivalSequence.IsCinematic`) 중 숫자키 아이템 사용은 01 §18.1에 규칙이 없다(상점 열기만 금지). 지금은 허용 상태이며 버그로 보지 않는다. 막기로 정하면 `ShopSlotInput.CanUseNow`에 조건을 더한다.
+- **결정(2026-11-16, 정원엽):** 보스 등장 연출(`BossArrivalSequence.IsCinematic`, 경고~입장) 중에는 숫자키 아이템 사용을 막는다(수량 유지). `ShopSlotInput.CanUseNow`가 `bossArrival`을 보며, `Apply Shop Inventory To Main`이 연결하고 `ValidateMainScene`이 검사한다. 01 §18.1에는 아직 이 규칙이 없어 문서 반영은 팀 확인 대기다.
 - **슬롯 풀 일원화(P2, #456 협의):** 슬롯 수량의 기준은 `ShopInventory` 하나다. 환경 공격은 `TryGrant(kind)` + `SetUseEffect(kind, () => attack.Use(kind))`로 붙이는 안을 #456 쪽(B)이 맞춘다.
-- **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
+- **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**. 전체 PlayMode는 연출 중 차단 시험 추가 뒤 첫 실행 1145/1148이며 실패 3개 중 1개는 이 시험의 로그 처리 오류(수정 후 통과), 2개(`BossPatternSfxPlayModeTests`·`BossRewardPlayModeTests`)는 해당 클래스 재실행에서 통과했다(시간에 따라 흔들리는 시험으로 보이며 이 PR과 무관). 전체 PlayMode 최종 재실행은 하지 않았다. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
 ### #284 효과음 PR #326 리뷰 반영 (2026-11-15, A 박채연)

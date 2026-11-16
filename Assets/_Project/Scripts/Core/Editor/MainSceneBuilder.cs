@@ -765,6 +765,7 @@ namespace SoulShift.Core.EditorTools
             if (input == null) input = owner.AddComponent<SoulShift.SkillsIntegration.ShopSlotInput>();
             SetSerialized(input, "gameFlow", flow);
             SetSerialized(input, "inventory", shop);
+            SetSerialized(input, "bossArrival", UnityEngine.Object.FindFirstObjectByType<BossArrivalSequence>());
 
             SetSerialized(runReset, "shop", shop);
             ApplyShopProductIcons(shop);
@@ -830,7 +831,7 @@ namespace SoulShift.Core.EditorTools
             var shop = RequireComponentInScene<SoulShift.Skills.ShopInventory>(scene, "ShopInventory");
             RequireSceneReferences(scene, shop, "wallet");
             var input = RequireComponentInScene<SoulShift.SkillsIntegration.ShopSlotInput>(scene, "ShopSlotInput");
-            RequireSceneReferences(scene, input, "gameFlow", "inventory");
+            RequireSceneReferences(scene, input, "gameFlow", "inventory", "bossArrival");
             var slotsHud = RequireComponentInScene<ShopItemSlotsHud>(scene, "ShopItemSlotsHud");
             RequireSceneReferences(scene, slotsHud, "inventory", "slotsRoot");
             var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");

@@ -1,3 +1,4 @@
+using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Skills;
 using UnityEngine;
@@ -8,6 +9,7 @@ namespace SoulShift.SkillsIntegration
     /// <summary>
     /// 숫자키 1~6을 ShopInventory 슬롯 사용으로 잇는다(01 §18.1, #414).
     /// 실제 플레이 중(PLAY, 히트스톱 아님)에만 받는다. Pause·선택·상점·결과 화면은 GameFlow 상태가 PLAY가 아니라 자연히 막힌다.
+    /// 보스 등장 연출(경고~입장) 중에도 막는다(2026-11-16 결정, #453 리뷰). 연출이 끝나면 다시 받는다.
     /// 육체·영혼 구분은 하지 않는다. 체력 포션처럼 영혼에서 막을 아이템은 자기 효과 실행기가 거부한다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,6 +17,8 @@ namespace SoulShift.SkillsIntegration
     {
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private ShopInventory inventory;
+        [Tooltip("보스 등장 연출 중에는 숫자키를 막는다. 비워도 동작하지만 연출 중 차단은 꺼진다.")]
+        [SerializeField] private BossArrivalSequence bossArrival;
 
         /// <summary>마지막으로 처리한 사용 시도 결과. 테스트·디버그용.</summary>
         public ShopUseResult LastResult { get; private set; } = ShopUseResult.EmptySlot;
@@ -48,7 +52,14 @@ namespace SoulShift.SkillsIntegration
         public bool CanUseNow()
         {
             if (gameFlow == null) return true;
-            return gameFlow.IsPlaying && !gameFlow.IsHitStopActive;
+            if (!gameFlow.IsPlaying || gameFlow.IsHitStopActive) return false;
+            return bossArrival == null || !bossArrival.isActiveAndEnabled || !bossArrival.IsCinematic;
+        }
+
+        /// <summary>보스 등장 연출 중 차단에 쓸 연출 시퀀스를 연결한다.</summary>
+        public void BindBossArrival(BossArrivalSequence arrival)
+        {
+            bossArrival = arrival;
         }
 
         /// <summary>코드·테스트에서 연결한다.</summary>
