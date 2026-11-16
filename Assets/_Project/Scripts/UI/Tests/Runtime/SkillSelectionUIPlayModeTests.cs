@@ -160,6 +160,32 @@ namespace SoulShift.UI.Tests
             Assert.That(Open, Is.False);
         }
 
+        // 리뷰 P2: 만렙 코인이 10이 되어도 코인 보상 효과음은 코인 10 지급과 함께 한 번만 재생된다.
+        [UnityTest]
+        public IEnumerator MaxLevelCoinRewardPaysTenAndPlaysRewardSfxOnce()
+        {
+            var sfxType = Type("SoulShift.Player.SoulSfx");
+            var rig = New("SfxRig");
+            rig.AddComponent(sfxType);
+            rig.AddComponent(Type("SoulShift.Player.SoulSfxBindings"));
+            var played = new List<string>();
+            Action<string> handler = id => played.Add(id);
+            var accepted = sfxType.GetEvent("Accepted");
+            accepted.AddEventHandler(null, handler);
+            try
+            {
+                yield return null; // SoulSfxBindings.Start가 지갑·세션에 연결된다.
+                var pool = Pool(5);
+                foreach (var skill in pool) inventory.TryStore(skill, 10, out _);
+                session.TryBegin("knight", Catalog(pool));
+                yield return null;
+                Confirm.onClick.Invoke(); Confirm.onClick.Invoke();
+                Assert.That(wallet.Balance, Is.EqualTo(10));
+                Assert.That(played.Count(x => x == "skill.coin_reward"), Is.EqualTo(1), "코인 보상 효과음은 한 번만 재생된다.");
+            }
+            finally { accepted.RemoveEventHandler(null, handler); }
+        }
+
         [UnityTest]
         public IEnumerator InvalidCatalogDoesNotPauseOrPay()
         {
