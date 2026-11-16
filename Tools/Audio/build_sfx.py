@@ -143,6 +143,36 @@ for c in CUES:
         c['seconds'], c['family'], c['pitch'] = BASIC_ATTACKS[c['id']]
         c['stages'] = 1
 
+# #371: existing 12 skills whose cues were hard to hear or too alike. Measured from the v3 WAVs:
+# golem cues kept 60-77% of their energy under 200 Hz (A-weighted level 3-7 dB below the rest),
+# and fire/air/dark cues of embers, shadow pursuit and death mark correlated 0.97-0.99.
+# Values are the final pitch in Hz (the activation cue; the impact cue is 0.8x), after the family multiplier above.
+SKILL_CLARITY = {
+    'skill.golem.earth_pulse': ('stone', 300, 2),
+    'skill.golem.seismic_dive': ('dark', 380, 1),
+    'skill.golem.boulder_throw': ('stone', 460, 2),
+    'skill.assassin.shadow_pursuit': ('leaf', 200, 3),
+    'skill.assassin.death_mark': ('pluck', 800, 2),
+}
+# Single-hit impact cues that stayed 4-6 dB (A-weighted) below the rest; only the impact pitch changes.
+SKILL_IMPACT_PITCH = {
+    'skill.knight.falling_swords.impact': 800,
+    'skill.assassin.fan_daggers.impact': 500,
+    'skill.golem.earth_pulse.impact': 560,
+    'skill.golem.boulder_throw.impact': 860,
+}
+for c in CUES:
+    is_impact = c['id'].endswith('.impact')
+    base = c['id'][:-len('.impact')] if is_impact else c['id']
+    if base in SKILL_CLARITY:
+        c['family'], pitch, stages = SKILL_CLARITY[base]
+        c['pitch'] = pitch * (.8 if is_impact else 1)
+        if not is_impact: c['stages'] = stages
+        c['revision'] = 'skill-clarity-v4'
+    if c['id'] in SKILL_IMPACT_PITCH:
+        c['pitch'] = SKILL_IMPACT_PITCH[c['id']]
+        c['revision'] = 'skill-clarity-v4'
+
 LEGACY = {
     'ui.move':'UI/GameScreens/SoulSFX_UI_Move_v1.wav',
     'ui.confirm':'UI/GameScreens/SoulSFX_UI_Confirm_v1.wav',
@@ -164,9 +194,18 @@ def filtered_noise(rng,n,cutoff,low=45):
     return y/max(np.std(y),1e-9)
 
 
+# 합성용 난수 시드는 cue ID의 SHA-256으로 만든다. ID를 바꿔도 이미 보관된 WAV 바이트가 변하지 않도록,
+# 이름이 바뀐 cue는 예전 ID로 시드를 고정한다. (#284: dead_mans_steps -> dead_footsteps)
+SEED_ID_ALIASES = {
+    'skill.assassin.dead_footsteps': 'skill.assassin.dead_mans_steps',
+    'skill.assassin.dead_footsteps.impact': 'skill.assassin.dead_mans_steps.impact',
+}
+
+
 def synth(c):
     n=round(RATE*c['seconds']); t=np.arange(n)/RATE
-    seed=int.from_bytes(hashlib.sha256(c['id'].encode()).digest()[:8],'little')
+    seed_id=SEED_ID_ALIASES.get(c['id'],c['id'])
+    seed=int.from_bytes(hashlib.sha256(seed_id.encode()).digest()[:8],'little')
     rng=np.random.default_rng(seed); f=c['pitch']; family=c['family']
     if c['id'] in BASIC_ATTACKS:
         # Purpose-made short gestures, not the generic resonant instrument used by skills.
@@ -279,9 +318,9 @@ def main():
         power=np.abs(np.fft.rfft(y))**2; freq=np.fft.rfftfreq(len(y),1/RATE)
         high=float(power[freq>4000].sum()/max(power.sum(),1e-15))
         assert high<.15 and np.max(np.abs(y))<.43 and np.isfinite(y).all(),c['id']
-        manifest.append({**c,'path':str(path.relative_to(ROOT)).replace('\\','/'),
+        manifest.append({**{k:v for k,v in c.items() if k!='revision'},'path':str(path.relative_to(ROOT)).replace('\\','/'),
             'source':'SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)',
-            'timbre_revision':'basic-light-v4' if c['id'] in BASIC_ATTACKS else 'light-crisp-v3',
+            'timbre_revision':'basic-light-v4' if c['id'] in BASIC_ATTACKS else c.get('revision','light-crisp-v3'),
             'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
             'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
             'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
