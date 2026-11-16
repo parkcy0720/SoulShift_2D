@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Enemies;
@@ -77,6 +77,7 @@ namespace SoulShift.Bosses
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         public float RemainingSeconds => remaining;
+        public int EncounterBossIndex => bossIndex;
         /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
         public bool IsEncounterActive => phase != Phase.Idle;
         /// <summary>처치 제한 시간이 흐르는 중인지. 최종 보스 전투와 등장 연출 중에는 false(#315).</summary>

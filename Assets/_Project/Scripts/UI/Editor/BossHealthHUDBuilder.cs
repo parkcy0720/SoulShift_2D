@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using SoulShift.Bosses;
 using UnityEditor;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace SoulShift.UI.EditorTools
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/BossHealthHUD.prefab";
         private const string Art = "Assets/_Project/Art/UI/BossHealth_v1/SoulUI_BossHealth_";
-        public static readonly Color NameColor = new Color(1f, 1f, 0.86f, 1f);
+        public static readonly Color NameColor = new Color(.94f, .95f, .97f, 1f);
         // 2026-11-10 이름 결정(01 §12, 03): 1차 철쇄 집행관·2차 영혼 감찰관·최종 영혼 사냥꾼.
         public static readonly string[] DisplayNames = { "철쇄 집행관", "영혼 감찰관", "영혼 사냥꾼" };
         private static readonly string[] IconNames = { "Warden", "Inspector", "Hunter" };
@@ -97,12 +97,18 @@ namespace SoulShift.UI.EditorTools
                 Stretch(bar);
 
                 var frame = (RectTransform)bar.Find("Frame");
-                frame.GetComponent<Image>().sprite = HUDLayoutV2Builder.Sprite("SoulUI_HUD2_BossFrame");
+                frame.GetComponent<Image>().sprite = HUDLayoutV2Builder.Sprite("SoulUI_BS_BossCompact");
                 HUDLayoutV2Builder.PlaceLocal(frame, new Rect(0f, 0f, HUDLayoutV2Builder.BossSize.x, HUDLayoutV2Builder.BossSize.y));
                 frame.SetSiblingIndex(0);
                 var track = bar.Find("Track");
-                if (track != null) track.GetComponent<Image>().enabled = false;
-                var hpRect = new Rect(52f, 20f, 177f, 7f);
+                if (track != null)
+                {
+                    var image = track.GetComponent<Image>();
+                    image.enabled = true;
+                    image.sprite = HUDLayoutV2Builder.Sprite("SoulUI_BS_BossCompact_Track");
+                    HUDLayoutV2Builder.PlaceLocal((RectTransform)track, new Rect(13,17,174,5));
+                }
+                var hpRect = new Rect(13.5f, 17.5f, 173f, 4f);
                 foreach (var layer in new[] { "DamageTrail", "Health", "HpText" })
                     HUDLayoutV2Builder.PlaceLocal((RectTransform)bar.Find(layer), hpRect);
 
@@ -112,20 +118,30 @@ namespace SoulShift.UI.EditorTools
                 var icon = iconRect.GetComponent<Image>() ?? iconRect.gameObject.AddComponent<Image>();
                 icon.raycastTarget = false;
                 icon.enabled = false;
+                iconRect.gameObject.SetActive(false);
 
-                HUDLayoutV2Builder.PlaceLocal(name, new Rect(66f, 7f, 119f, 9f));
+                HUDLayoutV2Builder.PlaceLocal(name, new Rect(14f, 5f, 80f, 10f));
                 var nameText = name.GetComponent<Text>();
                 nameText.font = LoadPixelFont(NameFontPath);
                 nameText.fontSize = NameFontSize;
                 nameText.color = NameColor;
+                nameText.alignment = TextAnchor.MiddleLeft;
                 name.SetAsLastSibling();
 
                 var controller = root.GetComponent<BossHealthHUD>();
                 var serialized = new SerializedObject(controller);
-                serialized.FindProperty("bossIcon").objectReferenceValue = icon;
-                var icons = serialized.FindProperty("bossIconSprites"); icons.arraySize = IconNames.Length;
-                for (var i = 0; i < IconNames.Length; i++)
-                    icons.GetArrayElementAtIndex(i).objectReferenceValue = HUDLayoutV2Builder.Sprite("SoulUI_HUD2_BossIcon_" + IconNames[i]);
+                serialized.FindProperty("bossIcon").objectReferenceValue = null;
+                serialized.FindProperty("bossIconSprites").arraySize = 0;
+                var fills = serialized.FindProperty("bossFillSprites");
+                fills.arraySize = 3;
+                for (var i = 0; i < 3; i++) fills.GetArrayElementAtIndex(i).objectReferenceValue = HUDLayoutV2Builder.Sprite("SoulUI_BS_Fill_Boss");
+                bar.Find("Health").GetComponent<Image>().sprite = HUDLayoutV2Builder.Sprite("SoulUI_BS_Fill_Boss");
+                bar.Find("DamageTrail").GetComponent<Image>().sprite = HUDLayoutV2Builder.Sprite("SoulUI_BS_Fill_Trail");
+                var countdown = root.Find("Countdown")?.GetComponent<Text>()
+                    ?? CreateShadowText("Countdown", root, string.Empty, LoadPixelFont(SmallFontPath), SmallFontSize, TextAnchor.MiddleRight, Color.white);
+                HUDLayoutV2Builder.PlaceLocal(countdown.rectTransform, new Rect(105,5,81,10));
+                serialized.FindProperty("countdownText").objectReferenceValue = countdown;
+                serialized.FindProperty("showNumbers").boolValue = false;
                 var names = serialized.FindProperty("bossDisplayNames"); names.arraySize = DisplayNames.Length;
                 for (var i = 0; i < DisplayNames.Length; i++) names.GetArrayElementAtIndex(i).stringValue = DisplayNames[i];
                 serialized.ApplyModifiedPropertiesWithoutUndo();

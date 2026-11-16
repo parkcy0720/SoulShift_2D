@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.3748499">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1524" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.374850" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2754" name="SoulShift.UI.BlackSilver.EditorTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D/Library/ScriptAssemblies/SoulShift.UI.BlackSilver.EditorTests.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.265178" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="48168" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2755" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.264554" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2756" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.264104" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2757" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.263686" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2748" name="BlackSilverHudTests" fullname="SoulShift.UI.Tests.BlackSilverHudTests" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.262251" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2750" name="BossPrefab_IsCompactAndTimerHasNoSeparateFrame" fullname="SoulShift.UI.Tests.BlackSilverHudTests.BossPrefab_IsCompactAndTimerHasNoSeparateFrame" methodname="BossPrefab_IsCompactAndTimerHasNoSeparateFrame" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="1608699026" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.215219" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2753" name="CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" fullname="SoulShift.UI.Tests.BlackSilverHudTests.CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" methodname="CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="2116398914" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.005301" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2752" name="Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" fullname="SoulShift.UI.Tests.BlackSilverHudTests.Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" methodname="Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="491247560" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.003935" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2749" name="HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" fullname="SoulShift.UI.Tests.BlackSilverHudTests.HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" methodname="HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="231051334" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.001496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2751" name="StackView_ReadsFourActualCountsAndMaxThenReset" fullname="SoulShift.UI.Tests.BlackSilverHudTests.StackView_ReadsFourActualCountsAndMaxThenReset" methodname="StackView_ReadsFourActualCountsAndMaxThenReset" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="1670474587" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.016002" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2767" name="SoulShift.UI.BossHealth.EditorTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D/Library/ScriptAssemblies/SoulShift.UI.BossHealth.EditorTests.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.021940" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="48168" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2768" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.020913" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2769" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.020480" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2770" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.020015" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2758" name="BossHealthHUDTests" fullname="SoulShift.UI.Tests.BossHealthHUDTests" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.019388" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2759" name="BossHealthHUD_IsSeparateReadOnlyHUDComponent" fullname="SoulShift.UI.Tests.BossHealthHUDTests.BossHealthHUD_IsSeparateReadOnlyHUDComponent" methodname="BossHealthHUD_IsSeparateReadOnlyHUDComponent" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" seed="1034155964" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.000516" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2760" name="HealthRatio_ClampsAndRejectsInvalidMaximum" fullname="SoulShift.UI.Tests.BossHealthHUDTests.HealthRatio_ClampsAndRejectsInvalidMaximum" methodname="HealthRatio_ClampsAndRejectsInvalidMaximum" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" seed="76489287" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.000870" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2762" name="Prefab_HasKoreanBossNamesAndReadableNameStyle" fullname="SoulShift.UI.Tests.BossHealthHUDTests.Prefab_HasKoreanBossNamesAndReadableNameStyle" methodname="Prefab_HasKoreanBossNamesAndReadableNameStyle" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" seed="1614764362" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.010884" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2763" name="Prefab_UsesExistingPanelAndSeparateFilledLayers" fullname="SoulShift.UI.Tests.BossHealthHUDTests.Prefab_UsesExistingPanelAndSeparateFilledLayers" methodname="Prefab_UsesExistingPanelAndSeparateFilledLayers" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" seed="807853535" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.004020" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2761" name="ResolveName_UsesIndexedNameThenFallbackThenDefault" fullname="SoulShift.UI.Tests.BossHealthHUDTests.ResolveName_UsesIndexedNameThenFallbackThenDefault" methodname="ResolveName_UsesIndexedNameThenFallbackThenDefault" classname="SoulShift.UI.Tests.BossHealthHUDTests" runstate="Runnable" seed="367223981" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.000914" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2784" name="SoulShift.UI.HudBossSlot.EditorTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D/Library/ScriptAssemblies/SoulShift.UI.HudBossSlot.EditorTests.dll" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.032804" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="48168" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2785" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.032017" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2786" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.031363" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2787" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.030698" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2782" name="PauseLayoutTests" fullname="SoulShift.UI.Tests.PauseLayoutTests" classname="SoulShift.UI.Tests.PauseLayoutTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.029905" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2783" name="PauseTitleAndMenu_DoNotOverlapHudBandsOrBossBar" fullname="SoulShift.UI.Tests.PauseLayoutTests.PauseTitleAndMenu_DoNotOverlapHudBandsOrBossBar" methodname="PauseTitleAndMenu_DoNotOverlapHudBandsOrBossBar" classname="SoulShift.UI.Tests.PauseLayoutTests" runstate="Runnable" seed="1614554381" result="Passed" start-time="2026-11-16 07:41:46Z" end-time="2026-11-16 07:41:46Z" duration="0.028873" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
