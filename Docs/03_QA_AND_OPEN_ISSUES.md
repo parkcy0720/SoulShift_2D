@@ -1799,3 +1799,13 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+
+### #374 B 수치 현황과 조정 제안 (2026-11-16, 임시)
+
+- **범위:** 적·보스·보스 패턴·환경 공격 수치를 `develop 4d8377fd`의 에셋·프리팹·코드에서 읽어 현황표와 이론 분석을 만들고 조정 후보를 적었다. **값은 바꾸지 않았다**(제안만). 전체 표와 계산식·파일:줄은 [BALANCE_BASELINE_B.md](BALANCE_BASELINE_B.md)에 있다. 모든 제안은 **임시값이며 팀 플레이테스트(#377)에서 확정**한다.
+- **현황 요약:** 일반 적 HP 70~150·접촉/투사체 DPS 7.5~10·이속 1.5~3.9, 잡몹 HP 30·DPS 2. 보스 HP 900/1500/3000, 접촉 DPS 13.3/29.2/60. 새 패턴은 Mid1 3·Mid2 4·Final 4개가 프리팹에 배치돼 있고 사슬 가두기(ChainFence)는 어느 프리팹에도 없다.
+- **분석 요약(이론, 스킬 제외·전부 직격 가정, 실측 아님):** 기본 공격만으로 처치하면 Mid1 90~94초, Mid2 150~156초(120초 제한 초과), Final 300~312초다. 보스전 동안 직격률이 Mid1 25%, Mid2 약 7~11%, Final 약 2~8% 이하여야 육체 HP 150으로 버틴다. Final은 접촉 60/초·돌진 90·연속 돌진 3×60 등 단일 직격이 크다.
+- **제안(임시값 후보):** ① Mid2 HP 1500→1100 ② Final HP 3000→2000 ③ Final 공격력 60→45 ④ Final 연속 돌진 배율 1.0→0.6 ⑤ Mid1 사슬 회전 재피격 간격 0.5→0.75. 겹치는 효과가 있어 하나씩 측정한다. 근거와 측정 항목은 BALANCE_BASELINE_B.md §6.
+- **불일치와 팀 결정 필요:** 환경 공격 개수 결정문(발동당 4/5줄/3갈래)과 코드(주기당 1개)가 다르다. 처치 시간 60~90초는 시험 기준뿐이고 받는 피해·난이도 목표는 문서에 기준이 없다. 질문 목록은 BALANCE_BASELINE_B.md §8.
+- **플레이테스트 측정:** 육체 4종 × 3회 처치 시간, 스킬 수·레벨, 보스전 중 받은 총 피해, 패턴별 피격 횟수, 사망 패턴, 중간 보스 120초 만료 여부(§7).
+- **NOT_RUN:** Unity 실행·Play 모드·테스트는 하지 않았다(문서 작업). 위 숫자는 모두 이론 값이다.
