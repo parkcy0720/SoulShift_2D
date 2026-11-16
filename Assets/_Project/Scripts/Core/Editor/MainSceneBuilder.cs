@@ -50,7 +50,8 @@ namespace SoulShift.Core.EditorTools
         private const float PickupSfxVolume = 0.9f;
         // 육체 지속 시간 목표 약 1분(01 §7). 값은 Player.prefab에 있고 Main은 덮어쓰지 않는다.
         private const float CollapseDurationSeconds = 60f;
-        private const string ShopPanelPath = UiRoot + "/ShopPanel.prefab";
+        // 인게임 상점(#413). 타이틀 SHOP 화면(ShopPanel.prefab)은 폐기돼 Main에 두지 않는다.
+        private const string InGameShopPanelPath = UiRoot + "/InGameShopPanel.prefab";
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
@@ -169,6 +170,7 @@ namespace SoulShift.Core.EditorTools
             BuildRunStats();
             BuildBossPresentation();
             BuildPossessionHitStop();
+            BuildInGameShop();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -285,9 +287,10 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
-            RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "shopPanel", "pausePanel", "gameOverPanel",
-                "clearPanel", "startGameButton", "openShopButton", "quitButton", "shopBackButton", "resumeButton",
+            RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "pausePanel", "gameOverPanel",
+                "clearPanel", "startGameButton", "quitButton", "resumeButton",
                 "pauseSettingsButton", "pauseTitleButton", "gameOverRestartButton", "gameOverTitleButton", "clearTitleButton");
+            ValidateInGameShop(scene, screens, hud);
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -443,6 +446,85 @@ namespace SoulShift.Core.EditorTools
             settings.serializedObject.ApplyModifiedPropertiesWithoutUndo();
             SetSerialized(hazard, "areaTelegraphPrefab", LoadRequired<GameObject>(AreaTelegraphPath));
             SetSerialized(hazard, "lineTelegraphPrefab", LoadRequired<GameObject>(LineTelegraphPath));
+        }
+
+        /// <summary>
+        /// 타이틀 SHOP을 걷어 내고 인게임 상점(#413)을 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// StartPanel.prefab은 그 자리에서 고쳐(SHOP 버튼 삭제·CREDITS·QUIT 위로) 다른 버튼의 내부 ID를 유지하고,
+        /// Main의 ShopPanel 인스턴스와 GameScreenController의 SHOP 연결을 지운 뒤, 상점 패널을 HUD 상점 버튼에 연결한다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply In-Game Shop To Main", priority = 7)]
+        public static void ApplyInGameShopToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            // Prefab을 먼저 고친 뒤 Scene을 열어, 인스턴스가 고친 Prefab을 읽게 한다.
+            GameScreenBuilder.RemoveTitleShopFromStartPanel(StartPanelPath);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            RemoveTitleShopFromMain();
+            BuildInGameShop();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        private static void RemoveTitleShopFromMain()
+        {
+            var screens = UnityEngine.Object.FindFirstObjectByType<GameScreenController>(FindObjectsInactive.Include);
+            if (screens == null) throw new InvalidOperationException("Main.unity에 GameScreenController가 없습니다.");
+            var serialized = new SerializedObject(screens);
+            var shopPanel = serialized.FindProperty("shopPanel").objectReferenceValue as UIPanel;
+            if (shopPanel != null) UnityEngine.Object.DestroyImmediate(shopPanel.gameObject);
+            SetSerialized(screens, "shopPanel", null);
+            SetSerialized(screens, "openShopButton", null);
+            SetSerialized(screens, "shopBackButton", null);
+        }
+
+        // 상점 패널은 Prefab을 새로 저장하고 Scene 인스턴스를 바꿔 끼운다. 여러 번 실행해도 하나만 남는다.
+        private static void BuildInGameShop()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>(FindObjectsInactive.Include);
+            var player = UnityEngine.Object.FindFirstObjectByType<PlayerStateController>();
+            if (flow == null || hud == null || player == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·HUDController·Player가 먼저 있어야 합니다.");
+
+            foreach (var old in UnityEngine.Object.FindObjectsByType<InGameShopController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+            GameScreenBuilder.SaveInGameShopPrefab(InGameShopPanelPath);
+            var canvas = hud.GetComponentInParent<Canvas>(true).rootCanvas;
+            var shop = Instantiate(InGameShopPanelPath, canvas.transform);
+            GameScreenBuilder.ConnectInGameShop(shop, FindButton(hud.gameObject, "ShopButton"), flow,
+                UnityEngine.Object.FindFirstObjectByType<BossArrivalSequence>(), player.GetComponent<PossessionEffect>());
+        }
+
+        // 타이틀 SHOP이 남지 않았는지, 상점이 HUD 상점 버튼과 열기 금지 연출을 읽는지 확인한다.
+        private static void ValidateInGameShop(UnityEngine.SceneManagement.Scene scene, GameScreenController screens, HUDController hud)
+        {
+            var screenFields = new SerializedObject(screens);
+            foreach (var field in new[] { "shopPanel", "openShopButton", "shopBackButton" })
+                if (screenFields.FindProperty(field).objectReferenceValue != null)
+                    throw new InvalidOperationException($"GameScreenController.{field}가 남아 있습니다. 타이틀 SHOP은 폐기됐습니다(#413).");
+            var startPanel = (UIPanel)screenFields.FindProperty("startPanel").objectReferenceValue;
+            if (startPanel.GetComponentsInChildren<Button>(true).Any(button => button.name == "OpenShopButton"))
+                throw new InvalidOperationException("시작 화면에 SHOP 버튼이 남아 있습니다. 'Apply In-Game Shop To Main'을 실행하세요.");
+
+            var shop = RequireComponentInScene<InGameShopController>(scene, "InGameShopController");
+            RequireSceneReferences(scene, shop, "gameFlow", "panel", "openButton", "closeButton", "bossArrival", "possessionEffect");
+            var openButton = (Button)new SerializedObject(shop).FindProperty("openButton").objectReferenceValue;
+            if (!openButton.transform.IsChildOf(hud.transform) || openButton.name != "ShopButton")
+                throw new InvalidOperationException("상점이 HUD의 ShopButton(코인 표시 옆)을 열기 버튼으로 쓰지 않습니다.");
+            if (openButton.navigation.mode != Navigation.Mode.None)
+                throw new InvalidOperationException("상점 버튼은 마우스 전용이라 키보드 이동(Navigation)이 꺼져 있어야 합니다.");
         }
 
         /// <summary>
@@ -790,7 +872,6 @@ namespace SoulShift.Core.EditorTools
 
             // 시작·게임 오버·클리어는 SoulUI 화면(#131) 생성 함수로 매번 다시 만들어 Prefab과 Scene을 함께 맞춘다.
             var startPanel = RebuildPanel(StartPanelPath, canvas.transform, GameScreenBuilder.BuildStartPanel);
-            var shopPanel = RebuildPanel(ShopPanelPath, canvas.transform, GameScreenBuilder.BuildShopPanel);
             var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
@@ -807,14 +888,11 @@ namespace SoulShift.Core.EditorTools
             var controller = new GameObject("GameScreenController").AddComponent<GameScreenController>();
             SetSerialized(controller, "gameFlow", flow);
             SetSerialized(controller, "startPanel", startPanel.GetComponent<UIPanel>());
-            SetSerialized(controller, "shopPanel", shopPanel.GetComponent<UIPanel>());
             SetSerialized(controller, "pausePanel", pause.GetComponent<UIPanel>());
             SetSerialized(controller, "gameOverPanel", gameOver.GetComponent<UIPanel>());
             SetSerialized(controller, "clearPanel", clear.GetComponent<UIPanel>());
             SetSerialized(controller, "startGameButton", FindButton(startPanel, "StartGameButton"));
-            SetSerialized(controller, "openShopButton", FindButton(startPanel, "OpenShopButton"));
             SetSerialized(controller, "quitButton", FindButton(startPanel, "QuitButton"));
-            SetSerialized(controller, "shopBackButton", FindButton(shopPanel, "ShopBackButton"));
             SetSerialized(controller, "resumeButton", FindButton(pause, "ResumeButton"));
             SetSerialized(controller, "pauseSettingsButton", FindButton(pause, "SettingsButton"));
             SetSerialized(controller, "pauseTitleButton", FindButton(pause, "TitleButton"));
