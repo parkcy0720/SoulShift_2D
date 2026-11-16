@@ -7,7 +7,9 @@ namespace SoulShift.Player
     /// <summary>
     /// 거석 폭주(#299) 구르기 연출. 골렘뿐 아니라 구르는 모든 육체와 영혼이 돌이 된다. PlayerMovement.IsRolling을 읽어 Start(바위가 모임) → Roll(구르기 루프) → End(돌조각으로 흩어짐)를
     /// 몸 렌더러에 직접 그리고, 구르는 동안 뒤로 먼지·파편(Trail)을 남긴다. 구르기 시작·종료·지속시간은 스킬(C)이 정하고 이 컴포넌트는 표시만 한다.
-    /// 상태 교체·직접 빙의·비활성화·재시작으로 구르기가 끊기면 End 없이 바로 원래 외형으로 돌아간다.
+    /// 상태 교체·직접 빙의·재시작으로 구르기가 끊기면 End(돌조각으로 흩어짐)를 재생한 뒤 원래 외형으로 돌아간다.
+    /// 빙의 연출이 시작되면 그쪽에 외형을 양보하며 즉시 접고, 비활성화되면 End 없이 바로 돌아간다.
+    /// 공격 포즈·붕괴 경고가 외형을 같이 쓰는 중에는 끝나도 외형 제어를 풀지 않는다(풀기는 마지막으로 쓰던 쪽이 한다).
     /// 피해가 적용된 접촉의 Impact는 스킬의 피해 신호가 필요해 아직 연결하지 않았다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement), typeof(PlayerStateController), typeof(PlayerSpriteAnimator))]
@@ -45,6 +47,10 @@ namespace SoulShift.Player
         private PlayerStateController state;
         private PlayerSpriteAnimator spriteAnimator;
         private SpriteRenderer mainRenderer;
+        private PossessionEffect possession;
+        private BodyAttackEffect bodyAttack;
+        private SoulAttackEffect soulAttack;
+        private CollapseEffect collapseEffect;
         private Phase phase;
         private float phaseTime;
         private int row;
@@ -63,18 +69,31 @@ namespace SoulShift.Player
             state = GetComponent<PlayerStateController>();
             spriteAnimator = GetComponent<PlayerSpriteAnimator>();
             mainRenderer = GetComponent<SpriteRenderer>();
+            possession = GetComponent<PossessionEffect>();
+            bodyAttack = GetComponent<BodyAttackEffect>();
+            soulAttack = GetComponent<SoulAttackEffect>();
+            collapseEffect = GetComponent<CollapseEffect>();
         }
 
-        private bool IsPossessionPlaying()
-        {
-            var possession = GetComponent<PossessionEffect>();
-            return possession != null && possession.IsPlaying;
-        }
+        private bool IsPossessionPlaying() => possession != null && possession.IsPlaying;
+
+        // 이 컴포넌트 말고 외형 제어(SetVisualOverride)를 쥐고 있는 연출이 있는지. 있으면 끝날 때 풀지 않는다.
+        private bool IsOverrideHeldByOthers() =>
+            IsPossessionPlaying()
+            || (bodyAttack != null && bodyAttack.IsPosing)
+            || (soulAttack != null && soulAttack.IsPosing)
+            || (collapseEffect != null && collapseEffect.IsWarning);
 
         private void LateUpdate()
         {
             AdvancePuffs(Time.deltaTime);
             if (!HasSprites) return;
+
+            // 구르는 도중 빙의 연출이 시작되면 그쪽이 외형을 쓰도록 즉시 접는다.
+            if (phase != Phase.None && IsPossessionPlaying()) { Finish(); return; }
+
+            // 공격 포즈 등이 먼저 외형 제어를 풀어도 구르는 동안은 Animator가 켜지지 않게 다시 잡는다(이미 잡혀 있으면 아무 일도 없다).
+            if (phase != Phase.None) spriteAnimator.SetVisualOverride(true);
 
             // 육체든 영혼이든 구르는 동안은 돌이 된다. 형태가 바뀌어 구르기가 끊기면 End를 거쳐 돌아온다.
             bool rolling = movement.IsRolling;
@@ -179,9 +198,8 @@ namespace SoulShift.Player
             phase = Phase.None;
             if (!ownsOverride) return;
             ownsOverride = false;
-            // 빙의 연출이 외형을 쓰는 중이면 그쪽이 정리하도록 놓지 않는다.
-            var possession = GetComponent<PossessionEffect>();
-            if (possession == null || !possession.IsPlaying) spriteAnimator.SetVisualOverride(false);
+            // 빙의 연출·공격 포즈·붕괴 경고가 외형을 쓰는 중이면 그쪽이 정리하도록 놓지 않는다.
+            if (!IsOverrideHeldByOthers()) spriteAnimator.SetVisualOverride(false);
         }
 
         private void OnDisable()
