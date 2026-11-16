@@ -26,5 +26,6 @@ MonoBehaviour:
   - {fileID: -107859037, guid: ae947950cbca77347b8a7bc32a5f0eb0, type: 3}
   - {fileID: 1742292426, guid: ae947950cbca77347b8a7bc32a5f0eb0, type: 3}
   - {fileID: -734337333, guid: ae947950cbca77347b8a7bc32a5f0eb0, type: 3}
-  fps: 12
+  fps: 9
+  scale: 1
   offset: {x: 0, y: 0}

@@ -120,6 +120,20 @@ namespace SoulShift.Enemies.Tests
             Assert.That(Play("attack.soul"), Is.False);
         }
 
+        // 피치를 바꿔 재생해도 그 한 번뿐이고, 다음 재생은 기본 피치(1)로 돌아온다.
+        [UnityTest]
+        public IEnumerator PlayWithPitch_AppliesToThatPlayOnly()
+        {
+            yield return null;
+            var playWithPitch = bank.GetType().GetMethod("PlayWithPitch", BindingFlags.Static | BindingFlags.Public);
+            Assert.That((bool)playWithPitch.Invoke(null, new object[] { "player.stack_unlock", 1f, 1.3f, true }), Is.True);
+            var pitched = root.GetComponentsInChildren<AudioSource>().Single(s => s.isPlaying && s.clip != null && s.clip.name == "player.stack_unlock");
+            Assert.That(pitched.pitch, Is.EqualTo(1.3f).Within(0.001f));
+            Assert.That((bool)Call(bank, "TryPlay", "player.stack_levelup", 1f, true), Is.True);
+            var normal = root.GetComponentsInChildren<AudioSource>().Single(s => s.isPlaying && s.clip != null && s.clip.name == "player.stack_levelup");
+            Assert.That(normal.pitch, Is.EqualTo(1f).Within(0.001f), "다음 재생은 기본 피치");
+        }
+
         [Test]
         public void InvalidGain_IsRejectedWithoutSpawningVoices()
         {

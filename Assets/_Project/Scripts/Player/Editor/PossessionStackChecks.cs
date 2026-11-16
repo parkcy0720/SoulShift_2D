@@ -77,7 +77,14 @@ namespace SoulShift.Player.Editor
                 Check(player.EnterBody(knight), "육체 진입");
                 Check(player.MaxHp == 105f, "10스택 최대 HP 105: " + player.MaxHp);
                 Check(player.CurrentHp == 105f, "영혼→육체는 보너스 반영 최대 HP로 시작: " + player.CurrentHp);
+                var priorTimeScale = Time.timeScale;
+                Time.timeScale = 0f; // 정지(능력 선택·메뉴 등) 중에는 표시를 미룬다.
                 stacks.Announce(record);
+                for (var frame = 0; frame < 6; frame++) Call(stacks, "Update");
+                Check(!fx.IsPlaying, "정지 중에는 레벨업 이펙트를 미룸");
+                Time.timeScale = priorTimeScale;
+                Check(!fx.IsPlaying, "정지가 풀린 직후에는 몇 프레임 더 기다림");
+                for (var frame = 0; frame < 4; frame++) Call(stacks, "Update");
                 Check(tierEvents == 1, "TierReached 1회: " + tierEvents);
                 Check(fx.IsPlaying, "임계 도달 시 레벨업 이펙트 재생");
                 var levelUpFx = owner.transform.Find("StackLevelUpFx");
@@ -136,7 +143,9 @@ namespace SoulShift.Player.Editor
             Check(SoulSfxBindings.StackTierSoundIds(0, 5).Length == 0, "단계 0은 소리 없음");
             CheckSequence(SoulSfxBindings.StackTierSoundIds(1, 5), "player.stack_levelup");
             CheckSequence(SoulSfxBindings.StackTierSoundIds(4, 5), "player.stack_levelup");
-            CheckSequence(SoulSfxBindings.StackTierSoundIds(5, 5), "player.stack_levelup", "player.stack_unlock");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(5, 5), "player.stack_unlock", "player.stack_levelup");
+            Check(SoulSfxBindings.StackSoundGain("player.stack_unlock") > SoulSfxBindings.StackSoundGain("player.stack_levelup"), "뾰로롱 음량이 레벨업음보다 큼");
+            Check(SoulSfxBindings.StackSoundPitch("player.stack_unlock") > 1f && SoulSfxBindings.StackSoundPitch("player.stack_levelup") == 1f, "뾰로롱만 피치를 올림");
             Check(Resources.Load<AudioClip>("SoulSfx/player.stack_levelup") != null, "레벨업 클립이 Resources/SoulSfx에 있어야 함");
             Check(Resources.Load<AudioClip>("SoulSfx/player.stack_unlock") != null, "뾰로롱 클립이 Resources/SoulSfx에 있어야 함");
         }

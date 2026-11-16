@@ -18,8 +18,11 @@ namespace SoulShift.Player
         [Header("뾰로롱 이펙트 (최대 단계 50스택 도달)")]
         public Sprite[] unlockFrames = Array.Empty<Sprite>();
 
-        [Tooltip("초당 프레임. 시트의 .anim은 12fps다(임시값).")]
-        [Min(1f)] public float fps = 12f;
+        [Tooltip("초당 프레임. 시트의 .anim은 12fps지만 눈에 잘 띄게 느리게 둔다(임시값, 6프레임이라 9fps면 약 0.67초).")]
+        [Min(1f)] public float fps = 9f;
+
+        [Tooltip("이펙트 크기 배율. 1이면 시트 원본 크기로 캐릭터(약 50×60px)와 비슷한 폭이다(임시값).")]
+        [Min(0.1f)] public float scale = 1f;
 
         [Tooltip("플레이어 위치 기준 이펙트 중심(유닛). 몸 중앙에 맞춘다(임시값).")]
         public Vector2 offset = Vector2.zero;

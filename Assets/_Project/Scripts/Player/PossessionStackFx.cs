@@ -38,7 +38,7 @@ namespace SoulShift.Player
         private void OnEnable()
         {
             if (!TryGetComponent(out stacks)) return;
-            stacks.TierReached += OnTierReached;
+            stacks.TierPresented += OnTierReached;
             stacks.Reset += StopAll;
         }
 
@@ -46,7 +46,7 @@ namespace SoulShift.Player
         {
             if (stacks != null)
             {
-                stacks.TierReached -= OnTierReached;
+                stacks.TierPresented -= OnTierReached;
                 stacks.Reset -= StopAll;
             }
             StopAll();
@@ -82,6 +82,7 @@ namespace SoulShift.Player
             layer.Time = 0f;
             layer.Playing = true;
             layer.Renderer.transform.localPosition = asset.offset;
+            layer.Renderer.transform.localScale = Vector3.one * asset.scale;
             if (main != null)
             {
                 layer.Renderer.sortingLayerID = main.sortingLayerID;
