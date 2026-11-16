@@ -1,12 +1,12 @@
 # SOUL SHIFT 블랙·실버 HUD 에셋 v1
 
-사용자 첨부 화면의 리벳과 은색 이중 베벨 프레임을 참고해 내장 imagegen으로 6개 구성 요소를 제작했다. 생성 프롬프트와 원본은 reports/HUD_BlackSilver_20261116/GenerationPrompts.json 및 Source에 있다.
+리벳과 은색 이중 베벨을 사용한 인게임 HUD 에셋 모음이다. 실제 보스 표시는 옆 폴더 `HUD_BlackSilver_CompactBoss_v2`의 통합판을 사용한다(#472).
 
 - 플레이어 프로필·이름 영역 제거. 빙의 스택 4종(기사·마법사·암살자·골렘)을 좌상단으로 독립.
-- 플레이 타임은 상단 중앙, 중간 보스 카운트다운은 그 아래 별도 판, 보스 체력판은 그 아래.
+- 플레이 타임은 상단 중앙. 보스 이름·남은 시간·체력은 그 아래 슬림 통합판(v2)에 표시한다.
 - 처치·코인·상점은 우상단. 하단 스킬 10칸·HP·붕괴·아이템 6칸 유지.
 - UI 프레임·패널·카운터 심볼은 무채색 블랙·실버. 체력·영혼·경고 등 의미가 있는 막대와 스킬·아이템 그림은 구분색을 유지.
-- 플레이어 프로필은 제거하지만 보스 체력판의 보스 아이콘·이름은 유지.
+- 플레이어 프로필과 보스 아이콘은 표시하지 않는다. 보스 이름은 통합판 왼쪽에 표시한다.
 
 ## 파일과 설정
 
@@ -19,13 +19,10 @@
 
 ## 연결과 검증
 
-에셋 납품이다. 현재 사용 중인 HUD_v2, HUD.prefab, HUDLayoutV2Builder, Scene을 변경하지 않았다. 새 배치는 별도 연결이 필요하다.
+`HUDLayoutV2Builder`가 `HUD.prefab`에 이 에셋을 적용한다. `BossHealthHUDBuilder`는 v2의 보스 통합판을 적용한다. 기존 보스 타이머·체력 프레임 PNG는 원본 호환용이며 현재 화면에는 표시하지 않는다.
 
-- 기존 PlayerStatus의 초상화·육체명·시간 UI 대신 Stacks 숫자 4칸을 연결하고, 플레이 시간 Text를 PlayTime 판으로 이동한다.
-- 스택은 현재/50, 50은 MAX. 새 런에서 기존 시스템의 초기화를 따른다.
-- 중간 보스 카운트다운은 현재 규칙의 120초를 표시한다. 최종 보스에서는 카운트다운을 숨기는 기존 정책을 유지한다.
-- HP·붕괴 채움은 Layout의 각 track 안에서 Image Filled 또는 폭 조절 방식으로 표시한다. 프로토타입 값은 예시다.
-- 프레임 무채색 여부, 이진 알파, 슬롯 수 4/10/6, 파일 참조·가져오기 설정·압축 묶음은 파일 검사 대상으로 한다.
-- Unity 에디터 임포트와 실제 Play는 이번 작업에서 확인하지 않았다.
-
-재출력: python Docs/ArtPipeline/build_hud_black_silver.py
+- 스택 4칸은 PossessionStacks 이벤트를 읽어 현재/상한과 MAX를 표시한다. 새 런과 비활성 후 복귀에도 동기화한다.
+- 시간은 PlayTimePanel, 처치·코인·상점은 KillCounter, 스킬10·아이템6은 BottomPanel에 연결한다.
+- HP·영혼 시간·붕괴는 기존 Image Filled를 사용한다. 붕괴 라벨은 설정된 수명과 현재 게이지로 계산한다.
+- 재적용: `Tools > SoulShift > Main > Apply HUD Layout v2 To Main`.
+- 실제 Unity 테스트와 게임 캡처는 `reports/HUD_InGame_Implementation`에 기록했다.

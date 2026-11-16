@@ -105,7 +105,12 @@ namespace SoulShift.UI
 
         private PossessionStacks possessionStacks;
         private bool stacksSubscribed;
-        private static readonly string[] StackBodyIds = { "knight", "mage", "assassin", "golem" };
+        [Tooltip("possessionStackTexts와 같은 순서의 육체 id(BodyDefinition.Id).")]
+        [SerializeField] private string[] possessionStackBodyIds = { "knight", "mage", "assassin", "golem" };
+        [Tooltip("상한(50)에 도달한 칸의 글자 색(시험값).")]
+        [SerializeField] private Color possessionStackMaxColor = new Color(1f, 0.84f, 0.32f, 1f);
+
+        private Color[] possessionStackBaseColors;
         [SerializeField] private Text collapseTimeText;
         private bool subscribed;
         private bool hasRunClock;
@@ -391,13 +396,37 @@ namespace SoulShift.UI
         private void RefreshPossessionStacks()
         {
             if (possessionStackTexts == null) return;
-            var max = possessionStacks != null ? possessionStacks.MaxStacks : 50;
-            for (var i = 0; i < possessionStackTexts.Length && i < StackBodyIds.Length; i++)
+            if (possessionStacks == null) BindStacks();
+            if (possessionStackBaseColors == null || possessionStackBaseColors.Length != possessionStackTexts.Length)
             {
-                var count = possessionStacks != null ? possessionStacks.GetStacks(StackBodyIds[i]) : 0;
-                if (possessionStackTexts[i] != null)
-                    possessionStackTexts[i].text = count >= max ? "MAX" : $"{count}/{max}";
+                possessionStackBaseColors = new Color[possessionStackTexts.Length];
+                for (var i = 0; i < possessionStackTexts.Length; i++)
+                    possessionStackBaseColors[i] = possessionStackTexts[i] != null ? possessionStackTexts[i].color : Color.white;
             }
+
+            for (var i = 0; i < possessionStackTexts.Length; i++)
+            {
+                var text = possessionStackTexts[i];
+                if (text == null) continue;
+                var id = possessionStackBodyIds != null && i < possessionStackBodyIds.Length ? possessionStackBodyIds[i] : null;
+                if (possessionStacks == null || string.IsNullOrEmpty(id))
+                {
+                    text.text = "-";
+                    text.color = possessionStackBaseColors[i];
+                    continue;
+                }
+
+                var count = possessionStacks.GetStacks(id);
+                text.text = FormatPossessionStack(count, possessionStacks.MaxStacks);
+                text.color = count >= possessionStacks.MaxStacks ? possessionStackMaxColor : possessionStackBaseColors[i];
+            }
+        }
+
+        /// <summary>스택 칸 글자. 상한 이상이면 "MAX", 아니면 "현재/상한"(AD-Q20 결정: '현재/50', 50에서 MAX).</summary>
+        public static string FormatPossessionStack(int count, int max)
+        {
+            if (max <= 0) return "-";
+            return count >= max ? "MAX" : $"{Mathf.Max(0, count)}/{max}";
         }
 
         public static string FormatHudTime(int seconds)

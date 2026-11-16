@@ -39,3 +39,9 @@
 - PlayMode: 16/16 통과 (`play-tests.xml`). 보스 동작 6개와 상점/아이템 슬롯 10개.
 - 실제 카운트다운 화면: `boss_countdown.png`. 이름과 시간이 겹치지 않고 별도 시간 판 없이 표시됨을 확인.
 - C#·문서 변경의 공백 검사 통과. Unity 직렬화 파일은 Unity가 출력하는 기본 공백 형식을 유지했다.
+
+### develop 통합
+- develop의 #425(빙의 스택 HUD)를 병합했다. 두 UI 파일의 충돌은 새 배치를 유지하면서 설정 가능한 육체 ID·FormatPossessionStack·MAX 강조 색·집계 없음 표시를 보존하도록 해결했다.
+- 열려 있는 사용자 Unity를 유지하기 위해 Temp/Hud472Verification에 Git 추적 파일과 충돌 해결 결과로 검증 복사본을 구성했다. 기존 미커밋 Packages 변경은 복사본에서 제외했다.
+- 통합 후 PlayMode 18/18 통과 (`merge-play-tests.xml`). 스택 전용 검사 2개를 추가 포함했다.
+- 통합 후 EditMode 11/11 통과 (`merge-edit-tests.xml`). 관련 검사 합계 29개 통과.

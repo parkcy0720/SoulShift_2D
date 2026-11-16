@@ -197,7 +197,7 @@ namespace SoulShift.UI.EditorTools
             if (bossInfo != null) Object.DestroyImmediate(bossInfo.gameObject);
             SetSerialized(controller, "nextBossText", null);
 
-            // 기사·마법사·암살자·골렘 순서. 런타임에서 실제 집계와 연결한다.
+            // 기사·마법사·암살자·골렘 순서. HUDController가 PossessionStacks(#424)의 실제 집계와 연결한다(#425).
             var stackTexts = new Text[StackRects.Length];
             for (var i = 0; i < StackRects.Length; i++)
             {
