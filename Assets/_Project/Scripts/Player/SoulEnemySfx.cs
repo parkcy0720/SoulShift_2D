@@ -81,7 +81,40 @@ namespace SoulShift.Player
         // 보스 공격 예고음은 겹쳐도 우선 재생한다(2026-11-10 확정 규칙).
         private void PatternStarted(BossPatternKind kind) => Play("boss.warning", .4f, true);
         // 실행 시작 이벤트로 받아야 실행 시간 0초인 방사형·충격파도 한 번 소리가 난다.
-        private void PatternActivated(BossPatternKind kind) =>
-            Play(kind == BossPatternKind.Charge ? "boss.charge" : kind == BossPatternKind.Radial ? "boss.radial" : "boss.shockwave", .55f);
+        private void PatternActivated(BossPatternKind kind)
+        {
+            var id = PatternSoundId(kind);
+            if (id != null) Play(id, .55f);
+        }
+
+        /// <summary>
+        /// 패턴 종류 → 실행음 ID. 소리가 없는 종류는 null(소리 없음). 패턴별 소리는 #372(B)가 이 표에 채운다.
+        /// 새 종류가 생겨도 기본값이 null이라 엉뚱한 소리(충격파음)가 나지 않는다.
+        /// </summary>
+        public static string PatternSoundId(BossPatternKind kind)
+        {
+            switch (kind)
+            {
+                case BossPatternKind.Charge: return "boss.charge";
+                case BossPatternKind.Radial: return "boss.radial";
+                case BossPatternKind.Shockwave: return "boss.shockwave";
+                // 영혼 사냥꾼 모듈 (1xx) — #372에서 채움
+                case BossPatternKind.ChainCharge: return null;
+                case BossPatternKind.SoulAbsorb: return null;
+                case BossPatternKind.SpiralBarrage: return null;
+                case BossPatternKind.ShadowClone: return null;
+                // 집행관 모듈 (2xx)
+                case BossPatternKind.ChainPull: return null;
+                case BossPatternKind.ChainSweep: return null;
+                case BossPatternKind.GroundSlam: return null;
+                case BossPatternKind.ChainFence: return null;
+                // 감찰관 모듈 (3xx)
+                case BossPatternKind.TrackingBeam: return null;
+                case BossPatternKind.WatcherEyes: return null;
+                case BossPatternKind.Teleport: return null;
+                case BossPatternKind.HomingBarrage: return null;
+                default: return null;
+            }
+        }
     }
 }

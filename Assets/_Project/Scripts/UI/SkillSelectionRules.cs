@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SoulShift.Core;
 using SoulShift.Skills;
 
 namespace SoulShift.UI
@@ -30,6 +31,15 @@ namespace SoulShift.UI
     /// </summary>
     public static class SkillSelectionRules
     {
+        /// <summary>
+        /// 선택·교체 화면이 열린 동안(PauseReason.Selection) HUD와 보스 체력판을 숨길지(#367).
+        /// 선택 패널이 화면 대부분을 덮어 뒤의 HUD 테두리가 걸쳐 보이므로 기본은 숨긴다. option은 각 HUD의 Inspector 값이다.
+        /// </summary>
+        public static bool HidesHud(GameState state, bool pausedForSelection, bool option)
+        {
+            return option && state == GameState.Pause && pausedForSelection;
+        }
+
         /// <summary>
         /// 후보를 카탈로그 순서대로 보며 이미 만렙인 스킬은 뺀다. 최대 maxCount개만 보여 준다.
         /// 잘못된 정의(null·검증 실패)도 고를 수 없으니 뺀다.
