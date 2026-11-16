@@ -52,6 +52,8 @@ namespace SoulShift.Skills.Automatic
             var center = (Vector2)Source.transform.position;
             effects.Spawn(blockSprite, Source.transform, center, center, blockVisualSize * 0.6f, blockVisualSize,
                 blockVisualDuration);
+            ReportSound(center);
+            ReportSound(center, true);
             Blocked?.Invoke(context.OriginalAmount, context.Source);
             return 0f;
         }

@@ -47,6 +47,10 @@ namespace SoulShift.Skills.Automatic
             remaining = duration;
             rescan = RescanInterval;
             Sweep();
+            // 차단이 실제로 걸린 뒤에만 울린다. 맵 전체 효과라 위치는 플레이어로 해 화면 밖 생략을 피한다.
+            if (blocked.Count == 0) return;
+            ReportSound(Source.transform.position);
+            ReportSound(Source.transform.position, true);
         }
 
         protected override void AdvanceEffects(float deltaTime)
