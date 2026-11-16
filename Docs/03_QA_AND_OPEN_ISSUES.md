@@ -1799,3 +1799,14 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+
+## 보스 상자 일회용 환경 공격 선택창 (2026-11-16, #461, AD-CH03·AD-CH04)
+
+- **범위(D, TEAM_ROLES §7 "일회용 선택창·재개방"):** 상자를 열면 뜨는 선택창 화면만 만든다. 화로 불꽃·감시 광선·영혼 균열 3장(순서 = #456 `EnvironmentAttackKind`), 카드마다 32px 아이콘(#433 `SoulUI_ItemIcon_*_Large_v1`)·이름·"1회 사용"·설명(01 §12·§18.2를 줄인 시험 문구).
+- **동작:** `ChestSelectionController.Open(onChoose, onDeferred)`. PLAY에서만 열리고 `PauseReason.Selection`으로 멈춘다(닫을 때 자기 정지만 해제, 선택 화면 정지라 HUD도 숨는다 #442). 카드를 고르고 '선택'을 누르면 `onChoose(번호)` 결과를 따른다: `Granted`면 닫고 진행, `SlotsFull`(새 종류를 받을 슬롯 없음)·`KindFull`(종류당 5개)이면 창 안 안내만 바꾸고 열어 둔다(같은 종류를 가진 카드로는 받을 수 있어서). '닫기'·Esc는 `onDeferred`를 한 번 부르고 닫는다(상자가 남아 다시 E로 열 수 있음, 01 §18.2 "선택창은 닫고 다시 열 수 있다"). 받는 쪽 콜백이 예외를 던지면 미룬 것으로 닫아 게임이 멈춘 채 남지 않게 한다. 결과·타이틀·새 판에서는 화면만 닫는다.
+- **키보드:** 좌우(방향키·A/D) 이동, Enter·Space 선택, Esc 닫기. 열린 직후 0.3초 입력 무시(상자를 연 E가 넘어오지 않게), Pause 메뉴가 위에 있으면 키는 메뉴가 쓴다. 스킬 선택창과 같은 규칙(`SkillSelectionRules.MoveInRow`)이다.
+- **생성:** `Tools > SoulShift > UI > Create Chest Selection Panel Prefab` → `Prefabs/UI/ChestSelectionPanel.prefab`(스킬 선택창과 같은 판·카드·버튼 그림, 400×284, 정렬 90). **Main에는 아직 두지 않았다.**
+- **연결(병합 후 별도):** #448 `BossChest.SelectionRequested` → `Open`, 받음 → `chest.CompleteSelection()`, 닫기 → `chest.DeferSelection()`. 받기 판단은 #456 `EnvironmentAttackHoldings.TryAdd`·#453 슬롯 `TryGrant` 결과로 `ChestChoiceOutcome`을 돌려준다. Main 배치도 그때 한다.
+- **임시로 정한 것:** 카드 설명·안내 문구, 입력 무시 0.3초(스킬 선택창과 같음), 판 크기.
+- **검증:** Unity 6000.0.82f1 batch, develop `2e6588a3` 기준. 신규 `ChestSelectionPlayModeTests` 7개(3종 순서·아이콘·정지, 받음 후 닫힘·미룸 없음, 슬롯 없음·종류 한도 안내 후 다른 카드로 받음, 닫기 미룸 1회·재개방 시 선택 초기화, 키보드 입력 무시·이동·선택·Esc 미룸·같은 Esc로 메뉴 안 열림, PLAY 밖 거부·메뉴 위 키 무시, 받는 쪽 오류 시 미룸으로 닫힘) 통과. PlayMode 묶음(`ChestSelection`·`SkillSelection`·`SoulShift.UI.Tests`·`GameFlowHitStop`·`CreditsView`) 52/52, EditMode 전체 1445/1445. Main 위에 띄운 640×360 캡처로 카드 3장·안내·키 안내가 판 안에 들어가고 HUD가 숨는 것을 확인했다.
+- **NOT_RUN:** 실제 상자 E 개봉으로 열리는 흐름(#448 병합 후), 마우스 직접 클릭, 에디터·빌드 플레이.
