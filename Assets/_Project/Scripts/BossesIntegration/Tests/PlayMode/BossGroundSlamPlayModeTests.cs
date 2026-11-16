@@ -45,8 +45,8 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Find(prefab, Module), Is.Not.Null);
             Assert.That(Find(prefab, "BossChainSweepPattern"), Is.Not.Null);
             Assert.That(Find(prefab, "BossChainPullPattern"), Is.Not.Null);
-            Assert.That(OrderOf(prefab), Is.EqualTo(new[] { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep, BossPatternKind.ChainPull }),
-                "집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전 → 사슬 당기기");
+            Assert.That(OrderOf(prefab), Is.EqualTo(new[] { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep, BossPatternKind.ChainPull, BossPatternKind.ChainFence }),
+                "집행관 기본 순서(임시, TBD): 내리찍기 → 사슬 회전 → 사슬 당기기 → 창살 가두기(#353 설치 메뉴 실행 뒤)");
         }
 
         [Test]

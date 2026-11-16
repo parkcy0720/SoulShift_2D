@@ -399,7 +399,7 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.HasCoinReward, Is.False);
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
             Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(events, Is.EqualTo(1));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(SkillDefinition.MaxLevel));
         }
@@ -409,7 +409,7 @@ namespace SoulShift.Skills.Tests
         {
             BeginExhausted();
             var wallet = Wallet();
-            wallet.TryAdd(int.MaxValue - 99);
+            wallet.TryAdd(int.MaxValue - 9);
             var id = session.SessionId;
             var events = 0;
             session.Changed += () => events++;
@@ -417,10 +417,77 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
             Assert.That(session.HasCoinReward, Is.True);
             Assert.That(events, Is.Zero);
-            Assert.That(wallet.Balance, Is.EqualTo(int.MaxValue - 99));
+            Assert.That(wallet.Balance, Is.EqualTo(int.MaxValue - 9));
             wallet.ResetForNewRun();
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void DefaultCoinReward_IsTen()
+        {
+            Assert.That(SkillSelectionSession.DefaultCoinReward, Is.EqualTo(10));
+            Assert.That(session.EmptyCandidateCoinReward, Is.EqualTo(10));
+        }
+
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(5)]
+        public void CancelSelection_GivesUpOnlyThisOffer_KeepsSkillsAndPaysNothing(int count)
+        {
+            var pool = new SkillDefinition[count];
+            for (int i = 0; i < count; i++) pool[i] = Skill("c" + i);
+            var owned = Skill("owned");
+            inventory.TryStore(owned, 4, out _);
+            Begin(pool);
+            var wallet = Wallet();
+            var id = session.SessionId;
+            var events = 0;
+            session.Changed += () => events++;
+            Assert.That(session.Candidates.Count, Is.EqualTo(count));
+            Assert.That(session.TryCancelSelection(id), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(events, Is.EqualTo(1));
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(owned));
+            Assert.That(inventory.Slots[0].Level, Is.EqualTo(4));
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(session.HasCoinReward, Is.False);
+            // 같은 세션에서는 다시 선택·취소할 수 없다(같은 빙의에서 선택창 재개방 없음).
+            Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
+            Assert.That(session.TryCancelSelection(id), Is.False);
+            Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
+            Assert.That(events, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CancelSelection_RejectsStaleIdCoinOnlyReplacementAndLookupFailure()
+        {
+            // 코인만 있는 화면은 취소할 수 없다(AD-SK01).
+            BeginExhausted();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.EmptyCandidatesPolicyRequired));
+            Assert.That(session.TryCancelSelection(session.SessionId), Is.False);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.EmptyCandidatesPolicyRequired));
+            Assert.That(session.HasCoinReward, Is.True);
+
+            // 오래된 세션 ID는 새 선택을 취소하지 못한다.
+            var staleId = session.SessionId;
+            Begin(Skill("fresh"));
+            Assert.That(session.TryCancelSelection(staleId), Is.False);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing));
+        }
+
+        [Test]
+        public void CancelSelection_DoesNotAffectReplacementCancel_AndNewPossessionOffersAgain()
+        {
+            var first = Skill("first");
+            Begin(first);
+            Assert.That(session.TryCancelSelection(session.SessionId), Is.True);
+            // 새 빙의(새 TryBegin)는 새 선택창을 연다.
+            Begin(first);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(session.TrySelect(session.SessionId, 0, out _, out _), Is.True);
+            Assert.That(inventory.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -541,7 +608,7 @@ namespace SoulShift.Skills.Tests
                 Assert.That(session.TryInvalidate(id), Is.False);
             };
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.True);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
         }
 
         [Test]
@@ -555,7 +622,7 @@ namespace SoulShift.Skills.Tests
             session.Changed += () => events++;
             Assert.Throws<InvalidOperationException>(() => session.TrySelectCoinReward(id, wallet));
             Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(events, Is.EqualTo(1));
             Assert.That(session.TrySelectCoinReward(id, wallet), Is.False);
             Assert.That(session.TryResetForNewRun(), Is.True);
