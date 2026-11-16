@@ -35,6 +35,7 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private PossessionStacks possessionStacks;
         private float bodyMaxHp;
+        private float shopMaxHpBonus;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
         private float invincibleRemaining;
@@ -122,6 +123,8 @@ namespace SoulShift.Player
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            // 상점 연결(최대 체력 증가·체력 포션)은 코드로 붙인다. Player 프리팹과 Main은 수정하지 않는다(#419·#415).
+            if (!TryGetComponent<PlayerShopLink>(out _)) gameObject.AddComponent<PlayerShopLink>();
             // 다른 컴포넌트가 Start에서 Form을 읽어도 올바른 시작 상태가 보이도록 Awake에서 정한다.
             ResetForNewRun();
         }
@@ -153,6 +156,7 @@ namespace SoulShift.Player
             gameOverRequested = false;
             pendingGameOverReason = null;
             IsDamageBlockedForTesting = false;
+            shopMaxHpBonus = 0f; // 상점 구매는 판마다 초기화된다(#419).
             EnterSoul();
         }
 
@@ -325,11 +329,32 @@ namespace SoulShift.Player
             return Mathf.Clamp(rounded, 1f, newMaxHp);
         }
 
-        /// <summary>육체의 최대 HP. PossessionStacks가 있으면 빙의 스택 보너스를 반영하고, 없으면 기본값이다.</summary>
+        /// <summary>상점 최대 체력 증가 합계(#419). 같은 판의 모든 육체에 고정값으로 더한다(스택 비율은 곱하지 않는다).</summary>
+        public float ShopMaxHpBonus => shopMaxHpBonus;
+
+        /// <summary>
+        /// 상점 최대 체력 증가 합계를 바꾼다(#419). 육체 상태면 최대 HP만 그만큼 바꾸고 현재 HP는 그대로 둔 채 HP 변경을 알린다.
+        /// 영혼 상태면 값만 저장하고 다음 육체 진입(<see cref="EnterBody"/>)에서 반영된다. 새 판은 <see cref="ResetForNewRun"/>이 0으로 되돌린다.
+        /// </summary>
+        public void SetShopMaxHpBonus(float bonus)
+        {
+            bonus = float.IsNaN(bonus) || bonus < 0f ? 0f : Mathf.Round(bonus);
+            if (Mathf.Approximately(bonus, shopMaxHpBonus)) return;
+
+            var delta = bonus - shopMaxHpBonus;
+            shopMaxHpBonus = bonus;
+            if (CurrentBody == null) return;
+
+            bodyMaxHp += delta;
+            HpChanged?.Invoke(CurrentHp, MaxHp);
+        }
+
+        /// <summary>육체의 최대 HP. 빙의 스택 보너스(PossessionStacks)에 상점 최대 체력 증가(#419)를 더한 값이다.</summary>
         private float ResolveMaxHp(BodyDefinition body)
         {
             if (possessionStacks == null) TryGetComponent(out possessionStacks);
-            return possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            var baseHp = possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            return baseHp + shopMaxHpBonus;
         }
 
         private void EnterSoul()
