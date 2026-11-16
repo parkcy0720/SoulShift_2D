@@ -56,6 +56,7 @@ namespace SoulShift.Bosses
             public GameObject Boss;
             public EnemyLifecycle2D Lifecycle;
             public BossEntrance Entrance;
+            public EnemyStatusEffects Status;
             public bool Stopped; // ClearRunner가 올린다. 치명타 등으로 StopAll된 뒤 순회·Begin을 중단하는 기준
             public BossHazardCadence Cadence;
             public readonly List<Hazard> Hazards = new List<Hazard>(4);
@@ -175,6 +176,7 @@ namespace SoulShift.Bosses
                 Boss = boss,
                 Lifecycle = boss.GetComponent<EnemyLifecycle2D>(),
                 Entrance = boss.GetComponent<BossEntrance>(),
+                Status = boss.GetComponent<EnemyStatusEffects>(),
                 Cadence = new BossHazardCadence(setting.IntervalSeconds, setting.MaxConcurrent),
             });
         }
@@ -251,6 +253,12 @@ namespace SoulShift.Bosses
 
                 // 등장 연출(포탈·필드 확장·이동 잠금) 중에는 주기와 예고를 보류한다. 연출 컴포넌트가 없으면 바로 시작한다.
                 if (IsEntrancePlaying(runner))
+                {
+                    continue;
+                }
+
+                // 얼린 보스는 환경 공격도 멈춘다(§18.1 이동·공격 정지). 주기와 진행 중 예고 타이머를 모두 보류하고 해제 뒤 남은 시간부터 이어 간다.
+                if (runner.Status != null && runner.Status.IsFrozen)
                 {
                     continue;
                 }
