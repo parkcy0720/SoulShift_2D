@@ -50,6 +50,12 @@ namespace SoulShift.Core
         /// <summary>히트스톱(타격·빙의 순간의 짧은 멈춤)으로 시간이 멈춰 있는지. 상태는 PLAY 그대로다.</summary>
         public bool IsHitStopActive => hitStopUntil >= 0f;
 
+        /// <summary>
+        /// 이 컴포넌트가 ESC를 처리한(메뉴 열기·닫기·타이틀 복귀) 마지막 프레임(Time.frameCount). 처리하지 않았으면 -1.
+        /// 같은 ESC 한 번으로 여러 화면이 닫히지 않게, 자기 화면을 ESC로 닫는 쪽(인게임 상점 #413)이 이 프레임이면 건너뛴다.
+        /// </summary>
+        public int EscapeHandledFrame { get; private set; } = -1;
+
         /// <summary>그 사유로 정지 중인지. PAUSE 메뉴 표시처럼 사유별로 다르게 보여줄 때 쓴다.</summary>
         public bool IsPausedFor(PauseReason reason) => pauseReasons.Contains(reason);
 
@@ -84,30 +90,34 @@ namespace SoulShift.Core
             // ESC는 "일시정지 또는 이전 화면"이다(01 §13). SHOP의 이전 화면은 START다(FR-U04와 같은 전이).
             if (State == GameState.Shop)
             {
-                BackToStart();
+                if (BackToStart()) EscapeHandledFrame = Time.frameCount;
                 return;
             }
 
             // ESC는 Pause 메뉴 사유만 켜고 끈다. 선택 화면 사유는 선택 화면이 직접 푼다.
+            var handled = false;
             if (State == GameState.Play)
             {
-                Pause(PauseReason.Menu);
+                handled = Pause(PauseReason.Menu);
             }
             else if (IsPausedFor(PauseReason.Menu))
             {
-                Resume(PauseReason.Menu);
+                handled = Resume(PauseReason.Menu);
             }
             else if (State == GameState.Pause && CanOpenMenuDuringSelection())
             {
-                Pause(PauseReason.Menu);
+                handled = Pause(PauseReason.Menu);
             }
+
+            if (handled) EscapeHandledFrame = Time.frameCount;
         }
 
         /// <summary>
         /// 선택 화면이 열린 중 ESC로 Pause 메뉴를 열지 정하는 정책. 미정 사항이라 Inspector 값으로 분리했다.
         /// 끄면 ESC는 GameFlow가 아니라 선택 화면(취소 등)이 처리한다.
         /// </summary>
-        private bool CanOpenMenuDuringSelection() => allowMenuDuringSelection;
+        /// 선택 화면 정지(PauseReason.Selection)일 때만 적용한다. 상점·개발자 창 정지에서는 ESC가 그 화면을 닫도록 메뉴를 열지 않는다(#439).
+        private bool CanOpenMenuDuringSelection() => allowMenuDuringSelection && IsPausedFor(PauseReason.Selection);
 
         private void OnDestroy()
         {

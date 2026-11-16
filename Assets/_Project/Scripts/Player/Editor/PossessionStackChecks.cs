@@ -90,6 +90,19 @@ namespace SoulShift.Player.Editor
                 stacks.Undo(undo);
                 Check(stacks.GetStacks(mage) == before, "Undo가 스택을 되돌림");
 
+                // ID가 없는 육체(P1, PR #435 리뷰): 예외 없이 빙의가 되고 스택 집계만 건너뛴다.
+                var noId = MakeBody(null, 90f, 9f, assets);
+                var noIdRecord = stacks.RecordPossession(noId);
+                Check(!noIdRecord.Changed && noIdRecord.Body == null, "ID 없는 육체는 기록하지 않음");
+                stacks.Undo(noIdRecord);
+                stacks.Announce(noIdRecord);
+                Check(stacks.GetStacks(noId) == 0 && stacks.GetTier(noId) == 0, "ID 없는 육체 스택 0");
+                Check(stacks.GetMaxHp(noId) == 90f, "ID 없는 육체 최대 HP는 기본값");
+                Check(Mathf.Approximately(stacks.GetAttackMultiplier(noId), 1f), "ID 없는 육체 배율 1");
+                Check(player.EnterBody(noId), "ID 없는 육체로도 EnterBody 성공");
+                Check(stacks.GetStacks("") == 0 && stacks.GetStacks((string)null) == 0, "빈 ID 조회는 0");
+                Check(stacks.GetStacks("mage") == stacks.GetStacks(mage), "ID로 읽어도 같은 값");
+
                 return "PossessionStackChecks 통과";
             }
             finally

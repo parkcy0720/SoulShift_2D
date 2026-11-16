@@ -13,7 +13,7 @@ namespace SoulShift.Player
     [DisallowMultipleComponent]
     public sealed class PossessionStacks : MonoBehaviour
     {
-        [Header("시험값 (첫 플레이테스트용, 팀 합의 전)")]
+        [Header("기획서 §18.3 확정값 (플레이테스트 후 조정)")]
         [Tooltip("몇 스택마다 보너스 단계가 오르는지. 기획서 기준 10.")]
         [SerializeField, Min(1)] private int stepSize = PossessionStackRules.DefaultStep;
 
@@ -73,7 +73,13 @@ namespace SoulShift.Player
         /// <summary>해당 육체 종류의 현재 스택. 빙의한 적 없으면 0.</summary>
         public int GetStacks(BodyDefinition body)
         {
-            return body != null && stacks.TryGetValue(body.Id, out var count) ? count : 0;
+            return body != null ? GetStacks(body.Id) : 0;
+        }
+
+        /// <summary>육체 종류 ID(knight, mage, assassin, golem)로 현재 스택을 읽는다. ID가 비어 있거나 기록이 없으면 0. HUD(#425)가 쓴다.</summary>
+        public int GetStacks(string bodyId)
+        {
+            return !string.IsNullOrEmpty(bodyId) && stacks.TryGetValue(bodyId, out var count) ? count : 0;
         }
 
         /// <summary>해당 육체 종류가 도달한 보너스 단계(0~5).</summary>
@@ -115,7 +121,8 @@ namespace SoulShift.Player
         /// </summary>
         public Record RecordPossession(BodyDefinition body)
         {
-            if (body == null) return default;
+            // ID가 없는 육체(데이터 누락·시험용)도 빙의는 그대로 진행하고, 스택 집계만 건너뛴다.
+            if (body == null || string.IsNullOrEmpty(body.Id)) return default;
 
             var previous = GetStacks(body);
             var next = Mathf.Min(previous + 1, maxStacks); // 상한 이후에는 집계를 멈춘다.
@@ -128,7 +135,7 @@ namespace SoulShift.Player
         /// <summary>육체 전환이 실패했을 때 방금 기록을 되돌린다.</summary>
         public void Undo(Record record)
         {
-            if (record.Body == null || !record.Changed) return;
+            if (record.Body == null || string.IsNullOrEmpty(record.Body.Id) || !record.Changed) return;
             stacks[record.Body.Id] = record.PreviousStacks;
         }
 

@@ -1779,6 +1779,16 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `6702f145` 기준. 적용 메뉴 2회 실행 후 HUD.prefab 동일, `Validate Generated SoulUI HUD`·`Validate Main Scene` 통과. EditMode 전체 1413/1413(보스 체력판 테스트 2개는 v2 규격으로 갱신: 이름 Galmuri9 10·결정 이름 3개, 너비 250), PlayMode 묶음(`BossMapTheme`·`BossArrivalSequence`·`SoulShift.UI.Tests`·`BossEnvironmentHazard`·`BossDirector`·`GameFlowHitStop`·`BossHealth`·`SkillSelection`) 70/70. 실제 Main을 640×360으로 렌더해 영혼·육체(스킬 7개)·보스 경고·중간 보스전(카운트다운·보스 얼굴)·일시정지 화면을 캡처로 확인했다.
 - **NOT_RUN:** 에디터·빌드 직접 플레이(화면 차지 비율·글자 가독성 체감), 전체 PlayMode. 일시정지 화면의 큰 PAUSE 로고가 보스 체력판을 덮는 것은 #369(일시정지 화면 수정)에서 다룬다.
 
+## 일시정지·크레딧 화면 수정 (2026-11-16, #369, AD-U02)
+
+- **확인(640×360 실제 Main 캡처, HUD v2 기준):** 일시정지 화면의 PAUSE 로고(y 26~90)가 좌상단 프로필과 상단 중간 보스 카운트다운·체력판을 덮었다. 크레딧 화면은 배경이 단색이었다. 타이틀(#439 이후 START·CREDITS·QUIT)·게임 오버·클리어 화면은 HUD가 숨겨진 상태라 겹침·잘림이 없었고, 재시작 뒤 결과 카드 값(생존 시간·마지막 육체)이 초기화되는 것도 확인했다. 부활권 개정(AD-SH07)은 결과 화면을 바꾸지 않는다.
+- **일시정지:** 일시정지 중에도 HUD를 뒤에 보이게 두는 기존 방식은 유지하고, 로고·메뉴를 HUD의 위(y 85까지)·아래(y 286부터) 띠 사이로 옮겼다. 로고 y 92(320×64), 메뉴 패널 y 160(240×120), RESUME·SETTINGS·TITLE 버튼 y 170·205·240.
+- **크레딧:** 단색 대신 타이틀 배경 그림을 어둡게(색 0.32, 0.36, 0.44) 깔아 시작 화면과 이어 보이게 했다. 글자·패널·BACK은 그대로다.
+- **적용:** `Tools > SoulShift > UI > Apply Pause and Credits Layout (existing prefabs)`가 PausePanel·CreditsPanel Prefab을 다시 만들지 않고 그 자리에서 고친다(Main·TitleShopTest·B의 Test_Boss·BossArrivalTest가 같은 Prefab의 버튼을 가리켜 내부 ID를 유지). Scene 파일은 바뀌지 않는다. 새로 만들기(`GameScreenBuilder.BuildPausePanel`·`BuildCreditsPanel`)도 같은 값을 쓴다.
+- **임시로 정한 것:** 일시정지 배치 값, 크레딧 배경 색.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 EditMode `PauseLayoutTests`(Prefab 값으로 640×360 화면 사각형을 계산해 PAUSE 로고·메뉴가 HUD 프로필·처치/코인·카운트다운·하단 판·보스 체력판과 겹치지 않고 버튼이 메뉴 패널 안에 있는지) 통과. EditMode 전체 1436/1436, PlayMode 묶음(`CreditsView`·`SoulShift.UI.Tests`·`BossArrivalSequence`·`MainBossArrival`·`GameFlowHitStop`·`BossHealth`·`HudRunStats`·`SkillSelection`) 40/40, `Validate Main Scene` 통과. 중간 보스전 중 일시정지·크레딧·게임 오버·클리어를 캡처로 확인했다.
+- **NOT_RUN:** 에디터·빌드 직접 플레이, 전체 PlayMode. 설정 버튼은 TBD-12라 계속 비활성이다.
+
 ## 스킬 선택·교체 화면 수정 (2026-11-16, #367, AD-U02)
 
 - **확인한 문제(640×360 실제 Main 캡처, HUD v2 기준):** 선택 패널(620×284, 화면 가운데)이 좌상단 프로필·하단 판·상단 보스 체력판에 걸쳐, 반쯤 가려진 HUD 테두리가 패널 밖으로 삐져나와 보였다. 조작 키 안내가 없었다. 카드 5장·교체 10칸·코인 카드 자체의 겹침·잘림은 없었다.
@@ -1789,3 +1799,42 @@
 - **남은 것(다른 담당):** 코인 카드가 "코인 100"으로 나온다. 01 §18.4 개정값 10은 C의 `PlayerSkillSelectionBinding.emptyCandidateCoinReward`이며 #428에서 바뀐다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치 위. 신규 `SkillSelectionScreenLayoutPlayModeTests` 2개(숨김 규칙 조합, 실제 Main에서 선택·교체·코인 화면 각각 HUD 숨김·안내 문구, 선택·교체 취소 뒤 HUD 복귀) 통과. PlayMode 묶음(`SkillSelection`·`SoulShift.UI.Tests`·`BossHealth`·`BossArrivalSequence`·`MainBossArrival`·`BossMapTheme`·`GameFlowHitStop`·`HudRunStats`·`CreditsView`·`BossDirector`) 55/55, EditMode 전체 1435/1435, `Validate Main Scene` 통과. 640×360 캡처로 선택(카드 5장)·교체·코인 화면에 HUD가 걸치지 않고 안내 줄이 패널 띠 안에 들어가는 것을 확인했다.
 - **NOT_RUN:** 보스전 중 선택 화면에서 체력판 숨김의 실제 화면(규칙 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+## 육체별 빙의 스택·10단위 보너스 (2026-11-16, #424, TC-50·TC-51)
+
+- 성공한 빙의마다 새 육체 종류에 +1(영혼→육체·육체→육체, 부활 복귀 제외), 50에서 집계 중단, 새 런 초기화. 10스택마다 최대 HP·공격력 +5%(50스택 ×1.25, HP는 정수 반올림·공격력은 소수 유지). 값(10·50·5%)은 01 §18.3 확정값이며 플레이테스트 후 조정한다. `PossessionStacks`가 값을 관리하고 HUD(#425)는 읽기만 한다.
+- **ID가 없는 육체:** `BodyDefinition.Id`가 비어 있으면 스택 집계만 건너뛰고 빙의는 그대로 진행한다(PR #435 리뷰 P1). `GetStacks(string bodyId)`로 ID로도 읽을 수 있다.
+- **남은 연결:** 공격력 배율은 B가 `GetAttackMultiplier`를 기본 공격 피해에 곱해야 게임에 반영된다(수리검 상한·스킬 피해 적용 여부는 기획 확인). HUD는 D(#425), 이펙트·사운드는 #426·#427(`TierReached`), 상점 가산(#419)은 `ResolveMaxHp`에서 합산한다.
+- **검증:** Editor 점검 `PossessionStackChecks`(`-executeMethod SoulShift.Player.Editor.PossessionStackChecks.Run`)에 ID 없는 육체 검사를 추가했다.
+
+## 인게임 상점 틀 (2026-11-16, #413, AD-SH01·AD-SH02, TC-40)
+
+- **열기:** HUD 코인 표시 옆 상점 버튼(#368의 `ShopButton`)을 마우스로 눌러서만 연다. 단축키는 없고 버튼의 키보드 이동(Navigation)은 꺼 두었다. 열기 규칙은 `InGameShopRules.CanOpen` 한 곳에서 정한다. PLAY 중(육체·영혼 모두)에만 열리고 Pause·선택·교체·결과·타이틀에서는 GameState가 PLAY가 아니라 막힌다. 보스 등장 연출(`BossArrivalSequence.IsCinematic`, 컷씬~필드 확장 종료)·빙의 연출(`PossessionEffect.IsPlaying`)·히트스톱(`GameFlow.IsHitStopActive`) 중에도 막는다. 연출이 끝난 보스 전투 중에는 열 수 있다. 열 수 없을 때는 상점 버튼을 눌러도 반응하지 않는다(`interactable` 끔).
+- **정지:** 새 정지 사유 `PauseReason.Shop`. 열린 동안 PAUSE라 진행 시간·붕괴·영혼 잔여·적·중간 보스 120초가 멈추고, 닫을 때 자기가 건 정지만 푼다(다른 정지 사유가 남으면 PAUSE 유지). BGM은 `BgmDirector`가 Menu 사유에서만 멈추므로 상점 중에도 계속되고, 게임 효과음은 기존 PAUSE 규칙(`SfxPauseGate`·`SoulSfx`)대로 멈춘다(01 §18.1). 코드 변경 없이 기존 규칙으로 맞는 것을 확인했다.
+- **닫기:** 패널의 CLOSE 버튼, 또는 ESC. ESC는 `GameFlow`의 ESC 처리가 끝난 뒤(LateUpdate) 닫아서, 같은 ESC로 Pause 메뉴가 열리지 않는다. 타이틀로 나가거나 새 판을 시작하면 닫힌 채로 돌아간다.
+- **화면:** `Prefabs/UI/InGameShopPanel.prefab`(정렬 95, HUD·선택 위, PAUSE 아래). 반투명 덮개와 위·아래 HUD 사이(y 90~280)의 중립 패널 하나에 SHOP 글자, 상품 자리 `ProductList`, '상품 준비 중', CLOSE를 둔다. 기존 상점 화면 에셋(#160)의 패널·빈 상자 그림을 재사용했다. 우상단 코인 표시는 가리지 않는다.
+- **타이틀 SHOP 삭제(FR-U04·TC-22 폐기):** 시작 화면은 START·CREDITS·QUIT. `StartPanel.prefab`은 다시 만들지 않고 그 자리에서 SHOP 버튼만 지우고 CREDITS·QUIT를 한 칸씩 올렸다(B의 `Test_Boss`·`BossArrivalTest` Scene이 같은 Prefab의 다른 버튼을 가리켜서 내부 ID를 유지). Main의 ShopPanel 인스턴스와 `GameScreenController`의 SHOP 연결을 지웠다. `GameScreenController`의 타이틀 SHOP 참조는 선택 항목이 되어 여는 버튼이 없으면 경고 없이 쓰지 않는다. `GameState.Shop`과 `GameFlow.OpenShop`은 A·C 파일(`SoulSfx` 등)도 참조해 이번에는 남겼다(UI로 들어갈 길은 없음, 정리는 후속).
+- **적용:** `Tools > SoulShift > Main > Apply In-Game Shop To Main`(Main 재생성 없음). `Validate Main Scene`이 타이틀 SHOP이 남지 않았는지, 상점이 HUD `ShopButton`·`GameFlow`·연출 참조를 가졌는지, 버튼 키보드 이동이 꺼졌는지 검사한다. `Create Main Scene`도 같은 함수로 상점을 둔다.
+- **임시로 정한 것:** ESC로 닫기(`closeWithEscape`, 01 §13 'ESC는 이전 화면' 해석, 문서 미정), 패널 크기 320×190.
+- **#414(C)와 연결:** 상품 목록·가격·구매·보유 수량은 `ProductList` 안에 채운다. 채우면 `EmptyIcon`·`EmptyLabel`을 숨긴다. 상점이 열렸는지는 `InGameShopController.IsOpen`, 구매 중 정지는 이미 걸려 있다.
+- **검증:** Unity 6000.0.82f1 batch, #433 브랜치(develop `bb5bd4d9` 병합) 위. 신규 `InGameShopPlayModeTests` 4개(열기 규칙 조합, 실제 Main에서 HUD 버튼으로 열기·진행 시간과 영혼 잔여 정지·닫으면 재개, Pause 메뉴·히트스톱 중 거부·다른 정지 사유 유지·타이틀 복귀 시 닫힘, 가상 키보드 ESC로 닫고 Pause 메뉴 안 열림) 통과. EditMode 전체 1435/1435, PlayMode 묶음(상점·크레딧·`SoulShift.UI.Tests`·`GameFlowHitStop`·`MainBossArrival`·`BossArrivalSequence`·`SkillSelection`·`HudRunStats`·`BossHealth`) 44/44, `Validate Main Scene` 통과. 640×360 렌더 캡처로 상점이 위·아래 HUD와 겹치지 않는 것, 타이틀 버튼 3개를 확인했다.
+- **NOT_RUN:** 실제 마우스로 상점 버튼 클릭(테스트는 `onClick` 호출), 보스 등장 연출·빙의 연출 중 실제 거부(규칙 함수 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751 P2):** 상점과 Pause 메뉴가 함께 열린 상태에서 ESC 한 번에 두 화면이 모두 닫혔다(`GameFlow.Update`가 Menu를 푼 뒤 상점 `LateUpdate`가 같은 ESC로 Shop까지 풂). `GameFlow.EscapeHandledFrame`(ESC로 메뉴를 열거나 닫은 프레임)을 공개하고 상점은 같은 프레임이면 건너뛰어, ESC 한 번에 맨 위 화면 하나만 닫는다. 또 `allowMenuDuringSelection`을 이름대로 선택 화면 정지(`PauseReason.Selection`)일 때만 적용해, 이 값을 켜도 상점 정지에서는 ESC가 메뉴를 열지 않고 상점을 닫는다. 회귀 테스트 `Main_EscapeWithMenuOverShopClosesOnlyMenu`(가상 ESC: 메뉴+상점 → 메뉴만 닫힘 → 다음 ESC에 상점 닫힘, 허용값 켠 상태에서 상점 ESC → 상점만 닫힘)를 추가했고, 수정 줄을 빼면 이 테스트가 실패하는 것을 확인했다.
+
+## Main 효과음 묶음 배치 (2026-11-16, #326 배치 방침 ②)
+
+- #326(효과음) 리뷰에서 확정한 방침 ②대로 D가 Main에 `SoulSfxRig.prefab`(`SoulSfx`·`SoulSfxBindings`·`SoulAmbientSfx`)을 Scene 최상위 인스턴스로 배치했다. Scene에 `SoulSfx`가 있으면 `SoulSfxBindings`의 자동 생성이 건너뛰므로 Main은 배치본을 쓰고, 자동 생성은 시험·확인용 Scene의 대체 경로로만 남는다. 효과음 컴포넌트는 Start에서 플레이어·보스·지갑을 직접 찾아 Scene에서 연결할 값은 없다. A의 Prefab·코드는 바꾸지 않았다.
+- **적용:** `Tools > SoulShift > Main > Apply Soul SFX Rig To Main`(Main 재생성 없음, 이미 있으면 그대로 둠). `Create Main Scene`도 같은 함수로 둔다. `Validate Main Scene`이 Main의 `SoulSfx`가 하나이고 SoulSfxRig.prefab 인스턴스인지, 세 컴포넌트가 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #439 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainSoulSfxRigPlayModeTests`(실제 Main 로드 후 `SoulSfx`가 배치본 하나뿐이고 자동 생성 복제본이 없음) 통과. PlayMode 묶음(`SoulSfx`·상점·크레딧·`MainBossArrival`·`GameFlowHitStop`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`) 39/39, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 청취(배치본과 자동 생성본의 소리가 같은 Prefab이라 차이는 없을 것으로 보지만 확인 안 함), 릴리스 빌드.
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751 P2):** 적용 메뉴가 기존 `SoulSfx`를 모두 `DestroyImmediate(gameObject)`로 지워, 다른 컴포넌트·자식이 붙은 일반 오브젝트까지 삭제한 뒤 Main을 저장할 수 있었다. 이제 지우는 것은 이 도구가 관리하는 리그(Scene 최상위의 SoulSfxRig.prefab 바깥쪽 인스턴스 루트)의 중복뿐이고, 그 밖의 위치에 붙은 `SoulSfx`는 지우지 않고 위치를 오류로 알린 뒤 저장 전에 멈춘다. 신규 EditMode `MainSoulSfxRigBuilderTests` 4개(빈 Scene 1개 배치·반복 유지, 관리 리그 중복 정리, 관리 밖 SoulSfx와 자식 보존·오류 중단, 다른 오브젝트 아래 둔 리그는 관리 대상 아님) 통과. 빈 임시 Scene에서만 실행하고 Main에는 실행하지 않았다.
+
+## 빙의할 때마다 현재 HP +5 회복 (2026-11-16, #450, 박서현 결정·시험값)
+
+- **결정:** 플레이해 보니 체력이 너무 약해, 빙의에 성공할 때마다(영혼→육체·육체→육체) **현재 HP를 5 회복**한다. 최대 HP는 바뀌지 않고 회복 후 HP는 최대 HP를 넘지 않는다. 회복량 5는 Inspector(`healPerPossession`) 시험값이다.
+- **실제 효과 범위:** 영혼→육체 빙의는 기존 규칙(01 §6)상 HP가 가득 찬 상태로 시작하므로, 체감되는 효과는 육체→육체 직접 빙의(기존 HP 비율 유지)에서 난다. 영혼 빙의 때도 효과를 주려면 시작 HP 규칙(A)을 바꿔야 한다.
+- **구현:** D의 `Core/PossessionHeal`이 `PossessionSystem.Possessed`를 구독하고 A의 공개 API `PlayerStateController.Heal`만 호출한다(A 파일 변경 없음, `PossessionHitStop`과 같은 방식). 빙의 직후 히트스톱(0.08초)으로 시간이 멈춘 동안은 `Heal`이 거부되므로 회복량을 들고 있다가 시간이 다시 흐르면 회복한다. 그 사이 영혼으로 돌아가거나 새 판이 시작되면 취소한다. 부활권 복귀는 빙의 이벤트를 거치지 않아 회복하지 않는다.
+- **적용:** `Tools > SoulShift > Main > Apply Possession Heal To Main`(Main 재생성 없음, 멱등). `Create Main Scene`도 같은 함수를 쓰고, `Validate Main Scene`이 빙의 히트스톱과 같은 Player 인스턴스에 참조가 연결됐는지 검사한다.
+- **유지:** 잡몹 회복 물약 확률은 현재 게임 값 20%(`DropSettings_MobShadowA.asset`, 2026-11-02 #145)를 그대로 둔다. 01 §8·§16의 "10%"(2026-11-10 결정)는 에셋에 반영된 적이 없어 문서와 실제 값이 다르다. 문서 정리는 C 확인이 필요하다.
+- **검증:** Unity 6000.0.82f1 batch, #440 브랜치 위. 신규 `PossessionHealPlayModeTests` 2개(실제 Main: 히트스톱이 먼저 시간을 멈춰도 끝난 뒤 HP +5·최대 HP 그대로, 최대 HP 직전에서는 최대까지만, 히트스톱 중 게임 오버 후 새 판에서 대기 회복 취소) 통과. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. PlayMode 묶음(`PossessionHeal`·`GameFlowHitStop`·`MainSoulSfxRig`·`InGameShop`·`MainBossArrival`·`SoulShift.UI.Tests`·`SkillSelection`·`HudRunStats`) 42/42, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 빙의 입력으로 회복되는 화면 확인, 체감 밸런스(직접 플레이 필요, #376·#377과 함께).
+- **리뷰 반영(2026-11-16, parkcy0720·Wanaby4751):** 기존 테스트가 빙의 이벤트 구독자만 직접 불러서, 실제 E 빙의 통합 테스트 2개를 더했다. (1) 실제 Main에서 마법사 육체 HP를 30 깎고 오른쪽 1유닛의 시체(기사)에 가상 키보드 E로 빙의 → 빙의 연출·히트스톱 → 스킬 선택 창이 열리면 카드를 골라 닫은 뒤 HP가 "직접 전환 시작 HP(이전 HP 비율 유지) + 5"와 같고 0.3초 뒤에도 그대로인지(한 번만 회복). (2) 영혼 상태에서 만피로 E 빙의하면 HP가 최대이고 대기 회복이 남지 않는지. 두 테스트 모두 통과했다.

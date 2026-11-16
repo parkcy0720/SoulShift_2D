@@ -1,5 +1,5 @@
 {
   "name": "SoulShift.Core.HitStop.PlayModeTests",
-  "references": [],
+  "references": ["Unity.InputSystem"],
   "optionalUnityReferences": ["TestAssemblies"]
 }
