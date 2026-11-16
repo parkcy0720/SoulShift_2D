@@ -174,6 +174,7 @@ namespace SoulShift.Core.EditorTools
             BuildPossessionHitStop();
             BuildInGameShop();
             BuildSoulSfxRig();
+            BuildPossessionHeal();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -216,6 +217,10 @@ namespace SoulShift.Core.EditorTools
             RequireComponentInScene<EventSystem>(scene, "EventSystem");
             var hitStop = RequireComponentInScene<PossessionHitStop>(scene, "PossessionHitStop");
             RequireSceneReferences(scene, hitStop, "gameFlow", "possession");
+            var possessionHeal = RequireComponentInScene<PossessionHeal>(scene, "PossessionHeal");
+            RequireSceneReferences(scene, possessionHeal, "gameFlow", "possession", "player");
+            if (possessionHeal.gameObject != hitStop.gameObject)
+                throw new InvalidOperationException("PossessionHeal은 빙의 히트스톱과 같은 Player 인스턴스에 있어야 합니다.");
 
             RequireReferences(director, "settings");
             RequireSceneReferences(scene, director, "gameFlow", "runClock", "mapBounds", "viewCamera", "enemyParent");
@@ -624,6 +629,44 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException("Main의 SoulSfx가 SoulSfxRig.prefab 인스턴스가 아닙니다.");
             if (rig.GetComponent<SoulSfxBindings>() == null || rig.GetComponent<SoulAmbientSfx>() == null)
                 throw new InvalidOperationException("SoulSfxRig에 SoulSfxBindings·SoulAmbientSfx가 없습니다.");
+        }
+
+        /// <summary>
+        /// 빙의할 때마다 현재 HP를 회복하는 PossessionHeal(#450)만 Main의 Player 인스턴스에 덧붙인다. Main을 다시 생성하지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Possession Heal To Main", priority = 9)]
+        public static void ApplyPossessionHealToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildPossessionHeal();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 빙의 히트스톱과 같이 Player.prefab(A)은 고치지 않고 Scene 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
+        private static void BuildPossessionHeal()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var possession = UnityEngine.Object.FindFirstObjectByType<PossessionSystem>();
+            if (flow == null || possession == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·PossessionSystem이 먼저 있어야 합니다.");
+
+            var heal = possession.GetComponent<PossessionHeal>();
+            if (heal == null) heal = possession.gameObject.AddComponent<PossessionHeal>();
+            SetSerialized(heal, "gameFlow", flow);
+            SetSerialized(heal, "possession", possession);
+            SetSerialized(heal, "player", possession.GetComponent<PlayerStateController>());
         }
 
         // Player.prefab(A)은 고치지 않고 Scene의 Player 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
