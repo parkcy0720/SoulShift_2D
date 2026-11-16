@@ -34,6 +34,10 @@ namespace SoulShift.Integration
         [Tooltip("밀쳐내기 표시를 밀려나는 반대쪽으로 얼마나 물려 둘지.")]
         [SerializeField, Min(0f)] private float knockbackTrailOffset = 0.6f;
 
+        [Header("얼림 파란 필터 (#418, 자리 표시자)")]
+        [Tooltip("얼려 있는 동안 몸 스프라이트에 곱하는 색조. 에셋(#431)으로 바꾸면 ApplyFreezeTint·ClearFreezeTint만 교체하면 된다. 서리 둔화 눈송이(slow)와 따로 표시되어 둘 다 보인다.")]
+        [SerializeField] private Color freezeTint = new Color(0.45f, 0.7f, 1f, 1f);
+
         [Header("크기")]
         [Tooltip("기준 몸 크기에서 표시 프리팹 크기 배율. 1이면 PNG 그대로(64px = 2유닛).")]
         [SerializeField, Min(0.1f)] private float scale = 1f;
@@ -58,11 +62,17 @@ namespace SoulShift.Integration
         private GameFlow subscribedFlow;
         private int lastKnockbackSerial;
         private bool subscribedToDeath;
+        private readonly System.Collections.Generic.List<SpriteRenderer> tinted = new System.Collections.Generic.List<SpriteRenderer>();
+        private readonly System.Collections.Generic.List<Color> tintedOriginal = new System.Collections.Generic.List<Color>();
+        private bool freezeShown;
 
         /// <summary>테스트와 점검용: 해당 표시가 지금 켜져 있는지.</summary>
         public bool IsStunShown => stun.Shown;
         public bool IsSlowShown => slow.Shown;
         public bool IsKnockbackShown => knockback.Shown;
+
+        /// <summary>얼림 파란 필터가 지금 적용 중인지.</summary>
+        public bool IsFreezeShown => freezeShown;
 
         /// <summary>테스트와 점검용: 표시 인스턴스(아직 만들지 않았으면 null).</summary>
         public GameObject StunInstance => stun.Instance;
@@ -113,6 +123,7 @@ namespace SoulShift.Integration
             }
 
             HideAll();
+            ClearFreezeTint();
         }
 
         private void Resolve()
@@ -130,6 +141,9 @@ namespace SoulShift.Integration
             bool stunned = alive && effects.IsStunned;
             bool slowed = alive && effects.IsSlowed;
             bool knocked = alive && effects.IsKnockedBack;
+            bool frozen = alive && effects.IsFrozen;
+            if (frozen) ApplyFreezeTint();
+            else ClearFreezeTint();
             if (!stunned && !slowed && !knocked)
             {
                 HideAll();
@@ -242,6 +256,53 @@ namespace SoulShift.Integration
             marker.Shown = false;
         }
 
+        // 몸 스프라이트(표시 프리팹 제외)에 색조를 곱한다. 피격 번쩍임 등이 색을 바꿔도 매 프레임 다시 덮는다. 처음 켤 때의 색을 저장해 해제 때 되돌린다.
+        private void ApplyFreezeTint()
+        {
+            if (!freezeShown)
+            {
+                tinted.Clear();
+                tintedOriginal.Clear();
+                foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (IsMarkerRenderer(renderer)) continue;
+                    tinted.Add(renderer);
+                    tintedOriginal.Add(renderer.color);
+                }
+
+                freezeShown = true;
+            }
+
+            for (int i = 0; i < tinted.Count; i++)
+            {
+                if (tinted[i] != null) tinted[i].color = tintedOriginal[i] * freezeTint;
+            }
+        }
+
+        private void ClearFreezeTint()
+        {
+            if (!freezeShown) return;
+
+            for (int i = 0; i < tinted.Count; i++)
+            {
+                if (tinted[i] != null) tinted[i].color = tintedOriginal[i];
+            }
+
+            tinted.Clear();
+            tintedOriginal.Clear();
+            freezeShown = false;
+        }
+
+        private bool IsMarkerRenderer(SpriteRenderer renderer)
+        {
+            return IsUnder(stun, renderer) || IsUnder(slow, renderer) || IsUnder(knockback, renderer);
+        }
+
+        private static bool IsUnder(Marker marker, SpriteRenderer renderer)
+        {
+            return marker.Instance != null && renderer.transform.IsChildOf(marker.Instance.transform);
+        }
+
         private void HideAll()
         {
             Hide(stun);
@@ -259,12 +320,17 @@ namespace SoulShift.Integration
             subscribedFlow.RunResetRequested += OnRunResetRequested;
         }
 
-        private void OnDied(EnemyDeathInfo _) => HideAll();
+        private void OnDied(EnemyDeathInfo _)
+        {
+            HideAll();
+            ClearFreezeTint();
+        }
 
         private void OnRunResetRequested()
         {
             effects.ClearAll();
             HideAll();
+            ClearFreezeTint();
         }
     }
 }

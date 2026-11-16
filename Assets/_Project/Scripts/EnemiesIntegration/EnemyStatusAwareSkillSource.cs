@@ -57,6 +57,9 @@ namespace SoulShift.Integration
 
         public override float SimulationSpeed => brain != null ? brain.ActionTimeScale : 1f;
 
+        // 얼림(#418) 중에는 이미 시작한 예고도 이어 가지 않는다(기절과 같은 취급). 풀리면 새 시전 조건으로 다시 시작한다.
+        public override bool CanMaintainWarning => base.CanMaintainWarning && (status == null || !status.IsFrozen);
+
         public override bool CanStartNewCast => !IsAllyHeld && (status == null || !status.IsActionBlocked) && IsPlayerInRange();
 
         // 아군인 동안(그리고 전환이 끝난 뒤 정리 전까지)은 자동 스킬 전체를 멈춘다. 스킬의 대상 레이어는 플레이어라서
