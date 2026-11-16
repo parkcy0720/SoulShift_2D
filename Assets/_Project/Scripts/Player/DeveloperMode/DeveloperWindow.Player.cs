@@ -25,6 +25,9 @@ namespace SoulShift.Player.DeveloperMode
         [Tooltip("시체 위치가 이보다 멀어지면(맵 가장자리 보정 등) 다른 방향을 찾는다.")]
         [SerializeField, Min(0.5f)] private float corpseMaxDistance = 1.7f;
 
+        [Tooltip("스택 버튼을 한 번 누를 때 올라가는 스택. 기획서 기준 보너스 단계가 10마다 오른다.")]
+        [SerializeField, Min(1)] private int stackStep = 10;
+
         private const float CorpseClearance = 0.3f;
         private readonly List<PlayerTestCorpse> spawnedCorpses = new List<PlayerTestCorpse>();
 
@@ -43,6 +46,24 @@ namespace SoulShift.Player.DeveloperMode
             }
 
             if (view.invincibleButton != null) view.invincibleButton.onClick.AddListener(ToggleInvincible);
+
+            for (var i = 0; i < view.stackButtons.Length; i++)
+            {
+                var index = i;
+                if (view.stackButtons[i] != null) view.stackButtons[i].onClick.AddListener(() => AddStacks(index));
+            }
+        }
+
+        /// <summary>시체 버튼과 같은 순서의 육체 종류에 빙의 스택을 한 단계(기본 10) 올린다. 최대 HP 보너스는 다음 빙의 때 반영된다.</summary>
+        public bool AddStacks(int bodyIndex)
+        {
+            ResolveReferences();
+            var stacks = player != null ? player.GetComponent<PossessionStacks>() : null;
+            if (stacks == null || bodyIndex < 0 || bodyIndex >= corpseBodies.Length || corpseBodies[bodyIndex] == null) return false;
+
+            var applied = stacks.TryAddStacksForTesting(corpseBodies[bodyIndex], stackStep);
+            RefreshPlayerPage();
+            return applied;
         }
 
         /// <summary>
@@ -146,6 +167,25 @@ namespace SoulShift.Player.DeveloperMode
             SetText(view.collapseStatusText, inBody
                 ? $"현재 붕괴 {Mathf.CeilToInt(collapse.Value)} / {Mathf.RoundToInt(collapse.Max)}"
                 : DeveloperWindowRules.SoulCollapseReason);
+
+            var stacks = player != null ? player.GetComponent<PossessionStacks>() : null;
+            for (var i = 0; i < view.stackButtons.Length; i++)
+                if (view.stackButtons[i] != null)
+                    view.stackButtons[i].interactable = stacks != null && i < corpseBodies.Length && corpseBodies[i] != null
+                        && stacks.GetStacks(corpseBodies[i]) < stacks.MaxStacks;
+            if (stacks == null) SetText(view.stackStatusText, "빙의 스택을 찾지 못했어요.");
+            else
+            {
+                var line = new System.Text.StringBuilder();
+                foreach (var body in corpseBodies)
+                {
+                    if (body == null) continue;
+                    if (line.Length > 0) line.Append("  ");
+                    line.Append(body.DisplayName).Append(' ').Append(stacks.GetStacks(body)).Append('/').Append(stacks.MaxStacks);
+                }
+                line.Append("  (HP 보너스는 다음 빙의부터)");
+                SetText(view.stackStatusText, line.ToString());
+            }
 
             var on = player != null && player.IsDamageBlockedForTesting;
             if (view.invincibleButton != null) view.invincibleButton.interactable = player != null;

@@ -148,6 +148,27 @@ namespace SoulShift.Player
             if (record.ReachedNewTier) TierReached?.Invoke(record.Body, record.Tier);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>
+        /// QA용 개발자 창(#393)에서 해당 육체 종류의 스택을 amount만큼 올린다. 상한(50)에서 멈추고, 이미 상한이면 false.
+        /// 실제 빙의와 같은 알림(StackChanged·TierReached)을 보내 HUD·이펙트가 그대로 반응한다.
+        /// 최대 HP 보너스는 실제 규칙처럼 다음 빙의 때 반영된다. 에디터·개발 빌드 전용이며 릴리스 빌드에는 컴파일되지 않는다.
+        /// </summary>
+        public bool TryAddStacksForTesting(BodyDefinition body, int amount)
+        {
+            if (body == null || string.IsNullOrEmpty(body.Id) || amount <= 0) return false;
+
+            var previous = GetStacks(body);
+            var next = Mathf.Min(previous + amount, maxStacks);
+            if (next == previous) return false;
+
+            stacks[body.Id] = next;
+            var reached = PossessionStackRules.ReachedNewTier(previous, next, stepSize, maxStacks);
+            Announce(new Record(body, previous, next, reached, PossessionStackRules.Tier(next, stepSize, maxStacks)));
+            return true;
+        }
+#endif
+
         /// <summary>새 런에서 4종 스택을 모두 0으로 되돌린다.</summary>
         public void ResetForNewRun()
         {

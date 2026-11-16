@@ -364,6 +364,11 @@ namespace SoulShift.Player.EditorTools
             Place((RectTransform)view.invincibleButton.transform, new Vector2(0f, 1f), new Vector2(0f, -148f), new Vector2(100f, 20f));
             view.invincibleButtonText = view.invincibleButton.transform.Find("Label").GetComponent<Text>();
             view.invincibleStatusText = Text("InvincibleStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 108, -153, 316, 10);
+
+            Section(page, "빙의 스택 쌓기", -172);
+            string[] stackLabels = { "기사 +10", "마법사 +10", "암살자 +10", "골렘 +10" };
+            view.stackButtons = Row(page, "Stack", stackLabels, -188);
+            view.stackStatusText = Text("StackStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -214, 424, 10);
             return page.gameObject;
         }
 
