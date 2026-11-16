@@ -1910,3 +1910,11 @@
 - **임시로 정한 것:** MAX 강조 색(1, 0.84, 0.32).
 - **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 기준. 신규 `PossessionStackHudPlayModeTests` 2개(표시 형식 0/50·12/50·49/50·MAX·음수·상한 0, 실제 Main에서 기록·알림 순서대로 칸별 증가·50에서 MAX와 강조 색·50 이후 집계 멈춤·게임 오버 후 재시작 시 0/50과 원래 색) 통과. PlayMode 묶음(`PossessionStackHud`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`·`SkillSelection`·`InGameShop`·`PossessionHeal`·`MainBossArrival`) 50/50, EditMode 전체 1474/1474, `Validate Main Scene` 통과. 640×360 캡처로 두 자리 값(49/50·12/50)과 MAX가 칸 안에 들어가는 것을 확인했다(기사 칸은 아이콘과 숫자 사이가 약 1px로 빠듯).
 - **NOT_RUN:** 실제 E 빙의 반복으로 오르는 화면(스택 기록·알림은 `PossessionSystem`과 같은 순서로 호출), 에디터·빌드 플레이.
+
+## 마법사 제외 육체 기본 공격 사거리 증가 (2026-11-16, 사용자 결정, 임시값 · 팀 플레이테스트 대기)
+
+- **바꾼 값:** `Body_Warrior.attackRange` 1.5 → **2.5**, `Body_Assassin.attackRange` 1.5 → **2.5**, `Body_Golem.attackRange` 2 → **3.3**(약 +67%). `Body_Mage`(5)는 그대로. 피해·공속·공격 각도·판정 방식은 바꾸지 않았다. 되돌리려면 위 세 에셋의 `attackRange`를 이전 값으로 돌린다.
+- **이유:** 마법사(5) 외 육체는 사거리가 짧아 접근해야만 공격할 수 있었다. 기사 휘두르기 이펙트 아트(지름 3~4유닛)와 사거리 1.5가 맞지 않는다는 기존 확인 필요 항목도 함께 완화된다. 수치는 사용자가 세 후보 중 +67%를 골랐으며 기획서에 근거 수치가 없는 임시값이다.
+- **팀 플레이테스트에서 볼 것:** 근접 육체가 너무 안전하게 싸우지 않는지(특히 기사·암살자와 일반 적 사거리 1~1.25), 골렘 360° 원형이 3.3이 되어 한 번에 맞는 적 수가 지나치게 늘지 않는지, 기사 휘두르기 이펙트가 새 사거리와 어긋나지 않는지.
+- **검증:** Unity 6000.0.82f1 batch, 프로젝트와 분리한 작업 사본. EditMode 전체 1527/1527, PlayMode(CombatIntegration·Player·육체별 스킬·SkillsIntegration·EnemiesIntegration) 통과. 사거리 1.5를 가정하던 `AssassinShurikenPlayModeTests.Range_AndCooldown_AreKept`의 사거리 밖 적 위치를 2.2→3.2로 고쳤다.
+- **NOT_RUN:** 직접 플레이, 이펙트 크기와 사거리 일치 육안 확인, 팀 플레이테스트.

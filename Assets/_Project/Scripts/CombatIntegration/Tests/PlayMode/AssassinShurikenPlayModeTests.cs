@@ -226,7 +226,7 @@ namespace SoulShift.Combat.Tests
         public IEnumerator Range_AndCooldown_AreKept()
         {
             Build("Body_Assassin");
-            var outside = Enemy(new Vector2(2.2f, 0f)); // 사거리 1.5 밖
+            var outside = Enemy(new Vector2(3.2f, 0f)); // 사거리 2.5 밖
             yield return null;
             Assert.IsFalse(TryAttack(), "사거리 밖에서는 던지지 않는다");
             Assert.AreEqual(0, ActiveCount);
