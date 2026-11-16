@@ -1798,3 +1798,13 @@
 - **적용:** `Tools > SoulShift > Main > Apply Soul SFX Rig To Main`(Main 재생성 없음, 이미 있으면 그대로 둠). `Create Main Scene`도 같은 함수로 둔다. `Validate Main Scene`이 Main의 `SoulSfx`가 하나이고 SoulSfxRig.prefab 인스턴스인지, 세 컴포넌트가 있는지 검사한다.
 - **검증:** Unity 6000.0.82f1 batch, #439 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainSoulSfxRigPlayModeTests`(실제 Main 로드 후 `SoulSfx`가 배치본 하나뿐이고 자동 생성 복제본이 없음) 통과. PlayMode 묶음(`SoulSfx`·상점·크레딧·`MainBossArrival`·`GameFlowHitStop`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`) 39/39, EditMode 전체 1435/1435.
 - **NOT_RUN:** 실제 청취(배치본과 자동 생성본의 소리가 같은 Prefab이라 차이는 없을 것으로 보지만 확인 안 함), 릴리스 빌드.
+
+## 빙의할 때마다 현재 HP +5 회복 (2026-11-16, #450, 박서현 결정·시험값)
+
+- **결정:** 플레이해 보니 체력이 너무 약해, 빙의에 성공할 때마다(영혼→육체·육체→육체) **현재 HP를 5 회복**한다. 최대 HP는 바뀌지 않고 회복 후 HP는 최대 HP를 넘지 않는다. 회복량 5는 Inspector(`healPerPossession`) 시험값이다.
+- **실제 효과 범위:** 영혼→육체 빙의는 기존 규칙(01 §6)상 HP가 가득 찬 상태로 시작하므로, 체감되는 효과는 육체→육체 직접 빙의(기존 HP 비율 유지)에서 난다. 영혼 빙의 때도 효과를 주려면 시작 HP 규칙(A)을 바꿔야 한다.
+- **구현:** D의 `Core/PossessionHeal`이 `PossessionSystem.Possessed`를 구독하고 A의 공개 API `PlayerStateController.Heal`만 호출한다(A 파일 변경 없음, `PossessionHitStop`과 같은 방식). 빙의 직후 히트스톱(0.08초)으로 시간이 멈춘 동안은 `Heal`이 거부되므로 회복량을 들고 있다가 시간이 다시 흐르면 회복한다. 그 사이 영혼으로 돌아가거나 새 판이 시작되면 취소한다. 부활권 복귀는 빙의 이벤트를 거치지 않아 회복하지 않는다.
+- **적용:** `Tools > SoulShift > Main > Apply Possession Heal To Main`(Main 재생성 없음, 멱등). `Create Main Scene`도 같은 함수를 쓰고, `Validate Main Scene`이 빙의 히트스톱과 같은 Player 인스턴스에 참조가 연결됐는지 검사한다.
+- **유지:** 잡몹 회복 물약 확률은 현재 게임 값 20%(`DropSettings_MobShadowA.asset`, 2026-11-02 #145)를 그대로 둔다. 01 §8·§16의 "10%"(2026-11-10 결정)는 에셋에 반영된 적이 없어 문서와 실제 값이 다르다. 문서 정리는 C 확인이 필요하다.
+- **검증:** Unity 6000.0.82f1 batch, #440 브랜치 위. 신규 `PossessionHealPlayModeTests` 2개(실제 Main: 히트스톱이 먼저 시간을 멈춰도 끝난 뒤 HP +5·최대 HP 그대로, 최대 HP 직전에서는 최대까지만, 히트스톱 중 게임 오버 후 새 판에서 대기 회복 취소) 통과. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. PlayMode 묶음(`PossessionHeal`·`GameFlowHitStop`·`MainSoulSfxRig`·`InGameShop`·`MainBossArrival`·`SoulShift.UI.Tests`·`SkillSelection`·`HudRunStats`) 42/42, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 빙의 입력으로 회복되는 화면 확인, 체감 밸런스(직접 플레이 필요, #376·#377과 함께).
