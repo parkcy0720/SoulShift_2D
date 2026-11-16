@@ -1859,3 +1859,12 @@
 - **파일:** `Skill_Assassin_FanDaggers.asset`, `ApprovedSkillGrowthProfiles.json`(승인 프로필), `UITest_Skill_Assassin_FourWayDaggers.asset`(선택창 시험 설명 글), 01 §9.2, 03.
 - **검증:** Unity 6000.0.82f1 batch EditMode, 프로젝트 임시 복사본(열려 있는 에디터와 분리). `SkillGrowthTests`(에셋과 승인 프로필 일치 등 159)·`FanDaggersSkillTests`(22)·`SkillVisualEffectTests`(32) 합계 203/203 통과.
 - **NOT_RUN:** 직접 플레이·청취, 팀 플레이테스트, 보스 처치 시간 재측정(#377).
+
+## Main에 상점 메테오 실행기 배치 (2026-11-16, #417 후속, D)
+
+- #449(B, 메테오 실행기)는 Scene 배치를 D에 맡겼다(TEAM_ROLES §5). Main 최상위 `ShopEffects` 오브젝트에 `ShopMeteorEffect`와 `ShopEffectRunResetBinding`(새 판에 운석·폭발 표시 정리)을 두고, `viewCamera`에 Main 카메라를 연결했다. 정리 연결은 실행기가 켜질 때 자동으로도 붙지만, Scene에 미리 두어 검사할 수 있게 했다. 메테오 수치는 실행기 기본값(01 §18.1 시험값) 그대로다.
+- **적용:** `Tools > SoulShift > Main > Apply Shop Meteor To Main`(Main 재생성 없음). `Create Main Scene`도 같은 함수를 쓴다. 이미 있으면 그 오브젝트를 다시 쓰고, 실행기가 여러 개면 저장하지 않고 멈춘다. `Validate Main Scene`은 실행기가 1개인지, 정리 연결이 있는지, `viewCamera`가 Main 카메라인지 검사한다.
+- **아직 연결하지 않은 것:** 구매·숫자키 슬롯(#414, PR #453)이 병합되면 메테오 상품의 사용 효과로 이 실행기의 `Cast()`를 등록해야 한다. 그 전까지 Main에서 메테오는 개발 메뉴(`Tools/SoulShift/Dev/Shop/Cast Meteor (Play Mode)`)로만 시전된다.
+- Main.unity에는 #454가 추가한 `PlayerAutoAttackController` 필드 2개(`applyPossessionStackMultiplier: 1`, `shurikenStackPolicy: 0`, 둘 다 코드 기본값)가 Unity 재직렬화로 함께 저장됐다. 값은 바뀌지 않았다.
+- **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 위. 적용 메뉴 2회 실행 후 Main.unity 동일(줄끝 제외), `Validate Main Scene` 통과. 신규 `MainShopMeteorPlayModeTests`(실제 Main에서 시전 → 떨어지는 중 게임 오버 → 재시작하면 진행 중 시전과 운석 오브젝트가 모두 사라짐) 통과. EditMode 전체 1474/1474, PlayMode 전체 1142/1143. 실패 1개(`BossBasicAttackPlayModeTests.Attack_…("Boss_Mid1",2)`)는 같은 클래스만 다시 돌리면 develop과 이 브랜치 모두 통과해서, 실행 순서에 따라 결과가 흔들리는 기존 테스트로 본다.
+- **NOT_RUN:** 화면에서 운석·폭발 모양 확인, 실제 상점 구매 경로(#453 병합 후).
