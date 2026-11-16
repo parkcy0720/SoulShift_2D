@@ -22,6 +22,33 @@ namespace SoulShift.Skills.Tests
         }
 
         [Test]
+        public void Spend_DeductsAndNotifiesOnlyWhenBalanceIsEnough()
+        {
+            wallet.TryAdd(100);
+            var changes = 0;
+            wallet.Changed += () => changes++;
+
+            Assert.That(wallet.TrySpend(30), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(70));
+            Assert.That(wallet.TrySpend(71), Is.False);
+            Assert.That(wallet.TrySpend(-1), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(70));
+            Assert.That(wallet.TrySpend(70), Is.True);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(changes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Spend_ZeroSucceedsWithoutNotifying()
+        {
+            var changes = 0;
+            wallet.Changed += () => changes++;
+
+            Assert.That(wallet.TrySpend(0), Is.True);
+            Assert.That(changes, Is.Zero);
+        }
+
+        [Test]
         public void NewWallet_StartsAtZero()
         {
             Assert.That(wallet.Balance, Is.Zero);

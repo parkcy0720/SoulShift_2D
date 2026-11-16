@@ -1,5 +1,14 @@
 # SOUL SHIFT QA와 미정 사항
 
+### #414 상점 구매·보유·숫자키 슬롯 (2026-11-16, C 정원엽)
+
+- **구현:** `ShopInventory`(Skills)가 상품 7종 가격·효과 수치(Inspector), `CoinWallet.TrySpend` 코인 차감 구매, 종류당 5개 보유, 숫자키 1~6 슬롯 자동 배치(비어 있는 가장 앞 번호, 기존 번호 유지, 비워진 번호 재사용), 부활권·최대 체력 증가 집계, 새 판 초기화를 맡는다. `ShopSlotInput`이 숫자키를 잇고 `ShopItemSlotsHud`가 HUD 하단 6칸을 표시한다. Main에는 `Apply Shop Inventory To Main`으로 연결했다.
+- **연결 계약:** 효과는 각 상품 담당이 `SetUseEffect(id, Func<bool>)`로 등록한다(true=소비, false=수량 유지). 최대 체력 증가 적용(A)은 `Purchased`·`MaxHealthBonus`, 부활권 소비(A)는 `TryConsumeResurrectionTicket()`, 환경 공격(#423)은 `TryGrant`를 쓴다. 효과가 등록되지 않은 아이템은 숫자키로 쓰여도 수량이 줄지 않는다.
+- **임시값:** 부활권 1,000코인 외 가격과 효과 수치는 01 §18.1 시험값이다. 상품 아이콘 에셋이 없어 슬롯은 `placeholderTint` 색 칸으로 표시한다(임시).
+- **이 PR에 없는 것:** 상점 패널 구매 버튼(#413 PR #439), 상품별 효과 실행(#415~#420, 메테오는 PR #449), 최대 체력 증가의 실제 HP 반영(A), 부활권 자동 발동(A).
+- **검증(macOS, Unity 6000.0.82f1, 임시 복사본):** Skills EditMode **283/283 PASS**(`ShopInventoryTests` 61·`CoinWalletTests` 추가 2 포함), UI PlayMode **23/23 PASS**(`ShopSlotsPlayModeTests` 5: 입력 허용 조건·거부 시 수량 유지·HUD 표시·새 판 초기화). `Apply Shop Inventory To Main` 실행 후 Main 정적 연결 검사 통과.
+- **NOT_RUN:** 전체 EditMode·PlayMode, Main 실제 플레이 육안(숫자키·HUD 칸), 상점 패널·실제 효과와의 통합, Windows 빌드.
+
 ### #284 효과음 PR #326 리뷰 반영 (2026-11-15, A 박채연)
 
 - **보스 예고음 우선(정원엽 P2, 11-10 확정 규칙):** `SoulSfx.PlayPriority`를 추가했다. 12개 음성이 모두 차 있으면 표시용(UI·결과)·다른 우선 소리가 아닌 일반 전투음 중 가장 끝에 가까운 것을 끊고 재생한다. `SoulEnemySfx`의 `boss.warning`만 이 경로를 쓴다. 일반 소리는 여전히 꼬리를 끊지 않는다.
