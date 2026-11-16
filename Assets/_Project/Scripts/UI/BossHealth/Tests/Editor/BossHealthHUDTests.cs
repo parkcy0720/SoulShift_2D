@@ -52,9 +52,14 @@ namespace SoulShift.UI.Tests
             var names = new SerializedObject(controller).FindProperty("bossDisplayNames");
             Assert.That(names.arraySize, Is.EqualTo(3));
             for (var i = 0; i < 3; i++) Assert.That(names.GetArrayElementAtIndex(i).stringValue, Is.Not.Empty);
+            // 2026-11-10 이름 결정(01 §12).
+            Assert.That(names.GetArrayElementAtIndex(0).stringValue, Is.EqualTo("철쇄 집행관"));
+            Assert.That(names.GetArrayElementAtIndex(1).stringValue, Is.EqualTo("영혼 감찰관"));
+            Assert.That(names.GetArrayElementAtIndex(2).stringValue, Is.EqualTo("영혼 사냥꾼"));
+            // HUD v2(#368) 체력판의 이름 칸은 9px라 Galmuri9 10(9px)을 쓴다.
             var text = prefab.transform.Find("BossName").GetComponent<Text>();
-            Assert.That(text.fontSize, Is.EqualTo(12));
-            Assert.That(text.font.name, Does.Contain("Galmuri11"));
+            Assert.That(text.fontSize, Is.EqualTo(10));
+            Assert.That(text.font.name, Does.Contain("Galmuri9"));
             Assert.That(text.color.r, Is.GreaterThan(0.9f));
             Assert.That(text.color.b, Is.GreaterThan(0.8f));
         }
@@ -68,7 +73,7 @@ namespace SoulShift.UI.Tests
             Assert.That(prefab.GetComponent(panelType), Is.Not.Null);
             Assert.That(prefab.GetComponentsInChildren<Canvas>(true), Is.Empty, "기존 Canvas 아래에 조립한다.");
             var bar = prefab.transform.Find("BossBar");
-            Assert.That(((RectTransform)bar).rect.width, Is.EqualTo(300));
+            Assert.That(((RectTransform)bar).rect.width, Is.EqualTo(250), "HUD v2 체력판 너비(#368).");
             foreach (var layer in new[] { "Health", "DamageTrail" })
             {
                 var image = bar.Find(layer).GetComponent<Image>();

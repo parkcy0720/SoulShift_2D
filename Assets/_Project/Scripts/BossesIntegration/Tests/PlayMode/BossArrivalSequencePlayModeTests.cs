@@ -171,12 +171,14 @@ namespace SoulShift.Bosses.Tests
             yield return Load(fightSeconds: 30f);
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "HUDController");
-            var nextBossText = Get<UnityEngine.UI.Text>(hud, "nextBossText");
+            // HUD v2(#368): 제한 시간은 보스 체력판 위 카운트다운 판에만 보인다(프로필에는 보스 시간 없음).
+            var timerRoot = Get<GameObject>(hud, "bossTimerRoot");
+            var timerText = Get<UnityEngine.UI.Text>(hud, "bossTimerText");
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
             yield return null;
             Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.True);
-            Assert.That(nextBossText.text, Does.StartWith("제한 시간"));
-            Assert.That(nextBossText.text, Does.Not.Contain("다음 보스"));
+            Assert.That(timerRoot.activeInHierarchy, Is.True, "중간 보스전에는 카운트다운이 보인다.");
+            Assert.That(timerText.text, Does.Match(@"^\d+:\d\d$"));
 
             var boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
                 .First(actor => actor.gameObject.scene == scene &&
@@ -185,7 +187,7 @@ namespace SoulShift.Bosses.Tests
             yield return null;
             yield return null;
             Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.False);
-            Assert.That(nextBossText.text, Does.StartWith("다음 보스"));
+            Assert.That(timerRoot.activeSelf, Is.False, "처치하면 카운트다운이 사라진다.");
         }
 
         [UnityTest]
@@ -194,7 +196,7 @@ namespace SoulShift.Bosses.Tests
             yield return Load(fightSeconds: .4f, firstBossIsFinal: true);
             var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "HUDController");
-            var nextBossText = Get<UnityEngine.UI.Text>(hud, "nextBossText");
+            var timerRoot = Get<GameObject>(hud, "bossTimerRoot");
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
             yield return null;
             Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.True);
@@ -204,7 +206,7 @@ namespace SoulShift.Bosses.Tests
             while (Time.realtimeSinceStartup < until) yield return null;
             Assert.That(flow.GetType().GetProperty("State").GetValue(flow).ToString(), Is.EqualTo("Play"));
             Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.EqualTo(before));
-            Assert.That(nextBossText.text, Is.Empty);
+            Assert.That(timerRoot.activeSelf, Is.False, "최종 보스에는 카운트다운이 없다.");
         }
 
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)

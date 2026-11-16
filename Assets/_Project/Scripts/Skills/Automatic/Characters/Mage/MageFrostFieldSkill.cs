@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace SoulShift.Skills.Automatic
 {
-    /// <summary>Stationary fields snapshot cast-time data and tick every configured interval.</summary>
+    /// <summary>
+    /// Stationary fields snapshot cast-time data and tick every configured interval.
+    /// Enemy casters place fields on nearby targets; the player places one at its own position (#429).
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class MageFrostFieldSkill : AutoSkillBehaviour
     {
@@ -21,30 +24,44 @@ namespace SoulShift.Skills.Automatic
         protected override void Cast(int level)
         {
             if (!TryRead(level, "damage", out var damage) || !MageEffectUtility.Positive(damage)
-                || !TryRead(level, "search_radius", out var search) || !MageEffectUtility.Positive(search)
-                || !TryRead(level, "field_count", out var count) || !MageEffectUtility.Count(count)
                 || !TryRead(level, "radius", out var radius) || !MageEffectUtility.Positive(radius)
                 || !TryRead(level, "duration", out var duration) || !MageEffectUtility.Positive(duration)
                 || !TryRead(level, "tick_interval", out var tick) || !MageEffectUtility.Positive(tick)
                 || !TryRead(level, "slow_fraction", out var slow) || slow < 0f || slow > 1f) return;
             var hasArea = Source.TryGetPlayableArea(out var area);
+            if (!Source.IsEnemyCaster)
+            {
+                // Player (#429): one field fixed at the caster position at cast time, even with no enemy nearby.
+                // Growth is radius only, so field_count/search_radius are not read.
+                var origin = (Vector2)Source.transform.position;
+                if (hasArea && !MageEffectUtility.Inside(area, origin)) return;
+                AddField(origin, damage, radius, duration, tick, slow);
+                return;
+            }
+            if (!TryRead(level, "search_radius", out var search) || !MageEffectUtility.Positive(search)
+                || !TryRead(level, "field_count", out var count) || !MageEffectUtility.Count(count)) return;
             SkillTargetQuery.Collect(Source.transform.position, search, TargetLayers, Source.transform, candidates);
             var added = 0;
             for (var i = 0; i < candidates.Count && added < (int)count; i++)
             {
                 var target = candidates[i];
                 if (!target.IsValid || (hasArea && !MageEffectUtility.Inside(area, target.Position))) continue;
-                var field = new Field { Position = target.Position, Remaining = duration, TickRemaining = tick,
-                    TickInterval = tick, Damage = damage, Radius = radius, SpeedMultiplier = 1f - slow };
-                WarnBeforeAttack(field.Position, radius, false, () =>
-                {
-                    field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
-                        radius * 2f, fieldColor, Source.transform);
-                    fields.Add(field);
-                    ReportSound(field.Position);
-                });
+                AddField(target.Position, damage, radius, duration, tick, slow);
                 added++;
             }
+        }
+
+        private void AddField(Vector2 position, float damage, float radius, float duration, float tick, float slow)
+        {
+            var field = new Field { Position = position, Remaining = duration, TickRemaining = tick,
+                TickInterval = tick, Damage = damage, Radius = radius, SpeedMultiplier = 1f - slow };
+            WarnBeforeAttack(field.Position, radius, false, () =>
+            {
+                field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
+                    radius * 2f, fieldColor, Source.transform);
+                fields.Add(field);
+                ReportSound(field.Position);
+            });
         }
 
         protected override void AdvanceEffects(float deltaTime)
