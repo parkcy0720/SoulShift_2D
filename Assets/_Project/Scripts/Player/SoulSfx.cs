@@ -24,6 +24,7 @@ namespace SoulShift.Player
         private AudioSource[] voices;
         private bool[] presentationVoices;
         private bool[] priorityVoices;
+        private string[] voiceIds;
         private bool menuPaused;
         private GameFlow flow;
         private static SoulSfx instance;
@@ -53,6 +54,7 @@ namespace SoulShift.Player
             voices = new AudioSource[Mathf.Clamp(voiceLimit, 1, 24)];
             presentationVoices = new bool[voices.Length];
             priorityVoices = new bool[voices.Length];
+            voiceIds = new string[voices.Length];
             for (var i = 0; i < voices.Length; i++)
             {
                 var child = new GameObject("SfxVoice " + i);
@@ -110,6 +112,9 @@ namespace SoulShift.Player
             if (!clips.TryGetValue(id, out var clip))
             {
                 clip = Resources.Load<AudioClip>("SoulSfx/" + id);
+                // 전용 클립이 없는 ID는 임시 연결 표의 기존 클립을 쓴다(#372). 둘 다 없으면 경고만 남기고 무음.
+                if (clip == null && SoulSfxTemporaryClips.TryGetClipId(id, out var temporary))
+                    clip = Resources.Load<AudioClip>("SoulSfx/" + temporary);
                 clips[id] = clip;
                 if (clip == null) Debug.LogWarning("SFX not found: " + id, this);
             }
@@ -118,7 +123,7 @@ namespace SoulShift.Player
             if (free.isPlaying) { free.Stop(); active--; }
             free.clip = clip;
             for (var i = 0; i < voices.Length; i++)
-                if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; }
+                if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; voiceIds[i] = id; }
             free.pitch = 1f;
             free.volume = Mathf.Clamp01(masterVolume * gain) / Mathf.Sqrt(Mathf.Max(1, active + 1));
             free.Play();
@@ -166,6 +171,20 @@ namespace SoulShift.Player
                 if (menuPaused) Play("ui.resume", .3f, true);
                 menuPaused = false;
             }
+        }
+
+        /// <summary>지금 재생 중인 소리 중 ID가 조건에 맞는 것만 끊는다(예: 보스 처치 뒤 패턴 소리 정리). 뱅크가 없으면 무시.</summary>
+        public static void StopMatching(System.Func<string, bool> match)
+        {
+            if (instance == null || match == null) return;
+            instance.StopVoices(match);
+        }
+
+        private void StopVoices(System.Func<string, bool> match)
+        {
+            if (voices == null) return;
+            for (var i = 0; i < voices.Length; i++)
+                if (voices[i] != null && voices[i].isPlaying && voiceIds[i] != null && match(voiceIds[i])) voices[i].Stop();
         }
 
         public void StopAll()

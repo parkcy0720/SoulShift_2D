@@ -85,8 +85,10 @@ namespace SoulShift.Integration
 
             var origin = (Vector2)transform.position;
             AimAtNearestCandidate(origin);
-            var damage = SoulShift.Combat.ShurikenRules.Damage(body.AttackDamage, shurikenDamageLimit);
-            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(ResolveAttackDamage(damage), gameObject)))
+            // 상한과 스택 배율의 순서는 정책이 정한다(기본: 상한 먼저). 스택은 여기서 곱했으므로 ResolveAttackDamage에서는 빼고 modifier만 곱한다.
+            var damage = StackAttackRules.ShurikenDamage(body.AttackDamage, shurikenDamageLimit,
+                applyPossessionStackMultiplier ? ResolveStackMultiplier() : 1f, shurikenStackPolicy);
+            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(ResolveAttackDamage(damage, false), gameObject)))
             {
                 return false;
             }

@@ -35,6 +35,15 @@ namespace SoulShift.Integration
         [Tooltip("표창 1발 피해의 상한 = 영혼 기본 공격 피해(Player/SoulAutoAttack.damage, 현재 10). 값이 Player 쪽 private 필드라 읽을 수 없어 같은 숫자를 둔다(A에게 공개 요청). 실제 피해는 Min(암살자 기본 공격 피해, 이 값).")]
         [SerializeField, Min(0f)] private float shurikenDamageLimit = 10f;
 
+        [Header("빙의 스택 공격력 (#424 후속, 임시값 TBD)")]
+        [Tooltip("현재 육체의 빙의 스택 공격력 배율(PossessionStacks.CurrentAttackMultiplier)을 기본 공격 피해에 곱한다. 이슈에서 논의 후 끌 수 있다. 스킬 피해에는 적용하지 않는다.")]
+        [SerializeField] private bool applyPossessionStackMultiplier = true;
+
+        [Tooltip("수리검 피해 상한과 스택 배율의 순서. CapBeforeMultiplier(기본)는 현재 동작대로 상한을 먼저 적용하고 배율을 뒤에 곱해 상한을 넘을 수 있고, CapAfterMultiplier는 상한을 마지막에 적용한다.")]
+        [SerializeField] private ShurikenStackPolicy shurikenStackPolicy = ShurikenStackPolicy.CapBeforeMultiplier;
+
+        private PossessionStacks possessionStacks;
+
         private readonly List<Collider2D> overlaps = new List<Collider2D>(32);
         private readonly List<MonoBehaviour> parentBehaviours = new List<MonoBehaviour>(8);
         private readonly List<TargetCandidate> candidates = new List<TargetCandidate>(16);
@@ -294,8 +303,14 @@ namespace SoulShift.Integration
         /// 기본 공격 피해 배율(#293, 제안, 팀 합의 대기). Player에 붙은 <see cref="IPlayerAttackModifier"/>의 배율을 곱한다.
         /// modifier가 없거나 배율이 0 이하·NaN이면 1이라 기존 피해와 같다. 참조만 캐시하고 값은 공격마다 읽는다.
         /// </summary>
-        private float ResolveAttackDamage(float baseDamage)
+        private float ResolveAttackDamage(float baseDamage, bool includeStack = true)
         {
+            // 빙의 스택 배율(#424 후속)은 IPlayerAttackModifier와 별개로 곱한다. 스택이 없으면 1이라 기존 피해와 같다.
+            if (includeStack)
+            {
+                baseDamage = StackAttackRules.Apply(baseDamage, ResolveStackMultiplier());
+            }
+
             if (!attackModifierResolved)
             {
                 attackModifier = GetComponent<IPlayerAttackModifier>();
@@ -309,6 +324,23 @@ namespace SoulShift.Integration
             }
 
             return PlayerAttackModifierRules.Apply(baseDamage, attackModifier != null ? attackModifier.AttackMultiplier : 1f);
+        }
+
+        /// <summary>현재 육체의 빙의 스택 공격력 배율. 적용을 끄거나 PossessionStacks가 없으면 1. 참조만 캐시하고 값은 공격마다 읽는다.</summary>
+        private float ResolveStackMultiplier()
+        {
+            if (!applyPossessionStackMultiplier)
+            {
+                return 1f;
+            }
+
+            if (possessionStacks == null)
+            {
+                // PossessionSystem이 나중에 붙일 수 있어 없으면 공격마다 다시 찾는다. 파괴된 참조도 Unity null이라 여기서 다시 찾는다.
+                TryGetComponent(out possessionStacks);
+            }
+
+            return possessionStacks != null ? possessionStacks.CurrentAttackMultiplier : 1f;
         }
 
         /// <summary>캐시한 modifier 참조를 버리고 다음 공격 때 다시 찾는다. 런타임에 modifier를 붙이거나 뗀 뒤 호출한다.</summary>

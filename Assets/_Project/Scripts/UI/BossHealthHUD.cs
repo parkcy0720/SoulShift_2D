@@ -21,10 +21,15 @@ namespace SoulShift.UI
         [SerializeField] private Text bossName;
         [SerializeField] private Text hpText;
         [SerializeField] private Sprite[] bossFillSprites = Array.Empty<Sprite>();
-        [Tooltip("보스 번호(집행관 0·감찰관 1·사냥꾼 2)별 표시 이름. 비어 있으면 보스 정의의 DisplayName을 쓴다. 문구는 임시(#313).")]
+        [Tooltip("선택. 체력판 왼쪽 원 안의 보스 얼굴(#368). 번호는 보스 번호와 같다. 비우면 원을 비워 둔다.")]
+        [SerializeField] private Image bossIcon;
+        [SerializeField] private Sprite[] bossIconSprites = Array.Empty<Sprite>();
+        [Tooltip("보스 번호(집행관 0·감찰관 1·사냥꾼 2)별 표시 이름. 비어 있으면 보스 정의의 DisplayName을 쓴다. 이름은 2026-11-10 결정(01 §12).")]
         [SerializeField] private string[] bossDisplayNames = Array.Empty<string>();
         [Tooltip("숫자 표시는 미정이므로 기본은 숨김.")]
         [SerializeField] private bool showNumbers;
+        [Tooltip("스킬 선택·교체 화면이 열린 동안 체력판을 숨긴다(#367). 선택 패널 위쪽과 겹치지 않게 한다.")]
+        [SerializeField] private bool hideDuringSelection = true;
         [SerializeField, Min(0f)] private float damageDelay = 0.25f;
         [SerializeField, Min(0.01f)] private float damageCatchupPerSecond = 0.8f;
 
@@ -144,6 +149,12 @@ namespace SoulShift.UI
                 delayRemaining = 0f;
                 previousRatio = ratio;
                 if (index >= 0 && index < bossFillSprites.Length && bossFillSprites[index] != null) healthFill.sprite = bossFillSprites[index];
+                if (bossIcon != null)
+                {
+                    var icon = index >= 0 && index < bossIconSprites.Length ? bossIconSprites[index] : null;
+                    bossIcon.sprite = icon;
+                    bossIcon.enabled = icon != null;
+                }
             }
             if (ratio < previousRatio) delayRemaining = damageDelay;
             healthFill.fillAmount = ratio;
@@ -157,7 +168,7 @@ namespace SoulShift.UI
                 hpText.enabled = showNumbers;
                 if (showNumbers) hpText.text = Mathf.CeilToInt(health.CurrentHealth) + " / " + Mathf.CeilToInt(health.MaxHealth);
             }
-            SetVisible(true);
+            SetVisible(!SkillSelectionRules.HidesHud(gameFlow.State, gameFlow.IsPausedFor(PauseReason.Selection), hideDuringSelection));
         }
 
         /// <summary>번호에 맞는 표시 이름을 쓰고, 없거나 비어 있으면 보스 정의 이름, 그것도 없으면 "보스".</summary>
