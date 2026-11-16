@@ -1791,3 +1791,10 @@
 - **#414(C)와 연결:** 상품 목록·가격·구매·보유 수량은 `ProductList` 안에 채운다. 채우면 `EmptyIcon`·`EmptyLabel`을 숨긴다. 상점이 열렸는지는 `InGameShopController.IsOpen`, 구매 중 정지는 이미 걸려 있다.
 - **검증:** Unity 6000.0.82f1 batch, #433 브랜치(develop `bb5bd4d9` 병합) 위. 신규 `InGameShopPlayModeTests` 4개(열기 규칙 조합, 실제 Main에서 HUD 버튼으로 열기·진행 시간과 영혼 잔여 정지·닫으면 재개, Pause 메뉴·히트스톱 중 거부·다른 정지 사유 유지·타이틀 복귀 시 닫힘, 가상 키보드 ESC로 닫고 Pause 메뉴 안 열림) 통과. EditMode 전체 1435/1435, PlayMode 묶음(상점·크레딧·`SoulShift.UI.Tests`·`GameFlowHitStop`·`MainBossArrival`·`BossArrivalSequence`·`SkillSelection`·`HudRunStats`·`BossHealth`) 44/44, `Validate Main Scene` 통과. 640×360 렌더 캡처로 상점이 위·아래 HUD와 겹치지 않는 것, 타이틀 버튼 3개를 확인했다.
 - **NOT_RUN:** 실제 마우스로 상점 버튼 클릭(테스트는 `onClick` 호출), 보스 등장 연출·빙의 연출 중 실제 거부(규칙 함수 테스트로 대신), 에디터·빌드 직접 플레이, 전체 PlayMode.
+
+## Main 효과음 묶음 배치 (2026-11-16, #326 배치 방침 ②)
+
+- #326(효과음) 리뷰에서 확정한 방침 ②대로 D가 Main에 `SoulSfxRig.prefab`(`SoulSfx`·`SoulSfxBindings`·`SoulAmbientSfx`)을 Scene 최상위 인스턴스로 배치했다. Scene에 `SoulSfx`가 있으면 `SoulSfxBindings`의 자동 생성이 건너뛰므로 Main은 배치본을 쓰고, 자동 생성은 시험·확인용 Scene의 대체 경로로만 남는다. 효과음 컴포넌트는 Start에서 플레이어·보스·지갑을 직접 찾아 Scene에서 연결할 값은 없다. A의 Prefab·코드는 바꾸지 않았다.
+- **적용:** `Tools > SoulShift > Main > Apply Soul SFX Rig To Main`(Main 재생성 없음, 이미 있으면 그대로 둠). `Create Main Scene`도 같은 함수로 둔다. `Validate Main Scene`이 Main의 `SoulSfx`가 하나이고 SoulSfxRig.prefab 인스턴스인지, 세 컴포넌트가 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #439 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainSoulSfxRigPlayModeTests`(실제 Main 로드 후 `SoulSfx`가 배치본 하나뿐이고 자동 생성 복제본이 없음) 통과. PlayMode 묶음(`SoulSfx`·상점·크레딧·`MainBossArrival`·`GameFlowHitStop`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`) 39/39, EditMode 전체 1435/1435.
+- **NOT_RUN:** 실제 청취(배치본과 자동 생성본의 소리가 같은 Prefab이라 차이는 없을 것으로 보지만 확인 안 함), 릴리스 빌드.
