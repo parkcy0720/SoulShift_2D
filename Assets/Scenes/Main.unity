@@ -1138,6 +1138,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6592793111787574007, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1252165194}
+    - targetCorrespondingSourceObject: {fileID: 6592793111787574007, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1569483268}
   m_SourcePrefab: {fileID: 100100000, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
 --- !u!4 &1067894668 stripped
 Transform:
@@ -2331,6 +2334,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e46003e35fccf841bb684e56db48434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1569483268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067894672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 169cb23b9756e1340a7b5edfe4300663, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameFlow: {fileID: 921256345}
+  possession: {fileID: 1252165193}
+  player: {fileID: 1067894670}
+  healPerPossession: 5
 --- !u!1 &1656169419
 GameObject:
   m_ObjectHideFlags: 0
