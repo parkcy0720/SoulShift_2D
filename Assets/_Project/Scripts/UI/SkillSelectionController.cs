@@ -106,6 +106,14 @@ namespace SoulShift.UI
         [Tooltip("교체 화면 칸의 열 수. 패널 배치(5열 2줄)와 같아야 위·아래 이동이 맞는다.")]
         [SerializeField, Min(1)] private int slotColumns = 5;
 
+        [Header("조작 키 안내 (#367)")]
+        [Tooltip("선택. 패널 아래 한 줄. 비우면 안내를 쓰지 않는다.")]
+        [SerializeField] private Text keyGuideText;
+        [Tooltip("일반 선택 화면. 취소 버튼·Esc(#428)가 생기면 함께 고친다.")]
+        [SerializeField] private string chooseKeyGuide = "방향키 이동 · Enter 선택 · Esc 취소";
+        [SerializeField] private string coinKeyGuide = "Enter 받기";
+        [SerializeField] private string replaceKeyGuide = "방향키 이동 · Enter 교체 · Esc 취소";
+
         private SkillSelectionSession session;
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
         private View view = View.None;
@@ -447,6 +455,7 @@ namespace SoulShift.UI
                 FillCoinCard(cards[0]);
                 SetCardChosen(cards[0], true);
                 SetHint($"받을 수 있는 스킬이 없습니다. 코인 {session.EmptyCandidateCoinReward}을 받습니다.");
+                SetText(keyGuideText, coinKeyGuide);
             }
             else
             {
@@ -459,7 +468,8 @@ namespace SoulShift.UI
                     SetCardChosen(cards[index], index == chosenCard);
                 }
 
-                SetHint("스킬 하나를 고르세요. Esc: 이번 선택 취소");
+                SetHint("스킬 하나를 고르세요.");
+                SetText(keyGuideText, chooseKeyGuide);
             }
 
             SetButtonEnabled(chooseConfirmButton, chosenCard >= 0);
@@ -548,6 +558,7 @@ namespace SoulShift.UI
             }
 
             view = View.Replace;
+            SetText(keyGuideText, replaceKeyGuide);
             Open(session.SessionId, "스킬 교체");
             chooseGroup.SetActive(false);
             replaceGroup.SetActive(true);

@@ -73,24 +73,27 @@ namespace SoulShift.UI.EditorTools
             Require(prefab != null, $"HUD 프리팹이 없습니다: {prefabPath}");
             Require(prefab.GetComponent<HUDController>() != null, "HUDController가 없습니다.");
 
-            RequireSprite(prefab.transform.Find("PlayerStatus")?.GetComponent<Image>(), "SoulUI_BodyStatusFrame_v1");
-            RequireSprite(prefab.transform.Find("PlayerStatus/BodyGroup/CollapseState")?.GetComponent<Image>(), "Collapse_Normal");
-            RequireSprite(prefab.transform.Find("RunTime")?.GetComponent<Image>(), "SoulUI_BossTimerFrame_v1");
-            RequireSprite(prefab.transform.Find("KillCounter")?.GetComponent<Image>(), "KillBadge");
-            RequireSprite(prefab.transform.Find("CoinCounter")?.GetComponent<Image>(), "CoinBadge");
+            // HUD v2(#368): 좌상단 프로필·우상단 카운터·하단 판·상단 중앙 보스 카운트다운.
+            RequireSprite(prefab.transform.Find("PlayerStatus")?.GetComponent<Image>(), "SoulUI_HUD2_Profile");
+            RequireSprite(prefab.transform.Find("BottomPanel")?.GetComponent<Image>(), "SoulUI_HUD2_BottomPanel");
+            RequireSprite(prefab.transform.Find("RunTime")?.GetComponent<Image>(), "SoulUI_HUD2_BossTimer");
+            RequireSprite(prefab.transform.Find("KillCounter")?.GetComponent<Image>(), "SoulUI_HUD2_Counters");
+            Require(prefab.transform.Find("CoinCounter") == null, "코인은 KillCounter 판 안(CoinValue)으로 옮겨야 합니다.");
+            Require(prefab.transform.Find("KillCounter/ShopButton")?.GetComponent<Button>() != null, "상점 버튼 자리가 없습니다.");
+            Require(prefab.transform.Find("RunTime/BossState_1") == null, "보스 진행 표시 3칸은 지웠어야 합니다.");
 
-            var slots = prefab.transform.Find("PassiveSlots");
+            var slots = prefab.transform.Find("BottomPanel/PassiveSlots");
             Require(slots != null && slots.childCount == 10, "스킬 슬롯은 정확히 10개여야 합니다.");
-            // 아이콘은 보유 스킬의 SkillDefinition.Icon을 쓰므로 비워 두고, 칸 틀만 검사한다(#129).
+            // 아이콘은 보유 스킬의 SkillDefinition.Icon을 쓰므로 비워 두고, Image가 있는지만 검사한다(#129).
             for (var index = 0; index < 10; index++)
-            {
-                RequireSprite(slots.Find($"Slot_{index:00}")?.GetComponent<Image>(), "SoulUI_ReplaceSlot_Normal_v1");
                 Require(slots.Find($"Slot_{index:00}/Icon")?.GetComponent<Image>() != null, $"Slot_{index:00} 아이콘 Image가 없습니다.");
-            }
+            var items = prefab.transform.Find("BottomPanel/ItemSlots");
+            Require(items != null && items.childCount == 6, "아이템 칸은 숫자키 1~6, 6개여야 합니다.");
 
             var controller = new SerializedObject(prefab.GetComponent<HUDController>());
-            Require(controller.FindProperty("bossStateImages")?.arraySize == 3, "보스 진행 마커는 3개여야 합니다.");
-            Require(controller.FindProperty("collapseStateSprites")?.arraySize == 3, "붕괴 상태 스프라이트는 3개여야 합니다.");
+            Require(controller.FindProperty("bossStateImages")?.arraySize == 0, "보스 진행 마커는 쓰지 않는다(v2).");
+            Require(controller.FindProperty("bossTimerRoot")?.objectReferenceValue != null, "보스 카운트다운 판이 연결되지 않았습니다.");
+            Require(controller.FindProperty("possessionStackTexts")?.arraySize == 4, "빙의 스택 칸은 4개여야 합니다.");
             Require(controller.FindProperty("skillIconImages")?.arraySize == 10, "스킬 아이콘 바인딩은 10개여야 합니다.");
             Require(controller.FindProperty("skillLevelTexts")?.arraySize == 10, "스킬 레벨 바인딩은 10개여야 합니다.");
             // 프레임 아래 칸: 육체는 붕괴 게이지(FR-U02), 영혼은 남은 시간 게이지.
@@ -99,7 +102,7 @@ namespace SoulShift.UI.EditorTools
 
             Require(AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Test/HUDTest.unity") != null,
                 "HUDTest Scene이 없습니다.");
-            Debug.Log("[SoulUI] 생성 HUD 검증 통과: 프레임·카운터·붕괴 3상태·보스 3단계·스킬 10칸");
+            Debug.Log("[SoulUI] 생성 HUD 검증 통과: v2 프로필·카운터·하단 판·카운트다운·스킬 10칸·아이템 6칸");
         }
 
         private static void RequireSprite(Image image, string expectedName)

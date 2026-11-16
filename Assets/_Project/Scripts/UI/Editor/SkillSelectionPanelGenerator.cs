@@ -46,6 +46,7 @@ namespace SoulShift.UI.EditorTools
         private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f);
         private static readonly Color AccentColor = new Color(0.45f, 0.95f, 0.9f, 1f);
         private static readonly Color HintColor = new Color(0.7f, 0.8f, 0.85f, 1f);
+        private static readonly Color KeyGuideColor = new Color(0.55f, 0.65f, 0.72f, 1f);
 
         private static readonly string[] BodyIds = { "knight", "mage", "assassin", "golem" };
         private static readonly string[] CrestFiles = { "Knight", "Mage", "Assassin", "Golem" };
@@ -179,6 +180,36 @@ namespace SoulShift.UI.EditorTools
             Debug.Log("[SkillSelection] Added choose-screen cancel button (AD-SK02).");
         }
 
+        /// <summary>
+        /// 기존 SkillSelectionPanel.prefab에 조작 키 안내 한 줄(#367)만 더한다. 다른 오브젝트·참조는 그대로이고 여러 번 실행해도 같다.
+        /// Main의 패널은 Prefab 인스턴스라 다시 배치하지 않아도 함께 바뀐다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Skill Selection Key Guide (existing prefab)", priority = 5)]
+        public static void ApplyKeyGuide()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabPath))
+            {
+                var root = scope.prefabContentsRoot;
+                var frame = (RectTransform)root.transform.Find("Frame");
+                if (frame == null) throw new System.InvalidOperationException("[SkillSelection] Frame이 없습니다.");
+                var so = new SerializedObject(root.GetComponent<SkillSelectionController>());
+                EnsureKeyGuide(frame, so);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        // 패널 아래 버튼 줄 밑에 화면별 조작 키를 한 줄로 보여 준다. 문구는 컨트롤러 Inspector 값이다.
+        private static void EnsureKeyGuide(RectTransform frame, SerializedObject so)
+        {
+            var guide = frame.Find("KeyGuide") is RectTransform existing ? existing.GetComponent<Text>()
+                : CreateShadowText("KeyGuide", frame, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, KeyGuideColor);
+            guide.color = KeyGuideColor;
+            PlaceTopLeft(guide.rectTransform, 24, 266, 572, 10);
+            so.FindProperty("keyGuideText").objectReferenceValue = guide;
+        }
+
         private static void UpgradePips(RectTransform card, SerializedProperty property)
         {
             card.sizeDelta = CardSize;
@@ -283,6 +314,7 @@ namespace SoulShift.UI.EditorTools
             so.FindProperty("replaceInfoText").objectReferenceValue = info;
             so.FindProperty("replaceConfirmButton").objectReferenceValue = replaceConfirm;
             so.FindProperty("replaceCancelButton").objectReferenceValue = replaceCancel;
+            EnsureKeyGuide(frame, so);
             so.FindProperty("cardNormal").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Normal_9Slice_v1");
             so.FindProperty("cardChosen").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Hover_9Slice_v1");
             so.FindProperty("slotNormal").objectReferenceValue = ArtSprite("SoulUI_ReplaceSlot_Normal_v1");
