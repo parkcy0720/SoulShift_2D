@@ -584,14 +584,38 @@ namespace SoulShift.Core.EditorTools
 
         // Prefab 인스턴스 하나만 Scene 최상위에 둔다. 이미 있으면 그대로 두어 여러 번 실행해도 같다.
         // 효과음 컴포넌트는 Start에서 플레이어·보스·지갑을 직접 찾으므로 Scene에서 연결할 값은 없다.
+        // 지우는 것은 이 도구가 관리하는 리그(Scene 최상위의 SoulSfxRig.prefab 인스턴스)의 중복뿐이다(#440 리뷰).
+        // 그 밖의 위치에 붙은 SoulSfx는 다른 컴포넌트·자식과 함께 있을 수 있으므로 지우지 않고, 저장 전에 멈춘다.
         private static void BuildSoulSfxRig()
         {
-            var existing = UnityEngine.Object.FindObjectsByType<SoulSfx>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            if (existing.Length == 1 && PrefabUtility.GetCorrespondingObjectFromSource(existing[0].gameObject)
-                == LoadRequired<GameObject>(SoulSfxRigPath)) return;
-            foreach (var old in existing) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            var prefab = LoadRequired<GameObject>(SoulSfxRigPath);
+            if (prefab == null) throw new FileNotFoundException(SoulSfxRigPath);
+            var all = UnityEngine.Object.FindObjectsByType<SoulSfx>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var managed = all.Where(sfx => IsManagedSoulSfxRig(sfx.gameObject, prefab)).OrderBy(sfx => sfx.transform.GetSiblingIndex()).ToList();
+            var foreign = all.Where(sfx => !managed.Contains(sfx)).ToList();
+            if (foreign.Count > 0)
+                throw new InvalidOperationException("[MainScene] 관리 대상이 아닌 SoulSfx가 있어 저장하지 않고 멈춥니다. 직접 확인해 정리하세요: "
+                    + string.Join(", ", foreign.Select(sfx => HierarchyPath(sfx.transform))));
+
+            for (var index = 1; index < managed.Count; index++) UnityEngine.Object.DestroyImmediate(managed[index].gameObject);
+            if (managed.Count > 0) return;
             var rig = Instantiate(SoulSfxRigPath, null);
             rig.name = "SoulSfxRig";
+        }
+
+        // Scene 최상위에 놓인 SoulSfxRig.prefab의 바깥쪽 인스턴스 루트만 이 도구가 관리하는 리그로 본다.
+        private static bool IsManagedSoulSfxRig(GameObject candidate, GameObject prefab)
+        {
+            return candidate.transform.parent == null
+                && PrefabUtility.IsOutermostPrefabInstanceRoot(candidate)
+                && PrefabUtility.GetCorrespondingObjectFromSource(candidate) == prefab;
+        }
+
+        private static string HierarchyPath(Transform transform)
+        {
+            var path = transform.name;
+            for (var parent = transform.parent; parent != null; parent = parent.parent) path = parent.name + "/" + path;
+            return path;
         }
 
         // Main에 효과음 묶음이 하나만 있고, 세 컴포넌트를 모두 가진 Prefab 인스턴스인지 확인한다.

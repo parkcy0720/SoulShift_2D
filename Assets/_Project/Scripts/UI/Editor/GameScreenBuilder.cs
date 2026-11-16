@@ -24,6 +24,16 @@ namespace SoulShift.UI.EditorTools
 
         private static readonly Vector2 MenuButtonSize = new Vector2(176f, 30f);
 
+        // Pause 화면(#369): HUD v2의 위(프로필·보스 체력판, y 85까지)와 아래(하단 판, y 286부터) 사이에 둔다.
+        // 일시정지 중에도 HUD는 뒤에 보이게 두므로 로고·메뉴가 HUD를 덮지 않게 한다. 위에서부터의 거리(px).
+        private const int PauseTitleY = 92;
+        private const int PausePanelY = 160;
+        private static readonly Vector2 PausePanelSize = new Vector2(240f, 120f);
+        private static readonly int[] PauseButtonY = { 170, 205, 240 };
+
+        // 크레딧 배경(#369): 단색 대신 타이틀 배경을 어둡게 깔아 시작 화면과 이어 보이게 한다.
+        private static readonly Color CreditsBackgroundTint = new Color(0.32f, 0.36f, 0.44f, 1f);
+
         // 시작 화면 버튼 세로 위치(위에서부터). SHOP을 뺀 뒤 CREDITS·QUIT를 한 칸씩 올렸다(#413).
         public const int StartButtonY = 184;
         public const int CreditsButtonY = 224;
@@ -82,7 +92,8 @@ namespace SoulShift.UI.EditorTools
         public static GameObject BuildCreditsPanel(Transform parent)
         {
             LoadFonts();
-            var root = CreateScreenPanel("CreditsPanel", parent, new Color(0.02f, 0.03f, 0.07f, 1f), 95);
+            var root = CreateScreenPanel("CreditsPanel", parent, CreditsBackgroundTint, 95);
+            root.GetComponent<Image>().sprite = ArtSprite("SoulUI_TitleBackground_v1");
 
             var title = CreateShadowText("Title", root, "CREDITS", menuFont, MenuFontSize, TextAnchor.MiddleCenter, Color.white);
             PlaceTop(title.rectTransform, 0, 20, new Vector2(240f, 18f));
@@ -129,17 +140,53 @@ namespace SoulShift.UI.EditorTools
             root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
 
             var title = CreateImage("Title", root, ArtSprite("SoulUI_Title_Pause_v2"));
-            PlaceTop(title, 0, 26, ResultTitleSize);
+            PlaceTop(title, 0, PauseTitleY, ResultTitleSize);
 
             var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
-            PlaceTop(panel, 0, 96, new Vector2(240f, 176f));
+            PlaceTop(panel, 0, PausePanelY, PausePanelSize);
 
-            var resume = CreateMenuButton("ResumeButton", root, "RESUME", 129);
-            var settings = CreateMenuButton("SettingsButton", root, "SETTINGS", 169);
-            var titleButton = CreateMenuButton("TitleButton", root, "TITLE", 209);
+            var resume = CreateMenuButton("ResumeButton", root, "RESUME", PauseButtonY[0]);
+            var settings = CreateMenuButton("SettingsButton", root, "SETTINGS", PauseButtonY[1]);
+            var titleButton = CreateMenuButton("TitleButton", root, "TITLE", PauseButtonY[2]);
             // 설정 사용 여부는 GameScreenController가 정한다(TBD-12). 비활성이면 Disabled 그림이 나온다.
             AddMenuCursor(root, (resume, MenuSound.Confirm), (settings, MenuSound.Confirm), (titleButton, MenuSound.Cancel));
             return root.gameObject;
+        }
+
+        /// <summary>
+        /// 이미 있는 PausePanel·CreditsPanel Prefab을 #369 배치로 그 자리에서 고친다. 다시 만들지 않아
+        /// Main·TitleShopTest·B의 Test_Boss·BossArrivalTest가 가리키는 버튼의 내부 ID가 유지된다. 여러 번 실행해도 같다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Pause and Credits Layout (existing prefabs)", priority = 6)]
+        public static void ApplyPauseAndCreditsLayout()
+        {
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(UiPrefabRoot + "/PausePanel.prefab"))
+            {
+                var root = scope.prefabContentsRoot.transform;
+                PlaceTop(Child(root, "Title"), 0, PauseTitleY, ResultTitleSize);
+                PlaceTop(Child(root, "MenuPanel"), 0, PausePanelY, PausePanelSize);
+                PlaceTop(Child(root, "ResumeButton"), 0, PauseButtonY[0], MenuButtonSize);
+                PlaceTop(Child(root, "SettingsButton"), 0, PauseButtonY[1], MenuButtonSize);
+                PlaceTop(Child(root, "TitleButton"), 0, PauseButtonY[2], MenuButtonSize);
+            }
+
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(UiPrefabRoot + "/CreditsPanel.prefab"))
+            {
+                var background = scope.prefabContentsRoot.GetComponent<Image>();
+                background.sprite = ArtSprite("SoulUI_TitleBackground_v1");
+                background.color = CreditsBackgroundTint;
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private const string UiPrefabRoot = "Assets/_Project/Prefabs/UI";
+
+        private static RectTransform Child(Transform root, string name)
+        {
+            var child = root.Find(name) as RectTransform;
+            if (child == null) throw new System.InvalidOperationException($"{root.name}에 {name}이 없습니다.");
+            return child;
         }
 
         /// <summary>배경 + SHOP + 중립 패널 + 준비 중 자리 표시 + BACK. 상품·구매는 추가 범위(EX-01). 정렬 90.</summary>
