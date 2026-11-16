@@ -35,6 +35,7 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private PossessionStacks possessionStacks;
         private float bodyMaxHp;
+        private float shopMaxHpBonus;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
         private float invincibleRemaining;
@@ -91,6 +92,9 @@ namespace SoulShift.Player
 
         /// <summary>현재 육체의 최대 HP. 빙의 스택 보너스(#424)가 반영된 값이며 육체에 진입할 때 정해진다. 영혼이면 0.</summary>
         public float MaxHp => CurrentBody != null ? bodyMaxHp : 0f;
+
+        /// <summary>상점 최대 체력 증가 합계(#419). 최대 HP에 더해지며 육체를 바꾸거나 부활해도 유지되고 새 판에서 0이 된다.</summary>
+        public float ShopMaxHpBonus => shopMaxHpBonus;
 
         /// <summary>상태가 바뀐 뒤 한 번 호출된다.</summary>
         public event Action<PlayerForm> FormChanged;
@@ -153,6 +157,7 @@ namespace SoulShift.Player
             gameOverRequested = false;
             pendingGameOverReason = null;
             IsDamageBlockedForTesting = false;
+            shopMaxHpBonus = 0f;
             EnterSoul();
         }
 
@@ -325,11 +330,30 @@ namespace SoulShift.Player
             return Mathf.Clamp(rounded, 1f, newMaxHp);
         }
 
-        /// <summary>육체의 최대 HP. PossessionStacks가 있으면 빙의 스택 보너스를 반영하고, 없으면 기본값이다.</summary>
+        /// <summary>육체의 최대 HP = 기본 + 빙의 스택 보너스(PossessionStacks가 있을 때) + 상점 가산(#419).</summary>
         private float ResolveMaxHp(BodyDefinition body)
         {
             if (possessionStacks == null) TryGetComponent(out possessionStacks);
-            return possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            var stacked = possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            return PlayerMaxHpRules.Total(stacked, shopMaxHpBonus);
+        }
+
+        /// <summary>
+        /// 상점 최대 체력 증가 합계를 정한다(#419). 육체 상태이면 최대 HP만 변한 만큼 바뀌고 현재 HP는 오르지 않는다(줄어드는 경우 새 최대치로 자른다).
+        /// 영혼 상태이면 값만 저장해 다음 육체 진입에 반영한다. 최대 HP가 바뀌면 HpChanged를 호출한다.
+        /// </summary>
+        public void SetShopMaxHpBonus(float bonus)
+        {
+            var next = Mathf.Max(0f, float.IsNaN(bonus) ? 0f : bonus);
+            if (Mathf.Approximately(next, shopMaxHpBonus)) return;
+
+            var delta = next - shopMaxHpBonus;
+            shopMaxHpBonus = next;
+            if (CurrentBody == null) return;
+
+            bodyMaxHp = Mathf.Max(1f, bodyMaxHp + delta);
+            CurrentHp = Mathf.Min(CurrentHp, bodyMaxHp);
+            HpChanged?.Invoke(CurrentHp, MaxHp);
         }
 
         private void EnterSoul()
