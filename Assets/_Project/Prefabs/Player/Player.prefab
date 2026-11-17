@@ -33,6 +33,7 @@ GameObject:
   - component: {fileID: 5975671897835278157}
   - component: {fileID: 7873491760546127313}
   - component: {fileID: 4318207755102936611}
+  - component: {fileID: 5206701629087704065}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -2602,3 +2603,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b09b713dc9cfcb4bb76552396a3ed6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &5206701629087704065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6592793111787574007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 500291f781132a24dbb103ca6f446403, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stepSize: 10
+  maxStacks: 50
+  bonusRatePerTier: 0.05
