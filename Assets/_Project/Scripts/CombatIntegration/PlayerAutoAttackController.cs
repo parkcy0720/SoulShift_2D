@@ -32,8 +32,8 @@ namespace SoulShift.Integration
         [SerializeField] private LayerMask targetLayers = ~0;
 
         [Header("암살자 표창 (임시값, TBD)")]
-        [Tooltip("표창 1발 피해의 상한 = 영혼 기본 공격 피해(Player/SoulAutoAttack.damage, 현재 10). 값이 Player 쪽 private 필드라 읽을 수 없어 같은 숫자를 둔다(A에게 공개 요청). 실제 피해는 Min(암살자 기본 공격 피해, 이 값).")]
-        [SerializeField, Min(0f)] private float shurikenDamageLimit = 10f;
+        [Tooltip("표창 1발 피해의 상한 = 영혼 기본 공격 피해(Player/SoulAutoAttack.damage, 현재 20). 값이 Player 쪽 private 필드라 읽을 수 없어 같은 숫자를 둔다(A에게 공개 요청). 실제 피해는 Min(암살자 기본 공격 피해, 이 값).")]
+        [SerializeField, Min(0f)] private float shurikenDamageLimit = 20f;
 
         [Header("빙의 스택 공격력 (#424 후속, 임시값 TBD)")]
         [Tooltip("현재 육체의 빙의 스택 공격력 배율(PossessionStacks.CurrentAttackMultiplier)을 기본 공격 피해에 곱한다. 이슈에서 논의 후 끌 수 있다. 스킬 피해에는 적용하지 않는다.")]

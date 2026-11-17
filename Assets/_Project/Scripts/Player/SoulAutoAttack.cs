@@ -13,12 +13,12 @@ namespace SoulShift.Player
     [RequireComponent(typeof(PlayerStateController))]
     public class SoulAutoAttack : MonoBehaviour
     {
-        [Header("공격 수치 (기획 미정 — 임시값)")]
+        [Header("공격 수치 (확정: 피해 20·사거리 5·주기 1초, 2026-11-10)")]
         [Tooltip("한 번에 주는 피해.")]
-        [SerializeField, Min(0f)] private float damage = 10f;
+        [SerializeField, Min(0f)] private float damage = 20f;
 
         [Tooltip("공격 사거리(유닛).")]
-        [SerializeField, Min(0.1f)] private float range = 4f;
+        [SerializeField, Min(0.1f)] private float range = 5f;
 
         [Tooltip("공격 주기(초). 맞힌 적이 있을 때만 다음 공격까지 기다린다.")]
         [SerializeField, Min(0.05f)] private float intervalSeconds = 1f;

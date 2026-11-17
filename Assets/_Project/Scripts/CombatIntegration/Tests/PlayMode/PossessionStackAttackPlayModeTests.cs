@@ -203,6 +203,8 @@ namespace SoulShift.Combat.Tests
             Build("Body_Assassin");
             AddModifier(1.5f);
             yield return null;
+            // 이 시험은 상한과 스택 배율의 순서 정책만 본다. 표창 상한이 영혼 피해(현재 20)를 따라 바뀌어도 기댓값이 흔들리지 않게 10으로 고정한다.
+            SetField("shurikenDamageLimit", 10f);
             SetStacks("Body_Assassin", 50);
 
             // 기본(상한 먼저): 10 × 1.25 × 1.5
