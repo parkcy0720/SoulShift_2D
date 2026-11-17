@@ -226,11 +226,19 @@ namespace SoulShift.Combat.Tests
         public IEnumerator Range_AndCooldown_AreKept()
         {
             Build("Body_Assassin");
-            var outside = Enemy(new Vector2(2.2f, 0f)); // 사거리 1.5 밖
+            var outside = Enemy(new Vector2(3.2f, 0f)); // 사거리 2.5 밖
             yield return null;
             Assert.IsFalse(TryAttack(), "사거리 밖에서는 던지지 않는다");
             Assert.AreEqual(0, ActiveCount);
             Object.DestroyImmediate(outside);
+
+            // 경계: 새 사거리 2.5 바로 안쪽(2.4)은 던진다. 사거리 밖 3.2와 판정 거리(사거리+적 반경)로 구분된다.
+            var edge = Enemy(new Vector2(2.4f, 0f));
+            yield return null;
+            Assert.IsTrue(TryAttack(), "사거리 끝 안쪽(2.4)에서는 던진다");
+            FlyUntilGone();
+            Object.DestroyImmediate(edge);
+            yield return new WaitForSeconds(1.1f);
 
             var inside = Enemy(new Vector2(1.2f, 0f));
             yield return null;
