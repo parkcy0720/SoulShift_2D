@@ -2009,3 +2009,13 @@
 - **적용:** 기존 `Tools > SoulShift > Main > Apply Shop Inventory To Main`이 표를 채운다(전체를 다시 써서 여러 번 실행해도 같다). `Validate Main Scene`은 3종 아이콘이 있는지 검사한다.
 - **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
 - **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.
+
+## 적 체력·공격력 분당 선형 배율 (2026-11-17, 사용자 결정, 임시값 TBD-09 · 팀 합의 대기)
+
+- **규칙:** 일반 적·잡몹(`SpawnDirector`가 만드는 적)의 체력·공격력에 생성 순간의 진행 시간 기준 배율을 곱한다. 배율 = `1 + 0.05 × (현재 분 − 7)`, 하한 0.1. 7분대(7:00~7:59)가 현재 값(×1.0)이고 분 안에서는 일정한 계단식이다(0분대 ×0.65 → 5분대 ×0.90 → 10분대 ×1.15 → 14분대 ×1.35). 기존 구간 배율(지금은 모두 1)과 곱해진다. 이동 속도·공격 간격·스킬 수치는 바뀌지 않는다.
+- **적용 범위:** 체력·공격력은 같은 기울기를 쓴다. 이미 살아 있는 적은 바뀌지 않는다. 보스는 `SpawnDirector`가 만들지 않아 해당 없다. 빙의한 육체는 `Body_*` 에셋을 쓰므로 기존 값 그대로이고, 공유 `EnemyDefinition` 원본도 바뀌지 않는다(시험으로 확인).
+- **데이터:** `SpawnSettings`에 `minuteScalingEnabled`(코드 기본값 꺼짐, `SpawnSettings.asset`은 켬)·`baselineMinute` 7·`healthStepPerMinute` 0.05·`damageStepPerMinute` 0.05·`minimumMinuteScale` 0.1을 추가했다. 되돌리려면 `minuteScalingEnabled`를 끈다.
+- **기사 예(체력 100·공격력 10):** 0분대 65/6.5, 5분대 90/9, 7분대 100/10, 10분대 115/11.5, 14분대 135/13.5. 골렘 150/15, 암살자 70/15, 마법사 100/7, 잡몹 30/3이 7분대 값이다.
+- **팀 플레이테스트에서 볼 것:** 초반(0~3분대)이 지금보다 쉬워지는 것이 괜찮은지, 14분대 ×1.35가 최종 보스 직전 난이도로 적당한지, 적 스킬 피해는 이 배율을 받지 않는 것(`EnemySkillSetInstaller`)이 의도에 맞는지.
+- **검증:** Unity 6000.0.82f1 batch, develop `338476fc` 위. 신규 `SpawnMinuteScalingPlayModeTests` 5개(분별 배율 경계·음수/NaN·하한, 실제 에셋 구간 배율 곱, 코드 기본값 꺼짐, 기사 체력·공격력 분별 값과 `EnemyDefinition`·`Body_Warrior` 불변) 통과. EditMode 전체 1580/1580, PlayMode 묶음(`Core.Tests`·`BossesIntegration`·`Enemies`·`Combat.Tests`·`MapThemes`) 332/332.
+- **NOT_RUN:** PlayMode 전체, 실제 Main에서 시간이 지나며 적 수치가 바뀌는 화면 확인, 팀 플레이테스트.
