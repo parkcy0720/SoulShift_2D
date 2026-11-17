@@ -1966,6 +1966,9 @@
   - `panel`·`gameFlow` 연결이 없으면 `Open`이 경고를 남긴다.
   - 결과·타이틀로 나갈 때 미룸을 알리지 않는 것은 그대로다. 그때 상자는 새 판 시작 시 B의 `ClearChests`가 지운다. `Resume(reason)`이 보유자를 모두 지우는 것은 의도한 동작이다(디버그 패널 Selection Resume은 강제 해제).
   - 검증: 관련 PlayMode 70/70(신규 2개: Prefab 정렬, 맨 위 창만 키 입력·범위 밖 선택 무시), EditMode 전체 1532/1532.
+- **4차 리뷰 반영(2026-11-17, A 리뷰, #463 병합 뒤 후속 PR):**
+  - 맨 위 창이 Enter·Esc로 닫히며 보유자에서 빠지면 같은 프레임에 아래 창이 최신 보유자가 되어 같은 키를 다시 받았다(상자 창 위 스킬 선택창을 Esc로 취소하면 상자 창까지 닫힘). `GameFlow.TryClaimSelectionInput()`을 추가해, 선택 화면이 키를 읽기 전에 이번 입력 갱신의 키를 가져가고 이미 다른 선택 화면이 가져갔으면 건너뛴다. 키 한 번에 선택 화면 하나만 반응한다. 기준은 프레임 번호가 아니라 `InputState.updateCount`다(`wasPressedThisFrame`과 같은 기준, 한 프레임에 입력 갱신을 여러 번 하는 시험에서도 맞음).
+  - 시험 `EscapeOnSkillScreenAboveChestScreenClosesOnlyTheSkillScreen`: 실제 `ChestSelectionController`와 `SkillSelectionController`를 겹쳐 열고 Esc 한 번에 스킬 선택창만 닫히고 상자 창·`Selection` 정지가 남는지 본다. 두 창의 LateUpdate 순서가 정해져 있지 않아 두 순서를 모두 돌린다. 수정 전 코드에서는 스킬 창이 먼저 읽는 순서가 실패했다.
 
 ## 하단 빠른 구매 상점 (2026-11-17, #488, PR #489)
 

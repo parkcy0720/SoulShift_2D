@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace SoulShift.Core
 {
@@ -62,6 +63,28 @@ namespace SoulShift.Core
         /// 같은 ESC 한 번으로 여러 화면이 닫히지 않게, 자기 화면을 ESC로 닫는 쪽(인게임 상점 #413)이 이 프레임이면 건너뛴다.
         /// </summary>
         public int EscapeHandledFrame { get; private set; } = -1;
+
+        private uint selectionInputUpdate;
+        private bool selectionInputClaimed;
+
+        /// <summary>
+        /// 선택 화면(스킬 선택·상자 선택)이 이번 입력 갱신의 키를 쓰겠다고 가져간다. 이미 다른 선택 화면이 가져갔으면 false.
+        /// 맨 위 창이 Enter·Esc로 닫히며 보유자에서 빠지면 같은 프레임에 아래 창이 최신 보유자가 되는데,
+        /// 이 기록으로 아래 창이 같은 키를 다시 쓰지 않게 한다(#463 리뷰). 키 한 번에 선택 화면 하나만 반응한다.
+        /// 프레임 번호가 아니라 InputSystem 갱신 번호로 센다. wasPressedThisFrame이 그 갱신 기준이라 같은 기준을 써야 한다.
+        /// </summary>
+        public bool TryClaimSelectionInput()
+        {
+            var update = InputState.updateCount;
+            if (selectionInputClaimed && selectionInputUpdate == update)
+            {
+                return false;
+            }
+
+            selectionInputUpdate = update;
+            selectionInputClaimed = true;
+            return true;
+        }
 
         /// <summary>그 사유로 정지 중인지. PAUSE 메뉴 표시처럼 사유별로 다르게 보여줄 때 쓴다.</summary>
         public bool IsPausedFor(PauseReason reason) => pauseReasons.Contains(reason);
