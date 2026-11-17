@@ -109,6 +109,7 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.soul_bomb";
                 // 집행관 모듈 (2xx)
                 case BossPatternKind.ChainPull: return "boss.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.chain_sweep";
@@ -134,6 +135,7 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.warning.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.warning.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.warning.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.warning.soul_bomb";
                 case BossPatternKind.ChainPull: return "boss.warning.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.warning.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.warning.ground_slam";
