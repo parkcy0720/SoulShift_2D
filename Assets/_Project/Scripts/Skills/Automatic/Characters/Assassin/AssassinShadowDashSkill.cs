@@ -16,7 +16,7 @@ namespace SoulShift.Skills.Automatic
         private float remaining;
         private float multiplier = 1f;
         private bool active;
-        private AutoSkillSource subscribedSource;
+        private AutoSkillSource ownerFormEventSource;
 
         public bool IsDashing => active;
         public float DashRemaining => active ? remaining : 0f;
@@ -34,8 +34,8 @@ namespace SoulShift.Skills.Automatic
             if (!Source.TryBeginPhaseDash(this, speed)) return;
             if (!active)
             {
-                subscribedSource = Source;
-                subscribedSource.OwnerFormChanged += OnOwnerFormChanged;
+                ownerFormEventSource = Source;
+                ownerFormEventSource.OwnerFormChanged += OnOwnerFormChanged;
             }
             active = true;
             multiplier = speed;
@@ -52,13 +52,13 @@ namespace SoulShift.Skills.Automatic
 
         protected override void ClearEffects()
         {
-            if (subscribedSource != null)
+            if (ownerFormEventSource != null)
             {
-                subscribedSource.OwnerFormChanged -= OnOwnerFormChanged;
-                subscribedSource.EndPhaseDash(this);
+                ownerFormEventSource.OwnerFormChanged -= OnOwnerFormChanged;
+                ownerFormEventSource.EndPhaseDash(this);
             }
             else if (active && Source != null) Source.EndPhaseDash(this);
-            subscribedSource = null;
+            ownerFormEventSource = null;
             active = false;
             remaining = 0f;
             multiplier = 1f;
