@@ -2488,6 +2488,7 @@ GameObject:
   - component: {fileID: 1538237635}
   - component: {fileID: 1538237634}
   - component: {fileID: 1538237633}
+  - component: {fileID: 1538237636}
   m_Layer: 0
   m_Name: ShopEffects
   m_TagString: Untagged
@@ -2550,6 +2551,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1538237636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1538237632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8aeec5085583b954ab128376bb2237c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  freezeSeconds: 5
+  viewCamera: {fileID: 1000390604}
 --- !u!114 &1569483267 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3305666397086657565, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}

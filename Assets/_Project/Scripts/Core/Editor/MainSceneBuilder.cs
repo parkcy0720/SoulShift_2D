@@ -180,6 +180,7 @@ namespace SoulShift.Core.EditorTools
             BuildShopInventory();
             BuildShopMeteor();
             BuildBossChest();
+            BuildShopFreeze();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -308,6 +309,7 @@ namespace SoulShift.Core.EditorTools
             ValidateShopInventory(scene);
             ValidateShopMeteor(scene, follow.GetComponent<Camera>());
             ValidateBossChest(scene, bossDirector);
+            ValidateShopFreeze(scene, follow.GetComponent<Camera>());
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -808,6 +810,64 @@ namespace SoulShift.Core.EditorTools
             var assigned = new SerializedObject(meteor).FindProperty("viewCamera").objectReferenceValue;
             if (assigned != mainCamera)
                 throw new InvalidOperationException("ShopMeteorEffect.viewCamera가 Main 카메라가 아닙니다.");
+        }
+
+        /// <summary>
+        /// 상점 얼리기 실행기(#418, B의 ShopFreezeEffect)를 메테오와 같은 Main의 "ShopEffects" 오브젝트에 둔다. Main을 다시 생성하지 않는다.
+        /// 숫자키 슬롯 연결(#467)은 Scene에 있는 실행기를 먼저 쓴다. 새 판 정리는 EnemyStatusEffects 쪽이 하므로 따로 붙이지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Shop Freeze To Main", priority = 12)]
+        public static void ApplyShopFreezeToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildShopFreeze();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 메테오 실행기 오브젝트에 함께 둔다(상점 효과 실행기를 한곳에 모음). 카메라는 비우면 Camera.main을 읽지만,
+        // 메테오와 같이 Main 카메라를 직접 연결해 다른 카메라가 생겨도 얼리는 범위가 바뀌지 않게 한다.
+        // 이미 있으면 그 컴포넌트에 다시 연결하므로 여러 번 실행해도 하나만 남는다. 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춘다.
+        private static void BuildShopFreeze()
+        {
+            var follow = UnityEngine.Object.FindFirstObjectByType<CameraFollow2D>();
+            var meteor = UnityEngine.Object.FindFirstObjectByType<SoulShift.ShopEffects.ShopMeteorEffect>(FindObjectsInactive.Include);
+            if (follow == null || meteor == null)
+                throw new InvalidOperationException("Main.unity에 CameraFollow2D 카메라와 상점 메테오 실행기(ShopEffects)가 먼저 있어야 합니다.");
+
+            var all = UnityEngine.Object.FindObjectsByType<SoulShift.ShopFreeze.ShopFreezeEffect>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (all.Any(effect => effect.gameObject != meteor.gameObject))
+                throw new InvalidOperationException("[MainScene] ShopEffects가 아닌 곳에 ShopFreezeEffect가 있어 저장하지 않고 멈춥니다. 직접 확인하세요: "
+                    + string.Join(", ", all.Select(effect => HierarchyPath(effect.transform))));
+
+            var freeze = meteor.GetComponent<SoulShift.ShopFreeze.ShopFreezeEffect>();
+            if (freeze == null) freeze = meteor.gameObject.AddComponent<SoulShift.ShopFreeze.ShopFreezeEffect>();
+            SetSerialized(freeze, "viewCamera", follow.GetComponent<Camera>());
+        }
+
+        // Main에 얼리기 실행기가 하나 있고, 메테오와 같은 오브젝트에 Main 카메라로 연결돼 있는지 확인한다.
+        private static void ValidateShopFreeze(UnityEngine.SceneManagement.Scene scene, Camera mainCamera)
+        {
+            var freezes = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<SoulShift.ShopFreeze.ShopFreezeEffect>(true)).ToArray();
+            if (freezes.Length != 1)
+                throw new InvalidOperationException($"Main의 ShopFreezeEffect가 {freezes.Length}개입니다(1개). 'Apply Shop Freeze To Main'을 실행하세요.");
+            if (freezes[0].GetComponent<SoulShift.ShopEffects.ShopMeteorEffect>() == null)
+                throw new InvalidOperationException("ShopFreezeEffect가 상점 메테오 실행기(ShopEffects)와 같은 오브젝트에 있지 않습니다.");
+            RequireSceneReferences(scene, freezes[0], "viewCamera");
+            if (new SerializedObject(freezes[0]).FindProperty("viewCamera").objectReferenceValue != mainCamera)
+                throw new InvalidOperationException("ShopFreezeEffect.viewCamera가 Main 카메라가 아닙니다.");
         }
 
         // 빙의 히트스톱과 같이 Player.prefab(A)은 고치지 않고 Scene 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
