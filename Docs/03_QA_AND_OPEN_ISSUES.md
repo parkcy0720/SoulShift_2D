@@ -1966,3 +1966,14 @@
   - `panel`·`gameFlow` 연결이 없으면 `Open`이 경고를 남긴다.
   - 결과·타이틀로 나갈 때 미룸을 알리지 않는 것은 그대로다. 그때 상자는 새 판 시작 시 B의 `ClearChests`가 지운다. `Resume(reason)`이 보유자를 모두 지우는 것은 의도한 동작이다(디버그 패널 Selection Resume은 강제 해제).
   - 검증: 관련 PlayMode 70/70(신규 2개: Prefab 정렬, 맨 위 창만 키 입력·범위 밖 선택 무시), EditMode 전체 1532/1532.
+
+## 하단 빠른 구매 상점 (2026-11-17, #488, PR #489)
+
+- **범위(D):** 기존 인게임 상점(#413)·상품 데이터와 구매(#414)를 그대로 쓰고, 화면만 하단 아이템창 위 빠른 구매로 바꿨다. 아이템창·`구매 ▴` 핸들에 마우스를 올리거나 클릭하면 상품 7종 줄과 상세 카드가 펼쳐지고, `구매` 버튼에서만 `ShopInventory.TryPurchase`를 부른다. 별도 상점 페이지·전체 화면 덮개는 없앴다. 상품 효과 코드(#415~#420)와 `ShopInventory`·`ShopSlotInput`·`ShopItemSlotsHud`는 바꾸지 않았다.
+- **동작:** 아이템창·상품 줄·상세 카드를 한 호버 영역으로 보고, 모두 벗어나면 0.22초 뒤 닫는다(실제 시간). 펼침 0.12초. ESC·×로 닫는다. 정지는 기존 `PauseReason.Shop`, 보스 등장·빙의 연출·히트스톱·선택·메뉴 중에는 열지 않고, 메뉴가 겹치면 결제도 막는다. 안내는 `CheckPurchaseLimits` 뒤 코인 순서(코인 부족·최대 보유·슬롯 가득·구매 한도·지갑 없음).
+- **생성:** `Tools > SoulShift > Main > Apply Quick Buy Shop To Main`. 기존 `Apply In-Game Shop To Main`·`Apply Shop Inventory To Main`도 빠른 구매 참조를 다시 연결한다.
+- **임시로 정한 것:** 닫힘 지연 0.22초·펼침 0.12초(Inspector `exitDelay`·`openDuration`), 상품 설명·안내 문구.
+- **리뷰 반영(2026-11-17, A 리뷰):** 닫힐 때 Exit를 받지 못한 영역 기록이 남아 다시 연 뒤 자동 닫힘이 막히던 문제는, 닫힌 상태에서 새로 열 때 이전 기록을 비우는 방식으로 고쳤다(닫는 순간 비우면 숨은 카드 아래 핸들로 넘어가는 Enter 차단이 풀려 바로 다시 열린다). 구매 한도 문구는 상품의 `MaxPurchasesPerRun`을 따른다. `targetGraphic` null 검사, 추가됐던 UTF-8 BOM 제거, Docs의 작업 계획 메모 삭제.
+- **검증:** Unity 6000.0.82f1 batch(-nographics), develop `5d58d7aa` 위. 리뷰 반영 후 EditMode 전체 1533/1533, PlayMode 전체 1197/1197(신규 `StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen` 포함).
+- **2차 리뷰 반영(2026-11-17):** 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출) 영역 기록을 비우지 않는다. 마우스로 연 하단 상점은 버튼을 미리 선택하지 않아 열린 직후 Space·Enter로 닫히지 않는다. 호버만으로 `PauseReason.Shop` 정지가 걸리는 것은 #488 범위(기존 Shop 정지 유지)대로이며, 실제 마우스 플레이에서 체감 확인이 필요하다. 상점 관련 PlayMode 23/23(신규 2개).
+- **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
