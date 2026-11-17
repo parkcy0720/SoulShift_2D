@@ -22,6 +22,13 @@ namespace SoulShift.Core
         // 정지를 건 이유들. 비어 있지 않을 때만 PAUSE다.
         private readonly HashSet<PauseReason> pauseReasons = new HashSet<PauseReason>();
 
+        // Hold로 같은 사유를 함께 건 화면들(예: 상자 선택창·스킬 선택창이 모두 Selection). 마지막 화면이 Release할 때만 사유를 푼다.
+        // 건 순서를 지켜 마지막 보유자(가장 나중에 열린 화면)를 알 수 있게 List로 둔다.
+        private readonly Dictionary<PauseReason, List<object>> pauseHolders = new Dictionary<PauseReason, List<object>>();
+
+        // Hold 전에 Pause(reason)로 이미 걸려 있던 정지를 나타낸다. Release로는 풀리지 않고 Resume(reason)이나 상태 전환으로만 풀린다.
+        private static readonly object ExternalHolder = new object();
+
         /// <summary>히트스톱 한 번의 최대 길이(초). 실수로 긴 값이 들어와도 게임이 오래 멈추지 않게 한다.</summary>
         public const float MaxHitStopSeconds = 0.5f;
 
@@ -170,8 +177,69 @@ namespace SoulShift.Core
         }
 
         /// <summary>
+        /// holder 이름으로 이 사유의 정지를 함께 건다. 아직 그 사유로 정지 중이 아니면 Pause(reason)로 걸고,
+        /// 이미 걸려 있으면 보유자만 더한다. 같은 사유를 여러 화면이 쓸 때 한 화면이 닫히며 다른 화면의 정지를 푸는 일을 막는다.
+        /// 정지를 걸 수 없으면(PLAY·PAUSE가 아님 등) false.
+        /// </summary>
+        public bool Hold(PauseReason reason, object holder)
+        {
+            if (holder == null)
+            {
+                return false;
+            }
+
+            var alreadyPaused = IsPausedFor(reason);
+            if (!alreadyPaused && !Pause(reason))
+            {
+                return false;
+            }
+
+            if (!pauseHolders.TryGetValue(reason, out var holders))
+            {
+                holders = new List<object>();
+                pauseHolders[reason] = holders;
+            }
+
+            // Hold 없이 Pause(reason)로 걸린 정지에 끼어들면, 그 정지를 건 쪽 몫을 남겨 Release가 풀지 않게 한다.
+            if (alreadyPaused && holders.Count == 0)
+            {
+                holders.Add(ExternalHolder);
+            }
+
+            if (!holders.Contains(holder))
+            {
+                holders.Add(holder);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// holder가 이 사유를 가장 나중에 Hold한 보유자인지. 같은 사유의 화면이 겹쳐 열렸을 때 키 입력을 맨 위 화면 하나만 받게 할 때 쓴다.
+        /// </summary>
+        public bool IsLatestHolder(PauseReason reason, object holder)
+        {
+            return holder != null && pauseHolders.TryGetValue(reason, out var holders)
+                && holders.Count > 0 && ReferenceEquals(holders[holders.Count - 1], holder);
+        }
+
+        /// <summary>
+        /// Hold로 건 holder 몫의 정지를 놓는다. 다른 보유자가 남아 있으면 PAUSE를 유지하고, 마지막 보유자면 Resume(reason)한다.
+        /// holder가 그 사유를 보유하지 않았으면 false.
+        /// </summary>
+        public bool Release(PauseReason reason, object holder)
+        {
+            if (holder == null || !pauseHolders.TryGetValue(reason, out var holders) || !holders.Remove(holder))
+            {
+                return false;
+            }
+
+            return holders.Count > 0 || Resume(reason);
+        }
+
+        /// <summary>
         /// 이 사유의 정지를 푼다. 다른 사유가 남아 있으면 PAUSE를 유지하고, 마지막 사유였으면 PLAY로 돌아간다.
-        /// 그 사유로 정지 중이 아니면 false.
+        /// Hold로 함께 건 보유자도 모두 지운다. 그 사유로 정지 중이 아니면 false.
         /// </summary>
         public bool Resume(PauseReason reason)
         {
@@ -189,12 +257,14 @@ namespace SoulShift.Core
                     return false;
                 }
 
+                // PAUSE를 벗어나며 TryChangeState가 보유자도 지웠다.
                 // 사유는 이미 비웠으므로 TryChangeState 안에서는 사유 변경으로 보지 않는다.
                 // 상태·timeScale이 바뀐 뒤 마지막 해제를 여기서 한 번 알린다.
                 PauseReasonsChanged?.Invoke();
                 return true;
             }
 
+            pauseHolders.Remove(reason);
             LogReasons();
             PauseReasonsChanged?.Invoke();
             return true;
@@ -268,10 +338,14 @@ namespace SoulShift.Core
             {
                 reasonsChanged = pauseReasons.Count == 0 && pauseReasons.Add(PauseReason.Menu);
             }
-            else if (pauseReasons.Count > 0)
+            else
             {
-                pauseReasons.Clear();
-                reasonsChanged = true;
+                pauseHolders.Clear();
+                if (pauseReasons.Count > 0)
+                {
+                    pauseReasons.Clear();
+                    reasonsChanged = true;
+                }
             }
 
             // 상태가 바뀌면 진행 중이던 히트스톱은 끝낸다. 이후 시간은 새 상태가 정한다.

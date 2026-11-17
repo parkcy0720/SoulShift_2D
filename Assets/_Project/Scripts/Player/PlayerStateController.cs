@@ -35,10 +35,12 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private PossessionStacks possessionStacks;
         private float bodyMaxHp;
+        private float shopMaxHpBonus;
         private float soulTimeRemaining;
         private bool soulTimeExpired;
         private float invincibleRemaining;
         private bool gameOverRequested;
+        private Func<bool> soulExpiryInterceptor;
 
         // GameFlow가 거부한 게임 오버 요청의 사유. PLAY로 돌아오면 다시 요청한다. 보류 중이 아니면 null.
         private string pendingGameOverReason;
@@ -87,6 +89,9 @@ namespace SoulShift.Player
         /// <summary>현재 육체 데이터. 영혼 상태면 null.</summary>
         public BodyDefinition CurrentBody { get; private set; }
 
+        /// <summary>이번 판에서 마지막으로 진입한 육체(#420 부활권 복귀용). 영혼이 돼도 유지되고 새 판(ResetForNewRun)에서 null로 돌아간다.</summary>
+        public BodyDefinition LastBody { get; private set; }
+
         public float CurrentHp { get; private set; }
 
         /// <summary>현재 육체의 최대 HP. 빙의 스택 보너스(#424)가 반영된 값이며 육체에 진입할 때 정해진다. 영혼이면 0.</summary>
@@ -122,6 +127,8 @@ namespace SoulShift.Player
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            // 상점 연결(최대 체력 증가·체력 포션)은 코드로 붙인다. Player 프리팹과 Main은 수정하지 않는다(#419·#415).
+            if (!TryGetComponent<PlayerShopLink>(out _)) gameObject.AddComponent<PlayerShopLink>();
             // 다른 컴포넌트가 Start에서 Form을 읽어도 올바른 시작 상태가 보이도록 Awake에서 정한다.
             ResetForNewRun();
         }
@@ -140,6 +147,9 @@ namespace SoulShift.Player
 
             if (soulTimeRemaining <= 0f)
             {
+                // #420: 부활권 같은 쪽이 만료를 가로채면(복귀·연장) 게임 오버를 요청하지 않는다.
+                if (TryInterceptSoulExpiry()) return;
+
                 soulTimeExpired = true;
                 Debug.Log($"{name}: 영혼 제한 시간 만료", this);
                 SoulTimeExpired?.Invoke();
@@ -153,7 +163,42 @@ namespace SoulShift.Player
             gameOverRequested = false;
             pendingGameOverReason = null;
             IsDamageBlockedForTesting = false;
+            shopMaxHpBonus = 0f; // 상점 구매는 판마다 초기화된다(#419).
+
+            LastBody = null;
             EnterSoul();
+        }
+
+        /// <summary>
+        /// 영혼 제한 시간 만료를 가로챌 처리기를 하나 등록한다(#420 부활권). null이면 해제.
+        /// 처리기는 만료 순간(영혼, 게임 오버 요청 전)에 호출되며, 복귀(<see cref="EnterBody"/>)나 연장(<see cref="ExtendSoulTime"/>)을
+        /// 실제로 수행했으면 true를 돌려준다. false나 예외면 기존대로 게임 오버를 요청한다.
+        /// </summary>
+        public void SetSoulExpiryInterceptor(Func<bool> interceptor) => soulExpiryInterceptor = interceptor;
+
+        /// <summary>영혼 상태의 남은 시간을 이 값(초)으로 다시 채운다. 영혼이 아니거나 게임 오버 요청 뒤, 0 이하면 false.</summary>
+        public bool ExtendSoulTime(float seconds)
+        {
+            if (Form != PlayerForm.Soul || gameOverRequested || !(seconds > 0f) || float.IsInfinity(seconds)) return false;
+
+            soulTimeRemaining = seconds;
+            soulTimeExpired = false;
+            return true;
+        }
+
+        private bool TryInterceptSoulExpiry()
+        {
+            if (soulExpiryInterceptor == null || gameOverRequested) return false;
+
+            try
+            {
+                return soulExpiryInterceptor();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                return false;
+            }
         }
 
         /// <summary>
@@ -176,6 +221,7 @@ namespace SoulShift.Player
             var newMaxHp = ResolveMaxHp(body);
             var entryHp = ResolveEntryHp(newMaxHp);
             CurrentBody = body;
+            LastBody = body;
             bodyMaxHp = newMaxHp;
             invincibleRemaining = 0f; // 직접 전환에서 이전 몸의 무적이 새 몸에 남지 않게 한다.
             CurrentHp = entryHp;
@@ -325,11 +371,32 @@ namespace SoulShift.Player
             return Mathf.Clamp(rounded, 1f, newMaxHp);
         }
 
-        /// <summary>육체의 최대 HP. PossessionStacks가 있으면 빙의 스택 보너스를 반영하고, 없으면 기본값이다.</summary>
+        /// <summary>상점 최대 체력 증가 합계(#419). 같은 판의 모든 육체에 고정값으로 더한다(스택 비율은 곱하지 않는다).</summary>
+        public float ShopMaxHpBonus => shopMaxHpBonus;
+
+        /// <summary>
+        /// 상점 최대 체력 증가 합계를 바꾼다(#419). 육체 상태면 최대 HP만 그만큼 바꾸고 현재 HP는 그대로 둔 채 HP 변경을 알린다.
+        /// 영혼 상태면 값만 저장하고 다음 육체 진입(<see cref="EnterBody"/>)에서 반영된다. 새 판은 <see cref="ResetForNewRun"/>이 0으로 되돌린다.
+        /// </summary>
+        public void SetShopMaxHpBonus(float bonus)
+        {
+            bonus = float.IsNaN(bonus) || bonus < 0f ? 0f : Mathf.Round(bonus);
+            if (Mathf.Approximately(bonus, shopMaxHpBonus)) return;
+
+            var delta = bonus - shopMaxHpBonus;
+            shopMaxHpBonus = bonus;
+            if (CurrentBody == null) return;
+
+            bodyMaxHp += delta;
+            HpChanged?.Invoke(CurrentHp, MaxHp);
+        }
+
+        /// <summary>육체의 최대 HP. 빙의 스택 보너스(PossessionStacks)에 상점 최대 체력 증가(#419)를 더한 값이다.</summary>
         private float ResolveMaxHp(BodyDefinition body)
         {
             if (possessionStacks == null) TryGetComponent(out possessionStacks);
-            return possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            var baseHp = possessionStacks != null ? possessionStacks.GetMaxHp(body) : body.MaxHp;
+            return baseHp + shopMaxHpBonus;
         }
 
         private void EnterSoul()

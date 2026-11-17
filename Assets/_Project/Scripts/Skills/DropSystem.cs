@@ -82,6 +82,12 @@ namespace SoulShift.Skills
         }
 
         public bool TrySpawn(DropDefinition definition, Vector3 position, out DropItem item)
+            => TrySpawn(definition, position, out item, false);
+
+        /// <summary>
+        /// persistent가 true이면 물약도 페이드·소멸하지 않는다(보스 상자 보상, §18.6). 기본 오버로드는 false라 기존 동작 그대로다.
+        /// </summary>
+        public bool TrySpawn(DropDefinition definition, Vector3 position, out DropItem item, bool persistent)
         {
             item = null;
             if (resetting || !isActiveAndEnabled || definition == null || !definition.IsValid
@@ -95,7 +101,7 @@ namespace SoulShift.Skills
             item.enabled = itemPrefab.enabled;
             item.Initialize(definition);
             spawned.Add(item);
-            if (item.Kind == DropKind.Potion) BeginFade(item);
+            if (item.Kind == DropKind.Potion && !persistent) BeginFade(item);
             item.gameObject.SetActive(true);
             return true;
         }

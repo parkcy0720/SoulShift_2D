@@ -94,7 +94,7 @@ namespace SoulShift.Bosses.Tests
             // 게임 진행 요소는 씬에 없다.
             var names = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Select(m => m.GetType().Name).ToArray();
             Assert.That(names, Does.Not.Contain("BossDirector"));
-            Assert.That(names, Does.Not.Contain("BossRewardGranter"));
+            Assert.That(names, Does.Not.Contain("BossChestSpawner"));
             Assert.That(names, Does.Not.Contain("SpawnDirector"));
             Assert.That(Boss(), Is.Null, "처음에는 보스가 없다");
         }

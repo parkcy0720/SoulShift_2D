@@ -64,6 +64,12 @@ namespace SoulShift.Player
         /// </summary>
         public event Action<BodyDefinition, int> TierPresented;
 
+        /// <summary>
+        /// 50스택에 도달한 육체를 입은 채 빙의 연출·능력 선택·정지가 모두 끝나면 한 번 호출된다. 이 순간부터 <see cref="IsSkinRevealed"/>가 true가 되고
+        /// 스킨 외형을 쓴다. 호출 시점에는 아직 원래 외형이 그려져 있어서, 듣는 쪽이 바뀌기 직전 모습을 붙잡아 전환 연출을 만들 수 있다.
+        /// </summary>
+        public event Action<BodyDefinition> SkinRevealed;
+
         /// <summary>새 런에서 스택을 모두 0으로 되돌린 뒤 호출된다.</summary>
         public event Action Reset;
 
@@ -80,6 +86,11 @@ namespace SoulShift.Player
         private int pendingTier;
         private int settleFramesLeft;
 
+        // 50스택 스킨은 도달하자마자 바뀌지 않고, 그 육체를 입은 채 연출·선택이 끝난 뒤 한 번에 드러난다(전환 연출을 위해).
+        private readonly HashSet<string> skinPending = new HashSet<string>();
+        private readonly HashSet<string> skinRevealed = new HashSet<string>();
+        private int skinSettleFramesLeft = SettleFrames;
+
         private void Awake()
         {
             player = GetComponent<PlayerStateController>();
@@ -88,8 +99,34 @@ namespace SoulShift.Player
 
         private void OnDestroy() => ClearPending();
 
+        /// <summary>해당 육체 종류의 50스택 스킨이 드러났는지. 50스택에 도달해도 그 육체를 입고 연출이 끝나기 전까지는 false다.</summary>
+        public bool IsSkinRevealed(string bodyId) => !string.IsNullOrEmpty(bodyId) && skinRevealed.Contains(bodyId);
+
+        private void UpdateSkinReveal()
+        {
+            if (skinPending.Count == 0) return;
+            if (player == null || player.Form != PlayerForm.Body || player.CurrentBody == null) return;
+            var body = player.CurrentBody;
+            if (!skinPending.Contains(body.Id)) return;
+
+            // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
+            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsGamePaused())
+            {
+                skinSettleFramesLeft = SettleFrames;
+                return;
+            }
+
+            if (--skinSettleFramesLeft > 0) return;
+
+            skinSettleFramesLeft = SettleFrames;
+            skinPending.Remove(body.Id);
+            skinRevealed.Add(body.Id);
+            SkinRevealed?.Invoke(body);
+        }
+
         private void Update()
         {
+            UpdateSkinReveal();
             if (pendingBody == null) return;
 
             // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
@@ -192,6 +229,7 @@ namespace SoulShift.Player
             if (record.Body == null || !record.Changed) return;
 
             StackChanged?.Invoke(record.Body, record.NewStacks);
+            if (record.NewStacks >= maxStacks && !skinRevealed.Contains(record.Body.Id)) skinPending.Add(record.Body.Id);
             if (record.ReachedNewTier)
             {
                 TierReached?.Invoke(record.Body, record.Tier);
@@ -225,6 +263,9 @@ namespace SoulShift.Player
         {
             stacks.Clear();
             ClearPending();
+            skinPending.Clear();
+            skinRevealed.Clear();
+            skinSettleFramesLeft = SettleFrames;
             Reset?.Invoke();
         }
     }

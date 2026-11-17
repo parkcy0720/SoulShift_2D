@@ -115,6 +115,54 @@ namespace SoulShift.Enemies.Tests
             yield return null;
         }
 
+        // #452 A 수정 요청: 얼려도 시전자에 붙은 유령 검진은 돌고 때렸다. 얼림 동안만 공전·타격을 멈추고 해제 후 재개한다.
+        [UnityTest]
+        public IEnumerator Freeze_OrbitingSwords_StopRotationAndHits_ThenResumeAfterRelease()
+        {
+            var rig = Spawn();
+            var swords = Skill<OrbitingSwordsSkill>(rig, "Knight/Skill_Knight_OrbitingSwords.asset");
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(SkillRoot + "Knight/Skill_Knight_OrbitingSwords.asset");
+            Assert.That(rig.Source.TryGetSkillLevel(out var level), Is.True);
+            Assert.That(definition.TryGetEnemyLevelData(level, out var data), Is.True);
+            var radius = data.Effects.First(e => e.EffectId == "radius").Value;
+            player.transform.position = new Vector3(radius, 0f, 0f);
+            yield return null;
+
+            swords.Step(0.05f);
+            Assert.That(swords.OrbitAngle, Is.GreaterThan(0f), "얼리기 전에는 검이 돈다");
+
+            rig.Status.ApplyFreeze(10f);
+            Assert.That(rig.Status.IsFrozen, Is.True);
+            var angle = swords.OrbitAngle;
+            var hp = PlayerHp;
+            for (var i = 0; i < 5; i++) swords.Step(0.5f);
+            Assert.That(swords.OrbitAngle, Is.EqualTo(angle).Within(1e-4f), "얼린 동안 검이 공전하지 않는다");
+            Assert.That(PlayerHp, Is.EqualTo(hp), "얼린 동안 접촉 피해가 없다");
+
+            rig.Status.ClearAll();
+            Assert.That(rig.Status.IsFrozen, Is.False);
+            swords.Step(0.5f);
+            Assert.That(swords.OrbitAngle, Is.Not.EqualTo(angle).Within(1e-4f), "해제 뒤 공전이 재개된다");
+            for (var i = 0; i < 4; i++) swords.Step(0.5f);
+            Assert.That(PlayerHp, Is.LessThan(hp), "해제 뒤 접촉 피해가 재개된다");
+        }
+
+        // 이미 발사된 투사체의 진행 규칙은 얼림에서도 유지된다(기절과 같다).
+        [UnityTest]
+        public IEnumerator Freeze_KnightWaveProjectile_KeepsFlyingAndExpires()
+        {
+            var rig = Spawn();
+            var wave = Skill<KnightWaveSkill>(rig, "Knight/Skill_Knight_SwordWave.asset");
+
+            wave.Step(3.1f);
+            Assert.That(wave.ActiveProjectileCount, Is.GreaterThanOrEqualTo(1));
+
+            rig.Status.ApplyFreeze(10f);
+            wave.Step(1f);
+            Assert.That(wave.ActiveProjectileCount, Is.EqualTo(0), "얼려도 이미 나간 검기는 계속 날아가 만료된다");
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator Stun_AssassinDaggers_KeepMoving()
         {

@@ -1,0 +1,7 @@
+{
+  "name": "SoulShift.ShopFreeze",
+  "rootNamespace": "SoulShift.ShopFreeze",
+  "references": [
+    "SoulShift.Enemies"
+  ]
+}

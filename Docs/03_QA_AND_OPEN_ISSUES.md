@@ -1943,6 +1943,30 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 위. 적용 메뉴 2회 실행 후 Main.unity 동일(줄끝 제외), `Validate Main Scene` 통과. 신규 `MainShopMeteorPlayModeTests`(실제 Main에서 시전 → 떨어지는 중 게임 오버 → 재시작하면 진행 중 시전과 운석 오브젝트가 모두 사라짐) 통과. EditMode 전체 1474/1474, PlayMode 전체 1142/1143. 실패 1개(`BossBasicAttackPlayModeTests.Attack_…("Boss_Mid1",2)`)는 같은 클래스만 다시 돌리면 develop과 이 브랜치 모두 통과해서, 실행 순서에 따라 결과가 흔들리는 기존 테스트로 본다.
 - **NOT_RUN:** 화면에서 운석·폭발 모양 확인, 실제 상점 구매 경로(#453 병합 후).
 
+## 보스 상자 일회용 환경 공격 선택창 (2026-11-16, #461, AD-CH03·AD-CH04)
+
+- **범위(D, TEAM_ROLES §7 "일회용 선택창·재개방"):** 상자를 열면 뜨는 선택창 화면만 만든다. 화로 불꽃·감시 광선·영혼 균열 3장(순서 = #456 `EnvironmentAttackKind`), 카드마다 32px 아이콘(#433 `SoulUI_ItemIcon_*_Large_v1`)·이름·"1회 사용"·설명(01 §12·§18.2를 줄인 시험 문구).
+- **동작:** `ChestSelectionController.Open(onChoose, onDeferred)`. PLAY에서만 열리고 `PauseReason.Selection`으로 멈춘다(닫을 때 자기 정지만 해제, 선택 화면 정지라 HUD도 숨는다 #442). 카드를 고르고 '선택'을 누르면 `onChoose(번호)` 결과를 따른다: `Granted`면 닫고 진행, `SlotsFull`(새 종류를 받을 슬롯 없음)·`KindFull`(종류당 5개)이면 창 안 안내만 바꾸고 열어 둔다(같은 종류를 가진 카드로는 받을 수 있어서). '닫기'·Esc는 `onDeferred`를 한 번 부르고 닫는다(상자가 남아 다시 E로 열 수 있음, 01 §18.2 "선택창은 닫고 다시 열 수 있다"). 받는 쪽 콜백이 예외를 던지면 미룬 것으로 닫아 게임이 멈춘 채 남지 않게 한다. 결과·타이틀·새 판에서는 화면만 닫는다.
+- **키보드:** 좌우(방향키·A/D) 이동, Enter·Space 선택, Esc 닫기. 열린 직후 0.3초 입력 무시(상자를 연 E가 넘어오지 않게), Pause 메뉴가 위에 있으면 키는 메뉴가 쓴다. 스킬 선택창과 같은 규칙(`SkillSelectionRules.MoveInRow`)이다.
+- **생성:** `Tools > SoulShift > UI > Create Chest Selection Panel Prefab` → `Prefabs/UI/ChestSelectionPanel.prefab`(스킬 선택창과 같은 판·카드·버튼 그림, 400×284, 정렬 90). **Main에는 아직 두지 않았다.**
+- **연결(병합 후 별도):** #448 `BossChest.SelectionRequested` → `Open`, 받음 → `chest.CompleteSelection()`, 닫기 → `chest.DeferSelection()`. 받기 판단은 #456 `EnvironmentAttackHoldings.TryAdd`·#453 슬롯 `TryGrant` 결과로 `ChestChoiceOutcome`을 돌려준다. Main 배치도 그때 한다.
+- **임시로 정한 것:** 카드 설명·안내 문구, 입력 무시 0.3초(스킬 선택창과 같음), 판 크기.
+- **검증:** Unity 6000.0.82f1 batch, develop `2e6588a3` 기준. 신규 `ChestSelectionPlayModeTests` 7개(3종 순서·아이콘·정지, 받음 후 닫힘·미룸 없음, 슬롯 없음·종류 한도 안내 후 다른 카드로 받음, 닫기 미룸 1회·재개방 시 선택 초기화, 키보드 입력 무시·이동·선택·Esc 미룸·같은 Esc로 메뉴 안 열림, PLAY 밖 거부·메뉴 위 키 무시, 받는 쪽 오류 시 미룸으로 닫힘) 통과. PlayMode 묶음(`ChestSelection`·`SkillSelection`·`SoulShift.UI.Tests`·`GameFlowHitStop`·`CreditsView`) 52/52, EditMode 전체 1445/1445. Main 위에 띄운 640×360 캡처로 카드 3장·안내·키 안내가 판 안에 들어가고 HUD가 숨는 것을 확인했다.
+- **NOT_RUN:** 실제 상자 E 개봉으로 열리는 흐름(#448 병합 후), 마우스 직접 클릭, 에디터·빌드 플레이.
+- **리뷰 반영(2026-11-17, A·B 리뷰):**
+  - 열린 채 컨트롤러가 꺼지면 닫기와 같이 자기 정지를 놓고 미룸을 한 번 알린다. 전에는 `Selection` 정지가 남아 영구 정지되고 상자가 잠긴 채 남았다.
+  - 상자 창과 스킬 선택창이 같은 `PauseReason.Selection`을 쓰므로 `GameFlow.Hold(reason, holder)`·`Release(reason, holder)`를 추가했다. 마지막 보유자가 놓을 때만 사유를 푼다. `Hold` 전에 `Pause(reason)`로 걸린 정지(디버그 패널 등)는 `Release`로 풀리지 않는다(기존 규칙 유지). PAUSE를 벗어나면 보유자도 지운다. `SkillSelectionController`도 같은 방식으로 바꿨다.
+  - 선택 중 메뉴 허용(`allowMenuDuringSelection`)일 때 Esc 한 번에 메뉴와 상자 창이 함께 닫히지 않게 `GameFlow.EscapeHandledFrame`을 확인한다.
+  - 다른 카드를 고르면 '가득 참' 안내를 기본 안내로 되돌린다.
+  - 상자 연결 코드(`BossChest.SelectionRequested` → `Open`, `Open`이 false면 `DeferSelection`)는 B가 #448·#463 병합 뒤 맡는다(B 리뷰 코멘트).
+  - 검증: Unity 6000.0.82f1 batch, develop `5d58d7aa` 병합 위. `ChestSelectionPlayModeTests` 12개(신규 5개: 열린 채 비활성화, 다른 보유자가 있을 때 정지 유지, Hold 전 정지 보존·상태 전환 후 정리, 안내 되돌리기, 메뉴 Esc 한 번에 화면 하나)를 포함한 관련 PlayMode 119/119, EditMode 전체 1532/1532. NOT_RUN: 실제 상자 연결, 에디터 플레이.
+- **3차 리뷰 반영(2026-11-17):**
+  - `ChestSelectionPanel.prefab` 루트 Canvas의 정렬 덮어쓰기가 0으로 저장돼 있었다(루트 Canvas는 이 값을 무시해서). 생성 메뉴가 임시 부모 Canvas 아래에서 만들도록 고쳐 `overrideSorting: 1`·정렬 90으로 저장되는 것을 batch 생성으로 확인했고, Prefab은 그 한 줄만 고쳤다(다시 만들면 내부 ID가 모두 바뀌므로).
+  - 상자 창과 스킬 선택창이 겹쳐 열리면 `GameFlow.IsLatestHolder`로 가장 나중에 연 창 하나만 키를 받는다(보유자는 건 순서대로 저장).
+  - `panel`·`gameFlow` 연결이 없으면 `Open`이 경고를 남긴다.
+  - 결과·타이틀로 나갈 때 미룸을 알리지 않는 것은 그대로다. 그때 상자는 새 판 시작 시 B의 `ClearChests`가 지운다. `Resume(reason)`이 보유자를 모두 지우는 것은 의도한 동작이다(디버그 패널 Selection Resume은 강제 해제).
+  - 검증: 관련 PlayMode 70/70(신규 2개: Prefab 정렬, 맨 위 창만 키 입력·범위 밖 선택 무시), EditMode 전체 1532/1532.
+
 ## 하단 빠른 구매 상점 (2026-11-17, #488, PR #489)
 
 - **범위(D):** 기존 인게임 상점(#413)·상품 데이터와 구매(#414)를 그대로 쓰고, 화면만 하단 아이템창 위 빠른 구매로 바꿨다. 아이템창·`구매 ▴` 핸들에 마우스를 올리거나 클릭하면 상품 7종 줄과 상세 카드가 펼쳐지고, `구매` 버튼에서만 `ShopInventory.TryPurchase`를 부른다. 별도 상점 페이지·전체 화면 덮개는 없앴다. 상품 효과 코드(#415~#420)와 `ShopInventory`·`ShopSlotInput`·`ShopItemSlotsHud`는 바꾸지 않았다.

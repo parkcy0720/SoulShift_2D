@@ -599,6 +599,46 @@ namespace SoulShift.Bosses.Tests
             Assert.That(setup.Resolved, Is.Empty);
         }
 
+        // ---- 얼림 중 정지 (PR #452 리뷰, #418) ----
+
+        private static EnemyStatusEffects StatusOf(Setup setup) => setup.Boss.GetComponent<EnemyStatusEffects>();
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator FrozenBoss_HoldsCadenceAndNoNewTelegraph_ThenResumesAfterRelease()
+        {
+            var settings = MakeSettings(BossHazardKind.Circle, 0.2f, 0.2f, 1);
+            var setup = new Setup();
+            yield return Build(setup, settings, true, s => Assert.That(StatusOf(s).ApplyFreeze(5f), Is.True));
+            Assert.That(StatusOf(setup).IsFrozen, Is.True);
+            var hpBefore = HpOf(setup.Player);
+
+            yield return new WaitForSeconds(0.8f); // 주기·예고 각 0.2초의 여러 배
+            Assert.That(StatusOf(setup).IsFrozen, Is.True);
+            Assert.That(setup.Resolved, Is.Empty, "얼린 동안 환경 공격이 발동하지 않는다");
+            Assert.That(ActiveCount(setup), Is.EqualTo(0), "얼린 동안 새 예고가 생기지 않는다");
+            Assert.That(HpOf(setup.Player), Is.EqualTo(hpBefore));
+
+            StatusOf(setup).ReleaseFreeze();
+            yield return WaitUntil(() => setup.Resolved.Count > 0, 3f, "해제 뒤 환경 공격 재개");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator FreezeDuringTelegraph_PausesTelegraphTimer_ThenFinishesAfterRelease()
+        {
+            var settings = MakeSettings(BossHazardKind.Circle, 0.2f, 0.6f, 1);
+            var setup = new Setup();
+            yield return Build(setup, settings, true);
+            yield return WaitUntil(() => ActiveCount(setup) > 0, 3f, "예고 시작");
+
+            Assert.That(StatusOf(setup).ApplyFreeze(5f), Is.True);
+            yield return new WaitForSeconds(1.0f); // 예고 시간(0.6초)보다 길게 얼림
+            Assert.That(setup.Resolved, Is.Empty, "얼리면 진행 중이던 예고도 멈춘다");
+            Assert.That(ActiveCount(setup), Is.EqualTo(1), "예고는 화면에 남아 있다");
+
+            StatusOf(setup).ReleaseFreeze();
+            yield return WaitUntil(() => setup.Resolved.Count > 0, 3f, "해제 뒤 남은 예고 시간 후 폭발");
+        }
+
         private static void RaiseEvent(object source, string eventName, params object[] args)
         {
             var field = source.GetType().GetField(eventName, Any);

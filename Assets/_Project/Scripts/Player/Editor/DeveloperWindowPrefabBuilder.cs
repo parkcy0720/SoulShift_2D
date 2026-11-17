@@ -366,6 +366,7 @@ namespace SoulShift.Player.EditorTools
             view.invincibleStatusText = Text("InvincibleStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 108, -153, 316, 10);
 
             Section(page, "빙의 스택 쌓기", -172);
+            view.stackResetButton = SmallButton("StackReset", page, "전체 초기화", 340, -171, 84, 14);
             string[] stackLabels = { "기사 +5", "마법사 +5", "암살자 +5", "골렘 +5" };
             view.stackButtons = Row(page, "Stack", stackLabels, -188);
             view.stackStatusText = Text("StackStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -214, 424, 10);

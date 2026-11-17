@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.ShopFreeze.PlayModeTests",
+  "rootNamespace": "SoulShift.ShopFreeze.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.ShopFreeze"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

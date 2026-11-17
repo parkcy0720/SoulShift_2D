@@ -9,7 +9,7 @@ namespace SoulShift.Bosses
     /// 피해 자체는 주지 않고 HitReached만 알린다. 실제 피해는 Integration 쪽 어댑터가 받아 처리해 Player 어셈블리에 의존하지 않는다.
     /// 시간은 deltaTime으로 쌓으므로 일시정지(timeScale 0)에서는 타이머·애니메이션이 함께 멈춘다.
     /// 타격 전에 보스가 죽거나 컴포넌트가 꺼지면 피해 신호 없이 정리하고, 공격 중에는 EnemyBrain2D를 잠가 이동·새 요청을 막는다.
-    /// 공격 쿨다운은 EnemyBrain2D의 기존 규칙(요청 시각 + AttackInterval)을 그대로 쓴다. 기절·밀쳐내기는 보스가 면역이라 따로 다루지 않는다.
+    /// 공격 쿨다운은 EnemyBrain2D의 기존 규칙(요청 시각 + AttackInterval)을 그대로 쓴다. 기절·밀쳐내기는 보스가 면역이라 따로 다루지 않지만, 얼림(#418)은 보스도 받으므로 얼어 있는 동안 타격 타이머를 멈춘다(풀리면 이어서 진행).
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyBrain2D), typeof(EnemyHealth))]
@@ -29,6 +29,7 @@ namespace SoulShift.Bosses
         private EnemyBrain2D brain;
         private EnemyHealth health;
         private EnemyAnimator2D visual;
+        private EnemyStatusEffects status;
         private bool subscribed;
         private bool attacking;
         private bool hitSent;
@@ -97,6 +98,12 @@ namespace SoulShift.Bosses
             if (!health.IsAlive)
             {
                 Cancel();
+                return;
+            }
+
+            if (status == null) status = GetComponent<EnemyStatusEffects>();
+            if (status != null && status.IsFrozen)
+            {
                 return;
             }
 

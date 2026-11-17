@@ -38,11 +38,11 @@ namespace SoulShift.Bosses.Tests
             }
 
             if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
-            // 씬을 로드할 때마다 BossRewardGranter.Bootstrap(sceneLoaded)이 BossDirector용 Granter를 활성 씬에 하나 만든다.
+            // 씬을 로드할 때마다 BossChestSpawner.Bootstrap(sceneLoaded)이 BossDirector용 Granter를 활성 씬에 하나 만든다.
             // 씬 언로드로는 지워지지 않아 뒤 테스트 클래스(BossPreview·BossReward)에 남으므로 여기서 직접 정리한다.
             foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+                if (behaviour != null && behaviour.GetType().Name == "BossChestSpawner") Object.DestroyImmediate(behaviour.gameObject);
             }
 
             Time.timeScale = 1f;
