@@ -1986,3 +1986,11 @@
 - **적용:** `Tools > SoulShift > Main > Apply Boss Chest To Main`(Main 재생성 없음, 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 생성기·선택창이 하나씩 있고 Main의 `BossDirector`·`GameFlow`를 가리키는지 검사한다.
 - **검증:** Unity 6000.0.82f1 batch, develop `ab7ed67b` 기준. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainBossChestPlayModeTests`(생성기 1개·자동 생성 중복 없음, 선택창 1개, Main GameFlow로 열면 PAUSE·닫으면 미룸 1회·PLAY) 포함 PlayMode `Main|BossChest|ChestSelection|SkillSelection|QuickBuy|InGameShop` 103/103, EditMode 전체 1568/1568.
 - **NOT_RUN:** 실제 보스 처치 → 상자 E 개봉 → 선택창 흐름(B 연결 후), 에디터 화면 확인.
+
+## Main에 상점 얼리기 실행기 배치 (2026-11-17, #418 후속)
+
+- **범위(D, TEAM_ROLES §5):** B의 `ShopFreezeEffect`(#418, PR #452)를 메테오 실행기와 같은 Main의 `ShopEffects` 오브젝트에 두고 `viewCamera`에 Main 카메라를 연결했다(메테오 #473과 같은 방식). 그동안 Main에는 얼리기 실행기가 없었다.
+- **연결:** 숫자키 슬롯에서 얼리기를 실제로 쓰게 하는 등록(`ShopInventory.SetUseEffect`)은 B의 #467(`ShopSlotWiring`)이 하고, Scene에 있는 실행기를 먼저 쓴다. 새 판 얼림 정리는 `EnemyStatusEffects` 쪽이 하므로 정리 연결은 붙이지 않았다. 쉴드(#482)·부활권(#485)·최대 체력(#480)은 실행 중 플레이어에 자동으로 붙어 Main 배치가 필요 없다.
+- **적용:** `Tools > SoulShift > Main > Apply Shop Freeze To Main`(Main 재생성 없음, ShopEffects가 아닌 곳에 있으면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 실행기가 1개이고 메테오와 같은 오브젝트에서 Main 카메라를 쓰는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #496(`feat/461-main-chest`) 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainShopFreezePlayModeTests`(실행기 1개·ShopEffects 오브젝트, 플레이어 옆 적을 Main 카메라 범위로 얼림) 포함 PlayMode `Main|ShopFreeze|ShopMeteor|ShopEffect|EnemyStatus` 127/127, EditMode 전체 1568/1568.
+- **NOT_RUN:** 숫자키로 실제 사용(#467 병합 후), 파란 필터 화면 확인.
