@@ -1,4 +1,4 @@
-﻿using SoulShift.Bosses;
+using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Player;
 using UnityEngine;

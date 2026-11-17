@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Skills;
@@ -132,7 +132,14 @@ namespace SoulShift.UI
         public void Open()
         {
             if (!isActiveAndEnabled || controller == null) return;
-            if (!controller.IsOpen) controller.Open();
+            if (!controller.IsOpen)
+            {
+                // 지난번에 열려 있던 동안 Exit를 받지 못한 영역(닫히며 비활성화 등)이 남아 있으면
+                // 새로 연 뒤 자동 닫힘이 막히므로, 닫힌 상태에서 새로 열 때 이전 기록을 비운다.
+                // 닫는 순간에 비우면 숨은 카드 아래 핸들로 넘어가는 Enter를 막는 blockHover가 바로 풀려 다시 열린다.
+                hoveredAreas.Clear();
+                controller.Open();
+            }
             if (controller.IsOpen) blockHover = false;
             closeAt = float.PositiveInfinity;
             ObserveVisibility();
@@ -142,8 +149,9 @@ namespace SoulShift.UI
         {
             if (!isActiveAndEnabled) return;
             ObserveVisibility();
-            hoveredAreas.Add(area);
+            // Open이 이전 기록을 비울 수 있으므로 지금 들어온 영역은 그 뒤에 더한다.
             if (!blockHover) Open();
+            hoveredAreas.Add(area);
         }
         public void ExitArea(int area)
         {
@@ -161,7 +169,7 @@ namespace SoulShift.UI
         {
             if (!CanPurchase || inventory == null) return;
             var result = inventory.TryPurchase(selectedId);
-            toast = result == ShopPurchaseResult.Success ? "구매 완료" : ResultMessage(result);
+            toast = result == ShopPurchaseResult.Success ? "구매 완료" : ResultMessage(result, inventory.FindProduct(selectedId));
             Refresh();
         }
         private void OnDataChanged() { toast = ""; Refresh(); }
@@ -186,7 +194,7 @@ namespace SoulShift.UI
                 : $"보유 {inventory.CountOf(selectedId)} / {product.MaxHold}개";
             if (reasonText != null)
             {
-                reasonText.text = result == ShopPurchaseResult.Success ? toast : ResultMessage(result);
+                reasonText.text = result == ShopPurchaseResult.Success ? toast : ResultMessage(result, product);
                 reasonText.color = result == ShopPurchaseResult.Success ? new Color(.65f,.9f,.77f) : new Color(.97f,.62f,.56f);
             }
             if (priceText != null) priceText.text = product != null ? product.Price.ToString("N0") : "—";
@@ -207,13 +215,13 @@ namespace SoulShift.UI
                 if (tile.button != null)
                 {
                     tile.button.interactable = CanPurchase;
-                    tile.button.targetGraphic.color = selected ? new Color(.78f,.82f,.88f) : new Color(.45f,.48f,.54f);
+                    if (tile.button.targetGraphic != null) tile.button.targetGraphic.color = selected ? new Color(.78f,.82f,.88f) : new Color(.45f,.48f,.54f);
                 }
                 if (tile.blockedMark != null) tile.blockedMark.enabled = Availability(p) != ShopPurchaseResult.Success;
             }
             if (detailIcon != null) { detailIcon.sprite = selectedIcon; detailIcon.color = selectedIcon != null ? Color.white : product != null ? product.PlaceholderTint : Color.gray; }
         }
-        private static string ResultMessage(ShopPurchaseResult result)
+        private static string ResultMessage(ShopPurchaseResult result, ShopProduct product)
         {
             switch(result)
             {
@@ -221,7 +229,9 @@ namespace SoulShift.UI
                 case ShopPurchaseResult.NotEnoughCoins: return "코인이 부족합니다.";
                 case ShopPurchaseResult.HoldLimit: return "최대 보유 수에 도달했습니다.";
                 case ShopPurchaseResult.SlotsFull: return "아이템 슬롯이 가득 찼습니다.";
-                case ShopPurchaseResult.PurchaseLimit: return "최대 체력 5회 구매 완료";
+                // 횟수는 상품 데이터(MaxPurchasesPerRun)를 따른다. 값이 바뀌어도 문구가 어긋나지 않게 한다.
+                case ShopPurchaseResult.PurchaseLimit:
+                    return product != null ? $"{product.DisplayName} {product.MaxPurchasesPerRun}회 구매 완료" : "구매 한도에 도달했습니다.";
                 case ShopPurchaseResult.NoWallet: return "구매를 준비 중입니다.";
                 default: return "상품을 구매할 수 없습니다.";
             }

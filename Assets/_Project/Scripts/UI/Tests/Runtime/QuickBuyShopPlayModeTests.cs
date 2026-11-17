@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using System.IO;
@@ -207,6 +207,21 @@ namespace SoulShift.UI.Tests
             Field<Button>(view,"openHandle").onClick.Invoke();
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"명시적으로 누른 구매 핸들은 즉시 다시 연다.");
             yield return null;
+        }
+        [UnityTest] public IEnumerator StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen()
+        {
+            // 리뷰(#489): 카드 위에서 ESC·닫기로 닫혀 Exit를 못 받은 영역이 남으면, 다시 연 뒤 자동 닫힘이 막혔다.
+            Call(view,"EnterArea",2);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            Field<Button>(view,"openHandle").onClick.Invoke();
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
+            Call(view,"EnterArea",1);
+            Call(view,"ExitArea",1);
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return null;
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"새로 연 뒤에는 이전 영역 기록 없이 이탈 시 닫힌다.");
         }
         [UnityTest] public IEnumerator CloseAndDisable_ReleaseOnlyShopPause()
         {

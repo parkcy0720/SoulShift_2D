@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
