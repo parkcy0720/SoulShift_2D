@@ -21,7 +21,7 @@ namespace SoulShift.Skills.Automatic
         private readonly List<int> expired = new List<int>();
         private bool active;
         private float remaining, damage, hitInterval, radius, knockback;
-        private AutoSkillSource subscribedSource;
+        private AutoSkillSource ownerFormEventSource;
 
         public bool IsRolling => active;
         public float RollRemaining => active ? remaining : 0f;
@@ -39,8 +39,8 @@ namespace SoulShift.Skills.Automatic
                 || !TryRead(level, "knockback_distance", out var distance) || distance < 0f) return;
 
             if (!Source.TryBeginRoll(this, speed)) return;
-            subscribedSource = Source;
-            subscribedSource.OwnerFormChanged += OnOwnerFormChanged;
+            ownerFormEventSource = Source;
+            ownerFormEventSource.OwnerFormChanged += OnOwnerFormChanged;
             active = true;
             remaining = duration;
             damage = contactDamage;
@@ -103,12 +103,12 @@ namespace SoulShift.Skills.Automatic
 
         protected override void ClearEffects()
         {
-            if (subscribedSource != null)
+            if (ownerFormEventSource != null)
             {
-                subscribedSource.OwnerFormChanged -= OnOwnerFormChanged;
-                subscribedSource.EndRoll(this);
+                ownerFormEventSource.OwnerFormChanged -= OnOwnerFormChanged;
+                ownerFormEventSource.EndRoll(this);
             }
-            subscribedSource = null;
+            ownerFormEventSource = null;
             active = false;
             remaining = 0f;
             hitCooldowns.Clear();
