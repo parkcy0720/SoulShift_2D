@@ -146,17 +146,21 @@ namespace SoulShift.Integration
 
         /// <summary>투사체 한 발을 발사한다. 방향이나 피해가 유효하지 않으면 false.</summary>
         public bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage) =>
-            Launch(origin, direction, damage, null);
+            Launch(origin, direction, damage, null, 0f);
 
-        internal bool LaunchShuriken(Vector2 origin, Vector2 direction, DamageInfo damage)
+        /// <summary>maxDistance(유닛) 만큼 날아가면 명중하지 않아도 그 자리에서 사라진다(소멸 이펙트 없음). 0 이하면 거리 제한 없음(수명·경계만).</summary>
+        public bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage, float maxDistance) =>
+            Launch(origin, direction, damage, null, maxDistance);
+
+        internal bool LaunchShuriken(Vector2 origin, Vector2 direction, DamageInfo damage, float maxDistance = 0f)
         {
             if (shurikenSprite == null)
                 shurikenSprite = Resources.Load<Sprite>("Assassin_Shuriken");
 
-            return Launch(origin, direction, damage, shurikenSprite);
+            return Launch(origin, direction, damage, shurikenSprite, maxDistance);
         }
 
-        private bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage, Sprite spinningSprite)
+        private bool Launch(Vector2 origin, Vector2 direction, DamageInfo damage, Sprite spinningSprite, float maxDistance)
         {
             if ((player != null && player.IsAttackSuspended) ||
                 !damage.IsValid || direction.sqrMagnitude < 0.0001f)
@@ -168,6 +172,7 @@ namespace SoulShift.Integration
             projectile.Direction = direction.normalized;
             projectile.Damage = damage;
             projectile.RemainingLifetime = maxLifetime;
+            projectile.RemainingDistance = maxDistance > 0f ? maxDistance : float.PositiveInfinity;
             projectile.Transform.position = origin;
             projectile.Age = 0f;
             projectile.SpinningSprite = spinningSprite;
@@ -206,7 +211,7 @@ namespace SoulShift.Integration
                 float frameTravel = projectileSpeed * deltaTime;
                 float lifetimeTravel = Mathf.Max(0f, projectile.RemainingLifetime) * projectileSpeed;
                 float boundaryTravel = DistanceToBoundary(from, projectile.Direction);
-                float travel = Mathf.Min(frameTravel, Mathf.Min(lifetimeTravel, boundaryTravel));
+                float travel = Mathf.Min(frameTravel, Mathf.Min(lifetimeTravel, Mathf.Min(boundaryTravel, projectile.RemainingDistance)));
 
                 if (travel > 0f && TryFindHit(from, projectile.Direction, travel, out var target, out float hitDistance))
                 {
@@ -232,6 +237,14 @@ namespace SoulShift.Integration
                 }
 
                 projectile.Transform.position = from + projectile.Direction * travel;
+                projectile.RemainingDistance -= travel;
+                // 사거리를 다 날았으면 명중 없이 그 자리에서 사라진다(소멸 이펙트 없음).
+                if (projectile.RemainingDistance <= 0.0001f)
+                {
+                    Release(i);
+                    continue;
+                }
+
                 projectile.Age += deltaTime;
                 ApplySprite(projectile);
             }
@@ -517,6 +530,7 @@ namespace SoulShift.Integration
             public Vector2 Direction { get; set; }
             public DamageInfo Damage { get; set; }
             public float RemainingLifetime { get; set; }
+            public float RemainingDistance { get; set; } = float.PositiveInfinity;
         }
     }
 }

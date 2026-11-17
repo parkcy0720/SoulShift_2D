@@ -15,6 +15,16 @@ namespace SoulShift.EditorTools
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
         private const byte AlphaThreshold = 40;
 
+        /// <summary>새 기사·골렘 이펙트(v2)를 연결하고, 50스택 스킨에 복사한 뒤, 닿는 거리를 잰다. 다시 실행해도 안전하다.</summary>
+        [MenuItem("Tools/SoulShift/Art/Apply Body Attack Fx v2 (Knight, Golem)")]
+        public static void ApplyV2()
+        {
+            BodyAttackSpriteSetup.ApplyKnight();
+            BodyAttackSpriteSetup.ApplyGolem();
+            PossessionStackSkinSetup.Apply();
+            Apply();
+        }
+
         [MenuItem("Tools/SoulShift/Art/Fit Body Attack Fx Reach")]
         public static void Apply()
         {
