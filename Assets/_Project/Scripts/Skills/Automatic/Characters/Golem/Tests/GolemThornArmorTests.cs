@@ -165,6 +165,28 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(skill.LastReflectedAmount, Is.EqualTo(3f).Within(0.001f));
         }
 
+        // #284: 갑주가 켜질 때 발동음, 실제로 반사했을 때만 명중·효과음을 알린다.
+        [Test] public void ReportsActivationCueAndReflectCueOnlyWhenReflecting()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(1);
+                Hit(10f, 10f, attackerObject);
+                Assert.That(cues, Is.Empty, "갑주가 꺼져 있으면 소리가 없다");
+                Activate();
+                Assert.That(cues, Is.EqualTo(new[] { "golem.thorn_armor" }));
+                Hit(10f, 0f, attackerObject);
+                Hit(10f, 10f, null);
+                Assert.That(cues.Count, Is.EqualTo(1), "막힌 피해·공격자 없는 피해는 반사하지 않아 소리가 없다");
+                Hit(10f, 8f, attackerObject);
+                Assert.That(cues, Is.EqualTo(new[] { "golem.thorn_armor", "golem.thorn_armor.impact" }));
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void Lv10ReflectsAllOfTheOriginalDamage()
         {
             Own(10);

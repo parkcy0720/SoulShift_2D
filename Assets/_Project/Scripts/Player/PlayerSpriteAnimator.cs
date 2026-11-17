@@ -27,6 +27,7 @@ namespace SoulShift.Player
         private string scaleForm;
         private PlayerMovement movement;
         private PlayerStateController state;
+        private PossessionStacks stacks;
         private string selectedForm;
         private int selectedState;
         private bool hasState;
@@ -56,7 +57,14 @@ namespace SoulShift.Player
         private void LateUpdate()
         {
             if (targetAnimator == null) return;
-            string form = state.Form == PlayerForm.Body && state.CurrentBody != null ? state.CurrentBody.Id : "soul";
+            string form = "soul";
+            if (state.Form == PlayerForm.Body && state.CurrentBody != null)
+            {
+                // 50스택에 도달한 육체는 스킨 외형(예: knight_stack50)을 쓴다. 스킨이 등록되지 않았으면 원래 외형을 쓴다.
+                if (stacks == null) TryGetComponent(out stacks); // PossessionSystem이 Awake에서 붙이므로 쓸 때 가져온다.
+                form = PossessionStackSkin.PreferredId(stacks, state.CurrentBody);
+                if (!controllers.ContainsKey(form)) form = state.CurrentBody.Id;
+            }
             // 크기는 빙의 연출 중에도 새 몸 기준으로 바로 맞춘다. 연출용 스프라이트가 루트의 자식이라, 연출이 끝난 뒤에 바꾸면 크기가 한 번에 튄다.
             if (scaleForm != form && visualScales.TryGetValue(form, out var formScale))
             {

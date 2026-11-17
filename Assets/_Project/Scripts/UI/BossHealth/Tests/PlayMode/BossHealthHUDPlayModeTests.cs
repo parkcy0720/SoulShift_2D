@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -49,6 +49,23 @@ namespace SoulShift.UI.Tests
                 Assert.That(Property<bool>(hud, "IsVisible"), Is.False);
                 Call(flow, "StartGame");
                 yield return null;
+                var player = Source("Player.PlayerStateController");
+                var stacks = player.GetComponent(Find("Player.PossessionStacks"));
+                ScriptableObject body;
+                var stackViews = Field<Text[]>(existingHUD, "possessionStackTexts");
+                Assert.That(stacks, Is.Not.Null);
+                body = (ScriptableObject)player.GetType().GetProperty("CurrentBody").GetValue(player);
+                if (body == null)
+                    body = UnityEditor.AssetDatabase.FindAssets("t:BodyDefinition").Select(g => UnityEditor.AssetDatabase.LoadAssetAtPath<ScriptableObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(g)))
+                        .First(b => (string)b.GetType().GetProperty("Id").GetValue(b) == "knight");
+                var bodyId = (string)body.GetType().GetProperty("Id").GetValue(body);
+                var stackIndex = System.Array.IndexOf(new[] { "knight", "mage", "assassin", "golem" }, bodyId);
+                for (var n = 0; n < 50; n++) Call(stacks, "Announce", Call(stacks, "RecordPossession", body));
+                Assert.That(stackViews[stackIndex].text, Is.EqualTo("MAX"), "실제 스택 이벤트가 UI를 갱신한다.");
+                existingHUD.gameObject.SetActive(false);
+                Call(stacks, "ResetForNewRun");
+                existingHUD.gameObject.SetActive(true);
+                Assert.That(stackViews.All(v => v.text == "0/50"), Is.True, "비활성 중 초기화도 다시 켜면 반영한다.");
                 var actors = new EnemyHealth[3];
                 for (var index = 0; index < 3; index++)
                 {
@@ -70,7 +87,7 @@ namespace SoulShift.UI.Tests
                         Capture(canvas, "boss_" + index);
                 }
                 // HUD v2(#368): 체력판 위 카운트다운 판과 보스 이름이 겹치지 않는다.
-                var timerText = (Text)existingHUD.GetType().GetField("bossTimerText", Flags).GetValue(existingHUD);
+                var timerText = Field<Text>(hud, "countdownText");
                 var timerBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas.transform, timerText.rectTransform);
                 var nameBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(canvas.transform, Field<Text>(hud, "bossName").rectTransform);
                 Assert.That(timerBounds.Intersects(nameBounds), Is.False, "카운트다운과 보스 이름은 겹치지 않는다.");
@@ -144,8 +161,8 @@ namespace SoulShift.UI.Tests
                 RenderTexture.active = rt;
                 var image = new Texture2D(640, 360, TextureFormat.RGB24, false);
                 image.ReadPixels(new Rect(0, 0, 640, 360), 0, 0); image.Apply();
-                Directory.CreateDirectory("reports/BossHealthHUD");
-                File.WriteAllBytes("reports/BossHealthHUD/" + name + ".png", image.EncodeToPNG());
+                Directory.CreateDirectory("reports/HUD_InGame_Implementation");
+                File.WriteAllBytes("reports/HUD_InGame_Implementation/" + name + ".png", image.EncodeToPNG());
                 Object.DestroyImmediate(image);
             }
             finally

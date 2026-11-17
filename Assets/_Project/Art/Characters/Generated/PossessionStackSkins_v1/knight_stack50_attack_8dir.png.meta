@@ -1077,7 +1077,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_00
+      name: knight_stack50_attack_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -1092,14 +1092,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d534f09f1f76ec840a20f24de8268989
-      internalID: -1324129178
+      spriteID: bc415c8181c27b343970d32a0e116416
+      internalID: -689970824
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_01
+      name: knight_stack50_attack_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -1114,14 +1114,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 661ef72dcf1f4dc4c88298688de1a84f
-      internalID: 744002358
+      spriteID: ab4d8e73dd3321c4cbf821f1fcb7f30e
+      internalID: -511233764
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_02
+      name: knight_stack50_attack_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -1136,14 +1136,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2126667429669ce44a702a727e850485
-      internalID: 455547243
+      spriteID: d11587b867817c142abb97b27fd9b5d9
+      internalID: 374079130
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_03
+      name: knight_stack50_attack_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -1158,14 +1158,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9f19c6655423750469c65805df73293f
-      internalID: 1959216131
+      spriteID: 30bdf68e4299f7d418ab7ef1f24809db
+      internalID: -1811720127
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_04
+      name: knight_stack50_attack_8dir_4
       rect:
         serializedVersion: 2
         x: 512
@@ -1180,14 +1180,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8ded11aab6d71e54483e618de56501bf
-      internalID: -97843447
+      spriteID: fd30a813195765f4a8796949a374ec10
+      internalID: 1344521642
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_05
+      name: knight_stack50_attack_8dir_5
       rect:
         serializedVersion: 2
         x: 640
@@ -1202,14 +1202,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 697d1b360ecc2954a844761e424b5bd8
-      internalID: -238427176
+      spriteID: 0314ced84d664414eba38894095e6433
+      internalID: 956371570
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_06
+      name: knight_stack50_attack_8dir_6
       rect:
         serializedVersion: 2
         x: 0
@@ -1224,14 +1224,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f003c485b4369d74d972230e8aa46d12
-      internalID: 324443225
+      spriteID: 98ee5b55f2d37e6439219a09ef9b1b99
+      internalID: -1985139597
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_07
+      name: knight_stack50_attack_8dir_7
       rect:
         serializedVersion: 2
         x: 128
@@ -1246,14 +1246,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b7a58a96966936c4a90ca6cd18dc0a73
-      internalID: -308386827
+      spriteID: 28a416de97259344a80e186df2039cc6
+      internalID: -1740985466
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_08
+      name: knight_stack50_attack_8dir_8
       rect:
         serializedVersion: 2
         x: 256
@@ -1268,14 +1268,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3b49f0a9bce4d564d8635d298a402c38
-      internalID: -367578491
+      spriteID: 5b06fc0b450cc654692aed7eff0ea080
+      internalID: 1977778228
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: knight_stack50_attack_8dir_09
+      name: knight_stack50_attack_8dir_9
       rect:
         serializedVersion: 2
         x: 384
@@ -1290,8 +1290,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aba13c7cba050d142a4d8e28539a4ac0
-      internalID: -1476777138
+      spriteID: efcf86b76c4f4724ea870a01c18a7d5c
+      internalID: 190655402
       vertices: []
       indices: 
       edges: []
@@ -1310,16 +1310,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      knight_stack50_attack_8dir_00: -1324129178
-      knight_stack50_attack_8dir_01: 744002358
-      knight_stack50_attack_8dir_02: 455547243
-      knight_stack50_attack_8dir_03: 1959216131
-      knight_stack50_attack_8dir_04: -97843447
-      knight_stack50_attack_8dir_05: -238427176
-      knight_stack50_attack_8dir_06: 324443225
-      knight_stack50_attack_8dir_07: -308386827
-      knight_stack50_attack_8dir_08: -367578491
-      knight_stack50_attack_8dir_09: -1476777138
+      knight_stack50_attack_8dir_0: -689970824
+      knight_stack50_attack_8dir_1: -511233764
       knight_stack50_attack_8dir_10: -4471119623552917626
       knight_stack50_attack_8dir_11: 1766686416217571926
       knight_stack50_attack_8dir_12: 6352137000109693524
@@ -1330,6 +1322,7 @@ TextureImporter:
       knight_stack50_attack_8dir_17: -654931675332987885
       knight_stack50_attack_8dir_18: 4495400029975418999
       knight_stack50_attack_8dir_19: 5952963712421692049
+      knight_stack50_attack_8dir_2: 374079130
       knight_stack50_attack_8dir_20: 7474541481013895229
       knight_stack50_attack_8dir_21: 3540935116316188380
       knight_stack50_attack_8dir_22: 4050489808229968628
@@ -1340,6 +1333,7 @@ TextureImporter:
       knight_stack50_attack_8dir_27: 2229038738446924306
       knight_stack50_attack_8dir_28: 6954494659044036434
       knight_stack50_attack_8dir_29: -6170429388502587938
+      knight_stack50_attack_8dir_3: -1811720127
       knight_stack50_attack_8dir_30: -7064743392477382910
       knight_stack50_attack_8dir_31: 853547502529314520
       knight_stack50_attack_8dir_32: -577278807738132061
@@ -1350,6 +1344,7 @@ TextureImporter:
       knight_stack50_attack_8dir_37: -2852574492153744720
       knight_stack50_attack_8dir_38: -5554222616184946151
       knight_stack50_attack_8dir_39: 8786748660708154273
+      knight_stack50_attack_8dir_4: 1344521642
       knight_stack50_attack_8dir_40: -2463434217841984581
       knight_stack50_attack_8dir_41: 8548815802158277730
       knight_stack50_attack_8dir_42: -6165105881206938963
@@ -1358,6 +1353,11 @@ TextureImporter:
       knight_stack50_attack_8dir_45: -734954504755959676
       knight_stack50_attack_8dir_46: -1583555187484669567
       knight_stack50_attack_8dir_47: -8494848523198684405
+      knight_stack50_attack_8dir_5: 956371570
+      knight_stack50_attack_8dir_6: -1985139597
+      knight_stack50_attack_8dir_7: -1740985466
+      knight_stack50_attack_8dir_8: 1977778228
+      knight_stack50_attack_8dir_9: 190655402
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
