@@ -451,6 +451,46 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
+        private static float[] TelegraphAlphas() =>
+            ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Select(r => r.color.a).OrderBy(a => a).ToArray();
+
+        // 기본 예고 프리팹(Telegraph_Charge)의 Animator가 알파를 덮어쓰지 못해 안내선 농도 비율과 발사 알파가 여러 프레임 뒤에도 유지된다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator PrismCross_DefaultTelegraphPrefab_KeepsGuideAlphaRatioAndFiringAlpha_AcrossFrames()
+        {
+            CreatePlayer(new Vector2(30f, 30f));
+            var boss = SpawnBoss(Vector2.zero, player.transform, telegraph: 1.0f, fire: 1.0f);
+            Assert.That(Get(boss.Module, "telegraphPrefab"), Is.Null, "기본 경로: 모듈 예고 프리팹이 비어 컨트롤러의 Telegraph_Charge를 쓴다");
+            float guideAlpha = (float)Get(boss.Module, "endGuideAlpha");
+
+            yield return WaitUntil(() => Step(boss) == "Telegraph" && ActivePatternTelegraphs().Length == 4, 4f, "예고(십자 2 + 끝 안내선 2)");
+            Assert.That(ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<Animator>(true)).All(a => !a.enabled), Is.True,
+                "이 모듈이 만든 인스턴스의 Animator는 꺼져 알파를 덮어쓰지 않는다");
+            for (int i = 0; i < 20; i++) yield return null; // Animator가 켜져 있었다면 알파가 0.35~0.8로 흔들렸을 시간
+            var alphas = TelegraphAlphas();
+            Assert.That(alphas.Length, Is.EqualTo(4));
+            Assert.That(alphas[0] / alphas[3], Is.EqualTo(guideAlpha).Within(0.01f), "끝 안내선 대 현재 선 농도 비율 = endGuideAlpha");
+            Assert.That(alphas[0], Is.EqualTo(alphas[1]).Within(0.0001f));
+            Assert.That(alphas[2], Is.EqualTo(alphas[3]).Within(0.0001f));
+            float steady = alphas[3];
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.That(TelegraphAlphas()[3], Is.EqualTo(steady).Within(0.0001f), "프레임이 지나도 알파가 변하지 않는다");
+
+            yield return WaitUntil(() => Step(boss) == "Fire" && ActivePatternTelegraphs().Length == 2, 4f, "발사");
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+                if (Step(boss) != "Fire") break;
+                foreach (var a in TelegraphAlphas()) Assert.That(a, Is.GreaterThanOrEqualTo(0.85f), "발사 알파 하한 0.85 유지");
+            }
+
+            // 공유 프리팹은 그대로다: 다른 패턴이 쓰는 Telegraph_Charge는 Animator가 켜져 있다.
+            var shared = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Charge.prefab");
+            Assert.That(shared.GetComponentsInChildren<Animator>(true).All(a => a.enabled), Is.True);
+            yield return WaitUntil(() => boss.Finished.Count == 1, 4f, "패턴 종료");
+            StopTicking(boss);
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator PrismCross_BeyondBeamLength_IsNotHit()
         {

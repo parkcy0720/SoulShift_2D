@@ -23,6 +23,11 @@ namespace SoulShift.Integration
         // 모듈이 끝나는 시점은 Completed에서 host.EndPattern()으로 정한다. 스케줄러 실행 시간은 프레임 오차로 발사가 잘리지 않게 여유를 둔다.
         private const float ActiveGuardSeconds = 0.5f;
 
+        // 기본 예고 프리팹(Telegraph_Charge)의 Visual 자식 Animator는 Telegraph_Charge.anim으로 SpriteRenderer.m_Color.a를 매 프레임 덮어쓴다(0.35~0.8 반복).
+        // 그러면 안내선 투명도 배율과 발사 알파가 사라지므로, 이 모듈이 만든 인스턴스에서만 Animator를 끄고 알파를 직접 정한다(공유 프리팹·다른 패턴은 그대로).
+        private const float TelegraphAlpha = 0.6f;
+        private const float FiringAlpha = 0.9f;
+
         [Header("교차 광선 (임시값, TBD)")]
         [SerializeField, Min(0f), Tooltip("십자 예고선이 보이는 시간(초). 스케줄러 예고 시간이다.")] private float telegraphSeconds = 1.0f;
         [SerializeField, Min(0.01f), Tooltip("광선이 나가 있는(회전하는) 시간(초)")] private float fireSeconds = 1.2f;
@@ -259,11 +264,16 @@ namespace SoulShift.Integration
                     continue;
                 }
 
+                foreach (var animator in created.GetComponentsInChildren<Animator>(true))
+                {
+                    animator.enabled = false;
+                }
+
                 created.GetComponentsInChildren(true, beamRenderers);
                 for (int r = 0; r < beamRenderers.Count; r++)
                 {
                     var color = beamRenderers[r].color;
-                    color.a *= alphaScale;
+                    color.a = TelegraphAlpha * alphaScale;
                     beamRenderers[r].color = color;
                 }
 
@@ -327,8 +337,7 @@ namespace SoulShift.Integration
                 beamObjects[i].GetComponentsInChildren(true, beamRenderers);
                 for (int r = 0; r < beamRenderers.Count; r++)
                 {
-                    var original = beamRenderers[r].color;
-                    beamRenderers[r].color = new Color(1f, 0.25f, 0.25f, Mathf.Max(original.a, 0.85f));
+                    beamRenderers[r].color = new Color(1f, 0.25f, 0.25f, FiringAlpha);
                 }
             }
 
