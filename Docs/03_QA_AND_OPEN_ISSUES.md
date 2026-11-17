@@ -2046,3 +2046,20 @@
 - **팀 플레이테스트에서 볼 것:** 초반(0~3분대)이 지금보다 쉬워지는 것이 괜찮은지, 14분대 ×1.35가 최종 보스 직전 난이도로 적당한지, 적 스킬 피해는 이 배율을 받지 않는 것(`EnemySkillSetInstaller`)이 의도에 맞는지.
 - **검증:** Unity 6000.0.82f1 batch, develop `338476fc` 위. 신규 `SpawnMinuteScalingPlayModeTests` 5개(분별 배율 경계·음수/NaN·하한, 실제 에셋 구간 배율 곱, 코드 기본값 꺼짐, 기사 체력·공격력 분별 값과 `EnemyDefinition`·`Body_Warrior` 불변) 통과. EditMode 전체 1580/1580, PlayMode 묶음(`Core.Tests`·`BossesIntegration`·`Enemies`·`Combat.Tests`·`MapThemes`) 332/332.
 - **NOT_RUN:** PlayMode 전체, 실제 Main에서 시간이 지나며 적 수치가 바뀌는 화면 확인, 팀 플레이테스트.
+
+## 교차 광선 연출 연결 (2026-11-18, #507·#504 후속, PR #526)
+
+- **변경:** 승인된 시안 PNG 8장(광선 타일 48x19, 예고선 48x7, 프리즘 40x40 6프레임)을 `BossPrismCrossPattern`에 연결했다. 발사 광선은 `LineRenderer` Tile로 타일을 길이에 맞춰 반복하고 폭 0.6을 유지한다(가로 Wrap = Repeat). 예고선은 그림 한 장을 선 길이만큼 늘리고(Clamp), 시작선·끝 안내선의 농도 차이를 그대로 쓴다. 프리즘은 고정 중심에서 6프레임을 반복한다. 판정·피해·시간(예고 1초·발사 1.2초)·45° 회전·맵 경계 자르기는 그대로이고, 그림이 없으면 기존 예고 프리팹 표시로 돌아간다. 새 코드는 `BossPrismCrossArt`·`BossPrismCrossLineVisual`·`BossPrismCrossHubAnimator`, Import 설정 도구는 `Tools/SoulShift/Art/Apply Prism Cross Fx Import`다.
+- **정리:** 선 그림·프리즘은 호스트가 추적하는 예고 오브젝트의 자식이라 종료·취소·사망·새 런에서 예고와 함께 지워진다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889` 위, 원본 PR과 같은 필터(BossPrismCross·BossPattern·BossChain·BossShadowClone·BossEnvironment·BossPrefab·BossTrackingBeam·BossWatcherEyes·BossHomingBarrage·BossTeleport·BossSoulAbsorb·BossGroundSlam·BossTelegraph). EditMode 204/204, PlayMode 305/305 통과(원본 PR 187/279에서 develop에 병합된 테스트만큼 늘었다). 신규 `PrismCross_Art_WarningStretchedThenBeamTiled_HubAnimates_AndCleansUp` 포함.
+- **NOT_RUN:** 640×360 실제 게임 화면 확인(`화면 확인 필요`): 그림 크기·선명도, 예고선을 한 장으로 늘렸을 때 모양, 광선 타일 이음새, 프리즘 크기·겹침, 회전 중 가독성. 사망·재시작 중 연출이 남지 않는지 직접 플레이 확인. 전체 EditMode·PlayMode.
+- **직접 확인:** Main에서 영혼 감찰관(Boss_Mid2)과 교차 광선 패턴을 만나(개발자 창의 보스 호출 사용) ① 예고 1초 동안 얇은 선 두 줄과 끝 위치 안내선이 보이고 중심에 프리즘이 도는지 ② 발사 1.2초 동안 광선이 폭 0.6으로 타일이 이어져 보이고 45° 도는지 ③ 맵 끝에서 광선이 잘리는지 ④ 보스를 죽이거나 패턴 도중 게임 오버·재시작을 해서 선·프리즘이 남지 않는지 본다.
+
+## 영혼 폭탄 연출 연결 (2026-11-18, #508·#505 후속, PR #527)
+
+- **변경:** 승인된 시안 PNG 13장(구체 32x32 6프레임, 폭발 128x128 7프레임)을 `BossSoulOrb`·`BossSoulBombPattern`에 연결했다. 구체는 6프레임을 반복하고 표시 지름은 기존 `orbRadius x 2`를 따른다(충돌체와 같은 크기, 그림이 없으면 자리표시 원). 폭발은 실제로 폭발한 구체 위치에서 지름 = 폭발 반지름 x 2(기본 4유닛)로 7프레임을 한 번 재생하고 스스로 사라진다. 공격으로 파괴된 구체는 폭발이 없으므로 그림도 없다. 기존 원형 예고 링은 유지하고 파괴 파편은 이번 범위에서 뺐다. 새 코드는 `BossSoulBombArt`·`BossSoulBombBlastFx`, Import 설정 도구는 `Tools/SoulShift/Art/Apply Soul Bomb Fx Import`다.
+- **정리:** 폭발 그림은 정상 종료 뒤에도 끝까지 재생되고, 패턴 취소·보스 사망·게임 오버·새 런·컨트롤러 비활성화에서는 즉시 지운다. 구체와 예고 링 정리는 기존 그대로다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889` 위, 원본 PR과 같은 필터(BossSoulBomb·BossPattern·BossChain·BossShadowClone·BossEnvironment·BossPrefab). EditMode 114/114, PlayMode 193/193 통과(원본 PR 97/162에서 develop 병합분과 신규 7개만큼 늘었다). 신규 PlayMode 7개: 구체 그림·지름·충돌체 크기·프레임 변화, 폭발 구체당 1개·위치·지름 4유닛·재생 뒤 사라짐, 파괴된 구체(일부·전부)는 폭발 그림 없음, 재생 중 컨트롤러 비활성화·보스 사망·게임 오버에서 지워짐.
+- **NOT_RUN:** 640×360 실제 게임 화면 확인(`화면 확인 필요`): 구체 크기·선명도, 폭발 그림 크기가 폭발 범위(예고 링)와 맞는지, 재생 속도, 보스·플레이어와 겹침 정렬. 새 런 재시작의 직접 플레이 확인. 전체 EditMode·PlayMode.
+- **직접 확인:** Main에서 영혼 사냥꾼(Boss_Final)과 영혼 폭탄 패턴을 만나 ① 구체 3개가 6프레임으로 움직이며 따라오는지 ② 마지막 1초에 원형 예고 링이 뜨고 폭발 그림의 크기가 링과 맞는지 ③ 구체를 공격으로 부수면 폭발 그림이 나오지 않는지(남은 구체만 폭발) ④ 폭발 그림 재생 중 보스를 죽이거나 게임 오버·재시작을 해서 그림이 남지 않는지 본다.
+- **참고:** `Art/BossSkillVfx.meta`는 #511·#526·#527이 각자 만들어 GUID가 달랐으므로 모두 `b14562fb...`(#511)로 맞췄다.
