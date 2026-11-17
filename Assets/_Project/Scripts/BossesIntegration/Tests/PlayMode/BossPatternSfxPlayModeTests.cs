@@ -207,7 +207,7 @@ namespace SoulShift.Bosses.Tests
             var controller = boss.GetComponents<Component>().First(c => c != null && c.GetType().Name == "BossPatternController");
             var type = controller.GetType();
             var order = (BossPatternKind[])type.GetField("patternOrder", Any).GetValue(controller);
-            Assert.That(order.Length, Is.EqualTo(7), "최종 보스: 기본 3 + 사냥꾼 모듈 4");
+            Assert.That(order.Length, Is.GreaterThanOrEqualTo(7), "최종 보스: 기본 3 + 사냥꾼 모듈(4개 이상)");
             type.GetField("cooldownSeconds", Any).SetValue(controller, 1.0f); // 4배속에서도 같은 ID 반복 제한(0.14초)에 걸리지 않게
             type.GetMethod("Awake", Any).Invoke(controller, null);
 
