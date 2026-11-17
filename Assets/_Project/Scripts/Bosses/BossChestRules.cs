@@ -26,24 +26,39 @@ namespace SoulShift.Bosses
         }
     }
 
-    /// <summary>상자가 최초 개봉될 때 한 번 전달되는 드롭 명세.</summary>
+    /// <summary>
+    /// 상자 한 개의 보상 생성 진행 상태. 일부만 만들어진 개봉을 다시 시도할 때 이미 만든 보상을 중복 생성하지 않도록
+    /// 만든 개수를 기억한다. 상자가 하나씩 소유하고 어댑터가 갱신한다.
+    /// </summary>
+    public sealed class BossChestRewardProgress
+    {
+        public int CoinsSpawned;
+        public bool PotionSpawned;
+    }
+
+    /// <summary>상자 보상 생성 요청 명세. 최초 개봉에서 만들어지고, 생성이 끝나지 않으면 재시도 때 다시 전달된다.</summary>
     public readonly struct BossChestOpenInfo
     {
         public readonly int SpawnIndex;
         public readonly Vector2 Position;
         public readonly BossChestTier Tier;
 
-        public BossChestOpenInfo(int spawnIndex, Vector2 position, BossChestTier tier)
+        /// <summary>이미 만든 보상 기록. null이면 처음부터 만든다(진행 기록 없음).</summary>
+        public readonly BossChestRewardProgress Progress;
+
+        public BossChestOpenInfo(int spawnIndex, Vector2 position, BossChestTier tier, BossChestRewardProgress progress = null)
         {
             SpawnIndex = spawnIndex;
             Position = position;
             Tier = tier;
+            Progress = progress;
         }
     }
 
     /// <summary>
     /// 코인·물약 드롭을 실제로 만드는 쪽(C의 DropSystem 어댑터 등)이 구현하는 요청 계약.
-    /// 상자는 최초 개봉에서 한 번만 호출한다. 반환값 false(만들지 못함)는 재시도하지 않는다.
+    /// 반환값 true는 보상을 모두 만들었다는 뜻이다. false(전부 또는 일부 실패)이면 상자는 지급 완료로 기록하지 않고
+    /// 다음 개봉에서 다시 호출한다. 이때 info.Progress에 이미 만든 만큼이 기록돼 있어 중복 생성하지 않아야 한다.
     /// </summary>
     public interface IBossChestRewardSpawner
     {
@@ -83,6 +98,9 @@ namespace SoulShift.Bosses
 
         /// <summary>드롭은 최초 개봉 때만 만든다. 선택을 미뤘다가 다시 여는 경우는 이미 열린 상자다.</summary>
         public static bool ShouldGenerateDrops(bool alreadyOpened) => !alreadyOpened;
+
+        /// <summary>보상 지급 완료로 기록할지. 생성 요청이 끝까지 성공했을 때만 true다(실패·예외면 다음 개봉에서 재시도).</summary>
+        public static bool IsRewardDelivered(bool spawnCompleted) => spawnCompleted;
 
         /// <summary>
         /// 개봉 뒤 선택 상태를 고정할지. 선택창 구독자가 없으면 응답(완료·보류)이 올 수 없으므로 고정하지 않고

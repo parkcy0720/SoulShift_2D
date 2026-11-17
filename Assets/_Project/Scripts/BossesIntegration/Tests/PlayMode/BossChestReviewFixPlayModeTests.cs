@@ -70,6 +70,7 @@ namespace SoulShift.Bosses.Tests
         {
             public int Count;
             public void On<A>(A a) => Count++;
+            public void On<A, B>(A a, B b) => Count++;
         }
 
         private static Counter Subscribe(Component chest, string eventName)
@@ -77,7 +78,7 @@ namespace SoulShift.Bosses.Tests
             var counter = new Counter();
             var ev = chest.GetType().GetEvent(eventName);
             var args = ev.EventHandlerType.GetGenericArguments();
-            var method = typeof(Counter).GetMethod("On").MakeGenericMethod(args);
+            var method = typeof(Counter).GetMethods().First(m => m.Name == "On" && m.GetGenericArguments().Length == args.Length).MakeGenericMethod(args);
             ev.AddEventHandler(chest, Delegate.CreateDelegate(ev.EventHandlerType, counter, method));
             return counter;
         }
@@ -182,6 +183,122 @@ namespace SoulShift.Bosses.Tests
             Assert.IsFalse(normal.IsInitialized, "일반 물약은 10초 뒤 소멸");
             Assert.IsTrue(chestPotion.IsInitialized);
             Assert.AreEqual(1, drops.Count);
+        }
+
+        // #448 A 수정 요청: 보상 생성에 실패한 개봉은 지급 완료로 기록하지 않고, 준비된 뒤 다시 열면 최초 개봉으로 처리한다.
+        private sealed class FlakyRewardSpawner : IBossChestRewardSpawner
+        {
+            public int Calls;
+            public int FailTimes = 1;
+            public bool ThrowInsteadOfFalse;
+            public int PartialCoins = 4; // 실패하기 전에 이미 만든 코인 수
+            public readonly List<BossChestRewardProgress> SeenProgress = new List<BossChestRewardProgress>();
+            public int TotalCoinsSpawned;
+
+            public bool SpawnRewards(BossChestOpenInfo info)
+            {
+                Calls++;
+                SeenProgress.Add(info.Progress);
+                if (Calls <= FailTimes)
+                {
+                    var before = info.Progress.CoinsSpawned;
+                    info.Progress.CoinsSpawned = Math.Max(before, PartialCoins);
+                    TotalCoinsSpawned += info.Progress.CoinsSpawned - before;
+                    if (ThrowInsteadOfFalse) throw new InvalidOperationException("테스트용 생성 실패");
+                    return false;
+                }
+
+                TotalCoinsSpawned += info.Tier.coinCount - info.Progress.CoinsSpawned;
+                info.Progress.CoinsSpawned = info.Tier.coinCount;
+                info.Progress.PotionSpawned = true;
+                return true;
+            }
+        }
+
+        [Test]
+        public void FailedSpawn_IsNotRecordedAsOpened_AndRetryDeliversOnce()
+        {
+            var flaky = new FlakyRewardSpawner();
+            var chest = MakeChest(Vector3.zero, flaky);
+            var opened = Subscribe(chest, "Opened");
+            var selection = Subscribe(chest, "SelectionRequested");
+
+            Assert.IsFalse(Open(chest), "생성에 실패한 개봉은 성공으로 치지 않는다");
+            Assert.IsFalse((bool)chest.GetType().GetProperty("IsOpened").GetValue(chest), "지급 완료로 기록하지 않는다");
+            Assert.IsTrue(CanOpen(chest), "다시 열 수 있다");
+            Assert.AreEqual(0, opened.Count);
+            Assert.AreEqual(0, selection.Count, "보상 없이 선택창을 요청하지 않는다");
+
+            Assert.IsTrue(Open(chest), "준비된 뒤 다시 열면 최초 개봉으로 보상을 받는다");
+            Assert.AreEqual(2, flaky.Calls);
+            Assert.AreEqual(1, opened.Count, "Opened는 지급이 끝났을 때 한 번");
+            Assert.IsTrue((bool)chest.GetType().GetProperty("IsOpened").GetValue(chest));
+            Assert.AreEqual(Tier1.coinCount, flaky.TotalCoinsSpawned, "일부만 만든 뒤 재시도해도 코인이 중복되지 않는다");
+            Assert.AreSame(flaky.SeenProgress[0], flaky.SeenProgress[1], "같은 진행 기록으로 이어서 만든다");
+
+            Assert.AreEqual(1, selection.Count, "지급이 끝난 개봉에서 선택창을 요청한다");
+            Assert.IsFalse(CanOpen(chest), "구독자가 있으니 선택창이 열린 동안은 고정");
+            chest.GetType().GetMethod("DeferSelection").Invoke(chest, null);
+            Assert.IsTrue(Open(chest), "정상 재개봉");
+            Assert.AreEqual(2, selection.Count);
+            Assert.AreEqual(2, flaky.Calls, "지급 완료 뒤 재개봉에서는 생성 요청이 없다");
+            Assert.AreEqual(1, opened.Count);
+        }
+
+        [Test]
+        public void SpawnerThrows_IsTreatedAsFailure_AndRetrySucceeds()
+        {
+            var flaky = new FlakyRewardSpawner { ThrowInsteadOfFalse = true, FailTimes = 2 };
+            var chest = MakeChest(Vector3.zero, flaky);
+
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("테스트용 생성 실패"));
+            Assert.IsFalse(Open(chest));
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("테스트용 생성 실패"));
+            Assert.IsFalse(Open(chest));
+            Assert.IsTrue(CanOpen(chest));
+            Assert.IsTrue(Open(chest));
+            Assert.AreEqual(3, flaky.Calls);
+            Assert.AreEqual(Tier1.coinCount, flaky.TotalCoinsSpawned);
+        }
+
+        [Test]
+        public void RealAdapter_NoDropSystemYet_ThenReady_DeliversAllElevenOnRetry()
+        {
+            var settings = LoadSettings();
+            var adapterType = CoreType("SoulShift.Bosses.DropSystemBossChestRewardSpawner");
+            var adapter = (IBossChestRewardSpawner)adapterType.GetConstructors().Single().Invoke(new object[] { settings });
+            var chest = MakeChest(Vector3.zero, adapter);
+            // MakeChest는 Tier1(코인 10, 값 10, 물약 30)을 쓴다. 설정 자산의 1차 사양과 같다.
+
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("DropSystem이 없어"));
+            Assert.IsFalse(Open(chest), "DropSystem이 없으면 개봉 실패");
+            Assert.IsTrue(CanOpen(chest));
+            Assert.IsFalse((bool)chest.GetType().GetProperty("IsOpened").GetValue(chest));
+
+            var drops = NewDropSystem();
+            Assert.IsTrue(Open(chest), "준비된 뒤 다시 열면 최초 개봉");
+            Assert.AreEqual(11, drops.Count, "코인 10 + 물약 1");
+            Assert.IsTrue(Open(chest));
+            Assert.AreEqual(11, drops.Count, "정상 재개봉에서는 추가 드롭 없음");
+        }
+
+        [Test]
+        public void RealAdapter_PartialProgress_ResumesWithoutDuplicatingExisting()
+        {
+            var drops = NewDropSystem();
+            var settings = LoadSettings();
+            var adapterType = CoreType("SoulShift.Bosses.DropSystemBossChestRewardSpawner");
+            var adapter = (IBossChestRewardSpawner)adapterType.GetConstructors().Single().Invoke(new object[] { settings });
+            var tier = Tiers(settings).Single(t => t.spawnIndex == 0);
+            var progress = new BossChestRewardProgress { CoinsSpawned = 4 }; // 코인 4개는 이미 만들어진 상태
+
+            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, tier, progress)));
+
+            Assert.AreEqual(7, drops.Count, "남은 코인 6 + 물약 1만 만든다");
+            Assert.AreEqual(tier.coinCount, progress.CoinsSpawned);
+            Assert.IsTrue(progress.PotionSpawned);
+            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, tier, progress)));
+            Assert.AreEqual(7, drops.Count, "완료된 진행 기록으로 다시 호출해도 중복되지 않는다");
         }
 
         private static ScriptableObject LoadSettings()

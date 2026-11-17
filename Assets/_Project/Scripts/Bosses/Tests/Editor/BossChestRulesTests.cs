@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace SoulShift.Bosses.Tests
 {
@@ -71,6 +72,22 @@ namespace SoulShift.Bosses.Tests
         {
             Assert.IsTrue(BossChestRules.ShouldLockSelection(true));
             Assert.IsFalse(BossChestRules.ShouldLockSelection(false), "구독자가 없으면 보류로 둬서 재개봉 가능");
+        }
+
+        [Test]
+        public void RewardDelivered_OnlyWhenSpawnCompleted()
+        {
+            Assert.IsTrue(BossChestRules.IsRewardDelivered(true));
+            Assert.IsFalse(BossChestRules.IsRewardDelivered(false), "실패한 개봉은 지급 완료로 기록하지 않는다");
+        }
+
+        [Test]
+        public void OpenInfo_CarriesProgress_DefaultNull()
+        {
+            var tier = new BossChestTier(0, 10, 10, 30);
+            Assert.IsNull(new BossChestOpenInfo(0, Vector2.zero, tier).Progress);
+            var progress = new BossChestRewardProgress { CoinsSpawned = 3 };
+            Assert.AreSame(progress, new BossChestOpenInfo(0, Vector2.zero, tier, progress).Progress);
         }
     }
 }

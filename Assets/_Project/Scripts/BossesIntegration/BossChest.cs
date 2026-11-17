@@ -6,7 +6,7 @@ namespace SoulShift.Bosses
 {
     /// <summary>
     /// 중간 보스 처치 위치에 남는 보물상자(#421). Trigger Collider2D와 함께 두면 PossessionSystem이 IOpenableChest로 읽고 E로 연다(#422).
-    /// 최초 개봉에서 드롭 요청(IBossChestRewardSpawner)을 한 번만 보내고 선택창 요청 이벤트를 발행한다. 선택창 UI는 D가 만든다.
+    /// 최초 개봉에서 드롭 요청(IBossChestRewardSpawner)을 보내고(생성이 끝나야 지급 완료, 실패하면 다음 개봉에서 이어서 재시도) 선택창 요청 이벤트를 발행한다. 선택창 UI는 D가 만든다.
     /// 선택을 미룬 상자(DeferSelection)는 다시 열 수 있고, 이때는 드롭 없이 선택창 요청만 다시 보낸다. 선택이 끝나면(CompleteSelection) 더는 열리지 않는다.
     /// 상자는 열 때까지 유지되고 런 리셋 때 BossChestSpawner가 지운다.
     /// </summary>
@@ -16,11 +16,12 @@ namespace SoulShift.Bosses
         private IBossChestRewardSpawner rewardSpawner;
         private bool selectionActive;
         private bool selectionDeferred;
+        private readonly BossChestRewardProgress rewardProgress = new BossChestRewardProgress();
 
         public int SpawnIndex { get; private set; }
         public BossChestTier Tier { get; private set; }
 
-        /// <summary>최초 개봉이 일어났는지(드롭 요청은 이때 한 번).</summary>
+        /// <summary>보상 지급이 끝난 최초 개봉이 일어났는지. 보상 생성에 실패한 개봉은 기록하지 않는다.</summary>
         public bool IsOpened { get; private set; }
 
         /// <summary>선택까지 끝나 더 열리지 않는지.</summary>
@@ -51,19 +52,23 @@ namespace SoulShift.Bosses
         {
             if (!CanOpen) return false;
 
-            var first = BossChestRules.ShouldGenerateDrops(IsOpened);
-            IsOpened = true;
+            if (BossChestRules.ShouldGenerateDrops(IsOpened))
+            {
+                // 보상 생성이 끝까지 성공했을 때만 지급 완료로 기록한다. 실패·예외면 상자는 그대로 두고 다음 E에서 다시 시도한다.
+                // 일부만 만들어졌으면 rewardProgress에 기록돼 있어 어댑터가 이미 만든 만큼은 건너뛴다.
+                var info = new BossChestOpenInfo(SpawnIndex, Position, Tier, rewardProgress);
+                var completed = true;
+                try { completed = rewardSpawner == null || rewardSpawner.SpawnRewards(info); }
+                catch (Exception exception) { completed = false; Debug.LogException(exception, this); }
+
+                if (!BossChestRules.IsRewardDelivered(completed)) return false;
+                IsOpened = true;
+                Opened?.Invoke(this, info);
+            }
+
             // 구독자가 없으면 선택 상태를 고정하지 않고 보류로 둬서 다시 열 수 있게 한다.
             selectionActive = BossChestRules.ShouldLockSelection(SelectionRequested != null);
             selectionDeferred = !selectionActive;
-
-            if (first)
-            {
-                var info = new BossChestOpenInfo(SpawnIndex, Position, Tier);
-                try { rewardSpawner?.SpawnRewards(info); }
-                catch (Exception exception) { Debug.LogException(exception, this); }
-                Opened?.Invoke(this, info);
-            }
 
             SelectionRequested?.Invoke(this);
             return true;
