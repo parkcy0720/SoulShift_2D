@@ -75,7 +75,7 @@
 - 장막은 1개만 존재한다. 재발동 시 지속시간·레벨 수치를 갱신하고 진행 중인 tick 시간은 유지한다. 펼친 장막은 생성 당시 수치를 쓰므로 레벨업은 다음 발동부터 반영된다.
 - 정지 중 멈추고, 스킬 상실·새 런·비활성화에서 즉시 제거된다. 적 시전자(`IsEnemyCaster`)는 발동하지 않으며, 적 설치기의 허용 ID 목록에도 넣지 않는다.
 - 레벨 데이터 키: `interval`, `duration`, `tick_interval`, `heal`, `radius`(표시 반경). 피해 키가 없으므로 공통 스케줄러의 `RequiresDamage`를 끈다. Lv1~10 수치표는 01 §9.2 회복 장막 결정을 따른다(시험용 초기값).
-- 연출: 플레이어 전용 `PlayerAutomaticSkills.prefab`의 Veil Sprite에 `Art/SkillVfx/Mage_HealVeil_v2.png`, 실제 스킬 정의의 Icon에 `Art/UI/SkillSelection/SoulUI_SkillIcon_Mage_HealVeil_v2.png`를 연결했다. Veil Color로 투명도를 조정한다. 효과음은 #284 범위다.
+- 연출: 플레이어 전용 `PlayerAutomaticSkills.prefab`의 Veil Sprite에 `Art/SkillVfx/Mage_HealVeil/Mage_HealVeil_v2.png`, 실제 스킬 정의의 Icon에 `Art/UI/SkillSelection/SoulUI_SkillIcon_Mage_HealVeil_v2.png`를 연결했다. Veil Color로 투명도를 조정한다. 효과음은 #284 범위다.
 
 직접 확인: 마법사에 빙의해 회복 장막을 고르고 피해를 입은 뒤 15초 기다리면 초록 원이 플레이어를 따라다니며 1초마다 HP 2씩 4회 회복된다. 최대 HP에서 멈추는지, 영혼일 때 원은 남지만 HP가 바뀌지 않는지, ESC·선택 화면에서 원과 회복이 멈추는지, 재시작 시 원이 사라지는지 확인한다.
 
@@ -87,7 +87,7 @@
 - 발동 간격 20초, 지속 5초, 화면 안 잡몹 `ratio` 10% → 100%(Lv1→10 균등). 데이터 키는 `interval`, `duration`, `ratio`이며 피해 키가 없어 `RequiresDamage`를 끈다.
 - 대상: 현재 화면(`AutoSkillSource.TryGetVisibleArea`) 안에서 B의 `IEnemyAllyConversion`을 가진 전환 가능 대상(`CanMindControl`: 잡몹만)을 무작위로 `올림(ratio × 후보 수)`마리(후보가 있으면 최소 1) 아군으로 전환한다. 거부(상한·면역)되면 다음 후보로 넘어간다.
 - 재발동은 이전 전환을 풀고 새로 고른다. 종료·상실·새 런·비활성화 때 이 스킬 출처의 전환만 해제한다. 정지 중 멈춘다. 적 시전자는 발동하지 않는다.
-- 아군 표시(`markSprite`)는 `Art/SkillVfx/Mage_MindControl_v1.png`, 크기·높이는 Inspector의 임시 값이다.
+- 아군 표시(`markSprite`)는 `Art/SkillVfx/Mage_MindControl/Mage_MindControl_v1.png`, 크기·높이는 Inspector의 임시 값이다.
 - 아군의 행동(적·보스 공격)과 적의 아군 공격은 B/A 후속이다.
 
 직접 확인: 마법사에 빙의해 정신 지배를 고르고 20초 기다리면 화면 안 그림자 잡몹 일부가 5초 동안 플레이어를 공격하지 않고 표시가 붙어야 한다. 일반 적·보스는 전환되지 않는지, 정지·영혼 전환·상실·재시작에서 표시와 아군 상태가 남지 않는지 확인한다.

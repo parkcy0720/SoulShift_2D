@@ -77,7 +77,7 @@ EditMode의 수치·고유 대상·분신별 예산·외부 레벨·실제 사�
 - 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초(01 §16). 데이터 키는 `interval`, `duration`뿐이며 피해 키가 없어 `RequiresDamage`를 끈다.
 - 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`을 건다. 면역(현재 보스)·사망이면 건너뛰며 표시도 달지 않는다. 지속 중 새로 생긴 적은 0.25초 간격 재탐색으로 남은 시간만큼 차단한다.
 - 재발동은 남은 시간을 새로 채울 뿐 중첩하지 않는다. 종료·상실·새 런·비활성화에서 이 스킬 출처의 차단만 해제하고 물음표를 지운다. 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
-- 물음표(`markSprite`)는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`, 크기·높이는 Inspector의 임시 값이다.
+- 물음표(`markSprite`)는 `Art/SkillVfx/Assassin_DeadMansSteps/Assassin_DeadMansSteps_v1.png`, 크기·높이는 Inspector의 임시 값이다.
 - B 후속: 보스 포함·새 공격 중단·주변 배회. A 후속: 잡몹 추적 차단.
 
 직접 확인: 암살자에 빙의해 망자의 발걸음을 고르고 20초 기다리면 적 머리 위에 물음표가 뜨고 3초 동안 적이 따라오지 않아야 한다. 정지·영혼 전환·스킬 상실·재시작에서 물음표가 남지 않는지 확인한다.
