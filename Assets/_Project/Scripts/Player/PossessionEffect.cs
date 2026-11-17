@@ -87,6 +87,7 @@ namespace SoulShift.Player
         private GameFlow subscribedFlow;
         private Rigidbody2D body;
         private PlayerIdentityVisual identity;
+        private PossessionStacks stacks;
         private PossessionAtmosphere atmosphere;
         private readonly PossessionEnemySlow enemySlow = new PossessionEnemySlow();
         private SpriteRenderer corpseRenderer;
@@ -236,7 +237,11 @@ namespace SoulShift.Player
 
         internal void Begin(BodyDefinition definition, PossessionKind kind, Vector2 position, CorpseShot corpse)
         {
-            active = visualById[definition.Id];
+            // 50스택 스킨이 등록돼 있으면 스킨 빙의 연출을 쓴다.
+            if (stacks == null) TryGetComponent(out stacks);
+            active = visualById.TryGetValue(PossessionStackSkin.PreferredId(stacks, definition), out var skinned)
+                ? skinned
+                : visualById[definition.Id];
             destination = new Vector3(position.x, position.y, transform.position.z);
             chest = destination + (Vector3)flashOffset;
             originalSoul = kind == PossessionKind.FromSoul ? mainRenderer.sprite : null;

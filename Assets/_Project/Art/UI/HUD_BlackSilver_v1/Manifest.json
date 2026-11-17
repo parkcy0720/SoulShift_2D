@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "mode": "built-in imagegen",
+  "palette": [
+    "#090b10",
+    "#20232b",
+    "#434650",
+    "#949ba7",
+    "#d7dce3"
+  ],
+  "canvas": [
+    640,
+    360
+  ],
+  "textureScale": 2,
+  "assets": [
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_BossFrame.png",
+      "textureSize": [
+        500,
+        92
+      ],
+      "displaySize": [
+        250.0,
+        46.0
+      ],
+      "guid": "2ef0d4bab0ab5987876c8fa3c72860f3",
+      "sha256": "36ac95052923d3cc82a031109346cf750b3500f35f8732db22d95a886707eb9d",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_BossTimer.png",
+      "textureSize": [
+        200,
+        32
+      ],
+      "displaySize": [
+        100.0,
+        16.0
+      ],
+      "guid": "5f31ab875b2d5e758dd6c00242e6ee70",
+      "sha256": "0a177eece181ebb76fd9d2bf7ede23d9a07f5cc3126c29ce8f4fe896d90be905",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_BottomPanel.png",
+      "textureSize": [
+        640,
+        140
+      ],
+      "displaySize": [
+        320.0,
+        70.0
+      ],
+      "guid": "cc4b5821382d53e997a663936e247f0a",
+      "sha256": "17d3135700c279105aa5f99a58ea4b66bc785d7ff05ad64a42e5bfdd5f4c968d",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Counters.png",
+      "textureSize": [
+        300,
+        44
+      ],
+      "displaySize": [
+        150.0,
+        22.0
+      ],
+      "guid": "dc159fee648d53bc8934c3ded2a9af5b",
+      "sha256": "1b461e91981ee1d905c48a1673361dc60067a5684ed40e70a2c33831d6b92c4a",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Boss.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "9ea261b16e765d86bf5c9c4e9b77441c",
+      "sha256": "5b2441d271dcc90ffda2356560674ce3741a51ebe306735b2f15751dcf2d2947",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Collapse.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "535a5f49bac054688e5770909ece81c5",
+      "sha256": "3ef33a58cff820aefe430a0baeae75d05a79188a00dbf8db8a93bd942d18cfb1",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Hp.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "db2c8de05025501abc63d07de005d68a",
+      "sha256": "0842a4b69c8a6eac113741546f0a91d57cd82ce7d5a8ef1798bc9bfa5ce3e111",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Soul.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "3167c7240b6d57c09156a0cb5403fd8a",
+      "sha256": "19cca877d8c0a7c34e9ffc5fb7a452dbf7e0e892fa267f9f41aa029ebfd17ab4",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Tintable.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "e1ea3d7786fb514cbe53fa6539ad0080",
+      "sha256": "957cdfe9d19a2d6d696c3b49793e94a02c1834bbe9d9f80cf41081923fa8105a",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Trail.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "dc770fc99bfa58d2b5098bf685d0e9ae",
+      "sha256": "52336f9b4b633f4d88c8793a88d7ab241dfd8fb3fd6dafbaae48ea38c6cb4982",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Fill_Warning.png",
+      "textureSize": [
+        16,
+        16
+      ],
+      "displaySize": [
+        8.0,
+        8.0
+      ],
+      "guid": "8bcf4805b171541f876b72ea8dff16cb",
+      "sha256": "a03c3ea064faa6811a4db5289d20c097985eae5023bd2c184a5823c1155f20a4",
+      "neutralFrame": false
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_ItemSlot_Disabled.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "1c9ade4577b352bb8206e2171b666f57",
+      "sha256": "4fd7b6426b48d0f8806c4326eb227a4a7f6987103c44323080f8505ed5d26366",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_ItemSlot_Empty.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "fe22950133215722b8439705cef641a6",
+      "sha256": "e2d64626161fd7e1be7e84ba223ea43244c06fbbd8df2d045aaed870dbc8a791",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_ItemSlot_Ready.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "4ed97019ca1058429eae28d98c34e75c",
+      "sha256": "fa17a21bb169925dc5e1f50bcde95b27a72305dc849ba789bb7566e170c7594c",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_ItemSlots.png",
+      "textureSize": [
+        108,
+        36
+      ],
+      "displaySize": [
+        54.0,
+        18.0
+      ],
+      "guid": "89fe699f08285dfc819b7add1108a14c",
+      "sha256": "0d331b34a253619c63665a655b4a2821ffe30fb08f3965f62d1547d3bda14c94",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Panel_9Slice.png",
+      "textureSize": [
+        64,
+        64
+      ],
+      "displaySize": [
+        32.0,
+        32.0
+      ],
+      "guid": "242780c8e7b25bef9c8ea661d67aaff0",
+      "sha256": "2d41ebc1d7b3f0065868eff61a2b6467f774ab763e88515b2030bcaeff31d888",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_PlayTime.png",
+      "textureSize": [
+        220,
+        40
+      ],
+      "displaySize": [
+        110.0,
+        20.0
+      ],
+      "guid": "54fb36cb30eb5d2097ac293410394f65",
+      "sha256": "47062dc8331265cefb744b28f8ff4e6b12ebb94dfdfab68444788cd02ae5b3fa",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_ShopButton.png",
+      "textureSize": [
+        46,
+        44
+      ],
+      "displaySize": [
+        23.0,
+        22.0
+      ],
+      "guid": "a4ff98b179775ccc9d642175d5f8703f",
+      "sha256": "fb8e3747df1d798f39b374685df5a7d030b61e149dc51c06c5afa7d5946c68bf",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_SkillSlot_Disabled.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "e062669677be56c789ad48046c4a638d",
+      "sha256": "4fd7b6426b48d0f8806c4326eb227a4a7f6987103c44323080f8505ed5d26366",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_SkillSlot_Empty.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "81690c5452bb570b844e302a0144d006",
+      "sha256": "e2d64626161fd7e1be7e84ba223ea43244c06fbbd8df2d045aaed870dbc8a791",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_SkillSlot_Ready.png",
+      "textureSize": [
+        36,
+        36
+      ],
+      "displaySize": [
+        18.0,
+        18.0
+      ],
+      "guid": "a93c9c6d2269512da3cab282d39fe402",
+      "sha256": "fa17a21bb169925dc5e1f50bcde95b27a72305dc849ba789bb7566e170c7594c",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Stacks.png",
+      "textureSize": [
+        368,
+        60
+      ],
+      "displaySize": [
+        184.0,
+        30.0
+      ],
+      "guid": "0595c81331a95471bb650f6bf16a57a2",
+      "sha256": "a953c68e2109987aeb008a60a56bb0dc9287a49249a80cc92ee82d0a8eb01369",
+      "neutralFrame": true
+    },
+    {
+      "file": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/SoulUI_BS_Timer.png",
+      "textureSize": [
+        220,
+        40
+      ],
+      "displaySize": [
+        110.0,
+        20.0
+      ],
+      "guid": "39f0c83ed2df5a4db5947f9fe434e547",
+      "sha256": "47062dc8331265cefb744b28f8ff4e6b12ebb94dfdfab68444788cd02ae5b3fa",
+      "neutralFrame": true
+    }
+  ]
+}

@@ -49,6 +49,8 @@ namespace SoulShift.Player
             if (!TryGetComponent(out stacks)) stacks = gameObject.AddComponent<PossessionStacks>();
             if (!TryGetComponent<CorpsePossessionHighlight>(out _))
                 gameObject.AddComponent<CorpsePossessionHighlight>();
+            if (!TryGetComponent<PossessionStackFx>(out _))
+                gameObject.AddComponent<PossessionStackFx>();
         }
 
         private void OnEnable()

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Player;
@@ -65,12 +65,8 @@ namespace SoulShift.UI
         [SerializeField] private Text bossTimerText;
 
         [Header("빙의 스택 (선택)")]
-        [Tooltip("기사·마법사·암살자·골렘 순서의 '현재/50' 칸(AD-PS03). 상한에 도달하면 MAX. 스택 집계가 없으면 '-'로 둔다.")]
+        [Tooltip("기사·마법사·암살자·골렘 순서의 현재/최대 칸. 상한에서는 MAX를 표시한다.")]
         [SerializeField] private Text[] possessionStackTexts = System.Array.Empty<Text>();
-        [Tooltip("possessionStackTexts와 같은 순서의 육체 id(BodyDefinition.Id).")]
-        [SerializeField] private string[] possessionStackBodyIds = { "knight", "mage", "assassin", "golem" };
-        [Tooltip("상한(50)에 도달한 칸의 글자 색(시험값).")]
-        [SerializeField] private Color possessionStackMaxColor = new Color(1f, 0.84f, 0.32f, 1f);
 
         [Tooltip("남은 제한 시간이 이 값(초) 이하이면 경고 색으로 바꾼다(임시값, #315).")]
         [SerializeField, Min(0f)] private float limitWarnSeconds = 30f;
@@ -107,6 +103,15 @@ namespace SoulShift.UI
         [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 반시계 방향으로 밝아진다.")]
         [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.6f);
 
+        private PossessionStacks possessionStacks;
+        private bool stacksSubscribed;
+        [Tooltip("possessionStackTexts와 같은 순서의 육체 id(BodyDefinition.Id).")]
+        [SerializeField] private string[] possessionStackBodyIds = { "knight", "mage", "assassin", "golem" };
+        [Tooltip("상한(50)에 도달한 칸의 글자 색(시험값).")]
+        [SerializeField] private Color possessionStackMaxColor = new Color(1f, 0.84f, 0.32f, 1f);
+
+        private Color[] possessionStackBaseColors;
+        [SerializeField] private Text collapseTimeText;
         private bool subscribed;
         private bool hasRunClock;
         private PlayerSkillLossBinding skillLossBinding;
@@ -129,10 +134,6 @@ namespace SoulShift.UI
         private Color nextBossBaseColor = Color.white;
         private bool bossTimerColorCaptured;
         private Color bossTimerBaseColor = Color.white;
-
-        // 빙의 스택(A, #424). PossessionSystem이 실행 중에 붙이므로 HUD가 먼저 켜지면 나중에 찾는다.
-        private PossessionStacks possessionStacks;
-        private Color[] possessionStackBaseColors;
 
         // 이번 런에서 등장·처치된 보스 번호. 새 런(RunResetRequested)에서 비운다.
         private readonly HashSet<int> spawnedBosses = new HashSet<int>();
@@ -177,12 +178,14 @@ namespace SoulShift.UI
         {
             if (subscribed)
             {
+                BindStacks();
                 RefreshAll();
             }
         }
 
         private void OnDisable()
         {
+            UnbindStacks();
             if (!subscribed)
             {
                 return;
@@ -206,8 +209,6 @@ namespace SoulShift.UI
                 bossDirector.BossDefeated -= OnBossDefeated;
                 gameFlow.RunResetRequested -= OnRunResetRequested;
             }
-
-            ReleasePossessionStacks();
         }
 
         // 영혼 남은 시간과 진행 시간은 이벤트가 없어서 매 프레임 읽는다. 일시정지 중에는 값이 변하지 않아 그대로 유지된다.
@@ -217,8 +218,6 @@ namespace SoulShift.UI
             {
                 return;
             }
-
-            if (possessionStacks == null && TryBindPossessionStacks()) RefreshPossessionStacks();
 
             if (player.Form == PlayerForm.Soul)
             {
@@ -230,6 +229,7 @@ namespace SoulShift.UI
                 RefreshRunTime();
             }
 
+            BindStacks();
             RefreshCooldowns();
         }
 
@@ -241,8 +241,8 @@ namespace SoulShift.UI
             Check(player, nameof(player), missing);
             Check(hudPanel, nameof(hudPanel), missing);
             Check(bodyGroup, nameof(bodyGroup), missing);
-            Check(portraitImage, nameof(portraitImage), missing);
-            Check(bodyNameText, nameof(bodyNameText), missing);
+
+
             Check(hpFillImage, nameof(hpFillImage), missing);
             Check(hpText, nameof(hpText), missing);
             Check(soulGroup, nameof(soulGroup), missing);
@@ -367,11 +367,36 @@ namespace SoulShift.UI
             }
         }
 
-        // 빙의 스택 4칸(#425, AD-PS03): '현재/50', 상한이면 MAX(강조 색). 집계가 아직 없으면 '-'.
+        private void BindStacks()
+        {
+            if (player == null) return;
+            var source = player.GetComponent<PossessionStacks>();
+            if (source == possessionStacks && stacksSubscribed) return;
+            UnbindStacks();
+            possessionStacks = source;
+            if (source == null) return;
+            source.StackChanged += OnStackChanged;
+            source.Reset += RefreshPossessionStacks;
+            stacksSubscribed = true;
+            RefreshPossessionStacks();
+        }
+
+        private void UnbindStacks()
+        {
+            if (possessionStacks != null && stacksSubscribed)
+            {
+                possessionStacks.StackChanged -= OnStackChanged;
+                possessionStacks.Reset -= RefreshPossessionStacks;
+            }
+            stacksSubscribed = false;
+        }
+
+        private void OnStackChanged(BodyDefinition body, int count) => RefreshPossessionStacks();
+
         private void RefreshPossessionStacks()
         {
             if (possessionStackTexts == null) return;
-            if (possessionStacks == null) TryBindPossessionStacks();
+            if (possessionStacks == null) BindStacks();
             if (possessionStackBaseColors == null || possessionStackBaseColors.Length != possessionStackTexts.Length)
             {
                 possessionStackBaseColors = new Color[possessionStackTexts.Length];
@@ -404,25 +429,11 @@ namespace SoulShift.UI
             return count >= max ? "MAX" : $"{Mathf.Max(0, count)}/{max}";
         }
 
-        private bool TryBindPossessionStacks()
+        public static string FormatHudTime(int seconds)
         {
-            if (possessionStacks != null || player == null) return possessionStacks != null;
-            possessionStacks = player.GetComponent<PossessionStacks>();
-            if (possessionStacks == null) return false;
-            possessionStacks.StackChanged += OnPossessionStackChanged;
-            possessionStacks.Reset += RefreshPossessionStacks;
-            return true;
+            seconds = Mathf.Max(0, seconds);
+            return $"{seconds / 60:00}:{seconds % 60:00}";
         }
-
-        private void ReleasePossessionStacks()
-        {
-            if (possessionStacks == null) return;
-            possessionStacks.StackChanged -= OnPossessionStackChanged;
-            possessionStacks.Reset -= RefreshPossessionStacks;
-            possessionStacks = null;
-        }
-
-        private void OnPossessionStackChanged(BodyDefinition body, int stacks) => RefreshPossessionStacks();
 
         /// <summary>보스 체력바 위 카운트다운. 제한 시간이 있는 보스전에서만 보인다.</summary>
         private void SetBossTimer(bool visible, int seconds)
@@ -454,10 +465,9 @@ namespace SoulShift.UI
 
             if (isBody)
             {
-                bodyNameText.text = player.CurrentBody.DisplayName;
+                if (bodyNameText != null) bodyNameText.text = player.CurrentBody.DisplayName;
                 var portrait = PortraitFor(player.CurrentBody.Id);
-                portraitImage.sprite = portrait;
-                portraitImage.enabled = portrait != null;
+                if (portraitImage != null) { portraitImage.sprite = portrait; portraitImage.enabled = portrait != null; }
                 RefreshHp(player.CurrentHp, player.MaxHp);
                 RefreshCollapse(collapse != null ? collapse.Value : 100f);
             }
@@ -503,7 +513,7 @@ namespace SoulShift.UI
             if (playSeconds != shownPlaySeconds)
             {
                 shownPlaySeconds = playSeconds;
-                playTimeText.text = RunClock.FormatTime(playSeconds);
+                playTimeText.text = FormatHudTime(playSeconds);
             }
 
             // 보스전 중에는 '다음 보스' 대신 제한 시간을 보여 준다. 제한 없는 보스(최종)·등장 연출 중에는 비운다.
@@ -558,6 +568,7 @@ namespace SoulShift.UI
         private void ResolveOptionalSources()
         {
             if (player == null) return;
+            BindStacks();
             if (collapse == null) collapse = player.GetComponent<CollapseSystem>();
             if (coinWallet == null) coinWallet = player.GetComponent<CoinWallet>();
             if (skillInventory == null) skillInventory = player.GetComponent<SkillInventory>();
@@ -592,6 +603,8 @@ namespace SoulShift.UI
 
         private void RefreshCollapse(float value)
         {
+            if (collapseTimeText != null) collapseTimeText.text = collapse != null
+                ? "붕괴 시간 " + FormatHudTime(Mathf.CeilToInt(collapse.RemainingSeconds)) : "붕괴 시간 --:--";
             var state = CollapseStateIndex(value);
             if (collapseFillImage != null)
             {

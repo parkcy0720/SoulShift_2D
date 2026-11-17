@@ -50,6 +50,7 @@ namespace SoulShift.Player
         private PlayerAutoAttackController attackController;
         private PlayerStateController state;
         private PlayerSpriteAnimator spriteAnimator;
+        private PossessionStacks stacks;
         private SpriteRenderer mainRenderer;
         private Coroutine poseRoutine;
         private bool poseOverrideActive;
@@ -143,9 +144,17 @@ namespace SoulShift.Player
         private Visual FindVisual(BodyDefinition body)
         {
             if (body == null) return null;
+            // 50스택 스킨이 등록돼 있으면 스킨 공격 연출을 먼저 쓴다.
+            if (stacks == null) TryGetComponent(out stacks);
+            string preferred =PossessionStackSkin.PreferredId(stacks, body);
+            Visual fallback = null;
             foreach (var visual in visuals)
-                if (visual != null && visual.bodyId == body.Id) return visual;
-            return null;
+            {
+                if (visual == null) continue;
+                if (visual.bodyId == preferred) return visual;
+                if (visual.bodyId == body.Id) fallback = visual;
+            }
+            return fallback;
         }
 
         private IEnumerator PlayPose(Visual visual, string bodyId, int row)

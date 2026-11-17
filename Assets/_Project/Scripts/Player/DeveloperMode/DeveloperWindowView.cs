@@ -51,6 +51,9 @@ namespace SoulShift.Player.DeveloperMode
         public Button invincibleButton;
         public Text invincibleButtonText;
         public Text invincibleStatusText;
+        public Button[] stackButtons = Array.Empty<Button>();
+        public Text stackStatusText;
+        public Button stackResetButton;
     }
 }
 #endif

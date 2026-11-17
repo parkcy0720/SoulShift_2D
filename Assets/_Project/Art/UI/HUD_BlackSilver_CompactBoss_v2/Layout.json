@@ -1,0 +1,44 @@
+{
+  "baseLayout": "Assets/_Project/Art/UI/HUD_BlackSilver_v1/Layout.json",
+  "coordinateSpace": "640x360 screen, top-left; local rectangles in 2x pixels",
+  "boss": {
+    "screenRect": [
+      220,
+      32,
+      200,
+      28
+    ],
+    "nameRect": [
+      28,
+      10,
+      160,
+      20
+    ],
+    "timerRect": [
+      210,
+      10,
+      162,
+      20
+    ],
+    "hpTrackRect": [
+      26,
+      34,
+      348,
+      10
+    ],
+    "hpFillRect": [
+      27,
+      35,
+      346,
+      8
+    ],
+    "portraitVisible": false,
+    "numericHpVisible": false
+  },
+  "bossCountdown": {
+    "separatePanelVisible": false,
+    "midBossSeconds": 120,
+    "hideForFinalBoss": true
+  },
+  "otherLayoutChanges": false
+}

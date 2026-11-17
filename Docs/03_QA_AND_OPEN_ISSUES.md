@@ -1933,3 +1933,12 @@
 - **임시로 정한 것:** MAX 강조 색(1, 0.84, 0.32).
 - **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 기준. 신규 `PossessionStackHudPlayModeTests` 2개(표시 형식 0/50·12/50·49/50·MAX·음수·상한 0, 실제 Main에서 기록·알림 순서대로 칸별 증가·50에서 MAX와 강조 색·50 이후 집계 멈춤·게임 오버 후 재시작 시 0/50과 원래 색) 통과. PlayMode 묶음(`PossessionStackHud`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`·`SkillSelection`·`InGameShop`·`PossessionHeal`·`MainBossArrival`) 50/50, EditMode 전체 1474/1474, `Validate Main Scene` 통과. 640×360 캡처로 두 자리 값(49/50·12/50)과 MAX가 칸 안에 들어가는 것을 확인했다(기사 칸은 아이콘과 숫자 사이가 약 1px로 빠듯).
 - **NOT_RUN:** 실제 E 빙의 반복으로 오르는 화면(스택 기록·알림은 `PossessionSystem`과 같은 순서로 호출), 에디터·빌드 플레이.
+
+## Main에 상점 메테오 실행기 배치 (2026-11-16, #417 후속, D)
+
+- #449(B, 메테오 실행기)는 Scene 배치를 D에 맡겼다(TEAM_ROLES §5). Main 최상위 `ShopEffects` 오브젝트에 `ShopMeteorEffect`와 `ShopEffectRunResetBinding`(새 판에 운석·폭발 표시 정리)을 두고, `viewCamera`에 Main 카메라를 연결했다. 정리 연결은 실행기가 켜질 때 자동으로도 붙지만, Scene에 미리 두어 검사할 수 있게 했다. 메테오 수치는 실행기 기본값(01 §18.1 시험값) 그대로다.
+- **적용:** `Tools > SoulShift > Main > Apply Shop Meteor To Main`(Main 재생성 없음). `Create Main Scene`도 같은 함수를 쓴다. 이미 있으면 그 오브젝트를 다시 쓰고, 실행기가 여러 개면 저장하지 않고 멈춘다. `Validate Main Scene`은 실행기가 1개인지, 정리 연결이 있는지, `viewCamera`가 Main 카메라인지 검사한다.
+- **상점 구매 연결:** 구매·숫자키 슬롯(#414, PR #453)은 병합됐고, 메테오 상품의 사용 효과 등록은 B의 PR #467(`ShopSlotWiring`)이 맡는다. `ShopSlotWiring`은 Scene에 있는 실행기를 먼저 찾으므로 이 배치본을 쓴다. #467 병합 전까지 Main에서 메테오는 개발 메뉴(`Tools/SoulShift/Dev/Shop/Cast Meteor (Play Mode)`)로만 시전된다.
+- Main.unity에는 #454가 추가한 `PlayerAutoAttackController` 필드 2개(`applyPossessionStackMultiplier: 1`, `shurikenStackPolicy: 0`, 둘 다 코드 기본값)가 Unity 재직렬화로 함께 저장됐다. 값은 바뀌지 않았다.
+- **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 위. 적용 메뉴 2회 실행 후 Main.unity 동일(줄끝 제외), `Validate Main Scene` 통과. 신규 `MainShopMeteorPlayModeTests`(실제 Main에서 시전 → 떨어지는 중 게임 오버 → 재시작하면 진행 중 시전과 운석 오브젝트가 모두 사라짐) 통과. EditMode 전체 1474/1474, PlayMode 전체 1142/1143. 실패 1개(`BossBasicAttackPlayModeTests.Attack_…("Boss_Mid1",2)`)는 같은 클래스만 다시 돌리면 develop과 이 브랜치 모두 통과해서, 실행 순서에 따라 결과가 흔들리는 기존 테스트로 본다.
+- **NOT_RUN:** 화면에서 운석·폭발 모양 확인, 실제 상점 구매 경로(#453 병합 후).
