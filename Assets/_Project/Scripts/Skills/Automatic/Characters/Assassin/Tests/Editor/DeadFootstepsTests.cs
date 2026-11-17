@@ -236,6 +236,28 @@ namespace SoulShift.Skills.Automatic.AssassinTests
             Assert.That(mark.transform.position.y, Is.GreaterThan(7f));
         }
 
+        // #284: 차단이 실제로 걸린 뒤에만 발동·명중 효과음을 알린다. 모두 면역이거나 적이 없으면 소리가 없다.
+        [Test] public void ReportsCuesOnlyWhenAnEnemyIsActuallyBlocked()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(1);
+                skill.Step(20f);
+                Assert.That(cues, Is.Empty, "적이 없으면 소리가 없다");
+                Enemies(Vector2.zero)[0].Immune = true;
+                skill.Step(20f);
+                Assert.That(cues, Is.Empty, "면역 적만 있으면 소리가 없다");
+                Enemies(new Vector2(5f, 0f), new Vector2(-5f, 0f));
+                skill.Step(20f);
+                Assert.That(cues, Is.EqualTo(new[] { "assassin.dead_footsteps", "assassin.dead_footsteps.impact" }),
+                    "여러 마리를 막아도 소리는 발동 1회·효과 1회");
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void EnemyCasterNeverBlocksAnyone()
         {
             var enemy = Enemies(Vector2.zero)[0];

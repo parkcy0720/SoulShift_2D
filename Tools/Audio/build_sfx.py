@@ -109,7 +109,7 @@ SKILLS = [
     ('assassin.fan_daggers','사방 비수','metal',280,4),
     ('assassin.shadow_pursuit','그림자 추격','air',145,3),
     ('assassin.death_mark','죽음의 표식','dark',180,2),
-    ('assassin.dead_mans_steps','망자의 발걸음','air',125,2),
+    ('assassin.dead_footsteps','망자의 발걸음','air',125,2),
     ('assassin.shadow_dash','그림자 질주','air',230,1),
     ('golem.earth_pulse','대지의 맥동','stone',65,2),
     ('golem.seismic_dive','진동 강하','stone',80,1),
@@ -194,9 +194,18 @@ def filtered_noise(rng,n,cutoff,low=45):
     return y/max(np.std(y),1e-9)
 
 
+# 합성용 난수 시드는 cue ID의 SHA-256으로 만든다. ID를 바꿔도 이미 보관된 WAV 바이트가 변하지 않도록,
+# 이름이 바뀐 cue는 예전 ID로 시드를 고정한다. (#284: dead_mans_steps -> dead_footsteps)
+SEED_ID_ALIASES = {
+    'skill.assassin.dead_footsteps': 'skill.assassin.dead_mans_steps',
+    'skill.assassin.dead_footsteps.impact': 'skill.assassin.dead_mans_steps.impact',
+}
+
+
 def synth(c):
     n=round(RATE*c['seconds']); t=np.arange(n)/RATE
-    seed=int.from_bytes(hashlib.sha256(c['id'].encode()).digest()[:8],'little')
+    seed_id=SEED_ID_ALIASES.get(c['id'],c['id'])
+    seed=int.from_bytes(hashlib.sha256(seed_id.encode()).digest()[:8],'little')
     rng=np.random.default_rng(seed); f=c['pitch']; family=c['family']
     if c['id'] in BASIC_ATTACKS:
         # Purpose-made short gestures, not the generic resonant instrument used by skills.
@@ -292,7 +301,8 @@ def main():
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
     for c in CUES:
-        planned = ('indomitable_will','battle_roar','mind_control','dead_mans_steps','shadow_dash','thorn_armor','boulder_rampage')
+        # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
+        planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)

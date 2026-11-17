@@ -14,7 +14,7 @@ namespace SoulShift.EditorTools
         public static readonly string[] Names =
         {
             "Telegraph_Area", "Telegraph_Impact", "Telegraph_Charge",
-            "Status_Stun", "Status_Slow", "Status_Knockback"
+            "Status_Stun", "Status_Slow", "Status_Knockback", "Status_Snowflake"
         };
 
         [Serializable] private sealed class SpriteInfo
@@ -52,7 +52,8 @@ namespace SoulShift.EditorTools
                 string id = Names[i];
                 bool warning = id.StartsWith("Telegraph_");
                 bool knockback = id == "Status_Knockback";
-                int size = warning ? 128 : 64;
+                bool snowflake = id == "Status_Snowflake";
+                int size = warning ? 128 : snowflake ? 32 : 64;
                 string path = Root + "/Sprites/" + id + ".png";
                 var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                 if (importer == null) throw new FileNotFoundException(path);
@@ -86,7 +87,7 @@ namespace SoulShift.EditorTools
                     maxX = Math.Max(maxX, x); maxY = Math.Max(maxY, y);
                 }
                 if (maxX < minX) throw new InvalidOperationException(id + ": empty image");
-                float duration = knockback ? 0.24f : warning ? 0.8f : 1.2f;
+                float duration = knockback ? 0.24f : warning ? 0.8f : snowflake ? 2.4f : 1.2f;
                 infos[i] = new SpriteInfo
                 {
                     id = id, width = size, height = size,
@@ -110,7 +111,7 @@ namespace SoulShift.EditorTools
             File.WriteAllText(Root + "/sprite-manifest.json", JsonUtility.ToJson(new Manifest { sprites = infos }, true));
             AssetDatabase.Refresh();
             AssetDatabase.SaveAssets();
-            Debug.Log("COMBAT_FEEDBACK_ASSETS_PASS: 6 transparent sprites, 6 animation clips/controllers/prefabs, 32 PPU, Point, alpha and bounds verified. Existing combat/AI/scenes unchanged.");
+            Debug.Log("COMBAT_FEEDBACK_ASSETS_PASS: 7 transparent sprites, 7 animation clips/controllers/prefabs, 32 PPU, Point, alpha and bounds verified. Existing combat/AI/scenes unchanged.");
         }
 
         private static void BuildPrefab(string id, Sprite sprite, Material material, bool warning, bool knockback, float duration)
@@ -126,6 +127,14 @@ namespace SoulShift.EditorTools
             if (id == "Status_Stun") clip.SetCurve("", typeof(Transform), "m_LocalPosition.y",
                 new AnimationCurve(new Keyframe(0, 0), new Keyframe(duration * 0.5f, 0.06f), new Keyframe(duration, 0)));
             if (knockback) clip.SetCurve("", typeof(Transform), "m_LocalPosition.x", AnimationCurve.Linear(0, 0, duration, 0.25f));
+            if (id == "Status_Snowflake")
+            {
+                // 천천히 위아래로 떠다니며 살짝 흔들린다(#430). 한 주기 2.4초.
+                clip.SetCurve("", typeof(Transform), "m_LocalPosition.y",
+                    new AnimationCurve(new Keyframe(0, 0), new Keyframe(duration * 0.5f, 0.12f), new Keyframe(duration, 0)));
+                clip.SetCurve("", typeof(Transform), "localEulerAnglesRaw.z",
+                    new AnimationCurve(new Keyframe(0, -10f), new Keyframe(duration * 0.5f, 10f), new Keyframe(duration, -10f)));
+            }
             var clipSettings = AnimationUtility.GetAnimationClipSettings(clip);
             clipSettings.loopTime = !knockback;
             AnimationUtility.SetAnimationClipSettings(clip, clipSettings);
