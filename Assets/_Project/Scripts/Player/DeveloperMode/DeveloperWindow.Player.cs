@@ -52,6 +52,23 @@ namespace SoulShift.Player.DeveloperMode
                 var index = i;
                 if (view.stackButtons[i] != null) view.stackButtons[i].onClick.AddListener(() => AddStacks(index));
             }
+
+            if (view.stackResetButton != null) view.stackResetButton.onClick.AddListener(() => ResetStacks());
+        }
+
+        /// <summary>
+        /// 4종 빙의 스택을 모두 0으로 되돌린다(새 판 초기화와 같은 경로). 재시작 없이 스택·50스택 스킨 시험을 처음부터 반복할 때 쓴다.
+        /// 이미 입고 있는 육체의 최대 HP는 다음 빙의 때 새 스택으로 다시 정해진다.
+        /// </summary>
+        public bool ResetStacks()
+        {
+            ResolveReferences();
+            var stacks = player != null ? player.GetComponent<PossessionStacks>() : null;
+            if (stacks == null) return false;
+
+            stacks.ResetForNewRun();
+            RefreshPlayerPage();
+            return true;
         }
 
         /// <summary>시체 버튼과 같은 순서의 육체 종류에 빙의 스택을 stackStep(기본 5)만큼 올린다. 최대 HP 보너스는 다음 빙의 때 반영된다.</summary>
@@ -173,6 +190,14 @@ namespace SoulShift.Player.DeveloperMode
                 if (view.stackButtons[i] != null)
                     view.stackButtons[i].interactable = stacks != null && i < corpseBodies.Length && corpseBodies[i] != null
                         && stacks.GetStacks(corpseBodies[i]) < stacks.MaxStacks;
+            if (view.stackResetButton != null)
+            {
+                var anyStack = false;
+                foreach (var body in corpseBodies)
+                    if (stacks != null && body != null && stacks.GetStacks(body) > 0) anyStack = true;
+                view.stackResetButton.interactable = anyStack;
+            }
+
             if (stacks == null) SetText(view.stackStatusText, "빙의 스택을 찾지 못했어요.");
             else
             {
