@@ -32,6 +32,7 @@ namespace SoulShift.Bosses
         WatcherEyes = 301,
         Teleport = 302,
         HomingBarrage = 303,
+        PrismCross = 304,
     }
 
     public enum BossPatternPhase
