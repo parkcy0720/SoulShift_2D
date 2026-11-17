@@ -101,6 +101,26 @@ namespace SoulShift.Skills.Automatic.Tests
             finally { AutoSkillBehaviour.SoundRequested -= Handler; }
         }
 
+        // 연출 연결용 ContactHit: 피해가 들어간 때마다 맞은 적 위치를 한 번씩 알린다.
+        [Test] public void ContactHitReportsTargetPositionOncePerAcceptedHit()
+        {
+            var positions = new List<Vector2>();
+            rampage.ContactHit += positions.Add;
+            Own(1);
+            Target(Vector2.right * 5f);
+            var near = Target(Vector2.right * .3f);
+            rampage.Step(30f);
+            Assert.That(positions, Is.Empty, "닿은 적이 없으면 알리지 않는다");
+            rampage.Step(.1f);
+            Assert.That(positions.Count, Is.EqualTo(1));
+            Assert.That(positions[0], Is.EqualTo((Vector2)near.transform.position).Within(.001f));
+            rampage.Step(.3f);
+            Assert.That(positions.Count, Is.EqualTo(1), "hit_interval 안에는 다시 알리지 않는다");
+            rampage.Step(.2f);
+            Assert.That(positions.Count, Is.EqualTo(2));
+            Assert.That(near.Hits.Count, Is.EqualTo(2));
+        }
+
         [Test] public void FarTargetIsNotHitAndRollEndStopsDamage()
         {
             Own(1);
