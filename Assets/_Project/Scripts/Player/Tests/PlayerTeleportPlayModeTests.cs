@@ -110,6 +110,40 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
+        public IEnumerator DoesNotLandInsideEnemyRightAhead()
+        {
+            yield return EnterBodyFacingEast();
+            var origin = (Vector2)player.transform.position;
+            var halfWidth = player.GetComponent<Collider2D>().bounds.extents.x;
+            mover = new GameObject("Teleport Test Enemy");
+            mover.transform.position = origin + Vector2.right * 4f; // 도착 지점(4)에 적이 있다
+            var rigidbody = mover.AddComponent<Rigidbody2D>();
+            rigidbody.gravityScale = 0f;
+            mover.AddComponent<BoxCollider2D>().size = new Vector2(1f, 2f);
+            Physics2D.SyncTransforms();
+            yield return new WaitForFixedUpdate();
+
+            var result = Teleport(4f, out var destination);
+
+            Assert.That(result, Is.True);
+            Assert.That(destination.x + halfWidth, Is.LessThanOrEqualTo(origin.x + 3.5f + 0.0001f), "적 왼쪽 면(3.5) 앞까지만 간다");
+            Assert.That(destination.x - origin.x, Is.GreaterThan(0f), "물러난 만큼은 이동한다");
+        }
+
+        [UnityTest]
+        public IEnumerator DisabledMovementCannotTeleport()
+        {
+            yield return EnterBodyFacingEast();
+            var origin = (Vector2)player.transform.position;
+            ((Behaviour)movement).enabled = false;
+
+            var result = Teleport(4f, out _);
+
+            Assert.That(result, Is.False, "이동 컴포넌트가 꺼져 있으면 사용하지 않는다");
+            Assert.That(player.transform.position.x, Is.EqualTo(origin.x).Within(0.001f));
+        }
+
+        [UnityTest]
         public IEnumerator SoulFormCannotTeleport()
         {
             yield return null;

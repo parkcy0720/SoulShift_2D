@@ -264,6 +264,9 @@ namespace SoulShift.Player
         /// <summary>벽 앞에서 멈출 때 남기는 여유 거리(유닛). 충돌체가 벽에 파묻히지 않게 한다.</summary>
         private const float TeleportWallSkin = 0.02f;
 
+        /// <summary>도착 지점이 적과 겹칠 때 뒤로 물러나며 다시 확인하는 간격(유닛).</summary>
+        private const float TeleportBackOffStep = 0.1f;
+
         /// <summary>
         /// 지금 표시 중인 8방향으로 최대 maxDistance(유닛)만큼 순간이동한다(상점 순간이동, 01 §18.1).
         /// 벽·맵 경계(움직이지 않는 충돌체)는 직전까지만 가고, 살아 있는 적(움직이는 충돌체)은 통과한다.
@@ -273,6 +276,7 @@ namespace SoulShift.Player
         public bool TryTeleport(float maxDistance, out Vector2 destination)
         {
             destination = body != null ? body.position : (Vector2)transform.position;
+            if (!isActiveAndEnabled) return false; // 보스 등장 연출 등으로 이동 컴포넌트가 꺼져 있으면 쓰지 않는다.
             if (body == null || !(maxDistance > 0f) || float.IsInfinity(maxDistance)) return false;
             if (player == null || player.Form != PlayerForm.Body || player.IsPossessionAnimating) return false;
             if (PlayerPauseRule.IsGamePaused() || IsPulled) return false;
@@ -280,6 +284,7 @@ namespace SoulShift.Player
             var origin = body.position;
             var direction = DirectionFromIndex(PlayerSpriteAnimator.DirectionIndex(FacingDirection));
             var distance = PlayerTeleportRules.ClearDistance(maxDistance, NearestWallDistance(direction, maxDistance), TeleportWallSkin);
+            distance = BackOffFromMovingBodies(origin, direction, distance);
             destination = origin + direction * distance;
 
             if (distance > 0f)
@@ -290,6 +295,33 @@ namespace SoulShift.Player
 
             Teleported?.Invoke(origin, destination);
             return true;
+        }
+
+        /// <summary>도착 지점이 적 같은 움직이는 충돌체와 겹치면, 겹치지 않는 가장 먼 지점까지 뒤로 물러난 거리를 돌려준다(01 §18.6).</summary>
+        private float BackOffFromMovingBodies(Vector2 origin, Vector2 direction, float distance)
+        {
+            var own = GetComponent<Collider2D>();
+            if (own == null) return distance;
+            var bounds = own.bounds;
+            var size = (Vector2)bounds.size;
+            var offset = (Vector2)bounds.center - origin;
+            var filter = new ContactFilter2D { useTriggers = false };
+            var results = new Collider2D[16];
+            for (var d = distance; d > 0f; d -= TeleportBackOffStep)
+            {
+                var count = Physics2D.OverlapBox(origin + offset + direction * d, size, 0f, filter, results);
+                var blocked = false;
+                for (var i = 0; i < count && !blocked; i++)
+                {
+                    var other = results[i];
+                    if (other == null || other.attachedRigidbody == body) continue;
+                    blocked = other.attachedRigidbody != null && other.attachedRigidbody.bodyType != RigidbodyType2D.Static;
+                }
+
+                if (!blocked) return d;
+            }
+
+            return 0f;
         }
 
         /// <summary>direction으로 maxDistance 안에서 가장 가까운 벽(움직이지 않는 충돌체)까지의 거리. 없으면 무한대.</summary>
