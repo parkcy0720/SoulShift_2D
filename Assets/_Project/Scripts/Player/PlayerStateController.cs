@@ -23,7 +23,7 @@ namespace SoulShift.Player
     /// 빙의(시체 선택)·자발 이탈·붕괴는 이후 작업에서 이 컴포넌트의 전환 함수를 호출하도록 추가한다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement))]
-    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost, IPlayerDamageNotifier
+    public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost, IPlayerDamageNotifier, IPlayerShieldHost
     {
         [Header("영혼")]
         [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]
@@ -39,6 +39,7 @@ namespace SoulShift.Player
         private float soulTimeRemaining;
         private bool soulTimeExpired;
         private float invincibleRemaining;
+        private bool shielded; // 상점 쉴드(#416). 시간은 ShopShieldEffect가 센다.
         private bool gameOverRequested;
         private Func<bool> soulExpiryInterceptor;
 
@@ -76,7 +77,13 @@ namespace SoulShift.Player
 #endif
 
         /// <summary>영혼과 빙의 연출 중에는 피해·넉백·상태 이상을 받지 않는다. 전투 쪽은 피해 전에 이 값을 확인한다.</summary>
-        public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f || PossessionProtection;
+        public bool IsInvincible => Form == PlayerForm.Soul || invincibleRemaining > 0f || PossessionProtection || shielded;
+
+        /// <summary>상점 쉴드(#416) 중인지. 켜져 있으면 <see cref="IsInvincible"/>이 true라 피해·기절·둔화·밀쳐내기·끌어당김을 모두 받지 않는다. 영혼 제한 시간 감소는 그대로다.</summary>
+        public bool IsShielded => shielded;
+
+        /// <summary>쉴드를 켜거나 끈다(ShopShieldEffect가 호출). 새 런·게임 오버 요청에서는 스스로 꺼진다.</summary>
+        public void SetShielded(bool on) => shielded = on;
 
         /// <summary>영혼 상태의 남은 시간(초). 육체 상태에서는 의미 없다.</summary>
         public float SoulTimeRemaining => soulTimeRemaining;
@@ -162,6 +169,7 @@ namespace SoulShift.Player
         {
             gameOverRequested = false;
             pendingGameOverReason = null;
+            shielded = false;
             IsDamageBlockedForTesting = false;
             shopMaxHpBonus = 0f; // 상점 구매는 판마다 초기화된다(#419).
 
@@ -417,6 +425,7 @@ namespace SoulShift.Player
         {
             if (gameOverRequested) return;
             gameOverRequested = true;
+            shielded = false; // 사망·게임 오버 때 쉴드 정리(#416)
 
             var flow = GameFlow.Instance;
             if (flow == null)
