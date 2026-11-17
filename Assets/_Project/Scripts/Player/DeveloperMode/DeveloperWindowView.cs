@@ -54,6 +54,9 @@ namespace SoulShift.Player.DeveloperMode
         public Button[] stackButtons = Array.Empty<Button>();
         public Text stackStatusText;
         public Button stackResetButton;
+        public Button mouseAimButton;
+        public Text mouseAimButtonText;
+        public Text mouseAimStatusText;
     }
 }
 #endif

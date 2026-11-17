@@ -147,7 +147,7 @@ namespace SoulShift.Player.EditorTools
             view.window = window.gameObject;
 
             var panel = Sliced("Panel", window, panelSprite, Color.white);
-            Place(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(448f, 296f));
+            Place(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(448f, 336f));
             panel.GetComponent<Image>().raycastTarget = true;
 
             var title = CreateShadowText("Title", panel, "개발자 모드", menu, MenuFontSize, TextAnchor.MiddleLeft, Soul);
@@ -182,7 +182,7 @@ namespace SoulShift.Player.EditorTools
         private static RectTransform Page(string pageName, Transform panel)
         {
             var page = CreateRect(pageName, panel);
-            Place(page, new Vector2(0f, 1f), new Vector2(12f, -56f), new Vector2(424f, 230f));
+            Place(page, new Vector2(0f, 1f), new Vector2(12f, -56f), new Vector2(424f, 270f));
             return page;
         }
 
@@ -370,6 +370,12 @@ namespace SoulShift.Player.EditorTools
             string[] stackLabels = { "기사 +5", "마법사 +5", "암살자 +5", "골렘 +5" };
             view.stackButtons = Row(page, "Stack", stackLabels, -188);
             view.stackStatusText = Text("StackStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -214, 424, 10);
+
+            Section(page, "마우스 공격 (시험)", -236);
+            view.mouseAimButton = MenuButton("MouseAim", page, "마우스 공격 OFF", name, NameFontSize);
+            Place((RectTransform)view.mouseAimButton.transform, new Vector2(0f, 1f), new Vector2(0f, -252f), new Vector2(124f, 20f));
+            view.mouseAimButtonText = view.mouseAimButton.transform.Find("Label").GetComponent<Text>();
+            view.mouseAimStatusText = Text("MouseAimStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 132, -257, 292, 10);
             return page.gameObject;
         }
 

@@ -1640,7 +1640,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 20
   range: 5
-  intervalSeconds: 1
+  intervalSeconds: 0.5
   targetLayers:
     serializedVersion: 2
     m_Bits: 1024
