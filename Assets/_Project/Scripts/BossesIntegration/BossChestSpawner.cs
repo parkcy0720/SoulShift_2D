@@ -110,10 +110,27 @@ namespace SoulShift.Bosses
             go.transform.position = position;
             go.transform.localScale = new Vector3(0.9f, 0.7f, 1f);
 
-            var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = PlaceholderSprite();
-            renderer.color = new Color(0.85f, 0.62f, 0.15f);
-            renderer.sortingOrder = 5;
+            var openFrames = LoadOpenFrames();
+            SpriteRenderer renderer;
+            if (openFrames != null)
+            {
+                // 상자 에셋(#431): 판정 크기는 바깥 오브젝트(0.9x0.7)가 그대로 정하고, 그림은 자식에 둬 같은 크기로 보이게 한다.
+                // 시트 프레임은 2유닛이라 가로 ChestVisualWidth 유닛으로 줄이고, 부모의 비균등 스케일은 되돌려 찌그러지지 않게 한다.
+                var visual = new GameObject("ChestVisual");
+                visual.transform.SetParent(go.transform, false);
+                var fit = ChestVisualWidth / openFrames[0].bounds.size.x;
+                visual.transform.localScale = new Vector3(fit / go.transform.localScale.x, fit / go.transform.localScale.y, 1f);
+                renderer = visual.AddComponent<SpriteRenderer>();
+                renderer.sprite = openFrames[0];
+                renderer.sortingOrder = 5;
+            }
+            else
+            {
+                renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = PlaceholderSprite();
+                renderer.color = new Color(0.85f, 0.62f, 0.15f);
+                renderer.sortingOrder = 5;
+            }
 
             var collider = go.AddComponent<BoxCollider2D>();
             collider.isTrigger = true;
@@ -121,9 +138,39 @@ namespace SoulShift.Bosses
 
             var chest = go.AddComponent<BossChest>();
             chest.Initialize(spawnIndex, tier, rewardSpawner);
-            chest.Opened += (c, info) => { if (renderer != null) renderer.color = new Color(0.45f, 0.35f, 0.15f); };
+            chest.Opened += (c, info) =>
+            {
+                if (renderer == null) return;
+                if (openFrames != null) StartCoroutine(PlayOpen(renderer, openFrames));
+                else renderer.color = new Color(0.45f, 0.35f, 0.15f);
+            };
             chests.Add(chest);
             ChestCreated?.Invoke(chest);
+        }
+
+        // 상자 열림 에셋(#431): Resources/boss_chest_open(6프레임, 00=닫힘 … 05=열림). 없으면 단색 사각형을 쓴다.
+        public const string OpenSheet = "boss_chest_open";
+        private const float OpenFps = 11f;
+        private const float ChestVisualWidth = 1.1f;
+
+        private static Sprite[] LoadOpenFrames()
+        {
+            var frames = Resources.LoadAll<Sprite>(OpenSheet);
+            if (frames.Length == 0) return null;
+
+            System.Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            return frames;
+        }
+
+        // 열리는 순간 프레임을 한 번 재생하고 마지막(열린) 프레임에서 멈춘다. 일시정지 중에는 scaled 시간이라 멈춘다.
+        private static System.Collections.IEnumerator PlayOpen(SpriteRenderer renderer, Sprite[] frames)
+        {
+            for (var i = 1; i < frames.Length; i++)
+            {
+                yield return new WaitForSeconds(1f / OpenFps);
+                if (renderer == null) yield break;
+                renderer.sprite = frames[i];
+            }
         }
 
         private Sprite PlaceholderSprite()
