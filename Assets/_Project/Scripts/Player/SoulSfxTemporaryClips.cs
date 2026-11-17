@@ -26,6 +26,7 @@ namespace SoulShift.Player
             { "boss.warning.watcher_eyes", "boss.inspector.attack" },
             { "boss.warning.teleport", "skill.assassin.shadow_pursuit" },
             { "boss.warning.homing_barrage", "skill.mage.wandering_embers" },
+            { "boss.warning.prism_cross", "skill.mage.chain_lightning" },
             // ── 보스 패턴 실행음 ──
             // 돌진·탄막·충격 계열 3개는 기본 패턴과 같은 클립을 의도적으로 공유한다(ID는 따로).
             { "boss.chain_charge", "boss.charge" },
@@ -42,6 +43,7 @@ namespace SoulShift.Player
             { "boss.watcher_eyes", "skill.mage.frost_field" },
             { "boss.teleport", "skill.assassin.shadow_pursuit.impact" },
             { "boss.homing_barrage", "skill.mage.wandering_embers.impact" },
+            { "boss.prism_cross", "skill.mage.chain_lightning.impact" },
         };
 
         /// <summary>임시 연결된 효과음 ID와 그 클립 ID의 읽기 전용 목록(시험·점검용).</summary>

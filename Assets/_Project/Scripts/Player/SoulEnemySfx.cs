@@ -121,6 +121,7 @@ namespace SoulShift.Player
                 case BossPatternKind.WatcherEyes: return "boss.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.prism_cross";
                 default: return null;
             }
         }
@@ -146,6 +147,7 @@ namespace SoulShift.Player
                 case BossPatternKind.WatcherEyes: return "boss.warning.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.warning.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.warning.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.warning.prism_cross";
                 default: return "boss.warning";
             }
         }
