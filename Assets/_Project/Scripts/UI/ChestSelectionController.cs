@@ -218,9 +218,13 @@ namespace SoulShift.UI
 
         private void Dismiss()
         {
+            // 보통은 GameFlow가 PAUSE를 벗어나며 보유자를 이미 지웠다(그러면 Release는 아무것도 안 한다).
+            // 그래도 자기 몫이 남아 있을 수 있는 경로에 대비해 놓는다.
+            var release = pausedBySelf;
             choose = null;
             deferred = null;
             pausedBySelf = false;
+            if (release && gameFlow != null) gameFlow.Release(PauseReason.Selection, this);
             if (panel != null && panel.IsVisible) panel.SetVisible(false);
         }
 

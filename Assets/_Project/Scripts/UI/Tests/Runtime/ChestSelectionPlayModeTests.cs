@@ -298,6 +298,19 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
+        public IEnumerator DismissWithoutStateChangeReleasesOwnPause()
+        {
+            // 리뷰(#463 2차): 상태 전환 없이 정리(Dismiss)만 와도 자기 Selection 정지가 남지 않는다.
+            Assert.That(Open(), Is.True);
+            Call(controller, "Dismiss");
+            Assert.That(IsOpen, Is.False);
+            Assert.That(PausedFor("Selection"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+            Assert.That(deferredCount, Is.Zero, "정리는 미룸이 아니다(새 판에서는 B가 상자를 지운다).");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ChoosingAnotherCardRestoresDefaultHint()
         {
             Assert.That(Open(), Is.True);
