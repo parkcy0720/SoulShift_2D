@@ -47,7 +47,8 @@ namespace SoulShift.IntegrationEditor
                 data.FindProperty("chargeTelegraphPrefab").objectReferenceValue = charge;
                 var order = data.FindProperty("patternOrder");
                 bool keepFence = root.GetComponent<BossChainFencePattern>() != null;
-                order.arraySize = ExecutionerOrder.Length + (keepFence ? 1 : 0);
+                bool keepMarch = root.GetComponent<BossChainMarchPattern>() != null;
+                order.arraySize = ExecutionerOrder.Length + (keepFence ? 1 : 0) + (keepMarch ? 1 : 0);
                 for (int i = 0; i < ExecutionerOrder.Length; i++)
                 {
                     order.GetArrayElementAtIndex(i).intValue = (int)ExecutionerOrder[i];
@@ -56,6 +57,12 @@ namespace SoulShift.IntegrationEditor
                 if (keepFence)
                 {
                     order.GetArrayElementAtIndex(ExecutionerOrder.Length).intValue = (int)BossPatternKind.ChainFence;
+                }
+
+                // 철쇄 진군은 자기 설치 메뉴(BossChainMarchPrefabSetup)가 순서 끝에 더한다. 이 설치를 다시 실행해도 모듈이 있으면 끝에 유지한다.
+                if (keepMarch)
+                {
+                    order.GetArrayElementAtIndex(order.arraySize - 1).intValue = (int)BossPatternKind.ChainMarch;
                 }
 
                 data.ApplyModifiedPropertiesWithoutUndo();

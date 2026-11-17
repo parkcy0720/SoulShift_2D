@@ -26,6 +26,7 @@ namespace SoulShift.Bosses
         ChainSweep = 201,
         GroundSlam = 202,
         ChainFence = 203,
+        ChainMarch = 204,
 
         // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
         TrackingBeam = 300,
