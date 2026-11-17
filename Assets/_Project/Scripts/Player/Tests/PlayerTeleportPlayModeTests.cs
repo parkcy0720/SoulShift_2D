@@ -144,13 +144,39 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
-        public IEnumerator SoulFormCannotTeleport()
+        public IEnumerator SoulFormCanTeleportAndConsumes()
         {
-            yield return null;
+            yield return null; // 시작 상태는 영혼
+            var origin = (Vector2)player.transform.position;
 
-            var result = Teleport(4f, out _);
+            var result = Teleport(4f, out var destination);
 
-            Assert.That(result, Is.False, "영혼 상태는 사용하지 않는다");
+            Assert.That(result, Is.True, "영혼 상태에서도 순간이동은 사용할 수 있다(01 §18.1, 막는 상품은 체력 포션뿐)");
+            Assert.That((destination - origin).magnitude, Is.EqualTo(4f).Within(0.001f), "열린 공간이면 최대 거리만큼 이동한다");
+        }
+
+        [UnityTest]
+        public IEnumerator WallBehindManyMovingBodiesIsStillDetected()
+        {
+            yield return EnterBodyFacingEast();
+            var origin = (Vector2)player.transform.position;
+            var halfWidth = player.GetComponent<Collider2D>().bounds.extents.x;
+            mover = new GameObject("Teleport Test Enemies");
+            for (var i = 0; i < 12; i++)
+            {
+                var enemy = new GameObject("Dense Enemy " + i);
+                enemy.transform.SetParent(mover.transform);
+                enemy.transform.position = origin + Vector2.right * (0.6f + i * 0.12f); // 0.6~1.92
+                enemy.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+                enemy.AddComponent<BoxCollider2D>().size = new Vector2(0.2f, 0.2f);
+            }
+
+            yield return MakeWall(origin + Vector2.right * 3f); // 두께 1, 왼쪽 면 2.5
+
+            var result = Teleport(4f, out var destination);
+
+            Assert.That(result, Is.True);
+            Assert.That(destination.x + halfWidth, Is.LessThanOrEqualTo(origin.x + 2.5f + 0.0001f), "적 충돌체가 많아도 뒤의 벽을 넘지 않는다");
         }
 
         [Test]

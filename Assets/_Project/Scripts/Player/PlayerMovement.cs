@@ -270,15 +270,15 @@ namespace SoulShift.Player
         /// <summary>
         /// 지금 표시 중인 8방향으로 최대 maxDistance(유닛)만큼 순간이동한다(상점 순간이동, 01 §18.1).
         /// 벽·맵 경계(움직이지 않는 충돌체)는 직전까지만 가고, 살아 있는 적(움직이는 충돌체)은 통과한다.
-        /// 이동할 공간이 전혀 없어도 사용은 성립해 true를 돌려준다(아이템 소비). 육체가 아니거나 정지 중이거나 빙의 연출 중이거나
-        /// 끌려가는 중이면 사용하지 않고 false를 돌려준다. 기절·구르기 중 허용 여부는 기획서에 없어 막지 않는다.
+        /// 이동할 공간이 전혀 없어도 사용은 성립해 true를 돌려준다(아이템 소비). 영혼 상태에서도 쓸 수 있다(막는 상품은 체력 포션뿐, 01 §18.1).
+        /// 정지 중이거나 빙의 연출 중이거나 끌려가는 중이면 사용하지 않고 false를 돌려준다. 기절·구르기 중 허용 여부는 기획서에 없어 막지 않는다.
         /// </summary>
         public bool TryTeleport(float maxDistance, out Vector2 destination)
         {
             destination = body != null ? body.position : (Vector2)transform.position;
             if (!isActiveAndEnabled) return false; // 보스 등장 연출 등으로 이동 컴포넌트가 꺼져 있으면 쓰지 않는다.
             if (body == null || !(maxDistance > 0f) || float.IsInfinity(maxDistance)) return false;
-            if (player == null || player.Form != PlayerForm.Body || player.IsPossessionAnimating) return false;
+            if (player == null || player.IsPossessionAnimating) return false;
             if (PlayerPauseRule.IsGamePaused() || IsPulled) return false;
 
             var origin = body.position;
@@ -306,12 +306,12 @@ namespace SoulShift.Player
             var size = (Vector2)bounds.size;
             var offset = (Vector2)bounds.center - origin;
             var filter = new ContactFilter2D { useTriggers = false };
-            var results = new Collider2D[16];
+            var results = new List<Collider2D>(16); // 겹친 충돌체가 많아도 잘리지 않게 List로 받는다.
             for (var d = distance; d > 0f; d -= TeleportBackOffStep)
             {
-                var count = Physics2D.OverlapBox(origin + offset + direction * d, size, 0f, filter, results);
+                Physics2D.OverlapBox(origin + offset + direction * d, size, 0f, filter, results);
                 var blocked = false;
-                for (var i = 0; i < count && !blocked; i++)
+                for (var i = 0; i < results.Count && !blocked; i++)
                 {
                     var other = results[i];
                     if (other == null || other.attachedRigidbody == body) continue;
@@ -328,10 +328,11 @@ namespace SoulShift.Player
         private float NearestWallDistance(Vector2 direction, float maxDistance)
         {
             var filter = new ContactFilter2D { useTriggers = false };
-            var hits = new RaycastHit2D[8];
-            var count = body.Cast(direction, filter, hits, maxDistance);
+            // 고정 크기 배열이면 앞의 적 충돌체가 칸을 채워 뒤의 벽이 빠지므로, 개수 제한이 없는 List로 받는다.
+            var hits = new List<RaycastHit2D>(16);
+            body.Cast(direction, filter, hits, maxDistance);
             var nearest = float.PositiveInfinity;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < hits.Count; i++)
             {
                 var rigidbody = hits[i].collider.attachedRigidbody;
                 if (rigidbody != null && rigidbody.bodyType != RigidbodyType2D.Static) continue; // 적·투사체 등 움직이는 것은 통과
