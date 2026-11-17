@@ -1,0 +1,15 @@
+{
+  "name": "SoulShift.ShopFreeze.EditorTests",
+  "rootNamespace": "SoulShift.ShopFreeze.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.ShopFreeze"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
