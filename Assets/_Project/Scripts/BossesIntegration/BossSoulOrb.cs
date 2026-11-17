@@ -20,6 +20,8 @@ namespace SoulShift.Integration
         private readonly List<Collider2D> overlaps = new List<Collider2D>(8);
         private CircleCollider2D body;
         private float health;
+        private Sprite[] artFrames;
+        private float artStartTime;
 
         public bool IsAlive { get; private set; }
         public float CurrentHealth => health;
@@ -64,6 +66,61 @@ namespace SoulShift.Integration
             renderer.sortingLayerID = sortingLayerId;
             renderer.sortingOrder = sortingOrder;
             transform.localScale = new Vector3(diameter, diameter, 1f);
+        }
+
+        /// <summary>
+        /// 구체 그림(#505, 32x32px 6프레임)을 입힌다. 표시 지름은 diameter(유닛)를 따른다.
+        /// 그림을 못 찾으면 false이고, 호출한 쪽이 ApplyPlaceholderVisual로 되돌린다.
+        /// </summary>
+        public bool ApplyArtVisual(float diameter, int sortingLayerId, int sortingOrder)
+        {
+            var loaded = BossSoulBombArt.LoadOrbFrames();
+            if (loaded == null)
+            {
+                return false;
+            }
+
+            artFrames = loaded;
+            artStartTime = Time.time;
+            var renderer = GetComponent<SpriteRenderer>();
+            if (renderer == null)
+            {
+                renderer = gameObject.AddComponent<SpriteRenderer>();
+            }
+
+            renderer.sprite = artFrames[0];
+            renderer.color = Color.white;
+            renderer.sortingLayerID = sortingLayerId;
+            renderer.sortingOrder = sortingOrder;
+            // 충돌체 반지름은 로컬 0.5(= 월드 diameter / 2)이므로 그림 한 변이 1유닛이 되게 맞춘 뒤 지름만큼 키운다.
+            float width = artFrames[0].bounds.size.x;
+            float scale = width > 0.0001f ? Mathf.Max(0.01f, diameter) / width : diameter;
+            transform.localScale = new Vector3(scale, scale, 1f);
+            return true;
+        }
+
+        /// <summary>폭발 그림이 구체와 같은 정렬에 그려지도록 현재 정렬 값을 읽는다. 렌더러가 없으면 0.</summary>
+        public void GetSorting(out int sortingLayerId, out int sortingOrder)
+        {
+            var renderer = GetComponent<SpriteRenderer>();
+            sortingLayerId = renderer != null ? renderer.sortingLayerID : 0;
+            sortingOrder = renderer != null ? renderer.sortingOrder : 0;
+        }
+
+        // 그림 프레임을 시간으로 돌린다(일시정지 중에는 멈춘다). 그림을 쓰지 않는 구체는 아무것도 하지 않는다.
+        private void Update()
+        {
+            if (artFrames == null || !IsAlive)
+            {
+                return;
+            }
+
+            var renderer = GetComponent<SpriteRenderer>();
+            if (renderer != null)
+            {
+                int index = Mathf.FloorToInt((Time.time - artStartTime) * BossSoulBombArt.OrbFps) % artFrames.Length;
+                renderer.sprite = artFrames[Mathf.Max(0, index)];
+            }
         }
 
         public bool TryTakeDamage(DamageInfo damage)
