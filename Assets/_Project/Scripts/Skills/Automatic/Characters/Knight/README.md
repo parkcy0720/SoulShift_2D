@@ -49,7 +49,7 @@ C 전용 `KnightAutomaticSkills.prefab`은 3종 Definition을 연결한 구성 �
 - 영혼 상태에서도 버프는 발동·유지되고 시간이 흐르지만, 영혼일 때 배율은 1이다. 빙의하면 남은 시간 동안 새 육체에 적용된다.
 - 정지 중 멈추고, 지속 종료·스킬 상실·새 런·비활성화·파괴에서 즉시 배율 1로 되돌린다. 적 시전자(`IsEnemyCaster`)는 발동하지 않는다.
 - 레벨 데이터 키: `interval`, `duration`, `attack_bonus`(0.1 = +10%). 피해 키가 없으므로 `RequiresDamage`를 끈다.
-- 연출: Aura Sprite `Art/SkillVfx/Knight_BattleCry_v1.png`, 선택 아이콘 `Art/UI/SkillSelection/SoulUI_SkillIcon_Knight_BattleCry_v1.png`. 크기·투명도는 Aura Diameter·Aura Color로 조정한다. 효과음은 #284 범위다.
+- 연출: Aura Sprite `Art/SkillVfx/Knight_BattleCry/Knight_BattleCry_v1.png`, 선택 아이콘 `Art/UI/SkillSelection/SoulUI_SkillIcon_Knight_BattleCry_v1.png`. 크기·투명도는 Aura Diameter·Aura Color로 조정한다. 효과음은 #284 범위다.
 
 직접 확인: 기사에 빙의해 전장의 포효를 고르고 20초 기다리면 5초 동안 포효 이미지가 플레이어를 따라다니며 기본 공격과 검기 파동 같은 공격 스킬 피해가 1.1배가 된다(Console이나 적 체력바로 확인). 끝나면 원래 피해로 돌아오는지, 영혼일 때 이미지는 남지만 영혼 공격은 그대로인지, ESC·선택 화면에서 멈추는지, 재시작·스킬 상실 시 이미지와 배율이 사라지는지 확인한다.
 

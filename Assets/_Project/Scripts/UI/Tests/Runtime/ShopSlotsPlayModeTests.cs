@@ -158,6 +158,34 @@ namespace SoulShift.UI.Tests
         }
 
         [Test]
+        public void Hud_ShowsExtraIconForNonProductSlotKey()
+        {
+            // 보스 상자 환경 공격(#423)은 상품이 아닌 "env.*" 키로 슬롯을 쓴다. 상품 데이터에 없으니 추가 아이콘 표에서 찾는다.
+            var root = BuildItemSlots(out var icons, out var counts);
+            var hud = new GameObject("ShopHud").AddComponent(Find("UI.ShopItemSlotsHud"));
+            var sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * 0.5f);
+            var entryType = hud.GetType().GetNestedType("ExtraSlotIcon");
+            var entries = Array.CreateInstance(entryType, 1);
+            var entry = Activator.CreateInstance(entryType);
+            entryType.GetField("itemId").SetValue(entry, "env.soul_rift");
+            entryType.GetField("icon").SetValue(entry, sprite);
+            entries.SetValue(entry, 0);
+            Set(hud, "extraIcons", entries);
+            Call(hud, "Bind", shop, root);
+
+            Assert.That(shop.TryGrant("env.soul_rift"), Is.True);
+            shop.TryPurchase(ShopProductIds.HealthPotion);
+            Assert.That(shop.TryGrant("env.unknown"), Is.True);
+
+            Assert.That(icons[0].enabled, Is.True);
+            Assert.That(icons[0].sprite, Is.SameAs(sprite), "상품이 아닌 키는 추가 아이콘으로 보인다");
+            Assert.That(counts[0].text, Is.EqualTo("1"));
+            Assert.That(icons[1].sprite, Is.SameAs(shop.FindProduct(ShopProductIds.HealthPotion).Icon), "상품은 상품 아이콘 그대로");
+            Assert.That(icons[2].enabled, Is.True, "표에 없는 키도 칸은 보인다");
+            Assert.That(icons[2].sprite, Is.Null);
+        }
+
+        [Test]
         public void NewRun_ClearsPurchasedItems_ThroughRunInventoryReset()
         {
             shop.TryPurchase(ShopProductIds.HealthPotion);

@@ -1,0 +1,17 @@
+{
+  "name": "SoulShift.ShopSlotWiring.PlayModeTests",
+  "rootNamespace": "SoulShift.ShopSlotWiring.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses",
+    "SoulShift.Skills",
+    "SoulShift.ShopEffects",
+    "SoulShift.ShopFreeze",
+    "SoulShift.EnvironmentAttacks",
+    "SoulShift.ShopSlotWiring"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

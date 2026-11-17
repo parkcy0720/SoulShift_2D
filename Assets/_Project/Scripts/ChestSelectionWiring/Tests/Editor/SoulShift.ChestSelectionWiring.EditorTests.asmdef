@@ -1,0 +1,13 @@
+{
+  "name": "SoulShift.ChestSelectionWiring.EditorTests",
+  "rootNamespace": "SoulShift.ChestWiring.Tests",
+  "references": [
+    "SoulShift.ShopSlotWiring"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

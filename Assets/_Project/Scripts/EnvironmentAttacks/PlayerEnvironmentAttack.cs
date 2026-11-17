@@ -16,7 +16,7 @@ namespace SoulShift.EnvironmentAttacks
     /// 대상은 EnemyHealth를 가진 일반 적 4종·잡몹·보스이며, 정신 지배로 아군이 된 잡몹과 플레이어는 피해를 받지 않는다.
     /// 플레이어 상태(육체·영혼)를 읽지 않으므로 양쪽에서 쓸 수 있다. 화면 안에 대상이 없으면 아무것도 하지 않고 false를 돌려준다(슬롯을 소비하지 않게).
     /// 시간은 scaled deltaTime이며 timeScale 0(일시정지·선택창·상점)이면 예고·폭발이 모두 멈춘다.
-    /// 범위·피해·개수는 EnvironmentAttackSpec(Inspector)이며 모두 시험값(TBD)이다. 슬롯·입력(C #414)은 <see cref="Use"/>나 <see cref="TryUseHeld"/>만 부르면 된다.
+    /// 범위·피해·개수는 EnvironmentAttackSpec(Inspector)이며 모두 시험값(TBD)이다. 슬롯·입력은 ShopSlotWiring이 <see cref="Use"/>를 ShopInventory 슬롯 풀("env.*" 키)에 등록해 쓴다. 보유 수량은 ShopInventory가 센다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerEnvironmentAttack : MonoBehaviour
@@ -59,8 +59,10 @@ namespace SoulShift.EnvironmentAttacks
         /// <summary>범위 하나가 폭발할 때마다 (종류, 범위, 피해를 준 대상 수)로 불린다.</summary>
         public event Action<EnvironmentAttackKind, BossHazardShape, int> Detonated;
 
-        /// <summary>같은 Component에 둔 보유 규칙 객체. C(#414)가 슬롯과 연결할 때 읽고 쓴다.</summary>
-        public EnvironmentAttackHoldings Holdings { get; } = new EnvironmentAttackHoldings();
+        /// <summary>
+        /// 컴포넌트가 켜질 때마다 불린다. Core를 참조하지 않는 이 어셈블리 대신 Integration이 새 런 정리 연결을 자동 설치하는 접점이다(ShopMeteorEffect.Enabled와 같은 방식).
+        /// </summary>
+        public static event Action<PlayerEnvironmentAttack> Enabled;
 
         /// <summary>아직 폭발하지 않은 사용 횟수(예고 중).</summary>
         public int ActiveCastCount => casts.Count;
@@ -121,15 +123,6 @@ namespace SoulShift.EnvironmentAttacks
             return true;
         }
 
-        /// <summary>보유 수량이 있을 때만 쓰고 1개 소비한다. 쓰지 못하면(수량 0·대상 없음 등) 소비하지 않고 false.</summary>
-        public bool TryUseHeld(EnvironmentAttackHoldings holdings, EnvironmentAttackKind kind)
-        {
-            if (holdings == null || holdings.Count(kind) <= 0) return false;
-            if (!Use(kind)) return false;
-            holdings.TryUse(kind);
-            return true;
-        }
-
         /// <summary>진행 중인 모든 예고를 폭발 없이 지운다(새 런·비활성).</summary>
         public void CancelAll()
         {
@@ -161,6 +154,8 @@ namespace SoulShift.EnvironmentAttacks
             if (casts.Count == 0 || Time.timeScale <= 0f) return;
             Advance(Time.deltaTime);
         }
+
+        private void OnEnable() => Enabled?.Invoke(this);
 
         private void OnDisable() => CancelAll();
 

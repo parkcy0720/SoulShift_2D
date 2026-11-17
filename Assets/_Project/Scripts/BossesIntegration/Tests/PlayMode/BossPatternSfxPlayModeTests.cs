@@ -56,7 +56,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(modules.Length, Is.GreaterThanOrEqualTo(12));
             var ids = modules.Select(k => Call("PatternSoundId", k)).ToArray();
             foreach (var kind in modules) Assert.That(Call("PatternSoundId", kind), Is.Not.Null.And.Not.Empty, kind + "은 실행음 ID가 있어야 한다.");
-            Assert.That(ids.Distinct().Count(), Is.EqualTo(modules.Length), string.Join(",", ids));
+            Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), string.Join(",", ids));
             CollectionAssert.DoesNotContain(ids, "boss.charge");
             CollectionAssert.DoesNotContain(ids, "boss.radial");
             CollectionAssert.DoesNotContain(ids, "boss.shockwave");

@@ -115,6 +115,7 @@ namespace SoulShift.Player
                 case BossPatternKind.ChainSweep: return "boss.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.ground_slam";
                 case BossPatternKind.ChainFence: return "boss.chain_fence";
+                case BossPatternKind.ChainMarch: return "boss.chain_march";
                 // 감찰관 모듈 (3xx)
                 case BossPatternKind.TrackingBeam: return "boss.tracking_beam";
                 case BossPatternKind.WatcherEyes: return "boss.watcher_eyes";
@@ -140,6 +141,7 @@ namespace SoulShift.Player
                 case BossPatternKind.ChainSweep: return "boss.warning.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.warning.ground_slam";
                 case BossPatternKind.ChainFence: return "boss.warning.chain_fence";
+                case BossPatternKind.ChainMarch: return "boss.warning.chain_march";
                 case BossPatternKind.TrackingBeam: return "boss.warning.tracking_beam";
                 case BossPatternKind.WatcherEyes: return "boss.warning.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.warning.teleport";
