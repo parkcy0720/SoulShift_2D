@@ -55,6 +55,7 @@ namespace SoulShift.Player
             player.ResetForNewRun();
             if (TryGetComponent<PossessionStacks>(out var stacks)) stacks.ResetForNewRun(); // 4종 빙의 스택 초기화(#424)
             movement.ResetForNewRun();
+            if (TryGetComponent<GolemRampageVisual>(out var rampage)) rampage.ResetForNewRun(); // 구르기 연출·먼지 즉시 정리(#299)
             if (collision != null) collision.ClearSkillPass();
             body.linearVelocity = Vector2.zero;
             body.position = startPosition;
