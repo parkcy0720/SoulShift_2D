@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.ShopFreeze.Editor",
+  "rootNamespace": "SoulShift.ShopFreeze.EditorTools",
+  "references": [
+    "SoulShift.ShopFreeze"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

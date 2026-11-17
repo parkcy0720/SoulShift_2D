@@ -1095,7 +1095,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_00
+      name: assassin_stack50_throw_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -1110,14 +1110,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3c34b03f6e3e8714287e6c9553135d85
-      internalID: -108545034
+      spriteID: 51bc920d8506f7c46bb27224ea5196f9
+      internalID: 49296393
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_01
+      name: assassin_stack50_throw_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -1132,14 +1132,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cd348d417dafb1d4db090a04849c60c6
-      internalID: 185973202
+      spriteID: 787af5bccd34d4b4a80f97f9d18a5b5b
+      internalID: -869928960
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_02
+      name: assassin_stack50_throw_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -1154,14 +1154,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c235325f5ced546479718837ca9be751
-      internalID: -2074492506
+      spriteID: b4c867df9933fe345a6ccc82047c9dad
+      internalID: -851294721
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_03
+      name: assassin_stack50_throw_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -1176,14 +1176,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 43d2ab5308fb9364ab62f63595feaae7
-      internalID: 1821523663
+      spriteID: 3c77b0d184c31774da239f5b4355bb09
+      internalID: -1671486782
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_04
+      name: assassin_stack50_throw_8dir_4
       rect:
         serializedVersion: 2
         x: 512
@@ -1198,14 +1198,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c83c91a54a0eca24ba362b55f8a149f0
-      internalID: -1469176744
+      spriteID: 81d3082277744d44aabfc90cb0069260
+      internalID: 1803170718
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_05
+      name: assassin_stack50_throw_8dir_5
       rect:
         serializedVersion: 2
         x: 640
@@ -1220,14 +1220,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c4b9b4bae97bb08409fedc757dce0843
-      internalID: -223035499
+      spriteID: 1cd24b610ce20e5418033c52f819064a
+      internalID: -2115961977
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_06
+      name: assassin_stack50_throw_8dir_6
       rect:
         serializedVersion: 2
         x: 0
@@ -1242,14 +1242,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 388863c0446b4384c87c6ab7c810ffe4
-      internalID: -108426365
+      spriteID: b633d350afbb0ae4b8e5217ff355b235
+      internalID: 1795906669
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_07
+      name: assassin_stack50_throw_8dir_7
       rect:
         serializedVersion: 2
         x: 128
@@ -1264,14 +1264,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 50fa6083ca3c6a34694b7da4b2aa9273
-      internalID: -1336683848
+      spriteID: d7efbb41e91f7784c9c31d37189d17a6
+      internalID: 227989722
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_08
+      name: assassin_stack50_throw_8dir_8
       rect:
         serializedVersion: 2
         x: 256
@@ -1286,14 +1286,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2c6c534a43fb00b4a86b72b5f9c89be1
-      internalID: 2118887795
+      spriteID: 87ee55f87871b0c47b4d12fd07bb5848
+      internalID: -1656781916
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_throw_8dir_09
+      name: assassin_stack50_throw_8dir_9
       rect:
         serializedVersion: 2
         x: 384
@@ -1308,8 +1308,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1b3f8064281e71b4aa1fbd8c18f7ba6d
-      internalID: 733943044
+      spriteID: 6301ea0ae77e14b48b4e960c19821997
+      internalID: 2089416585
       vertices: []
       indices: 
       edges: []
@@ -1328,16 +1328,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      assassin_stack50_throw_8dir_00: -108545034
-      assassin_stack50_throw_8dir_01: 185973202
-      assassin_stack50_throw_8dir_02: -2074492506
-      assassin_stack50_throw_8dir_03: 1821523663
-      assassin_stack50_throw_8dir_04: -1469176744
-      assassin_stack50_throw_8dir_05: -223035499
-      assassin_stack50_throw_8dir_06: -108426365
-      assassin_stack50_throw_8dir_07: -1336683848
-      assassin_stack50_throw_8dir_08: 2118887795
-      assassin_stack50_throw_8dir_09: 733943044
+      assassin_stack50_throw_8dir_0: 49296393
+      assassin_stack50_throw_8dir_1: -869928960
       assassin_stack50_throw_8dir_10: -7599505248588394819
       assassin_stack50_throw_8dir_11: 2401962171273779870
       assassin_stack50_throw_8dir_12: -3332522149013031087
@@ -1348,6 +1340,7 @@ TextureImporter:
       assassin_stack50_throw_8dir_17: -5094032281465514312
       assassin_stack50_throw_8dir_18: -4646507763131304628
       assassin_stack50_throw_8dir_19: 1310728927655298285
+      assassin_stack50_throw_8dir_2: -851294721
       assassin_stack50_throw_8dir_20: 28028130322384245
       assassin_stack50_throw_8dir_21: -6361775185080219823
       assassin_stack50_throw_8dir_22: -6376955853321923727
@@ -1358,6 +1351,7 @@ TextureImporter:
       assassin_stack50_throw_8dir_27: -7344488292993387449
       assassin_stack50_throw_8dir_28: -8903823908626861835
       assassin_stack50_throw_8dir_29: -2650218987810018101
+      assassin_stack50_throw_8dir_3: -1671486782
       assassin_stack50_throw_8dir_30: 2624507835950661225
       assassin_stack50_throw_8dir_31: -8638959050457631354
       assassin_stack50_throw_8dir_32: -7560640049132435256
@@ -1368,6 +1362,7 @@ TextureImporter:
       assassin_stack50_throw_8dir_37: -5187404440068551651
       assassin_stack50_throw_8dir_38: -4760710864501033072
       assassin_stack50_throw_8dir_39: -6319806296248932003
+      assassin_stack50_throw_8dir_4: 1803170718
       assassin_stack50_throw_8dir_40: 2761353506149962377
       assassin_stack50_throw_8dir_41: -250692011429442252
       assassin_stack50_throw_8dir_42: 7207657642114021967
@@ -1376,6 +1371,11 @@ TextureImporter:
       assassin_stack50_throw_8dir_45: 8302424806308872042
       assassin_stack50_throw_8dir_46: -5701593989668356824
       assassin_stack50_throw_8dir_47: -2702797888085628480
+      assassin_stack50_throw_8dir_5: -2115961977
+      assassin_stack50_throw_8dir_6: 1795906669
+      assassin_stack50_throw_8dir_7: 227989722
+      assassin_stack50_throw_8dir_8: -1656781916
+      assassin_stack50_throw_8dir_9: 2089416585
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

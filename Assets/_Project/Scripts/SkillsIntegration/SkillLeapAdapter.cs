@@ -17,6 +17,7 @@ namespace SoulShift.SkillsIntegration
         private Operation active;
         private PlayerStateController subscribedPlayer;
         private IEnemyStatusEffects enemyStatus;
+        private EnemyStatusEffects frozenStatus;
         private PlayerStatusEffects playerStatus;
         private readonly RaycastHit2D[] hits = new RaycastHit2D[32];
         public static SkillLeapAdapter Resolve(AutoSkillSource owner)
@@ -54,6 +55,7 @@ namespace SoulShift.SkillsIntegration
             body = source.GetComponentInParent<Rigidbody2D>();
             var player = source.GetComponentInParent<PlayerStateController>();
             enemyStatus = source.GetComponentInParent<IEnemyStatusEffects>();
+            frozenStatus = source.GetComponentInParent<EnemyStatusEffects>();
             playerStatus = source.GetComponentInParent<PlayerStatusEffects>();
             driver = (Behaviour)source.GetComponentInParent<PlayerMovement>() ?? source.GetComponentInParent<EnemyBrain2D>();
             if (body == null || !body.simulated || driver == null || !driver.isActiveAndEnabled) return false;
@@ -74,7 +76,8 @@ namespace SoulShift.SkillsIntegration
             var op = active;
             if (op == null) return;
             if (!Valid(op)) { op.Cancelled = true; Finish(op); return; }
-            if (!source.CanSimulate) { body.linearVelocity = Vector2.zero; return; }
+            // 얼림(#418) 중에는 이동과 시간 진행을 멈춘다. 해제되면 남은 거리·시간부터 이어 간다. 기절·밀쳐내기는 Valid가 취소한다.
+            if (!source.CanSimulate || IsFrozen) { body.linearVelocity = Vector2.zero; return; }
             var dt = Time.fixedDeltaTime;
             op.Elapsed += dt;
             var next = Vector2.Lerp(op.Start, op.Destination, Mathf.Clamp01(op.Elapsed / op.Duration));
@@ -103,6 +106,7 @@ namespace SoulShift.SkillsIntegration
             if (blocked) { op.Cancelled = true; Finish(op); return; }
             if (op.Elapsed >= op.Duration) op.Landed = true;
         }
+        private bool IsFrozen => frozenStatus != null && frozenStatus.IsFrozen;
         private bool Valid(Operation op)
         {
             if (source == null || source.IsTerminal || body == null || !body.simulated) return false;
@@ -147,7 +151,7 @@ namespace SoulShift.SkillsIntegration
             {
                 landingPosition = owner != null && owner.body != null ? owner.body.position : Start;
                 if (Cancelled || owner == null || !owner.Valid(this)) { Cancel(); return SkillLeapProgress.Cancelled; }
-                if (!Landed) return SkillLeapProgress.Pending;
+                if (!Landed || owner.IsFrozen) return SkillLeapProgress.Pending; // 얼린 동안은 착지 피해도 보류한다
                 owner.Finish(this);
                 return SkillLeapProgress.Landed;
             }

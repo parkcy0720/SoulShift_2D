@@ -1,0 +1,101 @@
+[
+  {
+    "name": "SoulUI_ShopBS_Panel_v1",
+    "file": "SoulUI_ShopBS_Panel_v1.png",
+    "guid": "202c89885b9d5264ab3d68f46a0b5c93",
+    "sha256": "78565bfc22ddfca2e4a9475ac1173c58f654cf9717ea0f3fc85b5ddd7143b0f0",
+    "sourceSize": [
+      1931,
+      814
+    ],
+    "spriteRectTopLeft": [
+      13,
+      0,
+      1906,
+      787
+    ],
+    "spriteRectUnity": [
+      13,
+      27,
+      1906,
+      787
+    ],
+    "suggestedScreenRect": [
+      52,
+      56,
+      536,
+      226
+    ],
+    "ppu": 64,
+    "filter": "Point",
+    "spriteMode": "Multiple (one sprite)",
+    "compression": "None",
+    "mipmaps": false
+  },
+  {
+    "name": "SoulUI_ShopBS_ProductCard_v1",
+    "file": "SoulUI_ShopBS_ProductCard_v1.png",
+    "guid": "a76cf2daf3dc59bab33238a6d30e6c84",
+    "sha256": "4f38a8c521e32e2526338f0ed236e0d080548e3e5843258e491c9388ff3ea6fb",
+    "sourceSize": [
+      1659,
+      948
+    ],
+    "spriteRectTopLeft": [
+      12,
+      16,
+      1635,
+      915
+    ],
+    "spriteRectUnity": [
+      12,
+      17,
+      1635,
+      915
+    ],
+    "suggestedScreenRect": [
+      64,
+      114,
+      122,
+      62
+    ],
+    "ppu": 64,
+    "filter": "Point",
+    "spriteMode": "Multiple (one sprite)",
+    "compression": "None",
+    "mipmaps": false
+  },
+  {
+    "name": "SoulUI_ShopBS_BuyButton_v1",
+    "file": "SoulUI_ShopBS_BuyButton_v1.png",
+    "guid": "84db83c5d24a58ffbf3b1c45f4388a8e",
+    "sha256": "d1accf186007875c4865c7f754b5a2adf26aba36c78a9487c3ed932b07706bbb",
+    "sourceSize": [
+      1828,
+      860
+    ],
+    "spriteRectTopLeft": [
+      8,
+      180,
+      1813,
+      484
+    ],
+    "spriteRectUnity": [
+      8,
+      196,
+      1813,
+      484
+    ],
+    "suggestedScreenRect": [
+      126,
+      156,
+      54,
+      16
+    ],
+    "ppu": 64,
+    "filter": "Point",
+    "spriteMode": "Multiple (one sprite)",
+    "compression": "None",
+    "mipmaps": false
+  }
+]

@@ -9,10 +9,10 @@ using UnityEngine.UI;
 namespace SoulShift.UI
 {
     /// <summary>
-    /// 인게임 상점 틀(#413, 01 §18.1). HUD 코인 옆 상점 버튼(마우스 전용)으로 열고 닫기 버튼·ESC로 닫는다.
+    /// 인게임 상점 정지 관리(#413). #488 하단 빠른 구매 또는 HUD 상점 버튼으로 열고 닫기·ESC로 닫는다.
     /// 열린 동안 PauseReason.Shop으로 게임을 정지하고, 닫을 때 자기가 건 정지만 푼다(ESC 메뉴·선택창 정지는 남긴다).
     /// BGM은 Menu 사유에서만 멈추므로(BgmDirector) 상점 중에도 계속되고, 게임 효과음은 PAUSE 규칙대로 멈춘다.
-    /// 상품 목록·구매는 #414(C)가 ProductList 안에 채운다. 이 컴포넌트는 화면과 정지만 맡는다.
+    /// 상품 목록·구매 표시는 QuickBuyShopView가 #414 데이터를 읽어 처리한다. 이 컴포넌트는 화면과 정지만 맡는다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InGameShopController : MonoBehaviour

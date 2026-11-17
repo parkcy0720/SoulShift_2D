@@ -49,6 +49,11 @@ namespace SoulShift.Player
             if (!TryGetComponent(out stacks)) stacks = gameObject.AddComponent<PossessionStacks>();
             if (!TryGetComponent<CorpsePossessionHighlight>(out _))
                 gameObject.AddComponent<CorpsePossessionHighlight>();
+            if (!TryGetComponent<PossessionStackFx>(out _))
+                gameObject.AddComponent<PossessionStackFx>();
+            // 상점 부활권(#420): 영혼 만료를 가로채 복귀한다. 빙의 연출을 재사용하므로 이 컴포넌트가 함께 붙인다.
+            if (!TryGetComponent<ShopRevival>(out _))
+                gameObject.AddComponent<ShopRevival>();
         }
 
         private void OnEnable()

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -74,10 +74,10 @@ namespace SoulShift.UI.EditorTools
             Require(prefab.GetComponent<HUDController>() != null, "HUDController가 없습니다.");
 
             // HUD v2(#368): 좌상단 프로필·우상단 카운터·하단 판·상단 중앙 보스 카운트다운.
-            RequireSprite(prefab.transform.Find("PlayerStatus")?.GetComponent<Image>(), "SoulUI_HUD2_Profile");
-            RequireSprite(prefab.transform.Find("BottomPanel")?.GetComponent<Image>(), "SoulUI_HUD2_BottomPanel");
-            RequireSprite(prefab.transform.Find("RunTime")?.GetComponent<Image>(), "SoulUI_HUD2_BossTimer");
-            RequireSprite(prefab.transform.Find("KillCounter")?.GetComponent<Image>(), "SoulUI_HUD2_Counters");
+            RequireSprite(prefab.transform.Find("PlayerStatus")?.GetComponent<Image>(), "SoulUI_BS_Stacks");
+            RequireSprite(prefab.transform.Find("BottomPanel")?.GetComponent<Image>(), "SoulUI_BS_BottomPanel");
+            RequireSprite(prefab.transform.Find("PlayTimePanel")?.GetComponent<Image>(), "SoulUI_BS_PlayTime");
+            RequireSprite(prefab.transform.Find("KillCounter")?.GetComponent<Image>(), "SoulUI_BS_Counters");
             Require(prefab.transform.Find("CoinCounter") == null, "코인은 KillCounter 판 안(CoinValue)으로 옮겨야 합니다.");
             Require(prefab.transform.Find("KillCounter/ShopButton")?.GetComponent<Button>() != null, "상점 버튼 자리가 없습니다.");
             Require(prefab.transform.Find("RunTime/BossState_1") == null, "보스 진행 표시 3칸은 지웠어야 합니다.");
@@ -92,7 +92,7 @@ namespace SoulShift.UI.EditorTools
 
             var controller = new SerializedObject(prefab.GetComponent<HUDController>());
             Require(controller.FindProperty("bossStateImages")?.arraySize == 0, "보스 진행 마커는 쓰지 않는다(v2).");
-            Require(controller.FindProperty("bossTimerRoot")?.objectReferenceValue != null, "보스 카운트다운 판이 연결되지 않았습니다.");
+            Require(controller.FindProperty("bossTimerRoot")?.objectReferenceValue == null, "별도 보스 시간 판을 사용하지 않습니다.");
             Require(controller.FindProperty("possessionStackTexts")?.arraySize == 4, "빙의 스택 칸은 4개여야 합니다.");
             Require(controller.FindProperty("skillIconImages")?.arraySize == 10, "스킬 아이콘 바인딩은 10개여야 합니다.");
             Require(controller.FindProperty("skillLevelTexts")?.arraySize == 10, "스킬 레벨 바인딩은 10개여야 합니다.");

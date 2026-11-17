@@ -1,0 +1,12 @@
+{
+    "name": "SoulShift.Player.RevivalEditorTests",
+    "references": [
+        "SoulShift.Skills"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

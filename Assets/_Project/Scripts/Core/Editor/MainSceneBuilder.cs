@@ -176,6 +176,7 @@ namespace SoulShift.Core.EditorTools
             BuildSoulSfxRig();
             BuildPossessionHeal();
             BuildShopInventory();
+            BuildShopMeteor();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -302,6 +303,7 @@ namespace SoulShift.Core.EditorTools
             ValidateInGameShop(scene, screens, hud);
             ValidateSoulSfxRig(scene);
             ValidateShopInventory(scene);
+            ValidateShopMeteor(scene, follow.GetComponent<Camera>());
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -531,6 +533,8 @@ namespace SoulShift.Core.EditorTools
 
             var shop = RequireComponentInScene<InGameShopController>(scene, "InGameShopController");
             RequireSceneReferences(scene, shop, "gameFlow", "panel", "openButton", "closeButton", "bossArrival", "possessionEffect");
+            var quickBuy = RequireComponentInScene<QuickBuyShopView>(scene, "QuickBuyShopView");
+            RequireSceneReferences(scene, quickBuy, "controller", "gameFlow", "inventory", "wallet", "flyout", "openHandle", "buyButton");
             var openButton = (Button)new SerializedObject(shop).FindProperty("openButton").objectReferenceValue;
             if (!openButton.transform.IsChildOf(hud.transform) || openButton.name != "ShopButton")
                 throw new InvalidOperationException("상점이 HUD의 ShopButton(코인 표시 옆)을 열기 버튼으로 쓰지 않습니다.");
@@ -654,6 +658,66 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
 
             ValidateMainScene();
+        }
+
+        /// <summary>
+        /// 상점 메테오 실행기(#417)를 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// 구매·숫자키 슬롯(#414)이 병합되면 그쪽이 이 컴포넌트의 Cast()를 상품 효과로 등록한다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Shop Meteor To Main", priority = 10)]
+        public static void ApplyShopMeteorToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildShopMeteor();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // Scene 최상위 "ShopEffects" 오브젝트에 실행기와 새 런 정리 연결을 함께 둔다.
+        // 정리 연결은 실행기가 켜질 때 자동으로도 붙지만, Scene에 미리 두어 Validate로 확인할 수 있게 한다.
+        // 카메라는 비워 두면 Camera.main을 읽지만, Main 카메라를 직접 연결해 다른 카메라가 생겨도 범위가 바뀌지 않게 한다.
+        // 실행기가 이미 있으면 그 오브젝트를 다시 쓰므로 여러 번 실행해도 하나만 남는다.
+        private static void BuildShopMeteor()
+        {
+            var follow = UnityEngine.Object.FindFirstObjectByType<CameraFollow2D>();
+            if (follow == null) throw new InvalidOperationException("Main.unity에 CameraFollow2D 카메라가 먼저 있어야 합니다.");
+
+            var all = UnityEngine.Object.FindObjectsByType<SoulShift.ShopEffects.ShopMeteorEffect>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (all.Length > 1)
+                throw new InvalidOperationException("[MainScene] ShopMeteorEffect가 여러 개라 저장하지 않고 멈춥니다. 직접 확인해 하나만 남기세요: "
+                    + string.Join(", ", all.Select(effect => HierarchyPath(effect.transform))));
+
+            var meteor = all.Length == 1 ? all[0] : new GameObject("ShopEffects").AddComponent<SoulShift.ShopEffects.ShopMeteorEffect>();
+            if (meteor.GetComponent<SoulShift.Integration.ShopEffectRunResetBinding>() == null)
+                meteor.gameObject.AddComponent<SoulShift.Integration.ShopEffectRunResetBinding>();
+            SetSerialized(meteor, "viewCamera", follow.GetComponent<Camera>());
+        }
+
+        // Main에 메테오 실행기가 하나 있고, 새 런 정리 연결과 Main 카메라가 붙어 있는지 확인한다.
+        private static void ValidateShopMeteor(UnityEngine.SceneManagement.Scene scene, Camera mainCamera)
+        {
+            var meteors = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<SoulShift.ShopEffects.ShopMeteorEffect>(true)).ToArray();
+            if (meteors.Length != 1)
+                throw new InvalidOperationException($"Main의 ShopMeteorEffect가 {meteors.Length}개입니다(1개여야 합니다). 'Apply Shop Meteor To Main'을 실행하세요.");
+            var meteor = meteors[0];
+            if (meteor.GetComponent<SoulShift.Integration.ShopEffectRunResetBinding>() == null)
+                throw new InvalidOperationException("ShopMeteorEffect에 ShopEffectRunResetBinding이 없어 새 판에 운석이 남을 수 있습니다.");
+            RequireSceneReferences(scene, meteor, "viewCamera");
+            var assigned = new SerializedObject(meteor).FindProperty("viewCamera").objectReferenceValue;
+            if (assigned != mainCamera)
+                throw new InvalidOperationException("ShopMeteorEffect.viewCamera가 Main 카메라가 아닙니다.");
         }
 
         // 빙의 히트스톱과 같이 Player.prefab(A)은 고치지 않고 Scene 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
@@ -786,6 +850,7 @@ namespace SoulShift.Core.EditorTools
             if (slotsHud == null) slotsHud = hud.gameObject.AddComponent<ShopItemSlotsHud>();
             SetSerialized(slotsHud, "inventory", shop);
             SetSerialized(slotsHud, "slotsRoot", slotsRoot);
+            QuickBuyShopBuilder.ConnectScene();
         }
 
         // HUD v2(#433) 아이템 아이콘(14px)을 상품에 연결한다. 이미 연결된 값도 같은 에셋으로 다시 맞추고,

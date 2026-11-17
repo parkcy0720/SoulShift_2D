@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
@@ -40,7 +40,7 @@ namespace SoulShift.UI.Tests
             {
                 ("프로필", Find("HUD.prefab", "PlayerStatus")),
                 ("처치·코인", Find("HUD.prefab", "KillCounter")),
-                ("카운트다운", Find("HUD.prefab", "RunTime")),
+                ("카운트다운", Find("HUD.prefab", "PlayTimePanel")),
                 ("하단 판", Find("HUD.prefab", "BottomPanel")),
                 ("보스 체력판", Find("BossHealthHUD.prefab", string.Empty)),
             };

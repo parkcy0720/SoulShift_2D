@@ -1,3 +1,4 @@
+using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Skills;
 using UnityEngine;
@@ -8,6 +9,7 @@ namespace SoulShift.SkillsIntegration
     /// <summary>
     /// 숫자키 1~6을 ShopInventory 슬롯 사용으로 잇는다(01 §18.1, #414).
     /// 실제 플레이 중(PLAY, 히트스톱 아님)에만 받는다. Pause·선택·상점·결과 화면은 GameFlow 상태가 PLAY가 아니라 자연히 막힌다.
+    /// 보스 등장 연출(BossArrivalSequence.IsCinematic) 중에도 받지 않는다(#481 리뷰 합의, 01 §18.1).
     /// 육체·영혼 구분은 하지 않는다. 체력 포션처럼 영혼에서 막을 아이템은 자기 효과 실행기가 거부한다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -15,6 +17,7 @@ namespace SoulShift.SkillsIntegration
     {
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private ShopInventory inventory;
+        private BossArrivalSequence arrival;
 
         /// <summary>마지막으로 처리한 사용 시도 결과. 테스트·디버그용.</summary>
         public ShopUseResult LastResult { get; private set; } = ShopUseResult.EmptySlot;
@@ -47,8 +50,15 @@ namespace SoulShift.SkillsIntegration
         /// <summary>지금 숫자키 입력을 받아도 되는지. gameFlow가 없으면 막지 않는다(씬 단독 테스트용).</summary>
         public bool CanUseNow()
         {
+            if (IsBossCinematic()) return false; // 보스 등장 연출(컷씬~필드 확장) 중에는 아이템을 쓰지 못한다. 수량은 그대로다.
             if (gameFlow == null) return true;
             return gameFlow.IsPlaying && !gameFlow.IsHitStopActive;
+        }
+
+        private bool IsBossCinematic()
+        {
+            if (arrival == null) arrival = FindFirstObjectByType<BossArrivalSequence>();
+            return arrival != null && arrival.isActiveAndEnabled && arrival.IsCinematic;
         }
 
         /// <summary>코드·테스트에서 연결한다.</summary>

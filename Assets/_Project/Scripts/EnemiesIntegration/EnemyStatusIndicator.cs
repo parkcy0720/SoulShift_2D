@@ -23,6 +23,8 @@ namespace SoulShift.Integration
         [SerializeField] private GameObject stunPrefab;
         [SerializeField] private GameObject slowPrefab;
         [SerializeField] private GameObject knockbackPrefab;
+        [Tooltip("서리 지대 둔화 때만 머리 위에 천천히 움직이는 눈송이(#430).")]
+        [SerializeField] private GameObject snowflakePrefab;
 
         [Header("기준 몸 크기에서의 위치 (몸 중심 기준, 월드 유닛)")]
         [Tooltip("이 크기(월드 유닛)의 몸에서 아래 값이 그대로 쓰인다. 몸이 커지면 비례해 커진다. 플레이어 충돌체와 같은 0.85.")]
@@ -31,8 +33,16 @@ namespace SoulShift.Integration
         [SerializeField] private float stunHeight = 1.9f;
         [Tooltip("둔화 표시 높이(발 주변이므로 음수).")]
         [SerializeField] private float slowHeight = -0.95f;
+        [Tooltip("서리 둔화 눈송이 높이(머리 위). 기절 별보다 조금 낮다.")]
+        [SerializeField] private float snowflakeHeight = 1.65f;
+        [Tooltip("기절과 눈송이가 함께 보일 때 눈송이를 옆으로 비키는 거리.")]
+        [SerializeField, Min(0f)] private float snowflakeSideOffsetWhenStunned = 0.55f;
         [Tooltip("밀쳐내기 표시를 밀려나는 반대쪽으로 얼마나 물려 둘지.")]
         [SerializeField, Min(0f)] private float knockbackTrailOffset = 0.6f;
+
+        [Header("얼림 파란 필터 (#418, 자리 표시자)")]
+        [Tooltip("얼려 있는 동안 몸 스프라이트에 곱하는 색조. 에셋(#431)으로 바꾸면 ApplyFreezeTint·ClearFreezeTint만 교체하면 된다. 서리 둔화 눈송이(slow)와 따로 표시되어 둘 다 보인다.")]
+        [SerializeField] private Color freezeTint = new Color(0.45f, 0.7f, 1f, 1f);
 
         [Header("크기")]
         [Tooltip("기준 몸 크기에서 표시 프리팹 크기 배율. 1이면 PNG 그대로(64px = 2유닛).")]
@@ -51,6 +61,7 @@ namespace SoulShift.Integration
         private readonly Marker stun = new Marker();
         private readonly Marker slow = new Marker();
         private readonly Marker knockback = new Marker();
+        private readonly Marker snowflake = new Marker();
         private EnemyStatusEffects effects;
         private EnemyHealth health;
         private Collider2D body;
@@ -58,16 +69,24 @@ namespace SoulShift.Integration
         private GameFlow subscribedFlow;
         private int lastKnockbackSerial;
         private bool subscribedToDeath;
+        private readonly System.Collections.Generic.List<SpriteRenderer> tinted = new System.Collections.Generic.List<SpriteRenderer>();
+        private readonly System.Collections.Generic.List<Color> tintedOriginal = new System.Collections.Generic.List<Color>();
+        private bool freezeShown;
 
         /// <summary>테스트와 점검용: 해당 표시가 지금 켜져 있는지.</summary>
         public bool IsStunShown => stun.Shown;
         public bool IsSlowShown => slow.Shown;
         public bool IsKnockbackShown => knockback.Shown;
+        public bool IsSnowflakeShown => snowflake.Shown;
+
+        /// <summary>얼림 파란 필터가 지금 적용 중인지.</summary>
+        public bool IsFreezeShown => freezeShown;
 
         /// <summary>테스트와 점검용: 표시 인스턴스(아직 만들지 않았으면 null).</summary>
         public GameObject StunInstance => stun.Instance;
         public GameObject SlowInstance => slow.Instance;
         public GameObject KnockbackInstance => knockback.Instance;
+        public GameObject SnowflakeInstance => snowflake.Instance;
 
         /// <summary>프리팹을 코드에서 지정한다(테스트·에디터 설치용).</summary>
         public void SetPrefabs(GameObject stunValue, GameObject slowValue, GameObject knockbackValue)
@@ -76,6 +95,9 @@ namespace SoulShift.Integration
             slowPrefab = slowValue;
             knockbackPrefab = knockbackValue;
         }
+
+        /// <summary>서리 둔화 눈송이 프리팹을 코드에서 지정한다(테스트·에디터 설치용).</summary>
+        public void SetSnowflakePrefab(GameObject value) => snowflakePrefab = value;
 
         private void Awake()
         {
@@ -113,6 +135,7 @@ namespace SoulShift.Integration
             }
 
             HideAll();
+            ClearFreezeTint();
         }
 
         private void Resolve()
@@ -130,7 +153,11 @@ namespace SoulShift.Integration
             bool stunned = alive && effects.IsStunned;
             bool slowed = alive && effects.IsSlowed;
             bool knocked = alive && effects.IsKnockedBack;
-            if (!stunned && !slowed && !knocked)
+            bool frosted = alive && effects.IsFrostSlowed;
+            bool frozen = alive && effects.IsFrozen;
+            if (frozen) ApplyFreezeTint();
+            else ClearFreezeTint();
+            if (!stunned && !slowed && !knocked && !frosted)
             {
                 HideAll();
                 lastKnockbackSerial = effects.KnockbackSerial;
@@ -143,6 +170,9 @@ namespace SoulShift.Integration
 
             Refresh(stun, stunPrefab, "StatusStun", stunned, center + Vector3.up * (stunHeight * factor), 0f, factor, paused);
             Refresh(slow, slowPrefab, "StatusSlow", slowed, center + Vector3.up * (slowHeight * factor), 0f, factor, paused);
+            var snowflakePosition = center + Vector3.up * (snowflakeHeight * factor);
+            if (stunned) snowflakePosition += Vector3.right * (snowflakeSideOffsetWhenStunned * factor);
+            Refresh(snowflake, snowflakePrefab, "StatusSnowflake", frosted, snowflakePosition, 0f, factor, paused);
 
             float angle = 0f;
             var position = center;
@@ -242,11 +272,59 @@ namespace SoulShift.Integration
             marker.Shown = false;
         }
 
+        // 몸 스프라이트(표시 프리팹 제외)에 색조를 곱한다. 피격 번쩍임 등이 색을 바꿔도 매 프레임 다시 덮는다. 처음 켤 때의 색을 저장해 해제 때 되돌린다.
+        private void ApplyFreezeTint()
+        {
+            if (!freezeShown)
+            {
+                tinted.Clear();
+                tintedOriginal.Clear();
+                foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    if (IsMarkerRenderer(renderer)) continue;
+                    tinted.Add(renderer);
+                    tintedOriginal.Add(renderer.color);
+                }
+
+                freezeShown = true;
+            }
+
+            for (int i = 0; i < tinted.Count; i++)
+            {
+                if (tinted[i] != null) tinted[i].color = tintedOriginal[i] * freezeTint;
+            }
+        }
+
+        private void ClearFreezeTint()
+        {
+            if (!freezeShown) return;
+
+            for (int i = 0; i < tinted.Count; i++)
+            {
+                if (tinted[i] != null) tinted[i].color = tintedOriginal[i];
+            }
+
+            tinted.Clear();
+            tintedOriginal.Clear();
+            freezeShown = false;
+        }
+
+        private bool IsMarkerRenderer(SpriteRenderer renderer)
+        {
+            return IsUnder(stun, renderer) || IsUnder(slow, renderer) || IsUnder(knockback, renderer) || IsUnder(snowflake, renderer);
+        }
+
+        private static bool IsUnder(Marker marker, SpriteRenderer renderer)
+        {
+            return marker.Instance != null && renderer.transform.IsChildOf(marker.Instance.transform);
+        }
+
         private void HideAll()
         {
             Hide(stun);
             Hide(slow);
             Hide(knockback);
+            Hide(snowflake);
         }
 
         private void SubscribeToFlow()
@@ -259,12 +337,17 @@ namespace SoulShift.Integration
             subscribedFlow.RunResetRequested += OnRunResetRequested;
         }
 
-        private void OnDied(EnemyDeathInfo _) => HideAll();
+        private void OnDied(EnemyDeathInfo _)
+        {
+            HideAll();
+            ClearFreezeTint();
+        }
 
         private void OnRunResetRequested()
         {
             effects.ClearAll();
             HideAll();
+            ClearFreezeTint();
         }
     }
 }

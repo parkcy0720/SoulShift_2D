@@ -1,0 +1,1 @@
+{"name":"SoulShift.UI.QuickBuy.EditorTests","references":["Unity.ugui","SoulShift.Skills"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

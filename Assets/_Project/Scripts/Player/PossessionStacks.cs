@@ -58,6 +58,18 @@ namespace SoulShift.Player
         /// <summary>임계 단계(10·20·…·50)에 도달한 빙의에서 한 번 호출된다. 인자는 육체와 단계(1~5). 레벨업 이펙트·사운드(#426·#427)가 쓴다.</summary>
         public event Action<BodyDefinition, int> TierReached;
 
+        /// <summary>
+        /// 임계 도달을 화면·소리로 보여 줄 때가 되면 호출된다. 빙의 연출(영혼 이동·몸 일어나기)과 그 뒤 능력 선택 화면이 끝난 뒤에,
+        /// 정지가 없으면 <see cref="TierReached"/> 직후 몇 프레임 뒤에 한 번 호출된다. 레벨업·뾰로롱 이펙트와 소리가 이 이벤트를 쓴다.
+        /// </summary>
+        public event Action<BodyDefinition, int> TierPresented;
+
+        /// <summary>
+        /// 50스택에 도달한 육체를 입은 채 빙의 연출·능력 선택·정지가 모두 끝나면 한 번 호출된다. 이 순간부터 <see cref="IsSkinRevealed"/>가 true가 되고
+        /// 스킨 외형을 쓴다. 호출 시점에는 아직 원래 외형이 그려져 있어서, 듣는 쪽이 바뀌기 직전 모습을 붙잡아 전환 연출을 만들 수 있다.
+        /// </summary>
+        public event Action<BodyDefinition> SkinRevealed;
+
         /// <summary>새 런에서 스택을 모두 0으로 되돌린 뒤 호출된다.</summary>
         public event Action Reset;
 
@@ -65,10 +77,82 @@ namespace SoulShift.Player
         public int MaxStacks => maxStacks;
         public float BonusRatePerTier => bonusRatePerTier;
 
+        // 임계 도달 표시(이펙트·소리)는 빙의 연출(영혼 이동·몸 일어나기)과 그 뒤의 능력 선택이 모두 끝난 뒤에 보여 준다.
+        // 선택 화면은 연출이 끝난 직후 열리므로, 정지가 아니게 된 뒤에도 몇 프레임 더 기다려 화면이 열리는지 본다.
+        private const int SettleFrames = 3;
+
+        private PossessionEffect possessionEffect;
+        private BodyDefinition pendingBody;
+        private int pendingTier;
+        private int settleFramesLeft;
+
+        // 50스택 스킨은 도달하자마자 바뀌지 않고, 그 육체를 입은 채 연출·선택이 끝난 뒤 한 번에 드러난다(전환 연출을 위해).
+        private readonly HashSet<string> skinPending = new HashSet<string>();
+        private readonly HashSet<string> skinRevealed = new HashSet<string>();
+        private int skinSettleFramesLeft = SettleFrames;
+
         private void Awake()
         {
             player = GetComponent<PlayerStateController>();
+            TryGetComponent(out possessionEffect);
         }
+
+        private void OnDestroy() => ClearPending();
+
+        /// <summary>해당 육체 종류의 50스택 스킨이 드러났는지. 50스택에 도달해도 그 육체를 입고 연출이 끝나기 전까지는 false다.</summary>
+        public bool IsSkinRevealed(string bodyId) => !string.IsNullOrEmpty(bodyId) && skinRevealed.Contains(bodyId);
+
+        private void UpdateSkinReveal()
+        {
+            if (skinPending.Count == 0) return;
+            if (player == null || player.Form != PlayerForm.Body || player.CurrentBody == null) return;
+            var body = player.CurrentBody;
+            if (!skinPending.Contains(body.Id)) return;
+
+            // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
+            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsGamePaused())
+            {
+                skinSettleFramesLeft = SettleFrames;
+                return;
+            }
+
+            if (--skinSettleFramesLeft > 0) return;
+
+            skinSettleFramesLeft = SettleFrames;
+            skinPending.Remove(body.Id);
+            skinRevealed.Add(body.Id);
+            SkinRevealed?.Invoke(body);
+        }
+
+        private void Update()
+        {
+            UpdateSkinReveal();
+            if (pendingBody == null) return;
+
+            // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
+            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsGamePaused())
+            {
+                settleFramesLeft = SettleFrames;
+                return;
+            }
+
+            if (--settleFramesLeft > 0) return;
+
+            var body = pendingBody;
+            var tier = pendingTier;
+            ClearPending();
+            TierPresented?.Invoke(body, tier);
+        }
+
+        private void PresentTier(BodyDefinition body, int tier)
+        {
+            // 새 단계가 이미 대기 중인 단계를 덮는다(연속 빙의로 단계가 두 번 오르는 경우는 없지만 안전하게).
+            pendingBody = body;
+            pendingTier = tier;
+            settleFramesLeft = SettleFrames;
+        }
+
+        private void ClearPending() => pendingBody = null;
 
         /// <summary>해당 육체 종류의 현재 스택. 빙의한 적 없으면 0.</summary>
         public int GetStacks(BodyDefinition body)
@@ -145,13 +229,43 @@ namespace SoulShift.Player
             if (record.Body == null || !record.Changed) return;
 
             StackChanged?.Invoke(record.Body, record.NewStacks);
-            if (record.ReachedNewTier) TierReached?.Invoke(record.Body, record.Tier);
+            if (record.NewStacks >= maxStacks && !skinRevealed.Contains(record.Body.Id)) skinPending.Add(record.Body.Id);
+            if (record.ReachedNewTier)
+            {
+                TierReached?.Invoke(record.Body, record.Tier);
+                PresentTier(record.Body, record.Tier);
+            }
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>
+        /// QA용 개발자 창(#393)에서 해당 육체 종류의 스택을 amount만큼 올린다. 상한(50)에서 멈추고, 이미 상한이면 false.
+        /// 실제 빙의와 같은 알림(StackChanged·TierReached)을 보내 HUD·이펙트가 그대로 반응한다.
+        /// 최대 HP 보너스는 실제 규칙처럼 다음 빙의 때 반영된다. 에디터·개발 빌드 전용이며 릴리스 빌드에는 컴파일되지 않는다.
+        /// </summary>
+        public bool TryAddStacksForTesting(BodyDefinition body, int amount)
+        {
+            if (body == null || string.IsNullOrEmpty(body.Id) || amount <= 0) return false;
+
+            var previous = GetStacks(body);
+            var next = Mathf.Min(previous + amount, maxStacks);
+            if (next == previous) return false;
+
+            stacks[body.Id] = next;
+            var reached = PossessionStackRules.ReachedNewTier(previous, next, stepSize, maxStacks);
+            Announce(new Record(body, previous, next, reached, PossessionStackRules.Tier(next, stepSize, maxStacks)));
+            return true;
+        }
+#endif
 
         /// <summary>새 런에서 4종 스택을 모두 0으로 되돌린다.</summary>
         public void ResetForNewRun()
         {
             stacks.Clear();
+            ClearPending();
+            skinPending.Clear();
+            skinRevealed.Clear();
+            skinSettleFramesLeft = SettleFrames;
             Reset?.Invoke();
         }
     }

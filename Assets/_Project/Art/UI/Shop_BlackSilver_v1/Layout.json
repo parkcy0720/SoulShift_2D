@@ -1,0 +1,163 @@
+{
+  "screen": [
+    640,
+    360
+  ],
+  "coordinateSpace": "top-left screen pixels",
+  "panel": [
+    52,
+    56,
+    536,
+    226
+  ],
+  "header": [
+    68,
+    68,
+    504,
+    26
+  ],
+  "wallet": [
+    440,
+    73,
+    108,
+    14
+  ],
+  "close": [
+    558,
+    72,
+    16,
+    16
+  ],
+  "grid": [
+    64,
+    114,
+    512,
+    132
+  ],
+  "cards": [
+    [
+      64,
+      114,
+      122,
+      62
+    ],
+    [
+      194,
+      114,
+      122,
+      62
+    ],
+    [
+      324,
+      114,
+      122,
+      62
+    ],
+    [
+      454,
+      114,
+      122,
+      62
+    ],
+    [
+      64,
+      184,
+      122,
+      62
+    ],
+    [
+      194,
+      184,
+      122,
+      62
+    ],
+    [
+      324,
+      184,
+      252,
+      62
+    ]
+  ],
+  "footer": [
+    68,
+    262,
+    504,
+    12
+  ],
+  "buyLocal": [
+    62,
+    42,
+    54,
+    16
+  ],
+  "iconLocal": [
+    8,
+    9,
+    24,
+    24
+  ],
+  "titleLocal": [
+    37,
+    9,
+    80,
+    12
+  ],
+  "descriptionLocal": [
+    8,
+    31,
+    108,
+    10
+  ],
+  "reusedIconRoot": "Assets/_Project/Art/UI/HUD_v2",
+  "products": [
+    {
+      "id": "health_potion",
+      "name": "체력 포션",
+      "icon": "SoulUI_ItemIcon_HealthPotion_Large_v1.png",
+      "price": 50,
+      "kind": "consumable"
+    },
+    {
+      "id": "teleport",
+      "name": "순간이동",
+      "icon": "SoulUI_ItemIcon_Teleport_Large_v1.png",
+      "price": 70,
+      "kind": "consumable"
+    },
+    {
+      "id": "max_health",
+      "name": "최대 체력 증가",
+      "icon": "SoulUI_ItemIcon_MaxHealth_Large_v1.png",
+      "price": 100,
+      "kind": "immediate"
+    },
+    {
+      "id": "shield",
+      "name": "쉴드",
+      "icon": "SoulUI_ItemIcon_Shield_Large_v1.png",
+      "price": 120,
+      "kind": "consumable"
+    },
+    {
+      "id": "meteor",
+      "name": "메테오",
+      "icon": "SoulUI_ItemIcon_Meteor_Large_v1.png",
+      "price": 160,
+      "kind": "consumable"
+    },
+    {
+      "id": "freeze",
+      "name": "얼리기",
+      "icon": "SoulUI_ItemIcon_Freeze_Large_v1.png",
+      "price": 200,
+      "kind": "consumable"
+    },
+    {
+      "id": "revival_ticket",
+      "name": "부활권",
+      "icon": "SoulUI_ItemIcon_RevivalTicket_Large_v1.png",
+      "price": 1000,
+      "kind": "automatic"
+    }
+  ]
+}

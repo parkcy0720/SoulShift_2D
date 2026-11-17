@@ -138,7 +138,7 @@ namespace SoulShift.Enemies
                     return;
                 }
 
-                if (statusEffects.IsStunned)
+                if (statusEffects.IsStunned || statusEffects.IsFrozen)
                 {
                     DelayAttackCooldown(Time.fixedDeltaTime);
                     StopMoving();
