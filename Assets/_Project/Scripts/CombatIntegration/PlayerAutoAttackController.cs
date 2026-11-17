@@ -8,16 +8,19 @@ namespace SoulShift.Integration
 {
     public readonly struct PlayerBasicAttackInfo
     {
-        public PlayerBasicAttackInfo(BodyDefinition body, Vector2 direction, int hitCount)
+        public PlayerBasicAttackInfo(BodyDefinition body, Vector2 direction, int hitCount, Vector2? impactPoint = null)
         {
             Body = body;
             Direction = direction;
             HitCount = hitCount;
+            ImpactPoint = impactPoint;
         }
 
         public BodyDefinition Body { get; }
         public Vector2 Direction { get; }
         public int HitCount { get; }
+        /// <summary>판정 원의 중심(골렘 내려치기). 없으면 플레이어 위치 기준 공격이다.</summary>
+        public Vector2? ImpactPoint { get; }
     }
 
     /// <summary>
@@ -43,6 +46,7 @@ namespace SoulShift.Integration
         [SerializeField] private ShurikenStackPolicy shurikenStackPolicy = ShurikenStackPolicy.CapBeforeMultiplier;
 
         private PossessionStacks possessionStacks;
+        private PlayerMovement movement;
 
         private readonly List<Collider2D> overlaps = new List<Collider2D>(32);
         private readonly List<MonoBehaviour> parentBehaviours = new List<MonoBehaviour>(8);
@@ -128,22 +132,41 @@ namespace SoulShift.Integration
             }
         }
 
-        /// <summary>부채꼴 근접. aimed면 커서 방향(LastAttackDirection)으로 휘두르고 적이 없어도 쿨타임이 돈다.</summary>
+        /// <summary>플레이어가 바라보는 방향. 이동 컴포넌트가 없는 씬(진단용)에서는 마지막 공격 방향을 쓴다.</summary>
+        private Vector2 FacingDirection()
+        {
+            if (movement == null) movement = GetComponent<PlayerMovement>();
+            return movement != null && movement.FacingDirection.sqrMagnitude > 0.0001f ? movement.FacingDirection : LastAttackDirection;
+        }
+
+        /// <summary>
+        /// 부채꼴 근접(기사). 바라보는 방향(마우스 조준이면 커서 방향) 부채꼴 안의 모든 적을 친다.
+        /// 자동 공격은 부채꼴 안에 적이 있을 때만 휘두르고, 마우스 조준은 허공에 휘둘러도 쿨타임이 돈다.
+        /// </summary>
         private bool TryMeleeCone(BodyDefinition body, bool aimed = false)
         {
             CollectCandidates(body.AttackRange);
-            if (!aimed && candidates.Count == 0)
-            {
-                return false;
-            }
-
             var origin = (Vector2)transform.position;
             if (!aimed)
             {
-                AimAtNearestCandidate(origin);
+                LastAttackDirection = FacingDirection().normalized;
             }
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
+            if (!aimed)
+            {
+                bool anyInCone = false;
+                for (int i = 0; i < candidates.Count && !anyInCone; i++)
+                {
+                    anyInCone = candidates[i].Damageable.IsAlive && IsInCone(candidates[i].Position - origin, minimumDot);
+                }
+
+                if (!anyInCone)
+                {
+                    return false;
+                }
+            }
+
             int hitCount = 0;
             var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Slash);
             for (int i = 0; i < candidates.Count; i++)
@@ -154,9 +177,7 @@ namespace SoulShift.Integration
                     continue;
                 }
 
-                var offset = candidate.Position - origin;
-                var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : LastAttackDirection;
-                if (Vector2.Dot(LastAttackDirection, direction) + 0.0001f < minimumDot)
+                if (!IsInCone(candidate.Position - origin, minimumDot))
                 {
                     continue;
                 }
@@ -170,18 +191,29 @@ namespace SoulShift.Integration
             return CompleteAttack(body, hitCount, aimed);
         }
 
-        /// <summary>사거리 원 안의 모든 적에게 한 번씩 피해를 준다. 방향은 표시용으로 가장 가까운 적(aimed면 커서)을 바라본다.</summary>
+        private bool IsInCone(Vector2 offset, float minimumDot)
+        {
+            var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : LastAttackDirection;
+            return Vector2.Dot(LastAttackDirection, direction) + 0.0001f >= minimumDot;
+        }
+
+        /// <summary>
+        /// 내려치기(골렘). 바라보는 방향(마우스 조준이면 커서 방향, 8방향으로 맞춤)으로 내리치면 플레이어 바로 앞 원 안의 모든 적에게 한 번씩 피해를 준다.
+        /// 원 반지름은 사거리의 절반, 중심은 플레이어에서 그 반지름만큼 앞이다(원 뒤쪽 끝이 플레이어 발밑에 닿는다).
+        /// 자동 공격은 원 안에 적이 있을 때만 내려치고, 마우스 조준은 허공에 내려쳐도 쿨타임이 돈다.
+        /// </summary>
         private bool TryCircleArea(BodyDefinition body, bool aimed = false)
         {
-            CollectCandidates(body.AttackRange);
+            var origin = (Vector2)transform.position;
+            var aim = aimed ? LastAttackDirection : FacingDirection();
+            float angle = PlayerSpriteAnimator.DirectionIndex(aim) * 45f * Mathf.Deg2Rad;
+            LastAttackDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
+            float radius = body.AttackRange * 0.5f;
+            var impactPoint = origin + LastAttackDirection * radius;
+            CollectCandidates(radius, impactPoint);
             if (!aimed && candidates.Count == 0)
             {
                 return false;
-            }
-
-            if (!aimed)
-            {
-                AimAtNearestCandidate((Vector2)transform.position);
             }
 
             int hitCount = 0;
@@ -195,7 +227,7 @@ namespace SoulShift.Integration
                 }
             }
 
-            return CompleteAttack(body, hitCount, aimed);
+            return CompleteAttack(body, hitCount, aimed, impactPoint);
         }
 
         /// <summary>가장 가까운 후보를 바라보고 그 후보를 돌려준다. 선택 기준은 <see cref="IsPreferredTarget"/> 한 곳에만 둔다.</summary>
@@ -234,7 +266,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>맞힌 적이 있을 때만 쿨타임을 시작하고 공격 이벤트를 알린다.</summary>
-        private bool CompleteAttack(BodyDefinition body, int hitCount, bool alwaysComplete = false)
+        private bool CompleteAttack(BodyDefinition body, int hitCount, bool alwaysComplete = false, Vector2? impactPoint = null)
         {
             // 마우스 조준(alwaysComplete)은 허공에 휘둘러도 연출과 쿨타임이 돈다.
             if (hitCount == 0 && !alwaysComplete)
@@ -244,7 +276,7 @@ namespace SoulShift.Integration
 
             LastHitCount = hitCount;
             nextAttackAt = Time.time + body.AttackIntervalSeconds;
-            AttackPerformed?.Invoke(new PlayerBasicAttackInfo(body, LastAttackDirection, hitCount));
+            AttackPerformed?.Invoke(new PlayerBasicAttackInfo(body, LastAttackDirection, hitCount, impactPoint));
             return true;
         }
 
@@ -272,7 +304,10 @@ namespace SoulShift.Integration
             return CompleteAttack(body, hitCount);
         }
 
-        private void CollectCandidates(float range)
+        private void CollectCandidates(float range) => CollectCandidates(range, (Vector2)transform.position);
+
+        /// <summary>center를 중심으로 range 안의 적을 모은다. 거리는 항상 플레이어 위치 기준이다.</summary>
+        private void CollectCandidates(float range, Vector2 center)
         {
             ClearQueryState();
 
@@ -284,7 +319,7 @@ namespace SoulShift.Integration
             };
 
             var origin = (Vector2)transform.position;
-            Physics2D.OverlapCircle(origin, range, filter, overlaps);
+            Physics2D.OverlapCircle(center, range, filter, overlaps);
             for (int i = 0; i < overlaps.Count; i++)
             {
                 var collider = overlaps[i];

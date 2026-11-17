@@ -101,7 +101,7 @@ namespace SoulShift.Combat.Tests
 
         private GameObject Enemy()
         {
-            var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab"), Origin + Vector2.right, Quaternion.identity);
+            var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab"), Origin + Vector2.down, Quaternion.identity);
             created.Add(go);
             go.GetComponent<EnemyLifecycle2D>().Brain.enabled = false;
             go.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;

@@ -1913,6 +1913,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 1.691113
   - bodyId: test_knight
     poseFrames:
     - {fileID: 5203020334663732221, guid: 80e4e3986fb5ad64db4d9df50d0dda53, type: 3}
@@ -2025,6 +2026,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 1.691113
   - bodyId: golem
     poseFrames:
     - {fileID: -5106010322086213015, guid: 502341adaa3522241b78529d3a9abfb3, type: 3}
@@ -2088,6 +2090,7 @@ MonoBehaviour:
     fxDirectional: 0
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 2.1306221
   - bodyId: assassin
     poseFrames:
     - {fileID: -5260012814192096872, guid: 9459e54c3a1b4c55bc89ae73afb2d206, type: 3}
@@ -2144,6 +2147,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 0
   - bodyId: mage
     poseFrames:
     - {fileID: -66549589132389706, guid: 4e9332788cccf8441b76a820b648d919, type: 3}
@@ -2200,6 +2204,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 0
   - bodyId: knight_stack50
     poseFrames:
     - {fileID: -689970824, guid: 79ba5348d63de00488c604d37d1fc9d1, type: 3}
@@ -2312,6 +2317,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 1.691113
   - bodyId: mage_stack50
     poseFrames:
     - {fileID: 1386802236, guid: 01bea7f51444cc04e80c5874c9c712ed, type: 3}
@@ -2368,6 +2374,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 0
   - bodyId: assassin_stack50
     poseFrames:
     - {fileID: 49296393, guid: 99f956a9559fddd45a754169bad5c390, type: 3}
@@ -2424,6 +2431,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 0
   - bodyId: golem_stack50
     poseFrames:
     - {fileID: -1303685179, guid: 6280461067029504dbdd42c4befc7b41, type: 3}
@@ -2487,6 +2495,7 @@ MonoBehaviour:
     fxDirectional: 0
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
+    fxReach: 2.1306221
   poseFps: 16
   fxFps: 24
   sortingOrder: 100
