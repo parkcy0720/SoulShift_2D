@@ -31,9 +31,10 @@ namespace SoulShift.UI
 
     /// <summary>
     /// 보스 상자 일회용 환경 공격 선택창(#461, 01 §18.2). 화로 불꽃·감시 광선·영혼 균열 중 하나를 고른다.
-    /// 열린 동안 PauseReason.Selection으로 멈추고 닫을 때 자기가 건 정지만 푼다. 선택 화면과 같은 사유라 HUD도 숨는다(#442).
+    /// 열린 동안 PauseReason.Selection으로 멈춘다. 선택 화면과 같은 사유라 HUD도 숨는다(#442).
+    /// 스킬 선택창과 겹칠 수 있어 GameFlow.Hold/Release로 정지를 함께 건다. 먼저 닫힌 창이 남은 창의 정지를 풀지 않는다.
     /// 받는 판단(보유·슬롯)은 하지 않고 Open에 넘긴 콜백(B·C)의 결과만 따른다. 닫기·Esc는 '선택을 미룸'으로 알려 상자가 남게 한다.
-    /// 스킬 선택창과 같은 순간에 열리지 않는다(둘 다 PLAY에서만 열리고 열린 동안은 PAUSE).
+    /// 열린 채 꺼져도 닫기와 같이 자기 정지를 놓고 미룸을 한 번 알린다(상자가 잠긴 채 남지 않게).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ChestSelectionController : MonoBehaviour
@@ -99,7 +100,10 @@ namespace SoulShift.UI
             if (gameFlow == null) return;
             gameFlow.StateChanged -= OnStateChanged;
             gameFlow.RunResetRequested -= Dismiss;
-            Dismiss();
+
+            // 열린 채 꺼지면 닫기와 같다: 자기 정지만 놓고 미룸을 한 번 알린다. 정지가 남거나 상자가 잠기지 않게 한다.
+            if (IsOpen) Close(notifyDeferred: true);
+            else Dismiss();
         }
 
         /// <summary>
@@ -109,7 +113,7 @@ namespace SoulShift.UI
         public bool Open(Func<int, ChestChoiceOutcome> onChoose, Action onDeferred)
         {
             if (onChoose == null || panel == null || gameFlow == null || IsOpen || !gameFlow.IsPlaying) return false;
-            if (!gameFlow.Pause(PauseReason.Selection)) return false;
+            if (!gameFlow.Hold(PauseReason.Selection, this)) return false;
 
             pausedBySelf = true;
             choose = onChoose;
@@ -133,6 +137,8 @@ namespace SoulShift.UI
             chosen = index;
             for (var card = 0; card < cards.Length; card++) SetCardChosen(card, card == chosen);
             SetButtonEnabled(confirmButton, true);
+            // 앞서 다른 카드로 받은 '가득 참' 안내는 새 카드에 맞지 않으므로 기본 안내로 되돌린다.
+            SetText(hintText, chooseHint);
         }
 
         /// <summary>고른 카드로 받는다. 받았으면 닫고, 슬롯·보유 한도에 걸리면 안내만 바꾸고 열어 둔다.</summary>
@@ -178,9 +184,10 @@ namespace SoulShift.UI
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.unscaledTime < keyboardReadyAt) return;
 
+            // 같은 Esc를 GameFlow가 이미 처리했으면(선택 중 메뉴 허용 시 메뉴 닫기) 이 창은 닫지 않는다. Esc 한 번에 화면 하나만.
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
-                CloseAndDefer();
+                if (gameFlow.EscapeHandledFrame != Time.frameCount) CloseAndDefer();
                 return;
             }
 
@@ -226,7 +233,7 @@ namespace SoulShift.UI
             chosen = -1;
             if (panel != null) panel.SetVisible(false);
             Select(null);
-            if (resume && gameFlow != null && gameFlow.IsPausedFor(PauseReason.Selection)) gameFlow.Resume(PauseReason.Selection);
+            if (resume && gameFlow != null) gameFlow.Release(PauseReason.Selection, this);
         }
 
         private void FillCard(int index)

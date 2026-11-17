@@ -655,7 +655,8 @@ namespace SoulShift.UI
             RefreshCrest();
             panel.SetVisible(true);
 
-            if (!gameFlow.IsPausedFor(PauseReason.Selection) && gameFlow.Pause(PauseReason.Selection))
+            // 상자 선택창(#461)도 Selection을 쓰므로 Hold로 함께 건다. 먼저 닫힌 쪽이 남은 화면의 정지를 풀지 않는다.
+            if (gameFlow.Hold(PauseReason.Selection, this))
             {
                 pausedBySelection = true;
             }
@@ -672,10 +673,10 @@ namespace SoulShift.UI
             if (chooseGroup != null) chooseGroup.SetActive(false);
             if (replaceGroup != null) replaceGroup.SetActive(false);
 
-            // 자기가 건 Selection 정지만 푼다. Menu 등 다른 사유는 그대로 남는다.
-            if (pausedBySelection && gameFlow != null && gameFlow.IsPausedFor(PauseReason.Selection))
+            // 자기 몫의 Selection 정지만 놓는다. 다른 선택 화면이 아직 열려 있거나 Menu 등 다른 사유가 있으면 PAUSE가 남는다.
+            if (pausedBySelection && gameFlow != null)
             {
-                gameFlow.Resume(PauseReason.Selection);
+                gameFlow.Release(PauseReason.Selection, this);
             }
 
             pausedBySelection = false;

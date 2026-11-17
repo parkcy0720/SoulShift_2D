@@ -234,6 +234,104 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
             yield return null;
         }
+
+        private object Reason(string name) => Enum.Parse(Find("Core.PauseReason"), name);
+
+        [UnityTest]
+        public IEnumerator DisablingWhileOpenReleasesOwnPauseAndDefersOnce()
+        {
+            // 리뷰(#463 P2): 열린 채 꺼지면 Selection 정지가 남아 영구 정지되고, 미룸이 오지 않아 상자가 잠겼다.
+            Assert.That(Open(), Is.True);
+            controller.gameObject.SetActive(false);
+            Assert.That(PausedFor("Selection"), Is.False, "자기 정지를 놓는다.");
+            Assert.That(State, Is.EqualTo("Play"));
+            Assert.That(deferredCount, Is.EqualTo(1), "미룸을 한 번 알려 상자를 다시 열 수 있게 한다.");
+
+            controller.gameObject.SetActive(true);
+            Assert.That(IsOpen, Is.False);
+            Assert.That(deferredCount, Is.EqualTo(1), "다시 켜도 미룸을 또 알리지 않는다.");
+            Assert.That(Open(), Is.True, "다시 열 수 있다.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ClosingKeepsSelectionPauseWhileAnotherSelectionScreenHoldsIt()
+        {
+            // 리뷰(#463): 상자 창과 스킬 선택창이 같은 Selection을 쓴다. 상자 창이 닫히며 스킬창의 정지를 풀면 안 된다.
+            Assert.That(Open(), Is.True);
+            var skillScreen = new object();
+            Assert.That(Call(flow, "Hold", Reason("Selection"), skillScreen), Is.EqualTo(true), "열려 있는 정지에 함께 건다.");
+
+            Field<Button>(controller, "closeButton").onClick.Invoke();
+            Assert.That(IsOpen, Is.False);
+            Assert.That(State, Is.EqualTo("Pause"), "다른 선택 화면이 남아 있으면 PAUSE를 유지한다.");
+            Assert.That(PausedFor("Selection"), Is.True);
+
+            Assert.That(Call(flow, "Release", Reason("Selection"), skillScreen), Is.EqualTo(true));
+            Assert.That(State, Is.EqualTo("Play"), "마지막 보유자가 놓으면 진행한다.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HoldDoesNotReleasePauseThatWasSetWithoutHold()
+        {
+            // Hold 없이 Pause(reason)로 건 정지(디버그 패널 등)는 Release로 풀리지 않고 Resume(reason)으로만 풀린다(기존 규칙 유지).
+            var selection = Reason("Selection");
+            Assert.That(Call(flow, "Pause", selection), Is.EqualTo(true));
+            var holder = new object();
+            Assert.That(Call(flow, "Hold", selection, holder), Is.EqualTo(true));
+            Assert.That(Call(flow, "Release", selection, holder), Is.EqualTo(true));
+            Assert.That(PausedFor("Selection"), Is.True, "먼저 건 쪽의 정지는 남는다.");
+            Assert.That(Call(flow, "Release", selection, holder), Is.EqualTo(false), "보유하지 않은 쪽은 놓을 것이 없다.");
+            Assert.That(Call(flow, "Resume", selection), Is.EqualTo(true));
+            Assert.That(State, Is.EqualTo("Play"));
+
+            // 상태 전환으로 사유가 지워지면 보유자도 지워져, 다음 Hold가 정지를 다시 건다.
+            Assert.That(Call(flow, "Hold", selection, holder), Is.EqualTo(true));
+            Assert.That(Call(flow, "BackToStart"), Is.EqualTo(true));
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            Assert.That(Call(flow, "Hold", selection, holder), Is.EqualTo(true));
+            Assert.That(State, Is.EqualTo("Pause"));
+            Assert.That(Call(flow, "Release", selection, holder), Is.EqualTo(true));
+            Assert.That(State, Is.EqualTo("Play"));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ChoosingAnotherCardRestoresDefaultHint()
+        {
+            Assert.That(Open(), Is.True);
+            nextOutcome = "SlotsFull";
+            Call(controller, "Choose", 0);
+            Call(controller, "Confirm");
+            Assert.That(Hint, Is.EqualTo(Field<string>(controller, "slotsFullHint")));
+            Call(controller, "Choose", 1);
+            Assert.That(Hint, Is.EqualTo(Field<string>(controller, "chooseHint")), "다른 카드를 고르면 이전 안내를 지운다.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EscapeClosingMenuDoesNotAlsoCloseChestWhenMenuAllowedDuringSelection()
+        {
+            flow.GetType().GetField("allowMenuDuringSelection", Flags).SetValue(flow, true);
+            Assert.That(Open(), Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+
+            yield return Press(Key.Escape);
+            Assert.That(PausedFor("Menu"), Is.True, "선택 중 메뉴 허용이면 Esc가 메뉴를 연다.");
+            Assert.That(IsOpen, Is.True);
+
+            yield return Press(Key.Escape);
+            Assert.That(PausedFor("Menu"), Is.False, "Esc가 메뉴를 닫는다.");
+            Assert.That(IsOpen, Is.True, "같은 Esc로 상자 창까지 닫지 않는다.");
+            Assert.That(deferredCount, Is.Zero);
+
+            // 선택 중 메뉴 허용이면 Esc는 메뉴를 여닫는 데 쓰이므로(GameFlow), 상자 창은 닫기 버튼으로 닫는다.
+            Field<Button>(controller, "closeButton").onClick.Invoke();
+            Assert.That(IsOpen, Is.False);
+            Assert.That(deferredCount, Is.EqualTo(1));
+            Assert.That(State, Is.EqualTo("Play"));
+        }
     }
 }
 #endif
