@@ -14,7 +14,7 @@ namespace SoulShift.ShopSlotWiring
     /// - 수치 기준은 상품 데이터다: 사용할 때마다 메테오 피해(Amount)·얼리기 시간(DurationSeconds)을 실행기에 밀어 넣는다.
     ///   상품 데이터에 없는 값(메테오 개수·간격·반경)은 실행기 값을 그대로 둔다.
     /// - 등록 효과는 대상 실행기를 사용 시점에 찾는다(없으면 이 오브젝트에 만든다). 실행기가 다시 만들어져도 등록은 유효하다.
-    /// - 인벤토리가 파괴·재생성되면 Update가 새 인벤토리를 찾아 다시 등록한다. 같은 인벤토리에 여러 번 등록해도 마지막 등록이 유효하다.
+    /// - 인벤토리가 파괴·재생성되면 Update가 새 인벤토리를 찾아 다시 등록한다. 한 인벤토리는 연결 하나만 맡는다: 두 번째 연결은 등록하지 않고 대기하다가 첫 연결이 꺼지면 이어받는다(이중 설치 시 효과가 사라지지 않는다).
     /// - 효과가 막히면(Cast/Use가 false) ShopInventory가 수량을 유지한다(#414 규칙).
     /// 씬에 직접 배치하지 않아도 ShopInventory가 있는 씬이 로드되면 자동 설치된다(Main.unity 수정 없음).
     /// 쉴드·체력 포션·순간이동(#415 #416 #419, A 담당)은 같은 방식으로 붙인다: ShopInventory.SetUseEffect(ShopProductIds.X, () => 실행기.Use()) 한 줄이다.
@@ -31,9 +31,9 @@ namespace SoulShift.ShopSlotWiring
         [SerializeField] private PlayerEnvironmentAttack environmentAttack;
         [SerializeField, Tooltip("실행기가 씬에 없을 때 사용 시점에 이 오브젝트에 만든다. 끄면 실행기가 없을 때 사용이 거부된다(수량 유지).")] private bool createMissingExecutors = true;
 
-        // ShopInventory는 등록된 효과를 읽을 수 없어서(C 소유) "누가 마지막에 등록했는지"를 여기서 직접 센다.
-        // 해제는 자기가 마지막 등록자일 때만 한다(다른 연결이 등록한 효과를 지우지 않는다).
-        private static readonly Dictionary<(ShopInventory, string), ShopSlotWiring> Owners = new Dictionary<(ShopInventory, string), ShopSlotWiring>();
+        // 인벤토리당 연결 하나만 효과를 등록한다(ShopInventory는 등록된 효과를 읽을 수 없어 여기서 주인을 센다).
+        // 두 번째 연결은 등록하지 않고 Update에서 주인이 사라지기를 기다렸다가 이어받는다.
+        private static readonly Dictionary<ShopInventory, ShopSlotWiring> Primaries = new Dictionary<ShopInventory, ShopSlotWiring>();
 
         private ShopInventory registered;
         private float nextSearchTime;
@@ -44,7 +44,7 @@ namespace SoulShift.ShopSlotWiring
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void InstallHooks()
         {
-            Owners.Clear();
+            Primaries.Clear();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -115,58 +115,85 @@ namespace SoulShift.ShopSlotWiring
             RegisterAll();
         }
 
-        /// <summary>인벤토리를 찾아 4종(메테오·얼리기·환경 공격 3종)을 등록한다. 여러 번 불러도 안전하다. 인벤토리가 없으면 false.</summary>
+        /// <summary>인벤토리를 찾아 4종(메테오·얼리기·환경 공격 3종)을 등록한다. 여러 번 불러도 안전하다. 인벤토리가 없거나 다른 연결이 이미 맡고 있으면 false.</summary>
         public bool RegisterAll()
         {
             var shop = inventory != null ? inventory : FindFirstObjectByType<ShopInventory>();
             if (shop == null)
             {
                 registered = null;
+                PruneDeadPrimaries();
                 return false;
             }
 
             if (registered != null && registered != shop) Unregister();
 
+            PruneDeadPrimaries();
+            if (Primaries.TryGetValue(shop, out var primary) && primary != this && primary != null && primary.isActiveAndEnabled)
+            {
+                registered = null; // 이미 다른 연결이 이 인벤토리를 맡고 있다. 주인이 꺼지면 Update가 이어받는다.
+                return false;
+            }
+
+            Primaries[shop] = this;
             registered = shop;
-            Register(shop, ShopProductIds.Meteor, UseMeteor);
-            Register(shop, ShopProductIds.Freeze, UseFreeze);
+            shop.SetUseEffect(ShopProductIds.Meteor, UseMeteor);
+            shop.SetUseEffect(ShopProductIds.Freeze, UseFreeze);
             foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
             {
                 var captured = kind;
-                Register(shop, ShopSlotWiringRules.EnvironmentItemId(kind), () => UseEnvironment(captured));
+                shop.SetUseEffect(ShopSlotWiringRules.EnvironmentItemId(kind), () => UseEnvironment(captured));
             }
 
             return true;
-        }
-
-        private void Register(ShopInventory shop, string itemId, Func<bool> effect)
-        {
-            Owners[(shop, itemId)] = this;
-            shop.SetUseEffect(itemId, effect);
         }
 
         private void Unregister()
         {
             var shop = registered;
             registered = null;
-            if (shop == null) return;
-
-            ReleaseIfOwner(shop, ShopProductIds.Meteor);
-            ReleaseIfOwner(shop, ShopProductIds.Freeze);
-            foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
+            if (shop == null)
             {
-                ReleaseIfOwner(shop, ShopSlotWiringRules.EnvironmentItemId(kind));
+                PruneDeadPrimaries();
+                return;
             }
+
+            if (Primaries.TryGetValue(shop, out var primary) && primary == this)
+            {
+                Primaries.Remove(shop);
+                shop.SetUseEffect(ShopProductIds.Meteor, null);
+                shop.SetUseEffect(ShopProductIds.Freeze, null);
+                foreach (EnvironmentAttackKind kind in Enum.GetValues(typeof(EnvironmentAttackKind)))
+                {
+                    shop.SetUseEffect(ShopSlotWiringRules.EnvironmentItemId(kind), null);
+                }
+            }
+
+            PruneDeadPrimaries();
         }
 
-        private void ReleaseIfOwner(ShopInventory shop, string itemId)
+        /// <summary>파괴된 인벤토리·연결을 키로 계속 잡지 않도록 정리한다(Unity null 비교).</summary>
+        private static void PruneDeadPrimaries()
         {
-            var key = (shop, itemId);
-            if (!Owners.TryGetValue(key, out var current) || current != this) return;
+            if (Primaries.Count == 0) return;
 
-            Owners.Remove(key);
-            shop.SetUseEffect(itemId, null);
+            List<ShopInventory> dead = null;
+            foreach (var pair in Primaries)
+            {
+                if (pair.Key != null && pair.Value != null) continue;
+                (dead ?? (dead = new List<ShopInventory>())).Add(pair.Key);
+            }
+
+            if (dead == null) return;
+            foreach (var key in dead) Primaries.Remove(key);
         }
+
+        /// <summary>시험용: 지금 이 인벤토리를 맡은 연결. 없으면 null.</summary>
+        public static ShopSlotWiring PrimaryFor(ShopInventory shop) =>
+            shop != null && Primaries.TryGetValue(shop, out var primary) && primary != null ? primary : null;
+
+        /// <summary>시험용: 정적 등록부 항목 수(파괴된 키 정리 확인용).</summary>
+        public static int PrimaryCount => Primaries.Count;
 
         /// <summary>메테오를 쓴다. 상품 피해(Amount)를 실행기에 먼저 반영한다. 실행기가 불가하면 false(수량 유지).</summary>
         public bool UseMeteor()
