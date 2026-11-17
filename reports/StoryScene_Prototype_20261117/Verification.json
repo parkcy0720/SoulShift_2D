@@ -438,5 +438,10 @@
     "firstElevenPixelsUnchanged": true
   },
   "browser": "NOT_RUN for this revision; previous 14-cut browser evidence retained as historical only",
-  "unity": "Runtime assets exported; no live gameplay verification for this art revision"
+  "unity": {
+    "status": "15/15 PASS",
+    "mainFlow": "intro -> real possession animation -> skill selection -> story -> collapse -> RunClock 300/600/900 -> original boss entrances and deaths -> five ending cuts -> visible Clear panel",
+    "report": "../StoryGameplay_Integration_512/PlayMode_Final15.json",
+    "clock": "development time jump, not a real-time fifteen-minute session"
+  }
 }

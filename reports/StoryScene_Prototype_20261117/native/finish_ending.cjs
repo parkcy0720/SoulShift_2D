@@ -1,6 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const OUT=path.dirname(__dirname),E=require('./engine.js'),revision='native320-liberated-souls-ending-v2',ending=E.SCENES.slice(11),lines=E.SCENES.reduce((n,c)=>n+c.lines.length,0);
+const runtimeFile=path.join(OUT,'../StoryGameplay_Integration_512/PlayMode_Final15.json');
+const runtime=fs.existsSync(runtimeFile)?JSON.parse(fs.readFileSync(runtimeFile)):null;
+const runtimePassed=runtime?.summary?.passed===15&&runtime?.summary?.failed===0;
 const data={revision,stage:{width:320,height:180},pixelScale:1,sceneCount:E.SCENES.length,dialogueLines:lines,palette:E.PALETTE,layerOrder:['far_moon_and_silhouettes','cut_specific_midground','ground_shadow','characters','foreground_particles','bitmap_dialogue'],ending:'liberate_borrowed_body_owners_then_return_to_preserved_body_on_altar',scenes:E.SCENES};
 fs.writeFileSync(path.join(OUT,'StoryScenes.json'),JSON.stringify(data,null,2));
 let script='# SOUL SHIFT · 전체 스토리 16컷\n\n01~11 유지. 12~16: 갇힌 영혼 해방과 제물대의 몸으로 귀환. 대사는 연출용 개정 초안.\n';
@@ -14,5 +17,7 @@ fs.copyFileSync(path.join(OUT,'AssetAudit_320.json'),path.join(OUT,'AssetAudit.j
 const files=fs.readdirSync(path.join(OUT,'assets_320')).filter(n=>n.endsWith('.png'));
 fs.writeFileSync(path.join(OUT,'NativeAssetsManifest.json'),JSON.stringify({revision,mode:'built-in imagegen backgrounds and native game sprites; offline nearest 64-color conversion',runtime:'one native 320x180 indexed canvas',sceneCount:E.SCENES.length,palette:E.PALETTE,images:files.map(file=>({file:'assets_320/'+file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT,'assets_320',file))).digest('hex')}))},null,2));
 const verification={revision,unitTests:'14/14 PASS',sceneCount:E.SCENES.length,endingCuts:ending.length,dialogueLines:lines,render:JSON.parse(fs.readFileSync(path.join(OUT,'RenderVerification_320.json'))),browser:'NOT_RUN for this revision; previous 14-cut browser evidence retained as historical only',unity:'Runtime assets exported; no live gameplay verification for this art revision'};
+if(runtimePassed){verification.unity={status:'15/15 PASS',mainFlow:'intro -> real possession animation -> skill selection -> story -> collapse -> RunClock 300/600/900 -> original boss entrances and deaths -> five ending cuts -> visible Clear panel',report:'../StoryGameplay_Integration_512/PlayMode_Final15.json',clock:'development time jump, not a real-time fifteen-minute session'};}
 fs.writeFileSync(path.join(OUT,'Verification.json'),JSON.stringify(verification,null,2));
+if(runtimePassed){for(const name of ['README_KO.md','README_StoryComplete.md']){const file=path.join(OUT,name);fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('이번 개정의 브라우저 UI·Unity 플레이 검증은 실행하지 않았다. Unity 카탈로그는 16컷으로 내보내고, 엔딩 종료 번호는 카탈로그 길이로 계산한다.','Unity PlayMode 15/15 통과. 실제 Main에서 빙의 애니메이션·선택창·붕괴 경고·게임 시계 300/600/900초 보스 등장·실제 보스 사망·엔딩 5컷·Clear 패널 표시까지 확인했다. Main 씬과 씬 생성기에 직접 연결했으며 엔딩 종료 번호는 카탈로그 길이로 계산한다. 이번 개정의 브라우저 UI 자동 검증은 실행하지 않았다.'));}}
 assert.equal(ending.length,5);console.log(JSON.stringify({revision,scenes:E.SCENES.length,dialogueLines:lines,endingCuts:ending.length}));
