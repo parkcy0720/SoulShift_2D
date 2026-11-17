@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
@@ -216,34 +216,13 @@ namespace SoulShift.UI.EditorTools
         // ---------------------------------------------------------------- 인게임 상점(#413)
 
         /// <summary>
-        /// 반투명 덮개(뒤의 게임·HUD가 비침) + 중립 패널 안에 SHOP 글자·상품 자리(ProductList)·CLOSE. 정렬 95(HUD·선택 위, PAUSE 아래).
-        /// 상품 목록·구매는 #414(C)가 ProductList에 채운다. 그 전에는 '상품 준비 중'을 보여 준다.
+        /// 하단 아이템창 위의 상품 줄·상세 카드. 전체 화면 덮개 없이 정렬 95(HUD 위, PAUSE 아래).
+        /// #414 구매 데이터를 읽고 #488 빠른 구매 배치로 표시한다.
         /// </summary>
         public static GameObject BuildInGameShopPanel(Transform parent)
         {
-            LoadFonts();
-            var root = CreateScreenPanel("InGameShopPanel", parent, Color.white, 95);
-            root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
-
-            // 위(프로필·코인, y 85까지)와 아래(하단 판, y 286부터) HUD 사이에 패널 하나로 둔다. 코인 표시는 가리지 않는다.
-            var panel = CreateSliced("ShopContent", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
-            PlaceTop(panel, 0, 90, new Vector2(320f, 190f));
-
-            var title = CreateShadowText("Title", root, "SHOP", menuFont, MenuFontSize, TextAnchor.MiddleCenter, Color.white);
-            PlaceTop(title.rectTransform, 0, 98, new Vector2(240f, 18f));
-
-            var products = CreateRect("ProductList", root);
-            PlaceTop(products, 0, 120, new Vector2(296f, 114f));
-
-            var empty = CreateImage("EmptyIcon", root, ArtSprite("SoulUI_ShopEmpty_v1"));
-            PlaceTop(empty, 0, 136, new Vector2(96f, 64f));
-            var label = CreateShadowText("EmptyLabel", root, "상품 준비 중", nameFont, NameFontSize, TextAnchor.MiddleCenter,
-                new Color(0.92f, 0.97f, 1f, 1f));
-            PlaceTop(label.rectTransform, 0, 206, new Vector2(160f, 14f));
-
-            var close = CreateMenuButton("ShopCloseButton", root, "CLOSE", 242);
-            close.navigation = new Navigation { mode = Navigation.Mode.None };
-            AddMenuCursor(root, (close, MenuSound.Cancel));
+            var root = CreateScreenPanel("InGameShopPanel", parent, Color.clear, 95);
+            QuickBuyShopBuilder.ApplyLayout(root.gameObject);
             return root.gameObject;
         }
 
@@ -288,7 +267,7 @@ namespace SoulShift.UI.EditorTools
             try
             {
                 // 패널 안 참조만 Prefab에 둔다. 게임 흐름·HUD 버튼·연출은 Scene에서 ConnectInGameShop이 연결한다.
-                var controller = panel.AddComponent<InGameShopController>();
+                var controller = panel.GetComponent<InGameShopController>() ?? panel.AddComponent<InGameShopController>();
                 SetSerialized(controller, "panel", panel.GetComponent<UIPanel>());
                 SetSerialized(controller, "closeButton", FindChildButton(panel, "ShopCloseButton"));
                 Directory.CreateDirectory(Path.GetDirectoryName(prefabPath));
@@ -309,6 +288,7 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "closeButton", FindChildButton(shop, "ShopCloseButton"));
             SetSerialized(controller, "bossArrival", bossArrival);
             SetSerialized(controller, "possessionEffect", possessionEffect);
+            QuickBuyShopBuilder.ConnectScene();
         }
 
         // ---------------------------------------------------------------- 결과 화면

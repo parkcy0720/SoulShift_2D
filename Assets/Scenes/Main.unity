@@ -355,6 +355,17 @@ MonoBehaviour:
   - {x: 0.5, y: -0.5, z: 0}
   - {x: 0.5, y: 0.5, z: 0}
   - {x: -0.5, y: 0.5, z: 0}
+--- !u!114 &342472681 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5742977686103344538, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
+  m_PrefabInstance: {fileID: 2118396632}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &377677660
 GameObject:
   m_ObjectHideFlags: 0
@@ -1345,6 +1356,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: InGameShopPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 5437306515672233151, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
+      propertyPath: wallet
+      value: 
+      objectReference: {fileID: 1067894678}
+    - target: {fileID: 5437306515672233151, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
+      propertyPath: gameFlow
+      value: 
+      objectReference: {fileID: 921256345}
+    - target: {fileID: 5437306515672233151, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
+      propertyPath: inventory
+      value: 
+      objectReference: {fileID: 1569483270}
+    - target: {fileID: 5437306515672233151, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
+      propertyPath: openHandle
+      value: 
+      objectReference: {fileID: 342472681}
     - target: {fileID: 5482205551244277282, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1451,6 +1478,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5482205551244277282, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
   m_PrefabInstance: {fileID: 1228771986}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1228771988 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5437306515672233151, guid: 84bf34419d94ae24ba286e573c240ac4, type: 3}
+  m_PrefabInstance: {fileID: 1228771986}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 027b3bfa0117452eb2241476fd6bd837, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1252165193 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3734037580549702871, guid: 953e9e3c0b7141041a94753b10a1e604, type: 3}
@@ -2834,6 +2872,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3595921223366313071, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
+      propertyPath: view
+      value: 
+      objectReference: {fileID: 1228771988}
+    - target: {fileID: 6016998399941428065, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
+      propertyPath: view
+      value: 
+      objectReference: {fileID: 1228771988}
     - target: {fileID: 7543240139048165105, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
       propertyPath: player
       value: 
@@ -2854,6 +2900,10 @@ PrefabInstance:
       propertyPath: bossDirector
       value: 
       objectReference: {fileID: 2145195186}
+    - target: {fileID: 8521136861552228032, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
+      propertyPath: view
+      value: 
+      objectReference: {fileID: 1228771988}
     - target: {fileID: 8540678053844920263, guid: e4a81d3c5ae5a984ba94758c667ba137, type: 3}
       propertyPath: m_Name
       value: HUD

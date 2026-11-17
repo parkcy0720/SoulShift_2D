@@ -1,0 +1,62 @@
+{
+  "unity": "6000.0.82f1",
+  "lowCoinsCapture": "quickbuy_coins_low.png",
+  "editMode": {
+    "failed": 0,
+    "passed": 1525,
+    "total": 1525
+  },
+  "codeDiffCheck": "passed",
+  "uiPlayModeFinal": {
+    "failed": 0,
+    "passed": 55,
+    "graphics": true,
+    "total": 55
+  },
+  "review": "Independent final review: no remaining P1/P2 findings.",
+  "issue": "https://github.com/parkcy0720/SoulShift_2D/issues/488",
+  "branch": "codex/488-quick-buy-shop",
+  "fullPlayModeBeforeFinalResetFix": {
+    "failed": 1,
+    "passed": 1175,
+    "resolution": "ResetForNewRun clears hover and close state; failing case and entire UI suite pass after fix. Non-UI cases were not rerun after this UI-only fix.",
+    "failure": "QuickBuyShopPlayModeTests.Main_HasCompactFlyoutAndCanReopenAfterRunReset",
+    "total": 1176
+  },
+  "visualCapture": "quickbuy_open.png",
+  "mainStaticValidation": "passed, exit code 0",
+  "sourceFiles": [
+    {
+      "path": "Assets/Scenes/Main.unity",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Prefabs/UI/HUD.prefab",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Prefabs/UI/InGameShopPanel.prefab",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Scripts/UI/QuickBuyShopView.cs",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Scripts/UI/QuickBuyHoverArea.cs",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Scripts/UI/Editor/QuickBuyShopBuilder.cs",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Scripts/UI/Editor/GameScreenBuilder.cs",
+      "matchesVerificationCopy": true
+    },
+    {
+      "path": "Assets/_Project/Scripts/Core/Editor/MainSceneBuilder.cs",
+      "matchesVerificationCopy": true
+    }
+  ]
+}
