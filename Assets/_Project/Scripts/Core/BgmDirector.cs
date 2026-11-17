@@ -39,6 +39,28 @@ namespace SoulShift.Core
 
         public BgmStage? CurrentStage { get; private set; }
 
+        /// <summary>곡 크기(Inspector) × 사용자 배경음 크기(#518). 설정을 바꾸면 다음 프레임부터 크로스페이드 속도로 따라간다.</summary>
+        public float EffectiveVolume => volume * GameSettings.BgmVolume;
+
+        // 마지막으로 반영한 사용자 배경음 크기. 바뀌면 재생 중인 소리를 같은 비율로 바로 맞춘다(슬라이더 반응이 크로스페이드를 기다리지 않게).
+        private float appliedUserVolume = 1f;
+
+        private void OnSettingsChanged()
+        {
+            var user = GameSettings.BgmVolume;
+            if (Mathf.Approximately(user, appliedUserVolume)) return;
+            for (var i = 0; i < sources.Length; i++)
+            {
+                var source = sources[i];
+                if (source == null) continue;
+                source.volume = appliedUserVolume > 0.0001f
+                    ? Mathf.Clamp01(source.volume * user / appliedUserVolume)
+                    : (i == active && source.isPlaying ? volume * user : 0f);
+            }
+
+            appliedUserVolume = user;
+        }
+
         private void Awake()
         {
             for (var i = 0; i < sources.Length; i++)
@@ -48,6 +70,8 @@ namespace SoulShift.Core
                 source.loop = true;
                 source.spatialBlend = 0f;
                 source.volume = 0f;
+                // 효과음 크기(AudioListener.volume)를 무시하고 배경음 크기(GameSettings.BgmVolume)만 따른다(#518).
+                source.ignoreListenerVolume = true;
                 sources[i] = source;
             }
 
@@ -60,6 +84,8 @@ namespace SoulShift.Core
 
         private void OnEnable()
         {
+            appliedUserVolume = GameSettings.BgmVolume;
+            GameSettings.Changed += OnSettingsChanged;
             if (gameFlow != null)
             {
                 gameFlow.StateChanged += OnStateChanged;
@@ -77,6 +103,7 @@ namespace SoulShift.Core
 
         private void OnDisable()
         {
+            GameSettings.Changed -= OnSettingsChanged;
             if (gameFlow != null)
             {
                 gameFlow.StateChanged -= OnStateChanged;
@@ -106,12 +133,13 @@ namespace SoulShift.Core
             if (stage != CurrentStage) SwitchTo(stage);
 
             var duration = stage.HasValue ? crossfadeSeconds : fadeOutSeconds;
+            var level = EffectiveVolume;
             var step = duration > 0f ? Time.unscaledDeltaTime * volume / duration : volume;
             for (var i = 0; i < sources.Length; i++)
             {
                 var source = sources[i];
                 var wanted = stage.HasValue && i == active && source.clip != null
-                    ? volume * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
+                    ? level * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
                     : 0f;
                 source.volume = Mathf.MoveTowards(source.volume, wanted, step);
                 if (wanted == 0f && source.volume == 0f && source.isPlaying) source.Stop();
@@ -172,7 +200,7 @@ namespace SoulShift.Core
 
             next.Play();
             if (stage == BgmStage.BossArrival)
-                next.volume = volume * arrivalVolumeMultiplier;
+                next.volume = EffectiveVolume * arrivalVolumeMultiplier;
         }
 
         private void OnBossSpawned(int index, GameObject boss)

@@ -84,7 +84,7 @@ namespace SoulShift.UI.Tests
             var start = Field<Component>(Source("UI.GameScreenController"), "startPanel");
             var names = start.GetComponentsInChildren<Button>(true).Select(b => b.name).ToArray();
             Assert.That(names, Does.Not.Contain("OpenShopButton"), "타이틀에 SHOP이 없다(FR-U04·TC-22 폐기).");
-            Assert.That(names, Is.SupersetOf(new[] { "StartGameButton", "CreditsButton", "QuitButton" }));
+            Assert.That(names, Is.SupersetOf(new[] { "StartGameButton", "SettingsButton", "QuitButton" }));
             Assert.That(openButton.navigation.mode, Is.EqualTo(Navigation.Mode.None), "상점 버튼은 키보드로 고를 수 없다(마우스 전용).");
             Assert.That(openButton.interactable, Is.False, "타이틀에서는 누를 수 없다.");
 

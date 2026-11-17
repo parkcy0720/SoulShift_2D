@@ -1,0 +1,408 @@
+using System;
+using System.Collections.Generic;
+using SoulShift.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace SoulShift.UI
+{
+    /// <summary>
+    /// 설정 화면(#518). 시작 화면 SETTINGS와 일시정지 SETTINGS가 연다. 왼쪽 분류(BGM·조작/키 설정·스토리)를 고르면 오른쪽 내용이 바뀐다.
+    /// - BGM: 배경음·효과음 크기(GameSettings), 아래에 BGM 출처(BgmCredits).
+    /// - 조작/키 설정: 이동 4방향·빙의(E)를 바꾸고(KeyBindingRules), 고정 키는 안내만 한다. 바꾼 키는 InputActionAsset 덮어쓰기로 저장한다.
+    /// - 스토리: 켜기/끄기 값만 저장한다(스토리 연출은 아직 없음, #334).
+    /// 열린 동안 GameFlow의 ESC 처리를 막고(AddEscapeOwner) 이 화면이 ESC로 자기만 닫는다. 게임 상태·정지 사유는 바꾸지 않는다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SettingsView : MonoBehaviour
+    {
+        /// <summary>키 한 줄의 버튼과 키 이름 글자.</summary>
+        [Serializable]
+        public struct KeyRow
+        {
+            public Button button;
+            public Text keyText;
+        }
+
+        public enum Tab { Bgm = 0, Keys = 1, Story = 2 }
+
+        [SerializeField] private GameFlow gameFlow;
+        [SerializeField] private UIPanel panel;
+        [Tooltip("이 화면을 여는 버튼(시작 화면 SETTINGS, 일시정지 SETTINGS).")]
+        [SerializeField] private Button[] openButtons = Array.Empty<Button>();
+        [SerializeField] private Button backButton;
+
+        [Header("분류 (순서 = BGM, 조작/키 설정, 스토리)")]
+        [SerializeField] private Button[] tabButtons = Array.Empty<Button>();
+        [SerializeField] private GameObject[] pages = Array.Empty<GameObject>();
+        [SerializeField] private Sprite tabNormal;
+        [SerializeField] private Sprite tabActive;
+
+        [Header("BGM")]
+        [SerializeField] private Slider bgmSlider;
+        [SerializeField] private Text bgmValueText;
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Text sfxValueText;
+        [SerializeField] private Text creditsText;
+
+        [Header("조작/키 설정 (순서 = KeyBindingRules.Rebindable)")]
+        [SerializeField] private InputActionAsset inputActions;
+        [SerializeField] private KeyRow[] keyRows = Array.Empty<KeyRow>();
+        [SerializeField] private Button resetKeysButton;
+        [SerializeField] private Text keyHintText;
+        [SerializeField] private Sprite keyCapListening;
+        [SerializeField] private string keyHint = "바꿀 키를 누른 뒤 새 키를 누르세요. Esc는 취소입니다.";
+        [SerializeField] private string listeningText = "...";
+
+        [Header("스토리")]
+        [SerializeField] private Button storyToggleButton;
+        [SerializeField] private Text storyToggleText;
+
+        private InputActionRebindingExtensions.RebindingOperation rebinding;
+        private int rebindingRow = -1;
+        private bool rebindingActionWasEnabled;
+        private int rebindEndedFrame = -1;
+        private Button lastOpener;
+        private Func<bool> escapeOwner;
+
+        // 등록한 리스너만 지우려고 보관한다(같은 버튼에 메뉴 커서 등 다른 컴포넌트가 붙인 리스너는 건드리지 않는다).
+        private readonly List<(Button button, UnityEngine.Events.UnityAction action)> listeners =
+            new List<(Button, UnityEngine.Events.UnityAction)>();
+
+        // 키 줄의 원래 그림(키 바꾸기 중 '듣는 중' 그림으로 바꿨다가 되돌린다).
+        private Sprite[] keyRowSprites = Array.Empty<Sprite>();
+
+        public bool IsOpen => panel != null && panel.IsVisible;
+        public Tab CurrentTab { get; private set; }
+        public bool IsRebinding => rebinding != null;
+
+        /// <summary>시작 화면, 또는 Esc 메뉴로 일시정지한 동안에만 연다(선택창·상점 위에서는 열지 않는다).</summary>
+        public static bool CanOpen(GameState state, bool pausedForMenu) =>
+            state == GameState.Start || (state == GameState.Pause && pausedForMenu);
+
+        private void Awake()
+        {
+            escapeOwner = () => IsOpen;
+            keyRowSprites = new Sprite[keyRows.Length];
+            for (var i = 0; i < keyRows.Length; i++)
+                keyRowSprites[i] = keyRows[i].button != null && keyRows[i].button.targetGraphic is Image image ? image.sprite : null;
+            // 저장한 키 배치를 게임 입력에 적용한다. 같은 InputActionAsset을 플레이어 이동·빙의가 쓴다.
+            ApplySavedBindings(inputActions);
+        }
+
+        private void OnEnable()
+        {
+            foreach (var button in openButtons)
+            {
+                var opener = button;
+                Listen(opener, () => OpenFrom(opener));
+            }
+
+            Listen(backButton, Close);
+            for (var i = 0; i < tabButtons.Length; i++)
+            {
+                var tab = (Tab)i;
+                Listen(tabButtons[i], () => SelectTab(tab));
+            }
+
+            if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(OnBgmChanged);
+            if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(OnSfxChanged);
+            for (var i = 0; i < keyRows.Length; i++)
+            {
+                var row = i;
+                Listen(keyRows[i].button, () => StartRebind(row));
+            }
+
+            Listen(resetKeysButton, ResetKeys);
+            Listen(storyToggleButton, ToggleStory);
+            if (gameFlow != null)
+            {
+                gameFlow.StateChanged += OnStateChanged;
+                gameFlow.AddEscapeOwner(escapeOwner);
+            }
+
+            if (panel != null && !panel.IsVisible) panel.SetVisible(false);
+        }
+
+        private void OnDisable()
+        {
+            foreach (var (button, action) in listeners)
+            {
+                if (button != null) button.onClick.RemoveListener(action);
+            }
+
+            listeners.Clear();
+            if (bgmSlider != null) bgmSlider.onValueChanged.RemoveListener(OnBgmChanged);
+            if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(OnSfxChanged);
+            if (gameFlow != null)
+            {
+                gameFlow.StateChanged -= OnStateChanged;
+                gameFlow.RemoveEscapeOwner(escapeOwner);
+            }
+
+            CancelRebind();
+        }
+
+        private void OnDestroy() => CancelRebind();
+
+        private void Listen(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button == null) return;
+            button.onClick.AddListener(action);
+            listeners.Add((button, action));
+        }
+
+        // 다른 Update(GameFlow 포함)가 끝난 뒤 본다. 키 바꾸기를 Esc로 취소한 같은 프레임에는 화면을 닫지 않는다.
+        private void LateUpdate()
+        {
+            if (!IsOpen || IsRebinding || rebindEndedFrame == Time.frameCount) return;
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Close();
+        }
+
+        public void Open() => OpenFrom(null);
+
+        private void OpenFrom(Button opener)
+        {
+            if (panel == null || gameFlow == null || IsOpen) return;
+            if (!CanOpen(gameFlow.State, gameFlow.IsPausedFor(PauseReason.Menu))) return;
+            lastOpener = opener;
+            panel.SetVisible(true);
+            SelectTab(Tab.Bgm);
+            RefreshAll();
+        }
+
+        public void Close()
+        {
+            CancelRebind();
+            if (panel == null || !panel.IsVisible) return;
+            panel.SetVisible(false);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(lastOpener != null ? lastOpener.gameObject : null);
+        }
+
+        public void SelectTab(Tab tab)
+        {
+            CancelRebind();
+            CurrentTab = tab;
+            for (var i = 0; i < pages.Length; i++)
+            {
+                if (pages[i] != null) pages[i].SetActive(i == (int)tab);
+            }
+
+            for (var i = 0; i < tabButtons.Length; i++)
+            {
+                if (tabButtons[i] == null) continue;
+                var image = tabButtons[i].targetGraphic as Image;
+                var sprite = i == (int)tab ? tabActive : tabNormal;
+                if (image != null && sprite != null) image.sprite = sprite;
+            }
+        }
+
+        // ---------------------------------------------------------------- BGM
+
+        private void OnBgmChanged(float value)
+        {
+            GameSettings.BgmVolume = value;
+            SetText(bgmValueText, GameSettings.FormatPercent(GameSettings.BgmVolume));
+        }
+
+        private void OnSfxChanged(float value)
+        {
+            GameSettings.SfxVolume = value;
+            SetText(sfxValueText, GameSettings.FormatPercent(GameSettings.SfxVolume));
+        }
+
+        // ---------------------------------------------------------------- 스토리
+
+        public void ToggleStory()
+        {
+            GameSettings.StoryEnabled = !GameSettings.StoryEnabled;
+            RefreshStory();
+        }
+
+        // ---------------------------------------------------------------- 키 설정
+
+        /// <summary>저장한 키 배치를 적용한다. 저장한 것이 없거나 읽지 못하면 기본 배치를 그대로 둔다.</summary>
+        public static void ApplySavedBindings(InputActionAsset actions)
+        {
+            if (actions == null) return;
+            var json = GameSettings.InputOverridesJson;
+            if (string.IsNullOrEmpty(json)) return;
+            try { actions.LoadBindingOverridesFromJson(json); }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[SettingsView] 저장한 키 배치를 읽지 못해 기본 배치를 씁니다: {exception.Message}");
+            }
+        }
+
+        /// <summary>
+        /// row 줄에 키를 배정한다(키 바꾸기가 새 키를 받았을 때와 시험에서 부른다). 규칙에 걸리면 바꾸지 않고 안내를 띄운 뒤 false.
+        /// </summary>
+        public bool TryAssignKey(int row, string path)
+        {
+            if (!TryFindBinding(row, out var action, out var index)) return false;
+            var verdict = KeyBindingRules.Check(path, row, CurrentPaths());
+            if (verdict != KeyBindingRules.Verdict.Ok)
+            {
+                SetText(keyHintText, KeyBindingRules.Message(verdict));
+                RefreshKeys();
+                return false;
+            }
+
+            action.ApplyBindingOverride(index, path);
+            SaveBindings();
+            SetText(keyHintText, keyHint);
+            RefreshKeys();
+            return true;
+        }
+
+        /// <summary>지금 row 줄의 키 경로(바꿨으면 바꾼 키).</summary>
+        public string GetKeyPath(int row) => TryFindBinding(row, out var action, out var index) ? action.bindings[index].effectivePath : string.Empty;
+
+        public void ResetKeys()
+        {
+            CancelRebind();
+            if (inputActions == null) return;
+            inputActions.RemoveAllBindingOverrides();
+            SaveBindings();
+            SetText(keyHintText, keyHint);
+            RefreshKeys();
+        }
+
+        private void StartRebind(int row)
+        {
+            if (!IsOpen || IsRebinding || !TryFindBinding(row, out var action, out var index)) return;
+            rebindingRow = row;
+            rebindingActionWasEnabled = action.enabled;
+            if (rebindingActionWasEnabled) action.Disable(); // 바꾸는 동안 게임 입력으로 쓰지 않는다.
+            var previous = action.bindings[index].overridePath;
+
+            SetText(keyRows[row].keyText, listeningText);
+            if (keyRows[row].button != null && keyCapListening != null && keyRows[row].button.targetGraphic is Image image)
+                image.sprite = keyCapListening;
+
+            rebinding = action.PerformInteractiveRebinding(index)
+                .WithControlsHavingToMatchPath("<Keyboard>")
+                .WithCancelingThrough("<Keyboard>/escape")
+                .OnMatchWaitForAnother(0.05f)
+                .OnComplete(operation =>
+                {
+                    // 받은 키를 규칙으로 다시 본다. 걸리면 이전 키로 되돌린다.
+                    var chosen = action.bindings[index].effectivePath;
+                    if (string.IsNullOrEmpty(previous)) action.RemoveBindingOverride(index);
+                    else action.ApplyBindingOverride(index, previous);
+                    FinishRebind(action);
+                    TryAssignKey(row, chosen);
+                })
+                .OnCancel(_ => FinishRebind(action))
+                .Start();
+        }
+
+        private void FinishRebind(InputAction action)
+        {
+            rebinding?.Dispose();
+            rebinding = null;
+            rebindEndedFrame = Time.frameCount;
+            if (rebindingActionWasEnabled && action != null && !action.enabled) action.Enable();
+            rebindingActionWasEnabled = false;
+            rebindingRow = -1;
+            RefreshKeys();
+        }
+
+        private void CancelRebind()
+        {
+            if (rebinding == null) return;
+            rebinding.Cancel();
+            // Cancel이 OnCancel을 부르지 않은 경우에도 정리한다.
+            if (rebinding != null) FinishRebind(null);
+        }
+
+        private bool TryFindBinding(int row, out InputAction action, out int index)
+        {
+            action = null;
+            index = -1;
+            if (inputActions == null || row < 0 || row >= KeyBindingRules.Rebindable.Length) return false;
+            var entry = KeyBindingRules.Rebindable[row];
+            action = inputActions.FindAction(entry.Action);
+            if (action == null) return false;
+
+            var bindings = action.bindings;
+            var wanted = KeyBindingRules.Normalize(entry.DefaultPath);
+            for (var i = 0; i < bindings.Count; i++)
+            {
+                var binding = bindings[i];
+                if (binding.isComposite) continue;
+                var partMatches = entry.Part == null ? !binding.isPartOfComposite : binding.isPartOfComposite && binding.name == entry.Part;
+                if (partMatches && KeyBindingRules.Normalize(binding.path) == wanted)
+                {
+                    index = i;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private List<string> CurrentPaths()
+        {
+            var paths = new List<string>(KeyBindingRules.Rebindable.Length);
+            for (var i = 0; i < KeyBindingRules.Rebindable.Length; i++) paths.Add(GetKeyPath(i));
+            return paths;
+        }
+
+        private void SaveBindings()
+        {
+            if (inputActions != null) GameSettings.InputOverridesJson = inputActions.SaveBindingOverridesAsJson();
+        }
+
+        // ---------------------------------------------------------------- 표시
+
+        private void RefreshAll()
+        {
+            if (bgmSlider != null) bgmSlider.SetValueWithoutNotify(GameSettings.BgmVolume);
+            if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
+            SetText(bgmValueText, GameSettings.FormatPercent(GameSettings.BgmVolume));
+            SetText(sfxValueText, GameSettings.FormatPercent(GameSettings.SfxVolume));
+            SetText(creditsText, BgmCredits.BuildText());
+            SetText(keyHintText, keyHint);
+            RefreshKeys();
+            RefreshStory();
+        }
+
+        private void RefreshKeys()
+        {
+            for (var i = 0; i < keyRows.Length; i++)
+            {
+                if (i == rebindingRow) continue;
+                SetText(keyRows[i].keyText, KeyName(GetKeyPath(i)));
+                if (i < keyRowSprites.Length && keyRowSprites[i] != null && keyRows[i].button != null
+                    && keyRows[i].button.targetGraphic is Image image)
+                    image.sprite = keyRowSprites[i];
+            }
+        }
+
+        private void RefreshStory() => SetText(storyToggleText, GameSettings.StoryEnabled ? "켜짐" : "꺼짐");
+
+        /// <summary>키 경로를 화면 글자로(예: "&lt;Keyboard&gt;/w" → "W").</summary>
+        public static string KeyName(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return "-";
+            var name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            return string.IsNullOrEmpty(name) ? "-" : name.ToUpperInvariant();
+        }
+
+        private void OnStateChanged(GameState before, GameState after)
+        {
+            // 게임이 시작되거나 결과 화면으로 가면 닫는다. 일시정지 메뉴가 풀려 PLAY가 되는 경우도 닫는다.
+            if (IsOpen && !CanOpen(after, gameFlow.IsPausedFor(PauseReason.Menu))) Close();
+        }
+
+        private static void SetText(Text text, string value)
+        {
+            if (text != null) text.text = value;
+        }
+    }
+}
