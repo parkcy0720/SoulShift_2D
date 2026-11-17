@@ -3,15 +3,15 @@
   "lowCoinsCapture": "quickbuy_coins_low.png",
   "editMode": {
     "failed": 0,
-    "passed": 1525,
-    "total": 1525
+    "total": 1533,
+    "passed": 1533
   },
   "codeDiffCheck": "passed",
   "uiPlayModeFinal": {
     "failed": 0,
-    "passed": 55,
+    "total": 55,
     "graphics": true,
-    "total": 55
+    "passed": 55
   },
   "review": "Independent final review: no remaining P1/P2 findings.",
   "issue": "https://github.com/parkcy0720/SoulShift_2D/issues/488",
@@ -58,5 +58,6 @@
       "path": "Assets/_Project/Scripts/Core/Editor/MainSceneBuilder.cs",
       "matchesVerificationCopy": true
     }
-  ]
+  ],
+  "testedHead": "78cf55be (latest develop integrated)"
 }
