@@ -14,11 +14,10 @@ namespace SoulShift.Integration
     /// 유도 탄(#357)은 EnemyProjectile2D를 고치지 않고 새 투사체 클래스를 만든 뒤 이 컴포넌트에 발사 메서드를 더하는 방식을 권장한다.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class BossProjectileLauncher : MonoBehaviour
+    public sealed class BossProjectileLauncher : BossProjectileFirerBase
     {
         [SerializeField, Tooltip("발사할 투사체 프리팹(EnemyProjectile.prefab). 비우면 발사하지 않는다.")] private EnemyProjectile2D projectilePrefab;
 
-        private readonly List<EnemyProjectile2D> projectiles = new List<EnemyProjectile2D>(16);
         private readonly List<BossHomingProjectile> homingProjectiles = new List<BossHomingProjectile>(8);
         private MapBounds mapBounds;
         private bool mapBoundsSearched;
@@ -60,7 +59,7 @@ namespace SoulShift.Integration
             GameObject attacker = launcher != null ? launcher.gameObject : null;
             ResolveMapBounds();
             var projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
-            projectile.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            AttachRunResetCleanup(projectile.gameObject);
             if (gameObject.scene.IsValid() && projectile.gameObject.scene != gameObject.scene)
             {
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(projectile.gameObject, gameObject.scene);
@@ -99,7 +98,7 @@ namespace SoulShift.Integration
             ResolveMapBounds();
             var instance = Instantiate(projectilePrefab, origin, Quaternion.identity);
             var homing = instance.gameObject.AddComponent<BossHomingProjectile>();
-            instance.gameObject.AddComponent<EnemyProjectileRunResetCleanup>();
+            AttachRunResetCleanup(instance.gameObject);
             if (gameObject.scene.IsValid() && instance.gameObject.scene != gameObject.scene)
             {
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(instance.gameObject, gameObject.scene);
@@ -121,41 +120,16 @@ namespace SoulShift.Integration
             return true;
         }
 
-        /// <summary>쏜 탄을 모두 지운다.</summary>
-        public void ClearAll()
+        /// <summary>쏜 탄(직선·유도)을 모두 지운다. 보스 파괴(OnDestroy)에서도 불리며 이중 호출에도 안전하다.</summary>
+        public override void ClearAll()
         {
-            for (int i = 0; i < projectiles.Count; i++)
-            {
-                if (projectiles[i] != null)
-                {
-                    projectiles[i].gameObject.SetActive(false);
-                    Destroy(projectiles[i].gameObject);
-                }
-            }
-
-            projectiles.Clear();
+            base.ClearAll();
             for (int i = 0; i < homingProjectiles.Count; i++)
             {
-                if (homingProjectiles[i] != null)
-                {
-                    homingProjectiles[i].gameObject.SetActive(false);
-                    Destroy(homingProjectiles[i].gameObject);
-                }
+                DestroyProjectile(homingProjectiles[i] != null ? homingProjectiles[i].gameObject : null);
             }
 
             homingProjectiles.Clear();
-        }
-
-        private static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
-        {
-            var player = collider.GetComponentInParent<PlayerStateController>(true);
-            if (player == null)
-            {
-                return false;
-            }
-
-            player.TakeDamage(damage, attacker);
-            return true;
         }
 
         private void ResolveMapBounds()

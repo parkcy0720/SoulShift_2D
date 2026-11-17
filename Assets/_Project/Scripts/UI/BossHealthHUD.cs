@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Core;
@@ -20,6 +20,8 @@ namespace SoulShift.UI
         [SerializeField] private Image damageFill;
         [SerializeField] private Text bossName;
         [SerializeField] private Text hpText;
+        [SerializeField] private Text countdownText;
+        private BossArrivalSequence bossArrival;
         [SerializeField] private Sprite[] bossFillSprites = Array.Empty<Sprite>();
         [Tooltip("선택. 체력판 왼쪽 원 안의 보스 얼굴(#368). 번호는 보스 번호와 같다. 비우면 원을 비워 둔다.")]
         [SerializeField] private Image bossIcon;
@@ -57,6 +59,7 @@ namespace SoulShift.UI
                 SetVisible(false);
                 return;
             }
+            bossArrival = FindFirstObjectByType<BossArrivalSequence>();
             PlaceAfterExistingHUD();
             bossDirector.BossSpawned += OnBossSpawned;
             bossDirector.BossDefeated += OnBossDefeated;
@@ -168,6 +171,13 @@ namespace SoulShift.UI
                 hpText.enabled = showNumbers;
                 if (showNumbers) hpText.text = Mathf.CeilToInt(health.CurrentHealth) + " / " + Mathf.CeilToInt(health.MaxHealth);
             }
+            if (countdownText != null)
+            {
+                countdownText.text = bossArrival != null ? CountdownText(index, bossArrival.EncounterBossIndex,
+                    bossArrival.IsEncounterActive, bossArrival.HasTimeLimit, bossArrival.RemainingSeconds) : string.Empty;
+                countdownText.color = bossArrival != null && bossArrival.RemainingSeconds <= 30f
+                    ? new Color(.94f,.26f,.29f,1) : Color.white;
+            }
             SetVisible(!SkillSelectionRules.HidesHud(gameFlow.State, gameFlow.IsPausedFor(PauseReason.Selection), hideDuringSelection));
         }
 
@@ -176,6 +186,12 @@ namespace SoulShift.UI
         {
             if (names != null && index >= 0 && index < names.Length && !string.IsNullOrWhiteSpace(names[index])) return names[index];
             return string.IsNullOrWhiteSpace(fallback) ? "보스" : fallback;
+        }
+
+        public static string CountdownText(int displayed, int encounter, bool active, bool limited, float seconds)
+        {
+            if (displayed < 0 || displayed != encounter || !active || !limited || float.IsNaN(seconds) || float.IsInfinity(seconds)) return string.Empty;
+            return "남은 시간 " + HUDController.FormatHudTime(Mathf.CeilToInt(Mathf.Max(0,seconds)));
         }
 
         public static float HealthRatio(float current, float max)
@@ -202,6 +218,7 @@ namespace SoulShift.UI
             if (damageFill != null) damageFill.fillAmount = 0f;
             if (bossName != null) bossName.text = string.Empty;
             if (hpText != null) hpText.text = string.Empty;
+            if (countdownText != null) countdownText.text = string.Empty;
             SetVisible(false);
         }
 

@@ -677,7 +677,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_00
+      name: golem_stack50_walk_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -692,14 +692,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 79352c03f94bde84dba391f404d391f2
-      internalID: 1852336645
+      spriteID: ea143864bb1ea6a4fab892c4c4d2fb4d
+      internalID: 1409017122
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_01
+      name: golem_stack50_walk_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -714,14 +714,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0ae72a33a56293e4190ea4a191df181a
-      internalID: -823668514
+      spriteID: 91c962374160334438bdd851409cc634
+      internalID: -2120604414
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_02
+      name: golem_stack50_walk_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -736,14 +736,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 33cc42f2103adba4a9cb79d74112478d
-      internalID: 5942176
+      spriteID: f8d79bf825a6c914fbca1fcb25ab5c0a
+      internalID: 1795755432
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_03
+      name: golem_stack50_walk_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -758,14 +758,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8731bf8cc007dcd42a0aee62b0a6a2d1
-      internalID: 1277343589
+      spriteID: 15c5196cb93dbc4469e7ade5d963fde4
+      internalID: 1180301669
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_04
+      name: golem_stack50_walk_8dir_4
       rect:
         serializedVersion: 2
         x: 0
@@ -780,14 +780,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: da3c3e9bf6046ea4db8e47d2295aa7d5
-      internalID: -1137393627
+      spriteID: fe22bfada5f63c44baf0526874f9f641
+      internalID: 559322481
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_05
+      name: golem_stack50_walk_8dir_5
       rect:
         serializedVersion: 2
         x: 128
@@ -802,14 +802,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 85c5103b52051a641afdc302461091bf
-      internalID: 817802204
+      spriteID: 873fc49cb001535439c1473d42a35c48
+      internalID: -1102830160
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_06
+      name: golem_stack50_walk_8dir_6
       rect:
         serializedVersion: 2
         x: 256
@@ -824,14 +824,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ef01162cca459b446acac726ed417012
-      internalID: -1142623542
+      spriteID: 29e79049528000f45895493bda9ab19e
+      internalID: -1399342621
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_07
+      name: golem_stack50_walk_8dir_7
       rect:
         serializedVersion: 2
         x: 384
@@ -846,14 +846,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9e107efc498e91b4eaed9add790fa90b
-      internalID: 1540715408
+      spriteID: 8858d188081e69643bdaf46e0a7402ef
+      internalID: -1827122017
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_08
+      name: golem_stack50_walk_8dir_8
       rect:
         serializedVersion: 2
         x: 0
@@ -868,14 +868,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7f15f2ca620952b4e880daa1524facd8
-      internalID: 2103621438
+      spriteID: 93b99bf9e319ad34490b2f0cba76c466
+      internalID: -1206140636
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: golem_stack50_walk_8dir_09
+      name: golem_stack50_walk_8dir_9
       rect:
         serializedVersion: 2
         x: 128
@@ -890,8 +890,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b6001a4ed6e5be4eba39ca45c56dd54
-      internalID: -777310963
+      spriteID: ed88358774f63af489c4c9a578e1b4ae
+      internalID: 556512790
       vertices: []
       indices: 
       edges: []
@@ -910,16 +910,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      golem_stack50_walk_8dir_00: 1852336645
-      golem_stack50_walk_8dir_01: -823668514
-      golem_stack50_walk_8dir_02: 5942176
-      golem_stack50_walk_8dir_03: 1277343589
-      golem_stack50_walk_8dir_04: -1137393627
-      golem_stack50_walk_8dir_05: 817802204
-      golem_stack50_walk_8dir_06: -1142623542
-      golem_stack50_walk_8dir_07: 1540715408
-      golem_stack50_walk_8dir_08: 2103621438
-      golem_stack50_walk_8dir_09: -777310963
+      golem_stack50_walk_8dir_0: 1409017122
+      golem_stack50_walk_8dir_1: -2120604414
       golem_stack50_walk_8dir_10: -4950464818048621687
       golem_stack50_walk_8dir_11: -4150929482571283321
       golem_stack50_walk_8dir_12: 2607628187858112626
@@ -930,6 +922,7 @@ TextureImporter:
       golem_stack50_walk_8dir_17: 8422078699312980198
       golem_stack50_walk_8dir_18: 973170483749367630
       golem_stack50_walk_8dir_19: 7200169211795892836
+      golem_stack50_walk_8dir_2: 1795755432
       golem_stack50_walk_8dir_20: -6958387031689851424
       golem_stack50_walk_8dir_21: -5462549509526551899
       golem_stack50_walk_8dir_22: 5192168266950018608
@@ -940,8 +933,15 @@ TextureImporter:
       golem_stack50_walk_8dir_27: -1318240634318868403
       golem_stack50_walk_8dir_28: -6621106246977843700
       golem_stack50_walk_8dir_29: -5547230773450692997
+      golem_stack50_walk_8dir_3: 1180301669
       golem_stack50_walk_8dir_30: 4197238739050718331
       golem_stack50_walk_8dir_31: -8363380170315448943
+      golem_stack50_walk_8dir_4: 559322481
+      golem_stack50_walk_8dir_5: -1102830160
+      golem_stack50_walk_8dir_6: -1399342621
+      golem_stack50_walk_8dir_7: -1827122017
+      golem_stack50_walk_8dir_8: -1206140636
+      golem_stack50_walk_8dir_9: 556512790
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

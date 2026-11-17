@@ -79,6 +79,28 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(target.Hits.Count, Is.EqualTo(2));
         }
 
+        // #284: 구르기가 시작될 때 발동음, 접촉 피해가 실제로 들어간 때만 명중·효과음을 알린다.
+        [Test] public void ReportsStartCueAndContactCueOnlyForAcceptedHits()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(1);
+                Target(Vector2.right * 5f);
+                rampage.Step(30f);
+                Assert.That(cues, Is.EqualTo(new[] { "golem.boulder_rampage" }), "닿은 적이 없으면 시작음만");
+                var near = Target(Vector2.right * .3f);
+                rampage.Step(.1f);
+                Assert.That(cues, Is.EqualTo(new[] { "golem.boulder_rampage", "golem.boulder_rampage.impact" }));
+                rampage.Step(.3f);
+                Assert.That(cues.Count, Is.EqualTo(2), "같은 적은 hit_interval 안에 다시 맞지 않아 소리도 없다");
+                Assert.That(near.Hits.Count, Is.EqualTo(1));
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void FarTargetIsNotHitAndRollEndStopsDamage()
         {
             Own(1);

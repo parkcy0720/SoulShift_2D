@@ -33,6 +33,10 @@ namespace SoulShift.Player
         private PlayerStateController player;
         private ContactFilter2D filter;
         private PossessionEffect effect;
+        private PossessionStacks stacks;
+
+        /// <summary>육체 종류별 빙의 스택(#424). HUD·이펙트가 이 값을 읽고 이벤트를 구독한다.</summary>
+        public PossessionStacks Stacks => stacks;
 
         /// <summary>빙의에 성공한 직후 한 번 호출된다. 인자는 새 육체와 전환 경로. 능력 선택(C·D)이 사용한다.</summary>
         public event Action<BodyDefinition, PossessionKind> Possessed;
@@ -41,8 +45,12 @@ namespace SoulShift.Player
         {
             player = GetComponent<PlayerStateController>();
             effect = GetComponent<PossessionEffect>();
+            // 공용 Player 프리팹을 고치지 않고 코드로 붙인다. 이미 있으면 그 값(Inspector 시험값)을 쓴다.
+            if (!TryGetComponent(out stacks)) stacks = gameObject.AddComponent<PossessionStacks>();
             if (!TryGetComponent<CorpsePossessionHighlight>(out _))
                 gameObject.AddComponent<CorpsePossessionHighlight>();
+            if (!TryGetComponent<PossessionStackFx>(out _))
+                gameObject.AddComponent<PossessionStackFx>();
         }
 
         private void OnEnable()
@@ -155,14 +163,19 @@ namespace SoulShift.Player
 
             // FormChanged 구독자가 전용 연출 여부를 알 수 있게 먼저 준비한다.
             if (animated) effect.Begin(body, kind, position, shot);
+
+            // 스택을 먼저 기록해야 임계 도달 빙의가 보너스 반영 최대 HP로 시작한다(#424, §18.6).
+            var stackRecord = stacks.RecordPossession(body);
             if (!player.EnterBody(body))
             {
+                stacks.Undo(stackRecord);
                 if (animated) effect.Cancel();
                 Debug.LogWarning($"{name}: 시체를 소비했지만 육체 전환에 실패했습니다.", this);
                 return false;
             }
 
-            Debug.Log($"{name}: 빙의({kind}) → {body.Id}", this);
+            stacks.Announce(stackRecord);
+            Debug.Log($"{name}: 빙의({kind}) → {body.Id} (스택 {stackRecord.NewStacks})", this);
             Possessed?.Invoke(body, kind);
             return true;
         }

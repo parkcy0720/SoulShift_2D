@@ -1077,7 +1077,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_00
+      name: assassin_stack50_possession_8dir_0
       rect:
         serializedVersion: 2
         x: 0
@@ -1092,14 +1092,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9da84919110cb6b4f8c29dbe80c3f39f
-      internalID: 933536775
+      spriteID: 534ab40e3d8ffcd41948bd29a6e63ce7
+      internalID: 817160709
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_01
+      name: assassin_stack50_possession_8dir_1
       rect:
         serializedVersion: 2
         x: 128
@@ -1114,14 +1114,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2e8fdd673d2ef4f428cedb6ae9dacec2
-      internalID: 1565341109
+      spriteID: fca55add1526e6a4e9705df5ea3a6045
+      internalID: -2080049782
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_02
+      name: assassin_stack50_possession_8dir_2
       rect:
         serializedVersion: 2
         x: 256
@@ -1136,14 +1136,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: daae767ce5b9679469a7ae361a069087
-      internalID: -128117704
+      spriteID: c2dbf498af63f5b4595f7d4f48d04af4
+      internalID: -800368933
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_03
+      name: assassin_stack50_possession_8dir_3
       rect:
         serializedVersion: 2
         x: 384
@@ -1158,14 +1158,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ab57c676da8a9bd4fb8371a934b0294a
-      internalID: -204374465
+      spriteID: 4701a149c46c3e64f97b8620c615d1ef
+      internalID: -683836217
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_04
+      name: assassin_stack50_possession_8dir_4
       rect:
         serializedVersion: 2
         x: 512
@@ -1180,14 +1180,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09c8d7a449fb9fb4e9a9b8bc98dd1fbc
-      internalID: 303224043
+      spriteID: 465f5d100c7d61041829f4857efcf33b
+      internalID: 1850315750
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_05
+      name: assassin_stack50_possession_8dir_5
       rect:
         serializedVersion: 2
         x: 640
@@ -1202,14 +1202,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3045597e945e50e44aa041bd19e7996f
-      internalID: 970750619
+      spriteID: 41c58f4de6c330a4482396367220c46c
+      internalID: -1658462327
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_06
+      name: assassin_stack50_possession_8dir_6
       rect:
         serializedVersion: 2
         x: 0
@@ -1224,14 +1224,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bc00790420702fe4e95bdafba68a4d65
-      internalID: 316053473
+      spriteID: 86f90207de6b25545bc026532cf58eb7
+      internalID: 60083334
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_07
+      name: assassin_stack50_possession_8dir_7
       rect:
         serializedVersion: 2
         x: 128
@@ -1246,14 +1246,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3ac86fea570b9d943867a4659d069992
-      internalID: 612030124
+      spriteID: b6699351974fe4448b25222d8fe7a204
+      internalID: 1655265558
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_08
+      name: assassin_stack50_possession_8dir_8
       rect:
         serializedVersion: 2
         x: 256
@@ -1268,14 +1268,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: af3603c7feaf6194f9437d26b7943968
-      internalID: -1182913515
+      spriteID: c0de53cb57595d4439255001f254b958
+      internalID: -1967466207
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: assassin_stack50_possession_8dir_09
+      name: assassin_stack50_possession_8dir_9
       rect:
         serializedVersion: 2
         x: 384
@@ -1290,8 +1290,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6172fb97a5e062b47af7a4180c944389
-      internalID: 1440486391
+      spriteID: ec7074eba5a269a468c1571ccb1bea7c
+      internalID: 497097166
       vertices: []
       indices: 
       edges: []
@@ -1310,16 +1310,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      assassin_stack50_possession_8dir_00: 933536775
-      assassin_stack50_possession_8dir_01: 1565341109
-      assassin_stack50_possession_8dir_02: -128117704
-      assassin_stack50_possession_8dir_03: -204374465
-      assassin_stack50_possession_8dir_04: 303224043
-      assassin_stack50_possession_8dir_05: 970750619
-      assassin_stack50_possession_8dir_06: 316053473
-      assassin_stack50_possession_8dir_07: 612030124
-      assassin_stack50_possession_8dir_08: -1182913515
-      assassin_stack50_possession_8dir_09: 1440486391
+      assassin_stack50_possession_8dir_0: 817160709
+      assassin_stack50_possession_8dir_1: -2080049782
       assassin_stack50_possession_8dir_10: 4678531604152743138
       assassin_stack50_possession_8dir_11: 2697591004033046696
       assassin_stack50_possession_8dir_12: 3554149768875283033
@@ -1330,6 +1322,7 @@ TextureImporter:
       assassin_stack50_possession_8dir_17: 5755167432053643361
       assassin_stack50_possession_8dir_18: 8343661869541244573
       assassin_stack50_possession_8dir_19: 8125361331442482486
+      assassin_stack50_possession_8dir_2: -800368933
       assassin_stack50_possession_8dir_20: 6515381503484266595
       assassin_stack50_possession_8dir_21: -1954636743803168889
       assassin_stack50_possession_8dir_22: -4058310760291673622
@@ -1340,6 +1333,7 @@ TextureImporter:
       assassin_stack50_possession_8dir_27: -3782017610233013836
       assassin_stack50_possession_8dir_28: -4850944320819344778
       assassin_stack50_possession_8dir_29: -7112970811200979622
+      assassin_stack50_possession_8dir_3: -683836217
       assassin_stack50_possession_8dir_30: 36675583680508464
       assassin_stack50_possession_8dir_31: 6906989361494527753
       assassin_stack50_possession_8dir_32: 7872403120637275083
@@ -1350,6 +1344,7 @@ TextureImporter:
       assassin_stack50_possession_8dir_37: -3109703530742419364
       assassin_stack50_possession_8dir_38: -1404167417602549664
       assassin_stack50_possession_8dir_39: -2855147297794385462
+      assassin_stack50_possession_8dir_4: 1850315750
       assassin_stack50_possession_8dir_40: 4509221168722106340
       assassin_stack50_possession_8dir_41: 7872075023117512756
       assassin_stack50_possession_8dir_42: 570319359983419014
@@ -1358,6 +1353,11 @@ TextureImporter:
       assassin_stack50_possession_8dir_45: 403711903844580377
       assassin_stack50_possession_8dir_46: 6383471963576849526
       assassin_stack50_possession_8dir_47: 7387158528854530278
+      assassin_stack50_possession_8dir_5: -1658462327
+      assassin_stack50_possession_8dir_6: 60083334
+      assassin_stack50_possession_8dir_7: 1655265558
+      assassin_stack50_possession_8dir_8: -1967466207
+      assassin_stack50_possession_8dir_9: 497097166
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

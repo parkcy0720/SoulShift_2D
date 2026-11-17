@@ -12,6 +12,9 @@ namespace SoulShift.Core
         Selection,
 
         /// <summary>QA용 개발자 창(에디터·개발 빌드 전용, #393). 창을 닫을 때 이 사유만 푼다.</summary>
-        DeveloperTool
+        DeveloperTool,
+
+        /// <summary>HUD 상점 버튼으로 연 인게임 상점(#413, 01 §18.1). 상점을 닫을 때 이 사유만 푼다.</summary>
+        Shop
     }
 }
