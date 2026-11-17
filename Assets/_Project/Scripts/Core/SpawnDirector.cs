@@ -196,7 +196,7 @@ namespace SoulShift.Core
             WarnIfOutsideDetection(prefab);
 
             var enemy = Instantiate(prefab, position, Quaternion.identity, enemyParent);
-            ApplyDifficulty(enemy, phase);
+            ApplyDifficulty(enemy, phase, runClock.Elapsed);
             spawned.Add(enemy);
             EnemySpawned?.Invoke(enemy);
             return true;
@@ -209,18 +209,21 @@ namespace SoulShift.Core
             return Mathf.Min(view.width, view.height) / 2f + settings.OffscreenMargin;
         }
 
-        // 구간 배율은 B의 ApplyDifficulty로 이 개체에만 적용한다(원본 EnemyDefinition은 그대로).
+        // 구간 배율과 분당 선형 배율(SpawnSettings)을 곱해 B의 ApplyDifficulty로 이 개체에만 적용한다(원본 EnemyDefinition은 그대로).
+        // 생성 순간의 진행 시간 기준이라 이미 살아 있는 적은 바뀌지 않는다.
         // Instantiate 안에서 Awake가 정의를 적용한 직후라 체력 배율이 최대·현재 체력에 함께 반영된다.
-        private void ApplyDifficulty(GameObject enemy, SpawnSettings.Phase phase)
+        private void ApplyDifficulty(GameObject enemy, SpawnSettings.Phase phase, float elapsed)
         {
             var lifecycle = enemy.GetComponent<EnemyLifecycle2D>();
-            if (lifecycle == null || lifecycle.ApplyDifficulty(phase.healthMultiplier, phase.damageMultiplier))
+            var health = settings.GetHealthMultiplier(phase, elapsed);
+            var damage = settings.GetDamageMultiplier(phase, elapsed);
+            if (lifecycle == null || lifecycle.ApplyDifficulty(health, damage))
             {
                 return;
             }
 
             Debug.LogWarning(
-                $"[SpawnDirector] {enemy.name}: 난이도 배율(체력 {phase.healthMultiplier}, 공격력 {phase.damageMultiplier})을 적용하지 못했습니다.", this);
+                $"[SpawnDirector] {enemy.name}: 난이도 배율(체력 {health}, 공격력 {damage})을 적용하지 못했습니다.", this);
         }
 
         // 생성 위치가 적 탐지 범위보다 멀면 적이 제자리에 멈춰 다가오지 않는다.

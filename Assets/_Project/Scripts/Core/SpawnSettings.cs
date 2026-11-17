@@ -49,6 +49,22 @@ namespace SoulShift.Core
             new Phase { startTime = 600f, spawnInterval = 1f, maxAlive = 35 },
         };
 
+        [Header("분당 선형 난이도 배율 (임시값 TBD-09)")]
+        [Tooltip("켜면 구간 배율에 '진행 시간 분당 배율'을 곱한다. 끄면 구간 배율만 쓴다. 보스에는 적용하지 않는다(보스는 SpawnDirector가 만들지 않는다).")]
+        [SerializeField] private bool minuteScalingEnabled;
+
+        [Tooltip("기준 분(0부터, 진행 시간 7:00~7:59가 7분대)에서는 배율 ×1이다. 그 전후로 1분마다 '분당 증감'만큼 선형으로 바뀐다.")]
+        [SerializeField, Min(0)] private int baselineMinute = 7;
+
+        [Tooltip("분당 체력 배율 증감. 0.05면 기준 분보다 1분 늦을 때마다 +0.05(기준 분 이전에는 -0.05).")]
+        [SerializeField, Min(0f)] private float healthStepPerMinute = 0.05f;
+
+        [Tooltip("분당 공격력 배율 증감. 0.05면 기준 분보다 1분 늦을 때마다 +0.05(기준 분 이전에는 -0.05).")]
+        [SerializeField, Min(0f)] private float damageStepPerMinute = 0.05f;
+
+        [Tooltip("분당 배율의 하한. 증감이 커서 0 이하가 되는 일을 막는다.")]
+        [SerializeField, Range(0.01f, 1f)] private float minimumMinuteScale = 0.1f;
+
         [Header("생성 위치 (FR-E02, 임시값 TBD-09)")]
         [Tooltip("카메라 화면 가장자리에서 이만큼 더 바깥부터 생성한다(유닛). 생성되는 모습이 보이지 않게 한다.")]
         [SerializeField, Min(0f)] private float offscreenMargin = 2f;
@@ -90,6 +106,36 @@ namespace SoulShift.Core
         }
 
         public Phase GetPhase(int index) => phases[index];
+
+        public bool MinuteScalingEnabled => minuteScalingEnabled;
+        public int BaselineMinute => baselineMinute;
+
+        /// <summary>
+        /// 진행 시간(초)에 대한 분당 선형 배율. 분 단위로 계단식이며(분 안에서는 일정), 기준 분에서 1이다.
+        /// 배율 = 1 + 분당 증감 × (현재 분 - 기준 분), 하한 minScale. 음수·NaN 시간은 0초로 본다.
+        /// </summary>
+        public static float MinuteScale(float elapsedSeconds, int baselineMinute, float stepPerMinute, float minScale)
+        {
+            if (!(elapsedSeconds >= 0f))
+            {
+                elapsedSeconds = 0f;
+            }
+
+            var minute = Mathf.FloorToInt(elapsedSeconds / 60f);
+            return Mathf.Max(minScale, 1f + stepPerMinute * (minute - baselineMinute));
+        }
+
+        /// <summary>구간 체력 배율 × 분당 체력 배율(끄면 구간 배율 그대로).</summary>
+        public float GetHealthMultiplier(Phase phase, float elapsedSeconds) =>
+            phase.healthMultiplier * (minuteScalingEnabled
+                ? MinuteScale(elapsedSeconds, baselineMinute, healthStepPerMinute, minimumMinuteScale)
+                : 1f);
+
+        /// <summary>구간 공격력 배율 × 분당 공격력 배율(끄면 구간 배율 그대로).</summary>
+        public float GetDamageMultiplier(Phase phase, float elapsedSeconds) =>
+            phase.damageMultiplier * (minuteScalingEnabled
+                ? MinuteScale(elapsedSeconds, baselineMinute, damageStepPerMinute, minimumMinuteScale)
+                : 1f);
 
         /// <summary>가중치에 따라 적 Prefab 하나를 고른다. 고를 수 있는 적이 없으면 null.</summary>
         public static GameObject PickEnemy(Phase phase, float random01)
