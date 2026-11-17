@@ -119,6 +119,23 @@ namespace SoulShift.Player.Editor
                 Check(stacks.GetStacks("") == 0 && stacks.GetStacks((string)null) == 0, "빈 ID 조회는 0");
                 Check(stacks.GetStacks("mage") == stacks.GetStacks(mage), "ID로 읽어도 같은 값");
 
+                // 50스택 스킨 공개(#478 리뷰): 도달 직후가 아니라 그 육체를 입은 채 연출이 끝난 뒤 1회만 발행하고, 새 판 초기화 후 다시 발행한다.
+                stacks.ResetForNewRun();
+                var revealEvents = 0;
+                stacks.SkinRevealed += _ => revealEvents++;
+                for (var i = 0; i < 50; i++) stacks.Announce(stacks.RecordPossession(knight));
+                Check(!stacks.IsSkinRevealed(knight.Id), "50스택 도달 직후에는 스킨이 아직 공개되지 않음");
+                Check(player.EnterBody(knight), "기사로 전환");
+                for (var frame = 0; frame < 12; frame++) Call(stacks, "Update");
+                Check(revealEvents == 1 && stacks.IsSkinRevealed(knight.Id), "연출이 끝나면 SkinRevealed 1회: " + revealEvents);
+                for (var frame = 0; frame < 12; frame++) Call(stacks, "Update");
+                Check(revealEvents == 1, "공개 뒤에는 다시 발행하지 않음: " + revealEvents);
+                stacks.ResetForNewRun();
+                Check(!stacks.IsSkinRevealed(knight.Id), "새 판 초기화로 스킨 공개 상태 해제");
+                for (var i = 0; i < 50; i++) stacks.Announce(stacks.RecordPossession(knight));
+                for (var frame = 0; frame < 12; frame++) Call(stacks, "Update");
+                Check(revealEvents == 2 && stacks.IsSkinRevealed(knight.Id), "초기화 후 다시 50스택이면 재발행: " + revealEvents);
+
                 return "PossessionStackChecks 통과";
             }
             finally

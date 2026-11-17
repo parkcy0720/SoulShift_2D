@@ -29,6 +29,7 @@ namespace SoulShift.Player
         private PlayerStateController state;
         private PossessionStacks stacks;
         private bool skinSubscribed;
+        private BodyDefinition lastBody;
         private string selectedForm;
         private int selectedState;
         private bool hasState;
@@ -57,6 +58,14 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
+            // 스킨이 드러나는 도중 다른 육체로 빙의하거나 영혼으로 전환하면, 이전 육체의 얼린 모습이 새 외형 위에 덮이지 않게 바로 지운다.
+            var currentBody = state.Form == PlayerForm.Body ? state.CurrentBody : null;
+            if (currentBody != lastBody)
+            {
+                lastBody = currentBody;
+                OnStacksReset();
+            }
+
             if (targetAnimator == null) return;
             string form = "soul";
             if (state.Form == PlayerForm.Body && state.CurrentBody != null)
