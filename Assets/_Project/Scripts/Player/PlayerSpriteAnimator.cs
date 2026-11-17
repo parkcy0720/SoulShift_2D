@@ -28,6 +28,8 @@ namespace SoulShift.Player
         private PlayerMovement movement;
         private PlayerStateController state;
         private PossessionStacks stacks;
+        private bool skinSubscribed;
+        private BodyDefinition lastBody;
         private string selectedForm;
         private int selectedState;
         private bool hasState;
@@ -56,12 +58,26 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
+            // 스킨이 드러나는 도중 다른 육체로 빙의하거나 영혼으로 전환하면, 이전 육체의 얼린 모습이 새 외형 위에 덮이지 않게 바로 지운다.
+            var currentBody = state.Form == PlayerForm.Body ? state.CurrentBody : null;
+            if (currentBody != lastBody)
+            {
+                lastBody = currentBody;
+                OnStacksReset();
+            }
+
             if (targetAnimator == null) return;
             string form = "soul";
             if (state.Form == PlayerForm.Body && state.CurrentBody != null)
             {
                 // 50스택에 도달한 육체는 스킨 외형(예: knight_stack50)을 쓴다. 스킨이 등록되지 않았으면 원래 외형을 쓴다.
                 if (stacks == null) TryGetComponent(out stacks); // PossessionSystem이 Awake에서 붙이므로 쓸 때 가져온다.
+                if (stacks != null && !skinSubscribed)
+                {
+                    stacks.SkinRevealed += OnSkinRevealed;
+                    stacks.Reset += OnStacksReset;
+                    skinSubscribed = true;
+                }
                 form = PossessionStackSkin.PreferredId(stacks, state.CurrentBody);
                 if (!controllers.ContainsKey(form)) form = state.CurrentBody.Id;
             }
@@ -122,8 +138,29 @@ namespace SoulShift.Player
             return (Mathf.RoundToInt(angle / 45f) + 8) % 8;
         }
 
+        // 스킨이 드러나는 순간: 아직 원래 외형이 그려져 있으므로 그 모습을 얼려 머리부터 발끝까지 그라데이션으로 지우며 새 스킨을 보여 준다.
+        private void OnSkinRevealed(BodyDefinition body)
+        {
+            if (body == null || !controllers.ContainsKey(PossessionStackSkin.SkinId(body.Id))) return;
+            if (!TryGetComponent(out SpriteRenderer bodyRenderer) || bodyRenderer.sprite == null) return;
+            if (!TryGetComponent(out PossessionSkinSweep sweep)) sweep = gameObject.AddComponent<PossessionSkinSweep>();
+            sweep.Play(bodyRenderer.sprite);
+        }
+
+        // 새 판 초기화: 전환 연출 중이면 얼린 직전 모습(ghost)을 바로 지운다. 스킨 자체는 스택 초기화로 원래 외형으로 돌아간다.
+        private void OnStacksReset()
+        {
+            if (TryGetComponent(out PossessionSkinSweep sweep)) sweep.Cancel();
+        }
+
         private void OnDisable()
         {
+            if (skinSubscribed && stacks != null)
+            {
+                stacks.SkinRevealed -= OnSkinRevealed;
+                stacks.Reset -= OnStacksReset;
+            }
+            skinSubscribed = false;
             hasState = false;
             IsVisualOverridden = false;
             if (targetAnimator != null) targetAnimator.enabled = true;

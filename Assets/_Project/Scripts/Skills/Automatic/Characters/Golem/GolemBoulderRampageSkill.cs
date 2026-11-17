@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SoulShift.Combat;
 using UnityEngine;
@@ -21,7 +22,10 @@ namespace SoulShift.Skills.Automatic
         private readonly List<int> expired = new List<int>();
         private bool active;
         private float remaining, damage, hitInterval, radius, knockback;
-        private AutoSkillSource subscribedSource;
+        private AutoSkillSource ownerFormEventSource;
+
+        /// <summary>구르기 접촉 피해가 실제로 들어간 순간, 맞은 적의 위치와 함께 발생한다(거절된 피해는 제외).</summary>
+        public event Action<Vector2> ContactHit;
 
         public bool IsRolling => active;
         public float RollRemaining => active ? remaining : 0f;
@@ -39,8 +43,8 @@ namespace SoulShift.Skills.Automatic
                 || !TryRead(level, "knockback_distance", out var distance) || distance < 0f) return;
 
             if (!Source.TryBeginRoll(this, speed)) return;
-            subscribedSource = Source;
-            subscribedSource.OwnerFormChanged += OnOwnerFormChanged;
+            ownerFormEventSource = Source;
+            ownerFormEventSource.OwnerFormChanged += OnOwnerFormChanged;
             active = true;
             remaining = duration;
             damage = contactDamage;
@@ -89,7 +93,13 @@ namespace SoulShift.Skills.Automatic
                 hitCooldowns[id] = hitInterval;
                 var accepted = target.Damageable.TryTakeDamage(new DamageInfo(damage, Source.gameObject));
                 if (this == null || !IsRuntimeCurrent(version) || !active) return;
-                if (accepted) ReportSound(target.Position, true);
+                if (accepted)
+                {
+                    ReportSound(target.Position, true);
+                    // 연출 연결용: 접촉 피해가 실제로 들어간 순간에만 맞은 적의 위치를 알린다.
+                    ContactHit?.Invoke(target.Position);
+                    if (this == null || !IsRuntimeCurrent(version) || !active) return;
+                }
                 if (!accepted || !target.IsValid || knockback <= 0f || direction.sqrMagnitude <= 0.000001f) continue;
                 foreach (var behaviour in target.Component.GetComponentsInParent<MonoBehaviour>(false))
                 {
@@ -103,12 +113,12 @@ namespace SoulShift.Skills.Automatic
 
         protected override void ClearEffects()
         {
-            if (subscribedSource != null)
+            if (ownerFormEventSource != null)
             {
-                subscribedSource.OwnerFormChanged -= OnOwnerFormChanged;
-                subscribedSource.EndRoll(this);
+                ownerFormEventSource.OwnerFormChanged -= OnOwnerFormChanged;
+                ownerFormEventSource.EndRoll(this);
             }
-            subscribedSource = null;
+            ownerFormEventSource = null;
             active = false;
             remaining = 0f;
             hitCooldowns.Clear();
