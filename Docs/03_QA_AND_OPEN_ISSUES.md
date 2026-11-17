@@ -1953,3 +1953,10 @@
 - **임시로 정한 것:** 카드 설명·안내 문구, 입력 무시 0.3초(스킬 선택창과 같음), 판 크기.
 - **검증:** Unity 6000.0.82f1 batch, develop `2e6588a3` 기준. 신규 `ChestSelectionPlayModeTests` 7개(3종 순서·아이콘·정지, 받음 후 닫힘·미룸 없음, 슬롯 없음·종류 한도 안내 후 다른 카드로 받음, 닫기 미룸 1회·재개방 시 선택 초기화, 키보드 입력 무시·이동·선택·Esc 미룸·같은 Esc로 메뉴 안 열림, PLAY 밖 거부·메뉴 위 키 무시, 받는 쪽 오류 시 미룸으로 닫힘) 통과. PlayMode 묶음(`ChestSelection`·`SkillSelection`·`SoulShift.UI.Tests`·`GameFlowHitStop`·`CreditsView`) 52/52, EditMode 전체 1445/1445. Main 위에 띄운 640×360 캡처로 카드 3장·안내·키 안내가 판 안에 들어가고 HUD가 숨는 것을 확인했다.
 - **NOT_RUN:** 실제 상자 E 개봉으로 열리는 흐름(#448 병합 후), 마우스 직접 클릭, 에디터·빌드 플레이.
+- **리뷰 반영(2026-11-17, A·B 리뷰):**
+  - 열린 채 컨트롤러가 꺼지면 닫기와 같이 자기 정지를 놓고 미룸을 한 번 알린다. 전에는 `Selection` 정지가 남아 영구 정지되고 상자가 잠긴 채 남았다.
+  - 상자 창과 스킬 선택창이 같은 `PauseReason.Selection`을 쓰므로 `GameFlow.Hold(reason, holder)`·`Release(reason, holder)`를 추가했다. 마지막 보유자가 놓을 때만 사유를 푼다. `Hold` 전에 `Pause(reason)`로 걸린 정지(디버그 패널 등)는 `Release`로 풀리지 않는다(기존 규칙 유지). PAUSE를 벗어나면 보유자도 지운다. `SkillSelectionController`도 같은 방식으로 바꿨다.
+  - 선택 중 메뉴 허용(`allowMenuDuringSelection`)일 때 Esc 한 번에 메뉴와 상자 창이 함께 닫히지 않게 `GameFlow.EscapeHandledFrame`을 확인한다.
+  - 다른 카드를 고르면 '가득 참' 안내를 기본 안내로 되돌린다.
+  - 상자 연결 코드(`BossChest.SelectionRequested` → `Open`, `Open`이 false면 `DeferSelection`)는 B가 #448·#463 병합 뒤 맡는다(B 리뷰 코멘트).
+  - 검증: Unity 6000.0.82f1 batch, develop `5d58d7aa` 병합 위. `ChestSelectionPlayModeTests` 12개(신규 5개: 열린 채 비활성화, 다른 보유자가 있을 때 정지 유지, Hold 전 정지 보존·상태 전환 후 정리, 안내 되돌리기, 메뉴 Esc 한 번에 화면 하나)를 포함한 관련 PlayMode 119/119, EditMode 전체 1532/1532. NOT_RUN: 실제 상자 연결, 에디터 플레이.
