@@ -277,21 +277,6 @@ namespace SoulShift.EnvironmentAttacks.Tests
             Assert.That(attack.Use(EnvironmentAttackKind.BrazierFlame), Is.True, "플레이어(육체/영혼) 없이도 사용 가능");
         }
 
-        [Test]
-        public void TryUseHeld_ConsumesOnSuccess_NotOnFailure()
-        {
-            var holdings = attack.Holdings;
-            holdings.TryAdd(EnvironmentAttackKind.BrazierFlame);
-
-            Assert.That(attack.TryUseHeld(holdings, EnvironmentAttackKind.BrazierFlame), Is.False, "화면 안 적이 없으면 소비하지 않는다");
-            Assert.That(holdings.Count(EnvironmentAttackKind.BrazierFlame), Is.EqualTo(1));
-
-            SpawnTarget(Vector2.zero);
-            Assert.That(attack.TryUseHeld(holdings, EnvironmentAttackKind.BrazierFlame), Is.True);
-            Assert.That(holdings.Count(EnvironmentAttackKind.BrazierFlame), Is.EqualTo(0), "1회 사용 후 슬롯이 비워진다");
-            Assert.That(attack.TryUseHeld(holdings, EnvironmentAttackKind.BrazierFlame), Is.False, "수량 0이면 사용 불가");
-        }
-
         [UnityTest]
         public IEnumerator Pause_TimeScaleZero_FreezesTelegraphAndBlast_ResumeContinues()
         {

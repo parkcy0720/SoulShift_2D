@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.ShopSlotWiring.Editor",
+  "rootNamespace": "SoulShift.ShopSlotWiring.EditorTools",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.EnvironmentAttacks",
+    "SoulShift.ShopSlotWiring"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

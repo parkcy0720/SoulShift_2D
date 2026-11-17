@@ -300,7 +300,7 @@ namespace SoulShift.Enemies.Tests
             yield return new WaitForSeconds(0.6f);
             Assert.That(PlayerHp, Is.EqualTo(start), "취소된 도약은 착지 피해가 없다");
             int attacks = rig.Attacks;
-            yield return WaitUntil(() => rig.Attacks > attacks || rig.Status.IsActionBlocked == false && rig.Brain.enabled, 4f, "해제 뒤 AI 복귀");
+            yield return WaitUntil(() => rig.Attacks > attacks, 4f, "해제 뒤 AI 복귀(기본 공격 재개)");
             Assert.That(rig.Brain.enabled, Is.True);
         }
 
