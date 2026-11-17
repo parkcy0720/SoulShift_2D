@@ -25,6 +25,17 @@ namespace SoulShift.Core.Tests
         private static float Scale(float elapsed, int baseline = 7, float step = 0.05f, float floor = 0.1f) =>
             (float)T("SoulShift.Core.SpawnSettings").GetMethod("MinuteScale", Flags).Invoke(null, new object[] { elapsed, baseline, step, floor });
 
+        // 출고 에셋 값(분당 증감·하한)과 구간 배율을 읽어 기대값을 식으로 계산한다.
+        // 수치를 조정(#376 등)해도 이 시험이 같이 깨지지 않게, 에셋 값을 고정값으로 비교하지 않는다.
+        private static float ExpectedMultiplier(object settings, object phase, string stepProperty, string phaseField, float elapsed)
+        {
+            var so = new SerializedObject((Object)settings);
+            float step = so.FindProperty(stepProperty).floatValue;
+            float floor = so.FindProperty("minimumMinuteScale").floatValue;
+            float phaseMultiplier = (float)phase.GetType().GetField(phaseField, Flags).GetValue(phase);
+            return phaseMultiplier * Scale(elapsed, Get<int>(settings, "BaselineMinute"), step, floor);
+        }
+
         [Test]
         public void MinuteScale_IsOneAtBaselineMinuteAndLinearAroundIt()
         {
@@ -55,12 +66,15 @@ namespace SoulShift.Core.Tests
             var settings = AssetDatabase.LoadAssetAtPath(SettingsPath, T("SoulShift.Core.SpawnSettings"));
             Assert.IsNotNull(settings);
             Assert.IsTrue(Get<bool>(settings, "MinuteScalingEnabled"));
-            Assert.AreEqual(7, Get<int>(settings, "BaselineMinute"));
 
             var phase = Call(settings, "GetPhase", 0);
-            Assert.AreEqual(0.65f, (float)Call(settings, "GetHealthMultiplier", phase, 0f), 1e-4f);
-            Assert.AreEqual(1.00f, (float)Call(settings, "GetHealthMultiplier", phase, 450f), 1e-4f);
-            Assert.AreEqual(1.35f, (float)Call(settings, "GetDamageMultiplier", phase, 870f), 1e-4f);
+            foreach (var elapsed in new[] { 0f, 300f, 450f, 600f, 870f })
+            {
+                Assert.AreEqual(ExpectedMultiplier(settings, phase, "healthStepPerMinute", "healthMultiplier", elapsed),
+                    (float)Call(settings, "GetHealthMultiplier", phase, elapsed), 1e-4f, $"{elapsed}초 체력 배율 = 구간 배율 × 분당 배율");
+                Assert.AreEqual(ExpectedMultiplier(settings, phase, "damageStepPerMinute", "damageMultiplier", elapsed),
+                    (float)Call(settings, "GetDamageMultiplier", phase, elapsed), 1e-4f, $"{elapsed}초 공격력 배율 = 구간 배율 × 분당 배율");
+            }
         }
 
         [Test]
@@ -101,25 +115,23 @@ namespace SoulShift.Core.Tests
                 var definition = Get<object>(lifecycle, "Definition");
                 float baseHp = Get<float>(definition, "MaxHealth");
                 float baseDamage = Get<float>(definition, "AttackDamage");
-                Assert.AreEqual(100f, baseHp, "기사 원본 체력");
-                Assert.AreEqual(10f, baseDamage, "기사 원본 공격력");
+                Assert.Greater(baseHp, 0f, "기사 원본 체력");
+                Assert.Greater(baseDamage, 0f, "기사 원본 공격력");
 
-                var expected = new (float elapsed, float hp, float damage)[]
+                foreach (var elapsed in new[] { 0f, 300f, 450f, 600f, 870f })
                 {
-                    (0f, 65f, 6.5f), (300f, 90f, 9f), (450f, 100f, 10f), (600f, 115f, 11.5f), (870f, 135f, 13.5f),
-                };
-                foreach (var e in expected)
-                {
-                    float hm = (float)Call(settings, "GetHealthMultiplier", phase, e.elapsed);
-                    float dm = (float)Call(settings, "GetDamageMultiplier", phase, e.elapsed);
-                    Assert.IsTrue((bool)Call(lifecycle, "ApplyDifficulty", hm, dm), $"{e.elapsed}초 배율 적용");
-                    Assert.AreEqual(e.hp, Get<float>(health, "MaxHealth"), 1e-3f, $"{e.elapsed}초 기사 체력");
-                    Assert.AreEqual(e.damage, baseDamage * Get<float>(lifecycle, "DamageMultiplier"), 1e-3f, $"{e.elapsed}초 기사 공격력");
+                    float hm = (float)Call(settings, "GetHealthMultiplier", phase, elapsed);
+                    float dm = (float)Call(settings, "GetDamageMultiplier", phase, elapsed);
+                    Assert.IsTrue((bool)Call(lifecycle, "ApplyDifficulty", hm, dm), $"{elapsed}초 배율 적용");
+                    Assert.AreEqual(baseHp * ExpectedMultiplier(settings, phase, "healthStepPerMinute", "healthMultiplier", elapsed),
+                        Get<float>(health, "MaxHealth"), 1e-3f, $"{elapsed}초 기사 체력");
+                    Assert.AreEqual(baseDamage * ExpectedMultiplier(settings, phase, "damageStepPerMinute", "damageMultiplier", elapsed),
+                        baseDamage * Get<float>(lifecycle, "DamageMultiplier"), 1e-3f, $"{elapsed}초 기사 공격력");
                 }
 
                 // 공유 원본(EnemyDefinition)은 그대로다.
-                Assert.AreEqual(100f, Get<float>(definition, "MaxHealth"));
-                Assert.AreEqual(10f, Get<float>(definition, "AttackDamage"));
+                Assert.AreEqual(baseHp, Get<float>(definition, "MaxHealth"));
+                Assert.AreEqual(baseDamage, Get<float>(definition, "AttackDamage"));
             }
             finally
             {
