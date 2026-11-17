@@ -1994,3 +1994,11 @@
 - **적용:** `Tools > SoulShift > Main > Apply Shop Freeze To Main`(Main 재생성 없음, ShopEffects가 아닌 곳에 있으면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 실행기가 1개이고 메테오와 같은 오브젝트에서 Main 카메라를 쓰는지 검사한다.
 - **검증:** Unity 6000.0.82f1 batch, #496(`feat/461-main-chest`) 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainShopFreezePlayModeTests`(실행기 1개·ShopEffects 오브젝트, 플레이어 옆 적을 Main 카메라 범위로 얼림) 포함 PlayMode `Main|ShopFreeze|ShopMeteor|ShopEffect|EnemyStatus` 127/127, EditMode 전체 1568/1568.
 - **NOT_RUN:** 숫자키로 실제 사용(#467 병합 후), 파란 필터 화면 확인.
+
+## 아이템 칸 HUD 환경 공격 아이콘 (2026-11-17, #423·#467 후속)
+
+- **문제:** B의 #467은 보스 상자 환경 공격 3종을 숫자키 슬롯에 상품이 아닌 키(`env.brazier_flame`·`env.watcher_beam`·`env.soul_rift`)로 넣는다. `ShopItemSlotsHud`는 상품 데이터에서만 아이콘을 찾아, 이 칸은 흰 사각형으로 보였을 것이다.
+- **변경(D):** `ShopItemSlotsHud.extraIcons`(키·아이콘 표)를 추가했다. 상품이면 상품 아이콘이 우선이고, 상품이 아닌 키만 이 표에서 찾는다. 표에 없는 키는 지금처럼 흰 칸이다. Main의 아이템 칸 HUD에는 환경 공격 3종을 상자 선택창과 같은 `HUD_v2` 작은 아이콘으로 넣었다. 키는 B의 `ShopSlotWiringRules` 상수와 같아야 한다(바뀌면 `MainSceneBuilder.EnvironmentSlotIcons`를 함께 고친다).
+- **적용:** 기존 `Tools > SoulShift > Main > Apply Shop Inventory To Main`이 표를 채운다(전체를 다시 써서 여러 번 실행해도 같다). `Validate Main Scene`은 3종 아이콘이 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
+- **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.

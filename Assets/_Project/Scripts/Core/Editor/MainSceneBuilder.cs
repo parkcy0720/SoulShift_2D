@@ -37,6 +37,15 @@ namespace SoulShift.Core.EditorTools
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string SkillSelectionPanelPath = UiRoot + "/SkillSelectionPanel.prefab";
         private const string ChestSelectionPanelPath = UiRoot + "/ChestSelectionPanel.prefab";
+
+        // 보스 상자 환경 공격(#423)의 슬롯 키와 HUD 아이콘. 키는 B의 ShopSlotWiringRules(#467) 상수와 같아야 한다.
+        // 아이콘은 상자 선택창(#461)과 같은 HUD_v2 그림의 작은 판이다.
+        private static readonly (string itemId, string icon)[] EnvironmentSlotIcons =
+        {
+            ("env.brazier_flame", "BrazierFlame"),
+            ("env.watcher_beam", "SurveillanceBeams"),
+            ("env.soul_rift", "SoulRift"),
+        };
         private const string BossChestSettingsPath = "Assets/_Project/Data/Bosses/Resources/BossChestSettings.asset";
         // C의 스킬·드롭 구성. 육체별 카탈로그가 아니라 4개 육체를 모두 담은 통합 카탈로그를 쓴다(Skills/Automatic/Characters README).
         private const string SkillRoot = "Assets/_Project/Scripts/Skills/Automatic/Characters";
@@ -1000,6 +1009,7 @@ namespace SoulShift.Core.EditorTools
             if (slotsHud == null) slotsHud = hud.gameObject.AddComponent<ShopItemSlotsHud>();
             SetSerialized(slotsHud, "inventory", shop);
             SetSerialized(slotsHud, "slotsRoot", slotsRoot);
+            ApplyEnvironmentSlotIcons(slotsHud);
             QuickBuyShopBuilder.ConnectScene();
         }
 
@@ -1040,6 +1050,23 @@ namespace SoulShift.Core.EditorTools
         }
 
         // 상점 구매·보유·숫자키 슬롯(#414) 연결 검사. 재적용(Apply)이나 병합 뒤 연결이 빠진 경우를 잡는다.
+        // 아이템 칸 HUD의 추가 아이콘 표를 환경 공격 3종으로 채운다(전체를 다시 쓰므로 여러 번 실행해도 같다).
+        private static void ApplyEnvironmentSlotIcons(ShopItemSlotsHud slotsHud)
+        {
+            var serialized = new SerializedObject(slotsHud);
+            var list = serialized.FindProperty("extraIcons");
+            list.arraySize = EnvironmentSlotIcons.Length;
+            for (var i = 0; i < EnvironmentSlotIcons.Length; i++)
+            {
+                var entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("itemId").stringValue = EnvironmentSlotIcons[i].itemId;
+                entry.FindPropertyRelative("icon").objectReferenceValue =
+                    LoadRequired<Sprite>($"Assets/_Project/Art/UI/HUD_v2/SoulUI_ItemIcon_{EnvironmentSlotIcons[i].icon}_v1.png");
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void ValidateShopInventory(UnityEngine.SceneManagement.Scene scene)
         {
             var shop = RequireComponentInScene<SoulShift.Skills.ShopInventory>(scene, "ShopInventory");
@@ -1048,6 +1075,20 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, input, "gameFlow", "inventory");
             var slotsHud = RequireComponentInScene<ShopItemSlotsHud>(scene, "ShopItemSlotsHud");
             RequireSceneReferences(scene, slotsHud, "inventory", "slotsRoot");
+            var extraIcons = new SerializedObject(slotsHud).FindProperty("extraIcons");
+            foreach (var (itemId, _) in EnvironmentSlotIcons)
+            {
+                var found = false;
+                for (var i = 0; i < extraIcons.arraySize; i++)
+                {
+                    var entry = extraIcons.GetArrayElementAtIndex(i);
+                    found |= entry.FindPropertyRelative("itemId").stringValue == itemId
+                        && entry.FindPropertyRelative("icon").objectReferenceValue != null;
+                }
+
+                if (!found)
+                    throw new InvalidOperationException($"아이템 칸 HUD에 '{itemId}' 아이콘이 없습니다. 'Apply Shop Inventory To Main'을 실행하세요.");
+            }
             var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
             RequireSceneReferences(scene, runReset, "shop");
         }
