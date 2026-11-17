@@ -36,6 +36,8 @@ namespace SoulShift.Core.EditorTools
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string SkillSelectionPanelPath = UiRoot + "/SkillSelectionPanel.prefab";
+        private const string ChestSelectionPanelPath = UiRoot + "/ChestSelectionPanel.prefab";
+        private const string BossChestSettingsPath = "Assets/_Project/Data/Bosses/Resources/BossChestSettings.asset";
         // C의 스킬·드롭 구성. 육체별 카탈로그가 아니라 4개 육체를 모두 담은 통합 카탈로그를 쓴다(Skills/Automatic/Characters README).
         private const string SkillRoot = "Assets/_Project/Scripts/Skills/Automatic/Characters";
         private const string CatalogPath = SkillRoot + "/BodySkillCandidates_All.asset";
@@ -177,6 +179,7 @@ namespace SoulShift.Core.EditorTools
             BuildPossessionHeal();
             BuildShopInventory();
             BuildShopMeteor();
+            BuildBossChest();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -304,6 +307,7 @@ namespace SoulShift.Core.EditorTools
             ValidateSoulSfxRig(scene);
             ValidateShopInventory(scene);
             ValidateShopMeteor(scene, follow.GetComponent<Camera>());
+            ValidateBossChest(scene, bossDirector);
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -682,6 +686,92 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
 
             ValidateMainScene();
+        }
+
+        /// <summary>
+        /// 보스 상자(#421, B의 BossChestSpawner)와 상자 선택창(#461, D)을 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// 생성기를 미리 두면 B의 자동 생성(EnsureForScene)은 같은 director를 보고 새로 만들지 않는다.
+        /// 상자를 열면 선택창이 뜨게 하는 연결(BossChest.SelectionRequested → Open)은 B가 맡는다(#463 리뷰 합의).
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Boss Chest To Main", priority = 11)]
+        public static void ApplyBossChestToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildBossChest();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 생성기는 BossDirector와 같은 오브젝트에, 선택창은 Main Canvas에 Prefab 인스턴스로 둔다.
+        // 이미 있으면 그 컴포넌트에 다시 연결하므로 여러 번 실행해도 하나씩만 남는다. 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춘다.
+        private static void BuildBossChest()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var director = UnityEngine.Object.FindFirstObjectByType<BossDirector>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>(FindObjectsInactive.Include);
+            if (flow == null || director == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·BossDirector·HUD가 먼저 있어야 합니다.");
+
+            var spawners = UnityEngine.Object.FindObjectsByType<BossChestSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (spawners.Any(spawner => spawner.gameObject != director.gameObject))
+                throw new InvalidOperationException("[MainScene] BossDirector가 아닌 곳에 BossChestSpawner가 있어 저장하지 않고 멈춥니다. 직접 확인하세요: "
+                    + string.Join(", ", spawners.Select(spawner => HierarchyPath(spawner.transform))));
+            var chestSpawner = director.GetComponent<BossChestSpawner>();
+            if (chestSpawner == null) chestSpawner = director.gameObject.AddComponent<BossChestSpawner>();
+            SetSerialized(chestSpawner, "director", director);
+            // 비우면 Resources에서 읽지만, 어떤 설정을 쓰는지 Scene에서 보이게 직접 연결한다.
+            SetSerialized(chestSpawner, "settings", LoadRequired<BossChestSettings>(BossChestSettingsPath));
+
+            var panels = UnityEngine.Object.FindObjectsByType<ChestSelectionController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (panels.Length > 1)
+                throw new InvalidOperationException("[MainScene] 상자 선택창이 여러 개라 저장하지 않고 멈춥니다. 직접 확인해 하나만 남기세요: "
+                    + string.Join(", ", panels.Select(panel => HierarchyPath(panel.transform))));
+            var chestSelection = panels.Length == 1 ? panels[0] : null;
+            if (chestSelection == null)
+            {
+                var canvas = hud.GetComponentInParent<Canvas>(true).rootCanvas;
+                chestSelection = Instantiate(ChestSelectionPanelPath, canvas.transform).GetComponent<ChestSelectionController>();
+                if (chestSelection == null)
+                    throw new InvalidOperationException("ChestSelectionPanel.prefab에 ChestSelectionController가 없습니다.");
+                // 스킬 선택창 바로 뒤에 둔다(그리는 순서는 두 Prefab의 정렬 90이 정한다).
+                var skill = UnityEngine.Object.FindFirstObjectByType<SkillSelectionController>(FindObjectsInactive.Include);
+                if (skill != null && skill.transform.parent == chestSelection.transform.parent)
+                    chestSelection.transform.SetSiblingIndex(skill.transform.GetSiblingIndex() + 1);
+            }
+
+            SetSerialized(chestSelection, "gameFlow", flow);
+        }
+
+        // 상자 생성기·선택창이 하나씩 있고 Main의 BossDirector·GameFlow를 가리키는지 확인한다(자동 생성에 기대지 않는다).
+        private static void ValidateBossChest(UnityEngine.SceneManagement.Scene scene, BossDirector bossDirector)
+        {
+            var spawners = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<BossChestSpawner>(true)).ToArray();
+            if (spawners.Length != 1)
+                throw new InvalidOperationException($"BossChestSpawner가 {spawners.Length}개입니다(1개). 'Apply Boss Chest To Main'을 실행하세요.");
+            RequireSceneReferences(scene, spawners[0], "director");
+            RequireReferences(spawners[0], "settings");
+            if (new SerializedObject(spawners[0]).FindProperty("director").objectReferenceValue != bossDirector)
+                throw new InvalidOperationException("BossChestSpawner가 Main의 BossDirector를 가리키지 않습니다.");
+
+            var panels = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<ChestSelectionController>(true)).ToArray();
+            if (panels.Length != 1)
+                throw new InvalidOperationException($"상자 선택창(ChestSelectionController)이 {panels.Length}개입니다(1개). 'Apply Boss Chest To Main'을 실행하세요.");
+            RequireSceneReferences(scene, panels[0], "gameFlow", "panel", "confirmButton", "closeButton");
+            if (panels[0].GetComponentInParent<Canvas>(true) == null)
+                throw new InvalidOperationException("상자 선택창이 Canvas 아래에 있지 않습니다.");
         }
 
         // Scene 최상위 "ShopEffects" 오브젝트에 실행기와 새 런 정리 연결을 함께 둔다.
