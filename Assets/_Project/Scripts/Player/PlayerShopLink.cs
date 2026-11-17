@@ -25,6 +25,20 @@ namespace SoulShift.Player
 
         private void Awake() => player = GetComponent<PlayerStateController>();
 
+        // 순간이동 자취(#415·#431). 이동 컴포넌트의 Teleported(출발, 도착)를 듣는다. 효과음은 SoulSfxBindings가 따로 맡는다.
+        private void OnEnable()
+        {
+            if (movement == null) movement = GetComponent<PlayerMovement>();
+            if (movement != null) movement.Teleported += ShowTeleportTrail;
+        }
+
+        private void OnDisable()
+        {
+            if (movement != null) movement.Teleported -= ShowTeleportTrail;
+        }
+
+        private static void ShowTeleportTrail(Vector2 from, Vector2 to) => PlayerTeleportTrail.Spawn(from, to);
+
         private void Update()
         {
             if (shop != null || Time.unscaledTime < nextSearchTime) return;
