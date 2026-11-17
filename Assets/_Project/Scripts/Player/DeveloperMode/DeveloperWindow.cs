@@ -195,6 +195,7 @@ namespace SoulShift.Player.DeveloperMode
         {
             DestroySpawnedCorpses();
             CancelPendingReplacement();
+            MouseAimAttack.Enabled = false;
         }
 
         private void RefreshAll()

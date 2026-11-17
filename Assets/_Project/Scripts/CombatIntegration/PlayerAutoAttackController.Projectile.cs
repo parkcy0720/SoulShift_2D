@@ -27,23 +27,33 @@ namespace SoulShift.Integration
 
         private static int PickRandomIndex(int count) => UnityEngine.Random.Range(0, count);
 
-        private bool TryRandomProjectile(BodyDefinition body)
+        private bool TryRandomProjectile(BodyDefinition body, bool aimed = false)
         {
             if (!ResolveProjectileLauncher())
             {
                 return false;
             }
 
-            CollectCandidates(body.AttackRange);
-            if (candidates.Count == 0)
+            var origin = (Vector2)transform.position;
+            Vector2 direction;
+            if (aimed)
             {
-                return false;
+                // 마우스 조준: 적이 없어도 커서 방향(TryAttack이 LastAttackDirection에 넣어 둠)으로 쏜다.
+                direction = LastAttackDirection;
+            }
+            else
+            {
+                CollectCandidates(body.AttackRange);
+                if (candidates.Count == 0)
+                {
+                    return false;
+                }
+
+                int index = Mathf.Clamp(projectileTargetPicker(candidates.Count), 0, candidates.Count - 1);
+                var offset = candidates[index].Position - origin;
+                direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector2.down;
             }
 
-            int index = Mathf.Clamp(projectileTargetPicker(candidates.Count), 0, candidates.Count - 1);
-            var origin = (Vector2)transform.position;
-            var offset = candidates[index].Position - origin;
-            var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector2.down;
             if (!projectileLauncher.Launch(origin, direction, new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject)))
             {
                 return false;
@@ -75,16 +85,19 @@ namespace SoulShift.Integration
         /// 암살자 표창(#260): 사거리 안 가장 가까운 적 1명 방향으로 투사체 1발을 던진다. 피해는 Min(기본 공격 피해, 영혼 기본 공격 피해)이고
         /// 사거리·쿨다운은 암살자 기존 값, 속도·수명·판정은 공용 발사기 값이다. 1발 1명 명중 후 소멸한다(관통 없음).
         /// </summary>
-        private bool TryThrowShuriken(BodyDefinition body)
+        private bool TryThrowShuriken(BodyDefinition body, bool aimed = false)
         {
-            CollectCandidates(body.AttackRange);
-            if (candidates.Count == 0)
-            {
-                return false;
-            }
-
             var origin = (Vector2)transform.position;
-            AimAtNearestCandidate(origin);
+            if (!aimed)
+            {
+                CollectCandidates(body.AttackRange);
+                if (candidates.Count == 0)
+                {
+                    return false;
+                }
+
+                AimAtNearestCandidate(origin);
+            }
             // 상한과 스택 배율의 순서는 정책이 정한다(기본: 상한 먼저). 스택은 여기서 곱했으므로 ResolveAttackDamage에서는 빼고 modifier만 곱한다.
             var damage = StackAttackRules.ShurikenDamage(body.AttackDamage, shurikenDamageLimit,
                 applyPossessionStackMultiplier ? ResolveStackMultiplier() : 1f, shurikenStackPolicy);
