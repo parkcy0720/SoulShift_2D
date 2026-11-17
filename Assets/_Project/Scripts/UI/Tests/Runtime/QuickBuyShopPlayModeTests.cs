@@ -223,6 +223,34 @@ namespace SoulShift.UI.Tests
             yield return null;
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"새로 연 뒤에는 이전 영역 기록 없이 이탈 시 닫힌다.");
         }
+        [UnityTest] public IEnumerator HoverWhileOpeningIsBlocked_KeepsAreaRecords()
+        {
+            // 리뷰(#489 2차): 열 수 없는 동안(메뉴 정지 등) 영역 A→B로 옮기면 A 기록이 지워져 B만 벗어나도 닫힘 타이머가 돌았다.
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            var menu = Enum.Parse(Find("Core.PauseReason"), "Menu");
+            Assert.That(Call(flow,"Pause",menu), Is.EqualTo(true));
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"메뉴 위에서는 열지 않는다.");
+            Call(view,"EnterArea",2);
+            Call(view,"ExitArea",2);
+            Assert.That(float.IsPositiveInfinity(Field<float>(view,"closeAt")),Is.True,"아직 영역 1 위에 있으므로 닫힘 타이머를 시작하지 않는다.");
+            Call(flow,"Resume",menu);
+        }
+        [UnityTest] public IEnumerator HoverOpen_DoesNotPreselectCloseButton()
+        {
+            // 리뷰(#489 2차): 상점이 닫기 버튼을 선택해 두면 열린 직후 Space·Enter로 바로 닫혔다.
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            Assert.That(EventSystem.current, Is.Not.Null, "Main에는 EventSystem이 있다.");
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Null, "마우스로 연 하단 상점은 버튼을 미리 선택하지 않는다.");
+        }
         [UnityTest] public IEnumerator CloseAndDisable_ReleaseOnlyShopPause()
         {
             var reason = Enum.Parse(Find("Core.PauseReason"), "Menu");

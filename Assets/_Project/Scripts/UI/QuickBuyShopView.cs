@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Skills;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -132,13 +133,19 @@ namespace SoulShift.UI
         public void Open()
         {
             if (!isActiveAndEnabled || controller == null) return;
-            if (!controller.IsOpen)
+            // 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출 등) 영역 기록을 건드리지 않는다.
+            if (!controller.IsOpen && controller.CanOpenNow)
             {
                 // 지난번에 열려 있던 동안 Exit를 받지 못한 영역(닫히며 비활성화 등)이 남아 있으면
                 // 새로 연 뒤 자동 닫힘이 막히므로, 닫힌 상태에서 새로 열 때 이전 기록을 비운다.
                 // 닫는 순간에 비우면 숨은 카드 아래 핸들로 넘어가는 Enter를 막는 blockHover가 바로 풀려 다시 열린다.
                 hoveredAreas.Clear();
-                controller.Open();
+                if (controller.Open() && EventSystem.current != null)
+                {
+                    // 마우스로 여는 하단 상점이라 버튼을 미리 선택하지 않는다. 상점이 고른 닫기 버튼이
+                    // 열린 직후 Space·Enter에 눌려 바로 닫히지 않게 한다(ESC·×·영역 이탈로 닫는다).
+                    EventSystem.current.SetSelectedGameObject(null);
+                }
             }
             if (controller.IsOpen) blockHover = false;
             closeAt = float.PositiveInfinity;

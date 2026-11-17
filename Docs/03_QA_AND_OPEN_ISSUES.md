@@ -1951,4 +1951,5 @@
 - **임시로 정한 것:** 닫힘 지연 0.22초·펼침 0.12초(Inspector `exitDelay`·`openDuration`), 상품 설명·안내 문구.
 - **리뷰 반영(2026-11-17, A 리뷰):** 닫힐 때 Exit를 받지 못한 영역 기록이 남아 다시 연 뒤 자동 닫힘이 막히던 문제는, 닫힌 상태에서 새로 열 때 이전 기록을 비우는 방식으로 고쳤다(닫는 순간 비우면 숨은 카드 아래 핸들로 넘어가는 Enter 차단이 풀려 바로 다시 열린다). 구매 한도 문구는 상품의 `MaxPurchasesPerRun`을 따른다. `targetGraphic` null 검사, 추가됐던 UTF-8 BOM 제거, Docs의 작업 계획 메모 삭제.
 - **검증:** Unity 6000.0.82f1 batch(-nographics), develop `5d58d7aa` 위. 리뷰 반영 후 EditMode 전체 1533/1533, PlayMode 전체 1197/1197(신규 `StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen` 포함).
+- **2차 리뷰 반영(2026-11-17):** 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출) 영역 기록을 비우지 않는다. 마우스로 연 하단 상점은 버튼을 미리 선택하지 않아 열린 직후 Space·Enter로 닫히지 않는다. 호버만으로 `PauseReason.Shop` 정지가 걸리는 것은 #488 범위(기존 Shop 정지 유지)대로이며, 실제 마우스 플레이에서 체감 확인이 필요하다. 상점 관련 PlayMode 23/23(신규 2개).
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
