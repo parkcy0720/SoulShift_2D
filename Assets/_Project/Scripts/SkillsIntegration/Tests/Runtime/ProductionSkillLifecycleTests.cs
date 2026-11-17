@@ -159,7 +159,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.Candidates.Count, Is.Zero);
             Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.True);
             Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
-            Assert.That(wallet.Balance, Is.EqualTo(100));
+            Assert.That(wallet.Balance, Is.EqualTo(10), "AD-SK01: 만렙 코인 10");
             Assert.That((bool)Call(flow, "GameOver"), Is.True);
             Assert.That((bool)Call(flow, "StartGame"), Is.True);
             Assert.That(inventory.Count, Is.Zero);

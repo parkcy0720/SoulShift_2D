@@ -78,9 +78,11 @@ namespace SoulShift.Enemies.Tests
             public bool StunShown => Flag("IsStunShown");
             public bool SlowShown => Flag("IsSlowShown");
             public bool KnockbackShown => Flag("IsKnockbackShown");
+            public bool SnowflakeShown => Flag("IsSnowflakeShown");
             public Transform Stun => Instance("StunInstance");
             public Transform Slow => Instance("SlowInstance");
             public Transform Knockback => Instance("KnockbackInstance");
+            public Transform Snowflake => Instance("SnowflakeInstance");
 
             private bool Flag(string name) => (bool)Indicator.GetType().GetProperty(name).GetValue(Indicator);
 
@@ -128,7 +130,7 @@ namespace SoulShift.Enemies.Tests
         {
             var rig = Spawn(path);
             var data = new SerializedObject(rig.Indicator);
-            foreach (var field in new[] { "stunPrefab", "slowPrefab", "knockbackPrefab" })
+            foreach (var field in new[] { "stunPrefab", "slowPrefab", "knockbackPrefab", "snowflakePrefab" })
             {
                 Assert.That(data.FindProperty(field).objectReferenceValue, Is.Not.Null, path + " " + field);
             }
@@ -186,6 +188,81 @@ namespace SoulShift.Enemies.Tests
 
             yield return new WaitForSeconds(0.6f);
             Assert.That(rig.SlowShown, Is.False);
+        }
+
+        // #430: 눈송이는 서리 지대 둔화에만 뜬다. 다른 둔화는 냉기 고리만 보인다.
+        [UnityTest]
+        public IEnumerator Snowflake_OnlyForFrostSlow_NotForOtherSlows([ValueSource(nameof(Enemies))] string path)
+        {
+            var rig = Spawn(path);
+            yield return null;
+            Assert.That(rig.Status.ApplySlow(0.5f, 0.5f), Is.True);
+            yield return null;
+            Assert.That(rig.SlowShown, Is.True, "일반 둔화는 발밑 냉기 고리를 보인다");
+            Assert.That(rig.SnowflakeShown, Is.False, "서리 지대가 아닌 둔화에는 눈송이가 없다");
+            Assert.That(rig.Snowflake, Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator Snowflake_ShowsAboveHead_WithRing_AndHidesWhenFrostSlowEnds([ValueSource(nameof(Enemies))] string path)
+        {
+            var rig = Spawn(path);
+            yield return null;
+            Assert.That(rig.Status.ApplyFrostSlow(0.5f, 0.4f), Is.True);
+            yield return null;
+            Assert.That(rig.SnowflakeShown && rig.SlowShown, Is.True, "서리 둔화에는 눈송이와 냉기 고리를 함께 보인다");
+            Assert.That(rig.Snowflake.position.y, Is.GreaterThan(rig.Go.transform.position.y), "눈송이는 머리 위");
+            Assert.That(rig.Slow.position.y, Is.LessThan(rig.Go.transform.position.y), "냉기 고리는 발밑");
+            Assert.That(rig.ChildCount("StatusSnowflake"), Is.EqualTo(1), "머리 위 아이콘은 1개");
+
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(rig.SnowflakeShown, Is.False, "해제되면 눈송이가 사라진다");
+            Assert.That(rig.SlowShown, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Snowflake_MovesAsideFromStunStar_AndEndsIndependently()
+        {
+            var rig = Spawn(EnemyRoot + "Enemy_Warrior");
+            yield return null;
+            rig.Status.ApplyFrostSlow(0.5f, 1.2f);
+            yield return null;
+            var alone = rig.Snowflake.position.x;
+            rig.Status.ApplyStun(0.3f);
+            yield return null;
+            Assert.That(rig.Snowflake.position.x, Is.GreaterThan(alone + 0.3f), "기절 별과 겹치지 않게 옆으로 비킨다");
+            Assert.That(rig.Stun.position.x, Is.EqualTo(rig.Go.transform.position.x).Within(0.01f));
+
+            yield return new WaitForSeconds(0.5f);
+            Assert.That(rig.StunShown, Is.False);
+            Assert.That(rig.SnowflakeShown, Is.True, "서리 둔화가 남아 있으면 눈송이는 계속 보인다");
+        }
+
+        [UnityTest]
+        public IEnumerator Snowflake_ShowsOnBoss_AndHidesOnDeathAndNewRun([ValueSource(nameof(Bosses))] string path)
+        {
+            var rig = Spawn(path);
+            yield return null;
+            Assert.That(rig.Status.ApplyFrostSlow(0.5f, 30f), Is.True);
+            yield return null;
+            Assert.That(rig.SnowflakeShown, Is.True);
+
+            Assert.That(Call(flow, "GameOver"), Is.EqualTo(true));
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            Assert.That(rig.Status.IsFrostSlowed, Is.False);
+            Assert.That(rig.SnowflakeShown, Is.False, "새 런 시작 즉시 눈송이가 꺼진다");
+        }
+
+        [UnityTest]
+        public IEnumerator Snowflake_HidesOnDeath([ValueSource(nameof(Enemies))] string path)
+        {
+            var rig = Spawn(path);
+            yield return null;
+            rig.Status.ApplyFrostSlow(0.5f, 5f);
+            yield return null;
+            Assert.That(rig.SnowflakeShown, Is.True);
+            rig.Health.TryTakeDamage(new SoulShift.Combat.DamageInfo(100000f, null));
+            Assert.That(rig.SnowflakeShown, Is.False, "사망 즉시 꺼진다");
         }
 
         [UnityTest]

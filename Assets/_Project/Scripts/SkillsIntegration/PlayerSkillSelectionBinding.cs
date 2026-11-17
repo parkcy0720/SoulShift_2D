@@ -10,8 +10,8 @@ namespace SoulShift.SkillsIntegration
     public sealed class PlayerSkillSelectionBinding : MonoBehaviour
     {
         [SerializeField] private BodySkillCandidateCatalog catalog;
-        [SerializeField, Min(1), Tooltip("모든 후보가 Lv5일 때 코인 선택 보상. 초기값 100.")]
-        private int emptyCandidateCoinReward = 100;
+        [SerializeField, Min(1), Tooltip("모든 후보가 만렙일 때 코인 선택 보상. 초기값 10(AD-SK01, 시험값).")]
+        private int emptyCandidateCoinReward = SkillSelectionSession.DefaultCoinReward;
         private PossessionSystem possession;
         private PlayerStateController player;
         private PossessionEffect effect;

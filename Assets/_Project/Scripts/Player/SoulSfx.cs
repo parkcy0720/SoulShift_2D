@@ -24,6 +24,7 @@ namespace SoulShift.Player
         private AudioSource[] voices;
         private bool[] presentationVoices;
         private bool[] priorityVoices;
+        private string[] voiceIds;
         private bool menuPaused;
         private GameFlow flow;
         private static SoulSfx instance;
@@ -53,6 +54,7 @@ namespace SoulShift.Player
             voices = new AudioSource[Mathf.Clamp(voiceLimit, 1, 24)];
             presentationVoices = new bool[voices.Length];
             priorityVoices = new bool[voices.Length];
+            voiceIds = new string[voices.Length];
             for (var i = 0; i < voices.Length; i++)
             {
                 var child = new GameObject("SfxVoice " + i);
@@ -78,6 +80,18 @@ namespace SoulShift.Player
 
         /// <summary>Returns false on silence, rate limit or full pool. Never steals/cuts an audible tail (PlayPriority만 예외).</summary>
         public static bool Play(string id, float gain = 1f, bool presentation = false) => SafePlay(id, gain, presentation, false);
+
+        // 이번 한 번의 재생에만 쓰는 피치. TryPlay가 읽고 PlayWithPitch가 1로 되돌린다(한 스레드에서만 호출).
+        private float pendingPitch = 1f;
+
+        /// <summary>피치를 바꿔 한 번 재생한다. 피치를 올리면 소리가 높아지고 그만큼 짧아진다. 0.5~2 밖의 값은 잘라 쓴다.</summary>
+        public static bool PlayWithPitch(string id, float gain, float pitch, bool presentation = false)
+        {
+            if (instance == null) return false;
+            instance.pendingPitch = Mathf.Clamp(IsFinite(pitch) ? pitch : 1f, 0.5f, 2f);
+            try { return instance.TryPlay(id, gain, presentation, false); }
+            finally { instance.pendingPitch = 1f; }
+        }
 
         /// <summary>
         /// 겹칠 때 우선하는 소리(보스 공격 예고음, 2026-11-10 확정 규칙). 음성이 모두 차 있으면
@@ -110,6 +124,9 @@ namespace SoulShift.Player
             if (!clips.TryGetValue(id, out var clip))
             {
                 clip = Resources.Load<AudioClip>("SoulSfx/" + id);
+                // 전용 클립이 없는 ID는 임시 연결 표의 기존 클립을 쓴다(#372). 둘 다 없으면 경고만 남기고 무음.
+                if (clip == null && SoulSfxTemporaryClips.TryGetClipId(id, out var temporary))
+                    clip = Resources.Load<AudioClip>("SoulSfx/" + temporary);
                 clips[id] = clip;
                 if (clip == null) Debug.LogWarning("SFX not found: " + id, this);
             }
@@ -118,8 +135,8 @@ namespace SoulShift.Player
             if (free.isPlaying) { free.Stop(); active--; }
             free.clip = clip;
             for (var i = 0; i < voices.Length; i++)
-                if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; }
-            free.pitch = 1f;
+                if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; voiceIds[i] = id; }
+            free.pitch = pendingPitch;
             free.volume = Mathf.Clamp01(masterVolume * gain) / Mathf.Sqrt(Mathf.Max(1, active + 1));
             free.Play();
             AcceptedCount++;
@@ -149,6 +166,9 @@ namespace SoulShift.Player
             return p.z > 0f && p.x >= -0.05f && p.x <= 1.05f && p.y >= -0.05f && p.y <= 1.05f;
         }
 
+        /// <summary>빙의 스택 임계 도달 소리(player.stack_levelup·player.stack_unlock)인지.</summary>
+        public static bool IsStackSound(string id) => id != null && id.StartsWith("player.stack_", System.StringComparison.Ordinal);
+
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private void StateChanged(GameState previous, GameState current)
         {
@@ -156,6 +176,8 @@ namespace SoulShift.Player
             if (current != GameState.Play)
                 for (var i = 0; i < voices.Length; i++) if (!presentationVoices[i]) voices[i].Stop();
             if (current == GameState.Start || current == GameState.Shop) StopAll();
+            // 빙의 스택 소리(#427)는 빙의 직후 능력 선택 화면에서는 끝까지 들려주지만, ESC 메뉴·상점 같은 정지에서는 끊는다.
+            if (current == GameState.Pause && !flow.IsPausedFor(PauseReason.Selection)) StopVoices(IsStackSound);
             if (current == GameState.Pause)
             {
                 menuPaused = flow.IsPausedFor(PauseReason.Menu);
@@ -166,6 +188,20 @@ namespace SoulShift.Player
                 if (menuPaused) Play("ui.resume", .3f, true);
                 menuPaused = false;
             }
+        }
+
+        /// <summary>지금 재생 중인 소리 중 ID가 조건에 맞는 것만 끊는다(예: 보스 처치 뒤 패턴 소리 정리). 뱅크가 없으면 무시.</summary>
+        public static void StopMatching(System.Func<string, bool> match)
+        {
+            if (instance == null || match == null) return;
+            instance.StopVoices(match);
+        }
+
+        private void StopVoices(System.Func<string, bool> match)
+        {
+            if (voices == null) return;
+            for (var i = 0; i < voices.Length; i++)
+                if (voices[i] != null && voices[i].isPlaying && voiceIds[i] != null && match(voiceIds[i])) voices[i].Stop();
         }
 
         public void StopAll()

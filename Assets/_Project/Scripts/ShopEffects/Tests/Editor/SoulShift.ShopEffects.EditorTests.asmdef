@@ -1,0 +1,15 @@
+{
+  "name": "SoulShift.ShopEffects.EditorTests",
+  "rootNamespace": "SoulShift.ShopEffects.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Enemies",
+    "SoulShift.ShopEffects"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

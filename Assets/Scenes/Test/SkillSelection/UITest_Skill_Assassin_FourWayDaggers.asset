@@ -16,34 +16,34 @@ MonoBehaviour:
   displayName: "\uC0AC\uBC29 \uBE44\uC218"
   icon: {fileID: 21300000, guid: c0f6098ad27030142acbc45b9b0edf95, type: 3}
   levels:
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 24\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 24\n\uCD5C\uB300
       1\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 25.6\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 25.6\n\uCD5C\uB300
       1\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 27.2\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 4\uBC1C\n\uD53C\uD574 27.2\n\uCD5C\uB300
       1\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 5\uBC1C\n\uD53C\uD574 28.8\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 5\uBC1C\n\uD53C\uD574 28.8\n\uCD5C\uB300
       1\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 5\uBC1C\n\uD53C\uD574 30.4\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 5\uBC1C\n\uD53C\uD574 30.4\n\uCD5C\uB300
       1\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 6\uBC1C\n\uD53C\uD574 32\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 6\uBC1C\n\uD53C\uD574 32\n\uCD5C\uB300
       2\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 6\uBC1C\n\uD53C\uD574 33.6\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 6\uBC1C\n\uD53C\uD574 33.6\n\uCD5C\uB300
       2\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 7\uBC1C\n\uD53C\uD574 35.2\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 7\uBC1C\n\uD53C\uD574 35.2\n\uCD5C\uB300
       2\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 7\uBC1C\n\uD53C\uD574 36.8\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 7\uBC1C\n\uD53C\uD574 36.8\n\uCD5C\uB300
       2\uBA85 \uAD00\uD1B5"
     effects: []
-  - description: "3.125\uCD08\uB9C8\uB2E4 \uBE44\uC218 8\uBC1C\n\uD53C\uD574 38.4\n\uCD5C\uB300
+  - description: "5\uCD08\uB9C8\uB2E4 \uBE44\uC218 8\uBC1C\n\uD53C\uD574 38.4\n\uCD5C\uB300
       3\uBA85 \uAD00\uD1B5"
     effects: []
   enemyLevels: []

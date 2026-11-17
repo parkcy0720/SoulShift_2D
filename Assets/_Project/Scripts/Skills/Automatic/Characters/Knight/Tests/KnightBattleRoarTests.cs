@@ -163,6 +163,26 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That((Vector2)roar.AuraVisual.transform.position, Is.EqualTo(new Vector2(3f, -2f)));
         }
 
+        // #284: 효과음은 실제로 버프가 걸린 시점에만 알린다. 빈 쿨타임 시도·거부된 요청·적 시전자는 알리지 않는다.
+        [Test] public void ReportsTheCueOnlyWhenTheBuffActuallyStarts()
+        {
+            var cues = new List<string>();
+            void Handler(string id, Vector3 position, bool impact) => cues.Add(id + (impact ? ".impact" : ""));
+            AutoSkillBehaviour.SoundRequested += Handler;
+            try
+            {
+                Own(1);
+                roar.Step(19.9f);
+                Assert.That(cues, Is.Empty, "쿨타임 중에는 소리가 없다");
+                roar.Step(.1f);
+                Assert.That(cues, Is.EqualTo(new[] { "knight.battle_roar" }));
+                source.Accept = false;
+                roar.Step(20f);
+                Assert.That(cues.Count, Is.EqualTo(1), "거부된 요청은 소리를 내지 않는다");
+            }
+            finally { AutoSkillBehaviour.SoundRequested -= Handler; }
+        }
+
         [Test] public void RejectedRequestDoesNotStartABuff()
         {
             Own(1);
