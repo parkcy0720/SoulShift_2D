@@ -5,7 +5,7 @@
     {
       "presentationKey": "Knight_IndomitableWill_v1",
       "displayName": "불굴의 의지",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Knight_IndomitableWill_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Knight_IndomitableWill/Knight_IndomitableWill_v1.png",
       "vfxGuid": "b30766ab282c4c98b724a2a501cecc70",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Knight_IndomitableWill_v1.png",
       "iconGuid": "42c921afb64b476293348e138fd06a80",
@@ -14,7 +14,7 @@
     {
       "presentationKey": "Knight_BattleCry_v1",
       "displayName": "전장의 포효",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Knight_BattleCry_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Knight_BattleCry/Knight_BattleCry_v1.png",
       "vfxGuid": "439d62b86cea46b488b5d7c3b056c5a2",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Knight_BattleCry_v1.png",
       "iconGuid": "edd0d96e98f343df8d06c08faf950480",
@@ -23,7 +23,7 @@
     {
       "presentationKey": "Mage_HealVeil_v2",
       "displayName": "회복 장막",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Mage_HealVeil_v2.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Mage_HealVeil/Mage_HealVeil_v2.png",
       "vfxGuid": "6bda8abdd14044d4b67c37fd8295b74a",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Mage_HealVeil_v2.png",
       "iconGuid": "c7f06283eef149d281787d0632486bfe",
@@ -32,7 +32,7 @@
     {
       "presentationKey": "Mage_MindControl_v1",
       "displayName": "정신 지배",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Mage_MindControl_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Mage_MindControl/Mage_MindControl_v1.png",
       "vfxGuid": "d0c8e0b856e6452c8d5f73b2afeb3008",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Mage_MindControl_v1.png",
       "iconGuid": "384516809e5e482da5163437dc1cbcb5",
@@ -41,7 +41,7 @@
     {
       "presentationKey": "Assassin_DeadMansSteps_v1",
       "displayName": "망자의 발걸음",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Assassin_DeadMansSteps_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Assassin_DeadMansSteps/Assassin_DeadMansSteps_v1.png",
       "vfxGuid": "9de7140092e54dd089f33d8983633c1b",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Assassin_DeadMansSteps_v1.png",
       "iconGuid": "df1774bb67894d2896ba28a4c918ffe1",
@@ -50,7 +50,7 @@
     {
       "presentationKey": "Assassin_ShadowDash_v1",
       "displayName": "그림자 질주",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Assassin_ShadowDash_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Assassin_ShadowDash/Assassin_ShadowDash_v1.png",
       "vfxGuid": "00d92813df314fcdaa6e50fd4f99707c",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Assassin_ShadowDash_v1.png",
       "iconGuid": "64b417948fb94eb5897bda70f2269f40",
@@ -59,7 +59,7 @@
     {
       "presentationKey": "Golem_ThornArmor_v1",
       "displayName": "가시 갑주",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Golem_ThornArmor_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Golem_ThornArmor/Golem_ThornArmor_v1.png",
       "vfxGuid": "7091b86426a846e2b4b5a027cada75c9",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Golem_ThornArmor_v1.png",
       "iconGuid": "6e17b056739e4fbb9b4406193cf2d98e",
@@ -68,7 +68,7 @@
     {
       "presentationKey": "Golem_BoulderRampage_v1",
       "displayName": "거석 폭주",
-      "vfxPath": "Assets/_Project/Art/SkillVfx/Golem_BoulderRampage_v1.png",
+      "vfxPath": "Assets/_Project/Art/SkillVfx/Golem_BoulderRampage/Golem_BoulderRampage_v1.png",
       "vfxGuid": "98ddad9e280148c1aa8d7947c6e170d0",
       "iconPath": "Assets/_Project/Art/UI/SkillSelection/SoulUI_SkillIcon_Golem_BoulderRampage_v1.png",
       "iconGuid": "7abd00eefbc94fa28287e6bd97ebbd23",

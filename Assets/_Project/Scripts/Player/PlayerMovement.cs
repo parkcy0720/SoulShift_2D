@@ -248,8 +248,98 @@ namespace SoulShift.Player
 
         internal void FaceDirection(int index)
         {
+            FacingDirection = DirectionFromIndex(index);
+        }
+
+        /// <summary>8방향 인덱스(아래부터 시계방향 S, SW, W, NW, N, NE, E, SE)를 길이 1의 방향 벡터로 바꾼다.</summary>
+        internal static Vector2 DirectionFromIndex(int index)
+        {
             float angle = index * (Mathf.PI / 4f);
-            FacingDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
+            return new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
+        }
+
+        /// <summary>순간이동 직후 호출된다(출발 위치, 도착 위치). 이펙트·효과음이 쓴다. 이동할 공간이 없으면 두 값이 같다.</summary>
+        public event Action<Vector2, Vector2> Teleported;
+
+        /// <summary>벽 앞에서 멈출 때 남기는 여유 거리(유닛). 충돌체가 벽에 파묻히지 않게 한다.</summary>
+        private const float TeleportWallSkin = 0.02f;
+
+        /// <summary>도착 지점이 적과 겹칠 때 뒤로 물러나며 다시 확인하는 간격(유닛).</summary>
+        private const float TeleportBackOffStep = 0.1f;
+
+        /// <summary>
+        /// 지금 표시 중인 8방향으로 최대 maxDistance(유닛)만큼 순간이동한다(상점 순간이동, 01 §18.1).
+        /// 벽·맵 경계(움직이지 않는 충돌체)는 직전까지만 가고, 살아 있는 적(움직이는 충돌체)은 통과한다.
+        /// 이동할 공간이 전혀 없어도 사용은 성립해 true를 돌려준다(아이템 소비). 영혼 상태에서도 쓸 수 있다(막는 상품은 체력 포션뿐, 01 §18.1).
+        /// 정지 중이거나 빙의 연출 중이거나 끌려가는 중이면 사용하지 않고 false를 돌려준다. 기절·구르기 중 허용 여부는 기획서에 없어 막지 않는다.
+        /// </summary>
+        public bool TryTeleport(float maxDistance, out Vector2 destination)
+        {
+            destination = body != null ? body.position : (Vector2)transform.position;
+            if (!isActiveAndEnabled) return false; // 보스 등장 연출 등으로 이동 컴포넌트가 꺼져 있으면 쓰지 않는다.
+            if (body == null || !(maxDistance > 0f) || float.IsInfinity(maxDistance)) return false;
+            if (player == null || player.IsPossessionAnimating) return false;
+            if (PlayerPauseRule.IsGamePaused() || IsPulled) return false;
+
+            var origin = body.position;
+            var direction = DirectionFromIndex(PlayerSpriteAnimator.DirectionIndex(FacingDirection));
+            var distance = PlayerTeleportRules.ClearDistance(maxDistance, NearestWallDistance(direction, maxDistance), TeleportWallSkin);
+            distance = BackOffFromMovingBodies(origin, direction, distance);
+            destination = origin + direction * distance;
+
+            if (distance > 0f)
+            {
+                body.position = destination;
+                transform.position = destination; // 보간 중 잔상이 남지 않게 Transform도 같이 옮긴다.
+            }
+
+            Teleported?.Invoke(origin, destination);
+            return true;
+        }
+
+        /// <summary>도착 지점이 적 같은 움직이는 충돌체와 겹치면, 겹치지 않는 가장 먼 지점까지 뒤로 물러난 거리를 돌려준다(01 §18.6).</summary>
+        private float BackOffFromMovingBodies(Vector2 origin, Vector2 direction, float distance)
+        {
+            var own = GetComponent<Collider2D>();
+            if (own == null) return distance;
+            var bounds = own.bounds;
+            var size = (Vector2)bounds.size;
+            var offset = (Vector2)bounds.center - origin;
+            var filter = new ContactFilter2D { useTriggers = false };
+            var results = new List<Collider2D>(16); // 겹친 충돌체가 많아도 잘리지 않게 List로 받는다.
+            for (var d = distance; d > 0f; d -= TeleportBackOffStep)
+            {
+                Physics2D.OverlapBox(origin + offset + direction * d, size, 0f, filter, results);
+                var blocked = false;
+                for (var i = 0; i < results.Count && !blocked; i++)
+                {
+                    var other = results[i];
+                    if (other == null || other.attachedRigidbody == body) continue;
+                    blocked = other.attachedRigidbody != null && other.attachedRigidbody.bodyType != RigidbodyType2D.Static;
+                }
+
+                if (!blocked) return d;
+            }
+
+            return 0f;
+        }
+
+        /// <summary>direction으로 maxDistance 안에서 가장 가까운 벽(움직이지 않는 충돌체)까지의 거리. 없으면 무한대.</summary>
+        private float NearestWallDistance(Vector2 direction, float maxDistance)
+        {
+            var filter = new ContactFilter2D { useTriggers = false };
+            // 고정 크기 배열이면 앞의 적 충돌체가 칸을 채워 뒤의 벽이 빠지므로, 개수 제한이 없는 List로 받는다.
+            var hits = new List<RaycastHit2D>(16);
+            body.Cast(direction, filter, hits, maxDistance);
+            var nearest = float.PositiveInfinity;
+            for (var i = 0; i < hits.Count; i++)
+            {
+                var rigidbody = hits[i].collider.attachedRigidbody;
+                if (rigidbody != null && rigidbody.bodyType != RigidbodyType2D.Static) continue; // 적·투사체 등 움직이는 것은 통과
+                nearest = Mathf.Min(nearest, hits[i].distance);
+            }
+
+            return nearest;
         }
 
         public void SetMoveSpeed(float speed)

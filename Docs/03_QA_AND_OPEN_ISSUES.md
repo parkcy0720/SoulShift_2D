@@ -12,6 +12,13 @@
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
+### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
+
+- **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
+- **환경 공격 지급 결과:** `ShopSlotWiring.TryGrantEnvironmentAttack`은 `EnvironmentGrantResult`(Granted/KindFull/SlotsFull/Invalid)를 돌려준다. 선택창은 KindFull(종류당 5개)과 SlotsFull(슬롯 6칸)을 다른 문구로 안내한다.
+- **사용 소비 정책 차이(의도):** 메테오·얼리기는 화면에 대상이 없어도 발동하면 수량을 소비하고(범위 공격이라 "빗나가도 쓴 것"이며 보스 등장 직전 선사용 같은 전술 여지를 둔다), 환경 공격은 화면 안 대상이 없으면 거부되어 소비하지 않는다(대상 지정형이고 5개 제한 자원이라 낭비 방지). 팀이 한쪽으로 맞추기로 하면 `ShopMeteorEffect.Cast`/`PlayerEnvironmentAttack.Use`의 반환 조건만 바꾸면 된다.
+- **연결은 인벤토리당 하나:** 같은 `ShopInventory`에는 `ShopSlotWiring`이 하나만 등록한다. 두 번째 연결은 등록하지 않고 대기하다가 첫 연결이 꺼지면 이어받는다(설치 경로가 겹쳐도 효과가 사라지지 않는다).
+
 ### #284 신규 스킬 7종 효과음 연결 (2026-11-16, C 정원엽)
 
 - **범위:** #326에서 "음원 준비 / 기능 구현 후 연결"로 남긴 14개 음원(불굴의 의지·전장의 포효·정신 지배·망자의 발걸음·그림자 질주·가시 갑주·거석 폭주 × 발동·명중)을 각 스킬의 `ReportSound`에 연결했다. 피해량·쿨타임·지속·보상 규칙은 바꾸지 않았고 소리 알림만 추가했다.
@@ -267,7 +274,7 @@
 
 - 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초. 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`(#324)으로 추적 차단을 건다. 이동 가능 영역을 읽을 수 있으면 영역 전체를, 못 읽으면 반경 200을 훑는다.
 - 지속 중 새로 생긴 적도 0.25초 간격 재탐색으로 남은 시간만큼 차단한다. 재발동은 남은 시간을 다시 채울 뿐 중첩하지 않고, 종료·상실·새 런·비활성화 때 이 스킬이 건 출처만 해제한다(다른 출처는 유지). 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
-- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
+- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
 - 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 암살자·전체 후보 카탈로그(암살자 4종, 실제 게임 풀 14종)에 등록했다. A/B/D 코드·공용 Scene은 수정하지 않았다.
 - 검증(Unity 6000.0.82f1, 변경 범위 한정): EditMode 75/75(신규 `DeadFootstepsTests` 15개 + 암살자·카탈로그 기존 테스트)·PlayMode 65/65(`AutoSkillSetBindingTests`·`ProductionSkillLifecycleTests`, 후보 14종 기준으로 갱신) PASS. 전체 스위트·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
 - **B 후속(이번 PR 범위 밖):** 현재 #324는 일반 적의 추적 이동만 막고 보스는 면역이며 새 공격 중단·배회·물음표 연출은 없다. §16의 보스 포함·새 공격 중단·주변 배회는 B가 연결 지점을 만들면 C가 호출만 추가한다. 잡몹 추적 차단은 A 쪽 연결이 필요하다. 직접 빙의 시 한시 효과 종료도 이번에 연결하지 않았다(영혼·정지·상실·새 런만 처리).
@@ -1977,3 +1984,28 @@
 - **검증:** Unity 6000.0.82f1 batch(-nographics), develop `5d58d7aa` 위. 리뷰 반영 후 EditMode 전체 1533/1533, PlayMode 전체 1197/1197(신규 `StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen` 포함).
 - **2차 리뷰 반영(2026-11-17):** 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출) 영역 기록을 비우지 않는다. 마우스로 연 하단 상점은 버튼을 미리 선택하지 않아 열린 직후 Space·Enter로 닫히지 않는다. 호버만으로 `PauseReason.Shop` 정지가 걸리는 것은 #488 범위(기존 Shop 정지 유지)대로이며, 실제 마우스 플레이에서 체감 확인이 필요하다. 상점 관련 PlayMode 23/23(신규 2개).
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
+
+## Main에 보스 상자 생성기·상자 선택창 배치 (2026-11-17, #461 남은 완료 조건)
+
+- **범위(D, TEAM_ROLES §5 기능 Prefab Main 배치):** B의 `BossChestSpawner`(#421, PR #448)를 Main의 `BossDirector` 오브젝트에 두고 `director`·`settings`(`Data/Bosses/Resources/BossChestSettings.asset`)를 연결했다. 그동안은 실행 중 자동 생성에만 기대고 있었다. 상자 선택창(`ChestSelectionPanel.prefab`, #461·PR #463)을 Main Canvas에 Prefab 인스턴스로 두고 `gameFlow`를 연결했다(스킬 선택창 바로 뒤, 그리는 순서는 두 Prefab의 정렬 90).
+- **B 파일 변경 없음:** 자동 생성(`EnsureForScene`)은 같은 director를 가리키는 생성기가 있으면 새로 만들지 않는다.
+- **연결은 B:** 상자를 열면 선택창이 뜨게 하는 연결(`BossChest.SelectionRequested` → `ChestSelectionController.Open`, `Open`이 false면 `DeferSelection`, 받음은 `CompleteSelection`, 환경 공격 지급 결과 → `ChestChoiceOutcome`)은 #463 리뷰 합의대로 B 연결 PR이 맡는다. 연결 전까지 선택창은 숨어 있고, 상자에 구독자가 없으므로 상자는 선택 잠금 없이 드롭만 낸다(B `BossChestRules.ShouldLockSelection`).
+- **적용:** `Tools > SoulShift > Main > Apply Boss Chest To Main`(Main 재생성 없음, 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 생성기·선택창이 하나씩 있고 Main의 `BossDirector`·`GameFlow`를 가리키는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, develop `ab7ed67b` 기준. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainBossChestPlayModeTests`(생성기 1개·자동 생성 중복 없음, 선택창 1개, Main GameFlow로 열면 PAUSE·닫으면 미룸 1회·PLAY) 포함 PlayMode `Main|BossChest|ChestSelection|SkillSelection|QuickBuy|InGameShop` 103/103, EditMode 전체 1568/1568.
+- **NOT_RUN:** 실제 보스 처치 → 상자 E 개봉 → 선택창 흐름(B 연결 후), 에디터 화면 확인.
+
+## Main에 상점 얼리기 실행기 배치 (2026-11-17, #418 후속)
+
+- **범위(D, TEAM_ROLES §5):** B의 `ShopFreezeEffect`(#418, PR #452)를 메테오 실행기와 같은 Main의 `ShopEffects` 오브젝트에 두고 `viewCamera`에 Main 카메라를 연결했다(메테오 #473과 같은 방식). 그동안 Main에는 얼리기 실행기가 없었다.
+- **연결:** 숫자키 슬롯에서 얼리기를 실제로 쓰게 하는 등록(`ShopInventory.SetUseEffect`)은 B의 #467(`ShopSlotWiring`)이 하고, Scene에 있는 실행기를 먼저 쓴다. 새 판 얼림 정리는 `EnemyStatusEffects` 쪽이 하므로 정리 연결은 붙이지 않았다. 쉴드(#482)·부활권(#485)·최대 체력(#480)은 실행 중 플레이어에 자동으로 붙어 Main 배치가 필요 없다.
+- **적용:** `Tools > SoulShift > Main > Apply Shop Freeze To Main`(Main 재생성 없음, ShopEffects가 아닌 곳에 있으면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 실행기가 1개이고 메테오와 같은 오브젝트에서 Main 카메라를 쓰는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #496(`feat/461-main-chest`) 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainShopFreezePlayModeTests`(실행기 1개·ShopEffects 오브젝트, 플레이어 옆 적을 Main 카메라 범위로 얼림) 포함 PlayMode `Main|ShopFreeze|ShopMeteor|ShopEffect|EnemyStatus` 127/127, EditMode 전체 1568/1568.
+- **NOT_RUN:** 숫자키로 실제 사용(#467 병합 후), 파란 필터 화면 확인.
+
+## 아이템 칸 HUD 환경 공격 아이콘 (2026-11-17, #423·#467 후속)
+
+- **문제:** B의 #467은 보스 상자 환경 공격 3종을 숫자키 슬롯에 상품이 아닌 키(`env.brazier_flame`·`env.watcher_beam`·`env.soul_rift`)로 넣는다. `ShopItemSlotsHud`는 상품 데이터에서만 아이콘을 찾아, 이 칸은 흰 사각형으로 보였을 것이다.
+- **변경(D):** `ShopItemSlotsHud.extraIcons`(키·아이콘 표)를 추가했다. 상품이면 상품 아이콘이 우선이고, 상품이 아닌 키만 이 표에서 찾는다. 표에 없는 키는 지금처럼 흰 칸이다. Main의 아이템 칸 HUD에는 환경 공격 3종을 상자 선택창과 같은 `HUD_v2` 작은 아이콘으로 넣었다. 키는 B의 `ShopSlotWiringRules` 상수와 같아야 한다(바뀌면 `MainSceneBuilder.EnvironmentSlotIcons`를 함께 고친다).
+- **적용:** 기존 `Tools > SoulShift > Main > Apply Shop Inventory To Main`이 표를 채운다(전체를 다시 써서 여러 번 실행해도 같다). `Validate Main Scene`은 3종 아이콘이 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
+- **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.

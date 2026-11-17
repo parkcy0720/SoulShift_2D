@@ -46,6 +46,7 @@ namespace SoulShift.Player.DeveloperMode
             }
 
             if (view.invincibleButton != null) view.invincibleButton.onClick.AddListener(ToggleInvincible);
+            if (view.mouseAimButton != null) view.mouseAimButton.onClick.AddListener(ToggleMouseAim);
 
             for (var i = 0; i < view.stackButtons.Length; i++)
             {
@@ -171,8 +172,21 @@ namespace SoulShift.Player.DeveloperMode
             RefreshPlayerPage();
         }
 
+        /// <summary>기본 공격을 마우스 조준으로 바꾸는 시험 모드를 켜고 끈다. 새 런에서 꺼진다.</summary>
+        public void ToggleMouseAim()
+        {
+            MouseAimAttack.Enabled = !MouseAimAttack.Enabled;
+            RefreshPlayerPage();
+        }
+
         private void RefreshPlayerPage()
         {
+            var aimOn = MouseAimAttack.Enabled;
+            SetText(view.mouseAimButtonText, aimOn ? "마우스 공격 ON" : "마우스 공격 OFF");
+            SetText(view.mouseAimStatusText, aimOn
+                ? "왼쪽 버튼(꾹 누르면 연속)으로 커서 방향 공격. 자동 공격은 멈춰요."
+                : "원래 자동 공격이에요.");
+
             var canSpawn = corpsePrefab != null && player != null;
             for (var i = 0; i < view.corpseButtons.Length; i++)
                 if (view.corpseButtons[i] != null)

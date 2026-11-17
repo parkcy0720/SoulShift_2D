@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.ShopSlotWiring",
+  "rootNamespace": "SoulShift.ShopSlotWiring",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.ShopEffects",
+    "SoulShift.ShopFreeze",
+    "SoulShift.EnvironmentAttacks"
+  ]
+}
