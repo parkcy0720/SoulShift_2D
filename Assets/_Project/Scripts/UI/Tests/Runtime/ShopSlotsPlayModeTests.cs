@@ -5,6 +5,7 @@ using NUnit.Framework;
 using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -46,6 +47,7 @@ namespace SoulShift.UI.Tests
                 if (root.name != "Code-based tests runner") Object.DestroyImmediate(root);
             }
 
+            LogAssert.ignoreFailingMessages = false;
             Time.timeScale = 1f;
         }
 
@@ -86,6 +88,34 @@ namespace SoulShift.UI.Tests
 
             Assert.That((bool)Call(input, "PressSlot", 0), Is.False);
             Assert.That(shop.CountOf(ShopProductIds.Teleport), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SlotKey_IsIgnoredDuringBossCinematic_AndKeepsTheItem()
+        {
+            shop.TryPurchase(ShopProductIds.Teleport);
+            var uses = 0;
+            shop.SetUseEffect(ShopProductIds.Teleport, () => { uses++; return true; });
+            var input = NewInput();
+            Call(flow, "StartGame");
+
+            LogAssert.ignoreFailingMessages = true; // 단독 BossDirector가 Inspector 참조 없음 오류를 남긴다(등장 단계만 쓴다).
+            var arrivalHost = new GameObject("BossArrivalHost");
+            arrivalHost.SetActive(false);
+            arrivalHost.AddComponent(Find("Bosses.BossDirector"));
+            var arrival = arrivalHost.AddComponent(Find("Bosses.BossArrivalSequence"));
+            arrivalHost.SetActive(true);
+            var phase = arrival.GetType().GetField("phase", Flags);
+            phase.SetValue(arrival, Enum.Parse(phase.FieldType, "Warning"));
+
+            Assert.That((bool)Call(input, "PressSlot", 0), Is.False, "연출 중에는 쓸 수 없다");
+            Assert.That(uses, Is.Zero);
+            Assert.That(shop.CountOf(ShopProductIds.Teleport), Is.EqualTo(1));
+
+            phase.SetValue(arrival, Enum.Parse(phase.FieldType, "Fight"));
+
+            Assert.That((bool)Call(input, "PressSlot", 0), Is.True, "연출이 끝나면 쓸 수 있다");
+            Assert.That(uses, Is.EqualTo(1));
         }
 
         [Test]
