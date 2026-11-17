@@ -1,0 +1,9 @@
+{
+    "name": "SoulShift.Player.RevivalPlayModeTests",
+    "references": [
+        "SoulShift.Skills"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

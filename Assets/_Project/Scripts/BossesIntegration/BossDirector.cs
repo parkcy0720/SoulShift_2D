@@ -72,6 +72,12 @@ namespace SoulShift.Bosses
         /// </summary>
         public event Action<int, int, int> BossDefeated;
 
+        /// <summary>
+        /// 보스가 죽을 때 인스턴스당 한 번, BossDefeated 직후 호출된다. (등장 인덱스, 처치 위치, 최종 보스 여부)
+        /// 중간 보스 상자 생성(#421)이 쓴다. 코인·HP 즉시 지급은 폐지됐다.
+        /// </summary>
+        public event Action<int, Vector2, bool> BossKilled;
+
         /// <summary>이번 런에서 지금 살아 있는 보스 수.</summary>
         public int AliveCount
         {
@@ -246,6 +252,7 @@ namespace SoulShift.Bosses
 
             var definition = entry.Definition;
             BossDefeated?.Invoke(definition.SpawnIndex, definition.RewardCoin, definition.RewardHp);
+            BossKilled?.Invoke(definition.SpawnIndex, entry.Instance != null ? (Vector2)entry.Instance.transform.position : Vector2.zero, definition.IsFinal);
 
             if (definition.IsFinal)
             {

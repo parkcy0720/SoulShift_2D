@@ -31,10 +31,10 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator Unload()
         {
             if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
-            // BossRewardGranter.Bootstrap이 씬 로드마다 만드는 Granter는 언로드로 지워지지 않아 직접 정리한다.
+            // BossChestSpawner.Bootstrap이 씬 로드마다 만드는 Granter는 언로드로 지워지지 않아 직접 정리한다.
             foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+                if (behaviour != null && behaviour.GetType().Name == "BossChestSpawner") Object.DestroyImmediate(behaviour.gameObject);
             }
 
             Time.timeScale = 1f;

@@ -533,6 +533,8 @@ namespace SoulShift.Core.EditorTools
 
             var shop = RequireComponentInScene<InGameShopController>(scene, "InGameShopController");
             RequireSceneReferences(scene, shop, "gameFlow", "panel", "openButton", "closeButton", "bossArrival", "possessionEffect");
+            var quickBuy = RequireComponentInScene<QuickBuyShopView>(scene, "QuickBuyShopView");
+            RequireSceneReferences(scene, quickBuy, "controller", "gameFlow", "inventory", "wallet", "flyout", "openHandle", "buyButton");
             var openButton = (Button)new SerializedObject(shop).FindProperty("openButton").objectReferenceValue;
             if (!openButton.transform.IsChildOf(hud.transform) || openButton.name != "ShopButton")
                 throw new InvalidOperationException("상점이 HUD의 ShopButton(코인 표시 옆)을 열기 버튼으로 쓰지 않습니다.");
@@ -848,6 +850,7 @@ namespace SoulShift.Core.EditorTools
             if (slotsHud == null) slotsHud = hud.gameObject.AddComponent<ShopItemSlotsHud>();
             SetSerialized(slotsHud, "inventory", shop);
             SetSerialized(slotsHud, "slotsRoot", slotsRoot);
+            QuickBuyShopBuilder.ConnectScene();
         }
 
         // HUD v2(#433) 아이템 아이콘(14px)을 상품에 연결한다. 이미 연결된 값도 같은 에셋으로 다시 맞추고,

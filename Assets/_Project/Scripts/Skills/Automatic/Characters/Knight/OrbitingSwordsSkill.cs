@@ -27,6 +27,8 @@ namespace SoulShift.Skills.Automatic
 
         protected override void AdvanceEffects(float deltaTime)
         {
+            // 시전자가 얼어 있으면 공전·타격·재타격 시간이 모두 멈추고, 해제되면 멈춘 자리에서 이어진다(#418).
+            if (Source != null && Source.IsCasterFrozen) return;
             if (!TryResolveLevel(out var level)
                 || !TryRead(level, "damage", out var damage) || damage <= 0f
                 || !TryRead(level, "radius", out var radius) || radius <= 0f

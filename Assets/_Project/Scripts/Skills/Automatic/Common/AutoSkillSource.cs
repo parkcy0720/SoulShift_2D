@@ -33,6 +33,9 @@ namespace SoulShift.Skills.Automatic
         /// <summary>Existing effects. Defaults to the common progress gate.</summary>
         public virtual bool CanAdvanceEffects => CanSimulate;
 
+        /// <summary>시전자가 얼어 있다(#418). 시전자에 붙어 도는 효과(유령 검진)만 이 값으로 멈춘다. 이미 발사된 투사체는 영향이 없다.</summary>
+        public virtual bool IsCasterFrozen => false;
+
         /// <summary>Confirmed end of the owner's lifetime, unlike a temporary pause or disable.</summary>
         public virtual bool IsTerminal => false;
 

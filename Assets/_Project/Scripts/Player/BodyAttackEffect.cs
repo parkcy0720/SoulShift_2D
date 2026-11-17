@@ -55,6 +55,9 @@ namespace SoulShift.Player
         private Coroutine poseRoutine;
         private bool poseOverrideActive;
 
+        /// <summary>공격 포즈가 외형 제어를 쥐고 있는 동안 true. 다른 연출(거석 폭주 등)이 끝날 때 외형 제어를 풀어도 되는지 판단한다.</summary>
+        public bool IsPosing => poseOverrideActive;
+
         // 플레이어의 자식이 아닌 이펙트 오브젝트. 공격 주체가 꺼지거나 게임이 끝나면 한꺼번에 지운다.
         private readonly List<GameObject> activeFx = new List<GameObject>();
         private GameFlow subscribedFlow;

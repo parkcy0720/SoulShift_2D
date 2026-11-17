@@ -1,0 +1,266 @@
+using System;
+using System.Collections;
+using System.Linq;
+using System.IO;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Skills;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.UI.Tests
+{
+    public sealed class QuickBuyShopPlayModeTests
+    {
+        const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        Component view, flow, controller;
+        ShopInventory inventory;
+        CoinWallet wallet;
+        static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp");
+        static object Call(object target, string name, params object[] args) => target.GetType().GetMethods(Flags).First(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(target, args);
+        static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, Flags).GetValue(target);
+        static T Prop<T>(object target, string name) => (T)target.GetType().GetProperty(name).GetValue(target);
+        [UnitySetUp] public IEnumerator SetUp()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var type = Find("UI.QuickBuyShopView");
+            Assert.That(type, Is.Not.Null, "승인된 하단 빠른 구매 뷰가 구현되어야 한다.");
+            view = Object.FindFirstObjectByType(type, FindObjectsInactive.Include) as Component;
+            Assert.That(view, Is.Not.Null, "Main에 빠른 구매 UI가 연결되어야 한다.");
+            flow = Object.FindFirstObjectByType(Find("Core.GameFlow")) as Component;
+            controller = Object.FindFirstObjectByType(Find("UI.InGameShopController")) as Component;
+            inventory = Object.FindFirstObjectByType<ShopInventory>();
+            wallet = Object.FindFirstObjectByType<CoinWallet>();
+            Call(flow, "StartGame");
+            yield return null;
+            wallet.TryAdd(10000);
+            Call(view, "EnterArea", 1);
+            yield return null;
+        }
+        [TearDown] public void TearDown()
+        {
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) if (root.name != "Code-based tests runner") Object.DestroyImmediate(root);
+            Time.timeScale = 1;
+        }
+        [UnityTest] public IEnumerator Purchase_UpdatesWalletInventoryAndVisibleSlot()
+        {
+            Call(view, "SelectProduct", ShopProductIds.HealthPotion);
+            var before = wallet.Balance;
+            Field<Button>(view, "buyButton").onClick.Invoke();
+            Assert.That(wallet.Balance, Is.EqualTo(before - 50));
+            Assert.That(inventory.CountOf(ShopProductIds.HealthPotion), Is.EqualTo(1));
+            Assert.That(Field<Text>(view, "stockText").text, Does.Contain("1 / 5"));
+            var slotsHud = Object.FindFirstObjectByType(Find("UI.ShopItemSlotsHud")) as Component;
+            Assert.That(Field<Transform>(slotsHud, "slotsRoot").Find("Item_1/Count").GetComponent<Text>().text, Is.EqualTo("1"));
+            yield return null;
+        }
+        [UnityTest] public IEnumerator WalletChange_EnablesPurchaseWithoutReselecting()
+        {
+            Call(view, "SelectProduct", ShopProductIds.HealthPotion);
+            wallet.TrySpend(wallet.Balance);
+            Assert.That(Field<Button>(view, "buyButton").interactable, Is.False);
+            Assert.That(Field<Text>(view, "reasonText").text, Does.Contain("코인"));
+            wallet.TryAdd(50);
+            Assert.That(Field<Button>(view, "buyButton").interactable, Is.True);
+            yield return null;
+        }
+        [UnityTest] public IEnumerator HoldAndRunLimits_DisablePurchaseAndKeepCoins()
+        {
+            for (var i=0;i<5;i++) inventory.TryPurchase(ShopProductIds.HealthPotion);
+            Call(view, "SelectProduct", ShopProductIds.HealthPotion);
+            Assert.That(Field<Button>(view,"buyButton").interactable, Is.False);
+            var before = wallet.Balance;
+            Call(view,"PurchaseSelected");
+            Assert.That(wallet.Balance, Is.EqualTo(before));
+            for (var i=0;i<5;i++) inventory.TryPurchase(ShopProductIds.MaxHealthUp);
+            Call(view, "SelectProduct", ShopProductIds.MaxHealthUp);
+            Assert.That(Field<Button>(view,"buyButton").interactable, Is.False);
+            Assert.That(Field<Text>(view,"reasonText").text, Does.Contain("5회"));
+            yield return null;
+        }
+        [UnityTest] public IEnumerator SkillArea_DoesNotBecomeAShopHoverTarget()
+        {
+            Call(controller,"Close");
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            var skill=hud.GetComponentsInChildren<RectTransform>().First(r=>r.name=="Slot_02");
+            var point=RectTransformUtility.WorldToScreenPoint(null,skill.TransformPoint(skill.rect.center));
+            var hits=new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=point},hits);
+            Assert.That(hits.Any(h=>h.gameObject.GetComponent(Find("UI.QuickBuyHoverArea"))!=null),Is.False,"스킬 영역에 마우스를 올려도 상점이 열리지 않아야 한다.");
+        }
+        [UnityTest] public IEnumerator FullSlots_AllowExistingKindsAndInstantProducts()
+        {
+            inventory.TryPurchase(ShopProductIds.HealthPotion);
+            inventory.TryPurchase(ShopProductIds.Shield);
+            inventory.TryPurchase(ShopProductIds.Meteor);
+            inventory.TryPurchase(ShopProductIds.Freeze);
+            inventory.TryGrant("env.test1");
+            inventory.TryGrant("env.test2");
+            Call(view,"SelectProduct",ShopProductIds.Teleport);
+            Assert.That(Field<Button>(view,"buyButton").interactable, Is.False);
+            Assert.That(Field<Text>(view,"reasonText").text, Does.Contain("슬롯"));
+            foreach(var id in new[]{ShopProductIds.HealthPotion,ShopProductIds.MaxHealthUp,ShopProductIds.ResurrectionTicket})
+            {
+                Call(view,"SelectProduct",id);
+                Assert.That(Field<Button>(view,"buyButton").interactable, Is.True, id);
+            }
+            yield return null;
+        }
+        [UnityTest] public IEnumerator HoverTransition_KeepsShopPausedThenClosesUsingRealTime()
+        {
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            Call(view,"ExitArea",1);
+            yield return new WaitForSecondsRealtime(0.1f);
+            Call(view,"EnterArea",2);
+            yield return new WaitForSecondsRealtime(0.25f);
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True);
+            Call(view,"ExitArea",2);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.False);
+            Assert.That(Time.timeScale, Is.EqualTo(1));
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True, "자동 닫기 후에도 다음 진입으로 다시 열린다.");
+        }
+        [UnityTest] public IEnumerator Main_HasCompactFlyoutAndCanReopenAfterRunReset()
+        {
+            var overlay=controller.GetComponent<Image>();
+            Assert.That(overlay==null || !overlay.enabled || !overlay.raycastTarget, Is.True, "상점 전체 화면 덮개는 없어야 한다.");
+            Assert.That(controller.GetComponentsInChildren<Button>(true).Count(b=>b.name.StartsWith("Product_")), Is.EqualTo(7));
+            inventory.TryPurchase(ShopProductIds.HealthPotion);
+            inventory.TryPurchase(ShopProductIds.HealthPotion);
+            inventory.TryPurchase(ShopProductIds.Shield);
+            wallet.TrySpend(wallet.Balance-583);
+            yield return new WaitForSecondsRealtime(.15f);
+            Capture("quickbuy_open");
+            wallet.TrySpend(wallet.Balance);
+            Capture("quickbuy_coins_low");
+            Call(flow,"BackToStart");
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.False);
+            Call(flow,"StartGame");
+            yield return null;
+            Call(view,"EnterArea",3);
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True);
+        }
+        static void Capture(string name)
+        {
+            if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+            var camera=Camera.main;
+            var canvas=((Component)Object.FindFirstObjectByType(Find("UI.QuickBuyShopView"))).GetComponentInParent<Canvas>().rootCanvas;
+            var target=camera.targetTexture;
+            var mode=canvas.renderMode;
+            var oldCamera=canvas.worldCamera;
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            var scaleMode=scaler.uiScaleMode;
+            var scale=scaler.scaleFactor;
+            var rt=RenderTexture.GetTemporary(640,360,24);
+            var active=RenderTexture.active;
+            try
+            {
+                camera.targetTexture=rt;
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
+                scaler.uiScaleMode=CanvasScaler.ScaleMode.ConstantPixelSize;scaler.scaleFactor=1;
+                Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=rt;
+                var image=new Texture2D(640,360,TextureFormat.RGB24,false);
+                image.ReadPixels(new Rect(0,0,640,360),0,0);image.Apply();
+                Directory.CreateDirectory("reports/QuickBuy_Implementation");
+                File.WriteAllBytes("reports/QuickBuy_Implementation/"+name+".png",image.EncodeToPNG());
+                Object.DestroyImmediate(image);
+            }
+            finally
+            {
+                RenderTexture.active=active;camera.targetTexture=target;
+                canvas.renderMode=mode;canvas.worldCamera=oldCamera;
+                scaler.uiScaleMode=scaleMode;scaler.scaleFactor=scale;RenderTexture.ReleaseTemporary(rt);
+            }
+        }
+        [UnityTest] public IEnumerator ClosedShop_DoesNotReopenWhenPointerHandsOffToHandle()
+        {
+            Call(view,"EnterArea",2);
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            // 숨겨진 flyout 아래 구매 핸들이 새 raycast 대상이 되는 같은 프레임.
+            Call(view,"ExitArea",2);
+            Call(view,"EnterArea",3);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"닫은 직후 아래의 핸들로 포인터가 넘어가도 다시 열리지 않는다.");
+            Call(view,"ExitArea",3);
+            yield return null;
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"영역을 벗어났다가 다시 오면 열린다.");
+        }
+        [UnityTest] public IEnumerator ClosedShop_ExplicitHandleClickCanReopenDuringHoverBlock()
+        {
+            Call(view,"EnterArea",2);
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            Call(view,"ExitArea",2);
+            Call(view,"EnterArea",3);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
+            Field<Button>(view,"openHandle").onClick.Invoke();
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"명시적으로 누른 구매 핸들은 즉시 다시 연다.");
+            yield return null;
+        }
+        [UnityTest] public IEnumerator StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen()
+        {
+            // 리뷰(#489): 카드 위에서 ESC·닫기로 닫혀 Exit를 못 받은 영역이 남으면, 다시 연 뒤 자동 닫힘이 막혔다.
+            Call(view,"EnterArea",2);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            Field<Button>(view,"openHandle").onClick.Invoke();
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
+            Call(view,"EnterArea",1);
+            Call(view,"ExitArea",1);
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return null;
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"새로 연 뒤에는 이전 영역 기록 없이 이탈 시 닫힌다.");
+        }
+        [UnityTest] public IEnumerator HoverWhileOpeningIsBlocked_KeepsAreaRecords()
+        {
+            // 리뷰(#489 2차): 열 수 없는 동안(메뉴 정지 등) 영역 A→B로 옮기면 A 기록이 지워져 B만 벗어나도 닫힘 타이머가 돌았다.
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            var menu = Enum.Parse(Find("Core.PauseReason"), "Menu");
+            Assert.That(Call(flow,"Pause",menu), Is.EqualTo(true));
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"메뉴 위에서는 열지 않는다.");
+            Call(view,"EnterArea",2);
+            Call(view,"ExitArea",2);
+            Assert.That(float.IsPositiveInfinity(Field<float>(view,"closeAt")),Is.True,"아직 영역 1 위에 있으므로 닫힘 타이머를 시작하지 않는다.");
+            Call(flow,"Resume",menu);
+        }
+        [UnityTest] public IEnumerator HoverOpen_DoesNotPreselectCloseButton()
+        {
+            // 리뷰(#489 2차): 상점이 닫기 버튼을 선택해 두면 열린 직후 Space·Enter로 바로 닫혔다.
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            yield return null;
+            yield return null;
+            Assert.That(EventSystem.current, Is.Not.Null, "Main에는 EventSystem이 있다.");
+            Call(view,"EnterArea",1);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Null, "마우스로 연 하단 상점은 버튼을 미리 선택하지 않는다.");
+        }
+        [UnityTest] public IEnumerator CloseAndDisable_ReleaseOnlyShopPause()
+        {
+            var reason = Enum.Parse(Find("Core.PauseReason"), "Menu");
+            Call(flow,"Pause",reason);
+            Call(view,"PurchaseSelected");
+            Assert.That(inventory.CountOf(ShopProductIds.HealthPotion), Is.Zero, "메뉴 위에서 결제하지 않는다.");
+            ((Behaviour)view).enabled=false;
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.False);
+            Assert.That((bool)Call(flow,"IsPausedFor", reason), Is.True);
+            yield return null;
+        }
+    }
+}
