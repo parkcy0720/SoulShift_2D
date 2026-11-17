@@ -1977,3 +1977,12 @@
 - **검증:** Unity 6000.0.82f1 batch(-nographics), develop `5d58d7aa` 위. 리뷰 반영 후 EditMode 전체 1533/1533, PlayMode 전체 1197/1197(신규 `StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen` 포함).
 - **2차 리뷰 반영(2026-11-17):** 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출) 영역 기록을 비우지 않는다. 마우스로 연 하단 상점은 버튼을 미리 선택하지 않아 열린 직후 Space·Enter로 닫히지 않는다. 호버만으로 `PauseReason.Shop` 정지가 걸리는 것은 #488 범위(기존 Shop 정지 유지)대로이며, 실제 마우스 플레이에서 체감 확인이 필요하다. 상점 관련 PlayMode 23/23(신규 2개).
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
+
+## Main에 보스 상자 생성기·상자 선택창 배치 (2026-11-17, #461 남은 완료 조건)
+
+- **범위(D, TEAM_ROLES §5 기능 Prefab Main 배치):** B의 `BossChestSpawner`(#421, PR #448)를 Main의 `BossDirector` 오브젝트에 두고 `director`·`settings`(`Data/Bosses/Resources/BossChestSettings.asset`)를 연결했다. 그동안은 실행 중 자동 생성에만 기대고 있었다. 상자 선택창(`ChestSelectionPanel.prefab`, #461·PR #463)을 Main Canvas에 Prefab 인스턴스로 두고 `gameFlow`를 연결했다(스킬 선택창 바로 뒤, 그리는 순서는 두 Prefab의 정렬 90).
+- **B 파일 변경 없음:** 자동 생성(`EnsureForScene`)은 같은 director를 가리키는 생성기가 있으면 새로 만들지 않는다.
+- **연결은 B:** 상자를 열면 선택창이 뜨게 하는 연결(`BossChest.SelectionRequested` → `ChestSelectionController.Open`, `Open`이 false면 `DeferSelection`, 받음은 `CompleteSelection`, 환경 공격 지급 결과 → `ChestChoiceOutcome`)은 #463 리뷰 합의대로 B 연결 PR이 맡는다. 연결 전까지 선택창은 숨어 있고, 상자에 구독자가 없으므로 상자는 선택 잠금 없이 드롭만 낸다(B `BossChestRules.ShouldLockSelection`).
+- **적용:** `Tools > SoulShift > Main > Apply Boss Chest To Main`(Main 재생성 없음, 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 생성기·선택창이 하나씩 있고 Main의 `BossDirector`·`GameFlow`를 가리키는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, develop `ab7ed67b` 기준. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainBossChestPlayModeTests`(생성기 1개·자동 생성 중복 없음, 선택창 1개, Main GameFlow로 열면 PAUSE·닫으면 미룸 1회·PLAY) 포함 PlayMode `Main|BossChest|ChestSelection|SkillSelection|QuickBuy|InGameShop` 103/103, EditMode 전체 1568/1568.
+- **NOT_RUN:** 실제 보스 처치 → 상자 E 개봉 → 선택창 흐름(B 연결 후), 에디터 화면 확인.
