@@ -8,14 +8,14 @@ namespace SoulShift.ShopSlotWiring
     /// <summary>환경 공격 지급 결과(#423). 선택창이 "슬롯 6칸 가득"과 "종류당 5개 가득"을 다른 문구로 보여 줄 때 쓴다.</summary>
     public enum EnvironmentGrantResult
     {
+        /// <summary>종류가 잘못됐거나 인벤토리가 없다. 0번이라 초기화되지 않은 값(default)이 성공으로 읽히지 않는다.</summary>
+        Invalid = 0,
         /// <summary>지급했다(미리 보기에서는 지급할 수 있다).</summary>
-        Granted,
+        Granted = 1,
         /// <summary>이미 가진 종류가 종류당 최대 수량(5)이다.</summary>
-        KindFull,
+        KindFull = 2,
         /// <summary>아직 안 가진 종류인데 빈 슬롯이 없다.</summary>
-        SlotsFull,
-        /// <summary>종류가 잘못됐거나 인벤토리가 없다.</summary>
-        Invalid
+        SlotsFull = 3
     }
 
     /// <summary>

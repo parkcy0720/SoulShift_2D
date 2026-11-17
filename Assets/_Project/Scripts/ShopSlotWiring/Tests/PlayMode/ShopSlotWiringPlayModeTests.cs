@@ -37,6 +37,7 @@ namespace SoulShift.ShopSlotWiring.Tests
         public void SetUp()
         {
             Time.timeScale = 1f;
+            DestroyLeftovers(); // 앞 시험·씬 로드가 남긴 인벤토리·연결·실행기가 전역 Find에 잡히지 않게 한다.
             cameraObject = new GameObject("WiringTestCamera") { tag = "MainCamera" };
             created.Add(cameraObject);
             var view = cameraObject.AddComponent<Camera>();
@@ -61,6 +62,15 @@ namespace SoulShift.ShopSlotWiring.Tests
 
             definition = CreateDefinition(100000f);
             created.Add(definition);
+        }
+
+        private static void DestroyLeftovers()
+        {
+            foreach (var wiringLeft in Object.FindObjectsByType<ShopSlotWiring>(FindObjectsSortMode.None)) Object.DestroyImmediate(wiringLeft.gameObject);
+            foreach (var inventoryLeft in Object.FindObjectsByType<ShopInventory>(FindObjectsSortMode.None)) Object.DestroyImmediate(inventoryLeft.gameObject);
+            foreach (var meteorLeft in Object.FindObjectsByType<ShopMeteorEffect>(FindObjectsSortMode.None)) Object.DestroyImmediate(meteorLeft);
+            foreach (var freezeLeft in Object.FindObjectsByType<ShopFreezeEffect>(FindObjectsSortMode.None)) Object.DestroyImmediate(freezeLeft);
+            foreach (var attackLeft in Object.FindObjectsByType<PlayerEnvironmentAttack>(FindObjectsSortMode.None)) Object.DestroyImmediate(attackLeft);
         }
 
         [TearDown]
@@ -359,7 +369,7 @@ namespace SoulShift.ShopSlotWiring.Tests
         }
 
         [Test]
-        public void Registration_TwoWirings_LastRegistrationWins()
+        public void Registration_TwoWirings_OnlyTheFirstOwnsTheInventory()
         {
             var second = new GameObject("Wiring2");
             created.Add(second);
@@ -367,40 +377,75 @@ namespace SoulShift.ShopSlotWiring.Tests
             otherMeteor.SetRandomSource(() => 0.5f);
             var secondWiring = second.AddComponent<ShopSlotWiring>();
             secondWiring.Bind(shop, otherMeteor, freeze, attack);
+            Assert.That(secondWiring.RegisteredInventory == null, Is.True, "두 번째 연결은 등록하지 않는다");
+            Assert.That(ShopSlotWiring.PrimaryFor(shop), Is.SameAs(wiring));
 
             shop.TryPurchase(ShopProductIds.Meteor);
             shop.TryUseSlot(SlotOf(ShopProductIds.Meteor));
 
-            Assert.That(otherMeteor.ActiveRunCount, Is.EqualTo(1), "마지막 등록(두 번째)이 실행");
-            Assert.That(meteor.ActiveRunCount, Is.EqualTo(0));
-
-            wiring.RegisterAll(); // 첫 번째가 다시 등록하면 첫 번째가 이긴다
-            shop.TryPurchase(ShopProductIds.Meteor);
-            shop.TryUseSlot(SlotOf(ShopProductIds.Meteor));
-            Assert.That(meteor.ActiveRunCount, Is.EqualTo(1));
+            Assert.That(meteor.ActiveRunCount, Is.EqualTo(1), "첫 연결이 실행");
+            Assert.That(otherMeteor.ActiveRunCount, Is.EqualTo(0));
         }
 
         [Test]
-        public void Unregister_OfNonOwnerWiring_KeepsTheOtherWiringsEffects()
+        public void Unregister_OfNonOwnerWiring_KeepsTheOwnersEffects()
         {
             var second = new GameObject("Wiring2");
             created.Add(second);
-            var otherFreeze = second.AddComponent<ShopFreezeEffect>();
             var secondWiring = second.AddComponent<ShopSlotWiring>();
-            secondWiring.Bind(shop, null, otherFreeze, null); // 두 번째가 마지막 등록자
+            secondWiring.Bind(shop, null, freeze, null);
 
-            wiring.gameObject.SetActive(false); // 첫 번째를 끈다 → 두 번째 등록은 남아야 한다
+            second.SetActive(false); // 대기 중인 두 번째를 꺼도 첫 연결 등록은 그대로
 
             shop.TryPurchase(ShopProductIds.Freeze);
-            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used), "다른 연결이 등록한 효과 유지");
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used));
+            Assert.That(ShopSlotWiring.PrimaryFor(shop), Is.SameAs(wiring));
         }
 
         [Test]
-        public void Unregister_OfOwnerWiring_RemovesTheEffects()
+        public void Unregister_OfOnlyWiring_RemovesTheEffects()
         {
             shop.TryPurchase(ShopProductIds.Freeze);
             wiring.gameObject.SetActive(false);
-            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.NoEffect), "마지막 등록자가 꺼지면 등록 해제");
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.NoEffect), "맡은 연결이 꺼지고 대기자가 없으면 등록 해제");
+            Assert.That(ShopSlotWiring.PrimaryFor(shop) == null, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator Unregister_OfOwner_WaitingWiringTakesOver_EvenWhenTheLaterOneIsDisabledFirst()
+        {
+            var second = new GameObject("Wiring2");
+            created.Add(second);
+            var secondWiring = second.AddComponent<ShopSlotWiring>();
+            secondWiring.Bind(shop, meteor, freeze, attack); // 대기
+            shop.TryPurchase(ShopProductIds.Freeze);
+
+            // 나중에 만든 쪽을 끄는 순서: 첫 연결 효과는 그대로 살아 있다(예전에는 NoEffect).
+            second.SetActive(false);
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used), "나중 연결을 꺼도 효과 유지");
+
+            // 첫 연결을 끄면 다시 켠 대기자가 0.5초 안에 이어받는다.
+            second.SetActive(true);
+            wiring.gameObject.SetActive(false);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Assert.That(ShopSlotWiring.PrimaryFor(shop), Is.SameAs(secondWiring), "대기 연결이 이어받음");
+            shop.TryPurchase(ShopProductIds.Freeze);
+            Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.EqualTo(ShopUseResult.Used));
+        }
+
+        [UnityTest]
+        public IEnumerator Registry_DropsDestroyedInventoryKeys()
+        {
+            var before = ShopSlotWiring.PrimaryCount;
+            Assert.That(before, Is.GreaterThanOrEqualTo(1));
+            Object.DestroyImmediate(owner);
+            yield return null;
+            wiring.gameObject.SetActive(false); // Unregister/RegisterAll 경로가 파괴된 키를 정리한다
+            wiring.gameObject.SetActive(true);
+            yield return null;
+
+            Assert.That(ShopSlotWiring.PrimaryCount, Is.EqualTo(0), "파괴된 인벤토리 키는 정적 등록부에 남지 않는다");
+            Assert.That(ShopSlotWiring.PrimaryFor(shop) == null, Is.True);
         }
 
         [Test]
@@ -420,6 +465,7 @@ namespace SoulShift.ShopSlotWiring.Tests
             // 씬에 실행기가 하나도 없어도(Main 현재 상태) 연결 오브젝트가 사용 시점에 만들어 쓴다.
             Object.DestroyImmediate(meteor.gameObject);
             var go = new GameObject("BareWiring");
+            Object.DestroyImmediate(wiring.gameObject); // 인벤토리당 연결 하나: 맨 연결이 주인이 되도록 기본 연결을 치운다
             created.Add(go);
             var bare = go.AddComponent<ShopSlotWiring>();
             bare.Bind(shop);
@@ -435,6 +481,7 @@ namespace SoulShift.ShopSlotWiring.Tests
         {
             Object.DestroyImmediate(meteor.gameObject);
             var go = new GameObject("BareWiringSpec");
+            Object.DestroyImmediate(wiring.gameObject); // 인벤토리당 연결 하나: 맨 연결이 주인이 되도록 기본 연결을 치운다
             created.Add(go);
             go.AddComponent<ShopSlotWiring>().Bind(shop);
 
@@ -491,6 +538,7 @@ namespace SoulShift.ShopSlotWiring.Tests
             Assert.That(installed, Is.Not.Null);
             created.Add(installed.gameObject);
             Assert.That(ShopSlotWiring.EnsureInstalled(), Is.SameAs(installed), "중복 생성 없음");
+            Assert.That(installed.RegisteredInventory, Is.SameAs(shop), "의도한 인벤토리에 등록됨");
 
             shop.TryPurchase(ShopProductIds.Freeze);
             Assert.That(shop.TryUseSlot(SlotOf(ShopProductIds.Freeze)), Is.Not.EqualTo(ShopUseResult.NoEffect), "자동 설치된 연결이 등록함");
@@ -509,6 +557,7 @@ namespace SoulShift.ShopSlotWiring.Tests
             Assert.That((bool)type.GetMethod("StartGame").Invoke(flow, null), Is.True);
 
             var go = new GameObject("BareWiring2");
+            Object.DestroyImmediate(wiring.gameObject); // 인벤토리당 연결 하나: 맨 연결이 주인이 되도록 기본 연결을 치운다
             created.Add(go);
             var bare = go.AddComponent<ShopSlotWiring>();
             bare.Bind(shop);

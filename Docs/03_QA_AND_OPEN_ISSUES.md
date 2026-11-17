@@ -16,6 +16,8 @@
 
 - **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
 - **환경 공격 지급 결과:** `ShopSlotWiring.TryGrantEnvironmentAttack`은 `EnvironmentGrantResult`(Granted/KindFull/SlotsFull/Invalid)를 돌려준다. 선택창은 KindFull(종류당 5개)과 SlotsFull(슬롯 6칸)을 다른 문구로 안내한다.
+- **사용 소비 정책 차이(의도):** 메테오·얼리기는 화면에 대상이 없어도 발동하면 수량을 소비하고(범위 공격이라 "빗나가도 쓴 것"이며 보스 등장 직전 선사용 같은 전술 여지를 둔다), 환경 공격은 화면 안 대상이 없으면 거부되어 소비하지 않는다(대상 지정형이고 5개 제한 자원이라 낭비 방지). 팀이 한쪽으로 맞추기로 하면 `ShopMeteorEffect.Cast`/`PlayerEnvironmentAttack.Use`의 반환 조건만 바꾸면 된다.
+- **연결은 인벤토리당 하나:** 같은 `ShopInventory`에는 `ShopSlotWiring`이 하나만 등록한다. 두 번째 연결은 등록하지 않고 대기하다가 첫 연결이 꺼지면 이어받는다(설치 경로가 겹쳐도 효과가 사라지지 않는다).
 
 ### #284 신규 스킬 7종 효과음 연결 (2026-11-16, C 정원엽)
 

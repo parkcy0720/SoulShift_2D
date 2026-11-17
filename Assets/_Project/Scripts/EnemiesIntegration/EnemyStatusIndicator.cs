@@ -295,13 +295,17 @@ namespace SoulShift.Integration
             }
         }
 
-        private void ClearFreezeTint()
+        // keepForeignColor: 사망 때는 다른 구독자(EnemyLifecycle2D의 사망 회색)가 이미 색을 바꿨을 수 있으니,
+        // 지금 색이 우리가 입힌 색조 그대로일 때만 원래 색으로 되돌린다(구독 순서와 상관없이 사망색 유지).
+        private void ClearFreezeTint(bool keepForeignColor = false)
         {
             if (!freezeShown) return;
 
             for (int i = 0; i < tinted.Count; i++)
             {
-                if (tinted[i] != null) tinted[i].color = tintedOriginal[i];
+                if (tinted[i] == null) continue;
+                if (keepForeignColor && tinted[i].color != tintedOriginal[i] * freezeTint) continue;
+                tinted[i].color = tintedOriginal[i];
             }
 
             tinted.Clear();
@@ -340,7 +344,7 @@ namespace SoulShift.Integration
         private void OnDied(EnemyDeathInfo _)
         {
             HideAll();
-            ClearFreezeTint();
+            ClearFreezeTint(keepForeignColor: true);
         }
 
         private void OnRunResetRequested()

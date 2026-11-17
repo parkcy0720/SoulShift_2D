@@ -139,7 +139,8 @@ namespace SoulShift.ShopFreeze.Tests
             yield return Fixed(3);
             var before = boss.transform.position;
             yield return Fixed(20);
-            Debug.Log($"[ShopFreezeTest] boss control moved {Vector2.Distance(before, boss.transform.position)}");
+            var movedBefore = Vector2.Distance(before, boss.transform.position);
+            Assert.That(movedBefore, Is.GreaterThan(0.01f), "대조군: 얼리기 전에는 보스가 움직인다");
             effect.Cast();
             yield return Fixed(3);
             var frozenAt = boss.transform.position;
@@ -290,11 +291,46 @@ namespace SoulShift.ShopFreeze.Tests
             Assert.That(indicators.Any(i => Get(i, "IsFreezeShown")), Is.False, "색조가 남지 않는다");
         }
 
+        // #467 리뷰: 얼린 적이 죽으면 파란 색조가 사망 회색을 되돌리지 않는다(구독 순서와 무관).
+        [UnityTest]
+        public IEnumerator FrozenEnemy_Death_KeepsDeathColor_NotRestoredOrTinted()
+        {
+            var enemy = Spawn(EnemyRoot + "Enemy_Warrior", new Vector2(0f, 2f));
+            yield return null;
+            var indicator = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusIndicator");
+            var renderer = enemy.GetComponentInChildren<SpriteRenderer>();
+            var original = renderer.color;
+            effect.Cast();
+            yield return Frames(3);
+            Assert.That(Get(indicator, "IsFreezeShown"), Is.True);
+            var hasDeathAnimator = enemy.GetComponentInChildren<EnemyAnimator2D>() != null;
+
+            Assert.That(enemy.ApplyDamage(100000f), Is.True);
+            yield return Frames(3);
+
+            Assert.That(Get(indicator, "IsFreezeShown"), Is.False, "사망 시 색조 해제");
+            var comparer = new UnityEngine.TestTools.Utils.ColorEqualityComparer(0.01f);
+            if (hasDeathAnimator) Assert.That(renderer.color, Is.EqualTo(original).Using(comparer), "사망 연출 프리팹은 원래 색(파란 색조 아님)");
+            else Assert.That(renderer.color, Is.EqualTo(new Color(0.45f, 0.45f, 0.45f, 0.8f)).Using(comparer), "사망 회색 유지");
+        }
+
         [Test]
         public void Cast_WithoutCamera_ReturnsFalse()
         {
-            foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) camera.orthographic = false;
-            Assert.That(effect.Cast(), Is.False);
+            var cameras = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
+            var original = cameras.Select(camera => camera.orthographic).ToArray();
+            try
+            {
+                foreach (var camera in cameras) camera.orthographic = false;
+                Assert.That(effect.Cast(), Is.False);
+            }
+            finally
+            {
+                for (var i = 0; i < cameras.Length; i++)
+                {
+                    if (cameras[i] != null) cameras[i].orthographic = original[i];
+                }
+            }
         }
 
         private static bool Get(Component component, string property)
