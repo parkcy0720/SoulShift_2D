@@ -45,10 +45,21 @@ namespace SoulShift.Integration
             SegmentCount = segments.Count;
             int layer = LayerMask.NameToLayer(ObstacleLayerName);
             var shader = Shader.Find("Sprites/Default");
+            // 사슬 고리 이미지(#491)가 있으면 창살도 사슬 고리를 이어 붙여 그린다. 없으면 예전 회색 단색 선.
+            var linkTexture = Resources.Load<Texture2D>(BossChainVisual.LinkTexturePath);
+            var lineWidth = Mathf.Max(0.05f, thickness * 0.7f);
             if (shader != null)
             {
                 material = new Material(shader) { name = "BossChainFenceMaterial" };
+                if (linkTexture != null)
+                {
+                    material.mainTexture = linkTexture;
+                    float tileLength = lineWidth * linkTexture.width / Mathf.Max(1, linkTexture.height);
+                    material.mainTextureScale = new Vector2(1f / Mathf.Max(0.01f, tileLength), 1f);
+                }
             }
+
+            bool textured = material != null && linkTexture != null;
 
             for (int i = 0; i < segments.Count; i++)
             {
@@ -68,11 +79,12 @@ namespace SoulShift.Integration
                 line.positionCount = 2;
                 line.SetPosition(0, new Vector3(-segment.Length * 0.5f, 0f, 0f));
                 line.SetPosition(1, new Vector3(segment.Length * 0.5f, 0f, 0f));
-                line.startWidth = line.endWidth = Mathf.Max(0.05f, thickness * 0.7f);
-                line.numCapVertices = 3;
+                line.startWidth = line.endWidth = lineWidth;
+                line.numCapVertices = textured ? 0 : 3;
                 line.alignment = LineAlignment.View;
                 line.sortingOrder = 18;
-                line.startColor = line.endColor = DefaultColor;
+                if (textured) line.textureMode = LineTextureMode.Tile;
+                line.startColor = line.endColor = textured ? Color.white : DefaultColor;
                 if (material != null)
                 {
                     line.sharedMaterial = material;
