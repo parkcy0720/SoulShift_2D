@@ -3151,6 +3151,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   inventory: {fileID: 1569483270}
   slotsRoot: {fileID: 2118396635}
+  extraIcons:
+  - itemId: env.brazier_flame
+    icon: {fileID: 21300000, guid: 44fe2b043ac5f5f4ca294b02b56ad866, type: 3}
+  - itemId: env.watcher_beam
+    icon: {fileID: 21300000, guid: 17d27d746a8da9e42a925b622634623b, type: 3}
+  - itemId: env.soul_rift
+    icon: {fileID: 21300000, guid: a6dae5db56534b24f898f50a87171e29, type: 3}
 --- !u!1 &2145195185
 GameObject:
   m_ObjectHideFlags: 0
