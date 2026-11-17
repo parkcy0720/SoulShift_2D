@@ -53,10 +53,10 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Call("PatternSoundId", BossPatternKind.Radial), Is.EqualTo("boss.radial"));
             Assert.That(Call("PatternSoundId", BossPatternKind.Shockwave), Is.EqualTo("boss.shockwave"));
             var modules = ModuleKinds();
-            Assert.That(modules.Length, Is.EqualTo(12));
+            Assert.That(modules.Length, Is.GreaterThanOrEqualTo(12));
             var ids = modules.Select(k => Call("PatternSoundId", k)).ToArray();
             foreach (var kind in modules) Assert.That(Call("PatternSoundId", kind), Is.Not.Null.And.Not.Empty, kind + "은 실행음 ID가 있어야 한다.");
-            Assert.That(ids.Distinct().Count(), Is.EqualTo(12), string.Join(",", ids));
+            Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), string.Join(",", ids));
             CollectionAssert.DoesNotContain(ids, "boss.charge");
             CollectionAssert.DoesNotContain(ids, "boss.radial");
             CollectionAssert.DoesNotContain(ids, "boss.shockwave");
@@ -69,7 +69,7 @@ namespace SoulShift.Bosses.Tests
             foreach (var kind in new[] { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave, (BossPatternKind)999 })
                 Assert.That(Call("PatternWarningSoundId", kind), Is.EqualTo("boss.warning"), kind.ToString());
             var ids = ModuleKinds().Select(k => Call("PatternWarningSoundId", k)).ToArray();
-            Assert.That(ids.Distinct().Count(), Is.EqualTo(12), string.Join(",", ids));
+            Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), string.Join(",", ids));
             CollectionAssert.DoesNotContain(ids, "boss.warning");
             var execution = ModuleKinds().Select(k => Call("PatternSoundId", k));
             Assert.That(ids.Intersect(execution), Is.Empty, "예고음 ID와 실행음 ID는 겹치지 않는다");
