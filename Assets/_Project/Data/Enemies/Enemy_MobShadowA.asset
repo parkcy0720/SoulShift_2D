@@ -20,6 +20,6 @@ MonoBehaviour:
   alwaysChase: 1
   attackRange: 0.8
   attackDamage: 3
-  attackInterval: 1.5
+  attackInterval: 0.75
   leavesPossessableCorpse: 0
   corpseLifetime: 10

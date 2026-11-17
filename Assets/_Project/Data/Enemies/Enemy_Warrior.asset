@@ -20,7 +20,7 @@ MonoBehaviour:
   alwaysChase: 1
   attackRange: 1.25
   attackDamage: 10
-  attackInterval: 1
+  attackInterval: 0.5
   chaseStyle: 1
   detourAngleMin: 20
   detourAngleMax: 55
