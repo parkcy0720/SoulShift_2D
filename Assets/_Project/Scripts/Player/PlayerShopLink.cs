@@ -15,9 +15,11 @@ namespace SoulShift.Player
     {
         // 상점 상품 데이터가 없을 때 쓰는 값. 기획서 §18.1 시험값(체력 포션 +30).
         private const float FallbackPotionHeal = 30f;
+        private const float FallbackTeleportDistance = 4f; // §18.1 시험값(최대 4유닛)
         private const float SearchInterval = 0.5f;
 
         private PlayerStateController player;
+        private PlayerMovement movement;
         private ShopInventory shop;
         private float nextSearchTime;
 
@@ -44,6 +46,7 @@ namespace SoulShift.Player
             shop = inventory;
             shop.Changed += SyncMaxHpBonus;
             shop.SetUseEffect(ShopProductIds.HealthPotion, UseHealthPotion);
+            shop.SetUseEffect(ShopProductIds.Teleport, UseTeleport);
             SyncMaxHpBonus();
         }
 
@@ -53,6 +56,7 @@ namespace SoulShift.Player
 
             shop.Changed -= SyncMaxHpBonus;
             shop.SetUseEffect(ShopProductIds.HealthPotion, null);
+            shop.SetUseEffect(ShopProductIds.Teleport, null);
             shop = null;
         }
 
@@ -74,6 +78,21 @@ namespace SoulShift.Player
             var product = shop != null ? shop.FindProduct(ShopProductIds.HealthPotion) : null;
             var amount = product != null ? product.Amount : FallbackPotionHeal;
             return player.Heal(amount);
+        }
+
+        /// <summary>
+        /// 순간이동 사용. 바라보는 방향으로 상품 Amount(기본 4)유닛, 영혼 상태에서도 쓸 수 있다(01 §18.1).
+        /// 이동 컴포넌트가 꺼져 있거나 정지·빙의 연출·끌려가는 중이면 false(수량 유지). 이동할 공간이 없어도 true(수량 -1).
+        /// 이펙트·효과음은 <see cref="PlayerMovement.Teleported"/>를 듣는 쪽이 맡는다.
+        /// </summary>
+        private bool UseTeleport()
+        {
+            if (movement == null) movement = GetComponent<PlayerMovement>();
+            if (movement == null) return false;
+
+            var product = shop != null ? shop.FindProduct(ShopProductIds.Teleport) : null;
+            var distance = product != null ? product.Amount : FallbackTeleportDistance;
+            return movement.TryTeleport(distance, out _);
         }
     }
 }
