@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4033a18b6743409db4a6dfacf52d79c7, type: 3}
+  m_Name: Drop_BossChestPotion50
+  m_EditorClassIdentifier: 
+  kind: 1
+  amount: 50
+  sprite: {fileID: 21300000, guid: bcbff2226d9654a8aae63d9f802cc9a1, type: 3}

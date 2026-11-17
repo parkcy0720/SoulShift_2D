@@ -57,7 +57,7 @@ namespace SoulShift.UI.Tests
             var coin = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Drops/Drop_Coin.asset");
             var potion = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Drops/Drop_Potion.asset");
             var near = player.transform.position + new Vector3(1.5f, 0f, 0f);
-            var trySpawn = drops.GetType().GetMethod("TrySpawn");
+            var trySpawn = drops.GetType().GetMethods().Single(m => m.Name == "TrySpawn" && m.GetParameters().Length == 3); // 3인자(영구 옵션 없는) 오버로드를 명시한다
             var coinArgs = new object[] { coin, near, null };
             var potionArgs = new object[] { potion, near + new Vector3(0f, 1f, 0f), null };
             Assert.That(trySpawn.Invoke(drops, coinArgs), Is.EqualTo(true));
