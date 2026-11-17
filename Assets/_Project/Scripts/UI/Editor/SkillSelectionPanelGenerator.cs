@@ -249,14 +249,17 @@ namespace SoulShift.UI.EditorTools
         {
             smallFont = LoadPixelFont(SmallFontPath);
             nameFont = LoadPixelFont(NameFontPath);
-            var root = BuildChestPanel(null);
+            // 루트 Canvas는 overrideSorting 값을 무시하므로(저장되면 0), 임시 부모 Canvas 아래에서 만들어
+            // 정렬 덮어쓰기(90)가 Prefab에 저장되게 한다. 스킬 선택창 Prefab과 같은 설정이다.
+            var parent = new GameObject("ChestSelectionTempCanvas", typeof(RectTransform), typeof(Canvas));
             try
             {
+                var root = BuildChestPanel(parent.transform);
                 Directory.CreateDirectory(Path.GetDirectoryName(ChestPrefabPath));
                 if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, ChestPrefabPath) == null)
                     throw new InvalidOperationException($"Prefab 저장에 실패했습니다: {ChestPrefabPath}");
             }
-            finally { Object.DestroyImmediate(root.gameObject); }
+            finally { Object.DestroyImmediate(parent); }
             AssetDatabase.SaveAssets();
             Debug.Log($"[ChestSelection] Prefab 생성: {ChestPrefabPath}");
         }

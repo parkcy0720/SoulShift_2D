@@ -1960,3 +1960,9 @@
   - 다른 카드를 고르면 '가득 참' 안내를 기본 안내로 되돌린다.
   - 상자 연결 코드(`BossChest.SelectionRequested` → `Open`, `Open`이 false면 `DeferSelection`)는 B가 #448·#463 병합 뒤 맡는다(B 리뷰 코멘트).
   - 검증: Unity 6000.0.82f1 batch, develop `5d58d7aa` 병합 위. `ChestSelectionPlayModeTests` 12개(신규 5개: 열린 채 비활성화, 다른 보유자가 있을 때 정지 유지, Hold 전 정지 보존·상태 전환 후 정리, 안내 되돌리기, 메뉴 Esc 한 번에 화면 하나)를 포함한 관련 PlayMode 119/119, EditMode 전체 1532/1532. NOT_RUN: 실제 상자 연결, 에디터 플레이.
+- **3차 리뷰 반영(2026-11-17):**
+  - `ChestSelectionPanel.prefab` 루트 Canvas의 정렬 덮어쓰기가 0으로 저장돼 있었다(루트 Canvas는 이 값을 무시해서). 생성 메뉴가 임시 부모 Canvas 아래에서 만들도록 고쳐 `overrideSorting: 1`·정렬 90으로 저장되는 것을 batch 생성으로 확인했고, Prefab은 그 한 줄만 고쳤다(다시 만들면 내부 ID가 모두 바뀌므로).
+  - 상자 창과 스킬 선택창이 겹쳐 열리면 `GameFlow.IsLatestHolder`로 가장 나중에 연 창 하나만 키를 받는다(보유자는 건 순서대로 저장).
+  - `panel`·`gameFlow` 연결이 없으면 `Open`이 경고를 남긴다.
+  - 결과·타이틀로 나갈 때 미룸을 알리지 않는 것은 그대로다. 그때 상자는 새 판 시작 시 B의 `ClearChests`가 지운다. `Resume(reason)`이 보유자를 모두 지우는 것은 의도한 동작이다(디버그 패널 Selection Resume은 강제 해제).
+  - 검증: 관련 PlayMode 70/70(신규 2개: Prefab 정렬, 맨 위 창만 키 입력·범위 밖 선택 무시), EditMode 전체 1532/1532.

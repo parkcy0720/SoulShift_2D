@@ -23,7 +23,8 @@ namespace SoulShift.Core
         private readonly HashSet<PauseReason> pauseReasons = new HashSet<PauseReason>();
 
         // Hold로 같은 사유를 함께 건 화면들(예: 상자 선택창·스킬 선택창이 모두 Selection). 마지막 화면이 Release할 때만 사유를 푼다.
-        private readonly Dictionary<PauseReason, HashSet<object>> pauseHolders = new Dictionary<PauseReason, HashSet<object>>();
+        // 건 순서를 지켜 마지막 보유자(가장 나중에 열린 화면)를 알 수 있게 List로 둔다.
+        private readonly Dictionary<PauseReason, List<object>> pauseHolders = new Dictionary<PauseReason, List<object>>();
 
         // Hold 전에 Pause(reason)로 이미 걸려 있던 정지를 나타낸다. Release로는 풀리지 않고 Resume(reason)이나 상태 전환으로만 풀린다.
         private static readonly object ExternalHolder = new object();
@@ -195,7 +196,7 @@ namespace SoulShift.Core
 
             if (!pauseHolders.TryGetValue(reason, out var holders))
             {
-                holders = new HashSet<object>();
+                holders = new List<object>();
                 pauseHolders[reason] = holders;
             }
 
@@ -205,8 +206,21 @@ namespace SoulShift.Core
                 holders.Add(ExternalHolder);
             }
 
-            holders.Add(holder);
+            if (!holders.Contains(holder))
+            {
+                holders.Add(holder);
+            }
+
             return true;
+        }
+
+        /// <summary>
+        /// holder가 이 사유를 가장 나중에 Hold한 보유자인지. 같은 사유의 화면이 겹쳐 열렸을 때 키 입력을 맨 위 화면 하나만 받게 할 때 쓴다.
+        /// </summary>
+        public bool IsLatestHolder(PauseReason reason, object holder)
+        {
+            return holder != null && pauseHolders.TryGetValue(reason, out var holders)
+                && holders.Count > 0 && ReferenceEquals(holders[holders.Count - 1], holder);
         }
 
         /// <summary>

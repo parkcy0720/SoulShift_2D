@@ -310,6 +310,38 @@ namespace SoulShift.UI.Tests
             yield return null;
         }
 
+        [Test]
+        public void PrefabRootCanvasOverridesSortingLikeSkillSelectionPanel()
+        {
+            // 리뷰(#463 3차): 루트 Canvas의 정렬 덮어쓰기가 0으로 저장돼 Canvas 아래에 두면 정렬 90이 무시됐다.
+            var canvas = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab).GetComponent<Canvas>();
+            Assert.That(canvas, Is.Not.Null);
+            Assert.That(canvas.overrideSorting, Is.True, "HUD 위에 그려지도록 자체 정렬을 쓴다.");
+            Assert.That(canvas.sortingOrder, Is.EqualTo(90), "스킬 선택창과 같은 정렬 순서.");
+        }
+
+        [UnityTest]
+        public IEnumerator KeysGoOnlyToLatestSelectionScreenAndOutOfRangeChoiceIsIgnored()
+        {
+            // 리뷰(#463 3차): 스킬 선택창이 위에 겹쳐 열리면 Enter·Esc 한 번이 두 창에 함께 작용했다.
+            Assert.That(Open(), Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+            var skillScreen = new object();
+            Assert.That(Call(flow, "Hold", Reason("Selection"), skillScreen), Is.EqualTo(true));
+            yield return Press(Key.RightArrow);
+            yield return Press(Key.Escape);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(-1), "나중에 열린 창이 있으면 키를 받지 않는다.");
+            Assert.That(IsOpen, Is.True);
+
+            Assert.That(Call(flow, "Release", Reason("Selection"), skillScreen), Is.EqualTo(true));
+            yield return Press(Key.RightArrow);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(0), "위 창이 닫히면 다시 키를 받는다.");
+
+            Call(controller, "Choose", 3);
+            Call(controller, "Choose", -1);
+            Assert.That(Get<int>(controller, "ChosenIndex"), Is.EqualTo(0), "범위 밖 번호는 무시한다.");
+        }
+
         [UnityTest]
         public IEnumerator ChoosingAnotherCardRestoresDefaultHint()
         {

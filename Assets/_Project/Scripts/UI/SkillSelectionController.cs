@@ -245,6 +245,12 @@ namespace SoulShift.UI
                 return;
             }
 
+            // 상자 선택창(#461)이 나중에 위에 열렸으면 키는 그 창이 쓴다.
+            if (pausedBySelection && !gameFlow.IsLatestHolder(PauseReason.Selection, this))
+            {
+                return;
+            }
+
             var dx = (Pressed(keyboard.rightArrowKey, keyboard.dKey) ? 1 : 0) - (Pressed(keyboard.leftArrowKey, keyboard.aKey) ? 1 : 0);
             var dy = (Pressed(keyboard.downArrowKey, keyboard.sKey) ? 1 : 0) - (Pressed(keyboard.upArrowKey, keyboard.wKey) ? 1 : 0);
 

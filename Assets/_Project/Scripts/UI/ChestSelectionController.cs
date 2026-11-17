@@ -112,7 +112,14 @@ namespace SoulShift.UI
         /// </summary>
         public bool Open(Func<int, ChestChoiceOutcome> onChoose, Action onDeferred)
         {
-            if (onChoose == null || panel == null || gameFlow == null || IsOpen || !gameFlow.IsPlaying) return false;
+            if (panel == null || gameFlow == null)
+            {
+                // 연결 누락은 조용히 넘어가면 상자가 안 열리는 원인을 찾기 어렵다.
+                Debug.LogWarning("[ChestSelection] panel 또는 gameFlow가 연결되지 않아 선택창을 열 수 없습니다.", this);
+                return false;
+            }
+
+            if (onChoose == null || IsOpen || !gameFlow.IsPlaying) return false;
             if (!gameFlow.Hold(PauseReason.Selection, this)) return false;
 
             pausedBySelf = true;
@@ -181,6 +188,8 @@ namespace SoulShift.UI
         private void LateUpdate()
         {
             if (!IsOpen || gameFlow == null || gameFlow.IsPausedFor(PauseReason.Menu)) return;
+            // 스킬 선택창이 나중에 위에 열렸으면 키는 그 창이 쓴다(Enter·Esc 한 번이 두 창에 함께 작용하지 않게).
+            if (!gameFlow.IsLatestHolder(PauseReason.Selection, this)) return;
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.unscaledTime < keyboardReadyAt) return;
 
