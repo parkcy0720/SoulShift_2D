@@ -1,0 +1,230 @@
+{
+  "revision": "native320-liberated-souls-ending-v2",
+  "mode": "built-in imagegen backgrounds and native game sprites; offline nearest 64-color conversion",
+  "runtime": "one native 320x180 indexed canvas",
+  "sceneCount": 16,
+  "palette": [
+    "#070b18",
+    "#0b1021",
+    "#10172b",
+    "#151e36",
+    "#1a2843",
+    "#20334e",
+    "#28415b",
+    "#33516b",
+    "#425f77",
+    "#56758b",
+    "#708d9d",
+    "#96abba",
+    "#bcc9ca",
+    "#e0e6d7",
+    "#132e3d",
+    "#183c4b",
+    "#20505c",
+    "#296572",
+    "#378491",
+    "#50a5af",
+    "#76cbd0",
+    "#a6e5e4",
+    "#d4f4e6",
+    "#233c38",
+    "#2a4a42",
+    "#355b4b",
+    "#46715a",
+    "#64856a",
+    "#889a79",
+    "#312b3e",
+    "#4a3349",
+    "#654155",
+    "#854e60",
+    "#a76b70",
+    "#c08b88",
+    "#3c343c",
+    "#584544",
+    "#77594d",
+    "#9c7554",
+    "#c29660",
+    "#e3bc78",
+    "#f7d99c",
+    "#271b31",
+    "#3c243b",
+    "#57304a",
+    "#76394e",
+    "#994752",
+    "#be5c5d",
+    "#563829",
+    "#805032",
+    "#ac6d3f",
+    "#d9974e",
+    "#f5bf6b",
+    "#ffe3a1",
+    "#392d46",
+    "#51435c",
+    "#6c5b76",
+    "#8d7890",
+    "#3c515d",
+    "#58707b",
+    "#798e94",
+    "#acb8b4",
+    "#66849b",
+    "#b4d8dc"
+  ],
+  "images": [
+    {
+      "file": "assets_320/armor_0.png",
+      "sha256": "d423c579d46d2cdd1fcf8b7ec55e6e370b78834aac266f89b9ad74c10c4dbdcb"
+    },
+    {
+      "file": "assets_320/assassinSmall_0.png",
+      "sha256": "c7b9439d60c498ca7dff4f3f9865ded6448d1483ad0a96b28531c8b102cdf774"
+    },
+    {
+      "file": "assets_320/boySmall_0.png",
+      "sha256": "14227f24a1f8b01d0b415fa9b041a30334d12aca3e011691f7db73d30362a618"
+    },
+    {
+      "file": "assets_320/boySmall_1.png",
+      "sha256": "5c42e8abded266fce21b08c1f935e5b31fc7665d911379c6813c517e461b07a7"
+    },
+    {
+      "file": "assets_320/boyStanding_0.png",
+      "sha256": "07d45392ac257ebe8a48de2b46d89d1f536a4897d08425338881417af70f852b"
+    },
+    {
+      "file": "assets_320/boyStanding_1.png",
+      "sha256": "810b83c00e73125b19ebf0c7a7f28e2b77391792aee5579853162c8e24f5ba19"
+    },
+    {
+      "file": "assets_320/boy_0.png",
+      "sha256": "c5527ca795de1e70a026430ce7466762acc7ae179969e269dd1dd1b70eec0d57"
+    },
+    {
+      "file": "assets_320/golemSmall_0.png",
+      "sha256": "d83cf9c8e0e6f32265bdbd8429510016d5edb23a965bb29aa4fb61e403fc2fa4"
+    },
+    {
+      "file": "assets_320/hunterDefeated_0.png",
+      "sha256": "e8efed9c2afaa4d170af08d30621f75229d0465252e612ea86e91bfa8b44eef6"
+    },
+    {
+      "file": "assets_320/hunter_0.png",
+      "sha256": "a15f3b6bfc462d8ff04c73fd75b510db8fd01c99f82ebe0a4b00aae2aac6dee3"
+    },
+    {
+      "file": "assets_320/hunter_1.png",
+      "sha256": "295dfc43e1e8aef4be55e20ac633b61e573192fe5d652731b1e6ed4bedf013ab"
+    },
+    {
+      "file": "assets_320/inspector_0.png",
+      "sha256": "5149e432031abdd87eb03f1a8141b9c5aa5ae6519279623e6761590ee5772b81"
+    },
+    {
+      "file": "assets_320/inspector_1.png",
+      "sha256": "6c7015a3a22e4d90f42f856285e691f90c456ac701ccc01515a33916d98aa007"
+    },
+    {
+      "file": "assets_320/knightSmall_0.png",
+      "sha256": "c5423c128d5ef2bdd83b9d3254a897a39f96724769bbe3f9a0f1489723b90c0f"
+    },
+    {
+      "file": "assets_320/knightSmall_1.png",
+      "sha256": "9237fb9c2c7b0c413647b6c5b3b650db71967aa5c2ac3843b7d244dcdd799482"
+    },
+    {
+      "file": "assets_320/knight_0.png",
+      "sha256": "a86c96800b5b3ea739e296517edb681ceba1a305225045d5e1dc3037a4a25682"
+    },
+    {
+      "file": "assets_320/knight_1.png",
+      "sha256": "d467e2f366ee30cccdb09200fc0a8dba6d076a6978d331182fdcea973cc13fcf"
+    },
+    {
+      "file": "assets_320/mageSmall_0.png",
+      "sha256": "3629219dc1a76547980d0d6d1b6c9b8f41256da011c571f06f768d00d8999014"
+    },
+    {
+      "file": "assets_320/mid1_0.png",
+      "sha256": "5f7c5470ec5a907291e2546bf0f4a26060b66d20a425dbc4f809105f04a4a3dc"
+    },
+    {
+      "file": "assets_320/mid2_0.png",
+      "sha256": "1b4ef0bb7bf6eececc7c5a2adc2ac7ed898a59c63317002ef13873fea4d982cd"
+    },
+    {
+      "file": "assets_320/mid3_0.png",
+      "sha256": "82b105627bb098b88917d26bdf7b0746979b866f176338d336ae43b3a1c1f759"
+    },
+    {
+      "file": "assets_320/mid4_0.png",
+      "sha256": "880a209a7f4d0aa9ec9f3a15a2f4b9c5a50bec2f4df82fe74268c11686e326be"
+    },
+    {
+      "file": "assets_320/midAltar_0.png",
+      "sha256": "5fc8b7780eab2a60ed7e45aad5813c48f719f276d8f403cf0bd902417c5c8016"
+    },
+    {
+      "file": "assets_320/midCaptives_0.png",
+      "sha256": "1234d10ef6c4a5ef28415b3b2714907589eddf41d9e8229812f301eca26e8987"
+    },
+    {
+      "file": "assets_320/midDefeat_0.png",
+      "sha256": "0296a382d17ca0535e55d4f75f2aef71f0d1de54b88e372a55d1cb84daf4e487"
+    },
+    {
+      "file": "assets_320/midHunter_0.png",
+      "sha256": "7679872d029f906686910f4948d06efe56bce4174607209eb2a83ce6b456a15c"
+    },
+    {
+      "file": "assets_320/midInspector_0.png",
+      "sha256": "a3f9a9143e47aec5705745e17f34c8c81b7dc1cd925be38e94a18d7de84e7db4"
+    },
+    {
+      "file": "assets_320/midLost_0.png",
+      "sha256": "69bb0257a0b59d1af5eea636e41e89122110930085dfff62064df96b069a3ff9"
+    },
+    {
+      "file": "assets_320/midNights_0.png",
+      "sha256": "d36058c0d6a9f398674df7deaaed4c69f50fc0f1d13f4cfcc12011eec0af458a"
+    },
+    {
+      "file": "assets_320/midRefusal_0.png",
+      "sha256": "1576a72d9a4919b77d48c312388120bf1c498aa3cffb5a8f31c54b77621ff64e"
+    },
+    {
+      "file": "assets_320/midRelease_0.png",
+      "sha256": "758e7766d1a211c929e0155d8ee1df4f797ee0d82c5c77e47c692a338dc97f1d"
+    },
+    {
+      "file": "assets_320/midSleep_0.png",
+      "sha256": "33012470583adac32a82e98bfaa55758745c6f018aed087af9c31e838dea95cf"
+    },
+    {
+      "file": "assets_320/midTree_0.png",
+      "sha256": "dc54663b13bd31a0c44afcfd7c2c67d70588e757270cbf06563a24216f24225b"
+    },
+    {
+      "file": "assets_320/soulClose_0.png",
+      "sha256": "84b4abd55429348e6c037d6409d8880708d123e1508d2c6537d75a17100e68f9"
+    },
+    {
+      "file": "assets_320/soulClose_1.png",
+      "sha256": "d113ca112e084ab7ebc26b52248313e55aea5978863406cb52913685bb8007c4"
+    },
+    {
+      "file": "assets_320/soul_0.png",
+      "sha256": "2e89d9485788c349c771a18666549406789a7cbde6f668bb81f05e2083310d57"
+    },
+    {
+      "file": "assets_320/soul_1.png",
+      "sha256": "83b5d466ab72fcc9ba5c511eafe19dd9b816540e3fb599d4d89a923064a770e4"
+    },
+    {
+      "file": "assets_320/warden_0.png",
+      "sha256": "ea03b53688a92c63b2b83836b21527de7a9330fe0b7560a08cbb163a6c7f70a4"
+    },
+    {
+      "file": "assets_320/warden_1.png",
+      "sha256": "cc09e5caf93748c02f3b34e6a8dd81276b86577ba83e4190a621bc727bdfce40"
+    }
+  ]
+}

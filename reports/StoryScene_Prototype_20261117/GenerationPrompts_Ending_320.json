@@ -1,0 +1,23 @@
+{
+  "mode": "built-in image_gen.imagegen",
+  "revision": "liberated-souls-ending-v2",
+  "reference": "Preview_StoryComplete_320/12_hunter_defeated_4x.png",
+  "commonPrompt": "Use case: illustration-story. Generate ONE new game background layer, using attached image ONLY as reference for exact pixel-art palette, craft, indigo night mood, low-resolution density. Do not copy its UI or characters. Art specification: landscape 16:9 composition; hand-placed pixel-art designed to be downsampled to a 320x180 game screen, chunky crisp square 1-dot clusters at that logical resolution, limited palette approximately 64 dark blue/cyan/moss muted colors, no blur, no soft bloom, no radial gradients, no anti-aliased outlines, no thin vector lines. All shadows, lights, atmospheric depth via discrete pixel clusters and sparse dither. Detail scale matches the reference background; no fine realistic textures. Background only. Absolutely NO text, caption, lettering, borders, UI, people, souls, characters or creatures. The bottom 25% will be covered by dialogue so primary objects must be above logical y130. Output a single coherent full-bleed background image.",
+  "assets": [
+    {
+      "key": "midCaptives",
+      "source": "native/source_art/midCaptives.png",
+      "prompt": "A low medium wide shot deeper inside the same moonlit forest ruins: three massive upright cracked stone soul-prison niches across the upper and side areas, broken dark chain links on stone floor, thin 1-pixel turquoise rune fragments around the niches. Each niche is EMPTY: no people, no sprites, no ghosts, no armor. Leave the central lower stage (logical x70..260, y80..128) clear for game characters added later. Distinct from reference: frontal symmetrical prison wall, fallen columns, visible recessed silhouettes of empty tomb recesses. Somber discovery before liberation."
+    },
+    {
+      "key": "midRelease",
+      "source": "native/source_art/midRelease.png",
+      "prompt": "An expansive wide upward-looking forest ruin clearing after the soul jailer's defeat: shattered circular stone seal centered far behind the ground, broken monoliths framing a large opening of indigo night sky. Perspective leads outward and upward to a very pale distant horizon. Empty landscape, no people, no ghosts, no floating souls, no character silhouettes. Lower quarter has a flat stone stage for separately composited native sprites. Sparse tiny cyan rune fragments fading on the floor, dotted pale starlight only. Emotional sense of release, slightly lighter indigo than reference, still night. Different composition: open sky dominates and side trees curve away."
+    },
+    {
+      "key": "midAltar",
+      "source": "native/source_art/midAltar.png",
+      "prompt": "A close low-angle view of a single ancient stone altar in the same dark blue forest ruin, mossy roots, engraved dormant turquoise binding runes, four broken chain ends. The slab is a HORIZONTAL LOW RECTANGULAR STONE TABLE in the right center of composition: logical top surface from x115 to235 at logical y103 (57% down image), thickness 14 native pixels, base to y127. No body on the slab; a sleeping boy sprite will be added later. Leave ample air above the altar top for a floating soul sprite. Thin shafts of pale moonlight depicted only as scattered individual square pixels. Uncluttered altar top, solemn discovery; no gore, no skulls, no candles, no characters. Background towering ruined arch, dark tree roots left, subdued moonlit stone right."
+    }
+  ]
+}
