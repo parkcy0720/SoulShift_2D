@@ -41,7 +41,11 @@ namespace SoulShift.Bosses.Tests
         }
 
         [SetUp]
-        public void BaseSetUp() => Time.timeScale = 1f;
+        public void BaseSetUp()
+        {
+            Time.timeScale = 1f;
+            EnemyProjectile2D.DestroyAll();
+        }
 
         [TearDown]
         public void BaseTearDown()
@@ -50,6 +54,7 @@ namespace SoulShift.Bosses.Tests
             foreach (var actor in Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)) Object.Destroy(actor.gameObject);
             foreach (var leftover in TelegraphsNamed(PatternTelegraphName)) Object.Destroy(leftover);
             foreach (var chain in ChainVisuals()) Object.Destroy(chain);
+            EnemyProjectile2D.DestroyAll();
             foreach (var go in spawned) if (go != null) Object.Destroy(go);
             spawned.Clear();
             if (player != null) Object.Destroy(player);
