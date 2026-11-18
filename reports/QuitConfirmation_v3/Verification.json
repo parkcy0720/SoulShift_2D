@@ -1,0 +1,54 @@
+{
+  "unity": "6000.0.82f1",
+  "featureTestsPassed": 7,
+  "featureTestsTotal": 7,
+  "preImplementation": "5 tests failed because confirmation dialog did not exist",
+  "runTotal": 9,
+  "runPassed": 8,
+  "runFailed": 1,
+  "cases": [
+    {
+      "name": "Cancel_DoesNotQuit_AndRestoresMenuAndFocus",
+      "result": "Passed"
+    },
+    {
+      "name": "Confirm_RequiresOpenDialog_AndRunsOnlyOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "Disable_CancelsAndUnblocksMenu_WithoutQuitting",
+      "result": "Passed"
+    },
+    {
+      "name": "Escape_CancelsWithoutQuitting",
+      "result": "Passed"
+    },
+    {
+      "name": "Main_QuitOpensConfirmation_CancelKeepsTitle_AndStartIsBlocked",
+      "result": "Passed"
+    },
+    {
+      "name": "Open_BlocksMenu_SelectsCancel_AndLoadsPixelArt",
+      "result": "Passed"
+    },
+    {
+      "name": "RepeatedOpen_DoesNotOverwriteOriginalMenuState",
+      "result": "Passed"
+    },
+    {
+      "name": "HidesHud_OnlyWhilePausedForSelectionAndOptionOn",
+      "result": "Passed"
+    },
+    {
+      "name": "Main_SelectionHidesHudAndShowsKeyGuidePerScreen",
+      "result": "Failed"
+    }
+  ],
+  "scope": "Original warm checkout, with local unmerged story integration. Isolated publishing branch based on develop 8e9e48d8; identical feature sources.",
+  "existingFailure": "Main_SelectionHidesHudAndShowsKeyGuidePerScreen expects immediate Play after StartGame; local unmerged story intro leaves it paused. Not part of quit confirmation diff.",
+  "notRun": [
+    "Full test suites",
+    "Standalone built-player exit process",
+    "Manual mouse/visual inspection in Unity"
+  ]
+}

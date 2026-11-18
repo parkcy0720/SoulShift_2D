@@ -2064,3 +2064,12 @@
 - **플레이로 볼 것:** 적·보스는 길찾기가 없어 나무·기둥에 걸릴 수 있다(좁은 나무 사이, 보스 돌진이 기둥에 막힘). 적 생성·보스 등장 위치는 이미 Obstacle과 겹치지 않게 고른다.
 - **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. 적용 메뉴 2회 실행 후 맵 프리팹 동일, `Validate Main Scene` 통과. EditMode 전체 1641/1641(장애물 19개 포함), PlayMode `MapObstacle` 18/18, `Main` 27/27, `Spawn|BossArrival|BossChest|BossDirector|MapTheme` 58/58, `Enemy|PossessionStack|Teleport|PlayerMovement` 384/384.
 - **NOT_RUN:** 에디터에서 직접 걸어 보는 확인·화면 캡처.
+
+
+## 타이틀 종료 확인 (#531, 2026-11-18)
+
+- QUIT → 픽셀 확인 창(180×80 가상 픽셀). 문구는 "게임을 종료하시겠습니까?"만 표시한다. 기본 선택은 취소이며 종료 확인 후에만 기존 종료 처리를 실행한다.
+- 취소·Escape는 창을 닫고 QUIT 선택을 복원한다. 확인 중 뒤의 메뉴는 입력할 수 없다. 중복 확인은 한 번만 처리하고 화면 변경·비활성화 시 취소한다.
+- `GameScreenController`가 최초 클릭 때 공통 `UIPanel` 기반 창을 생성하므로 기존 Main Scene을 다시 만들 필요가 없다. `Resources/UI/QuitConfirmation`의 픽셀 PNG·9-slice 임포트 규칙과 생성 원본을 포함한다.
+- 검증: Unity 6000.0.82f1, 신규 PlayMode 7/7(실제 Main의 QUIT 연결·취소 복귀·뒤 START 차단 포함). 먼저 구현 전 5개 실패를 확인했다. 상세 범위·추가 실행 8/9의 기존 로컬 스토리 연동 HUD 시험 실패는 `reports/QuitConfirmation_v3/Verification.json`에 기록했다.
+- NOT_RUN: 전체 테스트, 빌드 플레이어의 실제 프로세스 종료, Unity 직접 마우스·화면 확인.
