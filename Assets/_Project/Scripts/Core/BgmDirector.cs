@@ -138,11 +138,15 @@ namespace SoulShift.Core
             for (var i = 0; i < sources.Length; i++)
             {
                 var source = sources[i];
-                var wanted = stage.HasValue && i == active && source.clip != null
+                var isCurrent = stage.HasValue && i == active && source.clip != null;
+                var wanted = isCurrent
                     ? level * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
                     : 0f;
                 source.volume = Mathf.MoveTowards(source.volume, wanted, step);
-                if (wanted == 0f && source.volume == 0f && source.isPlaying) source.Stop();
+                // 지금 곡은 배경음 0%여도 멈추지 않고 소리만 0으로 둔다. 멈추면 다시 올려도 같은 곡이 재생되지 않았다(#521 리뷰).
+                // 멈추는 것은 지금 곡이 아닌 소스(크로스페이드로 나가는 곡, 결과 화면 페이드 아웃)뿐이다.
+                if (!isCurrent && source.volume == 0f && source.isPlaying) source.Stop();
+                else if (isCurrent && !source.isPlaying) source.Play();
             }
         }
 
