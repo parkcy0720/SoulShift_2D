@@ -346,7 +346,7 @@ namespace SoulShift.Combat.Tests
         public IEnumerator Knight_StillMeleeCone_NoProjectile()
         {
             Build("Body_Warrior");
-            var enemy = Enemy(new Vector2(1.0f, 0f));
+            var enemy = Enemy(new Vector2(0f, -1.0f));
             float before = Hp(enemy);
             yield return null;
             Assert.IsTrue(TryAttack());
@@ -355,11 +355,37 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator Knight_AttacksOnlyFacingCone_AndHasDoubleReach()
+        {
+            Build("Body_Warrior");
+            var front = Enemy(new Vector2(0f, -4.5f));
+            var behind = Enemy(new Vector2(0f, 1.5f));
+            float f0 = Hp(front), b0 = Hp(behind);
+            yield return null;
+            Assert.IsTrue(TryAttack(), "바라보는 쪽(아래) 부채꼴 사거리 5 안의 적을 친다");
+            Assert.Less(Hp(front), f0, "앞쪽 4.5칸 적은 맞는다(사거리 2배)");
+            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator Golem_HitsCircleInFrontOnly()
+        {
+            Build("Body_Golem");
+            var front = Enemy(new Vector2(0f, -1.6f));
+            var behind = Enemy(new Vector2(0f, 1.0f));
+            float f0 = Hp(front), b0 = Hp(behind);
+            yield return null;
+            Assert.IsTrue(TryAttack());
+            Assert.Less(Hp(front), f0, "바라보는 쪽 앞 원 안의 적은 맞는다");
+            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+        }
+
+        [UnityTest]
         public IEnumerator Golem_StillCircleArea_NoProjectile()
         {
             Build("Body_Golem");
-            var a = Enemy(new Vector2(1.0f, 0f));
-            var b = Enemy(new Vector2(-1.0f, 0f));
+            var a = Enemy(new Vector2(0.6f, -1.0f));
+            var b = Enemy(new Vector2(-0.6f, -1.0f));
             float a0 = Hp(a), b0 = Hp(b);
             yield return null;
             Assert.IsTrue(TryAttack());
