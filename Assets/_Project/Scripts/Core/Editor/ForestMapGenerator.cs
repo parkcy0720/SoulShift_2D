@@ -46,6 +46,15 @@ namespace SoulShift.Core.EditorTools
         private const int DepthOrder = -90;
         private const int ShadowOrder = -80;
 
+        /// <summary>
+        /// 지나가는(충돌 없는) 소품의 정렬 순서. 그림자(-80)보다 위, 플레이어·적(0)보다 아래라 캐릭터가 항상 그 위에 그려진다(#524).
+        /// 막는 소품은 0으로 두어 캐릭터와 발밑 높이(Custom Axis)로 앞뒤를 정한다(수관·기둥 뒤로 지나가면 가려짐).
+        /// </summary>
+        public const int PassablePropOrder = -50;
+
+        /// <summary>막는 소품은 0(캐릭터와 같은 순서), 지나가는 소품은 PassablePropOrder.</summary>
+        public static int PropOrder(bool blocks) => blocks ? 0 : PassablePropOrder;
+
         private const string ObstacleLayer = "Obstacle";
         private const string BoundaryLayer = "MapBoundary";
 
@@ -584,6 +593,7 @@ namespace SoulShift.Core.EditorTools
                 var renderer = go.AddComponent<SpriteRenderer>();
                 renderer.sprite = sprite;
                 renderer.spriteSortPoint = SpriteSortPoint.Pivot; // 바닥에 닿는 지점 기준으로 앞뒤를 정한다.
+                renderer.sortingOrder = PropOrder(def.colliders != null && def.colliders.Length > 0);
 
                 if (def.shadow != ForestMapSettings.ShadowKind.None && shadows[def.shadow] != null)
                 {
@@ -692,9 +702,7 @@ namespace SoulShift.Core.EditorTools
 
             foreach (var module in s.modules)
             {
-                var anchor = playable.min + Vector2.Scale(module.normalizedPosition, playable.size);
-                var left = Mathf.Clamp(Mathf.RoundToInt(anchor.x), Mathf.CeilToInt(playable.xMin), Mathf.FloorToInt(playable.xMax) - module.columns);
-                var top = Mathf.Clamp(Mathf.RoundToInt(anchor.y) - 1, Mathf.CeilToInt(playable.yMin) + module.rows - 1, Mathf.FloorToInt(playable.yMax) - 1);
+                ModuleCells(module, playable, out var left, out var top);
 
                 for (var r = 0; r < module.rows; r++)
                 {
@@ -711,14 +719,92 @@ namespace SoulShift.Core.EditorTools
                 var center = new Vector2(left + module.columns * 0.5f, top + 1 - module.rows * 0.5f);
                 placed.Add(new Vector3(center.x, center.y, Mathf.Max(module.columns, module.rows) * 0.5f + 0.5f));
 
-                if (module.blocking)
+                if (module.blocking) AddModuleBlocker(parent.gameObject, module, playable);
+            }
+        }
+
+        /// <summary>모듈이 놓이는 칸(왼쪽 열, 맨 위 행). PlaceModules와 기존 프리팹 고치기가 같은 식을 쓴다.</summary>
+        private static void ModuleCells(ForestMapSettings.DepthModule module, Rect playable, out int left, out int top)
+        {
+            var anchor = playable.min + Vector2.Scale(module.normalizedPosition, playable.size);
+            left = Mathf.Clamp(Mathf.RoundToInt(anchor.x), Mathf.CeilToInt(playable.xMin), Mathf.FloorToInt(playable.xMax) - module.columns);
+            top = Mathf.Clamp(Mathf.RoundToInt(anchor.y) - 1, Mathf.CeilToInt(playable.yMin) + module.rows - 1, Mathf.FloorToInt(playable.yMax) - 1);
+        }
+
+        private static void AddModuleBlocker(GameObject modules, ForestMapSettings.DepthModule module, Rect playable) =>
+            SetModuleBlocker(modules.AddComponent<BoxCollider2D>(), module, playable);
+
+        // 그림 가장자리의 잔디·투명 여백은 밟을 수 있게 반 칸씩 안쪽만 막는다.
+        private static void SetModuleBlocker(BoxCollider2D box, ForestMapSettings.DepthModule module, Rect playable)
+        {
+            ModuleCells(module, playable, out var left, out var top);
+            box.offset = new Vector2(left + module.columns * 0.5f, top + 1 - module.rows * 0.5f);
+            box.size = new Vector2(Mathf.Max(0.5f, module.columns - 0.5f), Mathf.Max(0.5f, module.rows - 0.5f));
+        }
+
+        // 있는 충돌 박스를 다시 써서 개수만 맞춘다(지우고 새로 붙이면 내부 ID가 바뀌어 실행할 때마다 파일이 달라진다).
+        private static BoxCollider2D[] MatchBoxCount(GameObject target, int count)
+        {
+            var boxes = target.GetComponents<BoxCollider2D>().ToList();
+            while (boxes.Count > count)
+            {
+                UnityEngine.Object.DestroyImmediate(boxes[boxes.Count - 1]);
+                boxes.RemoveAt(boxes.Count - 1);
+            }
+
+            while (boxes.Count < count) boxes.Add(target.AddComponent<BoxCollider2D>());
+            return boxes.ToArray();
+        }
+
+        /// <summary>
+        /// 맵을 다시 만들지 않고 막는/지나가는 규칙(#524)만 기존 소품 프리팹과 ForestMap 프리팹에 적용한다(소품 위치는 그대로).
+        /// 설정의 충돌 모양이 있는 소품은 Obstacle 레이어·발밑 충돌·순서 0, 없는 소품은 충돌을 지우고 순서 PassablePropOrder.
+        /// ForestMap의 Modules는 막는 모듈(연못)만 충돌을 다시 만든다. 여러 번 실행해도 같다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Map/Apply Map Obstacles (existing prefabs)", priority = 21)]
+        public static void ApplyObstaclesToExistingPrefabs()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<ForestMapSettings>(SettingsPath);
+            if (settings == null) throw new InvalidOperationException($"맵 설정이 없습니다: {SettingsPath}");
+            var obstacleLayer = LayerOrDefault(ObstacleLayer);
+
+            foreach (var def in settings.props)
+            {
+                var path = $"{PropPrefabRoot}/{def.id}.prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
+                var blocks = def.colliders != null && def.colliders.Length > 0;
+                using (var scope = new PrefabUtility.EditPrefabContentsScope(path))
                 {
-                    // 그림 가장자리의 잔디·투명 여백은 밟을 수 있게 반 칸씩 안쪽만 막는다.
-                    var box = parent.gameObject.AddComponent<BoxCollider2D>();
-                    box.offset = center;
-                    box.size = new Vector2(Mathf.Max(0.5f, module.columns - 0.5f), Mathf.Max(0.5f, module.rows - 0.5f));
+                    var root = scope.prefabContentsRoot;
+                    root.layer = blocks ? obstacleLayer : 0;
+                    var boxes = MatchBoxCount(root, blocks ? def.colliders.Length : 0);
+                    for (var i = 0; i < boxes.Length; i++)
+                    {
+                        boxes[i].offset = def.colliders[i].offset;
+                        boxes[i].size = def.colliders[i].size;
+                    }
+
+                    var renderer = root.GetComponent<SpriteRenderer>();
+                    if (renderer != null) renderer.sortingOrder = PropOrder(blocks);
                 }
             }
+
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(MapPrefabPath))
+            {
+                var root = scope.prefabContentsRoot;
+                var bounds = root.GetComponent<MapBounds>();
+                var modules = root.transform.Find("Modules");
+                if (bounds == null || modules == null) throw new InvalidOperationException("ForestMap에 MapBounds·Modules가 없습니다.");
+                var playable = bounds.PlayableArea;
+                playable.position -= (Vector2)root.transform.position;
+                modules.gameObject.layer = obstacleLayer;
+                var blocking = settings.modules.Where(module => module.blocking).ToArray();
+                var boxes = MatchBoxCount(modules.gameObject, blocking.Length);
+                for (var i = 0; i < blocking.Length; i++) SetModuleBlocker(boxes[i], blocking[i], playable);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ForestMap] 막는/지나가는 규칙을 기존 프리팹에 적용했습니다(#524).");
         }
 
         private static float EdgeDistance(float x, float y, float width, float height) =>
