@@ -251,6 +251,86 @@ namespace SoulShift.Bosses.Tests
             Assert.That(maxX - origin.x, Is.GreaterThan(5.5f), "소품에 걸리지 않고 돌진 거리를 모두 간다");
         }
 
+        [UnityTest, Timeout(40000)]
+        public IEnumerator FinalBossCharge_EndsNormallyAndStopsBeforeBlockingProps([ValueSource(nameof(BlockingProps))] string id)
+        {
+            // #529: 막는 소품에 돌진이 박혀도 시간 제한으로 끝나고, 보스는 소품을 통과하지 못하며, 다음 패턴이 이어진다.
+            var origin = new Vector2(500f, 500f);
+            var prop = SpawnProp(id, origin + new Vector2(5f, 0f));
+            var foot = FootLine(prop);
+            var start = new Vector2(origin.x, foot.y);
+            var boss = SpawnBoss("Boss_Final", start, Dummy(start + new Vector2(60f, 0f)), brainOn: true);
+            var started = 0;
+            var finished = 0;
+            var firstFinishTime = -1f;
+            var activeTime = -1f;
+            Set(boss.Controller, "patternOrder", new[] { BossPatternKind.Charge });
+            Set(boss.Controller, "cooldownSeconds", 0.2f);
+            Set(boss.Controller, "chargeTelegraphSeconds", 0.2f);
+            Set(boss.Controller, "chargeSeconds", 1.5f); // 막히지 않으면 약 9 이동(소품 5.0을 넘는다)
+            boss.Controller.GetType().GetMethod("Awake", Any).Invoke(boss.Controller, null);
+            var type = boss.Controller.GetType();
+            type.GetEvent("PatternActivated").AddEventHandler(boss.Controller, (Action<BossPatternKind>)(k => { started++; if (activeTime < 0f) activeTime = Time.realtimeSinceStartup; }));
+            type.GetEvent("PatternFinished").AddEventHandler(boss.Controller, (Action<BossPatternKind>)(k => { finished++; if (firstFinishTime < 0f) firstFinishTime = Time.realtimeSinceStartup; }));
+
+            var maxX = start.x;
+            var end = Time.realtimeSinceStartup + 12f;
+            while (finished < 2 && Time.realtimeSinceStartup < end)
+            {
+                maxX = Mathf.Max(maxX, boss.Object.transform.position.x);
+                yield return null;
+            }
+
+            var rb = boss.Object.GetComponent<Rigidbody2D>();
+            var speedAtEnd = rb.linearVelocity.magnitude;
+            ((Behaviour)boss.Controller).enabled = false;
+            Debug.Log($"[MapPass] 최종 보스 돌진 → {id}(5.0): 최대 x={maxX - origin.x:F2}, 활성 시작→첫 종료 {firstFinishTime - activeTime:F2}초(상한 1.5), 시작 {started}회·종료 {finished}회");
+            Assert.That(finished, Is.GreaterThanOrEqualTo(1), id + "에 막혀도 돌진이 제한 시간 안에 끝난다");
+            Assert.That(firstFinishTime - activeTime, Is.LessThan(2.5f), "돌진은 1.5초 제한을 넘겨 대기하지 않는다");
+            Assert.That(maxX - origin.x, Is.LessThan(5f), "보스는 " + id + "를 통과하지 못한다(소품 앞에서 멈춘다)");
+            Assert.That(maxX - origin.x, Is.GreaterThan(0.1f), "대조: 돌진이 실제로 시작되어 움직였다");
+            Assert.That(finished, Is.GreaterThanOrEqualTo(2), "소품에 낀 채로도 다음 돌진 패턴이 다시 시작되어 끝난다");
+            Assert.That(speedAtEnd, Is.GreaterThanOrEqualTo(0f));
+        }
+
+        // ── 일반 적·보스 추적이 막는 소품 뒤에 끼는 경우(관찰 전용, 고치지 않는다) ─────
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Observe_ChasersBehindBlockingProp_RecoverWhenPlayerMoves([ValueSource(nameof(Chasers))] string prefabPath)
+        {
+            var origin = new Vector2(500f, 500f);
+            var pillar = SpawnProp("mossy_pillar", origin + new Vector2(4f, 0f));
+            var foot = FootLine(pillar);
+            var start = new Vector2(origin.x, foot.y);
+            var player = SpawnPlayer(start + new Vector2(9f, 0f));
+            player.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+
+            var enemy = Spawn(prefabPath, start);
+            var isBoss = prefabPath.Contains("Boss_Mid1");
+            var enemyDefinition = isBoss
+                ? AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/Boss_Mid1.asset").Enemy
+                : enemy.GetComponent<EnemyLifecycle2D>().Definition;
+            Assert.That(enemy.GetComponent<EnemyLifecycle2D>().Configure(enemyDefinition, player.transform), Is.True);
+            foreach (var behaviour in enemy.GetComponents<MonoBehaviour>())
+            {
+                var n = behaviour.GetType().Name;
+                if (n == "BossAttackSequence" || n == "EnemyMeleeDamageAdapter" || n == "BossMeleeDamageAdapter") behaviour.enabled = false;
+            }
+
+            var name = System.IO.Path.GetFileNameWithoutExtension(prefabPath);
+            yield return new WaitForSeconds(4f);
+            var stuck = enemy.transform.position;
+            yield return new WaitForSeconds(1f);
+            var stillStuck = enemy.transform.position;
+            Debug.Log($"[MapPass] 관찰 {name}: 기둥(4.0) 앞 정면 대치 4초 후 ({stuck.x - origin.x:F2},{stuck.y - foot.y:F2}), 1초 더 후 ({stillStuck.x - origin.x:F2},{stillStuck.y - foot.y:F2}) 이동량 {Vector2.Distance(stuck, stillStuck):F3}");
+
+            // 플레이어가 위로 크게 비켜 서면 다시 따라오는지 본다.
+            player.transform.position = start + new Vector2(9f, 6f);
+            yield return new WaitForSeconds(4f);
+            var after = enemy.transform.position;
+            Debug.Log($"[MapPass] 관찰 {name}: 플레이어가 위로 6 이동한 4초 뒤 ({after.x - origin.x:F2},{after.y - foot.y:F2}), 대치 위치 대비 {Vector2.Distance(stillStuck, after):F2} 이동(0이면 영구 끼임)");
+        }
+
         // ── 맵 가장자리는 그대로 막는다 ─────────────────────────────────
 
         public static readonly string[] Actors = { "Player", "Enemy_Warrior", "Boss_Mid1", "Boss_Final" };
