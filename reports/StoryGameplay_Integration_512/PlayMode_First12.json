@@ -1,0 +1,97 @@
+{
+  "status": "completed",
+  "duration": 1.73,
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.ClearWaitsForEntireEndingAndSkipReachesResults",
+      "Status": "Passed",
+      "Duration": 0.2313659,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.CollapseOnlyWarnsAtThresholdAndOncePerRun",
+      "Status": "Passed",
+      "Duration": 0.0765259,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.DisabledControllerNeverTakesStoryPause",
+      "Status": "Passed",
+      "Duration": 0.1145279,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.EnterAdvanceCompletesAllIntroDialogueBeforeStarting",
+      "Status": "Passed",
+      "Duration": 0.3508673,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionWaitsForSelectionAndOnlyShowsOnce",
+      "Status": "Passed",
+      "Duration": 0.1165177,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.RestartResetsBossStoryHistory",
+      "Status": "Passed",
+      "Duration": 0.1329455,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(0,8)",
+      "Status": "Passed",
+      "Duration": 0.1317109,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(1,9)",
+      "Status": "Passed",
+      "Duration": 0.0863883,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(2,10)",
+      "Status": "Passed",
+      "Duration": 0.0950033,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.SkipOnlyReleasesStoryPause",
+      "Status": "Passed",
+      "Duration": 0.1303671,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.StartWaitsForIntroAndSkipStartsClockState",
+      "Status": "Passed",
+      "Duration": 0.0440871,
+      "Message": null,
+      "StackTrace": null
+    },
+    {
+      "FullName": "SoulShift.UI.Tests.StoryGameplayTests.TitleCancelsPendingStoryWithoutRestartingRun",
+      "Status": "Passed",
+      "Duration": 0.0972219,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

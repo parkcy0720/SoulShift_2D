@@ -62,6 +62,9 @@ namespace SoulShift.Core
         /// </summary>
         public event Action RunResetRequested;
 
+        /// <summary>상태 전이 전에 스토리를 재생한다. true면 연출 종료 후 같은 전이를 다시 요청한다.</summary>
+        public event Func<GameState, bool> TransitionDeferralRequested;
+
         public GameState State { get; private set; }
         public bool IsPlaying => State == GameState.Play;
 
@@ -395,6 +398,12 @@ namespace SoulShift.Core
                 }
 
                 return false;
+            }
+
+            if (TransitionDeferralRequested != null)
+            {
+                foreach (Func<GameState, bool> defer in TransitionDeferralRequested.GetInvocationList())
+                    if (defer(next)) return true;
             }
 
             var previous = State;

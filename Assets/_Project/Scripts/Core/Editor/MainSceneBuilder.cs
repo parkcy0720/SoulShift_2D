@@ -116,6 +116,7 @@ namespace SoulShift.Core.EditorTools
 
             var flowObject = new GameObject("GameFlow");
             var flow = flowObject.AddComponent<GameFlow>();
+            flowObject.AddComponent<SoulShift.UI.Story.StoryGameplayController>();
             var clock = flowObject.AddComponent<RunClock>();
             SetSerialized(clock, "gameFlow", flow);
 

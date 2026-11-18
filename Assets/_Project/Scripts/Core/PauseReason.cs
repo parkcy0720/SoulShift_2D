@@ -15,6 +15,9 @@ namespace SoulShift.Core
         DeveloperTool,
 
         /// <summary>HUD 상점 버튼으로 연 인게임 상점(#413, 01 §18.1). 상점을 닫을 때 이 사유만 푼다.</summary>
-        Shop
+        Shop,
+
+        /// <summary>스토리 컷씬. 종료 시 이 사유만 해제한다(#512).</summary>
+        Story
     }
 }

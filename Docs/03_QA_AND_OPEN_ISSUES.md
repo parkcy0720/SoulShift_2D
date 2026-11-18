@@ -2142,3 +2142,15 @@
 - **NOT_RUN:** 실제 키보드로 키 바꾸기(대화형 재지정은 시험에서 `TryAssignKey`로 대신 확인), 실제 청취, 빌드에서 저장 유지.
 - **리뷰 반영(2026-11-18, 원엽):** 열 때 키보드 포커스를 첫 분류 탭으로 옮기고, 열린 동안 여는 버튼이 있는 화면(시작 화면·일시정지 메뉴)의 CanvasGroup을 조작할 수 없게 했다가 닫을 때 되돌린다(뒤 메뉴가 Submit·이동으로 눌리던 문제). 시험 `OpeningMovesFocusInside_AndBlocksTheMenuBehindUntilClosed` 추가. 스토리 끄기의 실제 재생 연결은 스토리 재생 코드가 있는 #519에서 한다(#519가 이 PR 위에 쌓임).
 - **리뷰 반영 2(2026-11-18, 채연 P2):** 배경음을 0%로 낮추면 `BgmDirector`가 지금 곡까지 `Stop()`해서 다시 올려도 다음 곡 전환까지 무음이었다. 지금 곡은 0%여도 멈추지 않고 소리만 0으로 두며, 멈춰 있으면 다시 재생한다. 멈추는 것은 지금 곡이 아닌 소스(크로스페이드로 나가는 곡·결과 화면 페이드 아웃)뿐이다. 시험 `BgmMutedToZeroThenRaised_ResumesTheSameTrack`(수정 전 코드에서 실패 확인). PlayMode `SettingsScreen|Bgm` 12/12.
+
+
+## 스토리 끄기 연결과 Main 시험 정리 (2026-11-18, #519 리뷰 반영, #512·#518)
+- **스토리 끄기:** `StoryGameplayController`가 `GameSettings.StoryPlaybackAllowed`(설정 화면의 스토리 켜기/끄기 #518 && 테스트 중 막기 아님)를 읽는다. 꺼져 있으면 새 런 시작·클리어 전환을 붙잡지 않고 바로 진행하며(결과 화면 진입 그대로), 첫 빙의·붕괴 경고·보스 등장 스토리도 쌓지 않는다. 이 PR은 #521(설정 화면) 위에 쌓여 있어 #521이 먼저 병합돼야 한다.
+- **Main 시험:** 도입 스토리가 StartGame을 붙잡으면서 게임 진행을 확인하는 Main 시험 23개(A·B·C·D 폴더, 리뷰에서 본 2개 포함)가 멈췄다. 시험 파일을 하나씩 고치는 대신 테스트 실행 동안만 스토리 자동 재생을 막는다: `GameSettings.SuppressStoryForTests`(에디터 SessionState, 저장 안 함, 빌드에서는 항상 false)를 `Core/Editor/StoryTestRunGuard`가 실행 시작에 켜고 끝에 끈다. 스토리 시험(`StoryGameplayTests`·`StoryMainGameplayTests`)은 SetUp에서 이 값을 꺼서 스토리를 켜고 TearDown에서 되돌린다.
+- **시험 추가:** `StoryDisabledInSettings_StartsAndClearsWithoutStory`(설정에서 끄면 도입 없이 PLAY, 보스 스토리 없음, 엔딩 없이 Clear).
+- **검증:** Unity 6000.0.82f1 batch, #519 + #521(`f1080a22`) + develop `8e9e48d8` 병합 위. PlayMode `Main|Story|SettingsScreen` 49/49(병합 직후 23개 실패 → 0), `Shop|Chest|SkillSelection|GameFlow|Bgm|Possession|HUD|Hud` 250/250, EditMode 전체 1643/1643.
+- **NOT_RUN:** 실제 Main에서 도입부터 엔딩까지 화면·입력으로 보기.
+### 도입·엔딩 스토리 BGM 확인 (2026-11-18, #334)
+- #519의 `StoryGameplayController`가 스토리 시작에 `BgmDirector.BeginStoryCutscene()`, 끝·건너뛰기·중단에 `EndStoryCutscene()`을 부른다(#316 API). 이로써 #334 범위가 들어왔다.
+- 시험 `StoryBgmPlayModeTests`(실제 Main): 타이틀 곡 → 도입 스토리 동안 스토리 곡(`BgmStage.Story`) → 건너뛰면 숲 곡 → 재시작 도입 중 타이틀로 나가면 스토리를 닫고 타이틀 곡(이전 곡이 남지 않음). PlayMode `Story` 18/18.
+- NOT_RUN: 실제 청취, 엔딩 컷에서 곡 확인(엔딩 전환은 기존 `StoryMainGameplayTests`가 컷 순서만 본다).

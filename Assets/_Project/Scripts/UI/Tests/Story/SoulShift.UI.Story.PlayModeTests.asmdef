@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.UI.Story.PlayModeTests",
+  "references": ["Unity.ugui", "Unity.InputSystem"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -73,6 +73,27 @@ namespace SoulShift.Core
             }
         }
 
+        public const string SuppressStoryInTestsKey = "SoulShift.SuppressStoryInTests";
+
+        /// <summary>
+        /// 테스트 실행 중 스토리 자동 재생을 막는다(#519). 에디터 세션 값이라 저장되지 않고 에디터를 끄면 사라진다(빌드에서는 항상 false).
+        /// 테스트 실행이 시작되면 켜지고 끝나면 꺼진다(Core/Editor/StoryTestRunGuard). 스토리를 확인하는 시험은 SetUp에서 이 값을 꺼서 스토리를 켠다.
+        /// 게임 진행을 확인하는 Main 시험이 StartGame 직후 PLAY를 기대하므로, 도입 스토리가 그 시험들을 막지 않게 한다.
+        /// </summary>
+        public static bool SuppressStoryForTests
+        {
+#if UNITY_EDITOR
+            get => UnityEditor.SessionState.GetBool(SuppressStoryInTestsKey, false);
+            set => UnityEditor.SessionState.SetBool(SuppressStoryInTestsKey, value);
+#else
+            get => false;
+            set { }
+#endif
+        }
+
+        /// <summary>스토리를 실제로 재생할지: 사용자 설정(StoryEnabled)이 켜져 있고 테스트 중 막기가 아닐 때.</summary>
+        public static bool StoryPlaybackAllowed => StoryEnabled && !SuppressStoryForTests;
+
         /// <summary>바꾼 키 배치(InputActionAsset.SaveBindingOverridesAsJson). 바꾼 것이 없으면 빈 문자열.</summary>
         public static string InputOverridesJson
         {
