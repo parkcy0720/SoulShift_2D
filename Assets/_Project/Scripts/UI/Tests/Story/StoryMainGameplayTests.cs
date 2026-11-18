@@ -30,8 +30,14 @@ namespace SoulShift.UI.Tests
         private static bool Showing(Component story) => Get<bool>(story, "IsShowing");
         private static int Cut(Component story) => Get<int>(story, "CurrentCut");
 
+        // 테스트 실행 중에는 스토리 자동 재생이 막혀 있다(StoryTestRunGuard). 이 시험은 스토리를 확인하므로 켠다.
+        private static PropertyInfo SuppressStory => Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp", true).GetProperty("SuppressStoryForTests");
+        private bool previousSuppress;
+
         [SetUp] public void Setup()
         {
+            previousSuppress = (bool)SuppressStory.GetValue(null);
+            SuppressStory.SetValue(null, false);
             previousIgnore = LogAssert.ignoreFailingMessages;
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += RecordError;
@@ -47,6 +53,7 @@ namespace SoulShift.UI.Tests
         {
             Application.logMessageReceived -= RecordError;
             LogAssert.ignoreFailingMessages = previousIgnore;
+            SuppressStory.SetValue(null, previousSuppress);
             Directory.CreateDirectory("reports/StoryGameplay_Integration_512");
             File.WriteAllLines("reports/StoryGameplay_Integration_512/Main_Playthrough.txt", checks.Concat(errors.Select(e => "ERROR: " + e)));
             Time.timeScale = 1;

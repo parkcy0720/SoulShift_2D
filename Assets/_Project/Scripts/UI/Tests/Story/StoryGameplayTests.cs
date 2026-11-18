@@ -19,14 +19,40 @@ namespace SoulShift.UI.Tests
         private static T Get<T>(object target, string name) => (T)target.GetType().GetProperty(name, Flags).GetValue(target);
         private string State => Get<object>(flow, "State").ToString();
 
+        // 테스트 실행 중에는 스토리 자동 재생이 막혀 있다(StoryTestRunGuard). 이 시험은 스토리를 확인하므로 켠다.
+        private static PropertyInfo SuppressStory => Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp", true).GetProperty("SuppressStoryForTests");
+        private bool previousSuppress;
+
         [SetUp] public void SetUp()
         {
+            previousSuppress = (bool)SuppressStory.GetValue(null);
+            SuppressStory.SetValue(null, false);
             root = new GameObject("StoryTest");
             flow = root.AddComponent(Find("Core.GameFlow"));
             story = root.AddComponent(Find("UI.Story.StoryGameplayController"));
             Call(story, "Bind", flow);
         }
-        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; }
+        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); }
+
+        [Test] public void StoryDisabledInSettings_StartsAndClearsWithoutStory()
+        {
+            // 리뷰(#521·#519 P2): 설정에서 스토리를 끄면 도입·보스·엔딩 스토리 없이 바로 진행한다.
+            var settings = Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp", true);
+            var enabled = settings.GetProperty("StoryEnabled");
+            var before = (bool)enabled.GetValue(null);
+            enabled.SetValue(null, false);
+            try
+            {
+                Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+                Assert.That(State, Is.EqualTo("Play"), "도입 스토리 없이 바로 시작한다");
+                Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+                Call(story, "OnBossTimeReached", 0);
+                Assert.That(Get<bool>(story, "IsShowing"), Is.False, "보스 등장 스토리도 건너뛴다");
+                Assert.That(Call(flow, "Clear"), Is.EqualTo(true));
+                Assert.That(State, Is.EqualTo("Clear"), "엔딩 없이 결과 화면으로 간다");
+            }
+            finally { enabled.SetValue(null, before); }
+        }
 
         [Test] public void StartWaitsForIntroAndSkipStartsClockState()
         {

@@ -29,6 +29,9 @@ namespace SoulShift.UI.Story
         private bool bypassTransition, ownsPause, pointerAdvance, pointerSkip, pendingClear;
         private Action completed;
         public bool IsShowing { get; private set; }
+
+        /// <summary>설정 화면의 스토리 켜기/끄기(#518, GameSettings.StoryEnabled). 꺼져 있으면 도입·진행·보스·엔딩 스토리를 모두 건너뛴다.</summary>
+        private static bool StoryOn => GameSettings.StoryPlaybackAllowed;
         public int CurrentCut { get; private set; } = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -80,7 +83,8 @@ namespace SoulShift.UI.Story
 
         private bool DeferTransition(GameState next)
         {
-            if (bypassTransition || !isActiveAndEnabled) return false;
+            // 스토리를 끄면 시작·클리어 전환을 붙잡지 않고 바로 진행한다(결과 화면 진입도 그대로).
+            if (bypassTransition || !isActiveAndEnabled || !StoryOn) return false;
             if (next == GameState.Play && GameFlow.IsNewRun(flow.State, next))
             {
                 if (!IsShowing) Begin(0, 5, () => Transition(GameState.Play));
@@ -108,11 +112,11 @@ namespace SoulShift.UI.Story
         {
             if (value > 0 && max > 0 && value / max <= collapseWarningRemaining && flow.IsPlaying) QueueOnce(7);
         }
-        private void QueueOnce(int cut) { if (isActiveAndEnabled && shown.Add(cut)) pending.Enqueue(cut); }
+        private void QueueOnce(int cut) { if (isActiveAndEnabled && StoryOn && shown.Add(cut)) pending.Enqueue(cut); }
 
         private void OnBossTimeReached(int index)
         {
-            if (!isActiveAndEnabled || index < 0 || index > 2 || !shown.Add(8 + index)) return;
+            if (!isActiveAndEnabled || !StoryOn || index < 0 || index > 2 || !shown.Add(8 + index)) return;
             // Clock's scheduled signal arrives before any combat frame at the new boss time.
             if (!IsShowing && flow.IsPlaying) Begin(8 + index, 8 + index, null);
             else pending.Enqueue(8 + index);
@@ -124,6 +128,7 @@ namespace SoulShift.UI.Story
             if (!IsShowing)
             {
                 if (pendingClear && flow.IsPlaying) { pendingClear = false; Transition(GameState.Clear); return; }
+                if (!StoryOn) { pending.Clear(); return; }
                 if (pending.Count > 0 && flow.IsPlaying && !flow.IsHitStopActive &&
                     (possessionEffect == null || !possessionEffect.IsPlaying) && (arrival == null || !arrival.IsCinematic))
                 { var cut = pending.Dequeue(); Begin(cut, cut, null); }
