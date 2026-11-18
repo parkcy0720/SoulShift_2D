@@ -418,6 +418,10 @@ namespace SoulShift.Bosses.Tests
         public IEnumerator PlayerAutoAttack_CanTargetAndDestroyAnOrb_WithoutKillCountOrDrop()
         {
             CreatePlayer(new Vector2(3f, 0f), autoAttack: true);
+            // 기사 자동 공격은 바라보는 방향 부채꼴이다(#520). 구체는 왼쪽(보스 쪽)에서 오므로 플레이어가 서쪽(W, 인덱스 2)을 보게 한다.
+            var movement = player.GetComponent(FindType("SoulShift.Player.PlayerMovement"));
+            movement.GetType().GetMethod("FaceDirection", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                .Invoke(movement, new object[] { 2 });
             var boss = SpawnBoss(Vector2.zero, player.transform, OnlyBomb, 0.2f, 0.3f, 20f, 1f, count: 1, speedRatio: 20f);
             yield return WaitUntil(() => Step(boss) == "Chase" && Live(boss) == 1, 3f, "추격 시작");
 
