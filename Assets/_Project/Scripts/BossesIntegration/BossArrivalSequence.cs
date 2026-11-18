@@ -29,6 +29,12 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.2f)] private float glanceSeconds = 1.18f;
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
+        [Tooltip("보스가 나타나면 카메라가 보스 중앙으로 이동하는 시간(초). 임시값.")]
+        [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
+        [Tooltip("영역 전개가 끝나고 카메라가 플레이어로 돌아오는 시간(초). 임시값.")]
+        [SerializeField, Min(0f)] private float cameraReturnSeconds = .5f;
+        [Tooltip("보스가 나타나는 순간 흔들림 단계.")]
+        [SerializeField] private ShakeLevel entranceShakeLevel = ShakeLevel.Boss;
 
         // 이동이 잠긴 등장 연출 동안 플레이어를 지키는 무적 시간. 매 프레임 이 길이로 갱신하고, 연출이 끝나면 자연히 풀린다.
         // 다른 무적(빙의 연출 등)보다 짧으면 GrantInvincibility가 더 긴 쪽을 유지하므로 덮어쓰지 않는다.
@@ -71,6 +77,7 @@ namespace SoulShift.Bosses
         private bool limited;
         private float flashRemaining;
         private bool bound;
+        private CameraFollow2D cameraFocus;
         private PlayerStateController attackOwner;
         private bool previousAttackSuspension;
         private bool previousSoulTimerSuspension;
@@ -158,6 +165,7 @@ namespace SoulShift.Bosses
             }
             else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
             {
+                ReleaseCameraFocus(cameraReturnSeconds);
                 ReleaseIntro();
                 // 2026-11-12 개정(01 §17): 생성·붕괴와 화면 밖 적은 등장 연출(컷씬·필드 확장) 동안만 멈춘다.
                 // 필드 확장이 끝나 전투가 시작되면 보스전 중에도 다시 돌아간다.
@@ -327,6 +335,14 @@ namespace SoulShift.Bosses
             bossIndex = index;
             entrance = boss.GetComponent<BossEntrance>();
             if (entrance == null) return;
+            // 보스가 나타나는 순간 흔들고, 카메라를 보스 중앙으로 옮긴다. 영역 전개가 끝나면 ReleaseCameraFocus가 되돌린다.
+            if (shake != null) shake.Shake(entranceShakeLevel);
+            var follow = view != null ? view.GetComponent<CameraFollow2D>() : null;
+            if (follow != null)
+            {
+                follow.SetFocus(boss.transform, cameraFocusSeconds);
+                cameraFocus = follow;
+            }
             foreach (var theme in FindObjectsByType<BossMapThemeController>(FindObjectsSortMode.None))
             {
                 if (theme.gameObject.scene != gameObject.scene) continue;
@@ -363,6 +379,8 @@ namespace SoulShift.Bosses
         {
             if (phase == Phase.Idle) return;
             ReleaseActors(escaped: false);
+            // 재시작·게임 오버·보스 처치·중단 어디서 끝나도 카메라는 플레이어로 돌아온다.
+            ReleaseCameraFocus(cameraReturnSeconds);
             ReleaseIntro();
             // 연출 도중에 끝난 경우(재시작·게임 오버·중단)에도 남은 정지를 모두 푼다. 전투 중이면 이미 풀려 있다.
             ReleaseEncounterHolds();
@@ -374,6 +392,14 @@ namespace SoulShift.Bosses
             bossIndex = -1;
             remaining = 0f;
             limited = false;
+        }
+
+        // 여러 번 불러도 안전하다(처음 한 번만 풀고 참조를 비운다).
+        private void ReleaseCameraFocus(float returnSeconds)
+        {
+            if (cameraFocus == null) return;
+            cameraFocus.ClearFocus(returnSeconds);
+            cameraFocus = null;
         }
 
         private void ReleaseActors(bool escaped)
