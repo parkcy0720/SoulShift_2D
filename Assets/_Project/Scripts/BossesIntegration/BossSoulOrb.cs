@@ -22,6 +22,7 @@ namespace SoulShift.Integration
         private float health;
         private Sprite[] artFrames;
         private float artStartTime;
+        private SpriteRenderer artRenderer;
 
         public bool IsAlive { get; private set; }
         public float CurrentHealth => health;
@@ -115,11 +116,15 @@ namespace SoulShift.Integration
                 return;
             }
 
-            var renderer = GetComponent<SpriteRenderer>();
-            if (renderer != null)
+            if (artRenderer == null)
+            {
+                artRenderer = GetComponent<SpriteRenderer>();
+            }
+
+            if (artRenderer != null)
             {
                 int index = Mathf.FloorToInt((Time.time - artStartTime) * BossSoulBombArt.OrbFps) % artFrames.Length;
-                renderer.sprite = artFrames[Mathf.Max(0, index)];
+                artRenderer.sprite = artFrames[Mathf.Max(0, index)];
             }
         }
 

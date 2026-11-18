@@ -42,6 +42,8 @@ namespace SoulShift.Integration
 
         private readonly List<BossSoulOrb> orbs = new List<BossSoulOrb>();
         private readonly List<BossSoulBombBlastFx> blasts = new List<BossSoulBombBlastFx>();
+        // RemoveBlasts(취소·게임 오버 정리)가 불릴 때마다 오른다. OnExploded가 정리 여부를 알아채는 데 쓴다.
+        private int blastCleanupVersion;
         private BossPatternController host;
         private BossSoulBombSequence sequence;
         private MapBounds mapBounds;
@@ -242,12 +244,19 @@ namespace SoulShift.Integration
         {
             ExplodedCount = 0;
             float damage = host.ScaledDamage(damageMultiplier);
+            int cleanupVersion = blastCleanupVersion;
             for (int i = 0; i < orbs.Count; i++)
             {
                 var orb = orbs[i];
                 if (orb != null && orb.TryExplode(blastRadius, damage, host.gameObject))
                 {
                     ExplodedCount++;
+                    // 치명 피해로 게임 오버·취소가 동기로 정리를 끝냈으면 새 폭발 그림을 만들지 않고 반복도 멈춘다.
+                    if (cleanupVersion != blastCleanupVersion)
+                    {
+                        break;
+                    }
+
                     PlayBlast(orb);
                 }
             }
@@ -276,6 +285,7 @@ namespace SoulShift.Integration
         // 폭발 그림은 스스로 끝나므로 패턴이 정상으로 끝날 때(Finished)는 남겨 둔다. 취소·사망·재시작·비활성화에서만 즉시 지운다.
         private void RemoveBlasts()
         {
+            blastCleanupVersion++;
             for (int i = 0; i < blasts.Count; i++)
             {
                 if (blasts[i] != null)

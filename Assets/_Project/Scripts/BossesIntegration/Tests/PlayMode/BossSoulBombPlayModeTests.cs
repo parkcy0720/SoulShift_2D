@@ -719,6 +719,27 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Blasts().Length, Is.EqualTo(2), "파괴된 구체는 폭발 그림이 없다");
         }
 
+        // 치명 피해로 게임 오버 정리가 동기로 끝난 뒤에는 폭발 그림을 새로 만들지 않는다(리뷰 회귀 시험).
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Review_LethalExplosion_DoesNotRecreateBlastAfterGameOverCleanup()
+        {
+            yield return CreateFlow();
+            CreatePlayer(new Vector2(3f, 0f));
+            var boss = SpawnBoss(Vector2.zero, player.transform, OnlyBomb, 0.2f, 0.3f, 3.0f, 2.0f, speedRatio: 20f);
+            yield return WaitUntil(() => Step(boss) == "Warning" && ActiveTelegraphCount() == 3, 4f, "폭발 예고 중");
+
+            // 예고 중 HP=1로 만들고 첫 구체 위로 이동한다. 구체는 예고 중 제자리에 멈춰 있다.
+            var state = PlayerState();
+            state.GetType().GetProperty("CurrentHp").SetValue(state, 1f);
+            player.transform.position = Orbs()[0].transform.position;
+
+            yield return WaitUntil(() => !(bool)flowType.GetProperty("IsPlaying").GetValue(flow), 5f, "치명 폭발·게임 오버");
+            yield return null;
+
+            Assert.That(Blasts().Length, Is.Zero, "게임 오버 정리 뒤에 폭발 그림이 새로 생기지 않는다");
+            Assert.That(Orbs().Length, Is.Zero);
+        }
+
         // 모두 파괴하면 폭발 그림이 하나도 나오지 않는다.
         [UnityTest, Timeout(30000)]
         public IEnumerator Art_AllOrbsDestroyed_ShowsNoBlast()
