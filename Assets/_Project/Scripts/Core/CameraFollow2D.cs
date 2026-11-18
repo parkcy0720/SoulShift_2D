@@ -46,6 +46,8 @@ namespace SoulShift.Core
         {
             focus = newFocus;
             focusBlendSeconds = Mathf.Max(0f, blendSeconds);
+            returning = false;
+            returnRemaining = 0f;
         }
 
         /// <summary>임시 초점을 풀고 원래 대상(플레이어)으로 blendSeconds 동안 부드럽게 돌아온다. 초점이 없으면 아무것도 하지 않는다.</summary>
@@ -55,10 +57,17 @@ namespace SoulShift.Core
             focus = null;
             focusBlendSeconds = Mathf.Max(0f, blendSeconds);
             returning = focusBlendSeconds > 0f;
+            // 복귀는 거리가 아니라 시간으로도 끝낸다. 플레이어가 계속 움직이면 SmoothDamp(긴 smoothTime)가 이동 목표에
+            // 일정한 추적 오차를 남겨 "0.05유닛 이내" 조건을 영원히 못 채우기 때문이다. 정지 대상은 smoothTime의 약 6배면 남은 거리가 2% 아래로 수렴하므로 그때까지를 상한으로 둔다(너무 일찍 끊으면 빠른 추적으로 갑자기 바뀐다).
+            returnRemaining = returning ? focusBlendSeconds * 6f : 0f;
         }
 
-        // 복귀 보간 중인지. 원래 대상에 충분히 가까워지면 끝내고 기본 보간으로 돌아간다.
+        // 복귀 보간 중인지. 원래 대상에 충분히 가까워지거나 returnRemaining(실제 흐른 시간)이 다하면 끝내고 기본 보간으로 돌아간다.
         private bool returning;
+        private float returnRemaining;
+
+        /// <summary>복귀 보간 중인지(시험·표시용).</summary>
+        public bool IsReturning => returning;
 
         /// <summary>화면 흔들림 오프셋(월드 유닛). CameraShake가 쓰고, 추적 위치 위에 더해 적용한다.</summary>
         public Vector2 ShakeOffset { get; set; }
@@ -97,6 +106,7 @@ namespace SoulShift.Core
             focus = null;
             focusBlendSeconds = 0f;
             returning = false;
+            returnRemaining = 0f;
             snapPending = true;
         }
 
@@ -153,11 +163,16 @@ namespace SoulShift.Core
                     : goal;
 
                 basePosition = ClampToBounds(next);
-                // 복귀가 거의 끝나면(0.05유닛 이내) 기본 추적으로 돌아간다.
-                if (returning && focus == null && (basePosition - goal).sqrMagnitude < 0.0025f)
+                // 복귀가 거의 끝나거나(0.05유닛 이내) 정해진 시간이 다하면 기본 추적으로 돌아간다. 움직이는 대상도 시간으로 끝난다.
+                if (returning && focus == null)
                 {
-                    returning = false;
-                    focusBlendSeconds = 0f;
+                    returnRemaining -= Time.deltaTime;
+                    if (returnRemaining <= 0f || (basePosition - goal).sqrMagnitude < 0.0025f)
+                    {
+                        returning = false;
+                        focusBlendSeconds = 0f;
+                        returnRemaining = 0f;
+                    }
                 }
             }
 
