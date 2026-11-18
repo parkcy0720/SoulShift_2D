@@ -91,14 +91,48 @@ namespace SoulShift.Enemies.Tests
         {
             Assert.That(HitStopActive, Is.False);
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), false);
+            Assert.That(HitStopActive, Is.False, "피해 처리 중에는 멈추지 않는다(후속 처리가 막히지 않게 LateUpdate에서 적용)");
+            Call(feedback, "LateUpdate");
             Assert.That(HitStopActive, Is.True, "내 공격이 맞으면 짧게 멈춘다");
             Assert.That(Time.timeScale, Is.Zero);
+        }
+
+        [Test]
+        public void Review_PlayerDamage_DefersHitStop_SoLaterDamagedHandlersStillRun()
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player/Player.prefab");
+            var root = Keep(Object.Instantiate(prefab));
+            var state = root.GetComponent(Core("SoulShift.Player.PlayerStateController"));
+            foreach (var component in root.GetComponents<MonoBehaviour>()) if (component != state) component.enabled = false;
+            var playerFeedback = root.AddComponent(Core("SoulShift.Player.CombatImpactFeedback"));
+            Set(playerFeedback, "soundVolume", 0f);
+            var definition = Keep(ScriptableObject.CreateInstance(Core("SoulShift.Player.BodyDefinition")));
+            Assert.That(Call(state, "EnterBody", definition), Is.EqualTo(true));
+
+            // 피드백이 먼저 구독했으므로 이 시험용 핸들러는 그 뒤에 불린다(가시 갑주가 Damaged에서 반사하는 순서와 같다).
+            var timeScaleInsideLaterHandler = -1f;
+            var paused = true;
+            var hpChanged = state.GetType().GetEvent("HpChanged");
+            hpChanged.AddEventHandler(state, (Action<float, float>)((current, max) =>
+            {
+                timeScaleInsideLaterHandler = Time.timeScale;
+                paused = Core("SoulShift.Player.PlayerPauseRule").GetMethod("IsGamePaused").Invoke(null, null) is bool b && b;
+            }));
+
+            Assert.That(Call(state, "TakeDamage", 10f), Is.EqualTo(true));
+            Assert.That(timeScaleInsideLaterHandler, Is.EqualTo(1f), "뒤따르는 후속 처리 시점에는 게임 시간이 흐른다");
+            Assert.That(paused, Is.False, "PlayerPauseRule도 정지로 보지 않는다(반사·회복이 거절되지 않는다)");
+            Assert.That(HitStopActive, Is.False, "TakeDamage가 끝날 때까지 멈추지 않는다");
+
+            Call(playerFeedback, "LateUpdate");
+            Assert.That(HitStopActive, Is.True, "프레임 끝에 짧게 멈춘다");
         }
 
         [Test]
         public void EnemyHitOnNonPlayerSource_DoesNotHitStop()
         {
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, null, ImpactStyle.Slash), false);
+            Call(feedback, "LateUpdate");
             Assert.That(HitStopActive, Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
@@ -108,6 +142,7 @@ namespace SoulShift.Enemies.Tests
         {
             Set(feedback, "hitStopEnabled", false);
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Heavy), true);
+            Call(feedback, "LateUpdate");
             Assert.That(HitStopActive, Is.False);
         }
 
@@ -115,6 +150,7 @@ namespace SoulShift.Enemies.Tests
         public IEnumerator HitStop_EndsOnItsOwn_AndRestoresTimeScale()
         {
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), true);
+            Call(feedback, "LateUpdate");
             Assert.That(HitStopActive, Is.True);
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.That(HitStopActive, Is.False);
@@ -125,9 +161,11 @@ namespace SoulShift.Enemies.Tests
         public IEnumerator SecondHitWithinInterval_DoesNotExtendOrRestart()
         {
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), false);
+            Call(feedback, "LateUpdate");
             yield return new WaitForSecondsRealtime(0.1f);
             Assert.That(HitStopActive, Is.False, "0.03초 멈춤은 이미 끝났다");
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), false);
+            Call(feedback, "LateUpdate");
             Assert.That(HitStopActive, Is.False, "0.15초 최소 간격 안의 두 번째 타격은 멈추지 않는다");
         }
 

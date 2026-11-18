@@ -80,6 +80,7 @@ namespace SoulShift.Player
         private float nextShakeAt;
         private float lastHitStopAt = float.NegativeInfinity;
         private float lastHurtStopAt = float.NegativeInfinity;
+        private float pendingHitStop;
         private PlayerHurtScreenFlash hurtFlash;
         private uint randomState = 8417;
 
@@ -198,11 +199,22 @@ namespace SoulShift.Player
         }
 
         // 멈춤은 GameFlow.RequestHitStop이 맡아 ESC·능력 선택 같은 다른 정지를 덮지 않는다. 실제 시간 기준 최소 간격을 둔다.
+        // 요청은 그 자리에서 멈추지 않고 같은 프레임의 LateUpdate에서 적용한다. 피해 처리 중에 timeScale이 0이 되면
+        // HpChanged 뒤에 불리는 Damaged 후속 처리(가시 갑주 반사 등)가 PlayerPauseRule에 막혀 건너뛰기 때문이다.
         private void RequestHitStop(float seconds, ref float lastAt, float minInterval)
         {
-            if (!hitStopEnabled || seconds <= 0f || flow == null) return;
+            if (!hitStopEnabled || seconds <= 0f || flow == null || !flow.IsPlaying) return;
             if (Time.unscaledTime - lastAt < minInterval) return;
-            if (flow.RequestHitStop(seconds)) lastAt = Time.unscaledTime;
+            lastAt = Time.unscaledTime;
+            pendingHitStop = Mathf.Max(pendingHitStop, seconds);
+        }
+
+        private void ApplyPendingHitStop()
+        {
+            if (pendingHitStop <= 0f) return;
+            var seconds = pendingHitStop;
+            pendingHitStop = 0f;
+            if (hitStopEnabled && flow != null) flow.RequestHitStop(seconds);
         }
 
         private void OnFormChanged(PlayerForm form)
@@ -326,7 +338,8 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
-            if (!feedbackEnabled) { Clear(); return; }
+            if (!feedbackEnabled) { pendingHitStop = 0f; Clear(); return; }
+            ApplyPendingHitStop();
             var dt = Time.deltaTime;
             ActiveBurstCount = 0;
             foreach (var burst in bursts)
