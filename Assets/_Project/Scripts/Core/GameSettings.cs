@@ -1,0 +1,146 @@
+using System;
+using UnityEngine;
+
+namespace SoulShift.Core
+{
+    /// <summary>
+    /// 사용자 설정(#518): 배경음·효과음 크기, 스토리 켜기/끄기, 키 배치. PlayerPrefs에 저장해 다음 실행에도 유지한다.
+    /// 소리는 믹서 없이 나눈다: BGM(BgmDirector)만 AudioSource.ignoreListenerVolume으로 전체 볼륨을 무시하고 배경음 크기를 곱하며,
+    /// 나머지 소리(효과음·환경음·UI)는 AudioListener.volume = 효과음 크기를 따른다. 그래서 다른 담당의 소리 코드를 고치지 않는다.
+    /// </summary>
+    public static class GameSettings
+    {
+        public const string BgmVolumeKey = "settings.bgmVolume";
+        public const string SfxVolumeKey = "settings.sfxVolume";
+        public const string StoryEnabledKey = "settings.storyEnabled";
+        public const string InputOverridesKey = "settings.inputOverrides";
+
+        /// <summary>처음 실행할 때의 크기(시험값). 0~1.</summary>
+        public const float DefaultVolume = 1f;
+
+        private static bool loaded;
+        private static float bgmVolume = DefaultVolume;
+        private static float sfxVolume = DefaultVolume;
+        private static bool storyEnabled = true;
+
+        /// <summary>값이 하나라도 바뀌면 한 번 부른다(저장·적용 뒤).</summary>
+        public static event Action Changed;
+
+        /// <summary>배경음 크기(0~1). BgmDirector가 곡 크기에 곱한다.</summary>
+        public static float BgmVolume
+        {
+            get { EnsureLoaded(); return bgmVolume; }
+            set
+            {
+                EnsureLoaded();
+                var clamped = ClampVolume(value);
+                if (Mathf.Approximately(clamped, bgmVolume)) return;
+                bgmVolume = clamped;
+                PlayerPrefs.SetFloat(BgmVolumeKey, bgmVolume);
+                Save();
+            }
+        }
+
+        /// <summary>효과음 크기(0~1). AudioListener.volume으로 BGM 외 모든 소리에 적용한다.</summary>
+        public static float SfxVolume
+        {
+            get { EnsureLoaded(); return sfxVolume; }
+            set
+            {
+                EnsureLoaded();
+                var clamped = ClampVolume(value);
+                if (Mathf.Approximately(clamped, sfxVolume)) return;
+                sfxVolume = clamped;
+                AudioListener.volume = sfxVolume;
+                PlayerPrefs.SetFloat(SfxVolumeKey, sfxVolume);
+                Save();
+            }
+        }
+
+        /// <summary>
+        /// 도입·엔딩 스토리를 보여 줄지(기본 켜짐). 스토리 연출은 아직 없어(#334) 값만 저장한다. 연출이 생기면 이 값을 읽어 건너뛴다.
+        /// </summary>
+        public static bool StoryEnabled
+        {
+            get { EnsureLoaded(); return storyEnabled; }
+            set
+            {
+                EnsureLoaded();
+                if (storyEnabled == value) return;
+                storyEnabled = value;
+                PlayerPrefs.SetInt(StoryEnabledKey, value ? 1 : 0);
+                Save();
+            }
+        }
+
+        public const string SuppressStoryInTestsKey = "SoulShift.SuppressStoryInTests";
+
+        /// <summary>
+        /// 테스트 실행 중 스토리 자동 재생을 막는다(#519). 에디터 세션 값이라 저장되지 않고 에디터를 끄면 사라진다(빌드에서는 항상 false).
+        /// 테스트 실행이 시작되면 켜지고 끝나면 꺼진다(Core/Editor/StoryTestRunGuard). 스토리를 확인하는 시험은 SetUp에서 이 값을 꺼서 스토리를 켠다.
+        /// 게임 진행을 확인하는 Main 시험이 StartGame 직후 PLAY를 기대하므로, 도입 스토리가 그 시험들을 막지 않게 한다.
+        /// </summary>
+        public static bool SuppressStoryForTests
+        {
+#if UNITY_EDITOR
+            get => UnityEditor.SessionState.GetBool(SuppressStoryInTestsKey, false);
+            set => UnityEditor.SessionState.SetBool(SuppressStoryInTestsKey, value);
+#else
+            get => false;
+            set { }
+#endif
+        }
+
+        /// <summary>스토리를 실제로 재생할지: 사용자 설정(StoryEnabled)이 켜져 있고 테스트 중 막기가 아닐 때.</summary>
+        public static bool StoryPlaybackAllowed => StoryEnabled && !SuppressStoryForTests;
+
+        /// <summary>바꾼 키 배치(InputActionAsset.SaveBindingOverridesAsJson). 바꾼 것이 없으면 빈 문자열.</summary>
+        public static string InputOverridesJson
+        {
+            get => PlayerPrefs.GetString(InputOverridesKey, string.Empty);
+            set
+            {
+                PlayerPrefs.SetString(InputOverridesKey, value ?? string.Empty);
+                Save();
+            }
+        }
+
+        /// <summary>0~1로 자른다. NaN이면 기본값.</summary>
+        public static float ClampVolume(float value) => float.IsNaN(value) ? DefaultVolume : Mathf.Clamp01(value);
+
+        /// <summary>슬라이더 옆 숫자. 0~100%.</summary>
+        public static string FormatPercent(float volume) => Mathf.RoundToInt(ClampVolume(volume) * 100f) + "%";
+
+        /// <summary>저장된 값을 다시 읽는다(시험에서 PlayerPrefs를 바꾼 뒤 쓴다).</summary>
+        public static void Reload()
+        {
+            loaded = false;
+            EnsureLoaded();
+            Changed?.Invoke();
+        }
+
+        // 첫 Scene이 뜨기 전에 효과음 크기를 적용해 타이틀 효과음부터 저장된 크기로 나게 한다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplyOnStartup()
+        {
+            loaded = false;
+            EnsureLoaded();
+        }
+
+        private static void EnsureLoaded()
+        {
+            if (loaded) return;
+            loaded = true;
+            bgmVolume = ClampVolume(PlayerPrefs.GetFloat(BgmVolumeKey, DefaultVolume));
+            sfxVolume = ClampVolume(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume));
+            storyEnabled = PlayerPrefs.GetInt(StoryEnabledKey, 1) != 0;
+            AudioListener.volume = sfxVolume;
+        }
+
+        private static void Save()
+        {
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+    }
+}

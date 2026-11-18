@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace SoulShift.UI.Story
+{
+    /// <summary>승인된 원본의 320×180 프레임과 이진 비트맵 글꼴을 하나의 Point 텍스처에 합성한다.</summary>
+    public sealed class StoryPixelScreen : MonoBehaviour, IPointerClickHandler
+    {
+        [Serializable] public sealed class Line { public string speaker, text; }
+        [Serializable] public sealed class Cut { public string id, label; public float duration; public Line[] lines; }
+        [Serializable] private sealed class Glyph { public string character, bits; public int w, h, advance; }
+        [Serializable] private sealed class Catalogue { public string[] palette; public Glyph[] glyphs; public Cut[] cuts; }
+        private const int W = 320, H = 180;
+        private static readonly int[] Bayer = {0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
+        private readonly Dictionary<char, Glyph> font = new Dictionary<char, Glyph>();
+        private readonly Color32[] pixels = new Color32[W * H];
+        private readonly byte[] indices = new byte[W * H];
+        private Color32[] palette;
+        private Catalogue catalogue;
+        private Texture2D texture;
+        private RectTransform frame;
+        private Canvas canvas;
+        private byte[] frames;
+        private int cutIndex = -1;
+        public Action Advance, Skip;
+        public Cut Current => catalogue.cuts[cutIndex];
+        public int CutCount => catalogue.cuts.Length;
+
+        public void Initialize()
+        {
+            catalogue = JsonUtility.FromJson<Catalogue>(Resources.Load<TextAsset>("StoryCutscenes/Catalogue").text);
+            palette = new Color32[catalogue.palette.Length];
+            for (var i = 0; i < palette.Length; i++) { ColorUtility.TryParseHtmlString(catalogue.palette[i], out var c); palette[i] = c; }
+            foreach (var g in catalogue.glyphs) font[g.character[0]] = g;
+            canvas = gameObject.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 32760;
+            gameObject.AddComponent<GraphicRaycaster>();
+            var backdrop = new GameObject("InputShield", typeof(RectTransform), typeof(Image));
+            backdrop.transform.SetParent(transform, false);
+            var full = (RectTransform)backdrop.transform; full.anchorMin = Vector2.zero; full.anchorMax = Vector2.one; full.sizeDelta = Vector2.zero;
+            backdrop.GetComponent<Image>().color = Color.black;
+            var picture = new GameObject("Native320", typeof(RectTransform), typeof(RawImage));
+            picture.transform.SetParent(transform, false); frame = (RectTransform)picture.transform;
+            frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(.5f, .5f);
+            texture = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            picture.GetComponent<RawImage>().texture = texture;
+            // Pointer events bubble from the RawImage to this single handler, including the pixel skip rectangle.
+            gameObject.SetActive(false);
+        }
+
+        public void Show(int index)
+        {
+            cutIndex = index;
+            var packed = Resources.Load<TextAsset>("StoryCutscenes/" + Current.id);
+            using (var input = new MemoryStream(packed.bytes))
+            using (var gzip = new GZipStream(input, CompressionMode.Decompress))
+            using (var output = new MemoryStream()) { gzip.CopyTo(output); frames = output.ToArray(); }
+            if (frames.Length % (W * H) != 0) throw new InvalidDataException("Invalid story frame length");
+            gameObject.SetActive(true);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        }
+
+        public void Draw(float time, int lineIndex, float reveal)
+        {
+            // All layout occurs in physical pixels: integer zoom and integer origin, with letterboxing.
+            var scale = Mathf.Max(1, Mathf.FloorToInt(Mathf.Min(Screen.width / (float)W, Screen.height / (float)H)));
+            frame.sizeDelta = new Vector2(W * scale, H * scale);
+            frame.anchoredPosition = new Vector2(Screen.width % 2 == 0 ? 0 : -.5f, Screen.height % 2 == 0 ? 0 : -.5f);
+            var seconds = time < Current.duration ? time : Current.duration + (time - Current.duration) % 2f;
+            var count = frames.Length / (W * H);
+            var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
+            Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
+            Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
+            Panel(8, 131, 304, 47);
+            var line = Current.lines[lineIndex];
+            Text(line.speaker, 18, 136, 20, 210); Text("ENTER / CLICK", 236, 136, 8, 70);
+            Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
+            Rect(266, 164, 38, 12, 8); Rect(267, 165, 36, 10, 1); Text("스킵", 275, 163, 10, 28);
+            for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) pixels[(H - 1 - y) * W + x] = palette[indices[y * W + x]];
+            texture.SetPixels32(pixels); texture.Apply(false, false);
+        }
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.button != PointerEventData.InputButton.Left) return;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, e.position, null, out var p))
+            {
+                var x = (p.x / frame.rect.width + .5f) * W; var y = (.5f - p.y / frame.rect.height) * H;
+                if (x >= 266 && x < 304 && y >= 164 && y < 176) { Skip?.Invoke(); return; }
+            }
+            Advance?.Invoke();
+        }
+
+        private void Dot(int x, int y, byte c) { if (x >= 0 && x < W && y >= 0 && y < H) indices[y * W + x] = c; }
+        private void Rect(int x, int y, int w, int h, byte c) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) Dot(xx, yy, c); }
+        private void Text(string value, int x, int y, byte color, int width, int rows = 1)
+        {
+            var xx = x; var row = 1;
+            foreach (var ch in value)
+            {
+                if (!font.TryGetValue(ch, out var g)) g = font['?'];
+                if (xx + g.advance > x + width) { xx = x; y += 12; if (++row > rows) return; }
+                for (var gy = 0; gy < g.h; gy++) for (var gx = 0; gx < g.w; gx++) if (g.bits[gy * g.w + gx] == '1') Dot(xx + gx, y + gy, color);
+                xx += g.advance;
+            }
+        }
+        private void Panel(int x, int y, int w, int h)
+        {
+            for (var yy = y + 2; yy < y + h - 2; yy++) for (var xx = x + 2; xx < x + w - 2; xx++) if (Bayer[(yy & 3) * 4 + (xx & 3)] < 13) Dot(xx, yy, 1);
+            Rect(x + 3, y, w - 6, 1, 8); Rect(x + 3, y + 1, w - 6, 1, 4);
+            Rect(x + 3, y + h - 1, w - 6, 1, 8); Rect(x + 3, y + h - 2, w - 6, 1, 4);
+            Rect(x, y + 3, 1, h - 6, 8); Rect(x + 1, y + 3, 1, h - 6, 4);
+            Rect(x + w - 1, y + 3, 1, h - 6, 8); Rect(x + w - 2, y + 3, 1, h - 6, 4);
+            foreach (var corner in new[] {new Vector4(x,y,1,1), new Vector4(x+w-1,y,-1,1), new Vector4(x,y+h-1,1,-1),new Vector4(x+w-1,y+h-1,-1,-1)})
+            {
+                var cx=(int)corner.x; var cy=(int)corner.y; var dx=(int)corner.z; var dy=(int)corner.w;
+                Dot(cx+2*dx,cy,10); Dot(cx+dx,cy+dy,10); Dot(cx,cy+2*dy,10); Dot(cx+2*dx,cy+2*dy,5);
+            }
+        }
+        private void OnDestroy() { if (texture != null) Destroy(texture); }
+    }
+}

@@ -68,7 +68,7 @@ namespace SoulShift.Core.EditorTools
         private const string PausePanelPath = UiRoot + "/PausePanel.prefab";
         private const string GameOverPanelPath = UiRoot + "/GameOverPanel.prefab";
         private const string ClearPanelPath = UiRoot + "/ClearPanel.prefab";
-        private const string CreditsPanelPath = UiRoot + "/CreditsPanel.prefab";
+        private const string SettingsPanelPath = UiRoot + "/SettingsPanel.prefab";
         private const int TilePixels = 32;
 
         // 맵 분위기(#271). 기획서 그림 4의 밝기에 맞춘 임시값이며 Main의 조명·Volume Inspector에서 조정한다.
@@ -116,6 +116,7 @@ namespace SoulShift.Core.EditorTools
 
             var flowObject = new GameObject("GameFlow");
             var flow = flowObject.AddComponent<GameFlow>();
+            flowObject.AddComponent<SoulShift.UI.Story.StoryGameplayController>();
             var clock = flowObject.AddComponent<RunClock>();
             SetSerialized(clock, "gameFlow", flow);
 
@@ -319,8 +320,7 @@ namespace SoulShift.Core.EditorTools
             ValidateShopMeteor(scene, follow.GetComponent<Camera>());
             ValidateBossChest(scene, bossDirector);
             ValidateShopFreeze(scene, follow.GetComponent<Camera>());
-            var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
-            RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
+            ValidateSettings(scene, screens);
             foreach (var result in scene.GetRootGameObjects())
             foreach (var view in result.GetComponentsInChildren<ResultScreenView>(true))
                 RequireSceneReferences(scene, view, "gameFlow", "runClock", "player", "wallet", "bossDirector");
@@ -783,6 +783,130 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, panels[0], "gameFlow", "panel", "confirmButton", "closeButton");
             if (panels[0].GetComponentInParent<Canvas>(true) == null)
                 throw new InvalidOperationException("상자 선택창이 Canvas 아래에 있지 않습니다.");
+        }
+
+        /// <summary>
+        /// 시작 화면 CREDITS를 SETTINGS로 바꾸고 설정 화면(#518)을 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// StartPanel.prefab은 그 자리에서 고치고, 설정 Prefab은 없을 때만 만든다(있으면 배치·연결만 해 여러 번 실행해도 같다).
+        /// Main의 예전 CreditsPanel은 지운다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Settings To Main", priority = 13)]
+        public static void ApplySettingsToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            // Prefab을 먼저 고친 뒤 Scene을 열어, 인스턴스가 고친 Prefab을 읽게 한다.
+            GameScreenBuilder.ApplyTitleSettingsButton(StartPanelPath);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildSettings(rebuild: false);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        /// <summary>
+        /// 설정 화면 배치(GameScreenBuilder.BuildSettingsPanel)를 바꾼 뒤 Prefab과 Main 인스턴스를 새로 만든다.
+        /// Prefab 내부 ID가 바뀌므로 Main과 함께 커밋한다(Prefab GUID는 유지).
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Rebuild Settings Panel In Main", priority = 14)]
+        public static void RebuildSettingsPanelInMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            GameScreenBuilder.ApplyTitleSettingsButton(StartPanelPath);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildSettings(rebuild: true);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        private static void BuildSettings(bool rebuild)
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var screens = UnityEngine.Object.FindFirstObjectByType<GameScreenController>();
+            if (flow == null || screens == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·GameScreenController가 먼저 있어야 합니다.");
+            var screenFields = new SerializedObject(screens);
+            var startPanel = ((Component)screenFields.FindProperty("startPanel").objectReferenceValue).gameObject;
+            var pausePanel = ((Component)screenFields.FindProperty("pausePanel").objectReferenceValue).gameObject;
+            var canvas = startPanel.GetComponentInParent<Canvas>(true).rootCanvas;
+
+            // 예전 크레딧 화면(#322)은 설정 화면 BGM 분류로 옮겼다.
+            foreach (var old in canvas.GetComponentsInChildren<Transform>(true).Where(t => t.name == "CreditsPanel").ToArray())
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+
+            var views = UnityEngine.Object.FindObjectsByType<SettingsView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (views.Length > 1)
+                throw new InvalidOperationException("[MainScene] 설정 화면이 여러 개라 저장하지 않고 멈춥니다: "
+                    + string.Join(", ", views.Select(view => HierarchyPath(view.transform))));
+            if (rebuild)
+            {
+                foreach (var old in views) UnityEngine.Object.DestroyImmediate(old.gameObject);
+                views = Array.Empty<SettingsView>();
+            }
+
+            GameObject settings;
+            if (rebuild) settings = RebuildPanel(SettingsPanelPath, canvas.transform, GameScreenBuilder.BuildSettingsPanel);
+            else if (views.Length == 1) settings = views[0].gameObject;
+            else if (AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPanelPath) != null) settings = Instantiate(SettingsPanelPath, canvas.transform);
+            else settings = RebuildPanel(SettingsPanelPath, canvas.transform, GameScreenBuilder.BuildSettingsPanel);
+
+            GameScreenBuilder.ConnectSettings(settings, startPanel, pausePanel, flow);
+            EnablePauseSettings(screens);
+        }
+
+        // 설정 화면이 하나 있고, 시작 화면·일시정지의 SETTINGS 두 버튼으로 열리며, 예전 크레딧 화면이 남지 않았는지 확인한다.
+        private static void ValidateSettings(UnityEngine.SceneManagement.Scene scene, GameScreenController screens)
+        {
+            var views = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SettingsView>(true)).ToArray();
+            if (views.Length != 1)
+                throw new InvalidOperationException($"설정 화면(SettingsView)이 {views.Length}개입니다(1개). 'Apply Settings To Main'을 실행하세요.");
+            var view = views[0];
+            RequireSceneReferences(scene, view, "gameFlow", "panel", "backButton", "bgmSlider", "sfxSlider", "creditsText",
+                "resetKeysButton", "storyToggleButton");
+            RequireReferences(view, "inputActions");
+            var fields = new SerializedObject(view);
+            var openers = fields.FindProperty("openButtons");
+            var screenFields = new SerializedObject(screens);
+            var start = ((Component)screenFields.FindProperty("startPanel").objectReferenceValue).gameObject;
+            var pauseSettings = screenFields.FindProperty("pauseSettingsButton").objectReferenceValue;
+            var titleSettings = FindButton(start, "SettingsButton");
+            var hasTitle = false;
+            var hasPause = false;
+            for (var i = 0; i < openers.arraySize; i++)
+            {
+                var opener = openers.GetArrayElementAtIndex(i).objectReferenceValue;
+                hasTitle |= opener == titleSettings;
+                hasPause |= opener == pauseSettings;
+            }
+
+            if (!hasTitle || !hasPause)
+                throw new InvalidOperationException("설정 화면이 시작 화면·일시정지의 SETTINGS 버튼에 연결되지 않았습니다.");
+            if (fields.FindProperty("keyRows").arraySize != KeyBindingRules.Rebindable.Length)
+                throw new InvalidOperationException("설정 화면 키 줄 수가 KeyBindingRules.Rebindable과 다릅니다.");
+            if (!screenFields.FindProperty("settingsEnabled").boolValue)
+                throw new InvalidOperationException("일시정지 SETTINGS 버튼이 꺼져 있습니다(settingsEnabled).");
+            if (start.GetComponentsInChildren<Button>(true).Any(button => button.name == "CreditsButton"))
+                throw new InvalidOperationException("시작 화면에 예전 CREDITS 버튼이 남아 있습니다.");
+            if (scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true)).Any(t => t.name == "CreditsPanel"))
+                throw new InvalidOperationException("Main에 예전 크레딧 화면(CreditsPanel)이 남아 있습니다.");
         }
 
         // Scene 최상위 "ShopEffects" 오브젝트에 실행기와 새 런 정리 연결을 함께 둔다.
@@ -1367,9 +1491,9 @@ namespace SoulShift.Core.EditorTools
             var pause = RebuildPanel(PausePanelPath, canvas.transform, GameScreenBuilder.BuildPausePanel);
             var gameOver = RebuildPanel(GameOverPanelPath, canvas.transform, GameScreenBuilder.BuildGameOverPanel);
             var clear = RebuildPanel(ClearPanelPath, canvas.transform, GameScreenBuilder.BuildClearPanel);
-            // BGM 크레딧(#322): 시작 화면의 CREDITS 버튼이 연다.
-            var credits = RebuildPanel(CreditsPanelPath, canvas.transform, GameScreenBuilder.BuildCreditsPanel);
-            GameScreenBuilder.ConnectCredits(credits, startPanel, flow);
+            // 설정(#518): 시작 화면·일시정지의 SETTINGS가 연다. BGM 출처(예전 CREDITS)도 여기 있다.
+            var settings = RebuildPanel(SettingsPanelPath, canvas.transform, GameScreenBuilder.BuildSettingsPanel);
+            GameScreenBuilder.ConnectSettings(settings, startPanel, pause, flow);
             var wallet = player.GetComponent<SoulShift.Skills.CoinWallet>();
             GameScreenBuilder.ConnectResult(gameOver, flow, clock, player, wallet);
             GameScreenBuilder.ConnectResult(clear, flow, clock, player, wallet);
@@ -1391,6 +1515,15 @@ namespace SoulShift.Core.EditorTools
             SetSerialized(controller, "gameOverRestartButton", FindButton(gameOver, "RestartButton"));
             SetSerialized(controller, "gameOverTitleButton", FindButton(gameOver, "TitleButton"));
             SetSerialized(controller, "clearTitleButton", FindButton(clear, "TitleButton"));
+            EnablePauseSettings(controller);
+        }
+
+        // 일시정지 SETTINGS 버튼을 누를 수 있게 한다(#518, 예전 TBD-12로 꺼 둠). 누르면 SettingsView가 설정 화면을 연다.
+        private static void EnablePauseSettings(GameScreenController controller)
+        {
+            var so = new SerializedObject(controller);
+            so.FindProperty("settingsEnabled").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Canvas CreateCanvas()

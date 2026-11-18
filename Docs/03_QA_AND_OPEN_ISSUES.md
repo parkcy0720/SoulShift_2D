@@ -335,6 +335,8 @@
 
 ### BGM 크레딧 화면 (#322, 2026-11-10)
 
+> 2026-11-17 #518에서 CREDITS 버튼·`CreditsPanel`·`CreditsView`를 없애고 같은 출처 글자를 설정 화면 BGM 분류(`BgmCredits`)로 옮겼다. 아래는 당시 기록이다.
+
 - **변경:** 시작 화면에 CREDITS 버튼(START·SHOP 아래, QUIT 위)을 추가하고, 누르면 `CreditsPanel`(`CreditsView`, 정렬 95)이 열려 BGM 7곡 곡명, Kevin MacLeod (incompetech.com), CC BY 4.0, 라이선스 주소를 보여 준다. BACK 버튼이나 ESC로 닫고 선택은 CREDITS 버튼으로 돌아간다. 시작 화면(START)에서만 열리며 게임 상태·일시정지는 바꾸지 않는다(`CreditsView.CanOpen`). `GameScreenBuilder.BuildCreditsPanel`·`ConnectCredits`, `MainSceneBuilder`(패널 생성·연결·검사)로 만든다.
 - **곡 목록 출처:** #316의 `Audio/Bgm/ATTRIBUTION.md` 7곡과 #283 청음 목록. #316이 병합되기 전이라 이 저장소에는 그 파일이 아직 없고, 곡이 바뀌면 `CreditsView.Tracks`를 같이 고쳐야 한다.
 - **Main:** 시작 화면이 바뀌어 `Create Main Scene`으로 다시 만들고 `Apply Map Mood To Main`을 이어서 실행했다(패널 Prefab 5개 내부 ID 변경, `CreditsPanel.prefab` 신규).
@@ -2132,6 +2134,34 @@
 - `GameScreenController`가 최초 클릭 때 공통 `UIPanel` 기반 창을 생성하므로 기존 Main Scene을 다시 만들 필요가 없다. `Resources/UI/QuitConfirmation`의 픽셀 PNG·9-slice 임포트 규칙과 생성 원본을 포함한다.
 - 검증: Unity 6000.0.82f1, 신규 PlayMode 7/7(실제 Main의 QUIT 연결·취소 복귀·뒤 START 차단 포함). 먼저 구현 전 5개 실패를 확인했다. 상세 범위·추가 실행 8/9의 기존 로컬 스토리 연동 HUD 시험 실패는 `reports/QuitConfirmation_v3/Verification.json`에 기록했다.
 - NOT_RUN: 전체 테스트, 빌드 플레이어의 실제 프로세스 종료, Unity 직접 마우스·화면 확인.
+
+## 설정 화면 — 소리 크기·키 설정·스토리·BGM 출처 (2026-11-17, #518)
+- **변경(D):** 시작 화면 CREDITS 버튼을 SETTINGS로 바꿨다(같은 자리, `StartPanel.prefab` 제자리 수정). 일시정지 SETTINGS(예전 TBD-12로 비활성)도 켜서 같은 화면을 연다. 설정 화면(`SettingsPanel.prefab`, `UI/SettingsView`, 정렬 110)은 왼쪽 분류 3개(BGM·조작/키 설정·스토리)와 오른쪽 내용, BACK으로 되어 있다. 예전 크레딧 화면은 없앴고 출처 글자는 `UI/BgmCredits`로 옮겨 BGM 분류 아래에 보여 준다.
+- **소리:** 믹서 없이 나눴다. `BgmDirector`의 두 소스만 `ignoreListenerVolume`으로 전체 볼륨을 무시하고 `곡 크기 × 배경음 크기`(`EffectiveVolume`)로 재생한다. 나머지 모든 소리(효과음·환경음·UI)는 `AudioListener.volume = 효과음 크기`를 따른다. 그래서 A·B·C 소리 코드는 고치지 않았다. 슬라이더를 움직이면 BGM은 크로스페이드를 기다리지 않고 같은 비율로 바로 바뀐다.
+- **키:** 이동 4방향(WASD 묶음)과 빙의·상자 열기(Interact, E)만 바꿀 수 있다(InputSystem_Actions 덮어쓰기, 저장은 `SaveBindingOverridesAsJson`). 방향키(보조 이동)·아이템 1~6(C `ShopSlotInput`)·Esc(`GameFlow`)는 코드가 키를 직접 읽어 '고정된 키'로 안내만 한다. 규칙(`Core/KeyBindingRules`, 임시): 다른 바꿀 수 있는 키와 겹치거나 고정 키·키보드 밖 입력이면 거절하고 안내한다. 기본값 버튼으로 되돌린다. 저장한 배치는 `SettingsView.Awake`가 같은 InputActionAsset에 적용한다.
+- **스토리:** 켜기/끄기 값만 저장한다(`GameSettings.StoryEnabled`, 기본 켜짐). 도입·엔딩 스토리 연출이 아직 없어(#334) 그 연출이 이 값을 읽어 건너뛰면 된다.
+- **저장:** `Core/GameSettings`가 PlayerPrefs(`settings.bgmVolume`·`sfxVolume`·`storyEnabled`·`inputOverrides`)에 저장하고, 첫 Scene 전에 효과음 크기를 적용한다.
+- **Esc:** `GameFlow.AddEscapeOwner`를 추가했다. 설정 화면이 열려 있으면 GameFlow가 Esc를 처리하지 않고 설정 화면만 닫힌다(일시정지 메뉴는 남음). 키 바꾸기를 Esc로 취소한 프레임에는 화면을 닫지 않는다.
+- **에셋:** 기존 SoulUI 버튼·패널 색으로 슬라이더 바·채움·손잡이, 키캡 4상태(기본·선택·누름·고정)를 새로 만들었다(`Art/UI/GameScreens/SoulUI_Settings_*`, 9-slice 테두리는 `GameScreenAssetImporter`, 규격은 `Docs/ArtPipeline/GameScreenAssets_v1.md`).
+- **적용:** `Tools > SoulShift > Main > Apply Settings To Main`(Prefab이 없을 때만 만들고 있으면 배치·연결만, 여러 번 실행해도 같다. Main의 예전 CreditsPanel 삭제). 배치를 바꾼 뒤에는 `Rebuild Settings Panel In Main`. `Validate Main Scene`은 설정 화면 1개, 두 SETTINGS 버튼 연결, 일시정지 SETTINGS 켜짐, 예전 크레딧 없음을 검사한다.
+- **임시로 정한 것:** 기본 크기 100%, 키 변경 규칙, 안내 문구, 배치(왼쪽 판 44~188, 오른쪽 판 196~588).
+- **A와 공유할 점:** 개발 빌드 전용 D 단축키 처리(`PlayerMovement.WithoutShortcutD`)는 WASD를 직접 읽어서, 이동 키를 바꾸면 개발 빌드에서만 이동이 어긋날 수 있다(릴리스 빌드는 해당 없음).
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. 적용 메뉴 2회 실행 후 Main·StartPanel·SettingsPanel 동일, `Validate Main Scene` 통과. 신규 `SettingsScreenPlayModeTests` 5개(시작 화면에서 열기·분류 전환·Esc 닫기, 효과음→AudioListener·배경음→BGM 적용과 저장, 키 배정·겹침·고정 키 거절·기본값, 스토리 저장, 일시정지 위에서 Esc가 설정만 닫음)와 EditMode `BgmCreditsTests` 4개 포함, PlayMode `SettingsScreen|Main|InGameShop|QuickBuy|Bgm|GameFlow|ChestSelection|SkillSelection|Pause|ShopSlots` 202/202, EditMode 전체 1630/1630. 640×360 캡처로 세 분류 배치를 확인했다.
+- **NOT_RUN:** 실제 키보드로 키 바꾸기(대화형 재지정은 시험에서 `TryAssignKey`로 대신 확인), 실제 청취, 빌드에서 저장 유지.
+- **리뷰 반영(2026-11-18, 원엽):** 열 때 키보드 포커스를 첫 분류 탭으로 옮기고, 열린 동안 여는 버튼이 있는 화면(시작 화면·일시정지 메뉴)의 CanvasGroup을 조작할 수 없게 했다가 닫을 때 되돌린다(뒤 메뉴가 Submit·이동으로 눌리던 문제). 시험 `OpeningMovesFocusInside_AndBlocksTheMenuBehindUntilClosed` 추가. 스토리 끄기의 실제 재생 연결은 스토리 재생 코드가 있는 #519에서 한다(#519가 이 PR 위에 쌓임).
+- **리뷰 반영 2(2026-11-18, 채연 P2):** 배경음을 0%로 낮추면 `BgmDirector`가 지금 곡까지 `Stop()`해서 다시 올려도 다음 곡 전환까지 무음이었다. 지금 곡은 0%여도 멈추지 않고 소리만 0으로 두며, 멈춰 있으면 다시 재생한다. 멈추는 것은 지금 곡이 아닌 소스(크로스페이드로 나가는 곡·결과 화면 페이드 아웃)뿐이다. 시험 `BgmMutedToZeroThenRaised_ResumesTheSameTrack`(수정 전 코드에서 실패 확인). PlayMode `SettingsScreen|Bgm` 12/12.
+
+
+## 스토리 끄기 연결과 Main 시험 정리 (2026-11-18, #519 리뷰 반영, #512·#518)
+- **스토리 끄기:** `StoryGameplayController`가 `GameSettings.StoryPlaybackAllowed`(설정 화면의 스토리 켜기/끄기 #518 && 테스트 중 막기 아님)를 읽는다. 꺼져 있으면 새 런 시작·클리어 전환을 붙잡지 않고 바로 진행하며(결과 화면 진입 그대로), 첫 빙의·붕괴 경고·보스 등장 스토리도 쌓지 않는다. 이 PR은 #521(설정 화면) 위에 쌓여 있어 #521이 먼저 병합돼야 한다.
+- **Main 시험:** 도입 스토리가 StartGame을 붙잡으면서 게임 진행을 확인하는 Main 시험 23개(A·B·C·D 폴더, 리뷰에서 본 2개 포함)가 멈췄다. 시험 파일을 하나씩 고치는 대신 테스트 실행 동안만 스토리 자동 재생을 막는다: `GameSettings.SuppressStoryForTests`(에디터 SessionState, 저장 안 함, 빌드에서는 항상 false)를 `Core/Editor/StoryTestRunGuard`가 실행 시작에 켜고 끝에 끈다. 스토리 시험(`StoryGameplayTests`·`StoryMainGameplayTests`)은 SetUp에서 이 값을 꺼서 스토리를 켜고 TearDown에서 되돌린다.
+- **시험 추가:** `StoryDisabledInSettings_StartsAndClearsWithoutStory`(설정에서 끄면 도입 없이 PLAY, 보스 스토리 없음, 엔딩 없이 Clear).
+- **검증:** Unity 6000.0.82f1 batch, #519 + #521(`f1080a22`) + develop `8e9e48d8` 병합 위. PlayMode `Main|Story|SettingsScreen` 49/49(병합 직후 23개 실패 → 0), `Shop|Chest|SkillSelection|GameFlow|Bgm|Possession|HUD|Hud` 250/250, EditMode 전체 1643/1643.
+- **NOT_RUN:** 실제 Main에서 도입부터 엔딩까지 화면·입력으로 보기.
+### 도입·엔딩 스토리 BGM 확인 (2026-11-18, #334)
+- #519의 `StoryGameplayController`가 스토리 시작에 `BgmDirector.BeginStoryCutscene()`, 끝·건너뛰기·중단에 `EndStoryCutscene()`을 부른다(#316 API). 이로써 #334 범위가 들어왔다.
+- 시험 `StoryBgmPlayModeTests`(실제 Main): 타이틀 곡 → 도입 스토리 동안 스토리 곡(`BgmStage.Story`) → 건너뛰면 숲 곡 → 재시작 도입 중 타이틀로 나가면 스토리를 닫고 타이틀 곡(이전 곡이 남지 않음). PlayMode `Story` 18/18.
+- NOT_RUN: 실제 청취, 엔딩 컷에서 곡 확인(엔딩 전환은 기존 `StoryMainGameplayTests`가 컷 순서만 본다).
 
 ### 겹친 선택창 키 점유 — 다른 키를 누른 채일 때 (2026-11-18, #497 리뷰 반영)
 - `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).

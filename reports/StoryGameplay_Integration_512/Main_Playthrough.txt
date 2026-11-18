@@ -1,0 +1,7 @@
+PASS: Main intro opens before run time; bottom skip starts the run
+PASS: Real possession animation -> actual skill selection -> first-possession story -> resume
+PASS: Actual collapse threshold opens warning once and skip resumes play
+PASS: RunClock 300 seconds -> cut 8 -> original entrance/fight -> boss defeated
+PASS: RunClock 600 seconds -> cut 9 -> original entrance/fight -> boss defeated
+PASS: RunClock 900 seconds -> cut 10 -> original entrance/fight -> boss defeated
+PASS: Real final-boss death -> all five revised ending cuts -> Clear results
