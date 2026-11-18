@@ -40,11 +40,24 @@ namespace SoulShift.ShopEffects
         [SerializeField, Tooltip("폭발 판정에 쓰는 레이어. 적이 아닌 대상은 EnemyHealth가 없어 어차피 맞지 않는다")] private LayerMask targetLayers = ~0;
         [SerializeField, Tooltip("비우면 Camera.main의 정사영 범위를 읽는다(읽기 전용)")] private Camera viewCamera;
 
+        // 메테오 에셋(#431): Resources/shop_meteor_fall(떨어지는 운석 6프레임, 반복)과 shop_meteor_impact(폭발 5프레임, 1회). 없으면 아래 자리 표시 원을 쓴다.
+        public const string FallSheet = "shop_meteor_fall";
+        public const string ImpactSheet = "shop_meteor_impact";
+        private const float FallFps = 14f;
+        private const float ImpactFps = 13f;
+        private const float FallBodyFraction = 0.42f; // 시트에서 바위 부분이 차지하는 가로 비율. 바위가 bodyDiameter가 되도록 맞춘다.
+        private const float ImpactFillFraction = 0.85f; // 폭발 연출이 프레임 가로에서 차지하는 비율. 연출이 blastRadius 원에 가깝게 맞춘다.
+
+        private Sprite[] fallFrames;
+        private Sprite[] impactFrames;
+        private bool framesLoaded;
+
         private sealed class Meteor
         {
             public Vector2 Target;
             public float Remaining;
             public Transform Visual;
+            public SpriteRenderer Renderer;
         }
 
         private sealed class Run
@@ -165,7 +178,8 @@ namespace SoulShift.ShopEffects
                     continue; // 카메라가 사라진 순간의 운석은 건너뛴다.
                 }
 
-                run.InFlight.Add(new Meteor { Target = point, Remaining = fallSeconds, Visual = CreateVisual(point) });
+                var body = CreateVisual(point);
+                run.InFlight.Add(new Meteor { Target = point, Remaining = fallSeconds, Visual = body, Renderer = created });
             }
         }
 
@@ -190,7 +204,17 @@ namespace SoulShift.ShopEffects
         private void Explode(Vector2 center)
         {
             flashes.RemoveAll(flash => flash == null); // 자연 종료된 표시는 목록에서 뺀다
-            flashes.Add(ShopEffectFlash.Spawn(center, blastColor, blastRadius * 0.4f, blastRadius * 2f, blastFlashSeconds, sortingOrder));
+            LoadFrames();
+            if (impactFrames != null)
+            {
+                flashes.Add(ShopEffectFlash.SpawnFrames(center, impactFrames, blastRadius * 2f / ImpactFillFraction,
+                    impactFrames.Length / ImpactFps, sortingOrder));
+            }
+            else
+            {
+                flashes.Add(ShopEffectFlash.Spawn(center, blastColor, blastRadius * 0.4f, blastRadius * 2f, blastFlashSeconds, sortingOrder));
+            }
+
             var hits = ApplyBlast(center);
             Exploded?.Invoke(center, hits);
         }
@@ -235,21 +259,59 @@ namespace SoulShift.ShopEffects
 
         private Transform CreateVisual(Vector2 target)
         {
+            LoadFrames();
             var go = new GameObject("ShopMeteorBody");
             var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = ShopEffectFlash.CircleSprite;
-            renderer.color = meteorColor;
             renderer.sortingOrder = sortingOrder + 1;
-            go.transform.localScale = new Vector3(bodyDiameter, bodyDiameter, 1f);
             go.transform.position = target + Vector2.up * fallHeight;
+            if (fallFrames != null)
+            {
+                renderer.sprite = fallFrames[0];
+                var scale = bodyDiameter / (fallFrames[0].bounds.size.x * FallBodyFraction);
+                go.transform.localScale = new Vector3(scale, scale, 1f);
+            }
+            else
+            {
+                renderer.sprite = ShopEffectFlash.CircleSprite;
+                renderer.color = meteorColor;
+                go.transform.localScale = new Vector3(bodyDiameter, bodyDiameter, 1f);
+            }
+
+            created = renderer;
             return go.transform;
         }
+
+        private SpriteRenderer created;
 
         private void UpdateVisual(Meteor meteor)
         {
             if (meteor.Visual == null) return;
             var t = fallSeconds <= 0f ? 1f : 1f - Mathf.Clamp01(meteor.Remaining / fallSeconds);
             meteor.Visual.position = Vector2.Lerp(meteor.Target + Vector2.up * fallHeight, meteor.Target, t);
+            if (fallFrames != null && meteor.Renderer != null)
+            {
+                var elapsed = fallSeconds - meteor.Remaining;
+                meteor.Renderer.sprite = fallFrames[Mathf.FloorToInt(Mathf.Max(0f, elapsed) * FallFps) % fallFrames.Length];
+            }
+        }
+
+        // 프레임은 처음 쓸 때 한 번 읽는다. 시트 안 스프라이트 이름(_00, _01, …) 순서로 정렬한다. 못 찾으면 null로 두고 자리 표시를 쓴다.
+        private void LoadFrames()
+        {
+            if (framesLoaded) return;
+
+            framesLoaded = true;
+            fallFrames = LoadSheet(FallSheet);
+            impactFrames = LoadSheet(ImpactSheet);
+        }
+
+        private static Sprite[] LoadSheet(string sheetName)
+        {
+            var frames = Resources.LoadAll<Sprite>(sheetName);
+            if (frames.Length == 0) return null;
+
+            Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            return frames;
         }
 
         private static void DestroyVisual(Meteor meteor)

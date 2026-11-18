@@ -62,7 +62,7 @@ public static class PlayerAssassinAutoAttackChecks
               && body.AttackDamage == 10f
               && body.AttackSpeed == 10f
               && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
-              && body.AttackRange > 0f
+              && Mathf.Approximately(body.AttackRange, 2.5f)
               && body.HasUsableBasicAttack,
             "Authored assassin data does not match the #251 balance values "
             + "(HP 120, move 6, damage 10, attack speed 10, interval 1s).");

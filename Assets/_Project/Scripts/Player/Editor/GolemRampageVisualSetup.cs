@@ -23,6 +23,7 @@ namespace SoulShift.EditorTools
             var start = LoadDirectional("Start");
             var end = LoadDirectional("End");
             var trail = LoadDirectional("Trail");
+            var impact = LoadDirectional("Impact");
 
             var root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
             try
@@ -33,6 +34,7 @@ namespace SoulShift.EditorTools
                 SetSprites(so.FindProperty("startFrames"), start);
                 SetSprites(so.FindProperty("endFrames"), end);
                 SetSprites(so.FindProperty("trailFrames"), trail);
+                SetSprites(so.FindProperty("impactFrames"), impact);
                 so.ApplyModifiedProperties();
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             }
@@ -41,7 +43,7 @@ namespace SoulShift.EditorTools
                 PrefabUtility.UnloadPrefabContents(root);
             }
 
-            Debug.Log($"[GolemRampageVisual] 연결 완료: Roll {roll.Length}, Start {start.Length}, End {end.Length}, Trail {trail.Length}");
+            Debug.Log($"[GolemRampageVisual] 연결 완료: Roll {roll.Length}, Start {start.Length}, End {end.Length}, Trail {trail.Length}, Impact {impact.Length}");
         }
 
         private static Sprite[] LoadDirectional(string kind)

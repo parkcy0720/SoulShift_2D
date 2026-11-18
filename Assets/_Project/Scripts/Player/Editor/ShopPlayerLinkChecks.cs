@@ -80,6 +80,14 @@ namespace SoulShift.Player.Editor
                 player.LeaveBody(BodyLeaveReason.Voluntary);
                 Check(!potion(), "영혼 상태 포션 거부");
 
+                // 순간이동(#415): 상점 효과가 이동 컴포넌트의 TryTeleport를 호출하고 Teleported를 한 번 알린다. 영혼 상태에서도 쓸 수 있다.
+                var teleport = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), link, typeof(PlayerShopLink).GetMethod("UseTeleport", Private));
+                var teleported = 0;
+                owner.GetComponent<PlayerMovement>().Teleported += (_, __) => teleported++;
+                // 점검용 오브젝트는 비활성이라 이동 컴포넌트가 꺼진 것으로 본다 → 사용을 거절해 수량이 유지된다(성공 경로는 PlayerTeleportPlayModeTests).
+                Check(!teleport(), "이동 컴포넌트가 꺼져 있으면 순간이동을 거절한다(수량 유지)");
+                Check(teleported == 0, "거절하면 순간이동 이벤트가 없다: " + teleported);
+
                 // 새 판: 보너스 초기화.
                 player.ResetForNewRun();
                 Check(Mathf.Approximately(player.ShopMaxHpBonus, 0f), "새 판 상점 보너스 0");

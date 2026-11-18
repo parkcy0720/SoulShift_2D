@@ -20,6 +20,7 @@ namespace SoulShift.Bosses
         SoulAbsorb = 101,
         SpiralBarrage = 102,
         ShadowClone = 103,
+        SoulBomb = 104,
 
         // 집행관 모듈 패턴 (2xx): #350 사슬 당기기, #351 사슬 회전, #352 내리찍기, #353 창살 가두기
         ChainPull = 200,
@@ -33,6 +34,7 @@ namespace SoulShift.Bosses
         WatcherEyes = 301,
         Teleport = 302,
         HomingBarrage = 303,
+        PrismCross = 304,
     }
 
     public enum BossPatternPhase

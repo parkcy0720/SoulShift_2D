@@ -109,6 +109,7 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.soul_bomb";
                 // 집행관 모듈 (2xx)
                 case BossPatternKind.ChainPull: return "boss.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.chain_sweep";
@@ -120,6 +121,7 @@ namespace SoulShift.Player
                 case BossPatternKind.WatcherEyes: return "boss.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.prism_cross";
                 default: return null;
             }
         }
@@ -135,6 +137,7 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.warning.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.warning.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.warning.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.warning.soul_bomb";
                 case BossPatternKind.ChainPull: return "boss.warning.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.warning.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.warning.ground_slam";
@@ -144,6 +147,7 @@ namespace SoulShift.Player
                 case BossPatternKind.WatcherEyes: return "boss.warning.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.warning.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.warning.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.warning.prism_cross";
                 default: return "boss.warning";
             }
         }

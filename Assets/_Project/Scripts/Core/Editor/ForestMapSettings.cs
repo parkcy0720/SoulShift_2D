@@ -209,6 +209,7 @@ namespace SoulShift.Core.EditorTools
             public bool blocking = true;
         }
 
+        // 막는 소품(2026-11-17 #524 결정): 숲 나무·쓰러진 통나무·이끼 기둥만 충돌 모양을 가진다. 나머지는 지나가며 캐릭터 아래에 그린다.
         // 충돌 크기는 스프라이트에서 발이 닿는 아랫부분만 잰 값이다(유닛). 캐노피·윗부분은 막지 않는다.
         // 조명 위치는 스프라이트의 불빛 픽셀 중심을 발밑 기준으로 잰 값이다.
         // 키 큰 구조물(기둥·아치·랜턴)은 그림자를 오른쪽 아래로 길게 늘여 서 있는 느낌을 준다.
@@ -216,8 +217,8 @@ namespace SoulShift.Core.EditorTools
         private static List<PropDefinition> DefaultProps() => new List<PropDefinition>
         {
             new PropDefinition { id = "forest_tree", radius = 1.8f, tilesPerProp = 380, shadow = ShadowKind.Tree, shadowScale = new Vector2(1.3f, 1.25f), colliders = new[] { new BoxShape(0f, 0.25f, 1f, 0.5f) } },
-            new PropDefinition { id = "mossy_rock", radius = 0.8f, tilesPerProp = 160, shadow = ShadowKind.Small, shadowScale = new Vector2(1.1f, 1f), colliders = new[] { new BoxShape(0f, 0.2f, 1.1f, 0.4f) } },
-            new PropDefinition { id = "tree_stump", radius = 1f, tilesPerProp = 600, shadow = ShadowKind.Small, shadowScale = new Vector2(1.4f, 1.2f), colliders = new[] { new BoxShape(0.1f, 0.2f, 1.3f, 0.45f) } },
+            new PropDefinition { id = "mossy_rock", radius = 0.8f, tilesPerProp = 160, shadow = ShadowKind.Small, shadowScale = new Vector2(1.1f, 1f) },
+            new PropDefinition { id = "tree_stump", radius = 1f, tilesPerProp = 600, shadow = ShadowKind.Small, shadowScale = new Vector2(1.4f, 1.2f) },
             new PropDefinition { id = "fallen_log", radius = 1.4f, tilesPerProp = 800, shadow = ShadowKind.Small, shadowScale = new Vector2(1.6f, 1.1f), colliders = new[] { new BoxShape(0f, 0.2f, 2.1f, 0.45f) } },
             new PropDefinition { id = "mossy_pillar", radius = 1.2f, tilesPerProp = 900, shadow = ShadowKind.Small, shadowScale = new Vector2(2.2f, 1.3f), shadowExtraOffset = new Vector2(0.45f, -0.05f), colliders = new[] { new BoxShape(0f, 0.25f, 1.2f, 0.5f) } },
             new PropDefinition { id = "forest_shrub", radius = 0.9f, tilesPerProp = 110, shadow = ShadowKind.Small, shadowScale = new Vector2(1.2f, 1.1f) },
@@ -229,20 +230,16 @@ namespace SoulShift.Core.EditorTools
             },
             new PropDefinition
             {
-                // 아치 가운데는 지나갈 수 있도록 양쪽 기둥만 막는다.
                 id = "ruined_arch_torch", radius = 2.8f, shadow = ShadowKind.Tree, shadowScale = new Vector2(1.9f, 1.3f), shadowExtraOffset = new Vector2(0.4f, -0.05f),
-                colliders = new[] { new BoxShape(-1.5f, 0.3f, 1.2f, 0.6f), new BoxShape(1.55f, 0.3f, 1.1f, 0.6f) },
                 hasLight = true, lightOffset = new Vector2(1.51f, 2.07f), lightColor = new Color(1f, 0.55f, 0.22f), lightRadius = 6.5f, lightIntensity = 2.55f,
             },
             new PropDefinition
             {
                 id = "lantern_post", radius = 1f, tilesPerProp = 1200, shadow = ShadowKind.Small, shadowScale = new Vector2(1.8f, 1.1f), shadowExtraOffset = new Vector2(0.35f, 0f),
-                colliders = new[] { new BoxShape(-0.2f, 0.15f, 0.4f, 0.3f) },
                 hasLight = true, lightOffset = new Vector2(0.4f, 1.52f), lightColor = new Color(1f, 0.6f, 0.28f), lightRadius = 5f, lightIntensity = 2.1f,
             },
-            new PropDefinition { id = "wooden_fence", radius = 1.4f, shadow = ShadowKind.Small, shadowScale = new Vector2(1.8f, 1f), colliders = new[] { new BoxShape(0f, 0.2f, 2f, 0.35f) } },
-            // 돌계단은 올라가는 기능이 없으므로 막는다(2026-10-27 결정).
-            new PropDefinition { id = "stone_steps", radius = 1.8f, shadow = ShadowKind.Small, shadowScale = new Vector2(2.2f, 1.6f), shadowExtraOffset = new Vector2(0.2f, 0f), colliders = new[] { new BoxShape(0f, 0.6f, 2.3f, 1.2f) } },
+            new PropDefinition { id = "wooden_fence", radius = 1.4f, shadow = ShadowKind.Small, shadowScale = new Vector2(1.8f, 1f) },
+            new PropDefinition { id = "stone_steps", radius = 1.8f, shadow = ShadowKind.Small, shadowScale = new Vector2(2.2f, 1.6f), shadowExtraOffset = new Vector2(0.2f, 0f) },
         };
 
         // 유적 → 중앙 → 랜턴, 중앙 → 연못, 중앙 → 오른아래 기둥을 흙길로 잇는다.
@@ -268,9 +265,10 @@ namespace SoulShift.Core.EditorTools
 
         private static List<DepthModule> DefaultModules() => new List<DepthModule>
         {
-            new DepthModule { prefix = "depth_pond", columns = 5, rows = 4, normalizedPosition = new Vector2(0.04f, 0.3f) },
-            new DepthModule { prefix = "depth_ledge", columns = 4, rows = 3, normalizedPosition = new Vector2(0.7f, 0.92f) },
-            new DepthModule { prefix = "depth_wall", columns = 3, rows = 1, normalizedPosition = new Vector2(0.4f, 0.2f) },
+            // 연못(우물)만 막고 흙 단차·낮은 벽은 지나간다(#524).
+            new DepthModule { prefix = "depth_pond", columns = 5, rows = 4, normalizedPosition = new Vector2(0.04f, 0.3f), blocking = true },
+            new DepthModule { prefix = "depth_ledge", columns = 4, rows = 3, normalizedPosition = new Vector2(0.7f, 0.92f), blocking = false },
+            new DepthModule { prefix = "depth_wall", columns = 3, rows = 1, normalizedPosition = new Vector2(0.4f, 0.2f), blocking = false },
         };
     }
 }

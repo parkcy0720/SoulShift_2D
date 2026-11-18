@@ -58,7 +58,7 @@ public static class PlayerKnightAutoAttackChecks
               && body.AttackDamage == 12f
               && body.AttackSpeed == 8f
               && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 8f)
-              && body.AttackRange == 1.5f
+              && Mathf.Approximately(body.AttackRange, 2.5f)
               && body.AttackArcDegrees == 90f,
             "Authored knight attack data is incomplete.");
 
