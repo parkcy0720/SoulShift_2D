@@ -158,6 +158,26 @@ namespace SoulShift.Enemies.Tests
         }
 
         [UnityTest, Timeout(10000)]
+        public IEnumerator Review_ConsecutiveKills_StopAtMostOncePerKillInterval()
+        {
+            ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), true);
+            Call(feedback, "LateUpdate");
+            Assert.That(HitStopActive, Is.True, "첫 처치는 멈춘다");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.That(HitStopActive, Is.False);
+
+            // 0.15초 일반 간격은 지났지만 처치 간격(0.5초) 안이다: 연속 처치는 멈추지 않는다.
+            ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), true);
+            Call(feedback, "LateUpdate");
+            Assert.That(HitStopActive, Is.False, "0.5초 안의 두 번째 처치는 멈추지 않는다");
+
+            // 일반 타격은 처치 간격에 막히지 않는다.
+            ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), false);
+            Call(feedback, "LateUpdate");
+            Assert.That(HitStopActive, Is.True, "일반 타격은 자체 간격(0.15초)만 따른다");
+        }
+
+        [UnityTest, Timeout(10000)]
         public IEnumerator SecondHitWithinInterval_DoesNotExtendOrRestart()
         {
             ImpactEvents.Raise(health.gameObject, new DamageInfo(1, playerSource, ImpactStyle.Slash), false);

@@ -42,6 +42,8 @@ namespace SoulShift.Player
         [SerializeField, Min(0.05f)] private float hitStopMinInterval = 0.15f;
         [Tooltip("피격 히트스톱 사이의 최소 간격(실제 시간, 초).")]
         [SerializeField, Min(0.1f)] private float hurtHitStopMinInterval = 0.3f;
+        [Tooltip("처치 히트스톱 사이의 최소 간격(실제 시간, 초). 잡몹을 연달아 처치할 때 시간이 자주 멈추지 않게 한다(임시값 0.5).")]
+        [SerializeField, Min(0.15f)] private float killHitStopMinInterval = 0.5f;
         [SerializeField] private Material silhouetteMaterial;
 
         private sealed class Flash
@@ -80,6 +82,7 @@ namespace SoulShift.Player
         private float nextShakeAt;
         private float lastHitStopAt = float.NegativeInfinity;
         private float lastHurtStopAt = float.NegativeInfinity;
+        private float lastKillStopAt = float.NegativeInfinity;
         private float pendingHitStop;
         private PlayerHurtScreenFlash hurtFlash;
         private uint randomState = 8417;
@@ -167,8 +170,10 @@ namespace SoulShift.Player
             // Keep the player's light attack audible: the generic hit/kill accent must not dominate it.
             var fromPlayer = damage.Source != null && damage.Source.GetComponent<PlayerStateController>() != null;
             PlaySound(lethal ? 5 : (int)damage.Style, fromPlayer ? (lethal ? .3f : .5f) : 1f);
-            RequestHitStop(HitStopFor(fromPlayer, damage.Style, lethal, hitStopSeconds, heavyHitStopSeconds, killHitStopSeconds),
-                ref lastHitStopAt, hitStopMinInterval);
+            // 처치는 별도 간격(기본 0.5초)을 쓴다. 연속 처치로 timeScale 0 시간이 늘면 피해·회복이 자주 거절되기 때문이다.
+            var stopSeconds = HitStopFor(fromPlayer, damage.Style, lethal, hitStopSeconds, heavyHitStopSeconds, killHitStopSeconds);
+            if (lethal && stopSeconds > 0f) RequestHitStop(stopSeconds, ref lastKillStopAt, killHitStopMinInterval);
+            else RequestHitStop(stopSeconds, ref lastHitStopAt, hitStopMinInterval);
             if (damage.Style == ImpactStyle.Heavy && heavyCameraShake && Time.time >= nextShakeAt)
             {
                 if (shake == null) shake = FindFirstObjectByType<CameraShake>();
