@@ -168,6 +168,30 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
+        public IEnumerator BgmMutedToZeroThenRaised_ResumesTheSameTrack()
+        {
+            // 리뷰(#521 P2): 배경음을 0%로 낮춘 뒤 다시 올려도 같은 곡이 다시 재생되지 않았다(지금 곡까지 Stop되고 재개하지 않음).
+            var bgm = (Component)Object.FindFirstObjectByType(Find("Core.BgmDirector"));
+            yield return null;
+            yield return null;
+            var sources = bgm.GetComponents<AudioSource>();
+            var playing = sources.FirstOrDefault(source => source.isPlaying);
+            Assert.That(playing, Is.Not.Null, "타이틀 곡이 재생 중이다");
+            var clip = playing.clip;
+
+            StartSettingsButton.onClick.Invoke();
+            Field<Slider>(view, "bgmSlider").value = 0f;
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.That(sources.Where(source => source.clip == clip).All(source => source.volume == 0f), Is.True, "0%면 소리는 0");
+
+            Field<Slider>(view, "bgmSlider").value = 0.5f;
+            yield return new WaitForSecondsRealtime(0.3f);
+            var resumed = sources.FirstOrDefault(source => source.clip == clip && source.isPlaying);
+            Assert.That(resumed, Is.Not.Null, "다시 올리면 같은 곡이 재생된다");
+            Assert.That(resumed.volume, Is.GreaterThan(0f), "소리가 다시 난다");
+        }
+
+        [UnityTest]
         public IEnumerator Keys_AssignRules_AndResetRestoresDefaults()
         {
             StartSettingsButton.onClick.Invoke();
