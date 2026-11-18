@@ -47,6 +47,10 @@ namespace SoulShift.Integration
         private readonly List<SpriteRenderer> beamRenderers = new List<SpriteRenderer>(4);
         private readonly bool[] beamHit = new bool[BossPrismCrossMath.BeamCount];
 
+        // 연출 그림(#504): 프리즘(중심)은 첫 광선 예고 오브젝트의 자식이라 호스트가 예고를 지울 때 함께 사라진다.
+        public const string HubObjectName = "PrismCrossHub";
+        private SpriteRenderer hubRenderer;
+
         private BossPatternController host;
         private BossPrismCrossSequence sequence;
         private MapBounds mapBounds;
@@ -107,10 +111,10 @@ namespace SoulShift.Integration
         {
             ResetState();
             StartCast();
-            CreateVisuals(sequence.StartDegrees, beamWidth * telegraphWidthRatio, beamObjects, 1f);
+            CreateVisuals(sequence.StartDegrees, beamWidth * telegraphWidthRatio, beamObjects, 1f, false, true);
             if (endGuideAlpha > 0f)
             {
-                CreateVisuals(sequence.EndDegrees, beamWidth * telegraphWidthRatio, guideObjects, endGuideAlpha);
+                CreateVisuals(sequence.EndDegrees, beamWidth * telegraphWidthRatio, guideObjects, endGuideAlpha, false, false);
             }
 
             RefreshVisuals();
@@ -131,7 +135,7 @@ namespace SoulShift.Integration
             System.Array.Clear(beamHit, 0, beamHit.Length);
             host.Body.linearVelocity = Vector2.zero;
             sequence.BeginFire();
-            CreateVisuals(sequence.AngleDegrees, beamWidth, beamObjects, 1f);
+            CreateVisuals(sequence.AngleDegrees, beamWidth, beamObjects, 1f, true, true);
             SetFiringColor();
             RefreshVisuals();
         }
@@ -253,7 +257,8 @@ namespace SoulShift.Integration
 
         // ── 표시 ───────────────────────────────────────────────
 
-        private void CreateVisuals(float firstAngle, float width, List<GameObject> into, float alphaScale)
+        // beam: 발사 광선(본체 타일 반복) / false: 예고선(그림 한 장 늘리기). withHub: 첫 광선에 프리즘 그림을 붙인다.
+        private void CreateVisuals(float firstAngle, float width, List<GameObject> into, float alphaScale, bool beam, bool withHub)
         {
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
             for (int i = 0; i < BossPrismCrossMath.BeamCount; i++)
@@ -277,6 +282,7 @@ namespace SoulShift.Integration
                     beamRenderers[r].color = color;
                 }
 
+                AttachArt(created, beam, withHub && i == 0, TelegraphAlpha * alphaScale);
                 into.Add(created);
             }
 
@@ -322,6 +328,74 @@ namespace SoulShift.Integration
                 objects[i].transform.SetPositionAndRotation(center + direction * ((forward - backward) * 0.5f),
                     Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(direction)));
                 objects[i].transform.localScale = new Vector3(scale.x, scale.y, 1f);
+                PlaceArt(objects[i], direction, forward, backward, width);
+            }
+        }
+
+        // ── 연출 그림(#504) ─────────────────────────────────────
+
+        // 그림이 있으면 기존 예고 스프라이트는 숨기고(색은 이미 정해 둠) 선 그림·프리즘을 자식으로 붙인다. 그림이 없으면 기존 표시 그대로.
+        private void AttachArt(GameObject created, bool beam, bool withHub, float alpha)
+        {
+            created.GetComponentsInChildren(true, beamRenderers);
+            int layer = beamRenderers.Count > 0 ? beamRenderers[0].sortingLayerID : 0;
+            int order = beamRenderers.Count > 0 ? beamRenderers[0].sortingOrder : 0;
+            var lineVisual = BossPrismCrossLineVisual.Create(created.transform, beam, layer, order);
+            if (lineVisual == null)
+            {
+                return;
+            }
+
+            for (int r = 0; r < beamRenderers.Count; r++)
+            {
+                beamRenderers[r].enabled = false;
+            }
+
+            lineVisual.SetAlpha(alpha);
+            if (withHub)
+            {
+                CreateHub(created.transform, layer, order + 1, alpha);
+            }
+        }
+
+        private void CreateHub(Transform parent, int layer, int order, float alpha)
+        {
+            var hub = BossPrismCrossHubAnimator.Create(parent, layer, order, alpha);
+            hubRenderer = hub != null ? hub.Renderer : null;
+        }
+
+        // 선 그림은 (중심 - 뒤 길이) ~ (중심 + 앞 길이)를 판정과 같은 폭으로 그린다. 프리즘은 중심에 둔다.
+        private void PlaceArt(GameObject placed, Vector2 direction, float forward, float backward, float width)
+        {
+            var lineVisual = placed.GetComponentInChildren<BossPrismCrossLineVisual>(true);
+            if (lineVisual != null)
+            {
+                lineVisual.SetGeometry(center - direction * backward, center + direction * forward, width);
+            }
+
+            if (hubRenderer != null && hubRenderer.transform.parent == placed.transform)
+            {
+                var hubTransform = hubRenderer.transform;
+                var parentScale = placed.transform.localScale;
+                hubTransform.localScale = new Vector3(
+                    Mathf.Abs(parentScale.x) > 0.0001f ? 1f / parentScale.x : 1f,
+                    Mathf.Abs(parentScale.y) > 0.0001f ? 1f / parentScale.y : 1f,
+                    1f);
+                hubTransform.position = new Vector3(center.x, center.y, placed.transform.position.z);
+            }
+        }
+
+        private void SetArtAlpha(GameObject target, float alpha)
+        {
+            var lineVisual = target.GetComponentInChildren<BossPrismCrossLineVisual>(true);
+            if (lineVisual != null)
+            {
+                lineVisual.SetAlpha(alpha);
+            }
+
+            if (hubRenderer != null && hubRenderer.transform.parent == target.transform)
+            {
+                hubRenderer.color = new Color(1f, 1f, 1f, alpha);
             }
         }
 
@@ -337,8 +411,16 @@ namespace SoulShift.Integration
                 beamObjects[i].GetComponentsInChildren(true, beamRenderers);
                 for (int r = 0; r < beamRenderers.Count; r++)
                 {
+                    // 프리즘 그림은 원래 색을 유지한다(붉게 물들이지 않는다).
+                    if (beamRenderers[r].gameObject.name == HubObjectName)
+                    {
+                        continue;
+                    }
+
                     beamRenderers[r].color = new Color(1f, 0.25f, 0.25f, FiringAlpha);
                 }
+
+                SetArtAlpha(beamObjects[i], FiringAlpha);
             }
 
             beamRenderers.Clear();
@@ -348,6 +430,7 @@ namespace SoulShift.Integration
         {
             RemoveAll(beamObjects);
             RemoveAll(guideObjects);
+            hubRenderer = null;
         }
 
         private void RemoveAll(List<GameObject> objects)
