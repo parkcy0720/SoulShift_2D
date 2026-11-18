@@ -244,6 +244,13 @@ namespace SoulShift.Integration
             telegraphColors.Clear();
             if (telegraph != null)
             {
+                // 기본 예고 프리팹(Telegraph_Charge)의 Visual Animator는 SpriteRenderer.color.a를 매 프레임 덮어써(0.35~0.8) 발사 알파가 사라진다(#517).
+                // 이 모듈이 만든 인스턴스에서만 Animator를 끄고 알파를 직접 정한다(공유 프리팹·다른 패턴은 그대로).
+                foreach (var animator in telegraph.GetComponentsInChildren<Animator>(true))
+                {
+                    animator.enabled = false;
+                }
+
                 telegraph.GetComponentsInChildren(true, telegraphRenderers);
                 for (int i = 0; i < telegraphRenderers.Count; i++)
                 {
