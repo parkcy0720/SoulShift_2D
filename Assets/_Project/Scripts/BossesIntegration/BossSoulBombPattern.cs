@@ -41,6 +41,9 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("폭발 예고 프리팹. 비우면 컨트롤러의 원형 예고 프리팹을 쓴다. 둘 다 비면 예고 없이 실행한다.")] private GameObject telegraphPrefab;
 
         private readonly List<BossSoulOrb> orbs = new List<BossSoulOrb>();
+        private readonly List<BossSoulBombBlastFx> blasts = new List<BossSoulBombBlastFx>();
+        // RemoveBlasts(취소·게임 오버 정리)가 불릴 때마다 오른다. OnExploded가 정리 여부를 알아채는 데 쓴다.
+        private int blastCleanupVersion;
         private BossPatternController host;
         private BossSoulBombSequence sequence;
         private MapBounds mapBounds;
@@ -147,10 +150,12 @@ namespace SoulShift.Integration
         public void Cancel()
         {
             ResetState();
+            RemoveBlasts();
         }
 
         private void OnDisable()
         {
+            RemoveBlasts();
             if (host != null)
             {
                 ResetState();
@@ -239,14 +244,57 @@ namespace SoulShift.Integration
         {
             ExplodedCount = 0;
             float damage = host.ScaledDamage(damageMultiplier);
+            int cleanupVersion = blastCleanupVersion;
             for (int i = 0; i < orbs.Count; i++)
             {
                 var orb = orbs[i];
                 if (orb != null && orb.TryExplode(blastRadius, damage, host.gameObject))
                 {
                     ExplodedCount++;
+                    // 치명 피해로 게임 오버·취소가 동기로 정리를 끝냈으면 새 폭발 그림을 만들지 않고 반복도 멈춘다.
+                    if (cleanupVersion != blastCleanupVersion)
+                    {
+                        break;
+                    }
+
+                    PlayBlast(orb);
                 }
             }
+        }
+
+        // 실제로 폭발한 구체의 위치에서 폭발 그림(지름 = 폭발 반지름 x 2, 기본 4유닛)을 한 번 재생한다.
+        // 공격으로 파괴된 구체는 TryExplode를 거치지 않으므로 폭발 그림이 나오지 않는다.
+        private void PlayBlast(BossSoulOrb orb)
+        {
+            orb.GetSorting(out int layer, out int order);
+            var fx = BossSoulBombBlastFx.Play(orb.transform.position, blastRadius * 2f, layer, order + 1);
+            if (fx == null)
+            {
+                return;
+            }
+
+            if (host.gameObject.scene.IsValid() && fx.gameObject.scene != host.gameObject.scene)
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(fx.gameObject, host.gameObject.scene);
+            }
+
+            blasts.RemoveAll(b => b == null);
+            blasts.Add(fx);
+        }
+
+        // 폭발 그림은 스스로 끝나므로 패턴이 정상으로 끝날 때(Finished)는 남겨 둔다. 취소·사망·재시작·비활성화에서만 즉시 지운다.
+        private void RemoveBlasts()
+        {
+            blastCleanupVersion++;
+            for (int i = 0; i < blasts.Count; i++)
+            {
+                if (blasts[i] != null)
+                {
+                    blasts[i].Remove();
+                }
+            }
+
+            blasts.Clear();
         }
 
         private void OnCompleted()
@@ -295,7 +343,13 @@ namespace SoulShift.Integration
 
             var orb = go.AddComponent<BossSoulOrb>();
             float diameter = orbRadius * 2f;
-            orb.ApplyPlaceholderVisual(orbColor, diameter, source != null ? source.sortingLayerID : 0, source != null ? source.sortingOrder : 0);
+            int sortingLayer = source != null ? source.sortingLayerID : 0;
+            int sortingOrder = source != null ? source.sortingOrder : 0;
+            // 구체 그림(#505)이 있으면 그림을, 없으면 예전 자리표시 원을 쓴다. 표시 지름은 어느 쪽이든 diameter(= orbRadius x 2)다.
+            if (!orb.ApplyArtVisual(diameter, sortingLayer, sortingOrder))
+            {
+                orb.ApplyPlaceholderVisual(orbColor, diameter, sortingLayer, sortingOrder);
+            }
             // 스프라이트 지름이 1유닛 × scale이므로 충돌체 반지름은 로컬 0.5(= 월드 orbRadius).
             orb.Initialize(health, 0.5f);
             return orb;

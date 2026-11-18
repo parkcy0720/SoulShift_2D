@@ -45,7 +45,10 @@ namespace SoulShift.Core
         [Tooltip("한 번에 최대 HP의 이 비율 이상 잃으면 한 단계 강하게 흔든다.")]
         [SerializeField, Range(0f, 1f)] private float strongHitFraction = 0.2f;
 
-        [Tooltip("보스 패턴 시작의 단계.")]
+        [Tooltip("켜면 패턴 종류별 강도 표(BossPatternShakeTable)를 따른다: 예고 시작은 큰 공격 4종만 약하게, 발동(PatternActivated)은 패턴별 단계. 끄면 예전처럼 모든 패턴의 예고 시작을 아래 단계로 흔든다.")]
+        [SerializeField] private bool usePatternShakeTable = true;
+
+        [Tooltip("보스 패턴 시작의 단계(강도 표를 끈 경우에만 쓴다).")]
         [SerializeField] private ShakeLevel bossPatternLevel = ShakeLevel.Heavy;
 
         [Tooltip("보스 처치의 단계.")]
@@ -221,7 +224,11 @@ namespace SoulShift.Core
         {
             foreach (var pattern in patterns)
             {
-                if (pattern != null) pattern.PatternStarted -= OnBossPattern;
+                if (pattern != null)
+                {
+                    pattern.PatternStarted -= OnBossPattern;
+                    pattern.PatternActivated -= OnBossPatternActivated;
+                }
             }
 
             patterns.Clear();
@@ -241,10 +248,30 @@ namespace SoulShift.Core
             var pattern = instance != null ? instance.GetComponentInChildren<BossPatternController>() : null;
             if (pattern == null) return;
             pattern.PatternStarted += OnBossPattern;
+            pattern.PatternActivated += OnBossPatternActivated;
             patterns.Add(pattern);
         }
 
-        private void OnBossPattern(BossPatternKind kind) => Shake(bossPatternLevel);
+        // 예고 시작. 강도 표를 쓰면 큰 공격 4종만 약하게 한 번 떨고, 끄면 예전처럼 모두 bossPatternLevel로 흔든다.
+        private void OnBossPattern(BossPatternKind kind)
+        {
+            if (!usePatternShakeTable)
+            {
+                Shake(bossPatternLevel);
+                return;
+            }
+
+            var level = BossPatternShakeTable.ForTelegraph(kind);
+            if (level.HasValue) Shake(level.Value);
+        }
+
+        // 발동(판정 시작). 강도 표를 쓸 때만 패턴별 단계로 흔든다(끄면 예고 시작에서 이미 흔들었다).
+        private void OnBossPatternActivated(BossPatternKind kind)
+        {
+            if (!usePatternShakeTable) return;
+            var level = BossPatternShakeTable.ForActivated(kind);
+            if (level.HasValue) Shake(level.Value);
+        }
 
         private void OnBossDefeated(int index, int rewardCoin, int rewardHp) => Shake(bossDefeatLevel);
     }

@@ -27,6 +27,23 @@ namespace SoulShift.Player
         [SerializeField] private bool heavyCameraShake = true;
         [SerializeField, Min(0.1f)] private float shakeInterval = 0.2f;
         [SerializeField, Range(4, 48)] private int maxBursts = 24;
+
+        [Header("히트스톱 (시험값 — 플레이로 조절)")]
+        [Tooltip("끄면 맞는 순간 멈추지 않는다(설정 화면 연결용).")]
+        [SerializeField] private bool hitStopEnabled = true;
+        [Tooltip("내 공격이 적에게 맞을 때 멈추는 시간(초). 영혼 공격은 흐름을 끊지 않도록 멈추지 않는다.")]
+        [SerializeField, Range(0f, 0.1f)] private float hitStopSeconds = 0.03f;
+        [SerializeField, Range(0f, 0.15f)] private float heavyHitStopSeconds = 0.05f;
+        [Tooltip("내 공격으로 적을 처치할 때.")]
+        [SerializeField, Range(0f, 0.2f)] private float killHitStopSeconds = 0.07f;
+        [Tooltip("플레이어(육체)가 피해를 받을 때.")]
+        [SerializeField, Range(0f, 0.15f)] private float hurtHitStopSeconds = 0.06f;
+        [Tooltip("공격 히트스톱 사이의 최소 간격(실제 시간, 초). 연타·범위 공격에서 화면이 끊기지 않게 한다.")]
+        [SerializeField, Min(0.05f)] private float hitStopMinInterval = 0.15f;
+        [Tooltip("피격 히트스톱 사이의 최소 간격(실제 시간, 초).")]
+        [SerializeField, Min(0.1f)] private float hurtHitStopMinInterval = 0.3f;
+        [Tooltip("처치 히트스톱 사이의 최소 간격(실제 시간, 초). 잡몹을 연달아 처치할 때 시간이 자주 멈추지 않게 한다(임시값 0.5).")]
+        [SerializeField, Min(0.15f)] private float killHitStopMinInterval = 0.5f;
         [SerializeField] private Material silhouetteMaterial;
 
         private sealed class Flash
@@ -63,7 +80,20 @@ namespace SoulShift.Player
         private float lastHp;
         private float nextSoundAt;
         private float nextShakeAt;
+        private float lastHitStopAt = float.NegativeInfinity;
+        private float lastHurtStopAt = float.NegativeInfinity;
+        private float lastKillStopAt = float.NegativeInfinity;
+        private float pendingHitStop;
+        private PlayerHurtScreenFlash hurtFlash;
         private uint randomState = 8417;
+
+        /// <summary>내 공격이 적에게 맞았을 때 멈출 시간(초). 영혼 공격이거나 내 공격이 아니면 0.</summary>
+        public static float HitStopFor(bool fromPlayer, ImpactStyle style, bool lethal, float normal, float heavy, float kill)
+        {
+            if (!fromPlayer || style == ImpactStyle.Soul) return 0f;
+            if (lethal) return kill;
+            return style == ImpactStyle.Heavy ? heavy : normal;
+        }
 
         public int ActiveBurstCount { get; private set; }
         public int AcceptedHitCount { get; private set; }
@@ -137,9 +167,14 @@ namespace SoulShift.Player
             if (!lethal && source != null)
                 FlashSprite(source, Color.Lerp(color, new Color(0.65f, 0.7f, 0.75f), 0.35f));
             SpawnBurst(center, direction.normalized, color, damage.Style, lethal, source);
+            if (lethal) EnemyDeathFx.TryPlay(target, source, center);
             // Keep the player's light attack audible: the generic hit/kill accent must not dominate it.
             var fromPlayer = damage.Source != null && damage.Source.GetComponent<PlayerStateController>() != null;
             PlaySound(lethal ? 5 : (int)damage.Style, fromPlayer ? (lethal ? .3f : .5f) : 1f);
+            // 처치는 별도 간격(기본 0.5초)을 쓴다. 연속 처치로 timeScale 0 시간이 늘면 피해·회복이 자주 거절되기 때문이다.
+            var stopSeconds = HitStopFor(fromPlayer, damage.Style, lethal, hitStopSeconds, heavyHitStopSeconds, killHitStopSeconds);
+            if (lethal && stopSeconds > 0f) RequestHitStop(stopSeconds, ref lastKillStopAt, killHitStopMinInterval);
+            else RequestHitStop(stopSeconds, ref lastHitStopAt, hitStopMinInterval);
             if (damage.Style == ImpactStyle.Heavy && heavyCameraShake && Time.time >= nextShakeAt)
             {
                 if (shake == null) shake = FindFirstObjectByType<CameraShake>();
@@ -158,6 +193,34 @@ namespace SoulShift.Player
             var center = source != null ? (Vector2)source.bounds.center : (Vector2)transform.position;
             SpawnBurst(center, Vector2.up, new Color(1f, 0.4f, 0.28f), ImpactStyle.Pierce, false, source);
             SoulSfx.Play("player.hurt", soundVolume * 2f);
+            // 붉은 화면 플래시는 육체가 처음 피해를 받을 때 만든다(적 쪽 연출 오브젝트와 시험에는 캔버스가 생기지 않는다).
+            if (hurtFlash == null)
+            {
+                hurtFlash = GetComponent<PlayerHurtScreenFlash>();
+                if (hurtFlash == null) hurtFlash = gameObject.AddComponent<PlayerHurtScreenFlash>();
+            }
+
+            hurtFlash.Flash();
+            if (current > 0f) RequestHitStop(hurtHitStopSeconds, ref lastHurtStopAt, hurtHitStopMinInterval);
+        }
+
+        // 멈춤은 GameFlow.RequestHitStop이 맡아 ESC·능력 선택 같은 다른 정지를 덮지 않는다. 실제 시간 기준 최소 간격을 둔다.
+        // 요청은 그 자리에서 멈추지 않고 같은 프레임의 LateUpdate에서 적용한다. 피해 처리 중에 timeScale이 0이 되면
+        // HpChanged 뒤에 불리는 Damaged 후속 처리(가시 갑주 반사 등)가 PlayerPauseRule에 막혀 건너뛰기 때문이다.
+        private void RequestHitStop(float seconds, ref float lastAt, float minInterval)
+        {
+            if (!hitStopEnabled || seconds <= 0f || flow == null || !flow.IsPlaying) return;
+            if (Time.unscaledTime - lastAt < minInterval) return;
+            lastAt = Time.unscaledTime;
+            pendingHitStop = Mathf.Max(pendingHitStop, seconds);
+        }
+
+        private void ApplyPendingHitStop()
+        {
+            if (pendingHitStop <= 0f) return;
+            var seconds = pendingHitStop;
+            pendingHitStop = 0f;
+            if (hitStopEnabled && flow != null) flow.RequestHitStop(seconds);
         }
 
         private void OnFormChanged(PlayerForm form)
@@ -281,7 +344,8 @@ namespace SoulShift.Player
 
         private void LateUpdate()
         {
-            if (!feedbackEnabled) { Clear(); return; }
+            if (!feedbackEnabled) { pendingHitStop = 0f; Clear(); return; }
+            ApplyPendingHitStop();
             var dt = Time.deltaTime;
             ActiveBurstCount = 0;
             foreach (var burst in bursts)

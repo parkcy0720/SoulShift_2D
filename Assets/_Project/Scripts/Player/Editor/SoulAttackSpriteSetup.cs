@@ -63,6 +63,9 @@ namespace SoulShift.EditorTools
             if (importer == null) throw new System.IO.FileNotFoundException(path);
 
             importer.textureType = TextureImporterType.Sprite;
+            // 시트가 기본 최대 크기(2048)보다 크면 줄어들지 않게 올린다. 작은 시트의 설정은 건드리지 않는다.
+            int sheetSize = Mathf.Max(columns, rows) * cell;
+            if (sheetSize > importer.maxTextureSize) importer.maxTextureSize = Mathf.NextPowerOfTwo(sheetSize);
             importer.spriteImportMode = SpriteImportMode.Multiple;
             importer.spritePixelsPerUnit = 32;
             importer.filterMode = FilterMode.Point;

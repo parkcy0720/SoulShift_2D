@@ -15,6 +15,7 @@ namespace SoulShift.Integration
         private static Sprite sharedSprite;
 
         private SpriteRenderer spriteRenderer;
+        private SoulShift.Player.SpriteLoopFx art;
         private float baseScale = 1f;
 
         /// <summary>충전 정도(0~1). 1에 가까울수록 붉고 조금 커진다. 테스트·표시용.</summary>
@@ -34,6 +35,8 @@ namespace SoulShift.Integration
             eye.spriteRenderer = go.AddComponent<SpriteRenderer>();
             eye.spriteRenderer.sprite = SharedSprite();
             eye.spriteRenderer.sortingOrder = 5;
+            // 시트가 있으면 임시 도형을 숨기고 깜빡임 루프로 바꾼다. 없으면 임시 도형이 그대로 남는다.
+            eye.art = SoulShift.Player.BossAttackVfx.SkinWatcherEye(go);
             eye.SetCharge(0f);
             return eye;
         }
@@ -48,6 +51,7 @@ namespace SoulShift.Integration
             }
 
             spriteRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.3f, 0.3f, 1f), Charge);
+            if (art != null) art.SetColor(spriteRenderer.color);
             transform.localScale = Vector3.one * (baseScale * (1f + 0.25f * Charge));
         }
 

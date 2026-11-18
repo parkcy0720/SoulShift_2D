@@ -173,7 +173,7 @@ namespace SoulShift.SkillsIntegration.Tests
         {
             controller.GetType().GetField("nextAttackAt", Any).SetValue(controller, 0f);
             var enemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab"),
-                Origin + Vector2.right, Quaternion.identity);
+                Origin + Vector2.down, Quaternion.identity);
             var lifecycle = enemy.GetComponent(GameType("SoulShift.Enemies.EnemyLifecycle2D"));
             ((Behaviour)lifecycle.GetType().GetProperty("Brain").GetValue(lifecycle)).enabled = false;
             enemy.GetComponent<Rigidbody2D>().constraints = RigidbodyConstraints2D.FreezeAll;

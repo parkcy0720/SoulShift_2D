@@ -95,6 +95,9 @@ namespace SoulShift.Enemies.Tests
         public void HitStyle_PreservesDamageAndSpriteColor_AndCreatesVisibleFlashAndSparks(ImpactStyle style)
         {
             var originalColor = body.color;
+            // 플래시 지속 시간(기본 0.05초)이 시험 직전 프레임 시간(Time.deltaTime)보다 짧으면 LateUpdate 한 번에 끝나 버린다.
+            // 클래스 전체를 돌릴 때 그 프레임이 0.053초까지 늘어 실패한 적이 있어, 프레임 시간과 무관하게 판정하도록 길게 잡는다.
+            Set(feedback, "flashSeconds", 1f);
             health.TryTakeDamage(new DamageInfo(10, null, style));
             Call(feedback, "LateUpdate");
             Assert.That(health.CurrentHealth, Is.EqualTo(90));
@@ -188,6 +191,8 @@ namespace SoulShift.Enemies.Tests
             foreach (var component in root.GetComponents<MonoBehaviour>()) if (component != state) component.enabled = false;
             var playerFeedback = root.AddComponent(Core("SoulShift.Player.CombatImpactFeedback"));
             Set(playerFeedback, "soundVolume", 0f);
+            // 이 시험은 '타격 횟수'만 본다. 피격 히트스톱(0.06초)이 걸리면 PlayerPauseRule이 정지로 보고 Heal을 거절하므로 끈다.
+            Set(playerFeedback, "hitStopEnabled", false);
             var definition = Keep(ScriptableObject.CreateInstance(Core("SoulShift.Player.BodyDefinition")));
             Assert.That(Call(state, "EnterBody", definition), Is.EqualTo(true));
             Assert.That(Field<IList>(playerFeedback, "bursts").Count, Is.Zero);

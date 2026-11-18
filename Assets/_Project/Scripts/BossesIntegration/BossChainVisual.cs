@@ -4,7 +4,8 @@ using UnityEngine.SceneManagement;
 namespace SoulShift.Integration
 {
     /// <summary>
-    /// 철쇄 집행관 사슬의 임시 표현(제안, 팀 합의 대기). 아트 에셋이 없어 LineRenderer 한 줄(단색 + 둥근 끝)로 두 점 사이를 이어 그린다.
+    /// 철쇄 집행관 사슬 표현(#491). 두 점 사이를 LineRenderer Tile 모드로 사슬 고리 이미지(Resources/BossChainLink_v1)를 이어 붙여 그린다.
+    /// 이미지를 못 찾으면 예전처럼 회색 단색 선(둥근 끝)으로 그린다.
     /// 사슬 회전(#351)이 쓰고, 사슬 당기기(#350, W2-2)도 같은 컴포넌트를 쓴다: Create로 만들고 SetEndpoints로 두 점을 갱신하고 Dispose로 지운다.
     /// 판정·피해는 모른다(표현만). 일시정지 중에는 호출하는 쪽이 갱신하지 않으므로 그대로 멈춰 보인다.
     /// 나중에 아트가 오면 이 컴포넌트의 그리기만 스프라이트로 바꾸면 되고 호출하는 패턴은 고치지 않아도 된다.
@@ -14,10 +15,17 @@ namespace SoulShift.Integration
     {
         public const string ObjectName = "BossChainVisual";
 
-        private static readonly Color DefaultColor = new Color(0.62f, 0.64f, 0.7f, 1f);
+        /// <summary>사슬 고리 한 칸 이미지(Resources). 가로 28x8px에 정면 고리와 옆면 고리가 한 쌍으로 들어 있어 이어 붙이면 사슬이 된다(#491).</summary>
+        public const string LinkTexturePath = "BossChainLink_v1";
+
+        // 이미지가 있으면 원래 색 그대로(흰색 곱), 없으면 예전 회색 선으로 그린다.
+        private static readonly Color DefaultColor = Color.white;
+        private static readonly Color FallbackColor = new Color(0.62f, 0.64f, 0.7f, 1f);
 
         private LineRenderer line;
         private Material material;
+        private Texture2D linkTexture;
+        private float width;
 
         /// <summary>지금 화면에 보이는가.</summary>
         public bool IsVisible => line != null && line.enabled;
@@ -47,18 +55,49 @@ namespace SoulShift.Integration
             line = gameObject.AddComponent<LineRenderer>();
             line.positionCount = 2;
             line.useWorldSpace = true;
-            line.numCapVertices = 4;
             line.alignment = LineAlignment.View;
             line.sortingOrder = sortingOrder;
-            line.startWidth = line.endWidth = Mathf.Max(0.01f, width);
+            this.width = Mathf.Max(0.01f, width);
+            line.startWidth = line.endWidth = this.width;
+            linkTexture = Resources.Load<Texture2D>(LinkTexturePath);
+            line.numCapVertices = linkTexture != null ? 0 : 4;
             var shader = Shader.Find("Sprites/Default");
             if (shader != null)
             {
                 material = new Material(shader) { name = "BossChainVisualMaterial" };
+                if (linkTexture != null)
+                {
+                    material.mainTexture = linkTexture;
+                    line.textureMode = LineTextureMode.Tile;
+                    ApplyTileScale();
+                }
+
                 line.sharedMaterial = material;
             }
 
-            SetColor(DefaultColor);
+            SetColor(linkTexture != null ? DefaultColor : FallbackColor);
+        }
+
+        /// <summary>
+        /// 고리 한 쌍의 길이를 이미지 가로세로 비율에 맞춘다(선 굵기 x 비율). 굵기가 바뀌어도 고리가 늘어나거나 찌그러지지 않는다.
+        /// Tile 모드는 월드 길이 1유닛당 이미지 한 장이라, 한 장의 길이의 역수를 UV 배율로 준다.
+        /// Sprites/Default 셰이더는 material.mainTextureScale(_MainTex_ST)을 쓰지 않으므로 LineRenderer.textureScale로 준다.
+        /// </summary>
+        private void ApplyTileScale()
+        {
+            if (line == null || linkTexture == null)
+            {
+                return;
+            }
+
+            line.textureScale = new Vector2(TileScaleX(width, linkTexture), 1f);
+        }
+
+        /// <summary>고리 한 장이 선 굵기에 맞는 가로세로 비율로 보이게 하는 UV 가로 배율. 굵기·이미지 크기로만 정해진다.</summary>
+        internal static float TileScaleX(float lineWidth, Texture linkTexture)
+        {
+            float tileLength = lineWidth * linkTexture.width / Mathf.Max(1, linkTexture.height);
+            return 1f / Mathf.Max(0.01f, tileLength);
         }
 
         public void SetColor(Color color)
@@ -73,9 +112,11 @@ namespace SoulShift.Integration
 
         public void SetWidth(float width)
         {
+            this.width = Mathf.Max(0.01f, width);
             if (line != null)
             {
-                line.startWidth = line.endWidth = Mathf.Max(0.01f, width);
+                line.startWidth = line.endWidth = this.width;
+                ApplyTileScale();
             }
         }
 

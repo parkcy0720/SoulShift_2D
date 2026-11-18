@@ -15,7 +15,8 @@ namespace SoulShift.UI.EditorTools
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(ArtRoot + "/", StringComparison.Ordinal)) return;
+            if (!assetPath.StartsWith(ArtRoot + "/", StringComparison.Ordinal) &&
+                !assetPath.StartsWith("Assets/_Project/Resources/UI/QuitConfirmation/", StringComparison.Ordinal)) return;
             if (assetImporter is not TextureImporter importer) return;
 
             var file = System.IO.Path.GetFileName(assetPath);
@@ -48,6 +49,10 @@ namespace SoulShift.UI.EditorTools
         /// <summary>원본 픽셀 기준 9-slice 테두리(왼쪽, 아래, 오른쪽, 위).</summary>
         public static Vector4 BorderFor(string file)
         {
+            if (file.StartsWith("SoulUI_QuitPanel_9Slice_", StringComparison.Ordinal))
+                return new Vector4(8, 8, 8, 8);
+            if (file.StartsWith("SoulUI_QuitButton_", StringComparison.Ordinal) && file.Contains("_9Slice"))
+                return new Vector4(10, 6, 10, 6);
             if (file.StartsWith("SoulUI_MenuButton_", StringComparison.Ordinal) && file.Contains("_9Slice"))
                 return new Vector4(6, 5, 6, 5);
             if (file.StartsWith("SoulUI_ResultPanel_", StringComparison.Ordinal) && file.Contains("_9Slice"))
