@@ -1985,3 +1985,9 @@
   - 최대 체력 증가 상품의 플레이어 반영(#480)은 이 PR보다 먼저 병합돼 코인 차감과 최대 HP 반영이 함께 일어난다.
   - 시험: `ClosedOverCard_ReopensOverHandleOnlyAfterPointerMoves`(가상 마우스), `ItemAreaClick_OpensEvenWhileHoverIsBlocked`. 빠른 구매 PlayMode 15/15.
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
+
+### 겹친 선택창 키 점유 — 다른 키를 누른 채일 때 (2026-11-18, #497 리뷰 반영)
+
+- `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).
+- `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
+- 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.

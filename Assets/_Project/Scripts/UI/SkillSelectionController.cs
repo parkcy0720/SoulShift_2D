@@ -252,7 +252,7 @@ namespace SoulShift.UI
             }
 
             // 위 창이 이번 키로 닫히며 이 창이 맨 위가 됐으면 그 키는 이미 쓰였다. 키 한 번에 창 하나만(#463 리뷰).
-            if (keyboard.anyKey.wasPressedThisFrame && !gameFlow.TryClaimSelectionInput())
+            if (SkillSelectionRules.AnySelectionKeyPressed(keyboard) && !gameFlow.TryClaimSelectionInput())
             {
                 return;
             }

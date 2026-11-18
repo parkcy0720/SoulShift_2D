@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Skills;
+using UnityEngine.InputSystem;
 
 namespace SoulShift.UI
 {
@@ -31,6 +32,22 @@ namespace SoulShift.UI
     /// </summary>
     public static class SkillSelectionRules
     {
+        /// <summary>
+        /// 선택 화면이 처리하는 키(Esc·Enter·숫자패드 Enter·Space·방향키·WASD) 중 하나가 이번 입력 갱신에 눌렸는지.
+        /// keyboard.anyKey.wasPressedThisFrame은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false가 된다(#497 리뷰).
+        /// 그러면 겹친 두 선택 화면이 입력 점유(GameFlow.TryClaimSelectionInput)를 건너뛰어 Esc 한 번에 둘 다 닫혔다. 개별 키로 본다.
+        /// </summary>
+        public static bool AnySelectionKeyPressed(Keyboard keyboard)
+        {
+            if (keyboard == null) return false;
+            return keyboard.escapeKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame
+                || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame
+                || keyboard.upArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame
+                || keyboard.leftArrowKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame
+                || keyboard.wKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame
+                || keyboard.sKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame;
+        }
+
         /// <summary>
         /// 선택·교체 화면이 열린 동안(PauseReason.Selection) HUD와 보스 체력판을 숨길지(#367).
         /// 선택 패널이 화면 대부분을 덮어 뒤의 HUD 테두리가 걸쳐 보이므로 기본은 숨긴다. option은 각 HUD의 Inspector 값이다.
