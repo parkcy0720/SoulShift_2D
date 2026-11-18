@@ -68,7 +68,8 @@ namespace SoulShift.Bosses.Tests
                 component != null && component.GetType().Name == "PlayerAutoSkillSource");
             var launcher = collapse.GetComponents<MonoBehaviour>().First(component =>
                 component != null && component.GetType().Name == "PlayerProjectileLauncher");
-            var launch = launcher.GetType().GetMethod("Launch");
+            // Launch에 사거리 인자를 받는 공개 오버로드가 있으므로 3인자 시그니처를 명시한다(AmbiguousMatchException 방지).
+            var launch = launcher.GetType().GetMethod("Launch", new[] { typeof(Vector2), typeof(Vector2), typeof(DamageInfo) });
             var projectile = new object[] { (Vector2)collapse.transform.position, Vector2.up, new DamageInfo(1f) };
             Assert.That(launch.Invoke(launcher, projectile), Is.True);
 
@@ -82,7 +83,9 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Property<bool>(player, "IsSoulTimerSuspended"), Is.True);
             Assert.That(Property<bool>(skill, "CanSimulate"), Is.False);
             Assert.That(launch.Invoke(launcher, projectile), Is.False);
-            Assert.That(launcher.GetType().GetMethod("LaunchShuriken", Fields).Invoke(launcher, projectile),
+            // 표창은 선택 인자(maxDistance)가 있어 MethodInfo.Invoke에서 자동 보충되지 않으므로 거리 인자를 함께 넘긴다.
+            var shurikenArgs = new object[] { projectile[0], projectile[1], projectile[2], 0f };
+            Assert.That(launcher.GetType().GetMethod("LaunchShuriken", Fields).Invoke(launcher, shurikenArgs),
                 Is.False, "The shared private launch guard must also suspend assassin shuriken.");
             var projectilePosition = launcher.GetType().GetMethod("GetActivePosition");
             var projectileIndex = new object[] { 0 };
