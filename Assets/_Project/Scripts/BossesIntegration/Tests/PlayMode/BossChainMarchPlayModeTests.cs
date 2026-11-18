@@ -481,8 +481,12 @@ namespace SoulShift.Bosses.Tests
             var boss = SpawnMarchBoss(Vector2.zero, player.transform, interval: 0.3f);
             StopAfterFinish(boss);
 
-            yield return WaitUntil(() => Fired(boss) >= 2, 3f, "진군 중");
-            Assert.That(Vector2.Distance(boss.Object.transform.position, Vector2.zero), Is.LessThan(0.3f), "보스는 제자리에서 사슬을 내리친다");
+            // 시작 전 쿨다운 동안에는 보스가 플레이어 쪽으로 추적한다(속도 1.5). 프레임이 튀면 FixedUpdate가 몰려 돌아 그 이동량이 달라지므로(#516),
+            // 기준점은 원점이 아니라 패턴 시작(추적이 꺼지는) 시점의 위치로 잡고 "진군 중 제자리"만 본다.
+            yield return WaitUntil(() => boss.Started.Count == 1, 5f, "패턴 시작");
+            var startPosition = (Vector2)boss.Object.transform.position;
+            yield return WaitUntil(() => Fired(boss) >= 2, 5f, "진군 중");
+            Assert.That(Vector2.Distance(boss.Object.transform.position, startPosition), Is.LessThan(0.3f), "보스는 제자리에서 사슬을 내리친다");
             yield return WaitUntil(() => boss.Finished.Count == 1, 5f, "종료");
         }
     }

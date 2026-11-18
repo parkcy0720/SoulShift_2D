@@ -40,7 +40,12 @@ namespace SoulShift.Bosses.Tests
         }
 
         [SetUp]
-        public void SetUp() => Time.timeScale = 1f;
+        public void SetUp()
+        {
+            Time.timeScale = 1f;
+            // 앞선 시험이 남긴 투사체가 static LiveCount에 섞이지 않게 시작 때도 비운다(#530).
+            EnemyProjectile2D.DestroyAll();
+        }
 
         [TearDown]
         public void TearDown()
@@ -48,6 +53,7 @@ namespace SoulShift.Bosses.Tests
             Time.timeScale = 1f;
             foreach (var actor in Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)) Object.Destroy(actor.gameObject);
             foreach (var projectile in Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None)) Object.Destroy(projectile.gameObject);
+            EnemyProjectile2D.DestroyAll();
             foreach (var t in Telegraphs()) Object.Destroy(t);
             foreach (var go in spawned) if (go != null) Object.Destroy(go);
             spawned.Clear();
@@ -288,7 +294,7 @@ namespace SoulShift.Bosses.Tests
         {
             yield return CreateFlow();
             var boss = SpawnBoss(new Vector2(0f, 50f), DummyTarget(new Vector2(0f, -50f)), new[] { BossPatternKind.Radial });
-            yield return WaitUntil(() => EnemyProjectile2D.LiveCount == 8, 3f, "투사체 8발");
+            yield return WaitUntil(() => EnemyProjectile2D.LiveCount == 8, 10f, "투사체 8발");
 
             Assert.That(flowType.GetMethod("GameOver").Invoke(flow, null), Is.EqualTo(true));
             yield return null;
