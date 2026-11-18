@@ -54,6 +54,7 @@ namespace SoulShift.UI
         private bool hasGameOver;
         private bool hasClear;
         private bool hasTitleShop;
+        private QuitConfirmationDialog quitDialog;
 
         private void OnEnable()
         {
@@ -165,6 +166,7 @@ namespace SoulShift.UI
 
         private void OnDisable()
         {
+            if (quitDialog != null) quitDialog.Cancel();
             if (!subscribed)
             {
                 return;
@@ -208,6 +210,7 @@ namespace SoulShift.UI
         // 상태에 맞는 패널 하나만 보인다.
         private void Refresh(GameState state)
         {
+            if (quitDialog != null && quitDialog.IsOpen && state != GameState.Start) quitDialog.Cancel();
             startPanel.SetVisible(state == GameState.Start);
 
             // 키보드·게임패드로도 바로 고를 수 있게 열린 선택 화면의 첫 버튼에 선택을 둔다.
@@ -244,7 +247,10 @@ namespace SoulShift.UI
             return show ? firstButton.gameObject : null;
         }
 
-        private void OnStartGameClicked() => gameFlow.StartGame();
+        private void OnStartGameClicked()
+        {
+            if (quitDialog == null || !quitDialog.IsOpen) gameFlow.StartGame();
+        }
         private void OnOpenShopClicked() => gameFlow.OpenShop();
         private void OnShopBackClicked() => gameFlow.BackToStart();
         private void OnResumeClicked() => gameFlow.Resume();
@@ -259,6 +265,18 @@ namespace SoulShift.UI
         private void OnResultTitleClicked() => gameFlow.BackToStart();
 
         private void OnQuitClicked()
+        {
+            if (gameFlow.State != GameState.Start) return;
+            if (quitDialog == null) quitDialog = QuitConfirmationDialog.Create(startPanel.transform.parent);
+            quitDialog.Open(startPanel.GetComponent<CanvasGroup>(), quitButton.gameObject, QuitApplication);
+        }
+
+        private void OnDestroy()
+        {
+            if (quitDialog != null) Destroy(quitDialog.gameObject);
+        }
+
+        private static void QuitApplication()
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
