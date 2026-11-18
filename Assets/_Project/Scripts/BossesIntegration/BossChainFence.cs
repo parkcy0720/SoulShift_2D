@@ -54,8 +54,6 @@ namespace SoulShift.Integration
                 if (linkTexture != null)
                 {
                     material.mainTexture = linkTexture;
-                    float tileLength = lineWidth * linkTexture.width / Mathf.Max(1, linkTexture.height);
-                    material.mainTextureScale = new Vector2(1f / Mathf.Max(0.01f, tileLength), 1f);
                 }
             }
 
@@ -83,7 +81,12 @@ namespace SoulShift.Integration
                 line.numCapVertices = textured ? 0 : 3;
                 line.alignment = LineAlignment.View;
                 line.sortingOrder = 18;
-                if (textured) line.textureMode = LineTextureMode.Tile;
+                if (textured)
+                {
+                    line.textureMode = LineTextureMode.Tile;
+                    // Sprites/Default는 material.mainTextureScale을 쓰지 않으므로 UV 배율은 LineRenderer에 직접 준다.
+                    line.textureScale = new Vector2(BossChainVisual.TileScaleX(lineWidth, linkTexture), 1f);
+                }
                 line.startColor = line.endColor = textured ? Color.white : DefaultColor;
                 if (material != null)
                 {

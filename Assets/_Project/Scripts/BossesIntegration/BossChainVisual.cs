@@ -80,17 +80,24 @@ namespace SoulShift.Integration
 
         /// <summary>
         /// 고리 한 쌍의 길이를 이미지 가로세로 비율에 맞춘다(선 굵기 x 비율). 굵기가 바뀌어도 고리가 늘어나거나 찌그러지지 않는다.
-        /// Tile 모드는 월드 길이 1유닛당 이미지 한 장이라, 한 장의 길이의 역수를 텍스처 배율로 준다.
+        /// Tile 모드는 월드 길이 1유닛당 이미지 한 장이라, 한 장의 길이의 역수를 UV 배율로 준다.
+        /// Sprites/Default 셰이더는 material.mainTextureScale(_MainTex_ST)을 쓰지 않으므로 LineRenderer.textureScale로 준다.
         /// </summary>
         private void ApplyTileScale()
         {
-            if (material == null || linkTexture == null)
+            if (line == null || linkTexture == null)
             {
                 return;
             }
 
-            float tileLength = width * linkTexture.width / Mathf.Max(1, linkTexture.height);
-            material.mainTextureScale = new Vector2(1f / Mathf.Max(0.01f, tileLength), 1f);
+            line.textureScale = new Vector2(TileScaleX(width, linkTexture), 1f);
+        }
+
+        /// <summary>고리 한 장이 선 굵기에 맞는 가로세로 비율로 보이게 하는 UV 가로 배율. 굵기·이미지 크기로만 정해진다.</summary>
+        internal static float TileScaleX(float lineWidth, Texture linkTexture)
+        {
+            float tileLength = lineWidth * linkTexture.width / Mathf.Max(1, linkTexture.height);
+            return 1f / Mathf.Max(0.01f, tileLength);
         }
 
         public void SetColor(Color color)
