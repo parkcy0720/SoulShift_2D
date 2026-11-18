@@ -218,6 +218,25 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest]
+        public IEnumerator ConsumedChest_FadesOutAndIsRemoved_NoAfterimage()
+        {
+            Build();
+            yield return WaitSpawn(0);
+            Kill(0);
+            yield return null;
+            var chest = Chests().Single();
+
+            Assert.IsTrue(Open(chest));
+            chest.GetType().GetMethod("CompleteSelection").Invoke(chest, null);
+            Assert.IsTrue(chest != null, "소비 직후에는 서서히 사라지는 중이라 아직 있다");
+
+            // 소비된 상자는 페이드 시간(0.6초) 뒤 오브젝트째 사라져야 한다(열린 상자 그림이 남는 잔상 방지).
+            var until = Time.realtimeSinceStartup + 3f;
+            while (chest != null && Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsTrue(chest == null, "선택이 끝난 상자는 지워진다");
+        }
+
+        [UnityTest]
         public IEnumerator Chest_StaysAfterNextBoss_Mid2Gets500And50()
         {
             Build();
