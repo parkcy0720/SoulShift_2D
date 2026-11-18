@@ -54,7 +54,8 @@ namespace SoulShift.Integration
                 direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector2.down;
             }
 
-            if (!projectileLauncher.Launch(origin, direction, new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject)))
+            // 사거리(BodyDefinition.AttackRange)만큼만 날아가고 명중하지 않으면 그 자리에서 사라진다.
+            if (!projectileLauncher.Launch(origin, direction, new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject), body.AttackRange))
             {
                 return false;
             }
@@ -101,7 +102,7 @@ namespace SoulShift.Integration
             // 상한과 스택 배율의 순서는 정책이 정한다(기본: 상한 먼저). 스택은 여기서 곱했으므로 ResolveAttackDamage에서는 빼고 modifier만 곱한다.
             var damage = StackAttackRules.ShurikenDamage(body.AttackDamage, shurikenDamageLimit,
                 applyPossessionStackMultiplier ? ResolveStackMultiplier() : 1f, shurikenStackPolicy);
-            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(ResolveAttackDamage(damage, false), gameObject)))
+            if (!projectileLauncher.LaunchShuriken(origin, LastAttackDirection, new DamageInfo(ResolveAttackDamage(damage, false), gameObject), body.AttackRange))
             {
                 return false;
             }

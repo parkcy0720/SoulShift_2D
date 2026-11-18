@@ -395,6 +395,20 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator Projectile_WithMaxDistance_VanishesAtRange_ButUnlimitedFliesOn()
+        {
+            Build("Body_Mage");
+            var launch = launcher.GetType().GetMethod("Launch", new[] { typeof(Vector2), typeof(Vector2), typeof(DamageInfo), typeof(float) });
+            var damage = new DamageInfo(1f, player);
+            Assert.IsTrue((bool)launch.Invoke(launcher, new object[] { Origin + new Vector2(0f, 30f), Vector2.right, damage, 2f }));
+            Assert.IsTrue((bool)launch.Invoke(launcher, new object[] { Origin + new Vector2(0f, 31f), Vector2.right, damage, 0f }));
+            Assert.AreEqual(2, ActiveCount);
+            for (int i = 0; i < 20; i++) Step(0.02f);
+            Assert.AreEqual(1, ActiveCount, "사거리 2를 다 날아간 투사체(0.25초)는 사라지고, 거리 제한 없는 투사체는 계속 난다");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Mage_StillRandomProjectile_NoInstantDamage()
         {
             Build("Body_Mage");
