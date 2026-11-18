@@ -1,0 +1,32 @@
+# 보스 환경 공격 피해 연출 v1
+
+Codex 내장 ImageGen으로 원본 세 장을 생성했다. 실제 프레임 경계를 확인한 뒤 픽셀을 보간하지 않는 최근접 방식으로 규격에 맞춰 재배치했다. 투명 채널은 0 또는 255로 정리했다.
+
+| 에셋 | 시트 크기 | 프레임 크기·순서 | 기준점 |
+| --- | --- | --- | --- |
+| `FurnaceFlame_v1.png` | 1024 × 128 | 128 × 128, 왼쪽 → 오른쪽 8장 | 원형 바닥 중심 |
+| `WatchBeamTile_v1.png` | 256 × 288 | 256 × 48, 위 → 아래 6장 | 중앙 |
+| `WatchBeamCapLeft_v1.png`, `WatchBeamCapRight_v1.png` | 각 48 × 48 | 전개 상태용 양 끝 조각, 각 1장 | 중앙 |
+| `SoulRift_v1.png` | 288 × 320 | 48 × 320, 왼쪽 → 오른쪽 6장 | 하단 중앙 |
+
+Unity에서 PNG를 선택하면 Inspector에 Sprite (2D and UI), 32 PPU, Point (no filter), Compression None으로 설정되어 있다. Sprite Editor에서 위 프레임 순서와 기준점을 확인할 수 있다. 원형의 데미지 지름 3유닛은 96픽셀 바닥을 기준으로 한다(128픽셀 셀의 투명 여백은 제외). 광선은 몸체를 가로로 반복하고 끝 조각을 쓸 경우 전체 연출 길이가 판정을 넘지 않도록 몸체 길이 안에 배치한다. 균열은 한 갈래 전체 길이가 10유닛인 스프라이트로, 하단을 시작점에 놓고 +Y 축이 판정 방향을 향하게 회전한다.
+
+B 연동: 예고 종료 시 나온 `BossHazardShape`로 재생 위치와 크기를 맞춘다. 보스 경로에는 `BossEnvironmentHazardDirector.HazardResolved` 이벤트가 있으며, 피해 적중 여부와 별개로 연출을 시작할 수 있다. PNG를 추가한 단계이므로 애니메이션 클립과 피해 연출 재생 연결은 아직 필요하다.
+
+## 생성 프롬프트
+
+### Furnace
+
+Use case: stylized-concept. Production 2D game VFX sprite animation atlas for SOUL SHIFT, pixel-art forest survival game. Top-down three-quarter perspective except footprints are top-down accurate. Hand-placed pixel clusters, restrained 16-bit shading, sparse thin dark outlines. TRUE transparent alpha background (do not paint checkerboards). No antialiasing, interpolation look, blur, bloom, fog, smooth gradient, background, text, label, grid lines, characters, UI, or red warning zones. This is the bright ACTIVE DAMAGE animation after the warning. Bright cores and readable bodies under Unity cool global light RGB .6,.7,.82 intensity .6. Reuse art style and apparent pixel size across frames.
+IRONCHAIN WARDEN furnace flame eruption, a circular ground fire with warm iron-gray soot ring, ochre rust sparks, orange flames and pale yellow center, tiny dark embers. Not lava and no explosion cloud. EXACTLY eight frames, arrange as 4 columns by 2 rows of equal square logical 128×128 pixels cells with their centers precisely on the grid. Use 2-by-4 packing simply as source for extraction to one horizontal row. Keep distinct transparent gutters on all sides of every cell; the peak 96×96 logical pixel circular fire footprint is centered in its cell. All frames share exact origin and round ground footprint, never an ellipse. Read left to right row 1: (1) small ember ring ignites, (2) flames rise, (3) full disc of fire, (4) peak with tall flame tongues. Row 2: (5) peak hold slight flicker, (6) flames shrink, (7) embers and soot ring, (8) faint round scorch mark broken into crisp dark patches. Flat overhead, readable orange fire, enough pixels to convey flame texture. Draw all eight distinct frames in the exact grid, no other graphics.
+
+### Beam
+
+Use case: stylized-concept. Production 2D game VFX sprite animation atlas for SOUL SHIFT, pixel-art forest survival game. Top-down three-quarter perspective except footprints are top-down accurate. Hand-placed pixel clusters, restrained 16-bit shading, sparse thin dark outlines. TRUE transparent alpha background (do not paint checkerboards). No antialiasing, interpolation look, blur, bloom, fog, smooth gradient, background, text, label, grid lines, characters, UI, or red warning zones. This is the bright ACTIVE DAMAGE animation after the warning. Bright cores and readable bodies under Unity cool global light RGB .6,.7,.82 intensity .6. Reuse art style and apparent pixel size across frames.
+SOUL INSPECTOR watching beam, horizontal violet-magenta energy hugging the ground, bright sharp white-lavender core line, violet body, tiny floating eye-rune sparks near the edges, no halo. Produce EXACTLY SIX distinct continuous horizontal beams stacked as six evenly spaced rows, all aligned left and right. Each row is a source strip for a seamless tile 256×48 logical pixels; the interior of each strip must run across the full width, without fades or interruptions, and the horizontal core should be exactly level, so an interior crop can repeat seamlessly. Order from top: 1 hair-thin bright line, 2 wider with violet body, 3 full height with eye sparks, 4 full height with pulse variation, 5 full height with shifted pulse, 6 thin vanishing strand. Separate each with clean transparent gutters. Below the six rows, place exactly two ISOLATED horizontal rounded pixel end cap sprites side-by-side with large transparent margins, left one rounded on the left with flat open right edge, right one rounded on the right with flat open left edge, 48×48 logical px each. They match the beam core height, colors and body. Do not round the horizontal beam tiles themselves. No borders, extra rows, labels or checkerboard.
+
+### Rift
+
+Use case: stylized-concept. Production 2D game VFX sprite animation atlas for SOUL SHIFT, pixel-art forest survival game. Top-down three-quarter perspective except footprints are top-down accurate. Hand-placed pixel clusters, restrained 16-bit shading, sparse thin dark outlines. TRUE transparent alpha background (do not paint checkerboards). No antialiasing, interpolation look, blur, bloom, fog, smooth gradient, background, text, label, grid lines, characters, UI, or red warning zones. This is the bright ACTIVE DAMAGE animation after the warning. Bright cores and readable bodies under Unity cool global light RGB .6,.7,.82 intensity .6. Reuse art style and apparent pixel size across frames.
+SOUL HUNTER soul rift, a jagged ground fissure tearing outward from the BOTTOM (boss origin) toward the TOP (+Y). Pale cyan glowing interior, lavender core, dark umber fissure edges, scattered ash-sage and pale slate debris, a few wisps of pale soul light. Ground crack, not ice or lightning. EXACTLY six frames in one row side by side, six equal narrow cells, each 48×320 logical px, total logical atlas 288×320 near square. Every frame shows one long, slender, mostly vertical fissure centered within its own cell and nearly full height at all stages; widest and brightest near bottom, tapers to a narrow tip at the top, stays within its cell. Bottom and top align across six cells, center x is fixed. Leave clear transparent vertical gutters between columns; no painting outside the cells. Left to right: 1 hairline dark crack, 2 spreading with dim cyan, 3 fully open bright cyan jagged trench, 4 peak hold with rising soul wisps, 5 wisps fade and slit narrows, 6 closes into faint dark jagged scar. No forks outside the narrow column or fans; one branch per frame.
+
