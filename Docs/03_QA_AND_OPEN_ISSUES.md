@@ -2147,3 +2147,9 @@
 - **시험 추가:** `StoryDisabledInSettings_StartsAndClearsWithoutStory`(설정에서 끄면 도입 없이 PLAY, 보스 스토리 없음, 엔딩 없이 Clear).
 - **검증:** Unity 6000.0.82f1 batch, #519 + #521(`f1080a22`) + develop `8e9e48d8` 병합 위. PlayMode `Main|Story|SettingsScreen` 49/49(병합 직후 23개 실패 → 0), `Shop|Chest|SkillSelection|GameFlow|Bgm|Possession|HUD|Hud` 250/250, EditMode 전체 1643/1643.
 - **NOT_RUN:** 실제 Main에서 도입부터 엔딩까지 화면·입력으로 보기.
+
+### 도입·엔딩 스토리 BGM 확인 (2026-11-18, #334)
+
+- #519의 `StoryGameplayController`가 스토리 시작에 `BgmDirector.BeginStoryCutscene()`, 끝·건너뛰기·중단에 `EndStoryCutscene()`을 부른다(#316 API). 이로써 #334 범위가 들어왔다.
+- 시험 `StoryBgmPlayModeTests`(실제 Main): 타이틀 곡 → 도입 스토리 동안 스토리 곡(`BgmStage.Story`) → 건너뛰면 숲 곡 → 재시작 도입 중 타이틀로 나가면 스토리를 닫고 타이틀 곡(이전 곡이 남지 않음). PlayMode `Story` 18/18.
+- NOT_RUN: 실제 청취, 엔딩 컷에서 곡 확인(엔딩 전환은 기존 `StoryMainGameplayTests`가 컷 순서만 본다).
