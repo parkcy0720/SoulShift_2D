@@ -2063,3 +2063,20 @@
 - **NOT_RUN:** 640×360 실제 게임 화면 확인(`화면 확인 필요`): 구체 크기·선명도, 폭발 그림 크기가 폭발 범위(예고 링)와 맞는지, 재생 속도, 보스·플레이어와 겹침 정렬. 새 런 재시작의 직접 플레이 확인. 전체 EditMode·PlayMode.
 - **직접 확인:** Main에서 영혼 사냥꾼(Boss_Final)과 영혼 폭탄 패턴을 만나 ① 구체 3개가 6프레임으로 움직이며 따라오는지 ② 마지막 1초에 원형 예고 링이 뜨고 폭발 그림의 크기가 링과 맞는지 ③ 구체를 공격으로 부수면 폭발 그림이 나오지 않는지(남은 구체만 폭발) ④ 폭발 그림 재생 중 보스를 죽이거나 게임 오버·재시작을 해서 그림이 남지 않는지 본다.
 - **참고:** `Art/BossSkillVfx.meta`는 #511·#526·#527이 각자 만들어 GUID가 달랐으므로 모두 `b14562fb...`(#511)로 맞췄다.
+## 보스 상자 흐름 Main 통합 확인 (2026-11-17, #461 완료 확인)
+
+- **확인한 흐름(실제 Main):** 1차 중간 보스 처치 알림 → 상자 생성(B #448) → 개봉 → 선택창(D #463, Main 배치 #496) → 연결(B #500) → 화로 불꽃 슬롯 지급 `env.brazier_flame`(B #467) → 아이템 칸 아이콘(D #501). 받은 뒤 선택창이 닫히고 PLAY로 돌아오며 상자는 소비된다.
+- **시험:** 신규 `MainBossChestFlowPlayModeTests`. 개봉은 E 입력 대신 `TryOpen`을 직접 부른다.
+- **참고(B, 막는 문제 아님):** `ChestSelectionWiring`은 새 상자를 0.5초마다 찾아 구독한다. 상자가 생기고 0.5초 안에 E를 누르면 구독자가 없어 선택창이 뜨지 않고 상자는 '보류'로 남는다(다시 E로 열면 정상). 시험은 0.6초 기다린 뒤 연다. 바로 열리게 하려면 `BossChestSpawner.ChestCreated` 구독으로 바꾸면 된다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. PlayMode `MainBossChest|ChestSelection|ShopSlots|BossChest` 50/50(신규 1개 포함, 대기 추가 전 1회 실패는 위 0.5초 구독 지연).
+- **NOT_RUN:** 실제 E 입력·화면 확인.
+## 맵 장애물 — 기둥·나무·우물(연못)만 막기 (2026-11-17, #524, #259 대체)
+
+- **결정(박서현):** 막는 것은 숲 나무 `forest_tree`(가장자리 숲 포함)·쓰러진 통나무 `fallen_log`·이끼 기둥 `mossy_pillar`·돌 테두리 연못(우물) `depth_pond`. 플레이어(육체)·일반 적·보스 모두 막는다. 나머지(그루터기·바위·덤불·꽃·버섯·횃불 아치·랜턴 기둥·울타리·돌계단·흙 단차·낮은 돌벽)는 지나가며, 캐릭터가 그 위에 그려진다. 영혼은 원래 규칙(A `PlayerCollisionByForm`)대로 장애물을 통과한다.
+- **충돌:** 막는 소품은 발 닿는 부분에만 Obstacle 레이어 상자(#259 이전 값: 나무 1×0.5, 통나무 2.1×0.45, 기둥 1.2×0.5)를 둔다. 수관·기둥 윗부분 뒤로는 지금처럼 지나가며 가려진다. 연못은 테두리 안쪽 4.5×3.5(반 칸 여백)를 막는다.
+- **그리기 순서:** 지나가는 소품은 정렬 순서 -50(`ForestMapGenerator.PassablePropOrder`, 그림자 -80 위·캐릭터 0 아래). 막는 소품은 0으로 두어 캐릭터와 발밑 높이(Custom Axis)로 앞뒤를 정한다. 흙 단차·낮은 벽 모듈은 이미 -90이라 그대로 캐릭터 아래.
+- **적용 방식:** 맵을 다시 만들지 않는다(다시 만들면 소품 위치가 바뀜). `Tools > SoulShift > Map > Apply Map Obstacles (existing prefabs)`가 설정(ForestMapSettings)대로 소품 프리팹 12종과 ForestMap의 Modules를 그 자리에서 고친다(있는 충돌 상자를 다시 써서 여러 번 실행해도 같다). 소품은 ForestMap 안에 프리팹 인스턴스로 있어 Main·ForestMapTest에 그대로 반영된다. ForestMapSettings 에셋과 코드 기본값도 같은 규칙으로 맞춰, 맵을 다시 생성해도 되돌아가지 않는다.
+- **B 시험 수정:** #259가 넣은 `MapObstacleEditModeTests`(Bosses/Tests)·`MapObstaclePassablePlayModeTests`(BossesIntegration/Tests)를 새 규칙으로 바꿨다(막는 3종·연못에 충돌, 나머지 충돌 없음·캐릭터 아래 순서, 플레이어·적·중간/최종 보스가 기둥에 막힘, 지나가는 소품 통과·돌진 통과, 맵 벽 유지, 새 소품은 막는지 정해야 통과).
+- **플레이로 볼 것:** 적·보스는 길찾기가 없어 나무·기둥에 걸릴 수 있다(좁은 나무 사이, 보스 돌진이 기둥에 막힘). 적 생성·보스 등장 위치는 이미 Obstacle과 겹치지 않게 고른다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. 적용 메뉴 2회 실행 후 맵 프리팹 동일, `Validate Main Scene` 통과. EditMode 전체 1641/1641(장애물 19개 포함), PlayMode `MapObstacle` 18/18, `Main` 27/27, `Spawn|BossArrival|BossChest|BossDirector|MapTheme` 58/58, `Enemy|PossessionStack|Teleport|PlayerMovement` 384/384.
+- **NOT_RUN:** 에디터에서 직접 걸어 보는 확인·화면 캡처.
