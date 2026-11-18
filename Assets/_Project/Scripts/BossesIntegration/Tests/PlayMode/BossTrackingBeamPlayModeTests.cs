@@ -295,6 +295,41 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Step(boss), Is.EqualTo("Idle"));
         }
 
+        // #517: 기본 예고 프리팹(Telegraph_Charge)의 Animator가 발사 구간 알파(하한 0.85)를 0.35~0.8로 덮어쓰지 못한다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Beam_DefaultTelegraphPrefab_KeepsFiringAlpha_AcrossFrames_AndLeavesSharedPrefabAlone()
+        {
+            CreatePlayer(new Vector2(6f, 0f));
+            var boss = SpawnBoss(Vector2.zero, player.transform, fire: 1.0f);
+            Assert.That(Get(boss.Module, "telegraphPrefab"), Is.Null, "기본 경로: 모듈 예고 프리팹이 비어 컨트롤러의 Telegraph_Charge를 쓴다");
+
+            yield return WaitUntil(() => Step(boss) == "Fire" && HasPatternTelegraph(), 6f, "발사");
+            var telegraph = TelegraphsNamed(PatternTelegraphName).First(t => t.activeInHierarchy);
+            Assert.That(telegraph.GetComponentsInChildren<Animator>(true).All(a => !a.enabled), Is.True,
+                "이 모듈이 만든 인스턴스의 Animator는 꺼져 알파를 덮어쓰지 않는다");
+            int checkedFrames = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                yield return null;
+                if (Step(boss) != "Fire" || telegraph == null) break;
+                foreach (var renderer in telegraph.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    Assert.That(renderer.color.a, Is.GreaterThanOrEqualTo(0.85f), "발사 알파 하한 0.85 유지");
+                    Assert.That(renderer.color.g, Is.EqualTo(0.25f).Within(0.01f), "발사 중에는 붉은색");
+                }
+
+                checkedFrames++;
+            }
+
+            Assert.That(checkedFrames, Is.GreaterThan(5), "여러 프레임을 확인해야 한다");
+
+            // 공유 프리팹은 그대로다: 다른 패턴이 쓰는 Telegraph_Charge는 Animator가 켜져 있다.
+            var shared = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Charge.prefab");
+            Assert.That(shared.GetComponentsInChildren<Animator>(true).All(a => a.enabled), Is.True);
+            yield return WaitUntil(() => boss.Finished.Count == 1, 6f, "패턴 종료");
+            StopTicking(boss);
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Beam_StopsBossDuringThePattern_AndResumesChaseAfter()
         {
