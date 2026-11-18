@@ -74,6 +74,9 @@ namespace SoulShift.UI
         // 키 줄의 원래 그림(키 바꾸기 중 '듣는 중' 그림으로 바꿨다가 되돌린다).
         private Sprite[] keyRowSprites = Array.Empty<Sprite>();
 
+        // 열린 동안 조작을 막은 뒤 화면(시작 화면·일시정지 메뉴)과 원래 interactable 값. 닫을 때 되돌린다(#521 리뷰).
+        private readonly List<(CanvasGroup group, bool interactable)> blockedBehind = new List<(CanvasGroup, bool)>();
+
         public bool IsOpen => panel != null && panel.IsVisible;
         public Tab CurrentTab { get; private set; }
         public bool IsRebinding => rebinding != null;
@@ -143,6 +146,7 @@ namespace SoulShift.UI
             }
 
             CancelRebind();
+            RestoreBehind();
         }
 
         private void OnDestroy() => CancelRebind();
@@ -170,8 +174,37 @@ namespace SoulShift.UI
             if (!CanOpen(gameFlow.State, gameFlow.IsPausedFor(PauseReason.Menu))) return;
             lastOpener = opener;
             panel.SetVisible(true);
+            BlockBehind();
             SelectTab(Tab.Bgm);
             RefreshAll();
+            // 키보드 포커스를 설정 화면 안(고른 분류 탭)으로 옮긴다. 뒤의 SETTINGS 버튼에 남으면 Submit·이동이 뒤 메뉴를 누른다.
+            if (EventSystem.current != null && tabButtons.Length > 0 && tabButtons[0] != null)
+                EventSystem.current.SetSelectedGameObject(tabButtons[0].gameObject);
+        }
+
+        // 여는 버튼이 있는 화면(시작 화면·일시정지 메뉴)을 열린 동안 조작할 수 없게 한다.
+        // 그 화면의 버튼은 키보드 이동 대상에서 빠지고 눌리지도 않는다(그림은 그대로 뒤에 보인다).
+        private void BlockBehind()
+        {
+            RestoreBehind();
+            foreach (var opener in openButtons)
+            {
+                if (opener == null) continue;
+                var group = opener.GetComponentInParent<CanvasGroup>(true);
+                if (group == null || group.transform.IsChildOf(transform) || blockedBehind.Exists(entry => entry.group == group)) continue;
+                blockedBehind.Add((group, group.interactable));
+                group.interactable = false;
+            }
+        }
+
+        private void RestoreBehind()
+        {
+            foreach (var (group, interactable) in blockedBehind)
+            {
+                if (group != null) group.interactable = interactable;
+            }
+
+            blockedBehind.Clear();
         }
 
         public void Close()
@@ -179,6 +212,7 @@ namespace SoulShift.UI
             CancelRebind();
             if (panel == null || !panel.IsVisible) return;
             panel.SetVisible(false);
+            RestoreBehind();
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(lastOpener != null ? lastOpener.gameObject : null);
         }

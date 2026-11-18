@@ -126,6 +126,30 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
+        public IEnumerator OpeningMovesFocusInside_AndBlocksTheMenuBehindUntilClosed()
+        {
+            // 리뷰(#521 P2): 키보드로 SETTINGS를 눌러 열어도 포커스가 뒤의 SETTINGS 버튼에 남아 뒤 메뉴가 눌렸다.
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            Assert.That(events, Is.Not.Null);
+            var opener = StartSettingsButton;
+            events.SetSelectedGameObject(opener.gameObject);
+            opener.onClick.Invoke();
+            Assert.That(IsOpen, Is.True);
+
+            var selected = events.currentSelectedGameObject;
+            Assert.That(selected, Is.Not.Null);
+            Assert.That(selected.transform.IsChildOf(view.transform), Is.True, "포커스가 설정 화면 안으로 옮겨진다");
+            var startGroup = opener.GetComponentInParent<CanvasGroup>();
+            Assert.That(startGroup.interactable, Is.False, "열린 동안 뒤의 시작 화면은 조작할 수 없다");
+            Assert.That(opener.IsInteractable(), Is.False, "뒤의 버튼은 키보드 이동·Submit 대상이 아니다");
+
+            Call(view, "Close");
+            Assert.That(startGroup.interactable, Is.True, "닫으면 시작 화면을 다시 조작할 수 있다");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(opener.gameObject), "닫으면 여는 버튼으로 포커스가 돌아온다");
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator Volumes_ApplyToListenerAndBgm_AndAreSaved()
         {
             StartSettingsButton.onClick.Invoke();
