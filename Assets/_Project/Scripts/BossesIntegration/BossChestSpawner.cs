@@ -144,6 +144,8 @@ namespace SoulShift.Bosses
                 if (openFrames != null) StartCoroutine(PlayOpen(renderer, openFrames));
                 else renderer.color = new Color(0.45f, 0.35f, 0.15f);
             };
+            // 선택이 끝난 상자는 열린 그림이 맵에 남지 않게 서서히 지운다.
+            chest.Consumed += c => { if (c != null) c.StartCoroutine(FadeAndDestroy(c, renderer)); };
             chests.Add(chest);
             ChestCreated?.Invoke(chest);
         }
@@ -171,6 +173,26 @@ namespace SoulShift.Bosses
                 if (renderer == null) yield break;
                 renderer.sprite = frames[i];
             }
+        }
+
+        // 소비된 상자를 ConsumedFadeSeconds 동안 투명하게 만든 뒤 지운다. 코루틴은 상자 자신에게 걸어 스포너가 꺼져도 끝까지 간다.
+        private const float ConsumedFadeSeconds = 0.6f;
+
+        private static System.Collections.IEnumerator FadeAndDestroy(BossChest chest, SpriteRenderer renderer)
+        {
+            var baseColor = renderer != null ? renderer.color : Color.white;
+            for (var t = 0f; t < ConsumedFadeSeconds; t += Time.deltaTime)
+            {
+                if (renderer != null)
+                {
+                    baseColor.a = 1f - t / ConsumedFadeSeconds;
+                    renderer.color = baseColor;
+                }
+
+                yield return null;
+            }
+
+            if (chest != null) Destroy(chest.gameObject);
         }
 
         private Sprite PlaceholderSprite()

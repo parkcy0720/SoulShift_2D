@@ -2047,6 +2047,13 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `338476fc` 위. 신규 `SpawnMinuteScalingPlayModeTests` 5개(분별 배율 경계·음수/NaN·하한, 실제 에셋 구간 배율 곱, 코드 기본값 꺼짐, 기사 체력·공격력 분별 값과 `EnemyDefinition`·`Body_Warrior` 불변) 통과. EditMode 전체 1580/1580, PlayMode 묶음(`Core.Tests`·`BossesIntegration`·`Enemies`·`Combat.Tests`·`MapThemes`) 332/332.
 - **NOT_RUN:** PlayMode 전체, 실제 Main에서 시간이 지나며 적 수치가 바뀌는 화면 확인, 팀 플레이테스트.
 
+## 보스 상자 흐름 Main 통합 확인 (2026-11-17, #461 완료 확인)
+
+- **확인한 흐름(실제 Main):** 1차 중간 보스 처치 알림 → 상자 생성(B #448) → 개봉 → 선택창(D #463, Main 배치 #496) → 연결(B #500) → 화로 불꽃 슬롯 지급 `env.brazier_flame`(B #467) → 아이템 칸 아이콘(D #501). 받은 뒤 선택창이 닫히고 PLAY로 돌아오며 상자는 소비된다.
+- **시험:** 신규 `MainBossChestFlowPlayModeTests`. 개봉은 E 입력 대신 `TryOpen`을 직접 부른다.
+- **참고(B, 막는 문제 아님):** `ChestSelectionWiring`은 새 상자를 0.5초마다 찾아 구독한다. 상자가 생기고 0.5초 안에 E를 누르면 구독자가 없어 선택창이 뜨지 않고 상자는 '보류'로 남는다(다시 E로 열면 정상). 시험은 0.6초 기다린 뒤 연다. 바로 열리게 하려면 `BossChestSpawner.ChestCreated` 구독으로 바꾸면 된다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. PlayMode `MainBossChest|ChestSelection|ShopSlots|BossChest` 50/50(신규 1개 포함, 대기 추가 전 1회 실패는 위 0.5초 구독 지연).
+- **NOT_RUN:** 실제 E 입력·화면 확인.
 ## 맵 장애물 — 기둥·나무·우물(연못)만 막기 (2026-11-17, #524, #259 대체)
 
 - **결정(박서현):** 막는 것은 숲 나무 `forest_tree`(가장자리 숲 포함)·쓰러진 통나무 `fallen_log`·이끼 기둥 `mossy_pillar`·돌 테두리 연못(우물) `depth_pond`. 플레이어(육체)·일반 적·보스 모두 막는다. 나머지(그루터기·바위·덤불·꽃·버섯·횃불 아치·랜턴 기둥·울타리·돌계단·흙 단차·낮은 돌벽)는 지나가며, 캐릭터가 그 위에 그려진다. 영혼은 원래 규칙(A `PlayerCollisionByForm`)대로 장애물을 통과한다.

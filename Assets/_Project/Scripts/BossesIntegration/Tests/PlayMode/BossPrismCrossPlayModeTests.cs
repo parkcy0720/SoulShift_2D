@@ -452,7 +452,46 @@ namespace SoulShift.Bosses.Tests
         }
 
         private static float[] TelegraphAlphas() =>
-            ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Select(r => r.color.a).OrderBy(a => a).ToArray();
+            // 프리즘 그림(PrismCrossHub)은 광선 농도가 아니므로 뺀다(#504 연출).
+            ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Where(r => r.gameObject.name != "PrismCrossHub").Select(r => r.color.a).OrderBy(a => a).ToArray();
+
+        // 연출 그림(#504): 예고는 얇은 예고선 한 장 늘리기(Clamp), 발사는 본체 타일 반복(Repeat)·폭 0.6, 프리즘은 첫 광선에 하나. 끝나면 모두 지워진다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator PrismCross_Art_WarningStretchedThenBeamTiled_HubAnimates_AndCleansUp()
+        {
+            CreatePlayer(new Vector2(30f, 30f));
+            var boss = SpawnBoss(Vector2.zero, player.transform, telegraph: 1.0f, fire: 1.0f);
+
+            yield return WaitUntil(() => Step(boss) == "Telegraph" && ActivePatternTelegraphs().Length == 4, 4f, "예고");
+            var warningLines = ActivePatternTelegraphs().Select(t => t.GetComponentInChildren<LineRenderer>(true)).ToArray();
+            Assert.That(warningLines.All(l => l != null), Is.True, "예고선 4개 모두 선 그림");
+            Assert.That(warningLines.All(l => l.sharedMaterial.mainTexture.name == "PrismCross_Warning_v1" && l.textureMode == LineTextureMode.Stretch), Is.True);
+            Assert.That(warningLines.All(l => Mathf.Abs(l.startWidth - 0.6f * 0.35f) < 0.001f), Is.True, "예고선 폭 = 광선 폭 x 0.35");
+            Assert.That(warningLines.Select(l => l.sharedMaterial.mainTexture.wrapModeU).All(w => w == TextureWrapMode.Clamp), Is.True);
+            var hubs = ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Where(r => r.gameObject.name == "PrismCrossHub").ToArray();
+            Assert.That(hubs.Length, Is.EqualTo(1), "프리즘은 하나");
+            Assert.That(Vector2.Distance(hubs[0].transform.position, (Vector2)Get(boss.Module, "Center")), Is.LessThan(0.01f), "프리즘은 고정 중심");
+            Assert.That(ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Where(r => r.gameObject.name != "PrismCrossHub").All(r => !r.enabled), Is.True,
+                "기존 예고 프리팹 그림은 숨는다");
+            var firstFrame = hubs[0].sprite;
+            // 프리즘은 12프레임/초라 약 0.1초 뒤에는 다음 그림이다. 예고(1초) 안에서 실제 시간으로 기다린다.
+            float until = Time.realtimeSinceStartup + 0.6f;
+            while (hubs[0] != null && hubs[0].sprite == firstFrame && Step(boss) == "Telegraph" && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(hubs[0] != null && (hubs[0].sprite != firstFrame || Step(boss) != "Telegraph"), Is.True, "프리즘 프레임이 바뀐다");
+
+            yield return WaitUntil(() => Step(boss) == "Fire" && ActivePatternTelegraphs().Length == 2, 4f, "발사");
+            var beamLines = ActivePatternTelegraphs().Select(t => t.GetComponentInChildren<LineRenderer>(true)).ToArray();
+            Assert.That(beamLines.All(l => l != null && l.textureMode == LineTextureMode.Tile), Is.True, "발사 광선은 타일 반복");
+            Assert.That(beamLines.All(l => l.sharedMaterial.mainTexture.name == "PrismCross_BeamTile_v1" && l.sharedMaterial.mainTexture.wrapModeU == TextureWrapMode.Repeat), Is.True);
+            Assert.That(beamLines.All(l => Mathf.Abs(l.startWidth - 0.6f) < 0.001f), Is.True, "광선 폭 0.6 유지");
+            Assert.That(beamLines.All(l => l.sharedMaterial.mainTextureScale.x > 0f), Is.True);
+            Assert.That(beamLines.All(l => l.startColor.r > 0.99f && l.startColor.g > 0.99f), Is.True, "광선 그림은 붉게 물들이지 않는다");
+
+            yield return WaitUntil(() => boss.Finished.Count == 1, 4f, "패턴 종료");
+            yield return null;
+            Assert.That(TelegraphsNamed("PrismCrossLine").Length + TelegraphsNamed("PrismCrossHub").Length, Is.EqualTo(0), "끝나면 그림이 남지 않는다");
+            StopTicking(boss);
+        }
 
         // 기본 예고 프리팹(Telegraph_Charge)의 Animator가 알파를 덮어쓰지 못해 안내선 농도 비율과 발사 알파가 여러 프레임 뒤에도 유지된다.
         [UnityTest, Timeout(30000)]
