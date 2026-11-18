@@ -144,6 +144,7 @@ namespace SoulShift.Integration
                 case BossTeleportStep.Vanish:
                     MeasureExtents();
                     SetInvulnerable(true);
+                    BossAttackVfx.TeleportOutAt(host.transform.position, host.gameObject); // 출발 좌표
                     break;
                 case BossTeleportStep.Hidden:
                     Hide();
@@ -153,6 +154,7 @@ namespace SoulShift.Integration
                 case BossTeleportStep.Warn:
                     MoveToDestination();
                     Restore();
+                    BossAttackVfx.TeleportInAt(destination, host.gameObject); // 도착 좌표
                     break;
             }
         }

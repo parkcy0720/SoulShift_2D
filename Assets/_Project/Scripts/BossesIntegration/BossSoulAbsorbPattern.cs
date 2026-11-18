@@ -39,6 +39,7 @@ namespace SoulShift.Integration
         private BossSoulAbsorbSequence sequence;
         private PlayerStateController playerState;
         private GameObject zoneMarker;
+        private GameObject zoneVfx;
         private bool pulling;
 
         public BossPatternKind Kind => BossPatternKind.SoulAbsorb;
@@ -255,6 +256,7 @@ namespace SoulShift.Integration
         private void ShowZoneMarker()
         {
             RemoveZoneMarker();
+            zoneVfx = BossAttackVfx.StartAbsorbZone(host.gameObject, BossCenter, zoneRadius); // 구역 중심의 소용돌이(반복, 끝나면 Stop)
             var scale = BossTelegraphScale.Area(zoneRadius);
             if (zoneTelegraphPrefab == null || scale == Vector2.zero)
             {
@@ -266,6 +268,8 @@ namespace SoulShift.Integration
 
         private void RemoveZoneMarker()
         {
+            BossAttackVfx.Stop(zoneVfx);
+            zoneVfx = null;
             if (zoneMarker == null)
             {
                 return;

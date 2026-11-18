@@ -66,6 +66,7 @@ namespace SoulShift.Integration
         /// <summary>사라진다(처치·돌진 종료·패턴 취소). 이벤트·드롭·시체 없음.</summary>
         public void Remove()
         {
+            if (IsAlive) SoulShift.Player.BossAttackVfx.CloneFadeAt(transform.position, gameObject); // 소멸 좌표(처치·종료·취소 모두, 한 번만)
             IsAlive = false;
             gameObject.SetActive(false);
             Destroy(gameObject);
