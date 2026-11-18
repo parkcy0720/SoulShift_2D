@@ -143,6 +143,7 @@ namespace SoulShift.Integration
             ImpactCount++;
             LastImpactHit = false;
             ShowFlash();
+            BossAttackVfx.SlamImpactAt(center, host.gameObject, radius); // 타격 중심
 
             var player = host.TargetPlayer;
             if (player == null || !BossGroundSlamMath.IsInside(center, radius, player.transform.position))

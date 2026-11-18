@@ -86,22 +86,29 @@ namespace SoulShift.Integration
             var next = (Vector2)transform.position + direction * (speed * deltaTime);
             if (hasBounds && !bounds.Contains(next))
             {
-                Destroy(gameObject);
+                Vanish();
                 return;
             }
 
             transform.position = next;
             if (TryHitAt(next))
             {
-                Destroy(gameObject);
+                Vanish();
                 return;
             }
 
             remainingLifetime -= deltaTime;
             if (remainingLifetime <= 0f)
             {
-                Destroy(gameObject);
+                Vanish();
             }
+        }
+
+        // 적중·경계 이탈·수명 종료 어느 쪽이든 사라지는 좌표에서 Hit 연출을 한 번 재생한다(연출만, 판정과 무관).
+        private void Vanish()
+        {
+            BossAttackVfx.HomingHit(transform.position, gameObject);
+            Destroy(gameObject);
         }
 
         private bool TryHitAt(Vector2 position)

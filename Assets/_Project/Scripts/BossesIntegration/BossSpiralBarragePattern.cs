@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SoulShift.Bosses;
+using SoulShift.Player;
 using UnityEngine;
 
 namespace SoulShift.Integration
@@ -158,6 +159,7 @@ namespace SoulShift.Integration
         {
             int arms = ArmCount;
             var origin = (Vector2)transform.position;
+            BossAttackVfx.SpiralMuzzleFlash(origin, host != null ? host.gameObject : gameObject);
             for (int arm = 0; arm < arms; arm++)
             {
                 float angle = BossSpiralMath.ArmAngle(startAngle, volleyIndex, stepDegrees, arm, arms, clockwise);

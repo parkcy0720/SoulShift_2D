@@ -73,6 +73,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
+            BossAttackVfx.SkinSpiralBolt(projectile.gameObject, direction);
             projectiles.Add(projectile);
             TotalFired++;
             return true;
