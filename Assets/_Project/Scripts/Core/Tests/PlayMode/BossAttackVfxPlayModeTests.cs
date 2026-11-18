@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace SoulShift.Core.Tests
@@ -277,6 +278,77 @@ namespace SoulShift.Core.Tests
             Assert.That(((Sprite[])art.GetType().GetProperty("Frames").GetValue(art)).Length, Is.EqualTo(6));
             art.GetType().GetMethod("SetColor").Invoke(art, new object[] { Color.red });
             Assert.That(loop.GetComponent<SpriteRenderer>().color, Is.EqualTo(Color.red));
+        }
+
+        private Component StartFlow()
+        {
+            var flow = new GameObject("Flow").AddComponent(T("SoulShift.Core.GameFlow"));
+            created.Add(flow.gameObject);
+            flow.GetType().GetMethod("StartGame").Invoke(flow, null);
+            return flow;
+        }
+
+        [Test]
+        public void Review_LethalHomingHit_DoesNotLeaveHitVfxOnTheGameOverScreen()
+        {
+            var flow = StartFlow();
+            var go = Shape("Orb", new Vector3(1f, 1f, 0f));
+            var homing = go.AddComponent(T("SoulShift.Integration.BossHomingProjectile"));
+            // 적중 콜백이 치명 피해로 게임 오버를 동기 확정한다(실제 TakeDamage 경로와 같은 순서).
+            var lethal = new Func<Collider2D, bool>(_ => { flow.GetType().GetMethod("GameOver").Invoke(flow, null); return true; });
+            homing.GetType().GetMethod("Launch").Invoke(homing, new object[] { Vector2.right, 1f, 5f, 0.2f, 0f, null, lethal, null });
+            var hitHandlerField = homing.GetType().GetField("tryHit", Any);
+            Assert.That(hitHandlerField, Is.Not.Null);
+
+            // Step은 겹친 충돌체가 있을 때만 콜백을 부르므로, 겹치는 트리거 충돌체를 만든다.
+            var hit = Shape("Player", new Vector3(1.1f, 1f, 0f));
+            hit.AddComponent<CircleCollider2D>().isTrigger = true;
+            Physics2D.SyncTransforms();
+            homing.GetType().GetMethod("Step").Invoke(homing, new object[] { 0.1f });
+
+            Assert.That((bool)flow.GetType().GetProperty("IsPlaying").GetValue(flow), Is.False, "게임 오버가 확정됐다");
+            Assert.That(Count("SoulShift.Integration.BossSpriteFx"), Is.Zero, "게임 오버 뒤에는 Hit를 만들지 않는다");
+        }
+
+        [Test]
+        public void Review_NewOneShotsAreRefusedOutsidePlay()
+        {
+            var flow = StartFlow();
+            flow.GetType().GetMethod("GameOver").Invoke(flow, null);
+            Assert.That((bool)Vfx.GetProperty("CanPlay").GetValue(null), Is.False);
+            var boss = Shape("Boss");
+            Vfx.GetMethod("CloneFadeAt").Invoke(null, new object[] { Vector2.zero, boss });
+            Vfx.GetMethod("TeleportOutAt").Invoke(null, new object[] { Vector2.zero, boss });
+            Assert.That(Vfx.GetMethod("StartAbsorbZone").Invoke(null, new object[] { boss, Vector2.zero, 6f }), Is.Null);
+            Assert.That(Vfx.GetMethod("TrackingBeamBegin").Invoke(null, new object[] { boss, Vector2.zero, Vector2.right, 5f, 1f }), Is.Null);
+            Assert.That(Count("SoulShift.Integration.BossSpriteFx"), Is.Zero);
+            Assert.That(Count("SoulShift.Player.BossBeamVfx"), Is.Zero);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public System.Collections.IEnumerator Review_ExistingOneShotsAreClearedWhenTheRunEnds()
+        {
+            var flow = StartFlow();
+            var boss = Shape("Boss");
+            Vfx.GetMethod("CloneFadeAt").Invoke(null, new object[] { Vector2.zero, boss });
+            Assert.That(Count("SoulShift.Integration.BossSpriteFx"), Is.EqualTo(1));
+            yield return null; // 정리 컴포넌트가 GameFlow에 구독하는 프레임
+
+            flow.GetType().GetMethod("GameOver").Invoke(flow, null);
+            yield return null;
+            Assert.That(Count("SoulShift.Integration.BossSpriteFx"), Is.Zero, "게임 오버 화면에 일회성 효과가 남지 않는다");
+        }
+
+        [UnityTest, Timeout(15000)]
+        public System.Collections.IEnumerator Review_PauseKeepsTheOneShot()
+        {
+            var flow = StartFlow();
+            var boss = Shape("Boss");
+            Vfx.GetMethod("CloneFadeAt").Invoke(null, new object[] { Vector2.zero, boss });
+            yield return null;
+            flow.GetType().GetMethod("Pause", Type.EmptyTypes).Invoke(flow, null);
+            yield return null;
+            Assert.That(Count("SoulShift.Integration.BossSpriteFx"), Is.EqualTo(1), "일시정지로는 지우지 않는다");
         }
 
         [Test]

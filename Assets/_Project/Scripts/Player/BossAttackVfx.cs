@@ -1,3 +1,4 @@
+using SoulShift.Core;
 using SoulShift.Integration;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -100,9 +101,27 @@ namespace SoulShift.Player
         public static BossSpriteFx PlayOnce(string sheet, float fps, Vector2 position, float rotationDegrees,
             int layerId, int order, Scene scene = default, float scale = 1f)
         {
+            if (!CanPlay) return null;
             var fx = BossSpriteFx.Play(LoadSheet(sheet), fps, position, scale, layerId, order, scene);
-            if (fx != null && rotationDegrees != 0f) fx.transform.rotation = Quaternion.Euler(0f, 0f, rotationDegrees);
+            if (fx == null) return null;
+            if (rotationDegrees != 0f) fx.transform.rotation = Quaternion.Euler(0f, 0f, rotationDegrees);
+            // 게임 오버·클리어로 넘어가면 timeScale 0에서 멈춘 채 남지 않게 지운다(새 런 정리는 BossSpriteFx 자신이 한다).
+            BossVfxLifetime.Bind(fx.gameObject, null);
             return fx;
+        }
+
+        /// <summary>
+        /// 새 VFX를 만들어도 되는지. 플레이 중(PLAY·PAUSE)일 때만 true다. 치명 피해로 게임 오버가 이미 확정된 뒤
+        /// (호출 스택이 돌아와 소멸 연출을 만드는 경우)에는 false라 결과 화면에 일회성 효과가 남지 않는다.
+        /// GameFlow가 없으면(시험·미리보기 씬) true.
+        /// </summary>
+        public static bool CanPlay
+        {
+            get
+            {
+                var flow = GameFlow.Instance;
+                return flow == null || flow.State == GameState.Play || flow.State == GameState.Pause;
+            }
         }
 
         /// <summary>sortRef의 그리기 순서 위(+offset)에 한 번 재생한다. sortRef가 없으면 기본 순서.</summary>
@@ -209,7 +228,7 @@ namespace SoulShift.Player
         public static GameObject StartAbsorbZone(GameObject owner, Vector2 center, float radius)
         {
             var frames = LoadSheet(AbsorbZone);
-            if (frames.Length == 0) return null;
+            if (frames.Length == 0 || !CanPlay) return null;
 
             var root = new GameObject("BossAbsorbZoneVfx");
             root.transform.position = center;

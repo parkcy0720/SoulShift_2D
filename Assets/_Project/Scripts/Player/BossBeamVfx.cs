@@ -40,7 +40,7 @@ namespace SoulShift.Player
             Vector2 start, Vector2 direction, float length, float width, int orderOffset = 2, float lifetimeSeconds = -1f)
         {
             var tile = BossAttackVfx.LoadSheet(tileSheet);
-            if (tile.Length == 0 || length <= 0.01f || direction.sqrMagnitude < 0.0001f) return null;
+            if (!BossAttackVfx.CanPlay || tile.Length == 0 || length <= 0.01f || direction.sqrMagnitude < 0.0001f) return null;
 
             direction.Normalize();
             var degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;

@@ -37,6 +37,7 @@ namespace SoulShift.Player
             if (subscribedFlow != null)
             {
                 subscribedFlow.RunResetRequested -= OnRunResetRequested;
+                subscribedFlow.StateChanged -= OnStateChanged;
                 subscribedFlow = null;
             }
         }
@@ -61,8 +62,15 @@ namespace SoulShift.Player
             if (subscribedFlow != null || GameFlow.Instance == null) return;
             subscribedFlow = GameFlow.Instance;
             subscribedFlow.RunResetRequested += OnRunResetRequested;
+            subscribedFlow.StateChanged += OnStateChanged;
         }
 
         private void OnRunResetRequested() => Destroy(gameObject);
+
+        // 게임 오버·클리어·시작·상점으로 넘어가면 결과 화면에 남지 않게 지운다(PLAY↔PAUSE는 유지).
+        private void OnStateChanged(GameState previous, GameState next)
+        {
+            if (next != GameState.Play && next != GameState.Pause) Destroy(gameObject);
+        }
     }
 }
