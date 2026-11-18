@@ -35,6 +35,17 @@ namespace SoulShift.Core
         // 히트스톱이 끝나는 시각(Time.unscaledTime). 히트스톱 중이 아니면 음수다.
         private float hitStopUntil = -1f;
 
+        /// <summary>슬로모션 한 번의 최대 길이(실제 초). 실수로 긴 값이 들어와도 게임이 오래 느려지지 않게 한다.</summary>
+        public const float MaxSlowMotionSeconds = 1.5f;
+
+        /// <summary>슬로모션 배율의 하한. 0에 가까우면 정지처럼 보이므로 막는다.</summary>
+        public const float MinSlowMotionScale = 0.1f;
+
+        // 슬로모션이 시작·끝나는 시각(Time.unscaledTime)과 배율. 슬로모션 중이 아니면 끝 시각이 음수다.
+        private float slowStart = -1f;
+        private float slowUntil = -1f;
+        private float slowScale = 1f;
+
         /// <summary>(이전 상태, 새 상태). 상태가 실제로 바뀐 뒤에 호출된다.</summary>
         public event Action<GameState, GameState> StateChanged;
 
@@ -112,6 +123,13 @@ namespace SoulShift.Core
             if (hitStopUntil >= 0f && Time.unscaledTime >= hitStopUntil)
             {
                 hitStopUntil = -1f;
+                ApplyTimeScale();
+            }
+
+            // 슬로모션은 실제 시간으로 잰다. 끝나기 전에는 배율이 매 프레임 달라지므로(끝 구간에서 부드럽게 1로 복귀) 다시 적용한다.
+            if (slowUntil >= 0f)
+            {
+                if (Time.unscaledTime >= slowUntil) slowUntil = -1f;
                 ApplyTimeScale();
             }
 
@@ -320,6 +338,43 @@ namespace SoulShift.Core
             return true;
         }
 
+        /// <summary>슬로모션 중인지(보스 처치 연출 등).</summary>
+        public bool IsSlowMotionActive => slowUntil >= 0f;
+
+        /// <summary>
+        /// PLAY 중에 게임 시간을 seconds(실제 시간) 동안 scale배로 느리게 한다(보스 처치 연출용). 상태는 PLAY 그대로다.
+        /// 끝나기 전 30% 구간에서 배율이 부드럽게 1로 돌아온다. 히트스톱(0)이 우선하고, ESC·결과 화면 같은 상태 전환이 오면 그 자리에서 끝난다.
+        /// 이미 슬로모션 중이면 더 늦게 끝나는 쪽을 따른다. PLAY가 아니거나 값이 잘못됐으면 false.
+        /// </summary>
+        public bool RequestSlowMotion(float scale, float seconds)
+        {
+            if (!IsPlaying || float.IsNaN(scale) || float.IsNaN(seconds) || seconds <= 0f)
+            {
+                return false;
+            }
+
+            var until = Time.unscaledTime + Mathf.Min(seconds, MaxSlowMotionSeconds);
+            if (until > slowUntil)
+            {
+                slowStart = Time.unscaledTime;
+                slowUntil = until;
+                slowScale = Mathf.Clamp(scale, MinSlowMotionScale, 1f);
+            }
+
+            ApplyTimeScale();
+            return true;
+        }
+
+        // 슬로모션 배율. 앞 70%는 일정하고, 끝 30%에서 선형으로 1까지 돌아온다.
+        private float SlowFactor()
+        {
+            if (slowUntil < 0f) return 1f;
+            var length = slowUntil - slowStart;
+            if (length <= 0f) return 1f;
+            var t = Mathf.Clamp01((Time.unscaledTime - slowStart) / length);
+            return t < 0.7f ? slowScale : Mathf.Lerp(slowScale, 1f, (t - 0.7f) / 0.3f);
+        }
+
         /// <summary>허용된 전이일 때만 상태를 바꾸고 true를 반환한다.</summary>
         public bool TryChangeState(GameState next)
         {
@@ -381,8 +436,9 @@ namespace SoulShift.Core
                 }
             }
 
-            // 상태가 바뀌면 진행 중이던 히트스톱은 끝낸다. 이후 시간은 새 상태가 정한다.
+            // 상태가 바뀌면 진행 중이던 히트스톱·슬로모션은 끝낸다. 이후 시간은 새 상태가 정한다.
             hitStopUntil = -1f;
+            slowUntil = -1f;
             State = next;
             ApplyTimeScale();
 
@@ -441,7 +497,7 @@ namespace SoulShift.Core
         // UI 연출은 unscaled time을 써야 한다. timeScale은 여기 한 곳에서만 정한다(히트스톱 포함).
         private void ApplyTimeScale()
         {
-            Time.timeScale = State == GameState.Play && hitStopUntil < 0f ? 1f : 0f;
+            Time.timeScale = State == GameState.Play && hitStopUntil < 0f ? SlowFactor() : 0f;
         }
     }
 }

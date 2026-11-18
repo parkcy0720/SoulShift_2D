@@ -18,6 +18,47 @@ namespace SoulShift.Bosses.Tests
     {
         private const string Module = "BossChainSweepPattern";
 
+        [UnityTest]
+        public IEnumerator ChainTexture_KeepsLinkAspectInBakedUvs_AfterWidthChanges()
+        {
+            var type = FindType("SoulShift.Integration.BossChainVisual");
+            var visual = (Component)type.GetMethod("Create").Invoke(null,
+                new object[] { UnityEngine.SceneManagement.SceneManager.GetActiveScene(), 0.6f, 20 });
+            spawned.Add(visual.gameObject);
+            type.GetMethod("SetEndpoints").Invoke(visual, new object[] { Vector2.zero, Vector2.right * 5f });
+            var line = visual.GetComponent<LineRenderer>();
+            var texture = line.sharedMaterial.mainTexture;
+            Assert.That(texture, Is.Not.Null, "실제 사슬 이미지를 사용한다");
+            Assert.That(texture.width, Is.EqualTo(28));
+            Assert.That(texture.height, Is.EqualTo(8));
+            var cameraObject = new GameObject("ChainUvTestCamera", typeof(Camera));
+            spawned.Add(cameraObject);
+            cameraObject.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = cameraObject.GetComponent<Camera>();
+            camera.orthographic = true;
+            camera.enabled = false;
+            var mesh = new Mesh();
+            try
+            {
+                yield return null;
+                line.BakeMesh(mesh, camera, true);
+                Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+                Assert.That(mesh.uv.Max(uv => uv.x) - mesh.uv.Min(uv => uv.x),
+                    Is.EqualTo(2.380952f).Within(0.001f), "길이 5, 굵기 0.6, 28:8 그림의 반복 수");
+
+                type.GetMethod("SetWidth").Invoke(visual, new object[] { 0.3f });
+                yield return null;
+                mesh.Clear();
+                line.BakeMesh(mesh, camera, true);
+                Assert.That(mesh.uv.Max(uv => uv.x) - mesh.uv.Min(uv => uv.x),
+                    Is.EqualTo(4.761905f).Within(0.001f), "굵기가 절반이면 고리 반복 수는 두 배");
+            }
+            finally
+            {
+                Object.Destroy(mesh);
+            }
+        }
+
         private Boss SpawnSweepBoss(Vector2 position, Transform target, float telegraph = 0.4f, float degreesPerSecond = 360f,
             float totalDegrees = 720f, float hitInterval = 0.5f, Action<Boss> configure = null, bool isolate = true)
         {

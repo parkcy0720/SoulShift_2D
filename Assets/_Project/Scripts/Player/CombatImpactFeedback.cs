@@ -137,6 +137,7 @@ namespace SoulShift.Player
             if (!lethal && source != null)
                 FlashSprite(source, Color.Lerp(color, new Color(0.65f, 0.7f, 0.75f), 0.35f));
             SpawnBurst(center, direction.normalized, color, damage.Style, lethal, source);
+            if (lethal) EnemyDeathFx.TryPlay(target, source, center);
             // Keep the player's light attack audible: the generic hit/kill accent must not dominate it.
             var fromPlayer = damage.Source != null && damage.Source.GetComponent<PlayerStateController>() != null;
             PlaySound(lethal ? 5 : (int)damage.Style, fromPlayer ? (lethal ? .3f : .5f) : 1f);

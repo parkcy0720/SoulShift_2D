@@ -1,0 +1,41 @@
+{
+  "virtualResolution": [
+    320,
+    180
+  ],
+  "dialogRect": [
+    70,
+    50,
+    180,
+    80
+  ],
+  "yesRect": [
+    88,
+    98,
+    64,
+    20
+  ],
+  "noRect": [
+    168,
+    98,
+    64,
+    20
+  ],
+  "defaultSelection": "취소",
+  "question": "게임을 종료하시겠습니까?",
+  "flow": "QUIT → 확인 창 / 종료 → 게임 종료 / 취소·Escape → 타이틀 복귀",
+  "filter": "Point / integer scaling",
+  "panelBorder": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "buttonBorder": [
+    10,
+    6,
+    10,
+    6
+  ],
+  "status": "GameScreenController QUIT 연결"
+}
