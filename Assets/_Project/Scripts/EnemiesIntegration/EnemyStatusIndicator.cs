@@ -279,33 +279,71 @@ namespace SoulShift.Integration
             {
                 tinted.Clear();
                 tintedOriginal.Clear();
+                tintedMaterials.Clear();
                 foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
                 {
                     if (IsMarkerRenderer(renderer)) continue;
                     tinted.Add(renderer);
                     tintedOriginal.Add(renderer.color);
+                    tintedMaterials.Add(renderer.sharedMaterial);
                 }
 
                 freezeShown = true;
             }
 
+            // 얼리기 필터 에셋(#431, Resources/FrozenSprite)이 있으면 그 머티리얼로 바꾸고 색은 건드리지 않는다(피격 번쩍임 색이 그대로 보임).
+            // 없거나 셰이더를 쓸 수 없으면 예전처럼 색조를 곱한다.
+            var material = FreezeMaterial;
             for (int i = 0; i < tinted.Count; i++)
             {
-                if (tinted[i] != null) tinted[i].color = tintedOriginal[i] * freezeTint;
+                if (tinted[i] == null) continue;
+                if (material != null) tinted[i].sharedMaterial = material;
+                else tinted[i].color = tintedOriginal[i] * freezeTint;
             }
         }
 
-        private void ClearFreezeTint()
+        public const string FreezeMaterialResource = "FrozenSprite";
+        private readonly System.Collections.Generic.List<Material> tintedMaterials = new System.Collections.Generic.List<Material>();
+        private static Material freezeMaterial;
+        private static bool freezeMaterialLoaded;
+
+        private static Material FreezeMaterial
+        {
+            get
+            {
+                if (!freezeMaterialLoaded)
+                {
+                    freezeMaterialLoaded = true;
+                    var loaded = Resources.Load<Material>(FreezeMaterialResource);
+                    freezeMaterial = loaded != null && loaded.shader != null && loaded.shader.isSupported ? loaded : null;
+                }
+
+                return freezeMaterial;
+            }
+        }
+
+        // keepForeignColor: 사망 때는 다른 구독자(EnemyLifecycle2D의 사망 회색)가 이미 색을 바꿨을 수 있으니,
+        // 지금 색이 우리가 입힌 색조 그대로일 때만 원래 색으로 되돌린다(구독 순서와 상관없이 사망색 유지).
+        private void ClearFreezeTint(bool keepForeignColor = false)
         {
             if (!freezeShown) return;
 
             for (int i = 0; i < tinted.Count; i++)
             {
-                if (tinted[i] != null) tinted[i].color = tintedOriginal[i];
+                if (tinted[i] == null) continue;
+                if (i < tintedMaterials.Count && freezeMaterial != null && tinted[i].sharedMaterial == freezeMaterial)
+                {
+                    tinted[i].sharedMaterial = tintedMaterials[i];
+                    continue;
+                }
+
+                if (keepForeignColor && tinted[i].color != tintedOriginal[i] * freezeTint) continue;
+                tinted[i].color = tintedOriginal[i];
             }
 
             tinted.Clear();
             tintedOriginal.Clear();
+            tintedMaterials.Clear();
             freezeShown = false;
         }
 
@@ -340,7 +378,7 @@ namespace SoulShift.Integration
         private void OnDied(EnemyDeathInfo _)
         {
             HideAll();
-            ClearFreezeTint();
+            ClearFreezeTint(keepForeignColor: true);
         }
 
         private void OnRunResetRequested()

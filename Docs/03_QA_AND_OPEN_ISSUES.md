@@ -12,6 +12,13 @@
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
+### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
+
+- **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
+- **환경 공격 지급 결과:** `ShopSlotWiring.TryGrantEnvironmentAttack`은 `EnvironmentGrantResult`(Granted/KindFull/SlotsFull/Invalid)를 돌려준다. 선택창은 KindFull(종류당 5개)과 SlotsFull(슬롯 6칸)을 다른 문구로 안내한다.
+- **사용 소비 정책 차이(의도):** 메테오·얼리기는 화면에 대상이 없어도 발동하면 수량을 소비하고(범위 공격이라 "빗나가도 쓴 것"이며 보스 등장 직전 선사용 같은 전술 여지를 둔다), 환경 공격은 화면 안 대상이 없으면 거부되어 소비하지 않는다(대상 지정형이고 5개 제한 자원이라 낭비 방지). 팀이 한쪽으로 맞추기로 하면 `ShopMeteorEffect.Cast`/`PlayerEnvironmentAttack.Use`의 반환 조건만 바꾸면 된다.
+- **연결은 인벤토리당 하나:** 같은 `ShopInventory`에는 `ShopSlotWiring`이 하나만 등록한다. 두 번째 연결은 등록하지 않고 대기하다가 첫 연결이 꺼지면 이어받는다(설치 경로가 겹쳐도 효과가 사라지지 않는다).
+
 ### #284 신규 스킬 7종 효과음 연결 (2026-11-16, C 정원엽)
 
 - **범위:** #326에서 "음원 준비 / 기능 구현 후 연결"로 남긴 14개 음원(불굴의 의지·전장의 포효·정신 지배·망자의 발걸음·그림자 질주·가시 갑주·거석 폭주 × 발동·명중)을 각 스킬의 `ReportSound`에 연결했다. 피해량·쿨타임·지속·보상 규칙은 바꾸지 않았고 소리 알림만 추가했다.
@@ -267,7 +274,7 @@
 
 - 규칙은 01 §16 그대로다: 발동 간격 20초 → 15초(Lv1→10 균등), 지속 3초. 지속 중 맵 전체 적에게 B의 `IEnemyChaseBlock`(#324)으로 추적 차단을 건다. 이동 가능 영역을 읽을 수 있으면 영역 전체를, 못 읽으면 반경 200을 훑는다.
 - 지속 중 새로 생긴 적도 0.25초 간격 재탐색으로 남은 시간만큼 차단한다. 재발동은 남은 시간을 다시 채울 뿐 중첩하지 않고, 종료·상실·새 런·비활성화 때 이 스킬이 건 출처만 해제한다(다른 출처는 유지). 정지 중에는 시간이 멈춘다. 적 시전자는 발동하지 않는다.
-- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
+- 면역·사망으로 차단을 받지 못한 대상에는 표시도 달지 않는다. 물음표는 `Art/SkillVfx/Assassin_DeadMansSteps/Assassin_DeadMansSteps_v1.png`를 적 머리 위에 따라다니게 표시하는 임시 연출이며, 실제 화면 확인은 NOT_RUN이다.
 - 플레이어 전용 `PlayerAutomaticSkills/PlayerOnlySkills`와 암살자·전체 후보 카탈로그(암살자 4종, 실제 게임 풀 14종)에 등록했다. A/B/D 코드·공용 Scene은 수정하지 않았다.
 - 검증(Unity 6000.0.82f1, 변경 범위 한정): EditMode 75/75(신규 `DeadFootstepsTests` 15개 + 암살자·카탈로그 기존 테스트)·PlayMode 65/65(`AutoSkillSetBindingTests`·`ProductionSkillLifecycleTests`, 후보 14종 기준으로 갱신) PASS. 전체 스위트·Main 실제 플레이·육안·Windows 빌드는 NOT_RUN.
 - **B 후속(이번 PR 범위 밖):** 현재 #324는 일반 적의 추적 이동만 막고 보스는 면역이며 새 공격 중단·배회·물음표 연출은 없다. §16의 보스 포함·새 공격 중단·주변 배회는 B가 연결 지점을 만들면 C가 호출만 추가한다. 잡몹 추적 차단은 A 쪽 연결이 필요하다. 직접 빙의 시 한시 효과 종료도 이번에 연결하지 않았다(영혼·정지·상실·새 런만 처리).
@@ -680,12 +687,12 @@
 | 높음 | 육체 공속 수치를 공격 주기(초)로 바꾸는 환산식 (제안: 주기 = 10 ÷ 공속, 팀 합의 대기) | 육체 3종 공격 구현 전 |
 | 중간 | 마법사 사거리·투사체 속도·최대 수명·명중 반지름 (제안: 사거리 5, 속도 8유닛/초, 수명 1초, 반지름 0.15, 팀 합의 대기) | 마법사 플레이 테스트 후 |
 | 높음 | 골렘 원형 범위 공격 사거리 (제안: 반지름 2유닛 Inspector 임시값, 팀 합의 대기) | 골렘 밸런스 확인 전 |
-| 결정됨 | 암살자 찌르기는 "좁은 범위"의 가장 가까운 1명. 사거리 1유닛이 너무 좁아 1.5유닛으로 늘렸다(2026-10-30, 임시값). 각도는 쓰지 않는다 (당시 결정, 2026-11-04 플레이어 육체 암살자 기본 공격은 표창 던지기로 변경, 사거리 1.5 유지, 아래 #260 절) | 완료. 밸런스 확인 후 재합의 |
+| 결정됨 | 암살자 찌르기는 "좁은 범위"의 가장 가까운 1명. 사거리 1유닛이 너무 좁아 1.5유닛으로 늘렸다(2026-10-30, 임시값). 각도는 쓰지 않는다 (당시 결정, 2026-11-04 플레이어 육체 암살자 기본 공격은 표창 던지기로 변경, 사거리는 당시 1.5 유지, 2026-11-16 임시값 2.5로 변경, 아래 #260 절·사거리 증가 절) | 완료. 밸런스 확인 후 재합의 |
 | 결정됨 | 암살자 판정은 사거리 안 최근접 1명이며 각도 개념은 쓰지 않는다(2026-10-30). 표창으로 바뀐 뒤에도 대상 선택(사거리 안 최근접 1명)과 각도 미사용은 그대로다 | 완료 |
 | 중간 | 육체 HP·이속의 실제 단위 (TBD-13). 임시 환산 HP×10, 이속×0.3으로 4종 에셋을 통일했다(#75). 기획 §8 원본 → 에셋: 기사 10·10 → 100·3, 마법사 10·7 → 100·2.1, 암살자 7·13 → 70·3.9, 골렘 15·5 → 150·1.5. (2026-11-03 #251로 현재 값은 "육체 4종 능력치 재조정" 절이 대체한다.) 환산 비율은 기획서에 없는 **제안값, 팀 합의 대기**(박채연 확인 필요) | 육체 4종 데이터 확정 전 |
 | 결정됨 | 생성된 적의 추적 — **결정(2026-10-27, A 박채연): 생성 즉시 플레이어 추적·유지**. B `EnemyDefinition.AlwaysChase`(#67)로 구현, D `SpawnDirector`는 이 옵션이 꺼진 적만 탐지 범위 경고(2026-10-28) | 완료 |
 | 중간 | 붕괴 단계별 시야 반경과 암전 강도 (TBD-08). **임시값**(#232): 반경(절반 어두운 지점)은 `CollapseVisionProfile.EvaluateRadius`가 붕괴 `Value` 100에서 화면 전체(`FullScreenRadius`, 플레이어에서 가장 먼 모서리 + 경계 폭의 절반), 50·30·10에서 7·5·3.5유닛을 지나고 붕괴 1 이하에서 완전 암전(`-edgeSoftness/2`, #270)이 되도록 구간마다 직선으로 이어 연속 축소, 그라데이션 전체 폭 4.5(Inspector `edgeSoftness`), 그 바깥은 완전 불투명 검정, 반경 추종 0.35초(Inspector `transitionSeconds`) — #99·#124·#232. 단계별 경고 표시는 미구현. 영혼 상태는 미정이라 덮지 않음 | 시야 테스트 후 |
-| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 적 종류 가중치는 모든 구간 잡몹 `Mob_ShadowA` 6 : 기사·골렘·암살자·마법사 각 1, 즉 잡몹 60%·나머지 각 10%인 **임시값** — #84·#66·#144·#219. 구간별 최대 동시 수는 잡몹과 일반 적이 같은 풀) | 첫 플레이 빌드 후 |
+| 중간 | 적 생성 거리·수량·난이도 배율·적 종류 가중치 (TBD-09, 구간 배율 값은 미정. `SpawnSettings` 구간별 `healthMultiplier`·`damageMultiplier` 기본 1로 연결 완료 — #59·#66. 2026-11-17 분당 선형 배율 추가(임시값): 7분대 ×1.0 기준 1분마다 ±5%p, 하한 0.1, 구간 배율과 곱함, 보스·`Body_*` 제외, `SpawnSettings`의 `minuteScalingEnabled`를 끄면 되돌림 — 아래 "적 체력·공격력 분당 선형 배율" 절. 적 종류 가중치는 모든 구간 잡몹 `Mob_ShadowA` 6 : 기사·골렘·암살자·마법사 각 1, 즉 잡몹 60%·나머지 각 10%인 **임시값** — #84·#66·#144·#219. 구간별 최대 동시 수는 잡몹과 일반 적이 같은 풀) | 첫 플레이 빌드 후 |
 | 중간 | 맵 크기(임시 80x56타일, 이동 가능 70x46) | 맵 확정 전 / 적 생성 작업 전 |
 | 결정됨 | 적 탐지·추적 정책 — 박채연 결정: 생성 즉시 추적·유지(1안), `EnemyDefinition.AlwaysChase`로 구현 (#67) | 완료. 메인 Scene에서 생성 직후 추적·경고 없음 확인(2026-10-28, #66) |
 | 결정됨(개정) | 중간 보스 보상: 처치 즉시 지급(영혼은 코인만·HP 건너뜀, 2026-11-10)에서 보물상자 드롭으로 개정(2026-11-15, 1차 코인 100·물약 30, 2차 코인 500·물약 50). 물약 수명·영혼 상태 획득 등 세부는 AD-Q18 | 구현 전 AD-Q18 결정. 보스 패턴은 별도 |
@@ -714,7 +721,7 @@
 - 임시값: 피해 10, 사거리 4유닛, 주기 1초(맞힌 적이 있을 때만 쿨타임 시작), 대상은 사거리 안 살아 있는 적 중 가장 가까운 1명. 방향과 무관하게 사거리 안이면 공격한다. 대상 레이어는 `Enemy`. 시체(`IsAlive` false)는 대상이 아니다.
 - 정한 근거: 피해 10은 `Enemy_Warrior` HP 100을 약 10초에 잡게 하는 값이다. 영혼 제한 시간 60초 안에 여러 마리를 잡을 수 있는지 보려는 임시 기준이다. 사거리 4는 카메라 세로 10유닛 화면 안쪽 적이 닿도록 잡은 값이다. 둘 다 기획 근거는 없다.
 - 영혼 공격 연출 `SoulAttackEffect`와 육체 4종 연출 `BodyAttackEffect`는 아트 연결일 뿐 수치에 영향을 주지 않는다. 합의로 값이 바뀌면 `SoulAutoAttack`의 Inspector 값만 고친다.
-- 기사 사거리 확인 필요: `Body_Warrior.asset`의 `attackRange`는 1.5인데 기사 휘두르기 이펙트 아트는 지름 3~4유닛 크기라 범위와 맞지 않아 보인다. 사거리를 바꾸려면 `Body_Warrior.asset`·`Body__TestKnight.asset` 담당(B·C)과 합의가 필요하다. 이번 작업에서는 바꾸지 않았다.
+- 기사 사거리 확인 필요(2026-11-16 `attackRange`가 2.5로 바뀌어 불일치는 줄었으나 육안 확인은 남음, 아래 사거리 증가 절): `Body_Warrior.asset`의 `attackRange`는 당시 1.5였는데 기사 휘두르기 이펙트 아트는 지름 3~4유닛 크기라 범위와 맞지 않아 보인다. 사거리를 바꾸려면 `Body_Warrior.asset`·`Body__TestKnight.asset` 담당(B·C)과 합의가 필요하다. 이번 작업에서는 바꾸지 않았다.
 - 마법사 투사체 8방향 스프라이트·적중 이펙트는 `PlayerProjectileLauncher` 수정이 필요해 #106으로 분리했다. 적 4종 공격 모션은 B와 합의 후 진행한다.
 
 ### 스킬 획득 구현의 미정 정책 분리 (2026-10-10)
@@ -733,7 +740,7 @@
 
 - `Body_Golem`의 공격력 15·공속 5는 기획서 §8 수치를 그대로 쓴다. 공격 주기는 #46 환산식으로 2초다.
 - HP·이속 **(#75 당시 값, 현재 값은 위 "육체 4종 능력치 재조정(#251)" 절)**: 기획 §8 원본 수치는 HP 15·이속 5이고, 에셋에는 임시 환산 수치(HP×10, 이속×0.3)인 **HP 150·이속 1.5**를 넣었다(#75). 환산 비율은 제안값이며 팀 합의를 기다린다(TBD-13).
-- 원형 공격 사거리는 기획서에 수치가 없다. `Body_Golem.attackRange`를 반지름 2유닛으로 둔 것은 **제안값(팀 합의 대기)** 이며 Inspector에서 바꾼다. 판정은 기사와 같이 적 Collider가 원과 겹치면 사거리 안으로 본다.
+- 원형 공격 사거리는 기획서에 수치가 없다. `Body_Golem.attackRange`를 반지름 2유닛으로 둔 것(2026-11-16 임시값 3.3으로 변경, 아래 사거리 증가 절)은 **제안값(팀 합의 대기)** 이며 Inspector에서 바꾼다. 판정은 기사와 같이 적 Collider가 원과 겹치면 사거리 안으로 본다.
 - 생성 위치가 적 탐지 범위(6)보다 멀어 생성된 적이 플레이어를 추적하지 않는 문제가 보고됐다. 2026-10-27 PR #50 리뷰에서 **1안: 생성 즉시 플레이어 추적**으로 정했다(A 박채연). 화면 밖에 생성된 일반 적은 플레이어가 탐지 범위 안으로 들어오기를 기다리지 않고 바로 접근하며, 멀어져도 추적을 유지한다. 공격은 기존 `AttackRange`·공격 주기를 쓰고, 일시정지·사망 시 멈추는 동작은 그대로다.
   - 구현 분담: B가 `EnemyBrain2D`에 탐지 거리 검사를 건너뛰는 추적 시작 API를 추가하고, D의 `SpawnDirector`가 생성 직후 이 API를 호출한다(Inspector 토글로 끌 수 있게). 대상 Transform만 지정하는 `SetTarget`은 탐지 거리 검사에서 다시 Idle이 되므로 부족하다.
   - 그 전까지 B의 #67(`Enemy_Warrior` 탐지 범위 6 → 25 임시 조정)으로 생성 직후 추적은 되지만, 25보다 멀어지면 추적이 멈춘다. `SpawnDirector`는 최소 생성 거리가 탐지 범위보다 멀면 Prefab별로 한 번 경고한다.
@@ -816,7 +823,7 @@
 - **영혼 상태 스킬:** 보유 스킬은 영혼 상태에서도 발동한다(FR-S12, TC-39).
 - **플레이어 상태이상:** 육체는 적 스킬의 기절·둔화·밀쳐내기를 받고 영혼은 받지 않는다(FR-P10, TC-37). A가 `PlayerStatusEffects`로 구현하며 B·C의 스킬이 이 컴포넌트를 호출한다.
 - **임시값(나중에 팀이 다시 합의):** 영혼 공격 피해 10·사거리 4·주기 1초(TBD-05), HP×10·이속×0.3·공격 주기 = 10 ÷ 공속·보스 HP ×10(TBD-13), 마법사 사거리 5·골렘 반경 2. 이 값들은 임시로 그대로 쓰고 다시 합의하기 전에는 확정하지 않는다.
-- **암살자 사거리(당시 기록, 이후 표창으로 변경되어 대상 선택·사거리 1.5는 유지):** 찌르기 판정은 사거리 안 최근접 1명이며 각도는 쓰지 않는다. 1유닛이 너무 좁아 1.5유닛으로 늘렸다(임시값). 위 #48 기록의 "각도 30°"는 판정에 쓰이지 않으므로 무시한다.
+- **암살자 사거리(당시 기록, 이후 표창으로 변경되어 대상 선택·사거리 1.5는 유지, 2026-11-16 이후 사거리 2.5):** 찌르기 판정은 사거리 안 최근접 1명이며 각도는 쓰지 않는다. 1유닛이 너무 좁아 1.5유닛으로 늘렸다(임시값). 위 #48 기록의 "각도 30°"는 판정에 쓰이지 않으므로 무시한다.
 - **코인 100 지급 담당:** C가 후보 계산·지급, D가 선택 화면을 맡는다(제안대로).
 
 ### 적 상태이상 수신 인터페이스 임시값 (2026-11-02, #146)
@@ -1260,6 +1267,18 @@
 
 - **범위:** 중간 보스 1(`Boss_Mid1`)에 `BossPatternController`와 신규 모듈 `BossGroundSlamPattern`(`GroundSlam=202`)·`BossChainSweepPattern`(`ChainSweep=201`)을 붙였다(순서 내리찍기 → 사슬 회전, 멱등 설치 메뉴 `Setup Executioner Patterns`). 내리찍기: 예고 시작 때 플레이어 위치에 원형 예고(고정), 예고가 끝나면 원 안 육체에 피해 1회+기절, 놓쳐도 재시도 없음. 사슬 회전: 보스는 제자리, 사슬이 틱(프레임 누적 각도 구간)으로 훑으며 맞으면 재피격 간격, 영혼·무적은 `TakeDamage`가 걸러 피해 없음, 무적이 끝나면 다음 닿는 틱부터 맞음(Q6 추천). 사슬 표현은 임시 `BossChainVisual`(LineRenderer, #350도 재사용). #353 창살 가두기는 구현하지 않고 설계만 남겼다. **임시값(TBD):** 내리찍기 예고 1.2초·반경 2.5·피해 ×1.5·기절 1초·후딜 0.6초 / 사슬 회전 예고 1초·길이 4.5·굵기 0.8·180도/초·720도(두 바퀴)·시계 방향·피해 ×0.8·재피격 0.5초. 효과음은 #372, 모션·사슬 아트는 연결하지 않았다.
 
+### 보스 패턴 추가 3종: 철쇄 진군·교차 광선·영혼 폭탄 (AD-B10~B12, 2026-11-17, #503 #504 #505, PR #506 #507 #508, 제안, 팀 합의 대기)
+
+- **범위:** 팀장 요청으로 보스당 새 패턴 1개를 `IBossPatternModule` 모듈로 추가했다. 철쇄 집행관 철쇄 진군(`ChainMarch = 204`, #503, PR #506), 영혼 감찰관 교차 광선(`PrismCross = 304`, #504, PR #507), 영혼 사냥꾼 영혼 폭탄(`SoulBomb = 104`, #505, PR #508). 모두 각 보스 패턴 순서 끝에 추가했고 기존 패턴 순서·동작은 바꾸지 않았다. 기획서 항목은 명세서 18.8 AD-B10~12다. 이 절은 문서 PR이며 코드·프리팹·시험은 건드리지 않았다. PR #506은 2026-11-17 develop에 병합됐고 #507·#508은 열려 있다.
+- **임시값(TBD, 모두 Inspector, 출처는 각 PR 브랜치의 패턴 클래스 기본값):**
+  - 철쇄 진군(`BossChainMarchPattern`): 예고 0.9초 · 충격 5개 · 충격 반경 1.0 · 충격 간격 0.25초 · 첫 충격 거리 1.5 · 경로 상한 8(보스 기준) · 피해 배율 0.8(충격당 1회) · 후딜 0.5초 · 충격 표시 0.2초. 맵 경계는 충격 중심이 이동 가능 범위 밖이면 그 충격부터 뒤를 자르는 임시 규칙이다(원 전체 기준 아님).
+  - 교차 광선(`BossPrismCrossPattern`): 예고 1.0초 · 발사(회전) 1.2초 · 회전 45도(선형) · 광선 폭 0.6 · 한쪽 최대 길이 40(맵 경계가 가까우면 경계) · 예고선 폭 비율 0.35 · 끝 위치 안내선 투명도 0.35 · 시작 각도 0도 · 회전 방향 시전마다 번갈아(첫 시전 반시계) · 피해 배율 1.0(광선당 1회, 최대 2회). 지속(틱) 피해 대신 광선당 1회로 구현한 것은 임시 선택이다.
+  - 영혼 폭탄(`BossSoulBombPattern`): 구체 3개 · 소환 연출 0.8초 · 폭발까지 5초(마지막 1초가 폭발 예고 링, 구체 정지) · 폭발 반경 2.0 · 피해 배율 1.2(구체당 1회) · 구체 체력 = 육체 기본 공격 피해 × 2.5(없으면 12 기준) · 이동 속도 = 플레이어 육체 이속 × 0.5(없으면 5 기준) · 소환 반지름 3~4 · 구체 충돌 반지름 0.5 · 정지 거리 0.3. 구체는 처치 수·드롭·시체·빙의 대상이 아니며(분신과 같은 구조) 플레이어 자동 공격으로 부술 수 있다.
+- **열린 규칙(AD-Q 후보, 합의 필요):** 교차 광선의 지속 피해 여부·회전 방향 규칙·환경 공격 감시 광선과의 시각 구분, 철쇄 진군의 인접 원 겹침 허용과 맵 경계 자르기 기준, 영혼 폭탄 구체가 장애물을 피해 가는지(현재는 맵 범위만 제한)와 보스 충돌체와의 상호작용. 모두 플레이 후 조정하며 수치 최종 확정은 AD-G01·#374 흐름을 따른다.
+- **효과음:** 예고·실행 ID(`boss.warning.chain_march`/`boss.chain_march`, `boss.warning.prism_cross`/`boss.prism_cross`, `boss.warning.soul_bomb`/`boss.soul_bomb`)는 #372 훅에 연결했지만 전용 클립은 없고 기존 클립을 임시로 재사용한다(실제 청취는 NOT_RUN). 예고 도형·구체·폭발 아트도 임시 도형이며 아트는 #431류 후속이다.
+- **시험(각 PR 작성자 보고, 범위 한정 필터):** 철쇄 진군 EditMode 145/0/0 · PlayMode 187/0/0, 교차 광선 EditMode 187/0/0 · PlayMode 279/0/0, 영혼 폭탄 EditMode 97/0/0 · PlayMode 162/0/0(통과/실패/건너뜀, 종료 코드 모두 0). 이 문서 PR은 문서만 바꾸었으므로 시험을 실행하지 않았다(NOT_RUN).
+- **NOT_RUN:** Main 씬 직접 플레이, 육안 확인(철쇄 진군 예고 띠·원 모양과 정렬, 교차 광선 회전 가독성·색과 환경 공격 감시 광선과의 구분, 영혼 폭탄 구체 모양·폭발 예고 링 크기), 효과음 임시 클립 청취, 전체 EditMode·PlayMode, 세 PR을 합친 상태의 실행. 세 PR은 `BossPatternScheduler` 열거형, `SoulEnemySfx`·`SoulSfxTemporaryClips`, `BossPatternSfxPlayModeTests`의 인접 줄을 함께 고쳐 병합 순서에 따라 수동 병합이 필요할 수 있다.
+
 ### 드롭 획득 완료 알림 (2026-10-30, #110)
 
 - C `DropSystem.Collected`는 코인/물약 요청이 true로 완료되고 풀 반환까지 끝난 후 종류·생성 시 요청량·획득 좌표의 불변 값 스냅샷을 1회 전달한다. 물약 요청량과 실제 HP 회복량은 구분한다.
@@ -1601,7 +1620,7 @@
 | 암살자 기본 공격 피해 | 10 | `Body_Assassin.asset` |
 | 영혼 기본 공격 피해 | 10 | `Player.prefab`의 `SoulAutoAttack.damage`(컨트롤러 `shurikenDamageLimit` 10에 복제) |
 | 표창 피해 | Min(10, 10) = 10 | `ShurikenRules.Damage` |
-| 사거리 | 1.5 | 기존 `Body_Assassin.attackRange` 유지(대상 선택 범위) |
+| 사거리 | 1.5 → 2.5(2026-11-16 임시값) | `Body_Assassin.attackRange`(대상 선택 범위, 당시에는 기존 값 1.5 유지) |
 | 쿨다운 | 1초 | 기존 `attackIntervalBase 10 ÷ attackSpeed 10` 유지 |
 | 속도·수명·판정 반지름 | 8·1초·0.15 | `PlayerProjectileLauncher`(마법사와 공유) |
 
@@ -1934,6 +1953,21 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `6bd06d0a` 기준. 신규 `PossessionStackHudPlayModeTests` 2개(표시 형식 0/50·12/50·49/50·MAX·음수·상한 0, 실제 Main에서 기록·알림 순서대로 칸별 증가·50에서 MAX와 강조 색·50 이후 집계 멈춤·게임 오버 후 재시작 시 0/50과 원래 색) 통과. PlayMode 묶음(`PossessionStackHud`·`SoulShift.UI.Tests`·`HudRunStats`·`BossHealth`·`SkillSelection`·`InGameShop`·`PossessionHeal`·`MainBossArrival`) 50/50, EditMode 전체 1474/1474, `Validate Main Scene` 통과. 640×360 캡처로 두 자리 값(49/50·12/50)과 MAX가 칸 안에 들어가는 것을 확인했다(기사 칸은 아이콘과 숫자 사이가 약 1px로 빠듯).
 - **NOT_RUN:** 실제 E 빙의 반복으로 오르는 화면(스택 기록·알림은 `PossessionSystem`과 같은 순서로 호출), 에디터·빌드 플레이.
 
+## 마법사 제외 육체 기본 공격 사거리 증가 (2026-11-16, 사용자 결정, 임시값 · 팀 플레이테스트 대기)
+
+- **바꾼 값:** `Body_Warrior.attackRange` 1.5 → **2.5**, `Body_Assassin.attackRange` 1.5 → **2.5**, `Body_Golem.attackRange` 2 → **3.3**(약 +67%). `Body_Mage`(5)는 그대로. 피해·공속·공격 각도·판정 방식은 바꾸지 않았다. 되돌리려면 위 세 에셋의 `attackRange`를 이전 값으로 돌린다.
+- **이유:** 마법사(5) 외 육체는 사거리가 짧아 접근해야만 공격할 수 있었다. 기사 휘두르기 이펙트 아트(지름 3~4유닛)와 사거리 1.5가 맞지 않는다는 기존 확인 필요 항목도 함께 완화된다. 수치는 사용자가 세 후보 중 +67%를 골랐으며 기획서에 근거 수치가 없는 임시값이다.
+- **팀 플레이테스트에서 볼 것:** 근접 육체가 너무 안전하게 싸우지 않는지(특히 기사·암살자와 일반 적 사거리 1~1.25), 골렘 360° 원형이 3.3이 되어 한 번에 맞는 적 수가 지나치게 늘지 않는지, 기사 휘두르기 이펙트가 새 사거리와 어긋나지 않는지.
+- **검증:** Unity 6000.0.82f1 batch, 프로젝트와 분리한 작업 사본. EditMode 전체 1527/1527, PlayMode(CombatIntegration·Player·육체별 스킬·SkillsIntegration·EnemiesIntegration) 통과. 사거리 1.5를 가정하던 `AssassinShurikenPlayModeTests.Range_AndCooldown_AreKept`의 사거리 밖 적 위치를 2.2→3.2로 고쳤다.
+- **NOT_RUN:** 직접 플레이, 이펙트 크기와 사거리 일치 육안 확인, 팀 플레이테스트.
+- **리뷰 반영(2026-11-17):**
+  - `Docs/Checks`의 육체별 점검이 새 값을 단정하도록 고쳤다: 기사 `AttackRange`가 1.5가 아니라 2.5(항상 실패하던 줄), 암살자 2.5·골렘 3.3은 전에는 `> 0`만 봤다.
+  - `AssassinShurikenPlayModeTests.Range_AndCooldown_AreKept`에 사거리 끝 안쪽(2.4) 경계 케이스를 추가했다. 사거리 밖 3.2와의 사이(판정 거리 = 사거리 + 적 반경)가 이제 양쪽으로 확인된다.
+  - 옛 사거리 1.5가 남은 문서(`01_GAME_SPEC` 표창 문단, FR-C04, 이 문서의 암살자 찌르기·기사 사거리 확인 필요·골렘 원형·표창 표)에 2026-11-16 변경을 덧붙였다. 당시 기록은 이력이라 값은 그대로 두었다.
+  - 판정은 `OverlapCircle`이라 실제 닿는 거리는 사거리 + 적 콜라이더 반경(기사·암살자 약 2.9, 골렘 약 3.7)이다. 기사 휘두르기 이펙트(약 1.5~2)보다 커서 이펙트 밖 적도 맞을 수 있으므로 육안 확인은 계속 필요하다(NOT_RUN).
+  - 알려진 한계: `EnemyPrefabBuilder`가 새 `Enemy_*` 정의를 만들 때 `Body_*`의 `attackRange`를 복사한다. 지금은 기존 적 정의가 있어 번지지 않지만, `Enemy_*` 에셋을 지우고 다시 만들면 새 사거리가 적에게 들어간다(이 PR에서는 바꾸지 않음).
+  - 검증: Unity 6000.0.82f1 batch, develop `ab7ed67b` 병합 위. `AssassinShurikenPlayModeTests` 15/15 통과. NOT_RUN: `Docs/Checks` 점검 실행(프로젝트 밖 스크립트), 이 병합 위 EditMode·PlayMode 전체, 육안 확인.
+
 ## Main에 상점 메테오 실행기 배치 (2026-11-16, #417 후속, D)
 
 - #449(B, 메테오 실행기)는 Scene 배치를 D에 맡겼다(TEAM_ROLES §5). Main 최상위 `ShopEffects` 오브젝트에 `ShopMeteorEffect`와 `ShopEffectRunResetBinding`(새 판에 운석·폭발 표시 정리)을 두고, `viewCamera`에 Main 카메라를 연결했다. 정리 연결은 실행기가 켜질 때 자동으로도 붙지만, Scene에 미리 두어 검사할 수 있게 했다. 메테오 수치는 실행기 기본값(01 §18.1 시험값) 그대로다.
@@ -1985,6 +2019,59 @@
   - 최대 체력 증가 상품의 플레이어 반영(#480)은 이 PR보다 먼저 병합돼 코인 차감과 최대 HP 반영이 함께 일어난다.
   - 시험: `ClosedOverCard_ReopensOverHandleOnlyAfterPointerMoves`(가상 마우스), `ItemAreaClick_OpensEvenWhileHoverIsBlocked`. 빠른 구매 PlayMode 15/15.
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
+
+## Main에 보스 상자 생성기·상자 선택창 배치 (2026-11-17, #461 남은 완료 조건)
+
+- **범위(D, TEAM_ROLES §5 기능 Prefab Main 배치):** B의 `BossChestSpawner`(#421, PR #448)를 Main의 `BossDirector` 오브젝트에 두고 `director`·`settings`(`Data/Bosses/Resources/BossChestSettings.asset`)를 연결했다. 그동안은 실행 중 자동 생성에만 기대고 있었다. 상자 선택창(`ChestSelectionPanel.prefab`, #461·PR #463)을 Main Canvas에 Prefab 인스턴스로 두고 `gameFlow`를 연결했다(스킬 선택창 바로 뒤, 그리는 순서는 두 Prefab의 정렬 90).
+- **B 파일 변경 없음:** 자동 생성(`EnsureForScene`)은 같은 director를 가리키는 생성기가 있으면 새로 만들지 않는다.
+- **연결은 B:** 상자를 열면 선택창이 뜨게 하는 연결(`BossChest.SelectionRequested` → `ChestSelectionController.Open`, `Open`이 false면 `DeferSelection`, 받음은 `CompleteSelection`, 환경 공격 지급 결과 → `ChestChoiceOutcome`)은 #463 리뷰 합의대로 B 연결 PR이 맡는다. 연결 전까지 선택창은 숨어 있고, 상자에 구독자가 없으므로 상자는 선택 잠금 없이 드롭만 낸다(B `BossChestRules.ShouldLockSelection`).
+- **적용:** `Tools > SoulShift > Main > Apply Boss Chest To Main`(Main 재생성 없음, 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 생성기·선택창이 하나씩 있고 Main의 `BossDirector`·`GameFlow`를 가리키는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, develop `ab7ed67b` 기준. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainBossChestPlayModeTests`(생성기 1개·자동 생성 중복 없음, 선택창 1개, Main GameFlow로 열면 PAUSE·닫으면 미룸 1회·PLAY) 포함 PlayMode `Main|BossChest|ChestSelection|SkillSelection|QuickBuy|InGameShop` 103/103, EditMode 전체 1568/1568.
+- **NOT_RUN:** 실제 보스 처치 → 상자 E 개봉 → 선택창 흐름(B 연결 후), 에디터 화면 확인.
+
+## Main에 상점 얼리기 실행기 배치 (2026-11-17, #418 후속)
+
+- **범위(D, TEAM_ROLES §5):** B의 `ShopFreezeEffect`(#418, PR #452)를 메테오 실행기와 같은 Main의 `ShopEffects` 오브젝트에 두고 `viewCamera`에 Main 카메라를 연결했다(메테오 #473과 같은 방식). 그동안 Main에는 얼리기 실행기가 없었다.
+- **연결:** 숫자키 슬롯에서 얼리기를 실제로 쓰게 하는 등록(`ShopInventory.SetUseEffect`)은 B의 #467(`ShopSlotWiring`)이 하고, Scene에 있는 실행기를 먼저 쓴다. 새 판 얼림 정리는 `EnemyStatusEffects` 쪽이 하므로 정리 연결은 붙이지 않았다. 쉴드(#482)·부활권(#485)·최대 체력(#480)은 실행 중 플레이어에 자동으로 붙어 Main 배치가 필요 없다.
+- **적용:** `Tools > SoulShift > Main > Apply Shop Freeze To Main`(Main 재생성 없음, ShopEffects가 아닌 곳에 있으면 저장하지 않고 멈춤). `Create Main Scene`도 같은 배치를 한다. `Validate Main Scene`은 실행기가 1개이고 메테오와 같은 오브젝트에서 Main 카메라를 쓰는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #496(`feat/461-main-chest`) 위. 적용 메뉴 2회 실행 후 Main.unity 동일, `Validate Main Scene` 통과. 신규 `MainShopFreezePlayModeTests`(실행기 1개·ShopEffects 오브젝트, 플레이어 옆 적을 Main 카메라 범위로 얼림) 포함 PlayMode `Main|ShopFreeze|ShopMeteor|ShopEffect|EnemyStatus` 127/127, EditMode 전체 1568/1568.
+- **NOT_RUN:** 숫자키로 실제 사용(#467 병합 후), 파란 필터 화면 확인.
+
+## 아이템 칸 HUD 환경 공격 아이콘 (2026-11-17, #423·#467 후속)
+
+- **문제:** B의 #467은 보스 상자 환경 공격 3종을 숫자키 슬롯에 상품이 아닌 키(`env.brazier_flame`·`env.watcher_beam`·`env.soul_rift`)로 넣는다. `ShopItemSlotsHud`는 상품 데이터에서만 아이콘을 찾아, 이 칸은 흰 사각형으로 보였을 것이다.
+- **변경(D):** `ShopItemSlotsHud.extraIcons`(키·아이콘 표)를 추가했다. 상품이면 상품 아이콘이 우선이고, 상품이 아닌 키만 이 표에서 찾는다. 표에 없는 키는 지금처럼 흰 칸이다. Main의 아이템 칸 HUD에는 환경 공격 3종을 상자 선택창과 같은 `HUD_v2` 작은 아이콘으로 넣었다. 키는 B의 `ShopSlotWiringRules` 상수와 같아야 한다(바뀌면 `MainSceneBuilder.EnvironmentSlotIcons`를 함께 고친다).
+- **적용:** 기존 `Tools > SoulShift > Main > Apply Shop Inventory To Main`이 표를 채운다(전체를 다시 써서 여러 번 실행해도 같다). `Validate Main Scene`은 3종 아이콘이 있는지 검사한다.
+- **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
+- **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.
+
+## 적 체력·공격력 분당 선형 배율 (2026-11-17, 사용자 결정, 임시값 TBD-09 · 팀 합의 대기)
+
+- **규칙:** 일반 적·잡몹(`SpawnDirector`가 만드는 적)의 체력·공격력에 생성 순간의 진행 시간 기준 배율을 곱한다. 배율 = `1 + 0.05 × (현재 분 − 7)`, 하한 0.1. 7분대(7:00~7:59)가 현재 값(×1.0)이고 분 안에서는 일정한 계단식이다(0분대 ×0.65 → 5분대 ×0.90 → 10분대 ×1.15 → 14분대 ×1.35). 15:00 최종 보스 등장 뒤에도 보스전(최대 120초) 동안 일반 적 생성이 이어지므로 15분대 ×1.40, 16분대 ×1.45까지 계속 증가한다. 기존 구간 배율(지금은 모두 1)과 곱해진다. 이동 속도·공격 간격·스킬 수치는 바뀌지 않는다.
+- **적용 범위:** 체력·공격력은 같은 기울기를 쓴다. 이미 살아 있는 적은 바뀌지 않는다. 보스는 `SpawnDirector`가 만들지 않아 해당 없다. 빙의한 육체는 `Body_*` 에셋을 쓰므로 기존 값 그대로이고, 공유 `EnemyDefinition` 원본도 바뀌지 않는다(시험으로 확인).
+- **데이터:** `SpawnSettings`에 `minuteScalingEnabled`(코드 기본값 꺼짐, `SpawnSettings.asset`은 켬)·`baselineMinute` 7·`healthStepPerMinute` 0.05·`damageStepPerMinute` 0.05·`minimumMinuteScale` 0.1을 추가했다. 되돌리려면 `minuteScalingEnabled`를 끈다.
+- **기사 예(체력 100·공격력 10):** 0분대 65/6.5, 5분대 90/9, 7분대 100/10, 10분대 115/11.5, 14분대 135/13.5. 골렘 150/15, 암살자 70/15, 마법사 100/7, 잡몹 30/3이 7분대 값이다.
+- **팀 플레이테스트에서 볼 것:** 초반(0~3분대)이 지금보다 쉬워지는 것이 괜찮은지, 14분대 ×1.35가 최종 보스 직전 난이도로 적당한지, 적 스킬 피해는 이 배율을 받지 않는 것(`EnemySkillSetInstaller`)이 의도에 맞는지.
+- **검증:** Unity 6000.0.82f1 batch, develop `338476fc` 위. 신규 `SpawnMinuteScalingPlayModeTests` 5개(분별 배율 경계·음수/NaN·하한, 실제 에셋 구간 배율 곱, 코드 기본값 꺼짐, 기사 체력·공격력 분별 값과 `EnemyDefinition`·`Body_Warrior` 불변) 통과. EditMode 전체 1580/1580, PlayMode 묶음(`Core.Tests`·`BossesIntegration`·`Enemies`·`Combat.Tests`·`MapThemes`) 332/332.
+- **NOT_RUN:** PlayMode 전체, 실제 Main에서 시간이 지나며 적 수치가 바뀌는 화면 확인, 팀 플레이테스트.
+
+## 보스 상자 흐름 Main 통합 확인 (2026-11-17, #461 완료 확인)
+
+- **확인한 흐름(실제 Main):** 1차 중간 보스 처치 알림 → 상자 생성(B #448) → 개봉 → 선택창(D #463, Main 배치 #496) → 연결(B #500) → 화로 불꽃 슬롯 지급 `env.brazier_flame`(B #467) → 아이템 칸 아이콘(D #501). 받은 뒤 선택창이 닫히고 PLAY로 돌아오며 상자는 소비된다.
+- **시험:** 신규 `MainBossChestFlowPlayModeTests`. 개봉은 E 입력 대신 `TryOpen`을 직접 부른다.
+- **참고(B, 막는 문제 아님):** `ChestSelectionWiring`은 새 상자를 0.5초마다 찾아 구독한다. 상자가 생기고 0.5초 안에 E를 누르면 구독자가 없어 선택창이 뜨지 않고 상자는 '보류'로 남는다(다시 E로 열면 정상). 시험은 0.6초 기다린 뒤 연다. 바로 열리게 하려면 `BossChestSpawner.ChestCreated` 구독으로 바꾸면 된다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. PlayMode `MainBossChest|ChestSelection|ShopSlots|BossChest` 50/50(신규 1개 포함, 대기 추가 전 1회 실패는 위 0.5초 구독 지연).
+- **NOT_RUN:** 실제 E 입력·화면 확인.
+## 맵 장애물 — 기둥·나무·우물(연못)만 막기 (2026-11-17, #524, #259 대체)
+
+- **결정(박서현):** 막는 것은 숲 나무 `forest_tree`(가장자리 숲 포함)·쓰러진 통나무 `fallen_log`·이끼 기둥 `mossy_pillar`·돌 테두리 연못(우물) `depth_pond`. 플레이어(육체)·일반 적·보스 모두 막는다. 나머지(그루터기·바위·덤불·꽃·버섯·횃불 아치·랜턴 기둥·울타리·돌계단·흙 단차·낮은 돌벽)는 지나가며, 캐릭터가 그 위에 그려진다. 영혼은 원래 규칙(A `PlayerCollisionByForm`)대로 장애물을 통과한다.
+- **충돌:** 막는 소품은 발 닿는 부분에만 Obstacle 레이어 상자(#259 이전 값: 나무 1×0.5, 통나무 2.1×0.45, 기둥 1.2×0.5)를 둔다. 수관·기둥 윗부분 뒤로는 지금처럼 지나가며 가려진다. 연못은 테두리 안쪽 4.5×3.5(반 칸 여백)를 막는다.
+- **그리기 순서:** 지나가는 소품은 정렬 순서 -50(`ForestMapGenerator.PassablePropOrder`, 그림자 -80 위·캐릭터 0 아래). 막는 소품은 0으로 두어 캐릭터와 발밑 높이(Custom Axis)로 앞뒤를 정한다. 흙 단차·낮은 벽 모듈은 이미 -90이라 그대로 캐릭터 아래.
+- **적용 방식:** 맵을 다시 만들지 않는다(다시 만들면 소품 위치가 바뀜). `Tools > SoulShift > Map > Apply Map Obstacles (existing prefabs)`가 설정(ForestMapSettings)대로 소품 프리팹 12종과 ForestMap의 Modules를 그 자리에서 고친다(있는 충돌 상자를 다시 써서 여러 번 실행해도 같다). 소품은 ForestMap 안에 프리팹 인스턴스로 있어 Main·ForestMapTest에 그대로 반영된다. ForestMapSettings 에셋과 코드 기본값도 같은 규칙으로 맞춰, 맵을 다시 생성해도 되돌아가지 않는다.
+- **B 시험 수정:** #259가 넣은 `MapObstacleEditModeTests`(Bosses/Tests)·`MapObstaclePassablePlayModeTests`(BossesIntegration/Tests)를 새 규칙으로 바꿨다(막는 3종·연못에 충돌, 나머지 충돌 없음·캐릭터 아래 순서, 플레이어·적·중간/최종 보스가 기둥에 막힘, 지나가는 소품 통과·돌진 통과, 맵 벽 유지, 새 소품은 막는지 정해야 통과).
+- **플레이로 볼 것:** 적·보스는 길찾기가 없어 나무·기둥에 걸릴 수 있다(좁은 나무 사이, 보스 돌진이 기둥에 막힘). 적 생성·보스 등장 위치는 이미 Obstacle과 겹치지 않게 고른다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. 적용 메뉴 2회 실행 후 맵 프리팹 동일, `Validate Main Scene` 통과. EditMode 전체 1641/1641(장애물 19개 포함), PlayMode `MapObstacle` 18/18, `Main` 27/27, `Spawn|BossArrival|BossChest|BossDirector|MapTheme` 58/58, `Enemy|PossessionStack|Teleport|PlayerMovement` 384/384.
+- **NOT_RUN:** 에디터에서 직접 걸어 보는 확인·화면 캡처.
 
 ### 겹친 선택창 키 점유 — 다른 키를 누른 채일 때 (2026-11-18, #497 리뷰 반영)
 

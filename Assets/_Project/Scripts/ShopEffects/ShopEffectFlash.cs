@@ -74,8 +74,37 @@ namespace SoulShift.ShopEffects
             Apply(elapsed / duration);
         }
 
+        /// <summary>
+        /// 원 대신 스프라이트 프레임을 한 번 재생하고 사라지는 표시를 만든다(#431 메테오 폭발). 이름·수명·정지 규칙은 원 표시와 같다.
+        /// frames[0]의 월드 너비가 diameter(유닛)가 되도록 크기를 맞춘다.
+        /// </summary>
+        internal static ShopEffectFlash SpawnFrames(Vector2 position, Sprite[] frames, float diameter, float duration, int sortingOrder)
+        {
+            var go = new GameObject("ShopEffectFlash");
+            go.transform.position = position;
+            var flash = go.AddComponent<ShopEffectFlash>();
+            flash.sprite = go.AddComponent<SpriteRenderer>();
+            flash.sprite.sprite = frames[0];
+            flash.sprite.sortingOrder = sortingOrder;
+            flash.color = Color.white;
+            flash.duration = Mathf.Max(0.01f, duration);
+            flash.frames = frames;
+            flash.startScale = flash.endScale = diameter / Mathf.Max(0.01f, frames[0].bounds.size.x);
+            flash.Apply(0f);
+            return flash;
+        }
+
+        private Sprite[] frames;
+
         private void Apply(float t)
         {
+            if (frames != null)
+            {
+                sprite.sprite = frames[Mathf.Min(frames.Length - 1, Mathf.FloorToInt(t * frames.Length))];
+                transform.localScale = new Vector3(startScale, startScale, 1f);
+                return;
+            }
+
             var scale = Mathf.Lerp(startScale, endScale, t);
             transform.localScale = new Vector3(scale, scale, 1f);
             var c = color;

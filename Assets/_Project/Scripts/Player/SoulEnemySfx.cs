@@ -109,16 +109,19 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.soul_bomb";
                 // 집행관 모듈 (2xx)
                 case BossPatternKind.ChainPull: return "boss.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.ground_slam";
                 case BossPatternKind.ChainFence: return "boss.chain_fence";
+                case BossPatternKind.ChainMarch: return "boss.chain_march";
                 // 감찰관 모듈 (3xx)
                 case BossPatternKind.TrackingBeam: return "boss.tracking_beam";
                 case BossPatternKind.WatcherEyes: return "boss.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.prism_cross";
                 default: return null;
             }
         }
@@ -134,14 +137,17 @@ namespace SoulShift.Player
                 case BossPatternKind.SoulAbsorb: return "boss.warning.soul_absorb";
                 case BossPatternKind.SpiralBarrage: return "boss.warning.spiral_barrage";
                 case BossPatternKind.ShadowClone: return "boss.warning.shadow_clone";
+                case BossPatternKind.SoulBomb: return "boss.warning.soul_bomb";
                 case BossPatternKind.ChainPull: return "boss.warning.chain_pull";
                 case BossPatternKind.ChainSweep: return "boss.warning.chain_sweep";
                 case BossPatternKind.GroundSlam: return "boss.warning.ground_slam";
                 case BossPatternKind.ChainFence: return "boss.warning.chain_fence";
+                case BossPatternKind.ChainMarch: return "boss.warning.chain_march";
                 case BossPatternKind.TrackingBeam: return "boss.warning.tracking_beam";
                 case BossPatternKind.WatcherEyes: return "boss.warning.watcher_eyes";
                 case BossPatternKind.Teleport: return "boss.warning.teleport";
                 case BossPatternKind.HomingBarrage: return "boss.warning.homing_barrage";
+                case BossPatternKind.PrismCross: return "boss.warning.prism_cross";
                 default: return "boss.warning";
             }
         }

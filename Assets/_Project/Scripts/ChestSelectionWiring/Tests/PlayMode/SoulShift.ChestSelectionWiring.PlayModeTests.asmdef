@@ -1,0 +1,14 @@
+{
+  "name": "SoulShift.ChestSelectionWiring.PlayModeTests",
+  "rootNamespace": "SoulShift.ChestWiring.Tests",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.EnvironmentAttacks",
+    "SoulShift.Bosses",
+    "SoulShift.ShopSlotWiring",
+    "Unity.ugui"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

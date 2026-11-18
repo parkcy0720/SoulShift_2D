@@ -61,7 +61,7 @@ public static class PlayerGolemAutoAttackChecks
               && body.AttackDamage == 10f
               && body.AttackSpeed == 10f
               && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
-              && body.AttackRange > 0f
+              && Mathf.Approximately(body.AttackRange, 3.3f)
               && body.HasUsableBasicAttack,
             "Authored golem data does not match the #251 balance values "
             + "(HP 180, move 4, damage 10, attack speed 10, interval 1s).");

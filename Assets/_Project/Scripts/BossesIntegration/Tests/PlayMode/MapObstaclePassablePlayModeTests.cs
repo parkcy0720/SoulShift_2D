@@ -14,16 +14,18 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Bosses.Tests
 {
     /// <summary>
-    /// 맵 장애물(돌·나무 등 Obstacle 소품)을 통과 가능하게 바꾼 변경(#259)을 실제 소품·Player·적·보스 프리팹으로 확인한다.
-    /// 플레이어·일반 적·보스가 소품을 통과하고(돌진 포함), 실제 ForestMap 프리팹의 맵 가장자리(MapBoundary)는 셋 모두 여전히 막는지,
-    /// 그리고 이 테스트가 "막는 충돌체"를 알아보는지(대조군: 소품에 Obstacle 충돌체를 되돌리면 막힘)를 본다.
+    /// 맵 장애물 규칙(#524, #259를 대체)을 실제 소품·Player·적·보스 프리팹으로 확인한다.
+    /// 지나가는 소품(바위·울타리·그루터기·돌계단·횃불 아치 등)은 플레이어·일반 적·보스가 통과하고(돌진 포함),
+    /// 막는 소품(숲 나무·쓰러진 통나무·이끼 기둥)은 플레이어(육체)·일반 적·보스 모두 못 지나간다.
+    /// 실제 ForestMap 프리팹의 맵 가장자리(MapBoundary)도 셋 모두 여전히 막는다.
     /// 측정값은 [MapPass] 접두어로 남긴다. 각 테스트에 시간 상한이 있다.
     /// </summary>
     public sealed class MapObstaclePassablePlayModeTests
     {
         private const string PropFolder = "Assets/_Project/Prefabs/Map/Props/";
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] Props = { "forest_tree", "mossy_rock", "mossy_pillar", "fallen_log", "wooden_fence" };
+        private static readonly string[] PassableProps = { "mossy_rock", "wooden_fence", "tree_stump", "stone_steps", "ruined_arch_torch" };
+        private static readonly string[] BlockingProps = { "forest_tree", "fallen_log", "mossy_pillar" };
 
         private readonly List<GameObject> spawned = new List<GameObject>();
 
@@ -50,19 +52,18 @@ namespace SoulShift.Bosses.Tests
             return go;
         }
 
-        private GameObject SpawnProp(string id, Vector2 position, bool withControlCollider)
+        private GameObject SpawnProp(string id, Vector2 position)
         {
             var prop = Spawn(PropFolder + id + ".prefab", position);
-            Assert.That(prop.GetComponentsInChildren<Collider2D>(true), Is.Empty, id + " 소품 프리팹에는 충돌체가 없다");
-            if (withControlCollider)
-            {
-                // 대조군: 예전처럼 Obstacle 레이어에 막는 상자를 두면 이 테스트가 막힘을 감지해야 한다.
-                prop.layer = LayerMask.NameToLayer("Obstacle");
-                prop.AddComponent<BoxCollider2D>().size = new Vector2(1.2f, 1.2f);
-            }
-
+            var blocks = BlockingProps.Contains(id);
+            Assert.That(prop.GetComponentsInChildren<Collider2D>(true).Length > 0, Is.EqualTo(blocks),
+                id + (blocks ? "는 막는 충돌이 있다" : "는 충돌이 없다(지나감)"));
             return prop;
         }
+
+        // 막는 소품은 발밑에만 충돌이 있으므로 충돌 상자 높이에 맞춰 민다.
+        private static Vector2 FootLine(GameObject prop) =>
+            prop.GetComponents<BoxCollider2D>().Select(b => (Vector2)prop.transform.position + b.offset).DefaultIfEmpty(prop.transform.position).First();
 
         private GameObject SpawnPlayer(Vector2 position)
         {
@@ -122,11 +123,11 @@ namespace SoulShift.Bosses.Tests
         // ── 플레이어 ────────────────────────────────────────────────────
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator Player_WalksThroughEveryDecorativeProp([ValueSource(nameof(Props))] string id)
+        public IEnumerator Player_WalksThroughEveryPassableProp([ValueSource(nameof(PassableProps))] string id)
         {
             var origin = new Vector2(500f, 500f);
             var player = SpawnPlayer(origin);
-            SpawnProp(id, origin + new Vector2(3f, 0f), false);
+            SpawnProp(id, origin + new Vector2(3f, 0f));
             var body = player.GetComponent<Rigidbody2D>();
             yield return null;
             yield return Push(body, new Vector2(4f, 0f), 2f);
@@ -135,15 +136,50 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator Control_PlayerIsBlockedWhenAnObstacleLayerColliderIsRestored()
+        public IEnumerator Player_IsBlockedByEveryBlockingProp([ValueSource(nameof(BlockingProps))] string id)
         {
             var origin = new Vector2(500f, 500f);
-            var player = SpawnPlayer(origin);
-            SpawnProp("mossy_rock", origin + new Vector2(3f, 0f), true);
+            var prop = SpawnProp(id, origin + new Vector2(3f, 0f));
+            var foot = FootLine(prop);
+            var player = SpawnPlayer(new Vector2(origin.x, foot.y));
             var body = player.GetComponent<Rigidbody2D>();
             yield return null;
             yield return Push(body, new Vector2(4f, 0f), 2f);
-            Assert.That(player.transform.position.x - origin.x, Is.LessThan(3f), "충돌체가 있으면 막힌다 → 이 테스트는 막힘을 감지할 수 있다");
+            Debug.Log($"[MapPass] 플레이어 {id}: x={player.transform.position.x - origin.x:F2} (소품 3.0에서 막히면 < 3)");
+            Assert.That(player.transform.position.x - origin.x, Is.LessThan(3f), id + "에 막혀 지나가지 못한다");
+            Assert.That(player.transform.position.x - origin.x, Is.GreaterThan(0.5f), "막히기 전까지는 실제로 움직였다(대조: 테스트가 밀고 있다)");
+        }
+
+        public static readonly string[] Blockers = { "Enemy_Warrior", "Boss_Mid1", "Boss_Final" };
+
+        [UnityTest, Timeout(40000)]
+        public IEnumerator Enemy_AndBosses_AreBlockedByBlockingProps([ValueSource(nameof(Blockers))] string actor)
+        {
+            // 적·보스는 길찾기가 없으므로 막는 소품을 정면으로 민다(이동 방식과 무관하게 몸체가 막히는지 본다).
+            var origin = new Vector2(500f, 500f);
+            var pillar = SpawnProp("mossy_pillar", origin + new Vector2(5f, 0f));
+            var foot = FootLine(pillar);
+            var start = new Vector2(origin.x, foot.y);
+            GameObject body;
+            if (actor == "Enemy_Warrior")
+            {
+                body = Spawn("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", start);
+                body.GetComponent<EnemyBrain2D>().enabled = false;
+            }
+            else
+            {
+                body = SpawnBoss(actor, start, Dummy(start + new Vector2(50f, 0f)), brainOn: false).Object;
+                var controller = body.GetComponents<Component>().FirstOrDefault(c => c != null && c.GetType().Name == "BossPatternController");
+                if (controller != null) ((Behaviour)controller).enabled = false;
+            }
+
+            var rb = body.GetComponent<Rigidbody2D>();
+            yield return null;
+            yield return Push(rb, new Vector2(5f, 0f), 3f);
+            var x = body.transform.position.x - origin.x;
+            Debug.Log($"[MapPass] {actor} 이끼 기둥(5.0) 쪽으로 민 뒤 x={x:F2}");
+            Assert.That(x, Is.LessThan(5f), actor + "는 이끼 기둥을 지나가지 못한다");
+            Assert.That(x, Is.GreaterThan(0.5f), actor + "는 기둥까지는 실제로 움직였다(대조)");
         }
 
         // ── 일반 적·보스 추적 ───────────────────────────────────────────
@@ -151,12 +187,14 @@ namespace SoulShift.Bosses.Tests
         public static readonly string[] Chasers = { "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", "Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab" };
 
         [UnityTest, Timeout(40000)]
-        public IEnumerator Enemy_AndBoss_ChasePlayerThroughProps([ValueSource(nameof(Chasers))] string prefabPath)
+        public IEnumerator Enemy_AndBoss_ChasePlayerThroughPassableProps([ValueSource(nameof(Chasers))] string prefabPath)
         {
             var origin = new Vector2(500f, 500f);
             var player = SpawnPlayer(origin + new Vector2(9f, 0f));
             player.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic; // 추적 대상이 밀리지 않게
-            foreach (var x in new[] { 2.5f, 4.5f, 6.5f }) SpawnProp(x < 5f ? "mossy_rock" : "forest_tree", origin + new Vector2(x, 0f), false);
+            SpawnProp("mossy_rock", origin + new Vector2(2.5f, 0f));
+            SpawnProp("tree_stump", origin + new Vector2(4.5f, 0f));
+            SpawnProp("wooden_fence", origin + new Vector2(6.5f, 0f));
 
             var enemy = Spawn(prefabPath, origin);
             var definitionPath = prefabPath.Contains("Boss_Mid1") ? "Assets/_Project/Data/Bosses/Boss_Mid1.asset" : null;
@@ -186,11 +224,11 @@ namespace SoulShift.Bosses.Tests
         // ── 보스 돌진 ───────────────────────────────────────────────────
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator FinalBossCharge_IsNotBlockedByProps()
+        public IEnumerator FinalBossCharge_IsNotBlockedByPassableProps()
         {
             var origin = new Vector2(500f, 500f);
-            SpawnProp("mossy_pillar", origin + new Vector2(2.5f, 0f), false);
-            SpawnProp("forest_tree", origin + new Vector2(4.5f, 0f), false);
+            SpawnProp("mossy_rock", origin + new Vector2(2.5f, 0f));
+            SpawnProp("stone_steps", origin + new Vector2(4.5f, 0f));
             var boss = SpawnBoss("Boss_Final", origin, Dummy(origin + new Vector2(60f, 0f)), brainOn: true);
             var finished = 0;
             Set(boss.Controller, "patternOrder", new[] { BossPatternKind.Charge });

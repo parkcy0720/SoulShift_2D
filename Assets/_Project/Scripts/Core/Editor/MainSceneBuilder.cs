@@ -36,6 +36,17 @@ namespace SoulShift.Core.EditorTools
         private const string UiRoot = "Assets/_Project/Prefabs/UI";
         private const string StartPanelPath = UiRoot + "/StartPanel.prefab";
         private const string SkillSelectionPanelPath = UiRoot + "/SkillSelectionPanel.prefab";
+        private const string ChestSelectionPanelPath = UiRoot + "/ChestSelectionPanel.prefab";
+
+        // 보스 상자 환경 공격(#423)의 슬롯 키와 HUD 아이콘. 키는 B의 ShopSlotWiringRules(#467) 상수와 같아야 한다.
+        // 아이콘은 상자 선택창(#461)과 같은 HUD_v2 그림의 작은 판이다.
+        private static readonly (string itemId, string icon)[] EnvironmentSlotIcons =
+        {
+            ("env.brazier_flame", "BrazierFlame"),
+            ("env.watcher_beam", "SurveillanceBeams"),
+            ("env.soul_rift", "SoulRift"),
+        };
+        private const string BossChestSettingsPath = "Assets/_Project/Data/Bosses/Resources/BossChestSettings.asset";
         // C의 스킬·드롭 구성. 육체별 카탈로그가 아니라 4개 육체를 모두 담은 통합 카탈로그를 쓴다(Skills/Automatic/Characters README).
         private const string SkillRoot = "Assets/_Project/Scripts/Skills/Automatic/Characters";
         private const string CatalogPath = SkillRoot + "/BodySkillCandidates_All.asset";
@@ -177,6 +188,8 @@ namespace SoulShift.Core.EditorTools
             BuildPossessionHeal();
             BuildShopInventory();
             BuildShopMeteor();
+            BuildBossChest();
+            BuildShopFreeze();
 
             EnsureFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -304,6 +317,8 @@ namespace SoulShift.Core.EditorTools
             ValidateSoulSfxRig(scene);
             ValidateShopInventory(scene);
             ValidateShopMeteor(scene, follow.GetComponent<Camera>());
+            ValidateBossChest(scene, bossDirector);
+            ValidateShopFreeze(scene, follow.GetComponent<Camera>());
             var creditsView = RequireComponentInScene<CreditsView>(scene, "CreditsView");
             RequireSceneReferences(scene, creditsView, "gameFlow", "panel", "openButton", "backButton");
             foreach (var result in scene.GetRootGameObjects())
@@ -684,6 +699,92 @@ namespace SoulShift.Core.EditorTools
             ValidateMainScene();
         }
 
+        /// <summary>
+        /// 보스 상자(#421, B의 BossChestSpawner)와 상자 선택창(#461, D)을 Main에 둔다. Main을 다시 생성하지 않는다.
+        /// 생성기를 미리 두면 B의 자동 생성(EnsureForScene)은 같은 director를 보고 새로 만들지 않는다.
+        /// 상자를 열면 선택창이 뜨게 하는 연결(BossChest.SelectionRequested → Open)은 B가 맡는다(#463 리뷰 합의).
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Boss Chest To Main", priority = 11)]
+        public static void ApplyBossChestToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildBossChest();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 생성기는 BossDirector와 같은 오브젝트에, 선택창은 Main Canvas에 Prefab 인스턴스로 둔다.
+        // 이미 있으면 그 컴포넌트에 다시 연결하므로 여러 번 실행해도 하나씩만 남는다. 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춘다.
+        private static void BuildBossChest()
+        {
+            var flow = UnityEngine.Object.FindFirstObjectByType<GameFlow>();
+            var director = UnityEngine.Object.FindFirstObjectByType<BossDirector>();
+            var hud = UnityEngine.Object.FindFirstObjectByType<HUDController>(FindObjectsInactive.Include);
+            if (flow == null || director == null || hud == null)
+                throw new InvalidOperationException("Main.unity에 GameFlow·BossDirector·HUD가 먼저 있어야 합니다.");
+
+            var spawners = UnityEngine.Object.FindObjectsByType<BossChestSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (spawners.Any(spawner => spawner.gameObject != director.gameObject))
+                throw new InvalidOperationException("[MainScene] BossDirector가 아닌 곳에 BossChestSpawner가 있어 저장하지 않고 멈춥니다. 직접 확인하세요: "
+                    + string.Join(", ", spawners.Select(spawner => HierarchyPath(spawner.transform))));
+            var chestSpawner = director.GetComponent<BossChestSpawner>();
+            if (chestSpawner == null) chestSpawner = director.gameObject.AddComponent<BossChestSpawner>();
+            SetSerialized(chestSpawner, "director", director);
+            // 비우면 Resources에서 읽지만, 어떤 설정을 쓰는지 Scene에서 보이게 직접 연결한다.
+            SetSerialized(chestSpawner, "settings", LoadRequired<BossChestSettings>(BossChestSettingsPath));
+
+            var panels = UnityEngine.Object.FindObjectsByType<ChestSelectionController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (panels.Length > 1)
+                throw new InvalidOperationException("[MainScene] 상자 선택창이 여러 개라 저장하지 않고 멈춥니다. 직접 확인해 하나만 남기세요: "
+                    + string.Join(", ", panels.Select(panel => HierarchyPath(panel.transform))));
+            var chestSelection = panels.Length == 1 ? panels[0] : null;
+            if (chestSelection == null)
+            {
+                var canvas = hud.GetComponentInParent<Canvas>(true).rootCanvas;
+                chestSelection = Instantiate(ChestSelectionPanelPath, canvas.transform).GetComponent<ChestSelectionController>();
+                if (chestSelection == null)
+                    throw new InvalidOperationException("ChestSelectionPanel.prefab에 ChestSelectionController가 없습니다.");
+                // 스킬 선택창 바로 뒤에 둔다(그리는 순서는 두 Prefab의 정렬 90이 정한다).
+                var skill = UnityEngine.Object.FindFirstObjectByType<SkillSelectionController>(FindObjectsInactive.Include);
+                if (skill != null && skill.transform.parent == chestSelection.transform.parent)
+                    chestSelection.transform.SetSiblingIndex(skill.transform.GetSiblingIndex() + 1);
+            }
+
+            SetSerialized(chestSelection, "gameFlow", flow);
+        }
+
+        // 상자 생성기·선택창이 하나씩 있고 Main의 BossDirector·GameFlow를 가리키는지 확인한다(자동 생성에 기대지 않는다).
+        private static void ValidateBossChest(UnityEngine.SceneManagement.Scene scene, BossDirector bossDirector)
+        {
+            var spawners = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<BossChestSpawner>(true)).ToArray();
+            if (spawners.Length != 1)
+                throw new InvalidOperationException($"BossChestSpawner가 {spawners.Length}개입니다(1개). 'Apply Boss Chest To Main'을 실행하세요.");
+            RequireSceneReferences(scene, spawners[0], "director");
+            RequireReferences(spawners[0], "settings");
+            if (new SerializedObject(spawners[0]).FindProperty("director").objectReferenceValue != bossDirector)
+                throw new InvalidOperationException("BossChestSpawner가 Main의 BossDirector를 가리키지 않습니다.");
+
+            var panels = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<ChestSelectionController>(true)).ToArray();
+            if (panels.Length != 1)
+                throw new InvalidOperationException($"상자 선택창(ChestSelectionController)이 {panels.Length}개입니다(1개). 'Apply Boss Chest To Main'을 실행하세요.");
+            RequireSceneReferences(scene, panels[0], "gameFlow", "panel", "confirmButton", "closeButton");
+            if (panels[0].GetComponentInParent<Canvas>(true) == null)
+                throw new InvalidOperationException("상자 선택창이 Canvas 아래에 있지 않습니다.");
+        }
+
         // Scene 최상위 "ShopEffects" 오브젝트에 실행기와 새 런 정리 연결을 함께 둔다.
         // 정리 연결은 실행기가 켜질 때 자동으로도 붙지만, Scene에 미리 두어 Validate로 확인할 수 있게 한다.
         // 카메라는 비워 두면 Camera.main을 읽지만, Main 카메라를 직접 연결해 다른 카메라가 생겨도 범위가 바뀌지 않게 한다.
@@ -718,6 +819,64 @@ namespace SoulShift.Core.EditorTools
             var assigned = new SerializedObject(meteor).FindProperty("viewCamera").objectReferenceValue;
             if (assigned != mainCamera)
                 throw new InvalidOperationException("ShopMeteorEffect.viewCamera가 Main 카메라가 아닙니다.");
+        }
+
+        /// <summary>
+        /// 상점 얼리기 실행기(#418, B의 ShopFreezeEffect)를 메테오와 같은 Main의 "ShopEffects" 오브젝트에 둔다. Main을 다시 생성하지 않는다.
+        /// 숫자키 슬롯 연결(#467)은 Scene에 있는 실행기를 먼저 쓴다. 새 판 정리는 EnemyStatusEffects 쪽이 하므로 따로 붙이지 않는다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Shop Freeze To Main", priority = 12)]
+        public static void ApplyShopFreezeToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            BuildShopFreeze();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
+        // 메테오 실행기 오브젝트에 함께 둔다(상점 효과 실행기를 한곳에 모음). 카메라는 비우면 Camera.main을 읽지만,
+        // 메테오와 같이 Main 카메라를 직접 연결해 다른 카메라가 생겨도 얼리는 범위가 바뀌지 않게 한다.
+        // 이미 있으면 그 컴포넌트에 다시 연결하므로 여러 번 실행해도 하나만 남는다. 엉뚱한 곳에 있거나 여러 개면 저장하지 않고 멈춘다.
+        private static void BuildShopFreeze()
+        {
+            var follow = UnityEngine.Object.FindFirstObjectByType<CameraFollow2D>();
+            var meteor = UnityEngine.Object.FindFirstObjectByType<SoulShift.ShopEffects.ShopMeteorEffect>(FindObjectsInactive.Include);
+            if (follow == null || meteor == null)
+                throw new InvalidOperationException("Main.unity에 CameraFollow2D 카메라와 상점 메테오 실행기(ShopEffects)가 먼저 있어야 합니다.");
+
+            var all = UnityEngine.Object.FindObjectsByType<SoulShift.ShopFreeze.ShopFreezeEffect>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (all.Any(effect => effect.gameObject != meteor.gameObject))
+                throw new InvalidOperationException("[MainScene] ShopEffects가 아닌 곳에 ShopFreezeEffect가 있어 저장하지 않고 멈춥니다. 직접 확인하세요: "
+                    + string.Join(", ", all.Select(effect => HierarchyPath(effect.transform))));
+
+            var freeze = meteor.GetComponent<SoulShift.ShopFreeze.ShopFreezeEffect>();
+            if (freeze == null) freeze = meteor.gameObject.AddComponent<SoulShift.ShopFreeze.ShopFreezeEffect>();
+            SetSerialized(freeze, "viewCamera", follow.GetComponent<Camera>());
+        }
+
+        // Main에 얼리기 실행기가 하나 있고, 메테오와 같은 오브젝트에 Main 카메라로 연결돼 있는지 확인한다.
+        private static void ValidateShopFreeze(UnityEngine.SceneManagement.Scene scene, Camera mainCamera)
+        {
+            var freezes = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<SoulShift.ShopFreeze.ShopFreezeEffect>(true)).ToArray();
+            if (freezes.Length != 1)
+                throw new InvalidOperationException($"Main의 ShopFreezeEffect가 {freezes.Length}개입니다(1개). 'Apply Shop Freeze To Main'을 실행하세요.");
+            if (freezes[0].GetComponent<SoulShift.ShopEffects.ShopMeteorEffect>() == null)
+                throw new InvalidOperationException("ShopFreezeEffect가 상점 메테오 실행기(ShopEffects)와 같은 오브젝트에 있지 않습니다.");
+            RequireSceneReferences(scene, freezes[0], "viewCamera");
+            if (new SerializedObject(freezes[0]).FindProperty("viewCamera").objectReferenceValue != mainCamera)
+                throw new InvalidOperationException("ShopFreezeEffect.viewCamera가 Main 카메라가 아닙니다.");
         }
 
         // 빙의 히트스톱과 같이 Player.prefab(A)은 고치지 않고 Scene 인스턴스에만 붙인다. 여러 번 실행해도 하나만 남는다.
@@ -850,6 +1009,7 @@ namespace SoulShift.Core.EditorTools
             if (slotsHud == null) slotsHud = hud.gameObject.AddComponent<ShopItemSlotsHud>();
             SetSerialized(slotsHud, "inventory", shop);
             SetSerialized(slotsHud, "slotsRoot", slotsRoot);
+            ApplyEnvironmentSlotIcons(slotsHud);
             QuickBuyShopBuilder.ConnectScene();
         }
 
@@ -890,6 +1050,23 @@ namespace SoulShift.Core.EditorTools
         }
 
         // 상점 구매·보유·숫자키 슬롯(#414) 연결 검사. 재적용(Apply)이나 병합 뒤 연결이 빠진 경우를 잡는다.
+        // 아이템 칸 HUD의 추가 아이콘 표를 환경 공격 3종으로 채운다(전체를 다시 쓰므로 여러 번 실행해도 같다).
+        private static void ApplyEnvironmentSlotIcons(ShopItemSlotsHud slotsHud)
+        {
+            var serialized = new SerializedObject(slotsHud);
+            var list = serialized.FindProperty("extraIcons");
+            list.arraySize = EnvironmentSlotIcons.Length;
+            for (var i = 0; i < EnvironmentSlotIcons.Length; i++)
+            {
+                var entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("itemId").stringValue = EnvironmentSlotIcons[i].itemId;
+                entry.FindPropertyRelative("icon").objectReferenceValue =
+                    LoadRequired<Sprite>($"Assets/_Project/Art/UI/HUD_v2/SoulUI_ItemIcon_{EnvironmentSlotIcons[i].icon}_v1.png");
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void ValidateShopInventory(UnityEngine.SceneManagement.Scene scene)
         {
             var shop = RequireComponentInScene<SoulShift.Skills.ShopInventory>(scene, "ShopInventory");
@@ -898,6 +1075,20 @@ namespace SoulShift.Core.EditorTools
             RequireSceneReferences(scene, input, "gameFlow", "inventory");
             var slotsHud = RequireComponentInScene<ShopItemSlotsHud>(scene, "ShopItemSlotsHud");
             RequireSceneReferences(scene, slotsHud, "inventory", "slotsRoot");
+            var extraIcons = new SerializedObject(slotsHud).FindProperty("extraIcons");
+            foreach (var (itemId, _) in EnvironmentSlotIcons)
+            {
+                var found = false;
+                for (var i = 0; i < extraIcons.arraySize; i++)
+                {
+                    var entry = extraIcons.GetArrayElementAtIndex(i);
+                    found |= entry.FindPropertyRelative("itemId").stringValue == itemId
+                        && entry.FindPropertyRelative("icon").objectReferenceValue != null;
+                }
+
+                if (!found)
+                    throw new InvalidOperationException($"아이템 칸 HUD에 '{itemId}' 아이콘이 없습니다. 'Apply Shop Inventory To Main'을 실행하세요.");
+            }
             var runReset = RequireComponentInScene<RunInventoryReset>(scene, "RunInventoryReset");
             RequireSceneReferences(scene, runReset, "shop");
         }

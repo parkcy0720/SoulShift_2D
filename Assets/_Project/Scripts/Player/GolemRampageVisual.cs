@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SoulShift.Skills.Automatic;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -10,7 +11,8 @@ namespace SoulShift.Player
     /// 상태 교체·직접 빙의·재시작으로 구르기가 끊기면 End(돌조각으로 흩어짐)를 재생한 뒤 원래 외형으로 돌아간다.
     /// 빙의 연출이 시작되면 그쪽에 외형을 양보하며 즉시 접고, 비활성화되면 End 없이 바로 돌아간다.
     /// 공격 포즈·붕괴 경고가 외형을 같이 쓰는 중에는 끝나도 외형 제어를 풀지 않는다(풀기는 마지막으로 쓰던 쪽이 한다).
-    /// 피해가 적용된 접촉의 Impact는 스킬의 피해 신호가 필요해 아직 연결하지 않았다.
+    /// 피해가 적용된 접촉에는 스킬(GolemBoulderRampageSkill)의 ContactHit 신호를 받아 맞은 적 위치에서 Impact를 1회 재생한다(밀쳐내기 방향 8방향).
+    /// 신호는 피해가 실제로 들어간 순간에만 오므로 거절된 접촉에서는 나오지 않는다.
     /// </summary>
     [RequireComponent(typeof(PlayerMovement), typeof(PlayerStateController), typeof(PlayerSpriteAnimator))]
     [RequireComponent(typeof(SpriteRenderer))]
@@ -25,6 +27,7 @@ namespace SoulShift.Player
         [SerializeField, Tooltip("방향 8 × 5프레임, 방향 순서 S,SW,W,NW,N,NE,E,SE.")] private Sprite[] startFrames = Array.Empty<Sprite>();
         [SerializeField] private Sprite[] endFrames = Array.Empty<Sprite>();
         [SerializeField] private Sprite[] trailFrames = Array.Empty<Sprite>();
+        [SerializeField, Tooltip("접촉 Impact. 방향 8 × 5프레임, 방향 순서 S,SW,W,NW,N,NE,E,SE.")] private Sprite[] impactFrames = Array.Empty<Sprite>();
 
         [Header("재생 속도 (임시값, README_KO 기준)")]
         [SerializeField, Min(1f)] private float startFps = 20f;
@@ -32,6 +35,7 @@ namespace SoulShift.Player
         [SerializeField, Min(1f)] private float endFps = 20f;
         [SerializeField, Min(1f)] private float trailFps = 16f;
         [SerializeField, Min(0.01f)] private float trailInterval = 0.09f;
+        [SerializeField, Min(1f)] private float impactFps = 20f;
 
         private enum Phase { None, Start, Roll, End }
 
@@ -41,7 +45,12 @@ namespace SoulShift.Player
             public SpriteRenderer Renderer;
             public float Age;
             public int Row;
+            public bool Impact;
         }
+
+        private const float SkillSearchInterval = 0.5f;
+        private GolemBoulderRampageSkill skill;
+        private float nextSkillSearch;
 
         private PlayerMovement movement;
         private PlayerStateController state;
@@ -87,8 +96,41 @@ namespace SoulShift.Player
             || (soulAttack != null && soulAttack.IsPosing)
             || (collapseEffect != null && collapseEffect.IsWarning);
 
+        // 거석 폭주 스킬은 획득할 때 붙으므로 아직 없으면 가끔 다시 찾아 ContactHit을 듣는다. 스킬이 사라지면 다시 찾는다.
+        private void TrySubscribeSkill()
+        {
+            if (skill != null || Time.unscaledTime < nextSkillSearch) return;
+
+            nextSkillSearch = Time.unscaledTime + SkillSearchInterval;
+            skill = GetComponentInChildren<GolemBoulderRampageSkill>(true);
+            if (skill != null) skill.ContactHit += OnContactHit;
+        }
+
+        private void UnsubscribeSkill()
+        {
+            if (skill != null) skill.ContactHit -= OnContactHit;
+            skill = null;
+        }
+
+        /// <summary>피해가 실제로 들어간 접촉 위치에서 Impact를 한 번 재생한다. 방향은 골렘에서 맞은 적으로 향하는 쪽(밀쳐내기 방향)이다.</summary>
+        private void OnContactHit(Vector2 position)
+        {
+            if (impactFrames.Length < DirectionCount * DirectionalFrames) return;
+
+            Vector2 offset = position - (Vector2)transform.position;
+            int impactRow = PlayerSpriteAnimator.DirectionIndex(offset.sqrMagnitude > 0.0001f ? offset : movement.RollDirection);
+            var go = new GameObject("GolemRampageImpact");
+            go.transform.position = position;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sortingLayerID = mainRenderer.sortingLayerID;
+            renderer.sortingOrder = mainRenderer.sortingOrder + 1;
+            renderer.sprite = impactFrames[impactRow * DirectionalFrames];
+            puffs.Add(new Puff { Object = go, Renderer = renderer, Age = 0f, Row = impactRow, Impact = true });
+        }
+
         private void LateUpdate()
         {
+            TrySubscribeSkill();
             AdvancePuffs(Time.deltaTime);
             if (!HasSprites) return;
 
@@ -183,7 +225,7 @@ namespace SoulShift.Player
             {
                 var puff = puffs[i];
                 puff.Age += deltaTime;
-                int index = Mathf.FloorToInt(puff.Age * trailFps);
+                int index = Mathf.FloorToInt(puff.Age * (puff.Impact ? impactFps : trailFps));
                 if (puff.Object == null || index >= DirectionalFrames)
                 {
                     if (puff.Object != null) Destroy(puff.Object);
@@ -191,7 +233,7 @@ namespace SoulShift.Player
                     continue;
                 }
 
-                puff.Renderer.sprite = trailFrames[puff.Row * DirectionalFrames + index];
+                puff.Renderer.sprite = (puff.Impact ? impactFrames : trailFrames)[puff.Row * DirectionalFrames + index];
                 puffs[i] = puff;
             }
         }
@@ -234,6 +276,7 @@ namespace SoulShift.Player
 
         private void OnDisable()
         {
+            UnsubscribeSkill();
             ClearPuffs();
             if (phase != Phase.None) Finish();
         }

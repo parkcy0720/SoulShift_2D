@@ -8,7 +8,7 @@ namespace SoulShift.Bosses
     /// 중간 보스 처치 위치에 남는 보물상자(#421). Trigger Collider2D와 함께 두면 PossessionSystem이 IOpenableChest로 읽고 E로 연다(#422).
     /// 최초 개봉에서 드롭 요청(IBossChestRewardSpawner)을 보내고(생성이 끝나야 지급 완료, 실패하면 다음 개봉에서 이어서 재시도) 선택창 요청 이벤트를 발행한다. 선택창 UI는 D가 만든다.
     /// 선택을 미룬 상자(DeferSelection)는 다시 열 수 있고, 이때는 드롭 없이 선택창 요청만 다시 보낸다. 선택이 끝나면(CompleteSelection) 더는 열리지 않는다.
-    /// 상자는 열 때까지 유지되고 런 리셋 때 BossChestSpawner가 지운다.
+    /// 상자는 열 때까지 유지되고, 선택이 끝나면(Consumed) 서서히 사라지며 지워진다. 런 리셋 때는 BossChestSpawner가 남은 상자를 지운다.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public sealed class BossChest : MonoBehaviour, IOpenableChest
@@ -35,6 +35,9 @@ namespace SoulShift.Bosses
 
         /// <summary>최초 개봉 때 한 번 발행된다(드롭 명세).</summary>
         public event Action<BossChest, BossChestOpenInfo> Opened;
+
+        /// <summary>선택이 끝나 상자가 소비될 때 한 번 발행된다. 상자 그림을 치우는 쪽(BossChestSpawner)이 구독한다.</summary>
+        public event Action<BossChest> Consumed;
 
         /// <summary>개봉(최초·재개봉)마다 발행된다. D의 선택창이 구독한다.</summary>
         public event Action<BossChest> SelectionRequested;
@@ -79,7 +82,9 @@ namespace SoulShift.Bosses
         {
             selectionActive = false;
             selectionDeferred = false;
+            if (IsConsumed) return;
             IsConsumed = true;
+            Consumed?.Invoke(this);
         }
 
         /// <summary>새 종류를 받을 슬롯이 없어 선택을 미뤘다. 상자는 남고 다시 열 수 있다(§18.2).</summary>

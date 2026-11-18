@@ -98,31 +98,50 @@ namespace SoulShift.Integration
                 return false;
             }
 
+            // 마우스 조준 모드(개발자 창에서 켬): 왼쪽 버튼을 누르는 동안만 커서 방향으로 공격하고, 자동 공격은 하지 않는다.
+            bool aimed = MouseAimAttack.Enabled;
+            if (aimed)
+            {
+                if (!MouseAimAttack.IsFiring())
+                {
+                    return false;
+                }
+
+                if (MouseAimAttack.TryGetAimDirection(transform.position, out var aim))
+                {
+                    LastAttackDirection = aim;
+                }
+            }
+
             switch (body.BasicAttackKind)
             {
                 case BodyBasicAttackKind.MeleeCone:
-                    return TryMeleeCone(body);
+                    return TryMeleeCone(body, aimed);
                 case BodyBasicAttackKind.CircleArea:
-                    return TryCircleArea(body);
+                    return TryCircleArea(body, aimed);
                 case BodyBasicAttackKind.Stab:
-                    return TryStab(body);
+                    return TryStab(body, aimed);
                 case BodyBasicAttackKind.RandomProjectile:
-                    return TryRandomProjectile(body);
+                    return TryRandomProjectile(body, aimed);
                 default:
                     return false;
             }
         }
 
-        private bool TryMeleeCone(BodyDefinition body)
+        /// <summary>부채꼴 근접. aimed면 커서 방향(LastAttackDirection)으로 휘두르고 적이 없어도 쿨타임이 돈다.</summary>
+        private bool TryMeleeCone(BodyDefinition body, bool aimed = false)
         {
             CollectCandidates(body.AttackRange);
-            if (candidates.Count == 0)
+            if (!aimed && candidates.Count == 0)
             {
                 return false;
             }
 
             var origin = (Vector2)transform.position;
-            AimAtNearestCandidate(origin);
+            if (!aimed)
+            {
+                AimAtNearestCandidate(origin);
+            }
 
             float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
             int hitCount = 0;
@@ -148,19 +167,22 @@ namespace SoulShift.Integration
                 }
             }
 
-            return CompleteAttack(body, hitCount);
+            return CompleteAttack(body, hitCount, aimed);
         }
 
-        /// <summary>사거리 원 안의 모든 적에게 한 번씩 피해를 준다. 방향은 표시용으로 가장 가까운 적을 바라본다.</summary>
-        private bool TryCircleArea(BodyDefinition body)
+        /// <summary>사거리 원 안의 모든 적에게 한 번씩 피해를 준다. 방향은 표시용으로 가장 가까운 적(aimed면 커서)을 바라본다.</summary>
+        private bool TryCircleArea(BodyDefinition body, bool aimed = false)
         {
             CollectCandidates(body.AttackRange);
-            if (candidates.Count == 0)
+            if (!aimed && candidates.Count == 0)
             {
                 return false;
             }
 
-            AimAtNearestCandidate((Vector2)transform.position);
+            if (!aimed)
+            {
+                AimAtNearestCandidate((Vector2)transform.position);
+            }
 
             int hitCount = 0;
             var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Heavy);
@@ -173,7 +195,7 @@ namespace SoulShift.Integration
                 }
             }
 
-            return CompleteAttack(body, hitCount);
+            return CompleteAttack(body, hitCount, aimed);
         }
 
         /// <summary>가장 가까운 후보를 바라보고 그 후보를 돌려준다. 선택 기준은 <see cref="IsPreferredTarget"/> 한 곳에만 둔다.</summary>
@@ -212,9 +234,10 @@ namespace SoulShift.Integration
         }
 
         /// <summary>맞힌 적이 있을 때만 쿨타임을 시작하고 공격 이벤트를 알린다.</summary>
-        private bool CompleteAttack(BodyDefinition body, int hitCount)
+        private bool CompleteAttack(BodyDefinition body, int hitCount, bool alwaysComplete = false)
         {
-            if (hitCount == 0)
+            // 마우스 조준(alwaysComplete)은 허공에 휘둘러도 연출과 쿨타임이 돈다.
+            if (hitCount == 0 && !alwaysComplete)
             {
                 return false;
             }
@@ -229,10 +252,10 @@ namespace SoulShift.Integration
         /// 암살자 기본 공격. 투사체 발사기(PlayerProjectileLauncher)가 있으면 사거리 안 가장 가까운 적 1명에게 표창을 던지고(#260),
         /// 발사기가 없는 씬(진단용)에서는 기존대로 그 대상을 바로 찌른다. 방향은 그 대상을 바라본다.
         /// </summary>
-        private bool TryStab(BodyDefinition body)
+        private bool TryStab(BodyDefinition body, bool aimed = false)
         {
             if (projectileLauncher == null) projectileLauncher = GetComponent<PlayerProjectileLauncher>();
-            return projectileLauncher != null ? TryThrowShuriken(body) : TryStabNearest(body);
+            return projectileLauncher != null ? TryThrowShuriken(body, aimed) : TryStabNearest(body);
         }
 
         private bool TryStabNearest(BodyDefinition body)

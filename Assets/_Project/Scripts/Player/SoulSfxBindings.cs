@@ -17,6 +17,7 @@ namespace SoulShift.Player
     {
         private PlayerStateController player;
         private PossessionSystem possession;
+        private PlayerMovement movement;
         private PossessionStacks stacks;
         private SoulAutoAttack soulAttack;
         private PlayerAutoAttackController bodyAttack;
@@ -77,6 +78,8 @@ namespace SoulShift.Player
             player.BodyDied += Died;
             player.SoulTimeExpired += Expired;
             if (possession != null) possession.Possessed += Possessed;
+            movement = player.GetComponent<PlayerMovement>();
+            if (movement != null) movement.Teleported += Teleported;
             stacks = player.GetComponent<PossessionStacks>();
             if (stacks != null) stacks.TierPresented += StackTierReached;
             if (soulAttack != null) soulAttack.AttackPerformed += SoulAttack;
@@ -133,6 +136,8 @@ namespace SoulShift.Player
             foreach (var health in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
                 if (health.GetComponent<SoulEnemySfx>() == null) health.gameObject.AddComponent<SoulEnemySfx>();
         }
+        // 상점 순간이동(#415): 기존 효과음 중 그림자 질주를 재사용한다. 새 음원은 만들지 않는다(#431).
+        private void Teleported(Vector2 from, Vector2 to) => SoulSfx.Play("skill.assassin.shadow_dash", .5f);
         private void SoulAttack(Vector2 _) => SoulSfx.Play("attack.soul", .4f);
         private void BodyAttack(PlayerBasicAttackInfo info) { if (info.Body != null) SoulSfx.Play("attack." + info.Body.Id, .45f); }
         private void Possessed(BodyDefinition body, PossessionKind kind)
@@ -223,6 +228,7 @@ namespace SoulShift.Player
         {
             if (player != null) { player.BodyDissolved -= Dissolved; player.BodyDied -= Died; player.SoulTimeExpired -= Expired; }
             if (possession != null) possession.Possessed -= Possessed;
+            if (movement != null) movement.Teleported -= Teleported;
             if (stacks != null) stacks.TierPresented -= StackTierReached;
             if (soulAttack != null) soulAttack.AttackPerformed -= SoulAttack;
             if (bodyAttack != null) bodyAttack.AttackPerformed -= BodyAttack;
