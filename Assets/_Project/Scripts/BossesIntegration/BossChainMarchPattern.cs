@@ -186,6 +186,7 @@ namespace SoulShift.Integration
             FiredOrder.Add(index);
             RemoveMarker(index);
             ShowFlash(centers[index]);
+            SoulShift.Player.BossAttackVfx.MarchStepAt(centers[index], host.gameObject, impactRadius); // 각 충격 위치
 
             var player = host.TargetPlayer;
             if (player == null || !BossChainMarchMath.IsInside(centers[index], impactRadius, player.transform.position))

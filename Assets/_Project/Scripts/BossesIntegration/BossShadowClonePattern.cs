@@ -214,6 +214,7 @@ namespace SoulShift.Integration
 
                 var direction = BossShadowClonePlacement.DashDirection(position, target, forward);
                 var clone = CreateClone(i, position, direction, sprite);
+                SoulShift.Player.BossAttackVfx.CloneSpawnAt(position, clone.gameObject); // 분신이 생기는 좌표
                 clones.Add(clone);
                 SummonedCount++;
                 ShowTelegraph(prefab, position, direction, length);

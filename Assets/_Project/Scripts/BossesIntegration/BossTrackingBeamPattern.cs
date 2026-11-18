@@ -44,6 +44,7 @@ namespace SoulShift.Integration
         private MapBounds mapBounds;
         private bool mapBoundsSearched;
         private GameObject telegraph;
+        private GameObject beamVfx;
         private float beamLengthNow;
 
         public BossPatternKind Kind => BossPatternKind.TrackingBeam;
@@ -131,6 +132,7 @@ namespace SoulShift.Integration
             }
 
             RemoveTelegraph();
+            RemoveBeamVfx();
         }
 
         private void OnStepStarted(BossBeamStep step)
@@ -148,9 +150,11 @@ namespace SoulShift.Integration
                 case BossBeamStep.Fire:
                     UpdateTelegraph(beamWidth);
                     SetTelegraphFiring(true);
+                    ShowBeamVfx();
                     break;
                 case BossBeamStep.Done:
                     RemoveTelegraph();
+                    RemoveBeamVfx();
                     break;
             }
         }
@@ -284,6 +288,20 @@ namespace SoulShift.Integration
                 var original = telegraphColors[i];
                 telegraphRenderers[i].color = firing ? new Color(1f, 0.25f, 0.25f, Mathf.Max(original.a, 0.85f)) : original;
             }
+        }
+
+        // 실제 발사 구간의 빔 그림(발사구·몸통·착탄). 판정과 길이는 위 CurrentLength를 그대로 쓴다. 표시만 한다.
+        private void ShowBeamVfx()
+        {
+            RemoveBeamVfx();
+            var direction = BossBeamMath.Direction(sequence.AimDegrees);
+            beamVfx = BossAttackVfx.TrackingBeamBegin(host.gameObject, Origin, direction, CurrentLength(direction), beamWidth);
+        }
+
+        private void RemoveBeamVfx()
+        {
+            BossAttackVfx.Stop(beamVfx);
+            beamVfx = null;
         }
 
         private void RemoveTelegraph()

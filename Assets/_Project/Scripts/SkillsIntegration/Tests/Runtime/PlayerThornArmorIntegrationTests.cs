@@ -97,6 +97,22 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(attacker.Hits[0].IsReflected, Is.True);
         }
 
+        // PR #534 리뷰: 피격 히트스톱이 피해 처리 중에 timeScale을 0으로 만들면 뒤이은 Damaged 후속 처리(반사)가 막혔다.
+        [Test] public void ThornReflectStillWorks_WithTheRealCombatImpactFeedbackAttached()
+        {
+            var feedback = owner.AddComponent(GameType("SoulShift.Player.CombatImpactFeedback"));
+            feedback.GetType().GetField("soundVolume", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(feedback, 0f);
+            StartArmor(10);
+            var max = Hp;
+            Assert.That((bool)Call(player, "TakeDamage", 9f, attackerObject), Is.True);
+            Assert.That(Hp, Is.EqualTo(max - 5.4f).Within(0.01f), "Lv10 40% reduction");
+            Assert.That(attacker.Hits, Has.Count.EqualTo(1), "히트스톱이 있어도 반사는 한 번 일어난다");
+            Assert.That(attacker.Hits[0].Amount, Is.EqualTo(9f).Within(0.01f));
+            Assert.That(attacker.Hits[0].IsReflected, Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "피해 처리가 끝날 때까지 멈추지 않는다");
+        }
+
         [Test] public void NoDamageChangeBeforeTheArmorTurnsOn()
         {
             Assert.That(inventory.TryStore(definition, 10, out _), Is.True);
