@@ -192,6 +192,8 @@ namespace SoulShift.UI
             if (!gameFlow.IsLatestHolder(PauseReason.Selection, this)) return;
             var keyboard = Keyboard.current;
             if (keyboard == null || Time.unscaledTime < keyboardReadyAt) return;
+            // 위 창이 이번 키로 닫히며 이 창이 맨 위가 됐으면 그 키는 이미 쓰였다. 키 한 번에 창 하나만(#463 리뷰).
+            if (SkillSelectionRules.AnySelectionKeyPressed(keyboard) && !gameFlow.TryClaimSelectionInput()) return;
 
             // 같은 Esc를 GameFlow가 이미 처리했으면(선택 중 메뉴 허용 시 메뉴 닫기) 이 창은 닫지 않는다. Esc 한 번에 화면 하나만.
             if (keyboard.escapeKey.wasPressedThisFrame)

@@ -2002,6 +2002,9 @@
   - `panel`·`gameFlow` 연결이 없으면 `Open`이 경고를 남긴다.
   - 결과·타이틀로 나갈 때 미룸을 알리지 않는 것은 그대로다. 그때 상자는 새 판 시작 시 B의 `ClearChests`가 지운다. `Resume(reason)`이 보유자를 모두 지우는 것은 의도한 동작이다(디버그 패널 Selection Resume은 강제 해제).
   - 검증: 관련 PlayMode 70/70(신규 2개: Prefab 정렬, 맨 위 창만 키 입력·범위 밖 선택 무시), EditMode 전체 1532/1532.
+- **4차 리뷰 반영(2026-11-17, A 리뷰, #463 병합 뒤 후속 PR):**
+  - 맨 위 창이 Enter·Esc로 닫히며 보유자에서 빠지면 같은 프레임에 아래 창이 최신 보유자가 되어 같은 키를 다시 받았다(상자 창 위 스킬 선택창을 Esc로 취소하면 상자 창까지 닫힘). `GameFlow.TryClaimSelectionInput()`을 추가해, 선택 화면이 키를 읽기 전에 이번 입력 갱신의 키를 가져가고 이미 다른 선택 화면이 가져갔으면 건너뛴다. 키 한 번에 선택 화면 하나만 반응한다. 기준은 프레임 번호가 아니라 `InputState.updateCount`다(`wasPressedThisFrame`과 같은 기준, 한 프레임에 입력 갱신을 여러 번 하는 시험에서도 맞음).
+  - 시험 `EscapeOnSkillScreenAboveChestScreenClosesOnlyTheSkillScreen`: 실제 `ChestSelectionController`와 `SkillSelectionController`를 겹쳐 열고 Esc 한 번에 스킬 선택창만 닫히고 상자 창·`Selection` 정지가 남는지 본다. 두 창의 LateUpdate 순서가 정해져 있지 않아 두 순서를 모두 돌린다. 수정 전 코드에서는 스킬 창이 먼저 읽는 순서가 실패했다.
 
 ## 하단 빠른 구매 상점 (2026-11-17, #488, PR #489)
 
@@ -2012,6 +2015,11 @@
 - **리뷰 반영(2026-11-17, A 리뷰):** 닫힐 때 Exit를 받지 못한 영역 기록이 남아 다시 연 뒤 자동 닫힘이 막히던 문제는, 닫힌 상태에서 새로 열 때 이전 기록을 비우는 방식으로 고쳤다(닫는 순간 비우면 숨은 카드 아래 핸들로 넘어가는 Enter 차단이 풀려 바로 다시 열린다). 구매 한도 문구는 상품의 `MaxPurchasesPerRun`을 따른다. `targetGraphic` null 검사, 추가됐던 UTF-8 BOM 제거, Docs의 작업 계획 메모 삭제.
 - **검증:** Unity 6000.0.82f1 batch(-nographics), develop `5d58d7aa` 위. 리뷰 반영 후 EditMode 전체 1533/1533, PlayMode 전체 1197/1197(신규 `StaleHoverFromPreviousOpen_DoesNotBlockAutoCloseAfterReopen` 포함).
 - **2차 리뷰 반영(2026-11-17):** 지금 열 수 없으면(메뉴 정지, 보스·빙의 연출) 영역 기록을 비우지 않는다. 마우스로 연 하단 상점은 버튼을 미리 선택하지 않아 열린 직후 Space·Enter로 닫히지 않는다. 호버만으로 `PauseReason.Shop` 정지가 걸리는 것은 #488 범위(기존 Shop 정지 유지)대로이며, 실제 마우스 플레이에서 체감 확인이 필요하다. 상점 관련 PlayMode 23/23(신규 2개).
+- **3차 리뷰 반영(2026-11-17, A 리뷰, #489 병합 뒤 후속 PR):**
+  - 카드 위에 포인터를 둔 채 ESC·×로 닫으면 숨은 상품 줄·카드에서 Exit가 오지 않아 영역 기록이 남고, 핸들로 옮겨도 다시 열리지 않았다. 닫힐 때 숨은 영역(상품 줄·카드) 기록을 지우고, 그 뒤에는 포인터가 실제로 움직이거나(2픽셀 이상) 영역을 한 번 벗어나야 호버 막음을 푼다. 숨은 카드 아래 핸들로 포인터가 넘어가는 순간의 재열림 방지(`ClosedShop_DoesNotReopenWhenPointerHandsOffToHandle`)는 그대로다. 포인터를 움직였을 때 아직 아이템창·핸들 위라면 바로 다시 연다.
+  - #488 "아이템창에 마우스를 올리거나 클릭하면 펼침"에 맞춰 하단 아이템 6칸 영역 클릭으로도 연다(핸들 클릭처럼 호버 막음과 상관없음).
+  - 최대 체력 증가 상품의 플레이어 반영(#480)은 이 PR보다 먼저 병합돼 코인 차감과 최대 HP 반영이 함께 일어난다.
+  - 시험: `ClosedOverCard_ReopensOverHandleOnlyAfterPointerMoves`(가상 마우스), `ItemAreaClick_OpensEvenWhileHoverIsBlocked`. 빠른 구매 PlayMode 15/15.
 - **NOT_RUN:** 실제 마우스로 호버·이탈·구매, 에디터·빌드 플레이.
 
 ## Main에 보스 상자 생성기·상자 선택창 배치 (2026-11-17, #461 남은 완료 조건)
@@ -2154,3 +2162,8 @@
 - #519의 `StoryGameplayController`가 스토리 시작에 `BgmDirector.BeginStoryCutscene()`, 끝·건너뛰기·중단에 `EndStoryCutscene()`을 부른다(#316 API). 이로써 #334 범위가 들어왔다.
 - 시험 `StoryBgmPlayModeTests`(실제 Main): 타이틀 곡 → 도입 스토리 동안 스토리 곡(`BgmStage.Story`) → 건너뛰면 숲 곡 → 재시작 도입 중 타이틀로 나가면 스토리를 닫고 타이틀 곡(이전 곡이 남지 않음). PlayMode `Story` 18/18.
 - NOT_RUN: 실제 청취, 엔딩 컷에서 곡 확인(엔딩 전환은 기존 `StoryMainGameplayTests`가 컷 순서만 본다).
+
+### 겹친 선택창 키 점유 — 다른 키를 누른 채일 때 (2026-11-18, #497 리뷰 반영)
+- `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).
+- `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
+- 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.

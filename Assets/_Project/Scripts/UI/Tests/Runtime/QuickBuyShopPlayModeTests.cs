@@ -262,5 +262,59 @@ namespace SoulShift.UI.Tests
             Assert.That((bool)Call(flow,"IsPausedFor", reason), Is.True);
             yield return null;
         }
+        [UnityTest] public IEnumerator ClosedOverCard_ReopensOverHandleOnlyAfterPointerMoves()
+        {
+            // 리뷰(#489 후속): 카드 위에서 ESC로 닫으면 숨은 카드에서 Exit가 오지 않아 영역 기록이 남고, 핸들로 옮겨도 다시 열리지 않았다.
+            // 포커스 없는 batch 실행에서도 가상 마우스 위치가 초기화되지 않게 한다(다른 입력 시험과 같은 설정).
+            var settings = UnityEngine.InputSystem.InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            try
+            {
+                MoveMouse(mouse, new Vector2(320f, 200f));
+                Call(view,"EnterArea",2);
+                Call(view,"ExitArea",1);
+                Call(controller,"Close");
+                yield return null;
+                Call(view,"EnterArea",3); // 숨은 카드 아래 핸들이 포인터 밑으로 들어온다(포인터는 그대로).
+                yield return null;
+                yield return null;
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"포인터가 움직이지 않았으면 다시 열지 않는다.");
+                MoveMouse(mouse, new Vector2(330f, 200f));
+                yield return null;
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"닫힌 뒤 핸들 위에서 포인터를 움직이면 다시 열린다.");
+                Call(view,"ExitArea",3);
+                yield return new WaitForSecondsRealtime(0.35f);
+                yield return null;
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"다시 연 뒤 핸들을 벗어나면 닫힌다.");
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+        [UnityTest] public IEnumerator ItemAreaClick_OpensEvenWhileHoverIsBlocked()
+        {
+            // 리뷰(#489 후속): #488 "아이템창에 마우스를 올리거나 클릭하면 펼침". 아이템 6칸 영역 클릭도 핸들 클릭처럼 연다.
+            Call(view,"EnterArea",2);
+            Call(view,"ExitArea",1);
+            Call(controller,"Close");
+            yield return null;
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
+            var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            var area=hud.GetComponentsInChildren<Transform>(true).First(t=>t.name=="QuickBuyItemArea").GetComponent(Find("UI.QuickBuyHoverArea"));
+            ExecuteEvents.Execute(area.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"아이템 칸을 클릭하면 연다.");
+        }
+        static void MoveMouse(UnityEngine.InputSystem.Mouse mouse, Vector2 position)
+        {
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = position });
+            UnityEngine.InputSystem.InputSystem.Update();
+        }
     }
 }

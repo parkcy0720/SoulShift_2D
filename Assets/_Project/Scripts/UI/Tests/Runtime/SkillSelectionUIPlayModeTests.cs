@@ -546,6 +546,103 @@ namespace SoulShift.UI.Tests
             }
         }
 
+        // 리뷰(#463 4차): 상자 선택창 위에 스킬 선택창이 열린 상태에서 Esc로 스킬 선택을 취소하면, 스킬 창이 보유자에서 빠진 직후
+        // 아래 상자 창이 최신 보유자가 되어 같은 Esc로 닫혔다. 두 창의 LateUpdate 순서는 정해져 있지 않으므로 두 순서를 모두 본다.
+        [UnityTest]
+        public IEnumerator EscapeOnSkillScreenAboveChestScreenClosesOnlyTheSkillScreen([Values(true, false)] bool chestReadsFirst)
+        {
+            var chestPanel = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ChestPrefab), canvas.transform);
+            cleanup.Add(chestPanel);
+            chestPanel.SetActive(false);
+            var chest = chestPanel.GetComponent(Type("SoulShift.UI.ChestSelectionController"));
+            Set(chest, "gameFlow", flow);
+            chestPanel.SetActive(true);
+            var deferred = 0;
+            Action onDeferred = () => deferred++;
+            Assert.That((bool)chest.GetType().GetMethod("Open").Invoke(chest, new object[] { GrantedChestChoice(), onDeferred }), Is.True);
+
+            session.TryBegin("knight", Catalog(Pool(3)));
+            yield return null;
+            Assert.That(Open, Is.True, "스킬 선택창이 상자 창 위에 열린다.");
+            yield return new WaitForSecondsRealtime(0.35f); // 두 창 모두 열린 직후 키 무시 시간이 지나도록
+
+            PressOn(Key.Escape, chestReadsFirst ? new[] { chest, controller } : new[] { controller, chest });
+            Assert.That(Open, Is.False, "Esc는 맨 위 스킬 선택창을 닫는다.");
+            Assert.That((bool)chest.GetType().GetProperty("IsOpen").GetValue(chest), Is.True, "같은 Esc로 아래 상자 창까지 닫히지 않는다.");
+            Assert.That(deferred, Is.Zero);
+            Assert.That(Paused("Selection"), Is.True, "상자 창의 선택 정지가 남는다.");
+        }
+
+        // 리뷰(#497): 다른 키(W)를 누른 채 Esc를 누르면 anyKey.wasPressedThisFrame이 false라 두 창이 모두 점유를 건너뛰고 함께 닫혔다.
+        [UnityTest]
+        public IEnumerator EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen([Values(true, false)] bool chestReadsFirst)
+        {
+            var chestPanel = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ChestPrefab), canvas.transform);
+            cleanup.Add(chestPanel);
+            chestPanel.SetActive(false);
+            var chest = chestPanel.GetComponent(Type("SoulShift.UI.ChestSelectionController"));
+            Set(chest, "gameFlow", flow);
+            chestPanel.SetActive(true);
+            var deferred = 0;
+            Action onDeferred = () => deferred++;
+            Assert.That((bool)chest.GetType().GetMethod("Open").Invoke(chest, new object[] { GrantedChestChoice(), onDeferred }), Is.True);
+
+            session.TryBegin("knight", Catalog(Pool(3)));
+            yield return null;
+            Assert.That(Open, Is.True);
+            yield return new WaitForSecondsRealtime(0.35f);
+
+            PressOn(Key.Escape, chestReadsFirst ? new[] { chest, controller } : new[] { controller, chest }, Key.W);
+            Assert.That(Open, Is.False, "Esc는 맨 위 스킬 선택창을 닫는다.");
+            Assert.That((bool)chest.GetType().GetProperty("IsOpen").GetValue(chest), Is.True, "W를 누른 채여도 같은 Esc로 아래 상자 창까지 닫히지 않는다.");
+            Assert.That(deferred, Is.Zero);
+        }
+
+        private const string ChestPrefab = "Assets/_Project/Prefabs/UI/ChestSelectionPanel.prefab";
+
+        private static Delegate GrantedChestChoice()
+        {
+            var outcome = Type("SoulShift.UI.ChestChoiceOutcome");
+            var index = System.Linq.Expressions.Expression.Parameter(typeof(int), "index");
+            var granted = System.Linq.Expressions.Expression.Constant(Enum.Parse(outcome, "Granted"), outcome);
+            return System.Linq.Expressions.Expression.Lambda(typeof(Func<,>).MakeGenericType(typeof(int), outcome), granted, index).Compile();
+        }
+
+        // 가상 키보드로 키를 한 번 눌렀다 떼고, 그 입력 갱신에서 주어진 화면들의 LateUpdate를 그 순서대로 돌린다.
+        // held를 주면 그 키를 먼저 누른 채로 두고(한 번 갱신) key를 함께 누른다.
+        private static void PressOn(Key key, Component[] screens, Key held = Key.None)
+        {
+            var settings = InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                if (held != Key.None)
+                {
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(held));
+                    InputSystem.Update();
+                }
+
+                InputSystem.QueueStateEvent(keyboard, held != Key.None ? new KeyboardState(held, key) : new KeyboardState(key));
+                InputSystem.Update();
+                Assert.That(keyboard[key].wasPressedThisFrame, Is.True, "Virtual key must reach the game input update.");
+                if (held != Key.None) Assert.That(keyboard.anyKey.wasPressedThisFrame, Is.False, "재현 조건: 다른 키를 누른 채면 anyKey는 이번에 눌린 것이 아니다.");
+                foreach (var screen in screens)
+                    screen.GetType().GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(screen, null);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.Update();
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+
         private int ChosenCard => Field<int>(controller, "chosenCard");
         private int ChosenSlot => Field<int>(controller, "chosenSlot");
 
