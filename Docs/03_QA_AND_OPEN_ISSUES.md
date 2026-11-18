@@ -2039,6 +2039,41 @@
 - **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
 - **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.
 
+## 마우스 조준 기본 공격 시험 모드와 공격 주기 시험 제안 (2026-11-17, A, PR #499 병합, 시험값)
+
+- **범위(A):** 개발자 창 > 플레이어 테스트에 `마우스 공격 ON/OFF`를 추가했다(`MouseAimAttack`, 기본 OFF·새 런 OFF·릴리스 빌드에서는 켤 수 없다). ON이면 왼쪽 버튼을 누르는 동안(꾹 누르면 쿨타임마다 연속) 커서 방향으로 기본 공격하고 자동 공격은 멈춘다. 기사=커서 방향 부채꼴, 마법사·암살자=커서 방향 투사체(적이 없어도 발사), 골렘=방향 없는 원형이라 클릭 시 주변 범위, 영혼=커서 방향 40°(`SoulAutoAttack.aimConeDegrees`) 안 가장 가까운 적(없으면 연출만). 적이 없어도 쿨타임은 돈다.
+- **함께 올린 시험값(최신 develop 기준 현황):** 영혼 공격 주기 1초→0.5초는 #499 병합으로 `Player.prefab`에 **이미 반영됐다**(#483 확정값 1초와 달라 회의에서 유지·복귀를 정해야 한다). 일반 적 4종·잡몹 공격 주기 절반(전사 1→0.5·마법사 0.769→0.385·암살자 2→1·골렘 2→1·`Mob_ShadowA` 1.5→0.75, 보스 3종 제외)은 **현재 `Enemy_*.asset`에 반영돼 있지 않은 제안**이다(현재 전사 1·마법사 0.769·암살자 2·골렘 2·잡몹 1.5). 적 4종 데이터는 B 담당이다. 안건은 `BALANCE_MEETING_373_A.md`.
+- **변경 파일:** `Player/MouseAimAttack.cs`(신규), `SoulAutoAttack.cs`, `CombatIntegration/PlayerAutoAttackController*.cs`(`aimed` 분기만 추가, 기존 자동 공격 경로 유지), 개발자 창 View·Window·Player 부분·프리팹 빌더, `Player.prefab`(영혼 주기), `Enemy_*.asset`.
+- **검증:** 개발자 창 프리팹 재생성 배치 실행 성공·컴파일 오류 없음. 게임 안 동작은 NOT_RUN.
+- **NOT_RUN:** 육체 4종·영혼에서 클릭·꾹 누르기, OFF 복구·재시작 후 OFF, 적 공격 2배 체감 난이도.
+
+## 상점 순간이동 사용 효과 등록과 자취 연출 (2026-11-17, #415, PR #509 병합)
+
+- **범위(A, B와 합의한 #415의 플레이어 쪽 연결):** `PlayerShopLink`가 `ShopProductIds.Teleport` 사용 효과를 `PlayerMovement.TryTeleport(상품 Amount, 기본 4)`로 등록한다(#481의 이동 코드를 상점에 연결). 영혼 상태 사용 가능, 이동 컴포넌트가 꺼져 있거나 정지·빙의 연출·끌려가는 중이면 거절해 수량을 유지하고, 공간이 없어도 사용은 성립한다.
+- **연출(기존 재사용, 01 §18.6):** 효과음은 `skill.assassin.shadow_dash`를 `Teleported`에 연결(`SoulSfxBindings`), 시각은 `PlayerTeleportTrail`이 출발→도착으로 늘인 보라색 돌진 줄기를 0.3초 보였다 지운다. 그림은 `Assassin_ShadowDash_v1`을 `Art/Effects/ShopFx/Resources/`로 복사했다(원본과 C 스킬 아트 등록은 그대로).
+- **검증:** Unity 배치 `ShopPlayerLinkChecks` 통과(체력 포션·최대 HP 기존 점검 + 이동 컴포넌트 꺼짐 거절), PlayMode `ShopShield;ShopMeteor;ShopFreeze;BossChest;EnemyStatusIndicator;PlayerTeleport;MainShop` 137/137. 이동 성공 경로는 기존 `PlayerTeleportPlayModeTests`.
+- **NOT_RUN:** 상점 UI 구매·숫자키 사용, 효과음 청취, 자취 길이·두께 화면 확인.
+
+## 상점 핵심 연출 에셋 연결 (2026-11-17, #431, AD-Q23, PR #513 병합)
+
+- **범위:** 만들어 둔 `PossessionShop_v1` 연출을 연결했다. 쉴드 방어막(`ShopShieldPlaceholderVisual`: 나타남 3프레임→유지 4프레임 반복), 메테오(`ShopMeteorEffect`·`ShopEffectFlash`: 낙하 6프레임 반복·폭발 5프레임 1회), 얼리기 파란 필터(`EnemyStatusIndicator`: `FrozenSprite` 머티리얼, 못 쓰면 예전 색조), 보스 상자 열림(`BossChestSpawner`: 닫힘→열림 6프레임, 판정은 그대로). 에셋이 없으면 기존 자리 표시로 동작한다.
+- **파일 이동:** 시트 4개·머티리얼·셰이더를 `PossessionShop_v1/Resources/`로 옮겼다(.meta째, GUID 유지). 소유가 B·C·D인 파일은 그리기 부분만 최소로 바꿨다. `ShopFreezePlayModeTests`는 '얼리기 머티리얼 또는 파란 색조'로 맞췄다.
+- **검증:** Unity 배치 PlayMode `ShopShield;ShopMeteor;ShopFreeze;BossChest;EnemyStatusIndicator;PlayerTeleport;MainShop` 137/137.
+- **NOT_RUN:** 크기 추정값(메테오 바위 비율 0.42·폭발 0.85, 상자 1.1유닛) 화면 확인, `FrozenSprite` 셰이더 실제 표시(URP 2D), 640×360 식별, 일시정지 중 정지.
+
+## 철쇄 집행관 사슬 고리 스프라이트 (2026-11-17, #491, PR #511 열림·리뷰 수정 요청 반영 중, 미병합)
+
+- **범위(A 아트 + B 폴더 그리기만):** 사슬 고리 한 쌍(정면+옆면, 28×8px, 32 PPU·Point·가로 Repeat) `BossChainLink_v1.png`를 새로 만들어 `Art/BossSkillVfx/ChainWarden/Resources/`에 두고, `BossChainVisual`(사슬 당기기·회전)과 `BossChainFence`(창살 가두기)가 `LineRenderer` Tile 모드로 이어 붙인다. 굵기에 맞춰 한 쌍의 길이를 이미지 비율로 정해 늘어나거나 찌그러지지 않는다. 이미지가 없으면 예전 회색 선. 공개 시그니처·판정·피해·`Boss_Mid1.prefab`은 그대로.
+- **리뷰 수정:** 고리 비율 배율을 `material.mainTextureScale`이 아니라 `LineRenderer.textureScale`로 준다(Sprites/Default가 `_MainTex_ST`를 쓰지 않아 반영되지 않았다). 사슬·창살 모두 같다.
+- **검증:** Unity 배치 PlayMode `BossChain` 80/80(수정 전). 수정 뒤 재실행·화면 확인은 NOT_RUN.
+- **NOT_RUN:** 세 패턴 실제 화면 모양(고리 비율), 일시정지·사망·재시작 후 잔존은 기존 테스트로만 확인.
+
+## 거석 폭주 접촉 Impact (2026-11-17, #299, PR #514 병합)
+
+- **범위(A):** C의 `GolemBoulderRampageSkill.ContactHit`(#493)을 `GolemRampageVisual`이 듣고 Impact 5프레임(20fps)을 맞은 적 위치에서 골렘→적 방향 8방향으로 1회 재생한다. 거절된 접촉은 신호가 없어 Impact도 없다. 새 런·비활성화에서 먼지와 같이 정리한다. 셋업 도구가 Impact 시트를 `Player.prefab`에 연결한다.
+- **검증:** 셋업 메뉴 실행·`GolemRampageVisualChecks` 통과.
+- **NOT_RUN:** Main에서 실제 접촉 Impact 위치·방향·크기, 일시정지·빙의 연출 겹침.
+
 ## 적 체력·공격력 분당 선형 배율 (2026-11-17, 사용자 결정, 임시값 TBD-09 · 팀 합의 대기)
 
 - **규칙:** 일반 적·잡몹(`SpawnDirector`가 만드는 적)의 체력·공격력에 생성 순간의 진행 시간 기준 배율을 곱한다. 배율 = `1 + 0.05 × (현재 분 − 7)`, 하한 0.1. 7분대(7:00~7:59)가 현재 값(×1.0)이고 분 안에서는 일정한 계단식이다(0분대 ×0.65 → 5분대 ×0.90 → 10분대 ×1.15 → 14분대 ×1.35). 15:00 최종 보스 등장 뒤에도 보스전(최대 120초) 동안 일반 적 생성이 이어지므로 15분대 ×1.40, 16분대 ×1.45까지 계속 증가한다. 기존 구간 배율(지금은 모두 1)과 곱해진다. 이동 속도·공격 간격·스킬 수치는 바뀌지 않는다.
@@ -2049,6 +2084,22 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `338476fc` 위. 신규 `SpawnMinuteScalingPlayModeTests` 5개(분별 배율 경계·음수/NaN·하한, 실제 에셋 구간 배율 곱, 코드 기본값 꺼짐, 기사 체력·공격력 분별 값과 `EnemyDefinition`·`Body_Warrior` 불변) 통과. EditMode 전체 1580/1580, PlayMode 묶음(`Core.Tests`·`BossesIntegration`·`Enemies`·`Combat.Tests`·`MapThemes`) 332/332.
 - **NOT_RUN:** PlayMode 전체, 실제 Main에서 시간이 지나며 적 수치가 바뀌는 화면 확인, 팀 플레이테스트.
 
+## 교차 광선 연출 연결 (2026-11-18, #507·#504 후속, PR #526)
+
+- **변경:** 승인된 시안 PNG 8장(광선 타일 48x19, 예고선 48x7, 프리즘 40x40 6프레임)을 `BossPrismCrossPattern`에 연결했다. 발사 광선은 `LineRenderer` Tile로 타일을 길이에 맞춰 반복하고 폭 0.6을 유지한다(가로 Wrap = Repeat). 예고선은 그림 한 장을 선 길이만큼 늘리고(Clamp), 시작선·끝 안내선의 농도 차이를 그대로 쓴다. 프리즘은 고정 중심에서 6프레임을 반복한다. 판정·피해·시간(예고 1초·발사 1.2초)·45° 회전·맵 경계 자르기는 그대로이고, 그림이 없으면 기존 예고 프리팹 표시로 돌아간다. 새 코드는 `BossPrismCrossArt`·`BossPrismCrossLineVisual`·`BossPrismCrossHubAnimator`, Import 설정 도구는 `Tools/SoulShift/Art/Apply Prism Cross Fx Import`다.
+- **정리:** 선 그림·프리즘은 호스트가 추적하는 예고 오브젝트의 자식이라 종료·취소·사망·새 런에서 예고와 함께 지워진다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889` 위, 원본 PR과 같은 필터(BossPrismCross·BossPattern·BossChain·BossShadowClone·BossEnvironment·BossPrefab·BossTrackingBeam·BossWatcherEyes·BossHomingBarrage·BossTeleport·BossSoulAbsorb·BossGroundSlam·BossTelegraph). EditMode 204/204, PlayMode 305/305 통과(원본 PR 187/279에서 develop에 병합된 테스트만큼 늘었다). 신규 `PrismCross_Art_WarningStretchedThenBeamTiled_HubAnimates_AndCleansUp` 포함.
+- **NOT_RUN:** 640×360 실제 게임 화면 확인(`화면 확인 필요`): 그림 크기·선명도, 예고선을 한 장으로 늘렸을 때 모양, 광선 타일 이음새, 프리즘 크기·겹침, 회전 중 가독성. 사망·재시작 중 연출이 남지 않는지 직접 플레이 확인. 전체 EditMode·PlayMode.
+- **직접 확인:** Main에서 영혼 감찰관(Boss_Mid2)과 교차 광선 패턴을 만나(개발자 창의 보스 호출 사용) ① 예고 1초 동안 얇은 선 두 줄과 끝 위치 안내선이 보이고 중심에 프리즘이 도는지 ② 발사 1.2초 동안 광선이 폭 0.6으로 타일이 이어져 보이고 45° 도는지 ③ 맵 끝에서 광선이 잘리는지 ④ 보스를 죽이거나 패턴 도중 게임 오버·재시작을 해서 선·프리즘이 남지 않는지 본다.
+
+## 영혼 폭탄 연출 연결 (2026-11-18, #508·#505 후속, PR #527)
+
+- **변경:** 승인된 시안 PNG 13장(구체 32x32 6프레임, 폭발 128x128 7프레임)을 `BossSoulOrb`·`BossSoulBombPattern`에 연결했다. 구체는 6프레임을 반복하고 표시 지름은 기존 `orbRadius x 2`를 따른다(충돌체와 같은 크기, 그림이 없으면 자리표시 원). 폭발은 실제로 폭발한 구체 위치에서 지름 = 폭발 반지름 x 2(기본 4유닛)로 7프레임을 한 번 재생하고 스스로 사라진다. 공격으로 파괴된 구체는 폭발이 없으므로 그림도 없다. 기존 원형 예고 링은 유지하고 파괴 파편은 이번 범위에서 뺐다. 새 코드는 `BossSoulBombArt`·`BossSoulBombBlastFx`, Import 설정 도구는 `Tools/SoulShift/Art/Apply Soul Bomb Fx Import`다.
+- **정리:** 폭발 그림은 정상 종료 뒤에도 끝까지 재생되고, 패턴 취소·보스 사망·게임 오버·새 런·컨트롤러 비활성화에서는 즉시 지운다. 구체와 예고 링 정리는 기존 그대로다.
+- **검증:** Unity 6000.0.82f1 batch, develop `daf5889` 위, 원본 PR과 같은 필터(BossSoulBomb·BossPattern·BossChain·BossShadowClone·BossEnvironment·BossPrefab). EditMode 114/114, PlayMode 193/193 통과(원본 PR 97/162에서 develop 병합분과 신규 7개만큼 늘었다). 신규 PlayMode 7개: 구체 그림·지름·충돌체 크기·프레임 변화, 폭발 구체당 1개·위치·지름 4유닛·재생 뒤 사라짐, 파괴된 구체(일부·전부)는 폭발 그림 없음, 재생 중 컨트롤러 비활성화·보스 사망·게임 오버에서 지워짐.
+- **NOT_RUN:** 640×360 실제 게임 화면 확인(`화면 확인 필요`): 구체 크기·선명도, 폭발 그림 크기가 폭발 범위(예고 링)와 맞는지, 재생 속도, 보스·플레이어와 겹침 정렬. 새 런 재시작의 직접 플레이 확인. 전체 EditMode·PlayMode.
+- **직접 확인:** Main에서 영혼 사냥꾼(Boss_Final)과 영혼 폭탄 패턴을 만나 ① 구체 3개가 6프레임으로 움직이며 따라오는지 ② 마지막 1초에 원형 예고 링이 뜨고 폭발 그림의 크기가 링과 맞는지 ③ 구체를 공격으로 부수면 폭발 그림이 나오지 않는지(남은 구체만 폭발) ④ 폭발 그림 재생 중 보스를 죽이거나 게임 오버·재시작을 해서 그림이 남지 않는지 본다.
+- **참고:** `Art/BossSkillVfx.meta`는 #511·#526·#527이 각자 만들어 GUID가 달랐으므로 모두 `b14562fb...`(#511)로 맞췄다.
 ## 보스 상자 흐름 Main 통합 확인 (2026-11-17, #461 완료 확인)
 
 - **확인한 흐름(실제 Main):** 1차 중간 보스 처치 알림 → 상자 생성(B #448) → 개봉 → 선택창(D #463, Main 배치 #496) → 연결(B #500) → 화로 불꽃 슬롯 지급 `env.brazier_flame`(B #467) → 아이템 칸 아이콘(D #501). 받은 뒤 선택창이 닫히고 PLAY로 돌아오며 상자는 소비된다.
@@ -2067,8 +2118,16 @@
 - **검증:** Unity 6000.0.82f1 batch, develop `daf5889a` 기준. 적용 메뉴 2회 실행 후 맵 프리팹 동일, `Validate Main Scene` 통과. EditMode 전체 1641/1641(장애물 19개 포함), PlayMode `MapObstacle` 18/18, `Main` 27/27, `Spawn|BossArrival|BossChest|BossDirector|MapTheme` 58/58, `Enemy|PossessionStack|Teleport|PlayerMovement` 384/384.
 - **NOT_RUN:** 에디터에서 직접 걸어 보는 확인·화면 캡처.
 
-## 설정 화면 — 소리 크기·키 설정·스토리·BGM 출처 (2026-11-17, #518)
 
+## 타이틀 종료 확인 (#531, 2026-11-18)
+
+- QUIT → 픽셀 확인 창(180×80 가상 픽셀). 문구는 "게임을 종료하시겠습니까?"만 표시한다. 기본 선택은 취소이며 종료 확인 후에만 기존 종료 처리를 실행한다.
+- 취소·Escape는 창을 닫고 QUIT 선택을 복원한다. 확인 중 뒤의 메뉴는 입력할 수 없다. 중복 확인은 한 번만 처리하고 화면 변경·비활성화 시 취소한다.
+- `GameScreenController`가 최초 클릭 때 공통 `UIPanel` 기반 창을 생성하므로 기존 Main Scene을 다시 만들 필요가 없다. `Resources/UI/QuitConfirmation`의 픽셀 PNG·9-slice 임포트 규칙과 생성 원본을 포함한다.
+- 검증: Unity 6000.0.82f1, 신규 PlayMode 7/7(실제 Main의 QUIT 연결·취소 복귀·뒤 START 차단 포함). 먼저 구현 전 5개 실패를 확인했다. 상세 범위·추가 실행 8/9의 기존 로컬 스토리 연동 HUD 시험 실패는 `reports/QuitConfirmation_v3/Verification.json`에 기록했다.
+- NOT_RUN: 전체 테스트, 빌드 플레이어의 실제 프로세스 종료, Unity 직접 마우스·화면 확인.
+
+## 설정 화면 — 소리 크기·키 설정·스토리·BGM 출처 (2026-11-17, #518)
 - **변경(D):** 시작 화면 CREDITS 버튼을 SETTINGS로 바꿨다(같은 자리, `StartPanel.prefab` 제자리 수정). 일시정지 SETTINGS(예전 TBD-12로 비활성)도 켜서 같은 화면을 연다. 설정 화면(`SettingsPanel.prefab`, `UI/SettingsView`, 정렬 110)은 왼쪽 분류 3개(BGM·조작/키 설정·스토리)와 오른쪽 내용, BACK으로 되어 있다. 예전 크레딧 화면은 없앴고 출처 글자는 `UI/BgmCredits`로 옮겨 BGM 분류 아래에 보여 준다.
 - **소리:** 믹서 없이 나눴다. `BgmDirector`의 두 소스만 `ignoreListenerVolume`으로 전체 볼륨을 무시하고 `곡 크기 × 배경음 크기`(`EffectiveVolume`)로 재생한다. 나머지 모든 소리(효과음·환경음·UI)는 `AudioListener.volume = 효과음 크기`를 따른다. 그래서 A·B·C 소리 코드는 고치지 않았다. 슬라이더를 움직이면 BGM은 크로스페이드를 기다리지 않고 같은 비율로 바로 바뀐다.
 - **키:** 이동 4방향(WASD 묶음)과 빙의·상자 열기(Interact, E)만 바꿀 수 있다(InputSystem_Actions 덮어쓰기, 저장은 `SaveBindingOverridesAsJson`). 방향키(보조 이동)·아이템 1~6(C `ShopSlotInput`)·Esc(`GameFlow`)는 코드가 키를 직접 읽어 '고정된 키'로 안내만 한다. 규칙(`Core/KeyBindingRules`, 임시): 다른 바꿀 수 있는 키와 겹치거나 고정 키·키보드 밖 입력이면 거절하고 안내한다. 기본값 버튼으로 되돌린다. 저장한 배치는 `SettingsView.Awake`가 같은 InputActionAsset에 적용한다.

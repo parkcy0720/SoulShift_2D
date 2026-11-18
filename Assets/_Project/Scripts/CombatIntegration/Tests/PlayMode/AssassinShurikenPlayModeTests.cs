@@ -346,7 +346,7 @@ namespace SoulShift.Combat.Tests
         public IEnumerator Knight_StillMeleeCone_NoProjectile()
         {
             Build("Body_Warrior");
-            var enemy = Enemy(new Vector2(1.0f, 0f));
+            var enemy = Enemy(new Vector2(0f, -1.0f));
             float before = Hp(enemy);
             yield return null;
             Assert.IsTrue(TryAttack());
@@ -355,17 +355,57 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
+        public IEnumerator Knight_AttacksOnlyFacingCone_AndHasDoubleReach()
+        {
+            Build("Body_Warrior");
+            var front = Enemy(new Vector2(0f, -4.5f));
+            var behind = Enemy(new Vector2(0f, 1.5f));
+            float f0 = Hp(front), b0 = Hp(behind);
+            yield return null;
+            Assert.IsTrue(TryAttack(), "바라보는 쪽(아래) 부채꼴 사거리 5 안의 적을 친다");
+            Assert.Less(Hp(front), f0, "앞쪽 4.5칸 적은 맞는다(사거리 2배)");
+            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator Golem_HitsCircleInFrontOnly()
+        {
+            Build("Body_Golem");
+            var front = Enemy(new Vector2(0f, -1.6f));
+            var behind = Enemy(new Vector2(0f, 1.0f));
+            float f0 = Hp(front), b0 = Hp(behind);
+            yield return null;
+            Assert.IsTrue(TryAttack());
+            Assert.Less(Hp(front), f0, "바라보는 쪽 앞 원 안의 적은 맞는다");
+            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+        }
+
+        [UnityTest]
         public IEnumerator Golem_StillCircleArea_NoProjectile()
         {
             Build("Body_Golem");
-            var a = Enemy(new Vector2(1.0f, 0f));
-            var b = Enemy(new Vector2(-1.0f, 0f));
+            var a = Enemy(new Vector2(0.6f, -1.0f));
+            var b = Enemy(new Vector2(-0.6f, -1.0f));
             float a0 = Hp(a), b0 = Hp(b);
             yield return null;
             Assert.IsTrue(TryAttack());
             Assert.AreEqual(0, ActiveCount);
             Assert.Less(Hp(a), a0);
             Assert.Less(Hp(b), b0, "골렘은 범위 안 모두에게 즉시 피해");
+        }
+
+        [UnityTest]
+        public IEnumerator Projectile_WithMaxDistance_VanishesAtRange_ButUnlimitedFliesOn()
+        {
+            Build("Body_Mage");
+            var launch = launcher.GetType().GetMethod("Launch", new[] { typeof(Vector2), typeof(Vector2), typeof(DamageInfo), typeof(float) });
+            var damage = new DamageInfo(1f, player);
+            Assert.IsTrue((bool)launch.Invoke(launcher, new object[] { Origin + new Vector2(0f, 30f), Vector2.right, damage, 2f }));
+            Assert.IsTrue((bool)launch.Invoke(launcher, new object[] { Origin + new Vector2(0f, 31f), Vector2.right, damage, 0f }));
+            Assert.AreEqual(2, ActiveCount);
+            for (int i = 0; i < 20; i++) Step(0.02f);
+            Assert.AreEqual(1, ActiveCount, "사거리 2를 다 날아간 투사체(0.25초)는 사라지고, 거리 제한 없는 투사체는 계속 난다");
+            yield return null;
         }
 
         [UnityTest]

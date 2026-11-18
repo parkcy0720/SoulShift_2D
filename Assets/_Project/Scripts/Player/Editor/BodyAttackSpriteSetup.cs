@@ -9,6 +9,8 @@ namespace SoulShift.EditorTools
     {
         private const string MotionRoot = "Assets/_Project/Art/Characters/Generated/BasicAttackMotion_v1";
         private const string FxRoot = "Assets/_Project/Art/Characters/Generated/BasicAttack_v1";
+        // v2: 기사·골렘 이펙트를 실제 판정 크기(기사 사거리 5·부채꼴 90도, 골렘 판정 원 반지름 1.65)에 맞춰 새로 그린 시트.
+        private const string FxRootV2 = "Assets/_Project/Art/Characters/Generated/BasicAttack_v2";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
 
         // 시트의 행은 위에서 아래로 S,SW,W,NW,N,NE,E,SE. 몸동작은 모두 128px 6열×8행이다.
@@ -27,16 +29,16 @@ namespace SoulShift.EditorTools
         [MenuItem("Tools/SoulShift/Art/Apply Knight Attack Sprites")]
         public static void ApplyKnight()
         {
-            // 휘두르기 이펙트 128px 7열×8행. 테스트 육체(test_knight)도 기사와 같은 연출을 쓴다.
-            var fx = Slice(FxRoot, "knight_slash_8dir", 128, 7, 8);
+            // 휘두르기 이펙트(v2) 352px 7열×8행, 반지름 160px=사거리 5, 90도 부채꼴. 테스트 육체(test_knight)도 기사와 같은 연출을 쓴다.
+            var fx = Slice(FxRootV2, "knight_slash_8dir", 352, 7, 8);
             Assign(new[] { "knight", "test_knight" }, Pose("knight"), MotionColumns, fx, 7, fxDirectional: true, forwardOffset: 0f);
         }
 
         [MenuItem("Tools/SoulShift/Art/Apply Golem Attack Sprites")]
         public static void ApplyGolem()
         {
-            // 내려치기 이펙트는 256px 7열×1행이고 방향이 없다. 몸 중심에 원형으로 퍼진다.
-            var fx = Slice(FxRoot, "golem_slam_fx", 256, 7, 1);
+            // 내려치기 이펙트(v2)는 128px 7열×1행이고 방향이 없다. 판정 원(반지름 1.65=53px) 중심에 퍼진다.
+            var fx = Slice(FxRootV2, "golem_slam_fx", 128, 7, 1);
             Assign(new[] { "golem" }, Pose("golem"), MotionColumns, fx, 7, fxDirectional: false, forwardOffset: 0f);
         }
 

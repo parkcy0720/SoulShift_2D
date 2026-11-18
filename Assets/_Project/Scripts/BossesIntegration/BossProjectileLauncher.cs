@@ -115,6 +115,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
+            BossAttackVfx.SkinHomingOrb(instance.gameObject);
             homingProjectiles.RemoveAll(p => p == null);
             homingProjectiles.Add(homing);
             return true;

@@ -129,6 +129,7 @@ namespace SoulShift.EditorTools
             target.FindPropertyRelative("fxDirectional").boolValue = source.FindPropertyRelative("fxDirectional").boolValue;
             target.FindPropertyRelative("fxOffset").vector2Value = source.FindPropertyRelative("fxOffset").vector2Value;
             target.FindPropertyRelative("fxForwardOffset").floatValue = source.FindPropertyRelative("fxForwardOffset").floatValue;
+            target.FindPropertyRelative("fxReach").floatValue = source.FindPropertyRelative("fxReach").floatValue;
         }
 
         private static void ApplyPossession(GameObject root)

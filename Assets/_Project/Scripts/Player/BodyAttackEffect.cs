@@ -36,6 +36,9 @@ namespace SoulShift.Player
 
             [Tooltip("이펙트를 공격 방향으로 밀어 그릴 거리(유닛). 찌르기처럼 몸 앞쪽에 그릴 때 쓴다.")]
             public float fxForwardOffset;
+
+            [Tooltip("이펙트 그림이 중심에서 가장 멀리 닿는 거리(유닛, 크기 1배일 때). 0이면 크기를 맞추지 않는다. Tools/SoulShift/Art 메뉴가 채운다.")]
+            [Min(0f)] public float fxReach;
         }
 
         [SerializeField] private Visual[] visuals = Array.Empty<Visual>();
@@ -138,7 +141,7 @@ namespace SoulShift.Player
             if (visual.poseFrames.Length > 0 && poseRoutine == null && !spriteAnimator.IsVisualOverridden)
                 poseRoutine = StartCoroutine(PlayPose(visual, info.Body.Id, row));
 
-            if (visual.fxFrames.Length > 0) StartCoroutine(PlayFx(visual, visual.fxDirectional ? row : 0, info.Direction));
+            if (visual.fxFrames.Length > 0) StartCoroutine(PlayFx(visual, visual.fxDirectional ? row : 0, info.Direction, info.ImpactPoint, FxScale(visual, info)));
         }
 
         private Visual FindVisual(BodyDefinition body)
@@ -205,7 +208,18 @@ namespace SoulShift.Player
             }
         }
 
-        private IEnumerator PlayFx(Visual visual, int row, Vector2 direction)
+        /// <summary>
+        /// 그림이 닿는 거리를 실제 판정 거리에 맞추는 배율. 판정 원이 있으면(골렘) 그 반지름(사거리의 절반), 없으면(기사 부채꼴) 사거리다.
+        /// fxReach를 모르면 1(원래 크기).
+        /// </summary>
+        private static float FxScale(Visual visual, PlayerBasicAttackInfo info)
+        {
+            if (visual.fxReach <= 0f || info.Body == null) return 1f;
+            float target = info.ImpactPoint.HasValue ? info.Body.AttackRange * 0.5f : info.Body.AttackRange;
+            return target / visual.fxReach;
+        }
+
+        private IEnumerator PlayFx(Visual visual, int row, Vector2 direction, Vector2? impactPoint, float scale)
         {
             int start = row * visual.fxColumns;
             int count = Mathf.Min(visual.fxColumns, visual.fxFrames.Length - start);
@@ -216,11 +230,14 @@ namespace SoulShift.Player
             var fx = new GameObject("BodyAttackFx");
             var sr = fx.AddComponent<SpriteRenderer>();
             sr.sortingOrder = sortingOrder;
+            fx.transform.localScale = new Vector3(scale, scale, 1f);
             activeFx.Add(fx);
 
             for (float t = 0f; t * fxFps < count; t += Time.deltaTime)
             {
-                fx.transform.position = transform.position + (Vector3)(visual.fxOffset + forward);
+                fx.transform.position = impactPoint.HasValue
+                    ? new Vector3(impactPoint.Value.x, impactPoint.Value.y, transform.position.z)
+                    : transform.position + (Vector3)(visual.fxOffset + forward);
                 sr.sprite = visual.fxFrames[start + Mathf.Min(count - 1, Mathf.FloorToInt(t * fxFps))];
                 yield return null;
             }
