@@ -2037,6 +2037,41 @@
 - **검증:** Unity 6000.0.82f1 batch, #498 브랜치 위. 적용 메뉴 2회 실행 후 Main.unity 동일(+7줄), `Validate Main Scene` 통과. 신규 `Hud_ShowsExtraIconForNonProductSlotKey`(env 키는 표 아이콘, 상품은 상품 아이콘, 표에 없는 키는 빈 아이콘 칸) 포함 PlayMode `ShopSlots|QuickBuy|InGameShop|Main` 47/47, EditMode 전체 1568/1568.
 - **NOT_RUN:** #467 병합 뒤 상자에서 받은 환경 공격이 실제 칸에 보이는 화면 확인.
 
+## 마우스 조준 기본 공격 시험 모드와 공격 주기 시험 제안 (2026-11-17, A, PR #499 병합, 시험값)
+
+- **범위(A):** 개발자 창 > 플레이어 테스트에 `마우스 공격 ON/OFF`를 추가했다(`MouseAimAttack`, 기본 OFF·새 런 OFF·릴리스 빌드에서는 켤 수 없다). ON이면 왼쪽 버튼을 누르는 동안(꾹 누르면 쿨타임마다 연속) 커서 방향으로 기본 공격하고 자동 공격은 멈춘다. 기사=커서 방향 부채꼴, 마법사·암살자=커서 방향 투사체(적이 없어도 발사), 골렘=방향 없는 원형이라 클릭 시 주변 범위, 영혼=커서 방향 40°(`SoulAutoAttack.aimConeDegrees`) 안 가장 가까운 적(없으면 연출만). 적이 없어도 쿨타임은 돈다.
+- **함께 올린 시험값(최신 develop 기준 현황):** 영혼 공격 주기 1초→0.5초는 #499 병합으로 `Player.prefab`에 **이미 반영됐다**(#483 확정값 1초와 달라 회의에서 유지·복귀를 정해야 한다). 일반 적 4종·잡몹 공격 주기 절반(전사 1→0.5·마법사 0.769→0.385·암살자 2→1·골렘 2→1·`Mob_ShadowA` 1.5→0.75, 보스 3종 제외)은 **현재 `Enemy_*.asset`에 반영돼 있지 않은 제안**이다(현재 전사 1·마법사 0.769·암살자 2·골렘 2·잡몹 1.5). 적 4종 데이터는 B 담당이다. 안건은 `BALANCE_MEETING_373_A.md`.
+- **변경 파일:** `Player/MouseAimAttack.cs`(신규), `SoulAutoAttack.cs`, `CombatIntegration/PlayerAutoAttackController*.cs`(`aimed` 분기만 추가, 기존 자동 공격 경로 유지), 개발자 창 View·Window·Player 부분·프리팹 빌더, `Player.prefab`(영혼 주기), `Enemy_*.asset`.
+- **검증:** 개발자 창 프리팹 재생성 배치 실행 성공·컴파일 오류 없음. 게임 안 동작은 NOT_RUN.
+- **NOT_RUN:** 육체 4종·영혼에서 클릭·꾹 누르기, OFF 복구·재시작 후 OFF, 적 공격 2배 체감 난이도.
+
+## 상점 순간이동 사용 효과 등록과 자취 연출 (2026-11-17, #415, PR #509 병합)
+
+- **범위(A, B와 합의한 #415의 플레이어 쪽 연결):** `PlayerShopLink`가 `ShopProductIds.Teleport` 사용 효과를 `PlayerMovement.TryTeleport(상품 Amount, 기본 4)`로 등록한다(#481의 이동 코드를 상점에 연결). 영혼 상태 사용 가능, 이동 컴포넌트가 꺼져 있거나 정지·빙의 연출·끌려가는 중이면 거절해 수량을 유지하고, 공간이 없어도 사용은 성립한다.
+- **연출(기존 재사용, 01 §18.6):** 효과음은 `skill.assassin.shadow_dash`를 `Teleported`에 연결(`SoulSfxBindings`), 시각은 `PlayerTeleportTrail`이 출발→도착으로 늘인 보라색 돌진 줄기를 0.3초 보였다 지운다. 그림은 `Assassin_ShadowDash_v1`을 `Art/Effects/ShopFx/Resources/`로 복사했다(원본과 C 스킬 아트 등록은 그대로).
+- **검증:** Unity 배치 `ShopPlayerLinkChecks` 통과(체력 포션·최대 HP 기존 점검 + 이동 컴포넌트 꺼짐 거절), PlayMode `ShopShield;ShopMeteor;ShopFreeze;BossChest;EnemyStatusIndicator;PlayerTeleport;MainShop` 137/137. 이동 성공 경로는 기존 `PlayerTeleportPlayModeTests`.
+- **NOT_RUN:** 상점 UI 구매·숫자키 사용, 효과음 청취, 자취 길이·두께 화면 확인.
+
+## 상점 핵심 연출 에셋 연결 (2026-11-17, #431, AD-Q23, PR #513 병합)
+
+- **범위:** 만들어 둔 `PossessionShop_v1` 연출을 연결했다. 쉴드 방어막(`ShopShieldPlaceholderVisual`: 나타남 3프레임→유지 4프레임 반복), 메테오(`ShopMeteorEffect`·`ShopEffectFlash`: 낙하 6프레임 반복·폭발 5프레임 1회), 얼리기 파란 필터(`EnemyStatusIndicator`: `FrozenSprite` 머티리얼, 못 쓰면 예전 색조), 보스 상자 열림(`BossChestSpawner`: 닫힘→열림 6프레임, 판정은 그대로). 에셋이 없으면 기존 자리 표시로 동작한다.
+- **파일 이동:** 시트 4개·머티리얼·셰이더를 `PossessionShop_v1/Resources/`로 옮겼다(.meta째, GUID 유지). 소유가 B·C·D인 파일은 그리기 부분만 최소로 바꿨다. `ShopFreezePlayModeTests`는 '얼리기 머티리얼 또는 파란 색조'로 맞췄다.
+- **검증:** Unity 배치 PlayMode `ShopShield;ShopMeteor;ShopFreeze;BossChest;EnemyStatusIndicator;PlayerTeleport;MainShop` 137/137.
+- **NOT_RUN:** 크기 추정값(메테오 바위 비율 0.42·폭발 0.85, 상자 1.1유닛) 화면 확인, `FrozenSprite` 셰이더 실제 표시(URP 2D), 640×360 식별, 일시정지 중 정지.
+
+## 철쇄 집행관 사슬 고리 스프라이트 (2026-11-17, #491, PR #511 열림·리뷰 수정 요청 반영 중, 미병합)
+
+- **범위(A 아트 + B 폴더 그리기만):** 사슬 고리 한 쌍(정면+옆면, 28×8px, 32 PPU·Point·가로 Repeat) `BossChainLink_v1.png`를 새로 만들어 `Art/BossSkillVfx/ChainWarden/Resources/`에 두고, `BossChainVisual`(사슬 당기기·회전)과 `BossChainFence`(창살 가두기)가 `LineRenderer` Tile 모드로 이어 붙인다. 굵기에 맞춰 한 쌍의 길이를 이미지 비율로 정해 늘어나거나 찌그러지지 않는다. 이미지가 없으면 예전 회색 선. 공개 시그니처·판정·피해·`Boss_Mid1.prefab`은 그대로.
+- **리뷰 수정:** 고리 비율 배율을 `material.mainTextureScale`이 아니라 `LineRenderer.textureScale`로 준다(Sprites/Default가 `_MainTex_ST`를 쓰지 않아 반영되지 않았다). 사슬·창살 모두 같다.
+- **검증:** Unity 배치 PlayMode `BossChain` 80/80(수정 전). 수정 뒤 재실행·화면 확인은 NOT_RUN.
+- **NOT_RUN:** 세 패턴 실제 화면 모양(고리 비율), 일시정지·사망·재시작 후 잔존은 기존 테스트로만 확인.
+
+## 거석 폭주 접촉 Impact (2026-11-17, #299, PR #514 병합)
+
+- **범위(A):** C의 `GolemBoulderRampageSkill.ContactHit`(#493)을 `GolemRampageVisual`이 듣고 Impact 5프레임(20fps)을 맞은 적 위치에서 골렘→적 방향 8방향으로 1회 재생한다. 거절된 접촉은 신호가 없어 Impact도 없다. 새 런·비활성화에서 먼지와 같이 정리한다. 셋업 도구가 Impact 시트를 `Player.prefab`에 연결한다.
+- **검증:** 셋업 메뉴 실행·`GolemRampageVisualChecks` 통과.
+- **NOT_RUN:** Main에서 실제 접촉 Impact 위치·방향·크기, 일시정지·빙의 연출 겹침.
+
 ## 적 체력·공격력 분당 선형 배율 (2026-11-17, 사용자 결정, 임시값 TBD-09 · 팀 합의 대기)
 
 - **규칙:** 일반 적·잡몹(`SpawnDirector`가 만드는 적)의 체력·공격력에 생성 순간의 진행 시간 기준 배율을 곱한다. 배율 = `1 + 0.05 × (현재 분 − 7)`, 하한 0.1. 7분대(7:00~7:59)가 현재 값(×1.0)이고 분 안에서는 일정한 계단식이다(0분대 ×0.65 → 5분대 ×0.90 → 10분대 ×1.15 → 14분대 ×1.35). 15:00 최종 보스 등장 뒤에도 보스전(최대 120초) 동안 일반 적 생성이 이어지므로 15분대 ×1.40, 16분대 ×1.45까지 계속 증가한다. 기존 구간 배율(지금은 모두 1)과 곱해진다. 이동 속도·공격 간격·스킬 수치는 바뀌지 않는다.
