@@ -59,6 +59,10 @@ namespace SoulShift.UI.EditorTools
                 return new Vector4(8, 8, 8, 8);
             if (file.StartsWith("SoulUI_ResultStatCard_", StringComparison.Ordinal) && file.Contains("_9Slice"))
                 return new Vector4(6, 6, 6, 6);
+            // 설정 화면(#518): 슬라이더 바 3, 채움 2·1, 키캡 4(모서리·테두리 두께만 고정하고 가운데를 늘린다).
+            if (file.StartsWith("SoulUI_Settings_SliderTrack_", StringComparison.Ordinal)) return new Vector4(3, 3, 3, 3);
+            if (file.StartsWith("SoulUI_Settings_SliderFill_", StringComparison.Ordinal)) return new Vector4(2, 1, 2, 1);
+            if (file.StartsWith("SoulUI_Settings_KeyCap_", StringComparison.Ordinal)) return new Vector4(4, 4, 4, 4);
             return Vector4.zero;
         }
     }

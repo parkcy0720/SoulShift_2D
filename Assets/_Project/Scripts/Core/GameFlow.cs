@@ -74,6 +74,30 @@ namespace SoulShift.Core
         /// </summary>
         public int EscapeHandledFrame { get; private set; } = -1;
 
+        // 이 화면들이 열려 있으면 GameFlow는 ESC를 처리하지 않는다(그 화면이 ESC로 자기를 닫는다). 예: 일시정지 위의 설정 화면(#518).
+        private readonly List<Func<bool>> escapeOwners = new List<Func<bool>>();
+
+        /// <summary>
+        /// isOpen이 true인 동안 GameFlow의 ESC 처리(메뉴 열기·닫기·타이틀 복귀)를 건너뛴다. 위에 겹친 화면이 ESC로 자기만 닫게 할 때 쓴다.
+        /// 같은 함수를 두 번 등록해도 한 번만 남는다.
+        /// </summary>
+        public void AddEscapeOwner(Func<bool> isOpen)
+        {
+            if (isOpen != null && !escapeOwners.Contains(isOpen)) escapeOwners.Add(isOpen);
+        }
+
+        public void RemoveEscapeOwner(Func<bool> isOpen) => escapeOwners.Remove(isOpen);
+
+        private bool IsEscapeOwnedElsewhere()
+        {
+            foreach (var isOpen in escapeOwners)
+            {
+                if (isOpen()) return true;
+            }
+
+            return false;
+        }
+
         /// <summary>그 사유로 정지 중인지. PAUSE 메뉴 표시처럼 사유별로 다르게 보여줄 때 쓴다.</summary>
         public bool IsPausedFor(PauseReason reason) => pauseReasons.Contains(reason);
 
@@ -107,7 +131,7 @@ namespace SoulShift.Core
             }
 
             var keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || IsEscapeOwnedElsewhere())
             {
                 return;
             }

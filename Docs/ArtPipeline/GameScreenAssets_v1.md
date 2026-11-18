@@ -98,3 +98,14 @@
 
 - `SoulUI_GameOverScreen_Preview_v1.png`, `SoulUI_ClearScreen_Preview_v1.png`: 결과 화면 배치 참고용
 - `Source/`: 생성 원본. 실제 게임에는 상위 폴더의 정리된 에셋을 사용
+
+## 설정 화면 에셋 (#518)
+
+기존 메뉴 버튼·결과 패널과 같은 색(외곽선 #04070D, 테두리 #25333F, 청록 #00546A, 시안 #00CAE2·#92FAFF)으로 만든 1배 픽셀 에셋이다.
+
+| 파일 | 크기 | 9-slice(L,B,R,T) | 쓰임 |
+| --- | --- | --- | --- |
+| `SoulUI_Settings_SliderTrack_9Slice_v1.png` | 16x8 | 3,3,3,3 | 소리 크기 슬라이더 홈 |
+| `SoulUI_Settings_SliderFill_9Slice_v1.png` | 12x4 | 2,1,2,1 | 슬라이더 채움 |
+| `SoulUI_Settings_SliderHandle_v1.png` | 8x12 | - | 슬라이더 손잡이 |
+| `SoulUI_Settings_KeyCap_{Normal,Selected,Pressed,Fixed}_9Slice_v1.png` | 24x16 | 4,4,4,4 | 키 버튼(기본·마우스 올림/선택·누름·키 입력 기다림, 고정 키는 회색) |

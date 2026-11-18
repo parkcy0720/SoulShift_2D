@@ -204,7 +204,7 @@ GameObject:
   - component: {fileID: 3025940408665249820}
   - component: {fileID: 5720679355650437028}
   m_Layer: 0
-  m_Name: CreditsButton
+  m_Name: SettingsButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1115,7 +1115,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: CREDITS
+  m_Text: SETTINGS
 --- !u!114 &2739461771562461931
 MonoBehaviour:
   m_ObjectHideFlags: 0
