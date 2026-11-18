@@ -52,11 +52,32 @@ namespace SoulShift.Player
         /// <summary>시트의 스프라이트를 이름 끝 번호(_00부터) 순서로 돌려준다. 없으면 빈 배열. 시트마다 한 번만 읽는다.</summary>
         public static Sprite[] LoadSheet(string sheet)
         {
-            if (Cache.TryGetValue(sheet, out var cached) && System.Array.TrueForAll(cached, s => s != null)) return cached;
+            if (Cache.TryGetValue(sheet, out var cached) && cached.Length > 0 && System.Array.TrueForAll(cached, s => s != null)) return cached;
+            // 빈 결과(시트 없음)는 빌드에서만 캐시한다. 에디터에서 시트를 나중에 추가해도 도메인 리로드 없이 보이게 한다.
+            if (cached != null && cached.Length == 0 && !Application.isEditor) return cached;
+
             var sprites = Resources.LoadAll<Sprite>(sheet) ?? new Sprite[0];
-            System.Array.Sort(sprites, (a, b) => string.CompareOrdinal(a.name, b.name));
-            Cache[sheet] = sprites;
+            System.Array.Sort(sprites, CompareFrameNames);
+            if (sprites.Length > 0 || !Application.isEditor) Cache[sheet] = sprites;
             return sprites;
+        }
+
+        // 이름 끝 번호(_00, _1, _10)를 숫자로 비교한다. 자릿수가 달라도(_2 < _10) 프레임 순서가 맞는다. 번호가 없으면 이름순.
+        private static int CompareFrameNames(Sprite a, Sprite b)
+        {
+            var hasA = TryTrailingNumber(a.name, out var numberA);
+            var hasB = TryTrailingNumber(b.name, out var numberB);
+            if (hasA && hasB && numberA != numberB) return numberA.CompareTo(numberB);
+            return string.CompareOrdinal(a.name, b.name);
+        }
+
+        private static bool TryTrailingNumber(string name, out int number)
+        {
+            number = 0;
+            var end = name.Length;
+            var start = end;
+            while (start > 0 && char.IsDigit(name[start - 1])) start--;
+            return start < end && int.TryParse(name.Substring(start), out number);
         }
 
         /// <summary>대상의 그리기 순서(첫 번째 켜진 SpriteRenderer). 없으면 (0, 0).</summary>
@@ -171,11 +192,13 @@ namespace SoulShift.Player
         public const float WatcherBeamSeconds = 0.3f;
 
         /// <summary>감시안이 쏠 때 눈에서 조준 방향으로 짧은 광선을 보인다(발사·판정은 기존 투사체 그대로). 길이는 조준 거리(1.5~6유닛).</summary>
-        public static void WatcherBeamFlash(GameObject eye, Vector2 start, Vector2 aim)
+        public static void WatcherBeamFlash(GameObject owner, GameObject eye, Vector2 start, Vector2 aim)
         {
             if (aim.sqrMagnitude < 0.0001f) return;
             var length = Mathf.Clamp(aim.magnitude, 1.5f, 6f);
-            BossBeamVfx.Begin(eye, WatcherBeam, null, null, WatcherBeamFps, start, aim, length, 0.75f, 2, WatcherBeamSeconds);
+            // owner는 보스다: 마지막 발사 직후 눈이 사라져도(패턴 종료 때 눈이 지워진다) 0.3초 광선은 끝까지 보인다.
+            // 그리기 순서만 눈 본체를 기준으로 한다.
+            BossBeamVfx.Begin(owner, WatcherBeam, null, null, WatcherBeamFps, start, aim, length, 0.75f, 2, WatcherBeamSeconds, eye);
         }
 
         /// <summary>감시안 본체를 깜빡임 루프로 바꾼다(임시 도형 교체). 시트가 없으면 null이고 임시 도형이 남는다.</summary>
@@ -202,8 +225,13 @@ namespace SoulShift.Player
         private const float SlamImpactCellUnits = 8f;
         private const float AbsorbZoneCellUnits = 8f;
 
-        private static float FitScale(float radius, float cellUnits) =>
-            Mathf.Clamp(radius * 2f / cellUnits, 0.5f, 3f);
+        // 판정 지름에 맞춘 배율. 현재 보스 값(내리찍기 반지름 2.5, 철쇄 진군 1)은 범위 안이라 연출 크기 = 판정 크기다.
+        // 범위(0.25~3)를 벗어난 값은 그림이 너무 작거나 커 보이지 않게 잘라 낸다(그 경우 연출과 판정 크기가 달라질 수 있다).
+        public const float FitScaleMin = 0.25f;
+        public const float FitScaleMax = 3f;
+
+        public static float FitScale(float radius, float cellUnits) =>
+            Mathf.Clamp(radius * 2f / cellUnits, FitScaleMin, FitScaleMax);
 
         /// <summary>철쇄 진군 충격 위치에 발밑 충격을 한 번 재생한다. radius는 충격 판정 반지름.</summary>
         public static void MarchStepAt(Vector2 center, GameObject sortRef, float radius)

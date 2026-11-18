@@ -181,8 +181,10 @@ namespace SoulShift.Core.Tests
         [Test]
         public void WatcherBeam_IsBriefAndExpiresOnItsOwn()
         {
+            var boss = Shape("Boss");
             var eye = Shape("Eye");
-            Vfx.GetMethod("WatcherBeamFlash").Invoke(null, new object[] { eye, Vector2.zero, new Vector2(3f, 0f) });
+            Vfx.GetMethod("WatcherBeamFlash").Invoke(null, new object[] { boss, eye, Vector2.zero, new Vector2(3f, 0f) });
+            Object.DestroyImmediate(eye); // 마지막 발사 직후 눈이 지워져도 광선은 보스 기준이라 남는다
             Assert.That(Count("SoulShift.Player.BossBeamVfx"), Is.EqualTo(1));
             var beam = Object.FindObjectsByType(T("SoulShift.Player.BossBeamVfx"), FindObjectsSortMode.None)[0] as Component;
             Assert.That(beam.GetComponent(T("SoulShift.Player.BossVfxLifetime")), Is.Not.Null, "수명이 있다");
@@ -191,11 +193,31 @@ namespace SoulShift.Core.Tests
         }
 
         [Test]
+        public void Review_FitScale_MatchesCurrentBossRadii_AndClampsOutliers()
+        {
+            float Fit(float radius, float cell) => (float)Vfx.GetMethod("FitScale").Invoke(null, new object[] { radius, cell });
+            Assert.That(Fit(2.5f, 8f), Is.EqualTo(0.625f).Within(1e-4f), "내리찍기 반지름 2.5는 범위 안이라 판정과 같은 크기");
+            Assert.That(Fit(1f, 4f), Is.EqualTo(0.5f).Within(1e-4f), "철쇄 진군 반지름 1도 범위 안");
+            Assert.That(Fit(0.1f, 8f), Is.EqualTo(0.25f), "너무 작으면 하한");
+            Assert.That(Fit(50f, 8f), Is.EqualTo(3f), "너무 크면 상한");
+        }
+
+        [Test]
+        public void Review_LoadSheet_OrdersFramesNumerically()
+        {
+            var compare = Vfx.GetMethod("CompareFrameNames", BindingFlags.NonPublic | BindingFlags.Static);
+            Sprite Named(string n) { var s = Sprite.Create(new Texture2D(2, 2), new Rect(0, 0, 2, 2), Vector2.zero); s.name = n; return s; }
+            var sprites = Array.ConvertAll(new[] { "A_10", "A_2", "A_00", "A_01" }, Named);
+            Array.Sort(sprites, (a, b) => (int)compare.Invoke(null, new object[] { a, b }));
+            Assert.That(Array.ConvertAll(sprites, s => s.name), Is.EqualTo(new[] { "A_00", "A_01", "A_2", "A_10" }));
+        }
+
+        [Test]
         public void BeamWithoutSheet_ReturnsNull()
         {
             var boss = Shape("Boss");
             var result = T("SoulShift.Player.BossBeamVfx").GetMethod("Begin").Invoke(null,
-                new object[] { boss, "No_Such_Sheet", null, null, 16f, Vector2.zero, Vector2.right, 5f, 1f, 2, -1f });
+                new object[] { boss, "No_Such_Sheet", null, null, 16f, Vector2.zero, Vector2.right, 5f, 1f, 2, -1f, null });
             Assert.That(result, Is.Null);
         }
 

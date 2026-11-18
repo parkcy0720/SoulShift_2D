@@ -37,14 +37,15 @@ namespace SoulShift.Player
         /// lifetimeSeconds가 0 이상이면 그 시간 뒤 스스로 사라지고, 아니면 BossAttackVfx.Stop으로 지운다.
         /// </summary>
         public static BossBeamVfx Begin(GameObject owner, string tileSheet, string originSheet, string impactSheet, float fps,
-            Vector2 start, Vector2 direction, float length, float width, int orderOffset = 2, float lifetimeSeconds = -1f)
+            Vector2 start, Vector2 direction, float length, float width, int orderOffset = 2, float lifetimeSeconds = -1f,
+            GameObject sortRef = null)
         {
             var tile = BossAttackVfx.LoadSheet(tileSheet);
             if (!BossAttackVfx.CanPlay || tile.Length == 0 || length <= 0.01f || direction.sqrMagnitude < 0.0001f) return null;
 
             direction.Normalize();
             var degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            BossAttackVfx.SortOf(owner, out var layerId, out var order);
+            BossAttackVfx.SortOf(sortRef != null ? sortRef : owner, out var layerId, out var order);
             order += orderOffset;
 
             var go = new GameObject(ObjectName);
