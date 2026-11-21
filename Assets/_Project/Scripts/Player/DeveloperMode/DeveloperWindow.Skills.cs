@@ -27,8 +27,10 @@ namespace SoulShift.Player.DeveloperMode
         private void WireSkillButtons()
         {
             if (view.searchField != null) view.searchField.onValueChanged.AddListener(_ => RefreshSkills());
+            if (view.levelMinButton != null) view.levelMinButton.onClick.AddListener(() => SetAddLevel(1));
             if (view.levelDownButton != null) view.levelDownButton.onClick.AddListener(() => ChangeAddLevel(-1));
             if (view.levelUpButton != null) view.levelUpButton.onClick.AddListener(() => ChangeAddLevel(1));
+            if (view.levelMaxButton != null) view.levelMaxButton.onClick.AddListener(() => SetAddLevel(SkillDefinition.MaxLevel));
             if (view.replaceCancelButton != null) view.replaceCancelButton.onClick.AddListener(() =>
             {
                 CancelPendingReplacement();
@@ -42,8 +44,10 @@ namespace SoulShift.Player.DeveloperMode
                 if (row == null) continue;
                 var slot = i;
                 if (row.actionButton != null) row.actionButton.onClick.AddListener(() => OnOwnedAction(slot));
+                if (row.levelMinButton != null) row.levelMinButton.onClick.AddListener(() => SetOwnedLevel(slot, 1));
                 if (row.levelDownButton != null) row.levelDownButton.onClick.AddListener(() => ChangeOwnedLevel(slot, -1));
                 if (row.levelUpButton != null) row.levelUpButton.onClick.AddListener(() => ChangeOwnedLevel(slot, 1));
+                if (row.levelMaxButton != null) row.levelMaxButton.onClick.AddListener(() => SetOwnedLevel(slot, SkillDefinition.MaxLevel));
             }
 
             if (view.resultRowTemplate != null) view.resultRowTemplate.gameObject.SetActive(false);
@@ -138,9 +142,12 @@ namespace SoulShift.Player.DeveloperMode
             return null;
         }
 
-        private void ChangeAddLevel(int delta)
+        private void ChangeAddLevel(int delta) => SetAddLevel(addLevel + delta);
+
+        /// <summary>새로 추가할 스킬의 시작 레벨을 정한다(1~최대로 자른다). 최소·최대 버튼이 쓴다.</summary>
+        private void SetAddLevel(int level)
         {
-            addLevel = DeveloperWindowRules.ClampSkillLevel(addLevel + delta);
+            addLevel = DeveloperWindowRules.ClampSkillLevel(level);
             RefreshSkills();
         }
 
@@ -218,7 +225,12 @@ namespace SoulShift.Player.DeveloperMode
             RefreshSkills();
         }
 
-        private void ChangeOwnedLevel(int slotIndex, int delta)
+        private void ChangeOwnedLevel(int slotIndex, int delta) => ApplyOwnedLevel(slotIndex, level => level + delta);
+
+        /// <summary>보유 슬롯의 레벨을 바로 정한다(1~최대로 자른다). 최소·최대 버튼이 쓴다.</summary>
+        private void SetOwnedLevel(int slotIndex, int level) => ApplyOwnedLevel(slotIndex, _ => level);
+
+        private void ApplyOwnedLevel(int slotIndex, System.Func<int, int> nextLevel)
         {
             var blocked = GetSkillEditBlockReason();
             if (blocked != null || !inventory.TryGetSlot(slotIndex, out var slot) || slot.IsEmpty)
@@ -228,8 +240,8 @@ namespace SoulShift.Player.DeveloperMode
                 return;
             }
 
-            var level = DeveloperWindowRules.ClampSkillLevel(slot.Level + delta);
-            if (inventory.TrySetLevel(slotIndex, level))
+            var level = DeveloperWindowRules.ClampSkillLevel(nextLevel(slot.Level));
+            if (level != slot.Level && inventory.TrySetLevel(slotIndex, level))
                 SetSkillMessage($"{NameOf(slot.Definition)} Lv{slot.Level} → Lv{level}");
             RefreshSkills();
         }
@@ -251,8 +263,10 @@ namespace SoulShift.Player.DeveloperMode
             if (blocked != null && pendingReplace != null) CancelPendingReplacement();
 
             if (view.addLevelText != null) view.addLevelText.text = $"시작 Lv {addLevel}";
+            if (view.levelMinButton != null) view.levelMinButton.interactable = addLevel > 1;
             if (view.levelDownButton != null) view.levelDownButton.interactable = addLevel > 1;
             if (view.levelUpButton != null) view.levelUpButton.interactable = addLevel < SkillDefinition.MaxLevel;
+            if (view.levelMaxButton != null) view.levelMaxButton.interactable = addLevel < SkillDefinition.MaxLevel;
 
             RefreshResults(blocked);
             RefreshOwned(blocked);
@@ -336,8 +350,10 @@ namespace SoulShift.Player.DeveloperMode
                 if (row.nameText != null) row.nameText.color = hasSlot ? Color.white : EmptySlotColor;
                 if (row.levelText != null) row.levelText.text = hasSlot ? $"Lv{slot.Level}" : string.Empty;
 
+                SetButton(row.levelMinButton, hasSlot && !replacing, blocked == null && slot.Level > 1);
                 SetButton(row.levelDownButton, hasSlot && !replacing, blocked == null && slot.Level > 1);
                 SetButton(row.levelUpButton, hasSlot && !replacing, blocked == null && slot.Level < SkillDefinition.MaxLevel);
+                SetButton(row.levelMaxButton, hasSlot && !replacing, blocked == null && slot.Level < SkillDefinition.MaxLevel);
                 SetButton(row.actionButton, hasSlot, blocked == null);
                 if (row.actionText != null) row.actionText.text = replacing ? "교체" : "제거";
             }

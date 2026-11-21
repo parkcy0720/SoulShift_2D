@@ -28,6 +28,9 @@ namespace SoulShift.Player.DeveloperMode
         [Tooltip("스택 버튼을 한 번 누를 때 올라가는 스택. 보너스 단계는 기획서 기준 10마다 오르므로 5면 두 번 눌러 한 단계다.")]
         [SerializeField, Min(1)] private int stackStep = 5;
 
+        [Tooltip("코인 버튼 순서대로 한 번에 지급하는 코인. 상점·스킬 구매 시험용이다.")]
+        [SerializeField] private int[] coinAmounts = { 100, 1000, 10000 };
+
         private const float CorpseClearance = 0.3f;
         private readonly List<PlayerTestCorpse> spawnedCorpses = new List<PlayerTestCorpse>();
 
@@ -55,6 +58,23 @@ namespace SoulShift.Player.DeveloperMode
             }
 
             if (view.stackResetButton != null) view.stackResetButton.onClick.AddListener(() => ResetStacks());
+
+            for (var i = 0; i < view.coinButtons.Length; i++)
+            {
+                var index = i;
+                if (view.coinButtons[i] != null) view.coinButtons[i].onClick.AddListener(() => AddCoins(index));
+            }
+        }
+
+        /// <summary>코인 버튼과 같은 순서의 금액(coinAmounts)을 지갑에 더한다. 상점 구매·스킬 선택 시험에 쓴다.</summary>
+        public bool AddCoins(int buttonIndex)
+        {
+            ResolveReferences();
+            if (wallet == null || buttonIndex < 0 || buttonIndex >= coinAmounts.Length) return false;
+
+            var added = wallet.TryAdd(coinAmounts[buttonIndex]);
+            RefreshPlayerPage();
+            return added;
         }
 
         /// <summary>
@@ -163,7 +183,7 @@ namespace SoulShift.Player.DeveloperMode
             return applied;
         }
 
-        /// <summary>피해 차단을 켜고 끈다. 붕괴·영혼 제한 시간은 그대로 흐르고, 새 런에서 꺼진다.</summary>
+        /// <summary>피해 차단을 켜고 끈다. 켜져 있는 동안 영혼 제한 시간도 줄지 않는다(육체 붕괴는 그대로 줄어든다). 새 런에서 꺼진다.</summary>
         public void ToggleInvincible()
         {
             ResolveReferences();
@@ -226,11 +246,15 @@ namespace SoulShift.Player.DeveloperMode
                 SetText(view.stackStatusText, line.ToString());
             }
 
+            for (var i = 0; i < view.coinButtons.Length; i++)
+                if (view.coinButtons[i] != null) view.coinButtons[i].interactable = wallet != null && i < coinAmounts.Length;
+            SetText(view.coinStatusText, wallet != null ? $"코인 {wallet.Balance:N0}" : "코인 지갑을 찾지 못했어요.");
+
             var on = player != null && player.IsDamageBlockedForTesting;
             if (view.invincibleButton != null) view.invincibleButton.interactable = player != null;
             SetText(view.invincibleButtonText, on ? "무적 ON" : "무적 OFF");
             SetText(view.invincibleStatusText, on
-                ? "받는 피해를 막아요. 붕괴·영혼 시간은 그대로 흘러요."
+                ? "피해를 막고 영혼 시간이 줄지 않아요."
                 : "피격 피해가 정상 적용돼요.");
         }
 

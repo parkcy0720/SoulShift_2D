@@ -271,6 +271,17 @@ public static class DeveloperWindowChecks
             Invoke(window, "ChangeOwnedLevel", 0, 1);
             Check(inventory.Slots[0].Level == SkillDefinition.MaxLevel, "+ 는 최대 레벨에서 멈춤");
 
+            Invoke(window, "SetOwnedLevel", 0, 1);
+            Check(inventory.Slots[0].Level == 1 && !view.ownedRows[0].levelMinButton.interactable
+                && view.ownedRows[0].levelMaxButton.interactable, "Min 으로 Lv1");
+            Invoke(window, "SetOwnedLevel", 0, SkillDefinition.MaxLevel);
+            Check(inventory.Slots[0].Level == SkillDefinition.MaxLevel && !view.ownedRows[0].levelMaxButton.interactable
+                && view.ownedRows[0].levelMinButton.interactable, "Max 로 최대 레벨");
+            Invoke(window, "SetAddLevel", SkillDefinition.MaxLevel);
+            Check((int)Field(window, "addLevel") == SkillDefinition.MaxLevel && !view.levelMaxButton.interactable, "시작 레벨 Max");
+            Invoke(window, "SetAddLevel", 1);
+            Check((int)Field(window, "addLevel") == 1 && !view.levelMinButton.interactable, "시작 레벨 Min");
+
             Invoke(window, "OnOwnedAction", 0);
             Check(inventory.Count == 0, "제거");
 
