@@ -9,7 +9,11 @@ Unity 설정: Sprite (Multiple), 32 Pixels Per Unit(32px = 월드 1유닛), Poin
 | BossEntrance_Shockwave_v1.png | 256×256 | 8×1 | 20 | 1회 |
 | BossEntrance_Dust_v1.png | 256×256 | 8×1 | 16 | 1회 |
 
-보스 생성 시 발밑에서 함께 1회 재생합니다. 링 최대 지름은 224px(7유닛)이고 원형입니다. 먼지는 링 위에 낮은 대비로 표시합니다.
+카메라 선이동과 몸체·포탈 표시 후 착지 구간에서 발밑에 함께 1회 재생합니다. 링 최대 지름은 224px(7유닛)이고 원형입니다. 2026-11-22 승인 수정: 먼지는 밝은 회갈색 가장자리와 짙은 내부의 6색 픽셀 덩어리로, 발밑에서 바깥으로 퍼지고 중심이 비워진 뒤 작은 조각으로 소멸합니다. 보스 몸통을 가리지 않도록 낮은 지면 형태를 유지합니다.
+
+파일 이름·2048×256 PNG·256×256 셀 8개·16FPS·32 PPU·Point 및 기존 `.meta`의 GUID·internalID·슬라이스를 유지했습니다. 내장 ImageGen의 4×4 원본 중 첫 8칸을 공통 배율로 Nearest 변환·6색 제한·0/255 알파·1행 재배치했습니다. 프레임별 크롭·재중앙 정렬은 하지 않습니다.
+
+수정 프롬프트 요약: transparent pixel-art boss landing dust only, eight sequential fixed-anchor cells, six warm gray/taupe solid colors; compact ground impact → six to eight chunky outward puffs with pale rims → low broken ring with empty center → sparse dark grains; no body, portal, shockwave, ground, text, gradients or soft smoke. Keep the original 256px cell and 16FPS contract.
 
 Resources 경로는 확장자 없는 파일명입니다. 스프라이트 이름의 끝 번호(00부터)가 왼쪽 열 순서와 같습니다. 실제 게임의 이벤트 연결은 별도 작업입니다.
 
