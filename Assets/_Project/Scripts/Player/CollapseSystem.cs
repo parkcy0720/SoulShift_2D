@@ -54,7 +54,9 @@ namespace SoulShift.Player
             if (player.Form != PlayerForm.Body || player.IsGameOverRequested) return;
             if (PlayerPauseRule.IsGamePaused()) return;
 
-            SetValue(Mathf.Max(0f, value - MaxCollapse / Mathf.Max(1f, durationSeconds) * Time.deltaTime));
+            // 최종 보스전 동안은 DrainSpeedMultiplier(1.1배, #553)만큼 빨리 줄어든다.
+            SetValue(Mathf.Max(0f, value - MaxCollapse / Mathf.Max(1f, durationSeconds)
+                * PlayerDrainRules.Drain(Time.deltaTime, player.DrainSpeedMultiplier)));
 
             if (value <= 0f)
             {
