@@ -681,11 +681,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.warden.arrival.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -27.99,
+    "timbre_revision": "boss-arrival-v5",
+    "rms_dbfs": -27.96,
     "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00023652,
-    "sha256": "40aa63a7ec52922c29b5acc7ffb72ce11728c163572e1af6d00ec12b21cc2a14"
+    "energy_above_4khz": 5.82e-06,
+    "sha256": "d167f9fa1d98f9dd60c650fd37a5bb9124f14cb90bef54b6646d6608224592cf"
   },
   {
     "id": "boss.inspector.arrival",
@@ -697,11 +697,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.inspector.arrival.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -27.81,
+    "timbre_revision": "boss-arrival-v5",
+    "rms_dbfs": -25.97,
     "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00146712,
-    "sha256": "7ce5d4fb526f4b229cd6a2bbc864e9f6f33b388c1be77cb56023f3139c6828ba"
+    "energy_above_4khz": 6.053e-05,
+    "sha256": "0d6478fad6790ae4e9bb5120952000309712f78b2eec9b9818bcba47a4315ef5"
   },
   {
     "id": "boss.hunter.arrival",
@@ -713,11 +713,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.hunter.arrival.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -27.07,
+    "timbre_revision": "boss-arrival-v5",
+    "rms_dbfs": -24.85,
     "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00021786,
-    "sha256": "94b4ea7a4bfdd0f422a4e7ce09a0774a28640ad5b6cb9e5a31b6a21976adc5aa"
+    "energy_above_4khz": 3.772e-05,
+    "sha256": "9445a6a6cb446cc967b87ddca8d32657f4051c049c4e13668cd4beb3a12cb49c"
   },
   {
     "id": "boss.warden.attack",

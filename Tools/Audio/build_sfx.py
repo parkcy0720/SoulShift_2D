@@ -202,7 +202,59 @@ SEED_ID_ALIASES = {
 }
 
 
+BOSS_ARRIVALS = {'boss.warden.arrival', 'boss.inspector.arrival', 'boss.hunter.arrival'}
+
+
+def synth_boss_arrival(c):
+    """보스별 등장 질감. 외부 녹음·샘플 없이 기존 길이와 PCM 규격을 유지한다."""
+    n = round(RATE * c['seconds'])
+    t = np.arange(n) / RATE
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha256(('boss-arrival-v5/' + c['id']).encode()).digest()[:8], 'little'))
+    attack = (1 - np.exp(-t / .005))
+    if c['id'] == 'boss.warden.arrival':
+        # 무거운 철판과 짧게 부딪히는 사슬. 작은 스피커에서도 남는 중역을 함께 둔다.
+        y = sum(g * np.sin(2*np.pi*f*t) * np.exp(-t/d)
+                for f,g,d in [(76,.25,.38),(156,.22,.3),(283,.18,.22),(571,.13,.18),(1031,.08,.12)])
+        y += .13 * filtered_noise(rng,n,2400,low=140) * np.exp(-t/.065)
+        for onset in [.075,.15,.245]:
+            u = np.maximum(0,t-onset)
+            y += (t>=onset)*.085*(np.sin(2*np.pi*810*u)+.45*np.sin(2*np.pi*1327*u))*np.exp(-u/.045)
+    elif c['id'] == 'boss.inspector.arrival':
+        # 렌즈가 열리며 모이는 마력 공명. 짧은 상승음 뒤에 비정수배 공명이 남는다.
+        phase = 2*np.pi*(310*t + 200*.22*(t-.22*(1-np.exp(-t/.22))))
+        y = .18*np.sin(phase)*np.exp(-t/.22)
+        y += sum(g*np.sin(2*np.pi*f*t)*(1+.14*np.sin(2*np.pi*6*t))*np.exp(-t/d)
+                 for f,g,d in [(440,.19,.38),(703,.13,.3),(1171,.075,.2)])
+        y += .055*filtered_noise(rng,n,3100,low=800)*np.exp(-t/.08)
+    else:
+        # 실제 음성 대신 대역 제한 잡음·포먼트 변조로 속삭임 같은 질감을 만든다.
+        breath = filtered_noise(rng,n,2400,low=470)
+        whisper = breath*(.5+.5*np.sin(2*np.pi*31*t+.9*np.sin(2*np.pi*4*t)))
+        whisper *= np.exp(-t/.48)*(1-np.exp(-t/.022))
+        falling = 2*np.pi*(88*t+95*.16*(1-np.exp(-t/.16)))
+        y = .19*np.sin(falling+1.1*np.sin(2*np.pi*7*t)*np.exp(-t/.45))*np.exp(-t/.42)
+        y += .11*np.sin(2*np.pi*263*t+2*np.sin(2*np.pi*3.7*t))*np.exp(-t/.23)
+        y += .08*whisper + .065*filtered_noise(rng,n,1900,low=150)*np.exp(-t/.045)
+    y *= attack
+    dry = y.copy()
+    for seconds,gain in [(.043,.12),(.089,.055),(.151,.025)]:
+        delay = round(seconds*RATE)
+        y[delay:] += dry[:-delay]*gain
+    freq = np.fft.rfftfreq(n,1/RATE)
+    y = np.fft.irfft(np.fft.rfft(y)/(1+(freq/4700)**10),n)
+    y -= y.mean()
+    front,tail = round(.005*RATE),round(.025*RATE)
+    y[:front] *= np.sin(np.linspace(0,np.pi/2,front))**2
+    y[-tail:] *= np.cos(np.linspace(0,np.pi/2,tail))**2
+    y *= min(.07/max(np.sqrt(np.mean(y*y)),1e-9),.42/max(np.max(np.abs(y)),1e-9))
+    y[0] = y[-1] = 0
+    return y
+
+
 def synth(c):
+    if c['id'] in BOSS_ARRIVALS:
+        c['revision'] = 'boss-arrival-v5'
+        return synth_boss_arrival(c)
     n=round(RATE*c['seconds']); t=np.arange(n)/RATE
     seed_id=SEED_ID_ALIASES.get(c['id'],c['id'])
     seed=int.from_bytes(hashlib.sha256(seed_id.encode()).digest()[:8],'little')
@@ -297,10 +349,12 @@ def write_wav(path,y):
         out.writeframes(np.round(y*32767).astype('<i2').tobytes())
 
 
-def main():
+def main(only=None):
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
     for c in CUES:
+        if only and c['id'] not in only:
+            continue
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
@@ -324,6 +378,10 @@ def main():
             'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
             'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
             'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+    if only:
+        existing = json.loads((DEST.parent.parent/'sfx_manifest.json').read_text(encoding='utf-8'))
+        replacements = {row['id']: row for row in manifest}
+        manifest = [replacements.pop(row['id'],row) for row in existing] + list(replacements.values())
     (DEST.parent.parent/'sfx_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (DEST.parent.parent/'sfx_manifest.csv').open('w',encoding='utf-8-sig',newline='') as out:
         writer=csv.DictWriter(out,fieldnames=manifest[0].keys());writer.writeheader();writer.writerows(manifest)
@@ -335,8 +393,13 @@ def main():
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
-    (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
-    print(f'{len(manifest)} original cues built; 9 legacy WAVs replaced; spectral/peak checks PASS')
+    if not only:
+        (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
+    print(f'{len(only) if only else len(manifest)} original cues built; spectral/peak checks PASS')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only', nargs='+', choices=[c['id'] for c in CUES], help='지정한 ID만 WAV와 목록에서 갱신한다.')
+    main(set(parser.parse_args().only or []))

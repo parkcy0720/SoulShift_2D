@@ -15,6 +15,14 @@
 
 ## 들어보기와 음색
 
+### 2026-11-22 보스 등장음 수정 (boss-arrival-v5)
+
+- 교체 파일은 `Resources/SoulSfx/boss.warden.arrival.wav`, `boss.inspector.arrival.wav`, `boss.hunter.arrival.wav` 세 개입니다. 기존 길이 1.7/1.5/1.8초, 44,100Hz·모노·PCM16, 경로와 `.meta` GUID를 유지합니다.
+- 집행관: 저음 받침과 중역 철판·사슬 타격. 감찰관: 짧은 상승음과 마력 렌즈의 비정수배 공명. 사냥꾼: 낮게 뒤틀리는 음과 대역 제한 잡음·변조로 만든 속삭임 같은 질감. 실제 사람 음성·외부 샘플·녹음·음원 생성 모델은 사용하지 않았습니다.
+- 출처·라이선스는 위 자체 제작 기준과 같습니다. 기존 `Tools/Audio/build_sfx.py`를 사용하며 세 행의 `timbre_revision`·측정값·SHA-256을 CSV/JSON에 갱신했습니다.
+- 세 개만 재생성: `python Tools/Audio/build_sfx.py --only boss.warden.arrival boss.inspector.arrival boss.hunter.arrival`. 다른 음원과 미리듣기 HTML은 건드리지 않습니다.
+- 최종 청취·게임 믹스 승인은 별도 확인합니다. 수치 검사는 음색의 쾌적함이나 보스별 구분을 보장하지 않습니다.
+
 **기본 공격은 `basic-light-v4`**로 별도 수정했다. 기사=짧은 공기 베기, 마법사=가벼운 마법 팝, 암살자=빠르고 마른 투척, 골렘=작은 자갈을 치는 타격, 영혼=짧은 공기·빛 스침이다. 길이는 0.10~0.17초, 저음 받침과 잔향 없이 RMS 목표 0.055 / Peak≤0.30으로 제작했다. 플레이어가 가한 피해의 공통 타격·처치 강조음도 줄여 기본 공격을 덮지 않게 했다. 이 5개 `attack.*` 음원은 적 기본 공격에서도 재사용 중이다. 다른 102종의 원본 음색은 v3를 유지한다.
 
 `preview.html`을 브라우저로 열면 모든 음원을 검색하고 하나씩 재생할 수 있다. 자동 재생은 없고 기본 미리듣기 음량은 55%다. Unity에서는 WAV를 선택해 Inspector의 미리듣기로도 확인할 수 있다.
