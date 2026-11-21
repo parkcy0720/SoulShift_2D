@@ -23,6 +23,18 @@ namespace SoulShift.UI
         [SerializeField] private UIPanel hudPanel;
         [Tooltip("스킬 선택·교체 화면이 열린 동안 HUD를 숨긴다(#367). 선택 패널이 화면 대부분을 덮어 HUD 테두리가 걸쳐 보이지 않게 한다.")]
         [SerializeField] private bool hideDuringSelection = true;
+        [Tooltip("보스 등장 중 하단 전투 패널만 페이드한다. 상단 보스 이름·체력바는 유지한다.")]
+        [SerializeField] private bool fadeCombatHudDuringBossArrival = true;
+        [SerializeField, Min(0f)] private float cinematicHudFadeSeconds = .2f;
+        private CanvasGroup cinematicCombatGroup;
+        private bool cinematicHudCaptured;
+        private sealed class CinematicHudPart
+        {
+            public CanvasGroup Group;
+            public float Alpha;
+            public bool Interactable, Raycasts;
+        }
+        private readonly List<CinematicHudPart> cinematicHudParts = new List<CinematicHudPart>();
 
         [Header("육체 상태")]
         [SerializeField] private GameObject bodyGroup;
@@ -185,6 +197,7 @@ namespace SoulShift.UI
 
         private void OnDisable()
         {
+            RestoreCinematicHud();
             UnbindStacks();
             if (!subscribed)
             {
@@ -219,6 +232,8 @@ namespace SoulShift.UI
                 return;
             }
 
+            UpdateCinematicHud();
+
             if (player.Form == PlayerForm.Soul)
             {
                 RefreshSoulTime();
@@ -231,6 +246,71 @@ namespace SoulShift.UI
 
             BindStacks();
             RefreshCooldowns();
+        }
+
+        private void UpdateCinematicHud()
+        {
+            if (!fadeCombatHudDuringBossArrival || gameFlow == null ||
+                (gameFlow.State != GameState.Play && gameFlow.State != GameState.Pause))
+            {
+                RestoreCinematicHud();
+                return;
+            }
+            var arrival = ResolveBossArrival();
+            var hide = arrival != null && arrival.IsCinematic;
+            if (!hide && !cinematicHudCaptured) return;
+            if (cinematicCombatGroup == null)
+            {
+                var panel = hudPanel != null ? hudPanel.transform.Find("BottomPanel") : null;
+                if (panel == null) return;
+                cinematicCombatGroup = panel.GetComponent<CanvasGroup>();
+                if (cinematicCombatGroup == null) cinematicCombatGroup = panel.gameObject.AddComponent<CanvasGroup>();
+            }
+            if (!cinematicHudCaptured)
+            {
+                CaptureCinematicHudPart(cinematicCombatGroup.transform);
+                // 현재 HUD의 상태 막대는 BottomPanel이 아닌 별도 형제 그룹에 있다.
+                CaptureCinematicHudPart(bodyGroup != null ? bodyGroup.transform : null);
+                CaptureCinematicHudPart(soulGroup != null ? soulGroup.transform : null);
+                cinematicHudCaptured = true;
+            }
+            var restored = true;
+            foreach (var part in cinematicHudParts)
+            {
+                if (part.Group == null) continue;
+                part.Group.interactable = false;
+                part.Group.blocksRaycasts = false;
+                var targetAlpha = hide ? 0f : part.Alpha;
+                part.Group.alpha = cinematicHudFadeSeconds > 0f
+                    ? Mathf.MoveTowards(part.Group.alpha, targetAlpha, Time.deltaTime / cinematicHudFadeSeconds)
+                    : targetAlpha;
+                restored &= Mathf.Approximately(part.Group.alpha, part.Alpha);
+            }
+            if (!hide && restored) RestoreCinematicHud();
+        }
+
+        private void CaptureCinematicHudPart(Transform target)
+        {
+            if (target == null) return;
+            var group = target.GetComponent<CanvasGroup>();
+            if (group == null) group = target.gameObject.AddComponent<CanvasGroup>();
+            if (cinematicHudParts.Exists(p => p.Group == group)) return;
+            cinematicHudParts.Add(new CinematicHudPart { Group = group, Alpha = group.alpha,
+                Interactable = group.interactable, Raycasts = group.blocksRaycasts });
+        }
+
+        private void RestoreCinematicHud()
+        {
+            if (!cinematicHudCaptured) return;
+            foreach (var part in cinematicHudParts)
+            {
+                if (part.Group == null) continue;
+                part.Group.alpha = part.Alpha;
+                part.Group.interactable = part.Interactable;
+                part.Group.blocksRaycasts = part.Raycasts;
+            }
+            cinematicHudParts.Clear();
+            cinematicHudCaptured = false;
         }
 
         // Inspector 연결이 빠졌을 때 어떤 항목이 비었는지 알려준다. 임시 초상화는 없어도 된다.
@@ -340,6 +420,7 @@ namespace SoulShift.UI
 
         private void OnRunResetRequested()
         {
+            RestoreCinematicHud();
             spawnedBosses.Clear();
             defeatedBosses.Clear();
             if (hasRunClock) RefreshBossStates();

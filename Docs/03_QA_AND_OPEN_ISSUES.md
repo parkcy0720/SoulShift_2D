@@ -1,5 +1,15 @@
 # SOUL SHIFT QA와 미정 사항
 
+### 보스 등장·처치 연출 v2 (2026-11-22, #566 관련, 사용자 시안 승인)
+
+- **아트:** 공통 처치 폭발을 압축된 섬광 → 중심이 열린 링 → 영혼 소멸로 교체했다. 등장 먼지는 밝은 회갈색 가장자리와 낮게 퍼지는 덩어리로 보완했다. 기존 경로·시트 크기·셀·프레임·FPS·32 PPU·Point·GUID·internalID를 유지했다(처치 256×256×10/16FPS, 먼지 256×256×8/16FPS). 제작 프롬프트·내보내기는 각 아트 폴더 README를 따른다.
+- **사운드:** 보스별 등장음 3개만 자체 절차 합성으로 재제작했다(집행관 철판·사슬, 감찰관 마력 공명, 사냥꾼 왜곡·속삭임 질감). 1.7/1.5/1.8초·44.1kHz·모노·PCM16·경로·GUID를 유지했다. 다른 104개 음원은 그대로이며 107행의 파일 해시가 일치한다. 출처와 재생성 옵션 `--only`는 Audio/README_SFX.md와 Tools/Audio/build_sfx.py에 기록했다.
+- **승인한 연동 범위:** B의 `BossDirector`·`BossEntrance`·`BossArrivalSequence`, D의 `CameraFollow2D`·`HUDController`·`BossMapThemeController`를 수정했다. 공용 Scene·Prefab·피해·스킬 데이터는 수정하지 않았다. 기존 `BossSpawned` 알림은 유지하고, `BeginAfterFocus`·`HasPresentationStarted`·`RemainingPresentationSeconds`로 카메라 대기·몸체/포탈·필드 확장을 맞춘다. `SetFocusWithOffset`은 발 위치를 기준으로 투명 여백과 무관한 구도를 적용한다. 보스 패턴 효과음 ID·스킬 연결은 그대로이며 A의 등장음·포탈음만 표시 시작에 맞췄다.
+- **Inspector 시험값:** 카메라 선이동 대기 1초(`BossArrivalSequence.cameraLeadSeconds`), 초점 오프셋 (0, 0.4)유닛(`entranceFocusOffset`), 표시 시작 후 착지 충격 지연 0.5초(`BossFeelFx.entranceImpactDelaySeconds`), 하단 HUD 페이드 0.2초(`HUDController.cinematicHudFadeSeconds`). 기존 이동 보간·복귀 값은 유지한다. 확정 밸런스 수치가 아니며 플레이 후 조정한다.
+- **복구:** 선이동 중에도 AI·충돌·피해를 막고, Pause는 대기를 진행시키지 않는다. 하단 프레임과 별도 BodyGroup/SoulGroup을 함께 페이드하고, 취소·비활성·새 런에서는 원래 alpha·입력 상태를 복원한다. 보스 이름·체력바는 숨기지 않는다. 필드 확장은 선이동+등장 모션을 기다린 뒤 시작한다.
+- **검증:** Unity 6000.0.82f1 복사본에서 관련 PlayMode 고유 **88/88 PASS**(기존 카메라·보스 미리보기·생명주기·등장·공통 FX와 신규 대기/정지/취소/착지·Main 재시작·맵 연동). 별도 Main 자동 촬영 **1/1 PASS**, 보스 3종의 포탈·등장음·착지 1회 및 하단 HUD 숨김·복귀를 확인했다. 기존 테스트의 `reports/HUD_InGame_Implementation` 출력 폴더는 복사본에 준비했다.
+- **NOT_RUN:** 사용자의 직접 플레이·실제 청취 승인, Windows 실행 빌드, 전체 회귀. 자동 촬영은 QA용 시간 이동·공격 억제·강제 처치를 사용한 Main 카메라 출력이며 스토리 대사 UI는 포함하지 않는다. B는 대기·등장·필드 확장 후 전투 재개를, D는 다양한 화면 크기에서 HUD/카메라 복구를 확인한다. C의 스킬 데이터·후보·발동 규칙은 변경하지 않았다.
+
 ### #414 상점 구매·보유·숫자키 슬롯 (2026-11-16, C 정원엽)
 
 - **구현:** `ShopInventory`(Skills)가 상품 7종 가격·효과 수치(Inspector), `CoinWallet.TrySpend` 코인 차감 구매, 종류당 5개 보유, 숫자키 1~6 슬롯 자동 배치(비어 있는 가장 앞 번호, 기존 번호 유지, 비워진 번호 재사용), 부활권·최대 체력 증가 집계, 새 판 초기화를 맡는다. `ShopSlotInput`이 숫자키를 잇고 `ShopItemSlotsHud`가 HUD 하단 6칸을 표시한다. Main에는 `Apply Shop Inventory To Main`으로 연결했다.

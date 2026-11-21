@@ -51,8 +51,9 @@ namespace SoulShift.Player
             if (health == null || !health.IsAlive || Time.timeScale <= 0f) return;
             if (entrance != null)
             {
-                if (entrance.IsPlaying && !portalPlaying) Play("cinematic.portal", .35f);
-                portalPlaying = entrance.IsPlaying;
+                var visibleEntrance = entrance.IsPlaying && entrance.HasPresentationStarted;
+                if (visibleEntrance && !portalPlaying) Play("cinematic.portal", .35f);
+                portalPlaying = visibleEntrance;
             }
             if ((transform.position - lastPosition).sqrMagnitude > .0001f && Time.time >= nextStep)
             { Play(IsBoss ? "step.boss" : "step.enemy", IsBoss ? .17f : .055f); nextStep = Time.time + (IsBoss ? .65f : .48f); }

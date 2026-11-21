@@ -259,7 +259,7 @@ namespace SoulShift.Core
             bossObjects[index] = boss;
             // 포탈·등장 연출이 진행 중이면 끝난 뒤 퍼진다. 등장과 같은 deltaTime을 써서 Pause에도 함께 멈춘다.
             var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
-            var delay = fieldStartDelay + (entrance != null && entrance.IsPlaying ? entrance.Duration : 0f);
+            var delay = fieldStartDelay + (entrance != null && entrance.IsPlaying ? entrance.RemainingPresentationSeconds : 0f);
             ChangeToLivingBoss(bossCenters[index], delay);
         }
 
