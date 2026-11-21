@@ -138,6 +138,8 @@ namespace SoulShift.Bosses
 
             var chest = go.AddComponent<BossChest>();
             chest.Initialize(spawnIndex, tier, rewardSpawner);
+            // 눈에 띄도록 열 수 있는 동안만 금빛 빛무리를 켠다. 그림(ChestVisual) 뒤에 만들어져 외곽선 대상은 항상 그림이다.
+            go.AddComponent<BossChestGlow>();
             chest.Opened += (c, info) =>
             {
                 if (renderer == null) return;
@@ -153,7 +155,8 @@ namespace SoulShift.Bosses
         // 상자 열림 에셋(#431): Resources/boss_chest_open(6프레임, 00=닫힘 … 05=열림). 없으면 단색 사각형을 쓴다.
         public const string OpenSheet = "boss_chest_open";
         private const float OpenFps = 11f;
-        private const float ChestVisualWidth = 1.1f;
+        // 시트 프레임 원본 크기(2유닛). 1.1일 때 너무 작아 보여 원본 크기로 키웠다(2026-11-21).
+        private const float ChestVisualWidth = 2f;
 
         private static Sprite[] LoadOpenFrames()
         {

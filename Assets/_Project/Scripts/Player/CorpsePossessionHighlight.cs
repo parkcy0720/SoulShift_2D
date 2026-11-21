@@ -45,8 +45,8 @@ namespace SoulShift.Player
                 return;
             }
 
-            // E 키와 같은 검색으로 범위와 유효 여부를 판단한다.
-            var target = possession.FindNearestCorpse() as Component;
+            // E 키와 같은 판정으로 시체(빙의)나 열 수 있는 상자 중 실제로 실행될 대상을 고른다.
+            var target = possession.FindInteractionTarget();
             if (target == null)
             {
                 Hide();
