@@ -243,6 +243,68 @@ namespace SoulShift.Bosses.Tests
             Assert.That(timerText.text, Is.Empty, "최종 보스에는 카운트다운이 없다.");
         }
 
+        [UnityTest]
+        public IEnumerator CutsceneShowsApprovedLinesAfterPortalAndBeforeFightStarts()
+        {
+            // 컷씬(#565): 포탈 상승 → 대사 2줄 → 전투 시작. 테스트 실행 중에는 스토리가 막혀 있어 이 시험만 켠다.
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", true);
+            try
+            {
+                yield return Load(fightSeconds: 10f);
+                var line = Get<GameObject>(arrival, "dialogue").GetComponentInChildren<UnityEngine.UI.Text>(true);
+                var lines = BossArrivalDialogue.LinesFor(0);
+                var seen = new System.Collections.Generic.List<string>();
+                var deadline = Time.realtimeSinceStartup + 20f;
+                while (Property<float>(arrival, "RemainingSeconds") <= 0f && Time.realtimeSinceStartup < deadline)
+                {
+                    if (Get<GameObject>(arrival, "dialogue").activeSelf && lines.Contains(line.text)
+                        && (seen.Count == 0 || seen[seen.Count - 1] != line.text)) seen.Add(line.text);
+                    yield return null;
+                }
+
+                Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.GreaterThan(0f), "컷씬 뒤 전투가 시작돼야 한다.");
+                CollectionAssert.AreEqual(lines, seen, "승인된 대사 2줄이 순서대로 보여야 한다.");
+                Assert.That(Get<GameObject>(arrival, "dialogue").activeSelf, Is.False, "전투 중에는 대사 화면이 꺼진다.");
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CutsceneIsSkippedWhenStoryIsOff()
+        {
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", false);
+            try
+            {
+                yield return Load(fightSeconds: 10f);
+                var line = Get<GameObject>(arrival, "dialogue").GetComponentInChildren<UnityEngine.UI.Text>(true);
+                var lines = BossArrivalDialogue.LinesFor(0);
+                var deadline = Time.realtimeSinceStartup + 20f;
+                while (Property<float>(arrival, "RemainingSeconds") <= 0f && Time.realtimeSinceStartup < deadline)
+                {
+                    Assert.That(lines.Contains(line.text) && Get<GameObject>(arrival, "dialogue").activeSelf, Is.False,
+                        "스토리를 끄면 컷씬 대사를 보여 주지 않는다.");
+                    yield return null;
+                }
+
+                Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.GreaterThan(0f));
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
@@ -269,6 +331,21 @@ namespace SoulShift.Bosses.Tests
             }
             arrival.GetType().GetField("fightSeconds", Fields).SetValue(arrival, fightSeconds);
             Assert.That(flow.GetType().GetMethod("StartGame").Invoke(flow, null), Is.True);
+        }
+
+        // GameSettings는 Assembly-CSharp(Core)에 있어 이 시험 어셈블리에서 직접 참조할 수 없으므로 리플렉션으로 읽고 쓴다.
+        private static bool StorySetting(string name)
+        {
+            var type = Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp");
+            Assert.That(type, Is.Not.Null, "GameSettings");
+            return (bool)type.GetProperty(name, BindingFlags.Public | BindingFlags.Static).GetValue(null);
+        }
+
+        private static void StorySetting(string name, bool value)
+        {
+            var type = Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp");
+            Assert.That(type, Is.Not.Null, "GameSettings");
+            type.GetProperty(name, BindingFlags.Public | BindingFlags.Static).SetValue(null, value);
         }
 
         private static IEnumerator WaitFor(Func<bool> condition)
