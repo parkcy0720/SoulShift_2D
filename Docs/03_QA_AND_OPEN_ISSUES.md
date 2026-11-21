@@ -2184,3 +2184,10 @@
 - `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).
 - `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
 - 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.
+
+## 최종 보스전 붕괴·영혼 시간 소모 1.1배 (2026-11-22, #553, AD-MP07)
+- **규칙:** 최종 보스(영혼 사냥꾼) 전투 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다. 시간에 배율을 곱하므로 60초 영혼은 60÷1.1≈54.5초에 소모된다(54초 고정 아님). 정지 중(`deltaTime` 0)에는 배율과 무관하게 소모하지 않는다.
+- **구현:** `PlayerDrainRules`(배율 상수·계산, 상태 없음), `PlayerStateController.DrainSpeedMultiplier`(평소 1, `ResetForNewRun`에서 1로 원복), `CollapseSystem`·영혼 타이머가 배율 적용. `BossArrivalSequence`가 최종 보스 전투 시작(등장 연출 뒤 `Phase.Fight`, `limited == false`)에 1.1배로 올리고 `EndEncounter`(처치·중단·재시작·게임 오버)에서 1배로 돌린다. 등장 연출(컷씬·필드 확장) 중에는 기존 정지 규칙대로 소모 자체가 멈춰 있다.
+- **시험:** EditMode `PlayerDrainRulesTests` 5/5(54.5초, 정지 0, 잘못된 배율). PlayMode `PlayerDrainPlayModeTests`: 영혼 시간·붕괴 감소 속도가 1.0배→1.1배, 정지 중 소모 없음, 새 런 원복. 관련 `BossArrival`·`PossessionSequence` 시험 통과.
+- **참고:** `StoryGameplayTests`·`StoryMainGameplayTests` 일부가 develop(`a1ee64873`)에서도 단독 실행 시 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
+- **NOT_RUN:** 실제 Main에서 최종 보스전 중 영혼 시간이 약 54.5초에 끝나는지 눈으로 확인, 보스 처치·재시작 뒤 1배 복귀 확인.

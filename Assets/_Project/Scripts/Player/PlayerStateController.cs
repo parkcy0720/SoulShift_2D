@@ -85,6 +85,19 @@ namespace SoulShift.Player
         /// <summary>쉴드를 켜거나 끈다(ShopShieldEffect가 호출). 새 런·게임 오버 요청에서는 스스로 꺼진다.</summary>
         public void SetShielded(bool on) => shielded = on;
 
+        /// <summary>
+        /// 육체 붕괴와 영혼 제한 시간이 줄어드는 속도 배율(#553, AD-MP07). 평소 1이고 최종 보스전 동안 1.1이다.
+        /// 보스전을 시작·종료하는 쪽(BossArrivalSequence)이 정하고, 새 런(ResetForNewRun)에서 1로 돌아온다.
+        /// 정지 중(deltaTime 0)에는 배율과 무관하게 줄지 않는다. 음수는 0으로 처리한다.
+        /// </summary>
+        public float DrainSpeedMultiplier
+        {
+            get => drainSpeedMultiplier;
+            set => drainSpeedMultiplier = PlayerDrainRules.Sanitize(value);
+        }
+
+        private float drainSpeedMultiplier = PlayerDrainRules.NormalMultiplier;
+
         /// <summary>영혼 상태의 남은 시간(초). 육체 상태에서는 의미 없다.</summary>
         public float SoulTimeRemaining => soulTimeRemaining;
 
@@ -149,8 +162,8 @@ namespace SoulShift.Player
 
             if (Form != PlayerForm.Soul || soulTimeExpired || IsSoulTimerSuspended) return;
 
-            // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
-            soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - Time.deltaTime);
+            // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다. 배율(최종 보스전 1.1배, #553)만큼 빨리 줄어든다.
+            soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - PlayerDrainRules.Drain(Time.deltaTime, DrainSpeedMultiplier));
 
             if (soulTimeRemaining <= 0f)
             {
@@ -172,6 +185,7 @@ namespace SoulShift.Player
             shielded = false;
             IsDamageBlockedForTesting = false;
             shopMaxHpBonus = 0f; // 상점 구매는 판마다 초기화된다(#419).
+            DrainSpeedMultiplier = PlayerDrainRules.NormalMultiplier; // 재시작이면 최종 보스전 배율을 원복한다(#553).
 
             LastBody = null;
             EnterSoul();
