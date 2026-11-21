@@ -31,8 +31,10 @@ namespace SoulShift.Player.DeveloperMode
 
         [Header("스킬 관리")]
         public InputField searchField;
+        public Button levelMinButton;
         public Button levelDownButton;
         public Button levelUpButton;
+        public Button levelMaxButton;
         public Text addLevelText;
         public RectTransform resultContent;
         public DeveloperSkillRow resultRowTemplate;
@@ -57,6 +59,8 @@ namespace SoulShift.Player.DeveloperMode
         public Button mouseAimButton;
         public Text mouseAimButtonText;
         public Text mouseAimStatusText;
+        public Button[] coinButtons = Array.Empty<Button>();
+        public Text coinStatusText;
     }
 }
 #endif

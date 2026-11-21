@@ -38,6 +38,7 @@ namespace SoulShift.Player.DeveloperMode
         private PlayerMovement movement;
         private CollapseSystem collapse;
         private SkillInventory inventory;
+        private CoinWallet wallet;
         private AutoSkillSetBinding skillSet;
         private MapBounds mapBounds;
         private GameFlow subscribedFlow;
@@ -179,6 +180,7 @@ namespace SoulShift.Player.DeveloperMode
             }
 
             if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (wallet == null) wallet = FindFirstObjectByType<CoinWallet>();
 
             if (flow != subscribedFlow)
             {

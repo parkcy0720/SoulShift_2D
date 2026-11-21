@@ -66,8 +66,8 @@ namespace SoulShift.Player
         public bool IsSoulTimerSuspended { get; set; }
 
         /// <summary>
-        /// QA용 개발자 창(#393)의 무적 토글. 켜져 있으면 TakeDamage가 HP를 줄이지 않는다.
-        /// 피해만 막고 붕괴·영혼 제한 시간·상태이상·빙의 규칙은 그대로 둔다. 새 런(ResetForNewRun)에서 꺼진다.
+        /// QA용 개발자 창(#393)의 무적 토글. 켜져 있으면 TakeDamage가 HP를 줄이지 않고 영혼 상태의 제한 시간도 줄지 않는다.
+        /// 육체 붕괴·상태이상·빙의 규칙은 그대로 둔다. 새 런(ResetForNewRun)에서 꺼진다.
         /// 릴리스 빌드에서는 항상 false이고 설정해도 무시한다.
         /// </summary>
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -147,7 +147,8 @@ namespace SoulShift.Player
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 무적 시간도 줄지 않는다.
             if (invincibleRemaining > 0f) invincibleRemaining = Mathf.Max(0f, invincibleRemaining - Time.deltaTime);
 
-            if (Form != PlayerForm.Soul || soulTimeExpired || IsSoulTimerSuspended) return;
+            // 개발자 창 무적(QA)이 켜져 있으면 영혼 제한 시간도 줄지 않는다.
+            if (Form != PlayerForm.Soul || soulTimeExpired || IsSoulTimerSuspended || IsDamageBlockedForTesting) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다.
             soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - Time.deltaTime);

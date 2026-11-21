@@ -17,8 +17,10 @@ namespace SoulShift.Player.DeveloperMode
         public Text levelText;
         public Button actionButton;
         public Text actionText;
+        public Button levelMinButton;
         public Button levelDownButton;
         public Button levelUpButton;
+        public Button levelMaxButton;
     }
 }
 #endif

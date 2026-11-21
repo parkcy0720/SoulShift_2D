@@ -182,7 +182,7 @@ namespace SoulShift.Player.EditorTools
         private static RectTransform Page(string pageName, Transform panel)
         {
             var page = CreateRect(pageName, panel);
-            Place(page, new Vector2(0f, 1f), new Vector2(12f, -56f), new Vector2(424f, 270f));
+            Place(page, new Vector2(0f, 1f), new Vector2(12f, -56f), new Vector2(424f, 272f));
             return page;
         }
 
@@ -223,10 +223,12 @@ namespace SoulShift.Player.EditorTools
         {
             // 왼쪽: 검색과 추가
             view.searchField = SearchField(page);
-            view.levelDownButton = SmallButton("AddLevelDown", page, "-", 0, -20, 18, 16);
-            view.addLevelText = Text("AddLevel", page, "시작 Lv 1", small, SmallFontSize, TextAnchor.MiddleCenter, Label, 20, -23, 60, 10);
-            view.levelUpButton = SmallButton("AddLevelUp", page, "+", 82, -20, 18, 16);
-            Text("AddHint", page, "검색 결과의 [추가]로 넣어요", small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 106, -23, 104, 10);
+            view.levelMinButton = SmallButton("AddLevelMin", page, "Min", 0, -20, 26, 16);
+            view.levelDownButton = SmallButton("AddLevelDown", page, "-", 28, -20, 16, 16);
+            view.addLevelText = Text("AddLevel", page, "시작 Lv 1", small, SmallFontSize, TextAnchor.MiddleCenter, Label, 46, -23, 52, 10);
+            view.levelUpButton = SmallButton("AddLevelUp", page, "+", 100, -20, 16, 16);
+            view.levelMaxButton = SmallButton("AddLevelMax", page, "Max", 118, -20, 26, 16);
+            Text("AddHint", page, "[추가]로 넣어요", small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 148, -23, 62, 10);
             BuildResultList(page, view);
 
             // 오른쪽: 보유 슬롯 10칸
@@ -335,11 +337,13 @@ namespace SoulShift.Player.EditorTools
             Place(row, new Vector2(0f, 1f), new Vector2(216f, -16f - index * 17f), new Vector2(208f, 16f));
             var item = row.gameObject.AddComponent<DeveloperSkillRow>();
             item.icon = Icon(row, 2, -2, 12);
-            item.nameText = Text("Name", row, "빈 슬롯", small, SmallFontSize, TextAnchor.MiddleLeft, Color.white, 17, -3, 96, 10);
-            item.levelText = Text("Level", row, string.Empty, small, SmallFontSize, TextAnchor.MiddleRight, Gold, 112, -3, 26, 10);
-            item.levelDownButton = SmallButton("LevelDown", row, "-", 140, -1, 18, 14);
-            item.levelUpButton = SmallButton("LevelUp", row, "+", 159, -1, 18, 14);
-            item.actionButton = SmallButton("Action", row, "제거", 178, -1, 29, 14);
+            item.nameText = Text("Name", row, "빈 슬롯", small, SmallFontSize, TextAnchor.MiddleLeft, Color.white, 17, -3, 56, 10);
+            item.levelText = Text("Level", row, string.Empty, small, SmallFontSize, TextAnchor.MiddleRight, Gold, 74, -3, 24, 10);
+            item.levelMinButton = SmallButton("LevelMin", row, "Min", 100, -1, 24, 14);
+            item.levelDownButton = SmallButton("LevelDown", row, "-", 125, -1, 14, 14);
+            item.levelUpButton = SmallButton("LevelUp", row, "+", 140, -1, 14, 14);
+            item.levelMaxButton = SmallButton("LevelMax", row, "Max", 155, -1, 24, 14);
+            item.actionButton = SmallButton("Action", row, "제거", 180, -1, 27, 14);
             item.actionText = item.actionButton.transform.Find("Label").GetComponent<Text>();
             return item;
         }
@@ -354,36 +358,47 @@ namespace SoulShift.Player.EditorTools
             view.corpseStatusText = Text("CorpseStatus", page, "플레이어 옆에 빙의할 수 있는 시체를 만들어요.", small, SmallFontSize,
                 TextAnchor.MiddleLeft, Muted, 0, -42, 424, 10);
 
-            Section(page, "붕괴 수치 설정", -66);
+            // 화면 높이(기준 해상도 360)에 맞추려고 구역 사이 간격을 줄이고, 무적(왼쪽)과 코인 지급(오른쪽)을 한 줄에 나란히 둔다.
+            Section(page, "붕괴 수치 설정", -60);
             string[] values = { "100", "30", "10", "1" };
-            view.collapseButtons = Row(page, "Collapse", values, -82);
-            view.collapseStatusText = Text("CollapseStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -108, 424, 10);
+            view.collapseButtons = Row(page, "Collapse", values, -76);
+            view.collapseStatusText = Text("CollapseStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -102, 424, 10);
 
-            Section(page, "플레이어 무적", -132);
+            Section(page, "플레이어 무적", -120, 0, 208);
             view.invincibleButton = MenuButton("Invincible", page, "무적 OFF", name, NameFontSize);
-            Place((RectTransform)view.invincibleButton.transform, new Vector2(0f, 1f), new Vector2(0f, -148f), new Vector2(100f, 20f));
+            Place((RectTransform)view.invincibleButton.transform, new Vector2(0f, 1f), new Vector2(0f, -136f), new Vector2(100f, 20f));
             view.invincibleButtonText = view.invincibleButton.transform.Find("Label").GetComponent<Text>();
-            view.invincibleStatusText = Text("InvincibleStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 108, -153, 316, 10);
+            view.invincibleStatusText = Text("InvincibleStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -159, 208, 10);
 
-            Section(page, "빙의 스택 쌓기", -172);
-            view.stackResetButton = SmallButton("StackReset", page, "전체 초기화", 340, -171, 84, 14);
+            Section(page, "코인 지급", -120, 216, 208);
+            string[] coinLabels = { "+100", "+1,000", "+10,000" };
+            view.coinButtons = new Button[coinLabels.Length];
+            for (var i = 0; i < coinLabels.Length; i++)
+            {
+                view.coinButtons[i] = MenuButton($"Coin_{i}", page, coinLabels[i], name, NameFontSize);
+                Place((RectTransform)view.coinButtons[i].transform, new Vector2(0f, 1f), new Vector2(216f + i * 70f, -136f), new Vector2(66f, 20f));
+            }
+            view.coinStatusText = Text("CoinStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 216, -159, 208, 10);
+
+            Section(page, "빙의 스택 쌓기", -176);
+            view.stackResetButton = SmallButton("StackReset", page, "전체 초기화", 340, -175, 84, 14);
             string[] stackLabels = { "기사 +5", "마법사 +5", "암살자 +5", "골렘 +5" };
-            view.stackButtons = Row(page, "Stack", stackLabels, -188);
-            view.stackStatusText = Text("StackStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -214, 424, 10);
+            view.stackButtons = Row(page, "Stack", stackLabels, -192);
+            view.stackStatusText = Text("StackStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 0, -218, 424, 10);
 
-            Section(page, "마우스 공격 (시험)", -236);
+            Section(page, "마우스 공격 (시험)", -234);
             view.mouseAimButton = MenuButton("MouseAim", page, "마우스 공격 OFF", name, NameFontSize);
-            Place((RectTransform)view.mouseAimButton.transform, new Vector2(0f, 1f), new Vector2(0f, -252f), new Vector2(124f, 20f));
+            Place((RectTransform)view.mouseAimButton.transform, new Vector2(0f, 1f), new Vector2(0f, -250f), new Vector2(124f, 20f));
             view.mouseAimButtonText = view.mouseAimButton.transform.Find("Label").GetComponent<Text>();
-            view.mouseAimStatusText = Text("MouseAimStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 132, -257, 292, 10);
+            view.mouseAimStatusText = Text("MouseAimStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 132, -255, 292, 10);
             return page.gameObject;
         }
 
-        private static void Section(RectTransform page, string title, int y)
+        private static void Section(RectTransform page, string title, int y, int x = 0, int width = 424)
         {
-            Text($"Section_{title}", page, title, name, NameFontSize, TextAnchor.MiddleLeft, Soul, 0, y, 200, 12);
+            Text($"Section_{title}", page, title, name, NameFontSize, TextAnchor.MiddleLeft, Soul, x, y, 200, 12);
             var line = Plain($"Line_{title}", page, SectionLine);
-            Place(line, new Vector2(0f, 1f), new Vector2(0f, y - 13f), new Vector2(424f, 1f));
+            Place(line, new Vector2(0f, 1f), new Vector2(x, y - 13f), new Vector2(width, 1f));
         }
 
         private static Button[] Row(RectTransform page, string prefix, string[] labels, int y)
