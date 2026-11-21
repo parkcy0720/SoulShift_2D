@@ -21,18 +21,22 @@ namespace SoulShift.UI.Tests
 
         // 테스트 실행 중에는 스토리 자동 재생이 막혀 있다(StoryTestRunGuard). 이 시험은 스토리를 확인하므로 켠다.
         private static PropertyInfo SuppressStory => Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp", true).GetProperty("SuppressStoryForTests");
-        private bool previousSuppress;
+        private static PropertyInfo StoryEnabledSetting => Type.GetType("SoulShift.Core.GameSettings, Assembly-CSharp", true).GetProperty("StoryEnabled");
+        private bool previousSuppress, previousEnabled;
 
         [SetUp] public void SetUp()
         {
             previousSuppress = (bool)SuppressStory.GetValue(null);
             SuppressStory.SetValue(null, false);
+            // 사용자 설정(설정 화면의 스토리 끄기)이 시험 결과를 바꾸지 않게 켜 두고, 끝나면 원래 값으로 되돌린다.
+            previousEnabled = (bool)StoryEnabledSetting.GetValue(null);
+            StoryEnabledSetting.SetValue(null, true);
             root = new GameObject("StoryTest");
             flow = root.AddComponent(Find("Core.GameFlow"));
             story = root.AddComponent(Find("UI.Story.StoryGameplayController"));
             Call(story, "Bind", flow);
         }
-        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); }
+        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); StoryEnabledSetting.SetValue(null, previousEnabled); }
 
         [Test] public void StoryDisabledInSettings_StartsAndClearsWithoutStory()
         {
