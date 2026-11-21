@@ -15,7 +15,7 @@ MonoBehaviour:
   spawnIndex: 0
   hazardName: "\uD654\uB85C \uBD88\uAF43"
   kind: 0
-  intervalSeconds: 4
+  intervalSeconds: 3
   telegraphSeconds: 1
   maxConcurrent: 2
   damageMultiplier: 0.5
