@@ -560,7 +560,10 @@ namespace SoulShift.Integration
             var offset = (Vector2)player.transform.position - (Vector2)transform.position;
             if (offset.sqrMagnitude <= shockwaveRadius * shockwaveRadius)
             {
-                player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier), gameObject);
+                if (player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier), gameObject))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.Shockwave);
+                }
             }
         }
 
@@ -572,7 +575,11 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage, attacker);
+            if (player.TakeDamage(damage, attacker))
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.Radial);
+            }
+
             return true;
         }
 
@@ -973,7 +980,11 @@ namespace SoulShift.Integration
                 overlaps.Clear();
                 // 공격자는 호출 시점의 보스 오브젝트(방어·감소·반사 필터가 공격자를 안다).
                 var attacker = gameObject;
-                player.TakeDamage(ScaledDamage(multiplier), attacker);
+                if (player.TakeDamage(ScaledDamage(multiplier), attacker))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.ChainCharge);
+                }
+
                 return true;
             }
 
