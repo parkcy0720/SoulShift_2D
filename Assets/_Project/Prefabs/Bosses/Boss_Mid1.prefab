@@ -256,6 +256,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4936905680556345660}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8508799678361954005}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!4 &494555373924342883 stripped
 Transform:
@@ -383,7 +386,7 @@ MonoBehaviour:
   radialCastFxFrames: []
   shockwaveFxFrames: []
   cooldownSeconds: 4
-  patternOrder: ca000000c9000000c8000000cb000000cc000000
+  patternOrder: ca000000c9000000c8000000cb000000cc000000cd000000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3
@@ -504,3 +507,24 @@ MonoBehaviour:
   impactFlashSeconds: 0.2
   telegraphPrefab: {fileID: 0}
   pathTelegraphPrefab: {fileID: 0}
+--- !u!114 &8508799678361954005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2809224082559556236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88382e6254b2cdb468c3ce26adffd5e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prepareSeconds: 0.4
+  airSeconds: 0.8
+  recoverySeconds: 0.5
+  landingRadius: 2
+  landingDamage: 20
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  telegraphPrefab: {fileID: 0}
