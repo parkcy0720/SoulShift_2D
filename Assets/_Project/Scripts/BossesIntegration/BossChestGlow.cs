@@ -11,6 +11,9 @@ namespace SoulShift.Bosses
     [DisallowMultipleComponent]
     public sealed class BossChestGlow : MonoBehaviour
     {
+        private const int BackOrder = -4;  // 빛무리·빛줄기: 상자 그림(-2)과 외곽선(-3) 뒤
+        private const int FrontOrder = -1; // 별가루: 상자 위, 캐릭터(0) 아래
+
         private static Sprite haloSprite;
         private static Sprite raySprite;
         private static Sprite sparkleSprite;
@@ -65,14 +68,15 @@ namespace SoulShift.Bosses
                 1f / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
                 1f / Mathf.Max(0.0001f, Mathf.Abs(parentScale.y)), 1f);
 
-            halo = Make("Halo", HaloSprite(), haloDiameter, 3);
-            rayA = Make("RaysA", RaySprite(), rayDiameter, 3);
-            rayB = Make("RaysB", RaySprite(), rayDiameter * 0.75f, 3);
+            // 상자 그림(BossChestSpawner.ChestSortingOrder = -2)과 캐릭터(0) 아래에 깔리도록 순서를 낮게 둔다.
+            halo = Make("Halo", HaloSprite(), haloDiameter, BackOrder);
+            rayA = Make("RaysA", RaySprite(), rayDiameter, BackOrder);
+            rayB = Make("RaysB", RaySprite(), rayDiameter * 0.75f, BackOrder);
 
             sparkles = new Sparkle[sparkleCount];
             for (var i = 0; i < sparkles.Length; i++)
             {
-                sparkles[i].renderer = Make("Sparkle" + i, SparkleSprite(), sparkleSize, 6);
+                sparkles[i].renderer = Make("Sparkle" + i, SparkleSprite(), sparkleSize, FrontOrder);
                 // 처음에는 나이를 흩어 놓아 한꺼번에 반짝이지 않게 한다.
                 sparkles[i].age = sparkleLifeSeconds * i / Mathf.Max(1, sparkles.Length);
                 Respawn(ref sparkles[i]);
