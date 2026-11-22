@@ -46,6 +46,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(body.sprite.name,Does.StartWith("WatcherBolt_v2"));
             Assert.That(body.bounds.size.x,Is.LessThanOrEqualTo((float)Get(boss.Module,"shotHitRadius")*2f+.001f));
             Assert.That(body.GetComponent(FindType("SoulShift.Player.BossProjectileTrailFx")),Is.Not.Null);
+            AssertProjectileDecoration(body);
             StopTicking(boss);yield return null;
             Assert.That(Object.FindObjectsByType<EnemyProjectile2D>(FindObjectsSortMode.None).Length,Is.Zero);
         }
@@ -81,6 +82,7 @@ namespace SoulShift.Bosses.Tests
             var shot=(Component)Object.FindObjectsByType(type,FindObjectsSortMode.None)[0];
             var body=shot.transform.Find("BossLoopFx").GetComponent<SpriteRenderer>();
             Assert.That(body.bounds.size.x,Is.LessThanOrEqualTo((float)Get(boss.Module,"shotHitRadius")*2f+.001f));
+            AssertProjectileDecoration(body);
             yield return null;Time.timeScale=0;var ghost=body.transform.Find("ProjectileTrail_0");var position=ghost.position;
             yield return new WaitForSecondsRealtime(.1f);Assert.That(ghost.position,Is.EqualTo(position));Time.timeScale=1;
         }
@@ -90,6 +92,17 @@ namespace SoulShift.Bosses.Tests
         {
             foreach(var id in new[]{"tracking_beam","watcher_eyes","teleport","homing_barrage","prism_cross"})
                 foreach(var prefix in new[]{"boss.","boss.warning."})Assert.That(Resources.Load<AudioClip>("SoulSfx/"+prefix+id),Is.Not.Null,prefix+id);
+        }
+
+        private static void AssertProjectileDecoration(SpriteRenderer body)
+        {
+            var halo=body.transform.Find("ProjectileHalo").GetComponent<LineRenderer>();
+            Assert.That(halo.loop,Is.True);
+            Assert.That(halo.positionCount,Is.EqualTo(16));
+            Assert.That(halo.GetPosition(0).magnitude,Is.GreaterThan(.9f),"중심 탄 바깥의 빈 장식 고리");
+            Assert.That(body.GetComponentsInChildren<Collider2D>(),Is.Empty,"장식에 피해 판정 없음");
+            Assert.That(body.transform.Find("ProjectileTrail_2"),Is.Not.Null,"세 번째 잔상");
+            Assert.That(body.transform.Find("ProjectileTrail_0").GetComponent<SpriteRenderer>().color.a,Is.GreaterThanOrEqualTo(.6f));
         }
     }
 }
