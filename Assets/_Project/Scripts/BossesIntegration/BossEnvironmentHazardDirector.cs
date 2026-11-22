@@ -68,6 +68,12 @@ namespace SoulShift.Bosses
 
         /// <summary>환경 공격이 피해 판정을 마칠 때마다 호출된다. (보스 번호, 범위, 피해를 줬는지)</summary>
         public event System.Action<int, BossHazardShape, bool> HazardResolved;
+        /// <summary>표시·소리용 예고 시작. 범위 생성/피해 규칙은 이 디렉터만 소유한다.</summary>
+        public event System.Action<int, BossHazardShape> HazardTelegraphed;
+        /// <summary>처치·재시작·비활성 등으로 해당 보스의 환경 공격을 정리한다.</summary>
+        public event System.Action<int> HazardsCleared;
+
+        private void Awake() => BossHazardFeedback.Ensure(this);
 
         /// <summary>지금 진행 중인 환경 공격 수(예고 중 포함, 테스트·표시용).</summary>
         public int ActiveHazardCount
@@ -220,7 +226,7 @@ namespace SoulShift.Bosses
             }
         }
 
-        private static void ClearRunner(Runner runner)
+        private void ClearRunner(Runner runner)
         {
             runner.Stopped = true;
             foreach (var hazard in runner.Hazards)
@@ -229,6 +235,7 @@ namespace SoulShift.Bosses
             }
 
             runner.Hazards.Clear();
+            HazardsCleared?.Invoke(runner.Index);
         }
 
         private void Update()
@@ -311,6 +318,7 @@ namespace SoulShift.Bosses
                 Remaining = runner.Settings.TelegraphSeconds,
                 Telegraph = CreateTelegraph(shape),
             });
+            HazardTelegraphed?.Invoke(runner.Index, shape);
         }
 
         private void TickHazards(Runner runner, float dt)
