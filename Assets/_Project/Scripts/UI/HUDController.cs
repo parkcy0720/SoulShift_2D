@@ -139,6 +139,9 @@ namespace SoulShift.UI
         private readonly HashSet<int> spawnedBosses = new HashSet<int>();
         private readonly HashSet<int> defeatedBosses = new HashSet<int>();
 
+        // HUD 배경 투명도(#558): 설정값을 배경 판 그림에만 적용한다. 글자·아이콘·게이지는 그대로다.
+        private void Awake() => HudBackgroundOpacity.Attach(gameObject);
+
         private void OnEnable()
         {
             if (!HasAllReferences())
