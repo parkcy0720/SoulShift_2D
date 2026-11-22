@@ -54,6 +54,10 @@ namespace SoulShift.Bosses.Tests
             float radius=(float)Get(boss.Module,"Radius"), thickness=(float)Get(boss.Module,"Thickness");
             var center=(Vector2)Get(boss.Module,"FenceCenter");
             Assert.That(radius,Is.EqualTo(5.25f));
+            var texture=Resources.Load<Texture2D>("BossChainLink_v1");
+            var fence=TelegraphsNamed("BossChainFence")[0];
+            foreach(var segment in fence.GetComponentsInChildren<LineRenderer>())
+                Assert.That(segment.sharedMaterial.mainTexture,Is.SameAs(texture),"가두기도 같은 단조 사슬 이미지 사용");
             Assert.That(Vector2.Distance(boss.Object.transform.position,center),Is.LessThan(radius-thickness*.5f));
             StopTicking(boss); yield return null;
             Assert.That(TelegraphsNamed("BossChainFence").Length,Is.Zero);
