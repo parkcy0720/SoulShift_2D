@@ -47,7 +47,9 @@ namespace SoulShift.WardenLava.Tests
             player.transform.position = interior.GetChild(0).position + new Vector3(1.5f, -1, 0);
             Physics2D.SyncTransforms();
             for (var i = 0; i < 4; i++) yield return null;
-            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+            // 증빙 이미지는 의도적으로만 갱신한다(SOULSHIFT_CAPTURE=1). 평소 시험은 추적 중인 PNG를 덮어쓰지 않는다.
+            if (System.Environment.GetEnvironmentVariable("SOULSHIFT_CAPTURE") == "1" && Camera.main != null
+                && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
             {
                 var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../reports/ForestOpenClearing"));
                 Directory.CreateDirectory(dir);

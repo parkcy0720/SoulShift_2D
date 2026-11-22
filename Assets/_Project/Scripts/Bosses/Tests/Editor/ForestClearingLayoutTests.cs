@@ -10,7 +10,22 @@ namespace SoulShift.Bosses.Tests
 {
     public sealed class ForestClearingLayoutTests
     {
+        private const string SettingsPath = "Assets/_Project/ScriptableObjects/Map/ForestMapSettings.asset";
         private static GameObject Map => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Map/ForestMap.prefab");
+
+        // 설정·맵 값은 하드코딩하지 않고 에셋에서 읽는다(Inspector 값을 조정해도 시험이 깨지지 않게).
+        private static float SettingsFloat(string field)
+        {
+            var data = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(SettingsPath));
+            return data.FindProperty(field).floatValue;
+        }
+
+        private static Vector2 MapCenter()
+        {
+            var bounds = Map.GetComponents<MonoBehaviour>().First(c => c != null && c.GetType().Name == "MapBounds");
+            var area = (Rect)bounds.GetType().GetProperty("ExplorationPlayableArea").GetValue(bounds);
+            return area.center - (Vector2)Map.transform.position;
+        }
 
         [Test]
         public void ApprovedClearing_InteriorHasNoBlockingColliders()
@@ -27,7 +42,7 @@ namespace SoulShift.Bosses.Tests
         public void ApprovedClearing_ContainsOnlySparseLowPassableGroups()
         {
             var interior = Map.transform.Find("Props/Interior");
-            Assert.That(interior.childCount, Is.InRange(24, 36), "Sparse groups replace random individual blockers.");
+            Assert.That(interior.childCount, Is.EqualTo((int)SettingsFloat("clearingGroupCount")), "Sparse groups replace random individual blockers.");
             var allowed = new[] { "tree_stump", "mossy_rock", "orange_mushrooms", "flower_grass", "stone_steps" };
             foreach (var group in interior.Cast<Transform>())
             {
@@ -39,7 +54,7 @@ namespace SoulShift.Bosses.Tests
                     Assert.That(renderer.sortingOrder, Is.LessThan(0), "Characters must render above passable decor.");
                     Assert.That(renderer.bounds.size.y, Is.LessThanOrEqualTo(.7f), "Decor must stay below knee height.");
                 }
-                Assert.That(Vector2.Distance(group.localPosition, new Vector2(40, 28)), Is.GreaterThanOrEqualTo(7f));
+                Assert.That(Vector2.Distance(group.localPosition, MapCenter()), Is.GreaterThanOrEqualTo(SettingsFloat("spawnClearRadius")));
             }
         }
 
@@ -74,13 +89,35 @@ namespace SoulShift.Bosses.Tests
                 method.Invoke(null, new[] { instance, settings });
                 Assert.That(Positions(), Is.EqualTo(first));
                 for (var i = 0; i < first.Length; i++) for (var j = i + 1; j < first.Length; j++)
-                    Assert.That(Vector2.Distance(first[i], first[j]), Is.GreaterThanOrEqualTo(7f));
+                    Assert.That(Vector2.Distance(first[i], first[j]), Is.GreaterThanOrEqualTo(SettingsFloat("clearingGroupSpacing")));
                 Assert.That(ground.GetTilesBlock(ground.cellBounds), Is.EqualTo(groundTiles));
                 Assert.That(edge.childCount, Is.EqualTo(treeCount));
                 Assert.That(walls.Select(w => w.GetInstanceID()).ToArray(), Is.EqualTo(wallIds));
                 var data = new SerializedObject(settings); data.FindProperty("seed").intValue++; data.ApplyModifiedPropertiesWithoutUndo();
                 method.Invoke(null, new[] { instance, settings });
                 Assert.That(Positions(), Is.Not.EqualTo(first));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(instance); UnityEngine.Object.DestroyImmediate(settings); }
+        }
+
+        [Test]
+        public void ApplyFailure_LeavesExistingInteriorModulesAndDepthUntouched()
+        {
+            var instance = UnityEngine.Object.Instantiate(Map);
+            var settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadMainAssetAtPath(SettingsPath));
+            try
+            {
+                var interior = instance.transform.Find("Props/Interior");
+                var names = interior.Cast<Transform>().Select(g => g.name + g.localPosition).ToArray();
+                var modules = instance.transform.Find("Modules").childCount;
+                var depth = instance.GetComponentsInChildren<Tilemap>().Single(t => t.name == "Depth Details").GetUsedTilesCount();
+                var data = new SerializedObject(settings); data.FindProperty("clearingGroupSpacing").floatValue = 100f; data.ApplyModifiedPropertiesWithoutUndo();
+                var method = Type.GetType("SoulShift.Core.EditorTools.ForestClearingLayout, Assembly-CSharp-Editor", true).GetMethod("Apply");
+                Assert.Throws<System.Reflection.TargetInvocationException>(() => method.Invoke(null, new[] { instance, settings }));
+                Assert.That(interior.Cast<Transform>().Select(g => g.name + g.localPosition).ToArray(), Is.EqualTo(names),
+                    "A failed placement must not erase the existing groups.");
+                Assert.That(instance.transform.Find("Modules").childCount, Is.EqualTo(modules));
+                Assert.That(instance.GetComponentsInChildren<Tilemap>().Single(t => t.name == "Depth Details").GetUsedTilesCount(), Is.EqualTo(depth));
             }
             finally { UnityEngine.Object.DestroyImmediate(instance); UnityEngine.Object.DestroyImmediate(settings); }
         }
