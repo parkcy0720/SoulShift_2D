@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3a1618e42bff2f01907f451a5c74ce1d, type: 3}
   m_Name: BossHazardVfxLibrary
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   furnace:
   - {fileID: 2180301038008746679, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
   - {fileID: -8964709856175961446, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
