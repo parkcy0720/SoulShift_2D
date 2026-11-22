@@ -204,6 +204,47 @@ SEED_ID_ALIASES = {
 
 BOSS_ARRIVALS = {'boss.warden.arrival', 'boss.inspector.arrival', 'boss.hunter.arrival'}
 
+INSPECTOR_PATTERNS = {
+    'tracking_beam': ('추적 광선', 3.05), 'watcher_eyes': ('감시안 소환', 2.8),
+    'teleport': ('순간이동', 1.95), 'homing_barrage': ('유도탄 살포', 1.45),
+    'prism_cross': ('교차 광선', 1.25),
+}
+for pattern, (label, seconds) in INSPECTOR_PATTERNS.items():
+    cue('boss.'+pattern, '감찰관 '+label+' 실행', 'inspector_impact', seconds, 240)
+    cue('boss.warning.'+pattern, '감찰관 '+label+' 예고', 'inspector_warning', .65, 320)
+
+
+def synth_inspector_pattern(c):
+    """렌즈·마력 공명 자체 합성. 연결은 기존 ID를 유지하며 단계 시각은 현재 기본값용이다."""
+    n=round(RATE*c['seconds']);t=np.arange(n)/RATE
+    rng=np.random.default_rng(int.from_bytes(hashlib.sha256(('inspector-lens-v2/'+c['id']).encode()).digest()[:8],'little'))
+    noise=filtered_noise(rng,n,3100,low=450);name=c['id'].split('.')[-1];i=list(INSPECTOR_PATTERNS).index(name)
+    def lens(at,base,gain=1,decay=.16):
+        u=np.maximum(0,t-at)
+        return (t>=at)*gain*(.35*np.sin(2*np.pi*base*u)+.2*np.sin(2*np.pi*base*1.57*u)+.1*np.sin(2*np.pi*base*2.43*u))*np.exp(-u/decay)
+    def beam(at,duration,gain=1):
+        u=np.maximum(0,t-at);env=(t>=at)*(1-np.exp(-u/.009))*np.minimum(1,np.maximum(0,(duration-u)/.06))
+        return gain*env*(.15*noise+.12*np.sin(2*np.pi*(250*u+16*np.sin(2*np.pi*7*u)))+.06*np.sin(2*np.pi*793*u))
+    if c['family']=='inspector_warning':
+        base=[370,285,440,330,520][i];y=lens(.01,base,.5)+lens(.16,base*1.22,.27);rms,peak=.032,.26
+    else:
+        if name=='tracking_beam':
+            y=.04*noise*np.clip(t/2.1,0,1)*(t<2.1)+lens(1.6,560,.55,.12)+beam(2.1,.9)+lens(2.1,210,.55,.2)
+        elif name=='watcher_eyes':
+            y=sum(lens(at,f,.65,.19) for at,f in [(0,270),(.09,430),(.18,680)])+.06*noise*np.exp(-t/.12)
+            for at in [1.2,2.2]: y+=lens(at,730,.6,.14)+beam(at,.12,.55)
+        elif name=='teleport':
+            y=beam(.0,.26,.5)+lens(.02,240,.7)+lens(1.0,470,.8,.19)+beam(1.0,.18,.45)+lens(1.6,160,.9,.14)+beam(1.6,.18,.8)
+        elif name=='homing_barrage':
+            y=.06*noise*np.clip(t/.8,0,1)*(t<.8)+sum(lens(.8,f,.45,.14) for f in [290,390,520,690])+beam(.8,.14,.5)
+        else:
+            y=beam(0,1.2,.85)*(1+.22*np.sin(2*np.pi*4*t))+lens(0,420,.65,.22)+lens(.28,660,.3,.18)
+        rms,peak=.065,.42
+    y*=1-np.exp(-t/.003);freq=np.fft.rfftfreq(n,1/RATE);y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4200)**10),n);y-=y.mean()
+    k=round(.025*RATE);y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9));y[0]=y[-1]=0
+    return y
+
 # #566: 이미 존재하는 패턴 ID용 전용 클립만 준비한다. 재생 연결은 B 소유다.
 WARDEN_PATTERNS = {
     'chain_pull': ('사슬 당기기', .72), 'chain_sweep': ('사슬 회전', .85),
@@ -309,6 +350,9 @@ def synth_boss_arrival(c):
 
 
 def synth(c):
+    if c['family'] in ('inspector_impact', 'inspector_warning'):
+        c['revision'] = 'inspector-lens-v2'
+        return synth_inspector_pattern(c)
     if c['family'] in ('warden_impact', 'warden_warning'):
         c['revision'] = 'warden-pattern-v2'
         return synth_warden_pattern(c)
@@ -418,7 +462,7 @@ def main(only=None):
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
-        if c['family'] in ('warden_impact', 'warden_warning'):
+        if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning'):
             c['status'] = '전용 클립 준비 / B 연결 확인 대기'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
@@ -455,7 +499,7 @@ def main(only=None):
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
-    if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning')):
+    if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning')):
         (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
     print(f'{len(only) if only else len(manifest)} original cues built; spectral/peak checks PASS')
 
