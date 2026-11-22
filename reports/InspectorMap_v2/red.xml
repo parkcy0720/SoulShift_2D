@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Failed(Child)" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.2935988">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1697" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.293599" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1838" name="SoulShift.MapEffects.EditorTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D_new/Library/ScriptAssemblies/SoulShift.MapEffects.EditorTests.dll" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.205581" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="32936" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1839" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.202297" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1840" name="MapEffects" fullname="SoulShift.MapEffects" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.200048" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1841" name="Tests" fullname="SoulShift.MapEffects.Tests" runstate="Runnable" testcasecount="20" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.198492" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1814" name="InspectorPlateRulesTests" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.194904" total="7" passed="0" failed="7" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="1821" name="ImmuneBodies_DoNotTriggerOrRefresh" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.135608" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1819" name="ImmuneBodies_DoNotTriggerOrRefresh(Assassin)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh(Assassin)" methodname="ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="745425931" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.081474" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1820" name="ImmuneBodies_DoNotTriggerOrRefresh(Soul)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh(Soul)" methodname="ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1869851794" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.004357" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                  </failure>
+                </test-case>
+              </test-suite>
+              <test-case id="1823" name="Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" methodname="Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1597135610" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.004668" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1822" name="Retrigger_RefreshesFiveSeconds_WithoutStacking" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Retrigger_RefreshesFiveSeconds_WithoutStacking" methodname="Retrigger_RefreshesFiveSeconds_WithoutStacking" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1286044394" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.004968" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1818" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.014346" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1815" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Knight)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Knight)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1679194397" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.002565" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1816" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Mage)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Mage)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1450703549" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.003316" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1817" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Golem)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Golem)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1491813709" result="Failed" start-time="2026-11-22 06:08:20Z" end-time="2026-11-22 06:08:20Z" duration="0.003634" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[SetUp :   #549 requires an independent movement-only boost timer.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Create () [0x00058] in C:\Users\user\Documents\GitHub\SoulShift_2D_new\Assets\_Project\Scripts\MapEffects\Tests\Editor\InspectorPlateRulesTests.cs:17
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

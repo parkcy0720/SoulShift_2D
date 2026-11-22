@@ -1,0 +1,59 @@
+{
+  "runner": "Same NUnit methods, pure MapEffects logic only",
+  "passed": 0,
+  "failed": 7,
+  "tests": [
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        1
+      ],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        2
+      ],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        4
+      ],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "ImmuneBodies_DoNotTriggerOrRefresh",
+      "arguments": [
+        3
+      ],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "ImmuneBodies_DoNotTriggerOrRefresh",
+      "arguments": [
+        5
+      ],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "Retrigger_RefreshesFiveSeconds_WithoutStacking",
+      "arguments": [],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    },
+    {
+      "test": "Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt",
+      "arguments": [],
+      "passed": false,
+      "failure": "  #549 requires an independent movement-only boost timer.\r\n  Expected: not null\r\n  But was:  null\r\n"
+    }
+  ]
+}

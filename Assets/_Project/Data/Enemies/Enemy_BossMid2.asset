@@ -15,7 +15,7 @@ MonoBehaviour:
   id: boss.mid2
   displayName: Mid Boss 2
   maxHealth: 1500
-  moveSpeed: 1.9
+  moveSpeed: 1.8
   detectionRange: 10
   alwaysChase: 1
   attackRange: 2.65

@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using SoulShift.Enemies;
+using SoulShift.MapEffects;
+using SoulShift.Player;
+using UnityEngine;
+
+namespace SoulShift.InspectorMap
+{
+    /// <summary>Platform lifetime owned by the shared #547 manager. No physics obstacles.</summary>
+    public sealed class InspectorPlateEffect : IMapEffect
+    {
+        private readonly Transform parent;
+        private readonly PlayerStateController player;
+        private readonly EnemyBrain2D boss;
+        private readonly InspectorMapArt art;
+        private readonly Rect area;
+        private readonly System.Random random;
+        private readonly Material material;
+        private readonly int sortingLayer, sortingOrder;
+        private readonly Func<Vector2, bool> canPlace;
+        private readonly List<Vector2> positions = new List<Vector2>();
+        private readonly List<SpriteRenderer> plates = new List<SpriteRenderer>();
+        private readonly InspectorPlateBoost boost = new InspectorPlateBoost();
+        private IMapEffectContext context;
+        private GameObject root;
+        private bool paused;
+        private float originalMultiplier = 1f, appliedMultiplier = 1f;
+        private SpriteRenderer flash;
+        private float flashRemaining;
+
+        public IReadOnlyList<Vector2> Positions => positions;
+        public float BoostRemaining => boost.Remaining;
+        public float SpeedMultiplier => boost.Multiplier;
+        public int TriggerCount { get; private set; }
+
+        public InspectorPlateEffect(Transform owner, PlayerStateController target, EnemyBrain2D actor,
+            InspectorMapArt settings, Rect bounds, int seed, Material groundMaterial, int layer, int order, Func<Vector2, bool> visibleGround)
+        {
+            parent = owner; player = target; boss = actor; art = settings; area = bounds;
+            random = new System.Random(seed); material = groundMaterial; sortingLayer = layer; sortingOrder = order;
+            canPlace = visibleGround;
+        }
+
+        public void Apply(IMapEffectContext value)
+        {
+            Remove(); context = value; paused = false; TriggerCount = 0;
+            originalMultiplier = boss != null ? boss.MapMoveSpeedMultiplier : 1f;
+            appliedMultiplier = originalMultiplier;
+            root = new GameObject("InspectorSensorPlates"); root.transform.SetParent(parent, false);
+            for (var i = 0; i < InspectorPlateBoost.PlateCount; i++)
+            {
+                positions.Add(FindSpawn(-1));
+                var renderer = Renderer("Sensor_" + i, art.plateDormant);
+                renderer.transform.position = positions[i];
+                plates.Add(renderer);
+            }
+            flash = Renderer("ConsumedSensorFlash", art.plateActive); flash.enabled = false;
+        }
+
+        private SpriteRenderer Renderer(string name, Sprite sprite)
+        {
+            var go = new GameObject(name); go.transform.SetParent(root.transform, false);
+            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite;
+            renderer.sharedMaterial = material; renderer.sortingLayerID = sortingLayer; renderer.sortingOrder = sortingOrder;
+            // 40px art spans 1.25 units, matching the 1.2-unit trigger diameter.
+            renderer.transform.localScale = Vector3.one * (InspectorPlateBoost.Radius * 2f / sprite.bounds.size.x);
+            return renderer;
+        }
+
+        public void Tick(float seconds)
+        {
+            if (paused || context == null || seconds <= 0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
+            boost.Advance(seconds);
+            if (flash != null && flashRemaining > 0f)
+            { flashRemaining = Mathf.Max(0f, flashRemaining - seconds); flash.enabled = flashRemaining > 0f; }
+            if (player != null && !context.IsImmune && boss != null)
+            {
+                var point = (Vector2)player.transform.position;
+                for (var i = 0; i < positions.Count; i++)
+                {
+                    if ((point - positions[i]).sqrMagnitude > InspectorPlateBoost.Radius * InspectorPlateBoost.Radius) continue;
+                    if (!boost.TryTrigger(context.CurrentBody)) break;
+                    var consumed = positions[i];
+                    positions[i] = FindSpawn(i);
+                    plates[i].transform.position = positions[i];
+                    if (flash != null) { flash.transform.position = consumed; flashRemaining = .18f; flash.enabled = true; }
+                    TriggerCount++;
+                    // A single point cannot touch other plates (spawn spacing > trigger diameter).
+                    break;
+                }
+            }
+            ApplyMultiplier();
+        }
+
+        private void ApplyMultiplier()
+        {
+            if (boss == null) return;
+            appliedMultiplier = originalMultiplier * boost.Multiplier;
+            boss.MapMoveSpeedMultiplier = appliedMultiplier;
+        }
+
+        private Vector2 FindSpawn(int replacing)
+        {
+            var margin = InspectorPlateBoost.Radius + .1f;
+            if (area.width < margin * 2f || area.height < margin * 2f)
+                throw new InvalidOperationException("Platform area is too small.");
+            bool Allowed(Vector2 candidate)
+            {
+                if (canPlace != null && !canPlace(candidate)) return false;
+                if (player != null && (candidate - (Vector2)player.transform.position).sqrMagnitude < 4f) return false;
+                for (var i = 0; i < positions.Count; i++)
+                    if ((candidate - positions[i]).sqrMagnitude < 2.25f) return false;
+                var hits = Physics2D.OverlapCircleAll(candidate, InspectorPlateBoost.Radius, LayerMask.GetMask("Obstacle", "MapBoundary"));
+                foreach (var hit in hits) if (hit.enabled && !hit.isTrigger) return false;
+                return true;
+            }
+            Vector2 Point(float x, float y) => new Vector2(Mathf.Lerp(area.xMin + margin, area.xMax - margin, x),
+                Mathf.Lerp(area.yMin + margin, area.yMax - margin, y));
+            for (var i = 0; i < 256; i++)
+            {
+                var candidate = Point((float)random.NextDouble(), (float)random.NextDouble());
+                if (Allowed(candidate)) return candidate;
+            }
+            // Bounded fallback; no unbounded random loop when props occupy an area.
+            for (var y = .05f; y < 1f; y += .05f) for (var x = .05f; x < 1f; x += .05f)
+            { var candidate = Point(x, y); if (Allowed(candidate)) return candidate; }
+            throw new InvalidOperationException("No safe non-overlapping platform position remains.");
+        }
+
+        public void UpdateVisibility(Func<Vector2, bool> visible)
+        {
+            for (var i = 0; i < plates.Count; i++) if (plates[i] != null) plates[i].enabled = visible(positions[i]);
+            if (flash != null) flash.enabled = flashRemaining > 0f && visible(flash.transform.position);
+        }
+
+        public void Pause() => paused = true;
+        public void Resume() => paused = false;
+        public void Remove()
+        {
+            boost.Reset();
+            // Release only the value this effect owns; don't overwrite a later independent writer.
+            if (boss != null && Mathf.Approximately(boss.MapMoveSpeedMultiplier, appliedMultiplier))
+                boss.MapMoveSpeedMultiplier = originalMultiplier;
+            context = null; positions.Clear(); plates.Clear(); flash = null; flashRemaining = 0f;
+            if (root != null) { root.SetActive(false); Destroy(root); root = null; }
+        }
+
+        private static void Destroy(UnityEngine.Object value)
+        { if (Application.isPlaying) UnityEngine.Object.Destroy(value); else UnityEngine.Object.DestroyImmediate(value); }
+    }
+}

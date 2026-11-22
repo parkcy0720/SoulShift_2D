@@ -14,6 +14,7 @@ namespace SoulShift.WardenLava
     {
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private Vector2 arenaSize = new Vector2(50, 34);
+        [SerializeField] private Vector2 inspectorArenaSize = new Vector2(40, 28);
         [SerializeField] private Sprite boundaryRock;
         [SerializeField] private Sprite boundaryPillar;
         private BossDirector director;
@@ -38,12 +39,21 @@ namespace SoulShift.WardenLava
             if (flow != null) { flow.RunResetRequested += ResetRun; flow.StateChanged += StateChanged; }
             bound = true;
             if (director != null && director.AliveCount > 0 && mapBounds != null)
-                Enter(Area.width > 0 ? Area.center : player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+            {
+                var size = arenaSize;
+                foreach (var actor in FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None))
+                    if (actor.Definition != null && actor.Definition.Id == "boss.mid2" && actor.Health != null && actor.Health.IsAlive)
+                    { size = inspectorArenaSize; break; }
+                EnterSized(Area.width > 0 ? Area.center : player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center, size);
+            }
         }
         private void Spawned(int index, GameObject boss)
         {
             living.Add(index);
-            if (!IsActive) Enter(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+            // A late Inspector arrival also contracts an already-active earlier encounter.
+            if (IsActive && index == 1 && Area.size != inspectorArenaSize) Exit();
+            if (!IsActive) EnterSized(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center,
+                index == 1 ? inspectorArenaSize : arenaSize);
             if (boss != null) KeepInside(boss.transform, 1.6f);
         }
         private void Defeated(int index, int coin, int hp)
@@ -57,13 +67,15 @@ namespace SoulShift.WardenLava
         }
         private void ResetRun() { living.Clear(); Exit(); Area = default; }
 
-        public void Enter(Vector2 center)
+        public void Enter(Vector2 center) => EnterSized(center, arenaSize);
+
+        private void EnterSized(Vector2 center, Vector2 requestedSize)
         {
             if (IsActive) return;
             if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
             if (mapBounds == null) throw new System.InvalidOperationException("Boss arena requires MapBounds.");
             var original = mapBounds.ExplorationPlayableArea;
-            var size = new Vector2(Mathf.Min(arenaSize.x, original.width), Mathf.Min(arenaSize.y, original.height));
+            var size = new Vector2(Mathf.Min(requestedSize.x, original.width), Mathf.Min(requestedSize.y, original.height));
             var min = new Vector2(Mathf.Clamp(Mathf.Round(center.x - size.x / 2), original.xMin, original.xMax - size.x),
                 Mathf.Clamp(Mathf.Round(center.y - size.y / 2), original.yMin, original.yMax - size.y));
             Area = new Rect(min, size);
