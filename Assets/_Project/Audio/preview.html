@@ -109,5 +109,15 @@
 <tr><td>가시 갑주 발동</td><td>skill.golem.thorn_armor</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.thorn_armor">듣기</button></td></tr>
 <tr><td>가시 갑주 명중·효과</td><td>skill.golem.thorn_armor.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.thorn_armor.impact">듣기</button></td></tr>
 <tr><td>거석 폭주 발동</td><td>skill.golem.boulder_rampage</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage">듣기</button></td></tr>
-<tr><td>거석 폭주 명중·효과</td><td>skill.golem.boulder_rampage.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage.impact">듣기</button></td></tr></tbody></table>
+<tr><td>거석 폭주 명중·효과</td><td>skill.golem.boulder_rampage.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage.impact">듣기</button></td></tr>
+<tr><td>집행관 사슬 당기기 실행</td><td>boss.chain_pull</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.chain_pull">듣기</button></td></tr>
+<tr><td>집행관 사슬 당기기 예고</td><td>boss.warning.chain_pull</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.warning.chain_pull">듣기</button></td></tr>
+<tr><td>집행관 사슬 회전 실행</td><td>boss.chain_sweep</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.chain_sweep">듣기</button></td></tr>
+<tr><td>집행관 사슬 회전 예고</td><td>boss.warning.chain_sweep</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.warning.chain_sweep">듣기</button></td></tr>
+<tr><td>집행관 내리찍기 실행</td><td>boss.ground_slam</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.ground_slam">듣기</button></td></tr>
+<tr><td>집행관 내리찍기 예고</td><td>boss.warning.ground_slam</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.warning.ground_slam">듣기</button></td></tr>
+<tr><td>집행관 창살 가두기 실행</td><td>boss.chain_fence</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.chain_fence">듣기</button></td></tr>
+<tr><td>집행관 창살 가두기 예고</td><td>boss.warning.chain_fence</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.warning.chain_fence">듣기</button></td></tr>
+<tr><td>집행관 철쇄 진군 실행</td><td>boss.chain_march</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.chain_march">듣기</button></td></tr>
+<tr><td>집행관 철쇄 진군 예고</td><td>boss.warning.chain_march</td><td>전용 클립 준비 / B 연결 확인 대기</td><td><button data-cue="boss.warning.chain_march">듣기</button></td></tr></tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>

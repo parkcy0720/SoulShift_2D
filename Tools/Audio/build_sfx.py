@@ -204,6 +204,63 @@ SEED_ID_ALIASES = {
 
 BOSS_ARRIVALS = {'boss.warden.arrival', 'boss.inspector.arrival', 'boss.hunter.arrival'}
 
+# #566: 이미 존재하는 패턴 ID용 전용 클립만 준비한다. 재생 연결은 B 소유다.
+WARDEN_PATTERNS = {
+    'chain_pull': ('사슬 당기기', .72), 'chain_sweep': ('사슬 회전', .85),
+    'ground_slam': ('내리찍기', .9), 'chain_fence': ('창살 가두기', .8),
+    'chain_march': ('철쇄 진군', 1.4),
+}
+for pattern, (label, seconds) in WARDEN_PATTERNS.items():
+    cue('boss.' + pattern, '집행관 ' + label + ' 실행', 'warden_impact', seconds, 90)
+    cue('boss.warning.' + pattern, '집행관 ' + label + ' 예고', 'warden_warning', .7, 180)
+
+
+def synth_warden_pattern(c):
+    """외부 소스 없는 금속·사슬·암석 합성. 예고는 작고 명확하게, 실행은 강하게."""
+    n = round(RATE * c['seconds']); t = np.arange(n) / RATE
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha256(('warden-vfx-v2/' + c['id']).encode()).digest()[:8], 'little'))
+    noise = filtered_noise(rng, n, 3200, low=160)
+    name = c['id'].split('.')[-1]
+    index = list(WARDEN_PATTERNS).index(name)
+    y = np.zeros(n)
+    def metal(onset, gain=1, base=175, decay=.12):
+        u = np.maximum(0, t-onset)
+        return (t>=onset)*gain*sum(a*np.sin(2*np.pi*base*r*u)*np.exp(-u/(decay/(1+j*.4)))
+            for j,(r,a) in enumerate([(1,.4),(1.73,.25),(3.19,.15),(5.47,.08)]))
+    def hit(onset, gain=1):
+        u = np.maximum(0,t-onset)
+        return (t>=onset)*gain*(.45*np.sin(2*np.pi*(60*u+45*.035*(1-np.exp(-u/.035))))*np.exp(-u/.13)
+            + .24*noise*np.exp(-u/.045) + .12*np.sin(2*np.pi*211*u)*np.exp(-u/.075))
+    if c['family']=='warden_warning':
+        base = [190,145,110,245,165][index]
+        y = metal(.025,.35,base,.13)+metal(.17,.24,base*1.12,.09)
+        y += .045*noise*(1-np.exp(-t/.025))*np.exp(-t/.2)
+        target_rms, peak = .035,.27
+    else:
+        if name=='chain_pull':
+            y = hit(.008,.65) + .19*noise*np.exp(-((t-.12)/.11)**2)
+            for at in [.035,.085,.15,.23]: y += metal(at,.25,330,.07)
+        elif name=='chain_sweep':
+            y = .22*noise*np.exp(-((t-.22)/.17)**2) + metal(.09,.3,155,.2)
+            y += metal(.32,.3,270,.17)+hit(.24,.35)
+        elif name=='ground_slam':
+            y = hit(.008,1.1)+metal(.018,.35,104,.17)
+            for at in [.08,.14,.23,.34]: y += .12*noise*np.exp(-np.maximum(0,t-at)/.025)*(t>=at)
+        elif name=='chain_fence':
+            for at in [.015,.075,.14,.22]: y += metal(at,.4,180+at*400,.1)
+            y += hit(.24,.65)+metal(.26,.5,290,.13)
+        else:
+            # 현재 0.25초 간격 5회 충격용. 발동 간격이 바뀌면 B와 단발 클립 연결을 협의한다.
+            for at in [0,.25,.5,.75,1.0]: y += hit(at,.8)+metal(at,.22,140,.08)
+        target_rms, peak = .075,.42
+    y *= 1-np.exp(-t/.002)
+    freq=np.fft.rfftfreq(n,1/RATE)
+    y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4200)**10),n); y-=y.mean()
+    k=round(.025*RATE); y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(target_rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9))
+    y[0]=y[-1]=0
+    return y
+
 
 def synth_boss_arrival(c):
     """보스별 등장 질감. 외부 녹음·샘플 없이 기존 길이와 PCM 규격을 유지한다."""
@@ -252,6 +309,9 @@ def synth_boss_arrival(c):
 
 
 def synth(c):
+    if c['family'] in ('warden_impact', 'warden_warning'):
+        c['revision'] = 'warden-pattern-v2'
+        return synth_warden_pattern(c)
     if c['id'] in BOSS_ARRIVALS:
         c['revision'] = 'boss-arrival-v5'
         return synth_boss_arrival(c)
@@ -358,6 +418,8 @@ def main(only=None):
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
+        if c['family'] in ('warden_impact', 'warden_warning'):
+            c['status'] = '전용 클립 준비 / B 연결 확인 대기'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
         # Stable GUIDs and PCM import. Existing legacy .meta/GUIDs stay intact.
@@ -393,7 +455,7 @@ def main(only=None):
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
-    if not only:
+    if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning')):
         (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
     print(f'{len(only) if only else len(manifest)} original cues built; spectral/peak checks PASS')
 
