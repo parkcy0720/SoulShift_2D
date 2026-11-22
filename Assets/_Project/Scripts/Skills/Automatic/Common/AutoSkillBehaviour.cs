@@ -34,6 +34,9 @@ namespace SoulShift.Skills.Automatic
         private SkillInventory subscribedInventory;
         private AutoSkillSource subscribedSource;
         private float elapsed;
+        // 쿨타임이 시작되는 순간(시전 직후·초기화 뒤 첫 진행)의 소유자 배율. 쿨타임이 끝날 때까지 유지한다(#557).
+        private float cooldownMultiplier = 1f;
+        private bool cooldownLatched;
         private bool stepping;
         private bool clearing;
         private int simulationStep;
@@ -108,8 +111,23 @@ namespace SoulShift.Skills.Automatic
                 interval = 0f;
                 return false;
             }
+            interval *= cooldownLatched ? cooldownMultiplier : ReadCooldownMultiplier();
             remaining = Mathf.Clamp(interval - elapsed, 0f, interval);
             return true;
+        }
+
+        // 플레이어 스킬만 소유자 배율을 받는다. 잘못된 값은 1(감소 없음)로 본다.
+        private float ReadCooldownMultiplier()
+        {
+            if (source == null || definition == null || source.IsEnemyCaster) return 1f;
+            var multiplier = source.GetSkillCooldownMultiplier(definition);
+            return Finite(multiplier) && multiplier > 0f ? multiplier : 1f;
+        }
+
+        private void LatchCooldown()
+        {
+            cooldownMultiplier = ReadCooldownMultiplier();
+            cooldownLatched = true;
         }
 
         /// <summary>Shared asset configured on this component; runtime ownership stays in Inventory.</summary>
@@ -184,9 +202,12 @@ namespace SoulShift.Skills.Automatic
                 if (!IsRuntimeCurrent(version)) return;
                 if (source.CanMaintainWarning) AdvanceWarnings(deltaTime);
                 if (!IsRuntimeCurrent(version) || !source.CanStartNewCast) return;
+                if (!cooldownLatched) LatchCooldown();
                 elapsed += deltaTime;
-                if (elapsed < interval) return;
+                if (elapsed < interval * cooldownMultiplier) return;
                 elapsed = 0f;
+                // 다음 쿨타임은 지금 육체 기준으로 새로 시작한다. Cast 안에서 초기화되면 다시 풀린다.
+                LatchCooldown();
                 Cast(level);
                 if (source == null || source.IsTerminal) ResetRuntime();
             }
@@ -197,6 +218,7 @@ namespace SoulShift.Skills.Automatic
         {
             unchecked { RuntimeVersion++; }
             elapsed = 0f;
+            cooldownLatched = false;
             if (clearing) return;
             clearing = true;
             try { ClearWarnings(); ClearEffects(); }

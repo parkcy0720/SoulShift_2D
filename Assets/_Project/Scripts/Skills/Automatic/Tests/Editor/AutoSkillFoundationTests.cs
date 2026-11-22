@@ -24,6 +24,8 @@ namespace SoulShift.Skills.Automatic.Tests
             level = ExternalLevel;
             return HasLevel;
         }
+        public float CooldownMultiplier = 1f;
+        public override float GetSkillCooldownMultiplier(SkillDefinition definition) => CooldownMultiplier;
         public Rect? PlayableArea;
         public int AreaReadCount;
         public override bool TryGetPlayableArea(out Rect area)
@@ -152,6 +154,81 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(remaining, Is.EqualTo(2f), "A cast restarts the full cooldown.");
             source.Terminal = true;
             Assert.That(skill.TryGetCooldown(out _, out _), Is.False);
+        }
+
+        [Test]
+        public void OwnerCooldownMultiplier_ShortensCooldownAndHudInterval()
+        {
+            source.CooldownMultiplier = 0.9f;
+            inventory.Acquire(definition, out _);
+            Assert.That(skill.TryGetCooldown(out var remaining, out var interval), Is.True);
+            Assert.That(interval, Is.EqualTo(1.8f).Within(0.0001f), "HUD interval shows the reduced cooldown.");
+            Assert.That(remaining, Is.EqualTo(1.8f).Within(0.0001f));
+            skill.Step(1.7f);
+            Assert.That(skill.CastCount, Is.Zero);
+            skill.Step(0.2f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OwnerCooldownMultiplier_ChangeKeepsRunningCooldown_AndAppliesFromNextCooldown()
+        {
+            inventory.Acquire(definition, out _);
+            skill.Step(1f);
+            source.CooldownMultiplier = 0.9f;
+            skill.TryGetCooldown(out var remaining, out var interval);
+            Assert.That(interval, Is.EqualTo(2f), "A running cooldown ignores the new multiplier.");
+            Assert.That(remaining, Is.EqualTo(1f).Within(0.0001f));
+            skill.Step(0.9f);
+            Assert.That(skill.CastCount, Is.Zero, "Still 2s total, not 1.8s.");
+            skill.Step(0.2f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+
+            skill.TryGetCooldown(out remaining, out interval);
+            Assert.That(interval, Is.EqualTo(1.8f).Within(0.0001f), "The next cooldown starts with the new multiplier.");
+            skill.Step(1.85f);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void OwnerCooldownMultiplier_RemovedMidCooldownRestoresFullCooldownFromNextOne()
+        {
+            source.CooldownMultiplier = 0.9f;
+            inventory.Acquire(definition, out _);
+            skill.Step(1f);
+            source.CooldownMultiplier = 1f;
+            skill.Step(0.85f);
+            Assert.That(skill.CastCount, Is.EqualTo(1), "The cooldown started before the change stays reduced.");
+            skill.Step(1.9f);
+            Assert.That(skill.CastCount, Is.EqualTo(1), "The next cooldown is the full interval again.");
+            skill.Step(0.2f);
+            Assert.That(skill.CastCount, Is.EqualTo(2));
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void OwnerCooldownMultiplier_InvalidValueMeansNoReduction(float invalid)
+        {
+            source.CooldownMultiplier = invalid;
+            inventory.Acquire(definition, out _);
+            skill.TryGetCooldown(out _, out var interval);
+            Assert.That(interval, Is.EqualTo(2f));
+            skill.Step(2f);
+            Assert.That(skill.CastCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OwnerCooldownMultiplier_ResetRelatchesForNewRun()
+        {
+            source.CooldownMultiplier = 0.9f;
+            inventory.Acquire(definition, out _);
+            skill.Step(1f);
+            source.CooldownMultiplier = 1f;
+            skill.ResetRuntime();
+            skill.TryGetCooldown(out _, out var interval);
+            Assert.That(interval, Is.EqualTo(2f), "A reset starts a new cooldown with the current multiplier.");
         }
 
         [TestCase(1)]

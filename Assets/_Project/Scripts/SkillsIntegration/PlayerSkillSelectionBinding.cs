@@ -19,6 +19,9 @@ namespace SoulShift.SkillsIntegration
         private bool hasPendingBody;
         public SkillSelectionSession Session { get; private set; }
 
+        /// <summary>육체별 스킬 계열 판정(#557)에도 쓰는 같은 카탈로그. 읽기 전용이다.</summary>
+        public BodySkillCandidateCatalog Catalog => catalog;
+
         private void Awake()
         {
             Session = new SkillSelectionSession(GetComponent<SkillInventory>(), emptyCandidateCoinReward);

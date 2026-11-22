@@ -101,6 +101,48 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
+        public void SameBodySkillsGetTenPercentCooldownReduction_OtherBodiesAndSoulDoNot()
+        {
+            catalog.GetCandidates("mage", out var mage);
+            catalog.GetCandidates("knight", out var knight);
+            Assert.That(source.GetSkillCooldownMultiplier(mage[0]), Is.EqualTo(1f), "Soul form has no reduction.");
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            foreach (var definition in mage) Assert.That(source.GetSkillCooldownMultiplier(definition), Is.EqualTo(0.9f).Within(1e-5f), definition.Id);
+            foreach (var definition in knight) Assert.That(source.GetSkillCooldownMultiplier(definition), Is.EqualTo(1f), definition.Id);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            foreach (var definition in mage) Assert.That(source.GetSkillCooldownMultiplier(definition), Is.EqualTo(1f), definition.Id);
+            foreach (var definition in knight) Assert.That(source.GetSkillCooldownMultiplier(definition), Is.EqualTo(0.9f).Within(1e-5f), definition.Id);
+            var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            foreach (var definition in knight) Assert.That(source.GetSkillCooldownMultiplier(definition), Is.EqualTo(1f), definition.Id);
+        }
+
+        [Test]
+        public void ActualSkillCooldownKeepsRunningValueOnPossessionAndReducesFromNextCooldown()
+        {
+            catalog.GetCandidates("mage", out var definitions);
+            var definition = definitions[0];
+            Assert.That(inventory.TryStore(definition, 3, out _), Is.True);
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Mage/MageAutomaticSkills.prefab"));
+            objects.Add(instance);
+            var skill = instance.GetComponents<AutoSkillBehaviour>()[0];
+            skill.Configure(inventory, source, definition);
+            skill.SetTargetLayers(0);
+            var baseInterval = Effect(definition, 3, "interval");
+
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            skill.Step(baseInterval * 0.25f); // 이 쿨타임은 다른 계열 육체에서 시작한다.
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            skill.TryGetCooldown(out _, out var interval);
+            Assert.That(interval, Is.EqualTo(baseInterval).Within(1e-4f), "Possessing the owner's body keeps the running cooldown.");
+
+            skill.Step(baseInterval); // 쿨타임이 끝나 시전하고, 다음 쿨타임이 마법사 육체 기준으로 시작한다.
+            skill.TryGetCooldown(out var remaining, out interval);
+            Assert.That(interval, Is.EqualTo(baseInterval * 0.9f).Within(1e-4f));
+            Assert.That(remaining, Is.EqualTo(interval).Within(1e-4f));
+        }
+
+        [Test]
         public void FullInventoryReplacementCancelAndConfirmUseProductionSkills()
         {
             var all = AllDefinitions();
