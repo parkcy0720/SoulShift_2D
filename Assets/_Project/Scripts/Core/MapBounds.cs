@@ -16,8 +16,22 @@ namespace SoulShift.Core
         [Tooltip("이동 가능 범위(로컬 유닛). 적 생성 위치 검사에도 쓴다.")]
         [SerializeField] private Rect playableArea = new Rect(5f, 5f, 70f, 46f);
 
-        public Rect WorldArea => Offset(worldArea);
-        public Rect PlayableArea => Offset(playableArea);
+        private Object encounterOwner;
+        private Rect encounterWorld, encounterPlayable;
+        public Rect ExplorationWorldArea => Offset(worldArea);
+        public Rect ExplorationPlayableArea => Offset(playableArea);
+        public Rect WorldArea => encounterOwner != null ? encounterWorld : ExplorationWorldArea;
+        public Rect PlayableArea => encounterOwner != null ? encounterPlayable : ExplorationPlayableArea;
+
+        /// <summary>Runtime world coordinates. Serialized exploration bounds are never changed.</summary>
+        public void SetEncounterArea(Object owner, Rect world, Rect playable)
+        {
+            if (owner == null) throw new System.ArgumentNullException(nameof(owner));
+            if (encounterOwner != null && encounterOwner != owner) throw new System.InvalidOperationException("Another encounter owns these bounds.");
+            encounterOwner = owner; encounterWorld = world; encounterPlayable = playable;
+        }
+
+        public void ClearEncounterArea(Object owner) { if (encounterOwner == owner) encounterOwner = null; }
 
         /// <summary>맵 생성 도구가 범위를 기록할 때 호출한다.</summary>
         public void Configure(Rect world, Rect playable)

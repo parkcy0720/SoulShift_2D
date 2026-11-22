@@ -13,36 +13,37 @@ MonoBehaviour:
   m_Name: Warden
   m_EditorClassIdentifier: 
   bossIndex: 0
-  displayName: "\uCCA0\uC1C4 \uC9D1\uD589\uAD00 \u2014 \uCCA0\uC1C4\uC758 \uC232"
+  displayName: "\uCCA0\uC1C4 \uC9D1\uD589\uAD00 \u2014 \uC7AC\uAC00 \uB0B4\uB9AC\uB294
+    \uCCA0\uC1C4 \uC218\uB9BC"
   bossEnemy: {fileID: 11400000, guid: f4ec3dd283cf6e74d8290a22ace377f7, type: 2}
-  groundTint: {r: 0.72, g: 0.65, b: 0.59, a: 1}
+  groundTint: {r: 1, g: 1, b: 1, a: 1}
   rimColor: {r: 1, g: 0.36, b: 0.24, a: 1}
-  fieldColor: {r: 0.62, g: 0.04, b: 0.06, a: 0.38}
+  fieldColor: {r: 0, g: 0, b: 0, a: 0}
   replacements:
   - sourceName: forest_tree
-    sprite: {fileID: 21300000, guid: 4da0851a67591fd4b9172f63c707a877, type: 3}
+    sprite: {fileID: 21300000, guid: e925249792d84157bd112f007a2bb10e, type: 3}
   - sourceName: tree_stump
-    sprite: {fileID: 21300000, guid: fa2f53e3c540c264c97812ee9f9d5075, type: 3}
+    sprite: {fileID: 21300000, guid: 3fd5d373faa94d1eb64809dd511281f2, type: 3}
   - sourceName: fallen_log
-    sprite: {fileID: 21300000, guid: fa2f53e3c540c264c97812ee9f9d5075, type: 3}
+    sprite: {fileID: 21300000, guid: 6ead685b448042048e41f3c0d1eea9bc, type: 3}
   - sourceName: forest_shrub
-    sprite: {fileID: 21300000, guid: ac3ea1a05e05dd742a8374de9391a60c, type: 3}
+    sprite: {fileID: 21300000, guid: d14adb7efb474d5a9c90646330a09db2, type: 3}
   - sourceName: flower_grass
-    sprite: {fileID: 21300000, guid: ac3ea1a05e05dd742a8374de9391a60c, type: 3}
+    sprite: {fileID: 21300000, guid: 00d7c138736c4c899837d52dd894f125, type: 3}
   - sourceName: wooden_fence
-    sprite: {fileID: 21300000, guid: ac3ea1a05e05dd742a8374de9391a60c, type: 3}
+    sprite: {fileID: 21300000, guid: 19c8f219654a48c48a2ec14688e4e940, type: 3}
   - sourceName: mossy_pillar
-    sprite: {fileID: 21300000, guid: 206ad2f8849b79a4cbc4ea92e3b37451, type: 3}
+    sprite: {fileID: 21300000, guid: ea3c26f0f4f140b89d9ca5f12aae5275, type: 3}
   - sourceName: mossy_rock
-    sprite: {fileID: 21300000, guid: 56091c7b96b3ed04a9c77a4530f6c9a1, type: 3}
+    sprite: {fileID: 21300000, guid: 72b132509ae04666a796e6b8eea818d2, type: 3}
   - sourceName: orange_mushrooms
-    sprite: {fileID: 21300000, guid: ab44d9fc5f5a68b42bc1e488a4488204, type: 3}
+    sprite: {fileID: 21300000, guid: 07c16edc403b4a47b0babddc095d954e, type: 3}
   - sourceName: lantern_post
-    sprite: {fileID: 21300000, guid: 2960507ec845c4f4fbc71c573f4d799a, type: 3}
+    sprite: {fileID: 21300000, guid: 03a8deaad0a846fc890438914243727a, type: 3}
   - sourceName: ruined_arch_torch
-    sprite: {fileID: 21300000, guid: 5edf9e5756b9eba45b7b7c68bffaefc2, type: 3}
+    sprite: {fileID: 21300000, guid: 1f0b949a45d8434bb5765f1fe5523f74, type: 3}
   - sourceName: stone_steps
-    sprite: {fileID: 21300000, guid: 6199fdfe5f60fe3489177e5799774d60, type: 3}
+    sprite: {fileID: 21300000, guid: 6ead685b448042048e41f3c0d1eea9bc, type: 3}
   groundDetails:
   - {fileID: 21300000, guid: a6e1810fb2759854383a7c268d3560eb, type: 3}
   - {fileID: 21300000, guid: 709690f320cd2f54db5af4736aa6b4d2, type: 3}
