@@ -175,7 +175,10 @@ namespace SoulShift.Integration
             {
                 StrikeHits++;
                 GameObject attacker = host.gameObject;
-                player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
+                if (player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.Teleport);
+                }
             }
         }
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SoulShift.Enemies;
+using SoulShift.Bosses;
 using SoulShift.Player;
 using UnityEngine;
 
@@ -49,7 +50,7 @@ namespace SoulShift.Integration
         }
 
         /// <summary>탄이 닿은 대상이 플레이어면 TakeDamage를 한 번 부르고 true(탄이 사라진다). attacker는 발사 시점에 고정된 값이어야 한다.</summary>
-        protected static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker)
+        protected static bool TryDamagePlayer(Collider2D collider, float damage, GameObject attacker, BossPatternKind kind)
         {
             var player = collider.GetComponentInParent<PlayerStateController>(true);
             if (player == null)
@@ -57,7 +58,11 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage, attacker);
+            if (player.TakeDamage(damage, attacker))
+            {
+                SoulEnemySfx.PatternHit(kind);
+            }
+
             return true;
         }
     }
