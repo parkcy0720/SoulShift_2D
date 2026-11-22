@@ -204,6 +204,61 @@ SEED_ID_ALIASES = {
 
 BOSS_ARRIVALS = {'boss.warden.arrival', 'boss.inspector.arrival', 'boss.hunter.arrival'}
 
+HUNTER_PATTERNS = {
+    'chain_charge': ('연속 돌진', 2.95), 'soul_absorb': ('영혼 흡수', 3.45),
+    'spiral_barrage': ('나선 탄막', 3.35), 'shadow_clone': ('분신 소환', .95),
+    'soul_bomb': ('영혼 폭탄', 5.65),
+}
+for pattern, (label, seconds) in HUNTER_PATTERNS.items():
+    cue('boss.'+pattern, '사냥꾼 '+label+' 실행', 'hunter_impact', seconds, 110)
+    cue('boss.warning.'+pattern, '사냥꾼 '+label+' 예고', 'hunter_warning', .75, 260)
+
+
+def synth_hunter_pattern(c):
+    """외부 샘플 없는 속삭임 질감·저음·왜곡. 실제 음성은 사용하지 않는다."""
+    n=round(RATE*c['seconds']);t=np.arange(n)/RATE
+    rng=np.random.default_rng(int.from_bytes(hashlib.sha256(('hunter-rift-v2/'+c['id']).encode()).digest()[:8],'little'))
+    breath=filtered_noise(rng,n,3200,low=650)
+    rumble=filtered_noise(rng,n,350,low=45)
+    name=c['id'].split('.')[-1];index=list(HUNTER_PATTERNS).index(name)
+    def slash(at,gain=1,decay=.15):
+        u=np.maximum(0,t-at);env=(t>=at)*(1-np.exp(-u/.004))*np.exp(-u/decay)
+        return gain*env*(.19*breath+.2*np.sin(2*np.pi*(420*u+700*.04*(1-np.exp(-u/.04))))+.16*np.sin(2*np.pi*82*u))
+    def whisper(at,duration,gain=1):
+        u=np.maximum(0,t-at);env=(t>=at)*np.minimum(1,u/.05)*np.clip((duration-u)/.15,0,1)
+        return gain*env*(.095*breath*(.55+.45*np.sin(2*np.pi*13*u)**2)+.045*np.sin(2*np.pi*173*u)+.09*rumble)
+    if c['family']=='hunter_warning':
+        y=whisper(0,.7,.7)+slash(.04,.35,.11)+slash(.23,.18,.1)
+        y+=.035*np.sin(2*np.pi*(240+index*45)*t)*np.exp(-t/.23)
+        rms,peak=.035,.27
+    else:
+        if name=='chain_charge':
+            y=sum(slash(at,1,.2)+whisper(at,.45,.7) for at in [0,1.1,2.2])
+        elif name=='soul_absorb':
+            y=slash(0,.7,.26)+whisper(.02,3.05,1.3)*(1+.18*np.sin(2*np.pi*2.5*t))
+            y+=.1*np.sin(2*np.pi*(63*t+1.5*np.sin(2*np.pi*.8*t)))*np.minimum(1,t/.2)*np.clip((3.3-t)/.3,0,1)
+        elif name=='spiral_barrage':
+            y=whisper(0,3.0,.65)+sum(slash(i*.12,.45,.075) for i in range(24))
+        elif name=='shadow_clone':
+            y=slash(0,.85,.19)+slash(.04,.65,.22)+whisper(0,.72,1)
+        else:
+            # PatternActivated는 소환 후 추격 시작. 현행 기본 fuse=5초의 폭발 시각이다.
+            y=slash(0,.55,.15)+whisper(.1,4.9,.5)
+            for at in [3.9,4.2,4.45,4.65,4.82]:y+=slash(at,.32,.06)
+            u=np.maximum(0,t-5)
+            y+=slash(5,1.6,.21)+(t>=5)*(.4*np.sin(2*np.pi*57*u)+.25*rumble)*np.exp(-u/.22)
+        rms,peak=.075,.42
+    # 짧은 반사음. 모든 반사는 원본 파형의 복사로 피드백 발산을 피한다.
+    dry=y.copy()
+    for delay,gain in [(.041,.18),(.089,.1)]:
+        k=round(delay*RATE)
+        if k<n:y[k:]+=dry[:-k]*gain
+    freq=np.fft.rfftfreq(n,1/RATE);y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4300)**10),n);y-=y.mean()
+    k=round(.025*RATE);y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9));y[0]=y[-1]=0
+    return y
+
+
 INSPECTOR_PATTERNS = {
     'tracking_beam': ('추적 광선', 3.05), 'watcher_eyes': ('감시안 소환', 2.8),
     'teleport': ('순간이동', 1.95), 'homing_barrage': ('유도탄 살포', 1.45),
@@ -350,6 +405,9 @@ def synth_boss_arrival(c):
 
 
 def synth(c):
+    if c['family'] in ('hunter_impact', 'hunter_warning'):
+        c['revision'] = 'hunter-rift-v2'
+        return synth_hunter_pattern(c)
     if c['family'] in ('inspector_impact', 'inspector_warning'):
         c['revision'] = 'inspector-lens-v2'
         return synth_inspector_pattern(c)
@@ -462,7 +520,7 @@ def main(only=None):
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
-        if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning'):
+        if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning', 'hunter_impact', 'hunter_warning'):
             c['status'] = '전용 클립 준비 / B 연결 확인 대기'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
