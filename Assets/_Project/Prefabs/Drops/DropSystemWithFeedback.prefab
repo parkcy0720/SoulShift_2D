@@ -9863,6 +9863,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4366203388743100570, guid: 626b440fbfa91474c97658359e8bf12a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3775760886556046884}
+    - targetCorrespondingSourceObject: {fileID: 4366203388743100570, guid: 626b440fbfa91474c97658359e8bf12a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7720665521215956394}
   m_SourcePrefab: {fileID: 100100000, guid: 626b440fbfa91474c97658359e8bf12a, type: 3}
 --- !u!1 &1100894747372035496 stripped
 GameObject:
@@ -9879,8 +9882,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a3fe89979bd041a7ad7651f97d85d3cd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   drops: {fileID: 6007660816955944518}
   coinParticles: {fileID: 5726248144796026600}
   potionParticles: {fileID: 1231845456482943154}
@@ -9888,6 +9891,36 @@ MonoBehaviour:
   audioSource: {fileID: 8469682505082266749}
   coinClip: {fileID: 8300000, guid: 2a347f7953ae84a58ae4651e834e7016, type: 3}
   potionClip: {fileID: 8300000, guid: d44b4122d3517455a940cab5d9e82360, type: 3}
+--- !u!114 &7720665521215956394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1100894747372035496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9c9e43627f984759a0af2951f54da3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mushroomPrefab: {fileID: 5999024200281166504, guid: 3c6c489a3ffab7e449375a28ac73fe3f, type: 3}
+  healing: {fileID: 11400000, guid: 8bd6254bd9b1a4b42a8325f3638667c5, type: 2}
+  count: 20
+  respawnSeconds: 30
+  pickupRadius: 0.6
+  edgeMargin: 1
+  obstacleClearance: 0.8
+  minSpacing: 2
+  placementAttempts: 40
+  retrySeconds: 1
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  gameFlow: {fileID: 0}
+  mapBounds: {fileID: 0}
+  potionReceiver: {fileID: 0}
+  collectionSource: {fileID: 0}
+  feedback: {fileID: 3775760886556046884}
 --- !u!4 &3836235055021905463 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 499332609573970693, guid: 626b440fbfa91474c97658359e8bf12a, type: 3}
@@ -9902,5 +9935,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8377ff1d3fc3484197d96698813c217d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 

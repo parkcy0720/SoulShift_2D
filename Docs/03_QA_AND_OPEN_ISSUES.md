@@ -12,6 +12,16 @@
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
+### #561 회복 버섯 (2026-11-22, C 정원엽)
+
+- **규칙(01 §19.4):** 맵에 무작위 20개, 직접 닿으면 기존 체력 물약과 같은 양(`Drop_Potion`) 회복, 자석 없음, 먹히면 30초 뒤 다른 무작위 위치에 재생성(동시 최대 20개), 숲 맵 장식 버섯 29개 제거, 기존 버섯 이미지·물약 획득 연출 재사용.
+- **승인 시험값(2026-11-20, 플레이테스트 후 조정):** 획득 거리 0.6유닛, 영혼·만피 미소비, 재생성 타이머는 일시정지 중 정지. 모두 `HealMushroomField` Inspector 값이다.
+- **구현:** `HealMushroomPlan`(개수·타이머, 순수 C#), `HealMushroomField`(위치 선택·판정, `DropSystemWithFeedback.prefab`에 부착해 Main.unity는 수정하지 않음), `DropCollectionFeedback.Play`(물약 획득 연출 재사용). 회복·영혼·만피 판정은 A의 `PlayerPotionReceiver`·`PlayerDropCollectionSource`가 그대로 맡는다. 장식 버섯은 `ForestMap.prefab`에서 29개를 지우고 `ForestMapSettings`(에셋·기본값)에서 규칙도 지웠다. 버섯 프리팹(`orange_mushrooms`)은 회복 버섯 그림으로 남긴다. 보스 맵 테마의 버섯 교체 규칙은 대상 소품이 없어 무해하다.
+- **배치:** 이동 가능 영역 가장자리 1유닛 안쪽, Obstacle·MapBoundary에서 0.8유닛, 버섯끼리 2유닛 이상. 자리를 못 찾으면 1초 뒤 다시 시도한다.
+- **시험:** EditMode `HealMushroomPlanTests` 8종, PlayMode `HealMushroomFieldTests` 6종(20개 배치·간격·기존 이미지, 닿으면 회복·재생성·최대 20, 자석 없음·영혼·만피 미소비, 일시정지 중 타이머 정지, 재시작 초기화, 막는 소품 회피·재시도)과 실제 Main 씬 `HealMushroomMainSceneTests`(연결·20개·장식 버섯 0).
+- **참고:** `PossessionHealPlayModeTests.Main_RealBodyToBodyPossessionWithE_HealsFiveOnceThroughHitStopAndSelection`이 develop(`4972c727`)에서도 같은 값으로 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
+- **NOT_RUN:** Main 실제 플레이 육안(버섯 모양·밝기·획득 효과음 청취·20개 분포), 보스 맵·맵 변경 중 배치 확인, Windows 빌드.
+
 ### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
 
 - **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
