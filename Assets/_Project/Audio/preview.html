@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>SOUL SHIFT 효과음 미리듣기</title>
 <style>body{font:15px system-ui;background:#172022;color:#dbe6df;max-width:1100px;margin:40px auto;padding:0 20px}header{position:sticky;top:0;background:#172022;padding:12px 0}h1{font-size:26px}input{padding:10px;width:65%}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #40504b;text-align:left;padding:10px}button{padding:7px 16px;cursor:pointer}audio{width:100%;margin-top:10px}small{color:#b9c9c0}</style>
-<header><h1>SOUL SHIFT · 기본 공격 가벼운 v4 · 107종</h1><p>출처: 프로젝트 자체 제작 / Codex 절차적 합성. 외부 샘플·녹음·음원 생성 모델 미사용.</p>
+<header><h1>SOUL SHIFT · 기본 공격 가벼운 v4 · 144종</h1><p>출처: 프로젝트 자체 제작 / Codex 절차적 합성. 외부 샘플·녹음·음원 생성 모델 미사용.</p>
 <p>UI·결과·아이템·빙의·전투·스킬·보스·환경음. 한 번에 한 소리만 재생합니다. 게임 속 최종 음량과는 다릅니다.</p>
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody><tr><td>UI 이동</td><td>ui.move</td><td>현재 기능에 연결</td><td><button data-cue="ui.move">듣기</button></td></tr>
@@ -109,5 +109,42 @@
 <tr><td>가시 갑주 발동</td><td>skill.golem.thorn_armor</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.thorn_armor">듣기</button></td></tr>
 <tr><td>가시 갑주 명중·효과</td><td>skill.golem.thorn_armor.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.thorn_armor.impact">듣기</button></td></tr>
 <tr><td>거석 폭주 발동</td><td>skill.golem.boulder_rampage</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage">듣기</button></td></tr>
-<tr><td>거석 폭주 명중·효과</td><td>skill.golem.boulder_rampage.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage.impact">듣기</button></td></tr></tbody></table>
+<tr><td>거석 폭주 명중·효과</td><td>skill.golem.boulder_rampage.impact</td><td>현재 기능에 연결</td><td><button data-cue="skill.golem.boulder_rampage.impact">듣기</button></td></tr>
+<tr><td>쇠사슬 돌진 예고음(초안)</td><td>boss.warning.chain_charge</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.chain_charge">듣기</button></td></tr>
+<tr><td>영혼 흡수 예고음(초안)</td><td>boss.warning.soul_absorb</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.soul_absorb">듣기</button></td></tr>
+<tr><td>나선 탄막 예고음(초안)</td><td>boss.warning.spiral_barrage</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.spiral_barrage">듣기</button></td></tr>
+<tr><td>그림자 분신 예고음(초안)</td><td>boss.warning.shadow_clone</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.shadow_clone">듣기</button></td></tr>
+<tr><td>영혼 폭탄 예고음(초안)</td><td>boss.warning.soul_bomb</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.soul_bomb">듣기</button></td></tr>
+<tr><td>사슬 당김 예고음(초안)</td><td>boss.warning.chain_pull</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.chain_pull">듣기</button></td></tr>
+<tr><td>사슬 휩쓸기 예고음(초안)</td><td>boss.warning.chain_sweep</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.chain_sweep">듣기</button></td></tr>
+<tr><td>내려찍기 예고음(초안)</td><td>boss.warning.ground_slam</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.ground_slam">듣기</button></td></tr>
+<tr><td>사슬 울타리 예고음(초안)</td><td>boss.warning.chain_fence</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.chain_fence">듣기</button></td></tr>
+<tr><td>사슬 행진 예고음(초안)</td><td>boss.warning.chain_march</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.chain_march">듣기</button></td></tr>
+<tr><td>추적 광선 예고음(초안)</td><td>boss.warning.tracking_beam</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.tracking_beam">듣기</button></td></tr>
+<tr><td>감시자의 눈 예고음(초안)</td><td>boss.warning.watcher_eyes</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.watcher_eyes">듣기</button></td></tr>
+<tr><td>순간이동 예고음(초안)</td><td>boss.warning.teleport</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.teleport">듣기</button></td></tr>
+<tr><td>유도 탄막 예고음(초안)</td><td>boss.warning.homing_barrage</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.homing_barrage">듣기</button></td></tr>
+<tr><td>프리즘 십자 예고음(초안)</td><td>boss.warning.prism_cross</td><td>현재 기능에 연결</td><td><button data-cue="boss.warning.prism_cross">듣기</button></td></tr>
+<tr><td>쇠사슬 돌진 타격음(초안)</td><td>boss.chain_charge_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.chain_charge_hit">듣기</button></td></tr>
+<tr><td>방사형 타격음(초안)</td><td>boss.radial_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.radial_hit">듣기</button></td></tr>
+<tr><td>충격파 타격음(초안)</td><td>boss.shockwave_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.shockwave_hit">듣기</button></td></tr>
+<tr><td>영혼 흡수 타격음(초안)</td><td>boss.soul_absorb_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.soul_absorb_hit">듣기</button></td></tr>
+<tr><td>나선 탄막 타격음(초안)</td><td>boss.spiral_barrage_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.spiral_barrage_hit">듣기</button></td></tr>
+<tr><td>그림자 분신 타격음(초안)</td><td>boss.shadow_clone_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.shadow_clone_hit">듣기</button></td></tr>
+<tr><td>영혼 폭탄 타격음(초안)</td><td>boss.soul_bomb_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.soul_bomb_hit">듣기</button></td></tr>
+<tr><td>사슬 당김 타격음(초안)</td><td>boss.chain_pull_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.chain_pull_hit">듣기</button></td></tr>
+<tr><td>사슬 휩쓸기 타격음(초안)</td><td>boss.chain_sweep_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.chain_sweep_hit">듣기</button></td></tr>
+<tr><td>내려찍기 타격음(초안)</td><td>boss.ground_slam_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.ground_slam_hit">듣기</button></td></tr>
+<tr><td>사슬 행진 타격음(초안)</td><td>boss.chain_march_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.chain_march_hit">듣기</button></td></tr>
+<tr><td>추적 광선 타격음(초안)</td><td>boss.tracking_beam_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.tracking_beam_hit">듣기</button></td></tr>
+<tr><td>감시자의 눈 타격음(초안)</td><td>boss.watcher_eyes_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.watcher_eyes_hit">듣기</button></td></tr>
+<tr><td>순간이동 타격음(초안)</td><td>boss.teleport_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.teleport_hit">듣기</button></td></tr>
+<tr><td>유도 탄막 타격음(초안)</td><td>boss.homing_barrage_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.homing_barrage_hit">듣기</button></td></tr>
+<tr><td>프리즘 십자 타격음(초안)</td><td>boss.prism_cross_hit</td><td>현재 기능에 연결</td><td><button data-cue="boss.prism_cross_hit">듣기</button></td></tr>
+<tr><td>화로 불꽃 예고</td><td>hazard.warning.furnace</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.warning.furnace">듣기</button></td></tr>
+<tr><td>화로 불꽃 발동</td><td>hazard.furnace</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.furnace">듣기</button></td></tr>
+<tr><td>감시 광선 예고</td><td>hazard.warning.watch_beam</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.warning.watch_beam">듣기</button></td></tr>
+<tr><td>감시 광선 발동</td><td>hazard.watch_beam</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.watch_beam">듣기</button></td></tr>
+<tr><td>영혼 균열 예고</td><td>hazard.warning.soul_rift</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.warning.soul_rift">듣기</button></td></tr>
+<tr><td>영혼 균열 발동</td><td>hazard.soul_rift</td><td>환경 공격 이벤트 연결 / 청취 확인 대기</td><td><button data-cue="hazard.soul_rift">듣기</button></td></tr></tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>
