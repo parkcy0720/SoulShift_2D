@@ -1,0 +1,25 @@
+{
+  "revision": "2026-11-22-feedback",
+  "tool": "built-in image_gen",
+  "history": "History/v1",
+  "sources": [
+    {
+      "target": "Source/Lava_Molten_Source.png",
+      "generated_file": "exec-8d756306-4ac4-418c-aa03-56bfabb55cdc.png",
+      "prompt": "Edit this pixel art material texture only. Preserve full square texture, top-down molten flowing rock, pixel clusters and scale. For SoulShift final boss Soul Hunter gray black white theme: change vivid orange yellow lava to subdued smoky silver-gray molten metal with muted ash-bronze undertones and sparse pale ivory hot seams. Clearly liquid molten rock, not water or ice. Lower contrast and reduce bright vein density. No outlines, no objects, no border, full bleed opaque texture."
+    },
+    {
+      "target": "Source/Lava_Bank_Source.png",
+      "generated_file": "exec-24367cdb-a736-4eba-b4d8-87c912bd38a6.png",
+      "prompt": "Edit this pixel art texture into a natural understated medium-dark gray pebble and ash material. Stones only slightly darker than medium-gray ground: dominant RGB near 86,87,92, highlights near110,111,116, darkest gaps no darker than65,66,71. Remove black outlines and deep black shadows entirely. Small worn rounded irregular pebbles partly buried in gray fine dust, sparse cluster variety, subtle low contrast. Same top-down pixel art scale, full bleed opaque square, no border, no lighting glow."
+    }
+  ],
+  "assembly": {
+    "moltenCoverage": 0.18,
+    "bankWidthWorldUnits": 0.18,
+    "wispRendererAlpha": 0.28,
+    "haloRendererAlpha": 1.0,
+    "plateRendererAlpha": 1.0,
+    "scope": "Art-only preview and prefab assembly; gameplay unchanged"
+  }
+}

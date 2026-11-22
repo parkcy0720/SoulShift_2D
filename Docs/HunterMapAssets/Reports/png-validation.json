@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "source_pngs": 7,
+  "maps": [
+    {
+      "kind": "Lava",
+      "png_count": 338,
+      "props": 16,
+      "tile_reconstruction": true,
+      "tile_wrap": true
+    },
+    {
+      "kind": "Platform",
+      "png_count": 280,
+      "props": 16,
+      "tile_reconstruction": true,
+      "tile_wrap": true
+    }
+  ],
+  "preexisting_files_unchanged": 26,
+  "new_art_only": true
+}
