@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.873171">
+  <test-suite type="TestSuite" id="2883" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1535" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.873171" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2876" name="SoulShift.WardenLava.PlayModeTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D/Implementation/Library/ScriptAssemblies/SoulShift.WardenLava.PlayModeTests.dll" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.632844" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="55420" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2877" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.599220" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2878" name="WardenLava" fullname="SoulShift.WardenLava" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.571121" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2879" name="Tests" fullname="SoulShift.WardenLava.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.553315" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2866" name="ForestClearingPlayModeTests" fullname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" classname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.508250" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2867" name="ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" fullname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests.ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" methodname="ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" classname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" runstate="Runnable" seed="1451119348" result="Passed" start-time="2026-11-22 03:37:54Z" end-time="2026-11-22 03:38:19Z" duration="24.383130" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+Saving results to: C:\Users\user\Documents\GitHub\SoulShift_2D\Implementation\reports\Warden548\forest-clearing-capture-verified.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

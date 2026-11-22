@@ -699,6 +699,7 @@ namespace SoulShift.Core.EditorTools
         {
             var parent = CreateChild(root, "Modules");
             parent.gameObject.layer = LayerOrDefault(ObstacleLayer);
+            if (s.openClearing) return;
 
             foreach (var module in s.modules)
             {
@@ -798,7 +799,7 @@ namespace SoulShift.Core.EditorTools
                 var playable = bounds.PlayableArea;
                 playable.position -= (Vector2)root.transform.position;
                 modules.gameObject.layer = obstacleLayer;
-                var blocking = settings.modules.Where(module => module.blocking).ToArray();
+                var blocking = settings.openClearing ? Array.Empty<ForestMapSettings.DepthModule>() : settings.modules.Where(module => module.blocking).ToArray();
                 var boxes = MatchBoxCount(modules.gameObject, blocking.Length);
                 for (var i = 0; i < blocking.Length; i++) SetModuleBlocker(boxes[i], blocking[i], playable);
             }
@@ -916,6 +917,12 @@ namespace SoulShift.Core.EditorTools
                     var shade = AddShadow(shadeParent, "Shade", floorShade, Vector2.zero, Vector2.one * s.borderFloorShade * scale, ShadowOrder - 1);
                     shade.transform.position = tree.transform.position;
                 }
+            }
+
+            if (s.openClearing)
+            {
+                ForestClearingLayout.Populate(interiorParent, playable, s);
+                return;
             }
 
             // 2. 고정 랜드마크. 수관에 가려지면 보일 때까지 맵 안쪽(위)으로 조금씩 옮긴다.
