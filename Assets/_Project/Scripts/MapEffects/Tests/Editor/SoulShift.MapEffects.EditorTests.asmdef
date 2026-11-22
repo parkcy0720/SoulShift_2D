@@ -1,0 +1,7 @@
+{
+  "name": "SoulShift.MapEffects.EditorTests",
+  "rootNamespace": "SoulShift.MapEffects.Tests",
+  "references": [ "SoulShift.MapEffects" ],
+  "includePlatforms": [ "Editor" ],
+  "optionalUnityReferences": [ "TestAssemblies" ]
+}
