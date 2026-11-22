@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: boss.mid1
   displayName: Mid Boss 1
-  maxHealth: 900
+  maxHealth: 1000
   moveSpeed: 1.5
   detectionRange: 10
   alwaysChase: 1

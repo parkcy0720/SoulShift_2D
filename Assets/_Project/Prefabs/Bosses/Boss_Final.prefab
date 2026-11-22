@@ -295,7 +295,7 @@ MonoBehaviour:
   - {fileID: -58727144209918244, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   - {fileID: 1945992972542397602, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   - {fileID: -806603236208471071, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
-  cooldownSeconds: 4
+  cooldownSeconds: 2
   patternOrder: 0000000001000000020000006400000065000000660000006700000068000000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
