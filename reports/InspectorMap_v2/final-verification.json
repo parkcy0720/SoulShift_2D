@@ -1,23 +1,21 @@
 {
-  "editmode-final.xml": {
+  "refinement-editmode.xml": {
     "total": 68,
     "passed": 68,
     "failed": 0
   },
-  "playmode-release.xml": {
-    "total": 35,
-    "passed": 35,
+  "refinement-final.xml": {
+    "total": 22,
+    "passed": 22,
     "failed": 0
   },
-  "unrelated_unity_files_restored": 10,
-  "missing_asset_meta": [],
-  "source_png_count": 272,
-  "gameplay.png": [
-    640,
-    360
+  "arena_size": [
+    40,
+    28
   ],
-  "arena-overview.png": [
-    1000,
-    720
-  ]
+  "plate_count": 28,
+  "repeated_respawns_tested": 40,
+  "latest_develop": "4972c727",
+  "review": "Arena reenable correction verified; no further findings",
+  "validation_project": "Independent copy of PR worktree; original user UI changes excluded"
 }
