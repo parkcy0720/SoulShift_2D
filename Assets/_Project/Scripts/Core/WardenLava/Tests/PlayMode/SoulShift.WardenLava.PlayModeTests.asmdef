@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.WardenLava.PlayModeTests",
+  "references": ["Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

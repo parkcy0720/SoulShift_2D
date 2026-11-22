@@ -129,6 +129,15 @@ namespace SoulShift.Core
         private BossMapTheme targetTheme, rimTheme;
         public int ActiveThemeIndex { get; private set; } = -1;
         public bool IsTransitioning => transitioning;
+        /// <summary>Read-only world query for map effects that follow the exact existing field front.</summary>
+        public bool IsThemeVisibleAt(int index, Vector2 world)
+        {
+            if (!initialized) return false;
+            if (!transitioning) return ActiveThemeIndex == index;
+            var radius = FrontRadius;
+            var reached = radius >= 0f && EffectiveDistance(world) <= radius - 0.3f;
+            return reached ? ActiveThemeIndex == index : previousFieldTheme != null && previousFieldTheme.bossIndex == index;
+        }
         /// <summary>현재 경계 반지름. 확장 대기 중이면 음수. 확인·테스트용.</summary>
         public float FrontRadius => BossMapThemePolicy.FrontRadius(elapsed, startRadius, frontSpeed, frontAcceleration);
 
