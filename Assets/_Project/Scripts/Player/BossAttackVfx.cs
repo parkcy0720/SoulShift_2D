@@ -39,7 +39,8 @@ namespace SoulShift.Player
         public const float WatcherBeamFps = 16f;
         public const float TeleportFps = 20f;
         public const float CloneFps = 16f;
-        public const float MarchStepFps = 20f;
+        // 6프레임 충격을 0.5초 유지해 다음 0.25초 충격과 겹쳐 읽히게 한다. 판정 간격은 그대로다.
+        public const float MarchStepFps = 12f;
         public const float SlamImpactFps = 20f;
         public const float AbsorbZoneFps = 12f;
 

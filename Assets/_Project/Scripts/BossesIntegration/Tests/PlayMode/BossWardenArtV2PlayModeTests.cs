@@ -20,6 +20,9 @@ namespace SoulShift.Bosses.Tests
             var chain = ChainVisuals()[0];
             Assert.That(chain.GetComponent<LineRenderer>().startWidth, Is.EqualTo(.6f).Within(.001f));
             Assert.That(chain.transform.Find("ChainHook").GetComponent<SpriteRenderer>().enabled, Is.True);
+            var hook = chain.transform.Find("ChainHook").GetComponent<SpriteRenderer>();
+            Assert.That(hook.transform.localScale.x * hook.sprite.bounds.size.x,
+                Is.EqualTo(chain.GetComponent<LineRenderer>().startWidth * 3f).Within(.001f), "갈고리는 사슬 굵기의 3배 길이");
         }
 
         [UnityTest]

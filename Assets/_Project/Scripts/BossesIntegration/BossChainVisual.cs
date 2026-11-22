@@ -27,6 +27,8 @@ namespace SoulShift.Integration
         private Material material;
         private Texture2D linkTexture;
         private float width;
+        [SerializeField, Min(1f), Tooltip("사슬 굵기 대비 끝 갈고리 길이. 사용자 가독성 피드백 반영 시험값.")]
+        private float hookLengthScale = 3f;
         private SpriteRenderer hook;
 
         /// <summary>지금 화면에 보이는가.</summary>
@@ -164,7 +166,7 @@ namespace SoulShift.Integration
             if (!hook.enabled) return;
             // 갈고리 그림 전체를 끝점 안쪽에 둔다. 피해·도달 거리 바깥으로 끝이 튀어나가지 않는다.
             var bounds = hook.sprite.bounds;
-            var size = Mathf.Min(width * 1.8f, distance);
+            var size = Mathf.Min(width * Mathf.Max(1f, hookLengthScale), distance);
             var scale = size / Mathf.Max(.01f, bounds.size.x);
             hook.transform.localScale = Vector3.one * scale;
             var direction = delta / distance;
