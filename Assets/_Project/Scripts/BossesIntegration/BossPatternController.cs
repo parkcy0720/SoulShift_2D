@@ -28,7 +28,7 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("바닥 충격파 FX(hunter_shockwave_fx) 0~7번 프레임")] private Sprite[] shockwaveFxFrames;
 
         [Header("공통 (임시값, TBD-11)")]
-        [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 4f;
+        [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 2f;
         [SerializeField, Tooltip("패턴을 돌리는 순서(반복). 기본은 돌진 → 방사형 → 충격파.")]
         private BossPatternKind[] patternOrder = { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
 
