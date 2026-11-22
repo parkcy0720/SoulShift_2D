@@ -3,6 +3,7 @@ using SoulShift.Combat;
 using SoulShift.Core;
 using SoulShift.Enemies;
 using SoulShift.Player;
+using SoulShift.Skills;
 using SoulShift.Skills.Automatic;
 using UnityEngine;
 
@@ -19,6 +20,8 @@ namespace SoulShift.SkillsIntegration
         [SerializeField] private GameFlow gameFlow;
         [Tooltip("비우면 같은 Scene에서 찾는다. D 소유 이동 가능 영역을 읽기만 한다.")]
         [SerializeField] private MapBounds mapBounds;
+        [SerializeField, Range(0f, 0.9f), Tooltip("현재 육체와 같은 계열 스킬의 쿨타임 감소율. 초기값 0.1(#557, 시험값).")]
+        private float sameBodyCooldownReduction = 0.1f;
         private PlayerStateController player;
         private GameFlow subscribedFlow;
         private bool mapBoundsSearched;
@@ -99,6 +102,25 @@ namespace SoulShift.SkillsIntegration
 
         /// <summary>공격 스킬 피해도 기본 공격과 같은 배율을 받는다(01 §16). 영혼 상태는 1.</summary>
         public override float OwnerSkillDamageMultiplier => AttackMultiplier;
+
+        /// <summary>
+        /// #557: 현재 육체의 후보 목록(선택 세션과 같은 카탈로그)에 든 스킬은 쿨타임이 감소한다.
+        /// 영혼 상태이거나 카탈로그·육체를 알 수 없으면 1이다. 다른 감소 효과는 이 값에 곱연산으로 겹친다:
+        /// 기본 × 0.9 × (1 − 다른 감소율).
+        /// </summary>
+        public override float GetSkillCooldownMultiplier(SkillDefinition definition)
+        {
+            if (definition == null || player == null || player.Form == PlayerForm.Soul || player.CurrentBody == null)
+                return 1f;
+            var selection = GetComponent<PlayerSkillSelectionBinding>();
+            if (selection == null || selection.Catalog == null) return 1f;
+            if (selection.Catalog.GetCandidates(player.CurrentBody.Id, out var candidates) != SkillCandidateLookupResult.Success)
+                return 1f;
+            foreach (var candidate in candidates)
+                if (candidate != null && string.Equals(candidate.Id, definition.Id, System.StringComparison.Ordinal))
+                    return 1f - sameBodyCooldownReduction;
+            return 1f;
+        }
 
         /// <summary>A의 PlayerMovement 배율 요청과 PlayerCollisionByForm 적 통과 요청(#364)으로 전달한다.</summary>
         public override bool TryBeginPhaseDash(object owner, float speedMultiplier)
