@@ -10,16 +10,38 @@ namespace SoulShift.Player
         private readonly SpriteRenderer[] ghosts = new SpriteRenderer[3];
         private readonly Vector3[] positions = new Vector3[9];
         private Material haloMaterial;
+        private SpriteRenderer hunterAura;
         private float elapsed;
 
         public static void Attach(SpriteRenderer source)
         {
+            AttachStyled(source, false);
+        }
+
+        public static void AttachHunter(SpriteRenderer source)
+        {
+            AttachStyled(source, true);
+        }
+
+        private static void AttachStyled(SpriteRenderer source, bool hunter)
+        {
             if (source == null || source.GetComponent<BossProjectileTrailFx>() != null) return;
             var fx = source.gameObject.AddComponent<BossProjectileTrailFx>();
             fx.body = source;
-            // 외곽의 빈 고리는 비접촉 장식이다. 불투명 중심 탄과 피해 판정은 확대하지 않는다.
+            // 외곽 장식은 비접촉이다. 감찰관은 빈 고리, 사냥꾼은 탄 모양의 잔광을 쓴다.
             var shader = Shader.Find("Sprites/Default");
-            if (shader != null)
+            if (hunter)
+            {
+                var child = new GameObject("ProjectileHalo");
+                child.transform.SetParent(source.transform, false);
+                child.transform.localScale = Vector3.one * 1.45f;
+                fx.hunterAura = child.AddComponent<SpriteRenderer>();
+                fx.hunterAura.sprite = source.sprite;
+                fx.hunterAura.color = new Color(.65f, 1f, 1f, .4f);
+                fx.hunterAura.sortingLayerID = source.sortingLayerID;
+                fx.hunterAura.sortingOrder = source.sortingOrder - 1;
+            }
+            else if (shader != null)
             {
                 fx.haloMaterial = new Material(shader);
                 fx.AddHalo(source, "ProjectileHaloOutline", .18f, new Color(.09f, .035f, .13f, .95f), -2);
@@ -63,6 +85,7 @@ namespace SoulShift.Player
         private void LateUpdate()
         {
             if (body == null || Time.timeScale <= 0f || Time.deltaTime <= 0f) return;
+            if (hunterAura != null) hunterAura.sprite = body.sprite;
             elapsed += Time.deltaTime;
             if (elapsed >= .04f)
             {
@@ -82,6 +105,7 @@ namespace SoulShift.Player
         private void SetVisible(bool visible)
         {
             foreach (var ghost in ghosts) if (ghost != null) ghost.enabled = visible;
+            if (hunterAura != null) hunterAura.enabled = visible;
             foreach (var ring in GetComponentsInChildren<LineRenderer>(true)) ring.enabled = visible;
         }
         private void OnDestroy() { if (haloMaterial != null) Destroy(haloMaterial); }

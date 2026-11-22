@@ -17,6 +17,7 @@ namespace SoulShift.Integration
     {
         // 모듈이 끝나는 시점은 Completed에서 host.EndPattern()으로 정한다. 스케줄러 실행 시간은 프레임 오차로 마지막 돌진이 잘리지 않게 여유를 둔다.
         private const float ActiveGuardSeconds = 0.5f;
+        [SerializeField, Min(1f), Tooltip("사용자 승인 사거리 보정. 시간·폭 유지, 속도와 예고 길이에 함께 적용.")] private float artRangeScale = 1.25f;
 
         [Header("연속 돌진 (임시값, TBD, #358)")]
         [SerializeField, Range(2, 5), Tooltip("이어서 돌진하는 횟수. 이슈 기준 2~3회.")] private int chargeCount = 3;
@@ -97,7 +98,7 @@ namespace SoulShift.Integration
             }
 
             // 경계에 닿으면 그 자리에서 이번 돌진을 끝낸다(다음 돌진은 예고부터 이어진다).
-            if (!host.StepCharge(direction, speedMultiplier))
+            if (!host.StepCharge(direction, speedMultiplier * artRangeScale))
             {
                 sequence.EndDash();
                 return;
@@ -122,6 +123,7 @@ namespace SoulShift.Integration
 
         private void ResetState()
         {
+            SoulShift.Player.BossHunterDashTrailFx.End(gameObject);
             if (sequence != null)
             {
                 sequence.Cancel();
@@ -150,6 +152,7 @@ namespace SoulShift.Integration
             dashHit = false;
             host.ClearTelegraph();
             host.PlayHeld(FinalBossMotion.ChargeRun, direction);
+            SoulShift.Player.BossHunterDashTrailFx.Begin(host.gameObject);
             if (host.MovementFx != null)
             {
                 host.MovementFx.PlayDashLaunch(direction);
@@ -159,6 +162,7 @@ namespace SoulShift.Integration
         private void OnDashEnded(int dashIndex)
         {
             host.Body.linearVelocity = Vector2.zero;
+            SoulShift.Player.BossHunterDashTrailFx.End(host.gameObject);
             host.PlayTimed(FinalBossMotion.ChargeRecover, direction);
             if (host.MovementFx != null)
             {
@@ -174,7 +178,7 @@ namespace SoulShift.Integration
         /// <summary>돌진 예고. 시작 시점에 정한 경로(속도 × 지속 시간)로 그린다. 판정 폭 = 예고 폭(보스 충돌체 폭).</summary>
         private void ShowTelegraph()
         {
-            float length = host.MoveSpeed * speedMultiplier * dashSeconds;
+            float length = host.MoveSpeed * speedMultiplier * artRangeScale * dashSeconds;
             var scale = BossTelegraphScale.Charge(host.ChargeWidthFor(direction), length);
             if (scale == Vector2.zero)
             {

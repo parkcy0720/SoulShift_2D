@@ -207,6 +207,16 @@ namespace SoulShift.Player
             SkinLoop(projectile, SpiralBolt, SpiralBoltFps, degrees);
         }
 
+        public static void SkinSpiralBoltSized(GameObject projectile, Vector2 direction, float hitRadius)
+        {
+            var degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            var fx = SkinLoop(projectile, SpiralBolt, SpiralBoltFps, degrees);
+            if (fx == null) return;
+            var units = fx.Frames[0].rect.width / fx.Frames[0].pixelsPerUnit;
+            fx.transform.localScale *= hitRadius * 2f / Mathf.Max(.01f, units);
+            BossProjectileTrailFx.AttachHunter(fx.GetComponent<SpriteRenderer>());
+        }
+
         /// <summary>나선 탄막 발사 묶음마다 발사 위치에서 Muzzle을 한 번 재생한다.</summary>
         public static void SpiralMuzzleFlash(Vector2 position, GameObject sortRef) =>
             PlayOnceAbove(SpiralMuzzle, SpiralMuzzleFps, position, sortRef);

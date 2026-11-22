@@ -19,6 +19,7 @@ namespace SoulShift.Integration
     public sealed class BossShadowClonePattern : MonoBehaviour, IBossPatternModule
     {
         private const float ActiveGuardSeconds = 0.5f;
+        [SerializeField, Min(1f), Tooltip("사용자 승인 분신 돌진 사거리 보정. 예고 길이에도 함께 적용.")] private float artRangeScale = 1.25f;
 
         [Header("분신 소환 (임시값, TBD, #361)")]
         [SerializeField, Range(1, 6), Tooltip("소환하는 분신 수. 이슈 기준 2기.")] private int cloneCount = 2;
@@ -87,6 +88,7 @@ namespace SoulShift.Integration
             }
 
             sequence.Begin();
+            foreach (var clone in clones) if (clone != null) SoulShift.Player.BossHunterDashTrailFx.Begin(clone.gameObject);
         }
 
         public void Tick(float deltaTime)
@@ -103,7 +105,7 @@ namespace SoulShift.Integration
 
             ResolveMapBounds();
             float dt = Time.fixedDeltaTime;
-            float speed = host.MoveSpeed * speedMultiplier;
+            float speed = host.MoveSpeed * speedMultiplier * artRangeScale;
             bool anyMoving = false;
             for (int i = 0; i < clones.Count; i++)
             {
@@ -117,7 +119,7 @@ namespace SoulShift.Integration
                 {
                     var position = (Vector2)clone.transform.position;
                     bool inside = mapBounds == null || BossChargeStepMath.IsStepInside(mapBounds.PlayableArea, position, clone.Direction,
-                        host.MoveSpeed, speedMultiplier, dt, false, Vector2.zero, Vector2.zero);
+                        host.MoveSpeed, speedMultiplier * artRangeScale, dt, false, Vector2.zero, Vector2.zero);
                     if (inside)
                     {
                         clone.transform.position = position + clone.Direction * (speed * dt);
@@ -200,7 +202,7 @@ namespace SoulShift.Integration
             var target = TargetPosition(bossPosition + forward);
             var positions = BossShadowClonePlacement.Positions(bossPosition, forward, cloneCount, spawnDistance, sideAngleDegrees);
             var sprite = host.GetComponentInChildren<SpriteRenderer>();
-            float length = host.MoveSpeed * speedMultiplier * dashSeconds;
+            float length = host.MoveSpeed * speedMultiplier * artRangeScale * dashSeconds;
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
             ResolveMapBounds();
 
@@ -234,7 +236,8 @@ namespace SoulShift.Integration
                 renderer.flipX = source.flipX;
                 renderer.sortingLayerID = source.sortingLayerID;
                 renderer.sortingOrder = source.sortingOrder;
-                renderer.color = new Color(source.color.r * cloneTint.r, source.color.g * cloneTint.g, source.color.b * cloneTint.b, cloneTint.a);
+                // 본체보다 청보라색이지만 배경에 묻히지 않도록 승인된 표시 배율만 보정한다.
+                renderer.color = new Color(Mathf.Min(1f, source.color.r * cloneTint.r * 2.2f), Mathf.Min(1f, source.color.g * cloneTint.g * 2.2f), Mathf.Min(1f, source.color.b * cloneTint.b * 1.4f), cloneTint.a);
             }
 
             if (host.gameObject.scene.IsValid() && go.scene != host.gameObject.scene)

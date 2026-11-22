@@ -22,6 +22,8 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.01f)] private float speed = 6f;
         [SerializeField, Min(0.01f)] private float lifetime = 3.5f;
         [SerializeField, Min(0.01f)] private float hitRadius = 0.2f;
+        [SerializeField, Min(1f), Tooltip("사용자 승인: 수명 유지, 탄 도달 거리 배율.")] private float artRangeScale = 1.25f;
+        [SerializeField, Min(1f), Tooltip("밝은 탄두 크기와 실제 판정 지름을 함께 보정한다.")] private float artBodyScale = 1.5f;
 
         private MapBounds mapBounds;
 
@@ -67,13 +69,13 @@ namespace SoulShift.Integration
                 projectile.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage, attacker), owner))
+            if (!projectile.Launch(direction, speed * artRangeScale, lifetime, hitRadius * artBodyScale, collider => TryDamagePlayer(collider, damage, attacker), owner))
             {
                 Destroy(projectile.gameObject);
                 return false;
             }
 
-            BossAttackVfx.SkinSpiralBolt(projectile.gameObject, direction);
+            BossAttackVfx.SkinSpiralBoltSized(projectile.gameObject, direction, hitRadius * artBodyScale);
             projectiles.Add(projectile);
             TotalFired++;
             return true;
