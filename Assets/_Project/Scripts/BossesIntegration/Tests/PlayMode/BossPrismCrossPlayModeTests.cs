@@ -402,22 +402,32 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator PrismCross_BeamCenterIsFixedAtTelegraphStart()
+        public IEnumerator PrismCross_TelegraphFollowsBoss_AndCenterIsFixedAtFire()
         {
             CreatePlayer(new Vector2(30f, 30f));
             var origin = new Vector2(3f, -2f);
             var boss = SpawnBoss(origin, player.transform);
 
             yield return WaitUntil(() => Step(boss) == "Telegraph", 4f, "예고 시작");
-            var center = CenterOf(boss);
-            Assert.That(Vector2.Distance(center, boss.Object.transform.position), Is.LessThan(0.1f), "중심은 예고 시작 때의 보스 위치다(보스는 시전 중 선다)");
+            Assert.That(Vector2.Distance(CenterOf(boss), boss.Object.transform.position), Is.LessThan(0.1f), "예고 시작 때 중심은 보스 위치다");
 
-            // 예고 중 보스를 다른 곳으로 옮겨도 중심은 바뀌지 않는다.
+            // 보스 부착 경고(#563): 예고 중 보스가 움직이면 예고선이 따라가고, 발사 순간의 보스 위치가 중심으로 고정된다.
+            var moved = origin + new Vector2(5f, 5f);
             var body = boss.Object.GetComponent<Rigidbody2D>();
-            body.position = origin + new Vector2(5f, 5f);
-            boss.Object.transform.position = origin + new Vector2(5f, 5f);
+            body.position = moved;
+            boss.Object.transform.position = moved;
+            yield return null;
+            Assert.That(Step(boss), Is.EqualTo("Telegraph"), "아직 예고 중이어야 한다");
+            foreach (var line in ActivePatternTelegraphs())
+            {
+                Assert.That(Vector2.Distance(line.transform.position, moved), Is.LessThan(0.05f), "예고선이 보스를 따라간다");
+            }
+
             yield return WaitUntil(() => Step(boss) == "Fire", 4f, "발사");
-            Assert.That(CenterOf(boss), Is.EqualTo(center), "발사 중에도 중심이 같다");
+            var center = CenterOf(boss);
+            Assert.That(Vector2.Distance(center, moved), Is.LessThan(0.1f), "발사 순간의 보스 위치가 중심이다(판정과 경고 일치)");
+            yield return null;
+            Assert.That(CenterOf(boss), Is.EqualTo(center), "발사 중에는 중심이 같다");
             foreach (var beam in ActivePatternTelegraphs())
             {
                 // 맵 경계가 없으면 양쪽 팔 길이가 같아 광선 표시의 중심이 곧 십자 중심이다.

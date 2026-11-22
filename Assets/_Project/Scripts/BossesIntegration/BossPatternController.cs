@@ -68,6 +68,7 @@ namespace SoulShift.Integration
         private EnemyHealth subscribedHealth;
         private GameObject telegraph;
         private readonly List<GameObject> extraTelegraphs = new List<GameObject>(4);
+        private readonly List<FollowedTelegraph> followedTelegraphs = new List<FollowedTelegraph>(4);
         private EnemyAnimator2D visual;
         private SpriteRenderer visualRenderer;
         private BossAttackSequence attackSequence;
@@ -252,6 +253,46 @@ namespace SoulShift.Integration
         }
 
         private bool IsActionBlocked => statusEffects != null && statusEffects.IsActionBlocked;
+
+        // 보스 부착 경고(#563): 보스 이동이 끝난 뒤(LateUpdate) 예고를 보스에 맞춘다. 발동하면 패턴이 예고를 지우므로
+        // 그 순간의 위치가 곧 고정 위치이고, 판정은 발동 순간의 보스 위치를 쓰므로 경고와 판정이 일치한다.
+        private void LateUpdate()
+        {
+            for (int i = followedTelegraphs.Count - 1; i >= 0; i--)
+            {
+                var item = followedTelegraphs[i];
+                if (item.Object == null)
+                {
+                    followedTelegraphs.RemoveAt(i);
+                    continue;
+                }
+
+                if (!item.Object.activeSelf)
+                {
+                    continue;
+                }
+
+                item.Object.transform.position = transform.position + item.Offset;
+            }
+        }
+
+        private void FollowBoss(GameObject created)
+        {
+            followedTelegraphs.RemoveAll(item => item.Object == null || item.Object == created);
+            followedTelegraphs.Add(new FollowedTelegraph(created, created.transform.position - transform.position));
+        }
+
+        private readonly struct FollowedTelegraph
+        {
+            public readonly GameObject Object;
+            public readonly Vector3 Offset;
+
+            public FollowedTelegraph(GameObject target, Vector3 offset)
+            {
+                Object = target;
+                Offset = offset;
+            }
+        }
 
         private void FixedUpdate()
         {
@@ -651,7 +692,7 @@ namespace SoulShift.Integration
 
             var position = (Vector2)transform.position + chargeDirection * (length * 0.5f);
             var rotation = Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(chargeDirection));
-            CreateTelegraph(chargeTelegraphPrefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
+            CreateAttachedTelegraph(chargeTelegraphPrefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void ShowShockwaveTelegraph()
@@ -663,10 +704,10 @@ namespace SoulShift.Integration
                 return;
             }
 
-            CreateTelegraph(shockwaveTelegraphPrefab, transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+            CreateAttachedTelegraph(shockwaveTelegraphPrefab, transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
         }
 
-        /// <summary>예고 프리팹을 하나만 만든다. 이미 있으면 먼저 지우고, 프리팹이 비어 있으면 예고 없이 넘어간다.</summary>
+        /// <summary>예고 프리팹을 하나만 만든다. 이미 있으면 먼저 지우고, 프리팹이 비어 있으면 예고 없이 넘어간다. 보스를 따라가지 않는다(지면 고정 경고).</summary>
         internal void CreateTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
         {
             ClearTelegraph();
@@ -681,6 +722,16 @@ namespace SoulShift.Integration
             if (gameObject.scene.IsValid() && telegraph.scene != gameObject.scene)
             {
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(telegraph, gameObject.scene);
+            }
+        }
+
+        /// <summary>보스 부착 경고(#563): CreateTelegraph와 같지만 발동까지 보스를 따라 움직인다(회전·크기는 그대로). 지면 고정 경고는 CreateTelegraph를 쓴다.</summary>
+        internal void CreateAttachedTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            CreateTelegraph(prefab, position, rotation, scale);
+            if (telegraph != null)
+            {
+                FollowBoss(telegraph);
             }
         }
 
@@ -894,6 +945,18 @@ namespace SoulShift.Integration
 
             extraTelegraphs.RemoveAll(t => t == null);
             extraTelegraphs.Add(created);
+            return created;
+        }
+
+        /// <summary>보스 부착 경고(#563): CreateExtraTelegraph와 같지만 발동까지 보스를 따라 움직인다(회전·크기는 그대로).</summary>
+        internal GameObject CreateAttachedExtraTelegraph(GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            var created = CreateExtraTelegraph(prefab, position, rotation, scale);
+            if (created != null)
+            {
+                FollowBoss(created);
+            }
+
             return created;
         }
 

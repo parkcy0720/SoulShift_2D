@@ -122,11 +122,16 @@ namespace SoulShift.Integration
 
         public void BeginActive()
         {
-            // 예고가 없는 설정이면 실행 순간에 중심·방향을 정한다. 예고가 있었다면 그때 고정한 값을 그대로 쓴다.
+            // 예고가 없는 설정이면 실행 순간에 중심·방향을 정한다. 예고가 있었다면 방향은 그때 정한 값을 쓰고,
+            // 예고는 발동까지 보스를 따라왔으므로(#563) 중심은 발동 순간의 보스 위치로 고정한다.
             if (sequence.Step != BossPrismCrossStep.Telegraph)
             {
                 ResetState();
                 StartCast();
+            }
+            else
+            {
+                center = host.transform.position;
             }
 
             // 컨트롤러가 실행 시작 때 예고(추가 예고)를 모두 지웠으므로 참조만 비우고 발사 광선을 새로 만든다.
@@ -263,7 +268,9 @@ namespace SoulShift.Integration
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
             for (int i = 0; i < BossPrismCrossMath.BeamCount; i++)
             {
-                var created = host.CreateExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one);
+                var created = beam
+                    ? host.CreateExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one)
+                    : host.CreateAttachedExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one);
                 if (created == null)
                 {
                     continue;

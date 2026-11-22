@@ -261,6 +261,47 @@ namespace SoulShift.Bosses.Tests
             Assert.That(HpOf(setup.Player), Is.EqualTo(hpBefore));
         }
 
+        // ---- 보스 부착 경고 / 지면 고정 경고 (#563) ----
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Rift_TelegraphFollowsBoss_KeepsDirection_AndDetonatesAtBossPosition()
+        {
+            var settings = MakeSettings(BossHazardKind.Rift, 0.3f, 1.2f, 1);
+            var setup = new Setup();
+            yield return Build(setup, settings, true);
+            yield return WaitUntil(() => ActiveCount(setup) > 0, 3f, "환경 공격 시작");
+            var telegraph = ActiveTelegraphs().Single();
+            var direction = (Vector2)telegraph.transform.up;
+
+            setup.Boss.transform.position += new Vector3(0f, 6f, 0f); // 예고 중 보스가 움직인다
+            yield return null;
+            var bossPosition = (Vector2)setup.Boss.transform.position;
+            Assert.That(Vector2.Distance(telegraph.transform.position, bossPosition + direction * (settings.Length * 0.5f)), Is.LessThan(0.05f),
+                "균열 예고의 시작점이 보스를 따라간다");
+            Assert.That(Vector2.Angle(telegraph.transform.up, direction), Is.LessThan(0.5f), "방향은 예고 시작 때 정한 값을 유지한다");
+
+            yield return WaitUntil(() => setup.Resolved.Count > 0, 3f, "예고 끝 폭발");
+            var shape = setup.Resolved[0].Shape;
+            Assert.That(Vector2.Distance(shape.Center, bossPosition + direction * (settings.Length * 0.5f)), Is.LessThan(0.1f),
+                "발동 순간의 보스 위치·방향이 판정 범위다(경고와 판정 일치)");
+            Assert.That(Vector2.Angle(shape.Direction, direction), Is.LessThan(0.5f));
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Circle_TelegraphIsGroundFixed_DoesNotFollowBoss()
+        {
+            var settings = MakeSettings(BossHazardKind.Circle, 0.3f, 1.0f, 1);
+            var setup = new Setup();
+            yield return Build(setup, settings, true);
+            yield return WaitUntil(() => ActiveCount(setup) > 0, 3f, "환경 공격 시작");
+            var telegraph = ActiveTelegraphs().Single();
+            var start = telegraph.transform.position;
+
+            setup.Boss.transform.position += new Vector3(7f, 3f, 0f);
+            yield return null;
+            Assert.That(Vector2.Distance(telegraph.transform.position, start), Is.LessThan(0.001f), "플레이어 근처 맵 위치로 정한 지면 고정 경고는 보스를 따라가지 않는다");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Band_TelegraphIsRotatedScaledLine_AndHitsPlayerHeight()
         {
