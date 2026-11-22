@@ -85,6 +85,7 @@ namespace SoulShift.Bosses
         private bool bound;
         private CameraFollow2D cameraFocus;
         private PlayerStateController attackOwner;
+        private PlayerStateController drainOwner;
         private bool previousAttackSuspension;
         private bool previousSoulTimerSuspension;
 
@@ -184,6 +185,8 @@ namespace SoulShift.Bosses
                 remaining = Mathf.Max(.1f, fightSeconds);
                 // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
                 limited = !director.IsFinalBoss(bossIndex);
+                // 최종 보스전 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다(#553, AD-MP07). 전투가 끝나거나 새 런이면 EndEncounter가 원복한다.
+                if (!limited) SetFinalBossDrain(true);
                 phase = Phase.Fight;
                 RefreshUi();
             }
@@ -403,6 +406,7 @@ namespace SoulShift.Bosses
         private void EndEncounter()
         {
             if (phase == Phase.Idle) return;
+            SetFinalBossDrain(false);
             ReleaseActors(escaped: false);
             // 재시작·게임 오버·보스 처치·중단 어디서 끝나도 카메라는 플레이어로 돌아온다.
             ReleaseCameraFocus(cameraReturnSeconds);
@@ -417,6 +421,20 @@ namespace SoulShift.Bosses
             bossIndex = -1;
             remaining = 0f;
             limited = false;
+        }
+
+        // 최종 보스전 붕괴·영혼 시간 소모 배율(#553). 켠 쪽 플레이어를 기억해 두었다가 끌 때 그대로 되돌린다(여러 번 불러도 안전).
+        private void SetFinalBossDrain(bool on)
+        {
+            if (on)
+            {
+                drainOwner = collapse != null ? collapse.GetComponent<PlayerStateController>() : null;
+                if (drainOwner != null) drainOwner.DrainSpeedMultiplier = PlayerDrainRules.FinalBossFightMultiplier;
+                return;
+            }
+
+            if (drainOwner != null) drainOwner.DrainSpeedMultiplier = PlayerDrainRules.NormalMultiplier;
+            drainOwner = null;
         }
 
         // 여러 번 불러도 안전하다(처음 한 번만 풀고 참조를 비운다).

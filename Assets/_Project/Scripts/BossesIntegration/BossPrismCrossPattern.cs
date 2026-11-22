@@ -230,7 +230,11 @@ namespace SoulShift.Integration
                 overlaps.Clear();
                 // 영혼·무적으로 피해가 무시돼도 맞은 것으로 센다. 광선마다 한 번만 부른다.
                 GameObject attacker = host.gameObject;
-                player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
+                if (player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.PrismCross);
+                }
+
                 return true;
             }
 

@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using SoulShift.Bosses;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Integration;
+using SoulShift.Player;
+using UnityEngine;
+
+namespace SoulShift.WardenLava
+{
+    /// <summary>Temporary encounter bounds, physical barriers and world-space cues; exploration is untouched.</summary>
+    [DefaultExecutionOrder(-200)]
+    public sealed class BossCombatArena : MonoBehaviour
+    {
+        [SerializeField] private MapBounds mapBounds;
+        [SerializeField] private Vector2 arenaSize = new Vector2(50, 34);
+        [SerializeField] private Sprite boundaryRock;
+        [SerializeField] private Sprite boundaryPillar;
+        private BossDirector director;
+        private GameFlow flow;
+        private PlayerStateController player;
+        private GameObject boundaryRoot;
+        private readonly List<BoxCollider2D> walls = new List<BoxCollider2D>();
+        private readonly HashSet<int> living = new HashSet<int>();
+        private bool started, bound;
+        private float actorCheck;
+        public bool IsActive { get; private set; }
+        public Rect Area { get; private set; }
+
+        private void Start() { started = true; Bind(); }
+        private void OnEnable() { if (started) Bind(); }
+        private void Bind()
+        {
+            if (bound) return;
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            director = FindFirstObjectByType<BossDirector>(); flow = GameFlow.Instance; player = FindFirstObjectByType<PlayerStateController>();
+            if (director != null) { director.BossSpawned += Spawned; director.BossDefeated += Defeated; }
+            if (flow != null) { flow.RunResetRequested += ResetRun; flow.StateChanged += StateChanged; }
+            bound = true;
+            if (director != null && director.AliveCount > 0 && mapBounds != null)
+                Enter(Area.width > 0 ? Area.center : player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+        }
+        private void Spawned(int index, GameObject boss)
+        {
+            living.Add(index);
+            if (!IsActive) Enter(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+            if (boss != null) KeepInside(boss.transform, 1.6f);
+        }
+        private void Defeated(int index, int coin, int hp)
+        {
+            living.Remove(index);
+            if (director != null ? director.AliveCount == 0 : living.Count == 0) Exit();
+        }
+        private void StateChanged(GameState from, GameState to)
+        {
+            if (to == GameState.Start || to == GameState.GameOver || to == GameState.Clear) ResetRun();
+        }
+        private void ResetRun() { living.Clear(); Exit(); Area = default; }
+
+        /// <summary>보스 영역이 아직 확정되지 않았다면 지금 확정한다. 이벤트 구독 순서와 무관하게 용암 등이 확정된 영역을 읽게 한다.</summary>
+        public void EnsureEncounter()
+        {
+            if (IsActive) return;
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (mapBounds == null) return;
+            if (player == null) player = FindFirstObjectByType<PlayerStateController>();
+            Enter(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+        }
+
+        public void Enter(Vector2 center)
+        {
+            if (IsActive) return;
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (mapBounds == null) throw new System.InvalidOperationException("Boss arena requires MapBounds.");
+            var original = mapBounds.ExplorationPlayableArea;
+            var size = new Vector2(Mathf.Min(arenaSize.x, original.width), Mathf.Min(arenaSize.y, original.height));
+            var min = new Vector2(Mathf.Clamp(Mathf.Round(center.x - size.x / 2), original.xMin, original.xMax - size.x),
+                Mathf.Clamp(Mathf.Round(center.y - size.y / 2), original.yMin, original.yMax - size.y));
+            Area = new Rect(min, size);
+            var world = new Rect(min - Vector2.one * 3, size + Vector2.one * 6);
+            mapBounds.SetEncounterArea(this, world, Area);
+            BuildBoundary(); boundaryRoot.SetActive(true); foreach (var wall in walls) wall.enabled = true;
+            IsActive = true; actorCheck = 0;
+        }
+
+        public void Exit()
+        {
+            if (mapBounds != null) mapBounds.ClearEncounterArea(this);
+            foreach (var wall in walls) if (wall != null) wall.enabled = false;
+            if (boundaryRoot != null) boundaryRoot.SetActive(false);
+            IsActive = false;
+        }
+
+        private void BuildBoundary()
+        {
+            if (boundaryRoot != null)
+            {
+                boundaryRoot.SetActive(false);
+                if (Application.isPlaying) Destroy(boundaryRoot); else DestroyImmediate(boundaryRoot);
+            }
+            walls.Clear(); boundaryRoot = new GameObject("BossArenaBoundary"); boundaryRoot.transform.SetParent(transform, false);
+            var layer = LayerMask.NameToLayer("MapBoundary"); boundaryRoot.layer = layer >= 0 ? layer : 0;
+            Wall(new Vector2(Area.xMin - .5f, Area.center.y), new Vector2(1, Area.height + 2));
+            Wall(new Vector2(Area.xMax + .5f, Area.center.y), new Vector2(1, Area.height + 2));
+            Wall(new Vector2(Area.center.x, Area.yMin - .5f), new Vector2(Area.width, 1));
+            Wall(new Vector2(Area.center.x, Area.yMax + .5f), new Vector2(Area.width, 1));
+            if (boundaryRock == null) return;
+            for (var x = Area.xMin; x <= Area.xMax; x += 1.5f)
+            {
+                Marker(new Vector2(x, Area.yMin - .25f), boundaryRock, .65f);
+                Marker(new Vector2(x, Area.yMax + .25f), boundaryRock, .65f);
+            }
+            for (var y = Area.yMin + 1; y < Area.yMax; y += 1.5f)
+            {
+                Marker(new Vector2(Area.xMin - .25f, y), boundaryRock, .65f);
+                Marker(new Vector2(Area.xMax + .25f, y), boundaryRock, .65f);
+            }
+            if (boundaryPillar != null)
+            {
+                foreach (var corner in new[] { Area.min, new Vector2(Area.xMax, Area.yMin), Area.max, new Vector2(Area.xMin, Area.yMax) }) Marker(corner, boundaryPillar, 1);
+            }
+        }
+        private void Wall(Vector2 center, Vector2 size)
+        {
+            var wall = boundaryRoot.AddComponent<BoxCollider2D>(); wall.offset = boundaryRoot.transform.InverseTransformPoint(center); wall.size = size; walls.Add(wall);
+        }
+        private void Marker(Vector2 point, Sprite sprite, float scale)
+        {
+            var go = new GameObject("Arena basalt boundary"); go.transform.SetParent(boundaryRoot.transform, false);
+            go.transform.position = point; go.transform.localScale = Vector3.one * scale;
+            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite; renderer.sortingOrder = -65;
+            var reference = mapBounds.GetComponentInChildren<SpriteRenderer>();
+            if (reference != null) { renderer.sharedMaterial = reference.sharedMaterial; renderer.sortingLayerID = reference.sortingLayerID; }
+            renderer.spriteSortPoint = SpriteSortPoint.Pivot;
+        }
+
+        private void LateUpdate()
+        {
+            if (!IsActive || flow != null && !flow.IsPlaying || Time.timeScale <= 0) return;
+            if (player != null) KeepInside(player.transform, .4f);
+            actorCheck -= Time.deltaTime; if (actorCheck > 0) return; actorCheck = .25f;
+            // Existing off-screen enemies rejoin at the inner edge instead of getting stranded beyond the new walls.
+            foreach (var actor in FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None))
+                if (actor.Health != null && actor.Health.IsAlive) KeepInside(actor.transform, actor.Definition != null && actor.Definition.Id.StartsWith("boss.") ? 1.6f : .4f);
+        }
+        private void KeepInside(Transform actor, float radius)
+        {
+            var position = (Vector2)actor.position;
+            var clamped = mapBounds.ClampToPlayable(position, radius + .1f);
+            if ((position - clamped).sqrMagnitude < .0001f) return;
+            var mask = LayerMask.GetMask("Obstacle", "MapBoundary");
+            // Relocation happens only on contraction/out-of-bounds recovery, never through normal movement.
+            for (var ring = 0; ring < 12; ring++) for (var n = 0; n < 12; n++)
+            {
+                var angle = n * Mathf.PI / 6;
+                var candidate = mapBounds.ClampToPlayable(clamped + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * ring * .5f, radius + .1f);
+                if (Physics2D.OverlapCircle(candidate, radius, mask) != null) continue;
+                var body = actor.GetComponent<Rigidbody2D>();
+                if (body != null) body.position = candidate; else actor.position = new Vector3(candidate.x, candidate.y, actor.position.z);
+                return;
+            }
+        }
+        private void OnDisable()
+        {
+            if (director != null) { director.BossSpawned -= Spawned; director.BossDefeated -= Defeated; }
+            if (flow != null) { flow.RunResetRequested -= ResetRun; flow.StateChanged -= StateChanged; }
+            bound = false; living.Clear(); Exit();
+        }
+    }
+}

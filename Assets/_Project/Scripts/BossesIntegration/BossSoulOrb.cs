@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SoulShift.Bosses;
 using SoulShift.Combat;
 using SoulShift.Player;
 using UnityEngine;
@@ -178,7 +179,10 @@ namespace SoulShift.Integration
             overlaps.Clear();
             if (hit != null)
             {
-                hit.TakeDamage(damage, source);
+                if (hit.TakeDamage(damage, source))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.SoulBomb);
+                }
             }
 
             return true;
