@@ -558,6 +558,7 @@ def main(only=None):
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
 <script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
     if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning')):
+        preview = preview.replace('107종', str(len(manifest))+'종')
         (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
     print(f'{len(only) if only else len(manifest)} original cues built; spectral/peak checks PASS')
 

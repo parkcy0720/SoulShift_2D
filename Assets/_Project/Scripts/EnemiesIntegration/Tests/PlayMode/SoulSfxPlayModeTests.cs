@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
@@ -21,6 +22,8 @@ namespace SoulShift.Enemies.Tests
             => target.GetType().GetMethods(Flags).Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
         private bool Play(string key) => (bool)Call(bank, "TryPlay", key, .5f, false);
         private int Active => (int)bank.GetType().GetProperty("ActiveVoiceCount").GetValue(bank);
+        [Serializable] private sealed class CueManifest { public CueEntry[] entries; }
+        [Serializable] private sealed class CueEntry { public string path; }
 
         [SetUp]
         public void SetUp()
@@ -43,7 +46,12 @@ namespace SoulShift.Enemies.Tests
         {
             var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Resources/SoulSfx" })
                 .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.That(paths.Length, Is.EqualTo(109)); // 107 + 빙의 스택 레벨업·뾰로롱(#427)
+            var json = File.ReadAllText("Assets/_Project/Audio/sfx_manifest.json");
+            var manifest = JsonUtility.FromJson<CueManifest>("{\"entries\":" + json + "}");
+            var expected = manifest.entries.Select(c => c.path).Concat(new[] {
+                "Assets/_Project/Audio/Resources/SoulSfx/player.stack_levelup.wav",
+                "Assets/_Project/Audio/Resources/SoulSfx/player.stack_unlock.wav" }); // #427 별도 제작 두 클립
+            CollectionAssert.AreEquivalent(expected, paths, "manifest와 별도 빙의 스택 클립이 빠짐없이 import되어야 한다");
             foreach (var path in paths)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
