@@ -77,6 +77,7 @@ namespace SoulShift.Integration
             }
 
             projectiles.RemoveAll(p => p == null);
+            BossAttackVfx.SkinWatcherShot(projectile.gameObject, hitRadius);
             projectiles.Add(projectile);
             return true;
         }
@@ -115,7 +116,7 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            BossAttackVfx.SkinHomingOrb(instance.gameObject);
+            BossAttackVfx.SkinHomingOrbSized(instance.gameObject, hitRadius);
             homingProjectiles.RemoveAll(p => p == null);
             homingProjectiles.Add(homing);
             return true;

@@ -45,6 +45,7 @@ namespace SoulShift.Integration
         private bool mapBoundsSearched;
         private GameObject telegraph;
         private GameObject beamVfx;
+        private GameObject lockVfx;
         private float beamLengthNow;
 
         public BossPatternKind Kind => BossPatternKind.TrackingBeam;
@@ -133,6 +134,8 @@ namespace SoulShift.Integration
 
             RemoveTelegraph();
             RemoveBeamVfx();
+            BossAttackVfx.Stop(lockVfx);
+            lockVfx = null;
         }
 
         private void OnStepStarted(BossBeamStep step)
@@ -146,6 +149,7 @@ namespace SoulShift.Integration
                 case BossBeamStep.Lock:
                     beamLengthNow = 0f; // 고정된 방향으로 길이를 한 번 다시 구해 예고·판정이 같은 길이를 쓰게 한다.
                     UpdateTelegraph(beamWidth);
+                    lockVfx = BossAttackVfx.TrackingLockAt(Origin, host.gameObject, beamWidth);
                     break;
                 case BossBeamStep.Fire:
                     UpdateTelegraph(beamWidth);

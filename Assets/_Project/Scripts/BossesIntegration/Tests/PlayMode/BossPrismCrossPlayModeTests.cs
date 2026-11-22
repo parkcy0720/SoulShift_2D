@@ -140,6 +140,8 @@ namespace SoulShift.Bosses.Tests
             Assert.That(boss.Module, Is.Not.Null, "Boss_Mid2에 BossPrismCrossPattern이 있어야 한다");
             Set(boss.Controller, "patternOrder", new[] { BossPatternKind.PrismCross });
             Set(boss.Controller, "cooldownSeconds", cooldown);
+            // 기존 보조선 기하/알파 시험은 끝 방향 안내를 명시적으로 켠다. 기본 4갈래는 별도 검증한다.
+            Set(boss.Module, "showEndDirectionGuide", true);
             Set(boss.Module, "telegraphSeconds", telegraph);
             Set(boss.Module, "fireSeconds", fire);
             Set(boss.Module, "rotationDegrees", rotation);
