@@ -51,7 +51,7 @@ namespace SoulShift.Bosses.Tests
                 mesh.Clear();
                 line.BakeMesh(mesh, camera, true);
                 Assert.That(mesh.uv.Max(uv => uv.x) - mesh.uv.Min(uv => uv.x),
-                    Is.EqualTo(5f).Within(0.001f), "굵기 변경 뒤에도 끝 고리가 완전한 정수 타일");
+                    Is.EqualTo(4f).Within(0.001f), "굵기 변경 뒤에도 갈고리 연결부까지 완전한 정수 타일");
             }
             finally
             {
@@ -342,7 +342,9 @@ namespace SoulShift.Bosses.Tests
             var line = visual.GetComponent<LineRenderer>();
 
             Assert.That(line.GetPosition(0), Is.EqualTo(new Vector3(1f, 2f, 0f)));
-            Assert.That(line.GetPosition(1), Is.EqualTo(new Vector3(4f, 6f, 0f)));
+            Assert.That(type.GetProperty("To").GetValue(visual), Is.EqualTo(new Vector2(4f, 6f)), "공격 끝점 유지");
+            Assert.That(Vector3.Distance(line.GetPosition(1), new Vector3(4f, 6f, 0f)),
+                Is.EqualTo(.3f * 3f * .84f).Within(.001f), "사슬 몸통은 갈고리 연결 고리에서 끝남");
             Assert.That(type.GetProperty("IsVisible").GetValue(visual), Is.EqualTo(true));
             type.GetMethod("SetVisible").Invoke(visual, new object[] { false });
             Assert.That(type.GetProperty("IsVisible").GetValue(visual), Is.EqualTo(false));

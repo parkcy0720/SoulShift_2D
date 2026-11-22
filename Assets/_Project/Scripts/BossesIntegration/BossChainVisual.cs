@@ -105,7 +105,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            var distance = Vector2.Distance(From, To);
+            var distance = Vector3.Distance(line.GetPosition(0), line.GetPosition(1));
             var natural = TileScaleX(width, linkTexture);
             // 끝에서 고리가 반 토막 나지 않도록 전체 길이에 완전한 타일 수를 배치한다.
             var tiles = Mathf.Max(1, Mathf.RoundToInt(distance * natural));
@@ -136,8 +136,7 @@ namespace SoulShift.Integration
             if (line != null)
             {
                 line.startWidth = line.endWidth = this.width;
-                ApplyTileScale();
-                UpdateHook();
+                SetEndpoints(From, To);
             }
         }
 
@@ -152,7 +151,13 @@ namespace SoulShift.Integration
             }
 
             line.SetPosition(0, new Vector3(from.x, from.y, 0f));
-            line.SetPosition(1, new Vector3(to.x, to.y, 0f));
+            var delta = to - from;
+            var distance = delta.magnitude;
+            // 단조 갈고리의 왼쪽 연결 고리(x=셀의 약 16%)에서 사슬을 끝낸다.
+            // 끝까지 선을 그리면 갈고리의 열린 안쪽을 사슬이 관통해 보인다.
+            var bodyEnd = hook != null && distance > .01f
+                ? to - delta / distance * HookSize(distance) * .84f : to;
+            line.SetPosition(1, new Vector3(bodyEnd.x, bodyEnd.y, 0f));
             ApplyTileScale();
             UpdateHook();
         }
@@ -166,13 +171,15 @@ namespace SoulShift.Integration
             if (!hook.enabled) return;
             // 갈고리 그림 전체를 끝점 안쪽에 둔다. 피해·도달 거리 바깥으로 끝이 튀어나가지 않는다.
             var bounds = hook.sprite.bounds;
-            var size = Mathf.Min(width * Mathf.Max(1f, hookLengthScale), distance);
+            var size = HookSize(distance);
             var scale = size / Mathf.Max(.01f, bounds.size.x);
             hook.transform.localScale = Vector3.one * scale;
             var direction = delta / distance;
             hook.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             hook.transform.position = (Vector3)(To - direction * size * .5f);
         }
+
+        private float HookSize(float distance) => Mathf.Min(width * Mathf.Max(1f, hookLengthScale), distance);
 
         public void SetVisible(bool visible)
         {

@@ -38,7 +38,9 @@ namespace SoulShift.Bosses.Tests
                 Is.EqualTo(7.15f / 1.375f).Within(.001f), "실제 바깥 판정과 같은 예고 크기");
             yield return WaitUntil(() => HasChainVisual(), 5f, "회전 사슬 생성");
             var line = ChainVisuals()[0].GetComponent<LineRenderer>();
-            Assert.That(Vector3.Distance(line.GetPosition(0), line.GetPosition(1)), Is.EqualTo(6.75f).Within(.01f));
+            var visual = line.GetComponent(FindType("SoulShift.Integration.BossChainVisual"));
+            Assert.That(Vector2.Distance((Vector2)Get(visual,"From"), (Vector2)Get(visual,"To")), Is.EqualTo(6.75f).Within(.01f));
+            Assert.That(Vector3.Distance(line.GetPosition(0), line.GetPosition(1)), Is.LessThan(6.75f), "사슬은 갈고리 안쪽을 관통하지 않는다");
             Assert.That(line.transform.Find("ChainHook").GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         }
 
