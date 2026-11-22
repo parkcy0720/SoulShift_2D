@@ -17,3 +17,9 @@ Unity에서 시트를 선택하고 Sprite Editor를 열면 프레임 이름, 셀
 ~~~text
 Use case: stylized-concept. Production sprite VFX for SoulShift, a top-down 2D dark fantasy pixel game, 32 PPU. Isolated true transparent RGBA, no checkerboard, no ground, no words, no dividers, no glow/anti-aliasing. Crisp deliberately chunky pixel clusters and at most 6 colors, near-black outline and bright core legible over dark forest. Perfect evenly spaced centered square cells with generous margins, no overlap; render precisely the indicated grid in reading order. 3 columns 2 rows. Warden iron-gray and ember orange heavy footfall shock ring, top-down long ellipse expanding on the ground, heavy segmented charcoal scallops, sharp orange chips and sparse hot cream glints, ring breaks apart and then fades into cinders.
 ~~~
+
+## 2026-11-22 사용자 승인 v2
+
+철쇄 진군 충격을 밝은 타격별·굵은 원형 파편 링·흩어지는 잿불로 재제작했다. 기존 128×128 셀 6개·20FPS·시트 768×128·meta/internalID는 유지한다. 사용자 승인으로 실제 충격 반경과 연출을 1.5배로 함께 확대하고 개별 원형 예고·원형 잔광은 끈다. 경로 예고는 유지한다.
+
+제작: 내장 image_gen. 프롬프트 핵심: dark-fantasy chunky pixel-art, white-orange impact, open round shock ring, gray iron/stone chips, transparent center, 6-color palette, ample cell margins, chronological frames. 격자 분리 후 모든 프레임에 같은 배율·중심을 적용하고 최근접 축소·6색 팔레트·이진 알파로 내보냈다. 프레임별 임의 확대나 판정 변경은 없다. 보이는 파편은 비판정 장식이며 실제 피해는 패턴의 원형 판정이다.
