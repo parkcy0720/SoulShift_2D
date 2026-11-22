@@ -109,3 +109,20 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - B 공동 작업 #566: SoulEnemySfx/SoulSfxTemporaryClips/재생 연결 코드는 변경하지 않는다. 기존 ID 조회가 전용 파일을 우선 선택한다.
 - 현재 PatternActivated 기준 기본 단계 시점을 합성했다: 돌진 0/1.1/2.2초, 나선 간격 0.12초×24회, 흡수 3초, 분신 돌진 시작, 폭탄 추격 시작 5초 뒤 폭발. 경계 조기 종료·구체 조기 파괴·개별 설정 변경 시 실제 행동과 음원이 어긋날 수 있다. B에게 단계별 단발/루프·취소 정리를 확인 요청한다. 연결은 이번 작업에서 수정하지 않는다.
 - NOT_RUN: 사용자 직접 청취, 실제 Main의 혼합 음량, Windows 빌드 청취. 수치 검사는 음색·최종 믹스 승인과 구분한다.
+
+## 보스 패턴 예고음·타격음 31종 — 합성 초안 (#566 #372)
+
+**임시/초안이다. 사람이 실제로 들어보고 승인하거나 교체해야 한다.** 이 31개는 청취 없이 수치(Peak·4kHz 위 에너지)만 검사했다.
+
+- 출처: SOUL SHIFT 자체 제작. `Tools/Audio/build_boss_sfx.py`의 절차적 합성(Python 3 + NumPy). 외부 샘플·녹음·음원 생성 모델·다운로드 음원은 쓰지 않았다. 위 107종과 같은 규칙이다. 재생성: `python Tools/Audio/build_boss_sfx.py`.
+- 이 스크립트는 자기 WAV·.meta와 `sfx_manifest.csv/json`의 자기 행(`timbre_revision` = `boss-sfx-draft-v1`)만 만들거나 교체한다. `build_sfx.py`는 전체 매니페스트를 새로 쓰므로, #427 스택 소리 2종이 빠지지 않게 보스 클립은 따로 만들었다.
+- **예고음 15종** `boss.warning.<패턴>`: 사냥꾼 계열(chain_charge·soul_absorb·spiral_barrage·shadow_clone·soul_bomb)은 왜곡된 저음·속삭임·맥박, 집행관 계열(chain_pull·chain_sweep·ground_slam·chain_fence·chain_march)은 사슬·발구름·진동, 감찰관 계열(tracking_beam·watcher_eyes·teleport·homing_barrage·prism_cross)은 충전음·깜빡임·똑딱임·화음이다. 0.45~0.95초, 일반 효과음보다 조금 큰 RMS(-20dBFS)로 만들어 우선 재생 규칙과 함께 가려지지 않게 했다.
+- **타격음 16종** `boss.<패턴>_hit`(기본 돌진 `boss.charge_hit`은 기존 파일 유지): 섬광 잡음 + 저음 폭발 + 패턴별 울림. 0.2~0.6초. 틱 피해 패턴(soul_absorb·tracking_beam)은 짧고 약하게 만들었다.
+- 예고음 전용 클립이 생겼으므로 `SoulSfxTemporaryClips`에서 예고음 15줄을 뺐다. 실행음 15종은 아직 임시 연결(기존 클립)이며 전용 클립이 없다.
+- 연결 규칙: 피해가 실제로 들어간 순간(`PlayerStateController.TakeDamage`가 true)에 `SoulEnemySfx.PatternHit(kind)` 한 줄. 틱 패턴은 0.7초 간격, 한 프레임 최대 2개, 비우선 재생이라 예고음(`PlayPriority`)을 밀어내지 않는다. 새 패턴의 타격음 ID는 `boss.<snake_case 패턴 이름>_hit`로 `PatternHitSoundId`에 한 줄 추가한다.
+- 클립 수는 140개(107 + 스택 2 + 보스 31). `preview.html`은 107종 기준 그대로다(재생성 안 함).
+
+
+## 2026-11-23 develop 충돌 정리
+
+사용자가 승인한 전용 예고/실행 클립과 develop #566의 실제 피격음16개·연결을 함께 유지했다. 겹치는 예고15개 WAV는 본 PR의 재제작 버전을 사용한다. 기존 meta/GUID는 변경하지 않았다. 위107/137/140개 및 임시 연결 설명은 각 시점의 이력이며 현재 목록은 manifest를 기준으로 한다. B의 피격 이벤트 연결·새 단계 로직을 삭제하지 않았다.

@@ -1,4 +1,12 @@
 # SOUL SHIFT QA와 미정 사항
+### 보스 PR #579 마감·develop 충돌 정리 (2026-11-23)
+
+- 보스 공통/3종 공격 연출 제작 범위를 마감하고 환경 공격은 최신develop 기준 별도 art/boss-skill-vfx-v2-hazard 브랜치/PR로 분리한다. 원본 폴더의 미커밋 UI meta10개는 보존하고 충돌 정리는 별도 작업 트리에서 수행했다.
+- develop의 #566 예고음 추가와 충돌한 15개는 사용자가 승인한 본 PR의 WAV 유지. 충돌 전 WAV139개를 Git blob/파일 바이트로 비교해 전부 동일함을 확인했다. B의 실제 피격음16개와 피격 이벤트 연결은 보존했다. 현재 manifest153개/실제 리소스155개(별도 스택2개), 모든 manifest 해시 일치.
+- 나선 발사 코드에는 사거리/탄 크기 보정과 B의 실제 피격 패턴 인자를 함께 유지했다. 오디오 전체 재생성에서도 다른 생성기의 manifest행을 보존하도록 build_sfx.py 보완, 실제 전체 재생성 뒤153행/해시 유지 검사PASS.
+- 회귀246개 중245개 통과. 신규 InputReversal은 피해가 없는데 타격음을 요구한 기존 시험1개를 무피해 분류로 수정했다. 게임의 피해/재생 연결 코드는 이 수정으로 바꾸지 않았다. 후속 보스 사운드·입력 반전·등장·HUD·메인 표시 관련 **48/48 PASS**. Unity6000.0.82f1 점검 복사본에서만 실행.
+- 최신develop에는 입력 반전 기능(#575)이 있어 유지한다. 종전 기록의 '현재 브랜치에서 찾지 못함'은 이전 점검 시점의 이력이다. 이번에 입력 반전 전용 아트를 새로 제작하지는 않았다.
+- NOT_RUN: 사용자 Main 직접 플레이/청취 승인·복잡한 맵의 최종 믹스/가독성·전체 회귀·Windows빌드. 이 항목을 통과로 간주하지 않고 PR 체크리스트로 남긴다. 병합은 팀원이 한다.
 ### 영혼 사냥꾼 5종 연출·사운드 v2 (2026-11-23, 사용자 승인)
 
 - **범위:** 연속 돌진·흡수·나선 탄막·분신·영혼 폭탄. 사용자 요청으로 더 밝고 화려한 청백색/보라색 연출·전용 사운드와 사거리 확대 적용. B 패턴의 최소 연결·거리/판정 변경은 적용 전에 사용자에게 알렸다. 공용 Scene/Prefab, D 맵, C 스킬은 수정하지 않았다. 입력 반전은 현재 브랜치에서 구현을 찾지 못해 포함하지 않았다.
@@ -90,6 +98,16 @@
 - **슬롯 풀 일원화(P2, #456 협의):** 슬롯 수량의 기준은 `ShopInventory` 하나다. 환경 공격은 `TryGrant(kind)` + `SetUseEffect(kind, () => attack.Use(kind))`로 붙이는 안을 #456 쪽(B)이 맞춘다.
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
+
+### #561 회복 버섯 (2026-11-22, C 정원엽)
+
+- **규칙(01 §19.4):** 맵에 무작위 20개, 직접 닿으면 기존 체력 물약과 같은 양(`Drop_Potion`) 회복, 자석 없음, 먹히면 30초 뒤 다른 무작위 위치에 재생성(동시 최대 20개), 숲 맵 장식 버섯 29개 제거, 기존 버섯 이미지·물약 획득 연출 재사용.
+- **승인 시험값(2026-11-20, 플레이테스트 후 조정):** 획득 거리 0.6유닛, 영혼·만피 미소비, 재생성 타이머는 일시정지 중 정지. 모두 `HealMushroomField` Inspector 값이다.
+- **구현:** `HealMushroomPlan`(개수·타이머, 순수 C#), `HealMushroomField`(위치 선택·판정, `DropSystemWithFeedback.prefab`에 부착해 Main.unity는 수정하지 않음), `DropCollectionFeedback.Play`(물약 획득 연출 재사용). 회복·영혼·만피 판정은 A의 `PlayerPotionReceiver`·`PlayerDropCollectionSource`가 그대로 맡는다. 장식 버섯은 `ForestMap.prefab`에서 29개를 지우고 `ForestMapSettings`(에셋·기본값)에서 규칙도 지웠다. 버섯 프리팹(`orange_mushrooms`)은 회복 버섯 그림으로 남긴다. 보스 맵 테마의 버섯 교체 규칙은 대상 소품이 없어 무해하다.
+- **배치:** 이동 가능 영역 가장자리 1유닛 안쪽, Obstacle·MapBoundary에서 0.8유닛, 버섯끼리 2유닛 이상. 자리를 못 찾으면 1초 뒤 다시 시도한다.
+- **시험:** EditMode `HealMushroomPlanTests` 8종, PlayMode `HealMushroomFieldTests` 6종(20개 배치·간격·기존 이미지, 닿으면 회복·재생성·최대 20, 자석 없음·영혼·만피 미소비, 일시정지 중 타이머 정지, 재시작 초기화, 막는 소품 회피·재시도)과 실제 Main 씬 `HealMushroomMainSceneTests`(연결·20개·장식 버섯 0).
+- **참고:** `PossessionHealPlayModeTests.Main_RealBodyToBodyPossessionWithE_HealsFiveOnceThroughHitStopAndSelection`이 develop(`4972c727`)에서도 같은 값으로 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
+- **NOT_RUN:** Main 실제 플레이 육안(버섯 모양·밝기·획득 효과음 청취·20개 분포), 보스 맵·맵 변경 중 배치 확인, Windows 빌드.
 
 ### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
 
@@ -772,7 +790,7 @@
 
 | 우선순위 | 미정 사항 | 필요한 시점 |
 | --- | --- | --- |
-| 결정됨(개정) | 영혼 기본 공격: 2026-11-10 사용자 결정으로 피해 20·사거리 5유닛·주기 1초·가장 가까운 1명(01 §16). 이전 임시값 피해 10·사거리 4(#107)는 이력 | 데이터 반영·검증은 후속 |
+| 결정됨(개정) | 영혼 기본 공격: 2026-11-10 사용자 결정으로 피해 20·사거리 5유닛·주기 0.5초(2026-11-21 개정, 당초 1초)·가장 가까운 1명(01 §16). 이전 임시값 피해 10·사거리 4(#107)는 이력 | 데이터 반영·검증은 후속 |
 | 결정됨 | 육체별 스킬 12종 전부 MVP 구현, 후보 3개 중 1개 선택, 5레벨 스킬은 후보 제외, 수치는 게임 규칙 9.1절 초기값(2026-10-30) | 완료. 수치는 밸런스 테스트 후 조정 |
 | 결정됨(개정) | 후보가 0개(유효 후보가 모두 만렙)이면 선택 화면에 코인 선택지를 표시하고 선택 시 지급. 2026-11-15 개정: 코인 100 → 10(시험값), 코인만 있는 화면은 취소 불가. 이전 2026-10-30: 3종이 모두 5레벨·코인 100 | 문서 개정 완료·코드 반영 후속. 지급 수치는 밸런스 테스트 후 조정 |
 | 결정됨 | 적은 자기 종류의 스킬 3종을 쓰고 레벨은 시작 1·5:00 이후 2·10:00 이후 3(2026-10-30) | 완료. 적 스킬 구현 완료(develop 병합): B(레벨 제공 #149, 시전 정책 #193, 프리팹 부착 #194)·C(공격 예고 6종·진동 강하 도약 연결 #212, `SkillLeapAdapter`). 남은 검증은 "B파트 임시 결정 (2026-11-03)" 절의 "남은 검증·후속" 목록 참고 |
@@ -2263,3 +2281,10 @@
 - `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).
 - `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
 - 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.
+
+## 최종 보스전 붕괴·영혼 시간 소모 1.1배 (2026-11-22, #553, AD-MP07)
+- **규칙:** 최종 보스(영혼 사냥꾼) 전투 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다. 시간에 배율을 곱하므로 60초 영혼은 60÷1.1≈54.5초에 소모된다(54초 고정 아님). 정지 중(`deltaTime` 0)에는 배율과 무관하게 소모하지 않는다.
+- **구현:** `PlayerDrainRules`(배율 상수·계산, 상태 없음), `PlayerStateController.DrainSpeedMultiplier`(평소 1, `ResetForNewRun`에서 1로 원복), `CollapseSystem`·영혼 타이머가 배율 적용. `BossArrivalSequence`가 최종 보스 전투 시작(등장 연출 뒤 `Phase.Fight`, `limited == false`)에 1.1배로 올리고 `EndEncounter`(처치·중단·재시작·게임 오버)에서 1배로 돌린다. 등장 연출(컷씬·필드 확장) 중에는 기존 정지 규칙대로 소모 자체가 멈춰 있다.
+- **시험:** EditMode `PlayerDrainRulesTests` 5/5(54.5초, 정지 0, 잘못된 배율). PlayMode `PlayerDrainPlayModeTests`: 영혼 시간·붕괴 감소 속도가 1.0배→1.1배, 정지 중 소모 없음, 새 런 원복. 관련 `BossArrival`·`PossessionSequence` 시험 통과.
+- **참고:** `StoryGameplayTests`·`StoryMainGameplayTests` 일부가 develop(`a1ee64873`)에서도 단독 실행 시 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
+- **NOT_RUN:** 실제 Main에서 최종 보스전 중 영혼 시간이 약 54.5초에 끝나는지 눈으로 확인, 보스 처치·재시작 뒤 1배 복귀 확인.

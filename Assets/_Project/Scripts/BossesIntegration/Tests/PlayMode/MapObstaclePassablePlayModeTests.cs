@@ -286,49 +286,150 @@ namespace SoulShift.Bosses.Tests
             ((Behaviour)boss.Controller).enabled = false;
             Debug.Log($"[MapPass] 최종 보스 돌진 → {id}(5.0): 최대 x={maxX - origin.x:F2}, 활성 시작→첫 종료 {firstFinishTime - activeTime:F2}초(상한 1.5), 시작 {started}회·종료 {finished}회");
             Assert.That(finished, Is.GreaterThanOrEqualTo(1), id + "에 막혀도 돌진이 제한 시간 안에 끝난다");
-            Assert.That(firstFinishTime - activeTime, Is.LessThan(2.5f), "돌진은 1.5초 제한을 넘겨 대기하지 않는다");
+            Assert.That(firstFinishTime - activeTime, Is.LessThan(1.1f), "#582: 막히면 1.5초 제한을 기다리지 않고 조기 종료한다");
+            Assert.That(Read<int>(FindSteering(boss.Object), "ChargesEndedByBlock"), Is.GreaterThanOrEqualTo(1), "막힘 감지로 끝낸 돌진이 있다");
             Assert.That(maxX - origin.x, Is.LessThan(5f), "보스는 " + id + "를 통과하지 못한다(소품 앞에서 멈춘다)");
             Assert.That(maxX - origin.x, Is.GreaterThan(0.1f), "대조: 돌진이 실제로 시작되어 움직였다");
             Assert.That(finished, Is.GreaterThanOrEqualTo(2), "소품에 낀 채로도 다음 돌진 패턴이 다시 시작되어 끝난다");
             Assert.That(speedAtEnd, Is.GreaterThanOrEqualTo(0f));
         }
 
-        // ── 일반 적·보스 추적이 막는 소품 뒤에 끼는 경우(관찰 전용, 고치지 않는다) ─────
+        // ── 막는 소품 정면의 추적: 일반 적은 불변, 보스는 막힘 조향으로 돌아간다(#582) ─────
+        // #529의 관찰 시험(Observe_ChasersBehindBlockingProp_RecoverWhenPlayerMoves)을 규칙 시험으로 승격했다.
+        // 근거(#529 관찰): Boss_Mid1은 기둥(4.0) 정면에서 x=2.09에 멈춰 5초 동안 이동량 0, Enemy_Warrior는 충돌 상자가 작아 미끄러져 돌아갔다.
+
+        private const float StopLimitSeconds = 1f; // 시험값: 정면 대치에서 이보다 오래 정지하면 실패
+
+        private GameObject SpawnChaser(string prefabPath, Vector2 start, Transform target)
+        {
+            var enemy = Spawn(prefabPath, start);
+            var isBoss = prefabPath.Contains("Boss_");
+            var definition = isBoss
+                ? AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/" + System.IO.Path.GetFileNameWithoutExtension(prefabPath) + ".asset").Enemy
+                : enemy.GetComponent<EnemyLifecycle2D>().Definition;
+            Assert.That(enemy.GetComponent<EnemyLifecycle2D>().Configure(definition, target), Is.True);
+            foreach (var behaviour in enemy.GetComponents<MonoBehaviour>())
+            {
+                var n = behaviour.GetType().Name;
+                // 패턴·공격이 끼어들지 않게 한다(추적 이동만 본다).
+                if (n == "BossAttackSequence" || n == "EnemyMeleeDamageAdapter" || n == "BossMeleeDamageAdapter" || n == "BossPatternController") behaviour.enabled = false;
+            }
+
+            return enemy;
+        }
+
+        private static Component FindSteering(GameObject go) =>
+            go.GetComponents<Component>().FirstOrDefault(c => c != null && c.GetType().Name == "BossObstacleSteering");
+
+        private static T Read<T>(Component component, string property) => (T)component.GetType().GetProperty(property, Any).GetValue(component);
+
+        /// <summary>seconds초 동안 추적시키며 가장 오래 이어진 정지 시간, 마지막 위치를 잰다(정지 = 한 물리 프레임 이동 0.003 미만).</summary>
+        private IEnumerator MeasureStop(GameObject enemy, float seconds, Action<float> longestStop)
+        {
+            var end = Time.time + seconds;
+            var last = (Vector2)enemy.transform.position;
+            var stopped = 0f;
+            var longest = 0f;
+            while (Time.time < end)
+            {
+                yield return new WaitForFixedUpdate();
+                var now = (Vector2)enemy.transform.position;
+                if ((now - last).magnitude < 0.003f) stopped += Time.fixedDeltaTime; else stopped = 0f;
+                longest = Mathf.Max(longest, stopped);
+                last = now;
+            }
+
+            longestStop(longest);
+        }
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator Observe_ChasersBehindBlockingProp_RecoverWhenPlayerMoves([ValueSource(nameof(Chasers))] string prefabPath)
+        public IEnumerator Boss_Mid1_DoesNotStayStoppedInFrontOfBlockingProp_AndGetsAround([ValueSource(nameof(BlockingProps))] string id)
+        {
+            var origin = new Vector2(500f, 500f);
+            var prop = SpawnProp(id, origin + new Vector2(4f, 0f));
+            var foot = FootLine(prop);
+            var start = new Vector2(origin.x, foot.y);
+            var target = Dummy(start + new Vector2(9f, 0f));
+            var boss = SpawnChaser("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", start, target);
+            var steering = FindSteering(boss);
+            Assert.That(steering, Is.Not.Null, "보스에는 막힘 조향이 붙는다");
+
+            var longest = 0f;
+            yield return MeasureStop(boss, 6f, v => longest = v);
+            var pos = boss.transform.position;
+            Debug.Log($"[MapPass] 조향 Boss_Mid1 → {id}(4.0): 최장 정지 {longest:F2}초(상한 {StopLimitSeconds}), 6초 뒤 ({pos.x - origin.x:F2},{pos.y - foot.y:F2}), 조향 중={Read<bool>(steering, "IsSliding")}");
+            Assert.That(longest, Is.LessThan(StopLimitSeconds), id + " 정면에서 보스가 " + StopLimitSeconds + "초보다 오래 멈추지 않는다");
+            Assert.That(pos.x - origin.x, Is.GreaterThan(4.5f), id + "를 돌아 지나가 목표 쪽으로 접근한다");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Boss_Mid1_StillFollowsWhenPlayerMovesAside_AfterSteering()
+        {
+            // 막힘 해소 후 목표에 접근한다: 돌아간 뒤 목표가 위로 옮겨 가도 계속 따라간다.
+            var origin = new Vector2(500f, 500f);
+            var pillar = SpawnProp("mossy_pillar", origin + new Vector2(4f, 0f));
+            var foot = FootLine(pillar);
+            var start = new Vector2(origin.x, foot.y);
+            var target = Dummy(start + new Vector2(9f, 0f));
+            var boss = SpawnChaser("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", start, target);
+            yield return new WaitForSeconds(5f);
+            target.position = start + new Vector2(9f, 6f);
+            var before = Vector2.Distance(boss.transform.position, target.position);
+            yield return new WaitForSeconds(4f);
+            var after = Vector2.Distance(boss.transform.position, target.position);
+            Debug.Log($"[MapPass] 조향 Boss_Mid1: 목표가 위로 6 이동한 뒤 거리 {before:F2} → {after:F2}");
+            Assert.That(after, Is.LessThan(before - 1f), "막힘 해소 후에도 목표에 접근한다");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Enemy_Warrior_IsUnchanged_NoSteeringAndStillGoesAroundPillar()
         {
             var origin = new Vector2(500f, 500f);
             var pillar = SpawnProp("mossy_pillar", origin + new Vector2(4f, 0f));
             var foot = FootLine(pillar);
             var start = new Vector2(origin.x, foot.y);
-            var player = SpawnPlayer(start + new Vector2(9f, 0f));
-            player.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            var target = Dummy(start + new Vector2(9f, 0f));
+            var warrior = SpawnChaser("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab", start, target);
+            Assert.That(FindSteering(warrior), Is.Null, "일반 적에는 막힘 조향이 붙지 않는다");
+            yield return new WaitForSeconds(6f);
+            Debug.Log($"[MapPass] 조향 불변 Enemy_Warrior: 6초 뒤 x={warrior.transform.position.x - origin.x:F2}");
+            Assert.That(warrior.transform.position.x - origin.x, Is.GreaterThan(5f), "기존처럼 기둥을 미끄러져 돌아 지나간다(#529 관찰)");
+        }
 
-            var enemy = Spawn(prefabPath, start);
-            var isBoss = prefabPath.Contains("Boss_Mid1");
-            var enemyDefinition = isBoss
-                ? AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/Boss_Mid1.asset").Enemy
-                : enemy.GetComponent<EnemyLifecycle2D>().Definition;
-            Assert.That(enemy.GetComponent<EnemyLifecycle2D>().Configure(enemyDefinition, player.transform), Is.True);
-            foreach (var behaviour in enemy.GetComponents<MonoBehaviour>())
+        [UnityTest, Timeout(40000)]
+        public IEnumerator Boss_Mid1_WithoutProps_NeverSteers()
+        {
+            var origin = new Vector2(500f, 500f);
+            var target = Dummy(origin + new Vector2(8f, 0f));
+            var boss = SpawnChaser("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", origin, target);
+            var steering = FindSteering(boss);
+            var everSlid = false;
+            var end = Time.time + 4f;
+            while (Time.time < end)
             {
-                var n = behaviour.GetType().Name;
-                if (n == "BossAttackSequence" || n == "EnemyMeleeDamageAdapter" || n == "BossMeleeDamageAdapter") behaviour.enabled = false;
+                yield return new WaitForFixedUpdate();
+                everSlid |= Read<bool>(steering, "IsSliding");
             }
 
-            var name = System.IO.Path.GetFileNameWithoutExtension(prefabPath);
-            yield return new WaitForSeconds(4f);
-            var stuck = enemy.transform.position;
-            yield return new WaitForSeconds(1f);
-            var stillStuck = enemy.transform.position;
-            Debug.Log($"[MapPass] 관찰 {name}: 기둥(4.0) 앞 정면 대치 4초 후 ({stuck.x - origin.x:F2},{stuck.y - foot.y:F2}), 1초 더 후 ({stillStuck.x - origin.x:F2},{stillStuck.y - foot.y:F2}) 이동량 {Vector2.Distance(stuck, stillStuck):F3}");
+            Assert.That(everSlid, Is.False, "소품이 없으면 조향이 개입하지 않는다");
+            Assert.That(boss.transform.position.x - origin.x, Is.GreaterThan(3f), "기존대로 목표로 직진한다");
+            Assert.That(Mathf.Abs(boss.transform.position.y - origin.y), Is.LessThan(0.05f), "옆으로 벗어나지 않는다");
+        }
 
-            // 플레이어가 위로 크게 비켜 서면 다시 따라오는지 본다.
-            player.transform.position = start + new Vector2(9f, 6f);
-            yield return new WaitForSeconds(4f);
-            var after = enemy.transform.position;
-            Debug.Log($"[MapPass] 관찰 {name}: 플레이어가 위로 6 이동한 4초 뒤 ({after.x - origin.x:F2},{after.y - foot.y:F2}), 대치 위치 대비 {Vector2.Distance(stillStuck, after):F2} 이동(0이면 영구 끼임)");
+        [UnityTest, Timeout(40000)]
+        public IEnumerator Boss_Mid1_ActionLocked_DoesNotAccumulateBlockedTime()
+        {
+            var origin = new Vector2(500f, 500f);
+            var pillar = SpawnProp("mossy_pillar", origin + new Vector2(4f, 0f));
+            var foot = FootLine(pillar);
+            var start = new Vector2(origin.x, foot.y);
+            var boss = SpawnChaser("Assets/_Project/Prefabs/Bosses/Boss_Mid1.prefab", new Vector2(start.x + 1f, start.y), Dummy(start + new Vector2(9f, 0f)));
+            var brain = boss.GetComponent<EnemyBrain2D>();
+            brain.ActionLocked = true;
+            yield return new WaitForSeconds(2f);
+            Assert.That(Read<float>(FindSteering(boss), "BlockedTime"), Is.EqualTo(0f), "행동 잠금(연출) 중에는 막힘 시간을 쌓지 않는다");
+            Assert.That(Read<bool>(FindSteering(boss), "IsSliding"), Is.False);
+            brain.ActionLocked = false;
         }
 
         // ── 맵 가장자리는 그대로 막는다 ─────────────────────────────────

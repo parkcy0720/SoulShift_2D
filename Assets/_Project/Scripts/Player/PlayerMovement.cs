@@ -116,7 +116,7 @@ namespace SoulShift.Player
             // 키보드 대각선 입력은 (1,1)이 되므로 길이를 1로 제한해 직선과 같은 속도로 맞춘다.
             var rawInput = moveAction.action.ReadValue<Vector2>();
             if (ignoreShortcutD) rawInput = WithoutShortcutD(rawInput, keyboard);
-            moveInput = Vector2.ClampMagnitude(rawInput, 1f);
+            moveInput = PlayerInputReversal.Apply(Vector2.ClampMagnitude(rawInput, 1f)); // 영혼 사냥꾼 입력 반전(#555)
 
             if (moveInput.sqrMagnitude > 0.01f)
             {
@@ -204,6 +204,7 @@ namespace SoulShift.Player
             statusSpeedMultiplier = 1f;
             statusVelocity = Vector2.zero;
             ClearSkillMovement();
+            PlayerInputReversal.Clear(); // 새 판에서 입력 반전 해제(#555)
         }
 
         /// <summary>

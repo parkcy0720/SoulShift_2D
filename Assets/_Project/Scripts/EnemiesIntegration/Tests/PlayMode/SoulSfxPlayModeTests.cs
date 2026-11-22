@@ -51,7 +51,7 @@ namespace SoulShift.Enemies.Tests
             var expected = manifest.entries.Select(c => c.path).Concat(new[] {
                 "Assets/_Project/Audio/Resources/SoulSfx/player.stack_levelup.wav",
                 "Assets/_Project/Audio/Resources/SoulSfx/player.stack_unlock.wav" }); // #427 별도 제작 두 클립
-            CollectionAssert.AreEquivalent(expected, paths, "manifest와 별도 빙의 스택 클립이 빠짐없이 import되어야 한다");
+            CollectionAssert.AreEquivalent(expected.Distinct(StringComparer.Ordinal), paths, "manifest와 별도 빙의 스택 클립이 빠짐없이 import되어야 한다");
             foreach (var path in paths)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);

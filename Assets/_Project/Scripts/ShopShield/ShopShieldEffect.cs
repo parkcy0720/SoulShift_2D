@@ -69,6 +69,7 @@ namespace SoulShift.ShopShield
             remaining = duration;
             active = true;
             host.SetShielded(true);
+            PlayerInputReversal.Clear(); // 사용 즉시 기존 입력 반전 해제(#555, AD-BS04). 지속 중 새 반전 차단은 아래 OnEnable 질의가 맡는다.
             Activated?.Invoke();
             return true;
         }
@@ -99,7 +100,14 @@ namespace SoulShift.ShopShield
             if (remaining <= 0f) End();
         }
 
-        private void OnDisable() => End();
+        // 입력 반전(#555)이 "쉴드 지속 중인가"를 묻는 질의 한 곳. #556에서 쉴드를 확장해도 이 등록만 유지하면 된다.
+        private void OnEnable() => PlayerInputReversal.RegisterBlockSource(this, () => active);
+
+        private void OnDisable()
+        {
+            End();
+            PlayerInputReversal.UnregisterBlockSource(this);
+        }
 
         private static bool IsAlive(IPlayerShieldHost value)
         {

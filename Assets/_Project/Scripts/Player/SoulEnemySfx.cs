@@ -153,6 +153,77 @@ namespace SoulShift.Player
             }
         }
 
+        /// <summary>
+        /// 패턴 종류 → 타격음 ID(`boss.&lt;snake&gt;_hit`, 기본 돌진의 boss.charge_hit과 같은 규칙, #566).
+        /// 피해가 실제로 들어간 순간 한 번 낸다. 소리가 없는 종류(ChainFence: 피해 없음)·알 수 없는 종류는 null.
+        /// </summary>
+        public static string PatternHitSoundId(BossPatternKind kind)
+        {
+            switch (kind)
+            {
+                case BossPatternKind.Charge: return "boss.charge_hit";
+                case BossPatternKind.Radial: return "boss.radial_hit";
+                case BossPatternKind.Shockwave: return "boss.shockwave_hit";
+                case BossPatternKind.ChainCharge: return "boss.chain_charge_hit";
+                case BossPatternKind.SoulAbsorb: return "boss.soul_absorb_hit";
+                case BossPatternKind.SpiralBarrage: return "boss.spiral_barrage_hit";
+                case BossPatternKind.ShadowClone: return "boss.shadow_clone_hit";
+                case BossPatternKind.SoulBomb: return "boss.soul_bomb_hit";
+                case BossPatternKind.ChainPull: return "boss.chain_pull_hit";
+                case BossPatternKind.ChainSweep: return "boss.chain_sweep_hit";
+                case BossPatternKind.GroundSlam: return "boss.ground_slam_hit";
+                case BossPatternKind.ChainMarch: return "boss.chain_march_hit";
+                case BossPatternKind.TrackingBeam: return "boss.tracking_beam_hit";
+                case BossPatternKind.WatcherEyes: return "boss.watcher_eyes_hit";
+                case BossPatternKind.Teleport: return "boss.teleport_hit";
+                case BossPatternKind.HomingBarrage: return "boss.homing_barrage_hit";
+                case BossPatternKind.PrismCross: return "boss.prism_cross_hit";
+                default: return null;
+            }
+        }
+
+        /// <summary>틱 피해 패턴(지속 구역·빔)은 틱마다 울리지 않도록 이 간격(초)보다 촘촘하게 재생하지 않는다.</summary>
+        public const float TickHitSoundInterval = 0.7f;
+        /// <summary>같은 프레임에 겹쳐 울릴 수 있는 타격음 수 상한.</summary>
+        public const int MaxHitSoundsPerFrame = 2;
+
+        private static readonly System.Collections.Generic.Dictionary<BossPatternKind, float> nextHitSound
+            = new System.Collections.Generic.Dictionary<BossPatternKind, float>();
+        private static int hitSoundFrame = -1;
+        private static int hitSoundsThisFrame;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetHitStatics() { nextHitSound.Clear(); hitSoundFrame = -1; hitSoundsThisFrame = 0; }
+
+        /// <summary>시험·재시작용: 틱 간격·프레임 상한 기록을 지운다.</summary>
+        public static void ResetPatternHitLimits() => ResetHitStatics();
+
+        private static bool IsTickHitKind(BossPatternKind kind)
+            => kind == BossPatternKind.SoulAbsorb || kind == BossPatternKind.TrackingBeam;
+
+        /// <summary>
+        /// 보스 패턴이 플레이어에게 피해를 준 순간 호출한다. 일반(비우선) 재생이라 예고음(PlayPriority)을 밀어내지 않는다.
+        /// 틱 패턴은 첫 타격과 TickHitSoundInterval 간격으로만 울리고, 한 프레임에는 MaxHitSoundsPerFrame개까지만 허용한다.
+        /// 표현 전용이므로 어떤 예외도 호출자(보스 피해 처리)로 번지지 않는다.
+        /// </summary>
+        public static bool PatternHit(BossPatternKind kind, float gain = .5f)
+        {
+            try
+            {
+                var id = PatternHitSoundId(kind);
+                if (id == null) return false;
+                var now = Time.unscaledTime;
+                if (IsTickHitKind(kind) && nextHitSound.TryGetValue(kind, out var next) && now < next) return false;
+                if (hitSoundFrame != Time.frameCount) { hitSoundFrame = Time.frameCount; hitSoundsThisFrame = 0; }
+                if (hitSoundsThisFrame >= MaxHitSoundsPerFrame) return false;
+                if (!SoulSfx.Play(id, gain)) return false;
+                hitSoundsThisFrame++;
+                if (IsTickHitKind(kind)) nextHitSound[kind] = now + TickHitSoundInterval;
+                return true;
+            }
+            catch (System.Exception exception) { Debug.LogException(exception); return false; }
+        }
+
         private static System.Collections.Generic.HashSet<string> patternSoundIds;
 
         /// <summary>보스 패턴 예고·실행음 ID인지(사망음·보상음·기본 공격음은 아니다). 처치·비활성 뒤 정리에 쓴다.</summary>

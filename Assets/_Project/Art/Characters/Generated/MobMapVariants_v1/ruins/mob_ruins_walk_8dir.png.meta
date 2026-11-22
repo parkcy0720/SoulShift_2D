@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: cb6202c2db156dd43ad0ead22519d2da
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2656246935961502639
+    second: mob_shadow_a_walk_8dir_0
+  - first:
+      213: -5418436402221984358
+    second: mob_shadow_a_walk_8dir_1
+  - first:
+      213: -1095538080572714090
+    second: mob_shadow_a_walk_8dir_2
+  - first:
+      213: 6330475684674789577
+    second: mob_shadow_a_walk_8dir_3
+  - first:
+      213: -8563445406823361908
+    second: mob_shadow_a_walk_8dir_4
+  - first:
+      213: -7481936107483919805
+    second: mob_shadow_a_walk_8dir_5
+  - first:
+      213: -6168182846614596056
+    second: mob_shadow_a_walk_8dir_6
+  - first:
+      213: -1990205139439573550
+    second: mob_shadow_a_walk_8dir_7
+  - first:
+      213: -667410333686636319
+    second: mob_shadow_a_walk_8dir_8
+  - first:
+      213: 2532014203412696385
+    second: mob_shadow_a_walk_8dir_9
+  - first:
+      213: -4923985966804515893
+    second: mob_shadow_a_walk_8dir_10
+  - first:
+      213: -39091680590710291
+    second: mob_shadow_a_walk_8dir_11
+  - first:
+      213: 2699809220554998744
+    second: mob_shadow_a_walk_8dir_12
+  - first:
+      213: -8472209373714583399
+    second: mob_shadow_a_walk_8dir_13
+  - first:
+      213: -1847811913417116507
+    second: mob_shadow_a_walk_8dir_14
+  - first:
+      213: -1790815812522061409
+    second: mob_shadow_a_walk_8dir_15
+  - first:
+      213: -113650341154683292
+    second: mob_shadow_a_walk_8dir_16
+  - first:
+      213: -6460113233378837927
+    second: mob_shadow_a_walk_8dir_17
+  - first:
+      213: -2306006754682535584
+    second: mob_shadow_a_walk_8dir_18
+  - first:
+      213: -7849287299700993381
+    second: mob_shadow_a_walk_8dir_19
+  - first:
+      213: -3034833269464145224
+    second: mob_shadow_a_walk_8dir_20
+  - first:
+      213: 1986228717360794594
+    second: mob_shadow_a_walk_8dir_21
+  - first:
+      213: 5736983862273234891
+    second: mob_shadow_a_walk_8dir_22
+  - first:
+      213: 8875602727181669721
+    second: mob_shadow_a_walk_8dir_23
+  - first:
+      213: -5859963463684437165
+    second: mob_shadow_a_walk_8dir_24
+  - first:
+      213: -577554340968416099
+    second: mob_shadow_a_walk_8dir_25
+  - first:
+      213: 3405151148943866579
+    second: mob_shadow_a_walk_8dir_26
+  - first:
+      213: 1602804118625154569
+    second: mob_shadow_a_walk_8dir_27
+  - first:
+      213: -1086041537633705010
+    second: mob_shadow_a_walk_8dir_28
+  - first:
+      213: 8705450929382775415
+    second: mob_shadow_a_walk_8dir_29
+  - first:
+      213: 2835198258934059559
+    second: mob_shadow_a_walk_8dir_30
+  - first:
+      213: -1736661601793801587
+    second: mob_shadow_a_walk_8dir_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f34b49c974b146f7b27f82e071e33047
+      internalID: 2656246935961502639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b26cfe75859749de93fad57f89db5afe
+      internalID: -5418436402221984358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe184c7c40eb4381a76efba05a5ee3bf
+      internalID: -1095538080572714090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a13a2e67d8444c33b8949c1e3e47104b
+      internalID: 6330475684674789577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f01ed792c5224f51bf549cf0a7f0a658
+      internalID: -8563445406823361908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ac72b1e96134132ab86797fd72ef5e6
+      internalID: -7481936107483919805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97becd8571b74320a103552dafd35755
+      internalID: -6168182846614596056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f4107a6ed14222bd1c13666f6d9ede
+      internalID: -1990205139439573550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67b2004a7b0847049a9b966103fbbe0f
+      internalID: -667410333686636319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45cc24dab0b04dd8b405743fe9dc0b1a
+      internalID: 2532014203412696385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11d363ef54d643f780b2bd7f022d0c03
+      internalID: -4923985966804515893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e5edec106f646b593b51a8471d26681
+      internalID: -39091680590710291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d85cc7901bf94d678083f4454725c5dc
+      internalID: 2699809220554998744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e20c461ae6214c8f8ce5098139ebaca9
+      internalID: -8472209373714583399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecd6d8932f7240ff87124ca8c18c2d51
+      internalID: -1847811913417116507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6491c9800388435db2a5b2ee16ea064d
+      internalID: -1790815812522061409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2825e067b0a447208dbf5dfbbbdb1ab8
+      internalID: -113650341154683292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba1b03b6b07b471a9dc1c328467220a5
+      internalID: -6460113233378837927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ba8197762547bca184158244b1c134
+      internalID: -2306006754682535584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86a96b07948646f494507517e6a1cca1
+      internalID: -7849287299700993381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 896d2abbe0374e088c271900e189531b
+      internalID: -3034833269464145224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dde124e24b8743a583426f4940ebb88c
+      internalID: 1986228717360794594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ea9703053a544e0869ce3f0197bcc1d
+      internalID: 5736983862273234891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24a0e211897141e1af5646807d0d24b8
+      internalID: 8875602727181669721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b93fa8d289ff43498f79ca1cb4b9e882
+      internalID: -5859963463684437165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7abff090a27e43b5b504546b221f1cf8
+      internalID: -577554340968416099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c745c7a34b43feaf49894ecd4d4893
+      internalID: 3405151148943866579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f44c879b3144fad89ebbb3d105e682d
+      internalID: 1602804118625154569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ead1e00618ae4f7490d266a89e99737e
+      internalID: -1086041537633705010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d9e8a8e29d449aa80fba367f0acba9c
+      internalID: 8705450929382775415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 636b753d72494bbfbe8ba6e931abf3d9
+      internalID: 2835198258934059559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mob_shadow_a_walk_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7458e3626c8e4fe298085b6c03550050
+      internalID: -1736661601793801587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: fdc5c80ef93f4ae4a414b2bd186b5d62
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      mob_shadow_a_walk_8dir_0: 2656246935961502639
+      mob_shadow_a_walk_8dir_1: -5418436402221984358
+      mob_shadow_a_walk_8dir_10: -4923985966804515893
+      mob_shadow_a_walk_8dir_11: -39091680590710291
+      mob_shadow_a_walk_8dir_12: 2699809220554998744
+      mob_shadow_a_walk_8dir_13: -8472209373714583399
+      mob_shadow_a_walk_8dir_14: -1847811913417116507
+      mob_shadow_a_walk_8dir_15: -1790815812522061409
+      mob_shadow_a_walk_8dir_16: -113650341154683292
+      mob_shadow_a_walk_8dir_17: -6460113233378837927
+      mob_shadow_a_walk_8dir_18: -2306006754682535584
+      mob_shadow_a_walk_8dir_19: -7849287299700993381
+      mob_shadow_a_walk_8dir_2: -1095538080572714090
+      mob_shadow_a_walk_8dir_20: -3034833269464145224
+      mob_shadow_a_walk_8dir_21: 1986228717360794594
+      mob_shadow_a_walk_8dir_22: 5736983862273234891
+      mob_shadow_a_walk_8dir_23: 8875602727181669721
+      mob_shadow_a_walk_8dir_24: -5859963463684437165
+      mob_shadow_a_walk_8dir_25: -577554340968416099
+      mob_shadow_a_walk_8dir_26: 3405151148943866579
+      mob_shadow_a_walk_8dir_27: 1602804118625154569
+      mob_shadow_a_walk_8dir_28: -1086041537633705010
+      mob_shadow_a_walk_8dir_29: 8705450929382775415
+      mob_shadow_a_walk_8dir_3: 6330475684674789577
+      mob_shadow_a_walk_8dir_30: 2835198258934059559
+      mob_shadow_a_walk_8dir_31: -1736661601793801587
+      mob_shadow_a_walk_8dir_4: -8563445406823361908
+      mob_shadow_a_walk_8dir_5: -7481936107483919805
+      mob_shadow_a_walk_8dir_6: -6168182846614596056
+      mob_shadow_a_walk_8dir_7: -1990205139439573550
+      mob_shadow_a_walk_8dir_8: -667410333686636319
+      mob_shadow_a_walk_8dir_9: 2532014203412696385
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

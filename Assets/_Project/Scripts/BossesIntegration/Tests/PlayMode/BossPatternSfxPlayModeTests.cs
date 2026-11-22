@@ -43,7 +43,7 @@ namespace SoulShift.Bosses.Tests
             (string)FindType("SoulShift.Player.SoulEnemySfx").GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { kind });
 
         private static BossPatternKind[] ModuleKinds() =>
-            Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100).ToArray();
+            Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100 && k != BossPatternKind.InputReversal).ToArray(); // InputReversal(#555)은 효과음 연결(#566) 전까지 제외
 
         // #372: 이전에는 모듈 12종이 null(소리 없음)이어야 했지만, 이제 12종 모두 서로 다른 소리 ID가 매핑돼야 한다.
         [Test]
@@ -107,6 +107,119 @@ namespace SoulShift.Bosses.Tests
                 Assert.That(IsPattern(other), Is.False, other ?? "null");
         }
 
+        // ── #566 타격음 ──────────────────────────────────────────
+        private static bool PatternHit(BossPatternKind kind) =>
+            (bool)FindType("SoulShift.Player.SoulEnemySfx").GetMethod("PatternHit", BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, new object[] { kind, .5f });
+
+        private static void ResetHitLimits() =>
+            FindType("SoulShift.Player.SoulEnemySfx").GetMethod("ResetPatternHitLimits", BindingFlags.Public | BindingFlags.Static).Invoke(null, null);
+
+        private static string Snake(BossPatternKind kind) =>
+            System.Text.RegularExpressions.Regex.Replace(kind.ToString(), "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
+
+        [Test]
+        public void PatternHitSoundId_EveryPatternWithDamageHasUniqueBossSnakeHitId_AndFenceHasNone()
+        {
+            var ids = new List<string>();
+            foreach (var kind in Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>())
+            {
+                var id = Call("PatternHitSoundId", kind);
+                if (kind == BossPatternKind.ChainFence || kind == BossPatternKind.InputReversal)
+                { Assert.That(id, Is.Null, kind + "은 피해가 없어 타격음도 없다"); continue; }
+                Assert.That(id, Is.EqualTo("boss." + Snake(kind) + "_hit"), kind.ToString());
+                ids.Add(id);
+            }
+            Assert.That(ids.Count, Is.GreaterThanOrEqualTo(17));
+            Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Count), string.Join(",", ids));
+            Assert.That(Call("PatternHitSoundId", BossPatternKind.Charge), Is.EqualTo("boss.charge_hit"), "기존 기본 돌진 타격음 ID 유지");
+            Assert.That(Call("PatternHitSoundId", (BossPatternKind)999), Is.Null);
+            foreach (var kind in Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>())
+            {
+                var hit = Call("PatternHitSoundId", kind);
+                if (hit == null) continue;
+                Assert.That(hit, Is.Not.EqualTo(Call("PatternSoundId", kind)));
+                Assert.That(hit, Is.Not.EqualTo(Call("PatternWarningSoundId", kind)));
+            }
+        }
+
+        [Test]
+        public void NewDedicatedClips_AllWarningAndHitIdsHaveTheirOwnWav_AndAreNotInTheTemporaryTable()
+        {
+            const string folder = "Assets/_Project/Audio/Resources/SoulSfx/";
+            var aliases = (IReadOnlyDictionary<string, string>)
+                FindType("SoulShift.Player.SoulSfxTemporaryClips").GetProperty("All", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            var kinds = Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().ToArray();
+            foreach (var kind in kinds.Where(k => (int)k >= 100))
+            {
+                var warning = Call("PatternWarningSoundId", kind);
+                Assert.That(AssetDatabase.LoadAssetAtPath<AudioClip>(folder + warning + ".wav"), Is.Not.Null, warning + " 전용 예고음 클립");
+                Assert.That(aliases.ContainsKey(warning), Is.False, warning + "은 전용 클립이 있으니 임시 표에 없어야 한다");
+            }
+            foreach (var kind in kinds)
+            {
+                var hit = Call("PatternHitSoundId", kind);
+                if (hit == null || kind == BossPatternKind.Charge) continue;
+                Assert.That(AssetDatabase.LoadAssetAtPath<AudioClip>(folder + hit + ".wav"), Is.Not.Null, hit + " 타격음 클립");
+            }
+            Assert.That(AssetDatabase.LoadAssetAtPath<AudioClip>(folder + "boss.charge_hit.wav"), Is.Not.Null);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator PatternHit_TickPatternsAreRateLimited_AndFrameCapLimitsOverlappingHits()
+        {
+            StartFlowAndBank(out var bankType, out _);
+            yield return null;
+            ResetHitLimits();
+            var played = new List<string>();
+            var accepted = bankType.GetEvent("Accepted");
+            Action<string> record = id => played.Add(id);
+            accepted.AddEventHandler(null, record);
+            try
+            {
+                // 틱 피해(빔): 첫 타격은 울리고, 같은 간격 안의 반복 호출은 소리 없음.
+                Assert.That(PatternHit(BossPatternKind.TrackingBeam), Is.True, "첫 타격은 울린다");
+                yield return null;
+                for (var i = 0; i < 5; i++) { Assert.That(PatternHit(BossPatternKind.TrackingBeam), Is.False, "틱 간격 안의 반복은 무음"); yield return null; }
+                Assert.That(played.Count(id => id == "boss.tracking_beam_hit"), Is.EqualTo(1));
+                // 틱 간격이 지나면 다시 울린다(같은 ID 0.14초 제한과는 별개로 더 길게 제한한다).
+                var wait = Time.unscaledTime + 0.75f;
+                while (Time.unscaledTime < wait) yield return null;
+                Assert.That(PatternHit(BossPatternKind.TrackingBeam), Is.True, "간격 뒤에는 다시 울린다");
+                yield return null;
+                Assert.That(PatternHit(BossPatternKind.SoulAbsorb), Is.True, "다른 틱 패턴은 독립 간격");
+                yield return null;
+                Assert.That(PatternHit(BossPatternKind.SoulAbsorb), Is.False);
+
+                // 같은 프레임에 서로 다른 타격음이 겹쳐도 상한(2)까지만.
+                ResetHitLimits();
+                played.Clear();
+                yield return null;
+                var results = new[] { BossPatternKind.ChainPull, BossPatternKind.GroundSlam, BossPatternKind.Teleport, BossPatternKind.PrismCross }
+                    .Select(PatternHit).ToArray();
+                Assert.That(results.Count(r => r), Is.EqualTo(2), "한 프레임 타격음 상한: " + string.Join(",", played));
+                Assert.That(played.Count, Is.EqualTo(2));
+            }
+            finally { accepted.RemoveEventHandler(null, record); }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator WarningStillPlaysWhenPoolIsFullOfHitSounds_AndNonPriorityHitIsDropped()
+        {
+            StartFlowAndBank(out var bankType, out var bank);
+            yield return null;
+            ResetHitLimits();
+            var ids = Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>()
+                .Select(k => Call("PatternHitSoundId", k)).Where(id => id != null).ToArray();
+            var accepted = 0;
+            foreach (var id in ids) if (PlayId(bankType, id, false)) accepted++;
+            var voices = Voices(bankType, bank);
+            Assert.That(accepted, Is.EqualTo(voices), "동시 재생 수는 음성 풀 크기까지만(넘치면 새 타격음은 생략)");
+            Assert.That(voices, Is.LessThan(ids.Length), "타격음 17종을 한꺼번에 울려도 풀을 넘지 않는다");
+            Assert.That(PlayId(bankType, Call("PatternWarningSoundId", BossPatternKind.GroundSlam), true), Is.True,
+                "풀이 가득 차도 예고음은 우선 재생된다(타격음을 밀어낸다)");
+            Assert.That(Voices(bankType, bank), Is.EqualTo(voices), "풀 크기는 그대로");
+        }
         private object StartFlowAndBank(out Type bankType, out object bank)
         {
             var flowType = FindType("SoulShift.Core.GameFlow");

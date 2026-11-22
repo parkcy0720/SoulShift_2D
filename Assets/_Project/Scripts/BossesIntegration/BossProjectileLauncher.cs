@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.Bosses;
 using SoulShift.Player;
 using UnityEngine;
 
@@ -70,7 +71,7 @@ namespace SoulShift.Integration
                 projectile.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage, attacker), launcher))
+            if (!projectile.Launch(direction, speed, lifetime, hitRadius, collider => TryDamagePlayer(collider, damage, attacker, BossPatternKind.WatcherEyes), launcher))
             {
                 Destroy(projectile.gameObject);
                 return false;
@@ -110,7 +111,7 @@ namespace SoulShift.Integration
                 homing.SetBounds(mapBounds.PlayableArea);
             }
 
-            if (!homing.Launch(direction, speed, lifetime, hitRadius, turnSpeedDegrees, target, collider => TryDamagePlayer(collider, damage, attacker), launcher))
+            if (!homing.Launch(direction, speed, lifetime, hitRadius, turnSpeedDegrees, target, collider => TryDamagePlayer(collider, damage, attacker, BossPatternKind.HomingBarrage), launcher))
             {
                 Destroy(instance.gameObject);
                 return false;

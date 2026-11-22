@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "nativeTileCount": 4,
+  "nativeTilePixels": "32x32",
+  "runtimePixelsPerUnit": 32,
+  "materialPixels": "128x128",
+  "actualColors": 5,
+  "palette": [
+    "5B160A",
+    "8F230C",
+    "BC340D",
+    "E54E0B",
+    "F57313",
+    "FF9B24",
+    "FFC44B",
+    "FFD975"
+  ],
+  "alpha": "255 throughout",
+  "atlasMatchesTiles": true,
+  "sceneGeometryAndBankFilesUnchanged": true
+}

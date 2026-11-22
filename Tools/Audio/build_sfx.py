@@ -542,7 +542,8 @@ def main(only=None):
             'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
             'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
             'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
-    if only:
+    # 다른 생성기(#427/#566)의 클립 행도 전체 재생성에서 유지한다.
+    if (DEST.parent.parent/'sfx_manifest.json').exists():
         existing = json.loads((DEST.parent.parent/'sfx_manifest.json').read_text(encoding='utf-8'))
         replacements = {row['id']: row for row in manifest}
         manifest = [replacements.pop(row['id'],row) for row in existing] + list(replacements.values())

@@ -1,4 +1,5 @@
 using SoulShift.Bosses;
+using SoulShift.Player;
 using UnityEngine;
 
 namespace SoulShift.Integration
@@ -257,6 +258,7 @@ namespace SoulShift.Integration
             {
                 HitCount++;
                 hitCooldown = hitIntervalSeconds;
+                SoulEnemySfx.PatternHit(BossPatternKind.ChainSweep);
             }
         }
 
