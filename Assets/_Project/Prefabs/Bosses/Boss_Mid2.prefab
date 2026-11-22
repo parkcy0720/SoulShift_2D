@@ -361,7 +361,7 @@ MonoBehaviour:
   chargeTelegraphPrefab: {fileID: 6180311394894665, guid: c8aa8d416722b4241805a76252bf63c8, type: 3}
   radialCastFxFrames: []
   shockwaveFxFrames: []
-  cooldownSeconds: 4
+  cooldownSeconds: 2
   patternOrder: 2c0100002d0100002f0100002e01000030010000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1

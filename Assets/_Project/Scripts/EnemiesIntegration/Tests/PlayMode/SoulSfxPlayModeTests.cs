@@ -43,7 +43,7 @@ namespace SoulShift.Enemies.Tests
         {
             var paths = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Resources/SoulSfx" })
                 .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.That(paths.Length, Is.EqualTo(109)); // 107 + 빙의 스택 레벨업·뾰로롱(#427)
+            Assert.That(paths.Length, Is.EqualTo(140)); // 107 + 빙의 스택 레벨업·뾰로롱(#427) 2 + 보스 패턴 예고음 15·타격음 16(#566, 합성 초안)
             foreach (var path in paths)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);

@@ -45,8 +45,8 @@ namespace SoulShift.Player
                 return;
             }
 
-            // E 키와 같은 검색으로 범위와 유효 여부를 판단한다.
-            var target = possession.FindNearestCorpse() as Component;
+            // E 키와 같은 판정으로 시체(빙의)나 열 수 있는 상자 중 실제로 실행될 대상을 고른다.
+            var target = possession.FindInteractionTarget();
             if (target == null)
             {
                 Hide();
@@ -73,8 +73,12 @@ namespace SoulShift.Player
             outlineRoot.transform.localScale = Vector3.one;
             outlineRoot.SetActive(true);
 
+            // 소멸 직전 깜빡임(#562)은 시체 그림에만 적용한다. 빙의 안내 외곽선은 계속 선명하게 보인다.
+            var sourceColor = source.color;
+            var enemyCorpse = selectedCorpse != null ? selectedCorpse.GetComponentInParent<SoulShift.Enemies.EnemyCorpse>() : null;
+            if (enemyCorpse != null) sourceColor = enemyCorpse.WithoutBlink(sourceColor);
             var color = outlineColor;
-            color.a *= source.color.a;
+            color.a *= sourceColor.a;
             var pixelSize = outlinePixels / source.sprite.pixelsPerUnit;
             for (int i = 0; i < outlines.Length; i++)
             {

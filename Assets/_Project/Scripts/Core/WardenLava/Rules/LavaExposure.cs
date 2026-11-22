@@ -2,12 +2,6 @@ using System;
 
 namespace SoulShift.WardenLava
 {
-    /// <summary>Narrow #548 adapter boundary; replace with #547's shared receiver when it is integrated.</summary>
-    public static class LavaImmunity
-    {
-        public static bool IsImmune(bool soul, string bodyId) => soul || string.Equals(bodyId, "golem", StringComparison.OrdinalIgnoreCase);
-    }
-
     public sealed class LavaExposure
     {
         public const float Damage = 10f;

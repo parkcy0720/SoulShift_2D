@@ -3,3 +3,5 @@ standalone-*/
 red-*.xml
 qa-*-request.json
 qa-request.json
+*.xml
+*.json
