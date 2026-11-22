@@ -73,8 +73,12 @@ namespace SoulShift.Player
             outlineRoot.transform.localScale = Vector3.one;
             outlineRoot.SetActive(true);
 
+            // 소멸 직전 깜빡임(#562)은 시체 그림에만 적용한다. 빙의 안내 외곽선은 계속 선명하게 보인다.
+            var sourceColor = source.color;
+            var enemyCorpse = selectedCorpse != null ? selectedCorpse.GetComponentInParent<SoulShift.Enemies.EnemyCorpse>() : null;
+            if (enemyCorpse != null) sourceColor = enemyCorpse.WithoutBlink(sourceColor);
             var color = outlineColor;
-            color.a *= source.color.a;
+            color.a *= sourceColor.a;
             var pixelSize = outlinePixels / source.sprite.pixelsPerUnit;
             for (int i = 0; i < outlines.Length; i++)
             {
