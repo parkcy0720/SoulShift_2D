@@ -132,6 +132,8 @@ namespace SoulShift.Bosses.Tests
             };
             Set(boss.Controller, "patternOrder", new[] { BossPatternKind.ChainPull });
             Set(boss.Controller, "cooldownSeconds", 0.2f);
+            // 기존 기하·피해 회귀는 원래 시험 반경을 명시한다. v2 프리팹 기본값은 별도 시험한다.
+            Set(boss.Module, "artRangeScale", 1f);
             Set(boss.Module, "telegraphSeconds", telegraph);
             Set(boss.Module, "chainRange", range);
             Set(boss.Module, "throwSpeed", throwSpeed);

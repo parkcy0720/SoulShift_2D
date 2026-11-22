@@ -17,6 +17,7 @@ namespace SoulShift.Integration
 
         /// <summary>사슬 고리 한 칸 이미지(Resources). 가로 28x8px에 정면 고리와 옆면 고리가 한 쌍으로 들어 있어 이어 붙이면 사슬이 된다(#491).</summary>
         public const string LinkTexturePath = "BossChainLink_v1";
+        public const string HookSpritePath = "BossChainHook_v2";
 
         // 이미지가 있으면 원래 색 그대로(흰색 곱), 없으면 예전 회색 선으로 그린다.
         private static readonly Color DefaultColor = Color.white;
@@ -26,6 +27,7 @@ namespace SoulShift.Integration
         private Material material;
         private Texture2D linkTexture;
         private float width;
+        private SpriteRenderer hook;
 
         /// <summary>지금 화면에 보이는가.</summary>
         public bool IsVisible => line != null && line.enabled;
@@ -76,6 +78,17 @@ namespace SoulShift.Integration
             }
 
             SetColor(linkTexture != null ? DefaultColor : FallbackColor);
+            var hookSprite = Resources.Load<Sprite>(HookSpritePath);
+            if (hookSprite != null)
+            {
+                var tip = new GameObject("ChainHook");
+                tip.transform.SetParent(transform, false);
+                hook = tip.AddComponent<SpriteRenderer>();
+                hook.sprite = hookSprite;
+                hook.sharedMaterial = material;
+                hook.sortingOrder = sortingOrder + 1;
+                hook.enabled = false;
+            }
         }
 
         /// <summary>
@@ -90,7 +103,11 @@ namespace SoulShift.Integration
                 return;
             }
 
-            line.textureScale = new Vector2(TileScaleX(width, linkTexture), 1f);
+            var distance = Vector2.Distance(From, To);
+            var natural = TileScaleX(width, linkTexture);
+            // 끝에서 고리가 반 토막 나지 않도록 전체 길이에 완전한 타일 수를 배치한다.
+            var tiles = Mathf.Max(1, Mathf.RoundToInt(distance * natural));
+            line.textureScale = new Vector2(distance > .001f ? tiles / distance : natural, 1f);
         }
 
         /// <summary>고리 한 장이 선 굵기에 맞는 가로세로 비율로 보이게 하는 UV 가로 배율. 굵기·이미지 크기로만 정해진다.</summary>
@@ -108,6 +125,7 @@ namespace SoulShift.Integration
             }
 
             line.startColor = line.endColor = color;
+            if (hook != null) hook.color = color;
         }
 
         public void SetWidth(float width)
@@ -117,6 +135,7 @@ namespace SoulShift.Integration
             {
                 line.startWidth = line.endWidth = this.width;
                 ApplyTileScale();
+                UpdateHook();
             }
         }
 
@@ -132,6 +151,25 @@ namespace SoulShift.Integration
 
             line.SetPosition(0, new Vector3(from.x, from.y, 0f));
             line.SetPosition(1, new Vector3(to.x, to.y, 0f));
+            ApplyTileScale();
+            UpdateHook();
+        }
+
+        private void UpdateHook()
+        {
+            if (hook == null || line == null) return;
+            var delta = To - From;
+            var distance = delta.magnitude;
+            hook.enabled = line.enabled && distance > .01f;
+            if (!hook.enabled) return;
+            // 갈고리 그림 전체를 끝점 안쪽에 둔다. 피해·도달 거리 바깥으로 끝이 튀어나가지 않는다.
+            var bounds = hook.sprite.bounds;
+            var size = Mathf.Min(width * 1.8f, distance);
+            var scale = size / Mathf.Max(.01f, bounds.size.x);
+            hook.transform.localScale = Vector3.one * scale;
+            var direction = delta / distance;
+            hook.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            hook.transform.position = (Vector3)(To - direction * size * .5f);
         }
 
         public void SetVisible(bool visible)
@@ -139,6 +177,7 @@ namespace SoulShift.Integration
             if (line != null)
             {
                 line.enabled = visible;
+                UpdateHook();
             }
         }
 
