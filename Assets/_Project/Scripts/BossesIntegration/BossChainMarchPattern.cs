@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SoulShift.Bosses;
+using SoulShift.Player;
 using SoulShift.Core;
 using UnityEngine;
 
@@ -199,6 +200,7 @@ namespace SoulShift.Integration
             if (player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker))
             {
                 HitCount++;
+                SoulEnemySfx.PatternHit(BossPatternKind.ChainMarch);
             }
         }
 
