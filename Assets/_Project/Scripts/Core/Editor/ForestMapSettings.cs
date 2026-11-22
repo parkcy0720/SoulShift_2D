@@ -96,6 +96,12 @@ namespace SoulShift.Core.EditorTools
         [Header("고정 모듈 (연못·흙 단차·낮은 벽)")]
         public List<DepthModule> modules = DefaultModules();
 
+        [Header("열린 숲 배치 (#586)")]
+        [Tooltip("내부는 낮은 통과 장식만, 가장자리는 나무만 배치한다. 랜드마크·연못·단차는 배치하지 않는다.")]
+        public bool openClearing = true;
+        [Range(24, 36)] public int clearingGroupCount = 30;
+        [Min(2f)] public float clearingGroupSpacing = 7f;
+
         public PropDefinition FindProp(string id) => props.Find(p => p.id == id);
 
         /// <summary>이전 버전 값으로 저장된 에셋을 새 키트 기본값으로 바꾼다.</summary>

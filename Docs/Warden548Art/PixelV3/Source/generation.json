@@ -1,0 +1,15 @@
+{
+  "prompt": "Use case: stylized-concept. Create a production low-resolution PIXEL ART lava TILE sheet for a Unity 2D top-down game at 32 pixels per world unit. Attached screenshot is ONLY game-scale and palette reference. Do not edit or reproduce its scene. Output ONE square sheet of FOUR tiles in a 2x2 arrangement, no gutters, margins, dividers, text, grid lines or transparent pixels. Each quadrant must represent EXACTLY a native 32x32 pixel tile; the whole art must be designed on a 64x64 logical pixel canvas, displayed at an integer nearest-neighbor enlargement. Pixel edges must line up with this logical grid. Absolutely no subpixels, anti-aliasing, gradients, blur, painterly strokes, realistic stone detail or smooth vector curves. Each colored pixel is a solid square. Use large connected pixel clusters 2-5 native pixels wide, clean stepped diagonals and chunky 3-6 pixel lava ribbons, sparse 1-pixel highlight accents. Four subtle variations of FULL MOLTEN LAVA INTERIOR, all walkable-looking dark rock must be absent: red-orange fluid base, deep red chunky current bands, restrained orange highlights and very sparse warm yellow. Exactly this eight-color palette only: #5B160A #8F230C #BC340D #E54E0B #F57313 #FF9B24 #FFC44B #FFD975. Dominant colors are #BC340D and #E54E0B. Yellow less than 4% of area. No black charcoal islands, shorelines or solid cliffs; these are interior material tiles only, the game's existing geometry supplies banks. Make the broad currents connect plausibly at tile edges; do not outline the tile bounds. Readable at actual 32x32 size and visually consistent with classic restrained 2D RPG environment sprites, not detailed concept art.",
+  "source": "Lava_generated.png",
+  "processing": "Nearest center sampling to 64x64, nearest RGB palette quantization, four native 32x32 crops; repeated at native resolution into existing 128x128 materials.",
+  "palette": [
+    "#5B160A",
+    "#8F230C",
+    "#BC340D",
+    "#E54E0B",
+    "#F57313",
+    "#FF9B24",
+    "#FFC44B",
+    "#FFD975"
+  ]
+}

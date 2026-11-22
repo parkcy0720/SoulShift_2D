@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.WardenLava.EditorTests",
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
