@@ -23,7 +23,7 @@ namespace SoulShift.UI
         [SerializeField] private UIPanel hudPanel;
         [Tooltip("스킬 선택·교체 화면이 열린 동안 HUD를 숨긴다(#367). 선택 패널이 화면 대부분을 덮어 HUD 테두리가 걸쳐 보이지 않게 한다.")]
         [SerializeField] private bool hideDuringSelection = true;
-        [Tooltip("보스 등장 중 하단 전투 패널만 페이드한다. 상단 보스 이름·체력바는 유지한다.")]
+        [Tooltip("카메라 선이동부터 필드 확장 완료까지 하단 전투 패널만 페이드한다. 적 경고·도주 중에는 표시한다. 상단 보스 이름·체력바는 유지한다.")]
         [SerializeField] private bool fadeCombatHudDuringBossArrival = true;
         [SerializeField, Min(0f)] private float cinematicHudFadeSeconds = .2f;
         private CanvasGroup cinematicCombatGroup;
@@ -257,7 +257,7 @@ namespace SoulShift.UI
                 return;
             }
             var arrival = ResolveBossArrival();
-            var hide = arrival != null && arrival.IsCinematic;
+            var hide = arrival != null && arrival.IsEntrancePresentation;
             if (!hide && !cinematicHudCaptured) return;
             if (cinematicCombatGroup == null)
             {

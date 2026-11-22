@@ -87,6 +87,8 @@ namespace SoulShift.Bosses
         private bool previousSoulTimerSuspension;
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
+        /// <summary>카메라 선이동부터 필드 확장 완료까지. 적 경고·도주 단계는 포함하지 않는다.</summary>
+        public bool IsEntrancePresentation => phase == Phase.Entrance;
         public float PresentationLeadSeconds => phase == Phase.Entrance && bound && view != null &&
             view.GetComponent<CameraFollow2D>() != null ? Mathf.Max(cameraLeadSeconds, cameraFocusSeconds) : 0f;
         public float RemainingSeconds => remaining;

@@ -23,6 +23,15 @@ namespace SoulShift.Core.Tests
         private static readonly BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         private object Get(string name) => entrance.GetType().GetProperty(name).GetValue(entrance);
         private void Begin(float seconds) => Assert.That((bool)entrance.GetType().GetMethod("BeginAfterFocus").Invoke(entrance, new object[] { Vector2.down, seconds }), Is.True);
+        private IEnumerator WaitForPresentation()
+        {
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (!(bool)Get("HasPresentationStarted"))
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), "선이동 후 표시가 시작되어야 한다");
+                yield return null;
+            }
+        }
 
         [SetUp]
         public void SetUp()
@@ -48,17 +57,15 @@ namespace SoulShift.Core.Tests
         [UnityTest, Timeout(15000)]
         public IEnumerator Lead_HidesBodyThenStartsOnePortal()
         {
-            Begin(.25f);
+            Begin(.75f);
             Assert.That((bool)Get("IsPlaying"), Is.True);
             Assert.That((bool)Get("HasPresentationStarted"), Is.False);
             Assert.That((int)Get("FxCount"), Is.Zero);
-            Assert.That(originallyVisible.All(r => !r.enabled), Is.True);
-            yield return new WaitForSeconds(.1f);
-            Assert.That((bool)Get("HasPresentationStarted"), Is.False);
-            yield return new WaitForSeconds(.2f);
+            Assert.That(originallyVisible.All(r => r.enabled && r.forceRenderingOff), Is.True);
+            yield return WaitForPresentation();
             Assert.That((bool)Get("HasPresentationStarted"), Is.True);
             Assert.That((int)Get("FxCount"), Is.EqualTo(1));
-            Assert.That(originallyVisible.All(r => r.enabled), Is.True);
+            Assert.That(originallyVisible.All(r => r.enabled && !r.forceRenderingOff), Is.True);
         }
 
         [UnityTest, Timeout(15000)]
@@ -70,7 +77,7 @@ namespace SoulShift.Core.Tests
             Assert.That((bool)Get("HasPresentationStarted"), Is.False);
             Assert.That((int)Get("FxCount"), Is.Zero);
             Time.timeScale = 1f;
-            yield return new WaitForSeconds(.3f);
+            yield return WaitForPresentation();
             Assert.That((bool)Get("HasPresentationStarted"), Is.True);
         }
 
@@ -80,14 +87,49 @@ namespace SoulShift.Core.Tests
             var extra = new GameObject("OriginallyHidden").AddComponent<SpriteRenderer>();
             extra.transform.SetParent(boss.transform);
             extra.enabled = false;
+            var suppressed = new GameObject("AlreadySuppressed").AddComponent<SpriteRenderer>();
+            suppressed.transform.SetParent(boss.transform);
+            suppressed.forceRenderingOff = true;
             Begin(.2f);
             entrance.GetType().GetMethod("Skip", Any).Invoke(entrance, null);
-            Assert.That(originallyVisible.All(r => r.enabled), Is.True);
+            Assert.That(originallyVisible.All(r => r.enabled && !r.forceRenderingOff), Is.True);
             Assert.That(extra.enabled, Is.False);
+            Assert.That(extra.forceRenderingOff, Is.False);
+            Assert.That(suppressed.forceRenderingOff, Is.True);
             yield return new WaitForSeconds(.3f);
             Assert.That((bool)Get("HasPresentationStarted"), Is.False);
             Assert.That((bool)Get("IsFinished"), Is.True);
             Assert.That((int)Get("FxCount"), Is.Zero);
+        }
+
+        [TestCase(false), TestCase(true)]
+        public void CancelDuringLead_PreservesExternalEnabledChanges(bool disableComponent)
+        {
+            var visible = originallyVisible.First();
+            var hidden = new GameObject("ExternalVisibility").AddComponent<SpriteRenderer>();
+            hidden.transform.SetParent(boss.transform);
+            hidden.enabled = false;
+            Begin(1f);
+            visible.enabled = false;
+            hidden.enabled = true;
+            Assert.That(hidden.forceRenderingOff, Is.True, "다른 표시 제어가 켜도 선이동 중에는 보이지 않는다");
+            if (disableComponent) ((Behaviour)entrance).enabled = false;
+            else entrance.GetType().GetMethod("Skip", Any).Invoke(entrance, null);
+            Assert.That(visible.enabled, Is.False, "외부에서 끈 표시를 복구 때 켜지 않는다");
+            Assert.That(hidden.enabled, Is.True, "외부에서 켠 표시를 유지한다");
+            Assert.That(visible.forceRenderingOff, Is.False);
+            Assert.That(hidden.forceRenderingOff, Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PresentationStart_PreservesExternalDisabledRenderer()
+        {
+            Begin(.2f);
+            var renderer = originallyVisible.First();
+            renderer.enabled = false;
+            yield return WaitForPresentation();
+            Assert.That(renderer.enabled, Is.False);
+            Assert.That(renderer.forceRenderingOff, Is.False);
         }
 
         [UnityTest, Timeout(15000)]
@@ -124,6 +166,18 @@ namespace SoulShift.Core.Tests
                 var clock = Find("Core.RunClock");
                 var times = (float[])clock.GetType().GetField("bossTimes", Any).GetValue(clock);
                 clock.GetType().GetMethod("JumpTo").Invoke(clock, new object[] { times[0] - .01f });
+                var arrival = Find("Bosses.BossArrivalSequence");
+                var hud = Find("UI.HUDController");
+                var warningDeadline = Time.realtimeSinceStartup + 5f;
+                while (!(bool)arrival.GetType().GetProperty("IsCinematic").GetValue(arrival))
+                {
+                    Assert.That(Time.realtimeSinceStartup, Is.LessThan(warningDeadline));
+                    yield return null;
+                }
+                yield return null;
+                Assert.That((bool)arrival.GetType().GetProperty("IsEntrancePresentation").GetValue(arrival), Is.False);
+                Assert.That((bool)hud.GetType().GetField("cinematicHudCaptured", Any).GetValue(hud), Is.False,
+                    "적 경고·도주 중에는 하단 HUD를 페이드하지 않는다");
                 Component entrance = null;
                 var deadline = Time.realtimeSinceStartup + 10f;
                 while (entrance == null)
@@ -133,9 +187,15 @@ namespace SoulShift.Core.Tests
                     yield return null;
                 }
                 Assert.That((bool)entrance.GetType().GetProperty("HasPresentationStarted").GetValue(entrance), Is.False);
-                var hud = Find("UI.HUDController");
+                hud.GetType().GetMethod("UpdateCinematicHud", Any).Invoke(hud, null);
                 var group = (CanvasGroup)hud.GetType().GetField("cinematicCombatGroup", Any).GetValue(hud);
                 Assert.That(group, Is.Not.Null);
+                var fadeDeadline = Time.realtimeSinceStartup + 3f;
+                while (group.alpha >= .01f)
+                {
+                    Assert.That(Time.realtimeSinceStartup, Is.LessThan(fadeDeadline), "선이동 동안 HUD가 페이드된다");
+                    yield return null;
+                }
                 Assert.That(group.alpha, Is.LessThan(.01f), "등장 대기 중 하단 HUD는 숨긴다");
                 var follow = Camera.main.GetComponent(T("Core.CameraFollow2D"));
                 Assert.That((bool)follow.GetType().GetProperty("HasFocus").GetValue(follow), Is.True);

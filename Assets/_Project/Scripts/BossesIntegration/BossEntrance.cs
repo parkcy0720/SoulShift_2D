@@ -148,7 +148,12 @@ namespace SoulShift.Integration
             if (presentationDelay > 0f)
             {
                 foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
-                    if (renderer.enabled) { hiddenRenderers.Add(renderer); renderer.enabled = false; }
+                {
+                    // enabled는 다른 표시 제어가 소유한다. 선이동은 렌더링만 억제한다.
+                    if (renderer.forceRenderingOff) continue;
+                    hiddenRenderers.Add(renderer);
+                    renderer.forceRenderingOff = true;
+                }
             }
             else StartPresentation();
 
@@ -157,7 +162,7 @@ namespace SoulShift.Integration
 
         private void RestoreRenderers()
         {
-            foreach (var renderer in hiddenRenderers) if (renderer != null) renderer.enabled = true;
+            foreach (var renderer in hiddenRenderers) if (renderer != null) renderer.forceRenderingOff = false;
             hiddenRenderers.Clear();
         }
 
