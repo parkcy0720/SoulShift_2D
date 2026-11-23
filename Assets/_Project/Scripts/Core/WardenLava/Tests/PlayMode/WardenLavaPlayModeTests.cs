@@ -275,6 +275,36 @@ namespace SoulShift.WardenLava.Tests
             Assert.That(Get<bool>(arena, "IsActive"), Is.False);
         }
 
+        // 리뷰 회귀: 보스 영역 컴포넌트를 껐다 켜서 BossSpawned 구독 순서가 뒤집혀도 용암이 보스 영역(50x34)과 같은 범위로 만들어져야 한다.
+        [UnityTest]
+        public IEnumerator ArenaReenabled_LavaUsesTheSameRangeAsTheBossArena()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var arena = (Behaviour)Object.FindFirstObjectByType(Find("WardenLava.BossCombatArena"));
+            Assert.That(arena, Is.Not.Null);
+            arena.enabled = false; arena.enabled = true;
+            var gameFlow = Object.FindFirstObjectByType(Find("Core.GameFlow"));
+            Call(gameFlow, "StartGame");
+            var story = Object.FindFirstObjectByType(Find("UI.Story.StoryGameplayController"));
+            if (story != null && Get<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            ((Behaviour)Object.FindFirstObjectByType(Find("Core.SpawnDirector"))).enabled = false;
+            ((Behaviour)Object.FindFirstObjectByType(Find("Player.CollapseSystem"))).enabled = false;
+            // 등장 컷씬을 끄면 보스가 바로 만들어진다(등장 순서는 이 시험의 대상이 아니다).
+            ((Behaviour)Object.FindFirstObjectByType(Find("Bosses.BossArrivalSequence"))).enabled = false;
+            var director = Object.FindFirstObjectByType(Find("Bosses.BossDirector"));
+            Call(director, "OnBossTimeReached", 0);
+            yield return null;
+            var lava = Object.FindFirstObjectByType(Find("WardenLava.WardenLavaMap"));
+            var layout = Get<object>(lava, "Layout");
+            Assert.That(layout, Is.Not.Null, "The first boss must create the lava layout.");
+            var area = Get<Rect>(arena, "Area");
+            Assert.That(area.size, Is.EqualTo(new Vector2(50, 34)));
+            Assert.That(Get<int>(layout, "Width"), Is.EqualTo(50), "Layout width must equal the boss arena width even after re-enabling the arena.");
+            Assert.That(Get<int>(layout, "Height"), Is.EqualTo(34));
+        }
+
         private void Capture(string name, Vector3 position, float size, int width, int height)
         {
             var go = new GameObject("WardenCapture");

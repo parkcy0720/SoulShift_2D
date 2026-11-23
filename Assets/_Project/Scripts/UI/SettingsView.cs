@@ -26,7 +26,7 @@ namespace SoulShift.UI
             public Text keyText;
         }
 
-        public enum Tab { Bgm = 0, Keys = 1, Story = 2 }
+        public enum Tab { Bgm = 0, Keys = 1, Story = 2, Display = 3 }
 
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private UIPanel panel;
@@ -60,6 +60,10 @@ namespace SoulShift.UI
         [SerializeField] private Button storyToggleButton;
         [SerializeField] private Text storyToggleText;
 
+        [Header("화면 (비우면 BGM 줄을 복제해 Awake에서 만든다, #558)")]
+        [SerializeField] private Slider hudOpacitySlider;
+        [SerializeField] private Text hudOpacityValueText;
+
         private InputActionRebindingExtensions.RebindingOperation rebinding;
         private int rebindingRow = -1;
         private bool rebindingActionWasEnabled;
@@ -88,6 +92,7 @@ namespace SoulShift.UI
         private void Awake()
         {
             escapeOwner = () => IsOpen;
+            EnsureDisplayTab();
             keyRowSprites = new Sprite[keyRows.Length];
             for (var i = 0; i < keyRows.Length; i++)
                 keyRowSprites[i] = keyRows[i].button != null && keyRows[i].button.targetGraphic is Image image ? image.sprite : null;
@@ -112,6 +117,7 @@ namespace SoulShift.UI
 
             if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(OnBgmChanged);
             if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(OnSfxChanged);
+            if (hudOpacitySlider != null) hudOpacitySlider.onValueChanged.AddListener(OnHudTransparencyChanged);
             for (var i = 0; i < keyRows.Length; i++)
             {
                 var row = i;
@@ -139,6 +145,7 @@ namespace SoulShift.UI
             listeners.Clear();
             if (bgmSlider != null) bgmSlider.onValueChanged.RemoveListener(OnBgmChanged);
             if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(OnSfxChanged);
+            if (hudOpacitySlider != null) hudOpacitySlider.onValueChanged.RemoveListener(OnHudTransparencyChanged);
             if (gameFlow != null)
             {
                 gameFlow.StateChanged -= OnStateChanged;
@@ -247,6 +254,59 @@ namespace SoulShift.UI
         {
             GameSettings.SfxVolume = value;
             SetText(sfxValueText, GameSettings.FormatPercent(GameSettings.SfxVolume));
+        }
+
+        // ---------------------------------------------------------------- 화면(HUD 배경 투명도, #558)
+
+        private void OnHudTransparencyChanged(float value)
+        {
+            GameSettings.HudBackgroundTransparency = value;
+            SetText(hudOpacityValueText, GameSettings.FormatPercent(GameSettings.HudBackgroundTransparency));
+        }
+
+        // Prefab에 화면 분류가 없으면 기존 BGM 줄·분류 버튼을 복제해 '화면' 분류와 HUD 투명도 줄을 만든다.
+        // Prefab을 다시 만들지 않아도 되고, 이미 만든 Prefab(hudOpacitySlider 연결)이면 아무것도 하지 않는다.
+        private void EnsureDisplayTab()
+        {
+            if (hudOpacitySlider != null || pages.Length < 3 || tabButtons.Length < 3 || pages[0] == null || tabButtons[2] == null
+                || bgmSlider == null || bgmValueText == null) return;
+
+            var bgmPage = pages[0].transform;
+            var page = new GameObject("DisplayPage", typeof(RectTransform));
+            var pageRect = (RectTransform)page.transform;
+            var bgmPageRect = (RectTransform)bgmPage;
+            pageRect.SetParent(bgmPage.parent, false);
+            pageRect.anchorMin = bgmPageRect.anchorMin; pageRect.anchorMax = bgmPageRect.anchorMax;
+            pageRect.pivot = bgmPageRect.pivot; pageRect.offsetMin = bgmPageRect.offsetMin; pageRect.offsetMax = bgmPageRect.offsetMax;
+            page.SetActive(false);
+
+            Transform label = bgmPage.Find("BgmLabel");
+            if (label != null)
+            {
+                var copy = Instantiate(label.gameObject, pageRect, false);
+                copy.name = "HudOpacityLabel";
+                var text = copy.GetComponent<Text>();
+                if (text != null) text.text = "HUD 배경 투명도";
+            }
+
+            hudOpacitySlider = Instantiate(bgmSlider.gameObject, pageRect, false).GetComponent<Slider>();
+            hudOpacitySlider.gameObject.name = "HudOpacitySlider";
+            hudOpacityValueText = Instantiate(bgmValueText.gameObject, pageRect, false).GetComponent<Text>();
+            hudOpacityValueText.gameObject.name = "HudOpacityValue";
+
+            var tabTemplate = tabButtons[2];
+            var tab = Instantiate(tabTemplate.gameObject, tabTemplate.transform.parent, false);
+            tab.name = "Tab_3";
+            var tabRect = (RectTransform)tab.transform;
+            var templateRect = (RectTransform)tabTemplate.transform;
+            tabRect.anchoredPosition = templateRect.anchoredPosition + new Vector2(0f, templateRect.anchoredPosition.y - ((RectTransform)tabButtons[1].transform).anchoredPosition.y);
+            var tabText = tab.GetComponentInChildren<Text>(true);
+            if (tabText != null) tabText.text = "화면";
+
+            System.Array.Resize(ref pages, pages.Length + 1);
+            pages[pages.Length - 1] = page;
+            System.Array.Resize(ref tabButtons, tabButtons.Length + 1);
+            tabButtons[tabButtons.Length - 1] = tab.GetComponent<Button>();
         }
 
         // ---------------------------------------------------------------- 스토리
@@ -400,6 +460,8 @@ namespace SoulShift.UI
             if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
             SetText(bgmValueText, GameSettings.FormatPercent(GameSettings.BgmVolume));
             SetText(sfxValueText, GameSettings.FormatPercent(GameSettings.SfxVolume));
+            if (hudOpacitySlider != null) hudOpacitySlider.SetValueWithoutNotify(GameSettings.HudBackgroundTransparency);
+            SetText(hudOpacityValueText, GameSettings.FormatPercent(GameSettings.HudBackgroundTransparency));
             SetText(creditsText, BgmCredits.BuildText());
             SetText(keyHintText, keyHint);
             RefreshKeys();

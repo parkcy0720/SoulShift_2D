@@ -43,7 +43,7 @@ namespace SoulShift.Bosses.Tests
             (string)FindType("SoulShift.Player.SoulEnemySfx").GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { kind });
 
         private static BossPatternKind[] ModuleKinds() =>
-            Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100).ToArray();
+            Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100 && k != BossPatternKind.InputReversal).ToArray(); // InputReversal(#555)은 효과음 연결(#566) 전까지 제외
 
         // #372: 이전에는 모듈 12종이 null(소리 없음)이어야 했지만, 이제 12종 모두 서로 다른 소리 ID가 매핑돼야 한다.
         [Test]

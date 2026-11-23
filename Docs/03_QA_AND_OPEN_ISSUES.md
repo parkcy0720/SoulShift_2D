@@ -2195,6 +2195,16 @@
 - `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
 - 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.
 
+## 보스 등장 순서·컷씬 대사 연결 (2026-11-22, #565, AD-BS05·AD-Q32)
+- **순서:** ① 화면 안 적 느낌표·도주(기존 Warning) → ② 보스 포탈 상승(기존 `BossEntrance`) → ③ **컷씬 대사(신규)** → ④ 필드 확장(`BossMapThemeController`) → ⑤ 전투. 이전에는 포탈이 끝나자마자 필드가 퍼졌고 컷씬 단계가 없었다.
+- **대사:** `Bosses/BossArrivalDialogue`(상태 없는 정책 클래스)에 승인된 등장 대사 3종×2줄(명세서 20.5.1)과 길이를 둔다. 한 줄 `SecondsPerLine` 2.2초는 **시험값**(플레이테스트 후 조정, 보스 번호 0·1·2 = 집행관·감찰관·사냥꾼).
+- **연결:** `BossArrivalSequence`가 기존 등장 대사 화면(`dialogue`, Scene 수정 없음)에 컷씬 대사를 띄우고, 컷씬 동안 `BossEntrance` 전투 잠금을 유지한다(`HoldCombatWhile`). `BossMapThemeController`는 필드 확장 시작 지연에 컷씬 길이를 더한다(`CutsceneSecondsFor`). 컷씬 중에는 기존 등장 연출 규칙대로 런 시간·붕괴·생성·영혼 시간·플레이어 이동과 공격이 정지돼 있다.
+- **스토리 끄기:** 설정 화면의 스토리 끄기(#518, `GameSettings.StoryPlaybackAllowed`)면 컷씬 대사와 그 시간을 건너뛰고 기존 순서로 진행한다(등장마다 시작 때 한 번 판단).
+- **이번에 안 한 것:** 전투 중 대사(도약·발판 작동·입력 반전·맵 변경·처치)는 해당 스킬·맵 이벤트가 있어야 해서 B(#554·#555)·D(#552) 구현 뒤 연결한다. 기존 등장 경고 대사("땅이 흔들려…")와 느낌표·도주 연출은 그대로다.
+- **시험:** EditMode `BossArrivalDialogueTests`(원문·길이·범위 밖), PlayMode `BossArrivalSequencePlayModeTests`에 `CutsceneShowsApprovedLinesAfterPortalAndBeforeFightStarts`(대사 2줄이 순서대로 뜨고 그 뒤 전투 시작)·`CutsceneIsSkippedWhenStoryIsOff` 추가.
+- **검증:** Unity 6000.0.82f1 batch(점검용 복사본, develop `a1ee64873` 기준). EditMode `BossArrivalDialogue|MapTheme` 18/18, PlayMode `BossArrival|BossMapTheme|MainBoss|BossPreview` 48/48(새 컷씬 시험 2개 포함).
+- **NOT_RUN:** 실제 Main에서 5·10·15분 보스 등장을 눈으로 보기(대사 위치·길이·필드 확장 타이밍·카메라), 대사 문구가 화면 폭에 들어가는지, BGM 등장곡과의 어울림.
+
 ## 최종 보스전 붕괴·영혼 시간 소모 1.1배 (2026-11-22, #553, AD-MP07)
 - **규칙:** 최종 보스(영혼 사냥꾼) 전투 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다. 시간에 배율을 곱하므로 60초 영혼은 60÷1.1≈54.5초에 소모된다(54초 고정 아님). 정지 중(`deltaTime` 0)에는 배율과 무관하게 소모하지 않는다.
 - **구현:** `PlayerDrainRules`(배율 상수·계산, 상태 없음), `PlayerStateController.DrainSpeedMultiplier`(평소 1, `ResetForNewRun`에서 1로 원복), `CollapseSystem`·영혼 타이머가 배율 적용. `BossArrivalSequence`가 최종 보스 전투 시작(등장 연출 뒤 `Phase.Fight`, `limited == false`)에 1.1배로 올리고 `EndEncounter`(처치·중단·재시작·게임 오버)에서 1배로 돌린다. 등장 연출(컷씬·필드 확장) 중에는 기존 정지 규칙대로 소모 자체가 멈춰 있다.

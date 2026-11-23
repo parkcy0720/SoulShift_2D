@@ -22,7 +22,7 @@ namespace SoulShift.UI.Tests
     public sealed class SettingsScreenPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides" };
+        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.hudBackgroundTransparency" };
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Get(object target, string property) => target.GetType().GetProperty(property, Flags).GetValue(target);
@@ -165,6 +165,32 @@ namespace SoulShift.UI.Tests
             foreach (var source in bgm.GetComponents<AudioSource>())
                 Assert.That(source.ignoreListenerVolume, Is.True, "BGM은 효과음 크기를 따르지 않는다");
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HudBackgroundTransparency_DefaultsToThirtyPercent_AppliesToPlatesOnly_AndIsSaved()
+        {
+            Assert.That((float)Settings("HudBackgroundTransparency"), Is.EqualTo(0.3f).Within(1e-4f), "기본 30%");
+            var hud = (Component)Object.FindFirstObjectByType(Find("UI.HUDController"), FindObjectsInactive.Include);
+            Assert.That(hud, Is.Not.Null);
+            var plate = hud.GetComponentsInChildren<Image>(true).First(i => i.name == "BottomPanel");
+            var gauge = hud.GetComponentsInChildren<Image>(true).First(i => i.name == "Fill");
+            var gaugeAlpha = gauge.color.a;
+            yield return null;
+            Assert.That(plate.color.a, Is.EqualTo(0.7f).Within(1e-3f), "기본 불투명도 70%");
+
+            StartSettingsButton.onClick.Invoke();
+            Call(view, "SelectTab", Enum.Parse(Find("UI.SettingsView+Tab"), "Display"));
+            var slider = Field<Slider>(view, "hudOpacitySlider");
+            Assert.That(slider.value, Is.EqualTo(0.3f).Within(1e-4f), "슬라이더 기본값 30%");
+            slider.value = 0.6f;
+            Assert.That(plate.color.a, Is.EqualTo(0.4f).Within(1e-3f), "배경 판만 바로 반영");
+            Assert.That(gauge.color.a, Is.EqualTo(gaugeAlpha).Within(1e-6f), "게이지는 그대로");
+            Assert.That(PlayerPrefs.GetFloat("settings.hudBackgroundTransparency"), Is.EqualTo(0.6f).Within(1e-4f));
+            Assert.That(Field<Text>(view, "hudOpacityValueText").text, Is.EqualTo("60%"));
+
+            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            Assert.That((float)Settings("HudBackgroundTransparency"), Is.EqualTo(0.6f).Within(1e-4f), "저장 후 다시 읽어도 유지");
         }
 
         [UnityTest]

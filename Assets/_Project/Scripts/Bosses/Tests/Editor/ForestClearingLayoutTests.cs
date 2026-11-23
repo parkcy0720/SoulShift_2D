@@ -17,7 +17,8 @@ namespace SoulShift.Bosses.Tests
         private static float SettingsFloat(string field)
         {
             var data = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(SettingsPath));
-            return data.FindProperty(field).floatValue;
+            var property = data.FindProperty(field);
+            return property.propertyType == SerializedPropertyType.Integer ? property.intValue : property.floatValue;
         }
 
         private static Vector2 MapCenter()
@@ -43,7 +44,7 @@ namespace SoulShift.Bosses.Tests
         {
             var interior = Map.transform.Find("Props/Interior");
             Assert.That(interior.childCount, Is.EqualTo((int)SettingsFloat("clearingGroupCount")), "Sparse groups replace random individual blockers.");
-            var allowed = new[] { "tree_stump", "mossy_rock", "orange_mushrooms", "flower_grass", "stone_steps" };
+            var allowed = new[] { "tree_stump", "mossy_rock", "flower_grass", "stone_steps" };
             foreach (var group in interior.Cast<Transform>())
             {
                 Assert.That(group.name, Does.StartWith("ClearingGroup_"));

@@ -40,7 +40,10 @@ namespace SoulShift.UI.Tests
             Call(flow, "StartGame");
             yield return null;
             wallet.TryAdd(10000);
+            // 실제 사용자처럼 아이템 영역에 올린 뒤 하단 구매 핸들을 눌러 연다(올리기만으로는 열리지 않는다, #559).
             Call(view, "EnterArea", 1);
+            Field<Button>(view, "openHandle").onClick.Invoke();
+            Assert.That(Prop<bool>(controller, "IsOpen"), Is.True, "핸들 클릭으로 열린다.");
             yield return null;
         }
         [TearDown] public void TearDown()
@@ -128,9 +131,11 @@ namespace SoulShift.UI.Tests
             Assert.That(Prop<bool>(controller,"IsOpen"), Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(1));
             Call(view,"EnterArea",1);
-            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True, "자동 닫기 후에도 다음 진입으로 다시 열린다.");
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.False, "자동 닫기 뒤 다시 올려도 열리지 않는다(클릭으로만 연다).");
+            Field<Button>(view,"openHandle").onClick.Invoke();
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.True, "자동 닫기 후에도 핸들 클릭으로 다시 열린다.");
         }
-        [UnityTest] public IEnumerator Main_HasCompactFlyoutAndCanReopenAfterRunReset()
+        [UnityTest] public IEnumerator Main_HasCompactFlyoutAndCanOpenByClickAfterRunReset()
         {
             var overlay=controller.GetComponent<Image>();
             Assert.That(overlay==null || !overlay.enabled || !overlay.raycastTarget, Is.True, "상점 전체 화면 덮개는 없어야 한다.");
@@ -148,6 +153,8 @@ namespace SoulShift.UI.Tests
             Call(flow,"StartGame");
             yield return null;
             Call(view,"EnterArea",3);
+            Assert.That(Prop<bool>(controller,"IsOpen"), Is.False, "새 판에서도 올리기만으로는 열리지 않는다.");
+            Field<Button>(view,"openHandle").onClick.Invoke();
             Assert.That(Prop<bool>(controller,"IsOpen"), Is.True);
         }
         static void Capture(string name)
@@ -194,7 +201,7 @@ namespace SoulShift.UI.Tests
             Call(view,"ExitArea",3);
             yield return null;
             Call(view,"EnterArea",1);
-            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"영역을 벗어났다가 다시 오면 열린다.");
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"영역을 벗어났다가 다시 와도 올리기만으로는 열리지 않는다.");
         }
         [UnityTest] public IEnumerator ClosedShop_ExplicitHandleClickCanReopenDuringHoverBlock()
         {
@@ -239,7 +246,7 @@ namespace SoulShift.UI.Tests
             Assert.That(float.IsPositiveInfinity(Field<float>(view,"closeAt")),Is.True,"아직 영역 1 위에 있으므로 닫힘 타이머를 시작하지 않는다.");
             Call(flow,"Resume",menu);
         }
-        [UnityTest] public IEnumerator HoverOpen_DoesNotPreselectCloseButton()
+        [UnityTest] public IEnumerator ClickOpen_DoesNotPreselectCloseButton()
         {
             // 리뷰(#489 2차): 상점이 닫기 버튼을 선택해 두면 열린 직후 Space·Enter로 바로 닫혔다.
             Call(view,"ExitArea",1);
@@ -247,7 +254,7 @@ namespace SoulShift.UI.Tests
             yield return null;
             yield return null;
             Assert.That(EventSystem.current, Is.Not.Null, "Main에는 EventSystem이 있다.");
-            Call(view,"EnterArea",1);
+            Field<Button>(view,"openHandle").onClick.Invoke();
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
             Assert.That(EventSystem.current.currentSelectedGameObject, Is.Null, "마우스로 연 하단 상점은 버튼을 미리 선택하지 않는다.");
         }
@@ -262,7 +269,7 @@ namespace SoulShift.UI.Tests
             Assert.That((bool)Call(flow,"IsPausedFor", reason), Is.True);
             yield return null;
         }
-        [UnityTest] public IEnumerator ClosedOverCard_ReopensOverHandleOnlyAfterPointerMoves()
+        [UnityTest] public IEnumerator ClosedOverCard_NeverReopensOverHandleEvenAfterPointerMoves()
         {
             // 리뷰(#489 후속): 카드 위에서 ESC로 닫으면 숨은 카드에서 Exit가 오지 않아 영역 기록이 남고, 핸들로 옮겨도 다시 열리지 않았다.
             // 포커스 없는 batch 실행에서도 가상 마우스 위치가 초기화되지 않게 한다(다른 입력 시험과 같은 설정).
@@ -285,11 +292,11 @@ namespace SoulShift.UI.Tests
                 Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"포인터가 움직이지 않았으면 다시 열지 않는다.");
                 MoveMouse(mouse, new Vector2(330f, 200f));
                 yield return null;
-                Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"닫힌 뒤 핸들 위에서 포인터를 움직이면 다시 열린다.");
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"핸들 위에서 포인터를 움직여도 올리기만으로는 다시 열리지 않는다(#559).");
                 Call(view,"ExitArea",3);
                 yield return new WaitForSecondsRealtime(0.35f);
                 yield return null;
-                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"다시 연 뒤 핸들을 벗어나면 닫힌다.");
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
             }
             finally
             {
@@ -310,6 +317,91 @@ namespace SoulShift.UI.Tests
             var area=hud.GetComponentsInChildren<Transform>(true).First(t=>t.name=="QuickBuyItemArea").GetComponent(Find("UI.QuickBuyHoverArea"));
             ExecuteEvents.Execute(area.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"아이템 칸을 클릭하면 연다.");
+        }
+        [UnityTest] public IEnumerator HoverOnly_NeverOpensClosedShop()
+        {
+            // #559: 마우스를 올리기만 해서는 열리지 않는다. 실제 포인터 Enter 이벤트(QuickBuyHoverArea)로 확인한다.
+            Call(controller,"Close");
+            yield return null;
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
+            var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            var areas=hud.GetComponentsInChildren(Find("UI.QuickBuyHoverArea"),true);
+            Assert.That(areas.Length,Is.GreaterThanOrEqualTo(2),"아이템 영역과 구매 핸들에 호버 영역이 있다.");
+            foreach(var area in areas)
+            {
+                ExecuteEvents.Execute(area.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerEnterHandler);
+                yield return null;
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,area.name+" 위에 올리기만 해서는 열리지 않는다.");
+                Assert.That((bool)Call(flow,"IsPausedFor",Enum.Parse(Find("Core.PauseReason"),"Shop")),Is.False,"정지도 걸리지 않는다.");
+                Assert.That(Time.timeScale,Is.EqualTo(1));
+                ExecuteEvents.Execute(area.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerExitHandler);
+            }
+        }
+        [UnityTest] public IEnumerator HandleClick_OpensClosedShop_ByPointerClick()
+        {
+            Call(controller,"Close");
+            yield return null;
+            var handle=Field<Button>(view,"openHandle");
+            Assert.That(handle.interactable,Is.True,"플레이 중 핸들은 누를 수 있다.");
+            ExecuteEvents.Execute(handle.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerClickHandler);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"핸들을 클릭하면 열린다.");
+            Assert.That(Time.timeScale,Is.Zero);
+        }
+        [UnityTest] public IEnumerator HoverWhileOpen_StillClosesWhenPointerLeaves()
+        {
+            // 이미 열린 상점을 포인터가 벗어나면 닫히는 기존 동작은 유지한다.
+            var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            var handleArea=hud.GetComponentsInChildren(Find("UI.QuickBuyHoverArea"),true).First(a=>a.name=="QuickBuyHandle");
+            ExecuteEvents.Execute(handleArea.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerEnterHandler);
+            ExecuteEvents.Execute(handleArea.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerExitHandler);
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return null;
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
+        }
+        [UnityTest] public IEnumerator ClosedShop_DoesNotOpenFromKeyboardShortcuts()
+        {
+            // #559·AD-SH01: 단축키는 없다. 흔한 키를 눌러도 상점이 열리지 않는다.
+            Call(controller,"Close");
+            yield return null;
+            var settings = UnityEngine.InputSystem.InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("ShopKeyTestKB");
+            try
+            {
+                var K = typeof(UnityEngine.InputSystem.Key);
+                var keys = new[] { "B", "S", "I", "P", "Tab", "Enter", "Space", "E", "Q", "F", "M", "O", "Digit1", "Digit7", "F1", "Numpad1" };
+                foreach (var name in keys)
+                {
+                    var key = (UnityEngine.InputSystem.Key)Enum.Parse(K, name);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+                    yield return null;
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                    yield return null;
+                    Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,name+" 키로 상점이 열리면 안 된다.");
+                }
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+        [UnityTest] public IEnumerator HandleClick_DuringMenuPause_DoesNotOpen()
+        {
+            // 일시정지(Pause 메뉴) 중에는 클릭해도 열리지 않는다(AD-SH01).
+            Call(controller,"Close");
+            yield return null;
+            var menu=Enum.Parse(Find("Core.PauseReason"),"Menu");
+            Assert.That(Call(flow,"Pause",menu),Is.EqualTo(true));
+            Call(view,"EnterArea",3);
+            Call(view,"Open");
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"메뉴 정지 중에는 클릭해도 열리지 않는다.");
+            Call(flow,"Resume",menu);
         }
         static void MoveMouse(UnityEngine.InputSystem.Mouse mouse, Vector2 position)
         {

@@ -14,14 +14,19 @@ namespace SoulShift.Core
         public const string SfxVolumeKey = "settings.sfxVolume";
         public const string StoryEnabledKey = "settings.storyEnabled";
         public const string InputOverridesKey = "settings.inputOverrides";
+        public const string HudBackgroundTransparencyKey = "settings.hudBackgroundTransparency";
 
         /// <summary>처음 실행할 때의 크기(시험값). 0~1.</summary>
         public const float DefaultVolume = 1f;
+
+        /// <summary>HUD 배경 투명도 기본값 30%(불투명도 70%). #558 확정 사항.</summary>
+        public const float DefaultHudBackgroundTransparency = 0.3f;
 
         private static bool loaded;
         private static float bgmVolume = DefaultVolume;
         private static float sfxVolume = DefaultVolume;
         private static bool storyEnabled = true;
+        private static float hudBackgroundTransparency = DefaultHudBackgroundTransparency;
 
         /// <summary>값이 하나라도 바뀌면 한 번 부른다(저장·적용 뒤).</summary>
         public static event Action Changed;
@@ -56,6 +61,24 @@ namespace SoulShift.Core
                 Save();
             }
         }
+
+        /// <summary>HUD 배경 투명도(0~1, 기본 0.3). 0이면 원래 불투명도, 1이면 배경이 완전히 투명하다. 글자·아이콘·게이지에는 적용하지 않는다.</summary>
+        public static float HudBackgroundTransparency
+        {
+            get { EnsureLoaded(); return hudBackgroundTransparency; }
+            set
+            {
+                EnsureLoaded();
+                var clamped = ClampTransparency(value);
+                if (Mathf.Approximately(clamped, hudBackgroundTransparency)) return;
+                hudBackgroundTransparency = clamped;
+                PlayerPrefs.SetFloat(HudBackgroundTransparencyKey, hudBackgroundTransparency);
+                Save();
+            }
+        }
+
+        /// <summary>HUD 배경에 곱하는 불투명도 배율(1 - 투명도). 기본 0.7.</summary>
+        public static float HudBackgroundOpacity => 1f - HudBackgroundTransparency;
 
         /// <summary>
         /// 도입·엔딩 스토리를 보여 줄지(기본 켜짐). 스토리 연출은 아직 없어(#334) 값만 저장한다. 연출이 생기면 이 값을 읽어 건너뛴다.
@@ -108,6 +131,9 @@ namespace SoulShift.Core
         /// <summary>0~1로 자른다. NaN이면 기본값.</summary>
         public static float ClampVolume(float value) => float.IsNaN(value) ? DefaultVolume : Mathf.Clamp01(value);
 
+        /// <summary>0~1로 자른다. NaN이면 기본 투명도(30%).</summary>
+        public static float ClampTransparency(float value) => float.IsNaN(value) ? DefaultHudBackgroundTransparency : Mathf.Clamp01(value);
+
         /// <summary>슬라이더 옆 숫자. 0~100%.</summary>
         public static string FormatPercent(float volume) => Mathf.RoundToInt(ClampVolume(volume) * 100f) + "%";
 
@@ -134,6 +160,7 @@ namespace SoulShift.Core
             bgmVolume = ClampVolume(PlayerPrefs.GetFloat(BgmVolumeKey, DefaultVolume));
             sfxVolume = ClampVolume(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume));
             storyEnabled = PlayerPrefs.GetInt(StoryEnabledKey, 1) != 0;
+            hudBackgroundTransparency = ClampTransparency(PlayerPrefs.GetFloat(HudBackgroundTransparencyKey, DefaultHudBackgroundTransparency));
             AudioListener.volume = sfxVolume;
         }
 
