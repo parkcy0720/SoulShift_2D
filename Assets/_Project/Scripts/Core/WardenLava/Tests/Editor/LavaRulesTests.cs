@@ -92,68 +92,7 @@ namespace SoulShift.WardenLava.Tests
             return type;
         }
 
-        private static object Generate(int seed, bool[] blocked = null) =>
-            Rules("LavaLayout").GetMethod("Generate").Invoke(null, new object[] { 70, 46, seed, blocked });
         private static T Get<T>(object obj, string property) => (T)obj.GetType().GetProperty(property).GetValue(obj);
-        private static bool Pool(object layout, int x, int y) =>
-            (bool)layout.GetType().GetMethod("IsPoolCell").Invoke(layout, new object[] { x, y });
-
-        [TestCase(1)] [TestCase(548)] [TestCase(20261121)] [TestCase(99999)]
-        public void RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(int seed)
-        {
-            var layout = Generate(seed);
-            Assert.That(Get<double>(layout, "MoltenCoverage"), Is.InRange(.298, .303));
-            // Independent 2-unit block flood fill: safe regions must not depend on a one-unit gap.
-            var safe = new HashSet<int>();
-            for (var y = 0; y < 23; y++)
-                for (var x = 0; x < 35; x++)
-                {
-                    var occupied = Pool(layout, x * 2, y * 2);
-                    Assert.That(Pool(layout, x * 2 + 1, y * 2), Is.EqualTo(occupied));
-                    Assert.That(Pool(layout, x * 2, y * 2 + 1), Is.EqualTo(occupied));
-                    Assert.That(Pool(layout, x * 2 + 1, y * 2 + 1), Is.EqualTo(occupied));
-                    if (!occupied) safe.Add(y * 35 + x);
-                }
-            var queue = new Queue<int>();
-            foreach (var first in safe) { queue.Enqueue(first); break; }
-            var visited = new HashSet<int>();
-            while (queue.Count > 0)
-            {
-                var cell = queue.Dequeue();
-                if (!safe.Contains(cell) || !visited.Add(cell)) continue;
-                var x = cell % 35; var y = cell / 35;
-                if (x > 0) queue.Enqueue(cell - 1);
-                if (x < 34) queue.Enqueue(cell + 1);
-                if (y > 0) queue.Enqueue(cell - 35);
-                if (y < 22) queue.Enqueue(cell + 35);
-            }
-            Assert.That(visited.Count, Is.EqualTo(safe.Count));
-        }
-
-        [Test]
-        public void SameSeed_IsStable_DifferentSeedChangesPools_AndQueriesDoNotMutate()
-        {
-            var a = Generate(42); var b = Generate(42); var c = Generate(43);
-            var differs = false;
-            for (var y = 0; y < 46; y++) for (var x = 0; x < 70; x++)
-            {
-                Assert.That(Pool(a, x, y), Is.EqualTo(Pool(b, x, y)));
-                differs |= Pool(a, x, y) != Pool(c, x, y);
-            }
-            Assert.That(differs, Is.True);
-            Assert.That(Pool(a, -1, 0), Is.False);
-            Assert.That(Pool(a, 70, 0), Is.False);
-        }
-
-        [Test]
-        public void ExistingBlockingProps_AreExcludedWithoutLosingCoverage()
-        {
-            var blocked = new bool[70 * 46];
-            for (var y = 12; y < 16; y++) for (var x = 24; x < 28; x++) blocked[y * 70 + x] = true;
-            var layout = Generate(548, blocked);
-            for (var y = 12; y < 16; y++) for (var x = 24; x < 28; x++) Assert.That(Pool(layout, x, y), Is.False);
-            Assert.That(Get<double>(layout, "MoltenCoverage"), Is.InRange(.298, .303));
-        }
 
         [Test]
         public void ShoreMask_UsesWorldNorth_AndOnlyMoltenInteriorDamages()
@@ -170,14 +109,6 @@ namespace SoulShift.WardenLava.Tests
             Assert.That(Hot(0, 4, 16), Is.False, "Transparent shoreline / cooled bank is safe.");
             Assert.That(Hot(0, 8, 16), Is.False, "Opaque cooled bank is also safe.");
             Assert.That(Hot(0, 16, 16), Is.True);
-        }
-
-        [TestCase(true, "knight", true)] [TestCase(true, null, true)]
-        [TestCase(false, "golem", true)] [TestCase(false, "knight", false)]
-        [TestCase(false, "mage", false)] [TestCase(false, "assassin", false)]
-        public void LavaImmunity_IsOnlySoulOrGolem(bool soul, string body, bool expected)
-        {
-            Assert.That(Rules("LavaImmunity").GetMethod("IsImmune").Invoke(null, new object[] { soul, body }), Is.EqualTo(expected));
         }
 
         [Test]

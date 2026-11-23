@@ -67,6 +67,16 @@ namespace SoulShift.WardenLava
         }
         private void ResetRun() { living.Clear(); Exit(); Area = default; }
 
+        /// <summary>보스 영역이 아직 확정되지 않았다면 지금 확정한다. 이벤트 구독 순서와 무관하게 용암 등이 확정된 영역을 읽게 한다.</summary>
+        public void EnsureEncounter()
+        {
+            if (IsActive) return;
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (mapBounds == null) return;
+            if (player == null) player = FindFirstObjectByType<PlayerStateController>();
+            Enter(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center);
+        }
+
         public void Enter(Vector2 center) => EnterSized(center, arenaSize);
 
         private void EnterSized(Vector2 center, Vector2 requestedSize)

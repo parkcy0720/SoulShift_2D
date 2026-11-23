@@ -4,6 +4,7 @@ using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Enemies;
 using SoulShift.Integration;
+using SoulShift.MapEffects;
 using SoulShift.Player;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -19,6 +20,7 @@ namespace SoulShift.WardenLava
         [SerializeField] private BossDirector bossDirector;
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private PlayerStateController player;
+        [SerializeField, Tooltip("비우면 Scene에서 찾는다. 용암을 만들기 전에 보스 영역을 확정하는 데 쓴다.")] private BossCombatArena arena;
         private BossArrivalSequence arrival;
         private GameObject boss, visualRoot;
         private readonly LavaExposure exposure = new LavaExposure();
@@ -119,6 +121,8 @@ namespace SoulShift.WardenLava
         {
             if (!IsConfigured) throw new InvalidOperationException("Warden lava art, map bounds or theme is missing/invalid.");
             var owningBoss = boss;
+            // 보스 영역(50x34)을 먼저 확정한다. BossSpawned 구독 순서(재활성화 포함)와 무관하게 용암이 같은 범위를 쓴다.
+            if (owningBoss != null) (arena != null ? arena : FindFirstObjectByType<BossCombatArena>())?.EnsureEncounter();
             ResetMap(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
             var width = Mathf.RoundToInt(playable.width); var height = Mathf.RoundToInt(playable.height);
             if (!Mathf.Approximately(width, playable.width) || !Mathf.Approximately(height, playable.height)) throw new InvalidOperationException("Map bounds must use whole world units.");
@@ -154,7 +158,8 @@ namespace SoulShift.WardenLava
             var suspended = !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
                 theme == null || theme.IsTransitioning || theme.ActiveThemeIndex != 0 ||
                 arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
-            var immune = LavaImmunity.IsImmune(player.Form == PlayerForm.Soul, player.CurrentBody != null ? player.CurrentBody.Id : null);
+            var immune = MapImmunity.IsImmune(MapEffectMap.Lava,
+                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
             if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended)) player.TakeDamage(LavaExposure.Damage);
         }
 

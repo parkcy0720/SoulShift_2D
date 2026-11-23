@@ -145,18 +145,6 @@ MonoBehaviour:
     lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
     lightRadius: 3
     lightIntensity: 1.2
-  - id: orange_mushrooms
-    radius: 0.5
-    tilesPerProp: 110
-    colliders: []
-    shadow: 0
-    shadowScale: {x: 1, y: 1}
-    shadowExtraOffset: {x: 0, y: 0}
-    hasLight: 1
-    lightOffset: {x: -0.09, y: 0.5}
-    lightColor: {r: 1, g: 0.55, b: 0.25, a: 1}
-    lightRadius: 1.6
-    lightIntensity: 1.05
   - id: ruined_arch_torch
     radius: 2.8
     tilesPerProp: 0

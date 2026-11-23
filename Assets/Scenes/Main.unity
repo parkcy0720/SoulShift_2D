@@ -4154,6 +4154,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1747102656}
+  - {fileID: 1688147145}
   - {fileID: 921256347}
   - {fileID: 941363748}
   - {fileID: 1067894667}
@@ -4186,4 +4187,3 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   collapseWarningRemaining: 0.25
-  - {fileID: 1688147145}
