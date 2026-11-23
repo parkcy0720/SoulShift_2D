@@ -300,7 +300,15 @@ def write_wav(path,y):
 def main():
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
+    previous_path=DEST.parent.parent/'sfx_manifest.json'
+    previous=json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else []
+    previous_by_id={r['id']:r for r in previous}
     for c in CUES:
+        prior=previous_by_id.get(c['id'])
+        if prior and prior.get('timbre_revision')=='skill-clarity-v5':
+            path=ROOT/prior['path']
+            if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest()==prior['sha256']:
+                manifest.append(prior); continue
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
@@ -324,6 +332,8 @@ def main():
             'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
             'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
             'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+    generated_ids={r['id'] for r in manifest}
+    manifest.extend(r for r in previous if r['id'] not in generated_ids)
     (DEST.parent.parent/'sfx_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (DEST.parent.parent/'sfx_manifest.csv').open('w',encoding='utf-8-sig',newline='') as out:
         writer=csv.DictWriter(out,fieldnames=manifest[0].keys());writer.writeheader();writer.writerows(manifest)
