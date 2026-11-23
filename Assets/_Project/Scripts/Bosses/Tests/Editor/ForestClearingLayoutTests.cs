@@ -28,7 +28,7 @@ namespace SoulShift.Bosses.Tests
         {
             var interior = Map.transform.Find("Props/Interior");
             Assert.That(interior.childCount, Is.InRange(24, 36), "Sparse groups replace random individual blockers.");
-            var allowed = new[] { "tree_stump", "mossy_rock", "orange_mushrooms", "flower_grass", "stone_steps" };
+            var allowed = new[] { "tree_stump", "mossy_rock", "flower_grass", "stone_steps" };
             foreach (var group in interior.Cast<Transform>())
             {
                 Assert.That(group.name, Does.StartWith("ClearingGroup_"));

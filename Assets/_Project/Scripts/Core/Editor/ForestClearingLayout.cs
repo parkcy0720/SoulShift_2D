@@ -74,7 +74,7 @@ namespace SoulShift.Core.EditorTools
         private static Dictionary<string, GameObject> LoadProps()
         {
             var props = new Dictionary<string, GameObject>();
-            foreach (var id in new[] { "tree_stump", "mossy_rock", "orange_mushrooms", "flower_grass", "stone_steps" })
+            foreach (var id in new[] { "tree_stump", "mossy_rock", "flower_grass", "stone_steps" })
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropPath + id + ".prefab");
                 if (prefab == null || prefab.GetComponent<SpriteRenderer>()?.sprite == null || prefab.GetComponentsInChildren<Collider2D>(true).Length != 0)
@@ -104,7 +104,7 @@ namespace SoulShift.Core.EditorTools
                 if (kind == 0)
                 {
                     Spawn("tree_stump", Vector2.zero, .375f, group, props, rng);
-                    Spawn("orange_mushrooms", new Vector2(.48f, -.12f), .25f, group, props, rng);
+                    Spawn("flower_grass", new Vector2(.48f, -.12f), .25f, group, props, rng);
                 }
                 else if (kind == 1)
                 {
@@ -119,7 +119,7 @@ namespace SoulShift.Core.EditorTools
                 }
                 else
                 {
-                    Spawn("orange_mushrooms", new Vector2(-.2f, 0), .3125f, group, props, rng);
+                    Spawn("flower_grass", new Vector2(-.2f, 0), .3125f, group, props, rng);
                     Spawn("flower_grass", new Vector2(.25f, .1f), .3125f, group, props, rng);
                 }
                 centers.Add(point);
