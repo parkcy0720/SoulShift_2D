@@ -168,11 +168,11 @@ namespace SoulShift.Bosses.Tests
         public void Proposal_MatchesTemporaryList()
         {
             var mid1 = Proposal(0);
-            Assert.That((mid1.Kind, mid1.IntervalSeconds, mid1.TelegraphSeconds, mid1.MaxConcurrent, mid1.DamageMultiplier), Is.EqualTo((BossHazardKind.Circle, 4f, 1f, 2, 0.5f)));
+            Assert.That((mid1.Kind, mid1.IntervalSeconds, mid1.TelegraphSeconds, mid1.MaxConcurrent, mid1.DamageMultiplier), Is.EqualTo((BossHazardKind.Circle, 3f, 1f, 2, 0.5f)));
             var mid2 = Proposal(1);
-            Assert.That((mid2.Kind, mid2.IntervalSeconds, mid2.TelegraphSeconds, mid2.MaxConcurrent, mid2.DamageMultiplier), Is.EqualTo((BossHazardKind.Band, 5f, 1.2f, 1, 0.5f)));
+            Assert.That((mid2.Kind, mid2.IntervalSeconds, mid2.TelegraphSeconds, mid2.MaxConcurrent, mid2.DamageMultiplier), Is.EqualTo((BossHazardKind.Band, 3f, 1.2f, 1, 0.5f)));
             var final = Proposal(2);
-            Assert.That((final.Kind, final.IntervalSeconds, final.TelegraphSeconds, final.MaxConcurrent, final.DamageMultiplier), Is.EqualTo((BossHazardKind.Rift, 3.5f, 1f, 3, 0.5f)));
+            Assert.That((final.Kind, final.IntervalSeconds, final.TelegraphSeconds, final.MaxConcurrent, final.DamageMultiplier), Is.EqualTo((BossHazardKind.Rift, 3f, 1f, 3, 0.5f)));
         }
 
         // ---- 주기·동시 수 ----

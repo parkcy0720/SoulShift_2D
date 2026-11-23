@@ -38,9 +38,19 @@ namespace SoulShift.Skills
         {
             // Ignore an old source if Inspector references changed before re-enabling.
             if (!isActiveAndEnabled || subscribedDrops == null || subscribedDrops != drops) return;
+            Play(collected.Kind, collected.Position);
+        }
+
+        /// <summary>
+        /// 획득 연출(파티클·효과음)만 재생한다. 드롭이 아닌 획득(회복 버섯, #561)도 같은 물약 연출을 재사용한다.
+        /// 보상·HP는 건드리지 않는다.
+        /// </summary>
+        public void Play(DropKind kind, Vector3 position)
+        {
+            if (!isActiveAndEnabled) return;
             ParticleSystem particles;
             AudioClip clip;
-            switch (collected.Kind)
+            switch (kind)
             {
                 case DropKind.Coin: particles = coinParticles; clip = coinClip; break;
                 case DropKind.Potion: particles = potionParticles; clip = potionClip; break;
@@ -55,7 +65,7 @@ namespace SoulShift.Skills
             {
                 var emission = new ParticleSystem.EmitParams
                 {
-                    position = collected.Position,
+                    position = position,
                     applyShapeToPosition = false
                 };
                 if (!particles.isPlaying) particles.Play(false);
@@ -65,7 +75,7 @@ namespace SoulShift.Skills
             if (SoundRequested != null)
                 foreach (System.Func<DropKind, bool> listener in SoundRequested.GetInvocationList())
                 {
-                    try { handled |= listener(collected.Kind); }
+                    try { handled |= listener(kind); }
                     catch (System.Exception exception) { Debug.LogException(exception, this); }
                 }
             if (!handled && audioSource != null && audioSource.isActiveAndEnabled && clip != null)

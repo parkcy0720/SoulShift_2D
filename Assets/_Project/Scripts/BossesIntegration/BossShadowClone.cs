@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SoulShift.Bosses;
 using SoulShift.Combat;
 using SoulShift.Player;
 using UnityEngine;
@@ -99,7 +100,11 @@ namespace SoulShift.Integration
 
                 overlaps.Clear();
                 HasHit = true;
-                player.TakeDamage(damage, source);
+                if (player.TakeDamage(damage, source))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.ShadowClone);
+                }
+
                 return true;
             }
 

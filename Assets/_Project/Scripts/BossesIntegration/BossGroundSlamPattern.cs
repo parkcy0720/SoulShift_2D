@@ -160,6 +160,10 @@ namespace SoulShift.Integration
 
             GameObject attacker = host.gameObject;
             LastImpactHit = player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
+            if (LastImpactHit)
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.GroundSlam);
+            }
         }
 
         private void OnCompleted()

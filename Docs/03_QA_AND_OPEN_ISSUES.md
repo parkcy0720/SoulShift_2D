@@ -28,6 +28,16 @@
 - **검증(macOS, Unity 6000.0.82f1, 임시 복사본, develop 병합본):** 전체 EditMode **1503/1503 PASS**, 전체 PlayMode **1147/1147 PASS**. `Apply Shop Inventory To Main` 뒤 Main 정적 연결 검사(신규 상점 검사 포함) 통과.
 - **NOT_RUN:** Main 실제 플레이 육안(숫자키·HUD 칸·아이콘 표시), 상점 패널·실제 효과와의 통합, Windows 빌드.
 
+### #561 회복 버섯 (2026-11-22, C 정원엽)
+
+- **규칙(01 §19.4):** 맵에 무작위 20개, 직접 닿으면 기존 체력 물약과 같은 양(`Drop_Potion`) 회복, 자석 없음, 먹히면 30초 뒤 다른 무작위 위치에 재생성(동시 최대 20개), 숲 맵 장식 버섯 29개 제거, 기존 버섯 이미지·물약 획득 연출 재사용.
+- **승인 시험값(2026-11-20, 플레이테스트 후 조정):** 획득 거리 0.6유닛, 영혼·만피 미소비, 재생성 타이머는 일시정지 중 정지. 모두 `HealMushroomField` Inspector 값이다.
+- **구현:** `HealMushroomPlan`(개수·타이머, 순수 C#), `HealMushroomField`(위치 선택·판정, `DropSystemWithFeedback.prefab`에 부착해 Main.unity는 수정하지 않음), `DropCollectionFeedback.Play`(물약 획득 연출 재사용). 회복·영혼·만피 판정은 A의 `PlayerPotionReceiver`·`PlayerDropCollectionSource`가 그대로 맡는다. 장식 버섯은 `ForestMap.prefab`에서 29개를 지우고 `ForestMapSettings`(에셋·기본값)에서 규칙도 지웠다. 버섯 프리팹(`orange_mushrooms`)은 회복 버섯 그림으로 남긴다. 보스 맵 테마의 버섯 교체 규칙은 대상 소품이 없어 무해하다.
+- **배치:** 이동 가능 영역 가장자리 1유닛 안쪽, Obstacle·MapBoundary에서 0.8유닛, 버섯끼리 2유닛 이상. 자리를 못 찾으면 1초 뒤 다시 시도한다.
+- **시험:** EditMode `HealMushroomPlanTests` 8종, PlayMode `HealMushroomFieldTests` 6종(20개 배치·간격·기존 이미지, 닿으면 회복·재생성·최대 20, 자석 없음·영혼·만피 미소비, 일시정지 중 타이머 정지, 재시작 초기화, 막는 소품 회피·재시도)과 실제 Main 씬 `HealMushroomMainSceneTests`(연결·20개·장식 버섯 0).
+- **참고:** `PossessionHealPlayModeTests.Main_RealBodyToBodyPossessionWithE_HealsFiveOnceThroughHitStopAndSelection`이 develop(`4972c727`)에서도 같은 값으로 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
+- **NOT_RUN:** Main 실제 플레이 육안(버섯 모양·밝기·획득 효과음 청취·20개 분포), 보스 맵·맵 변경 중 배치 확인, Windows 빌드.
+
 ### #417 #418 #423 상점 슬롯 연결 (2026-11-17, B 최호석)
 
 - **수치 기준:** 메테오 피해(`Amount`)·얼리기 시간(`DurationSeconds`)은 상품 데이터가 기준이다. 실행기 Inspector 값은 사용할 때마다 상품 값으로 덮어써진다(메테오 개수·간격·반경은 실행기 값 유지).
@@ -2200,6 +2210,16 @@
 - `keyboard.anyKey.wasPressedThisFrame`은 키보드 전체가 안 눌림→눌림으로 바뀔 때만 true라, W를 누른 채 Esc를 누르면 false였다. 그래서 두 선택 화면이 모두 입력 점유를 건너뛰어 Esc 한 번에 스킬 창과 상자 창이 함께 닫혔다(스킬→상자 순서).
 - `SkillSelectionRules.AnySelectionKeyPressed`(Esc·Enter·숫자패드 Enter·Space·방향키·WASD 각각의 눌림)로 바꿨다. 스킬 선택창·상자 선택창 모두 사용.
 - 시험 `EscapeWithAnotherKeyHeldStillClosesOnlyTheTopScreen`(두 실행 순서, 재현 조건 anyKey=false 단언 포함). PlayMode `SkillSelection|ChestSelection|QuickBuy|GameFlow` 74/74.
+
+## 보스 등장 순서·컷씬 대사 연결 (2026-11-22, #565, AD-BS05·AD-Q32)
+- **순서:** ① 화면 안 적 느낌표·도주(기존 Warning) → ② 보스 포탈 상승(기존 `BossEntrance`) → ③ **컷씬 대사(신규)** → ④ 필드 확장(`BossMapThemeController`) → ⑤ 전투. 이전에는 포탈이 끝나자마자 필드가 퍼졌고 컷씬 단계가 없었다.
+- **대사:** `Bosses/BossArrivalDialogue`(상태 없는 정책 클래스)에 승인된 등장 대사 3종×2줄(명세서 20.5.1)과 길이를 둔다. 한 줄 `SecondsPerLine` 2.2초는 **시험값**(플레이테스트 후 조정, 보스 번호 0·1·2 = 집행관·감찰관·사냥꾼).
+- **연결:** `BossArrivalSequence`가 기존 등장 대사 화면(`dialogue`, Scene 수정 없음)에 컷씬 대사를 띄우고, 컷씬 동안 `BossEntrance` 전투 잠금을 유지한다(`HoldCombatWhile`). `BossMapThemeController`는 필드 확장 시작 지연에 컷씬 길이를 더한다(`CutsceneSecondsFor`). 컷씬 중에는 기존 등장 연출 규칙대로 런 시간·붕괴·생성·영혼 시간·플레이어 이동과 공격이 정지돼 있다.
+- **스토리 끄기:** 설정 화면의 스토리 끄기(#518, `GameSettings.StoryPlaybackAllowed`)면 컷씬 대사와 그 시간을 건너뛰고 기존 순서로 진행한다(등장마다 시작 때 한 번 판단).
+- **이번에 안 한 것:** 전투 중 대사(도약·발판 작동·입력 반전·맵 변경·처치)는 해당 스킬·맵 이벤트가 있어야 해서 B(#554·#555)·D(#552) 구현 뒤 연결한다. 기존 등장 경고 대사("땅이 흔들려…")와 느낌표·도주 연출은 그대로다.
+- **시험:** EditMode `BossArrivalDialogueTests`(원문·길이·범위 밖), PlayMode `BossArrivalSequencePlayModeTests`에 `CutsceneShowsApprovedLinesAfterPortalAndBeforeFightStarts`(대사 2줄이 순서대로 뜨고 그 뒤 전투 시작)·`CutsceneIsSkippedWhenStoryIsOff` 추가.
+- **검증:** Unity 6000.0.82f1 batch(점검용 복사본, develop `a1ee64873` 기준). EditMode `BossArrivalDialogue|MapTheme` 18/18, PlayMode `BossArrival|BossMapTheme|MainBoss|BossPreview` 48/48(새 컷씬 시험 2개 포함).
+- **NOT_RUN:** 실제 Main에서 5·10·15분 보스 등장을 눈으로 보기(대사 위치·길이·필드 확장 타이밍·카메라), 대사 문구가 화면 폭에 들어가는지, BGM 등장곡과의 어울림.
 
 ## 최종 보스전 붕괴·영혼 시간 소모 1.1배 (2026-11-22, #553, AD-MP07)
 - **규칙:** 최종 보스(영혼 사냥꾼) 전투 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다. 시간에 배율을 곱하므로 60초 영혼은 60÷1.1≈54.5초에 소모된다(54초 고정 아님). 정지 중(`deltaTime` 0)에는 배율과 무관하게 소모하지 않는다.

@@ -4,7 +4,6 @@ using SoulShift.Core;
 using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -41,10 +40,8 @@ namespace SoulShift.UI
         private string toast = "";
         private float closeAt = float.PositiveInfinity, openedAt;
         private Vector2 restingPosition;
-        private bool wasOpen, blockHover, exitedSinceClose;
-        private Vector2 pointerAtClose;
+        private bool wasOpen;
         private const int FlyoutArea = 2; // 상품 줄·상세 카드. 닫히면 숨어서 Exit가 오지 않는다.
-        private const float PointerMoveThreshold = 2f; // 화면 픽셀. 이만큼 움직이면 사용자가 포인터를 옮긴 것으로 본다.
         private bool CanPurchase => controller != null && controller.IsOpen && gameFlow != null
             && gameFlow.IsPausedFor(PauseReason.Shop) && !gameFlow.IsPausedFor(PauseReason.Menu)
             && !gameFlow.IsPausedFor(PauseReason.Selection);
@@ -88,7 +85,6 @@ namespace SoulShift.UI
             ResetHover();
             if (flyout != null) { flyout.anchoredPosition = restingPosition; flyout.localScale = Vector3.one; }
             wasOpen = false;
-            blockHover = false;
         }
         private void ObserveVisibility()
         {
@@ -96,30 +92,12 @@ namespace SoulShift.UI
             if (isOpen && !wasOpen) { openedAt = Time.unscaledTime; Refresh(); }
             if (!isOpen && wasOpen)
             {
-                // 숨겨진 카드 아래의 핸들로 raycast가 넘어가도 자동으로 다시 열지 않는다.
-                blockHover = true;
                 closeAt = float.PositiveInfinity;
                 toast = "";
-                // 숨은 상품 줄·카드에는 Exit가 오지 않으므로 그 기록을 지운다(#489 리뷰). 남겨 두면 핸들로 옮겨도 다시 열리지 않았다.
-                // 대신 포인터가 움직이거나 영역을 한 번 벗어나기 전까지는 다시 열지 않아, 숨은 카드 아래 핸들로 넘어가는 순간의 재열림은 막는다.
-                // 닫힐 때 아무 영역에도 없었으면 이미 벗어난 것으로 본다(바로 다음 호버로 열린다).
-                exitedSinceClose = hoveredAreas.Count == 0;
+                // 숨은 상품 줄·카드에는 Exit가 오지 않으므로 그 기록을 지운다(#489 리뷰).
                 hoveredAreas.Remove(FlyoutArea);
-                pointerAtClose = PointerPosition();
             }
             wasOpen = isOpen;
-        }
-        private void LateUpdate()
-        {
-            ObserveVisibility();
-            // 같은 프레임 Exit→Enter 전환을 모두 받은 뒤 영역 이탈 여부를 판단한다.
-            if (!wasOpen && blockHover && hoveredAreas.Count == 0 && exitedSinceClose) blockHover = false;
-            // 닫힌 뒤 포인터를 실제로 옮겼으면 막음을 푼다. 그때 여전히 아이템창·핸들 위라면 호버로 다시 연다.
-            if (!wasOpen && blockHover && PointerMovedSinceClose())
-            {
-                blockHover = false;
-                if (hoveredAreas.Count > 0) ReopenKeepingAreas();
-            }
         }
         private void Update()
         {
@@ -139,7 +117,6 @@ namespace SoulShift.UI
         private void ResetForNewRun()
         {
             ResetHover();
-            blockHover = false;
             wasOpen = false;
             selectedId = ShopProductIds.HealthPotion;
             toast = "";
@@ -154,7 +131,6 @@ namespace SoulShift.UI
             {
                 // 지난번에 열려 있던 동안 Exit를 받지 못한 영역(닫히며 비활성화 등)이 남아 있으면
                 // 새로 연 뒤 자동 닫힘이 막히므로, 닫힌 상태에서 새로 열 때 이전 기록을 비운다.
-                // 닫는 순간에 비우면 숨은 카드 아래 핸들로 넘어가는 Enter를 막는 blockHover가 바로 풀려 다시 열린다.
                 hoveredAreas.Clear();
                 if (controller.Open() && EventSystem.current != null)
                 {
@@ -163,35 +139,23 @@ namespace SoulShift.UI
                     EventSystem.current.SetSelectedGameObject(null);
                 }
             }
-            if (controller.IsOpen) blockHover = false;
             closeAt = float.PositiveInfinity;
             ObserveVisibility();
             Refresh();
         }
+        // 포인터가 올라간 영역만 기록한다. 마우스를 올리기만 해서는 열지 않는다(#559, AD-SH01: 클릭으로만 연다).
+        // 기록은 이미 열린 상점을 포인터가 벗어났을 때 자동으로 닫는 데만 쓴다.
         public void EnterArea(int area)
         {
             if (!isActiveAndEnabled) return;
             ObserveVisibility();
-            // Open이 이전 기록을 비울 수 있으므로 지금 들어온 영역은 그 뒤에 더한다.
-            if (!blockHover) Open();
             hoveredAreas.Add(area);
         }
         public void ExitArea(int area)
         {
             hoveredAreas.Remove(area);
-            if (blockHover) exitedSinceClose = true;
             if (hoveredAreas.Count == 0) closeAt = Time.unscaledTime + exitDelay;
         }
-        // Open은 닫힌 상태에서 이전 영역 기록을 비우므로, 지금 올라가 있는 영역은 다시 더한다.
-        private void ReopenKeepingAreas()
-        {
-            var current = new List<int>(hoveredAreas);
-            Open();
-            foreach (var area in current) hoveredAreas.Add(area);
-        }
-        private static Vector2 PointerPosition() => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
-        private bool PointerMovedSinceClose() =>
-            Mouse.current != null && (PointerPosition() - pointerAtClose).sqrMagnitude > PointerMoveThreshold * PointerMoveThreshold;
         public void SelectProduct(string id)
         {
             if (inventory == null || inventory.FindProduct(id) == null) return;

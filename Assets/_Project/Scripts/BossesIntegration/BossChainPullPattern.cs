@@ -194,7 +194,11 @@ namespace SoulShift.Integration
             pulledPlayer = player;
             // 공격자는 호출 시점의 보스 오브젝트(방어·감소·반사 필터가 공격자를 안다, #381).
             var attacker = host.gameObject;
-            player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker);
+            if (player.TakeDamage(host.ScaledDamage(damageMultiplier), attacker))
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.ChainPull);
+            }
+
             sequence.Hit();
         }
 

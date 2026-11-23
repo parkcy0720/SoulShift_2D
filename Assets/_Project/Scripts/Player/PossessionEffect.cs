@@ -127,6 +127,21 @@ namespace SoulShift.Player
                 Direction = direction;
             }
 
+            private CorpseShot(CorpseShot other, Color color)
+            {
+                Sprite = other.Sprite;
+                Material = other.Material;
+                Color = color;
+                Position = other.Position;
+                Scale = other.Scale;
+                Rotation = other.Rotation;
+                FlipX = other.FlipX;
+                FlipY = other.FlipY;
+                Direction = other.Direction;
+            }
+
+            internal CorpseShot WithColor(Color color) => new CorpseShot(this, color);
+
             internal static CorpseShot Capture(Component corpse)
             {
                 if (corpse == null) return default;
@@ -134,7 +149,10 @@ namespace SoulShift.Player
                 {
                     if (!source.enabled || source.sprite == null || source.color.a <= 0f) continue;
                     var animator = source.GetComponent<EnemyAnimator2D>();
-                    return new CorpseShot(source, animator != null ? animator.DirectionIndex : -1);
+                    var shot = new CorpseShot(source, animator != null ? animator.DirectionIndex : -1);
+                    // 소멸 직전 깜빡임(#562) 중에 빙의해도 연출은 원래 불투명도로 시작한다.
+                    var enemyCorpse = source.GetComponentInParent<EnemyCorpse>();
+                    return enemyCorpse != null ? shot.WithColor(enemyCorpse.WithoutBlink(shot.Color)) : shot;
                 }
                 return default;
             }

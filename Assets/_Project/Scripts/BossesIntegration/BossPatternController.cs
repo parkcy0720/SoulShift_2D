@@ -28,7 +28,7 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("바닥 충격파 FX(hunter_shockwave_fx) 0~7번 프레임")] private Sprite[] shockwaveFxFrames;
 
         [Header("공통 (임시값, TBD-11)")]
-        [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 4f;
+        [SerializeField, Min(0.01f), Tooltip("패턴이 끝난 뒤 다음 패턴까지 기다리는 시간(초)")] private float cooldownSeconds = 2f;
         [SerializeField, Tooltip("패턴을 돌리는 순서(반복). 기본은 돌진 → 방사형 → 충격파.")]
         private BossPatternKind[] patternOrder = { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave };
 
@@ -134,6 +134,7 @@ namespace SoulShift.Integration
             attackSequence = GetComponent<BossAttackSequence>();
             entrance = GetComponent<BossEntrance>();
             movementFx = GetComponent<BossMovementFx>();
+            if (GetComponent<BossObstacleSteering>() == null) gameObject.AddComponent<BossObstacleSteering>(); // #582: 막는 소품 앞 막힘 조향(프리팹 수정 없이 보스에만)
             modules = GetComponents<IBossPatternModule>();
             for (int i = 0; i < modules.Length; i++)
             {
@@ -601,7 +602,10 @@ namespace SoulShift.Integration
             var offset = (Vector2)player.transform.position - (Vector2)transform.position;
             if (offset.sqrMagnitude <= shockwaveRadius * shockwaveRadius)
             {
-                player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier), gameObject);
+                if (player.TakeDamage(ScaledDamage(shockwaveDamageMultiplier), gameObject))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.Shockwave);
+                }
             }
         }
 
@@ -613,7 +617,11 @@ namespace SoulShift.Integration
                 return false;
             }
 
-            player.TakeDamage(damage, attacker);
+            if (player.TakeDamage(damage, attacker))
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.Radial);
+            }
+
             return true;
         }
 
@@ -1036,7 +1044,11 @@ namespace SoulShift.Integration
                 overlaps.Clear();
                 // 공격자는 호출 시점의 보스 오브젝트(방어·감소·반사 필터가 공격자를 안다).
                 var attacker = gameObject;
-                player.TakeDamage(ScaledDamage(multiplier), attacker);
+                if (player.TakeDamage(ScaledDamage(multiplier), attacker))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.ChainCharge);
+                }
+
                 return true;
             }
 

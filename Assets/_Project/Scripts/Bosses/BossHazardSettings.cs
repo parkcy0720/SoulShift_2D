@@ -31,7 +31,7 @@ namespace SoulShift.Bosses
         [SerializeField] private BossHazardKind kind = BossHazardKind.Circle;
 
         [SerializeField, Min(0.1f), Tooltip("새 환경 공격을 시작하는 주기(초). 보스가 등장한 뒤 이 시간이 지나면 처음 시작한다.")]
-        private float intervalSeconds = 4f;
+        private float intervalSeconds = 3f;
 
         [SerializeField, Min(0.05f), Tooltip("예고를 보여 주는 시간(초). 이 시간이 지나기 전에는 피해가 없다.")]
         private float telegraphSeconds = 1f;
@@ -90,13 +90,13 @@ namespace SoulShift.Bosses
             switch (spawnIndex)
             {
                 case 0:
-                    Configure(0, "화로 불꽃", BossHazardKind.Circle, 4f, 1f, 2, 0.5f, 1.5f, 4f, 1.5f, 24f);
+                    Configure(0, "화로 불꽃", BossHazardKind.Circle, 3f, 1f, 2, 0.5f, 1.5f, 4f, 1.5f, 24f);
                     break;
                 case 1:
-                    Configure(1, "감시 광선", BossHazardKind.Band, 5f, 1.2f, 1, 0.5f, 1.5f, 3f, 1.5f, 24f);
+                    Configure(1, "감시 광선", BossHazardKind.Band, 3f, 1.2f, 1, 0.5f, 1.5f, 3f, 1.5f, 24f);
                     break;
                 default:
-                    Configure(2, "영혼 균열", BossHazardKind.Rift, 3.5f, 1f, 3, 0.5f, 1.5f, 4f, 1.5f, 10f);
+                    Configure(2, "영혼 균열", BossHazardKind.Rift, 3f, 1f, 3, 0.5f, 1.5f, 4f, 1.5f, 10f);
                     break;
             }
         }

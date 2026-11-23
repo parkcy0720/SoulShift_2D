@@ -26,6 +26,7 @@ namespace SoulShift.Core
                 case BossPatternKind.SpiralBarrage: return ShakeLevel.Light;
                 case BossPatternKind.ShadowClone: return ShakeLevel.Light;
                 case BossPatternKind.SoulBomb: return ShakeLevel.Light;     // 발동은 소환, 폭발 순간은 별도 연출
+                case BossPatternKind.InputReversal: return ShakeLevel.Light; // #555 임시값(TBD): 피해 없는 상태 부여
 
                 // 집행관 모듈
                 case BossPatternKind.GroundSlam: return ShakeLevel.Boss;    // 내리찍기

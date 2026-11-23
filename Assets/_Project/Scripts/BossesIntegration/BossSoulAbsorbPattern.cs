@@ -223,7 +223,10 @@ namespace SoulShift.Integration
         {
             DamageAttempts++;
             var attacker = gameObject;
-            target.TakeDamage(damage, attacker);
+            if (target.TakeDamage(damage, attacker))
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.SoulAbsorb); // 틱 피해: SoulEnemySfx가 간격을 제한한다
+            }
         }
 
         private void OnAbsorbEnded()
