@@ -42,3 +42,138 @@
 - `Tools > SoulShift > Art > Build Enemy Skill VFX (12)`로 이미지 임포트·프리팹을 재생성한다.
 - `Docs/Checks/EnemySkillVfxChecks.cs`는 별도 검증 프로젝트의 Editor 폴더에서 실행한다. 12종 이미지의 투명도·픽셀 크기·PPU, 동적 시퀀스 차이, 정지 시 입자 정리, 물리 컴포넌트 없음, 시연 씬 위치 저장을 확인한다.
 - Unity가 렌더링한 256장의 프레임을 `Docs/Checks/encode_enemy_skill_gifs.py`로 GIF로 인코딩한다. Pillow를 사용하며 이미지 에셋을 다시 그리지 않는다. GIF 프레임 수·크기·4초 길이·프레임 변화도 검사한다.
+
+
+## 2026-11-23 · 스킬 20종 가독성 보완(v2)
+
+사용자 승인: 전체 스킬을 잘 보이고 화려하게, 사운드도 함께 보완. 기존 12종과 SkillVfx의 추가 8종을 합쳐 20종의 현재 사용 이미지 20개를 교체했다. 기사=청백 검날·금빛, 마법사=전기·불·서리·회복·정신의 색 구분, 암살자=은색 날·보라 잔상·붉은 표식, 골렘=밝은 돌 모서리·균열·파편을 강화했다.
+
+19개는 기존 128×128 단일 스프라이트, 거석 폭주는 기존 Roll_v2 768×128의 6프레임이다. 원래 파일명·크기·프레임 수·32 PPU·Point·pivot·GUID·internalID를 유지했다. 최종 PNG는 투명/불투명 알파, 프레임별 최대 20색과 가장자리 여백을 사용한다. 코드상의 표시 크기·판정·사거리·시전/재생 시간은 변경하지 않았다. 거석 폭주의 Start/Trail/Impact/End 및 미사용 v1은 유지한다.
+
+### 공유 범위와 연결 주의
+
+기존 12종 등은 C의 플레이어 스킬 프리팹에서도 참조하므로 플레이어의 같은 이미지에도 변경이 적용된다. 공용 씬·프리팹·스킬 코드·적 AI는 수정하지 않았다. 20종은 아트 점검 범위이며 적이 5종을 모두 사용하도록 등록한 것이 아니다. 일부 추가 스킬은 플레이어 전용이고, 카탈로그의 art_only 표시는 과거 기록이다. 적 사용 여부·예고 표시와 겹침은 B 최호석·C 정원엽 확인이 필요하다.
+
+### 제작 방식과 프롬프트
+
+Built-in image_gen으로 기존 PNG를 각각 참조하여 재제작했다. Python/Pillow는 알파 기준 230 정리, 최근접 축소, 최대 20색 내보내기, 기존 캔버스 배치와 비교 자료 생성에만 사용했다. 이미지의 창작 부분을 코드로 그리지 않았다. 아래 원본 파일명은 생성 이력 식별용이며 Unity는 교체한 기존 PNG만 참조한다.
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Knight_GhostSwords.png` — 생성 원본 `exec-37c06bcf-fe31-4c2b-a5c3-51244c8b40f9.png`
+
+```text
+Edit this existing SoulShift_2D game sprite, precise-object-edit. One single vertical ethereal longsword pointing UP, hilt at bottom. Make the ice-cyan blade visibly thick with a near-white spine and sharply outlined cyan stepped pixel sparks. Very short bounded aura. It must still be one sword, no extra blades. Match reference 2D top-down dark fantasy pixel art, crisp hard pixel clusters designed for final 128x128 at 32PPU, constrained approximately 12-color palette, strong readable silhouette at small size. More spectacular and luminous attack accent without smooth blur or gradients. Preserve exact principal orientation, anchor, shape role and full object entirely inside a square with 10% clear margin. Genuine transparent background. No text, UI, character, shadow plane, frame or scene. Single isolated game sprite only, not a sheet. This will replace this exact existing sprite while its canvas and sprite metadata remain unchanged.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Knight_SwordWave.png` — 생성 원본 `exec-c782e429-10cb-4164-bb42-fbbdae3f2661.png`
+
+```text
+Edit this existing SoulShift_2D game sprite, precise-object-edit. One single crescent sword-wave projectile pointing RIGHT with upper and lower sharp tips on right. Thick ivory cutting edge, rich gold inner band, a few sharp sparks and short rear streaks. Preserve the open crescent silhouette and horizontal motion. Match reference 2D top-down dark fantasy pixel art, crisp hard pixel clusters designed for final 128x128 at 32PPU, constrained approximately 12-color palette, strong readable silhouette at small size. More spectacular and luminous attack accent without smooth blur or gradients. Preserve exact principal orientation, anchor, shape role and full object entirely inside a square with 10% clear margin. Genuine transparent background. No text, UI, character, shadow plane, frame or scene. Single isolated game sprite only, not a sheet. This will replace this exact existing sprite while its canvas and sprite metadata remain unchanged.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Knight_SwordRain.png` — 생성 원본 `exec-7946a8f5-c84f-45f7-af34-44914539ccf5.png`
+
+```text
+Edit this existing SoulShift_2D game sprite, precise-object-edit. One single vertical falling longsword pointing DOWN, hilt above. Thick readable ivory and golden blade, compact blazing tip and small metal glints. No floor, target or warning added. Match reference 2D top-down dark fantasy pixel art, crisp hard pixel clusters designed for final 128x128 at 32PPU, constrained approximately 12-color palette, strong readable silhouette at small size. More spectacular and luminous attack accent without smooth blur or gradients. Preserve exact principal orientation, anchor, shape role and full object entirely inside a square with 10% clear margin. Genuine transparent background. No text, UI, character, shadow plane, frame or scene. Single isolated game sprite only, not a sheet. This will replace this exact existing sprite while its canvas and sprite metadata remain unchanged.
+```
+
+- `Assets/_Project/Art/SkillVfx/Knight_IndomitableWill/Knight_IndomitableWill_v1.png` — 생성 원본 `exec-691022f7-7592-48a1-b335-d64751d1a9a4.png`
+
+```text
+Edit this existing SoulShift_2D game sprite, precise-object-edit. One compact heraldic dark steel shield with gold cross and a bright ivory rim. Flanking small golden deflection sparks and arc, leave ample negative space. Keep its shield silhouette. Match reference 2D top-down dark fantasy pixel art, crisp hard pixel clusters designed for final 128x128 at 32PPU, constrained approximately 12-color palette, strong readable silhouette at small size. More spectacular and luminous attack accent without smooth blur or gradients. Preserve exact principal orientation, anchor, shape role and full object entirely inside a square with 10% clear margin. Genuine transparent background. No text, UI, character, shadow plane, frame or scene. Single isolated game sprite only, not a sheet. This will replace this exact existing sprite while its canvas and sprite metadata remain unchanged.
+```
+
+- `Assets/_Project/Art/SkillVfx/Knight_BattleCry/Knight_BattleCry_v1.png` — 생성 원본 `exec-b03ee4c4-974b-4495-86cf-207f17ade86e.png`
+
+```text
+Edit this existing SoulShift_2D game sprite, precise-object-edit. One circular hollow golden battle roar shockwave seen from directly overhead. Bold gold/ivory segmented rim, eight outward sharp rays and short pressure streaks. Completely transparent empty center. No filled disc. Match reference 2D top-down dark fantasy pixel art, crisp hard pixel clusters designed for final 128x128 at 32PPU, constrained approximately 12-color palette, strong readable silhouette at small size. More spectacular and luminous attack accent without smooth blur or gradients. Preserve exact principal orientation, anchor, shape role and full object entirely inside a square with 10% clear margin. Genuine transparent background. No text, UI, character, shadow plane, frame or scene. Single isolated game sprite only, not a sheet. This will replace this exact existing sprite while its canvas and sprite metadata remain unchanged.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Mage_ChainLightning.png` — 생성 원본 `exec-8ec86b70-ee4f-42ae-90a3-30971caa00bd.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single horizontal branching electric lightning strip, traveling left to RIGHT. Thick white hot cyan central bolt, clearly readable short jagged branches and bright endpoint. Compact transparent margin, no character. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Mage_WanderingEmber.png` — 생성 원본 `exec-bd94de28-ed0b-4e56-8084-b7e19c8640c5.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single round bright orange fireball with ivory yellow core occupying a broad central region, angular orange-red flame tongues and short wispy trail towards LEFT, flying RIGHT. Readable substantial round core. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Mage_FrostField.png` — 생성 원본 `exec-fdeb1b8a-990c-455e-9294-b528fae1c4c8.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single top-down elliptical frost ground field with ice-blue bright crystalline broken perimeter, dark transparent interior with sparse cracks and a few sharp ice shards. Maintain floor ellipse, do not become a sphere or icon. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Mage_HealVeil/Mage_HealVeil_v2.png` — 생성 원본 `exec-3d6f161a-3b6f-46d4-8914-2087575be2d4.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single overhead circular healing veil ring, emerald green and pale mint luminous thick segmented border, four bright small healing diamonds. Fully transparent empty center, sparse inward rising flecks, no solid green disk. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Mage_MindControl/Mage_MindControl_v1.png` — 생성 원본 `exec-f85362fe-0283-460e-89b8-6b621dc84d64.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single floating violet magical eye sigil, bright lavender ivory iris, strong sharp diamond eyelid, two orbiting short violet arcs and sparse glints. Preserve eye shape and vertical symmetry, clear readable mark. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Assassin_FourWayDaggers.png` — 생성 원본 `exec-9361c88e-2d6f-43c0-88d8-e2c113227370.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single horizontal throwing dagger pointing RIGHT, steel ivory thick blade edge, dark violet hilt at LEFT, short purple-black trail left and a few violet shards. It must be ONE dagger, not four; runtime creates directions. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Assassin_ShadowPursuit.png` — 생성 원본 `exec-581c327d-51fc-4c51-9e0f-75e966fee70c.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single hooded assassin shadow clone bust silhouette facing down-right, complete crouched hooded humanoid with two bright pale lavender dagger blades, dark violet cloth, strong violet outer edge and wispy dissolving lower body. Preserve reference identity; no circular icon border. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Assassin_DeathMark.png` — 생성 원본 `exec-ca471652-29c7-420f-8c49-98674a0a666f.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single crimson death mark sigil, sharp symmetric red four pointed rune with bright pink ivory central diamond and vivid crimson outline, readable broad solid strokes and small detached red shards. No skull, no character, keep mark role. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Assassin_DeadMansSteps/Assassin_DeadMansSteps_v1.png` — 생성 원본 `exec-34b4660b-a221-4400-be1c-ae0f24697018.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. Three spectral boot footprints aligned diagonally bottom-left to top-right, ghostly lavender soles with strong pale lilac contour and short dark violet dissolving tail. Preserve three boot sole silhouettes, keep space between, no actual legs. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Assassin_ShadowDash/Assassin_ShadowDash_v1.png` — 생성 원본 `exec-a0e19d3d-5047-4501-95f3-4e9bcdc872cc.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single horizontal rightward shadow dash streak with bright sharp lavender leading tip on RIGHT, thick violet energy blade-like center and three separated short purple rear streaks on LEFT. Preserve direction and overall wide narrow silhouette. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Golem_EarthPulse.png` — 생성 원본 `exec-25d6093c-e440-4529-b3ba-4dd0da34529d.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single top-down ground shockwave ellipse of broken ochre rocks and golden bright cracks, strong readable broken rim and several raised angular stone chips. Empty transparent central ground area, not a solid disc, keep low horizontal ellipse. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Golem_SeismicDrop.png` — 생성 원본 `exec-23f1527c-cacb-46ea-956b-f267db3cc6fd.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single ground landing impact, wide low elliptical blast of angular stone chunks and ivory ochre radial ground fissures with small dust streaks. Strong brilliant central impact, large clear shards, no character no boulder hovering. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/EnemySkillVfx/v1/Sprites/Golem_BoulderThrow.png` — 생성 원본 `exec-5a5da65b-5e15-4600-a632-ce2b4adfb732.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single compact rough spherical thrown boulder, broad chiseled dark brown stone facets, bright warm ivory-gold upper left edges, a few sharp chips and subtle violet cracks. Readable round heavy silhouette, not a ring, no ground shadow. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Golem_ThornArmor/Golem_ThornArmor_v1.png` — 생성 원본 `exec-93361d22-0be7-409d-8b48-b616bdf685e1.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. A single hollow circular stone thorn armor ring from overhead, eight chunky chiseled outward spikes, brown rock bases and pale gold stone tip highlights, bright amber connecting cracks but fully transparent empty center. Make spikes strong and visually distinct. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```
+
+- `Assets/_Project/Art/SkillVfx/Golem_BoulderRampage/Golem_BoulderRampage_Roll_v2.png` — 생성 원본 `exec-0bd7963f-0879-49c6-a5c9-d3c81a7ecb90.png`
+
+```text
+Precise-object-edit of existing SoulShift_2D sprite. EXACTLY SIX animation frames in ONE HORIZONTAL row, square equal cells, no other rows. A compact spherical rolling brown stone golem boulder with mossy stone facets, bright ivory gold edges and amber cracks. Six progressive rotating facet positions, exact same circular silhouette size and center in all six cells, NO trails outside silhouette, all six fully visible with margins. Preserve six frame row reference layout and stone identity. Final output needs six 128x128 cells. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
+```

@@ -2211,3 +2211,14 @@
 - **시험:** EditMode `PlayerDrainRulesTests` 5/5(54.5초, 정지 0, 잘못된 배율). PlayMode `PlayerDrainPlayModeTests`: 영혼 시간·붕괴 감소 속도가 1.0배→1.1배, 정지 중 소모 없음, 새 런 원복. 관련 `BossArrival`·`PossessionSequence` 시험 통과.
 - **참고:** `StoryGameplayTests`·`StoryMainGameplayTests` 일부가 develop(`a1ee64873`)에서도 단독 실행 시 실패한다(이번 변경과 무관한 기존 문제, 별도 확인 필요).
 - **NOT_RUN:** 실제 Main에서 최종 보스전 중 영혼 시간이 약 54.5초에 끝나는지 눈으로 확인, 보스 처치·재시작 뒤 1배 복귀 확인.
+
+
+## 2026-11-23 · 적 4종 스킬 아트 20종·효과음 보완
+
+- 브랜치 `art/enemy-skill-vfx-v2` / 기준 `52daabd02`(develop). 기사·마법사·암살자·골렘 각 5종, PNG 20개와 발동/효과 WAV 40개를 보완했다. 기사 청백 검날·금빛, 마법사 속성별 밝은 중심, 암살자 은색 날·보라 윤곽·붉은 표식, 골렘 돌 모서리·균열을 강조했다.
+- 크기/프레임 변화 없음: 단일 19 PNG는 128×128, 거석 폭주 Roll_v2는 768×128/6프레임. baseline 25 PNG의 .meta 바이트 동일(32 PPU·Point·pivot·GUID·internalID·슬라이스 포함). 기존 경고 이미지, 사거리·판정·재생 시간·스킬 수치·적 AI·공용 Scene/Prefab 수정 없음.
+- 오디오: 기존 40 WAV의 경로·GUID·PCM 파라미터·샘플 수 유지, 다른 WAV 110개 SHA 동일. 외부 음원 없이 직접 합성했으며 README_SFX와 manifest에 기록했다. 기존 SoundRequested/Resources 연결을 사용하며 연결 코드는 수정하지 않았다. 전체 생성기 재실행 시 승인 v5 음원과 다른 전용 생성기 manifest 행을 보존한다.
+- PASS: 별도 Unity 검증 복사본(6000.0.82f1)에서 EditMode `SkillVisualEffectTests;SkillSoundCueTests` **29/29**, PlayMode `SoulSfxPlayModeTests` **7/7**. 기존 12종 시연 시퀀스의 렌더링 384프레임, 활성 Sprite 존재·Stop 정리·물리 컴포넌트 없음 확인. PNG 경계 여백·이진 알파·roll 6개 고유 프레임, WAV finite/무음 아님/끝점/peak/manifest SHA 검사 PASS. 전용 오디오 복사본에서 전체 생성기 재생성 후 v5 **40/40** SHA 보존 PASS.
+- 미리보기: 캐릭터별 5종 영상 4개(8초, 오디오 포함). 1~3은 연출 전용 갤러리 시연, 4~5는 현재 이미지(거석 폭주는 기존 6프레임)이며 소리는 1→5 순서로 별도 비교 재생한다. 실제 Main 녹화·시전 타이밍·적 5종 사용의 증거가 아니다.
+- NOT_RUN: 실제 Main에서 화면/청취, 밝은/어두운 맵에서 여러 적 동시 사용, 플레이어 육체/영혼 상태의 공유 이미지, 경고와 HUD 가림, Windows 빌드 및 전체 시험. 사용자 직접 확인 필요.
+- B 최호석·C 정원엽 확인: 원래 12종 이미지는 플레이어 스킬에서도 공유한다. 추가 8종에는 플레이어 전용 구현이 포함되어 있으며 적이 5종 모두 사용하도록 새로 등록하지 않았다. 적의 기존 허용 스킬·예고/판정과 새 윤곽의 일치, 플레이어에서 공유 이미지의 크기·가독성·음량을 확인한다. 전용 적 이미지 분리가 필요하면 별도 연결 작업으로 협의한다.

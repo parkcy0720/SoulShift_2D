@@ -88,3 +88,11 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - 예고음 전용 클립이 생겼으므로 `SoulSfxTemporaryClips`에서 예고음 15줄을 뺐다. 실행음 15종은 아직 임시 연결(기존 클립)이며 전용 클립이 없다.
 - 연결 규칙: 피해가 실제로 들어간 순간(`PlayerStateController.TakeDamage`가 true)에 `SoulEnemySfx.PatternHit(kind)` 한 줄. 틱 패턴은 0.7초 간격, 한 프레임 최대 2개, 비우선 재생이라 예고음(`PlayPriority`)을 밀어내지 않는다. 새 패턴의 타격음 ID는 `boss.<snake_case 패턴 이름>_hit`로 `PatternHitSoundId`에 한 줄 추가한다.
 - 클립 수는 140개(107 + 스택 2 + 보스 31). `preview.html`은 107종 기준 그대로다(재생성 안 함).
+
+## 2026-11-23 · 스킬 20종 효과음 보완(skill-clarity-v5)
+
+- 기사·마법사·암살자·골렘 각각 5종의 발동·효과음 2개씩, 총 40 WAV를 교체했다. 기존 `skill.<스킬 ID>`와 `.impact` 경로·GUID·44,100 Hz/모노/PCM16·샘플 수(발동 0.7초, 효과 0.42초)를 유지했다. 기존 `SoundRequested` → `SoulSfxBindings` → Resources 연결을 그대로 사용하며 연결 코드는 변경하지 않았다.
+- 기사=금속/검기, 마법사=전기/연소/결정/회복/정신 공명, 암살자=투척/절단/그림자, 골렘=지면/바위 충격으로 구분했다. 발동 peak≤0.30, 효과 peak≤0.36, 양끝 페이드와 4kHz 초과 에너지<15%를 검사했다. 실제 다수 전투 청취는 NOT_RUN이며 최종 음량은 사용자 확인 대상이다.
+- **출처:** SOUL SHIFT 자체 제작 — Codex 절차적 합성. **제작 도구:** Python 3/NumPy, `Tools/Audio/build_enemy_skill_sfx.py`. **라이선스/권리:** 외부 음원·녹음·모델·샘플을 사용하지 않은 프로젝트 자체 합성물이며 외부 표시 의무 없음. 재현 가능한 ID별 seed를 사용한다.
+- 재생성: `python Tools/Audio/build_enemy_skill_sfx.py [knight|mage|assassin|golem]`. 인자 생략 시 40개만 재생성하고 다른 WAV와 manifest 행은 보존한다. `build_sfx.py`는 v5 SHA가 일치하는 승인 음원과 전용 생성기 목록을 보존한다. 별도 오디오 복사본에서 40개 SHA 보존을 확인했다.
+- 실제 변경 목록과 SHA는 `sfx_manifest.json`/CSV에서 `skill-clarity-v5` 행을 확인한다. 새로운 적 스킬 사용 등록이나 플레이어 전용 스킬의 적 적용은 이 작업 범위에 포함하지 않는다.
