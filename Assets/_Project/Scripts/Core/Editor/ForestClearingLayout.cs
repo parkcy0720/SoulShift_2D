@@ -9,7 +9,9 @@ using UnityEngine.Tilemaps;
 namespace SoulShift.Core.EditorTools
 {
     /// <summary>Approved #586 layout. Changes placements, never the shared prop prefab collision rules.</summary>
+#if SOULSHIFT_QA
     [InitializeOnLoad]
+#endif
     public static class ForestClearingLayout
     {
         private const string MapPath = "Assets/_Project/Prefabs/Map/ForestMap.prefab";
@@ -17,6 +19,8 @@ namespace SoulShift.Core.EditorTools
         private const string PropPath = "Assets/_Project/Prefabs/Map/Props/";
         private static double nextPoll;
 
+#if SOULSHIFT_QA
+        // QA 전용(Scripting Define SOULSHIFT_QA). 일반 개발자 에디터에서는 파일 폴링으로 프리팹이 바뀌지 않는다.
         static ForestClearingLayout() => EditorApplication.update += Poll;
 
         // A local, single-purpose request lets QA rebuild the already-open project's prefab without recreating Main.
@@ -33,6 +37,7 @@ namespace SoulShift.Core.EditorTools
             try { ApplyToExistingPrefab(); File.WriteAllText(Path.Combine(folder, "apply-result.txt"), "PASS"); }
             catch (Exception e) { File.WriteAllText(Path.Combine(folder, "apply-result.txt"), e.ToString()); Debug.LogException(e); }
         }
+#endif
 
         [MenuItem("Tools/SoulShift/Map/Apply Open Forest Clearing (existing map)", priority = 22)]
         public static void ApplyToExistingPrefab()
@@ -40,8 +45,18 @@ namespace SoulShift.Core.EditorTools
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play before changing the forest prefab.");
             var settings = AssetDatabase.LoadAssetAtPath<ForestMapSettings>(SettingsPath);
             if (settings == null || !settings.openClearing) throw new InvalidOperationException("Open clearing settings are missing or disabled.");
-            using (var scope = new PrefabUtility.EditPrefabContentsScope(MapPath))
-                Apply(scope.prefabContentsRoot, settings);
+            // EditPrefabContentsScope는 예외가 나도 저장하므로 쓰지 않는다. 성공했을 때만 저장하고, 실패하면 저장 없이 내려 기존 프리팹을 지킨다.
+            var root = PrefabUtility.LoadPrefabContents(MapPath);
+            try
+            {
+                Apply(root, settings);
+                PrefabUtility.SaveAsPrefabAsset(root, MapPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+
             AssetDatabase.SaveAssets();
             Debug.Log("[ForestClearing] Applied tree-only border and 30 low passable groups. Main and UI were not rebuilt.");
         }
@@ -55,14 +70,19 @@ namespace SoulShift.Core.EditorTools
             if (interior == null || bounds == null || modules == null || depth == null)
                 throw new InvalidOperationException("ForestMap must contain Interior, MapBounds, Modules and Depth Details.");
 
-            // Preload before deleting old placements; a missing dependency must not leave a partially saved map.
+            // 지우기 전에 의존성과 배치 적합성(간격·개수)을 임시 오브젝트에서 먼저 검증한다. 같은 시드라 결과는 실제 배치와 같고,
+            // 실패하면 기존 Interior·Modules·Depth Details는 그대로 남는다.
             LoadProps();
+            var playable = bounds.ExplorationPlayableArea;
+            playable.position -= (Vector2)root.transform.position;
+            var dryRun = new GameObject("ClearingDryRun").transform;
+            try { Populate(dryRun, playable, settings); }
+            finally { UnityEngine.Object.DestroyImmediate(dryRun.gameObject); }
+
             ClearChildren(interior);
             ClearChildren(modules);
             foreach (var collider in modules.GetComponents<Collider2D>()) UnityEngine.Object.DestroyImmediate(collider);
             depth.ClearAllTiles();
-            var playable = bounds.ExplorationPlayableArea;
-            playable.position -= (Vector2)root.transform.position;
             Populate(interior, playable, settings);
         }
 
