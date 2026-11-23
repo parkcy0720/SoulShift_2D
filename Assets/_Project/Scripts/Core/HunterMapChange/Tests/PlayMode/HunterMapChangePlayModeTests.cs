@@ -80,7 +80,10 @@ namespace SoulShift.HunterMapChange.Tests
             yield return null;
         }
 
-        private static readonly MapEffectMap[] Available = { MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins };
+        private static readonly MapEffectMap[] Available = { MapEffectMap.Lava, MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins };
+
+        // 용암은 자체 피해 규칙을 쓰므로 공통 맵 효과 관리자에 효과를 올리지 않는다(관리자 현재 맵은 None).
+        private static MapEffectMap ManagerMapFor(MapEffectMap map) => map == MapEffectMap.Lava ? MapEffectMap.None : map;
 
         [UnityTest]
         public IEnumerator FirstMap_IsOneOfTheAvailableMaps_AndIsAppliedAtOnce()
@@ -88,9 +91,9 @@ namespace SoulShift.HunterMapChange.Tests
             yield return Prepare();
             Call(controller, "BeginEncounter", new object[] { null });
             Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.True);
-            Assert.That(Read<IReadOnlyList<MapEffectMap>>(controller, "Pool").OrderBy(m => (int)m).ToArray(), Is.EqualTo(new[] { MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins }));
+            Assert.That(Read<IReadOnlyList<MapEffectMap>>(controller, "Pool").OrderBy(m => (int)m).ToArray(), Is.EqualTo(Available.OrderBy(m => (int)m).ToArray()));
             Assert.That(Available, Does.Contain(Current));
-            Assert.That(manager.Map, Is.EqualTo(Current), "the first map and its effect are applied immediately");
+            Assert.That(manager.Map, Is.EqualTo(ManagerMapFor(Current)), "the first map and its effect are applied immediately");
             Assert.That(Combat, Is.Zero);
             Assert.That(Phase, Is.EqualTo("None"));
             Assert.That(Paused, Is.False);
@@ -123,12 +126,12 @@ namespace SoulShift.HunterMapChange.Tests
             var target = Target;
             Assert.That(target, Is.Not.EqualTo(first), "the previous map is excluded");
             Assert.That(Available, Does.Contain(target));
-            Assert.That(manager.Map, Is.EqualTo(first), "the old map stays while the scythe is raised");
+            Assert.That(manager.Map, Is.EqualTo(ManagerMapFor(first)), "the old map stays while the scythe is raised");
             Advance(0.69f); Assert.That(Phase, Is.EqualTo("Raise"));
-            Advance(0.02f); Assert.That(Phase, Is.EqualTo("Flash")); Assert.That(manager.Map, Is.EqualTo(first));
+            Advance(0.02f); Assert.That(Phase, Is.EqualTo("Flash")); Assert.That(manager.Map, Is.EqualTo(ManagerMapFor(first)));
             Advance(0.3f);
             Assert.That(Phase, Is.EqualTo("Spread"));
-            Assert.That(manager.Map, Is.EqualTo(target), "the old effect is removed and the new map applied when the spread starts");
+            Assert.That(manager.Map, Is.EqualTo(ManagerMapFor(target)), "the old effect is removed and the new map applied when the spread starts");
             Advance(1.0f); Assert.That(Phase, Is.EqualTo("Spread"));
             Assert.That(Paused, Is.True);
             Advance(0.5f);
@@ -139,7 +142,7 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(phases, Is.EqualTo(new[] { "Raise", "Flash", "Spread", "None" }));
             Advance(29.9f); Assert.That(Read<bool>(controller, "IsTransitioning"), Is.False);
             Advance(0.2f); Assert.That(Phase, Is.EqualTo("Raise"));
-            Assert.That(Target, Is.EqualTo(first), "with two maps the next change goes back");
+            Assert.That(Target, Is.Not.EqualTo(target), "the map just shown is excluded from the next change");
         }
 
         [UnityTest]
@@ -152,7 +155,7 @@ namespace SoulShift.HunterMapChange.Tests
             {
                 Advance(30f); Advance(2.6f);
                 Assert.That(Current, Is.Not.EqualTo(previous), "change " + i);
-                Assert.That(manager.Map, Is.EqualTo(Current));
+                Assert.That(manager.Map, Is.EqualTo(ManagerMapFor(Current)));
                 previous = Current;
             }
 
@@ -205,15 +208,12 @@ namespace SoulShift.HunterMapChange.Tests
                 var now = Current;
                 Assert.That(now, Is.Not.EqualTo(old));
                 manager.Tick(0.01f);   // 새 맵 효과는 정지가 풀린 뒤 적용되지만, 관리자가 정지 중이어도 상태는 일관되어야 한다.
-                if (now == MapEffectMap.ManaRuins)
-                {
-                    Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals"), Is.False, "cemetery visuals are gone");
-                    Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f), "the fear slow is removed with the old map");
-                }
-                else
-                {
-                    Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs"), Is.False, "ruins visuals and glyphs are gone");
-                }
+                bool Exists(params string[] names) => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => names.Contains(t.name));
+                if (now != MapEffectMap.FearGraveyard) Assert.That(Exists("HunterCemeteryVisuals"), Is.False, "cemetery visuals are gone");
+                if (now != MapEffectMap.ManaRuins) Assert.That(Exists("HunterRuinsVisuals", "HunterManaGlyphs"), Is.False, "ruins visuals and glyphs are gone");
+                if (now != MapEffectMap.Lava) Assert.That(Exists("WardenLavaVisuals"), Is.False, "lava visuals are gone");
+                else Assert.That(Exists("WardenLavaVisuals"), Is.True, "lava visuals are built when the lava map starts");
+                if (now != MapEffectMap.FearGraveyard) Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f), "the fear slow is removed with the old map");
 
                 Advance(2f);   // 연출 끝
                 yield return null;
@@ -238,7 +238,7 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
             Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f));
             yield return null;
-            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs"), Is.False);
+            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs" || t.name == "WardenLavaVisuals"), Is.False);
             Advance(100f);
             Assert.That(Phase, Is.EqualTo("None"), "a finished encounter schedules nothing");
             Call(controller, "EndEncounter");   // 여러 번 불려도 안전
