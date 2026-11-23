@@ -2229,3 +2229,12 @@
 - 사용자 요청: 암살자 5종 적색, 마법사 정신 지배 청색. 이미 적색인 죽음의 표식은 유지하고 비수/분신/발자국/질주 4 PNG와 정신 지배 PNG를 교체했다.
 - PASS: 5 PNG 128×128/단일 프레임, 기존 .meta 바이트 동일(GUID/internalID/32 PPU/Point/pivot), 투명 여백. 다른 15종 이미지와 150 WAV는 직전 커밋 대비 그대로이며 코드/씬/프리팹 변경 없음.
 - 이전 29개 EditMode·7개 PlayMode 결과는 직전 20종 보완 시점의 결과다. 이번 색상 조정 후 Unity 재실행 및 Main 화면/청취는 NOT_RUN. 공유 스킬의 실제 색/가림 최종 확인 필요.
+
+
+### 2026-11-23 · 그림자 질주 이미지 실제 연결
+
+- 누락된 붉은 그림자 질주 PNG를 새 Resources 설정에서 직접 참조하고 실제 질주 성공·종료에 연결했다. A의 PlayerShadowDashVisual/Settings를 추가했으며 C 소유 PlayerAutoSkillSource의 134·144행에 Begin/End 호출만 추가했다. 공용 Scene/Prefab·적/보스 AI·이동/통과 수치·스킬 시간·사운드 연결은 유지했다. 신규 .meta 함께 추가, 기존 GUID/internalID 보존.
+- PASS: Unity 6000.0.82f1 검증 복사본 PlayMode `PlayerShadowDashIntegrationTests` **5/5**. 실제 Player 프리팹에서 원본 적색 Sprite 연결·속도/적 통과 원복·종료/직접 빙의/상실 시 숨김·일시정지 동결·비활성화 정리·6회 반복 시 고정 8개 렌더러 재사용을 확인했다.
+- PASS: EditMode `ShadowDashSkillTests;SkillVisualEffectTests;SkillSoundCueTests` **41/41**. 기존 주기·배율·지속시간·적 사용 제한 및 20종 음원 ID/이미지 참조 회귀 통과.
+- 아트 20종의 실제 스킬/플레이어/설정 참조를 확보했다. 적 4종에 플레이어 전용 추가 스킬을 새로 등록하는 작업은 하지 않았다.
+- NOT_RUN: 실제 Main에서 이동하며 잔상 두께/밝기·지형/HUD/예고 가림·구르기와 겹침·화면 청취, Windows 빌드 및 전체 시험. 사용자 확인 필요.

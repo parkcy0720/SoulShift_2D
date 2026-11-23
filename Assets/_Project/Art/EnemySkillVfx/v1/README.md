@@ -211,3 +211,13 @@ Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. 
 ```text
 Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL purple, violet and lavender into a coherent BLUE palette: deep navy shadows, saturated royal blue and cyan-blue midtones, pale icy blue-white highlights. Eye iris, diamond eyelid, orbiting arcs and glints must all read BLUE rather than purple. Preserve the contrasting dark pupil. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
 ```
+
+
+## 2026-11-23 · 그림자 질주 실제 이미지 연결
+
+`Resources/ShadowDashVisualSettings.asset`가 기존 적색 `Assassin_ShadowDash_v1.png`의 GUID/internalID를 직접 참조한다. 원본을 복사하거나 옮기지 않았다. 실제 `PlayerAutoSkillSource.TryBeginPhaseDash` 성공 시 A의 `PlayerShadowDashVisual.Begin`, `EndPhaseDash`에서 `End`를 호출한다. 기존 공용 프리팹을 수정하지 않고 성공한 질주에 표시 컴포넌트가 자동으로 붙는다.
+
+- 잔상은 이동 방향에 맞춰 회전하고 흰색 곱색을 사용하므로 원본의 붉은 색이 유지된다. 최대 8개 SpriteRenderer를 재사용하며 판정/피해 컴포넌트가 없다.
+- 질주 종료·빙의·스킬 상실·비활성화 시 즉시 숨긴다. 일시정지 중 잔상 나이·생성 간격은 진행하지 않는다. 속도 배율·적 통과·스킬 주기/지속시간·효과음 호출은 기존 스킬이 관리한다.
+- 표시 설정은 위 asset의 Inspector에서 조정한다. `worldSize`는 잔상 가로/세로(1.6/0.55 유닛), `lifetime`은 개별 잔상 수명(0.22초), `interval`은 최소 생성 간격(0.06초), `sortingOffset`은 캐릭터보다 앞에 그릴 순서 차이(1)다. 모두 표시용 초기값이며 스킬의 실제 3초 지속시간이나 판정 범위를 바꾸지 않는다.
+- C 정원엽 확인: `Scripts/SkillsIntegration/PlayerAutoSkillSource.cs`의 시작/종료 2개 호출. B 소유 적/보스 코드와 공용 Scene/Prefab은 수정하지 않았다. 플레이어 전용 스킬의 기존 사용 규칙을 유지한다.
