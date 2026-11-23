@@ -154,6 +154,20 @@ namespace SoulShift.Integration
             }
         }
 
+        // 보스 부착 경고(#563): 예고 중에는 컨트롤러가 이 모듈의 Tick을 부르지 않으므로, 보스 이동이 끝난 뒤(LateUpdate)
+        // 중심을 보스 위치로 갱신하고 선·프리즘을 다시 놓는다. 팔 길이(맵 경계)도 새 중심으로 다시 잰다.
+        // 발동하면 BeginActive가 그 순간의 보스 위치로 중심을 고정하므로 경고와 판정이 일치한다.
+        private void LateUpdate()
+        {
+            if (host == null || sequence == null || sequence.Step != BossPrismCrossStep.Telegraph)
+            {
+                return;
+            }
+
+            center = host.transform.position;
+            RefreshVisuals();
+        }
+
         public void FixedTick()
         {
             // 물리 프레임마다 판정한다: 회전 중이라 한 번만 보면 지나가는 플레이어를 놓친다. 광선마다 같은 플레이어는 1회만.
@@ -268,9 +282,9 @@ namespace SoulShift.Integration
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
             for (int i = 0; i < BossPrismCrossMath.BeamCount; i++)
             {
-                var created = beam
-                    ? host.CreateExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one)
-                    : host.CreateAttachedExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one);
+                // 예고선의 보스 따라가기(#563)는 컨트롤러의 오브젝트 단위 부착(CreateAttachedExtraTelegraph)을 쓰지 않는다.
+                // 이 선들은 PlaceAll이 팔 중심 오프셋·월드 좌표 LineRenderer를 직접 정하므로, LateUpdate에서 center를 갱신하고 다시 놓는다.
+                var created = host.CreateExtraTelegraph(prefab, center, Quaternion.identity, Vector3.one);
                 if (created == null)
                 {
                     continue;

@@ -461,6 +461,72 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
+        // #563 리뷰: 보스가 맵 경계 근처로 움직여 팔 길이가 좌우로 다를 때도 예고선(오브젝트·그림 선)이 경계에서 끊기고, 발동 뒤 판정 중심과 같아야 한다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator PrismCross_TelegraphKeepsArmOffsetNearMapEdge_WhileFollowingBoss()
+        {
+            var origin = new Vector2(500f, 500f);
+            var boundsObject = new GameObject("TestMapBounds");
+            spawned.Add(boundsObject);
+            var bounds = boundsObject.AddComponent(FindType("SoulShift.Core.MapBounds"));
+            // 플레이 가능 영역: x 490~510, y 490~510
+            bounds.GetType().GetMethod("Configure").Invoke(bounds, new object[] { new Rect(480f, 480f, 40f, 40f), new Rect(490f, 490f, 20f, 20f) });
+
+            CreatePlayer(origin + new Vector2(30f, 30f));
+            var boss = SpawnBoss(origin, player.transform, telegraph: 1.5f);
+            Set(boss.Module, "beamLength", 60f);
+
+            yield return WaitUntil(() => Step(boss) == "Telegraph" && ActivePatternTelegraphs().Length >= 2, 4f, "예고");
+
+            // 오른쪽 경계 근처로 옮긴다: 가로 선은 오른쪽 팔 5, 왼쪽 팔 15로 중심이 보스에서 어긋난다.
+            var moved = new Vector2(505f, 500f);
+            var body = boss.Object.GetComponent<Rigidbody2D>();
+            body.position = moved;
+            boss.Object.transform.position = moved;
+            yield return null;
+            yield return null;
+            Assert.That(Step(boss), Is.EqualTo("Telegraph"), "아직 예고 중이어야 한다");
+            Assert.That(Vector2.Distance(CenterOf(boss), moved), Is.LessThan(0.1f), "예고 중 중심이 보스를 따라간다");
+
+            var checkedHorizontal = false;
+            var checkedVertical = false;
+            foreach (var telegraph in ActivePatternTelegraphs())
+            {
+                var axis = (Vector2)telegraph.transform.up;
+                var half = telegraph.transform.localScale.y * 3.59f * 0.5f;
+                var position = (Vector2)telegraph.transform.position;
+                if (Mathf.Abs(axis.x) > 0.99f)
+                {
+                    checkedHorizontal = true;
+                    Assert.That(position.x - half, Is.EqualTo(490f).Within(0.5f), "가로 선의 왼쪽 끝이 경계에 닿는다");
+                    Assert.That(position.x + half, Is.EqualTo(510f).Within(0.5f), "가로 선의 오른쪽 끝이 경계에 닿는다");
+                }
+                else if (Mathf.Abs(axis.y) > 0.99f)
+                {
+                    checkedVertical = true;
+                    Assert.That(position.x, Is.EqualTo(moved.x).Within(0.05f), "세로 선은 보스 x에 있다");
+                    Assert.That(position.y - half, Is.EqualTo(490f).Within(0.5f), "세로 선의 아래 끝이 경계에 닿는다");
+                    Assert.That(position.y + half, Is.EqualTo(510f).Within(0.5f), "세로 선의 위 끝이 경계에 닿는다");
+                }
+
+                // 그림 선은 월드 좌표라 따로 따라가야 한다. 그림이 있으면 같은 경계에서 끊긴다.
+                var line = telegraph.GetComponentInChildren<LineRenderer>(true);
+                if (line != null && line.enabled && line.positionCount == 2 && Mathf.Abs(axis.x) > 0.99f)
+                {
+                    var xs = new[] { line.GetPosition(0).x, line.GetPosition(1).x };
+                    Assert.That(Mathf.Min(xs), Is.EqualTo(490f).Within(0.5f), "그림 선의 왼쪽 끝도 경계에 닿는다");
+                    Assert.That(Mathf.Max(xs), Is.EqualTo(510f).Within(0.5f), "그림 선의 오른쪽 끝도 경계에 닿는다");
+                }
+            }
+
+            Assert.That(checkedHorizontal && checkedVertical, Is.True, "가로·세로 예고선을 모두 확인했다");
+
+            yield return WaitUntil(() => Step(boss) == "Fire", 4f, "발사");
+            Assert.That(Vector2.Distance(CenterOf(boss), moved), Is.LessThan(0.1f), "발사 중심은 발동 순간의 보스 위치다(경고와 판정 일치)");
+            yield return WaitUntil(() => boss.Finished.Count == 1, 4f, "패턴 종료");
+            StopTicking(boss);
+        }
+
         private static float[] TelegraphAlphas() =>
             // 프리즘 그림(PrismCrossHub)은 광선 농도가 아니므로 뺀다(#504 연출).
             ActivePatternTelegraphs().SelectMany(t => t.GetComponentsInChildren<SpriteRenderer>(true)).Where(r => r.gameObject.name != "PrismCrossHub").Select(r => r.color.a).OrderBy(a => a).ToArray();
