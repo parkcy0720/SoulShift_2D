@@ -1081,11 +1081,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.orbiting_swords.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -25.48,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00280273,
-    "sha256": "9500e9c62ab26ee0ef69f6104f8f671a7ff31a6ea95683b0fb720c78ed022695"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -25.56,
+    "peak_dbfs": -10.46,
+    "energy_above_4khz": 0.0,
+    "sha256": "21a445bb21fb30602322058d06d4379396f7f5d4f497aa091ddcb038835750b0"
   },
   {
     "id": "skill.knight.orbiting_swords.impact",
@@ -1097,11 +1097,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.orbiting_swords.impact.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -26.97,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.0040118,
-    "sha256": "1fd7d305af03f0d6398646b92e577d519d53eefe3d23352757a1ce5370e18fd3"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -23.25,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 0.0,
+    "sha256": "892b3c7702ad560a99e2a06a97ec0610a057122002c3e5348ec48018d9cf7c26"
   },
   {
     "id": "skill.knight.sword_wave",
@@ -1113,11 +1113,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.sword_wave.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -26.89,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00028306,
-    "sha256": "cfeeb347aa44a59684bdb84ce231dc99d7c01c094602c2f8315b04b54ec16159"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -30.41,
+    "peak_dbfs": -10.46,
+    "energy_above_4khz": 0.0,
+    "sha256": "37550e725e8d1e9380bc34ccdda1721bee4310d812b76c3b1845b652e3e51eb4"
   },
   {
     "id": "skill.knight.sword_wave.impact",
@@ -1129,11 +1129,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.sword_wave.impact.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -25.95,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00025954,
-    "sha256": "f881c9a519aae0a26a0eedb44bd045a829f36fc9f4f0dc11d0183e3d44c8d567"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -28.43,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 1e-08,
+    "sha256": "87e97258de3468fd5324622279db51382371e704d0c8d9388c8d577eb8dde40b"
   },
   {
     "id": "skill.knight.falling_swords",
@@ -1145,11 +1145,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.falling_swords.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -24.62,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00226892,
-    "sha256": "860aa596ba5a756dc01fd922e9f8414a1fbd05e57fae731d8cb4da230f6f232f"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -26.66,
+    "peak_dbfs": -10.46,
+    "energy_above_4khz": 0.0,
+    "sha256": "d4760ff039b6dfe95e2a1315c4ec0d042459dde2175d8bf11e76525027885260"
   },
   {
     "id": "skill.knight.falling_swords.impact",
@@ -1161,11 +1161,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.falling_swords.impact.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "skill-clarity-v4",
-    "rms_dbfs": -25.05,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00257703,
-    "sha256": "542420f36ce5a21040fb8d25153500d9f80fd3dcf5e3285dbd2d4dc1b6151ebc"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -26.38,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 0.0,
+    "sha256": "6151a030f0984e47862233746ffc46bf29c948790930d0f47b1a190d9d63d8f1"
   },
   {
     "id": "skill.knight.indomitable_will",
@@ -1177,11 +1177,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.indomitable_will.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -27.28,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00232159,
-    "sha256": "3f192a0c94168314e86b35ccef4c6650ec44edb24c5814011542d97ec3f66af3"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -22.55,
+    "peak_dbfs": -10.46,
+    "energy_above_4khz": 0.0,
+    "sha256": "044fad6afe223b4feee457f8a45a5bf9870a7f565783959facfbcc98d8a0be0c"
   },
   {
     "id": "skill.knight.indomitable_will.impact",
@@ -1193,11 +1193,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.indomitable_will.impact.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -26.88,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00431112,
-    "sha256": "9ad4474136743d1003ee45ce30db1c013ab0a560aaf5c2ba71e599524cf1ae87"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -22.34,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 0.0,
+    "sha256": "1e931f6ee1e89d0c71984e8a86b5ad84fce7431fc42907519669d474f7706ddb"
   },
   {
     "id": "skill.knight.battle_roar",
@@ -1209,11 +1209,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.battle_roar.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -23.55,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00018109,
-    "sha256": "b3bee66049e28a31aa1d2860ddce903b7baef5c84da0cee73f063971b982cd03"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -31.06,
+    "peak_dbfs": -10.46,
+    "energy_above_4khz": 0.0,
+    "sha256": "b13e1c6755bb11060ca6c465578330b5e033565a8432e77bb7872e26ad9c55e4"
   },
   {
     "id": "skill.knight.battle_roar.impact",
@@ -1225,11 +1225,11 @@
     "status": "현재 기능에 연결",
     "path": "Assets/_Project/Audio/Resources/SoulSfx/skill.knight.battle_roar.impact.wav",
     "source": "SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)",
-    "timbre_revision": "light-crisp-v3",
-    "rms_dbfs": -25.84,
-    "peak_dbfs": -7.54,
-    "energy_above_4khz": 0.00022058,
-    "sha256": "4ba8690f7ad2c8e789ef25e124bd7f11ccd24d02c9d11f948ad51d1a93929108"
+    "timbre_revision": "skill-clarity-v5",
+    "rms_dbfs": -27.87,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 2e-08,
+    "sha256": "5284dfb71cfdb448380f9308504301b8aa0db389ff833414d0bb6caaab8ab78f"
   },
   {
     "id": "skill.mage.chain_lightning",
