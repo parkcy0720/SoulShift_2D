@@ -177,3 +177,37 @@ Precise-object-edit of existing SoulShift_2D sprite. A single hollow circular st
 ```text
 Precise-object-edit of existing SoulShift_2D sprite. EXACTLY SIX animation frames in ONE HORIZONTAL row, square equal cells, no other rows. A compact spherical rolling brown stone golem boulder with mossy stone facets, bright ivory gold edges and amber cracks. Six progressive rotating facet positions, exact same circular silhouette size and center in all six cells, NO trails outside silhouette, all six fully visible with margins. Preserve six frame row reference layout and stone identity. Final output needs six 128x128 cells. Match existing top-down dark fantasy pixel art game. Spectacular yet clearly readable at 128x128, hard stepped pixel clusters, constrained 12-color palette, strong pale bright core and dark contrasting outlines. No soft airbrush, no blur, no gradients, no UI or text. Keep EXACT orientation, anchor and functional silhouette. Object fully inside transparent canvas with 8% clear margin, preserve alpha background and empty interior where present. This is production replacement with same canvas, sprite pivot and timing. For animation preserve exact six frame row; otherwise single isolated sprite only.
 ```
+
+## 2026-11-23 · 사용자 색상 수정
+
+최신 색 기준: 암살자 5종은 진홍/적색(비수 칼날은 은색), 마법사 정신 지배는 청색/청백색이다. 앞의 보라색 제작 기록을 대체한다. 이미 붉은 죽음의 표식은 유지하고 나머지 암살자 4 PNG와 정신 지배 1 PNG만 같은 경로/규격으로 교체했다. 효과음은 v5 유지.
+
+- `Assassin_FourWayDaggers.png` / `exec-61ea5c58-1efb-49b3-94dd-c1e2669ce16b.png`
+
+```text
+Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL violet, purple and lavender magic, fabric edge glow, trails and spectral material into a coherent CRIMSON RED palette: dark burgundy shadows, saturated scarlet red midtones, pale warm red highlights. Keep metallic dagger cutting edges silver ivory, bright near-white highlights. The shadow clone cloak must be dark burgundy with clearly red edges and pale red eyes. Footprint soles must be pale red with scarlet contour. Absolutely no remaining purple/violet. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
+```
+
+- `Assassin_ShadowPursuit.png` / `exec-090ddefc-e316-4c5c-b732-c214f6b727dd.png`
+
+```text
+Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL violet, purple and lavender magic, fabric edge glow, trails and spectral material into a coherent CRIMSON RED palette: dark burgundy shadows, saturated scarlet red midtones, pale warm red highlights. Keep metallic dagger cutting edges silver ivory, bright near-white highlights. The shadow clone cloak must be dark burgundy with clearly red edges and pale red eyes. Footprint soles must be pale red with scarlet contour. Absolutely no remaining purple/violet. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
+```
+
+- `Assassin_DeadMansSteps_v1.png` / `exec-31e415fc-e0ac-4bd4-b46b-96d34156d159.png`
+
+```text
+Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL violet, purple and lavender magic, fabric edge glow, trails and spectral material into a coherent CRIMSON RED palette: dark burgundy shadows, saturated scarlet red midtones, pale warm red highlights. Keep metallic dagger cutting edges silver ivory, bright near-white highlights. The shadow clone cloak must be dark burgundy with clearly red edges and pale red eyes. Footprint soles must be pale red with scarlet contour. Absolutely no remaining purple/violet. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
+```
+
+- `Assassin_ShadowDash_v1.png` / `exec-5c827224-403f-425f-bed0-f2602ed61080.png`
+
+```text
+Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL violet, purple and lavender magic, fabric edge glow, trails and spectral material into a coherent CRIMSON RED palette: dark burgundy shadows, saturated scarlet red midtones, pale warm red highlights. Keep metallic dagger cutting edges silver ivory, bright near-white highlights. The shadow clone cloak must be dark burgundy with clearly red edges and pale red eyes. Footprint soles must be pale red with scarlet contour. Absolutely no remaining purple/violet. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
+```
+
+- `Mage_MindControl_v1.png` / `exec-aae49cf6-ec22-4aca-91f4-68120e891fd4.png`
+
+```text
+Precise color-only edit of this existing 128x128 SoulShift_2D pixel art sprite. Change ALL purple, violet and lavender into a coherent BLUE palette: deep navy shadows, saturated royal blue and cyan-blue midtones, pale icy blue-white highlights. Eye iris, diamond eyelid, orbiting arcs and glints must all read BLUE rather than purple. Preserve the contrasting dark pupil. Preserve the EXACT pixel silhouette, exact composition, orientation, object count, shape proportions, position, transparent empty regions and transparent padding. Do not redesign or add anything. Crisp nearest-neighbor pixel art, no blur, no soft glow haze, no added background. Transparent background. This is an existing production asset; only the palette should change. Keep all objects entirely visible.
+```
