@@ -39,7 +39,9 @@ namespace SoulShift.Player
 
         private void BindMap()
         {
-            if (map != null) return;
+            if (map != null && map.isActiveAndEnabled) return;
+            // 맵이 꺼졌거나 다른 맵으로 바뀌면 옛 구독을 풀고 활성 맵을 다시 찾는다(표시기와 같은 기준).
+            if (map != null) { map.PlayerDamagedByLava -= OnLavaDamage; map = null; }
             map = FindFirstObjectByType<WardenLavaMap>();
             if (map != null) map.PlayerDamagedByLava += OnLavaDamage;
         }
