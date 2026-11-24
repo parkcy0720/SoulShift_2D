@@ -96,7 +96,7 @@ namespace SoulShift.Player
 
         private void Update()
         {
-            if (Time.deltaTime <= 0f) return;
+            if (Time.deltaTime <= 0f || PlayerPauseRule.IsGamePaused()) return;
             elapsed += Time.deltaTime;
             int frame = Mathf.FloorToInt(elapsed * fps);
             if (frame >= frames.Length) { Remove(); return; }

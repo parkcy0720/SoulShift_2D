@@ -101,7 +101,9 @@ namespace SoulShift.Bosses.Tests
                 Set(director,"mapBounds",bounds);Set(director,"player",PlayerState());Set(director,"settings",new[]{settings});
                 Set(director,"areaTelegraphPrefab",UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Area.prefab"));
                 int resolved=0;bool hit=true;director.GetType().GetEvent("HazardResolved").AddEventHandler(director,(Action<int,BossHazardShape,bool>)((i,s,h)=>{resolved++;hit=h;}));
-                UnityEngine.Random.InitState(1729);director.GetType().GetMethod("BeginFor").Invoke(director,new object[]{0,boss});
+                director.GetType().GetMethod("BeginFor").Invoke(director,new object[]{0,boss});
+                // 범위는 처음 플레이어 위치(6,0)에서 산포 반경 안에 생긴다. 예고 중에 멀리 보내 난수와 상관없이 확실히 빗나가게 한다.
+                player.transform.position=new Vector2(-17,17);
                 yield return WaitUntil(()=>resolved>0,3f,"실제 환경 판정");
                 Assert.That(hit,Is.False,"빗나간 실제 범위도 연출한다");Assert.That(Object.FindObjectsByType(FxType,FindObjectsSortMode.None).Length,Is.GreaterThan(0));
                 Assert.That(accepted,Does.Contain("hazard.warning.furnace"));Assert.That(accepted,Does.Contain("hazard.furnace"));

@@ -14,6 +14,8 @@ namespace SoulShift.Player
         private BossEnvironmentHazardDirector source;
         private BossHazardVfxLibrary library;
         private readonly List<(int index, BossHazardVfxInstance fx)> active = new List<(int, BossHazardVfxInstance)>();
+        // 보스 번호별로 실제 재생한 소리 키. 정리할 때 에셋의 kind가 바뀌어도 재생했던 소리만 정확히 끈다.
+        private readonly Dictionary<int, HashSet<string>> playedKeys = new Dictionary<int, HashSet<string>>();
 
         public static void Ensure(BossEnvironmentHazardDirector director)
         {
@@ -31,18 +33,21 @@ namespace SoulShift.Player
             source.HazardsCleared += Clear;
         }
 
-        private static bool CanPlay => Time.timeScale > 0f && (GameFlow.Instance == null || GameFlow.Instance.State == GameState.Play);
+        private static bool CanPlay => !PlayerPauseRule.IsGamePaused() && (GameFlow.Instance == null || GameFlow.Instance.State == GameState.Play);
         private static string Key(BossHazardKind kind) => kind == BossHazardKind.Circle ? "furnace" : kind == BossHazardKind.Band ? "watch_beam" : "soul_rift";
 
         private void OnTelegraphed(int index, BossHazardShape shape)
         {
-            if (CanPlay) SoulSfx.PlayPriority("hazard.warning." + Key(shape.Kind), warningGain);
+            if (!CanPlay) return;
+            Remember(index, shape.Kind);
+            SoulSfx.PlayPriority("hazard.warning." + Key(shape.Kind), warningGain);
         }
 
         private void OnResolved(int index, BossHazardShape shape, bool hit)
         {
             // 적중 여부와 관계없이 같은 위치에서 재생. 치명타로 런이 끝난 뒤 새 연출을 만들지 않는다.
             if (!CanPlay) return;
+            Remember(index, shape.Kind);
             SoulSfx.Play("hazard." + Key(shape.Kind), impactGain);
             if (library == null) library = Resources.Load<BossHazardVfxLibrary>(BossHazardVfxLibrary.ResourcePath);
             if (library == null) return;
@@ -59,8 +64,15 @@ namespace SoulShift.Player
                 if (active[i].fx != null) active[i].fx.Remove();
                 active.RemoveAt(i);
             }
-            var key = index == 0 ? "furnace" : index == 1 ? "watch_beam" : index == 2 ? "soul_rift" : null;
-            if (key != null) SoulSfx.StopMatching(id => id == "hazard." + key || id == "hazard.warning." + key);
+            if (!playedKeys.TryGetValue(index, out var keys)) return;
+            playedKeys.Remove(index);
+            SoulSfx.StopMatching(id => { foreach (var key in keys) if (id == "hazard." + key || id == "hazard.warning." + key) return true; return false; });
+        }
+
+        private void Remember(int index, BossHazardKind kind)
+        {
+            if (!playedKeys.TryGetValue(index, out var keys)) playedKeys[index] = keys = new HashSet<string>();
+            keys.Add(Key(kind));
         }
 
         private void OnDisable()
@@ -73,7 +85,7 @@ namespace SoulShift.Player
             }
             foreach (var entry in active) if (entry.fx != null) entry.fx.Remove();
             active.Clear();
-            for (int i = 0; i < 3; i++) Clear(i);
+            foreach (var index in new List<int>(playedKeys.Keys)) Clear(index);
         }
     }
 }
