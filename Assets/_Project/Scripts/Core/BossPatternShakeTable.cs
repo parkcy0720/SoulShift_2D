@@ -34,7 +34,7 @@ namespace SoulShift.Core
                 case BossPatternKind.ChainPull: return ShakeLevel.Medium;
                 case BossPatternKind.ChainSweep: return ShakeLevel.Medium;
                 case BossPatternKind.ChainFence: return ShakeLevel.Medium;
-                case BossPatternKind.LeapLanding: return ShakeLevel.Boss;   // #554 착지 순간 내리찍기급(GroundSlam과 같은 단계, 임시값 TBD)
+                case BossPatternKind.LeapLanding: return ShakeLevel.Boss;   // #554 착지 내리찍기급(GroundSlam과 같은 단계, 임시값 TBD). 흔드는 시점은 실행 시작이 아니라 착지(PatternImpact)
 
                 // 감찰관 모듈
                 case BossPatternKind.TrackingBeam: return ShakeLevel.Medium;

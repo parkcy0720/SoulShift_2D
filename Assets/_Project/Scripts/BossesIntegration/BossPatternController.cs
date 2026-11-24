@@ -96,6 +96,19 @@ namespace SoulShift.Integration
         /// </summary>
         public event System.Action<BossPatternKind> PatternActivated;
 
+        /// <summary>
+        /// 실행 시작과 충격 순간이 떨어진 패턴(<see cref="IsImpactTimed"/>)이 실제 충격 순간에 한 번 낸다. 도약 착지는 실행 시작 뒤
+        /// 0.8초 공중 구간이 있어, 화면 흔들림과 충격파 소리는 PatternActivated가 아니라 이 이벤트로 착지 때 낸다.
+        /// 명중 여부와 무관하게 충격 표현용이며, 피해를 줬을 때의 타격음은 SoulEnemySfx.PatternHit이 따로 맡는다.
+        /// </summary>
+        public event System.Action<BossPatternKind> PatternImpact;
+
+        /// <summary>충격 순간을 알린다. 충격 시점을 직접 아는 모듈 패턴(도약 착지)이 부른다.</summary>
+        public void NotifyPatternImpact(BossPatternKind kind) => PatternImpact?.Invoke(kind);
+
+        /// <summary>true면 이 종류의 충격 표현(흔들림·실행음)은 PatternActivated가 아니라 PatternImpact에서 낸다.</summary>
+        public static bool IsImpactTimed(BossPatternKind kind) => kind == BossPatternKind.LeapLanding;
+
         public int ProjectileCount
         {
             get

@@ -7,9 +7,14 @@ build_sfx.py rebuilds the original 107 cues and rewrites the whole manifest, whi
 #427 stack sounds that are not part of it. So the boss clips live in this separate script: it writes only
 its own WAV/.meta files and appends/replaces ONLY its own rows in sfx_manifest.csv / sfx_manifest.json.
 
-Run from any directory: python Tools/Audio/build_boss_sfx.py
+Run from any directory:
+    python Tools/Audio/build_boss_sfx.py                        # leap landing (#554) cues only: the two this script still owns
+    python Tools/Audio/build_boss_sfx.py --only boss.charge_hit  # any other cue IDs, listed explicitly
+The 14 other boss warning sounds were replaced by dedicated clips (#579). Rebuilding them here would turn them back
+into drafts, so --only refuses those IDs unless --include-replaced-warnings is passed.
 All of these are first-draft sounds that still need a real listening pass (see Audio/README_SFX.md).
 """
+import argparse
 from pathlib import Path
 import csv
 import hashlib
@@ -291,8 +296,29 @@ def ensure_meta(path, cue_id):
     meta.write_text('\n'.join(line.rstrip() for line in template.splitlines()) + '\n', encoding='utf-8')
 
 
-def main():
-    ids = list(W) + list(H)
+LEAP_IDS = ['boss.warning.leap_landing', 'boss.leap_landing_hit']  # 이 스크립트가 아직 소유한 도약 착지(#554) 음원
+REPLACED_WARNINGS = [i for i in W if i not in LEAP_IDS]  # #579 전용 클립으로 교체된 예고음
+
+
+def select_ids(argv=None):
+    parser = argparse.ArgumentParser(description='Build boss draft cues (default: leap landing only).')
+    parser.add_argument('--only', nargs='+', metavar='ID', help='cue IDs to build instead of the default leap landing pair')
+    parser.add_argument('--include-replaced-warnings', action='store_true',
+                        help='allow rebuilding warning sounds that #579 replaced with dedicated clips (turns them back into drafts)')
+    args = parser.parse_args(argv)
+    ids = args.only if args.only else list(LEAP_IDS)
+    unknown = [i for i in ids if i not in W and i not in H]
+    if unknown:
+        parser.error('unknown cue IDs: ' + ', '.join(unknown))
+    replaced = [i for i in ids if i in REPLACED_WARNINGS]
+    if replaced and not args.include_replaced_warnings:
+        parser.error('these warning sounds were replaced by dedicated clips (#579) and would be overwritten with drafts: '
+                     + ', '.join(replaced) + ' (pass --include-replaced-warnings to rebuild them anyway)')
+    return ids
+
+
+def main(argv=None):
+    ids = select_ids(argv)
     rows = []
     for cue_id in ids:
         y, seconds, kind = synth(cue_id)

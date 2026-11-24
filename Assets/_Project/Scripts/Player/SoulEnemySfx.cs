@@ -34,7 +34,7 @@ namespace SoulShift.Player
             health.Damaged += Hurt;
             if (attack != null) attack.AttackStarted += BossAttack;
             else if (brain != null) brain.AttackRequested += Attack;
-            if (pattern != null) { pattern.PatternStarted += PatternStarted; pattern.PatternActivated += PatternActivated; }
+            if (pattern != null) { pattern.PatternStarted += PatternStarted; pattern.PatternActivated += PatternActivated; pattern.PatternImpact += PatternImpact; }
             bound = true; lastPosition = transform.position;
         }
         private void OnDisable()
@@ -43,7 +43,7 @@ namespace SoulShift.Player
             if (health != null) { health.Died -= Died; health.Damaged -= Hurt; }
             if (attack != null) attack.AttackStarted -= BossAttack;
             else if (brain != null) brain.AttackRequested -= Attack;
-            if (pattern != null) { pattern.PatternStarted -= PatternStarted; pattern.PatternActivated -= PatternActivated; StopPatternSounds(); }
+            if (pattern != null) { pattern.PatternStarted -= PatternStarted; pattern.PatternActivated -= PatternActivated; pattern.PatternImpact -= PatternImpact; StopPatternSounds(); }
             bound = false;
         }
         private void Update()
@@ -90,6 +90,14 @@ namespace SoulShift.Player
         // 실행 시작 이벤트로 받아야 실행 시간 0초인 방사형·충격파도 한 번 소리가 난다.
         private void PatternActivated(BossPatternKind kind)
         {
+            if (BossPatternController.IsImpactTimed(kind)) return; // 도약 착지는 실제 착지(PatternImpact)에서 낸다
+            var id = PatternSoundId(kind);
+            if (id != null) Play(id, .55f);
+        }
+        // 충격 순간이 늦은 패턴(도약 착지)의 충격파음. 빗나가도 한 번 난다. 피해를 줬을 때의 타격음은 PatternHit이 따로 맡는다.
+        private void PatternImpact(BossPatternKind kind)
+        {
+            if (!BossPatternController.IsImpactTimed(kind)) return;
             var id = PatternSoundId(kind);
             if (id != null) Play(id, .55f);
         }

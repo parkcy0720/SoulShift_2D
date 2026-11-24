@@ -170,6 +170,7 @@ namespace SoulShift.Integration
             SetPosition(landingPosition);
             Restore(); // 착지하면 무적을 풀고 충돌체를 되살린 뒤 피해를 판정한다.
             RemoveMarker();
+            host.NotifyPatternImpact(BossPatternKind.LeapLanding); // 착지 충격(흔들림·충격파음)은 빗나가도 한 번 낸다. 타격음은 아래에서 따로.
 
             LastLandingHit = false;
             var player = host.TargetPlayer;
