@@ -1,6 +1,7 @@
 using System;
 using SoulShift.Bosses;
 using SoulShift.Core;
+using SoulShift.HunterMapChange;
 using SoulShift.MapEffects;
 using SoulShift.MapEffectsIntegration;
 using SoulShift.Player;
@@ -15,7 +16,7 @@ namespace SoulShift.HunterRuins
     /// 사냥꾼의 맵 선택·30초 전환(#552)은 이 어댑터를 켜고 끄기만 하면 된다. 이 어댑터는 맵을 스스로 고르지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HunterRuinsMap : MonoBehaviour
+    public sealed class HunterRuinsMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private HunterRuinsArt art;
         [SerializeField] private MapBounds mapBounds;
@@ -31,6 +32,7 @@ namespace SoulShift.HunterRuins
         private bool subscribed;
         private bool directorSubscribed;
 
+        public MapEffectMap Map => MapEffectMap.ManaRuins;
         public bool IsConfigured => art != null && art.Validate(out _);
         public bool IsActive => visuals != null;
         public int PropCount => visuals != null ? visuals.PropCount : 0;

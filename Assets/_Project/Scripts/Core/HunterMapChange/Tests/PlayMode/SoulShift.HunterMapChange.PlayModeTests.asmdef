@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.HunterMapChange.PlayModeTests",
+  "references": ["SoulShift.MapEffects"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
