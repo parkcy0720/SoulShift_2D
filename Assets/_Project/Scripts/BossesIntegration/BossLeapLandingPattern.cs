@@ -181,6 +181,10 @@ namespace SoulShift.Integration
             float damage = BossPatternMath.ScaledDamage(landingDamage, 1f, lifecycle != null ? lifecycle.DamageMultiplier : 1f);
             GameObject attacker = host.gameObject;
             LastLandingHit = player.TakeDamage(damage, attacker); // 추가 상태이상 없음
+            if (LastLandingHit)
+            {
+                SoulEnemySfx.PatternHit(BossPatternKind.LeapLanding); // 타격음(#566 체계)
+            }
         }
 
         private void OnCompleted()

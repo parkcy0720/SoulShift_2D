@@ -23,6 +23,7 @@ namespace SoulShift.Player
             { "boss.ground_slam", "boss.shockwave" },
             { "boss.chain_fence", "skill.golem.thorn_armor.impact" },
             { "boss.chain_march", "skill.golem.boulder_rampage.impact" },
+            { "boss.leap_landing", "boss.shockwave" }, // #554 임시: 착지 충격은 충격파 클립 공유
             { "boss.tracking_beam", "skill.mage.chain_lightning.impact" },
             { "boss.watcher_eyes", "skill.mage.frost_field" },
             { "boss.teleport", "skill.assassin.shadow_pursuit.impact" },

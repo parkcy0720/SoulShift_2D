@@ -74,7 +74,9 @@ namespace SoulShift.Bosses.Tests
             var order = OrderOf(prefab);
             Assert.That(order.Take(4).ToArray(), Is.EqualTo(new[]
                 { BossPatternKind.GroundSlam, BossPatternKind.ChainSweep, BossPatternKind.ChainPull, BossPatternKind.ChainFence }), "기존 순서는 그대로");
-            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.ChainMarch), "새 패턴은 끝에 추가");
+            // 이후 추가된 도약 착지(#554)가 끝에 붙으므로, 행진은 그 바로 앞(기존 패턴 뒤)에 있어야 한다.
+            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.LeapLanding), "도약 착지(#554)는 끝에 추가");
+            Assert.That(order[order.Length - 2], Is.EqualTo(BossPatternKind.ChainMarch), "행진은 기존 패턴 뒤에 추가");
             Assert.That(order.Count(k => k == BossPatternKind.ChainMarch), Is.EqualTo(1));
         }
 

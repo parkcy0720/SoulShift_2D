@@ -45,15 +45,15 @@ namespace SoulShift.Bosses.Tests
         private static BossPatternKind[] ModuleKinds() =>
             Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>().Where(k => (int)k >= 100 && k != BossPatternKind.InputReversal).ToArray(); // InputReversal(#555)은 효과음 연결(#566) 전까지 제외
 
-        // #372: 이전에는 모듈 12종이 null(소리 없음)이어야 했지만, 이제 12종 모두 서로 다른 소리 ID가 매핑돼야 한다.
+        // #372: 모듈 패턴(입력 반전 제외 16종, #554 도약 착지 포함)은 모두 서로 다른 소리 ID가 매핑돼야 한다.
         [Test]
-        public void PatternSoundId_BasePatternsKeepIds_AllTwelveModulePatternsAreMappedAndDistinct()
+        public void PatternSoundId_BasePatternsKeepIds_AllModulePatternsAreMappedAndDistinct()
         {
             Assert.That(Call("PatternSoundId", BossPatternKind.Charge), Is.EqualTo("boss.charge"));
             Assert.That(Call("PatternSoundId", BossPatternKind.Radial), Is.EqualTo("boss.radial"));
             Assert.That(Call("PatternSoundId", BossPatternKind.Shockwave), Is.EqualTo("boss.shockwave"));
             var modules = ModuleKinds();
-            Assert.That(modules.Length, Is.GreaterThanOrEqualTo(12));
+            Assert.That(modules.Length, Is.GreaterThanOrEqualTo(16));
             var ids = modules.Select(k => Call("PatternSoundId", k)).ToArray();
             foreach (var kind in modules) Assert.That(Call("PatternSoundId", kind), Is.Not.Null.And.Not.Empty, kind + "은 실행음 ID가 있어야 한다.");
             Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), string.Join(",", ids));
@@ -131,7 +131,7 @@ namespace SoulShift.Bosses.Tests
                 Assert.That(id, Is.EqualTo("boss." + Snake(kind) + "_hit"), kind.ToString());
                 ids.Add(id);
             }
-            Assert.That(ids.Count, Is.GreaterThanOrEqualTo(17));
+            Assert.That(ids.Count, Is.GreaterThanOrEqualTo(18)); // 도약 착지(#554) 포함
             Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Count), string.Join(",", ids));
             Assert.That(Call("PatternHitSoundId", BossPatternKind.Charge), Is.EqualTo("boss.charge_hit"), "기존 기본 돌진 타격음 ID 유지");
             Assert.That(Call("PatternHitSoundId", (BossPatternKind)999), Is.Null);
@@ -216,7 +216,7 @@ namespace SoulShift.Bosses.Tests
             foreach (var id in ids) if (PlayId(bankType, id, false)) accepted++;
             var voices = Voices(bankType, bank);
             Assert.That(accepted, Is.EqualTo(voices), "동시 재생 수는 음성 풀 크기까지만(넘치면 새 타격음은 생략)");
-            Assert.That(voices, Is.LessThan(ids.Length), "타격음 17종을 한꺼번에 울려도 풀을 넘지 않는다");
+            Assert.That(voices, Is.LessThan(ids.Length), "타격음 18종을 한꺼번에 울려도 풀을 넘지 않는다");
             Assert.That(PlayId(bankType, Call("PatternWarningSoundId", BossPatternKind.GroundSlam), true), Is.True,
                 "풀이 가득 차도 예고음은 우선 재생된다(타격음을 밀어낸다)");
             Assert.That(Voices(bankType, bank), Is.EqualTo(voices), "풀 크기는 그대로");
