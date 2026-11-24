@@ -81,7 +81,15 @@ namespace SoulShift.Bosses
         {
             var direction = playerPosition - bossPosition;
             direction = direction.sqrMagnitude < 0.0001f ? Vector2.right : direction.normalized;
+            return BuildRiftFrom(playable, bossPosition, direction, width, length);
+        }
 
+        /// <summary>
+        /// 방향(단위벡터)이 이미 정해진 균열선. 보스 부착 경고(#563)는 방향을 예고 시작 때 정하고, 보스가 움직이면
+        /// 같은 방향으로 보스 위치에서 다시 만든다. 발동 순간의 이 값이 판정과 예고에 같이 쓰인다.
+        /// </summary>
+        public static BossHazardShape BuildRiftFrom(Rect playable, Vector2 bossPosition, Vector2 direction, float width, float length)
+        {
             var start = ClampInside(playable, bossPosition, 0f, 0f);
             float usedLength = Mathf.Max(0.1f, length);
             var end = start + direction * usedLength;

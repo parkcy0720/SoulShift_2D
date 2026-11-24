@@ -178,7 +178,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            host.CreateTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void ShowRangeMarker()

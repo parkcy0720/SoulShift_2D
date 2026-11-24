@@ -125,7 +125,9 @@ namespace SoulShift.Bosses.Tests
             foreach (var kind in Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>())
             {
                 var id = Call("PatternHitSoundId", kind);
+                // 입력 반전(#555)도 피해 없이 이동 입력만 뒤집는 상태 이상이라 타격음이 없다. 소리 전체 연결은 #566에서 다룬다.
                 if (kind == BossPatternKind.ChainFence) { Assert.That(id, Is.Null, "울타리는 피해가 없어 타격음도 없다"); continue; }
+                if (kind == BossPatternKind.InputReversal) { Assert.That(id, Is.Null, "입력 반전은 피해가 없어 타격음도 없다"); continue; }
                 Assert.That(id, Is.EqualTo("boss." + Snake(kind) + "_hit"), kind.ToString());
                 ids.Add(id);
             }

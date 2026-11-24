@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Failed(Child)" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.4536248">
+  <test-suite type="TestSuite" id="2901" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1547" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.453625" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2230" name="SoulShift.InspectorMap.PlayModeTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.InspectorMap.PlayModeTests.dll" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.381372" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9828" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2231" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.379250" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2232" name="InspectorMap" fullname="SoulShift.InspectorMap" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.377071" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2233" name="Tests" fullname="SoulShift.InspectorMap.Tests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.374363" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="2220" name="InspectorMapPlayModeTests" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" testcasecount="9" result="Failed" site="Child" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:13Z" duration="29.370092" total="9" passed="6" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="2221" name="ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" methodname="ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1778994216" result="Failed" start-time="2026-11-22 08:24:44Z" end-time="2026-11-22 08:25:03Z" duration="19.135299" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Inspector uses a more compact encounter, preserving exploration bounds.
+  Expected: (40.00, 28.00)
+  But was:  (70.00, 46.00)
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests+<ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders>d__19.MoveNext () [0x0004b] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\InspectorMap\Tests\PlayMode\InspectorMapPlayModeTests.cs:81
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@082c24152fd4\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (39.58, 31.98)
+]]></output>
+              </test-case>
+              <test-case id="2223" name="AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" methodname="AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="770630848" result="Passed" start-time="2026-11-22 08:25:03Z" end-time="2026-11-22 08:25:04Z" duration="1.006383" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (43.49, 29.96)
+Player: 육체 소멸(Voluntary)
+]]></output>
+              </test-case>
+              <test-case id="2229" name="Capture_ActualURPView_AndFullArena" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Capture_ActualURPView_AndFullArena" methodname="Capture_ActualURPView_AndFullArena" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="47549727" result="Passed" start-time="2026-11-22 08:25:04Z" end-time="2026-11-22 08:25:07Z" duration="2.893096" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (43.79, 26.72)
+]]></output>
+              </test-case>
+              <test-case id="2226" name="DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" methodname="DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="228193707" result="Passed" start-time="2026-11-22 08:25:07Z" end-time="2026-11-22 08:25:08Z" duration="1.095193" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (41.88, 31.53)
+]]></output>
+              </test-case>
+              <test-case id="2228" name="LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" methodname="LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="37333460" result="Failed" start-time="2026-11-22 08:25:08Z" end-time="2026-11-22 08:25:09Z" duration="1.138740" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  CrescentObservationArch must leave the inner combat rectangle open.
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests+<LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors>d__26.MoveNext () [0x000e5] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\InspectorMap\Tests\PlayMode\InspectorMapPlayModeTests.cs:229
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@082c24152fd4\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (43.10, 30.52)
+]]></output>
+              </test-case>
+              <test-case id="2224" name="PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" methodname="PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1156341080" result="Passed" start-time="2026-11-22 08:25:09Z" end-time="2026-11-22 08:25:10Z" duration="1.070158" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (38.46, 24.31)
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Menu
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2227" name="Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" methodname="Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="342268415" result="Passed" start-time="2026-11-22 08:25:10Z" end-time="2026-11-22 08:25:11Z" duration="0.974582" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (43.03, 25.38)
+]]></output>
+              </test-case>
+              <test-case id="2225" name="SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" methodname="SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1097973119" result="Failed" start-time="2026-11-22 08:25:11Z" end-time="2026-11-22 08:25:12Z" duration="0.975333" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  The registered factory must survive a previous effect's removal.
+  Expected: 28
+  But was:  20
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests+<SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects>d__23.MoveNext () [0x00100] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\InspectorMap\Tests\PlayMode\InspectorMapPlayModeTests.cs:180
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@082c24152fd4\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (36.13, 27.00)
+]]></output>
+              </test-case>
+              <test-case id="2222" name="Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" methodname="Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="977594844" result="Passed" start-time="2026-11-22 08:25:12Z" end-time="2026-11-22 08:25:13Z" duration="1.029383" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (36.53, 29.99)
+Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

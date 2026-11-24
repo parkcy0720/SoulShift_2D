@@ -1,0 +1,59 @@
+{
+  "runner": "Same NUnit methods, pure MapEffects logic only",
+  "passed": 7,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        1
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        2
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "VulnerableBodies_TriggerTwoTimesForFiveSeconds",
+      "arguments": [
+        4
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "ImmuneBodies_DoNotTriggerOrRefresh",
+      "arguments": [
+        3
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "ImmuneBodies_DoNotTriggerOrRefresh",
+      "arguments": [
+        5
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "Retrigger_RefreshesFiveSeconds_WithoutStacking",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    }
+  ]
+}

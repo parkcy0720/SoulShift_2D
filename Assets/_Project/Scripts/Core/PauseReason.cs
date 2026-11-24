@@ -18,6 +18,9 @@ namespace SoulShift.Core
         Shop,
 
         /// <summary>스토리 컷씬. 종료 시 이 사유만 해제한다(#512).</summary>
-        Story
+        Story,
+
+        /// <summary>영혼 사냥꾼의 맵 변경 연출(#552). 연출 동안 전투·타이머를 멈추고, 끝나면 이 사유만 해제한다.</summary>
+        MapChange
     }
 }

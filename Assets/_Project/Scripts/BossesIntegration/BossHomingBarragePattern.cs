@@ -118,7 +118,7 @@ namespace SoulShift.Integration
             var scale = BossTelegraphScale.Area(telegraphRadius);
             if (scale != Vector2.zero)
             {
-                telegraph = host.CreateExtraTelegraph(telegraphPrefab, host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+                telegraph = host.CreateAttachedExtraTelegraph(telegraphPrefab, host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
             }
         }
 

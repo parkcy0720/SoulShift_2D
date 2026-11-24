@@ -1,0 +1,6 @@
+{
+  "name": "SoulShift.HunterMapChange.EditorTests",
+  "references": ["SoulShift.MapEffects"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

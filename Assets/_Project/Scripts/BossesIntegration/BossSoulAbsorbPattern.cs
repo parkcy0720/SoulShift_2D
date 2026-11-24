@@ -252,7 +252,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            host.CreateTelegraph(zoneTelegraphPrefab, BossCenter, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(zoneTelegraphPrefab, BossCenter, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
         }
 
         /// <summary>흡수 단계: 추가 예고 API로 구역 표시를 띄운다. 컨트롤러가 종료·사망·새 런·게임 오버·비활성에서도 지운다.</summary>
