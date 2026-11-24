@@ -24,8 +24,11 @@ namespace SoulShift.Bosses.Tests
             var fire=UnityEditor.AssetDatabase.LoadAssetAtPath<BossHazardSettings>("Assets/_Project/Data/Bosses/BossHazard_Mid1.asset");
             var beam=UnityEditor.AssetDatabase.LoadAssetAtPath<BossHazardSettings>("Assets/_Project/Data/Bosses/BossHazard_Mid2.asset");
             var rift=UnityEditor.AssetDatabase.LoadAssetAtPath<BossHazardSettings>("Assets/_Project/Data/Bosses/BossHazard_Final.asset");
-            Assert.That(fire.Radius,Is.EqualTo(2f).Within(.001f));Assert.That(rift.Length,Is.EqualTo(13f).Within(.001f));
-            Assert.That(beam.Length,Is.EqualTo(24f));Assert.That(beam.Width,Is.EqualTo(1.5f));Assert.That(rift.Width,Is.EqualTo(1.5f));
+            // 배율 값(artRangeScale)은 B가 조정할 수 있으므로 값 자체가 아니라 "화로 반경·균열 길이에만 배율이 곱해진다"는 관계를 검사한다.
+            Assert.That(fire.ArtRangeScale,Is.GreaterThanOrEqualTo(1f));Assert.That(rift.ArtRangeScale,Is.GreaterThanOrEqualTo(1f));
+            Assert.That(fire.Radius,Is.EqualTo(1.5f*fire.ArtRangeScale).Within(.001f),"화로 반경 = 기본 1.5 × 배율");
+            Assert.That(rift.Length,Is.EqualTo(10f*rift.ArtRangeScale).Within(.001f),"균열 길이 = 기본 10 × 배율");
+            Assert.That(beam.Length,Is.EqualTo(24f),"감시 광선은 배율을 받지 않는다");Assert.That(beam.Width,Is.EqualTo(1.5f));Assert.That(rift.Width,Is.EqualTo(1.5f));
             foreach(var setting in new[]{fire,beam,rift})Assert.That(setting.IntervalSeconds,Is.EqualTo(3f));
             var custom=ScriptableObject.CreateInstance<BossHazardSettings>();
             try { custom.ConfigureProposal(0);Assert.That(custom.Radius,Is.EqualTo(1.5f),"새 미지정 설정에는 제작 배율을 강제하지 않는다"); }
