@@ -161,6 +161,34 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Active, Is.False);
             Assert.That(VisualsExist, Is.False);
         }
+
+        [UnityTest]
+        public IEnumerator HunterLava_BodyImmunity_GolemAndSoulImmune_KnightMageAssassinBurn()
+        {
+            yield return Prepare();
+            Call(lava, "Activate");
+            Write(player, "IsDamageBlockedForTesting", false);
+            var hot = HotPoint();
+            foreach (var body in new[] { "Warrior", "Mage", "Assassin" })
+            {
+                Enter(body);
+                player.transform.position = hot;
+                var before = Hp;
+                for (var i = 0; i < 30; i++) Call(lava, "Advance", .1f);
+                Assert.That(Hp, Is.LessThan(before), body + " is hurt by lava");
+            }
+            Enter("Golem");
+            player.transform.position = hot;
+            var golem = Hp;
+            for (var i = 0; i < 30; i++) Call(lava, "Advance", .1f);
+            Assert.That(Hp, Is.EqualTo(golem), "Golem is immune");
+            Enter("Mage");
+            Call(player, "LeaveBody", Enum.Parse(TypeOf("Player.BodyLeaveReason"), "Voluntary"));
+            player.transform.position = hot;
+            var soul = Hp;
+            for (var i = 0; i < 30; i++) Call(lava, "Advance", .1f);
+            Assert.That(Hp, Is.EqualTo(soul), "Soul is immune");
+        }
     }
 }
 #endif
