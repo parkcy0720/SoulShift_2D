@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -207,7 +207,7 @@ namespace SoulShift.Bosses.Tests
             var timing = (BossPatternTiming)Get(module, "Timing");
             Assert.That(timing.TelegraphSeconds, Is.EqualTo(1f));
             Assert.That(timing.ActiveSeconds, Is.EqualTo(4f));
-            Assert.That((float)Get(module, "Radius"), Is.EqualTo(3.5f));
+            Assert.That((float)Get(module, "Radius"), Is.EqualTo(5.25f));
             Assert.That((float)Get(module, "Thickness"), Is.EqualTo(0.5f));
         }
 

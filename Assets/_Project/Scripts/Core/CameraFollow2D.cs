@@ -23,6 +23,7 @@ namespace SoulShift.Core
 
         // 연출용 임시 초점(보스 등장 등). 있으면 target 대신 이 위치를 따라가고, ClearFocus로 target으로 돌아온다.
         private Transform focus;
+        private Vector2 focusOffset;
         private float focusBlendSeconds;
 
         private Camera cam;
@@ -45,9 +46,17 @@ namespace SoulShift.Core
         public void SetFocus(Transform newFocus, float blendSeconds)
         {
             focus = newFocus;
+            focusOffset = Vector2.zero;
             focusBlendSeconds = Mathf.Max(0f, blendSeconds);
             returning = false;
             returnRemaining = 0f;
+        }
+
+        /// <summary>연출 대상과 그 주위 이펙트가 함께 들어오도록 월드 공간 오프셋을 적용한다.</summary>
+        public void SetFocusWithOffset(Transform newFocus, Vector2 worldOffset, float blendSeconds)
+        {
+            SetFocus(newFocus, blendSeconds);
+            focusOffset = worldOffset;
         }
 
         /// <summary>임시 초점을 풀고 원래 대상(플레이어)으로 blendSeconds 동안 부드럽게 돌아온다. 초점이 없으면 아무것도 하지 않는다.</summary>
@@ -55,6 +64,7 @@ namespace SoulShift.Core
         {
             if (focus == null && focusBlendSeconds <= 0f && !returning) return;
             focus = null;
+            focusOffset = Vector2.zero;
             focusBlendSeconds = Mathf.Max(0f, blendSeconds);
             returning = focusBlendSeconds > 0f;
             // 복귀는 거리가 아니라 시간으로도 끝낸다. 플레이어가 계속 움직이면 SmoothDamp(긴 smoothTime)가 이동 목표에
@@ -104,6 +114,7 @@ namespace SoulShift.Core
         private void OnRunResetRequested()
         {
             focus = null;
+            focusOffset = Vector2.zero;
             focusBlendSeconds = 0f;
             returning = false;
             returnRemaining = 0f;
@@ -154,7 +165,8 @@ namespace SoulShift.Core
             var follow = focus != null ? focus : target;
             if (follow != null && Time.deltaTime > 0f)
             {
-                var goal = ClampToBounds(WithCameraZ(follow.position));
+                var offset = focus != null ? new Vector3(focusOffset.x, focusOffset.y, 0f) : Vector3.zero;
+                var goal = ClampToBounds(WithCameraZ(follow.position + offset));
                 // 초점 이동·복귀 중에는 지정한 시간으로, 아니면 기본 추적 보간으로 따라간다.
                 var blending = focus != null || returning;
                 var time = blending && focusBlendSeconds > 0f ? focusBlendSeconds : smoothTime;

@@ -31,6 +31,10 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
         [Tooltip("보스가 나타나면 카메라가 보스 중앙으로 이동하는 시간(초). 임시값.")]
         [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
+        [Tooltip("카메라가 먼저 이동한 뒤 보스 몸체·포탈을 보여 주기까지의 시간(초, 시험값).")]
+        [SerializeField, Min(0f)] private float cameraLeadSeconds = 1f;
+        [Tooltip("발 위치 기준 카메라 초점 오프셋(월드 유닛, 시험값). 스프라이트 셀의 투명 여백과 무관하게 몸체·발밑 효과를 함께 비춘다.")]
+        [SerializeField] private Vector2 entranceFocusOffset = new Vector2(0f, .4f);
         [Tooltip("영역 전개가 끝나고 카메라가 플레이어로 돌아오는 시간(초). 임시값.")]
         [SerializeField, Min(0f)] private float cameraReturnSeconds = .5f;
         [Tooltip("보스가 나타나는 순간 흔들림 단계.")]
@@ -90,6 +94,10 @@ namespace SoulShift.Bosses
         private bool previousSoulTimerSuspension;
 
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
+        /// <summary>카메라 선이동부터 필드 확장 완료까지. 적 경고·도주 단계는 포함하지 않는다.</summary>
+        public bool IsEntrancePresentation => phase == Phase.Entrance;
+        public float PresentationLeadSeconds => phase == Phase.Entrance && bound && view != null &&
+            view.GetComponent<CameraFollow2D>() != null ? Mathf.Max(cameraLeadSeconds, cameraFocusSeconds) : 0f;
         public float RemainingSeconds => remaining;
         public int EncounterBossIndex => bossIndex;
         /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
@@ -356,7 +364,8 @@ namespace SoulShift.Bosses
             var follow = view != null ? view.GetComponent<CameraFollow2D>() : null;
             if (follow != null)
             {
-                follow.SetFocus(boss.transform, cameraFocusSeconds);
+                // Full Rect 셀에는 투명 여백이 크므로 renderer.bounds를 시각적 몸체 크기로 쓰지 않는다.
+                follow.SetFocusWithOffset(boss.transform, entranceFocusOffset, cameraFocusSeconds);
                 cameraFocus = follow;
             }
             // 컷씬(③, #565): 포탈 상승이 끝난 뒤에도 대사를 보여 주는 동안, 그리고 필드 확장(④)이 끝날 때까지 전투를 잠근다.

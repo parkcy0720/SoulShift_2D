@@ -25,7 +25,7 @@ namespace SoulShift.Integration
 
         // 기본 예고 프리팹(Telegraph_Charge)의 Visual 자식 Animator는 Telegraph_Charge.anim으로 SpriteRenderer.m_Color.a를 매 프레임 덮어쓴다(0.35~0.8 반복).
         // 그러면 안내선 투명도 배율과 발사 알파가 사라지므로, 이 모듈이 만든 인스턴스에서만 Animator를 끄고 알파를 직접 정한다(공유 프리팹·다른 패턴은 그대로).
-        private const float TelegraphAlpha = 0.6f;
+        [SerializeField, Range(0f, 1f), Tooltip("네 갈래 예고의 명도. 판정 폭·길이는 바꾸지 않는다.")] private float telegraphArtAlpha = .9f;
         private const float FiringAlpha = 0.9f;
 
         [Header("교차 광선 (임시값, TBD)")]
@@ -36,6 +36,7 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.5f), Tooltip("광선 한쪽 최대 길이(유닛). 맵 경계가 더 가까우면 경계에서 자른다.")] private float beamLength = 40f;
         [SerializeField, Range(0.05f, 1f), Tooltip("예고선 폭 = 광선 폭 × 이 비율")] private float telegraphWidthRatio = 0.35f;
         [SerializeField, Range(0f, 1f), Tooltip("회전이 끝난 위치를 보여 주는 흐린 선의 투명도 배율. 0이면 표시하지 않는다.")] private float endGuideAlpha = 0.35f;
+        [SerializeField, Tooltip("회전 끝 방향 보조선. 실제 4갈래와 혼동되지 않도록 기본은 끈다.")] private bool showEndDirectionGuide = false;
         [SerializeField, Tooltip("첫 광선의 시작 각도(도, 0 = 오른쪽). 두 번째 광선은 +90도.")] private float startAngleDegrees = 0f;
         [SerializeField, Tooltip("켜면 시전마다 회전 방향(반시계, 시계)을 번갈아 바꾼다. 끄면 항상 반시계.")] private bool alternateDirection = true;
         [SerializeField, Min(0f), Tooltip("EnemyDefinition.AttackDamage에 곱하는 피해 배율. 광선마다 같은 플레이어에게 1회.")] private float damageMultiplier = 1f;
@@ -112,7 +113,7 @@ namespace SoulShift.Integration
             ResetState();
             StartCast();
             CreateVisuals(sequence.StartDegrees, beamWidth * telegraphWidthRatio, beamObjects, 1f, false, true);
-            if (endGuideAlpha > 0f)
+            if (showEndDirectionGuide && endGuideAlpha > 0f)
             {
                 CreateVisuals(sequence.EndDegrees, beamWidth * telegraphWidthRatio, guideObjects, endGuideAlpha, false, false);
             }
@@ -303,11 +304,11 @@ namespace SoulShift.Integration
                 for (int r = 0; r < beamRenderers.Count; r++)
                 {
                     var color = beamRenderers[r].color;
-                    color.a = TelegraphAlpha * alphaScale;
+                    color.a = telegraphArtAlpha * alphaScale;
                     beamRenderers[r].color = color;
                 }
 
-                AttachArt(created, beam, withHub && i == 0, TelegraphAlpha * alphaScale);
+                AttachArt(created, beam, withHub && i == 0, telegraphArtAlpha * alphaScale);
                 into.Add(created);
             }
 
@@ -385,6 +386,8 @@ namespace SoulShift.Integration
 
         private void CreateHub(Transform parent, int layer, int order, float alpha)
         {
+            BossAttackVfx.SortOf(host.gameObject, out _, out var bodyOrder);
+            order = Mathf.Max(order, bodyOrder + 3);
             var hub = BossPrismCrossHubAnimator.Create(parent, layer, order, alpha);
             hubRenderer = hub != null ? hub.Renderer : null;
         }

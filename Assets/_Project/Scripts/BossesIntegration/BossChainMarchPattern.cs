@@ -8,7 +8,7 @@ namespace SoulShift.Integration
 {
     /// <summary>
     /// 철쇄 집행관 패턴 — 철쇄 진군(제안, 팀 합의 대기). 보스는 제자리에서 사슬을 내리치고, 플레이어 쪽 일직선 경로에
-    /// 원형 충격이 보스에서 가까운 곳부터 차례로 이어서 터진다. 예고(스케줄러 예고 단계)에는 경로 전체(띠)와 충격 자리마다 원이 보이고,
+    /// 원형 충격이 보스에서 가까운 곳부터 차례로 이어서 터진다. 예고(스케줄러 예고 단계)에는 경로 전체(띠)가 보이고(개별 원은 선택 기능, 기본 꺼짐),
     /// 방향은 예고 시작 때 한 번 고정한다(예고 중 따라가지 않는다). 실행이 시작되면 충격이 간격을 두고 하나씩 터진다.
     /// 충격 하나는 한 번만 판정한다: 그 순간 원 안에 있는 육체에게 피해 한 번, 기절은 없다. 영혼·무적이면 TakeDamage가 걸러 피해가 없다.
     /// 충격 중심이 PlayableArea(MapBounds)를 벗어나는 지점부터는 잘라 낸다(맵 밖 충격 없음). 경로 길이도 maxPathLength를 넘지 않는다.
@@ -35,6 +35,10 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("원형 예고 프리팹. 비우면 컨트롤러의 원형 예고 프리팹을 쓴다. 둘 다 비면 원 표시 없이 실행한다.")] private GameObject telegraphPrefab;
         [SerializeField, Tooltip("경로 띠 예고 프리팹. 비우면 컨트롤러의 돌진 예고 프리팹을 쓴다. 둘 다 비면 띠 없이 실행한다.")] private GameObject pathTelegraphPrefab;
 
+        [SerializeField, Min(0.1f), Tooltip("2026-11-22 사용자 승인 시험값: 진군 충격의 판정·연출 반경 배율. 기존 프리팹 수치에 곱하며 예고·판정·표현에 함께 적용한다.")] private float artRangeScale = 1.5f;
+        private float EffectiveImpactRadius => impactRadius * Mathf.Max(.1f, artRangeScale);
+
+        [SerializeField, Tooltip("충격별 원형 예고·잔광 표시. 사용자 요청으로 끄며 전체 진행 경로 예고는 유지한다.")] private bool showImpactCircles = false;
         private BossPatternController host;
         private BossChainMarchSequence sequence;
         private readonly List<Vector2> centers = new List<Vector2>();
@@ -72,7 +76,7 @@ namespace SoulShift.Integration
         /// <summary>예고 시작 때 고정한 진행 방향(정규화, 테스트·표시용).</summary>
         public Vector2 Direction => direction;
 
-        public float ImpactRadius => impactRadius;
+        public float ImpactRadius => EffectiveImpactRadius;
 
         private BossChainMarchSequence NewSequence() => new BossChainMarchSequence(impactCount, intervalSeconds, recoverySeconds);
 
@@ -187,10 +191,10 @@ namespace SoulShift.Integration
             FiredOrder.Add(index);
             RemoveMarker(index);
             ShowFlash(centers[index]);
-            SoulShift.Player.BossAttackVfx.MarchStepAt(centers[index], host.gameObject, impactRadius); // 각 충격 위치
+            SoulShift.Player.BossAttackVfx.MarchStepAt(centers[index], host.gameObject, EffectiveImpactRadius); // 각 충격 위치
 
             var player = host.TargetPlayer;
-            if (player == null || !BossChainMarchMath.IsInside(centers[index], impactRadius, player.transform.position))
+            if (player == null || !BossChainMarchMath.IsInside(centers[index], EffectiveImpactRadius, player.transform.position))
             {
                 return;
             }
@@ -209,7 +213,7 @@ namespace SoulShift.Integration
             host.EndPattern();
         }
 
-        /// <summary>예고: 경로 전체 띠(슬롯) + 충격 자리마다 원(추가 예고). 판정 반지름 = 원 반지름, 띠 폭 = 지름.</summary>
+        /// <summary>예고: 경로 전체 띠 + 선택한 경우 충격별 원. 띠 폭은 실제 충격 지름과 같다.</summary>
         private void ShowTelegraph(Vector2 origin)
         {
             ClearMarkers();
@@ -220,8 +224,8 @@ namespace SoulShift.Integration
             }
 
             var pathPrefab = pathTelegraphPrefab != null ? pathTelegraphPrefab : host.ChargeTelegraphPrefab;
-            float length = Vector2.Distance(origin, centers[centers.Count - 1]) + impactRadius;
-            var pathScale = BossTelegraphScale.Charge(impactRadius * 2f, length);
+            float length = Vector2.Distance(origin, centers[centers.Count - 1]) + EffectiveImpactRadius;
+            var pathScale = BossTelegraphScale.Charge(EffectiveImpactRadius * 2f, length);
             if (pathPrefab == null || pathScale == Vector2.zero)
             {
                 host.ClearTelegraph();
@@ -239,8 +243,9 @@ namespace SoulShift.Integration
         private void ShowPendingMarkers()
         {
             ClearMarkers();
+            if (!showImpactCircles) return;
             var prefab = ResolvePrefab();
-            var scale = BossTelegraphScale.Area(impactRadius);
+            var scale = BossTelegraphScale.Area(EffectiveImpactRadius);
             for (int i = 0; i < centers.Count; i++)
             {
                 markers.Add(scale == Vector2.zero
@@ -283,7 +288,8 @@ namespace SoulShift.Integration
         /// <summary>충격이 터진 순간 그 자리를 잠깐 보여 준다. 컨트롤러가 추적하므로 놓쳐도 종료·사망·새 런에서 지워진다.</summary>
         private void ShowFlash(Vector2 center)
         {
-            var scale = BossTelegraphScale.Area(impactRadius);
+            if (!showImpactCircles) return;
+            var scale = BossTelegraphScale.Area(EffectiveImpactRadius);
             if (impactFlashSeconds <= 0f || scale == Vector2.zero)
             {
                 return;

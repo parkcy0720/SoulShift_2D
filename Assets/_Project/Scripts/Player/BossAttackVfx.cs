@@ -22,6 +22,8 @@ namespace SoulShift.Player
         public const string BeamImpact = "TrackingBeam_Impact_v1";
         public const string WatcherEye = "WatcherEye_v1";
         public const string WatcherBeam = "WatcherEye_Beam_v1";
+        public const string WatcherBolt = "WatcherBolt_v2";
+        public const string TeleportStrike = "TeleportStrike_v2";
         public const string TeleportOut = "TeleportOut_v1";
         public const string TeleportIn = "TeleportIn_v1";
         public const string CloneSpawn = "ShadowClone_Spawn_v1";
@@ -39,7 +41,8 @@ namespace SoulShift.Player
         public const float WatcherBeamFps = 16f;
         public const float TeleportFps = 20f;
         public const float CloneFps = 16f;
-        public const float MarchStepFps = 20f;
+        // 6프레임 충격을 0.5초 유지해 다음 0.25초 충격과 겹쳐 읽히게 한다. 판정 간격은 그대로다.
+        public const float MarchStepFps = 12f;
         public const float SlamImpactFps = 20f;
         public const float AbsorbZoneFps = 12f;
 
@@ -159,6 +162,40 @@ namespace SoulShift.Player
         /// <summary>유도탄 본체를 반복 재생 그림으로 바꾼다(탄 하나당 한 번).</summary>
         public static void SkinHomingOrb(GameObject projectile) => SkinLoop(projectile, HomingOrb, HomingOrbFps);
 
+        public static void SkinHomingOrbSized(GameObject projectile, float hitRadius) =>
+            SkinProjectile(projectile, HomingOrb, hitRadius);
+
+        public static void SkinWatcherShot(GameObject projectile, float hitRadius) =>
+            SkinProjectile(projectile, WatcherBolt, hitRadius);
+
+        private static void SkinProjectile(GameObject projectile, string sheet, float hitRadius)
+        {
+            var fx = SkinLoop(projectile, sheet, HomingOrbFps);
+            if (fx == null) return;
+            // 셀 지름을 실제 탄 판정 지름에 맞춘다. 잔상은 이동 경로 안내용 장식이다.
+            var units = fx.Frames[0].rect.width / fx.Frames[0].pixelsPerUnit;
+            fx.transform.localScale *= hitRadius * 2f / Mathf.Max(.01f, units);
+            BossProjectileTrailFx.Attach(fx.GetComponent<SpriteRenderer>());
+        }
+
+        public static void WatcherMuzzleAt(Vector2 position, GameObject eye) =>
+            PlayOnceAbove(HomingOrbHit, HomingOrbHitFps, position, eye);
+
+        public static GameObject TrackingLockAt(Vector2 position, GameObject boss, float width)
+        {
+            SortOf(boss, out var layer, out var order);
+            var fx = PlayOnce(BeamOrigin, BeamFps, position, 0, layer, order + 3,
+                boss != null ? boss.scene : default, width / 1.5f);
+            return fx != null ? fx.gameObject : null;
+        }
+
+        public static void TeleportStrikeAt(Vector2 position, GameObject boss, float radius)
+        {
+            SortOf(boss, out var layer, out var order);
+            PlayOnce(TeleportStrike, 20f, position, 0, layer, order + 1,
+                boss != null ? boss.scene : default, FitScale(radius, 4f));
+        }
+
         /// <summary>유도탄이 적중하거나 사라진 좌표에서 Hit를 한 번 재생한다.</summary>
         public static void HomingHit(Vector2 position, GameObject sortRef) =>
             PlayOnceAbove(HomingOrbHit, HomingOrbHitFps, position, sortRef);
@@ -168,6 +205,16 @@ namespace SoulShift.Player
         {
             var degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             SkinLoop(projectile, SpiralBolt, SpiralBoltFps, degrees);
+        }
+
+        public static void SkinSpiralBoltSized(GameObject projectile, Vector2 direction, float hitRadius)
+        {
+            var degrees = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            var fx = SkinLoop(projectile, SpiralBolt, SpiralBoltFps, degrees);
+            if (fx == null) return;
+            var units = fx.Frames[0].rect.width / fx.Frames[0].pixelsPerUnit;
+            fx.transform.localScale *= hitRadius * 2f / Mathf.Max(.01f, units);
+            BossProjectileTrailFx.AttachHunter(fx.GetComponent<SpriteRenderer>());
         }
 
         /// <summary>나선 탄막 발사 묶음마다 발사 위치에서 Muzzle을 한 번 재생한다.</summary>

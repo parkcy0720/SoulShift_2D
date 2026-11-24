@@ -134,5 +134,16 @@ namespace SoulShift.Core.Tests
             yield return null;
             Assert.That(CameraXY.magnitude, Is.LessThan(0.1f));
         }
+
+        [UnityTest, Timeout(20000)]
+        public IEnumerator EntranceFramingOffset_IsAppliedAndClearedBeforePlayerReturn()
+        {
+            yield return null;
+            var offset = new Vector2(0f, 1.5f);
+            follow.GetType().GetMethod("SetFocusWithOffset").Invoke(follow, new object[] { boss.transform, offset, .1f });
+            yield return WaitFor(() => Vector2.Distance(CameraXY, (Vector2)boss.transform.position + offset) < .1f, 3f, "보스 이펙트 구도로 이동");
+            ClearFocus(.1f);
+            yield return WaitFor(() => Vector2.Distance(CameraXY, player.transform.position) < .1f, 3f, "복귀에 보스 오프셋이 남지 않는다");
+        }
     }
 }

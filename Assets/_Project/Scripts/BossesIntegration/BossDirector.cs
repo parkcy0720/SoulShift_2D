@@ -220,7 +220,8 @@ namespace SoulShift.Bosses
             if (entrance != null)
             {
                 var toTarget = chaseTarget != null ? (Vector2)chaseTarget.position - position : Vector2.zero;
-                entrance.Begin(toTarget);
+                var arrival = GetComponent<BossArrivalSequence>();
+                entrance.BeginAfterFocus(toTarget, arrival != null ? arrival.PresentationLeadSeconds : 0f);
             }
 
             var entry = new BossEntry

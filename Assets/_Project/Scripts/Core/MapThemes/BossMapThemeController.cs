@@ -268,7 +268,7 @@ namespace SoulShift.Core
             bossObjects[index] = boss;
             // 포탈·등장 연출이 진행 중이면 끝난 뒤 퍼진다. 등장과 같은 deltaTime을 써서 Pause에도 함께 멈춘다.
             var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
-            var delay = fieldStartDelay + (entrance != null && entrance.IsPlaying ? entrance.Duration : 0f);
+            var delay = fieldStartDelay + (entrance != null && entrance.IsPlaying ? entrance.RemainingPresentationSeconds : 0f);
             // 컷씬(#565, AD-BS05): 포탈 상승 → 컷씬 대사 → 필드 확장 순서라 컷씬 길이만큼 더 기다린다. 등장 규칙이 없으면 0이다.
             if (entrance != null && entrance.IsPlaying)
             {
