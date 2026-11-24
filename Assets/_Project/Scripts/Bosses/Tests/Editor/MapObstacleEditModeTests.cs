@@ -77,16 +77,14 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
-        public void ForestMap_BlocksOnlyThePond_AndKeepsFourBoundaryWalls()
+        public void ForestMap_OpenClearingHasNoPondBlocker_AndKeepsFourBoundaryWalls()
         {
             var map = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Map/ForestMap.prefab");
             var modules = map.transform.Find("Modules");
             Assert.That(modules, Is.Not.Null);
             Assert.That(modules.gameObject.layer, Is.EqualTo(Obstacle));
             var moduleBoxes = modules.GetComponents<BoxCollider2D>();
-            Assert.That(moduleBoxes.Length, Is.EqualTo(1), "모듈 중 연못(우물)만 막는다(흙 단차·낮은 벽은 지나감)");
-            Assert.That(moduleBoxes[0].size.x, Is.EqualTo(4.5f).Within(0.01f), "연못 5칸 - 반 칸 여백");
-            Assert.That(moduleBoxes[0].size.y, Is.EqualTo(3.5f).Within(0.01f), "연못 4칸 - 반 칸 여백");
+            Assert.That(moduleBoxes, Is.Empty, "#586 열린 숲에서는 연못과 보이지 않는 충돌을 모두 제거한다");
             var walls = map.GetComponentsInChildren<Collider2D>(true).Count(c => c.gameObject.layer == Boundary);
             Assert.That(walls, Is.EqualTo(4), "맵 가장자리 벽 4면은 그대로");
         }
@@ -121,7 +119,7 @@ namespace SoulShift.Bosses.Tests
             {
                 var renderers = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<SpriteRenderer>(true)).ToArray();
                 Assert.That(renderers.Count(r => r.name == "forest_tree"), Is.GreaterThan(150), "나무(194그루)는 그대로 있다");
-                Assert.That(renderers.Count(r => r.name == "mossy_rock"), Is.GreaterThanOrEqualTo(20), "돌 20개도 그대로");
+                Assert.That(renderers.Count(r => r.name == "mossy_rock"), Is.InRange(6, 10), "#586 낮은 돌 군집을 드물게 남긴다");
             }
             finally
             {

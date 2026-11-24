@@ -1,0 +1,160 @@
+{
+  "ppu": 32,
+  "filter": "Point",
+  "source": "built-in image_gen",
+  "ground_grid": [
+    16,
+    16
+  ],
+  "ground_tile": [
+    32,
+    32
+  ],
+  "sprites": [
+    {
+      "name": "tree_a",
+      "size": [
+        160,
+        158
+      ],
+      "source_cell": 0,
+      "pivot": "bottom"
+    },
+    {
+      "name": "tree_b",
+      "size": [
+        160,
+        150
+      ],
+      "source_cell": 1,
+      "pivot": "bottom"
+    },
+    {
+      "name": "crescent_arch",
+      "size": [
+        128,
+        115
+      ],
+      "source_cell": 2,
+      "pivot": "bottom"
+    },
+    {
+      "name": "eye_shrine",
+      "size": [
+        144,
+        80
+      ],
+      "source_cell": 3,
+      "pivot": "bottom"
+    },
+    {
+      "name": "stump",
+      "size": [
+        48,
+        35
+      ],
+      "source_cell": 4,
+      "pivot": "bottom"
+    },
+    {
+      "name": "eye_stone",
+      "size": [
+        40,
+        33
+      ],
+      "source_cell": 5,
+      "pivot": "bottom"
+    },
+    {
+      "name": "fern",
+      "size": [
+        40,
+        25
+      ],
+      "source_cell": 6,
+      "pivot": "bottom"
+    },
+    {
+      "name": "rubble",
+      "size": [
+        48,
+        24
+      ],
+      "source_cell": 7,
+      "pivot": "bottom"
+    },
+    {
+      "name": "leaves",
+      "size": [
+        40,
+        24
+      ],
+      "source_cell": 8,
+      "pivot": "center"
+    },
+    {
+      "name": "paving_arc",
+      "size": [
+        96,
+        52
+      ],
+      "source_cell": 9,
+      "pivot": "center"
+    },
+    {
+      "name": "root",
+      "size": [
+        64,
+        26
+      ],
+      "source_cell": 10,
+      "pivot": "bottom"
+    },
+    {
+      "name": "column",
+      "size": [
+        40,
+        50
+      ],
+      "source_cell": 11,
+      "pivot": "bottom"
+    },
+    {
+      "name": "plate_dormant",
+      "size": [
+        40,
+        19
+      ],
+      "source_cell": 12,
+      "pivot": "center"
+    },
+    {
+      "name": "plate_active",
+      "size": [
+        40,
+        19
+      ],
+      "source_cell": 13,
+      "pivot": "center"
+    },
+    {
+      "name": "track_three",
+      "size": [
+        112,
+        23
+      ],
+      "source_cell": 14,
+      "pivot": "center"
+    },
+    {
+      "name": "moss",
+      "size": [
+        40,
+        21
+      ],
+      "source_cell": 15,
+      "pivot": "center"
+    }
+  ],
+  "processing": "fixed 4x4 split, hard alpha threshold 160, nearest resize, 28-color ground quantization, mirrored field, contiguous tile extraction"
+}

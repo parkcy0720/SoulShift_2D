@@ -1,0 +1,4 @@
+*.log
+standalone-*/
+issues-snapshot.json
+pr-*.json
