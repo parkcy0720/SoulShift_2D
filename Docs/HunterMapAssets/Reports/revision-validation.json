@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "maps": {
+    "Lava": {
+      "pngs": 386
+    },
+    "Platform": {
+      "pngs": 280
+    }
+  },
+  "lavaMoltenCoverage": 0.18000052315848214,
+  "pebbleMaterialMeanRGB": [
+    88.039306640625,
+    88.94720458984375,
+    93.1875
+  ],
+  "originalGuidsPreserved": 1351
+}

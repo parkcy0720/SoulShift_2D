@@ -1,0 +1,90 @@
+{
+  "tool": "built-in image_gen",
+  "sources": [
+    {
+      "name": "Platform_Atlas_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-bfe39778-aa83-497c-b5fe-31de536b03c2.png",
+      "prompt": "EDIT reference 1, the EXISTING SoulShift 2D Inspector production transparent 4x4 environment atlas, into the final Soul Hunter PLATFORM production art set. Reference 2 is the approved full-map final-boss platform v2 preview, STYLE/COLOR reference only. Output transparent-background PNG, square 4x4 evenly spaced grid, SAME 16 cell positions/objects as reference 1, every object entirely isolated within its own equal cell with wide transparent margins, no overlap across cells. No backdrop, ground plane, text, frame or grid lines. Preserve the established sprites' silhouettes and proportions almost exactly; just change purple/brown/green to the approved grayscale materials. Pixel-art top-down 2D orthographic game props, visible short front faces, crisp native-style clusters, no smooth photoreal painting. Row 1 cells: broad tree A (black twisted trunk, gray-white leaves); broad tree B variant; broken crescent observation arch in pale gray chipped stone; broken eye shrine low platform and eye stone. Row 2: gray stump; eye-marked gray stone; pale-gray fern; dark slate rubble. Row 3: pale fallen leaf cluster; broken low arc paving; dark exposed root; broken stone column. Row 4: SMALL dormant eye sensor tile, small ACTIVE eye sensor tile, three connected eye sensor tiles as a short track, low pale moss patch. Dormant eye sensor should now look suspicious and readable: charcoal iron cavity, bright ivory iris, double silver angular rim, tiny angular engraved rune cuts. Active eye same size/material with brighter open iris and white rim. Track uses same tile. Keep glow TIGHT at the plate edge, no rising wisp here because that will be separate FX asset. No purple foliage or green moss; only tiny desaturated violet-gray permitted inside sensor light. Upright props have bottom-contact shadows only within sprite; do not add external ground patches. Keep exact 4x4 cell mapping so production pipeline can split it deterministically. This is a REAL sprite atlas for Unity32PPU, not a map/concept sheet. Retain transparency.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "visible_saturated_magenta": 0
+    },
+    {
+      "name": "Lava_Atlas_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-7ebb03c8-a2ac-4964-a469-fd95f69e2574.png",
+      "prompt": "Create actual transparent-background pixel-art environment SPRITE ATLAS for SoulShift 2D FINAL BOSS LAVA arena. The reference is the approved full-map lava v3, style/color/material reference only; DO NOT reproduce full map, characters, or terrain layout. Output square 4x4 equal-cell atlas of SIXTEEN isolated props, one per cell, with wide transparent gutters. Every sprite fully fits in its cell and does not overlap adjacent cells. No labels, drawn grid, UI, backdrop or ground plane. Orthographic 2D top-down game props with small visible front faces, 32PPU-compatible pixel clusters, short local foot shadows only, limited palette charcoal-black basalt, medium slate gray, bone white scythe marks, sparse muted amber fire. No perspective scene or smooth painting. Row1 left-right: (1) compact black basalt FURNACE with amber grate and short chimney, same silhouette as upper-right furnace in reference; (2) toppled oval iron CAGE with cracked dark bars and small chain, matching lower-right cage; (3) dark rectangular boundary PILLAR engraved with simple ivory scythe insignia, matching corners; (4) LOW black basalt boundary ROCK cluster, 3-4 rocks. Row2: (5) alternate lower jagged boundary rocks, (6) larger dark cooled slag boulder with faint tiny amber seam, (7) small cracked dark slag stone, (8) loosely coiled iron chain on black dust. Row3: (9) short charred stump, (10) broken charcoal log/root with gray ash ends, (11) dry low ashen shrub without colorful flowers, (12) low cold ruined brazier with one small warm ember. Row4: (13) scattered black coal/stone chips floor decal, (14) flush broken slate paving fragment A, (15) flush broken slate paving fragment B, (16) small exposed dark root cluster. Avoid creating new monumental architecture or cemetery features. Prioritize consistent native sprite scale and clear silhouette at small resolution, no baked floor beneath objects, no broad light halos. Furnace and cage may have more detail; small stones are intentionally simple. Isolated on real alpha transparency, no checkerboard artwork or black matte. These are real sprites for slicing, not a concept art contact sheet.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "visible_saturated_magenta": 0
+    },
+    {
+      "name": "Lava_Ground_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-a63a0971-c27d-42b1-ae75-5d809b5dd447.png",
+      "prompt": "Generate ONE opaque seamless-looking square pixel-art MATERIAL TEXTURE for SoulShift 2D final boss lava map DRY SAFE GROUND. Approved reference is COLOR/DETAIL guidance only. Do not draw map, characters, structures, lava, banks, large stones or individual scene objects. Entire image is a uniform top-down 2D texture field intended to be reduced to 256x256 logical pixels then split into32x32 tiles. Main slate-gray ash-coated compact basalt soil dominant #55565B, local low-contrast #45464C to #686A70, absolutely NOT WHITE and NOT near black. Fine subdued irregular granular clusters, shallow worn stone flecks, subtle nonrepeating larger mottled ash patches. Tiny stone fragments are embedded and flat; no prominent rocks, outlines, footpaths, cracks networks or high-contrast repeated checks. No directional lighting, perspective, visible grid, panels, borders, text, anti-alias blur or smooth painting. Crisp restrained native pixel texture, 24-32 related gray tones maximum, neutral cool slate, no orange tint. Texture edge pattern should be plausibly tileable with no vignette or center motif, flat even illumination. Low visual noise so enemies/projectiles are readable. Output square opaque PNG of ONLY the ground material.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "name": "Lava_Molten_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-2a074125-d2f8-40a9-b3a1-b7804ec047d7.png",
+      "prompt": "Generate ONE square OPAQUE pixel-art MATERIAL TEXTURE of the approved SoulShift 2D final-boss lava v3 LIQUID surface. Reference full map gives palette only. Texture occupies entire canvas, perfectly overhead, no dry ground, banks, props, characters, map shapes, checkerboard or text. Visibly hot viscous fluid, moving-looking irregular amber-orange currents and molten folds visible between approximately 40% smoky graphite cooled skin. Neutral dark-gray crust around #353234/#50413A, muted warm copper/amber underflow #B95F20 and #DC882E, narrow hottest golden streaks #F0B85A, almost no pure white. No neon saturation, global bloom, overly bright glowing rivers, ice, water or blue. Coherent irregular flowing folds at small native pixel scale, avoid decorative identical crack tessellation or repetitive islands; plausible tileable field with even lighting across edges and no center vignette. This will be mechanically downsampled nearest-neighbor to 128x128, quantized to16tones, and mirrored by the existing rasterizer, so keep fluid features moderately coarse with crisp pixel clusters and useful medium-scale motion. Entire opaque square PNG is only molten material, no atlas. Must remain warm and readable against mid-slate dry ground and black banks.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "name": "Lava_Bank_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-0a9ff2b2-14b3-49b9-a83a-88450c9e6e70.png",
+      "prompt": "Generate ONE square OPAQUE 2D pixel-art MATERIAL TEXTURE of charcoal-black basalt used for the raised banks of SoulShift 2D final-boss lava map v3. The supplied map is palette reference only. The entire image is a close uniform top-down texture field of packed irregular small black basalt chunks and short chipped charcoal stone facets. Main colors #161719 #24262B #33363B with restrained ash-gray top edges around #45484C. No bright white stone, orange lava or colored glows, ground scene, props, characters, walls with perspective, grids or text. No large hexagonal columns, regular paving, cracks spelling shapes, borders, tiled atlas, or vignette. Subtle low-contrast roughness, short dark fissures between basalt fragments, flat overhead illumination, crisp limited-palette pixel clusters, useful for existing procedural bank rasterizer to sample and shade. Tileable-looking field with no prominent central feature, will be resized nearest-neighbor to128x128. ONE opaque square texture PNG, not scene illustration.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "name": "Platform_Ground_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-ed5dd66b-1815-44d2-8198-951e3dd96ece.png",
+      "prompt": "Generate ONE opaque square pixel-art GROUND MATERIAL texture for approved SoulShift 2D final-boss PLATFORM map v2. Supplied full map is color/material reference only. Entire image is only seamless-looking top-down dark charcoal earth/flattened grass texture. No trees, props, plates, symbols, characters, big rocks, paths, map edges, atlas lines or text. Deep neutral graphite gray dominant #292B30 to #3A3C42 with occasional low-contrast flat silver-gray soil flecks; dark enough for ivory eye sensors to stand out, but retain readable texture and avoid pure-black void. Sparse flattened dry grass and ash-like subdued irregular ground variation, tiny grain clusters, no prominent tufts, no snow, purple/green, glossy metallic floor or checkerboard pattern. Even flat top-down illumination without vignette or lighting gradients, varied nonuniform patch scale, low-contrast pixel clusters matching32PPU native game environment. Will be mechanically resized nearest to256x256, palette32graytones, mirrored and split32x32 connected tiles. Opaque full square texture PNG, not a scene.",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGB"
+    },
+    {
+      "name": "Platform_FX_Source.png",
+      "source": "C:/Users/user/.codex/generated_images/01a20180-8428-7e82-b01a-9b1407562f6a/exec-295e2c71-2251-4116-95f2-f648e975b976.png",
+      "prompt": "Generate REAL transparent-background PIXEL ART FX SPRITE SHEET for SoulShift 2D final-boss suspicious glowing EYE sensor plates. Reference map v2 supplies white/silver mood, but DO NOT draw map, plate bodies, characters or objects. Output a clean 4-COLUMN by2-ROW equal SQUARE cell grid, landscape2:1 sheet, EIGHT isolated frames with wide transparent gutters, NO drawn grid/labels/checkerboard/backdrop. Each cell same size and same aligned center/anchor; no content crosses cell boundaries. ROW1 four frames of a small horizontal elliptical silver-white magical GROUND HALO pulse (transparent center, soft controlled pixel alpha edge, no solid white disk); same ellipse position/footprint in all4frames, brightness smoothly low→medium→bright→medium. Halo centered at cell center, no flame. ROW2 four frames of one slender rising eerie ivory-gray spectral WISP with very faint violet-gray outer edge, same root point at x50% y85% of its cell in all4frames, taller bending thread above root and a few tiny rising pixel sparks. Frame1 wisp bends gently left, frame2 upright, frame3 right, frame4 relaxes toward left; smooth looping variations, same root no jumping/camera changes. Wisp fits entirely within cell, keep it thin and locally bright, NOT smoke plume, fire, huge explosion, eyeball character, glowing magic circle or ghost face. White/silver particles on real alpha transparency, native-style pixel clusters, core crisp and outer alpha only in2-3pixel steps, no photographic blur. Keep neutral grayscale, subtle tint only. Frame positions must align perfectly for actual Unity animation; no contact-sheet shadows or ground patches. This is FX only to layer over separately supplied40px plate sprite.",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "alpha_range": [
+        0,
+        255
+      ],
+      "visible_saturated_magenta": 0
+    }
+  ]
+}
