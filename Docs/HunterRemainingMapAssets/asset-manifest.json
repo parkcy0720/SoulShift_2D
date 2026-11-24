@@ -1,0 +1,666 @@
+{
+  "scope": "PNG assets and import metadata only",
+  "ppu": 32,
+  "filter": "Point",
+  "tool": "built-in image_gen",
+  "maps": [
+    {
+      "kind": "Cemetery",
+      "root": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1",
+      "props": [
+        {
+          "name": "crypt_door",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_crypt_door.png",
+          "pixels": [
+            160,
+            152
+          ],
+          "pivot": "bottom",
+          "source_cell": 0
+        },
+        {
+          "name": "bell_arch",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_bell_arch.png",
+          "pixels": [
+            128,
+            140
+          ],
+          "pivot": "bottom",
+          "source_cell": 1
+        },
+        {
+          "name": "dead_tree_a",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_dead_tree_a.png",
+          "pixels": [
+            160,
+            161
+          ],
+          "pivot": "bottom",
+          "source_cell": 2
+        },
+        {
+          "name": "dead_tree_b",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_dead_tree_b.png",
+          "pixels": [
+            160,
+            148
+          ],
+          "pivot": "bottom",
+          "source_cell": 3
+        },
+        {
+          "name": "scythe_headstone",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_scythe_headstone.png",
+          "pixels": [
+            48,
+            52
+          ],
+          "pivot": "bottom",
+          "source_cell": 4
+        },
+        {
+          "name": "cross_headstone",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_cross_headstone.png",
+          "pixels": [
+            40,
+            42
+          ],
+          "pivot": "bottom",
+          "source_cell": 5
+        },
+        {
+          "name": "broken_cross",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_broken_cross.png",
+          "pixels": [
+            40,
+            44
+          ],
+          "pivot": "bottom",
+          "source_cell": 6
+        },
+        {
+          "name": "small_headstone",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_small_headstone.png",
+          "pixels": [
+            32,
+            23
+          ],
+          "pivot": "bottom",
+          "source_cell": 7
+        },
+        {
+          "name": "open_sarcophagus",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_open_sarcophagus.png",
+          "pixels": [
+            96,
+            63
+          ],
+          "pivot": "bottom",
+          "source_cell": 8
+        },
+        {
+          "name": "coffin_slab",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_coffin_slab.png",
+          "pixels": [
+            56,
+            35
+          ],
+          "pivot": "center",
+          "source_cell": 9
+        },
+        {
+          "name": "grave_mound",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_grave_mound.png",
+          "pixels": [
+            64,
+            62
+          ],
+          "pivot": "center",
+          "source_cell": 10
+        },
+        {
+          "name": "grave_rubble",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_grave_rubble.png",
+          "pixels": [
+            48,
+            31
+          ],
+          "pivot": "bottom",
+          "source_cell": 11
+        },
+        {
+          "name": "funeral_flowers",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_funeral_flowers.png",
+          "pixels": [
+            32,
+            21
+          ],
+          "pivot": "bottom",
+          "source_cell": 12
+        },
+        {
+          "name": "thorn_bush",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_thorn_bush.png",
+          "pixels": [
+            48,
+            41
+          ],
+          "pivot": "bottom",
+          "source_cell": 13
+        },
+        {
+          "name": "flagstone_patch",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_flagstone_patch.png",
+          "pixels": [
+            80,
+            43
+          ],
+          "pivot": "center",
+          "source_cell": 14
+        },
+        {
+          "name": "bones",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/Sprites/HunterCemetery_bones.png",
+          "pixels": [
+            32,
+            17
+          ],
+          "pivot": "center",
+          "source_cell": 15
+        }
+      ],
+      "ground": {
+        "tile_count": 256,
+        "grid": [
+          16,
+          16
+        ],
+        "reconstruction_exact": true,
+        "wrap_edges_exact": true,
+        "palette_count": 32
+      },
+      "fx": [
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_mist_00.png",
+          "sequence": "mist",
+          "frame": 0,
+          "pixels": [
+            160,
+            80
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.22,
+          "common_source_bounds": [
+            35,
+            198,
+            411,
+            283
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_mist_01.png",
+          "sequence": "mist",
+          "frame": 1,
+          "pixels": [
+            160,
+            80
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.22,
+          "common_source_bounds": [
+            35,
+            198,
+            411,
+            283
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_mist_02.png",
+          "sequence": "mist",
+          "frame": 2,
+          "pixels": [
+            160,
+            80
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.22,
+          "common_source_bounds": [
+            35,
+            198,
+            411,
+            283
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_mist_03.png",
+          "sequence": "mist",
+          "frame": 3,
+          "pixels": [
+            160,
+            80
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.22,
+          "common_source_bounds": [
+            35,
+            198,
+            411,
+            283
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_motes_00.png",
+          "sequence": "motes",
+          "frame": 0,
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.28,
+          "common_source_bounds": [
+            136,
+            140,
+            312,
+            281
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_motes_01.png",
+          "sequence": "motes",
+          "frame": 1,
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.28,
+          "common_source_bounds": [
+            136,
+            140,
+            312,
+            281
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_motes_02.png",
+          "sequence": "motes",
+          "frame": 2,
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.28,
+          "common_source_bounds": [
+            136,
+            140,
+            312,
+            281
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Cemetery_v1/FX/HunterCemetery_motes_03.png",
+          "sequence": "motes",
+          "frame": 3,
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 0.28,
+          "common_source_bounds": [
+            136,
+            140,
+            312,
+            281
+          ]
+        }
+      ],
+      "png_count": 280
+    },
+    {
+      "kind": "Ruins",
+      "root": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1",
+      "props": [
+        {
+          "name": "astral_arch",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_astral_arch.png",
+          "pixels": [
+            160,
+            146
+          ],
+          "pivot": "bottom",
+          "source_cell": 0
+        },
+        {
+          "name": "obelisk_gate",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_obelisk_gate.png",
+          "pixels": [
+            144,
+            133
+          ],
+          "pivot": "bottom",
+          "source_cell": 1
+        },
+        {
+          "name": "marble_column",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_marble_column.png",
+          "pixels": [
+            48,
+            88
+          ],
+          "pivot": "bottom",
+          "source_cell": 2
+        },
+        {
+          "name": "broken_column",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_broken_column.png",
+          "pixels": [
+            48,
+            48
+          ],
+          "pivot": "bottom",
+          "source_cell": 3
+        },
+        {
+          "name": "balustrade",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_balustrade.png",
+          "pixels": [
+            96,
+            54
+          ],
+          "pivot": "bottom",
+          "source_cell": 4
+        },
+        {
+          "name": "bookshelf_lectern",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_bookshelf_lectern.png",
+          "pixels": [
+            112,
+            95
+          ],
+          "pivot": "bottom",
+          "source_cell": 5
+        },
+        {
+          "name": "armillary_ring",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_armillary_ring.png",
+          "pixels": [
+            128,
+            94
+          ],
+          "pivot": "bottom",
+          "source_cell": 6
+        },
+        {
+          "name": "crystal_pedestal",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_crystal_pedestal.png",
+          "pixels": [
+            48,
+            49
+          ],
+          "pivot": "bottom",
+          "source_cell": 7
+        },
+        {
+          "name": "marble_rubble",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_marble_rubble.png",
+          "pixels": [
+            48,
+            32
+          ],
+          "pivot": "bottom",
+          "source_cell": 8
+        },
+        {
+          "name": "column_drum",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_column_drum.png",
+          "pixels": [
+            48,
+            29
+          ],
+          "pivot": "bottom",
+          "source_cell": 9
+        },
+        {
+          "name": "books_scrolls",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_books_scrolls.png",
+          "pixels": [
+            48,
+            24
+          ],
+          "pivot": "center",
+          "source_cell": 10
+        },
+        {
+          "name": "stone_fragments",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_stone_fragments.png",
+          "pixels": [
+            40,
+            27
+          ],
+          "pivot": "center",
+          "source_cell": 11
+        },
+        {
+          "name": "flagstone_patch",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_flagstone_patch.png",
+          "pixels": [
+            80,
+            61
+          ],
+          "pivot": "center",
+          "source_cell": 12
+        },
+        {
+          "name": "conduit_corner",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_conduit_corner.png",
+          "pixels": [
+            64,
+            51
+          ],
+          "pivot": "center",
+          "source_cell": 13
+        },
+        {
+          "name": "conduit_straight",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_conduit_straight.png",
+          "pixels": [
+            64,
+            8
+          ],
+          "pivot": "center",
+          "source_cell": 14
+        },
+        {
+          "name": "conduit_junction",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/Sprites/HunterRuins_conduit_junction.png",
+          "pixels": [
+            64,
+            23
+          ],
+          "pivot": "center",
+          "source_cell": 15
+        }
+      ],
+      "ground": {
+        "tile_count": 256,
+        "grid": [
+          16,
+          16
+        ],
+        "reconstruction_exact": true,
+        "wrap_edges_exact": true,
+        "palette_count": 32
+      },
+      "fx": [
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_telegraph_00.png",
+          "sequence": "telegraph",
+          "frame": 0,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_telegraph_01.png",
+          "sequence": "telegraph",
+          "frame": 1,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_telegraph_02.png",
+          "sequence": "telegraph",
+          "frame": 2,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_telegraph_03.png",
+          "sequence": "telegraph",
+          "frame": 3,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_burst_00.png",
+          "sequence": "burst",
+          "frame": 0,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_burst_01.png",
+          "sequence": "burst",
+          "frame": 1,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_burst_02.png",
+          "sequence": "burst",
+          "frame": 2,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        },
+        {
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_burst_03.png",
+          "sequence": "burst",
+          "frame": 3,
+          "pixels": [
+            160,
+            160
+          ],
+          "pivot": "center",
+          "soft_alpha": true,
+          "export_alpha_multiplier": 1,
+          "common_source_bounds": [
+            46,
+            62,
+            400,
+            430
+          ]
+        }
+      ],
+      "png_count": 280
+    }
+  ],
+  "validation": {
+    "result": "PASS",
+    "pngs": 560,
+    "props": 32,
+    "ground_tiles": 512,
+    "fx_frames": 16,
+    "ground_reconstruction_exact": true,
+    "ground_wrap_exact": true,
+    "transparent_props_and_fx": true,
+    "unique_png_guids": 560,
+    "preexisting_modified_files_preserved": 26
+  }
+}

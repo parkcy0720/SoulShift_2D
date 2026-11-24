@@ -125,7 +125,8 @@ namespace SoulShift.Bosses.Tests
             foreach (var kind in Enum.GetValues(typeof(BossPatternKind)).Cast<BossPatternKind>())
             {
                 var id = Call("PatternHitSoundId", kind);
-                if (kind == BossPatternKind.ChainFence) { Assert.That(id, Is.Null, "울타리는 피해가 없어 타격음도 없다"); continue; }
+                if (kind == BossPatternKind.ChainFence || kind == BossPatternKind.InputReversal)
+                { Assert.That(id, Is.Null, kind + "은 피해가 없어 타격음도 없다"); continue; }
                 Assert.That(id, Is.EqualTo("boss." + Snake(kind) + "_hit"), kind.ToString());
                 ids.Add(id);
             }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -257,6 +258,18 @@ namespace SoulShift.Core.Tests
             Vfx.GetMethod(method).Invoke(null, new object[] { new Vector2(2f, 2f), boss, radius });
             var fx = (Component)Object.FindObjectsByType(T("SoulShift.Integration.BossSpriteFx"), FindObjectsSortMode.None)[0];
             Assert.That(fx.transform.localScale.x, Is.EqualTo(expectedScale).Within(1e-3f), "반지름 " + radius + " → 배율");
+        }
+
+        [UnityTest]
+        public IEnumerator MarchImpact_RemainsVisibleAfterOldPointThreeSecondLifetime_ThenClears()
+        {
+            var boss = Shape("Boss");
+            Vfx.GetMethod("MarchStepAt").Invoke(null, new object[] { Vector2.zero, boss, 1.5f });
+            var fx = (Component)Object.FindObjectsByType(T("SoulShift.Integration.BossSpriteFx"), FindObjectsSortMode.None)[0];
+            yield return new WaitForSeconds(.34f);
+            Assert.That(fx != null && fx.GetComponent<SpriteRenderer>().enabled, Is.True, "다음 충격과 겹쳐 보이는 0.5초 재생");
+            yield return new WaitForSeconds(.3f);
+            Assert.That(fx == null, Is.True, "재생 뒤 잔존 없음");
         }
 
         [Test]

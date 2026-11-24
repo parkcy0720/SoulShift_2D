@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "preserved_guid_count": 1351,
+  "new_guid_count": 0,
+  "guid_changes": [],
+  "preview_ground_tile_references": {
+    "Lava": 256,
+    "Platform": 256
+  }
+}

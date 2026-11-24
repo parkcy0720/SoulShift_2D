@@ -131,6 +131,7 @@ namespace SoulShift.SkillsIntegration
             if (movement == null || collision == null || !movement.isActiveAndEnabled) return false;
             if (!movement.SetSkillSpeedMultiplier(owner, speedMultiplier)) return false;
             collision.RequestEnemyPass(owner);
+            PlayerShadowDashVisual.Begin(gameObject, owner);
             return true;
         }
 
@@ -140,6 +141,7 @@ namespace SoulShift.SkillsIntegration
             var collision = GetComponent<PlayerCollisionByForm>();
             if (movement != null) movement.ClearSkillSpeedMultiplier(owner);
             if (collision != null) collision.ReleaseEnemyPass(owner);
+            PlayerShadowDashVisual.End(gameObject, owner);
         }
 
         /// <summary>현재 육체 이동 속도 × 배율로 A의 PlayerMovement 구르기(#364)를 요청한다.</summary>

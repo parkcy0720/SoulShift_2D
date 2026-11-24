@@ -31,3 +31,9 @@ Use case: stylized-concept. Production sprite VFX for SoulShift, a top-down 2D d
 ~~~text
 Use case: stylized-concept. Production sprite VFX for SoulShift, a top-down 2D dark fantasy pixel game, 32 PPU. Isolated true transparent RGBA, no checkerboard, no ground, no words, no dividers, no glow/anti-aliasing. Crisp deliberately chunky pixel clusters and at most 6 colors, near-black outline and bright core legible over dark forest. Perfect evenly spaced centered square cells with generous margins, no overlap; render precisely the indicated grid in reading order. 2 by 2 grid. Inspector yellow-white laser impact bloom, incoming from left, forked animated amber splinters directed toward right, near-black burnt rim and white hot epicenter. Keep center stable and spark crown shifting.
 ~~~
+
+## 2026-11-22 사용자 승인 v2
+
+- 기존 발사구·몸통·착탄 PNG와 meta는 모두 유지한다. 조준이 고정되는 Lock 순간에 기존 발사구 4프레임을 짧게 번쩍여 고정 시점을 강조한다.
+- 몸통의 Tiled 길이·스케일은 기존 방식이며 실제 beamWidth와 같게 유지한다(현재 1.2유닛). 잠금 섬광 크기도 이 폭을 기준으로 하며 범위·추적·Lock/Fire 시간·피해는 바꾸지 않는다.
+- 잠금 섬광은 취소·초기화 시 정리한다. 공유 예고 프리팹과 Scene은 수정하지 않는다.

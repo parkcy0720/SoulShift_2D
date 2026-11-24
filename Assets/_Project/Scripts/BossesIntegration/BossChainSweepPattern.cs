@@ -33,6 +33,11 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.05f), Tooltip("한 번 맞은 뒤 다시 맞을 때까지의 간격(초)")] private float hitIntervalSeconds = 0.5f;
         [SerializeField, Tooltip("원형 예고 프리팹(범위 표시). 비우면 컨트롤러의 원형 예고 프리팹을 쓴다. 둘 다 비면 범위 표시 없이 실행한다.")] private GameObject telegraphPrefab;
 
+        [SerializeField, Min(0.1f), Tooltip("2026-11-22 사용자 승인 시험값: 회전 사슬 반경 배율. 기존 프리팹 수치에 곱하며 예고·판정·표현에 함께 적용한다.")] private float artRangeScale = 1.5f;
+        private float EffectiveLength => length * Mathf.Max(.1f, artRangeScale);
+        // IsSwept는 사슬 끝의 반폭까지 맞음을 판정하므로 예고도 같은 바깥 반경을 쓴다.
+        private float WarningRadius => EffectiveLength + Mathf.Max(0f, halfWidth);
+
         private BossPatternController host;
         private BossChainSweepSequence sequence;
         private BossChainVisual chain;
@@ -58,7 +63,7 @@ namespace SoulShift.Integration
 
         public bool HasChainVisual => chain != null;
 
-        public float Length => length;
+        public float Length => EffectiveLength;
 
         private float Speed => clockwise ? -Mathf.Abs(degreesPerSecond) : Mathf.Abs(degreesPerSecond);
 
@@ -171,20 +176,20 @@ namespace SoulShift.Integration
 
         private void ShowTelegraph()
         {
-            var scale = BossTelegraphScale.Area(length);
+            var scale = BossTelegraphScale.Area(WarningRadius);
             if (scale == Vector2.zero)
             {
                 host.ClearTelegraph();
                 return;
             }
 
-            host.CreateTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void ShowRangeMarker()
         {
             ClearRangeMarker();
-            var scale = BossTelegraphScale.Area(length);
+            var scale = BossTelegraphScale.Area(WarningRadius);
             if (scale == Vector2.zero)
             {
                 return;
@@ -219,7 +224,7 @@ namespace SoulShift.Integration
             }
 
             Vector2 origin = host.transform.position;
-            chain.SetEndpoints(origin, origin + BossChainSweepMath.Direction(sequence.Angle) * length);
+            chain.SetEndpoints(origin, origin + BossChainSweepMath.Direction(sequence.Angle) * EffectiveLength);
         }
 
         private void ClearChain()
@@ -243,7 +248,7 @@ namespace SoulShift.Integration
             }
 
             Vector2 origin = host.transform.position;
-            if (!BossChainSweepMath.IsSwept(origin, sequence.PreviousAngle, sequence.Angle, length, halfWidth, player.transform.position))
+            if (!BossChainSweepMath.IsSwept(origin, sequence.PreviousAngle, sequence.Angle, EffectiveLength, halfWidth, player.transform.position))
             {
                 return;
             }

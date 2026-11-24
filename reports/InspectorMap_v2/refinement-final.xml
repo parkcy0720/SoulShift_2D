@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="22" result="Passed" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:47Z" duration="50.7970015">
+  <test-suite type="TestSuite" id="2929" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1570" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:47Z" duration="50.797002" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2258" name="SoulShift.InspectorMap.PlayModeTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.InspectorMap.PlayModeTests.dll" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:10Z" duration="13.780269" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22896" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2259" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:10Z" duration="13.772553" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2260" name="InspectorMap" fullname="SoulShift.InspectorMap" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:10Z" duration="13.768434" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2261" name="Tests" fullname="SoulShift.InspectorMap.Tests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:10Z" duration="13.761991" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2247" name="InspectorMapPlayModeTests" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:10Z" duration="13.752661" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2248" name="ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" methodname="ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1486310800" result="Passed" start-time="2026-11-22 08:27:56Z" end-time="2026-11-22 08:28:03Z" duration="7.164818" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (38.51, 31.71)
+]]></output>
+              </test-case>
+              <test-case id="2256" name="ArenaReenable_PreservesCompactInspectorBounds" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.ArenaReenable_PreservesCompactInspectorBounds" methodname="ArenaReenable_PreservesCompactInspectorBounds" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1430249560" result="Passed" start-time="2026-11-22 08:28:03Z" end-time="2026-11-22 08:28:04Z" duration="0.674088" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (36.83, 25.56)
+]]></output>
+              </test-case>
+              <test-case id="2250" name="AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" methodname="AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="2073533863" result="Passed" start-time="2026-11-22 08:28:04Z" end-time="2026-11-22 08:28:05Z" duration="0.632739" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (37.20, 30.85)
+Player: 육체 소멸(Voluntary)
+]]></output>
+              </test-case>
+              <test-case id="2257" name="Capture_ActualURPView_AndFullArena" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Capture_ActualURPView_AndFullArena" methodname="Capture_ActualURPView_AndFullArena" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="911715846" result="Passed" start-time="2026-11-22 08:28:05Z" end-time="2026-11-22 08:28:06Z" duration="1.499252" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (39.20, 24.08)
+]]></output>
+              </test-case>
+              <test-case id="2253" name="DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" methodname="DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1079967507" result="Passed" start-time="2026-11-22 08:28:06Z" end-time="2026-11-22 08:28:07Z" duration="0.665494" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (38.82, 24.18)
+]]></output>
+              </test-case>
+              <test-case id="2255" name="LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" methodname="LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="185882292" result="Passed" start-time="2026-11-22 08:28:07Z" end-time="2026-11-22 08:28:07Z" duration="0.602437" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (42.35, 24.76)
+]]></output>
+              </test-case>
+              <test-case id="2251" name="PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" methodname="PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1320215530" result="Passed" start-time="2026-11-22 08:28:07Z" end-time="2026-11-22 08:28:08Z" duration="0.667619" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (36.07, 28.76)
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Menu
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2254" name="Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" methodname="Sensors_DoNotHideUnderTallObservationRuinsOrCanopies" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1641446379" result="Passed" start-time="2026-11-22 08:28:08Z" end-time="2026-11-22 08:28:09Z" duration="0.592281" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (36.00, 28.04)
+]]></output>
+              </test-case>
+              <test-case id="2252" name="SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" methodname="SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1586288621" result="Passed" start-time="2026-11-22 08:28:09Z" end-time="2026-11-22 08:28:09Z" duration="0.628837" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (39.03, 24.12)
+[GameFlow] Play → GameOver
+[GameFlow] 런 초기화 요청
+[GameFlow] GameOver → Play
+]]></output>
+              </test-case>
+              <test-case id="2249" name="Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" fullname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" methodname="Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield" classname="SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests" runstate="Runnable" seed="1225351230" result="Passed" start-time="2026-11-22 08:28:09Z" end-time="2026-11-22 08:28:10Z" duration="0.591533" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (39.77, 24.01)
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2267" name="SoulShift.MapThemes.PlayModeTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.MapThemes.PlayModeTests.dll" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:30Z" duration="20.470015" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22896" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2268" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:30Z" duration="20.468251" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2269" name="Core" fullname="SoulShift.Core" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:30Z" duration="20.466759" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2270" name="Tests" fullname="SoulShift.Core.Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:30Z" duration="20.465168" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2262" name="BossMapThemePlayModeTests" fullname="SoulShift.Core.Tests.BossMapThemePlayModeTests" classname="SoulShift.Core.Tests.BossMapThemePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:30Z" duration="20.463651" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2266" name="MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap" fullname="SoulShift.Core.Tests.BossMapThemePlayModeTests.MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap" methodname="MainScene_BossEventsPauseReactivationDefeatAndRestartKeepOriginalMap" classname="SoulShift.Core.Tests.BossMapThemePlayModeTests" runstate="Runnable" seed="209953498" result="Passed" start-time="2026-11-22 08:28:10Z" end-time="2026-11-22 08:28:11Z" duration="0.990128" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 0 생성: Boss_Mid1 @ (43.81, 29.20)
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Menu
+[GameFlow] Pause → Play
+[BossDirector] 보스 1 생성: Boss_Mid2 @ (38.22, 31.58)
+[GameFlow] Play → GameOver
+[GameFlow] 런 초기화 요청
+[GameFlow] GameOver → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+]]></output>
+              </test-case>
+              <test-case id="2265" name="MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse" fullname="SoulShift.Core.Tests.BossMapThemePlayModeTests.MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse" methodname="MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse" classname="SoulShift.Core.Tests.BossMapThemePlayModeTests" runstate="Runnable" seed="1538920499" result="Passed" start-time="2026-11-22 08:28:11Z" end-time="2026-11-22 08:28:21Z" duration="10.535851" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 0 생성: Boss_Mid1 @ (36.98, 25.38)
+]]></output>
+              </test-case>
+              <test-case id="2263" name="MainScene_HasOneOfEachBossPresentationPart" fullname="SoulShift.Core.Tests.BossMapThemePlayModeTests.MainScene_HasOneOfEachBossPresentationPart" methodname="MainScene_HasOneOfEachBossPresentationPart" classname="SoulShift.Core.Tests.BossMapThemePlayModeTests" runstate="Runnable" seed="667225441" result="Passed" start-time="2026-11-22 08:28:21Z" end-time="2026-11-22 08:28:22Z" duration="0.623964" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2264" name="MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone" fullname="SoulShift.Core.Tests.BossMapThemePlayModeTests.MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone" methodname="MainScene_MidBossHasTwoMinuteLimitAndFinalBossHasNone" classname="SoulShift.Core.Tests.BossMapThemePlayModeTests" runstate="Runnable" seed="959878383" result="Passed" start-time="2026-11-22 08:28:22Z" end-time="2026-11-22 08:28:30Z" duration="8.309418" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[BossDirector] 보스 0 생성: Boss_Mid1 @ (38.06, 24.50)
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2922" name="SoulShift.WardenLava.PlayModeTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.WardenLava.PlayModeTests.dll" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:47Z" duration="16.449540" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22896" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2923" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:47Z" duration="16.444520" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2924" name="WardenLava" fullname="SoulShift.WardenLava" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:47Z" duration="16.443538" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2925" name="Tests" fullname="SoulShift.WardenLava.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:47Z" duration="16.442636" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2912" name="ForestClearingPlayModeTests" fullname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" classname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:31Z" duration="0.721696" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2913" name="ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" fullname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests.ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" methodname="ActualMain_UsesOpenClearing_AndRendersLowPassableGroups" classname="SoulShift.WardenLava.Tests.ForestClearingPlayModeTests" runstate="Runnable" seed="1241238130" result="Passed" start-time="2026-11-22 08:28:30Z" end-time="2026-11-22 08:28:31Z" duration="0.720223" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="2914" name="WardenLavaPlayModeTests" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-22 08:28:31Z" end-time="2026-11-22 08:28:47Z" duration="15.719767" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2917" name="ActualHp_ImmediateTen_StayTick_ReentryGate_AndPause" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.ActualHp_ImmediateTen_StayTick_ReentryGate_AndPause" methodname="ActualHp_ImmediateTen_StayTick_ReentryGate_AndPause" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="473372614" result="Passed" start-time="2026-11-22 08:28:31Z" end-time="2026-11-22 08:28:32Z" duration="0.587213" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="2915" name="Arena_OverridesBoundsAndPhysicalWalls_ThenRestoresExploration" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.Arena_OverridesBoundsAndPhysicalWalls_ThenRestoresExploration" methodname="Arena_OverridesBoundsAndPhysicalWalls_ThenRestoresExploration" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="1652155147" result="Passed" start-time="2026-11-22 08:28:32Z" end-time="2026-11-22 08:28:32Z" duration="0.011635" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2920" name="FinalTransitionFrame_RevealsAshFloorBeyondTheLastFieldFront" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.FinalTransitionFrame_RevealsAshFloorBeyondTheLastFieldFront" methodname="FinalTransitionFrame_RevealsAshFloorBeyondTheLastFieldFront" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="1130554439" result="Passed" start-time="2026-11-22 08:28:32Z" end-time="2026-11-22 08:28:32Z" duration="0.666992" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="2918" name="GolemSoul_Shield_AndFieldTransition_DoNotTakeLavaDamage" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.GolemSoul_Shield_AndFieldTransition_DoNotTakeLavaDamage" methodname="GolemSoul_Shield_AndFieldTransition_DoNotTakeLavaDamage" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="1313530889" result="Passed" start-time="2026-11-22 08:28:32Z" end-time="2026-11-22 08:28:33Z" duration="0.576367" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="2916" name="MainScene_HasOneExplicitMapPrefab_WithValidArtAndOriginalColliders" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.MainScene_HasOneExplicitMapPrefab_WithValidArtAndOriginalColliders" methodname="MainScene_HasOneExplicitMapPrefab_WithValidArtAndOriginalColliders" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="925730116" result="Passed" start-time="2026-11-22 08:28:33Z" end-time="2026-11-22 08:28:34Z" duration="0.542125" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="2921" name="NormalEncounter_EntryCapture_OverlapRestoration_AndDefeatCleanup" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.NormalEncounter_EntryCapture_OverlapRestoration_AndDefeatCleanup" methodname="NormalEncounter_EntryCapture_OverlapRestoration_AndDefeatCleanup" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="256108035" result="Passed" start-time="2026-11-22 08:28:34Z" end-time="2026-11-22 08:28:46Z" duration="12.066932" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 5:00 (다음 보스 0)
+[RunClock] 보스 0 등장 시각 도달 (5:00)
+[BossDirector] 보스 0 생성: Boss_Mid1 @ (37.55, 24.84)
+[SpawnDirector] 구간 1 시작 (5:00): 간격 1.5초, 최대 25마리
+]]></output>
+              </test-case>
+              <test-case id="2919" name="ThemeVisibilityQuery_FollowsExpansionAndRestoration" fullname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.ThemeVisibilityQuery_FollowsExpansionAndRestoration" methodname="ThemeVisibilityQuery_FollowsExpansionAndRestoration" classname="SoulShift.WardenLava.Tests.WardenLavaPlayModeTests" runstate="Runnable" seed="2056397703" result="Passed" start-time="2026-11-22 08:28:46Z" end-time="2026-11-22 08:28:47Z" duration="1.262472" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

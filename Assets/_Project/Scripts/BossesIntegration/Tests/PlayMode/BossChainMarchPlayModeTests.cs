@@ -24,6 +24,9 @@ namespace SoulShift.Bosses.Tests
             BossPatternKind[] order = null, bool isolate = true, Action<Boss> configure = null)
         {
             var boss = SpawnBoss(position, target, order ?? new[] { BossPatternKind.ChainMarch }, Module, 0.2f, isolate);
+            // 기존 기하·피해 회귀는 원래 시험 반경을 명시한다. v2 프리팹 기본값은 별도 시험한다.
+            Set(boss.Module, "artRangeScale", 1f);
+            Set(boss.Module, "showImpactCircles", true);
             Set(boss.Module, "telegraphSeconds", telegraph);
             Set(boss.Module, "intervalSeconds", interval);
             Set(boss.Module, "recoverySeconds", recovery);

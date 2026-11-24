@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Combat;
@@ -170,7 +171,23 @@ namespace SoulShift.Player
         private void Dissolved(BodyDefinition body, BodyLeaveReason reason) => SoulSfx.Play(reason == BodyLeaveReason.Collapse ? "player.collapse" : "player.leave", .6f);
         private void Died() => SoulSfx.Play("player.death", .55f, true);
         private void Expired() => SoulSfx.Play("player.soul_expire", .55f, true);
-        private void BossSpawned(int index, GameObject obj) => SoulSfx.Play("boss." + BossName(index) + ".arrival", .7f, true);
+        private void BossSpawned(int index, GameObject obj)
+        {
+            var entrance = obj != null ? obj.GetComponent<BossEntrance>() : null;
+            if (entrance != null && entrance.IsPlaying && !entrance.HasPresentationStarted)
+                StartCoroutine(WaitForBossArrival(index, entrance));
+            else SoulSfx.Play("boss." + BossName(index) + ".arrival", .7f, true);
+        }
+
+        private IEnumerator WaitForBossArrival(int index, BossEntrance entrance)
+        {
+            while (entrance != null && entrance.IsPlaying && !entrance.HasPresentationStarted) yield return null;
+            if (entrance != null && entrance.IsPlaying && entrance.HasPresentationStarted &&
+                (flow == null || flow.IsPlaying))
+                SoulSfx.Play("boss." + BossName(index) + ".arrival", .7f, true);
+        }
+
+        private void OnDisable() => StopAllCoroutines();
         private void BossDefeated(int index, int coins, int hp) => SoulSfx.Play("boss.reward", .55f, true);
         private void CoinsChanged()
         {
@@ -220,6 +237,7 @@ namespace SoulShift.Player
         }
         private void ResetRun()
         {
+            StopAllCoroutines();
             resetting = true; previousSkills.Clear(); collapseWarned = soulWarned = stunned = slowed = false;
             knockbackSerial = 0; nextStep = 0f;
             cinematic = fieldExpanding = bossTimerWarned = false;

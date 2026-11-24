@@ -35,6 +35,10 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("예고 프리팹. 비우면 컨트롤러의 돌진 예고 프리팹을 쓴다. 둘 다 비면 예고 없이 실행한다.")] private GameObject telegraphPrefab;
         [SerializeField, Tooltip("사슬 표현의 굵기(유닛).")] private float chainVisualWidth = 0.3f;
 
+        [SerializeField, Min(0.1f), Tooltip("2026-11-22 사용자 승인 시험값: 사슬 최대 거리 배율. 기존 프리팹 수치에 곱하며 예고·판정·표현에 함께 적용한다.")] private float artRangeScale = 1.5f;
+        private float EffectiveChainRange => chainRange * Mathf.Max(.1f, artRangeScale);
+
+        [SerializeField, Min(0.1f), Tooltip("사용자 승인 시험값: 사슬 표시 굵기 배율. 판정 폭은 기존 값을 유지한다.")] private float artChainWidthScale = 2f;
         private BossPatternController host;
         private BossChainPullSequence sequence;
         private BossChainVisual visual;
@@ -55,7 +59,7 @@ namespace SoulShift.Integration
         public bool DidPull => sequence != null && sequence.DidHit;
 
         private BossChainPullSequence NewSequence() =>
-            new BossChainPullSequence(chainRange, throwSpeed, retractSeconds, pullMaxSeconds + 0.25f);
+            new BossChainPullSequence(EffectiveChainRange, throwSpeed, retractSeconds, pullMaxSeconds + 0.25f);
 
         public void Bind(BossPatternController owner)
         {
@@ -227,7 +231,7 @@ namespace SoulShift.Integration
         /// <summary>예고. 시작 시점에 정한 방향·사거리로 그린다. 판정 폭 = 예고 폭.</summary>
         private void ShowTelegraph()
         {
-            var scale = BossTelegraphScale.Charge(chainHalfWidth * 2f, chainRange);
+            var scale = BossTelegraphScale.Charge(chainHalfWidth * 2f, EffectiveChainRange);
             if (scale == Vector2.zero)
             {
                 host.ClearTelegraph();
@@ -235,16 +239,16 @@ namespace SoulShift.Integration
             }
 
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
-            var position = (Vector2)host.transform.position + direction * (chainRange * 0.5f);
+            var position = (Vector2)host.transform.position + direction * (EffectiveChainRange * 0.5f);
             var rotation = Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(direction));
-            host.CreateTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void EnsureVisual()
         {
             if (visual == null)
             {
-                visual = BossChainVisual.Create(gameObject.scene, chainVisualWidth);
+                visual = BossChainVisual.Create(gameObject.scene, chainVisualWidth * Mathf.Max(.1f, artChainWidthScale));
             }
 
             visual.SetVisible(true);

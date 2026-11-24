@@ -1,0 +1,6 @@
+{
+  "name": "SoulShift.HunterCemetery.EditorTests",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -25,6 +25,8 @@ namespace SoulShift.SkillsIntegration.Tests
             .Single(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
         private static T Get<T>(object target, string property) => (T)target.GetType().GetProperty(property).GetValue(target);
 
+        private Component Visual => player.GetComponent(TypeOf("SoulShift.Player.PlayerShadowDashVisual"));
+
         [SetUp] public void SetUp()
         {
             Time.timeScale = 1;
@@ -57,10 +59,14 @@ namespace SoulShift.SkillsIntegration.Tests
             var collider = player.GetComponent<Collider2D>();
             dash.Step(15f);
             Assert.That(dash.IsDashing, Is.True);
+            Assert.That(Visual, Is.Not.Null);
+            Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.GreaterThan(0));
             Assert.That(Get<float>(movement, "SkillSpeedMultiplier"), Is.EqualTo(1.6f).Within(.001f));
             Assert.That(collider.excludeLayers.value & enemyMask, Is.EqualTo(enemyMask));
             dash.Step(3f);
             Assert.That(Get<float>(movement, "SkillSpeedMultiplier"), Is.EqualTo(1f));
+            Assert.That(Get<bool>(Visual, "IsPlaying"), Is.False);
+            Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.Zero);
             Assert.That(collider.excludeLayers.value & enemyMask, Is.EqualTo(0));
         }
 
@@ -71,6 +77,8 @@ namespace SoulShift.SkillsIntegration.Tests
             Call(state, "EnterBody", AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Golem.asset"));
             Assert.That(dash.IsDashing, Is.False);
             Assert.That(Get<float>(movement, "SkillSpeedMultiplier"), Is.EqualTo(1f));
+            Assert.That(Get<bool>(Visual, "IsPlaying"), Is.False);
+            Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.Zero);
             Assert.That(Get<bool>(collision, "IsPassingEnemiesBySkill"), Is.False);
         }
 
@@ -79,7 +87,47 @@ namespace SoulShift.SkillsIntegration.Tests
             dash.Step(15f);
             inventory.ResetInventory();
             Assert.That(Get<float>(movement, "SkillSpeedMultiplier"), Is.EqualTo(1f));
+            Assert.That(Get<bool>(Visual, "IsPlaying"), Is.False);
+            Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.Zero);
             Assert.That(Get<bool>(collision, "IsPassingEnemiesBySkill"), Is.False);
+        }
+
+        [Test] public void DashUsesOriginalRedSpriteAndReusesBoundedRendererPool()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/SkillVfx/Assassin_ShadowDash/Assassin_ShadowDash_v1.png");
+            Assert.That(sprite, Is.Not.Null);
+            for (var cycle = 0; cycle < 6; cycle++)
+            {
+                dash.Step(15f);
+                Assert.That(Visual, Is.Not.Null);
+                for (var i = 0; i < 16; i++)
+                {
+                    player.transform.position += Vector3.right * 0.1f;
+                    Call(Visual, "StepVisual", 0.06f);
+                }
+                var renderers = player.GetComponentsInChildren<SpriteRenderer>(true)
+                    .Where(r => r.name.StartsWith("ShadowDashTrail_", StringComparison.Ordinal)).ToArray();
+                Assert.That(renderers.Length, Is.EqualTo(8));
+                Assert.That(renderers.Any(r => r.enabled && r.sprite == sprite), Is.True);
+                Assert.That(renderers.All(r => r.GetComponent<Collider2D>() == null), Is.True);
+                dash.ResetRuntime();
+                Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.Zero);
+            }
+        }
+
+        [Test] public void DashTrailFreezesOnPauseAndClearsWhenSkillIsDisabled()
+        {
+            dash.Step(15f);
+            var renderer = player.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(r => r.name.StartsWith("ShadowDashTrail_", StringComparison.Ordinal) && r.enabled);
+            var alpha = renderer.color.a;
+            Time.timeScale = 0f;
+            Call(Visual, "StepVisual", 1f);
+            Assert.That(renderer.color.a, Is.EqualTo(alpha));
+            Assert.That(renderer.enabled, Is.True);
+            dash.enabled = false;
+            Assert.That(Get<int>(Visual, "ActiveSpriteCount"), Is.Zero);
+            Assert.That(Get<bool>(Visual, "IsPlaying"), Is.False);
         }
     }
 }

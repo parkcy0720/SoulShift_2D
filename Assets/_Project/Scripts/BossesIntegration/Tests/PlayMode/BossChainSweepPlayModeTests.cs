@@ -44,14 +44,14 @@ namespace SoulShift.Bosses.Tests
                 line.BakeMesh(mesh, camera, true);
                 Assert.That(mesh.vertexCount, Is.GreaterThan(0));
                 Assert.That(mesh.uv.Max(uv => uv.x) - mesh.uv.Min(uv => uv.x),
-                    Is.EqualTo(2.380952f).Within(0.001f), "길이 5, 굵기 0.6, 28:8 그림의 반복 수");
+                    Is.EqualTo(2f).Within(0.001f), "끝 고리가 잘리지 않도록 정수 타일 2쌍");
 
                 type.GetMethod("SetWidth").Invoke(visual, new object[] { 0.3f });
                 yield return null;
                 mesh.Clear();
                 line.BakeMesh(mesh, camera, true);
                 Assert.That(mesh.uv.Max(uv => uv.x) - mesh.uv.Min(uv => uv.x),
-                    Is.EqualTo(4.761905f).Within(0.001f), "굵기가 절반이면 고리 반복 수는 두 배");
+                    Is.EqualTo(4f).Within(0.001f), "굵기 변경 뒤에도 갈고리 연결부까지 완전한 정수 타일");
             }
             finally
             {
@@ -63,6 +63,8 @@ namespace SoulShift.Bosses.Tests
             float totalDegrees = 720f, float hitInterval = 0.5f, Action<Boss> configure = null, bool isolate = true)
         {
             var boss = SpawnBoss(position, target, new[] { BossPatternKind.ChainSweep }, Module, 0.2f, isolate);
+            // 기존 기하·피해 회귀는 원래 시험 반경을 명시한다. v2 프리팹 기본값은 별도 시험한다.
+            Set(boss.Module, "artRangeScale", 1f);
             Set(boss.Module, "telegraphSeconds", telegraph);
             Set(boss.Module, "degreesPerSecond", degreesPerSecond);
             Set(boss.Module, "totalDegrees", totalDegrees);
@@ -340,7 +342,9 @@ namespace SoulShift.Bosses.Tests
             var line = visual.GetComponent<LineRenderer>();
 
             Assert.That(line.GetPosition(0), Is.EqualTo(new Vector3(1f, 2f, 0f)));
-            Assert.That(line.GetPosition(1), Is.EqualTo(new Vector3(4f, 6f, 0f)));
+            Assert.That(type.GetProperty("To").GetValue(visual), Is.EqualTo(new Vector2(4f, 6f)), "공격 끝점 유지");
+            Assert.That(Vector3.Distance(line.GetPosition(1), new Vector3(4f, 6f, 0f)),
+                Is.EqualTo(.3f * 3f * .84f).Within(.001f), "사슬 몸통은 갈고리 연결 고리에서 끝남");
             Assert.That(type.GetProperty("IsVisible").GetValue(visual), Is.EqualTo(true));
             type.GetMethod("SetVisible").Invoke(visual, new object[] { false });
             Assert.That(type.GetProperty("IsVisible").GetValue(visual), Is.EqualTo(false));

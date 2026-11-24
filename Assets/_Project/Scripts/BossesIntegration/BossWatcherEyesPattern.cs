@@ -285,7 +285,8 @@ namespace SoulShift.Integration
                     aim = Vector2.right;
                 }
 
-                SoulShift.Player.BossAttackVfx.WatcherBeamFlash(host.gameObject, eye.Body.gameObject, origin, aim); // 발사 시점의 짧은 광선(표시만)
+                // 실제 공격은 날아가는 탄이다. 즉시 닿는 광선 대신 발사구만 짧게 빛낸다.
+                SoulShift.Player.BossAttackVfx.WatcherMuzzleAt(origin, eye.Body.gameObject);
                 if (launcher != null && launcher.Fire(origin, aim.normalized, shotSpeed, shotLifetime, shotHitRadius, damage, host.transform))
                 {
                     ShotsFired++;
