@@ -42,6 +42,15 @@ namespace SoulShift.WardenLava
         private struct VisualCell { public Tilemap Map; public Vector3Int Cell; public Vector2 World; public bool Visible; }
         public LavaRiftLayout Layout { get; private set; }
         public bool DamageActive { get; private set; }
+        /// <summary>
+        /// 지금 켜져 있는 용암 맵. 플레이어 표시(발밑 불꽃·피해 필터)가 매 프레임 씬 전체를 검색하지 않고 맵을 찾도록
+        /// OnEnable에 등록하고 OnDisable에 해제한다. 없으면 null. D 확인 요청.
+        /// </summary>
+        public static WardenLavaMap Active { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActive() => Active = null; // 도메인 리로드를 끈 에디터에서 지난 플레이의 참조가 남지 않게 한다
+
         /// <summary>실제 용암 HP 피해 적용 직후의 표시용 알림. D 확인 요청.</summary>
         public event Action<PlayerStateController> PlayerDamagedByLava;
         public bool IsConfigured => mapBounds != null && theme != null && art != null && art.Validate(out _);
@@ -67,7 +76,11 @@ namespace SoulShift.WardenLava
         public void Deactivate() { if (hunterMode) ResetMap(); }
 
         private void Start() { started = true; Bind(); Resynchronize(); }
-        private void OnEnable() { if (started) { Bind(); Resynchronize(); } }
+        private void OnEnable()
+        {
+            Active = this;
+            if (started) { Bind(); Resynchronize(); }
+        }
         private void LateUpdate() { UpdateVisuals(); Advance(Time.deltaTime); }
 
         public void Configure(MapBounds bounds, BossMapThemeController themes, PlayerStateController target, GameFlow flow, WardenLavaArt settings)
@@ -227,7 +240,12 @@ namespace SoulShift.WardenLava
             generatedArt.Clear();
         }
 
-        private void OnDisable() { Unsubscribe(); ResetMap(); }
+        private void OnDisable()
+        {
+            if (Active == this) Active = null;
+            Unsubscribe();
+            ResetMap();
+        }
         private static void DestroyOwned(UnityEngine.Object obj) { if (Application.isPlaying) Destroy(obj); else DestroyImmediate(obj); }
 
         private Tile TileFor(Sprite sprite)

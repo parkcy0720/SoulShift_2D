@@ -105,7 +105,7 @@ namespace SoulShift.Player
             Refresh(graveSlow, graveSlowPrefab, "StatusGraveSlow", graveSlowed,
                 soulPosition + (Vector3)graveSlowOffset, 0f, paused, graveSlowScale, graveSlowColor, true);
 
-            if (lavaMap == null || !lavaMap.isActiveAndEnabled) lavaMap = FindFirstObjectByType<WardenLavaMap>();
+            if (lavaMap == null || !lavaMap.isActiveAndEnabled) lavaMap = WardenLavaMap.Active;
             bool burning = allowed && !paused && lavaMap != null && lavaMap.IsExposing(state);
             Refresh(lava, lavaPrefab, "StatusLavaBurn", burning,
                 FeetPosition() + (Vector3)lavaOffset, 0f, paused, lavaScale, lavaColor, true);
