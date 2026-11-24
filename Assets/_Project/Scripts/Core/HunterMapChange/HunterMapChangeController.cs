@@ -37,6 +37,10 @@ namespace SoulShift.HunterMapChange
         private bool holdsPause;
         private float transitionElapsed;
 
+        /// <summary>A 표시 전용 읽기. 보스/단계 시간의 소유권은 이 컨트롤러에 있다.</summary>
+        public GameObject ActiveBoss => boss;
+        public float TransitionElapsed => transitionElapsed;
+
         public bool IsEncounterActive => encounterActive;
         public bool IsTransitioning => Phase != HunterMapChangePhase.None;
         public HunterMapChangePhase Phase { get; private set; }
