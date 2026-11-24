@@ -24,7 +24,7 @@ namespace SoulShift.EnvironmentAttacks
         [SerializeField, Min(0f), Tooltip("피해 배율. 보스 버전과 같은 0.5.")]
         private float damageMultiplier = 0.5f;
 
-        [SerializeField, Min(0.1f), Tooltip("원형(화로 불꽃) 폭발 반경(유닛). 보스 버전 1.5.")]
+        [SerializeField, Min(0.1f), Tooltip("원형(화로 불꽃) 폭발 반경(유닛). 보스 버전과 같은 2.0(artRangeScale 적용 값).")]
         private float radius = 1.5f;
 
         [SerializeField, Min(0f), Tooltip("화로 불꽃: 적 위치에서 중심이 흩어지는 반경. 감시 광선: 적 높이에서 위아래로 흩어지는 범위. (플레이어 버전 임시값)")]
@@ -33,7 +33,7 @@ namespace SoulShift.EnvironmentAttacks
         [SerializeField, Min(0.1f), Tooltip("광선·균열의 폭(유닛). 보스 버전 1.5.")]
         private float width = 1.5f;
 
-        [SerializeField, Min(0.1f), Tooltip("감시 광선: 가로 길이(보스 24, 화면 너비로 줄어듦). 영혼 균열: 플레이어에서 뻗는 길이(보스 10).")]
+        [SerializeField, Min(0.1f), Tooltip("감시 광선: 가로 길이(보스 24, 화면 너비로 줄어듦). 영혼 균열: 플레이어에서 뻗는 길이(보스 13, artRangeScale 적용 값).")]
         private float length = 24f;
 
         [SerializeField, Min(0f), Tooltip("영혼 균열: 인접한 갈래 사이 각도(도). 문서에 값이 없어 임시값.")]
@@ -80,9 +80,9 @@ namespace SoulShift.EnvironmentAttacks
                 case EnvironmentAttackKind.WatcherBeam:
                     return new EnvironmentAttackSpec().Configure(5, 1.2f, 35f, 0.5f, 1.5f, 0.5f, 1.5f, 24f, 25f);
                 case EnvironmentAttackKind.SoulRift:
-                    return new EnvironmentAttackSpec().Configure(3, 1f, 60f, 0.5f, 1.5f, 1f, 1.5f, 10f, 25f);
+                    return new EnvironmentAttackSpec().Configure(3, 1f, 60f, 0.5f, 1.5f, 1f, 1.5f, 13f, 25f);
                 default:
-                    return new EnvironmentAttackSpec().Configure(4, 1f, 20f, 0.5f, 1.5f, 1f, 1.5f, 24f, 25f);
+                    return new EnvironmentAttackSpec().Configure(4, 1f, 20f, 0.5f, 2f, 1f, 1.5f, 24f, 25f);
             }
         }
 

@@ -134,3 +134,18 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - **출처:** SOUL SHIFT 자체 제작 — Codex 절차적 합성. **제작 도구:** Python 3/NumPy, `Tools/Audio/build_enemy_skill_sfx.py`. **라이선스/권리:** 외부 음원·녹음·모델·샘플을 사용하지 않은 프로젝트 자체 합성물이며 외부 표시 의무 없음. 재현 가능한 ID별 seed를 사용한다.
 - 재생성: `python Tools/Audio/build_enemy_skill_sfx.py [knight|mage|assassin|golem]`. 인자 생략 시 40개만 재생성하고 다른 WAV와 manifest 행은 보존한다. `build_sfx.py`는 v5 SHA가 일치하는 승인 음원과 전용 생성기 목록을 보존한다. 별도 오디오 복사본에서 40개 SHA 보존을 확인했다.
 - 실제 변경 목록과 SHA는 `sfx_manifest.json`/CSV에서 `skill-clarity-v5` 행을 확인한다. 새로운 적 스킬 사용 등록이나 플레이어 전용 스킬의 적 적용은 이 작업 범위에 포함하지 않는다.
+## 2026-11-23 보스 환경 공격 전용6종 (hazard-vfx-v2)
+
+| 공격 | 예고 ID / 길이 | 실행 ID / 길이 | 음색 |
+| --- | --- | --- | --- |
+| 화로 불꽃 | hazard.warning.furnace /0.65초 | hazard.furnace /0.68초 | 작은 점화·열기 → 저음받침과 불꽃 분출·불티 |
+| 감시 광선 | hazard.warning.watch_beam /0.75초 | hazard.watch_beam /0.38초 | 상승하는 렌즈 공명 → 짧고 날카로운 마력 방출 |
+| 영혼 균열 | hazard.warning.soul_rift /0.75초 | hazard.soul_rift /0.65초 | 저음 왜곡·속삭임 질감 → 지면 파열·짧은 공명 |
+
+출처/라이선스: 프로젝트 자체 제작. Tools/Audio/build_hazard_sfx.py가 Python3+NumPy로 사인파·대역제한잡음·짧은 반사음을 절차 합성한다. 다운로드·외부샘플·녹음·실제 사람음성·음원 모델을 사용하지 않아 외부샘플 라이선스/표시 의무가 없다. 위 자체 제작 크레딧 규칙을 적용한다.
+
+44,100Hz·모노PCM16, 예고Peak≤0.27·실행≤0.42, 시작/끝0·꼬리페이드·4kHz이상에너지<15%·비무음/finite 검사PASS. 기존 WAV140개 바이트와 기존 meta 유지. manifest144개 해시 일치, 별도 빙의스택2개 포함 실제146클립. 생성기는 자기6파일/행만 갱신하고 나머지 manifest와 파일은 보존한다.
+
+연결: A의 BossHazardFeedback이 B의 HazardTelegraphed에서 PlayPriority로 예고, HazardResolved에서 일반 Play로 실행한다. 예고/판정 실제 이벤트에 즉시 반응하므로 보스 스킬의 복합 클립처럼 미래 시각을 미리 합성하지 않았다. HazardsCleared/비활성에서 자기 hazard.* 소리만 중단한다. SoulEnemySfx/SoulSfx/임시대체음표는 수정하지 않았다. #566 보스 스킬 사운드와 별도 ID그룹이다.
+
+새 클립과 .meta는 Resources/SoulSfx/hazard.*.wav로 추가했다. preview.html 또는 Unity Inspector에서 개별청취 가능. 재생성: python Tools/Audio/build_hazard_sfx.py. 사용자 직접 청취·Main 혼합음량·Windows 빌드 청취는 NOT_RUN.

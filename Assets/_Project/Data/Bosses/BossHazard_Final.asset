@@ -23,3 +23,4 @@ MonoBehaviour:
   scatterRadius: 4
   width: 1.5
   length: 10
+  artRangeScale: 1.3
