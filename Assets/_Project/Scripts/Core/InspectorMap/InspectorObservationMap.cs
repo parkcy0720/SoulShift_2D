@@ -2,6 +2,7 @@ using System;
 using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.HunterMapChange;
 using SoulShift.Integration;
 using SoulShift.MapEffects;
 using SoulShift.MapEffectsIntegration;
@@ -10,9 +11,13 @@ using UnityEngine;
 
 namespace SoulShift.InspectorMap
 {
-    /// <summary>#549 scene adapter. Existing themes own transition geometry, #547 owns effect lifetime.</summary>
+    /// <summary>
+    /// #549 scene adapter. Existing themes own transition geometry, #547 owns effect lifetime.
+    /// #552: also the Hunter map handle for platforms. Activate/Deactivate show the whole arena as the platform map and run the same
+    /// 28 sensors for the Soul Hunter fight; the boss-theme mask and the Inspector-only lifetime rules do not apply there.
+    /// </summary>
     [DefaultExecutionOrder(-50)]
-    public sealed class InspectorObservationMap : MonoBehaviour
+    public sealed class InspectorObservationMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private InspectorMapArt art;
         [SerializeField] private MapBounds mapBounds;
@@ -28,8 +33,47 @@ namespace SoulShift.InspectorMap
         private BossEntrance entrance;
         private GameObject owningBoss;
         private int entrySeed;
-        private bool bound, started, transitionHeld;
+        private bool bound, started, transitionHeld, hunterMode;
+        private EnemyBrain2D hunterBrain;
         private readonly object transitionHolder = new object();
+
+        public MapEffectMap Map => MapEffectMap.Platform;
+        /// <summary>True while the Hunter map change owns the platforms (Hunter mode on and the effect exists).</summary>
+        public bool IsActive => hunterMode && effect != null;
+
+        /// <summary>Turns platforms on for the Hunter fight over the whole current arena. No-op when already active.</summary>
+        public void Activate()
+        {
+            if (hunterMode) return;
+            Bind();
+            if (!IsConfigured || mapBounds == null || theme == null || player == null || host == null)
+                throw new InvalidOperationException("Hunter platforms require art, map bounds, the map theme controller, player and the map effect host.");
+            ResetMap();
+            hunterMode = true;
+            try
+            {
+                hunterBrain = FindHunter();
+                visuals = new InspectorMapVisuals(transform, mapBounds, theme, art);
+                visuals.ShowAll();
+                entrySeed = Environment.TickCount;
+                host.Manager.Register(MapEffectMap.Platform, CreatePlatformEffect);
+                if (host.Manager.Map == MapEffectMap.Platform) host.Manager.ClearMap();
+                host.Manager.SetMap(MapEffectMap.Platform);
+            }
+            catch { ResetMap(); throw; }
+        }
+
+        /// <summary>Removes the Hunter platforms (effect, speed boost, visuals). Safe when not active.</summary>
+        public void Deactivate() { if (hunterMode) ResetMap(); }
+
+        // The final boss is the Soul Hunter; sensors speed it up. A missing hunter only disables the speed change.
+        private static EnemyBrain2D FindHunter()
+        {
+            foreach (var actor in FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None))
+                if (actor.Definition != null && actor.Definition.Id == "boss.final" && actor.Health != null && actor.Health.IsAlive)
+                { var brain = actor.GetComponent<EnemyBrain2D>(); if (brain != null) return brain; }
+            return null;
+        }
 
         public bool IsConfigured => art != null && art.Validate(out _);
         public int PlateCount => effect != null ? effect.Positions.Count : 0;
@@ -75,11 +119,15 @@ namespace SoulShift.InspectorMap
 
         private void Spawned(int index, GameObject boss)
         {
+            if (hunterMode) return;
             if (index == 1) ActivateForBoss(boss, Environment.TickCount);
             else { ClearGameplay(); owningBoss = null; bossHealth = null; entrance = null; }
         }
         private void Defeated(int index, int coin, int hp)
-        { if (index == 1) { ClearGameplay(); owningBoss = null; bossHealth = null; entrance = null; } }
+        {
+            if (hunterMode) { if (index == 2) Deactivate(); return; }
+            if (index == 1) { ClearGameplay(); owningBoss = null; bossHealth = null; entrance = null; }
+        }
         private void StateChanged(GameState before, GameState after)
         { if (after == GameState.Start || after == GameState.GameOver || after == GameState.Clear) ResetMap(); }
 
@@ -108,6 +156,13 @@ namespace SoulShift.InspectorMap
         // a fresh effect when #552 or a tool returns to Platform after another map removed it.
         private IMapEffect CreatePlatformEffect()
         {
+            if (hunterMode)
+            {
+                if (this == null || !isActiveAndEnabled || player == null || mapBounds == null || visuals == null) return null;
+                effect = new InspectorPlateEffect(transform, player, hunterBrain, art, mapBounds.PlayableArea, entrySeed++,
+                    visuals.Material, visuals.SortingLayer, visuals.PlateOrder, visuals.CanPlaceSensor);
+                return effect;
+            }
             if (this == null || !isActiveAndEnabled || owningBoss == null || !owningBoss.activeInHierarchy ||
                 bossHealth == null || !bossHealth.IsAlive || player == null || mapBounds == null || theme == null) return null;
             if (visuals == null) visuals = new InspectorMapVisuals(transform, mapBounds, theme, art);
@@ -119,6 +174,13 @@ namespace SoulShift.InspectorMap
         private void Update()
         {
             if (effect == null) return;
+            if (hunterMode)
+            {
+                // Another map replaced ours (or the host cleared it): drop the platform art with it.
+                if (host == null || !ReferenceEquals(host.Manager.ActiveEffect, effect)) ResetMap();
+                else SyncPause();
+                return;
+            }
             if (owningBoss == null || !owningBoss.activeInHierarchy || bossHealth == null || !bossHealth.IsAlive)
             { ResetMap(); return; }
             if (theme == null || theme.ActiveThemeIndex != 1 || host == null || !ReferenceEquals(host.Manager.ActiveEffect, effect))
@@ -129,8 +191,9 @@ namespace SoulShift.InspectorMap
         private void SyncPause()
         {
             if (effect == null || host == null) return;
+            // Hunter mode has no boss-theme transition, arrival cutscene or boss entrance: only the game flow pauses it.
             var paused = !isActiveAndEnabled || flow != null && !flow.IsPlaying || Time.timeScale <= 0f ||
-                theme == null || theme.IsTransitioning || arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
+                !hunterMode && (theme == null || theme.IsTransitioning || arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying);
             if (paused && !transitionHeld) { host.HoldTransition(transitionHolder); transitionHeld = true; }
             else if (!paused && transitionHeld) { host.ReleaseTransition(transitionHolder); transitionHeld = false; }
         }
@@ -138,12 +201,18 @@ namespace SoulShift.InspectorMap
         private void LateUpdate()
         {
             RefreshVisuals();
-            if (effect == null && visuals != null && theme != null && !theme.IsTransitioning && theme.ActiveThemeIndex != 1)
+            if (!hunterMode && effect == null && visuals != null && theme != null && !theme.IsTransitioning && theme.ActiveThemeIndex != 1)
             { visuals.Destroy(); visuals = null; }
         }
 
         private void RefreshVisuals()
         {
+            if (hunterMode)
+            {
+                visuals?.ShowAll();
+                effect?.UpdateVisibility(point => true);
+                return;
+            }
             visuals?.Refresh();
             if (effect != null && theme != null) effect.UpdateVisibility(point => theme.IsThemeVisibleAt(1, point));
         }
@@ -166,7 +235,7 @@ namespace SoulShift.InspectorMap
         }
 
         public void ResetMap()
-        { ClearGameplay(); visuals?.Destroy(); visuals = null; owningBoss = null; bossHealth = null; entrance = null; }
+        { hunterMode = false; hunterBrain = null; ClearGameplay(); visuals?.Destroy(); visuals = null; owningBoss = null; bossHealth = null; entrance = null; }
 
         private void OnDisable()
         {
