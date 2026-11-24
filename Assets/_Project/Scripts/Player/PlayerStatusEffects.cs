@@ -29,6 +29,9 @@ namespace SoulShift.Player
 
         public bool IsStunned => stunRemaining > 0f;
         public bool IsSlowed => slowRemaining > 0f;
+
+        /// <summary>맵 환경의 지속 둔화 여부. 시간제 IsSlowed와 별개로 조회한다.</summary>
+        public bool IsMapSlowed => mapSlowMultiplier < 1f;
         public bool IsKnockedBack => knockbackRemaining > 0f;
 
         /// <summary>밀려나는 방향(길이 1). 밀려나는 중이 아니면 (0, 0).</summary>
