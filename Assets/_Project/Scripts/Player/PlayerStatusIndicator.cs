@@ -90,7 +90,10 @@ namespace SoulShift.Player
         {
             var flow = GameFlow.Instance;
             bool runEnded = flow != null && (flow.State == GameState.GameOver || flow.State == GameState.Clear);
-            bool allowed = state.Form == PlayerForm.Body && !state.IsGameOverRequested && !runEnded;
+            // 기존 기절·둔화·밀쳐내기 표시는 원래 조건(육체 상태이고 게임 오버 요청 전) 그대로 둔다.
+            // 결과 화면(GameOver·Clear)에서 숨기는 것은 새로 추가한 공포·용암 표시에만 적용한다.
+            bool allowed = state.Form == PlayerForm.Body && !state.IsGameOverRequested;
+            bool mapEffectsAllowed = allowed && !runEnded;
             bool paused = PlayerPauseRule.IsGamePaused();
             var center = transform.position;
 
@@ -98,7 +101,7 @@ namespace SoulShift.Player
             Refresh(slow, slowPrefab, "StatusSlow", allowed && effects.IsSlowed, center + Vector3.up * slowHeight, 0f, paused);
 
             var body = MapImmunity.BodyFromId(state.CurrentBody != null ? state.CurrentBody.Id : null, state.Form == PlayerForm.Soul);
-            bool graveSlowed = allowed && effects.IsMapSlowed && !state.IsShielded &&
+            bool graveSlowed = mapEffectsAllowed && effects.IsMapSlowed && !state.IsShielded &&
                 !MapImmunity.IsImmune(MapEffectMap.FearGraveyard, body);
             var soulPosition = center;
             if (identity != null) identity.TryGetSoulMarker(out _, out _, out soulPosition, out _);
@@ -106,7 +109,7 @@ namespace SoulShift.Player
                 soulPosition + (Vector3)graveSlowOffset, 0f, paused, graveSlowScale, graveSlowColor, true);
 
             if (lavaMap == null || !lavaMap.isActiveAndEnabled) lavaMap = WardenLavaMap.Active;
-            bool burning = allowed && !paused && lavaMap != null && lavaMap.IsExposing(state);
+            bool burning = mapEffectsAllowed && !paused && lavaMap != null && lavaMap.IsExposing(state);
             Refresh(lava, lavaPrefab, "StatusLavaBurn", burning,
                 FeetPosition() + (Vector3)lavaOffset, 0f, paused, lavaScale, lavaColor, true);
 
