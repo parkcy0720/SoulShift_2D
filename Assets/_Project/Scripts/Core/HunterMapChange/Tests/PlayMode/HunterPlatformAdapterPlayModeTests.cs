@@ -149,6 +149,31 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Active, Is.False);
             Assert.That(Exists("InspectorObservationVisuals"), Is.False);
         }
+
+        [UnityTest]
+        public IEnumerator HunterPlatform_BodyImmunity_AssassinAndSoulDoNotTrigger_OthersDo_ChangingBodyRechecks()
+        {
+            yield return Prepare();
+            Call(platform, "Activate");
+            Enter("Assassin");
+            var at = Positions[0];
+            player.transform.position = at;
+            Call(platform, "Advance", .1f);
+            Assert.That(Read<int>(platform, "TriggerCount"), Is.Zero, "Assassin does not trigger");
+            Assert.That(Positions[0], Is.EqualTo(at), "the sensor stays");
+            Call(player, "LeaveBody", Enum.Parse(TypeOf("Player.BodyLeaveReason"), "Voluntary"));
+            Call(platform, "Advance", .1f);
+            Assert.That(Read<int>(platform, "TriggerCount"), Is.Zero, "Soul does not trigger");
+            var triggers = 0;
+            foreach (var body in new[] { "Warrior", "Mage", "Golem" })
+            {
+                Enter(body);
+                player.transform.position = Positions[0];
+                Call(platform, "Advance", .1f);
+                triggers++;
+                Assert.That(Read<int>(platform, "TriggerCount"), Is.EqualTo(triggers), body + " triggers a sensor");
+            }
+        }
     }
 }
 #endif
