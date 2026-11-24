@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.HunterMapChange;
 using SoulShift.Integration;
 using SoulShift.MapEffects;
 using SoulShift.Player;
@@ -11,8 +12,12 @@ using UnityEngine.Tilemaps;
 
 namespace SoulShift.WardenLava
 {
-    /// <summary>#548 only. Owns its art and lava exposure; does not modify original map geometry or global lighting.</summary>
-    public sealed class WardenLavaMap : MonoBehaviour
+    /// <summary>
+    /// #548 lava map. Owns its art and lava exposure; does not modify original map geometry or global lighting.
+    /// #552: also the Hunter map handle for lava. Activate/Deactivate run the same layout, visuals and damage inside the
+    /// current boss arena without the first-boss theme mask; the Hunter map change controller decides when.
+    /// </summary>
+    public sealed class WardenLavaMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private WardenLavaArt art;
         [SerializeField] private MapBounds mapBounds;
@@ -28,7 +33,7 @@ namespace SoulShift.WardenLava
         private readonly List<SpriteRenderer> landmarks = new List<SpriteRenderer>();
         private readonly Dictionary<Sprite, Tile> tiles = new Dictionary<Sprite, Tile>();
         private readonly List<UnityEngine.Object> generatedArt = new List<UnityEngine.Object>();
-        private bool started, subscribed, refreshVisuals, suppressed, resumeRequested, wasTransitioning;
+        private bool started, subscribed, refreshVisuals, suppressed, resumeRequested, wasTransitioning, hunterMode;
         private int lastStableTheme = int.MinValue, entrySequence;
         private GameFlow subscribedFlow;
         private BossDirector subscribedDirector;
@@ -39,6 +44,25 @@ namespace SoulShift.WardenLava
         public bool DamageActive { get; private set; }
         public bool IsConfigured => mapBounds != null && theme != null && art != null && art.Validate(out _);
         public int LastSeed { get; private set; }
+
+        public MapEffectMap Map => MapEffectMap.Lava;
+        /// <summary>True while the Hunter map change owns the lava (layout exists and Hunter mode is on).</summary>
+        public bool IsActive => hunterMode && Layout != null;
+
+        /// <summary>Turns lava on for the Hunter fight in the current boss arena. No-op when already active.</summary>
+        public void Activate()
+        {
+            if (IsActive) return;
+            Bind();
+            if (!IsConfigured) throw new InvalidOperationException("Hunter lava requires art, map bounds and the map theme controller.");
+            boss = null;
+            hunterMode = true;
+            try { Apply(NewSeed()); }
+            catch { ResetMap(); throw; }
+        }
+
+        /// <summary>Removes the Hunter lava (damage, visuals, generated art). Safe when not active.</summary>
+        public void Deactivate() { if (hunterMode) ResetMap(); }
 
         private void Start() { started = true; Bind(); Resynchronize(); }
         private void OnEnable() { if (started) { Bind(); Resynchronize(); } }
@@ -95,6 +119,7 @@ namespace SoulShift.WardenLava
         private int NewSeed() => unchecked(Environment.TickCount * 397 ^ GetInstanceID() ^ ++entrySequence);
         private void OnBossSpawned(int index, GameObject instance)
         {
+            if (hunterMode) return;
             if (index != 0)
             {
                 if (Layout != null && boss != null) { suppressed = true; DamageActive = false; exposure.Reset(); refreshVisuals = true; }
@@ -109,6 +134,7 @@ namespace SoulShift.WardenLava
         }
         private void OnBossDefeated(int index, int coin, int hp)
         {
+            if (hunterMode) return;
             if (index == 0) Clear();
             else if (suppressed) resumeRequested = true;
         }
@@ -123,7 +149,7 @@ namespace SoulShift.WardenLava
             var owningBoss = boss;
             // 보스 영역(50x34)을 먼저 확정한다. BossSpawned 구독 순서(재활성화 포함)와 무관하게 용암이 같은 범위를 쓴다.
             if (owningBoss != null) (arena != null ? arena : FindFirstObjectByType<BossCombatArena>())?.EnsureEncounter();
-            ResetMap(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
+            ResetVisuals(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
             var width = Mathf.RoundToInt(playable.width); var height = Mathf.RoundToInt(playable.height);
             if (!Mathf.Approximately(width, playable.width) || !Mathf.Approximately(height, playable.height)) throw new InvalidOperationException("Map bounds must use whole world units.");
             Layout = LavaRiftLayout.Generate(width, height, seed, CollisionRaster(width, height));
@@ -156,7 +182,7 @@ namespace SoulShift.WardenLava
             if (!DamageActive || Layout == null || player == null) return;
             var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
             var suspended = !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
-                theme == null || theme.IsTransitioning || theme.ActiveThemeIndex != 0 ||
+                theme == null || theme.IsTransitioning || !hunterMode && theme.ActiveThemeIndex != 0 ||
                 arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
             var immune = MapImmunity.IsImmune(MapEffectMap.Lava,
                 MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
@@ -166,7 +192,9 @@ namespace SoulShift.WardenLava
         /// <summary>Stop damage immediately; existing theme restoration still controls when the art disappears.</summary>
         public void Clear() { DamageActive = false; suppressed = false; resumeRequested = false; exposure.Reset(); boss = null; refreshVisuals = true; }
 
-        public void ResetMap()
+        public void ResetMap() { hunterMode = false; ResetVisuals(); }
+
+        private void ResetVisuals()
         {
             Clear(); Layout = null;
             if (visualRoot != null) { visualRoot.SetActive(false); DestroyOwned(visualRoot); }
@@ -263,6 +291,18 @@ namespace SoulShift.WardenLava
         private void UpdateVisuals()
         {
             if (visualRoot == null || theme == null) return;
+            if (hunterMode)
+            {
+                // Hunter lava is shown over the whole arena; the first-boss theme mask does not apply.
+                if (!refreshVisuals) return;
+                for (var i = 0; i < cells.Count; i++)
+                {
+                    var cell = cells[i]; if (cell.Visible) continue;
+                    cell.Map.SetColor(cell.Cell, Color.white); cell.Visible = true; cells[i] = cell;
+                }
+                foreach (var renderer in landmarks) renderer.enabled = true;
+                refreshVisuals = false; return;
+            }
             var completing = wasTransitioning && !theme.IsTransitioning;
             wasTransitioning = theme.IsTransitioning;
             if (suppressed && resumeRequested && theme.ActiveThemeIndex == 0 && boss != null)
