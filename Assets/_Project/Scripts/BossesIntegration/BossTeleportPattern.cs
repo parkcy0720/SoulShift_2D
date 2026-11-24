@@ -163,6 +163,7 @@ namespace SoulShift.Integration
         {
             Strikes++;
             RemoveTelegraph();
+            BossAttackVfx.TeleportStrikeAt(host.transform.position, host.gameObject, strikeRadius);
             var target = Target;
             var player = target != null ? target.GetComponentInParent<PlayerStateController>(true) : null;
             if (player == null)

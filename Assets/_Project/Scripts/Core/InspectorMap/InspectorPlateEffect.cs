@@ -74,7 +74,7 @@ namespace SoulShift.InspectorMap
             boost.Advance(seconds);
             if (flash != null && flashRemaining > 0f)
             { flashRemaining = Mathf.Max(0f, flashRemaining - seconds); flash.enabled = flashRemaining > 0f; }
-            if (player != null && !context.IsImmune && boss != null)
+            if (player != null && !context.IsImmune)
             {
                 var point = (Vector2)player.transform.position;
                 for (var i = 0; i < positions.Count; i++)

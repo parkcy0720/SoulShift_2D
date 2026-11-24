@@ -98,6 +98,7 @@ namespace SoulShift.Integration
             float width = artFrames[0].bounds.size.x;
             float scale = width > 0.0001f ? Mathf.Max(0.01f, diameter) / width : diameter;
             transform.localScale = new Vector3(scale, scale, 1f);
+            BossProjectileTrailFx.AttachHunter(renderer);
             return true;
         }
 
@@ -126,6 +127,13 @@ namespace SoulShift.Integration
             {
                 int index = Mathf.FloorToInt((Time.time - artStartTime) * BossSoulBombArt.OrbFps) % artFrames.Length;
                 artRenderer.sprite = artFrames[Mathf.Max(0, index)];
+                var halo = transform.Find("ProjectileHalo");
+                if (halo != null)
+                {
+                    // 예고 중 잔광 박동만 빨라진다. 중심 탄·충돌체의 배율은 바꾸지 않는다.
+                    float pulse = 1.45f + .1f * Mathf.Sin((Time.time - artStartTime) * (Armed ? 22f : 6f));
+                    halo.localScale = Vector3.one * pulse;
+                }
             }
         }
 

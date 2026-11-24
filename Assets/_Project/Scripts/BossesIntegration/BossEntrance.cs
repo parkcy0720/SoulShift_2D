@@ -31,6 +31,9 @@ namespace SoulShift.Integration
         private bool stepDustFired;
         private BossMovementFx movementFx;
         private float elapsed;
+        private float presentationDelay;
+        private int presentationDirection;
+        private readonly List<SpriteRenderer> hiddenRenderers = new List<SpriteRenderer>();
         private Func<bool> holdCombat;
 
         /// <summary>등장 연출이 진행 중인지.</summary>
@@ -43,6 +46,11 @@ namespace SoulShift.Integration
 
         public int FxCount => fx != null ? 1 : 0;
 
+        /// <summary>카메라 선이동 중에는 false. 기존 Begin 호출은 즉시 재생한다.</summary>
+        public bool HasPresentationStarted { get; private set; }
+
+        public float RemainingPresentationSeconds => Mathf.Max(0f, presentationDelay) + Mathf.Max(0f, Duration - elapsed);
+
         private void Awake()
         {
             Resolve();
@@ -52,6 +60,15 @@ namespace SoulShift.Integration
         {
             if (!IsPlaying)
             {
+                return;
+            }
+
+            if (!HasPresentationStarted)
+            {
+                if (Time.deltaTime <= 0f) return;
+                presentationDelay = Mathf.Max(0f, presentationDelay - Time.deltaTime);
+                if (presentationDelay > 0f) return;
+                StartPresentation();
                 return;
             }
 
@@ -88,6 +105,10 @@ namespace SoulShift.Integration
         /// 등장 연출을 시작한다(인스턴스당 한 번). 방향은 시작 때 고정한다. 이미 시작했거나 죽었거나 꺼져 있으면 false.
         /// </summary>
         public bool Begin(Vector2 directionToTarget)
+            => BeginAfterFocus(directionToTarget, 0f);
+
+        /// <summary>카메라 선이동 중에도 무적·AI 정지를 유지하고 표시·애니메이션만 기다린다.</summary>
+        public bool BeginAfterFocus(Vector2 directionToTarget, float leadSeconds)
         {
             Resolve();
             if (started || !isActiveAndEnabled || health == null || !health.IsAlive)
@@ -98,6 +119,8 @@ namespace SoulShift.Integration
             started = true;
             IsPlaying = true;
             elapsed = 0f;
+            presentationDelay = Mathf.Max(0f, leadSeconds);
+            HasPresentationStarted = false;
             stepDustFired = false;
             movementFx = GetComponent<BossMovementFx>();
 
@@ -119,14 +142,37 @@ namespace SoulShift.Integration
                 rigidbody.linearVelocity = Vector2.zero;
             }
 
-            if (visual != null)
+            presentationDirection = visual != null
+                ? (directionToTarget.sqrMagnitude > 0.0001f ? EnemyAnimator2D.DirectionFromVector(directionToTarget) : visual.DirectionIndex)
+                : 0;
+            if (presentationDelay > 0f)
             {
-                var direction = directionToTarget.sqrMagnitude > 0.0001f ? EnemyAnimator2D.DirectionFromVector(directionToTarget) : visual.DirectionIndex;
-                visual.PlayOneShot(BossLifeMotion.EntrancePrefix, direction, Duration);
-                SpawnFx();
+                foreach (var renderer in GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    // enabled는 다른 표시 제어가 소유한다. 선이동은 렌더링만 억제한다.
+                    if (renderer.forceRenderingOff) continue;
+                    hiddenRenderers.Add(renderer);
+                    renderer.forceRenderingOff = true;
+                }
             }
+            else StartPresentation();
 
             return true;
+        }
+
+        private void RestoreRenderers()
+        {
+            foreach (var renderer in hiddenRenderers) if (renderer != null) renderer.forceRenderingOff = false;
+            hiddenRenderers.Clear();
+        }
+
+        private void StartPresentation()
+        {
+            RestoreRenderers();
+            HasPresentationStarted = true;
+            if (visual == null) return;
+            visual.PlayOneShot(BossLifeMotion.EntrancePrefix, presentationDirection, Duration);
+            SpawnFx();
         }
 
         /// <summary>Keep the entrance's combat lock after the animation while a scene transition is active.</summary>
@@ -160,6 +206,8 @@ namespace SoulShift.Integration
 
         private void Finish()
         {
+            RestoreRenderers();
+            presentationDelay = 0f;
             holdCombat = null;
             IsPlaying = false;
             IsFinished = true;

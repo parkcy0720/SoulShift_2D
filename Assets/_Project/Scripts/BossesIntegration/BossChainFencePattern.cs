@@ -29,6 +29,9 @@ namespace SoulShift.Integration
         [SerializeField, Tooltip("링 예고 프리팹(Telegraph_Area). 비우면 예고 없이 실행한다.")] private GameObject telegraphPrefab;
 
         private readonly List<BossFenceSegment> segments = new List<BossFenceSegment>(BossFenceLayout.MaxSegments);
+        [SerializeField, Min(0.1f), Tooltip("2026-11-22 사용자 승인 시험값: 가두기 내부 공간 반경 배율. 기존 프리팹 수치에 곱하며 예고·판정·표현에 함께 적용한다.")] private float artRangeScale = 1.5f;
+        private float EffectiveRadius => radius * Mathf.Max(.1f, artRangeScale);
+
         private BossPatternController host;
         private EnemyLifecycle2D lifecycle;
         private BossChainFence fence;
@@ -45,7 +48,7 @@ namespace SoulShift.Integration
         /// <summary>울타리 링 중심(예고 시작 때 정해 실행 중 고정).</summary>
         public Vector2 FenceCenter => center;
 
-        public float Radius => radius;
+        public float Radius => EffectiveRadius;
         public float Thickness => thickness;
 
         /// <summary>이번 패턴에서 울타리를 세운 횟수(0 = 빗나감, 1 = 가둠). 테스트·표시용.</summary>
@@ -74,7 +77,7 @@ namespace SoulShift.Integration
             FencesBuilt = 0;
             DisposeFence();
             var target = Target();
-            if (target == null || !BossFenceLayout.Contains(center, radius, thickness, target.position, TargetRadius(target)))
+            if (target == null || !BossFenceLayout.Contains(center, EffectiveRadius, thickness, target.position, TargetRadius(target)))
             {
                 // 플레이어가 링 밖으로 피했거나 대상이 없다: 울타리 없이 끝(끼임 방지·빗나감).
                 host.EndPattern();
@@ -82,8 +85,8 @@ namespace SoulShift.Integration
             }
 
             ResolveArea(out bool hasArea, out Rect area);
-            BossFenceLayout.Build(center, radius, thickness, segmentCount, hasArea, area, segments);
-            fence = BossChainFence.Create(host.gameObject.scene, center, radius, thickness, segments);
+            BossFenceLayout.Build(center, EffectiveRadius, thickness, segmentCount, hasArea, area, segments);
+            fence = BossChainFence.Create(host.gameObject.scene, center, EffectiveRadius, thickness, segments);
             FencesBuilt = 1;
         }
 
@@ -138,13 +141,13 @@ namespace SoulShift.Integration
             var target = Target();
             var desired = target != null ? (Vector2)target.position : (Vector2)transform.position;
             ResolveArea(out bool hasArea, out Rect area);
-            center = BossFenceLayout.ResolveCenter(desired, radius, thickness, hasArea, area, target != null ? TargetRadius(target) : DefaultPlayerRadius);
+            center = BossFenceLayout.ResolveCenter(desired, EffectiveRadius, thickness, hasArea, area, target != null ? TargetRadius(target) : DefaultPlayerRadius);
             ShowTelegraph();
         }
 
         private void ShowTelegraph()
         {
-            var scale = BossTelegraphScale.Area(radius);
+            var scale = BossTelegraphScale.Area(EffectiveRadius);
             if (scale == Vector2.zero || telegraphPrefab == null)
             {
                 host.ClearTelegraph();

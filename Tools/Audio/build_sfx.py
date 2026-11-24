@@ -202,7 +202,221 @@ SEED_ID_ALIASES = {
 }
 
 
+BOSS_ARRIVALS = {'boss.warden.arrival', 'boss.inspector.arrival', 'boss.hunter.arrival'}
+
+HUNTER_PATTERNS = {
+    'chain_charge': ('연속 돌진', 2.95), 'soul_absorb': ('영혼 흡수', 3.45),
+    'spiral_barrage': ('나선 탄막', 3.35), 'shadow_clone': ('분신 소환', .95),
+    'soul_bomb': ('영혼 폭탄', 5.65),
+}
+for pattern, (label, seconds) in HUNTER_PATTERNS.items():
+    cue('boss.'+pattern, '사냥꾼 '+label+' 실행', 'hunter_impact', seconds, 110)
+    cue('boss.warning.'+pattern, '사냥꾼 '+label+' 예고', 'hunter_warning', .75, 260)
+
+
+def synth_hunter_pattern(c):
+    """외부 샘플 없는 속삭임 질감·저음·왜곡. 실제 음성은 사용하지 않는다."""
+    n=round(RATE*c['seconds']);t=np.arange(n)/RATE
+    rng=np.random.default_rng(int.from_bytes(hashlib.sha256(('hunter-rift-v2/'+c['id']).encode()).digest()[:8],'little'))
+    breath=filtered_noise(rng,n,3200,low=650)
+    rumble=filtered_noise(rng,n,350,low=45)
+    name=c['id'].split('.')[-1];index=list(HUNTER_PATTERNS).index(name)
+    def slash(at,gain=1,decay=.15):
+        u=np.maximum(0,t-at);env=(t>=at)*(1-np.exp(-u/.004))*np.exp(-u/decay)
+        return gain*env*(.19*breath+.2*np.sin(2*np.pi*(420*u+700*.04*(1-np.exp(-u/.04))))+.16*np.sin(2*np.pi*82*u))
+    def whisper(at,duration,gain=1):
+        u=np.maximum(0,t-at);env=(t>=at)*np.minimum(1,u/.05)*np.clip((duration-u)/.15,0,1)
+        return gain*env*(.095*breath*(.55+.45*np.sin(2*np.pi*13*u)**2)+.045*np.sin(2*np.pi*173*u)+.09*rumble)
+    if c['family']=='hunter_warning':
+        y=whisper(0,.7,.7)+slash(.04,.35,.11)+slash(.23,.18,.1)
+        y+=.035*np.sin(2*np.pi*(240+index*45)*t)*np.exp(-t/.23)
+        rms,peak=.035,.27
+    else:
+        if name=='chain_charge':
+            y=sum(slash(at,1,.2)+whisper(at,.45,.7) for at in [0,1.1,2.2])
+        elif name=='soul_absorb':
+            y=slash(0,.7,.26)+whisper(.02,3.05,1.3)*(1+.18*np.sin(2*np.pi*2.5*t))
+            y+=.1*np.sin(2*np.pi*(63*t+1.5*np.sin(2*np.pi*.8*t)))*np.minimum(1,t/.2)*np.clip((3.3-t)/.3,0,1)
+        elif name=='spiral_barrage':
+            y=whisper(0,3.0,.65)+sum(slash(i*.12,.45,.075) for i in range(24))
+        elif name=='shadow_clone':
+            y=slash(0,.85,.19)+slash(.04,.65,.22)+whisper(0,.72,1)
+        else:
+            # PatternActivated는 소환 후 추격 시작. 현행 기본 fuse=5초의 폭발 시각이다.
+            y=slash(0,.55,.15)+whisper(.1,4.9,.5)
+            for at in [3.9,4.2,4.45,4.65,4.82]:y+=slash(at,.32,.06)
+            u=np.maximum(0,t-5)
+            y+=slash(5,1.6,.21)+(t>=5)*(.4*np.sin(2*np.pi*57*u)+.25*rumble)*np.exp(-u/.22)
+        rms,peak=.075,.42
+    # 짧은 반사음. 모든 반사는 원본 파형의 복사로 피드백 발산을 피한다.
+    dry=y.copy()
+    for delay,gain in [(.041,.18),(.089,.1)]:
+        k=round(delay*RATE)
+        if k<n:y[k:]+=dry[:-k]*gain
+    freq=np.fft.rfftfreq(n,1/RATE);y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4300)**10),n);y-=y.mean()
+    k=round(.025*RATE);y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9));y[0]=y[-1]=0
+    return y
+
+
+INSPECTOR_PATTERNS = {
+    'tracking_beam': ('추적 광선', 3.05), 'watcher_eyes': ('감시안 소환', 2.8),
+    'teleport': ('순간이동', 1.95), 'homing_barrage': ('유도탄 살포', 1.45),
+    'prism_cross': ('교차 광선', 1.25),
+}
+for pattern, (label, seconds) in INSPECTOR_PATTERNS.items():
+    cue('boss.'+pattern, '감찰관 '+label+' 실행', 'inspector_impact', seconds, 240)
+    cue('boss.warning.'+pattern, '감찰관 '+label+' 예고', 'inspector_warning', .65, 320)
+
+
+def synth_inspector_pattern(c):
+    """렌즈·마력 공명 자체 합성. 연결은 기존 ID를 유지하며 단계 시각은 현재 기본값용이다."""
+    n=round(RATE*c['seconds']);t=np.arange(n)/RATE
+    rng=np.random.default_rng(int.from_bytes(hashlib.sha256(('inspector-lens-v2/'+c['id']).encode()).digest()[:8],'little'))
+    noise=filtered_noise(rng,n,3100,low=450);name=c['id'].split('.')[-1];i=list(INSPECTOR_PATTERNS).index(name)
+    def lens(at,base,gain=1,decay=.16):
+        u=np.maximum(0,t-at)
+        return (t>=at)*gain*(.35*np.sin(2*np.pi*base*u)+.2*np.sin(2*np.pi*base*1.57*u)+.1*np.sin(2*np.pi*base*2.43*u))*np.exp(-u/decay)
+    def beam(at,duration,gain=1):
+        u=np.maximum(0,t-at);env=(t>=at)*(1-np.exp(-u/.009))*np.minimum(1,np.maximum(0,(duration-u)/.06))
+        return gain*env*(.15*noise+.12*np.sin(2*np.pi*(250*u+16*np.sin(2*np.pi*7*u)))+.06*np.sin(2*np.pi*793*u))
+    if c['family']=='inspector_warning':
+        base=[370,285,440,330,520][i];y=lens(.01,base,.5)+lens(.16,base*1.22,.27);rms,peak=.032,.26
+    else:
+        if name=='tracking_beam':
+            y=.04*noise*np.clip(t/2.1,0,1)*(t<2.1)+lens(1.6,560,.55,.12)+beam(2.1,.9)+lens(2.1,210,.55,.2)
+        elif name=='watcher_eyes':
+            y=sum(lens(at,f,.65,.19) for at,f in [(0,270),(.09,430),(.18,680)])+.06*noise*np.exp(-t/.12)
+            for at in [1.2,2.2]: y+=lens(at,730,.6,.14)+beam(at,.12,.55)
+        elif name=='teleport':
+            y=beam(.0,.26,.5)+lens(.02,240,.7)+lens(1.0,470,.8,.19)+beam(1.0,.18,.45)+lens(1.6,160,.9,.14)+beam(1.6,.18,.8)
+        elif name=='homing_barrage':
+            y=.06*noise*np.clip(t/.8,0,1)*(t<.8)+sum(lens(.8,f,.45,.14) for f in [290,390,520,690])+beam(.8,.14,.5)
+        else:
+            y=beam(0,1.2,.85)*(1+.22*np.sin(2*np.pi*4*t))+lens(0,420,.65,.22)+lens(.28,660,.3,.18)
+        rms,peak=.065,.42
+    y*=1-np.exp(-t/.003);freq=np.fft.rfftfreq(n,1/RATE);y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4200)**10),n);y-=y.mean()
+    k=round(.025*RATE);y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9));y[0]=y[-1]=0
+    return y
+
+# #566: 이미 존재하는 패턴 ID용 전용 클립만 준비한다. 재생 연결은 B 소유다.
+WARDEN_PATTERNS = {
+    'chain_pull': ('사슬 당기기', .72), 'chain_sweep': ('사슬 회전', .85),
+    'ground_slam': ('내리찍기', .9), 'chain_fence': ('창살 가두기', .8),
+    'chain_march': ('철쇄 진군', 1.4),
+}
+for pattern, (label, seconds) in WARDEN_PATTERNS.items():
+    cue('boss.' + pattern, '집행관 ' + label + ' 실행', 'warden_impact', seconds, 90)
+    cue('boss.warning.' + pattern, '집행관 ' + label + ' 예고', 'warden_warning', .7, 180)
+
+
+def synth_warden_pattern(c):
+    """외부 소스 없는 금속·사슬·암석 합성. 예고는 작고 명확하게, 실행은 강하게."""
+    n = round(RATE * c['seconds']); t = np.arange(n) / RATE
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha256(('warden-vfx-v2/' + c['id']).encode()).digest()[:8], 'little'))
+    noise = filtered_noise(rng, n, 3200, low=160)
+    name = c['id'].split('.')[-1]
+    index = list(WARDEN_PATTERNS).index(name)
+    y = np.zeros(n)
+    def metal(onset, gain=1, base=175, decay=.12):
+        u = np.maximum(0, t-onset)
+        return (t>=onset)*gain*sum(a*np.sin(2*np.pi*base*r*u)*np.exp(-u/(decay/(1+j*.4)))
+            for j,(r,a) in enumerate([(1,.4),(1.73,.25),(3.19,.15),(5.47,.08)]))
+    def hit(onset, gain=1):
+        u = np.maximum(0,t-onset)
+        return (t>=onset)*gain*(.45*np.sin(2*np.pi*(60*u+45*.035*(1-np.exp(-u/.035))))*np.exp(-u/.13)
+            + .24*noise*np.exp(-u/.045) + .12*np.sin(2*np.pi*211*u)*np.exp(-u/.075))
+    if c['family']=='warden_warning':
+        base = [190,145,110,245,165][index]
+        y = metal(.025,.35,base,.13)+metal(.17,.24,base*1.12,.09)
+        y += .045*noise*(1-np.exp(-t/.025))*np.exp(-t/.2)
+        target_rms, peak = .035,.27
+    else:
+        if name=='chain_pull':
+            y = hit(.008,.65) + .19*noise*np.exp(-((t-.12)/.11)**2)
+            for at in [.035,.085,.15,.23]: y += metal(at,.25,330,.07)
+        elif name=='chain_sweep':
+            y = .22*noise*np.exp(-((t-.22)/.17)**2) + metal(.09,.3,155,.2)
+            y += metal(.32,.3,270,.17)+hit(.24,.35)
+        elif name=='ground_slam':
+            y = hit(.008,1.1)+metal(.018,.35,104,.17)
+            for at in [.08,.14,.23,.34]: y += .12*noise*np.exp(-np.maximum(0,t-at)/.025)*(t>=at)
+        elif name=='chain_fence':
+            for at in [.015,.075,.14,.22]: y += metal(at,.4,180+at*400,.1)
+            y += hit(.24,.65)+metal(.26,.5,290,.13)
+        else:
+            # 현재 0.25초 간격 5회 충격용. 발동 간격이 바뀌면 B와 단발 클립 연결을 협의한다.
+            for at in [0,.25,.5,.75,1.0]: y += hit(at,.8)+metal(at,.22,140,.08)
+        target_rms, peak = .075,.42
+    y *= 1-np.exp(-t/.002)
+    freq=np.fft.rfftfreq(n,1/RATE)
+    y=np.fft.irfft(np.fft.rfft(y)/(1+(freq/4200)**10),n); y-=y.mean()
+    k=round(.025*RATE); y[-k:]*=np.cos(np.linspace(0,np.pi/2,k))**2
+    y*=min(target_rms/max(np.sqrt(np.mean(y*y)),1e-9),peak/max(np.max(np.abs(y)),1e-9))
+    y[0]=y[-1]=0
+    return y
+
+
+def synth_boss_arrival(c):
+    """보스별 등장 질감. 외부 녹음·샘플 없이 기존 길이와 PCM 규격을 유지한다."""
+    n = round(RATE * c['seconds'])
+    t = np.arange(n) / RATE
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha256(('boss-arrival-v5/' + c['id']).encode()).digest()[:8], 'little'))
+    attack = (1 - np.exp(-t / .005))
+    if c['id'] == 'boss.warden.arrival':
+        # 무거운 철판과 짧게 부딪히는 사슬. 작은 스피커에서도 남는 중역을 함께 둔다.
+        y = sum(g * np.sin(2*np.pi*f*t) * np.exp(-t/d)
+                for f,g,d in [(76,.25,.38),(156,.22,.3),(283,.18,.22),(571,.13,.18),(1031,.08,.12)])
+        y += .13 * filtered_noise(rng,n,2400,low=140) * np.exp(-t/.065)
+        for onset in [.075,.15,.245]:
+            u = np.maximum(0,t-onset)
+            y += (t>=onset)*.085*(np.sin(2*np.pi*810*u)+.45*np.sin(2*np.pi*1327*u))*np.exp(-u/.045)
+    elif c['id'] == 'boss.inspector.arrival':
+        # 렌즈가 열리며 모이는 마력 공명. 짧은 상승음 뒤에 비정수배 공명이 남는다.
+        phase = 2*np.pi*(310*t + 200*.22*(t-.22*(1-np.exp(-t/.22))))
+        y = .18*np.sin(phase)*np.exp(-t/.22)
+        y += sum(g*np.sin(2*np.pi*f*t)*(1+.14*np.sin(2*np.pi*6*t))*np.exp(-t/d)
+                 for f,g,d in [(440,.19,.38),(703,.13,.3),(1171,.075,.2)])
+        y += .055*filtered_noise(rng,n,3100,low=800)*np.exp(-t/.08)
+    else:
+        # 실제 음성 대신 대역 제한 잡음·포먼트 변조로 속삭임 같은 질감을 만든다.
+        breath = filtered_noise(rng,n,2400,low=470)
+        whisper = breath*(.5+.5*np.sin(2*np.pi*31*t+.9*np.sin(2*np.pi*4*t)))
+        whisper *= np.exp(-t/.48)*(1-np.exp(-t/.022))
+        falling = 2*np.pi*(88*t+95*.16*(1-np.exp(-t/.16)))
+        y = .19*np.sin(falling+1.1*np.sin(2*np.pi*7*t)*np.exp(-t/.45))*np.exp(-t/.42)
+        y += .11*np.sin(2*np.pi*263*t+2*np.sin(2*np.pi*3.7*t))*np.exp(-t/.23)
+        y += .08*whisper + .065*filtered_noise(rng,n,1900,low=150)*np.exp(-t/.045)
+    y *= attack
+    dry = y.copy()
+    for seconds,gain in [(.043,.12),(.089,.055),(.151,.025)]:
+        delay = round(seconds*RATE)
+        y[delay:] += dry[:-delay]*gain
+    freq = np.fft.rfftfreq(n,1/RATE)
+    y = np.fft.irfft(np.fft.rfft(y)/(1+(freq/4700)**10),n)
+    y -= y.mean()
+    front,tail = round(.005*RATE),round(.025*RATE)
+    y[:front] *= np.sin(np.linspace(0,np.pi/2,front))**2
+    y[-tail:] *= np.cos(np.linspace(0,np.pi/2,tail))**2
+    y *= min(.07/max(np.sqrt(np.mean(y*y)),1e-9),.42/max(np.max(np.abs(y)),1e-9))
+    y[0] = y[-1] = 0
+    return y
+
+
 def synth(c):
+    if c['family'] in ('hunter_impact', 'hunter_warning'):
+        c['revision'] = 'hunter-rift-v2'
+        return synth_hunter_pattern(c)
+    if c['family'] in ('inspector_impact', 'inspector_warning'):
+        c['revision'] = 'inspector-lens-v2'
+        return synth_inspector_pattern(c)
+    if c['family'] in ('warden_impact', 'warden_warning'):
+        c['revision'] = 'warden-pattern-v2'
+        return synth_warden_pattern(c)
+    if c['id'] in BOSS_ARRIVALS:
+        c['revision'] = 'boss-arrival-v5'
+        return synth_boss_arrival(c)
     n=round(RATE*c['seconds']); t=np.arange(n)/RATE
     seed_id=SEED_ID_ALIASES.get(c['id'],c['id'])
     seed=int.from_bytes(hashlib.sha256(seed_id.encode()).digest()[:8],'little')
@@ -297,13 +511,25 @@ def write_wav(path,y):
         out.writeframes(np.round(y*32767).astype('<i2').tobytes())
 
 
-def main():
+def main(only=None):
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
+    previous_path=DEST.parent.parent/'sfx_manifest.json'
+    previous=json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else []
+    previous_by_id={r['id']:r for r in previous}
     for c in CUES:
+        if only and c['id'] not in only:
+            continue
+        prior=previous_by_id.get(c['id'])
+        if prior and prior.get('timbre_revision')=='skill-clarity-v5':
+            path=ROOT/prior['path']
+            if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest()==prior['sha256']:
+                manifest.append(prior); continue
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
+        if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning', 'hunter_impact', 'hunter_warning'):
+            c['status'] = '전용 클립 준비 / B 연결 확인 대기'
         y=synth(c); path=DEST/(c['id']+'.wav');write_wav(path,y)
         if c['id'] in LEGACY:write_wav(ROOT/'Assets/_Project/Audio'/LEGACY[c['id']],y)
         # Stable GUIDs and PCM import. Existing legacy .meta/GUIDs stay intact.
@@ -324,6 +550,11 @@ def main():
             'rms_dbfs':round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),
             'peak_dbfs':round(float(20*np.log10(np.max(np.abs(y)))),2),
             'energy_above_4khz':round(high,8),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+    # 다른 생성기(#427/#566)의 클립 행도 전체 재생성에서 유지한다.
+    if (DEST.parent.parent/'sfx_manifest.json').exists():
+        existing = json.loads((DEST.parent.parent/'sfx_manifest.json').read_text(encoding='utf-8'))
+        replacements = {row['id']: row for row in manifest}
+        manifest = [replacements.pop(row['id'],row) for row in existing] + list(replacements.values())
     (DEST.parent.parent/'sfx_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (DEST.parent.parent/'sfx_manifest.csv').open('w',encoding='utf-8-sig',newline='') as out:
         writer=csv.DictWriter(out,fieldnames=manifest[0].keys());writer.writeheader();writer.writerows(manifest)
@@ -334,9 +565,15 @@ def main():
 <p>UI·결과·아이템·빙의·전투·스킬·보스·환경음. 한 번에 한 소리만 재생합니다. 게임 속 최종 음량과는 다릅니다.</p>
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
-<script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
-    (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
-    print(f'{len(manifest)} original cues built; 9 legacy WAVs replaced; spectral/peak checks PASS')
+<script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=skill-clarity-v5';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='skill.';filter();</script></html>'''
+    if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning')):
+        preview = preview.replace('107종', str(len(manifest))+'종')
+        (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
+    print(f'{len(only) if only else len(manifest)} original cues built; spectral/peak checks PASS')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only', nargs='+', choices=[c['id'] for c in CUES], help='지정한 ID만 WAV와 목록에서 갱신한다.')
+    main(set(parser.parse_args().only or []))

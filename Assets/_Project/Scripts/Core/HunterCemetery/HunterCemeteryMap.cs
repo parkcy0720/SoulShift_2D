@@ -1,5 +1,6 @@
 using SoulShift.Bosses;
 using SoulShift.Core;
+using SoulShift.HunterMapChange;
 using SoulShift.MapEffects;
 using SoulShift.MapEffectsIntegration;
 using SoulShift.Player;
@@ -14,7 +15,7 @@ namespace SoulShift.HunterCemetery
     /// 사냥꾼의 맵 선택·30초 전환(#552)은 이 어댑터를 켜고 끄기만 하면 된다. 이 어댑터는 맵을 스스로 고르지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HunterCemeteryMap : MonoBehaviour
+    public sealed class HunterCemeteryMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private HunterCemeteryArt art;
         [SerializeField] private MapBounds mapBounds;
@@ -27,6 +28,7 @@ namespace SoulShift.HunterCemetery
         private bool subscribed;
         private bool directorSubscribed;
 
+        public MapEffectMap Map => MapEffectMap.FearGraveyard;
         public bool IsConfigured => art != null && art.Validate(out _);
         public bool IsActive => visuals != null;
         public int PropCount => visuals != null ? visuals.PropCount : 0;

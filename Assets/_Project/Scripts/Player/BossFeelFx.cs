@@ -1,3 +1,4 @@
+using System.Collections;
 using SoulShift.Bosses;
 using SoulShift.Integration;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace SoulShift.Player
     public sealed class BossFeelFx : MonoBehaviour
     {
         [SerializeField] private bool fxEnabled = true;
+        [Tooltip("몸체·포탈 표시 시작부터 발밑 충격파·먼지까지의 지연(초, 시험값). 1초 등장 모션의 착지 구간에 맞춘다.")]
+        [SerializeField, Range(0f, .5f)] private float entranceImpactDelaySeconds = .5f;
 
         private BossDirector director;
         private float nextSearchAt;
@@ -34,7 +37,7 @@ namespace SoulShift.Player
                     state.gameObject.AddComponent<BossFeelFx>();
         }
 
-        private void OnDisable() => Unbind();
+        private void OnDisable() { StopAllCoroutines(); Unbind(); }
 
         private void OnDestroy() => Unbind();
 
@@ -42,7 +45,8 @@ namespace SoulShift.Player
         {
             if (director != null || Time.unscaledTime < nextSearchAt) return;
             nextSearchAt = Time.unscaledTime + 0.5f;
-            Bind(FindFirstObjectByType<BossDirector>());
+            var found = FindFirstObjectByType<BossDirector>();
+            if (found != null) Bind(found);
         }
 
         public void Bind(BossDirector target)
@@ -56,6 +60,7 @@ namespace SoulShift.Player
 
         private void Unbind()
         {
+            StopAllCoroutines();
             if (director != null)
             {
                 director.BossSpawned -= OnBossSpawned;
@@ -68,6 +73,31 @@ namespace SoulShift.Player
         private void OnBossSpawned(int index, GameObject boss)
         {
             if (!fxEnabled || boss == null) return;
+            var entrance = boss.GetComponent<BossEntrance>();
+            if (entrance != null && entrance.IsPlaying)
+            {
+                StartCoroutine(WaitForEntrance(boss, entrance));
+                return;
+            }
+            PlayEntrance(boss);
+        }
+
+        private IEnumerator WaitForEntrance(GameObject boss, BossEntrance entrance)
+        {
+            while (boss != null && entrance != null && entrance.IsPlaying && !entrance.HasPresentationStarted)
+                yield return null;
+            var remaining = Mathf.Clamp(entranceImpactDelaySeconds, 0f, .5f);
+            while (boss != null && entrance != null && entrance.IsPlaying && remaining > 0f)
+            {
+                yield return null;
+                remaining -= Time.deltaTime;
+            }
+            if (fxEnabled && boss != null && entrance != null && entrance.IsPlaying && entrance.HasPresentationStarted)
+                PlayEntrance(boss);
+        }
+
+        private void PlayEntrance(GameObject boss)
+        {
             var body = boss.GetComponentInChildren<SpriteRenderer>();
             var layer = body != null ? body.sortingLayerID : 0;
             var order = body != null ? body.sortingOrder : 0;
