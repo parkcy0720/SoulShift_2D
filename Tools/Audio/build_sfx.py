@@ -514,9 +514,17 @@ def write_wav(path,y):
 def main(only=None):
     DEST.mkdir(parents=True,exist_ok=True)
     manifest=[]
+    previous_path=DEST.parent.parent/'sfx_manifest.json'
+    previous=json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else []
+    previous_by_id={r['id']:r for r in previous}
     for c in CUES:
         if only and c['id'] not in only:
             continue
+        prior=previous_by_id.get(c['id'])
+        if prior and prior.get('timbre_revision')=='skill-clarity-v5':
+            path=ROOT/prior['path']
+            if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest()==prior['sha256']:
+                manifest.append(prior); continue
         # 신규 스킬 7종도 #284 후속에서 ReportSound로 연결했다. 기능이 아직 없는 음원이 생기면 여기에 ID 조각을 적는다.
         planned = ()
         c['status'] = '음원 준비 / 기능 구현 후 연결' if any(p in c['id'] for p in planned) else '현재 기능에 연결'
@@ -557,7 +565,7 @@ def main(only=None):
 <p>UI·결과·아이템·빙의·전투·스킬·보스·환경음. 한 번에 한 소리만 재생합니다. 게임 속 최종 음량과는 다릅니다.</p>
 <input id="search" placeholder="이름 또는 ID 검색"><p id="now">듣기 버튼을 누르세요.</p><audio id="player" controls></audio></header>
 <table><thead><tr><th>용도</th><th>음원 ID</th><th>연결 상태</th><th>미리듣기</th></tr></thead><tbody>'''+rows+'''</tbody></table>
-<script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=basic-light-v4';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='attack.';filter();</script></html>'''
+<script>const player=document.querySelector('#player');player.volume=.55;document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{player.src='Resources/SoulSfx/'+b.dataset.cue+'.wav?v=skill-clarity-v5';document.querySelector('#now').textContent=b.closest('tr').cells[0].textContent;player.play()});const search=document.querySelector('#search');function filter(){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(search.value.toLowerCase()))}search.oninput=filter;search.value='skill.';filter();</script></html>'''
     if not only or any(c['id'] in only for c in CUES if c['family'] in ('warden_impact', 'warden_warning', 'inspector_impact', 'inspector_warning')):
         preview = preview.replace('107종', str(len(manifest))+'종')
         (DEST.parent.parent/'preview.html').write_text(preview,encoding='utf-8')
