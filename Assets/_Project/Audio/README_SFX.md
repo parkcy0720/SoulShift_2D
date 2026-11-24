@@ -134,3 +134,18 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - **출처:** SOUL SHIFT 자체 제작 — Codex 절차적 합성. **제작 도구:** Python 3/NumPy, `Tools/Audio/build_enemy_skill_sfx.py`. **라이선스/권리:** 외부 음원·녹음·모델·샘플을 사용하지 않은 프로젝트 자체 합성물이며 외부 표시 의무 없음. 재현 가능한 ID별 seed를 사용한다.
 - 재생성: `python Tools/Audio/build_enemy_skill_sfx.py [knight|mage|assassin|golem]`. 인자 생략 시 40개만 재생성하고 다른 WAV와 manifest 행은 보존한다. `build_sfx.py`는 v5 SHA가 일치하는 승인 음원과 전용 생성기 목록을 보존한다. 별도 오디오 복사본에서 40개 SHA 보존을 확인했다.
 - 실제 변경 목록과 SHA는 `sfx_manifest.json`/CSV에서 `skill-clarity-v5` 행을 확인한다. 새로운 적 스킬 사용 등록이나 플레이어 전용 스킬의 적 적용은 이 작업 범위에 포함하지 않는다.
+
+
+## 2026-11-24 · 신규 보스 행동 전용 5종
+
+| ID | 용도 | 길이 | 연결 |
+| --- | --- | --- | --- |
+| boss.action.leap_land | 도약 착지 지면 충격 | 0.6초 | A 도약 어댑터, B #574 병합 후 실제 착지 |
+| boss.action.input_reversal | 입력 반전 발동 | 0.45초 | 실제 범위 발동(빗나가도 지면 효과 재생) |
+| boss.action.map_raise | 낫 들기 저음·속삭임 | 0.7초 | Raise |
+| boss.action.map_flash | 전환 섬광 | 0.3초 | Flash |
+| boss.action.map_spread | 확산 왜곡 | 1.5초 | Spread |
+
+**출처/권리:** SOUL SHIFT 자체 합성물(Codex). 외부 녹음·샘플·음원 모델을 사용하지 않았고 외부 저작자 표시 의무가 없다. Python3/NumPy, ID별 고정 seed의 사인/비정수 배음·대역 제한 잡음·페이드로 제작했다. 생성기는 `Tools/Audio/build_boss_action_sfx.py`이며 이 5개만 갱신하고 다른 WAV와 manifest 행을 보존한다.
+
+44,100Hz·모노·PCM16, peak≤0.36, 양끝 fade/0 샘플, 4kHz 초과 에너지<15%를 검사한다. 기존 WAV 150개(legacy 포함)는 SHA 그대로 유지했다. B #574의 별도 예고/타격음과 원래 입력 반전 기본 예고음은 교체하지 않는다. B의 SoulEnemySfx/SoulSfxBindings 코드는 수정하지 않으며 A 전용 시각 단계에서 추가 음원을 요청한다. 맵 전환의 MapChange 정지에는 표시용으로 재생하고 메뉴 정지/취소/종료에는 정리한다. 실제 Main 청취 최종 확인은 사용자 대상이다.
