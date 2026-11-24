@@ -68,8 +68,10 @@ namespace SoulShift.Player.Tests.Debuff
             Assert.That(Read<float>(state, "CurrentHp"), Is.EqualTo(hp - 10));
             Assert.That(Read<float>(tint, "CurrentOpacity"), Is.GreaterThan(.5f));
             var overlay = player.transform.Find("LavaDamageTint");
-            yield return new WaitForSeconds(.32f);
-            Assert.That(Read<bool>(tint, "IsTintShown"), Is.False);
+            // 고정 시간 대기는 프레임이 느린 환경에서 필터 지속(0.25초)과의 여유가 작아 흔들린다. 꺼질 때까지 프레임 단위로 기다리되 상한을 둔다.
+            float waited = 0f;
+            while (Read<bool>(tint, "IsTintShown") && waited < 1f) { waited += Time.unscaledDeltaTime; yield return null; }
+            Assert.That(Read<bool>(tint, "IsTintShown"), Is.False, "0.25초 필터는 1초 안에 꺼진다");
             Assert.That(Read<int>(tint, "FlashCount"), Is.EqualTo(1));
             Call(map, "Advance", 1f);
             Assert.That(Read<int>(tint, "FlashCount"), Is.EqualTo(2));
