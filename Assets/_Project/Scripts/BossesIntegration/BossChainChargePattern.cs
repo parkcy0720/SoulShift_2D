@@ -185,7 +185,7 @@ namespace SoulShift.Integration
             var prefab = telegraphPrefab != null ? telegraphPrefab : host.ChargeTelegraphPrefab;
             var position = (Vector2)host.transform.position + direction * (length * 0.5f);
             var rotation = Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(direction));
-            host.CreateTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
         }
     }
 }

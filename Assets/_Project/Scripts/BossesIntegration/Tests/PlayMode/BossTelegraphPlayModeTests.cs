@@ -249,6 +249,72 @@ namespace SoulShift.Bosses.Tests
 
         // ---- 정리 ----
 
+        // ---- 보스 부착 경고 / 지면 고정 경고 (#563) ----
+
+        [UnityTest]
+        public IEnumerator Shockwave_Telegraph_FollowsBossUntilAttack()
+        {
+            var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(0f, -60f)), new[] { BossPatternKind.Shockwave }, 0.2f, 1.5f);
+            yield return WaitUntil(() => HasTelegraph(boss), 2f, "충격파 예고 표시");
+            var telegraph = ActiveTelegraphs().Single();
+
+            boss.Object.transform.position += new Vector3(3f, 2f, 0f);
+            yield return null;
+            Assert.That(Vector2.Distance(telegraph.transform.position, boss.Object.transform.position), Is.LessThan(0.05f), "예고가 보스를 따라간다");
+            Assert.That(Quaternion.Angle(telegraph.transform.rotation, Quaternion.identity), Is.LessThan(0.1f));
+
+            boss.Object.transform.position += new Vector3(-5f, 1f, 0f);
+            yield return null;
+            Assert.That(Vector2.Distance(telegraph.transform.position, boss.Object.transform.position), Is.LessThan(0.05f));
+
+            yield return WaitUntil(() => boss.Finished.Count > 0, 4f, "충격파 발동");
+            StopTicking(boss);
+            yield return null;
+            Assert.That(ActiveTelegraphs(), Is.Empty, "발동하면 예고가 사라진다");
+        }
+
+        [UnityTest]
+        public IEnumerator Charge_Telegraph_FollowsBossWithFixedDirection()
+        {
+            var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(300f, 460f)), new[] { BossPatternKind.Charge }, 0.2f, 1.5f);
+            yield return WaitUntil(() => HasTelegraph(boss), 2f, "돌진 예고 표시");
+            var telegraph = ActiveTelegraphs().Single();
+            var direction = new Vector2(0.6f, 0.8f);
+            float length = boss.Lifecycle.Definition.MoveSpeed * (float)Get(boss.Controller, "chargeSpeedMultiplier") * (float)Get(boss.Controller, "chargeSeconds");
+
+            boss.Object.transform.position += new Vector3(4f, -3f, 0f);
+            yield return null;
+            var expectedCenter = (Vector2)boss.Object.transform.position + direction * (length * 0.5f);
+            Assert.That(Vector2.Distance(telegraph.transform.position, expectedCenter), Is.LessThan(0.2f), "시작점이 보스를 따라 움직인다");
+            Assert.That(Vector2.Angle(telegraph.transform.up, direction), Is.LessThan(1f), "방향은 예고 시작 때 정한 값을 유지한다");
+            StopTicking(boss);
+        }
+
+        [UnityTest]
+        public IEnumerator FollowFlag_OnlyBossAttachedTelegraphsMove_GroundFixedStay()
+        {
+            var boss = SpawnBoss(new Vector2(0f, 60f), DummyTarget(new Vector2(0f, -60f)), new[] { BossPatternKind.Shockwave }, 100f, 0.6f);
+            var area = (GameObject)Get(boss.Controller, "AreaTelegraphPrefab");
+            Assert.That(area, Is.Not.Null);
+            var createAttached = boss.Controller.GetType().GetMethod("CreateAttachedExtraTelegraph", Any);
+            var createGround = boss.Controller.GetType().GetMethod("CreateExtraTelegraph", Any);
+            var start = boss.Object.transform.position;
+            var attached = (GameObject)createAttached.Invoke(boss.Controller, new object[] { area, start + new Vector3(2f, 0f, 0f), Quaternion.identity, Vector3.one });
+            var ground = (GameObject)createGround.Invoke(boss.Controller, new object[] { area, start + new Vector3(-2f, 0f, 0f), Quaternion.identity, Vector3.one });
+            var groundStart = ground.transform.position;
+
+            boss.Object.transform.position += new Vector3(5f, 4f, 0f);
+            yield return null;
+            Assert.That(Vector2.Distance(attached.transform.position, boss.Object.transform.position + new Vector3(2f, 0f, 0f)), Is.LessThan(0.05f), "보스 부착 경고는 보스와 같은 간격을 유지한다");
+            Assert.That(Vector2.Distance(ground.transform.position, groundStart), Is.LessThan(0.001f), "지면 고정 경고는 제자리에 있다");
+
+            boss.Controller.GetType().GetMethod("RemoveExtraTelegraph", Any).Invoke(boss.Controller, new object[] { attached });
+            boss.Object.transform.position += new Vector3(1f, 1f, 0f);
+            yield return null;
+            Assert.That(attached == null || !attached.activeSelf, Is.True, "지운 경고는 더 이상 쓰이지 않는다");
+            StopTicking(boss);
+        }
+
         [UnityTest]
         public IEnumerator Death_RemovesTelegraph()
         {

@@ -47,6 +47,7 @@ namespace SoulShift.Bosses
             public BossHazardShape Shape;
             public float Remaining;
             public GameObject Telegraph;
+            public bool FollowBoss;
         }
 
         private sealed class Runner
@@ -310,7 +311,32 @@ namespace SoulShift.Bosses
                 Shape = shape,
                 Remaining = runner.Settings.TelegraphSeconds,
                 Telegraph = CreateTelegraph(shape),
+                // 보스에게서 뻗는 균열만 보스 부착 경고다(#563). 원·띠는 플레이어 근처 맵 위치로 정한 지면 고정 경고라 따라가지 않는다.
+                FollowBoss = shape.Kind == BossHazardKind.Rift,
             });
+        }
+
+        // 보스 부착 경고: 방향은 예고 시작 때 정한 값을 유지하고 시작점만 지금 보스 위치로 옮긴다. 판정도 같은 범위를 쓴다.
+        private void FollowBoss(Runner runner, Hazard hazard)
+        {
+            if (!hazard.FollowBoss || runner.Boss == null || mapBounds == null)
+            {
+                return;
+            }
+
+            hazard.Shape = BossHazardMath.BuildRiftFrom(mapBounds.PlayableArea, runner.Boss.transform.position,
+                hazard.Shape.Direction, runner.Settings.Width, runner.Settings.Length);
+            if (hazard.Telegraph == null)
+            {
+                return;
+            }
+
+            var scale = BossTelegraphScale.Charge(hazard.Shape.Width, hazard.Shape.Length);
+            hazard.Telegraph.transform.position = new Vector3(hazard.Shape.Center.x, hazard.Shape.Center.y, hazard.Telegraph.transform.position.z);
+            if (scale != Vector2.zero)
+            {
+                hazard.Telegraph.transform.localScale = new Vector3(scale.x, scale.y, 1f);
+            }
         }
 
         private void TickHazards(Runner runner, float dt)
@@ -319,6 +345,8 @@ namespace SoulShift.Bosses
             {
                 var hazard = runner.Hazards[i];
                 hazard.Remaining -= dt;
+                // 발동 프레임에도 먼저 따라가므로, 발동 순간의 위치·방향이 곧 판정 범위다.
+                FollowBoss(runner, hazard);
                 if (hazard.Remaining > 0f)
                 {
                     continue;
