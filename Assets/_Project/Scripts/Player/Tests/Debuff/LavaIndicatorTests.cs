@@ -157,7 +157,6 @@ namespace SoulShift.Player.Tests.Debuff
         }
 
         [TestCase("GraveSlow")]
-        [TestCase("InputReversal")]
         [TestCase("LavaBurn")]
         public void V2AssetsHaveFour64pxPoint32PPUFramesAndLoopAnimation(string kind)
         {

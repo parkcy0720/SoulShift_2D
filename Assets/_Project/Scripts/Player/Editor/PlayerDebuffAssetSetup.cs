@@ -18,9 +18,6 @@ namespace SoulShift.Player.Editor
         [MenuItem("Tools/SoulShift/Player/Build Grave Slow Indicator")]
         public static void BuildGraveSlow() => Build("GraveSlow", "graveSlowPrefab");
 
-        [MenuItem("Tools/SoulShift/Player/Build Input Reversal Indicator")]
-        public static void BuildInputReversal() => Build("InputReversal", "reversalPrefab");
-
         [MenuItem("Tools/SoulShift/Player/Build Lava Burn Indicator")]
         public static void BuildLavaBurn() => Build("LavaBurn", "lavaPrefab");
 
@@ -29,7 +26,6 @@ namespace SoulShift.Player.Editor
         {
             BuildFootAnchors();
             BuildGraveSlow();
-            BuildInputReversal();
             BuildLavaBurn();
             ConfigureLavaTint();
         }
@@ -217,7 +213,6 @@ namespace SoulShift.Player.Editor
                         serialized.FindProperty("graveSlowOffset").vector2Value = Vector2.zero;
                         serialized.FindProperty("graveSlowScale").floatValue = 1.05f;
                     }
-                    if (kind == "InputReversal") serialized.FindProperty("reversalScale").floatValue = 0.55f;
                     if (kind == "LavaBurn")
                     {
                         serialized.FindProperty("lavaOffset").vector2Value = Vector2.zero;

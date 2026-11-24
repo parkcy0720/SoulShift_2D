@@ -1,4 +1,3 @@
-using SoulShift.Combat;
 using SoulShift.Core;
 using SoulShift.MapEffects;
 using SoulShift.WardenLava;
@@ -7,9 +6,9 @@ using UnityEngine;
 namespace SoulShift.Player
 {
     /// <summary>
-    /// 기존 기절·시간제 둔화·밀쳐내기와 v2 공포 떨림·입력 반전·용암 노출을 표시한다.
+    /// 기존 기절·시간제 둔화·밀쳐내기와 v2 공포 떨림·용암 노출을 표시한다.
     /// 게임 상태를 읽기만 하며 발생·해제·면역 판정과 피해 타이머를 변경하지 않는다.
-    /// 입력 반전은 영혼도 표시한다. 공포 떨림은 기존 영혼 표시 주변, 용암은 발밑에 표시한다.
+    /// 공포 떨림은 기존 영혼 표시 주변, 용암은 발밑에 표시한다.
     /// 표시 프리팹은 처음 필요할 때 한 번 만들어 자식으로 두고 켜고 끄기만 한다(풀링). 루트 크기가 몸마다 달라도 표시는 같은 월드 크기를 유지한다.
     /// </summary>
     [DefaultExecutionOrder(11010)]
@@ -28,15 +27,6 @@ namespace SoulShift.Player
         [SerializeField] private Vector2 graveSlowOffset = Vector2.zero;
         [SerializeField, Min(0.1f)] private float graveSlowScale = 1.05f;
         [SerializeField] private Color graveSlowColor = Color.white;
-        [Tooltip("기절 표시가 함께 켜지면 머리 위 아이콘을 이 높이만큼 더 올린다.")]
-        [SerializeField, Min(0f)] private float headStackLift = 1.2f;
-
-        [Header("입력 반전 (v2, 육체·영혼 모두 표시)")]
-        [SerializeField] private GameObject reversalPrefab;
-        [SerializeField] private Vector2 reversalOffset = new Vector2(0f, 2.65f);
-        [SerializeField, Min(0.1f)] private float reversalScale = 0.55f;
-        [SerializeField] private Color reversalColor = Color.white;
-
         [Header("용암 노출 (v2, 발밑 불꽃)")]
         [SerializeField] private GameObject lavaPrefab;
         [Tooltip("플레이어 중심이 아니라 현재 프레임의 발 중심 기준 추가 위치(월드 유닛).")]
@@ -73,7 +63,6 @@ namespace SoulShift.Player
         private readonly Marker slow = new Marker();
         private readonly Marker knockback = new Marker();
         private readonly Marker graveSlow = new Marker();
-        private readonly Marker reversal = new Marker();
         private readonly Marker lava = new Marker();
         private PlayerStateController state;
         private PlayerStatusEffects effects;
@@ -86,7 +75,6 @@ namespace SoulShift.Player
         public bool IsSlowShown => slow.Shown;
         public bool IsKnockbackShown => knockback.Shown;
         public bool IsGraveSlowShown => graveSlow.Shown;
-        public bool IsReversalShown => reversal.Shown;
         public bool IsLavaShown => lava.Shown;
 
         private void Awake()
@@ -116,12 +104,6 @@ namespace SoulShift.Player
             if (identity != null) identity.TryGetSoulMarker(out _, out _, out soulPosition, out _);
             Refresh(graveSlow, graveSlowPrefab, "StatusGraveSlow", graveSlowed,
                 soulPosition + (Vector3)graveSlowOffset, 0f, paused, graveSlowScale, graveSlowColor, true);
-
-            // Combat의 정적 상태를 읽기만 한다. 육체나 표시기가 사라져도 반전 상태를 해제하지 않는다.
-            bool reversed = !state.IsGameOverRequested && !runEnded && !state.IsShielded && PlayerInputReversal.IsActive;
-            var reversalPosition = center + (Vector3)reversalOffset + (stun.Shown ? Vector3.up * headStackLift : Vector3.zero);
-            Refresh(reversal, reversalPrefab, "StatusInputReversal", reversed,
-                reversalPosition, 0f, paused, reversalScale, reversalColor, true);
 
             if (lavaMap == null || !lavaMap.isActiveAndEnabled) lavaMap = FindFirstObjectByType<WardenLavaMap>();
             bool burning = allowed && !paused && lavaMap != null && lavaMap.IsExposing(state);
@@ -215,7 +197,6 @@ namespace SoulShift.Player
             Hide(slow);
             Hide(knockback);
             Hide(graveSlow);
-            Hide(reversal);
             Hide(lava);
         }
     }

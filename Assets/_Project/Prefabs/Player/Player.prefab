@@ -2602,11 +2602,6 @@ MonoBehaviour:
   graveSlowOffset: {x: 0, y: 0}
   graveSlowScale: 1.05
   graveSlowColor: {r: 1, g: 1, b: 1, a: 1}
-  headStackLift: 1.2
-  reversalPrefab: {fileID: 8981117070515731711, guid: 182670175b70a624498aef5f9ddb392b, type: 3}
-  reversalOffset: {x: 0, y: 2.65}
-  reversalScale: 0.55
-  reversalColor: {r: 1, g: 1, b: 1, a: 1}
   lavaPrefab: {fileID: 7054926962650241545, guid: 5450ac75fa74a90469ed90c3863ba55f, type: 3}
   lavaOffset: {x: 0, y: 0}
   lavaScale: 1.05
