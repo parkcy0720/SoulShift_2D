@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.Player.DebuffPlayModeTests",
+  "references": [
+    "SoulShift.MapEffects",
+    "SoulShift.Combat",
+    "SoulShift.ShopShield",
+    "SoulShift.WardenLava.Rules"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

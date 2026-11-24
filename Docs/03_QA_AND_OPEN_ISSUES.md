@@ -2349,3 +2349,50 @@
 - #547 공통 관리자·면역을 재사용한다. 일시정지·연출·확산 중 정지, 처치·비활성·재시작·다른 맵 전환 시 정리, 발판 맵으로 재진입할 때 새 효과 생성을 검증했다. 감찰관 이동은 1.8→3.6이며 공격 시간 배율·간격은 유지한다.
 - 검증: Unity 6000.0.82f1 EditMode 68/68, PlayMode 35/35(감찰관·일반 적 이동·기존 숲/용암/테마), 순수 규칙 7/7. 실제 URP 렌더·XML·구체적인 재현/수정 기록은 `reports/InspectorMap_v2/README_KO.md`.
 - 선행 변경 #585·#587·#573은 로컬 브랜치에 통합했으며 원격 병합하지 않았다. 전체 사냥꾼 맵 전환(#552), 장시간 직접 조작 플레이테스트·Windows 빌드는 이번 범위에서 실행하지 않았다.
+
+
+## 플레이어 디버프 v2 — 공포 떨림·입력 반전·용암 불꽃 (2026-11-24, A)
+
+- 기준/격리: `git fetch origin develop` 후 `8a4c98f7a` 기준, 전용 worktree `C:/Unity/SoulShift_wt_debuff`, 브랜치 `feat/player-debuff-indicator-v2`. 요청한 기존 브랜치는 메인 worktree에서 사용 중이라 v2로 분리했다. 메인 폴더의 이전 미커밋 변경은 보존했다. 커밋·푸시·PR·병합하지 않았다.
+- 사용자 시각 결정: 용암은 발밑 불꽃, 입력 반전은 머리 위. 공포 둔화는 처음 제안한 별도 유령 얼굴을 폐기하고 **기존 청록색 머리 위 영혼을 그대로 유지하며 양옆에 덜덜 떠는 보라색 떨림선**을 추가했다. `PlayerIdentityVisual.TryGetSoulMarker`의 위치를 읽어 따라가며 원래 Sprite·색·위치·둥실거림·코드는 바꾸지 않는다. 입력 반전의 플레이어 색 변화 옵션과 효과음은 추가하지 않았다.
+- 에셋: `Art/CombatFeedback/v2/{Sprites,Animations,Prefabs}/Status_GraveSlow`, `Status_InputReversal`, `Status_LavaBurn`. 종류별 신규 64×64 PNG 4장(총 12), 8fps·0.5초 루프(끝 키는 첫 Sprite 재사용), Animator Controller·Prefab·신규 .meta 포함. 32 PPU(이미지 32픽셀=게임 세계 1유닛), Point(픽셀 경계를 번지지 않게 그리는 필터), 압축 없음, 이진 알파, 최소 7px 외곽 여백·어두운 윤곽. v1·기존 영혼 에셋/GUID/.meta 보존. 제작은 built-in imagegen, 출력의 공통 영역을 같은 크기로 축소하고 알파/팔레트 정리. 원본 위치·제작 프롬프트·검사 SHA는 `reports/PlayerDebuff_v2/`에 보존한다.
+- 1단계 원인/연결: `HunterFearGraveyardEffect.SetMapSlow(0.7)`은 시간제 `slowRemaining`을 바꾸지 않아 기존 `IsSlowed` 기반 표시에는 잡히지 않았다. `PlayerStatusEffects.IsMapSlowed` 읽기 전용 프로퍼티를 추가하고 새 떨림 표시를 분리했다. 시간제 `IsSlowed`의 의미는 불변이며 기존 시간제 둔화 표시는 발 주변에 남는다. 기사·영혼 면역은 공용 `MapImmunity`, 쉴드 상태를 읽는다. 실제 맵 효과가 해제되면 다음 표시 갱신에서 숨긴다.
+- 2단계 연결: `PlayerInputReversal.IsActive`를 읽기만 하며 육체·영혼 모두 표시한다. 빙의/이탈/오브젝트 교체는 상태를 지우지 않는다. 기존 쉴드·런 초기화 바인딩의 해제와 게임 오버·클리어를 따라 숨긴다. 일반 일시정지 중 두 머리 위 효과의 Animator 속도는 0. 입력 반전 규칙·지속 시간·범위와 B 코드는 변경하지 않았다.
+- 3단계 코드 확인/연결: `LavaExposure.Step` 통과 → `TakeDamage` → 실제 HP 감소 → `CombatImpactFeedback.OnHpChanged` → `PlayerHurtScreenFlash.Flash`로 공용 피격은 반응하지만 지속 노출 표시는 없었다. `WardenLavaMap.IsExposing(player)`는 기존 정지/면역 판정을 공유하는 읽기 전용 조회이며 타이머를 진행시키지 않는다. 비면역 육체가 용암 위에 있을 때 불꽃, 골렘·영혼·쉴드·일시정지·필드 확장/보스 등장 연출·비활성·맵 제거에서는 숨긴다. 10 피해·1초 주기 불변.
+- **D 박서현 확인 요청(향후 PR 설명에도 포함):** `Core/WardenLava/WardenLavaMap.cs`에 표시용 `IsExposing` 조회를 추가하고 기존 `Advance` 안의 정지/면역 식을 공통 private 함수로 추출했다. 판정식·노출 타이머·피해 호출은 보존한다. B 보스/적/BossesIntegration, 공용 Scene은 수정하지 않았다. A 소유 `Player.prefab`은 `PlayerStatusIndicator`의 신규 3개 프리팹 참조와 표시 설정 14줄만 추가했다.
+- PASS — 단계별 Unity 6000.0.82f1 PlayMode: 1단계 `GraveSlowIndicatorTests` **5/5**, 2단계(공포 5+입력 반전 5+기존 쉴드 3) **13/13**, 최종(앞 13+용암/에셋 7+기존 용암 HP/면역 회귀 2) **22/22**. 단계별 결과는 중복되는 시험이 있으므로 합산하지 않는다. 입력 반전 3초 만료·쉴드·새 판·게임 오버·클리어·직접 육체 교체·영혼 전환·새 Player 오브젝트·일시정지 동결, 공포 면역/동시 둔화/해제/재사용, 용암 표시/해제/면역/정지/연출·실제 피격 플래시·표시 조회 30회 후에도 피해 게이트 보존을 확인했다.
+- PASS — EditMode `LavaRulesTests` **9/9**. 에셋 파일 검사 **12/12**(64×64·4개 고유 프레임·이진 알파·여백·32 PPU·Point·기본 플랫폼 압축 없음·.meta 포함), `git diff --check`, 기존 v1/영혼/입력 반전/면역/용암 규칙/Scene/Packages/ProjectSettings 변경 없음 확인. XML·`asset-audit.json`은 `reports/PlayerDebuff_v2/`.
+- 검증 과정: 첫 PlayMode 5건은 테스트의 `Activator.CreateInstance`가 Unity Object의 bool 변환 때문에 다른 오버로드를 선택해 초기화 실패(0/5)했다. 인자를 명시적 object 배열로 고친 뒤 5/5. 첫 Unity 가져오기의 Pixel Perfect 패키지 옛 URP 네임스페이스 오류는 Unity 자동 API 갱신 후 해소되었고 수동 패키지 수정은 하지 않았다. 가져오기/시험이 자동으로 바꾼 관계없는 UI .meta·ProjectSettings는 별도 diff 보관 후 원복했다.
+- Inspector(시각 값은 제안, 미확정): Player 프리팹 루트 → `Player Status Indicator`. ① 공포 `Grave Slow Offset=(0,0)`(기존 영혼 중심 기준), `Scale=0.8`, `Color=흰색` ② 반전 `Offset=(0,2.65)`, `Scale=0.45`, `Color=흰색`; 기절 동시 표시 때 `Head Stack Lift=1.2`만큼 위로 이동 ③ 용암 `Offset=(0,-0.85)`, `Scale=0.75`, `Color=흰색`. 흰색은 제작된 원본 색을 유지한다. Lava Map 참조는 비워 두며 활성 맵을 자동 탐색한다. 모든 값은 표시 전용이다.
+- 직접 확인: Main 공포 묘지에서 마법사/암살자/골렘으로 기존 영혼 주변 떨림 → 기사/영혼·쉴드·맵 이탈이면 숨김 → 시간제 둔화와 동시에 걸려도 머리/발에 분리. 입력 반전을 맞으면 교차 화살표 → 3초 후 해제, 빙의·이탈 후 유지, 쉴드·새 판·게임 오버/클리어에서 숨김 → Pause에서 정지. 용암 위 비면역 육체는 발밑 불꽃 → 이탈·골렘/영혼/쉴드·Pause/연출 정지 시 숨김, 재개 시 조건에 맞게 다시 표시. 각 상태를 반복하고 기존 영혼의 모양·위치·색과 HUD/예고 가림도 확인한다.
+- **NOT_RUN:** 사용자 직접 조작 Main 플레이, 실제 밝은/어두운 맵 및 여러 효과 동시 가독성 최종 판단, Windows 빌드, 전체 테스트 모음. 밝은/어두운 배경의 움직이는 미리보기 `PlayerDebuff_v2_motion.gif`/`.mp4`와 정지 이미지 `.png`는 **새 원본 에셋·설정값으로 재현한 비교이며 Unity 플레이 녹화가 아니다.** 위치·크기·색 최종 승인은 사용자 확인 후 한다.
+
+
+### 2026-11-24 후속 시각 보정 — 넓은 발밑 불꽃 유지 + 용암 피해 순간 캐릭터 빨간 필터
+
+- 최신 사용자 요청: 공포선은 더 눈에 띄게, 반전은 깔끔하고 직관적으로, 용암 불꽃은 발에 맞추고 넓고 고르게 표시. 추가로 **발밑 불꽃을 유지하면서 실제 피해가 들어올 때마다 캐릭터에 빨간 필터**를 더한다. 이 항목의 값이 위 초기 제안 값을 대체한다.
+- 새 이미지: 공포는 기존 청록 영혼을 유지하며 양옆에 더 굵고 밝은 보라/연보라 떨림선, 반전은 겹친 대각 화살표를 위쪽 →·아래쪽 ←의 단순한 수평 화살표로 변경. 불꽃은 한쪽에 몰린 세 불꽃에서 좌우 고르게 퍼지는 낮고 넓은 형태로 변경. 각 64×64·4프레임·8fps/0.5초 루프, v2의 기존 GUID와 프리팹/클립 참조 유지. built-in imagegen 제작, 최신 원본 위치는 *_source.txt, 규격·SHA는 asset-audit.json.
+- 발 위치 보정: 투명한 128×128 캔버스의 끝이나 플레이어 중심 고정 높이를 쓰면 발 위치가 어긋난다. 실제 Player 컨트롤러에 포함된 **576프레임**의 원본 알파(128 이상) 최하단 행 중심을 에디터에서 미리 구해 `Status_PlayerFootAnchors.asset`에 저장한다. `PlayerSpriteFootAnchors`를 통해 현재 Sprite의 발을 조회하고 루트 크기·좌우 반전을 적용한다. 런타임 픽셀 읽기와 원본 캐릭터 .meta 변경은 없다. 새 캐릭터/애니메이션 추가 시 `Tools/SoulShift/Player/Rebuild All Debuff Indicators`로 갱신한다.
+- 최신 Inspector: `Player Status Indicator`의 `Grave Slow Scale=1.05`, 영혼 기준 Offset=(0,0), `Reversal Scale=0.55`·Offset=(0,2.65), `Lava Scale=1.05`·Offset=(0,0). **Lava Offset은 이제 현재 프레임의 발 중심 기준**이다. 불꽃 이미지의 사용자 지정 기준점은 (0.5,0.43)이며 실제 Sprite 기준점 시험 포함. Color는 모두 흰색(제작 원본 색 유지). 위치·크기·색은 여전히 제안 값이다.
+- 캐릭터 필터: A의 `PlayerLavaDamageTint`를 Player 프리팹에 추가했다. `Player Lava Damage Tint`에서 `Tint Enabled`·`Tint Color`(빨강, 알파 0.65)·`Tint Seconds`(0.25초)를 조정한다. 캐릭터 Sprite와 뒤집기를 따라가는 자식 Renderer 하나를 재사용하고, 반투명 빨강을 겹쳤다가 선형으로 사라지게 한다. 기존 `ImpactSilhouette` 머티리얼은 참조만 하며 변경하지 않는다. 머리 위 영혼·원본 캐릭터 색·화면 전체에는 필터를 씌우지 않는다.
+- **D 확인 요청 추가:** `WardenLavaMap.PlayerDamagedByLava` 이벤트는 기존 `LavaExposure.Step`을 통과한 뒤 `player.TakeDamage(10)`이 **true(실제 HP 피해 적용)**일 때만 알린다. 기존 10 피해·1초 주기·면역·쉴드·정지 판정은 유지한다. 불꽃은 기존 `IsExposing(player)` 조회로 용암 위에서 계속 표시하고, 빨간 필터는 실제 피해 틱에만 작동한다. 일반 적 피해가 source=null이어도 용암으로 오인하지 않는다. 면역·쉴드·피해 거부·정지/연출 중에는 새 필터가 시작되지 않는다. 일시정지·육체 전환·비활성에서 필터를 지워 잔색을 남기지 않는다.
+- PASS: 최종 Unity 6000.0.82f1 PlayMode **29/29** (`fire-and-tint-tests.xml`). 직전 발 보정/피벗 포함 묶음 24건 + 실제 용암 틱별 필터/0.25초 소멸/불꽃 동시 유지, 피해 거부/면역/쉴드, 정지/연출, 일반 피해 구분, 캐릭터 Sprite/뒤집기 동기화·원본 색 보존·재사용/비활성 정리 5건이다. 단계별 중복 결과는 합산하지 않는다. 발 기준 시험은 전체 576프레임 포함 및 최하단 불투명 행, 육체 4종의 .85/1/1.2배·좌우 반전을 검사했다.
+- PASS: 최신 PNG **12/12** 규격·고유 프레임·알파/여백/.meta(32 PPU·Point·압축 없음) 검사, 신규 파일의 .meta 포함, `git diff --check`, 기존 v1·영혼·캐릭터 원본·B 코드·면역/용암 순수 규칙·Scene·Packages·ProjectSettings 변경 없음. Unity 자동 가져오기 부수 변경은 검증 복사본에서만 별도 diff로 보존 후 원복했다. A Player 프리팹에는 표시기 설정·발 데이터 참조와 새 `PlayerLavaDamageTint` 컴포넌트/설정만 추가했다.
+- NOT_RUN: 최종 변경 후 전체 EditMode·전체 테스트·Windows 빌드, 사용자의 실제 Main 조작/시각 승인. 기존 LavaRulesTests 9/9는 앞 단계 결과이며 이번 이미지/필터 변경 뒤 재실행하지 않았다. 최신 밝은/어두운 배경·8방향 움직임 비교는 `reports/PlayerDebuff_v2/PlayerDebuff_v4_motion.gif`/`.mp4`·정지 `.png`. **원본 에셋과 설정으로 재현한 영상이며 Unity Main 녹화가 아니다.**
+- 직접 확인: Main 용암 위에서 마법사·기사·암살자로 8방향 이동 → 발 중심의 넓은 불꽃 유지, HP가 줄 때만 캐릭터가 짧게 빨개졌다 돌아오는지 확인. 골렘·영혼·쉴드는 불꽃/새 필터 없음, Pause/필드 확장 중 숨김, 안전 지대 이탈 시 불꽃 해제. 공포 묘지에서 기존 영혼/몸은 유지한 채 더 밝은 떨림이 보이고, 반전은 머리 위 수평 두 화살표가 읽히는지 확인한다. 공포/반전의 기존 타이머·면역 동작은 동일하다. 커밋·푸시·PR·병합하지 않았다.
+
+
+### 2026-11-24 불꽃 움직임 보정 — 걷는 발끝 추적을 안정된 발밑 중심으로 변경
+
+- 사용자 피드백: 발밑 불꽃이 이상하게 움직임. 원인 확인: 프레임별 최하단 픽셀 중심을 그대로 쓰면 걷기/방향 변경에 따라 위치가 튄다. 마법사 걷기 32프레임에서 X 기준이 -0.1875~0.390625유닛으로 움직이는 것을 확인했다. 빨간 피해 필터와 불꽃 모양의 문제가 아니라 위치 기준의 문제였다.
+- 변경: `PlayerSpriteFootAnchors.Entry`에 `stablePoint`를 추가했다. 같은 육체/스킨 컨트롤러의 모든 방향·프레임은 X=0, 원본 발 높이들의 중앙값 Y를 공유한다. 현재 576개 원본 프레임을 10개 외형 컨트롤러 기준으로 구성하며, 마법사 기준은 (0,-0.890625)이다. 기존 `localPoint` 원본 알파 자료는 검증용으로 보존한다. 불꽃은 캐릭터의 이동·육체 크기는 따라가지만 발끝 교대·회전 프레임 때문에 좌우/상하로 출렁이지 않는다.
+- 유지: 불꽃 4프레임 자체의 일렁임, 넓은 발밑 배치·크기·색, 실제 용암 피해마다 캐릭터 빨간 필터, 공포/반전 표시, 피해/면역/쉴드/정지 규칙. 원본 캐릭터 이미지·.meta와 v1·B 코드·Scene은 변경하지 않았다. Inspector 설정 변경은 필요 없으며 기존 Lava Offset은 안정된 발밑 중심에 추가로 적용된다.
+- PASS: Unity 6000.0.82f1 PlayMode **29/29** (`stable-fire-tests.xml`). 기존 발 기준 시험을 확장해 육체 4종에서 컨트롤러의 모든 애니메이션 Sprite를 바꿔도 불꽃 기준 좌표가 동일한지, .85/1/1.2배·좌우 반전에서도 안정적인지 검증했다. 기존 원본 576프레임 알파/포함 검사·피해 틱별 캐릭터 필터/불꽃 동시 유지·면역·쉴드·정지·입력 반전·공포 회귀 포함. 시험 건수는 이전 29건과 중복하므로 합산하지 않는다.
+- PASS: 기존 PNG 12/12 규격·.meta·알파 검사, `git diff --check`, 보호 대상 원본/Scene/Packages/ProjectSettings 변경 없음. 이번 보정에서는 PNG·애니메이션 파일을 바꾸지 않고 발 기준 데이터·조회·생성 도구·시험만 수정했다. Unity 가져오기 부수 변경은 diff 보존 후 원복했다.
+- 직접 확인: Main 용암에서 제자리로 방향 전환·짧은 WASD 왕복·좌우 이동을 반복한다. 캐릭터의 발은 걷더라도 불꽃 중심은 육체 중앙 아래에 안정적으로 따라오며, 실제 피해가 들어올 때의 빨간 필터는 계속 동작해야 한다. 육체를 바꿔도 같은 기준으로 확인한다.
+- NOT_RUN: 사용자 직접 Main 조작/시각 승인·전체 시험·Windows 빌드. 비교 `reports/PlayerDebuff_v2/LavaFire_stable_v5.gif`/`.mp4`는 **왼쪽 이전 방식·오른쪽 수정 방식**의 원본 에셋 재현이며 Unity 플레이 녹화가 아니다. 커밋·푸시·PR·병합하지 않았다.
+
+
+### PR 제출 전 통합 확인 (2026-11-24)
+
+- 최신 origin/develop 8396375dd 위로 에셋/연결 두 커밋을 정리한 뒤 Unity 6000.0.82f1 PlayMode **29/29 PASS**를 다시 확인했다(pr-final-tests.xml). 새 Unity 파일의 줄바꿈·공백을 정리했고 GUID/게임 규칙은 유지한다. PR에는 최종 표시 비교 PNG와 불꽃 움직임 비교 GIF를 Docs/Images/PlayerDebuff_v2에 포함한다. 미리보기는 에셋 재현이며 실제 Main 녹화가 아니다. 사용자 직접 Main·전체 시험·Windows 빌드는 NOT_RUN이며, D의 용암 표시용 조회/피해 이벤트 확인이 필요하다.

@@ -42,6 +42,8 @@ namespace SoulShift.WardenLava
         private struct VisualCell { public Tilemap Map; public Vector3Int Cell; public Vector2 World; public bool Visible; }
         public LavaRiftLayout Layout { get; private set; }
         public bool DamageActive { get; private set; }
+        /// <summary>실제 용암 HP 피해 적용 직후의 표시용 알림. D 확인 요청.</summary>
+        public event Action<PlayerStateController> PlayerDamagedByLava;
         public bool IsConfigured => mapBounds != null && theme != null && art != null && art.Validate(out _);
         public int LastSeed { get; private set; }
 
@@ -180,14 +182,33 @@ namespace SoulShift.WardenLava
         public void Advance(float seconds)
         {
             if (!DamageActive || Layout == null || player == null) return;
+            var suspended = IsExposureSuspended();
+            var immune = IsPlayerLavaImmune();
+            if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended) && player.TakeDamage(LavaExposure.Damage))
+                PlayerDamagedByLava?.Invoke(player);
+        }
+
+        /// <summary>
+        /// 표시 전용 읽기 질의. 기존 노출 판정과 정지·면역 조건을 공유하며 피해 타이머를 진행시키지 않는다.
+        /// 쉴드는 기존 TakeDamage가 막지만 표시에서는 즉시 숨긴다. D 확인 요청: 이 조회와 아래 판정 추출만 추가.
+        /// </summary>
+        public bool IsExposing(PlayerStateController target)
+        {
+            if (!DamageActive || Layout == null || player == null || target != player ||
+                player.IsGameOverRequested || player.IsShielded) return false;
+            return !IsExposureSuspended() && !IsPlayerLavaImmune() && IsHotAt(player.transform.position);
+        }
+
+        private bool IsExposureSuspended()
+        {
             var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
-            var suspended = !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
+            return !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
                 theme == null || theme.IsTransitioning || !hunterMode && theme.ActiveThemeIndex != 0 ||
                 arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
-            var immune = MapImmunity.IsImmune(MapEffectMap.Lava,
-                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
-            if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended)) player.TakeDamage(LavaExposure.Damage);
         }
+
+        private bool IsPlayerLavaImmune() => MapImmunity.IsImmune(MapEffectMap.Lava,
+                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
 
         /// <summary>Stop damage immediately; existing theme restoration still controls when the art disappears.</summary>
         public void Clear() { DamageActive = false; suppressed = false; resumeRequested = false; exposure.Reset(); boss = null; refreshVisuals = true; }
