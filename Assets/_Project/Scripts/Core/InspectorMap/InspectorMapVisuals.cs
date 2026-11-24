@@ -109,6 +109,18 @@ namespace SoulShift.InspectorMap
             lastIndex = theme.ActiveThemeIndex; wasTransitioning = theme.IsTransitioning;
         }
 
+        /// <summary>#552 Hunter mode: the whole arena is the platform map, so no boss-theme mask applies.</summary>
+        public void ShowAll()
+        {
+            if (root == null) return;
+            for (var i = 0; i < cells.Count; i++)
+            {
+                if (visible[i]) continue;
+                visible[i] = true; floor.SetColor(cells[i], Color.white);
+            }
+            foreach (var prop in props) if (prop != null) prop.enabled = true;
+        }
+
         public bool CanPlaceSensor(Vector2 point)
         {
             foreach (var prop in raisedProps)

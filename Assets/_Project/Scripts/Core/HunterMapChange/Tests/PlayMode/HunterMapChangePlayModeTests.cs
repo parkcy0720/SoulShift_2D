@@ -80,7 +80,7 @@ namespace SoulShift.HunterMapChange.Tests
             yield return null;
         }
 
-        private static readonly MapEffectMap[] Available = { MapEffectMap.Lava, MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins };
+        private static readonly MapEffectMap[] Available = { MapEffectMap.Lava, MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins, MapEffectMap.Platform };
 
         // 용암은 자체 피해 규칙을 쓰므로 공통 맵 효과 관리자에 효과를 올리지 않는다(관리자 현재 맵은 None).
         private static MapEffectMap ManagerMapFor(MapEffectMap map) => map == MapEffectMap.Lava ? MapEffectMap.None : map;
@@ -211,6 +211,7 @@ namespace SoulShift.HunterMapChange.Tests
                 bool Exists(params string[] names) => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => names.Contains(t.name));
                 if (now != MapEffectMap.FearGraveyard) Assert.That(Exists("HunterCemeteryVisuals"), Is.False, "cemetery visuals are gone");
                 if (now != MapEffectMap.ManaRuins) Assert.That(Exists("HunterRuinsVisuals", "HunterManaGlyphs"), Is.False, "ruins visuals and glyphs are gone");
+                if (now != MapEffectMap.Platform) Assert.That(Exists("InspectorObservationVisuals", "InspectorSensorPlates"), Is.False, "platform art and sensors are gone");
                 if (now != MapEffectMap.Lava) Assert.That(Exists("WardenLavaVisuals"), Is.False, "lava visuals are gone");
                 else Assert.That(Exists("WardenLavaVisuals"), Is.True, "lava visuals are built when the lava map starts");
                 if (now != MapEffectMap.FearGraveyard) Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f), "the fear slow is removed with the old map");
@@ -238,7 +239,7 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
             Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f));
             yield return null;
-            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs" || t.name == "WardenLavaVisuals"), Is.False);
+            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs" || t.name == "WardenLavaVisuals" || t.name == "InspectorObservationVisuals" || t.name == "InspectorSensorPlates"), Is.False);
             Advance(100f);
             Assert.That(Phase, Is.EqualTo("None"), "a finished encounter schedules nothing");
             Call(controller, "EndEncounter");   // 여러 번 불려도 안전
