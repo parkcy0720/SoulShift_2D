@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "preexisting_tracked_files_unchanged": 26,
+  "packages": [
+    {
+      "name": "Hunter_Final_Lava_v1",
+      "png": 386,
+      "tiles": 367,
+      "props": 16,
+      "prefabs": 16,
+      "animations": 0
+    },
+    {
+      "name": "Hunter_Final_Platform_v1",
+      "png": 280,
+      "tiles": 256,
+      "props": 16,
+      "prefabs": 19,
+      "animations": 2
+    }
+  ],
+  "gameplay_registered": false,
+  "main_scene_modified": false,
+  "unique_asset_guids": 1351
+}

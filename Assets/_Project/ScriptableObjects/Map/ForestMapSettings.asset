@@ -18,6 +18,9 @@ MonoBehaviour:
   height: 56
   forestBorder: 5
   seed: 1006
+  openClearing: 1
+  clearingGroupCount: 30
+  clearingGroupSpacing: 7
   spawnClearRadius: 7
   dirtNoiseScale: 4.5
   dirtThreshold: 0.74

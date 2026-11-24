@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.4047384">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1671" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.404738" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1528" name="SoulShift.Bosses.EditorTests.dll" fullname="C:/Users/user/Documents/GitHub/SoulShift_2D/Implementation/Library/ScriptAssemblies/SoulShift.Bosses.EditorTests.dll" runstate="Runnable" testcasecount="452" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.318520" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="55420" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1529" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="452" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.295926" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1530" name="Bosses" fullname="SoulShift.Bosses" runstate="Runnable" testcasecount="452" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.275107" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1531" name="Tests" fullname="SoulShift.Bosses.Tests" runstate="Runnable" testcasecount="452" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.254809" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1501" name="ForestClearingLayoutTests" fullname="SoulShift.Bosses.Tests.ForestClearingLayoutTests" classname="SoulShift.Bosses.Tests.ForestClearingLayoutTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.225860" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1503" name="ApprovedClearing_ContainsOnlySparseLowPassableGroups" fullname="SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_ContainsOnlySparseLowPassableGroups" methodname="ApprovedClearing_ContainsOnlySparseLowPassableGroups" classname="SoulShift.Bosses.Tests.ForestClearingLayoutTests" runstate="Runnable" seed="1969809994" result="Failed" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.124087" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Sparse groups replace random individual blockers.
+  Expected: in range (24,36)
+  But was:  166
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_ContainsOnlySparseLowPassableGroups () [0x00015] in C:\Users\user\Documents\GitHub\SoulShift_2D\Implementation\Assets\_Project\Scripts\Bosses\Tests\Editor\ForestClearingLayoutTests.cs:29
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1502" name="ApprovedClearing_InteriorHasNoBlockingColliders" fullname="SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_InteriorHasNoBlockingColliders" methodname="ApprovedClearing_InteriorHasNoBlockingColliders" classname="SoulShift.Bosses.Tests.ForestClearingLayoutTests" runstate="Runnable" seed="2117026471" result="Failed" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.009794" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  The approved clearing must allow player and enemies through every interior prop.
+  Expected: <empty>
+  But was:  < <mossy_pillar (UnityEngine.BoxCollider2D)>, <mossy_pillar (UnityEngine.BoxCollider2D)>, <fallen_log (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <forest_tree (UnityEngine.BoxCollider2D)>, <fallen_log (UnityEngine.BoxCollider2D)>, <fallen_log (UnityEngine.BoxCollider2D)>, <fallen_log (UnityEngine.BoxCollider2D)>, <fallen_log (UnityEngine.BoxCollider2D)>, <mossy_pillar (UnityEngine.BoxCollider2D)>, <mossy_pillar (UnityEngine.BoxCollider2D)>, <mossy_pillar (UnityEngine.BoxCollider2D)> >
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_InteriorHasNoBlockingColliders () [0x00024] in C:\Users\user\Documents\GitHub\SoulShift_2D\Implementation\Assets\_Project\Scripts\Bosses\Tests\Editor\ForestClearingLayoutTests.cs:19
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1504" name="ApprovedClearing_TreeOnlyPerimeterAndNoRaisedModules" fullname="SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_TreeOnlyPerimeterAndNoRaisedModules" methodname="ApprovedClearing_TreeOnlyPerimeterAndNoRaisedModules" classname="SoulShift.Bosses.Tests.ForestClearingLayoutTests" runstate="Runnable" seed="1586031857" result="Failed" start-time="2026-11-22 03:19:02Z" end-time="2026-11-22 03:19:02Z" duration="0.057483" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  No pond, ledge or wall remains in the approved layout.
+  Expected: 0
+  But was:  35
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.Bosses.Tests.ForestClearingLayoutTests.ApprovedClearing_TreeOnlyPerimeterAndNoRaisedModules () [0x00094] in C:\Users\user\Documents\GitHub\SoulShift_2D\Implementation\Assets\_Project\Scripts\Bosses\Tests\Editor\ForestClearingLayoutTests.cs:52
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: C:\Users\user\Documents\GitHub\SoulShift_2D\Implementation\reports\Warden548\forest-clearing-red.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

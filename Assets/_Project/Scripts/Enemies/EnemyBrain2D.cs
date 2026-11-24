@@ -42,6 +42,8 @@ namespace SoulShift.Enemies
 
         /// <summary>외부 연출이 이 적의 이동과 행동 시간에 곱하는 배율.</summary>
         public float ActionTimeScale { get; set; } = 1f;
+        /// <summary>Map effects multiply locomotion only, never attack cooldown or animation time (#549).</summary>
+        public float MapMoveSpeedMultiplier { get; set; } = 1f;
         private float detourAngle;
         private bool subscribedToDeath;
 
@@ -204,7 +206,7 @@ namespace SoulShift.Enemies
                 var slow = statusEffects != null ? statusEffects.SlowMultiplier : 1f;
                 var direction = EnemyChaseMath.Direction(offset, definition.ChaseStyle, detourAngle,
                     definition.ConvergeDistance, definition.AttackRange);
-                body.linearVelocity = direction * (definition.MoveSpeed * slow * ActionTimeScale);
+                body.linearVelocity = direction * (definition.MoveSpeed * slow * ActionTimeScale * MapMoveSpeedMultiplier);
                 return;
             }
 

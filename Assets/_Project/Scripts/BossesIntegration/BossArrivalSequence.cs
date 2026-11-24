@@ -77,6 +77,12 @@ namespace SoulShift.Bosses
         private int bossIndex = -1;
         private float elapsed;
         private bool fleeSoundPlayed;
+        // 보스 등장(포탈 상승) 이후 흐른 시간. 컷씬 대사를 고를 때 쓴다(#565).
+        private float entranceElapsed;
+        // 설정 화면의 스토리 끄기(#518)면 컷씬 대사를 건너뛴다. 등장마다 시작 때 한 번 정해 중간에 바뀌어도 어긋나지 않는다.
+        private bool cutsceneEnabled;
+        private UnityEngine.UI.Text dialogueText;
+        private string warningLine;
         private float remaining;
         private bool limited;
         private float flashRemaining;
@@ -170,6 +176,11 @@ namespace SoulShift.Bosses
                 AnimateActors(elapsed - dialogueSeconds);
                 if (elapsed >= dialogueSeconds + jumpSeconds + glanceSeconds + fleeSeconds)
                     BeginEntrance();
+                RefreshUi();
+            }
+            else if (phase == Phase.Entrance && entrance != null && entrance.IsPlaying)
+            {
+                entranceElapsed += Time.deltaTime;
                 RefreshUi();
             }
             else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
@@ -334,6 +345,8 @@ namespace SoulShift.Bosses
         {
             ReleaseActors(escaped: true);
             phase = Phase.Entrance;
+            entranceElapsed = 0f;
+            cutsceneEnabled = GameSettings.StoryPlaybackAllowed;
             var callback = spawn;
             spawn = null;
             callback?.Invoke();
@@ -355,12 +368,24 @@ namespace SoulShift.Bosses
                 follow.SetFocusWithOffset(boss.transform, entranceFocusOffset, cameraFocusSeconds);
                 cameraFocus = follow;
             }
+            // 컷씬(③, #565): 포탈 상승이 끝난 뒤에도 대사를 보여 주는 동안, 그리고 필드 확장(④)이 끝날 때까지 전투를 잠근다.
+            // 필드 확장 쪽이 없는 Scene에서도 컷씬은 이 잠금만으로 보인다.
+            var cutsceneSeconds = CutsceneSecondsFor(index);
+            BossMapThemeController themeController = null;
             foreach (var theme in FindObjectsByType<BossMapThemeController>(FindObjectsSortMode.None))
             {
                 if (theme.gameObject.scene != gameObject.scene) continue;
-                entrance.HoldCombatWhile(() => theme != null && theme.isActiveAndEnabled &&
-                    theme.ActiveThemeIndex == index && theme.IsTransitioning);
+                themeController = theme;
                 break;
+            }
+
+            if (cutsceneSeconds > 0f || themeController != null)
+            {
+                var entranceRef = entrance;
+                entrance.HoldCombatWhile(() =>
+                    (cutsceneSeconds > 0f && entranceElapsed < entranceRef.Duration + cutsceneSeconds)
+                    || (themeController != null && themeController.isActiveAndEnabled &&
+                        themeController.ActiveThemeIndex == index && themeController.IsTransitioning));
             }
         }
 
@@ -495,12 +520,44 @@ namespace SoulShift.Bosses
             suspended.Clear();
         }
 
+        /// <summary>
+        /// 보스 등장 컷씬(③, #565) 길이(초). 포탈 상승이 끝난 뒤 대사를 보여 주는 동안 필드 확장이 기다리도록
+        /// BossMapThemeController가 시작 지연에 더한다. 등장 연출 중이 아니거나 대사 화면이 없으면 0이다.
+        /// </summary>
+        public float CutsceneSecondsFor(int bossIndex)
+        {
+            return bound && phase == Phase.Entrance && dialogue != null && cutsceneEnabled
+                ? BossArrivalDialogue.TotalSeconds(bossIndex)
+                : 0f;
+        }
+
         private void RefreshUi()
         {
             var playing = bound && flow.IsPlaying;
             if (dialogue != null)
-                dialogue.SetActive(playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds);
+            {
+                var cutsceneLine = playing && phase == Phase.Entrance && cutsceneEnabled && entrance != null
+                    ? BossArrivalDialogue.LineAt(bossIndex, entranceElapsed - entrance.Duration)
+                    : null;
+                var showWarning = playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds;
+                SetDialogueText(cutsceneLine ?? (showWarning ? WarningLine() : null));
+                dialogue.SetActive(showWarning || cutsceneLine != null);
+            }
             // 제한 시간 글자는 HUDController 한 곳에서만 보여 준다(#318). 여기서는 표시하지 않는다.
+        }
+
+        // 대사 화면은 경고 대사와 컷씬 대사가 같이 쓴다. 처음 보이는 경고 문구를 기억해 두었다가 다음 등장에서 되돌린다.
+        private string WarningLine()
+        {
+            if (dialogueText == null) dialogueText = dialogue.GetComponentInChildren<UnityEngine.UI.Text>(true);
+            if (warningLine == null && dialogueText != null) warningLine = dialogueText.text;
+            return warningLine;
+        }
+
+        private void SetDialogueText(string value)
+        {
+            if (dialogueText == null) dialogueText = dialogue.GetComponentInChildren<UnityEngine.UI.Text>(true);
+            if (dialogueText != null && value != null && dialogueText.text != value) dialogueText.text = value;
         }
 
         private void UpdateFlash()

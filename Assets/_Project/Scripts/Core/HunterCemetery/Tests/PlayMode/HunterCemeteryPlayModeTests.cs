@@ -1,0 +1,282 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.MapEffects;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.HunterCemetery.Tests
+{
+    /// <summary>#550: 실제 Main에서 묘지 배치·충돌체, 이동 속도 30% 감소와 기사·영혼 면역, 둔화 비중첩, 쉴드, 해제를 검증한다.</summary>
+    public sealed class HunterCemeteryPlayModeTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private Component flow, player, map, runtime, status, movement;
+        private GameObject encounterOwner;
+        private MapEffectManager manager;
+
+        private static Type TypeOf(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
+        private static Component Find(string name) => (Component)Object.FindFirstObjectByType(TypeOf(name), FindObjectsInactive.Include);
+        private static object Call(object target, string name, params object[] args) => target.GetType().GetMethods(Any)
+            .Single(m => m.Name == name && m.GetParameters().Length == args.Length &&
+                m.GetParameters().Select((p, i) => args[i] == null || p.ParameterType.IsInstanceOfType(args[i])).All(matches => matches))
+            .Invoke(target, args);
+        private static T Read<T>(object target, string name) => (T)target.GetType().GetProperty(name, Any).GetValue(target);
+        private static void Write(object target, string name, object value) => target.GetType().GetProperty(name, Any).SetValue(target, value);
+
+        private float Effective => Read<float>(status, "EffectiveSlowMultiplier");
+        private float BaseSpeed => Read<float>(movement, "MoveSpeed");
+        private void Tick(float seconds = .02f) => manager.Tick(seconds);
+        private Rect Playable => Read<Rect>(map, "PlayableArea");
+
+        private void Enter(string body)
+        {
+            var asset = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/Enemies/Body_" + body + ".asset");
+            Assert.That(Call(player, "EnterBody", asset), Is.EqualTo(true));
+        }
+
+        private IEnumerator Prepare(bool activate = true)
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            flow = Find("Core.GameFlow"); player = Find("Player.PlayerStateController"); map = Find("Core.MapBounds");
+            runtime = Find("HunterCemetery.HunterCemeteryMap");
+            Assert.That(runtime, Is.Not.Null, "Main must contain the installed cemetery adapter prefab.");
+            Call(flow, "StartGame");
+            var story = Find("UI.Story.StoryGameplayController");
+            if (story != null && Read<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            ((Behaviour)Find("Core.SpawnDirector")).enabled = false;
+            ((Behaviour)Find("Player.CollapseSystem")).enabled = false;
+            Write(player, "IsDamageBlockedForTesting", true); Write(player, "IsSoulTimerSuspended", true);
+            status = player.GetComponent(TypeOf("Player.PlayerStatusEffects"));
+            movement = player.GetComponent(TypeOf("Player.PlayerMovement"));
+            manager = Read<MapEffectManager>(Find("MapEffectsIntegration.MapEffectHost"), "Manager");
+            // 기존 용암·발판 Hunter 맵과 같은 40×28 전투 영역(탐험 영역 중심).
+            var center = Read<Rect>(map, "ExplorationPlayableArea").center;
+            var playable = new Rect(center - new Vector2(20f, 14f), new Vector2(40f, 28f));
+            var world = new Rect(playable.min - Vector2.one * 3f, playable.size + Vector2.one * 6f);
+            encounterOwner = new GameObject("CemeteryTestEncounter");
+            Call(map, "SetEncounterArea", encounterOwner, world, playable);
+            Enter("Warrior");
+            if (activate) { Call(runtime, "Activate"); yield return null; }
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            Time.timeScale = 1f;
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.Destroy(root);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ActualMain_BuildsApprovedLayout_WithCollidersOnlyOnOuterStructures_AndOpenCenter()
+        {
+            yield return Prepare();
+            var area = Playable;
+            Assert.That(area.size, Is.EqualTo(new Vector2(40, 28)));
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.True);
+            var visuals = Read<object>(runtime, "Visuals");
+            var root = Read<GameObject>(visuals, "Root");
+            Assert.That(Read<int>(runtime, "PropCount"), Is.GreaterThan(60));
+            var colliders = root.GetComponentsInChildren<Collider2D>();
+            Assert.That(colliders.Length, Is.EqualTo(Read<int>(runtime, "ColliderCount")).And.GreaterThan(10));
+            var obstacle = LayerMask.NameToLayer("Obstacle");
+            var open = new Rect(area.center - new Vector2(14f, 8f), new Vector2(28f, 16f));
+            foreach (var collider in colliders)
+            {
+                Assert.That(collider.isTrigger, Is.False);
+                Assert.That(collider.gameObject.layer, Is.EqualTo(obstacle));
+                Assert.That(open.Overlaps(Rect.MinMaxRect(collider.bounds.min.x, collider.bounds.min.y, collider.bounds.max.x, collider.bounds.max.y)), Is.False,
+                    collider.name + " blocks the central combat space.");
+            }
+
+            foreach (var name in new[] { "CoffinSlab", "GraveMound", "FlagstonePatch", "GraveRubble", "FuneralFlowers", "Bones", "ThornBush", "SmallHeadstone", "BrokenCross" })
+                foreach (var prop in root.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name == name))
+                    Assert.That(prop.GetComponent<Collider2D>(), Is.Null, name + " must be passable.");
+            // Physics query: nothing solid from the cemetery inside the open combat rectangle.
+            var hits = Physics2D.OverlapBoxAll(open.center, open.size, 0f, LayerMask.GetMask("Obstacle"));
+            Assert.That(hits.Any(h => h.transform.IsChildOf(root.transform)), Is.False);
+
+            var ground = root.GetComponentInChildren<Tilemap>();
+            Assert.That(ground.cellBounds.size.x, Is.GreaterThanOrEqualTo(46), "ground covers the world area (playable + 3 margin)");
+            Assert.That(ground.cellBounds.size.y, Is.GreaterThanOrEqualTo(34));
+            var distinct = ground.GetTilesBlock(ground.cellBounds).Where(t => t != null).Select(t => ((Tile)t).sprite.name).Distinct().Count();
+            Assert.That(ground.GetComponent<TilemapRenderer>().sortingOrder, Is.LessThan(-90));
+            Assert.That(ground.GetTile(new Vector3Int(0, 0, 0)), Is.Not.Null);
+            // 원본 좌상단 행 우선 → 셀 (0,0)은 원본 마지막 행(15)의 첫 조각이다.
+            Assert.That(((Tile)ground.GetTile(new Vector3Int(0, 0, 0))).sprite.name, Does.EndWith("Ground_15_00"));
+            Assert.That(((Tile)ground.GetTile(new Vector3Int(1, 15, 0))).sprite.name, Does.EndWith("Ground_00_01"));
+            Assert.That(distinct, Is.EqualTo(256));
+            foreach (var fx in root.GetComponentsInChildren<SpriteRenderer>().Where(r => r.name.StartsWith("Mist_") || r.name.StartsWith("Mote_")))
+                Assert.That(fx.sortingOrder, Is.LessThan(0), "Fog must stay below characters, enemies and projectiles.");
+            foreach (var tall in root.GetComponentsInChildren<SpriteRenderer>().Where(r => r.GetComponent<Collider2D>() != null))
+                Assert.That(tall.sortingOrder, Is.EqualTo(0), "Solid structures Y-sort with characters like other blocking props.");
+        }
+
+        [UnityTest]
+        public IEnumerator FearEffect_SlowsMageAssassinGolemByThirtyPercent_KnightAndSoulAreImmune()
+        {
+            yield return Prepare();
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.FearGraveyard));
+            Tick(); Assert.That(Effective, Is.EqualTo(1f), "Knight is immune.");
+            Assert.That(Read<bool>(runtime, "IsSlowing"), Is.False);
+
+            Enter("Mage"); Tick();
+            Assert.That(BaseSpeed * Effective, Is.EqualTo(3.5f).Within(1e-4f));
+            Assert.That(Read<bool>(runtime, "IsSlowing"), Is.True);
+            Enter("Assassin"); Tick();
+            Assert.That(BaseSpeed * Effective, Is.EqualTo(4.2f).Within(1e-4f));
+            Enter("Golem"); Tick();
+            Assert.That(BaseSpeed * Effective, Is.EqualTo(2.8f).Within(1e-4f));
+            Enter("Warrior"); Tick();
+            Assert.That(Effective, Is.EqualTo(1f), "Switching back to the knight releases the slow.");
+            Enter("Mage"); Tick(); Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f));
+            Call(player, "LeaveBody", Enum.Parse(TypeOf("Player.BodyLeaveReason"), "Voluntary")); Tick();
+            Assert.That(Effective, Is.EqualTo(1f), "Soul is immune.");
+        }
+
+        [UnityTest]
+        public IEnumerator FearEffect_AppliesEverywhere_NotOnlyOnSpecificGravesOrTiles()
+        {
+            yield return Prepare();
+            Enter("Mage");
+            var area = Playable;
+            foreach (var point in new[] { area.center, area.min + Vector2.one * 2f, area.max - Vector2.one * 2f, area.center + new Vector2(8, -5) })
+            {
+                player.transform.position = point; Tick();
+                Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f), "slow must not depend on position " + point);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FearEffect_StrongestSlowOnly_NeverMultiplied()
+        {
+            yield return Prepare();
+            Enter("Mage"); Tick();
+            Assert.That(Call(status, "ApplySlow", .8f, 3f), Is.EqualTo(true));
+            Tick(); Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f), "0.7 and 0.8 must not become 0.56.");
+            Assert.That(Call(status, "ApplySlow", .5f, 3f), Is.EqualTo(true));
+            Tick(); Assert.That(Effective, Is.EqualTo(.5f).Within(1e-4f), "the stronger one wins and is not combined with the map slow.");
+            Call(status, "ClearAll");
+            Tick(); Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f), "after the timed slow ends only the map slow remains.");
+        }
+
+        [UnityTest]
+        public IEnumerator FearEffect_ShopShieldBlocksIt_AndItReturnsWhenShieldEnds()
+        {
+            yield return Prepare();
+            Enter("Mage");
+            Call(player, "SetShielded", true); Tick();
+            Assert.That(Effective, Is.EqualTo(1f));
+            Assert.That(Read<bool>(runtime, "IsSlowing"), Is.False);
+            Call(player, "SetShielded", false); Tick();
+            Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f));
+        }
+
+        [UnityTest]
+        public IEnumerator Deactivate_MapSwitch_Restart_RemoveSlowCollidersAndFog()
+        {
+            yield return Prepare();
+            Enter("Golem"); Tick();
+            var root = Read<GameObject>(Read<object>(runtime, "Visuals"), "Root");
+            Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f));
+
+            manager.SetMap(MapEffectMap.Lava); yield return null;
+            Assert.That(Effective, Is.EqualTo(1f), "Leaving the map releases the slow at once.");
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
+            Assert.That(root == null, Is.True, "Props, colliders and fog are destroyed.");
+            Assert.That(Object.FindObjectsByType<Collider2D>(FindObjectsSortMode.None).Any(c => c.name == "CrossHeadstone" || c.name == "CryptDoor"), Is.False);
+            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(r => r.name.StartsWith("Mist_") || r.name.StartsWith("Mote_")), Is.False);
+
+            Call(runtime, "Activate"); yield return null; Tick();
+            Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f));
+            Call(runtime, "Deactivate"); yield return null;
+            Assert.That(Effective, Is.EqualTo(1f)); Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+
+            Call(runtime, "Activate"); yield return null; Tick();
+            Call(flow, "GameOver"); yield return null;
+            Assert.That(Effective, Is.EqualTo(1f), "Death or game over removes the slow.");
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
+            Call(flow, "StartGame"); yield return null;
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+        }
+
+        [UnityTest]
+        public IEnumerator Activate_Twice_DoesNotDuplicateVisuals()
+        {
+            yield return Prepare();
+            var first = Read<GameObject>(Read<object>(runtime, "Visuals"), "Root");
+            Call(runtime, "Activate");
+            Assert.That(Read<GameObject>(Read<object>(runtime, "Visuals"), "Root"), Is.SameAs(first));
+            Assert.That(runtime.GetComponentsInChildren<Tilemap>().Length, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_KeepsTheSlow_ThenResumeAndRemoveRestoreMovement()
+        {
+            yield return Prepare();
+            Enter("Mage"); Tick();
+            manager.HoldPause(this);
+            Tick(5f);
+            Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f), "A paused transition keeps the state; it does not reapply or leak.");
+            manager.ReleasePause(this); Tick();
+            Assert.That(Effective, Is.EqualTo(.7f).Within(1e-4f));
+            manager.ClearMap();
+            Assert.That(Effective, Is.EqualTo(1f));
+        }
+
+        // 증빙 이미지: SOULSHIFT_CAPTURE=1일 때만 Docs/HunterCemetery/Previews에 쓴다.
+        [UnityTest]
+        public IEnumerator Capture_OverviewAndPlayerCamera()
+        {
+            if (Environment.GetEnvironmentVariable("SOULSHIFT_CAPTURE") != "1" || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+                Assert.Ignore("Set SOULSHIFT_CAPTURE=1 with a graphics device to refresh the review images.");
+            yield return Prepare();
+            ((Behaviour)Find("Bosses.BossArrivalSequence")).enabled = false;
+            var area = Playable;
+            player.transform.position = area.center + new Vector2(-2f, -3f);
+            Physics2D.SyncTransforms();
+            for (var i = 0; i < 6; i++) yield return null;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/HunterCemetery/Previews"));
+            Directory.CreateDirectory(dir);
+            Capture(Path.Combine(dir, "Hunter_Cemetery_UnityOverview.png"), new Vector3(area.center.x, area.center.y, -10), 15.75f, 1792, 1008);
+            Capture(Path.Combine(dir, "Hunter_Cemetery_Unity640.png"), player.transform.position + new Vector3(0, 0, -10), 5.625f, 640, 360);
+            Capture(Path.Combine(dir, "Hunter_Cemetery_UnityNorthWest.png"), new Vector3(area.xMin + 8f, area.yMax - 4.5f, -10), 5.625f, 640, 360);
+        }
+
+        private static void Capture(string path, Vector3 at, float size, int width, int height)
+        {
+            var go = new GameObject("CemeteryCapture");
+            var camera = go.AddComponent<Camera>(); camera.CopyFrom(Camera.main); camera.enabled = false;
+            camera.transform.position = at; camera.orthographicSize = size; camera.aspect = (float)width / height;
+            camera.rect = new Rect(0, 0, 1, 1); camera.ResetWorldToCameraMatrix(); camera.ResetProjectionMatrix(); camera.ResetCullingMatrix();
+            var source = Camera.main.GetUniversalAdditionalCameraData();
+            var data = camera.GetUniversalAdditionalCameraData(); data.renderPostProcessing = source.renderPostProcessing; data.volumeLayerMask = source.volumeLayerMask;
+            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                target.Create(); RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
+                RenderTexture.active = target; texture.ReadPixels(new Rect(0, 0, width, height), 0, 0); texture.Apply();
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+            }
+            finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(texture); Object.DestroyImmediate(go); }
+        }
+    }
+}
+#endif

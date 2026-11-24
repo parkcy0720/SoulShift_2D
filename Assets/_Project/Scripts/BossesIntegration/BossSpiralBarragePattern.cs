@@ -193,7 +193,7 @@ namespace SoulShift.Integration
                 var direction = BossSpiralMath.Direction(angle);
                 var position = (Vector2)host.transform.position + direction * (telegraphLength * 0.5f);
                 var rotation = Quaternion.Euler(0f, 0f, BossTelegraphScale.ChargeRotationDegrees(direction));
-                var created = host.CreateExtraTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
+                var created = host.CreateAttachedExtraTelegraph(prefab, position, rotation, new Vector3(scale.x, scale.y, 1f));
                 if (created != null)
                 {
                     armTelegraphs.Add(created);
