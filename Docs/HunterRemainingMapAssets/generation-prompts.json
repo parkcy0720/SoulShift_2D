@@ -1,0 +1,61 @@
+{
+  "tool": "built-in image_gen",
+  "sources": [
+    {
+      "name": "Cemetery_Atlas_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-3d5e30ca-adcf-4996-bddb-e1b0533204a4.png",
+      "prompt": "Create a PRODUCTION TRANSPARENT 4 by 4 evenly spaced SPRITE ATLAS for SoulShift Unity 2D 32PPU. Reference1 approved cemetery map defines exact architecture/palette; reference2 defines existing production sprite rendering/scale ONLY. Extract/recreate 16 isolated props from cemetery, not a map illustration. Same strict orthographic top-down view with short visible front faces, crisp pixel clusters, grayscale charcoal/bone/off-white stone. EVERY complete object centered inside its own equal cell with at least 10% clear margin. Transparent background, no opaque matte, no text/grid/frame. Row1: (1) root-wrapped gothic crypt doorway with closed double doors (2) ruined bell arch with hanging dark bell and skull niche (3) gnarled leafless funeral tree with thin torn white cloth (4) second dead tree different silhouette with ragged cloth. Row2: (1) tall scythe engraved headstone (2) rounded cross engraved gravestone (3) tilted broken cross headstone (4) low small rounded gravestone. Row3: (1) open empty stone sarcophagus (2) closed worn coffin slab flat ground ornament (3) shallow grave mound dry gray earth and sparse roots (4) broken gravestone rubble stones. Row4: (1) tiny white funeral flower clump with gray dry grass (2) sparse withered thorn bush (3) short broken flagstone path patch ground-level (4) small skull and bone cluster. All are separate reusable isolated sprites with no continuous ground or broad fog. No glowing eye plates, no lava, no live characters, no magical circles. Detailed but readable at actual small native size; no glossy smooth illustration.",
+      "transparent_background": true,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/03-cemetery-silent-burial-v2.png",
+        "C:/Users/user/Documents/GitHub/SoulShift_2D_new/Docs/HunterMapAssets/Source/Platform_Atlas_Source.png"
+      ]
+    },
+    {
+      "name": "Ruins_Atlas_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-ed9cdffd-f344-4072-bb90-e79b1092a680.png",
+      "prompt": "Create PRODUCTION TRANSPARENT sprite atlas, exact square 4 columns x4 rows equal cells, 16 complete isolated objects, wide clear margin in each cell, no overlap. Reference1 approved SoulShift finalboss astral ruins controls objects/palette, reference2 existing production atlas controls pixel rendering style only. Unity 2D orthographic top-down, short front faces and small contact shadows within silhouette, grayscale white chipped marble/charcoal/silver, crisp pixel clusters, no text/grid/frame/backdrop/ground plane. Row1: (1) ruined marble astronomer arch with hanging armillary sphere (2) split tall obelisk gate with small floating diamond crystal between halves (3) intact weathered marble column on small square base (4) broken short column on base. Row2: (1) low ruined marble balustrade segment (2) collapsed bookshelf with open book lectern (3) broken large tilted armillary ring instrument (4) small three white crystal cluster stone pedestal. Row3: (1) broken marble masonry rubble pile (2) fallen column drum (3) two loose scrolls and closed book (4) scattered small pale stone fragments. Row4: (1) flat worn dark flagstone pavement patch (2) very faint thin silver arcane conduit CORNER decal with small diamond node (3) faint thin silver arcane conduit STRAIGHT decal with diamond node (4) faint thin silver conduit T JUNCTION decal. Conduits are subtle ambient floor decals, no large hazard circle baked into any prop. No characters, fog, lava, gravestones, eye plates. Keep all silhouettes fully inside corresponding cells.",
+      "transparent_background": true,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/04-ruins-white-astrarium-v2.png",
+        "C:/Users/user/Documents/GitHub/SoulShift_2D_new/Docs/HunterMapAssets/Source/Platform_Atlas_Source.png"
+      ]
+    },
+    {
+      "name": "Cemetery_Ground_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-22377ea6-502a-4927-adfa-e21216eaff3b.png",
+      "prompt": "Create only a flat full-bleed square ground material texture for the approved SoulShift cemetery reference. Orthographic top-down game pixel art, native-looking 256x256 logical pixel clusters, charcoal ash-gray compact grave earth mixed with extremely subtle fine pebbles, restrained taupe-gray dust and dark gray dry soil variation. Dominant mid-dark gray around RGB65,64,68, softly uneven material. Low contrast to preserve character/projectile visibility. Ground only, no gravestones, no slabs, no pathways, roots, skulls, borders, lights, shadows, fog, characters, symbols, cracks forming lines, or regular tile grid. Organic nonrepetitive varied soil mottling, no dramatic spots. Opaque square texture. Match approved cemetery tone, not black void.",
+      "transparent_background": false,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/03-cemetery-silent-burial-v2.png"
+      ]
+    },
+    {
+      "name": "Ruins_Ground_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-3d428dcf-5e9f-4fa4-9749-7324aa504dfb.png",
+      "prompt": "Create only full-bleed square ground material texture from approved SoulShift astral ruins map reference. Orthographic TOP DOWN 2D game pixel art, native 256x256 logical clusters. Continuous worn medium-dark ash-gray flagstones, irregular moderately sized stone slabs with soft low contrast seams and a few fine cracks, slight dust scuffs. Dominant RGB72,73,81 gray, warm silver subtle highlights, dark seams never black outlines. Rich restrained weathering, no repeated checkerboard grid. Flat walkable ground, no raised steps, architecture, books, crystals, white borders, magic circles, characters, beams, objects or shadow cast. Opaque edge-to-edge material only. Keep floor quiet for many enemies and projectiles, grayscale monochrome with tiny slate tint.",
+      "transparent_background": false,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/04-ruins-white-astrarium-v2.png"
+      ]
+    },
+    {
+      "name": "Cemetery_FX_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-b356ba45-5391-41f4-b953-b11fe0441338.png",
+      "prompt": "Create transparent VFX spritesheet for SoulShift cemetery reference: exactly 4 columns x2 rows equal cells, no grid/text. Low opacity ash-white/silver fog ONLY, large transparent margins around each cell, no backdrop or ground. Row1 four sequential animation frames of same thin horizontally drifting ground mist ribbon, wispy narrow curling silver edges and mostly transparent interior, opacity restrained ~8-18%, subtle gradual shift, same origin and bounding canvas across frames, topdown ground hugging. Row2 four sequential frames of tiny faint silver ghost motes in one small loose cluster, no faces, sparks or circles, barely visible and restrained. Pixel art clusters with semi-transparent alpha, no smooth photographic smoke, no huge opaque white plume, no characters/architecture. Reference controls mood only; produce isolated VFX asset frames, not screenshot.",
+      "transparent_background": true,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/03-cemetery-silent-burial-v2.png"
+      ]
+    },
+    {
+      "name": "Ruins_FX_Source.png",
+      "generated_path": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-f141733b-9eea-4df5-8e69-78ff7e7f6658.png",
+      "prompt": "Create transparent gameplay VFX spritesheet, exact 4 columns by2 rows equal cells with generous transparent margins, for SoulShift approved reference finalboss astral ruins. Orthographic topdown circular spell on ground, not tilted ellipse. Native 128x128 pixel logical circle per cell on same fixed canvas; circle diameter96px corresponds radius1.5 at32PPU. Interior fully transparent. Segmented thin silver/ivory double ring with small inverted triangle pointer at top, sparse angular runes and tiny vertical motes. Row1 four chronological TELEGRAPH frames: ring fragments forming 25%,50%,75%,100% around same center/radius. Restrained bright white outlines no huge bloom. Row2 four chronological BURST/DISSOLVE frames at same center/radius: completed ring pulse, thin outward silver rays with transparent interior, ring breaking into small motes, sparse fading shards. Keep burst inside same cell margin, no solid filled explosion disk or opaque white smoke. Pixel art with soft alpha only light falloff, clean export. These are temporary spawned effects, NOT permanently painted floor. No timer text, no numbers, no icons, no scenes, no background, no eyes or gravestones.",
+      "transparent_background": true,
+      "references": [
+        "C:/Users/user/.codex/visualizations/2026/11/22/01a20180-8428-7e82-b01a-9b1407562f6a/final-boss/v2/04-ruins-white-astrarium-v2.png"
+      ]
+    }
+  ]
+}

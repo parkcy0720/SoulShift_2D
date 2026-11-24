@@ -78,6 +78,13 @@ namespace SoulShift.Skills.Automatic
         public virtual float OwnerSkillDamageMultiplier => 1f;
 
         /// <summary>
+        /// 스킬이 쿨타임을 시작하는 순간 한 번 읽는 쿨타임 배율(#557). 1이면 기본, 0.9면 10% 감소다.
+        /// 진행 중인 쿨타임은 바뀌지 않고 다음 쿨타임부터 적용한다. 새 감소 효과는 이 곱에 (1 − 감소율)로 더한다.
+        /// 적 시전자는 읽지 않는다. 기본값 1.
+        /// </summary>
+        public virtual float GetSkillCooldownMultiplier(SkillDefinition definition) => 1f;
+
+        /// <summary>
         /// #297 그림자 질주: owner(스킬)가 이동 속도 배율과 적 통과를 요청한다. 이동·충돌 처리는 소유자(A)의 시스템이 맡는다.
         /// 기본값은 이동 가능한 소유자가 없음(적·테스트)이다. 같은 owner가 다시 호출하면 배율만 갱신한다.
         /// </summary>

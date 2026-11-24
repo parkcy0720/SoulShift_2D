@@ -122,14 +122,14 @@ namespace SoulShift.Bosses
                 visual.transform.localScale = new Vector3(fit / go.transform.localScale.x, fit / go.transform.localScale.y, 1f);
                 renderer = visual.AddComponent<SpriteRenderer>();
                 renderer.sprite = openFrames[0];
-                renderer.sortingOrder = 5;
+                renderer.sortingOrder = ChestSortingOrder;
             }
             else
             {
                 renderer = go.AddComponent<SpriteRenderer>();
                 renderer.sprite = PlaceholderSprite();
                 renderer.color = new Color(0.85f, 0.62f, 0.15f);
-                renderer.sortingOrder = 5;
+                renderer.sortingOrder = ChestSortingOrder;
             }
 
             var collider = go.AddComponent<BoxCollider2D>();
@@ -138,6 +138,8 @@ namespace SoulShift.Bosses
 
             var chest = go.AddComponent<BossChest>();
             chest.Initialize(spawnIndex, tier, rewardSpawner);
+            // 눈에 띄도록 열 수 있는 동안만 금빛 빛무리를 켠다. 그림(ChestVisual) 뒤에 만들어져 외곽선 대상은 항상 그림이다.
+            go.AddComponent<BossChestGlow>();
             chest.Opened += (c, info) =>
             {
                 if (renderer == null) return;
@@ -153,7 +155,12 @@ namespace SoulShift.Bosses
         // 상자 열림 에셋(#431): Resources/boss_chest_open(6프레임, 00=닫힘 … 05=열림). 없으면 단색 사각형을 쓴다.
         public const string OpenSheet = "boss_chest_open";
         private const float OpenFps = 11f;
-        private const float ChestVisualWidth = 1.1f;
+        // 시트 프레임 원본 크기(2유닛). 1.1일 때 너무 작아 보여 원본 크기로 키웠다(2026-11-21).
+        private const float ChestVisualWidth = 2f;
+
+        // 상자는 바닥 장식처럼 캐릭터(플레이어·적 order 0) 아래에 그린다. 겹치면 캐릭터가 위로 보인다(2026-11-22).
+        // 빛무리·빛줄기(-4)와 외곽선(-3)은 상자 그림 뒤, 별가루(-1)는 상자 위이되 캐릭터 아래다. 바닥 타일(-100대)보다는 위다.
+        public const int ChestSortingOrder = -2;
 
         private static Sprite[] LoadOpenFrames()
         {

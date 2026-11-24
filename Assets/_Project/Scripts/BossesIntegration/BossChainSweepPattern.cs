@@ -1,4 +1,5 @@
 using SoulShift.Bosses;
+using SoulShift.Player;
 using UnityEngine;
 
 namespace SoulShift.Integration
@@ -177,7 +178,7 @@ namespace SoulShift.Integration
                 return;
             }
 
-            host.CreateTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
+            host.CreateAttachedTelegraph(ResolvePrefab(), host.transform.position, Quaternion.identity, new Vector3(scale.x, scale.y, 1f));
         }
 
         private void ShowRangeMarker()
@@ -252,6 +253,7 @@ namespace SoulShift.Integration
             {
                 HitCount++;
                 hitCooldown = hitIntervalSeconds;
+                SoulEnemySfx.PatternHit(BossPatternKind.ChainSweep);
             }
         }
 

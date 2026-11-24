@@ -77,6 +77,38 @@ namespace SoulShift.Bosses.Tests
             Assert.That(nearEdge.Direction.y, Is.EqualTo(0f).Within(0.0001f), "방향은 유지한다");
         }
 
+        // 보스 부착 경고(#563): 방향은 유지하고 시작점만 보스를 따라간다.
+        [Test]
+        public void RiftFrom_KeepsDirection_AndStartsFromCurrentBossPosition()
+        {
+            var original = BossHazardMath.BuildRift(Playable, new Vector2(20f, 28f), new Vector2(40f, 28f), 1.5f, 10f);
+            var moved = BossHazardMath.BuildRiftFrom(Playable, new Vector2(20f, 36f), original.Direction, 1.5f, 10f);
+            Assert.That(moved.Direction, Is.EqualTo(original.Direction));
+            Assert.That(moved.Center, Is.EqualTo(new Vector2(25f, 36f)), "보스 위치에서 같은 방향으로 뻗는다");
+            Assert.That(moved.Length, Is.EqualTo(10f).Within(0.0001f));
+            Assert.That(moved.Contains(new Vector2(22f, 36f)), Is.True, "판정도 옮긴 범위를 쓴다");
+            Assert.That(moved.Contains(new Vector2(22f, 28f)), Is.False);
+        }
+
+        [Test]
+        public void RiftFrom_SamePositionAndDirection_MatchesBuildRift()
+        {
+            var a = BossHazardMath.BuildRift(Playable, new Vector2(20f, 20f), new Vector2(20f, 40f), 2f, 10f);
+            var b = BossHazardMath.BuildRiftFrom(Playable, new Vector2(20f, 20f), a.Direction, 2f, 10f);
+            Assert.That(b.Center, Is.EqualTo(a.Center));
+            Assert.That(b.Length, Is.EqualTo(a.Length));
+            Assert.That(b.Direction, Is.EqualTo(a.Direction));
+        }
+
+        [Test]
+        public void RiftFrom_BossMovesTowardEdge_ShortensButKeepsDirection()
+        {
+            var shape = BossHazardMath.BuildRiftFrom(Playable, new Vector2(70f, 28f), Vector2.right, 1.5f, 10f);
+            Assert.That(shape.Length, Is.EqualTo(5f).Within(0.001f));
+            Assert.That(shape.Direction, Is.EqualTo(Vector2.right));
+            Assert.That(Inside(Playable, shape.Center + shape.Direction * shape.Length * 0.5f), Is.True);
+        }
+
         [Test]
         public void Rift_BossOnPlayer_FallsBackToRight()
         {
@@ -136,11 +168,11 @@ namespace SoulShift.Bosses.Tests
         public void Proposal_MatchesTemporaryList()
         {
             var mid1 = Proposal(0);
-            Assert.That((mid1.Kind, mid1.IntervalSeconds, mid1.TelegraphSeconds, mid1.MaxConcurrent, mid1.DamageMultiplier), Is.EqualTo((BossHazardKind.Circle, 4f, 1f, 2, 0.5f)));
+            Assert.That((mid1.Kind, mid1.IntervalSeconds, mid1.TelegraphSeconds, mid1.MaxConcurrent, mid1.DamageMultiplier), Is.EqualTo((BossHazardKind.Circle, 3f, 1f, 2, 0.5f)));
             var mid2 = Proposal(1);
-            Assert.That((mid2.Kind, mid2.IntervalSeconds, mid2.TelegraphSeconds, mid2.MaxConcurrent, mid2.DamageMultiplier), Is.EqualTo((BossHazardKind.Band, 5f, 1.2f, 1, 0.5f)));
+            Assert.That((mid2.Kind, mid2.IntervalSeconds, mid2.TelegraphSeconds, mid2.MaxConcurrent, mid2.DamageMultiplier), Is.EqualTo((BossHazardKind.Band, 3f, 1.2f, 1, 0.5f)));
             var final = Proposal(2);
-            Assert.That((final.Kind, final.IntervalSeconds, final.TelegraphSeconds, final.MaxConcurrent, final.DamageMultiplier), Is.EqualTo((BossHazardKind.Rift, 3.5f, 1f, 3, 0.5f)));
+            Assert.That((final.Kind, final.IntervalSeconds, final.TelegraphSeconds, final.MaxConcurrent, final.DamageMultiplier), Is.EqualTo((BossHazardKind.Rift, 3f, 1f, 3, 0.5f)));
         }
 
         // ---- 주기·동시 수 ----

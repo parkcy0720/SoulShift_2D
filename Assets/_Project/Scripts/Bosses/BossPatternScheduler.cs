@@ -21,6 +21,7 @@ namespace SoulShift.Bosses
         SpiralBarrage = 102,
         ShadowClone = 103,
         SoulBomb = 104,
+        InputReversal = 105, // #555 이동 입력 반전 (효과음은 #566에서 연결 전까지 없음)
 
         // 집행관 모듈 패턴 (2xx): #350 사슬 당기기, #351 사슬 회전, #352 내리찍기, #353 창살 가두기
         ChainPull = 200,

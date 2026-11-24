@@ -76,3 +76,15 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - `SoulSfxPlayModeTests`: 실제 Unity import 107종, 12개 풀 제한·중복 억제·꼬리 보존, 정지/재시작/비활성, 비정상 음량 거부.
 - 스킬·드롭·전투의 기존 회귀와 실제 Main 연결을 확인한다. 실행 결과는 `Docs/03_QA_AND_OPEN_ISSUES.md`의 #284 기록에 남긴다.
 - **사람의 전체 음원 청취 승인, 15분 최종 믹스, Windows 실행 빌드 청취는 별도 확인 대상이다.**
+
+## 보스 패턴 예고음·타격음 31종 — 합성 초안 (#566 #372)
+
+**임시/초안이다. 사람이 실제로 들어보고 승인하거나 교체해야 한다.** 이 31개는 청취 없이 수치(Peak·4kHz 위 에너지)만 검사했다.
+
+- 출처: SOUL SHIFT 자체 제작. `Tools/Audio/build_boss_sfx.py`의 절차적 합성(Python 3 + NumPy). 외부 샘플·녹음·음원 생성 모델·다운로드 음원은 쓰지 않았다. 위 107종과 같은 규칙이다. 재생성: `python Tools/Audio/build_boss_sfx.py`.
+- 이 스크립트는 자기 WAV·.meta와 `sfx_manifest.csv/json`의 자기 행(`timbre_revision` = `boss-sfx-draft-v1`)만 만들거나 교체한다. `build_sfx.py`는 전체 매니페스트를 새로 쓰므로, #427 스택 소리 2종이 빠지지 않게 보스 클립은 따로 만들었다.
+- **예고음 15종** `boss.warning.<패턴>`: 사냥꾼 계열(chain_charge·soul_absorb·spiral_barrage·shadow_clone·soul_bomb)은 왜곡된 저음·속삭임·맥박, 집행관 계열(chain_pull·chain_sweep·ground_slam·chain_fence·chain_march)은 사슬·발구름·진동, 감찰관 계열(tracking_beam·watcher_eyes·teleport·homing_barrage·prism_cross)은 충전음·깜빡임·똑딱임·화음이다. 0.45~0.95초, 일반 효과음보다 조금 큰 RMS(-20dBFS)로 만들어 우선 재생 규칙과 함께 가려지지 않게 했다.
+- **타격음 16종** `boss.<패턴>_hit`(기본 돌진 `boss.charge_hit`은 기존 파일 유지): 섬광 잡음 + 저음 폭발 + 패턴별 울림. 0.2~0.6초. 틱 피해 패턴(soul_absorb·tracking_beam)은 짧고 약하게 만들었다.
+- 예고음 전용 클립이 생겼으므로 `SoulSfxTemporaryClips`에서 예고음 15줄을 뺐다. 실행음 15종은 아직 임시 연결(기존 클립)이며 전용 클립이 없다.
+- 연결 규칙: 피해가 실제로 들어간 순간(`PlayerStateController.TakeDamage`가 true)에 `SoulEnemySfx.PatternHit(kind)` 한 줄. 틱 패턴은 0.7초 간격, 한 프레임 최대 2개, 비우선 재생이라 예고음(`PlayPriority`)을 밀어내지 않는다. 새 패턴의 타격음 ID는 `boss.<snake_case 패턴 이름>_hit`로 `PatternHitSoundId`에 한 줄 추가한다.
+- 클립 수는 140개(107 + 스택 2 + 보스 31). `preview.html`은 107종 기준 그대로다(재생성 안 함).

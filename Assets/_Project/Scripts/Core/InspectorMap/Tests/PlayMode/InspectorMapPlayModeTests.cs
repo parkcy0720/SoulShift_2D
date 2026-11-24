@@ -1,0 +1,299 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Combat;
+using SoulShift.Enemies;
+using SoulShift.MapEffects;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.InspectorMap.Tests
+{
+    public sealed class InspectorMapPlayModeTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private Component flow, player, map, theme, runtime, director;
+        private EnemyLifecycle2D boss;
+        private static Type TypeOf(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
+        private static Component Find(string name) => (Component)Object.FindFirstObjectByType(TypeOf(name));
+        private static object Call(object target, string name, params object[] args) => target.GetType().GetMethods(Any)
+            .Single(m => m.Name == name && m.GetParameters().Length == args.Length &&
+                m.GetParameters().Select((p, i) => args[i] == null || p.ParameterType.IsInstanceOfType(args[i])).All(matches => matches))
+            .Invoke(target, args);
+        private static T Read<T>(object target, string name) => (T)target.GetType().GetProperty(name).GetValue(target);
+        private static void Write(object target, string name, object value) => target.GetType().GetProperty(name).SetValue(target, value);
+        private Vector2[] Positions => Read<Vector2[]>(runtime, "PlatePositions");
+        private void Advance(float seconds) => Call(runtime, "Advance", seconds);
+        private void Enter(string body)
+        {
+            var asset = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/Enemies/Body_" + body + ".asset");
+            Assert.That(Call(player, "EnterBody", asset), Is.EqualTo(true));
+        }
+
+        private IEnumerator Prepare()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            flow = Find("Core.GameFlow"); player = Find("Player.PlayerStateController"); map = Find("Core.MapBounds");
+            theme = Find("Core.BossMapThemeController"); runtime = Find("InspectorMap.InspectorObservationMap");
+            Assert.That(runtime, Is.Not.Null, "Main must contain the installed platform map prefab.");
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero, "Ordinary forest must have no active sensors.");
+            Call(flow, "StartGame");
+            var story = Find("UI.Story.StoryGameplayController");
+            if (story != null && Read<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            ((Behaviour)Find("Core.SpawnDirector")).enabled = false;
+            ((Behaviour)Find("Player.CollapseSystem")).enabled = false;
+            ((Behaviour)Find("Bosses.BossArrivalSequence")).enabled = false;
+            Write(player, "IsDamageBlockedForTesting", true); Write(player, "IsSoulTimerSuspended", true);
+            Enter("Warrior");
+            director = Find("Bosses.BossDirector");
+            Call(director, "OnBossTimeReached", 1);
+            boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None).First(a => a.Definition.Id == "boss.mid2");
+            Call(boss.GetComponent(TypeOf("Integration.BossEntrance")), "Skip");
+            Call(theme, "ShowTheme", 1, (Vector2)boss.transform.position, true);
+            Advance(.001f);
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            Time.timeScale = 1f;
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.Destroy(root);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders()
+        {
+            yield return Prepare();
+            var area = Read<Rect>(map, "PlayableArea");
+            Assert.That(area.size, Is.EqualTo(new Vector2(40, 28)), "Inspector uses a more compact encounter, preserving exploration bounds.");
+            Assert.That(Positions.Length, Is.EqualTo(28));
+            for (var i = 0; i < Positions.Length; i++)
+            {
+                var p = Positions[i]; Assert.That(area.Contains(p), Is.True);
+                Assert.That(p.x, Is.InRange(area.xMin + .6f, area.xMax - .6f));
+                Assert.That(p.y, Is.InRange(area.yMin + .6f, area.yMax - .6f));
+                Assert.That(Vector2.Distance(p, player.transform.position), Is.GreaterThanOrEqualTo(2f));
+                for (var j = 0; j < i; j++) Assert.That(Vector2.Distance(p, Positions[j]), Is.GreaterThanOrEqualTo(1.5f));
+            }
+            Assert.That(runtime.GetComponentsInChildren<Collider2D>(), Is.Empty, "Sensors and observation ruins are passable.");
+            var before = Positions;
+            player.transform.position = before[0]; Advance(.01f);
+            var after = Positions;
+            Assert.That(after.Length, Is.EqualTo(28)); Assert.That(after[0], Is.Not.EqualTo(before[0]));
+            Assert.That(Vector2.Distance(after[0], player.transform.position), Is.GreaterThanOrEqualTo(2f));
+            for (var i = 1; i < 28; i++) Assert.That(after[i], Is.EqualTo(before[i]), "Only consumed plate relocates.");
+        }
+
+        [UnityTest]
+        public IEnumerator Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield()
+        {
+            yield return Prepare();
+            var brain = boss.Brain; var baseSpeed = boss.Definition.MoveSpeed;
+            var attackInterval = boss.Definition.AttackInterval;
+            Assert.That(baseSpeed, Is.EqualTo(1.8f));
+            Call(player, "SetShielded", true);
+            player.transform.position = Positions[0]; Advance(.01f);
+            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
+            Assert.That(baseSpeed * brain.MapMoveSpeedMultiplier, Is.EqualTo(3.6f).Within(.0001f));
+            Assert.That(brain.ActionTimeScale, Is.EqualTo(1f)); Assert.That(boss.Definition.AttackInterval, Is.EqualTo(attackInterval));
+            foreach (var behaviour in boss.GetComponents<Behaviour>())
+                if (behaviour.GetType().Name == "BossPatternController") behaviour.enabled = false;
+            brain.enabled = true; brain.ActionLocked = false;
+            var interior = Read<Rect>(map, "PlayableArea").center;
+            boss.transform.position = interior;
+            player.transform.position = interior + Vector2.right * 6;
+            boss.GetComponent<Rigidbody2D>().simulated = true;
+            brain.SetTarget(player.transform); Physics2D.SyncTransforms();
+            yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
+            Assert.That(boss.GetComponent<Rigidbody2D>().linearVelocity.magnitude, Is.EqualTo(3.6f).Within(.05f),
+                "Real FixedUpdate must move at the multiplied speed without changing attack timing. " +
+                $"enabled={brain.enabled}, locked={brain.ActionLocked}, scale={Time.timeScale}, state={brain.State}");
+            Advance(4f); player.transform.position = Positions[1]; Advance(.01f);
+            Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(5f));
+            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
+            player.transform.position = Read<Rect>(map, "PlayableArea").center;
+            Advance(5.1f);
+            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity()
+        {
+            yield return Prepare();
+            Enter("Assassin");
+            var at = Positions[0]; player.transform.position = at; Advance(1f);
+            Assert.That(Positions[0], Is.EqualTo(at)); Assert.That(Read<int>(runtime, "TriggerCount"), Is.Zero);
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
+            var reasonType = TypeOf("Player.BodyLeaveReason");
+            Call(player, "LeaveBody", Enum.Parse(reasonType, "Voluntary")); Advance(1f);
+            Assert.That(Positions[0], Is.EqualTo(at)); Assert.That(Read<int>(runtime, "TriggerCount"), Is.Zero);
+            Enter("Mage"); Advance(.01f);
+            Assert.That(Positions[0], Is.Not.EqualTo(at)); Assert.That(Read<int>(runtime, "TriggerCount"), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors()
+        {
+            yield return Prepare();
+            player.transform.position = Positions[0]; Advance(.01f);
+            var remaining = Read<float>(runtime, "BoostRemaining");
+            Call(flow, "Pause"); Advance(20f);
+            Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(remaining));
+            Call(flow, "Resume");
+            Call(theme, "ShowTheme", 1, (Vector2)boss.transform.position, false); Advance(20f);
+            Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(remaining));
+            Call(theme, "ShowTheme", 1, (Vector2)boss.transform.position, true); Advance(1f);
+            Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(remaining - 1f).Within(.001f));
+            var exploration = Read<Rect>(map, "ExplorationPlayableArea");
+            boss.Health.IsInvulnerable = false;
+            boss.Health.TryTakeDamage(new DamageInfo(100000, runtime.gameObject));
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
+            Assert.That(Read<Rect>(map, "PlayableArea"), Is.EqualTo(exploration), "Defeat restores the original exploration bounds.");
+            Call(theme, "AdvanceTransition", 100f); yield return null;
+            Assert.That(runtime.transform.Find("InspectorObservationVisuals"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects()
+        {
+            yield return Prepare();
+            player.transform.position = Positions[0]; Advance(.01f);
+            var host = Find("MapEffectsIntegration.MapEffectHost");
+            var manager = Read<MapEffectManager>(host, "Manager");
+            manager.SetMap(MapEffectMap.ManaRuins);
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
+            yield return null;
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
+            manager.SetMap(MapEffectMap.Platform);
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(28), "The registered factory must survive a previous effect's removal.");
+            manager.SetMap(MapEffectMap.ManaRuins); yield return null;
+            Call(runtime, "ResetMap");
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.ManaRuins), "An inactive map must not clear another owner's effect.");
+            Call(flow, "GameOver"); Call(flow, "StartGame");
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent()
+        {
+            yield return Prepare();
+            player.transform.position = Positions[0]; Advance(.01f);
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
+            boss.gameObject.SetActive(false); yield return null;
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator Sensors_DoNotHideUnderTallObservationRuinsOrCanopies()
+        {
+            yield return Prepare();
+            Call(runtime, "ActivateForBoss", boss.gameObject, 549);
+            var raised = runtime.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(r => r.gameObject.activeInHierarchy &&
+                    (r.name.Contains("Canopy") || r.name == "CrescentObservationArch" || r.name == "BrokenEyeShrine")).ToArray();
+            Assert.That(raised.Length, Is.EqualTo(6));
+            foreach (var point in Positions) foreach (var prop in raised)
+            {
+                var nearest = prop.bounds.ClosestPoint(new Vector3(point.x, point.y, prop.bounds.center.z));
+                Assert.That(Vector2.Distance(point, nearest), Is.GreaterThan(.6f),
+                    "A hidden sensor under " + prop.name + " would be unreadable in combat.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors()
+        {
+            yield return Prepare();
+            var area = Read<Rect>(map, "PlayableArea");
+            var clear = new Rect(area.xMin + 5, area.yMin + 5, area.width - 10, area.height - 10);
+            var raised = runtime.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(r => r.name.Contains("Canopy") || r.name == "CrescentObservationArch" || r.name == "BrokenEyeShrine").ToArray();
+            Assert.That(raised.Length, Is.EqualTo(6));
+            foreach (var prop in raised)
+            {
+                var b = prop.bounds;
+                Assert.That(clear.Overlaps(new Rect(b.min.x, b.min.y, b.size.x, b.size.y)), Is.False,
+                    prop.name + " must leave the inner combat rectangle open.");
+            }
+            for (var n = 0; n < 40; n++)
+            {
+                var before = Positions;
+                var i = n % before.Length;
+                player.transform.position = before[i]; Advance(.01f);
+                var after = Positions;
+                Assert.That(after.Length, Is.EqualTo(28));
+                Assert.That(Vector2.Distance(after[i], before[i]), Is.GreaterThanOrEqualTo(2f));
+                Assert.That(area.Contains(after[i]), Is.True);
+                for (var j = 0; j < after.Length; j++)
+                    if (j != i) Assert.That(after[j], Is.EqualTo(before[j]));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ArenaReenable_PreservesCompactInspectorBounds()
+        {
+            yield return Prepare();
+            var arena = (Behaviour)Find("WardenLava.BossCombatArena");
+            Assert.That(arena, Is.Not.Null);
+            var before = Read<Rect>(map, "PlayableArea");
+            arena.enabled = false; yield return null;
+            arena.enabled = true; yield return null;
+            Assert.That(Read<Rect>(map, "PlayableArea"), Is.EqualTo(before));
+            Assert.That(before.size, Is.EqualTo(new Vector2(40, 28)));
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_ActualURPView_AndFullArena()
+        {
+            yield return Prepare();
+            var area = Read<Rect>(map, "PlayableArea");
+            Enter("Warrior");
+            foreach (var behaviour in boss.GetComponents<Behaviour>())
+                if (behaviour.GetType().Name == "BossPatternController") behaviour.enabled = false;
+            boss.Brain.enabled = false;
+            player.transform.position = area.center + new Vector2(-1.5f, -2);
+            boss.transform.position = area.center + new Vector2(0, 1);
+            Advance(.001f); yield return null;
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) yield break;
+            Assert.That(Read<object>(player, "Form").ToString(), Is.EqualTo("Body"));
+            var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../reports/InspectorMap_v2")); Directory.CreateDirectory(folder);
+            Capture(Path.Combine(folder, "gameplay.png"), area.center + new Vector2(0, -.2f), 5.625f, 640, 360);
+            Capture(Path.Combine(folder, "arena-overview.png"), area.center, area.height * .5f + 3, 1000, 720);
+        }
+
+        private static void Capture(string path, Vector2 center, float size, int width, int height)
+        {
+            var go = new GameObject("InspectorCapture"); var camera = go.AddComponent<Camera>();
+            camera.CopyFrom(Camera.main); camera.enabled = false; camera.transform.position = new Vector3(center.x, center.y, -10);
+            camera.orthographicSize = size; camera.aspect = (float)width / height; camera.rect = new Rect(0, 0, 1, 1);
+            camera.ResetWorldToCameraMatrix(); camera.ResetProjectionMatrix(); camera.ResetCullingMatrix();
+            var source = Camera.main.GetUniversalAdditionalCameraData();
+            var data = camera.GetUniversalAdditionalCameraData(); data.renderPostProcessing = source.renderPostProcessing; data.volumeLayerMask = source.volumeLayerMask;
+            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false); var previous = RenderTexture.active;
+            try
+            {
+                target.Create(); RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
+                RenderTexture.active = target; texture.ReadPixels(new Rect(0, 0, width, height), 0, 0); texture.Apply(); File.WriteAllBytes(path, texture.EncodeToPNG());
+            }
+            finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(texture); Object.DestroyImmediate(go); }
+        }
+    }
+}
+#endif

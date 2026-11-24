@@ -1,0 +1,5 @@
+{
+  "name": "SoulShift.InspectorMap.PlayModeTests",
+  "references": ["SoulShift.Enemies", "SoulShift.Combat", "SoulShift.MapEffects", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

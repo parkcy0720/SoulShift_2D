@@ -202,7 +202,11 @@ namespace SoulShift.Integration
                 overlaps.Clear();
                 // 영혼·무적으로 피해가 무시돼도 이 틱은 맞은 것으로 센다. 틱마다 한 번만 부른다.
                 GameObject attacker = host.gameObject;
-                player.TakeDamage(host.ScaledDamage(damageMultiplierPerTick), attacker);
+                if (player.TakeDamage(host.ScaledDamage(damageMultiplierPerTick), attacker))
+                {
+                    SoulEnemySfx.PatternHit(BossPatternKind.TrackingBeam); // 틱 피해: SoulEnemySfx가 간격을 제한한다
+                }
+
                 return true;
             }
 

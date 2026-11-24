@@ -190,6 +190,7 @@ namespace SoulShift.Core.Tests
         [TestCase(true)]
         public void ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders(bool disable)
         {
+            Object themeClone = null;
             var root = new GameObject("TestForest", Find("SoulShift.Core.MapBounds"));
             var controllerObject = new GameObject("TestTheme");
             var tile = ScriptableObject.CreateInstance<Tile>();
@@ -217,7 +218,10 @@ namespace SoulShift.Core.Tests
                 lightType.GetProperty("color").SetValue(light, originalLightColor);
                 var controllerType = Find("SoulShift.Core.BossMapThemeController");
                 var controller = controllerObject.AddComponent(controllerType);
-                var theme = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/ScriptableObjects/Map/BossThemes/Inspector.asset");
+                // Restoration must exercise a non-identity tint independent of an authored palette.
+                // #549 intentionally preserves source floor color beneath its separate terrain layer.
+                var theme = themeClone = Object.Instantiate(AssetDatabase.LoadMainAssetAtPath("Assets/_Project/ScriptableObjects/Map/BossThemes/Inspector.asset"));
+                theme.GetType().GetField("groundTint").SetValue(theme, new Color(.7f, .6f, .8f, 1f));
                 var themes = Array.CreateInstance(theme.GetType(), 1); themes.SetValue(theme, 0);
                 controllerType.GetField("themes", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(controller, themes);
                 Assert.That(controllerType.GetMethod("Initialize").Invoke(controller, new object[] { root.GetComponent(Find("SoulShift.Core.MapBounds")) }), Is.True);
@@ -241,6 +245,7 @@ namespace SoulShift.Core.Tests
             {
                 Object.DestroyImmediate(controllerObject); Object.DestroyImmediate(root);
                 Object.DestroyImmediate(tile); Object.DestroyImmediate(sprite); Object.DestroyImmediate(texture);
+                if (themeClone != null) Object.DestroyImmediate(themeClone);
             }
         }
     }

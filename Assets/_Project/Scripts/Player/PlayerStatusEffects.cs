@@ -22,6 +22,7 @@ namespace SoulShift.Player
         private float stunRemaining;
         private float slowRemaining;
         private float slowMultiplier = 1f;
+        private float mapSlowMultiplier = 1f;
         private float knockbackRemaining;
         private Vector2 knockbackVelocity;
         private int knockbackSerial;
@@ -38,6 +39,12 @@ namespace SoulShift.Player
 
         /// <summary>현재 둔화로 곱해지는 이동 속도 배율(둔화 중이 아니면 1).</summary>
         public float SlowMultiplier => IsSlowed ? slowMultiplier : 1f;
+
+        /// <summary>맵 환경 효과(공포 묘지, #550)가 거는 지속 둔화 배율(없으면 1). 시간으로 끝나지 않고 맵 효과가 직접 해제한다.</summary>
+        public float MapSlowMultiplier => mapSlowMultiplier;
+
+        /// <summary>이동 속도에 실제로 곱해지는 배율. 시간 둔화와 맵 둔화가 겹쳐도 곱하지 않고 더 강한(작은) 하나만 쓴다.</summary>
+        public float EffectiveSlowMultiplier => Mathf.Min(SlowMultiplier, mapSlowMultiplier);
 
         public bool IsPulled => movement != null && movement.IsPulled;
 
@@ -59,6 +66,7 @@ namespace SoulShift.Player
         {
             player.FormChanged -= OnFormChanged;
             ClearAll();
+            ClearMapSlow();
         }
 
         private void Update()
@@ -88,6 +96,27 @@ namespace SoulShift.Player
             slowRemaining = Mathf.Max(slowRemaining, seconds);
             Push();
             return true;
+        }
+
+        /// <summary>
+        /// 맵 환경 효과의 지속 둔화를 건다(0 초과 1 미만). 시간 둔화(<see cref="ApplySlow"/>)와는 별개 채널이며 겹치면 더 강한 하나만 적용한다.
+        /// 영혼 전환·육체 교체로는 풀리지 않는다(맵 효과가 면역 여부를 매번 다시 판정해 직접 건다). <see cref="ClearMapSlow"/>로 해제한다.
+        /// </summary>
+        public bool SetMapSlow(float speedMultiplier)
+        {
+            if (!(speedMultiplier > 0f) || speedMultiplier >= 1f) return false;
+            if (Mathf.Approximately(mapSlowMultiplier, speedMultiplier)) return true;
+            mapSlowMultiplier = speedMultiplier;
+            Push();
+            return true;
+        }
+
+        /// <summary>맵 환경 효과의 지속 둔화를 해제한다. 걸려 있지 않으면 아무 일도 없다.</summary>
+        public void ClearMapSlow()
+        {
+            if (mapSlowMultiplier >= 1f) return;
+            mapSlowMultiplier = 1f;
+            Push();
         }
 
         /// <summary>direction 방향으로 distance 유닛을 seconds 동안 밀어낸다. 벽에는 막힌다.
@@ -149,7 +178,7 @@ namespace SoulShift.Player
         {
             if (movement == null) return;
 
-            var speedMultiplier = IsStunned ? 0f : SlowMultiplier;
+            var speedMultiplier = IsStunned ? 0f : EffectiveSlowMultiplier;
             movement.SetStatusModifiers(speedMultiplier, IsKnockedBack ? knockbackVelocity : Vector2.zero);
         }
     }

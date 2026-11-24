@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using SoulShift.Bosses;
+using SoulShift.Core;
+using SoulShift.Enemies;
+using SoulShift.Integration;
+using SoulShift.MapEffects;
+using SoulShift.Player;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace SoulShift.WardenLava
+{
+    /// <summary>#548 only. Owns its art and lava exposure; does not modify original map geometry or global lighting.</summary>
+    public sealed class WardenLavaMap : MonoBehaviour
+    {
+        [SerializeField] private WardenLavaArt art;
+        [SerializeField] private MapBounds mapBounds;
+        [SerializeField] private BossMapThemeController theme;
+        [SerializeField] private BossDirector bossDirector;
+        [SerializeField] private GameFlow gameFlow;
+        [SerializeField] private PlayerStateController player;
+        [SerializeField, Tooltip("비우면 Scene에서 찾는다. 용암을 만들기 전에 보스 영역을 확정하는 데 쓴다.")] private BossCombatArena arena;
+        private BossArrivalSequence arrival;
+        private GameObject boss, visualRoot;
+        private readonly LavaExposure exposure = new LavaExposure();
+        private readonly List<VisualCell> cells = new List<VisualCell>();
+        private readonly List<SpriteRenderer> landmarks = new List<SpriteRenderer>();
+        private readonly Dictionary<Sprite, Tile> tiles = new Dictionary<Sprite, Tile>();
+        private readonly List<UnityEngine.Object> generatedArt = new List<UnityEngine.Object>();
+        private bool started, subscribed, refreshVisuals, suppressed, resumeRequested, wasTransitioning;
+        private int lastStableTheme = int.MinValue, entrySequence;
+        private GameFlow subscribedFlow;
+        private BossDirector subscribedDirector;
+        private Rect playable;
+
+        private struct VisualCell { public Tilemap Map; public Vector3Int Cell; public Vector2 World; public bool Visible; }
+        public LavaRiftLayout Layout { get; private set; }
+        public bool DamageActive { get; private set; }
+        public bool IsConfigured => mapBounds != null && theme != null && art != null && art.Validate(out _);
+        public int LastSeed { get; private set; }
+
+        private void Start() { started = true; Bind(); Resynchronize(); }
+        private void OnEnable() { if (started) { Bind(); Resynchronize(); } }
+        private void LateUpdate() { UpdateVisuals(); Advance(Time.deltaTime); }
+
+        public void Configure(MapBounds bounds, BossMapThemeController themes, PlayerStateController target, GameFlow flow, WardenLavaArt settings)
+        {
+            Unsubscribe();
+            mapBounds = bounds; theme = themes; player = target; gameFlow = flow; art = settings;
+            Bind();
+        }
+
+        private void Bind()
+        {
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (theme == null) theme = FindFirstObjectByType<BossMapThemeController>();
+            if (player == null) player = FindFirstObjectByType<PlayerStateController>();
+            if (gameFlow == null) gameFlow = GameFlow.Instance;
+            if (bossDirector == null) bossDirector = FindFirstObjectByType<BossDirector>();
+            if (arrival == null) arrival = FindFirstObjectByType<BossArrivalSequence>();
+            if (subscribed) return;
+            if (bossDirector != null)
+            {
+                bossDirector.BossSpawned += OnBossSpawned; bossDirector.BossDefeated += OnBossDefeated;
+                subscribedDirector = bossDirector;
+            }
+            if (gameFlow != null)
+            {
+                gameFlow.RunResetRequested += ResetMap; gameFlow.StateChanged += OnStateChanged;
+                subscribedFlow = gameFlow;
+            }
+            subscribed = true;
+        }
+
+        private void Unsubscribe()
+        {
+            if (subscribedDirector != null) { subscribedDirector.BossSpawned -= OnBossSpawned; subscribedDirector.BossDefeated -= OnBossDefeated; }
+            if (subscribedFlow != null) { subscribedFlow.RunResetRequested -= ResetMap; subscribedFlow.StateChanged -= OnStateChanged; }
+            subscribedDirector = null; subscribedFlow = null; subscribed = false;
+        }
+
+        private void Resynchronize()
+        {
+            if (!IsConfigured || theme.ActiveThemeIndex != 0 || gameFlow == null || (!gameFlow.IsPlaying && gameFlow.State != GameState.Pause)) return;
+            foreach (var actor in FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None))
+            {
+                if (actor.Health == null || !actor.Health.IsAlive || actor.Health.Definition != art.wardenEnemy) continue;
+                boss = actor.gameObject;
+                TryApply(LastSeed != 0 ? LastSeed : NewSeed());
+                break;
+            }
+        }
+
+        private int NewSeed() => unchecked(Environment.TickCount * 397 ^ GetInstanceID() ^ ++entrySequence);
+        private void OnBossSpawned(int index, GameObject instance)
+        {
+            if (index != 0)
+            {
+                if (Layout != null && boss != null) { suppressed = true; DamageActive = false; exposure.Reset(); refreshVisuals = true; }
+                return;
+            }
+            boss = instance; TryApply(NewSeed());
+        }
+        private void TryApply(int seed)
+        {
+            try { Apply(seed); }
+            catch (Exception error) { ResetMap(); Debug.LogError("[WardenLava] Map not applied: " + error.Message, this); }
+        }
+        private void OnBossDefeated(int index, int coin, int hp)
+        {
+            if (index == 0) Clear();
+            else if (suppressed) resumeRequested = true;
+        }
+        private void OnStateChanged(GameState from, GameState to)
+        {
+            if (to == GameState.Start || to == GameState.GameOver || to == GameState.Clear) { ResetMap(); LastSeed = 0; }
+        }
+
+        public void Apply(int seed)
+        {
+            if (!IsConfigured) throw new InvalidOperationException("Warden lava art, map bounds or theme is missing/invalid.");
+            var owningBoss = boss;
+            // 보스 영역(50x34)을 먼저 확정한다. BossSpawned 구독 순서(재활성화 포함)와 무관하게 용암이 같은 범위를 쓴다.
+            if (owningBoss != null) (arena != null ? arena : FindFirstObjectByType<BossCombatArena>())?.EnsureEncounter();
+            ResetMap(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
+            var width = Mathf.RoundToInt(playable.width); var height = Mathf.RoundToInt(playable.height);
+            if (!Mathf.Approximately(width, playable.width) || !Mathf.Approximately(height, playable.height)) throw new InvalidOperationException("Map bounds must use whole world units.");
+            Layout = LavaRiftLayout.Generate(width, height, seed, CollisionRaster(width, height));
+            BuildVisuals(seed);
+            DamageActive = true; exposure.Reset(); refreshVisuals = true;
+        }
+
+        private bool[] CollisionRaster(int width, int height)
+        {
+            var blocked = new bool[width * height];
+            var boundaryLayer = LayerMask.NameToLayer("MapBoundary");
+            foreach (var collider in mapBounds.GetComponentsInChildren<Collider2D>(true))
+            {
+                if (!collider.enabled || !collider.gameObject.activeInHierarchy || collider.isTrigger || collider.gameObject.layer == boundaryLayer) continue;
+                var bounds = collider.bounds;
+                // Conservatively include player footprint clearance around existing blocking props.
+                var minX = Mathf.Max(0, Mathf.FloorToInt(bounds.min.x - .35f - playable.xMin));
+                var maxX = Mathf.Min(width - 1, Mathf.CeilToInt(bounds.max.x + .35f - playable.xMin) - 1);
+                var minY = Mathf.Max(0, Mathf.FloorToInt(bounds.min.y - .35f - playable.yMin));
+                var maxY = Mathf.Min(height - 1, Mathf.CeilToInt(bounds.max.y + .35f - playable.yMin) - 1);
+                for (var y = minY; y <= maxY; y++) for (var x = minX; x <= maxX; x++) blocked[y * width + x] = true;
+            }
+            return blocked;
+        }
+
+        public bool IsHotAt(Vector2 world) => Layout != null && Layout.IsHot(world.x - playable.xMin, world.y - playable.yMin);
+
+        public void Advance(float seconds)
+        {
+            if (!DamageActive || Layout == null || player == null) return;
+            var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
+            var suspended = !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
+                theme == null || theme.IsTransitioning || theme.ActiveThemeIndex != 0 ||
+                arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
+            var immune = MapImmunity.IsImmune(MapEffectMap.Lava,
+                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
+            if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended)) player.TakeDamage(LavaExposure.Damage);
+        }
+
+        /// <summary>Stop damage immediately; existing theme restoration still controls when the art disappears.</summary>
+        public void Clear() { DamageActive = false; suppressed = false; resumeRequested = false; exposure.Reset(); boss = null; refreshVisuals = true; }
+
+        public void ResetMap()
+        {
+            Clear(); Layout = null;
+            if (visualRoot != null) { visualRoot.SetActive(false); DestroyOwned(visualRoot); }
+            visualRoot = null; cells.Clear(); landmarks.Clear();
+            foreach (var tile in tiles.Values) if (tile != null) DestroyOwned(tile);
+            tiles.Clear(); lastStableTheme = int.MinValue;
+            wasTransitioning = false;
+            foreach (var item in generatedArt) if (item != null) DestroyOwned(item);
+            generatedArt.Clear();
+        }
+
+        private void OnDisable() { Unsubscribe(); ResetMap(); }
+        private static void DestroyOwned(UnityEngine.Object obj) { if (Application.isPlaying) Destroy(obj); else DestroyImmediate(obj); }
+
+        private Tile TileFor(Sprite sprite)
+        {
+            if (tiles.TryGetValue(sprite, out var tile)) return tile;
+            tile = ScriptableObject.CreateInstance<Tile>(); tile.hideFlags = HideFlags.DontSave;
+            tile.sprite = sprite; tile.flags = TileFlags.None; tile.colliderType = Tile.ColliderType.None;
+            tiles.Add(sprite, tile); return tile;
+        }
+
+        private Tilemap Layer(string name, Vector2 origin, TilemapRenderer reference, int order)
+        {
+            var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer)); go.transform.SetParent(visualRoot.transform, false);
+            go.transform.position = origin;
+            var renderer = go.GetComponent<TilemapRenderer>();
+            renderer.sharedMaterial = reference != null ? reference.sharedMaterial : null;
+            renderer.sortingLayerID = reference != null ? reference.sortingLayerID : 0; renderer.sortingOrder = order;
+            return go.GetComponent<Tilemap>();
+        }
+
+        private void Put(Tilemap map, int x, int y, Sprite sprite)
+        {
+            var cell = new Vector3Int(x, y, 0); map.SetTile(cell, TileFor(sprite)); map.SetColor(cell, Color.clear);
+            cells.Add(new VisualCell { Map = map, Cell = cell, World = map.GetCellCenterWorld(cell), Visible = false });
+        }
+
+        private void BuildVisuals(int seed)
+        {
+            visualRoot = new GameObject("WardenLavaVisuals", typeof(Grid)); visualRoot.transform.SetParent(transform, false);
+            var reference = mapBounds.GetComponentInChildren<TilemapRenderer>();
+            var baseOrder = reference != null ? reference.sortingOrder : -100;
+            var world = mapBounds.WorldArea;
+            var floor = Layer("AshGround", world.min, reference, baseOrder + 2);
+            var moss = Layer("DeadMoss", world.min, reference, baseOrder + 3);
+            var slate = Layer("BrokenSlate", world.min, reference, baseOrder + 4);
+            var molten = Layer("Lava", playable.min, reference, baseOrder + 5);
+            var random = new System.Random(seed);
+            var width = Mathf.CeilToInt(world.width); var height = Mathf.CeilToInt(world.height);
+            var offset = (seed & 65535) * .017f;
+            bool HasMoss(int x, int y) => Mathf.PerlinNoise(x * .13f + offset, y * .13f + 31) > .65f;
+            bool HasSlate(int x, int y) => Mathf.PerlinNoise(x * .22f + 83, y * .22f + offset) > .72f;
+            for (var y = 0; y < height; y++) for (var x = 0; x < width; x++)
+            {
+                Put(floor, x, y, art.ground[random.Next(4)]);
+                if (HasMoss(x, y)) Put(moss, x, y, art.mossByMask[Mask(x, y, HasMoss)]);
+                if (HasSlate(x, y)) Put(slate, x, y, art.slateByMask[Mask(x, y, HasSlate)]);
+            }
+            if (art.moltenMaterial == null || art.basaltMaterial == null) throw new InvalidOperationException("Organic lava materials are missing. Install Warden v2 materials.");
+            var atlas = LavaRiftRasterizer.Bake(Layout, art.moltenMaterial, art.basaltMaterial); generatedArt.Add(atlas);
+            var pixels = atlas.GetPixels32();
+            for (var y = 0; y < Layout.Height; y++) for (var x = 0; x < Layout.Width; x++)
+            {
+                var painted = false;
+                for (var py = 0; py < 32 && !painted; py++) for (var px = 0; px < 32; px++)
+                    if (pixels[(y * 32 + py) * atlas.width + x * 32 + px].a > 0) { painted = true; break; }
+                if (!painted) continue;
+                var sprite = Sprite.Create(atlas, new Rect(x * 32, y * 32, 32, 32), new Vector2(.5f, .5f), 32, 0, SpriteMeshType.FullRect);
+                sprite.name = "Rift_" + x + "_" + y; sprite.hideFlags = HideFlags.DontSave; generatedArt.Add(sprite);
+                Put(molten, x, y, sprite);
+            }
+            foreach (var item in art.landmarks)
+            {
+                var go = new GameObject(item.sprite.name); go.transform.SetParent(visualRoot.transform, false);
+                go.transform.position = new Vector3(Mathf.Lerp(playable.xMin, playable.xMax, item.normalizedPosition.x), Mathf.Lerp(playable.yMin, playable.yMax, item.normalizedPosition.y));
+                var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = item.sprite;
+                renderer.sharedMaterial = reference != null ? reference.sharedMaterial : null;
+                renderer.sortingLayerID = reference != null ? reference.sortingLayerID : 0; renderer.sortingOrder = -70;
+                renderer.spriteSortPoint = SpriteSortPoint.Pivot; renderer.enabled = false; landmarks.Add(renderer);
+            }
+        }
+
+        private static int Mask(int x, int y, Func<int, int, bool> contains)
+        {
+            var m = 0;
+            if (contains(x, y + 1)) m |= 1; if (contains(x + 1, y + 1)) m |= 2;
+            if (contains(x + 1, y)) m |= 4; if (contains(x + 1, y - 1)) m |= 8;
+            if (contains(x, y - 1)) m |= 16; if (contains(x - 1, y - 1)) m |= 32;
+            if (contains(x - 1, y)) m |= 64; if (contains(x - 1, y + 1)) m |= 128;
+            return LavaTileGeometry.NormalizeMask(m);
+        }
+
+        private void UpdateVisuals()
+        {
+            if (visualRoot == null || theme == null) return;
+            var completing = wasTransitioning && !theme.IsTransitioning;
+            wasTransitioning = theme.IsTransitioning;
+            if (suppressed && resumeRequested && theme.ActiveThemeIndex == 0 && boss != null)
+            {
+                var health = boss.GetComponent<EnemyHealth>();
+                if (health != null && health.IsAlive) { suppressed = false; DamageActive = true; exposure.Reset(); refreshVisuals = true; }
+            }
+            if (!DamageActive && !suppressed && !theme.IsTransitioning && theme.ActiveThemeIndex != 0) { ResetMap(); return; }
+            if (!refreshVisuals && !completing && !theme.IsTransitioning && lastStableTheme == theme.ActiveThemeIndex) return;
+            for (var i = 0; i < cells.Count; i++)
+            {
+                var cell = cells[i]; var visible = theme.IsThemeVisibleAt(0, cell.World);
+                if (visible == cell.Visible) continue;
+                cell.Map.SetColor(cell.Cell, visible ? Color.white : Color.clear); cell.Visible = visible; cells[i] = cell;
+            }
+            foreach (var renderer in landmarks) renderer.enabled = theme.IsThemeVisibleAt(0, renderer.transform.position);
+            refreshVisuals = false; lastStableTheme = theme.ActiveThemeIndex;
+        }
+    }
+}

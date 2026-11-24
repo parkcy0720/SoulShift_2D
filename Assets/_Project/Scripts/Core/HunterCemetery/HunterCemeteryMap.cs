@@ -1,0 +1,111 @@
+using SoulShift.Bosses;
+using SoulShift.Core;
+using SoulShift.MapEffects;
+using SoulShift.MapEffectsIntegration;
+using SoulShift.Player;
+using UnityEngine;
+
+namespace SoulShift.HunterCemetery
+{
+    /// <summary>
+    /// 영혼 사냥꾼 공포 묘지 맵 어댑터(#550). 켜면 현재 전투 영역(MapBounds.PlayableArea/WorldArea)에 묘지 화면과 충돌체를 만들고
+    /// 공통 맵 효과 관리자(#547)에 공포 묘지 효과를 등록·적용한다. 맵 효과의 수명은 관리자가 맡는다: 다른 맵으로 바뀌거나
+    /// 새 판·게임 오버·클리어·타이틀로 가면 효과가 제거되고 이 어댑터가 화면·충돌체·안개를 모두 지운다.
+    /// 사냥꾼의 맵 선택·30초 전환(#552)은 이 어댑터를 켜고 끄기만 하면 된다. 이 어댑터는 맵을 스스로 고르지 않는다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class HunterCemeteryMap : MonoBehaviour
+    {
+        [SerializeField] private HunterCemeteryArt art;
+        [SerializeField] private MapBounds mapBounds;
+        [SerializeField] private PlayerStateController player;
+        [SerializeField] private BossDirector bossDirector;
+
+        private MapEffectHost host;
+        private HunterCemeteryVisuals visuals;
+        private HunterFearGraveyardEffect effect;
+        private bool subscribed;
+        private bool directorSubscribed;
+
+        public bool IsConfigured => art != null && art.Validate(out _);
+        public bool IsActive => visuals != null;
+        public int PropCount => visuals != null ? visuals.PropCount : 0;
+        public int ColliderCount => visuals != null ? visuals.ColliderCount : 0;
+        public bool IsSlowing => effect != null && effect.IsSlowing;
+        public HunterCemeteryVisuals Visuals => visuals;
+
+        /// <summary>묘지를 켠다. 이미 켜져 있으면 아무 일도 없다. 맵 효과 관리자의 현재 맵은 공포 묘지로 바뀐다(이전 효과는 먼저 제거된다).</summary>
+        public void Activate()
+        {
+            if (visuals != null) return;
+            Resolve();
+            if (!IsConfigured || mapBounds == null || player == null || host == null)
+                throw new System.InvalidOperationException("Hunter cemetery requires art, map bounds, player and the map effect host.");
+            // 이미 공포 묘지가 활성이면(다른 경로로 켜진 경우) 먼저 지워 새 효과가 만들어지게 한다. 화면을 만들기 전에 해야 새 화면이 지워지지 않는다.
+            if (host.Manager.Map == MapEffectMap.FearGraveyard) host.Manager.ClearMap();
+            var reference = mapBounds.GetComponentInChildren<UnityEngine.Tilemaps.TilemapRenderer>();
+            var sorting = new HunterCemeterySorting(reference != null ? reference.sharedMaterial : null,
+                reference != null ? reference.sortingLayerID : 0, reference != null ? reference.sortingOrder : -100);
+            visuals = new HunterCemeteryVisuals(transform, mapBounds.WorldArea, mapBounds.PlayableArea, art, sorting);
+            host.Manager.Register(MapEffectMap.FearGraveyard, CreateEffect);
+            host.Manager.MapChanged -= OnMapChanged;
+            host.Manager.MapChanged += OnMapChanged;
+            subscribed = true;
+            host.Manager.SetMap(MapEffectMap.FearGraveyard);
+        }
+
+        /// <summary>묘지를 끈다. 효과(둔화)와 화면·충돌체·안개를 모두 지운다. 켜져 있지 않아도 안전하다.</summary>
+        public void Deactivate()
+        {
+            if (host != null && host.Manager.Map == MapEffectMap.FearGraveyard) host.Manager.ClearMap();
+            Cleanup();
+        }
+
+        private IMapEffect CreateEffect()
+        {
+            if (visuals == null || player == null) return null;
+            effect = new HunterFearGraveyardEffect(player);
+            return effect;
+        }
+
+        private void OnMapChanged(MapEffectMap map)
+        {
+            if (map != MapEffectMap.FearGraveyard) Cleanup();
+        }
+
+        private void Cleanup()
+        {
+            effect = null;
+            visuals?.Destroy();
+            visuals = null;
+            if (subscribed && host != null) host.Manager.MapChanged -= OnMapChanged;
+            subscribed = false;
+        }
+
+        private void Resolve()
+        {
+            if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
+            if (player == null) player = FindFirstObjectByType<PlayerStateController>();
+            if (bossDirector == null) bossDirector = FindFirstObjectByType<BossDirector>();
+            host = MapEffectHost.Instance;
+            if (bossDirector != null && !directorSubscribed)
+            {
+                bossDirector.BossDefeated += OnBossDefeated;
+                directorSubscribed = true;
+            }
+        }
+
+        // 최종 보스(사냥꾼)를 처치하면 묘지를 끈다.
+        private void OnBossDefeated(int index, int coin, int hp)
+        {
+            if (index == 2) Deactivate();
+        }
+
+        private void OnDisable()
+        {
+            Deactivate();
+            if (bossDirector != null && directorSubscribed) bossDirector.BossDefeated -= OnBossDefeated;
+            directorSubscribed = false;
+        }
+    }
+}

@@ -73,6 +73,7 @@ namespace SoulShift.Core.EditorTools
         /// <summary>바닥 어둡기(곱하기)·필드 색 층·테두리 색을 보스별 값으로 맞춘다.</summary>
         public static void ApplyThemeColors(BossMapTheme theme, int index)
         {
+            if (SoulShift.InspectorMap.Editor.InspectorMapInstaller.TryApplyTheme(theme)) return;
             theme.groundTint = GroundTints[index];
             theme.fieldColor = FieldColors[index];
             theme.rimColor = RimColors[index];
@@ -211,6 +212,7 @@ namespace SoulShift.Core.EditorTools
                 Rule("mossy_pillar", 7), Rule("mossy_rock", 10), Rule("orange_mushrooms", 11),
                 Rule("lantern_post", index == 0 ? 8 : 11), Rule("ruined_arch_torch", index == 0 ? 9 : 8), Rule("stone_steps", 15) };
             theme.groundDetails = new[] { sprites[12], sprites[13], sprites[14], sprites[15], sprites[0], sprites[1], sprites[2], sprites[3] };
+            if (index == 1) SoulShift.InspectorMap.Editor.InspectorMapInstaller.TryApplyTheme(theme);
             EditorUtility.SetDirty(theme);
             return theme;
         }

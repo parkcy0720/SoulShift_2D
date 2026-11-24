@@ -45,6 +45,9 @@ namespace SoulShift.UI
         public float DisplayedRatio => healthFill != null ? healthFill.fillAmount : 0f;
 
         private void Start() { started = true; Bind(); }
+        // HUD 배경 투명도(#558): 보스 체력바 틀(Frame)에도 같은 설정을 적용한다. 체력 막대·글자는 그대로다.
+        private void Awake() => HudBackgroundOpacity.Attach(gameObject);
+
         private void OnEnable() { if (started) Bind(); }
 
         private void Bind()

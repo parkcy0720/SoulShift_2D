@@ -107,6 +107,31 @@ namespace SoulShift.Player
             }
         }
 
+        /// <summary>
+        /// 지금 E를 누르면 시체 빙의나 상자 열기가 실행될 대상(외곽선 표시용). HandleInteract와 같은 판정 규칙을 쓴다.
+        /// 자발 이탈·아무 동작 없음·연출 중·정지 중이면 null.
+        /// </summary>
+        public Component FindInteractionTarget()
+        {
+            if (InteractionBlocked()) return null;
+
+            var corpse = FindNearestCorpse();
+            var chest = FindNearestChest();
+            var origin = (Vector2)transform.position;
+
+            var action = PossessionInteractionRules.Choose(
+                corpse != null, corpse != null ? (corpse.Position - origin).sqrMagnitude : 0f,
+                chest != null, chest != null ? (chest.Position - origin).sqrMagnitude : 0f,
+                player.Form == PlayerForm.Body);
+
+            switch (action)
+            {
+                case PossessionInteraction.Possess: return corpse as Component;
+                case PossessionInteraction.OpenChest: return chest as Component;
+                default: return null;
+            }
+        }
+
         /// <summary>범위(빙의 거리와 같음) 안에서 열 수 있는 가장 가까운 보스 상자. 없으면 null.</summary>
         public IOpenableChest FindNearestChest()
         {

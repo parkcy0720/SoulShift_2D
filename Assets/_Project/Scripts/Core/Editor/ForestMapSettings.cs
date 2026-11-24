@@ -96,6 +96,12 @@ namespace SoulShift.Core.EditorTools
         [Header("고정 모듈 (연못·흙 단차·낮은 벽)")]
         public List<DepthModule> modules = DefaultModules();
 
+        [Header("열린 숲 배치 (#586)")]
+        [Tooltip("내부는 낮은 통과 장식만, 가장자리는 나무만 배치한다. 랜드마크·연못·단차는 배치하지 않는다.")]
+        public bool openClearing = true;
+        [Range(24, 36)] public int clearingGroupCount = 30;
+        [Min(2f)] public float clearingGroupSpacing = 7f;
+
         public PropDefinition FindProp(string id) => props.Find(p => p.id == id);
 
         /// <summary>이전 버전 값으로 저장된 에셋을 새 키트 기본값으로 바꾼다.</summary>
@@ -223,11 +229,7 @@ namespace SoulShift.Core.EditorTools
             new PropDefinition { id = "mossy_pillar", radius = 1.2f, tilesPerProp = 900, shadow = ShadowKind.Small, shadowScale = new Vector2(2.2f, 1.3f), shadowExtraOffset = new Vector2(0.45f, -0.05f), colliders = new[] { new BoxShape(0f, 0.25f, 1.2f, 0.5f) } },
             new PropDefinition { id = "forest_shrub", radius = 0.9f, tilesPerProp = 110, shadow = ShadowKind.Small, shadowScale = new Vector2(1.2f, 1.1f) },
             new PropDefinition { id = "flower_grass", radius = 0.5f, tilesPerProp = 55 },
-            new PropDefinition
-            {
-                id = "orange_mushrooms", radius = 0.5f, tilesPerProp = 110,
-                hasLight = true, lightOffset = new Vector2(-0.09f, 0.5f), lightColor = new Color(1f, 0.55f, 0.25f), lightRadius = 1.6f, lightIntensity = 1.05f,
-            },
+            // 장식 버섯(orange_mushrooms)은 배치하지 않는다(#561). 그 그림은 회복 버섯이 쓰며 맵에는 회복 버섯만 놓인다.
             new PropDefinition
             {
                 id = "ruined_arch_torch", radius = 2.8f, shadow = ShadowKind.Tree, shadowScale = new Vector2(1.9f, 1.3f), shadowExtraOffset = new Vector2(0.4f, -0.05f),

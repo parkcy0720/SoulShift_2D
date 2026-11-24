@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-11-22",
+  "prompt": "Use case: stylized-concept. Production Unity 2D pixel-art texture source sheet, based on the attached approved Ashfall Chainwood map reference. Generate ONE clean 2-by-2 sheet with NO margins, NO dividers, NO text. Each quadrant is an edge-to-edge top-down repeating material swatch, not an illustration and not an isolated object. Top-left: viscous glowing orange lava with broad calm molten ribbons, several small dark cooled basalt rafts, yellow-orange highlights only along the winding flow edges, sparse bubbles, no evenly distributed hairline crack noise. Top-right: darker slower molten lava with large orange islands and sparse charcoal crust, same scale. Bottom-left: dry charcoal basalt shoreline material with broad hand-chiseled irregular polygonal plates and short crack joints; restrained cool gray upper facets and almost black lower facets, NO glowing lava. Bottom-right: dark basalt with a few warm reflected-orange chipped edges, same scale. Match reference's chunky hand-painted pixel clusters, top-down with shallow relief, 32 PPU game environment appearance. Flat orthographic material samples, no perspective, no lighting vignette, no bloom, no checkerboard. Limit palette to charcoal blue gray, rusty dark red, orange and small yellow accents. Large organic material features readable at game resolution. Avoid square paved tiles, regular grids, uniform orange crack spaghetti, huge white highlights, photographed stone. Reference image is STYLE AND MATERIAL REFERENCE only; do not reproduce its map composition, characters, trees or buildings.",
+  "transparent_background": false,
+  "reference": "Approved_reference.png",
+  "generated": "Lava_Basalt_Source.png",
+  "processing": "Tools/Build-Materials.ps1; runtime world-space field in LavaRiftRasterizer. Generated material source is not an automatically tileable or individually separated game atlas."
+}
