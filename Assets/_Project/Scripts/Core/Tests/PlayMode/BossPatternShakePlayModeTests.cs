@@ -92,6 +92,34 @@ namespace SoulShift.Core.Tests
         }
 
         [Test]
+        public void CameraShake_LeapLanding_ShakesAtImpactNotAtActivation()
+        {
+            var shake = CreateShake();
+            Invoke(shake, "OnBossPatternActivated", Kind("LeapLanding"));
+            Assert.That(Remaining(shake), Is.Zero, "도약 시작(0.8초 공중 구간 시작)에는 흔들지 않는다");
+
+            Invoke(shake, "OnBossPatternImpact", Kind("LeapLanding"));
+            Assert.That(Remaining(shake), Is.EqualTo(Duration(shake, "Boss")).Within(1e-4f), "착지 순간에 Boss 단계로 흔든다");
+        }
+
+        [Test]
+        public void CameraShake_Impact_IgnoresPatternsThatShakeAtActivation()
+        {
+            var shake = CreateShake();
+            Invoke(shake, "OnBossPatternImpact", Kind("Shockwave"));
+            Assert.That(Remaining(shake), Is.Zero, "충격파는 발동에서 이미 흔들었으니 충격 이벤트로 두 번 흔들지 않는다");
+        }
+
+        [Test]
+        public void CameraShake_Impact_TableOff_DoesNotShake()
+        {
+            var shake = CreateShake();
+            shake.GetType().GetField("usePatternShakeTable", Any).SetValue(shake, false);
+            Invoke(shake, "OnBossPatternImpact", Kind("LeapLanding"));
+            Assert.That(Remaining(shake), Is.Zero, "표를 끄면 예전 동작(예고 시작에서만)으로 돌아간다");
+        }
+
+        [Test]
         public void CameraShake_Telegraph_OnlyBigAttacksTremble()
         {
             var shake = CreateShake();

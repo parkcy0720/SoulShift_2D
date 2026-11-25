@@ -29,6 +29,7 @@ namespace SoulShift.Bosses
         GroundSlam = 202,
         ChainFence = 203,
         ChainMarch = 204,
+        LeapLanding = 205, // #554 도약 착지
 
         // 감찰관 모듈 패턴 (3xx): #354 추적 광선, #355 감시안 소환, #356 순간이동, #357 유도탄 살포
         TrackingBeam = 300,

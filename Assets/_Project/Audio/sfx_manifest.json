@@ -1872,6 +1872,22 @@
     "sha256": "70cb8e811f12da134d7bc46eb0c108b8af02f4c3ece56a2263b3960045727c69"
   },
   {
+    "id": "boss.warning.leap_landing",
+    "label": "도약 착지 예고음(초안)",
+    "family": "boss_warning",
+    "seconds": 0.75,
+    "pitch": 0,
+    "stages": 1,
+    "status": "현재 기능에 연결",
+    "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.warning.leap_landing.wav",
+    "source": "SOUL SHIFT 자체 제작 — 절차적 합성 초안 (외부 샘플·녹음·모델 미사용, 청취 확인 필요)",
+    "timbre_revision": "boss-sfx-draft-v1",
+    "rms_dbfs": -22.11,
+    "peak_dbfs": -7.54,
+    "energy_above_4khz": 1.33e-06,
+    "sha256": "45787c1105e7e6d78ccab877cadff70d8ef0d8b9fb97147bda553ce0e34eda7f"
+  },
+  {
     "id": "boss.warning.tracking_beam",
     "label": "감찰관 추적 광선 예고",
     "family": "inspector_warning",
@@ -2110,6 +2126,22 @@
     "peak_dbfs": -7.54,
     "energy_above_4khz": 0.00013334,
     "sha256": "73fe8edc62738da7ed602ea297d904fbef05c73819df56e4435327187714b17e"
+  },
+  {
+    "id": "boss.leap_landing_hit",
+    "label": "도약 착지 타격음(초안)",
+    "family": "boss_hit",
+    "seconds": 0.5,
+    "pitch": 0,
+    "stages": 1,
+    "status": "현재 기능에 연결",
+    "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.leap_landing_hit.wav",
+    "source": "SOUL SHIFT 자체 제작 — 절차적 합성 초안 (외부 샘플·녹음·모델 미사용, 청취 확인 필요)",
+    "timbre_revision": "boss-sfx-draft-v1",
+    "rms_dbfs": -22.82,
+    "peak_dbfs": -7.54,
+    "energy_above_4khz": 0.0002996,
+    "sha256": "0347ba078e5fd730859d0956501fc7ec1ef629880c798d6b9c8a6a8ee73b65dc"
   },
   {
     "id": "boss.chain_march_hit",
