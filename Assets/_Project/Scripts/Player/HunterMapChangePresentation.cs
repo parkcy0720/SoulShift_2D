@@ -12,7 +12,9 @@ namespace SoulShift.Player
     {
         private HunterMapChangeController source;
         private BossAddedActionLibrary library;
-        private BossActionSprite flash, front;
+        private BossActionSprite flash, portalSeed;
+        private BossMapPortalFx front;
+        private Vector2 portalCenter;
         private SpriteRenderer pose;
         private Sprite previousSprite;
         private EnemyHealth health;
@@ -37,18 +39,19 @@ namespace SoulShift.Player
                 var pattern=boss.GetComponent<BossPatternController>();
                 var direction=pattern!=null && pattern.TargetPlayer!=null?(Vector2)(pattern.TargetPlayer.transform.position-boss.transform.position):Vector2.down;
                 row=EnemyAnimator2D.DirectionFromVector(direction);
-                maxRadius=CameraRadius(boss.transform.position);
+                portalCenter=boss.transform.position;maxRadius=CameraRadius(portalCenter);
             }
             switch(phase)
             {
                 case HunterMapChangePhase.Raise:
+                    portalSeed=BossActionSprite.Create("HunterMapPortalSeed",library.hunterPortal,portalCenter,5f,boss,-3,false,12f);
                     SoulSfx.Play("boss.action.map_raise",library.transitionGain,true);break;
                 case HunterMapChangePhase.Flash:
                     flash=BossActionSprite.Create("HunterMapShiftFlash",library.mapFlash,boss.transform.position,6f,boss,8,false,20f);
                     SoulSfx.Play("boss.action.map_flash",library.transitionGain,true);break;
                 case HunterMapChangePhase.Spread:
-                    Close(ref flash);
-                    front=BossActionSprite.Create("HunterMapSpreadFront",new[]{library.mapFront},boss.transform.position,0.1f,boss,-3,false);
+                    Close(ref flash);Close(ref portalSeed);
+                    front=BossMapPortalFx.Create(boss,library,portalCenter);
                     SoulSfx.Play("boss.action.map_spread",library.transitionGain,true);break;
             }
             Refresh();
@@ -63,16 +66,6 @@ namespace SoulShift.Player
                 radius=Mathf.Max(radius,Vector2.Distance(center,corner)+2f);
             }
             return radius;
-        }
-        private Color Tint(MapEffectMap map)
-        {
-            switch(map)
-            {
-                case MapEffectMap.Lava:return library.lava;
-                case MapEffectMap.Platform:return library.platform;
-                case MapEffectMap.FearGraveyard:return library.graveyard;
-                default:return library.ruins;
-            }
         }
         private void LateUpdate()=>Refresh();
         public void Refresh()
@@ -93,19 +86,21 @@ namespace SoulShift.Player
                 var frame=Mathf.Clamp(Mathf.FloorToInt(elapsed/HunterMapChangeRules.RaiseSeconds*3f),0,2);
                 pose.sprite=library.hunterRaise[row*3+frame];
             }
+            if(portalSeed!=null)portalSeed.Sample(Mathf.Min(elapsed,0.58f));
             if(flash!=null)flash.Sample(Mathf.Max(0f,elapsed-HunterMapChangeRules.RaiseSeconds));
             if(front!=null)
             {
                 var progress=HunterMapChangeRules.SpreadProgress(elapsed);
-                front.SetDiameter(Mathf.Max(0.1f,progress*maxRadius*2f));
-                var color=Tint(source.TargetMap);color.a=1f-Mathf.InverseLerp(0.75f,1f,progress);front.Display.color=color;
+                var radius=Mathf.Lerp(library.portalStartRadius,maxRadius,progress*progress);
+                front.Sample(radius,1f-Mathf.InverseLerp(0.88f,1f,progress));
             }
         }
         private static void Close(ref BossActionSprite fx){if(fx!=null)fx.Close();fx=null;}
         private static void StopSounds()=>SoulSfx.StopMatching(id=>id!=null && id.StartsWith("boss.action.map_",System.StringComparison.Ordinal));
         private void Clear()
         {
-            Close(ref flash);Close(ref front);
+            Close(ref flash);Close(ref portalSeed);
+            if(front!=null)front.Close();front=null;
             if(pose!=null && (health==null || health.IsAlive))pose.sprite=previousSprite;
             pose=null;previousSprite=null;StopSounds();
         }

@@ -24,7 +24,7 @@ namespace SoulShift.Player.ArtTests
         [Test] public void LibraryLoadsAllNewFramesAndExistingEightWayScythePoses()
         {
             var library=Resources.Load("BossAddedActionLibrary");Assert.That(library,Is.Not.Null);
-            foreach(var pair in new[]{("leapImpact",8),("mapFlash",6),("hunterRaise",24)})
+            foreach(var pair in new[]{("leapImpact",8),("mapFlash",6),("hunterRaise",24),("hunterPortal",12)})
             {
                 var frames=(Sprite[])Get(library,pair.Item1);Assert.That(frames.Length,Is.EqualTo(pair.Item2));
                 Assert.That(frames.All(f=>f!=null && f.pixelsPerUnit==32f && f.texture.filterMode==FilterMode.Point),Is.True,pair.Item1);
@@ -89,9 +89,11 @@ namespace SoulShift.Player.ArtTests
             Call(source,"Advance",0.71f);Assert.That(Get(source,"Phase").ToString(),Is.EqualTo("Flash"));Call(visual,"Refresh");
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="HunterMapShiftFlash"),Is.True);
             Call(source,"Advance",0.31f);Call(visual,"Refresh");
-            var front=Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Single(r=>r.name=="HunterMapSpreadFront");var scale=front.transform.localScale;
-            Call(source,"Advance",0.3f);Call(visual,"Refresh");Assert.That(front.transform.localScale.x,Is.GreaterThan(scale.x));
-            var pauseReason=Enum.Parse(FindType("SoulShift.Core.PauseReason"),"Selection");Call(flow,"Pause",pauseReason);var frozen=front.transform.localScale;Call(visual,"Refresh");Assert.That(front.transform.localScale,Is.EqualTo(frozen));Call(flow,"Resume",pauseReason);
+            var front=(Component)Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx"));Assert.That(front,Is.Not.Null);
+            var radius=(float)Get(front,"Radius");var width=(float)Get(front,"RimWidth");
+            Call(source,"Advance",0.3f);Call(visual,"Refresh");Assert.That((float)Get(front,"Radius"),Is.GreaterThan(radius));
+            Assert.That((float)Get(front,"RimWidth"),Is.EqualTo(width),"portal pixel width must not scale with radius");
+            var pauseReason=Enum.Parse(FindType("SoulShift.Core.PauseReason"),"Selection");Call(flow,"Pause",pauseReason);var frozen=(float)Get(front,"Radius");Call(visual,"Refresh");Assert.That((float)Get(front,"Radius"),Is.EqualTo(frozen));Call(flow,"Resume",pauseReason);
             Call(source,"EndEncounter");Assert.That((bool)Get(visual,"IsShowing"),Is.False);Assert.That(renderer.sprite,Is.EqualTo(original));
             Assert.That(front==null || !front.gameObject.activeSelf,Is.True);
         }

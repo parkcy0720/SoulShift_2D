@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3408c1bf8c1c2eeaed7755ef19bbcbe8, type: 3}
   m_Name: BossAddedActionLibrary
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   leapImpact:
   - {fileID: -7696700711020506968, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
   - {fileID: -4728976231804270896, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
@@ -31,6 +31,24 @@ MonoBehaviour:
   reversalMark: {fileID: 21300000, guid: e7394509023884a59442174a304460a0, type: 3}
   mapFront: {fileID: 21300000, guid: 8ee2d09e7c614317400ef86e731e3885, type: 3}
   leapShadow: {fileID: 21300000, guid: 9cda0cc450714b9498a350a0c3583752, type: 3}
+  hunterPortal:
+  - {fileID: 6324100751074807442, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -1036444067985652509, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1649320645170879829, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -2714880041494627080, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -4480806794539671756, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1260855364813320295, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 6140551026222178496, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1299462313884552349, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 7960327514002293546, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -3915639208948346784, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -3033809610568824558, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1726580901711210802, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  portalRimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
+  portalRimWidth: 0.375
+  portalStartRadius: 1.2
+  portalJaggedness: 0.65
+  portalColor: {r: 0.66, g: 0.28, b: 0.9, a: 0.9}
   leapLiftHeight: 1.4
   hunterRaise:
   - {fileID: -507327582913524581, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}

@@ -22,6 +22,8 @@ namespace SoulShift.Player.Editor
             if(library==null){library=ScriptableObject.CreateInstance<BossAddedActionLibrary>();AssetDatabase.CreateAsset(library,path);}
             library.leapImpact=Sprites("LeapLandingImpact");library.mapFlash=Sprites("HunterMapFlash");
             library.reversalMark=Sprites("InputReversalMark").Single();library.mapFront=Sprites("HunterMapFront").Single();
+            library.hunterPortal=AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Generated/BossCompletion_v1/Sheets/hunter_entrance_fx.png").OfType<Sprite>().OrderBy(s=>int.Parse(s.name.Substring(s.name.LastIndexOf('_')+1))).ToArray();
+            library.portalRimMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Map/BossThemes_v1/BossFieldRim.mat");
             library.leapShadow=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Map/Forest/Props/contact_shadow_small.png");
             var hunter=AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Generated/FinalBossPatterns_v1/Sheets/hunter_shockwave_8dir.png").OfType<Sprite>().ToArray();
             var directions=new[]{"S","SW","W","NW","N","NE","E","SE"};
