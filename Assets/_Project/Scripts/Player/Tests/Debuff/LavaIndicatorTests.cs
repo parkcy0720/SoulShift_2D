@@ -105,6 +105,12 @@ namespace SoulShift.Player.Tests.Debuff
             Call(state, "SetShielded", false);
             yield return null;
             Assert.That(Shown, Is.True);
+            Call(state, "GrantInvincibility", 5f);
+            yield return null;
+            Assert.That(Shown, Is.False, "무적 중에는 피해가 없으므로 불꽃도 숨긴다");
+            Call(state, "ClearInvincibility");
+            yield return null;
+            Assert.That(Shown, Is.True);
         }
 
         [UnityTest]
