@@ -103,7 +103,8 @@ namespace SoulShift.Bosses.Tests
                 int resolved=0;bool hit=true;director.GetType().GetEvent("HazardResolved").AddEventHandler(director,(Action<int,BossHazardShape,bool>)((i,s,h)=>{resolved++;hit=h;}));
                 director.GetType().GetMethod("BeginFor").Invoke(director,new object[]{0,boss});
                 // 범위는 처음 플레이어 위치(6,0)에서 산포 반경 안에 생긴다. 예고 중에 멀리 보내 난수와 상관없이 확실히 빗나가게 한다.
-                player.transform.position=new Vector2(-17,17);
+                // 플레이어 Rigidbody2D는 보간(Interpolate)을 쓰므로 transform만 옮기면 다음 물리 갱신 전에 이전 위치로 되돌려질 수 있다. 바디 위치도 함께 옮긴다.
+                MovePlayer(new Vector2(-17,17));
                 yield return WaitUntil(()=>resolved>0,3f,"실제 환경 판정");
                 Assert.That(hit,Is.False,"빗나간 실제 범위도 연출한다");Assert.That(Object.FindObjectsByType(FxType,FindObjectsSortMode.None).Length,Is.GreaterThan(0));
                 Assert.That(accepted,Does.Contain("hazard.warning.furnace"));Assert.That(accepted,Does.Contain("hazard.furnace"));
