@@ -40,7 +40,7 @@ namespace SoulShift.EnvironmentAttacks.Tests
             var brazier = Spec(EnvironmentAttackKind.BrazierFlame);
             Assert.That(brazier.Count, Is.EqualTo(4));
             Assert.That(brazier.TelegraphSeconds, Is.EqualTo(EnvironmentAttackRules.DefaultTelegraphSeconds));
-            Assert.That(brazier.Radius, Is.EqualTo(1.5f));
+            Assert.That(brazier.Radius, Is.EqualTo(2f));
             Assert.That(brazier.Damage, Is.EqualTo(10f).Within(1e-4f), "집행관 20 × 0.5");
 
             var beam = Spec(EnvironmentAttackKind.WatcherBeam);
@@ -52,7 +52,7 @@ namespace SoulShift.EnvironmentAttacks.Tests
 
             var rift = Spec(EnvironmentAttackKind.SoulRift);
             Assert.That(rift.Count, Is.EqualTo(3));
-            Assert.That(rift.Length, Is.EqualTo(10f));
+            Assert.That(rift.Length, Is.EqualTo(13f));
             Assert.That(rift.Damage, Is.EqualTo(30f).Within(1e-4f), "사냥꾼 60 × 0.5");
         }
 
@@ -87,9 +87,9 @@ namespace SoulShift.EnvironmentAttacks.Tests
             foreach (var shape in shapes)
             {
                 Assert.That(shape.Kind, Is.EqualTo(BossHazardKind.Rift));
-                Assert.That(shape.Length, Is.EqualTo(10f));
+                Assert.That(shape.Length, Is.EqualTo(13f));
                 Assert.That(shape.Width, Is.EqualTo(1.5f));
-                Assert.That((shape.Center - shape.Direction * 5f).magnitude, Is.LessThan(1e-4f), "플레이어(원점)에서 뻗는다");
+                Assert.That((shape.Center - shape.Direction * 6.5f).magnitude, Is.LessThan(1e-4f), "플레이어(원점)에서 뻗는다");
             }
         }
 
@@ -118,7 +118,7 @@ namespace SoulShift.EnvironmentAttacks.Tests
             foreach (var shape in shapes)
             {
                 Assert.That(shape.Kind, Is.EqualTo(BossHazardKind.Circle));
-                Assert.That(shape.Radius, Is.EqualTo(1.5f));
+                Assert.That(shape.Radius, Is.EqualTo(2f));
                 Assert.That(shape.Center.x - shape.Radius, Is.GreaterThanOrEqualTo(Screen.xMin - 1e-4f), "원 전체가 화면 안");
                 Assert.That(shape.Center.x + shape.Radius, Is.LessThanOrEqualTo(Screen.xMax + 1e-4f));
                 Assert.That(shape.Center.y - shape.Radius, Is.GreaterThanOrEqualTo(Screen.yMin - 1e-4f));

@@ -42,6 +42,17 @@ namespace SoulShift.WardenLava
         private struct VisualCell { public Tilemap Map; public Vector3Int Cell; public Vector2 World; public bool Visible; }
         public LavaRiftLayout Layout { get; private set; }
         public bool DamageActive { get; private set; }
+        /// <summary>
+        /// 지금 켜져 있는 용암 맵. 플레이어 표시(발밑 불꽃·피해 필터)가 매 프레임 씬 전체를 검색하지 않고 맵을 찾도록
+        /// OnEnable에 등록하고 OnDisable에 해제한다. 없으면 null. D 확인 요청.
+        /// </summary>
+        public static WardenLavaMap Active { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActive() => Active = null; // 도메인 리로드를 끈 에디터에서 지난 플레이의 참조가 남지 않게 한다
+
+        /// <summary>실제 용암 HP 피해 적용 직후의 표시용 알림. D 확인 요청.</summary>
+        public event Action<PlayerStateController> PlayerDamagedByLava;
         public bool IsConfigured => mapBounds != null && theme != null && art != null && art.Validate(out _);
         public int LastSeed { get; private set; }
 
@@ -65,7 +76,11 @@ namespace SoulShift.WardenLava
         public void Deactivate() { if (hunterMode) ResetMap(); }
 
         private void Start() { started = true; Bind(); Resynchronize(); }
-        private void OnEnable() { if (started) { Bind(); Resynchronize(); } }
+        private void OnEnable()
+        {
+            Active = this;
+            if (started) { Bind(); Resynchronize(); }
+        }
         private void LateUpdate() { UpdateVisuals(); Advance(Time.deltaTime); }
 
         public void Configure(MapBounds bounds, BossMapThemeController themes, PlayerStateController target, GameFlow flow, WardenLavaArt settings)
@@ -180,14 +195,33 @@ namespace SoulShift.WardenLava
         public void Advance(float seconds)
         {
             if (!DamageActive || Layout == null || player == null) return;
+            var suspended = IsExposureSuspended();
+            var immune = IsPlayerLavaImmune();
+            if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended) && player.TakeDamage(LavaExposure.Damage))
+                PlayerDamagedByLava?.Invoke(player);
+        }
+
+        /// <summary>
+        /// 표시 전용 읽기 질의. 기존 노출 판정과 정지·면역 조건을 공유하며 피해 타이머를 진행시키지 않는다.
+        /// 쉴드는 기존 TakeDamage가 막지만 표시에서는 즉시 숨긴다. D 확인 요청: 이 조회와 아래 판정 추출만 추가.
+        /// </summary>
+        public bool IsExposing(PlayerStateController target)
+        {
+            if (!DamageActive || Layout == null || player == null || target != player ||
+                player.IsGameOverRequested || player.IsShielded) return false;
+            return !IsExposureSuspended() && !IsPlayerLavaImmune() && IsHotAt(player.transform.position);
+        }
+
+        private bool IsExposureSuspended()
+        {
             var entrance = boss != null ? boss.GetComponent<BossEntrance>() : null;
-            var suspended = !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
+            return !isActiveAndEnabled || Time.timeScale <= 0 || gameFlow != null && !gameFlow.IsPlaying ||
                 theme == null || theme.IsTransitioning || !hunterMode && theme.ActiveThemeIndex != 0 ||
                 arrival != null && arrival.IsCinematic || entrance != null && entrance.IsPlaying;
-            var immune = MapImmunity.IsImmune(MapEffectMap.Lava,
-                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
-            if (exposure.Step(seconds, IsHotAt(player.transform.position), immune, suspended)) player.TakeDamage(LavaExposure.Damage);
         }
+
+        private bool IsPlayerLavaImmune() => MapImmunity.IsImmune(MapEffectMap.Lava,
+                MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, player.Form == PlayerForm.Soul));
 
         /// <summary>Stop damage immediately; existing theme restoration still controls when the art disappears.</summary>
         public void Clear() { DamageActive = false; suppressed = false; resumeRequested = false; exposure.Reset(); boss = null; refreshVisuals = true; }
@@ -206,7 +240,12 @@ namespace SoulShift.WardenLava
             generatedArt.Clear();
         }
 
-        private void OnDisable() { Unsubscribe(); ResetMap(); }
+        private void OnDisable()
+        {
+            if (Active == this) Active = null;
+            Unsubscribe();
+            ResetMap();
+        }
         private static void DestroyOwned(UnityEngine.Object obj) { if (Application.isPlaying) Destroy(obj); else DestroyImmediate(obj); }
 
         private Tile TileFor(Sprite sprite)

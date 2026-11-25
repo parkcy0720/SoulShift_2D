@@ -61,10 +61,14 @@ namespace SoulShift.Bosses
         public float TelegraphSeconds => telegraphSeconds;
         public int MaxConcurrent => maxConcurrent;
         public float DamageMultiplier => damageMultiplier;
-        public float Radius => radius;
+        [SerializeField, Min(1f), Tooltip("환경 연출 v2 시험 배율. 화로는 반경, 영혼 균열은 길이에만 적용하며 예고·판정이 함께 커진다.")]
+        private float artRangeScale = 1f;
+
+        public float ArtRangeScale => artRangeScale;
+        public float Radius => radius * (kind == BossHazardKind.Circle ? artRangeScale : 1f);
         public float ScatterRadius => scatterRadius;
         public float Width => width;
-        public float Length => length;
+        public float Length => length * (kind == BossHazardKind.Rift ? artRangeScale : 1f);
 
         /// <summary>코드(테스트·에셋 생성 도구)에서 값을 정한다. 런타임 중 임의 변경용이 아니다.</summary>
         public void Configure(int spawnIndex, string hazardName, BossHazardKind kind, float intervalSeconds, float telegraphSeconds,
@@ -103,6 +107,7 @@ namespace SoulShift.Bosses
 
         private void OnValidate()
         {
+            artRangeScale = float.IsNaN(artRangeScale) || float.IsInfinity(artRangeScale) ? 1f : Mathf.Max(1f, artRangeScale);
             spawnIndex = Mathf.Max(0, spawnIndex);
             intervalSeconds = Mathf.Max(0.1f, intervalSeconds);
             telegraphSeconds = Mathf.Max(0.05f, telegraphSeconds);

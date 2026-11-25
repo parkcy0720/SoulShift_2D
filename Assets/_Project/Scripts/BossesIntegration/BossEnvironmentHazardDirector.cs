@@ -69,6 +69,12 @@ namespace SoulShift.Bosses
 
         /// <summary>환경 공격이 피해 판정을 마칠 때마다 호출된다. (보스 번호, 범위, 피해를 줬는지)</summary>
         public event System.Action<int, BossHazardShape, bool> HazardResolved;
+        /// <summary>표시·소리용 예고 시작. 범위 생성/피해 규칙은 이 디렉터만 소유한다.</summary>
+        public event System.Action<int, BossHazardShape> HazardTelegraphed;
+        /// <summary>처치·재시작·비활성 등으로 해당 보스의 환경 공격을 정리한다.</summary>
+        public event System.Action<int> HazardsCleared;
+
+        private void Awake() => BossHazardFeedback.Ensure(this);
 
         /// <summary>지금 진행 중인 환경 공격 수(예고 중 포함, 테스트·표시용).</summary>
         public int ActiveHazardCount
@@ -221,7 +227,7 @@ namespace SoulShift.Bosses
             }
         }
 
-        private static void ClearRunner(Runner runner)
+        private void ClearRunner(Runner runner)
         {
             runner.Stopped = true;
             foreach (var hazard in runner.Hazards)
@@ -230,6 +236,7 @@ namespace SoulShift.Bosses
             }
 
             runner.Hazards.Clear();
+            HazardsCleared?.Invoke(runner.Index);
         }
 
         private void Update()
@@ -314,6 +321,7 @@ namespace SoulShift.Bosses
                 // 보스에게서 뻗는 균열만 보스 부착 경고다(#563). 원·띠는 플레이어 근처 맵 위치로 정한 지면 고정 경고라 따라가지 않는다.
                 FollowBoss = shape.Kind == BossHazardKind.Rift,
             });
+            HazardTelegraphed?.Invoke(runner.Index, shape);
         }
 
         // 보스 부착 경고: 방향은 예고 시작 때 정한 값을 유지하고 시작점만 지금 보스 위치로 옮긴다. 판정도 같은 범위를 쓴다.

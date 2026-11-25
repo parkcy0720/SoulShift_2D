@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1618e42bff2f01907f451a5c74ce1d, type: 3}
+  m_Name: BossHazardVfxLibrary
+  m_EditorClassIdentifier:
+  furnace:
+  - {fileID: 2180301038008746679, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: -8964709856175961446, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: 5368372656542335451, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: 5978109227446387670, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: 8119356894062398345, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: 6599297063548764226, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: -8925907339310907067, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  - {fileID: 5262832461672235859, guid: 2d525f33e0a1435591f554428e94d24e, type: 3}
+  beam:
+  - {fileID: -3397981441735507143, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  - {fileID: -1204475086749020511, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  - {fileID: -8999030585111917090, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  - {fileID: 5935078412842844268, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  - {fileID: -7300606647451694007, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  - {fileID: 8092882426979831162, guid: 76272bddd1d14a68a851d1e50d410973, type: 3}
+  beamLeft: {fileID: 21300000, guid: 05d91ac369a747a88ec832511a74ebfe, type: 3}
+  beamRight: {fileID: 21300000, guid: 2d534c4d4e234ab3b4699a21f79d97d7, type: 3}
+  rift:
+  - {fileID: -1804353742397160799, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  - {fileID: 1220299896018387655, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  - {fileID: 7686332315349238183, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  - {fileID: 9125388997998625494, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  - {fileID: 5187897790985882255, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  - {fileID: -552530076743809877, guid: 23062be06d9548148cf9fc2cebac42a1, type: 3}
+  furnaceFps: 16
+  beamFps: 20
+  riftFps: 16
