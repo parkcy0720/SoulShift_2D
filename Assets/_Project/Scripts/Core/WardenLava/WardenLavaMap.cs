@@ -76,7 +76,8 @@ namespace SoulShift.WardenLava
             catch { ResetMap(); throw; }
         }
 
-        public Transform RevealRoot => transform;
+        // 같은 오브젝트에 전투 영역(BossCombatArena)의 벽이 있으므로 용암 화면 루트만 연출 대상이다.
+        public Transform RevealRoot => visualRoot != null ? visualRoot.transform : null;
 
         /// <summary>#552 확산 연출: 지금 용암 화면과 실행 중에 만든 타일·그림의 소유권을 넘긴다. 피해는 Deactivate가 멈춘다.</summary>
         public HunterMapGhost DetachVisuals()

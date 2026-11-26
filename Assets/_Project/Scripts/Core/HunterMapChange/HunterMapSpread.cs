@@ -10,7 +10,7 @@ namespace SoulShift.HunterMapChange
     /// <summary>맵을 끄기 전에 화면만 넘겨받아 확산 동안 계속 보여 줄 수 있는 어댑터.</summary>
     public interface IHunterMapRevealable
     {
-        /// <summary>이 어댑터가 만드는 타일맵·스프라이트가 모두 들어가는 부모.</summary>
+        /// <summary>이 어댑터가 만드는 타일맵·스프라이트만 들어가는 부모. 화면이 없으면 null.</summary>
         Transform RevealRoot { get; }
 
         /// <summary>
@@ -32,6 +32,7 @@ namespace SoulShift.HunterMapChange
     /// #552 맵 확산 연출 한 번. 보스 발밑에서 경계가 퍼지며 바닥이 2×2칸 석판 단위로 옛 맵 면에서 접혔다가 새 맵 면으로
     /// 펼쳐지고(석판마다 빛 윤곽선), 소품은 경계가 지날 때 옛 것은 가라앉고 새 것은 솟아오른다. 경계에는 보스 등장 필드 확장의 빛 테두리·그림자 띠·불티를 그대로 쓴다.
     /// 시간은 <see cref="Sample"/>에 준 진행도로만 흐르므로 정지하면 그 모습에서 멈춘다. 판정·충돌·맵 효과는 바꾸지 않는다.
+    /// 보스 등장·처치 때는 자체 경계를 만들지 않고 <see cref="Follow"/>로 보스 필드 확장의 경계를 따라 뒤집는다.
     /// </summary>
     internal sealed class HunterMapSpread
     {
@@ -61,7 +62,8 @@ namespace SoulShift.HunterMapChange
             public SpriteRenderer Sprite;
             public Vector3 Scale;
             public Color Color;
-            public Vector2 Pivot;
+            public Vector2 Pivot, World, Anchor;
+            public Vector2Int Slab;
             public float Distance;
             public bool IsNew, Horizontal, Started;
         }
@@ -92,9 +94,9 @@ namespace SoulShift.HunterMapChange
         private Func<float, Vector2> emberPoint;
         private float viewRadius, farRadius, lastProgress;
         private int next;
-        private bool finished;
+        private bool finished, arranged;
 
-        public Vector2 Origin { get; }
+        public Vector2 Origin { get; private set; }
         public float FrontRadius { get; private set; } = StartRadius;
 
         public HunterMapSpread(Transform owner, TilemapRenderer reference, BossFieldFrontStyle frontStyle, Vector2 origin, int edgeSeed)
@@ -111,10 +113,13 @@ namespace SoulShift.HunterMapChange
         /// <summary>옛 맵을 끄기 직전에 부른다. 화면을 넘겨받고, 함께 사라질 효과 그림(발판 등)은 복사해 둔다.</summary>
         public void CaptureOld(IHunterMapHandle handle)
         {
-            if (!(handle is IHunterMapRevealable old) || old.RevealRoot == null) return;
+            if (!(handle is IHunterMapRevealable old)) return;
+            // 화면을 넘기면 RevealRoot가 비는 어댑터가 있으므로 먼저 잡아 둔다.
+            var revealRoot = old.RevealRoot;
+            if (revealRoot == null) return;
             var detached = old.DetachVisuals();
             // 넘겨받은 화면을 떼어 낸 뒤 남은 것은 효과가 소유한 그림이라 Deactivate에서 지워진다. 모습만 복사한다.
-            foreach (var sprite in old.RevealRoot.GetComponentsInChildren<SpriteRenderer>())
+            foreach (var sprite in revealRoot.GetComponentsInChildren<SpriteRenderer>())
                 if ((detached == null || !sprite.transform.IsChildOf(detached.Root.transform)) && !sprite.transform.IsChildOf(root.transform) &&
                     sprite.enabled && !sprite.forceRenderingOff && sprite.sprite != null)
                     Copy(sprite);
@@ -126,24 +131,54 @@ namespace SoulShift.HunterMapChange
             ghostDisposals.Add(detached.Dispose);
         }
 
-        /// <summary>새 맵을 켠 직후 부른다. 새 맵을 경계 밖에서는 보이지 않게 가리고 연출을 준비한다.</summary>
+        /// <summary>새 맵을 켠 직후 부른다. 새 맵을 경계 밖에서는 보이지 않게 가리고 자체 경계 연출을 시작한다.</summary>
         public void RevealNew(IHunterMapHandle handle)
+        {
+            Prepare(handle);
+            Arrange(OwnDistance);
+            viewRadius = CameraRadius();
+            farRadius = (faces.Count > 0 ? faces[faces.Count - 1].Distance : viewRadius) + Band + 1f;
+            BuildFront();
+            Sample(0f);
+        }
+
+        /// <summary>
+        /// 보스 필드 확장의 경계를 따라갈 준비를 한다. 등장이면 새 맵을 모두 가리고, 처치(handle 없음)면 넘겨받은 옛 화면만 남긴다.
+        /// </summary>
+        public void Prepare(IHunterMapHandle handle)
         {
             Collect(ghostRoot.transform, false);
             if (handle is IHunterMapRevealable revealable && revealable.RevealRoot != null) Collect(revealable.RevealRoot, true);
-            faces.Sort((a, b) => a.Distance.CompareTo(b.Distance));
-            glints.AddRange(slabs.Values);
-            glints.Sort((a, b) => a.Distance.CompareTo(b.Distance));
-            viewRadius = CameraRadius();
-            farRadius = (faces.Count > 0 ? faces[faces.Count - 1].Distance : viewRadius) + Band + 1f;
             foreach (var face in faces)
             {
                 if (!face.IsNew) continue;
                 if (face.Map != null) face.Map.SetTransformMatrix(face.Cell, Hidden);
                 else face.Sprite.forceRenderingOff = true;
             }
-            BuildFront();
-            Sample(0f);
+        }
+
+        /// <summary>
+        /// 보스 필드 확장(themeIndex)이 진행되는 동안 그 경계가 지난 자리를 뒤집는다. 테두리·불티는 필드 확장이 그린다.
+        /// 확장이 끝났거나 다른 전환으로 바뀌었으면 false(호출한 쪽이 <see cref="Finish"/>한다).
+        /// </summary>
+        public bool Follow(BossMapThemeController theme, int themeIndex)
+        {
+            if (finished || theme == null || !theme.isActiveAndEnabled || !theme.IsTransitioning || theme.ActiveThemeIndex != themeIndex) return false;
+            if (!arranged)
+            {
+                // 필드 확장의 중심과 모양은 그쪽이 보스 알림을 받은 뒤에야 정해진다.
+                Origin = theme.FrontOrigin;
+                Arrange(world => theme.FrontDistance(world));
+                var plain = style.ShadowMaterial != null ? style.ShadowMaterial : PlainMaterial();
+                if (plain != null) BuildGlint(plain);
+            }
+
+            var radius = theme.FrontRadius;
+            if (radius < 0f) return true;
+            FrontRadius = radius;
+            Advance();
+            DrawGlints(0f);
+            return true;
         }
 
         /// <summary>확산 진행도(0~1)의 모습을 그린다. 진행도는 줄어들지 않는다.</summary>
@@ -154,9 +189,7 @@ namespace SoulShift.HunterMapChange
             var seconds = (progress - lastProgress) * HunterMapChangeRules.SpreadSeconds;
             lastProgress = progress;
             FrontRadius = HunterMapSpreadRules.FrontRadius(progress, StartRadius, viewRadius, farRadius);
-            while (next < faces.Count && faces[next].Distance < FrontRadius) active.Add(faces[next++]);
-            for (var i = active.Count - 1; i >= 0; i--)
-                if (Flip(active[i])) active.RemoveAt(i);
+            Advance();
             DrawFront(progress);
             DrawGlints(progress);
             TickEmbers(seconds);
@@ -178,6 +211,35 @@ namespace SoulShift.HunterMapChange
             ghostDisposals.Clear();
             if (root != null) DestroyOwned(root);
             if (runtimeMaterial != null) DestroyOwned(runtimeMaterial);
+        }
+
+        private void Advance()
+        {
+            while (next < faces.Count && faces[next].Distance < FrontRadius) active.Add(faces[next++]);
+            for (var i = active.Count - 1; i >= 0; i--)
+                if (Flip(active[i])) active.RemoveAt(i);
+        }
+
+        // 칸·석판의 경계까지 거리를 정하고 뒤집히는 순서로 정렬한다.
+        private void Arrange(Func<Vector2, float> distance)
+        {
+            arranged = true;
+            foreach (var key in new List<Vector2Int>(slabs.Keys))
+            {
+                var slab = slabs[key];
+                slab.Distance = distance(slab.Center) + Delay(slab.Center);
+                slab.Horizontal = IsHorizontal(slab.Center);
+                slabs[key] = slab;
+            }
+            foreach (var face in faces)
+            {
+                if (face.Map == null) { face.Distance = distance(face.World) + Delay(face.World); continue; }
+                var slab = slabs[face.Slab];
+                face.Distance = slab.Distance; face.Horizontal = slab.Horizontal;
+            }
+            faces.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+            glints.AddRange(slabs.Values);
+            glints.Sort((a, b) => a.Distance.CompareTo(b.Distance));
         }
 
         private void Copy(SpriteRenderer source)
@@ -204,13 +266,9 @@ namespace SoulShift.HunterMapChange
                     map.SetTileFlags(cell, map.GetTileFlags(cell) & ~(TileFlags.LockColor | TileFlags.LockTransform));
                     var world = (Vector2)map.GetCellCenterWorld(cell);
                     var key = new Vector2Int(Mathf.FloorToInt(world.x / Slab), Mathf.FloorToInt(world.y / Slab));
-                    if (!slabs.TryGetValue(key, out var slab))
-                    {
-                        var center = new Vector2(key.x + 0.5f, key.y + 0.5f) * Slab;
-                        slab = new Glint { Center = center, Distance = Distance(center), Horizontal = IsHorizontal(center) };
-                        slabs.Add(key, slab);
-                    }
-                    faces.Add(new Face { Map = map, Cell = cell, IsNew = isNew, Pivot = slab.Center - world, Distance = slab.Distance, Horizontal = slab.Horizontal });
+                    var center = new Vector2(key.x + 0.5f, key.y + 0.5f) * Slab;
+                    if (!slabs.ContainsKey(key)) slabs.Add(key, new Glint { Center = center });
+                    faces.Add(new Face { Map = map, Cell = cell, IsNew = isNew, Slab = key, World = world, Pivot = center - world });
                 }
             }
             foreach (var sprite in parent.GetComponentsInChildren<SpriteRenderer>())
@@ -218,18 +276,24 @@ namespace SoulShift.HunterMapChange
                 if (isNew && sprite.transform.IsChildOf(root.transform)) continue;
                 if (sprite.forceRenderingOff) continue;
                 var world = (Vector2)sprite.transform.position;
-                faces.Add(new Face { Sprite = sprite, Scale = sprite.transform.localScale, IsNew = isNew, Distance = Distance(world) });
+                faces.Add(new Face { Sprite = sprite, Scale = sprite.transform.localScale, IsNew = isNew, World = world });
             }
         }
 
-        // 경계 모양(보스 등장 필드와 같은 들쭉날쭉함)과 칸마다의 시차를 반영한 거리. 같은 위치의 옛 면·새 면은 같은 값을 쓴다.
-        private float Distance(Vector2 world)
+        // 자체 경계의 거리: 보스 등장 필드와 같은 들쭉날쭉함.
+        private float OwnDistance(Vector2 world)
         {
             var delta = world - Origin;
             var length = delta.magnitude;
             var amplitude = BossMapThemePolicy.JaggednessAt(length, style.Jaggedness, style.JaggedFullRadius);
+            return length - BossMapThemePolicy.EdgeOffset(Mathf.Atan2(delta.y, delta.x), seed, amplitude);
+        }
+
+        // 석판마다의 시차. 같은 위치의 옛 면·새 면은 같은 값을 쓴다.
+        private float Delay(Vector2 world)
+        {
             var hash = unchecked((uint)(Mathf.FloorToInt(world.x) * 73856093 ^ Mathf.FloorToInt(world.y) * 19349663 ^ seed));
-            return length - BossMapThemePolicy.EdgeOffset(Mathf.Atan2(delta.y, delta.x), seed, amplitude) + (hash % 1000u) / 1000f * Stagger;
+            return (hash % 1000u) / 1000f * Stagger;
         }
 
         // 경계가 지나가는 방향을 축으로 뒤집는다(옆에서 오면 좌우로, 위아래에서 오면 상하로).

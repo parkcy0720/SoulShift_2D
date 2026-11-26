@@ -151,6 +151,10 @@ namespace SoulShift.Core
                 Segments = rimSegments, SparkleFrames = sparkleFrames,
             };
         }
+        /// <summary>지금(또는 마지막) 필드 확장의 중심.</summary>
+        public Vector2 FrontOrigin => origin;
+        /// <summary>경계의 들쭉날쭉함을 반영한 중심까지의 거리. 이 값이 <see cref="FrontRadius"/>보다 작으면 경계가 지난 자리다.</summary>
+        public float FrontDistance(Vector2 world) => EffectiveDistance(world);
         /// <summary>현재 경계 반지름. 확장 대기 중이면 음수. 확인·테스트용.</summary>
         public float FrontRadius => BossMapThemePolicy.FrontRadius(elapsed, startRadius, frontSpeed, frontAcceleration);
 
