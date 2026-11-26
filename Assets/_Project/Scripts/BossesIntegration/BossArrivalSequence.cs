@@ -77,8 +77,8 @@ namespace SoulShift.Bosses
         private int bossIndex = -1;
         private float elapsed;
         private bool fleeSoundPlayed;
-        // 보스 등장(포탈 상승) 이후 흐른 시간. 컷씬 대사를 고를 때 쓴다(#565).
-        private float entranceElapsed;
+        // 카메라 선이동·포탈 상승이 끝난 뒤 흐른 컷씬 시간. 대사 선택과 전투 잠금에 쓴다(#565).
+        private float cutsceneElapsed;
         // 설정 화면의 스토리 끄기(#518)면 컷씬 대사를 건너뛴다. 등장마다 시작 때 한 번 정해 중간에 바뀌어도 어긋나지 않는다.
         private bool cutsceneEnabled;
         private UnityEngine.UI.Text dialogueText;
@@ -180,7 +180,8 @@ namespace SoulShift.Bosses
             }
             else if (phase == Phase.Entrance && entrance != null && entrance.IsPlaying)
             {
-                entranceElapsed += Time.deltaTime;
+                // 컷씬 시간은 카메라 선이동과 포탈 상승이 모두 끝난 뒤부터 센다(#565).
+                if (entrance.RemainingPresentationSeconds <= 0f) cutsceneElapsed += Time.deltaTime;
                 RefreshUi();
             }
             else if (phase == Phase.Entrance && (entrance == null || !entrance.IsPlaying))
@@ -345,7 +346,7 @@ namespace SoulShift.Bosses
         {
             ReleaseActors(escaped: true);
             phase = Phase.Entrance;
-            entranceElapsed = 0f;
+            cutsceneElapsed = 0f;
             cutsceneEnabled = GameSettings.StoryPlaybackAllowed;
             var callback = spawn;
             spawn = null;
@@ -381,9 +382,8 @@ namespace SoulShift.Bosses
 
             if (cutsceneSeconds > 0f || themeController != null)
             {
-                var entranceRef = entrance;
                 entrance.HoldCombatWhile(() =>
-                    (cutsceneSeconds > 0f && entranceElapsed < entranceRef.Duration + cutsceneSeconds)
+                    (cutsceneSeconds > 0f && cutsceneElapsed < cutsceneSeconds)
                     || (themeController != null && themeController.isActiveAndEnabled &&
                         themeController.ActiveThemeIndex == index && themeController.IsTransitioning));
             }
@@ -537,7 +537,8 @@ namespace SoulShift.Bosses
             if (dialogue != null)
             {
                 var cutsceneLine = playing && phase == Phase.Entrance && cutsceneEnabled && entrance != null
-                    ? BossArrivalDialogue.LineAt(bossIndex, entranceElapsed - entrance.Duration)
+                        && entrance.RemainingPresentationSeconds <= 0f
+                    ? BossArrivalDialogue.LineAt(bossIndex, cutsceneElapsed)
                     : null;
                 var showWarning = playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds;
                 SetDialogueText(cutsceneLine ?? (showWarning ? WarningLine() : null));
