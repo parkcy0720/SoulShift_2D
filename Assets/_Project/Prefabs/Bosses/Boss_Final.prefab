@@ -259,6 +259,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6728058532647153853}
+    - targetCorrespondingSourceObject: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7390218465120473811}
   m_SourcePrefab: {fileID: 100100000, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
 --- !u!1 &1804953758565715964 stripped
 GameObject:
@@ -296,7 +299,7 @@ MonoBehaviour:
   - {fileID: 1945992972542397602, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   - {fileID: -806603236208471071, guid: 7adf37f376bd5c4da9be98b189c70ef1, type: 3}
   cooldownSeconds: 2
-  patternOrder: 0000000001000000020000006400000065000000660000006700000068000000
+  patternOrder: 000000000100000002000000640000006500000066000000670000006800000069000000
   chargeTelegraphSeconds: 1
   chargeSeconds: 1
   chargeSpeedMultiplier: 3
@@ -629,6 +632,19 @@ MonoBehaviour:
   orbRadius: 0.5
   stopDistance: 0.3
   orbColor: {r: 0.55, g: 0.85, b: 1, a: 0.9}
+  telegraphPrefab: {fileID: 0}
+--- !u!114 &7390218465120473811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804953758565715964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed3b2de7fd5d9da47b41e6050b5e1f99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
   telegraphPrefab: {fileID: 0}
 --- !u!4 &4119992063942641939 stripped
 Transform:
