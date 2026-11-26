@@ -208,7 +208,7 @@ namespace SoulShift.WardenLava
         public bool IsExposing(PlayerStateController target)
         {
             if (!DamageActive || Layout == null || player == null || target != player ||
-                player.IsGameOverRequested || player.IsShielded) return false;
+                player.IsGameOverRequested || player.IsInvincible) return false; // 쉴드·빙의 직후 보호·개발자 무적: 피해가 안 들어가는 동안 불꽃도 숨긴다
             return !IsExposureSuspended() && !IsPlayerLavaImmune() && IsHotAt(player.transform.position);
         }
 
