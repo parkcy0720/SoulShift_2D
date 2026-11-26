@@ -66,8 +66,12 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [TestCase(0.016f, 0.016f)] [TestCase(0.05f, 0.05f)] [TestCase(0.4f, 0.05f)]
-        public void ALongFrame_DoesNotSkipTheCinematic(float frameSeconds, float expected) =>
-            Assert.That(S("CinematicStep", frameSeconds), Is.EqualTo(expected).Within(1e-5f), "building a heavy map must not eat the start of the spread");
+        public void TheFrameThatBuiltAMap_DoesNotSkipTheCinematic(float frameSeconds, float expected) =>
+            Assert.That(S("CinematicStep", frameSeconds, true), Is.EqualTo(expected).Within(1e-5f), "building a heavy map must not eat the start of the spread");
+
+        [TestCase(0.016f)] [TestCase(0.12f)] [TestCase(0.4f)]
+        public void OtherFrames_KeepRealTime_SoTheApprovedDurationHoldsAtLowFrameRates(float frameSeconds) =>
+            Assert.That(S("CinematicStep", frameSeconds, false), Is.EqualTo(frameSeconds).Within(1e-5f));
 
         [Test]
         public void TileFlip_FoldsTheOldFaceAway_ThenUnfoldsTheNewFace()

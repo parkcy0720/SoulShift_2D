@@ -325,6 +325,106 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(covered.Count, Is.EqualTo(4), "all four maps were revealed at least once");
         }
 
+        // 용암의 사냥꾼 그림을 빼서 켜기가 실패하게 한다.
+        private void BreakHunterLava()
+        {
+            var lava = Find("WardenLava.WardenLavaMap");
+            lava.GetType().GetField("hunterArt", Any).SetValue(lava, null);
+        }
+
+        private int PoolIndex(MapEffectMap map)
+        {
+            var pool = Read<IReadOnlyList<MapEffectMap>>(controller, "Pool");
+            for (var i = 0; i < pool.Count; i++) if (pool[i] == map) return i;
+            Assert.Fail(map + " is not in the pool");
+            return -1;
+        }
+
+        [UnityTest]
+        public IEnumerator FirstMapActivationFailure_LeavesNoHeldEffectsOrSpread()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var lavaIndex = PoolIndex(MapEffectMap.Lava);
+            Call(controller, "EndEncounter");
+            yield return null;
+            Assert.That(manager.IsPaused, Is.False);
+            BreakHunterLava();
+            Call(controller, "SetRandomForTesting", new FixedPick(lavaIndex));
+            var actor = new GameObject("FailingHunter");
+            Assert.Throws<TargetInvocationException>(() => Call(controller, "BeginEncounter", actor));
+            yield return null;
+            Assert.That(manager.IsPaused, Is.False, "the map effect hold is released");
+            Assert.That(FrontExists(), Is.False, "no spread object is left behind");
+        }
+
+        [UnityTest]
+        public IEnumerator ChangeActivationFailure_LeavesNoOldPictureBehind()
+        {
+            yield return Prepare();
+            Call(controller, "SetRandomForTesting", new FixedPick(0));
+            Call(controller, "BeginEncounter", new object[] { null });
+            var lavaIndex = PoolIndex(MapEffectMap.Lava);
+            if (Current == MapEffectMap.Lava) { Call(controller, "SetRandomForTesting", new FixedPick(0)); Advance(30f); Advance(2.6f); }
+            Assert.That(Current, Is.Not.EqualTo(MapEffectMap.Lava));
+            BreakHunterLava();
+            // 다음 맵 목록은 현재 맵을 뺀 순서다.
+            var others = Read<IReadOnlyList<MapEffectMap>>(controller, "Pool").Where(m => m != Current).ToList();
+            Call(controller, "SetRandomForTesting", new FixedPick(others.IndexOf(MapEffectMap.Lava)));
+            Advance(30f);
+            Assert.That(Target, Is.EqualTo(MapEffectMap.Lava));
+            Assert.Throws<TargetInvocationException>(() => Advance(1.05f));
+            yield return null;
+            Assert.That(Ghost(), Is.Null, "the captured old map is disposed");
+            Assert.That(FrontExists(), Is.False);
+            Call(controller, "EndEncounter");
+        }
+
+        [UnityTest]
+        public IEnumerator Spread_NeverChangesTheCollidersOfTheNewMap()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var checkedColliders = 0;
+            for (var round = 0; round < 8; round++)
+            {
+                Advance(30f); Advance(1.05f);
+                var handle = Find(Handles[Current]).transform;
+                var samples = new List<Dictionary<Collider2D, Bounds>>();
+                for (var step = 0; step < 13; step++)
+                {
+                    Advance(.1f);
+                    Physics2D.SyncTransforms();
+                    samples.Add(handle.GetComponentsInChildren<Collider2D>().Where(c => c.enabled).ToDictionary(c => c, c => c.bounds));
+                }
+                Advance(1f);
+                yield return null;
+                Physics2D.SyncTransforms();
+                foreach (var sample in samples)
+                    foreach (var pair in sample)
+                    {
+                        checkedColliders++;
+                        if ((pair.Key.bounds.size - pair.Value.size).sqrMagnitude > 1e-6f || (pair.Key.bounds.center - pair.Value.center).sqrMagnitude > 1e-6f)
+                            Assert.Fail(Current + " collider " + pair.Key.name + " was " + pair.Value + " during the spread, " + pair.Key.bounds + " after");
+                    }
+            }
+            Assert.That(checkedColliders, Is.GreaterThan(0), "at least one map has blocking props");
+        }
+
+        [UnityTest]
+        public IEnumerator DisablingTheControllerDuringTheSpread_DisposesTheOldPicture()
+        {
+            yield return Prepare(manual: false);
+            Call(controller, "BeginEncounter", new object[] { null });
+            Advance(30f); Advance(1.2f);
+            Assert.That(Ghost(), Is.Not.Null);
+            ((Behaviour)controller).enabled = false;
+            yield return null;
+            Assert.That(Ghost(), Is.Null);
+            Assert.That(FrontExists(), Is.False);
+            Assert.That(Paused, Is.False);
+        }
+
         // 첫 맵·다음 맵 선택을 목록의 정해진 번호로 고정한다.
         private sealed class FixedPick : System.Random
         {
