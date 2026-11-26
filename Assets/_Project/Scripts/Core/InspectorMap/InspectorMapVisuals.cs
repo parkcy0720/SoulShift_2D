@@ -20,6 +20,7 @@ namespace SoulShift.InspectorMap
         private bool wasTransitioning = true;
         private readonly Color floorColor;
         private int lastIndex = int.MinValue;
+        public GameObject Root => root;
         public Material Material { get; }
         public int SortingLayer { get; }
         public int PlateOrder { get; }

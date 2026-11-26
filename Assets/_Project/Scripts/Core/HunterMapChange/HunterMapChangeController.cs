@@ -5,12 +5,14 @@ using SoulShift.Core;
 using SoulShift.Integration;
 using SoulShift.MapEffects;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace SoulShift.HunterMapChange
 {
     /// <summary>
     /// 영혼 사냥꾼 맵 변경(#552): 사냥꾼이 나타나면 쓸 수 있는 맵 중 무작위 하나를 켜고, 전투 시간 30초마다 현재 맵을 뺀 나머지 중 하나로 바꾼다.
-    /// - 전환 연출(낫 들기 0.7 → 섬광 0.3 → 맵 확산 1.5)은 단계 이벤트만 알리고(<see cref="PhaseChanged"/>), 낫 동작·섬광·확산 그림은 구독자가 맡는다.
+    /// - 전환 연출(낫 들기 0.7 → 섬광 0.3 → 맵 확산 1.5)은 단계 이벤트로 알리고(<see cref="PhaseChanged"/>), 낫 동작·섬광 그림은 구독자가 맡는다.
+    /// - 확산 단계에서는 <see cref="HunterMapSpread"/>가 보스 발밑에서부터 타일을 뒤집어 새 맵을 드러낸다.
     /// - 연출 동안 GameFlow를 <see cref="PauseReason.MapChange"/>로 멈춰 전투·스킬·생성·진행 시간·맵 효과 타이머가 모두 멈추고, 끝나면 이 사유만 푼다.
     /// - 이전 맵은 확산이 시작될 때 지우고(<see cref="IHunterMapHandle.Deactivate"/>) 새 맵을 켠다. 새 맵 효과·면역은 전투가 재개된 뒤 적용된다.
     /// - 30초는 새 맵으로 전투가 재개된 뒤부터 센다. 진행 중인 보스 공격(예고·실행)이 끝날 때까지 전환을 미룬다.
@@ -36,6 +38,14 @@ namespace SoulShift.HunterMapChange
         private bool flowSubscribed;
         private bool holdsPause;
         private float transitionElapsed;
+        private HunterMapSpread spread;
+        private int spreadSeed;
+
+        /// <summary>확산 중인 경계의 중심. 확산 중이 아니면 (0,0).</summary>
+        public Vector2 SpreadOrigin => spread != null ? spread.Origin : Vector2.zero;
+
+        /// <summary>확산 중인 경계의 반지름(유닛). 확산 중이 아니면 0.</summary>
+        public float SpreadFrontRadius => spread != null ? spread.FrontRadius : 0f;
 
         public bool IsEncounterActive => encounterActive;
         public bool IsTransitioning => Phase != HunterMapChangePhase.None;
@@ -156,6 +166,7 @@ namespace SoulShift.HunterMapChange
             Phase = HunterMapChangePhase.None;
             transitionElapsed = 0f;
             ReleasePause();
+            EndSpread();
             current?.Deactivate();
             target?.Deactivate();
             current = target = null;
@@ -171,7 +182,7 @@ namespace SoulShift.HunterMapChange
             if (IsTransitioning)
             {
                 // 연출은 우리가 건 정지만 남았을 때(다른 정지 사유가 없을 때) 실제 시간으로 진행한다.
-                if (!OtherPauseReason()) Advance(Time.unscaledDeltaTime);
+                if (!OtherPauseReason()) Advance(HunterMapSpreadRules.CinematicStep(Time.unscaledDeltaTime));
                 return;
             }
 
@@ -227,21 +238,45 @@ namespace SoulShift.HunterMapChange
             {
                 SetPhase(phase);
             }
+
+            spread?.Sample(HunterMapChangeRules.SpreadProgress(transitionElapsed));
         }
 
         // 이전 맵을 지우고 새 맵을 켠다. 맵 효과 관리자가 이전 효과를 제거한 뒤 새 효과를 적용한다.
+        // 이전 맵의 모습은 확산 연출이 넘겨받아, 경계가 지나간 자리부터 새 맵으로 바뀌어 보인다.
         private void SwapMaps()
         {
+            EndSpread();
+            spread = CreateSpread();
+            spread?.CaptureOld(current);
             current?.Deactivate();
             current = target;
             current.Activate();
+            spread?.RevealNew(current);
             MapActivated?.Invoke(current.Map);
+        }
+
+        private HunterMapSpread CreateSpread()
+        {
+            var bounds = FindFirstObjectByType<MapBounds>();
+            if (bounds == null) return null;
+            var theme = FindFirstObjectByType<BossMapThemeController>();
+            var origin = boss != null ? (Vector2)boss.transform.position : bounds.PlayableArea.center;
+            return new HunterMapSpread(transform, bounds.GetComponentInChildren<TilemapRenderer>(),
+                theme != null ? theme.FrontStyle(FinalBossIndex) : BossFieldFrontStyle.Fallback, origin, ++spreadSeed);
+        }
+
+        private void EndSpread()
+        {
+            spread?.Finish();
+            spread = null;
         }
 
         private void FinishTransition()
         {
             var finished = target != null ? target.Map : MapEffectMap.None;
             target = null;
+            EndSpread();
             Phase = HunterMapChangePhase.None;
             transitionElapsed = 0f;
             CombatSeconds = 0f;   // 새 맵 전투가 재개된 뒤부터 30초를 센다.

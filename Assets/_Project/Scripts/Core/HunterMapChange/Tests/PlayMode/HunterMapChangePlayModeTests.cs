@@ -226,6 +226,85 @@ namespace SoulShift.HunterMapChange.Tests
             }
         }
 
+        private static readonly Dictionary<MapEffectMap, string> Handles = new Dictionary<MapEffectMap, string>
+        {
+            { MapEffectMap.Lava, "WardenLava.WardenLavaMap" }, { MapEffectMap.Platform, "InspectorMap.InspectorObservationMap" },
+            { MapEffectMap.FearGraveyard, "HunterCemetery.HunterCemeteryMap" }, { MapEffectMap.ManaRuins, "HunterRuins.HunterRuinsMap" },
+        };
+
+        private static Transform Ghost() => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "HunterMapGhost");
+        private static bool FrontExists() => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterMapSpread");
+
+        // 경계에서 이만큼 떨어진 칸은 들쭉날쭉함·석판 크기·석판별 시차와 상관없이 결과가 정해진다.
+        private const float Margin = 3.2f, Band = 3f;
+
+        private static void AssertFaces(Transform root, Vector2 origin, float radius, bool isNew, string label)
+        {
+            var far = 0;
+            foreach (var tilemap in root.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>())
+                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                {
+                    if (!tilemap.HasTile(cell)) continue;
+                    var distance = Vector2.Distance(origin, tilemap.GetCellCenterWorld(cell));
+                    var behind = distance < radius - Band - Margin;
+                    if (!behind && distance <= radius + Margin) continue;
+                    if (!behind) far++;
+                    var matrix = tilemap.GetTransformMatrix(cell);
+                    var area = Mathf.Abs(matrix.m00 * matrix.m11);
+                    if (Mathf.Abs(area - (behind == isNew ? 1f : 0f)) > .01f)
+                        Assert.Fail(label + " " + tilemap.name + " at distance " + distance + " (front " + radius + ") shows area " + area);
+                }
+            Assert.That(far, Is.GreaterThan(0), label + " has tiles ahead of the front");
+            foreach (var sprite in root.GetComponentsInChildren<SpriteRenderer>())
+            {
+                var distance = Vector2.Distance(origin, sprite.transform.position);
+                if (distance < radius - Band - Margin) Assert.That(sprite.forceRenderingOff, Is.EqualTo(!isNew), label + " near " + sprite.name);
+                else if (distance > radius + Margin) Assert.That(sprite.forceRenderingOff, Is.EqualTo(isNew), label + " far " + sprite.name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var covered = new HashSet<MapEffectMap>();
+            for (var round = 0; round < 8; round++)
+            {
+                Advance(30f); Advance(1.05f);
+                var now = Current;
+                covered.Add(now);
+                var handle = Find(Handles[now]).transform;
+                var origin = Read<Vector2>(controller, "SpreadOrigin");
+                var early = Read<float>(controller, "SpreadFrontRadius");
+                Advance(.85f);
+                yield return null;   // 맵 컴포넌트의 LateUpdate가 지나가도 가린 상태가 유지되어야 한다.
+                var radius = Read<float>(controller, "SpreadFrontRadius");
+                Assert.That(radius, Is.GreaterThan(early));
+                var ghost = Ghost();
+                Assert.That(ghost, Is.Not.Null, "the previous map is still drawn ahead of the front (" + now + ")");
+                Assert.That(FrontExists(), Is.True);
+                Assert.That(ghost.GetComponentsInChildren<Collider2D>().Any(c => c.enabled), Is.False, "the old map no longer blocks anything");
+                AssertFaces(handle, origin, radius, true, "new " + now);
+                AssertFaces(ghost, origin, radius, false, "old before " + now);
+
+                Advance(1f);
+                Assert.That(Phase, Is.EqualTo("None"));
+                yield return null;
+                Assert.That(Ghost(), Is.Null, "nothing of the old map is left after the spread");
+                Assert.That(FrontExists(), Is.False, "front effects are removed");
+                foreach (var tilemap in handle.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>())
+                    foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                    {
+                        if (!tilemap.HasTile(cell)) continue;
+                        if (tilemap.GetTransformMatrix(cell) != Matrix4x4.identity) Assert.Fail(tilemap.name + " cell not restored " + cell);
+                        if (tilemap.GetColor(cell) != Color.white) Assert.Fail(tilemap.name + " colour not restored " + cell + " " + tilemap.GetColor(cell));
+                    }
+                Assert.That(handle.GetComponentsInChildren<SpriteRenderer>().Any(s => s.forceRenderingOff), Is.False);
+            }
+            Assert.That(covered.Count, Is.EqualTo(4), "all four maps were revealed at least once");
+        }
+
         [UnityTest]
         public IEnumerator EndDuringTheSpread_ReleasesThePause_AndClearsTheMapAndEveryEffect()
         {
@@ -240,6 +319,8 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f));
             yield return null;
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs" || t.name == "WardenLavaVisuals" || t.name == "InspectorObservationVisuals" || t.name == "InspectorSensorPlates"), Is.False);
+            Assert.That(Ghost(), Is.Null, "the old map copy is removed with the encounter");
+            Assert.That(FrontExists(), Is.False);
             Advance(100f);
             Assert.That(Phase, Is.EqualTo("None"), "a finished encounter schedules nothing");
             Call(controller, "EndEncounter");   // 여러 번 불려도 안전
