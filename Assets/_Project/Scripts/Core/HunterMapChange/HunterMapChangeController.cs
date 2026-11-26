@@ -47,6 +47,8 @@ namespace SoulShift.HunterMapChange
         private int followedTheme;
         private bool following;
         private MapEffectHost heldHost;
+        // 이번 프레임에 새 맵을 만들었으면 다음 프레임의 연출 시간만 제한한다.
+        private bool builtMap;
 
         /// <summary>확산 중인 경계의 중심. 확산 중이 아니면 (0,0).</summary>
         public Vector2 SpreadOrigin => spread != null ? spread.Origin : Vector2.zero;
@@ -216,7 +218,13 @@ namespace SoulShift.HunterMapChange
             if (IsTransitioning)
             {
                 // 연출은 우리가 건 정지만 남았을 때(다른 정지 사유가 없을 때) 실제 시간으로 진행한다.
-                if (!OtherPauseReason()) Advance(HunterMapSpreadRules.CinematicStep(Time.unscaledDeltaTime));
+                if (!OtherPauseReason())
+                {
+                    var afterBuild = builtMap;
+                    builtMap = false;
+                    Advance(HunterMapSpreadRules.CinematicStep(Time.unscaledDeltaTime, afterBuild));
+                }
+
                 return;
             }
 
@@ -285,8 +293,18 @@ namespace SoulShift.HunterMapChange
             spread?.CaptureOld(current);
             current?.Deactivate();
             current = target;
-            current.Activate();
-            spread?.RevealNew(current);
+            try
+            {
+                current.Activate();
+                spread?.RevealNew(current);
+            }
+            catch
+            {
+                EndSpread();   // 넘겨받은 옛 화면을 남기지 않는다.
+                throw;
+            }
+
+            builtMap = true;
             MapActivated?.Invoke(current.Map);
         }
 
@@ -336,11 +354,20 @@ namespace SoulShift.HunterMapChange
                 heldHost.HoldTransition(this);
             }
 
-            current.Activate();
-            if (spread != null)
+            try
             {
-                spread.Prepare(current);
-                Follow(theme, FinalBossIndex);
+                current.Activate();
+                if (spread != null)
+                {
+                    spread.Prepare(current);
+                    Follow(theme, FinalBossIndex);
+                }
+            }
+            catch
+            {
+                EndSpread();   // 효과 정지를 풀고 연출 오브젝트를 지운다.
+                current = null;
+                throw;
             }
 
             MapActivated?.Invoke(current.Map);

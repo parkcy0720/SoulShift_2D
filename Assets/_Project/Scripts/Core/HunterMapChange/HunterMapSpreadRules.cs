@@ -15,9 +15,11 @@ namespace SoulShift.HunterMapChange
         public const float MaxCinematicStep = 0.05f;
 
         /// <summary>
-        /// 연출에 더할 프레임 시간. 맵을 만드느라 길어진 프레임(용암은 수백 ms)이 확산 앞부분을 건너뛰지 않게 상한을 둔다.
+        /// 연출에 더할 프레임 시간. 새 맵을 만든 바로 다음 프레임(용암은 수백 ms)만 상한을 두어 확산 앞부분을 건너뛰지 않게 한다.
+        /// 다른 프레임은 실제 시간을 그대로 써서 프레임이 느려도 승인된 연출 시간이 늘어나지 않는다.
         /// </summary>
-        public static float CinematicStep(float frameSeconds) => Math.Min(frameSeconds, MaxCinematicStep);
+        public static float CinematicStep(float frameSeconds, bool afterMapBuild) =>
+            afterMapBuild ? Math.Min(frameSeconds, MaxCinematicStep) : frameSeconds;
 
         /// <summary>경계 반지름: 보스 발밑에서 시작해 점점 빨라지며 화면 끝(viewRadius)에 닿고, 마지막에 farRadius까지 덮는다.</summary>
         public static float FrontRadius(float progress, float startRadius, float viewRadius, float farRadius)

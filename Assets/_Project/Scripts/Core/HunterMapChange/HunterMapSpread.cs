@@ -65,7 +65,8 @@ namespace SoulShift.HunterMapChange
             public Vector2 Pivot, World, Anchor;
             public Vector2Int Slab;
             public float Distance;
-            public bool IsNew, Horizontal, Started;
+            public bool IsNew, Horizontal, Started, Solid;
+            public TileFlags Locks;
         }
 
         // 뒤집히는 석판 하나의 빛 윤곽선. 옛 면과 새 면이 같이 쓴다.
@@ -263,12 +264,15 @@ namespace SoulShift.HunterMapChange
                 foreach (var cell in map.cellBounds.allPositionsWithin)
                 {
                     if (!map.HasTile(cell)) continue;
-                    map.SetTileFlags(cell, map.GetTileFlags(cell) & ~(TileFlags.LockColor | TileFlags.LockTransform));
+                    // 잠긴 칸만 풀고, 연출이 끝나면 되돌린다.
+                    var flags = map.GetTileFlags(cell);
+                    var locks = flags & (TileFlags.LockColor | TileFlags.LockTransform);
+                    if (locks != TileFlags.None) map.SetTileFlags(cell, flags & ~locks);
                     var world = (Vector2)map.GetCellCenterWorld(cell);
                     var key = new Vector2Int(Mathf.FloorToInt(world.x / Slab), Mathf.FloorToInt(world.y / Slab));
                     var center = new Vector2(key.x + 0.5f, key.y + 0.5f) * Slab;
                     if (!slabs.ContainsKey(key)) slabs.Add(key, new Glint { Center = center });
-                    faces.Add(new Face { Map = map, Cell = cell, IsNew = isNew, Slab = key, World = world, Pivot = center - world });
+                    faces.Add(new Face { Map = map, Cell = cell, IsNew = isNew, Slab = key, World = world, Pivot = center - world, Locks = locks });
                 }
             }
             foreach (var sprite in parent.GetComponentsInChildren<SpriteRenderer>())
@@ -276,7 +280,9 @@ namespace SoulShift.HunterMapChange
                 if (isNew && sprite.transform.IsChildOf(root.transform)) continue;
                 if (sprite.forceRenderingOff) continue;
                 var world = (Vector2)sprite.transform.position;
-                faces.Add(new Face { Sprite = sprite, Scale = sprite.transform.localScale, IsNew = isNew, World = world });
+                // 충돌체가 있는 소품은 크기를 바꾸면 길막도 함께 변하므로 보이기·숨기기만 한다.
+                var solid = isNew && sprite.GetComponentInChildren<Collider2D>(true) != null;
+                faces.Add(new Face { Sprite = sprite, Scale = sprite.transform.localScale, IsNew = isNew, World = world, Solid = solid });
             }
         }
 
@@ -327,6 +333,7 @@ namespace SoulShift.HunterMapChange
             else if (face.Sprite != null)
             {
                 face.Sprite.forceRenderingOff = width <= 0f;
+                if (face.Solid) return false;
                 // 옛 소품은 바닥으로 가라앉고, 새 소품은 살짝 튀어 오르며 선다.
                 var rise = face.IsNew ? width + 0.25f * Mathf.Sin(width * Mathf.PI) : width;
                 var spread = Mathf.Lerp(0.6f, 1f, width);
@@ -412,11 +419,12 @@ namespace SoulShift.HunterMapChange
             {
                 face.Map.SetTransformMatrix(face.Cell, Matrix4x4.identity);
                 if (face.Started) { face.Map.SetColor(face.Cell, face.Color); face.Started = false; }
+                if (face.Locks != TileFlags.None) face.Map.SetTileFlags(face.Cell, face.Map.GetTileFlags(face.Cell) | face.Locks);
             }
             else if (face.Sprite != null)
             {
                 face.Sprite.forceRenderingOff = false;
-                face.Sprite.transform.localScale = face.Scale;
+                if (!face.Solid) face.Sprite.transform.localScale = face.Scale;
             }
         }
 
