@@ -260,8 +260,13 @@ namespace SoulShift.Bosses.Tests
                 var deadline = Time.realtimeSinceStartup + 20f;
                 while (Property<float>(arrival, "RemainingSeconds") <= 0f && Time.realtimeSinceStartup < deadline)
                 {
-                    if (Get<GameObject>(arrival, "dialogue").activeSelf && lines.Contains(line.text)
-                        && (seen.Count == 0 || seen[seen.Count - 1] != line.text)) seen.Add(line.text);
+                    if (Get<GameObject>(arrival, "dialogue").activeSelf && lines.Contains(line.text))
+                    {
+                        var entrance = Get<Component>(arrival, "entrance");
+                        Assert.That(Property<float>(entrance, "RemainingPresentationSeconds"), Is.EqualTo(0f),
+                            "카메라 선이동과 포탈 상승이 끝나기 전에는 컷씬 대사를 보여 주지 않는다.");
+                        if (seen.Count == 0 || seen[seen.Count - 1] != line.text) seen.Add(line.text);
+                    }
                     yield return null;
                 }
 
