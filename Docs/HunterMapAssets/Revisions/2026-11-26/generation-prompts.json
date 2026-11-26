@@ -1,0 +1,18 @@
+{
+  "tool": "built-in image_gen",
+  "type": "Edited visual previews, not Unity runtime captures",
+  "images": [
+    {
+      "key": "lava",
+      "input": "C:/Users/user/Documents/GitHub/SoulShift_2D_new/Docs/HunterMapAssets/Previews/Hunter_Lava_UnityOverview.png",
+      "prompt": "EDIT this existing SoulShift 2D pixel-art map screenshot. Preserve EXACT composition, orthographic topdown camera, landscape aspect ratio, all lava shore shapes and footprints and area, wide central walkable area, every prop and character positions/scales. Targeted palette/material revision only. (1) Darken all walkable medium-gray soil to deep charcoal graphite gray around RGB43,44,49, subtle natural texture, not pure black. No new outlines, no black cobblestone border. (2) Transform the existing dark lava pools into unmistakeably HOT LIQUID SILVER-GRAY LAVA: flowing ash-gray molten body around RGB105,108,114 with branching intense ivory-white glowing molten fissures and hot liquid eddies, brightest localized seams RGB220-242. Soft tightly contained light at molten seams, very modest warm ivory hint only, no orange/yellow/red lava, no blue water/ice, no cold solid rock surface. The molten glow should be readable at gameplay scale while overall palette stays gray black white for hooded scythe Soul Hunter. Leave gray pebble banks understated, thin and naturally blended into ground. Do NOT enlarge lava, move structures, add characters or HUD, change silhouette of boss/player, increase clutter, add fog on battlefield, or convert to illustration. Retain crisp pixel clusters and existing Unity-game-screen quality. Output just revised complete map image.",
+      "generated_file": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-e57e473b-c989-4c83-9238-921e7b962943.png"
+    },
+    {
+      "key": "platform",
+      "input": "C:/Users/user/Documents/GitHub/SoulShift_2D_new/Docs/HunterMapAssets/Previews/Hunter_Platform_UnityOverview.png",
+      "prompt": "EDIT this existing SoulShift 2D final Soul Hunter platform map screenshot. Preserve exact composition, orthographic topdown camera, landscape aspect ratio, terrain footprint, all white-leaf trees and eye shrine/arch props positions, exact eye sensor plate positions/count, boss/player silhouettes and scales. ONLY darken the floor slightly to a more unified deep graphite gray, subdued charcoal soil/grass RGB28-38, keep faint texture visible instead of pure black. Keep the current silver-white tree foliage, white stone arches/shrine, pale eye plate glow and all props unchanged. Eye plates remain clearly readable against the darker floor, no huge bloom. Rising wisps stay extremely thin and transparent like original current faint smoke, do not brighten or thicken them. Do not add lava, new patterns, new runes, text, borders, UI panels, obstacles or structures. Preserve wide open combat space and crisp existing pixel-art game rendering; this is a targeted floor-color revision, not a redesign.",
+      "generated_file": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-f62370d0-cd89-4fbd-9a9d-c7f9f105a389.png"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "result": "PASS",
+  "base": "origin/develop",
+  "scope": "Dedicated Hunter runtime art only; unmerged map spread excluded",
+  "playmode_distinct_cases_passed": 32,
+  "full_run": {
+    "passed": 31,
+    "failed": 1
+  },
+  "targeted_rerun_after_waiting_for_LateUpdate": {
+    "passed": 1,
+    "failed": 0
+  },
+  "cases": {
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.Activate_BuildsLavaInTheArena_Deactivate_RemovesEverything": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.GameOverAndRestart_ClearHunterLava": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.HunterLava_BodyImmunity_GolemAndSoulImmune_KnightMageAssassinBurn": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.HunterLava_DamagesAMageStandingOnLava_ButNotGolem": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.HunterLava_DoesNotBurnWhilePaused_AndNotAfterDeactivate": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.Lava_IsAHunterMapHandle_ForTheLavaEffectMap": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.Activate_BuildsPlatesInTheArena_Deactivate_RemovesEverything": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.GameOverAndRestart_ClearHunterPlatforms": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.HunterPlatform_BodyImmunity_AssassinAndSoulDoNotTrigger_OthersDo_ChangingBodyRechecks": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.HunterPlatform_NoBoostWhilePaused_AndNotAfterDeactivate": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.HunterPlatform_StepOnASensor_StartsTheBoost_AndItReplacesTheSensor": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.HunterPlatform_UsesWhiteTreesEyeSensorsAndFaintWisp": "Passed",
+    "SoulShift.HunterMapChange.Tests.HunterPlatformAdapterPlayModeTests.Platform_IsAHunterMapHandle_ForThePlatformEffectMap": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.ActualMain_TwentyEightRandomPlates_WithSafeClearanceAndNoColliders": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.ArenaReenable_PreservesCompactInspectorBounds": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Capture_ActualURPView_AndFullArena": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.DisabledBoss_ReleasesBoostAndAllSensors_WithoutDefeatEvent": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.LargeProps_StayOnOuterLine_AndRepeatedConsumptionReplenishesSensors": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.PauseAndFieldTransition_StopTimers_ThenDeathRestoresSpeedAndRemovesSensors": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Sensors_DoNotHideUnderTallObservationRuinsOrCanopies": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.SharedManager_MapSwitchAndRestart_RemoveOnlyOwnedEffects": "Passed",
+    "SoulShift.InspectorMap.Tests.InspectorMapPlayModeTests.Trigger_ChangesMovementOnly_RefreshesAndExpires_EvenThroughShield": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.ActualHp_ImmediateTen_StayTick_ReentryGate_AndPause": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.Arena_OverridesBoundsAndPhysicalWalls_ThenRestoresExploration": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.ArenaReenabled_LavaUsesTheSameRangeAsTheBossArena": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.FinalTransitionFrame_RevealsAshFloorBeyondTheLastFieldFront": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.GolemSoul_Shield_AndFieldTransition_DoNotTakeLavaDamage": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.MainScene_HasOneExplicitMapPrefab_WithValidArtAndOriginalColliders": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.NormalEncounter_EntryCapture_OverlapRestoration_AndDefeatCleanup": "Passed",
+    "SoulShift.WardenLava.Tests.WardenLavaPlayModeTests.ThemeVisibilityQuery_FollowsExpansionAndRestoration": "Passed"
+  }
+}

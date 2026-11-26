@@ -82,6 +82,36 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [UnityTest]
+        public IEnumerator HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask()
+        {
+            yield return Prepare();
+            Call(lava, "Activate");
+            yield return null; // Allow the regular LateUpdate to reveal newly activated tiles.
+            var floor = Object.FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsSortMode.None)
+                .Single(t => t.name == "AshGround");
+            var sprite = floor.GetSprite(Vector3Int.zero);
+            Assert.That(AssetDatabase.GetAssetPath(sprite), Does.Contain("Hunter_Final_Lava_v1/Ground/"));
+            Assert.That(floor.GetColor(Vector3Int.zero).r, Is.EqualTo(.5f).Within(.001));
+            Assert.That(AssetDatabase.GetAssetPath(floor.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>().sharedMaterial), Does.Contain("Hunter_Final_Lava_v1/Materials/"));
+            var layout = Read<object>(lava, "Layout");
+            Assert.That(Read<double>(layout, "MoltenCoverage"), Is.EqualTo(.18).Within(.002));
+            var rift = Object.FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsSortMode.None).Single(t => t.name == "Lava");
+            Assert.That(rift.GetUsedTilesCount(), Is.GreaterThan(0));
+            var area = Read<Rect>(map, "PlayableArea");
+            for (var y = 0; y < area.height; y++) for (var x = 0; x < area.width; x++)
+            {
+                var rendered = rift.GetSprite(new Vector3Int(x, y, 0));
+                var hotPixel = rendered != null && rendered.texture.GetPixel((int)rendered.rect.x + 16, (int)rendered.rect.y + 16).a > .99f;
+                Assert.That((bool)Call(lava, "IsHotAt", area.min + new Vector2(x + .5f, y + .5f)), Is.EqualTo(hotPixel), "Damage must match rendered lava.");
+            }
+            yield return null;
+            HunterRuntimeArtCapture.Save("Lava", area);
+            Call(lava, "Deactivate");
+            yield return null;
+            Assert.That(VisualsExist, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator Lava_IsAHunterMapHandle_ForTheLavaEffectMap()
         {
             yield return Prepare();

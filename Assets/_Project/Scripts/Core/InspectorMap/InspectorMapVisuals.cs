@@ -18,16 +18,18 @@ namespace SoulShift.InspectorMap
         private readonly List<bool> visible = new List<bool>();
         private readonly BossMapThemeController theme;
         private bool wasTransitioning = true;
+        private readonly Color floorColor;
         private int lastIndex = int.MinValue;
         public Material Material { get; }
         public int SortingLayer { get; }
         public int PlateOrder { get; }
 
-        public InspectorMapVisuals(Transform owner, MapBounds bounds, BossMapThemeController themes, InspectorMapArt art)
+        public InspectorMapVisuals(Transform owner, MapBounds bounds, BossMapThemeController themes, InspectorMapArt art, Color? groundTint = null)
         {
+            floorColor = groundTint ?? Color.white;
             theme = themes;
             var reference = bounds.GetComponentInChildren<TilemapRenderer>();
-            Material = reference != null ? reference.sharedMaterial : null;
+            Material = art.spriteMaterial != null ? art.spriteMaterial : reference != null ? reference.sharedMaterial : null;
             SortingLayer = reference != null ? reference.sortingLayerID : 0;
             var baseOrder = reference != null ? reference.sortingOrder : -100;
             PlateOrder = baseOrder + 7;
@@ -103,7 +105,7 @@ namespace SoulShift.InspectorMap
             for (var i = 0; i < cells.Count; i++)
             {
                 var show = theme.IsThemeVisibleAt(1, floor.GetCellCenterWorld(cells[i]));
-                if (show != visible[i]) { visible[i] = show; floor.SetColor(cells[i], show ? Color.white : Color.clear); }
+                if (show != visible[i]) { visible[i] = show; floor.SetColor(cells[i], show ? floorColor : Color.clear); }
             }
             foreach (var prop in props) if (prop != null) prop.enabled = theme.IsThemeVisibleAt(1, prop.transform.position);
             lastIndex = theme.ActiveThemeIndex; wasTransitioning = theme.IsTransitioning;
@@ -116,7 +118,7 @@ namespace SoulShift.InspectorMap
             for (var i = 0; i < cells.Count; i++)
             {
                 if (visible[i]) continue;
-                visible[i] = true; floor.SetColor(cells[i], Color.white);
+                visible[i] = true; floor.SetColor(cells[i], floorColor);
             }
             foreach (var prop in props) if (prop != null) prop.enabled = true;
         }

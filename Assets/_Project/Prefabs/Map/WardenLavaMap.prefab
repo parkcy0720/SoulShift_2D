@@ -62,6 +62,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   art: {fileID: 11400000, guid: 1ef4fa9eec6521b40a5646f7183ed514, type: 2}
+  hunterArt: {fileID: 11400000, guid: 767caac5b2fab5d4bbc1e91e8c64416b, type: 2}
   mapBounds: {fileID: 0}
   theme: {fileID: 0}
   bossDirector: {fileID: 0}

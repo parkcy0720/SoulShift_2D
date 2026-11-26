@@ -9,6 +9,7 @@ using SoulShift.MapEffects;
 using SoulShift.Player;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using SoulShift.HunterMapAssets;
 
 namespace SoulShift.WardenLava
 {
@@ -20,6 +21,7 @@ namespace SoulShift.WardenLava
     public sealed class WardenLavaMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private WardenLavaArt art;
+        [SerializeField] private HunterMapArt hunterArt;
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private BossMapThemeController theme;
         [SerializeField] private BossDirector bossDirector;
@@ -66,6 +68,8 @@ namespace SoulShift.WardenLava
             if (IsActive) return;
             Bind();
             if (!IsConfigured) throw new InvalidOperationException("Hunter lava requires art, map bounds and the map theme controller.");
+            if (hunterArt == null || hunterArt.ground.Length != 256 || hunterArt.moltenMaterial == null || hunterArt.bankMaterial == null)
+                throw new InvalidOperationException("Install the dedicated Hunter lava art before activating Hunter mode.");
             boss = null;
             hunterMode = true;
             try { Apply(NewSeed()); }
@@ -167,7 +171,8 @@ namespace SoulShift.WardenLava
             ResetVisuals(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
             var width = Mathf.RoundToInt(playable.width); var height = Mathf.RoundToInt(playable.height);
             if (!Mathf.Approximately(width, playable.width) || !Mathf.Approximately(height, playable.height)) throw new InvalidOperationException("Map bounds must use whole world units.");
-            Layout = LavaRiftLayout.Generate(width, height, seed, CollisionRaster(width, height));
+            Layout = hunterMode ? LavaRiftLayout.GenerateWithCoverage(width, height, seed, CollisionRaster(width, height), .18)
+                : LavaRiftLayout.Generate(width, height, seed, CollisionRaster(width, height));
             BuildVisuals(seed);
             DamageActive = true; exposure.Reset(); refreshVisuals = true;
         }
@@ -261,7 +266,7 @@ namespace SoulShift.WardenLava
             var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer)); go.transform.SetParent(visualRoot.transform, false);
             go.transform.position = origin;
             var renderer = go.GetComponent<TilemapRenderer>();
-            renderer.sharedMaterial = reference != null ? reference.sharedMaterial : null;
+            renderer.sharedMaterial = hunterMode ? hunterArt.spriteMaterial : reference != null ? reference.sharedMaterial : null;
             renderer.sortingLayerID = reference != null ? reference.sortingLayerID : 0; renderer.sortingOrder = order;
             return go.GetComponent<Tilemap>();
         }
@@ -289,12 +294,19 @@ namespace SoulShift.WardenLava
             bool HasSlate(int x, int y) => Mathf.PerlinNoise(x * .22f + 83, y * .22f + offset) > .72f;
             for (var y = 0; y < height; y++) for (var x = 0; x < width; x++)
             {
+                if (hunterMode)
+                {
+                    Put(floor, x, y, hunterArt.ground[(15 - y % 16) * 16 + x % 16]);
+                    continue;
+                }
                 Put(floor, x, y, art.ground[random.Next(4)]);
                 if (HasMoss(x, y)) Put(moss, x, y, art.mossByMask[Mask(x, y, HasMoss)]);
                 if (HasSlate(x, y)) Put(slate, x, y, art.slateByMask[Mask(x, y, HasSlate)]);
             }
             if (art.moltenMaterial == null || art.basaltMaterial == null) throw new InvalidOperationException("Organic lava materials are missing. Install Warden v2 materials.");
-            var atlas = LavaRiftRasterizer.Bake(Layout, art.moltenMaterial, art.basaltMaterial); generatedArt.Add(atlas);
+            var atlas = hunterMode ? LavaRiftRasterizer.BakeHunter(Layout, hunterArt.moltenMaterial, hunterArt.bankMaterial)
+                : LavaRiftRasterizer.Bake(Layout, art.moltenMaterial, art.basaltMaterial);
+            generatedArt.Add(atlas);
             var pixels = atlas.GetPixels32();
             for (var y = 0; y < Layout.Height; y++) for (var x = 0; x < Layout.Width; x++)
             {
@@ -306,12 +318,28 @@ namespace SoulShift.WardenLava
                 sprite.name = "Rift_" + x + "_" + y; sprite.hideFlags = HideFlags.DontSave; generatedArt.Add(sprite);
                 Put(molten, x, y, sprite);
             }
-            foreach (var item in art.landmarks)
+            var selectedLandmarks = art.landmarks;
+            if (hunterMode)
+            {
+                var items = new List<WardenLavaArt.Landmark>();
+                void Add(string key, float x, float y)
+                {
+                    var sprite = hunterArt.Find(key);
+                    if (sprite != null) items.Add(new WardenLavaArt.Landmark { sprite = sprite, normalizedPosition = new Vector2(x, y) });
+                }
+                Add("furnace", .92f, .86f); Add("cage", .90f, .08f);
+                foreach (var x in new[] { .025f, .975f }) foreach (var y in new[] { .015f, .91f }) Add("scythe_pillar", x, y);
+                for (var x = .06f; x < .96f; x += .04f) { Add("boundary_rock_a", x, .015f); Add("boundary_rock_b", x, .97f); }
+                for (var y = .06f; y < .94f; y += .05f) { Add("boundary_rock_b", .01f, y); Add("boundary_rock_a", .99f, y); }
+                Add("chain", .10f, .85f); Add("charred_log", .10f, .12f);
+                selectedLandmarks = items.ToArray();
+            }
+            foreach (var item in selectedLandmarks)
             {
                 var go = new GameObject(item.sprite.name); go.transform.SetParent(visualRoot.transform, false);
                 go.transform.position = new Vector3(Mathf.Lerp(playable.xMin, playable.xMax, item.normalizedPosition.x), Mathf.Lerp(playable.yMin, playable.yMax, item.normalizedPosition.y));
                 var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = item.sprite;
-                renderer.sharedMaterial = reference != null ? reference.sharedMaterial : null;
+                renderer.sharedMaterial = hunterMode ? hunterArt.spriteMaterial : reference != null ? reference.sharedMaterial : null;
                 renderer.sortingLayerID = reference != null ? reference.sortingLayerID : 0; renderer.sortingOrder = -70;
                 renderer.spriteSortPoint = SpriteSortPoint.Pivot; renderer.enabled = false; landmarks.Add(renderer);
             }
@@ -337,7 +365,8 @@ namespace SoulShift.WardenLava
                 for (var i = 0; i < cells.Count; i++)
                 {
                     var cell = cells[i]; if (cell.Visible) continue;
-                    cell.Map.SetColor(cell.Cell, Color.white); cell.Visible = true; cells[i] = cell;
+                    cell.Map.SetColor(cell.Cell, cell.Map.name == "AshGround" ? new Color(.5f, .5f, .5f, 1) : Color.white);
+                    cell.Visible = true; cells[i] = cell;
                 }
                 foreach (var renderer in landmarks) renderer.enabled = true;
                 refreshVisuals = false; return;
