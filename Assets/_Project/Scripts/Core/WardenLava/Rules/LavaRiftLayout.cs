@@ -24,7 +24,11 @@ namespace SoulShift.WardenLava
         }
 
         public static LavaRiftLayout Generate(int width, int height, int seed, bool[] blocked)
+            => GenerateWithCoverage(width, height, seed, blocked, .30);
+
+        public static LavaRiftLayout GenerateWithCoverage(int width, int height, int seed, bool[] blocked, double coverage)
         {
+            if (double.IsNaN(coverage) || coverage <= 0 || coverage >= 1) throw new ArgumentOutOfRangeException(nameof(coverage));
             if (width < 12 || height < 12 || width % 2 != 0 || height % 2 != 0) throw new ArgumentException("Rift dimensions must be even whole units >=12.");
             if (blocked != null && blocked.Length != width * height) throw new ArgumentException("Collision raster dimensions differ.");
             var map = new LavaRiftLayout(width, height, seed);
@@ -57,8 +61,8 @@ namespace SoulShift.WardenLava
                 scores[i] = (float)score; caps[i] = (float)map.ClearanceCap(x, y, blocked);
                 if (sx < width * Resolution && sy < height * Resolution && caps[i] >= 0) candidates.Add(scores[i]);
             }
-            var target = (int)Math.Round(navigable * Resolution * Resolution * .30);
-            if (candidates.Count <= target) throw new InvalidOperationException("Insufficient connected clear floor for 30% rifts and two-unit routes.");
+            var target = (int)Math.Round(navigable * Resolution * Resolution * coverage);
+            if (candidates.Count <= target) throw new InvalidOperationException("Insufficient connected clear floor for requested rifts and two-unit routes.");
             candidates.Sort();
             var threshold = candidates[candidates.Count - target];
             var hot = 0;

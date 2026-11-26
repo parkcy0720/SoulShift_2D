@@ -1,0 +1,6 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "EDIT this existing pixel art molten texture for SoulShift final Soul Hunter. Full bleed opaque square material only, TOP DOWN 2D pixel art, no props or text or borders. Keep flowing molten rock eddies and natural scale but make it visibly HOT SILVER-GRAY LAVA. Medium silver ash-gray molten body dominant RGB100-125, bright branching ivory-white liquid fissures RGB215-245 and small intensely hot pale white junctions, tightly contained glow. Large dark crust islands punctuated by bright liquid veins, clear flow direction, gray black white palette with tiny warm ivory heat hint only. NO orange red yellow lava, NO blue water or ice, no opaque uniform white sheet, no black outlines. Strong readable difference between molten flow and charcoal ground; NOT cold solid stone.",
+  "generated_file": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-eecb0f85-a679-49f5-8f47-fd61bd3ba46c.png",
+  "target": "Docs/HunterMapAssets/Source/Lava_Molten_Source.png"
+}

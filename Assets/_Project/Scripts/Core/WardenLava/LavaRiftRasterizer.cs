@@ -9,7 +9,14 @@ namespace SoulShift.WardenLava
         public const float BankWidth = .55f;
 
         public static Texture2D Bake(LavaRiftLayout layout, Texture2D molten, Texture2D basalt)
+            => BakeSurface(layout, molten, basalt, false);
+
+        public static Texture2D BakeHunter(LavaRiftLayout layout, Texture2D molten, Texture2D pebbles)
+            => BakeSurface(layout, molten, pebbles, true);
+
+        private static Texture2D BakeSurface(LavaRiftLayout layout, Texture2D molten, Texture2D basalt, bool hunter)
         {
+            var bankWidth = hunter ? .18f : BankWidth;
             var width = layout.Width * PixelsPerUnit; var height = layout.Height * PixelsPerUnit;
             var pixels = new Color32[width * height];
             var lava = molten.GetPixels32(); var rock = basalt.GetPixels32();
@@ -17,17 +24,23 @@ namespace SoulShift.WardenLava
             {
                 var wx = (x + .5) / PixelsPerUnit; var wy = (y + .5) / PixelsPerUnit;
                 var d = layout.SignedDistance(wx, wy);
-                if (d < -BankWidth) continue;
+                if (d < -bankWidth) continue;
                 if (d >= 0)
                 {
                     var color = Sample(lava, molten.width, molten.height, x + layout.Seed % 127, y);
                     // A thin, readable molten lip. No bloom or white noise over the whole floor.
-                    if (d < .055) color = Color32.Lerp(color, new Color32(255, 147, 30, 255), .7f);
+                    if (!hunter && d < .055) color = Color32.Lerp(color, new Color32(255, 147, 30, 255), .7f);
                     pixels[y * width + x] = color;
                 }
                 else
                 {
                     var color = Sample(rock, basalt.width, basalt.height, x, y);
+                    if (hunter)
+                    {
+                        color.a = (byte)(255 * Mathf.Clamp01((float)(1 + d / bankWidth)) * (.35f + Hash(x / 3, y / 3, layout.Seed) * .45f));
+                        pixels[y * width + x] = color;
+                        continue;
+                    }
                     var grain = Hash(x / 5, y / 4, layout.Seed);
                     var face = layout.SignedDistance(wx, wy + .125) - layout.SignedDistance(wx, wy - .125);
                     var shade = face > 0 ? .48f : .9f;

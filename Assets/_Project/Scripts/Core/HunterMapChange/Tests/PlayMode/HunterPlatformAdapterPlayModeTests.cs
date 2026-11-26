@@ -72,6 +72,26 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [UnityTest]
+        public IEnumerator HunterPlatform_UsesWhiteTreesEyeSensorsAndFaintWisp()
+        {
+            yield return Prepare();
+            Call(platform, "Activate");
+            var tree = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Single(r => r.name == "LeftCanopy");
+            Assert.That(AssetDatabase.GetAssetPath(tree.sprite), Does.Contain("Hunter_Final_Platform_v1/"));
+            Assert.That(AssetDatabase.GetAssetPath(tree.sharedMaterial), Does.Contain("Hunter_Final_Platform_v1/Materials/"));
+            var sensor = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Single(r => r.name == "Sensor_0");
+            Assert.That(AssetDatabase.GetAssetPath(sensor.sprite), Does.Contain("Hunter_Final_Platform_v1/"));
+            var wisp = sensor.transform.Find("Wisp").GetComponent<SpriteRenderer>();
+            Assert.That(wisp.color.a, Is.EqualTo(.28f).Within(.001));
+            Assert.That(sensor.transform.Find("Halo").GetComponent<SpriteRenderer>().color.a, Is.EqualTo(1));
+            yield return null;
+            HunterRuntimeArtCapture.Save("Platform", Read<Rect>(map, "PlayableArea"));
+            Call(platform, "Deactivate");
+            yield return null;
+            Assert.That(Exists("InspectorSensorPlates"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator Platform_IsAHunterMapHandle_ForThePlatformEffectMap()
         {
             yield return Prepare();

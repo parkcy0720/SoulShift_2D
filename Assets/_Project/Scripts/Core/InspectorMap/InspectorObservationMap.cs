@@ -20,6 +20,7 @@ namespace SoulShift.InspectorMap
     public sealed class InspectorObservationMap : MonoBehaviour, IHunterMapHandle
     {
         [SerializeField] private InspectorMapArt art;
+        [SerializeField] private InspectorMapArt hunterArt;
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private BossMapThemeController theme;
         [SerializeField] private BossDirector bossDirector;
@@ -49,11 +50,13 @@ namespace SoulShift.InspectorMap
             if (!IsConfigured || mapBounds == null || theme == null || player == null || host == null)
                 throw new InvalidOperationException("Hunter platforms require art, map bounds, the map theme controller, player and the map effect host.");
             ResetMap();
+            if (hunterArt == null || !hunterArt.Validate(out _))
+                throw new InvalidOperationException("Install the dedicated Hunter platform art before activating Hunter mode.");
             hunterMode = true;
             try
             {
                 hunterBrain = FindHunter();
-                visuals = new InspectorMapVisuals(transform, mapBounds, theme, art);
+                visuals = new InspectorMapVisuals(transform, mapBounds, theme, hunterArt, new Color(.75f, .75f, .75f, 1));
                 visuals.ShowAll();
                 entrySeed = Environment.TickCount;
                 host.Manager.Register(MapEffectMap.Platform, CreatePlatformEffect);
@@ -159,7 +162,7 @@ namespace SoulShift.InspectorMap
             if (hunterMode)
             {
                 if (this == null || !isActiveAndEnabled || player == null || mapBounds == null || visuals == null) return null;
-                effect = new InspectorPlateEffect(transform, player, hunterBrain, art, mapBounds.PlayableArea, entrySeed++,
+                effect = new InspectorPlateEffect(transform, player, hunterBrain, hunterArt, mapBounds.PlayableArea, entrySeed++,
                     visuals.Material, visuals.SortingLayer, visuals.PlateOrder, visuals.CanPlaceSensor);
                 return effect;
             }

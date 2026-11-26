@@ -12,6 +12,9 @@ namespace SoulShift.InspectorMap
         public Sprite treeA, treeB, crescentArch, eyeShrine;
         public Sprite stump, eyeStone, fern, rubble, leaves, pavingArc, root, column, moss;
         public Sprite plateDormant, plateActive, trackThree;
+        [Tooltip("Optional Hunter-only sensor visuals. Original Inspector art leaves this empty.")]
+        public GameObject sensorPrefab;
+        public Material spriteMaterial;
 
         public bool Validate(out string error)
         {

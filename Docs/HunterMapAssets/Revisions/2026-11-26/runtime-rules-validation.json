@@ -1,0 +1,67 @@
+{
+  "runner": "Same NUnit test methods invoked without Unity; rules only",
+  "passed": 9,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "OrganicRifts_SubpixelMovementWithinOnePaintedPixelNeverChangesDamage",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes",
+      "arguments": [
+        1
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes",
+      "arguments": [
+        548
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes",
+      "arguments": [
+        99999
+      ],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "OrganicRifts_AreStable_ButNotQuantizedToTwoUnitSquares",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "OrganicRifts_ExcludeOriginalProps_AndMatchHotSignedField",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "ShoreMask_UsesWorldNorth_AndOnlyMoltenInteriorDamages",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "Exposure_ImmediateThenEverySecond_WithOnePlayerWideReentryGate",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    },
+    {
+      "test": "Exposure_PauseFreezesCooldown_AndResetRestoresImmediateDamage",
+      "arguments": [],
+      "passed": true,
+      "failure": null
+    }
+  ]
+}
