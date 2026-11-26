@@ -100,11 +100,11 @@ namespace SoulShift.Bosses.Tests
                 Assert.That(directorGo.GetComponent(FindType("SoulShift.Player.BossHazardFeedback")),Is.Not.Null,"Scene/Prefab 없이 자동 연결");
                 Set(director,"mapBounds",bounds);Set(director,"player",PlayerState());Set(director,"settings",new[]{settings});
                 Set(director,"areaTelegraphPrefab",UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/CombatFeedback/v1/Prefabs/Telegraph_Area.prefab"));
-                int resolved=0;bool hit=true;director.GetType().GetEvent("HazardResolved").AddEventHandler(director,(Action<int,BossHazardShape,bool>)((i,s,h)=>{resolved++;hit=h;}));
+                int resolved=0;bool hit=true;director.GetType().GetEvent("HazardResolved").AddEventHandler(director,(Action<int,BossHazardShape,bool>)((i,s,h)=>{if(resolved++==0)hit=h;}));
+                // 범위는 BeginFor 때가 아니라 예고 간격이 지난 뒤 그 순간의 플레이어 위치(6,0) 근처에 정해진다.
+                // 그래서 예고가 생기는 순간 멀리 보내야 난수와 상관없이 빗나간다. 보간(Interpolate) 바디라 바디 위치도 함께 옮긴다(MovePlayer).
+                director.GetType().GetEvent("HazardTelegraphed").AddEventHandler(director,(Action<int,BossHazardShape>)((i,s)=>MovePlayer(new Vector2(-17,17))));
                 director.GetType().GetMethod("BeginFor").Invoke(director,new object[]{0,boss});
-                // 범위는 처음 플레이어 위치(6,0)에서 산포 반경 안에 생긴다. 예고 중에 멀리 보내 난수와 상관없이 확실히 빗나가게 한다.
-                // 플레이어 Rigidbody2D는 보간(Interpolate)을 쓰므로 transform만 옮기면 다음 물리 갱신 전에 이전 위치로 되돌려질 수 있다. 바디 위치도 함께 옮긴다.
-                MovePlayer(new Vector2(-17,17));
                 yield return WaitUntil(()=>resolved>0,3f,"실제 환경 판정");
                 Assert.That(hit,Is.False,"빗나간 실제 범위도 연출한다");Assert.That(Object.FindObjectsByType(FxType,FindObjectsSortMode.None).Length,Is.GreaterThan(0));
                 Assert.That(accepted,Does.Contain("hazard.warning.furnace"));Assert.That(accepted,Does.Contain("hazard.furnace"));
