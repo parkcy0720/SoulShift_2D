@@ -12,6 +12,10 @@ namespace SoulShift.HunterMapChange.Tests
     {
         public static void Save(string kind, Rect area)
         {
+            // 검토용 그림 갱신은 요청할 때만 한다(묘지·유적 캡처 시험과 같은 규칙). 그래픽 장치 없이 렌더하면 에디터가 죽고,
+            // 항상 저장하면 시험을 돌릴 때마다 저장소의 그림이 바뀐다.
+            if (System.Environment.GetEnvironmentVariable("SOULSHIFT_CAPTURE") != "1" ||
+                SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var camera = Camera.main;
             if (camera == null) return;
             var position = camera.transform.position; var size = camera.orthographicSize; var aspect = camera.aspect;
