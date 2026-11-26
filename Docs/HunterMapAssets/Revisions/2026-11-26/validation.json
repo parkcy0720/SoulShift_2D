@@ -1,0 +1,23 @@
+{
+  "result": "PASS",
+  "type": "image_gen edited design previews; runtime unchanged",
+  "preexisting_modified_files_preserved": 7,
+  "images": [
+    {
+      "file": "Hunter_Lava_DarkFloor_SilverGlow_v2.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "e6d1d201e5c3450eb5a2b7e9c38296afdb23bf4870b3f70f9fdc795dd0fa5757"
+    },
+    {
+      "file": "Hunter_Platform_DarkFloor_v2.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "a521fbf5beec072ca4d5de6249df0f12aed804b62562ba3cd8c180a3b599f2cc"
+    }
+  ]
+}

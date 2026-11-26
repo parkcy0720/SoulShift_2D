@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "runtime_connected": true,
+  "unity": "6000.0.82f1",
+  "editor_tests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "playmode_tests_final": {
+    "passed": 32,
+    "failed": 0
+  },
+  "pure_lava_rule_tests": {
+    "passed": 9,
+    "failed": 0
+  },
+  "preexisting_modified_files_preserved": 7,
+  "tested_code_and_installed_assets_match_workspace": true,
+  "hunter_lava_coverage": 0.18,
+  "warden_lava_coverage": 0.3,
+  "wisp_alpha": 0.28,
+  "floor_tint_lava": 0.5,
+  "floor_tint_platform": 0.75,
+  "captures": "Runtime/*.png",
+  "main_scene_modified_by_this_task": false,
+  "review": "No important issues found; installed catalog and prefab references verified."
+}

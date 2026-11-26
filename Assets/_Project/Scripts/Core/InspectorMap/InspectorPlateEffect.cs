@@ -60,9 +60,19 @@ namespace SoulShift.InspectorMap
 
         private SpriteRenderer Renderer(string name, Sprite sprite)
         {
-            var go = new GameObject(name); go.transform.SetParent(root.transform, false);
-            var renderer = go.AddComponent<SpriteRenderer>(); renderer.sprite = sprite;
+            var go = art.sensorPrefab != null && name.StartsWith("Sensor_", StringComparison.Ordinal)
+                ? UnityEngine.Object.Instantiate(art.sensorPrefab) : new GameObject(name);
+            go.name = name; go.transform.SetParent(root.transform, false);
+            var renderer = go.GetComponent<SpriteRenderer>();
+            if (renderer == null) renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
             renderer.sharedMaterial = material; renderer.sortingLayerID = sortingLayer; renderer.sortingOrder = sortingOrder;
+            foreach (var child in go.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (child == renderer) continue;
+                child.sharedMaterial = material; child.sortingLayerID = sortingLayer;
+                child.sortingOrder = sortingOrder + (child.name == "Halo" ? -1 : 1);
+            }
             // 40px art spans 1.25 units, matching the 1.2-unit trigger diameter.
             renderer.transform.localScale = Vector3.one * (InspectorPlateBoost.Radius * 2f / sprite.bounds.size.x);
             return renderer;
@@ -130,7 +140,8 @@ namespace SoulShift.InspectorMap
 
         public void UpdateVisibility(Func<Vector2, bool> visible)
         {
-            for (var i = 0; i < plates.Count; i++) if (plates[i] != null) plates[i].enabled = visible(positions[i]);
+            for (var i = 0; i < plates.Count; i++) if (plates[i] != null)
+                foreach (var renderer in plates[i].GetComponentsInChildren<SpriteRenderer>()) renderer.enabled = visible(positions[i]);
             if (flash != null) flash.enabled = flashRemaining > 0f && visible(flash.transform.position);
         }
 

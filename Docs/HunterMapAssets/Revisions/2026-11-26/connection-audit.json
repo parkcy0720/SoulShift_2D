@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-26",
+  "verification": "Read-only local source and serialized Main/prefab reference audit; no Unity play session run",
+  "encounter_maps_registered": true,
+  "hunter_specific_art_connected_to_runtime": false,
+  "lava": {
+    "scene": "Assets/Scenes/Main.unity",
+    "prefab": "Assets/_Project/Prefabs/Map/WardenLavaMap.prefab",
+    "runtime_component": "SoulShift.WardenLava.WardenLavaMap",
+    "runtime_art": "Assets/_Project/ScriptableObjects/Map/WardenLavaArt.asset",
+    "runtime_art_guid": "1ef4fa9eec6521b40a5646f7183ed514",
+    "rendering": "Activate reuses the Warden art and LavaRiftRasterizer; no HunterMapArt override exists",
+    "hunter_art_package": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1",
+    "hunter_preview_only_rasterizer": "Assets/_Project/Scripts/Core/HunterMapAssets/Editor/HunterLavaArtRasterizer.cs"
+  },
+  "platform": {
+    "scene": "Assets/Scenes/Main.unity",
+    "prefab": "Assets/_Project/Prefabs/Map/InspectorObservationMap.prefab",
+    "runtime_component": "SoulShift.InspectorMap.InspectorObservationMap",
+    "runtime_art": "Assets/_Project/ScriptableObjects/Map/InspectorObservationArt.asset",
+    "runtime_art_guid": "897363da321eadc4fb39ad5f70284a1b",
+    "rendering": "Hunter Activate passes the same InspectorMapArt to InspectorMapVisuals and InspectorPlateEffect",
+    "hunter_art_package": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1"
+  },
+  "revision_scope": "Generate separate design previews preserving existing layout. Darker floors and luminous silver-gray molten lava. Existing runtime assets, Main, UI and gameplay unchanged.",
+  "status": "Before runtime fix; retained as evidence of the missing connection"
+}
