@@ -16,13 +16,13 @@ def synth(key,seconds,pitch,family):
 def main():
  rows=json.loads((AUDIO/'sfx_manifest.json').read_text(encoding='utf-8'));index={r['id']:i for i,r in enumerate(rows)};new=[]
  for suffix,label,seconds,pitch,family in CUES:
-  key='boss.action.'+suffix;y=synth(key,seconds,pitch,family);p=DEST/(key+'.wav')
+  seed='boss.action.'+suffix;key='boss.leap_landing' if suffix=='leap_land' else seed;y=synth(seed,seconds,pitch,family);p=DEST/(key+'.wav')
   with wave.open(str(p),'wb') as w:w.setparams((1,2,RATE,0,'NONE','not compressed'));w.writeframes(np.round(y*32767).astype('<i2').tobytes())
   meta=Path(str(p)+'.meta')
   if not meta.exists():
-   template=(DEST/'attack.soul.wav.meta').read_text(encoding='utf-8');template=re.sub(r'guid: \w+','guid: '+hashlib.md5(('SoulShift.AddedBossActions.v1.'+key).encode()).hexdigest(),template,count=1);meta.write_text(template,encoding='utf-8')
+   template=(DEST/'attack.soul.wav.meta').read_text(encoding='utf-8');template=re.sub(r'guid: \w+','guid: '+hashlib.md5(('SoulShift.AddedBossActions.v1.'+seed).encode()).hexdigest(),template,count=1);meta.write_text(template,encoding='utf-8')
   power=abs(np.fft.rfft(y))**2;freq=np.fft.rfftfreq(len(y),1/RATE);high=float(power[freq>4000].sum()/power.sum());assert high<.15
-  row=dict(id=key,label=label,family=family,seconds=seconds,pitch=pitch,stages=1,status='A 연출 연결 (#574 도약은 B 병합 후)' if suffix=='leap_land' else 'A 연출 연결',path=p.relative_to(ROOT).as_posix(),source='SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)',timbre_revision='boss-added-actions-v1',rms_dbfs=round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),peak_dbfs=round(float(20*np.log10(abs(y).max())),2),energy_above_4khz=round(high,8),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+  row=dict(id=key,label=label,family=family,seconds=seconds,pitch=pitch,stages=1,status='A 연출 연결 (#574 도약 착지 실행음, 기존 슬롯 교체)' if suffix=='leap_land' else 'A 연출 연결',path=p.relative_to(ROOT).as_posix(),source='SOUL SHIFT 자체 제작 — Codex 절차적 합성 (외부 샘플·녹음·모델 미사용)',timbre_revision='boss-added-actions-v1',rms_dbfs=round(float(20*np.log10(np.sqrt(np.mean(y*y)))),2),peak_dbfs=round(float(20*np.log10(abs(y).max())),2),energy_above_4khz=round(high,8),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
   if key in index:rows[index[key]]=row
   else:rows.append(row)
   new.append(row)

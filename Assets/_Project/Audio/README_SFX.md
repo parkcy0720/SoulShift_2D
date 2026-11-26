@@ -114,7 +114,7 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 
 **임시/초안이다. 사람이 실제로 들어보고 승인하거나 교체해야 한다.** 이 31개는 청취 없이 수치(Peak·4kHz 위 에너지)만 검사했다.
 
-- 출처: SOUL SHIFT 자체 제작. `Tools/Audio/build_boss_sfx.py`의 절차적 합성(Python 3 + NumPy). 외부 샘플·녹음·음원 생성 모델·다운로드 음원은 쓰지 않았다. 위 107종과 같은 규칙이다. 재생성: `python Tools/Audio/build_boss_sfx.py`.
+- 출처: SOUL SHIFT 자체 제작. `Tools/Audio/build_boss_sfx.py`의 절차적 합성(Python 3 + NumPy). 외부 샘플·녹음·음원 생성 모델·다운로드 음원은 쓰지 않았다. 위 107종과 같은 규칙이다. 재생성: `python Tools/Audio/build_boss_sfx.py`는 **도약 착지(#554) 예고음·타격음 2개(`boss.warning.leap_landing`, `boss.leap_landing_hit`)만** 다시 만든다. 다른 ID는 `--only <ID...>`로 직접 지정하며, #579 전용 클립으로 교체된 예고음 14개는 초안으로 되돌아가므로 `--include-replaced-warnings` 없이는 거부한다.
 - 이 스크립트는 자기 WAV·.meta와 `sfx_manifest.csv/json`의 자기 행(`timbre_revision` = `boss-sfx-draft-v1`)만 만들거나 교체한다. `build_sfx.py`는 전체 매니페스트를 새로 쓰므로, #427 스택 소리 2종이 빠지지 않게 보스 클립은 따로 만들었다.
 - **예고음 15종** `boss.warning.<패턴>`: 사냥꾼 계열(chain_charge·soul_absorb·spiral_barrage·shadow_clone·soul_bomb)은 왜곡된 저음·속삭임·맥박, 집행관 계열(chain_pull·chain_sweep·ground_slam·chain_fence·chain_march)은 사슬·발구름·진동, 감찰관 계열(tracking_beam·watcher_eyes·teleport·homing_barrage·prism_cross)은 충전음·깜빡임·똑딱임·화음이다. 0.45~0.95초, 일반 효과음보다 조금 큰 RMS(-20dBFS)로 만들어 우선 재생 규칙과 함께 가려지지 않게 했다.
 - **타격음 16종** `boss.<패턴>_hit`(기본 돌진 `boss.charge_hit`은 기존 파일 유지): 섬광 잡음 + 저음 폭발 + 패턴별 울림. 0.2~0.6초. 틱 피해 패턴(soul_absorb·tracking_beam)은 짧고 약하게 만들었다.
@@ -140,7 +140,7 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 
 | ID | 용도 | 길이 | 연결 |
 | --- | --- | --- | --- |
-| boss.action.leap_land | 도약 착지 지면 충격 | 0.6초 | A 도약 어댑터, B #574 병합 후 실제 착지 |
+| boss.leap_landing | 도약 착지 지면 충격 | 0.6초 | #574 BossLeapLandingPattern 착지 실행음 슬롯(기존 PatternImpact 경로) |
 | boss.action.input_reversal | 입력 반전 발동 | 0.45초 | 실제 범위 발동(빗나가도 지면 효과 재생) |
 | boss.action.map_raise | 낫 들기 저음·속삭임 | 0.7초 | Raise |
 | boss.action.map_flash | 전환 섬광 | 0.3초 | Flash |
@@ -149,3 +149,18 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 **출처/권리:** SOUL SHIFT 자체 합성물(Codex). 외부 녹음·샘플·음원 모델을 사용하지 않았고 외부 저작자 표시 의무가 없다. Python3/NumPy, ID별 고정 seed의 사인/비정수 배음·대역 제한 잡음·페이드로 제작했다. 생성기는 `Tools/Audio/build_boss_action_sfx.py`이며 이 5개만 갱신하고 다른 WAV와 manifest 행을 보존한다.
 
 44,100Hz·모노·PCM16, peak≤0.36, 양끝 fade/0 샘플, 4kHz 초과 에너지<15%를 검사한다. 최신 develop의 기존 WAV 165개(legacy 포함)는 SHA 그대로 유지했다. B #574의 별도 예고/타격음과 원래 입력 반전 기본 예고음은 교체하지 않는다. B의 SoulEnemySfx/SoulSfxBindings 코드는 수정하지 않으며 A 전용 시각 단계에서 추가 음원을 요청한다. 맵 전환의 MapChange 정지에는 표시용으로 재생하고 메뉴 정지/취소/종료에는 정리한다. 실제 Main 청취 최종 확인은 사용자 대상이다.
+## 2026-11-23 보스 환경 공격 전용6종 (hazard-vfx-v2)
+
+| 공격 | 예고 ID / 길이 | 실행 ID / 길이 | 음색 |
+| --- | --- | --- | --- |
+| 화로 불꽃 | hazard.warning.furnace /0.65초 | hazard.furnace /0.68초 | 작은 점화·열기 → 저음받침과 불꽃 분출·불티 |
+| 감시 광선 | hazard.warning.watch_beam /0.75초 | hazard.watch_beam /0.38초 | 상승하는 렌즈 공명 → 짧고 날카로운 마력 방출 |
+| 영혼 균열 | hazard.warning.soul_rift /0.75초 | hazard.soul_rift /0.65초 | 저음 왜곡·속삭임 질감 → 지면 파열·짧은 공명 |
+
+출처/라이선스: 프로젝트 자체 제작. Tools/Audio/build_hazard_sfx.py가 Python3+NumPy로 사인파·대역제한잡음·짧은 반사음을 절차 합성한다. 다운로드·외부샘플·녹음·실제 사람음성·음원 모델을 사용하지 않아 외부샘플 라이선스/표시 의무가 없다. 위 자체 제작 크레딧 규칙을 적용한다.
+
+44,100Hz·모노PCM16, 예고Peak≤0.27·실행≤0.42, 시작/끝0·꼬리페이드·4kHz이상에너지<15%·비무음/finite 검사PASS. 기존 WAV140개 바이트와 기존 meta 유지. manifest144개 해시 일치, 별도 빙의스택2개 포함 실제146클립. 생성기는 자기6파일/행만 갱신하고 나머지 manifest와 파일은 보존한다.
+
+연결: A의 BossHazardFeedback이 B의 HazardTelegraphed에서 PlayPriority로 예고, HazardResolved에서 일반 Play로 실행한다. 예고/판정 실제 이벤트에 즉시 반응하므로 보스 스킬의 복합 클립처럼 미래 시각을 미리 합성하지 않았다. HazardsCleared/비활성에서 자기 hazard.* 소리만 중단한다. SoulEnemySfx/SoulSfx/임시대체음표는 수정하지 않았다. #566 보스 스킬 사운드와 별도 ID그룹이다.
+
+새 클립과 .meta는 Resources/SoulSfx/hazard.*.wav로 추가했다. preview.html 또는 Unity Inspector에서 개별청취 가능. 재생성: python Tools/Audio/build_hazard_sfx.py. 사용자 직접 청취·Main 혼합음량·Windows 빌드 청취는 NOT_RUN.

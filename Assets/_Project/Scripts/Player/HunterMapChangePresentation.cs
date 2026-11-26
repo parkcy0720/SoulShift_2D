@@ -19,6 +19,7 @@ namespace SoulShift.Player
         private Sprite previousSprite;
         private EnemyHealth health;
         private int row;
+        private bool soundsStarted;
         private float maxRadius;
         public bool IsShowing => flash!=null || front!=null || pose!=null;
 
@@ -45,14 +46,14 @@ namespace SoulShift.Player
             {
                 case HunterMapChangePhase.Raise:
                     portalSeed=BossActionSprite.Create("HunterMapPortalSeed",library.hunterPortal,portalCenter,5f,boss,-3,false,12f);
-                    SoulSfx.Play("boss.action.map_raise",library.transitionGain,true);break;
+                    soundsStarted=true;SoulSfx.Play("boss.action.map_raise",library.transitionGain,true);break;
                 case HunterMapChangePhase.Flash:
                     flash=BossActionSprite.Create("HunterMapShiftFlash",library.mapFlash,boss.transform.position,6f,boss,8,false,20f);
-                    SoulSfx.Play("boss.action.map_flash",library.transitionGain,true);break;
+                    soundsStarted=true;SoulSfx.Play("boss.action.map_flash",library.transitionGain,true);break;
                 case HunterMapChangePhase.Spread:
                     Close(ref flash);Close(ref portalSeed);
                     front=BossMapPortalFx.Create(boss,library,portalCenter);
-                    SoulSfx.Play("boss.action.map_spread",library.transitionGain,true);break;
+                    soundsStarted=true;SoulSfx.Play("boss.action.map_spread",library.transitionGain,true);break;
             }
             Refresh();
         }
@@ -76,9 +77,10 @@ namespace SoulShift.Player
             if(flow!=null)
             {
                 if(flow.State!=GameState.Play && flow.State!=GameState.Pause){Clear();return;}
+                // 다른 정지 사유(설정·선택 등) 중에는 소리만 멈춘다. 시간이 멈춘 상태에서도 Animator가 덮어쓴 낫 자세를 다시 써야 해서 화면 갱신은 계속한다.
                 foreach(PauseReason reason in System.Enum.GetValues(typeof(PauseReason)))
                     if(reason!=PauseReason.MapChange && flow.IsPausedFor(reason))
-                    {StopSounds();return;}
+                    {StopSounds();break;}
             }
             var elapsed=source.TransitionElapsed;
             if(pose!=null && library.hunterRaise!=null && library.hunterRaise.Length==24)
@@ -99,10 +101,11 @@ namespace SoulShift.Player
         private static void StopSounds()=>SoulSfx.StopMatching(id=>id!=null && id.StartsWith("boss.action.map_",System.StringComparison.Ordinal));
         private void Clear()
         {
+            if(flash==null && portalSeed==null && front==null && pose==null && !soundsStarted)return; // 전환 중이 아닐 때 매 프레임 정리하지 않는다
             Close(ref flash);Close(ref portalSeed);
             if(front!=null)front.Close();front=null;
             if(pose!=null && (health==null || health.IsAlive))pose.sprite=previousSprite;
-            pose=null;previousSprite=null;StopSounds();
+            pose=null;previousSprite=null;StopSounds();soundsStarted=false;
         }
         private void OnDisable(){if(source!=null)source.PhaseChanged-=PhaseChanged;Clear();}
     }

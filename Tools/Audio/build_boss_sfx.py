@@ -7,9 +7,14 @@ build_sfx.py rebuilds the original 107 cues and rewrites the whole manifest, whi
 #427 stack sounds that are not part of it. So the boss clips live in this separate script: it writes only
 its own WAV/.meta files and appends/replaces ONLY its own rows in sfx_manifest.csv / sfx_manifest.json.
 
-Run from any directory: python Tools/Audio/build_boss_sfx.py
+Run from any directory:
+    python Tools/Audio/build_boss_sfx.py                        # leap landing (#554) cues only: the two this script still owns
+    python Tools/Audio/build_boss_sfx.py --only boss.charge_hit  # any other cue IDs, listed explicitly
+The 14 other boss warning sounds were replaced by dedicated clips (#579). Rebuilding them here would turn them back
+into drafts, so --only refuses those IDs unless --include-replaced-warnings is passed.
 All of these are first-draft sounds that still need a real listening pass (see Audio/README_SFX.md).
 """
+import argparse
 from pathlib import Path
 import csv
 import hashlib
@@ -139,6 +144,10 @@ def w_chain_march(rng, t):        # 집행관: 박자 있는 발구름 + 사슬
         y = y + thump(t, o, 82, 54, .1, .8) + clink(t, o + .05, 300, .09, .3)
     return y
 
+def w_leap_landing(rng, t):       # 집행관: 웅크리는 저음 + 솟구치는 바람 + 낙하 직전 하강음
+    air = noise(rng, len(t), 250, 1500) * np.sin(np.pi * np.clip(t / t[-1], 0, 1)) ** 2
+    return air * .55 + sweep(t, 70, 190, .6) * swell(t, t[-1] * .6, 1.2) * np.exp(-np.maximum(0, t - t[-1] * .6) / .08) * .7 + thump(t, 0, 66, 46, .2, .45)
+
 def w_tracking_beam(rng, t):      # 감찰관: 떨리며 오르는 충전음
     vib = 1 + .02 * np.sin(2 * np.pi * 11 * t)
     return sweep(t, 260, 780, .9) * vib * swell(t, t[-1], 1.0) * .6 + np.sin(2 * np.pi * 130 * t) * .3 * swell(t, t[-1], .6)
@@ -196,6 +205,7 @@ H = {
     'boss.chain_pull_hit': (.36, dict(boom=(95, 60), boom_decay=.1, boom_amp=.7, flash=(.012, 1200, 3000, .5), ring=(400, .16, .6, 'metal'))),
     'boss.chain_sweep_hit': (.32, dict(boom=(110, 70), boom_decay=.08, boom_amp=.5, flash=(.02, 900, 3200, .7), ring=(360, .12, .5, 'metal'), drag=.1)),
     'boss.ground_slam_hit': (.55, dict(boom=(58, 36), boom_decay=.28, boom_amp=1.2, flash=(.025, 250, 1500, .7), crackle=.15)),
+    'boss.leap_landing_hit': (.5, dict(boom=(62, 38), boom_decay=.24, boom_amp=1.1, flash=(.022, 250, 1700, .75), crackle=.2, ring=(280, .1, .3, 'metal'))),
     'boss.chain_march_hit': (.36, dict(boom=(76, 48), boom_decay=.14, boom_amp=1.0, flash=(.015, 300, 1500, .5), ring=(300, .08, .25, 'metal'))),
     'boss.tracking_beam_hit': (.26, dict(boom=(120, 90), boom_decay=.06, boom_amp=.4, flash=(.06, 1500, 3300, .7), ring=(620, .12, .35, 'tone'), crackle=.3)),
     'boss.watcher_eyes_hit': (.22, dict(boom=(160, 110), boom_decay=.04, boom_amp=.35, flash=(.008, 1800, 3400, .5), ring=(700, .1, .45, 'glass'))),
@@ -215,6 +225,7 @@ W = {  # id: (길이 초, 합성 함수)
     'boss.warning.ground_slam': (.8, w_ground_slam),
     'boss.warning.chain_fence': (.6, w_chain_fence),
     'boss.warning.chain_march': (.7, w_chain_march),
+    'boss.warning.leap_landing': (.75, w_leap_landing),
     'boss.warning.tracking_beam': (.65, w_tracking_beam),
     'boss.warning.watcher_eyes': (.6, w_watcher_eyes),
     'boss.warning.teleport': (.45, w_teleport),
@@ -225,7 +236,7 @@ W = {  # id: (길이 초, 합성 함수)
 LABELS = {
     'chain_charge': '쇠사슬 돌진', 'soul_absorb': '영혼 흡수', 'spiral_barrage': '나선 탄막', 'shadow_clone': '그림자 분신',
     'soul_bomb': '영혼 폭탄', 'chain_pull': '사슬 당김', 'chain_sweep': '사슬 휩쓸기', 'ground_slam': '내려찍기',
-    'chain_fence': '사슬 울타리', 'chain_march': '사슬 행진', 'tracking_beam': '추적 광선', 'watcher_eyes': '감시자의 눈',
+    'chain_fence': '사슬 울타리', 'chain_march': '사슬 행진', 'leap_landing': '도약 착지', 'tracking_beam': '추적 광선', 'watcher_eyes': '감시자의 눈',
     'teleport': '순간이동', 'homing_barrage': '유도 탄막', 'prism_cross': '프리즘 십자', 'radial': '방사형', 'shockwave': '충격파',
 }
 
@@ -285,8 +296,29 @@ def ensure_meta(path, cue_id):
     meta.write_text('\n'.join(line.rstrip() for line in template.splitlines()) + '\n', encoding='utf-8')
 
 
-def main():
-    ids = list(W) + list(H)
+LEAP_IDS = ['boss.warning.leap_landing', 'boss.leap_landing_hit']  # 이 스크립트가 아직 소유한 도약 착지(#554) 음원
+REPLACED_WARNINGS = [i for i in W if i not in LEAP_IDS]  # #579 전용 클립으로 교체된 예고음
+
+
+def select_ids(argv=None):
+    parser = argparse.ArgumentParser(description='Build boss draft cues (default: leap landing only).')
+    parser.add_argument('--only', nargs='+', metavar='ID', help='cue IDs to build instead of the default leap landing pair')
+    parser.add_argument('--include-replaced-warnings', action='store_true',
+                        help='allow rebuilding warning sounds that #579 replaced with dedicated clips (turns them back into drafts)')
+    args = parser.parse_args(argv)
+    ids = args.only if args.only else list(LEAP_IDS)
+    unknown = [i for i in ids if i not in W and i not in H]
+    if unknown:
+        parser.error('unknown cue IDs: ' + ', '.join(unknown))
+    replaced = [i for i in ids if i in REPLACED_WARNINGS]
+    if replaced and not args.include_replaced_warnings:
+        parser.error('these warning sounds were replaced by dedicated clips (#579) and would be overwritten with drafts: '
+                     + ', '.join(replaced) + ' (pass --include-replaced-warnings to rebuild them anyway)')
+    return ids
+
+
+def main(argv=None):
+    ids = select_ids(argv)
     rows = []
     for cue_id in ids:
         y, seconds, kind = synth(cue_id)

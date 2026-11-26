@@ -107,7 +107,6 @@ namespace SoulShift.Player
                     var center=(Vector2)landingPosition.GetValue(leap);var radius=(float)landingRadius.GetValue(leap);
                     var impact=BossActionSprite.Create("BossLeapLandingImpact",library.leapImpact,center,radius*2f,gameObject,1,true,library.impactFps);
                     if(impact!=null){oneShots.Add(impact);LandingVfxCount++;}
-                    SoulSfx.Play("boss.action.leap_land",library.impactGain);
                 }
             }
             oneShots.RemoveAll(fx=>fx==null);
@@ -151,7 +150,7 @@ namespace SoulShift.Player
             awaitingWarning=awaitingReversal=false;RestoreFlight();liftedBody=null;
             Close(ref warning);Close(ref pulse);Close(ref arrows);
             foreach(var fx in oneShots)if(fx!=null)fx.Close();oneShots.Clear();
-            SoulSfx.StopMatching(id=>id=="boss.action.leap_land" || id=="boss.action.input_reversal");
+            SoulSfx.StopMatching(id=>id=="boss.action.input_reversal");
         }
         private void OnDisable()
         {

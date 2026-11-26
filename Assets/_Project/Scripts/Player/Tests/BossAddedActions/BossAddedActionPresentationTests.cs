@@ -29,8 +29,9 @@ namespace SoulShift.Player.ArtTests
                 var frames=(Sprite[])Get(library,pair.Item1);Assert.That(frames.Length,Is.EqualTo(pair.Item2));
                 Assert.That(frames.All(f=>f!=null && f.pixelsPerUnit==32f && f.texture.filterMode==FilterMode.Point),Is.True,pair.Item1);
             }
-            foreach(var key in new[]{"leap_land","input_reversal","map_raise","map_flash","map_spread"})
-                Assert.That(Resources.Load<AudioClip>("SoulSfx/boss.action."+key),Is.Not.Null,key);
+            foreach(var id in new[]{"boss.leap_landing","boss.action.input_reversal","boss.action.map_raise","boss.action.map_flash","boss.action.map_spread"})
+                Assert.That(Resources.Load<AudioClip>("SoulSfx/"+id),Is.Not.Null,id);
+            Assert.That(Resources.Load<AudioClip>("SoulSfx/boss.action.leap_land"),Is.Null,"착지음은 기존 boss.leap_landing 슬롯 하나만 쓴다");
         }
 
         [UnityTest] public IEnumerator ReversalPatternShowsFixedWarningAndBurstThenCancelsCleanly()

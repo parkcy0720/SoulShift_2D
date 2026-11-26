@@ -228,6 +228,7 @@ namespace SoulShift.Core
                 {
                     pattern.PatternStarted -= OnBossPattern;
                     pattern.PatternActivated -= OnBossPatternActivated;
+                    pattern.PatternImpact -= OnBossPatternImpact;
                 }
             }
 
@@ -249,6 +250,7 @@ namespace SoulShift.Core
             if (pattern == null) return;
             pattern.PatternStarted += OnBossPattern;
             pattern.PatternActivated += OnBossPatternActivated;
+            pattern.PatternImpact += OnBossPatternImpact;
             patterns.Add(pattern);
         }
 
@@ -269,6 +271,15 @@ namespace SoulShift.Core
         private void OnBossPatternActivated(BossPatternKind kind)
         {
             if (!usePatternShakeTable) return;
+            if (BossPatternController.IsImpactTimed(kind)) return; // 도약 착지처럼 충격이 늦은 패턴은 OnBossPatternImpact에서 흔든다
+            var level = BossPatternShakeTable.ForActivated(kind);
+            if (level.HasValue) Shake(level.Value);
+        }
+
+        // 충격 순간(도약 착지). 단계는 같은 표(ForActivated)를 쓰고, 시점만 실행 시작에서 착지로 옮긴다.
+        private void OnBossPatternImpact(BossPatternKind kind)
+        {
+            if (!usePatternShakeTable || !BossPatternController.IsImpactTimed(kind)) return;
             var level = BossPatternShakeTable.ForActivated(kind);
             if (level.HasValue) Shake(level.Value);
         }
