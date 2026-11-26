@@ -25,6 +25,8 @@ namespace SoulShift.Core
         [SerializeField] private AudioClip[] clips = new AudioClip[4];
         [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
         [SerializeField, Range(0f, 1f)] private float arrivalVolumeMultiplier = 0.35f;
+        [Tooltip("곡별 음량 보정(#614). 원본 음량이 곡마다 달라(ffmpeg ebur128 측정) 기본 숲 곡 수준에 맞추고 효과음이 묻히지 않게 약 3dB 여유를 둔 임시값이다. 순서는 clips와 같다: 숲, 강화1, 강화2, 최종보스, 타이틀, 등장, 스토리")]
+        [SerializeField] private float[] trackGains = { 0.7f, 0.33f, 0.17f, 0.21f, 1f, 0.7f, 1f };
         [SerializeField, Min(0f)] private float crossfadeSeconds = 2f;
         [SerializeField, Min(0f)] private float fadeOutSeconds = 1f;
 
@@ -42,6 +44,13 @@ namespace SoulShift.Core
         /// <summary>곡 크기(Inspector) × 사용자 배경음 크기(#518). 설정을 바꾸면 다음 프레임부터 크로스페이드 속도로 따라간다.</summary>
         public float EffectiveVolume => volume * GameSettings.BgmVolume;
 
+        /// <summary>곡별 음량 보정 배수(#614). 값이 없거나 0 이하면 1.</summary>
+        public float TrackGain(BgmStage stage)
+        {
+            var index = (int)stage;
+            return trackGains != null && index >= 0 && index < trackGains.Length && trackGains[index] > 0f ? trackGains[index] : 1f;
+        }
+
         // 마지막으로 반영한 사용자 배경음 크기. 바뀌면 재생 중인 소리를 같은 비율로 바로 맞춘다(슬라이더 반응이 크로스페이드를 기다리지 않게).
         private float appliedUserVolume = 1f;
 
@@ -55,7 +64,7 @@ namespace SoulShift.Core
                 if (source == null) continue;
                 source.volume = appliedUserVolume > 0.0001f
                     ? Mathf.Clamp01(source.volume * user / appliedUserVolume)
-                    : (i == active && source.isPlaying ? volume * user : 0f);
+                    : (i == active && source.isPlaying && CurrentStage.HasValue ? volume * user * TrackGain(CurrentStage.Value) : 0f);
             }
 
             appliedUserVolume = user;
@@ -140,7 +149,7 @@ namespace SoulShift.Core
                 var source = sources[i];
                 var isCurrent = stage.HasValue && i == active && source.clip != null;
                 var wanted = isCurrent
-                    ? level * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
+                    ? level * TrackGain(stage.Value) * (stage == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f)
                     : 0f;
                 source.volume = Mathf.MoveTowards(source.volume, wanted, step);
                 // 지금 곡은 배경음 0%여도 멈추지 않고 소리만 0으로 둔다. 멈추면 다시 올려도 같은 곡이 재생되지 않았다(#521 리뷰).
@@ -204,7 +213,7 @@ namespace SoulShift.Core
 
             next.Play();
             if (stage == BgmStage.BossArrival)
-                next.volume = EffectiveVolume * arrivalVolumeMultiplier;
+                next.volume = EffectiveVolume * TrackGain(BgmStage.BossArrival) * arrivalVolumeMultiplier;
         }
 
         private void OnBossSpawned(int index, GameObject boss)

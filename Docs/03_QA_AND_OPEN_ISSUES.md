@@ -2425,3 +2425,11 @@
 - **원인·수정:** `BossArrivalSequence`가 선이동 시작부터 센 시간을 몸체 연출 길이와만 비교했다. `BossEntrance.RemainingPresentationSeconds`가 0이 된 뒤부터 컷씬 시간을 세고, 대사 표시와 전투 잠금이 같은 값을 쓴다. 대사·연출 길이 수치는 바꾸지 않았다.
 - **시험:** 컷씬 시험에 "선이동·포탈 완료 전 대사 없음" 확인을 추가(수정 전 남은 시간 1.0초로 실패). PlayMode 필터 `BossArrival|BossEntrance|BossMapTheme|Story` 43/43 통과.
 - **NOT_RUN:** Main 직접 플레이, 전체 회귀.
+
+## 배경음 곡별 음량 보정과 효과음 상향 (2026-11-27, A, #614)
+
+- 원인(ffmpeg ebur128 측정): 모든 곡이 같은 `volume`(0.6)으로 재생되지만 원본 평균 음량이 Volatile Reaction(두 번째 중간보스) -7.9 LUFS(피크 +1.2 dBFS), Darkling(최종보스) -9.8, The Descent -13.8, Chase Pulse -18.6, 숲 Myst on the Moor -20.4, 타이틀 -25.9, 스토리 -31.3로 크게 달랐다. 효과음 샘플 12개는 피크 -7.5~-9 dBFS이고 `AudioListener.volume`(최대 1)을 따라 슬라이더로 키울 수 없다.
+- 변경(임시값): `BgmDirector.trackGains`(숲 0.7, 강화1 0.33, 강화2 0.17, 최종 0.21, 타이틀 1, 등장 0.7, 스토리 1)로 보스 곡을 숲 곡보다 약 3dB 낮은 수준에 맞췄다. `EffectiveVolume`·사용자 배경음 설정 의미는 유지한다. `SoulSfxSettings.masterVolume` 0.65 → 0.9(약 +2.8dB). 원본 mp3·`Main.unity`는 수정하지 않았다.
+- 범위: `BgmDirector.cs`는 Core(D 박서현) 소유라 확인 요청. 최종 수치는 직접 들어 보고 조정하며 팀 재합의 대상.
+- NOT_RUN: Unity 컴파일·EditMode·PlayMode 시험, 실제 Main 청취 확인(보스 1·2·최종 곡 전환, 효과음이 배경음에 묻히는지).
+- 직접 확인: Main에서 보스 곡 전환 시 크기 차이가 거슬리지 않는지, 설정에서 배경음·효과음 슬라이더가 기존처럼 동작하는지, 배경음 0%에서 올렸을 때 곡이 이어지는지 확인한다.
