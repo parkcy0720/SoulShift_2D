@@ -79,7 +79,8 @@ namespace SoulShift.UI.Tests
         [Test]
         public void MouseAimAttack_IsOffByDefault_AutoAttackIsDefault()
         {
-            Assert.That(SoulShift.Player.MouseAimAttack.Enabled, Is.False, "자동공격이 기본값(#619). 마우스 조준은 개발자 창 시험 모드");
+            var enabled = (bool)Find("Player.MouseAimAttack").GetProperty("Enabled").GetValue(null);
+            Assert.That(enabled, Is.False, "자동공격이 기본값(#619). 마우스 조준은 개발자 창 시험 모드");
         }
 
         [Test]
