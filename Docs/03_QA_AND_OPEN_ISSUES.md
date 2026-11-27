@@ -2426,6 +2426,15 @@
 - **시험:** 컷씬 시험에 "선이동·포탈 완료 전 대사 없음" 확인을 추가(수정 전 남은 시간 1.0초로 실패). PlayMode 필터 `BossArrival|BossEntrance|BossMapTheme|Story` 43/43 통과.
 - **NOT_RUN:** Main 직접 플레이, 전체 회귀.
 
+## 배경음 곡별 음량 보정과 효과음 상향 (2026-11-27, A, #614)
+
+- 원인(ffmpeg ebur128 측정): 모든 곡이 같은 `volume`(0.6)으로 재생되지만 원본 평균 음량이 Volatile Reaction(두 번째 중간보스) -7.9 LUFS(피크 +1.2 dBFS), Darkling(최종보스) -9.8, The Descent -13.8, Chase Pulse -18.6, 숲 Myst on the Moor -20.4, 타이틀 -25.9, 스토리 -31.3로 크게 달랐다. 효과음 샘플 12개는 피크 -7.5~-9 dBFS이고 `AudioListener.volume`(최대 1)을 따라 슬라이더로 키울 수 없다.
+- 변경(임시값): `BgmDirector.trackGains`(숲 0.7, 강화1 0.33, 강화2 0.17, 최종 0.21, 타이틀 1, 등장 0.7, 스토리 1)로 보스 곡을 숲 곡보다 약 3dB 낮은 수준에 맞췄다. `EffectiveVolume`·사용자 배경음 설정 의미는 유지한다. `SoulSfxSettings.masterVolume` 0.65 → 0.9(약 +2.8dB). 원본 mp3·`Main.unity`는 수정하지 않았다.
+- 범위: `BgmDirector.cs`는 Core(D 박서현) 소유라 확인 요청. 최종 수치는 직접 들어 보고 조정하며 팀 재합의 대상.
+- PASS: Unity 6000.0.82f1 컴파일(이 변경 파일의 오류 없음), 배경음·설정·스토리 BGM PlayMode 14/14. EditMode 1831개 중 1827 PASS, 실패 4개는 `SkillVisualEffectTests`(스킬 이펙트 크기)로 이 변경과 무관한 파일이며 develop에서 따로 재현해 비교하지는 않았다. 패키지 `com.unity.2d.pixel-perfect` 에디터 변환기의 컴파일 오류 메시지는 로그에 있었으나 시험은 실행됐다.
+- NOT_RUN: 실제 Main 청취 확인(보스 1·2·최종 곡 전환, 효과음이 배경음에 묻히는지).
+- 직접 확인: Main에서 보스 곡 전환 시 크기 차이가 거슬리지 않는지, 설정에서 배경음·효과음 슬라이더가 기존처럼 동작하는지, 배경음 0%에서 올렸을 때 곡이 이어지는지 확인한다.
+
 ## 영혼 사냥꾼 맵 전환 연출 (2026-11-26, #612, #552 후속)
 
 - **30초 전환:** 확산 단계(1.5초, 승인 값 그대로)에서 보스 발밑부터 경계가 퍼진다. 바닥이 2×2칸 석판 단위로 옛 맵 면에서 접혔다가 새 맵 면으로 펼쳐지고 석판마다 빛 윤곽선이 켜진다. 옛 소품은 가라앉고 새 소품은 솟는다. 경계의 빛 테두리·그림자 띠·불티는 보스 등장 필드 확장의 에셋과 값(`BossMapThemeController.FrontStyle`)을 쓴다.
