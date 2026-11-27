@@ -2638,8 +2638,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stepSize: 10
-  maxStacks: 50
-  bonusRatePerTier: 0.05
+  maxStacks: 30
+  bonusRatePerTier: 0.1
 --- !u!114 &5440128996020666957
 MonoBehaviour:
   m_ObjectHideFlags: 0

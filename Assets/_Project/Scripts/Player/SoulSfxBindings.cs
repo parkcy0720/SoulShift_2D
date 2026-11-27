@@ -149,7 +149,7 @@ namespace SoulShift.Player
         // 임계 단계(10·20·30·40·50스택) 도달 1회당 한 번 호출된다(PossessionStacks.TierReached).
         private void StackTierReached(BodyDefinition body, int tier)
         {
-            foreach (var id in StackTierSoundIds(tier, stacks != null ? PossessionStackRules.Tier(stacks.MaxStacks, stacks.StepSize, stacks.MaxStacks) : 5))
+            foreach (var id in StackTierSoundIds(tier, stacks != null ? PossessionStackRules.Tier(stacks.MaxStacks, stacks.StepSize, stacks.MaxStacks) : 3))
                 SoulSfx.PlayWithPitch(id, StackSoundGain(id), StackSoundPitch(id), true);
         }
 
@@ -160,8 +160,8 @@ namespace SoulShift.Player
         public static float StackSoundPitch(string id) => id == "player.stack_unlock" ? 1.3f : 1f;
 
         /// <summary>
-        /// 임계 단계에 도달했을 때 재생할 소리 ID. 모든 단계에서 레벨업음 1회, 최대 단계(50스택)는 '뾰로롱'을 더한다.
-        /// 겹치면 나중 소리가 작아지므로 뾰로롱을 먼저 낸다(#427 임시 해석: 50스택에서 레벨업음을 빼려면 이 함수만 고친다).
+        /// 임계 단계에 도달했을 때 재생할 소리 ID. 모든 단계에서 레벨업음 1회, 최대 단계(30스택)는 '뾰로롱'을 더한다.
+        /// 겹치면 나중 소리가 작아지므로 뾰로롱을 먼저 낸다(#427 임시 해석: 최대 단계에서 레벨업음을 빼려면 이 함수만 고친다).
         /// </summary>
         public static string[] StackTierSoundIds(int tier, int maxTier)
         {
