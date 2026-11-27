@@ -11,7 +11,7 @@ namespace SoulShift.UI
     /// <summary>
     /// 설정 화면(#518). 시작 화면 SETTINGS와 일시정지 SETTINGS가 연다. 왼쪽 분류(BGM·조작/키 설정·스토리)를 고르면 오른쪽 내용이 바뀐다.
     /// - BGM: 배경음·효과음 크기(GameSettings), 아래에 BGM 출처(BgmCredits).
-    /// - 조작/키 설정: 이동 4방향·빙의(E)를 바꾸고(KeyBindingRules), 고정 키는 안내만 한다. 바꾼 키는 InputActionAsset 덮어쓰기로 저장한다.
+    /// - 조작/키 설정: 이동 4방향·빙의(Space)·상점(P)을 바꾸고(KeyBindingRules), 고정 키는 안내만 한다. 바꾼 키는 InputActionAsset 덮어쓰기로 저장한다.
     /// - 스토리: 켜기/끄기 값만 저장한다(스토리 연출은 아직 없음, #334).
     /// 열린 동안 GameFlow의 ESC 처리를 막고(AddEscapeOwner) 이 화면이 ESC로 자기만 닫는다. 게임 상태·정지 사유는 바꾸지 않는다.
     /// </summary>
@@ -324,12 +324,45 @@ namespace SoulShift.UI
         {
             if (actions == null) return;
             var json = GameSettings.InputOverridesJson;
-            if (string.IsNullOrEmpty(json)) return;
-            try { actions.LoadBindingOverridesFromJson(json); }
-            catch (Exception exception)
+            if (!string.IsNullOrEmpty(json))
             {
-                Debug.LogWarning($"[SettingsView] 저장한 키 배치를 읽지 못해 기본 배치를 씁니다: {exception.Message}");
+                try { actions.LoadBindingOverridesFromJson(json); }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning($"[SettingsView] 저장한 키 배치를 읽지 못해 기본 배치를 씁니다: {exception.Message}");
+                }
             }
+
+            MigrateSavedBindings(actions);
+        }
+
+        /// <summary>
+        /// 키 배치 저장 형식이 옛 것(버전 0)이면 한 번만 정책을 적용한다(#619). 빙의 기본 키가 E → Space로 바뀌었으므로
+        /// 옛 기본값 E를 저장한 사용자는 KeyBindingRules.ShouldResetSavedInteract에 따라 저장을 지운다. 다른 키 저장은 그대로 둔다.
+        /// </summary>
+        public static void MigrateSavedBindings(InputActionAsset actions)
+        {
+            if (actions == null) return;
+            var version = GameSettings.InputBindingsVersion;
+            if (version >= KeyBindingRules.CurrentBindingVersion) return;
+
+            var changed = false;
+            var interact = actions.FindAction("Interact");
+            if (interact != null)
+            {
+                for (var i = 0; i < interact.bindings.Count; i++)
+                {
+                    var binding = interact.bindings[i];
+                    if (binding.isComposite || binding.isPartOfComposite) continue;
+                    if (!KeyBindingRules.Normalize(binding.path).StartsWith("<keyboard>/", StringComparison.Ordinal)) continue;
+                    if (!KeyBindingRules.ShouldResetSavedInteract(version, binding.overridePath)) continue;
+                    interact.RemoveBindingOverride(i);
+                    changed = true;
+                }
+            }
+
+            if (changed) GameSettings.InputOverridesJson = actions.SaveBindingOverridesAsJson();
+            GameSettings.InputBindingsVersion = KeyBindingRules.CurrentBindingVersion;
         }
 
         /// <summary>
