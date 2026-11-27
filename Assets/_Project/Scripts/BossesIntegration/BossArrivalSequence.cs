@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SoulShift.Core;
 using SoulShift.Enemies;
@@ -93,6 +93,9 @@ namespace SoulShift.Bosses
         private bool previousAttackSuspension;
         private bool previousSoulTimerSuspension;
 
+        /// <summary>#624: 가운데 경고를 별도 혼잣말 UI로 전달한다. 컷신과 시간에는 영향이 없다.</summary>
+        public event Action<string> WarningRequested;
+
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         /// <summary>카메라 선이동부터 필드 확장 완료까지. 적 경고·도주 단계는 포함하지 않는다.</summary>
         public bool IsEntrancePresentation => phase == Phase.Entrance;
@@ -136,6 +139,7 @@ namespace SoulShift.Bosses
                 return false;
 
             phase = Phase.Warning;
+            WarningRequested?.Invoke(WarningLine());
             fleeSoundPlayed = false;
             elapsed = 0f;
             spawn = spawnBoss;
@@ -540,23 +544,25 @@ namespace SoulShift.Bosses
                         && entrance.RemainingPresentationSeconds <= 0f
                     ? BossArrivalDialogue.LineAt(bossIndex, cutsceneElapsed)
                     : null;
-                var showWarning = playing && phase == Phase.Warning && elapsed < dialogueSeconds + jumpSeconds;
-                SetDialogueText(cutsceneLine ?? (showWarning ? WarningLine() : null));
-                dialogue.SetActive(showWarning || cutsceneLine != null);
+                // 경고는 WarningRequested로 오른쪽 위 UI가 표시한다(#624).
+                SetDialogueText(cutsceneLine);
+                dialogue.SetActive(cutsceneLine != null);
             }
             // 제한 시간 글자는 HUDController 한 곳에서만 보여 준다(#318). 여기서는 표시하지 않는다.
         }
 
-        // 대사 화면은 경고 대사와 컷씬 대사가 같이 쓴다. 처음 보이는 경고 문구를 기억해 두었다가 다음 등장에서 되돌린다.
+        // 기존 경고 원문은 한 번 기억해 혼잣말 UI에 전달한다. 가운데 화면은 컷신 대사만 쓴다.
         private string WarningLine()
         {
+            if (dialogue == null) return SoulShift.Player.Monologue.SoulMonologueCatalog.Text(SoulShift.Player.Monologue.SoulMonologueCue.BossWarning);
             if (dialogueText == null) dialogueText = dialogue.GetComponentInChildren<UnityEngine.UI.Text>(true);
             if (warningLine == null && dialogueText != null) warningLine = dialogueText.text;
-            return warningLine;
+            return string.IsNullOrEmpty(warningLine) ? SoulShift.Player.Monologue.SoulMonologueCatalog.Text(SoulShift.Player.Monologue.SoulMonologueCue.BossWarning) : warningLine;
         }
 
         private void SetDialogueText(string value)
         {
+            if (dialogue == null) return;
             if (dialogueText == null) dialogueText = dialogue.GetComponentInChildren<UnityEngine.UI.Text>(true);
             if (dialogueText != null && value != null && dialogueText.text != value) dialogueText.text = value;
         }
