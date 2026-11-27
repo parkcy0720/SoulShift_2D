@@ -17,9 +17,17 @@ namespace SoulShift.Skills.Automatic.Tests
         private VisualSource source;
         private SkillInventory inventory;
 
+        // 전체 실행에서는 앞선 시험이 연 Scene의 그림이 남아 있다. 이 시험이 만든 것만 본다(열린 Scene은 바꾸지 않는다).
+        private readonly HashSet<SpriteRenderer> existing = new HashSet<SpriteRenderer>();
+
+        private SpriteRenderer[] SkillRenderers() =>
+            System.Array.FindAll(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None), r => !existing.Contains(r));
+
         [SetUp]
         public void Setup()
         {
+            existing.Clear();
+            existing.UnionWith(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None));
             var owner = Make("Visual owner", Vector2.zero);
             source = owner.AddComponent<VisualSource>();
             inventory = owner.AddComponent<SkillInventory>();
@@ -66,7 +74,7 @@ namespace SoulShift.Skills.Automatic.Tests
             var skill = FromPrefab<OrbitingSwordsSkill>("Knight/KnightAutomaticSkills", "Knight/Skill_Knight_OrbitingSwords", 1);
             skill.Step(.1f);
             Assert.That(skill.SwordVisualCount, Is.EqualTo(1));
-            var sword = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)[0].transform;
+            var sword = SkillRenderers()[0].transform;
             Assert.That(Vector2.Distance(sword.position, source.transform.position), Is.EqualTo(1.5f).Within(.001f));
             var before = sword.position;
             source.Allowed = false;
@@ -80,7 +88,7 @@ namespace SoulShift.Skills.Automatic.Tests
             inventory.ResetInventory();
             skill.Step(.1f);
             Assert.That(skill.SwordVisualCount, Is.Zero);
-            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None), Is.Empty);
+            Assert.That(SkillRenderers(), Is.Empty);
         }
 
         [Test]
@@ -99,7 +107,7 @@ namespace SoulShift.Skills.Automatic.Tests
             source.Allowed = true;
             skill.Step(.3f);
             Assert.That(skill.EffectVisualCount, Is.Zero);
-            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None), Is.Empty);
+            Assert.That(SkillRenderers(), Is.Empty);
         }
 
         [Test]
@@ -231,7 +239,7 @@ namespace SoulShift.Skills.Automatic.Tests
             Target(new Vector2(3f, 0f));
             skill.Step(3f);
             Assert.That(skill.ActiveProjectileCount, Is.EqualTo(1));
-            var renderer = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)[0];
+            var renderer = SkillRenderers()[0];
             Assert.That(renderer.bounds.size.x, Is.EqualTo(1.25f).Within(.01f));
             Assert.That(renderer.color, Is.EqualTo(Color.white));
         }
@@ -246,15 +254,15 @@ namespace SoulShift.Skills.Automatic.Tests
             Target(new Vector2(2f, 0f));
             skill.Step(5f);
             Assert.That(skill.CloneCount, Is.EqualTo(1));
-            var renderer = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None)[0];
+            var renderer = SkillRenderers()[0];
             Assert.That(renderer.bounds.size.x, Is.EqualTo(3.2f).Within(.01f));
         }
 
         // The effect spawned on the damage frame sits on the hit center at its base size, not above it.
-        private static void AssertImpactAt(Vector2 center, float size)
+        private void AssertImpactAt(Vector2 center, float size)
         {
             SpriteRenderer effect = null;
-            foreach (var renderer in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            foreach (var renderer in SkillRenderers())
                 if (renderer.name.StartsWith("Skill Effect ")) { Assert.That(effect, Is.Null); effect = renderer; }
             Assert.That(effect, Is.Not.Null);
             Assert.That(Vector2.Distance(effect.transform.position, center), Is.LessThan(.001f));
