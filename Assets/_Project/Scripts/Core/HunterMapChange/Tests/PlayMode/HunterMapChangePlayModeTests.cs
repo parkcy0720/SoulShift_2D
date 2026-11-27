@@ -425,6 +425,61 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Paused, Is.False);
         }
 
+        // 필드 테마의 경계 모습을 읽지 못하게 만들어 확산 연출 준비만 실패시킨다. 맵·판정은 정상이다.
+        private void BreakSpreadPresentation()
+        {
+            var theme = Find("Core.BossMapThemeController");
+            theme.GetType().GetField("usePortalRimColor", Any).SetValue(theme, false);
+            theme.GetType().GetField("themes", Any).SetValue(theme, null);
+        }
+
+        private static void ExpectPresentationError() =>
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("NullReferenceException"));
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtTheStart_StillTurnsTheFirstMapOn()
+        {
+            yield return Prepare();
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            Call(controller, "BeginEncounter", new GameObject("Hunter"));
+            yield return null;
+            Assert.That(Available, Does.Contain(Current), "the map is on");
+            Assert.That(manager.IsPaused, Is.False, "no effect hold is left");
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtAChange_StillCompletesTheChange()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var first = Current;
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            Advance(30f); Advance(1.05f); Advance(2f);
+            yield return null;
+            Assert.That(Phase, Is.EqualTo("None")); Assert.That(Paused, Is.False);
+            Assert.That(Current, Is.Not.EqualTo(first));
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtTheDefeat_StillEndsTheEncounter()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            // 보스 처치 알림은 보상 등 다른 처리도 함께 받으므로 연출 실패가 밖으로 나가면 안 된다.
+            Call(controller, "OnBossDefeated", 2, 0, 0);
+            yield return null;
+            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+            Assert.That(manager.IsPaused, Is.False);
+            Assert.That(FrontExists(), Is.False);
+        }
+
         // 첫 맵·다음 맵 선택을 목록의 정해진 번호로 고정한다.
         private sealed class FixedPick : System.Random
         {
