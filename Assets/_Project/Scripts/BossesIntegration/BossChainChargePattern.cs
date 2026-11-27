@@ -123,7 +123,8 @@ namespace SoulShift.Integration
 
         private void ResetState()
         {
-            SoulShift.Player.BossHunterDashTrailFx.End(gameObject);
+            // 컨트롤러가 꺼질 때 이미 파괴된 모듈도 Cancel을 받는다. 파괴된 컴포넌트의 gameObject에는 접근하지 않는다.
+            if (this != null) SoulShift.Player.BossHunterDashTrailFx.End(gameObject);
             if (sequence != null)
             {
                 sequence.Cancel();

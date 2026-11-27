@@ -15,7 +15,7 @@ namespace SoulShift.HunterCemetery
     /// 사냥꾼의 맵 선택·30초 전환(#552)은 이 어댑터를 켜고 끄기만 하면 된다. 이 어댑터는 맵을 스스로 고르지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HunterCemeteryMap : MonoBehaviour, IHunterMapHandle
+    public sealed class HunterCemeteryMap : MonoBehaviour, IHunterMapHandle, IHunterMapRevealable
     {
         [SerializeField] private HunterCemeteryArt art;
         [SerializeField] private MapBounds mapBounds;
@@ -61,6 +61,17 @@ namespace SoulShift.HunterCemetery
         {
             if (host != null && host.Manager.Map == MapEffectMap.FearGraveyard) host.Manager.ClearMap();
             Cleanup();
+        }
+
+        public Transform RevealRoot => transform;
+
+        /// <summary>#552 확산 연출: 지금 묘지 화면의 소유권을 넘긴다. 효과는 Deactivate가 지운다.</summary>
+        public HunterMapGhost DetachVisuals()
+        {
+            if (visuals == null || visuals.Root == null) return null;
+            var detached = visuals;
+            visuals = null;
+            return new HunterMapGhost(detached.Root, detached.Destroy);
         }
 
         private IMapEffect CreateEffect()

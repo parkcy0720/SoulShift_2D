@@ -18,7 +18,7 @@ namespace SoulShift.WardenLava
     /// #552: also the Hunter map handle for lava. Activate/Deactivate run the same layout, visuals and damage inside the
     /// current boss arena without the first-boss theme mask; the Hunter map change controller decides when.
     /// </summary>
-    public sealed class WardenLavaMap : MonoBehaviour, IHunterMapHandle
+    public sealed class WardenLavaMap : MonoBehaviour, IHunterMapHandle, IHunterMapRevealable
     {
         [SerializeField] private WardenLavaArt art;
         [SerializeField] private HunterMapArt hunterArt;
@@ -72,8 +72,26 @@ namespace SoulShift.WardenLava
                 throw new InvalidOperationException("Install the dedicated Hunter lava art before activating Hunter mode.");
             boss = null;
             hunterMode = true;
-            try { Apply(NewSeed()); }
+            try { Apply(NewSeed()); UpdateVisuals(); } // 확산 연출이 같은 프레임에 가릴 수 있게 바로 칠한다.
             catch { ResetMap(); throw; }
+        }
+
+        // 같은 오브젝트에 전투 영역(BossCombatArena)의 벽이 있으므로 용암 화면 루트만 연출 대상이다.
+        public Transform RevealRoot => visualRoot != null ? visualRoot.transform : null;
+
+        /// <summary>#552 확산 연출: 지금 용암 화면과 실행 중에 만든 타일·그림의 소유권을 넘긴다. 피해는 Deactivate가 멈춘다.</summary>
+        public HunterMapGhost DetachVisuals()
+        {
+            if (!hunterMode || visualRoot == null) return null;
+            var root = visualRoot;
+            var owned = new List<UnityEngine.Object>(generatedArt);
+            foreach (var tile in tiles.Values) owned.Add(tile);
+            visualRoot = null; tiles.Clear(); generatedArt.Clear(); cells.Clear(); landmarks.Clear();
+            return new HunterMapGhost(root, () =>
+            {
+                if (root != null) DestroyOwned(root);
+                foreach (var item in owned) if (item != null) DestroyOwned(item);
+            });
         }
 
         /// <summary>Removes the Hunter lava (damage, visuals, generated art). Safe when not active.</summary>

@@ -26,6 +26,16 @@ namespace SoulShift.Mobs.Tests
 
         private static Type Game(string name) => Type.GetType(name + ", Assembly-CSharp", true);
 
+        // Main을 불러온 시험은 timeScale 0인 장면을 남긴다. 지우지 않으면 뒤에 도는 시험의 게임 시간이 멈춰 연달아 실패한다.
+        [UnityTearDown]
+        public IEnumerator UnloadMain()
+        {
+            if (SceneManager.GetActiveScene().path == MainScene)
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.Destroy(root);
+            Time.timeScale = 1f;
+            yield return null;
+        }
+
         [TearDown]
         public void TearDown()
         {
