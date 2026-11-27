@@ -1,0 +1,14 @@
+{
+  "name": "SoulShift.BossAddedActions.PlayModeTests",
+  "references": [
+    "SoulShift.Bosses.PlayModeTests",
+    "SoulShift.Combat",
+    "SoulShift.Skills",
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -57,6 +57,10 @@ namespace SoulShift.HunterMapChange
         /// <summary>확산 중인 경계의 반지름(유닛). 확산 중이 아니면 0.</summary>
         public float SpreadFrontRadius => spread != null ? spread.FrontRadius : 0f;
 
+        /// <summary>A 표시 전용 읽기. 보스/단계 시간의 소유권은 이 컨트롤러에 있다.</summary>
+        public GameObject ActiveBoss => boss;
+        public float TransitionElapsed => transitionElapsed;
+
         public bool IsEncounterActive => encounterActive;
         public bool IsTransitioning => Phase != HunterMapChangePhase.None;
         public HunterMapChangePhase Phase { get; private set; }

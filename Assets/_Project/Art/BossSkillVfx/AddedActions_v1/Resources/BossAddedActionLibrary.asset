@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3408c1bf8c1c2eeaed7755ef19bbcbe8, type: 3}
+  m_Name: BossAddedActionLibrary
+  m_EditorClassIdentifier:
+  leapImpact:
+  - {fileID: -7696700711020506968, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: -4728976231804270896, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: -5133139019700114445, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: -7904582152597696943, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: -2557470748297418211, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: -3909018505177870089, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: 6735343980083178616, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  - {fileID: 4235752158671978105, guid: cd1d9e52e765d36dc0165330e7b0abd7, type: 3}
+  mapFlash:
+  - {fileID: -6711499752676445639, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  - {fileID: 1252863133676301530, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  - {fileID: -1834564332340119933, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  - {fileID: -7746857927351625172, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  - {fileID: -5650068524217524736, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  - {fileID: 3992444983760187459, guid: 150f75715eb67ec13d5d1e0028b8051f, type: 3}
+  reversalMark: {fileID: 21300000, guid: e7394509023884a59442174a304460a0, type: 3}
+  mapFront: {fileID: 21300000, guid: 8ee2d09e7c614317400ef86e731e3885, type: 3}
+  leapShadow: {fileID: 21300000, guid: 9cda0cc450714b9498a350a0c3583752, type: 3}
+  hunterPortal:
+  - {fileID: 6324100751074807442, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -1036444067985652509, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1649320645170879829, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -2714880041494627080, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -4480806794539671756, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1260855364813320295, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 6140551026222178496, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1299462313884552349, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 7960327514002293546, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -3915639208948346784, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: -3033809610568824558, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  - {fileID: 1726580901711210802, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
+  portalRimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
+  portalRimWidth: 0.375
+  portalStartRadius: 1.2
+  portalJaggedness: 0.65
+  portalColor: {r: 0.66, g: 0.28, b: 0.9, a: 0.9}
+  leapLiftHeight: 1.4
+  hunterRaise:
+  - {fileID: -507327582913524581, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 6887769967364000418, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 5831113651329422308, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 8140982487443179167, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -187436504930019063, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 3436165621862185075, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 3872998465591912640, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -138033788920139532, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -797346362801203482, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -713279765111488257, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 7107512740779390878, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 4657629409564544261, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 4883091774545504715, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 4505354748116538277, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 705197441273784470, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -383723689846183648, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 5243347993738287110, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 8767616467576072351, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -7124337151092182663, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -766116670590050688, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 6581564087842764789, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -4968739375212531418, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: 4387025095353611288, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  - {fileID: -5919120049370542831, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}
+  impactFps: 20
+  markerSize: 0.7
+  markerHeight: 1.5
+  impactGain: 0.65
+  transitionGain: 0.55
+  lava: {r: 1, g: 0.38, b: 0.12, a: 1}
+  platform: {r: 0.48, g: 0.72, b: 1, a: 1}
+  graveyard: {r: 0.8, g: 0.35, b: 1, a: 1}
+  ruins: {r: 0.35, g: 0.85, b: 1, a: 1}
