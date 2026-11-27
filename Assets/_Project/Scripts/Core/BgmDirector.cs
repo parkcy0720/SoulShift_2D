@@ -64,7 +64,7 @@ namespace SoulShift.Core
                 if (source == null) continue;
                 source.volume = appliedUserVolume > 0.0001f
                     ? Mathf.Clamp01(source.volume * user / appliedUserVolume)
-                    : (i == active && source.isPlaying && CurrentStage.HasValue ? volume * user * TrackGain(CurrentStage.Value) : 0f);
+                    : (i == active && source.isPlaying && CurrentStage.HasValue ? volume * user * TrackGain(CurrentStage.Value) * (CurrentStage.Value == BgmStage.BossArrival ? arrivalVolumeMultiplier : 1f) : 0f);
             }
 
             appliedUserVolume = user;
