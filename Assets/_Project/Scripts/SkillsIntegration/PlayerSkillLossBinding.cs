@@ -33,7 +33,7 @@ namespace SoulShift.SkillsIntegration
 
         private void OnBodyDissolved(BodyDefinition lostBody, BodyLeaveReason reason)
         {
-            // 초기화·직접 육체 교체·HP 0에서는 A가 이 이벤트를 발생시키지 않는다.
+            // 초기화·직접 육체 교체에서는 A가 이 이벤트를 발생시키지 않는다. 붕괴 0·자발 이탈·HP 0(#620)은 모두 이 이벤트로 한 번만 온다.
             // 빈 인벤토리는 API에서 알림·난수 소비 없이 생략한다.
             if (inventory != null && inventory.TryLoseRandomSkill(out var slotIndex, out var lostSkill))
                 SkillLost?.Invoke(slotIndex, lostSkill);

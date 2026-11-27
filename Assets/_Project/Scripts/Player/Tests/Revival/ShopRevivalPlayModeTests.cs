@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace SoulShift.Player.Tests
 {
-    /// <summary>#420 상점 부활권: 영혼 60초 만료 분기. 플레이어 프리팹과 실제 GameFlow·ShopInventory로 확인한다.</summary>
+    /// <summary>#420 상점 부활권: 영혼 30초 만료 분기. 플레이어 프리팹과 실제 GameFlow·ShopInventory로 확인한다.</summary>
     public sealed class ShopRevivalPlayModeTests
     {
         private const string PlayerPrefab = "Assets/_Project/Prefabs/Player/Player.prefab";
@@ -156,7 +156,7 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
-        public IEnumerator BodyHpZeroIsGameOverAndKeepsTickets()
+        public IEnumerator BodyHpZeroReturnsToSoulAndKeepsTickets()
         {
             SpawnPlayer();
             BuyTickets(1);
@@ -165,8 +165,9 @@ namespace SoulShift.Player.Tests
             Assert.That(Call(State, "TakeDamage", 100000f, null), Is.True);
             yield return null;
 
-            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.True);
-            Assert.That(FlowState, Is.EqualTo("GameOver"));
+            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.False, "HP 0은 게임 오버가 아니라 영혼 복귀다(#620).");
+            Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That((float)Property(State, "SoulTimeRemaining"), Is.EqualTo((float)Property(State, "SoulTimeLimit")).Within(0.5f), "영혼 시간은 새로 시작한다.");
             Assert.That(shop.ResurrectionTickets, Is.EqualTo(1), "육체 HP 0에는 부활권을 쓰지 않는다.");
         }
 
@@ -192,7 +193,7 @@ namespace SoulShift.Player.Tests
             while (Property(sceneFlow, "State").ToString() != "GameOver" && Time.realtimeSinceStartup < deadline) yield return null;
 
             Assert.That(Property(sceneFlow, "State").ToString(), Is.EqualTo("GameOver"), "중간 보스 제한 시간이 끝나면 게임 오버다.");
-            Assert.That((float)Property(sceneState, "SoulTimeRemaining"), Is.GreaterThan(1f), "영혼 60초는 아직 남아 있다(보스 제한 시간이 원인).");
+            Assert.That((float)Property(sceneState, "SoulTimeRemaining"), Is.GreaterThan(1f), "영혼 30초는 아직 남아 있다(보스 제한 시간이 원인).");
             Assert.That(shop.ResurrectionTickets, Is.EqualTo(1), "중간 보스 120초 만료에는 부활권을 쓰지 않는다.");
         }
 

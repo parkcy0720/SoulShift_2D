@@ -168,7 +168,7 @@ namespace SoulShift.Player
             if (tier <= 0) return System.Array.Empty<string>();
             return tier >= maxTier ? new[] { "player.stack_unlock", "player.stack_levelup" } : new[] { "player.stack_levelup" };
         }
-        private void Dissolved(BodyDefinition body, BodyLeaveReason reason) => SoulSfx.Play(reason == BodyLeaveReason.Collapse ? "player.collapse" : "player.leave", .6f);
+        private void Dissolved(BodyDefinition body, BodyLeaveReason reason) { if (reason != BodyLeaveReason.Death) SoulSfx.Play(reason == BodyLeaveReason.Collapse ? "player.collapse" : "player.leave", .6f); } // HP 0은 Died가 소리를 낸다(#620)
         private void Died() => SoulSfx.Play("player.death", .55f, true);
         private void Expired() => SoulSfx.Play("player.soul_expire", .55f, true);
         private void BossSpawned(int index, GameObject obj)
