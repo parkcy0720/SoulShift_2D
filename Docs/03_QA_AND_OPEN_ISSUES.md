@@ -2440,3 +2440,14 @@
 - **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다.
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 보스·플레이어 사망 순간 슬로우 (2026-11-27, #625)
+
+- **플레이어 사망(육체 HP 0·영혼 시간 만료):** 0.3배속 1초(실제 시간) 뒤에 게임 오버가 된다. `GameFlow.RequestDefeat()`이 맡고 값은 GameFlow Inspector의 `defeatSlowScale`·`defeatSlowSeconds`(0이면 바로 게임 오버)다.
+- **보스 처치:** 기존 `BossDefeatSlowMotion`의 시간을 0.6초에서 1초로 늘렸다(배율 0.3 그대로).
+- **슬로우 중 처리:** 죽은 플레이어는 움직이지 않는다. 상점·선택창은 열리지 않는다. 최종 보스가 함께 죽어도 클리어하지 않고 게임 오버다. ESC 일시정지는 되며 재개하면 바로 게임 오버, 타이틀로 나가면 취소된다.
+- **바꾸지 않은 것:** 중간 보스 제한 시간 초과는 사망 순간이 아니어서 슬로우 없이 게임 오버다.
+- **사운드(C):** 사망 효과음은 `GameFlow.DefeatStarted`(플레이어), `BossDirector.BossDefeated`(보스)에 연결한다.
+- **확인 필요:** 확정 문구는 "0.3배 속도로 1초 후 복구"인데, 기존 슬로우는 마지막 30%(0.3초) 동안 1배속으로 부드럽게 돌아온다. 이번에는 그대로 두었다.
+- **시험:** EditMode 1839/1839. PlayMode 1777개를 6묶음으로 실행해 통과 1773, 건너뜀 2(캡처), 실패 2. 실패 2건(`FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`, `FinalBossPrefab_HasModule_AndSoulBombIsLastInTheOrder_OthersUnchanged`)은 `develop`(`005fafab`)에서도 같게 실패한다(#608의 입력 반전 패턴 추가 영향). 첫 실행에서 PC 대기 모드 구간에 걸린 2건은 단독 재실행에서 통과했다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
