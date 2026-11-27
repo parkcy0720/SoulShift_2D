@@ -64,10 +64,14 @@ namespace SoulShift.UI.Tests
             inventory.TryPurchase(ShopProductIds.Shield); wallet.TrySpend(wallet.Balance-583);
             yield return new WaitForSecondsRealtime(.16f);
             var flyout=Field<RectTransform>(view,"flyout");
-            Assert.That(flyout.anchoredPosition.y,Is.EqualTo(-56).Within(.1f));
-            Assert.That(((RectTransform)handle.transform).anchoredPosition,Is.EqualTo(new Vector2(-8,-36)));
-            Capture("shop_top_open");
-            Call(controller,"Close"); yield return null; Capture("shop_top_closed");
+            Assert.That(flyout.anchoredPosition.y,Is.EqualTo(-34).Within(.1f));
+            Assert.That(((RectTransform)handle.transform).anchoredPosition,Is.EqualTo(new Vector2(-8,-8)));
+            Assert.That(handle.transform.Find("Pouch"),Is.Null);
+            Assert.That(handle.transform.Find("Label").GetComponent<Text>().text,Is.EqualTo("상점"));
+            Assert.That(handle.transform.Find("Chevron").GetComponent<Image>().sprite,Is.Not.Null);
+            Assert.That(hud.transform.Find("StackTitle"),Is.Null);
+            Capture("shop_one_row_open");
+            Call(controller,"Close"); yield return null; Capture("shop_one_row_closed");
             ExecuteEvents.Execute(handle.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerClickHandler);
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
             Assert.That(EventSystem.current.currentSelectedGameObject,Is.Null,"Top entry clears keyboard focus just like the old handle.");

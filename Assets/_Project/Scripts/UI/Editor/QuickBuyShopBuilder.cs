@@ -71,8 +71,8 @@ namespace SoulShift.UI.EditorTools
             foreach(var child in root.transform.Cast<Transform>().ToArray()) Object.DestroyImmediate(child.gameObject);
             var oldCursor=root.GetComponent<MenuCursor>(); if(oldCursor!=null) Object.DestroyImmediate(oldCursor);
             var background=root.GetComponent<Image>(); if(background!=null){background.enabled=false;background.raycastTarget=false;}
-            var flyout=Rect("QuickBuyFlyout",root.transform,0,56,248,164);
-            Place(flyout,new Vector2(1,1),new Vector2(-8,-56),new Vector2(248,164));
+            var flyout=Rect("QuickBuyFlyout",root.transform,0,34,248,164);
+            Place(flyout,new Vector2(1,1),new Vector2(-8,-34),new Vector2(248,164));
             var hit=flyout.gameObject.AddComponent<Image>(); hit.color=Color.clear; hit.raycastTarget=true;
             Hover(flyout.gameObject,view,2);
             var detail=Image("DetailCard",flyout,0,0,248,98,Sprite(ShopArt+"SoulUI_ShopBS_Panel_v1.png"),true);
@@ -130,13 +130,22 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller,"panel",root.GetComponent<UIPanel>());
             SetSerialized(controller,"closeButton",close);
         }
+        public static Sprite CounterSprite() => Sprite(TopArt+"SoulUI_ShopTop_Counters.png");
         public static Button BuildTopShopButton(GameObject hud)
         {
+            var counters=(RectTransform)hud.transform.Find("KillCounter");
+            if(counters==null) throw new InvalidOperationException("HUD counter panel is missing.");
+            Place(counters,Vector2.one,new Vector2(-58,-8),new Vector2(127,22));
+            var counterImage=counters.GetComponent<Image>();
+            counterImage.sprite=CounterSprite(); counterImage.type=UnityEngine.UI.Image.Type.Simple;
+            counterImage.color=Color.white; counterImage.raycastTarget=false;
+            var stackTitle=hud.transform.Find("StackTitle");
+            if(stackTitle!=null) Object.DestroyImmediate(stackTitle.gameObject);
             var handle=hud.GetComponentsInChildren<Button>(true).FirstOrDefault(b=>b.name=="ShopButton");
-            if(handle==null) handle=Button(Image("ShopButton",hud.transform,0,0,56,18));
+            if(handle==null) handle=Button(Image("ShopButton",hud.transform,0,0,48,22));
             handle.transform.SetParent(hud.transform,false);
-            Place((RectTransform)handle.transform,Vector2.one,new Vector2(-8,-36),new Vector2(56,18));
-            var frame=handle.GetComponent<Image>(); frame.sprite=Sprite(TopArt+"SoulUI_ShopTop_OpenFrame.png");
+            Place((RectTransform)handle.transform,Vector2.one,new Vector2(-8,-8),new Vector2(48,22));
+            var frame=handle.GetComponent<Image>(); frame.sprite=Sprite(TopArt+"SoulUI_ShopTop_TextFrame.png");
             frame.type=UnityEngine.UI.Image.Type.Simple; frame.color=Color.white; frame.raycastTarget=true;
             handle.targetGraphic=frame; handle.transition=Selectable.Transition.ColorTint;
             var colors=ColorBlock.defaultColorBlock; colors.normalColor=Color.white; colors.highlightedColor=Color.white;
@@ -144,13 +153,15 @@ namespace SoulShift.UI.EditorTools
             colors.fadeDuration=.08f; handle.colors=colors;
             handle.navigation=new Navigation { mode=Navigation.Mode.None };
             // Keep prefab child IDs stable when the same layout is applied to a Main instance.
-            var pouch=handle.transform.Find("Pouch")?.GetComponent<Image>();
-            if(pouch==null) pouch=Image("Pouch",handle.transform,6,3,10,12,Sprite(TopArt+"SoulUI_ShopTop_Pouch.png"));
+            var pouch=handle.transform.Find("Pouch");
+            if(pouch!=null) Object.DestroyImmediate(pouch.gameObject);
             var label=handle.transform.Find("Label")?.GetComponent<Text>();
-            if(label==null) label=Label("Label",handle.transform,"상점",19,0,25,18,9);
-            label.alignment=TextAnchor.MiddleCenter;
+            if(label==null) label=Label("Label",handle.transform,"상점",5,0,28,22,9);
+            Place(label.rectTransform,new Vector2(0,1),new Vector2(5,0),new Vector2(28,22));
+            label.text="상점"; label.alignment=TextAnchor.MiddleCenter;
             var chevron=handle.transform.Find("Chevron")?.GetComponent<Image>();
-            if(chevron==null) chevron=Image("Chevron",handle.transform,45,7,5,4,Sprite(TopArt+"SoulUI_ShopTop_Chevron.png"));
+            if(chevron==null) chevron=Image("Chevron",handle.transform,37,9,5,4,Sprite(TopArt+"SoulUI_ShopTop_Chevron.png"));
+            Place(chevron.rectTransform,new Vector2(0,1),new Vector2(37,-9),new Vector2(5,4));
             handle.transform.SetAsLastSibling();
             return handle;
         }
