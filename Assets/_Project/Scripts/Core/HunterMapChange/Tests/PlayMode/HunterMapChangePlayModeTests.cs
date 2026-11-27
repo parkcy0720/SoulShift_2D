@@ -226,6 +226,368 @@ namespace SoulShift.HunterMapChange.Tests
             }
         }
 
+        private static readonly Dictionary<MapEffectMap, string> Handles = new Dictionary<MapEffectMap, string>
+        {
+            { MapEffectMap.Lava, "WardenLava.WardenLavaMap" }, { MapEffectMap.Platform, "InspectorMap.InspectorObservationMap" },
+            { MapEffectMap.FearGraveyard, "HunterCemetery.HunterCemeteryMap" }, { MapEffectMap.ManaRuins, "HunterRuins.HunterRuinsMap" },
+        };
+
+        private static Transform Ghost() => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "HunterMapGhost");
+        private static bool FrontExists() => Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterMapSpread");
+
+        // 경계에서 이만큼 떨어진 칸은 들쭉날쭉함·석판 크기·석판별 시차와 상관없이 결과가 정해진다.
+        private const float Margin = 3.2f, Band = 3f;
+
+        // 전투 영역 벽(BossCombatArena)은 용암 맵과 같은 오브젝트에 있지만 맵 화면이 아니다.
+        private const string ArenaWall = "Arena basalt boundary";
+
+        private static void AssertWallsStay()
+        {
+            var walls = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Where(s => s.name == ArenaWall).ToArray();
+            Assert.That(walls.Any(s => s.forceRenderingOff), Is.False, "arena walls are never hidden by the map reveal");
+        }
+
+        private static void AssertFaces(Transform root, Vector2 origin, float radius, bool isNew, string label)
+        {
+            var far = 0;
+            foreach (var tilemap in root.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>())
+                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                {
+                    if (!tilemap.HasTile(cell)) continue;
+                    var distance = Vector2.Distance(origin, tilemap.GetCellCenterWorld(cell));
+                    var behind = distance < radius - Band - Margin;
+                    if (!behind && distance <= radius + Margin) continue;
+                    if (!behind) far++;
+                    var matrix = tilemap.GetTransformMatrix(cell);
+                    var area = Mathf.Abs(matrix.m00 * matrix.m11);
+                    if (Mathf.Abs(area - (behind == isNew ? 1f : 0f)) > .01f)
+                        Assert.Fail(label + " " + tilemap.name + " at distance " + distance + " (front " + radius + ") shows area " + area);
+                }
+            Assert.That(far, Is.GreaterThan(0), label + " has tiles ahead of the front");
+            foreach (var sprite in root.GetComponentsInChildren<SpriteRenderer>().Where(s => s.name != ArenaWall))
+            {
+                var distance = Vector2.Distance(origin, sprite.transform.position);
+                if (distance < radius - Band - Margin) Assert.That(sprite.forceRenderingOff, Is.EqualTo(!isNew), label + " near " + sprite.name);
+                else if (distance > radius + Margin) Assert.That(sprite.forceRenderingOff, Is.EqualTo(isNew), label + " far " + sprite.name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead()
+        {
+            yield return Prepare();
+            // 실제 보스전처럼 전투 영역 벽이 먼저 서 있는 상태에서 맵을 바꾼다.
+            Call(map, "ClearEncounterArea", encounterOwner);
+            Call(Find("WardenLava.BossCombatArena"), "EnsureEncounter");
+            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(s => s.name == ArenaWall), Is.GreaterThan(0));
+            Call(controller, "BeginEncounter", new object[] { null });
+            var covered = new HashSet<MapEffectMap>();
+            for (var round = 0; round < 8; round++)
+            {
+                var previous = Current;
+                Advance(30f); Advance(1.05f);
+                var now = Current;
+                covered.Add(now);
+                var handle = Find(Handles[now]).transform;
+                var origin = Read<Vector2>(controller, "SpreadOrigin");
+                var early = Read<float>(controller, "SpreadFrontRadius");
+                Advance(.85f);
+                yield return null;   // 맵 컴포넌트의 LateUpdate가 지나가도 가린 상태가 유지되어야 한다.
+                var radius = Read<float>(controller, "SpreadFrontRadius");
+                Assert.That(radius, Is.GreaterThan(early));
+                var ghost = Ghost();
+                Assert.That(ghost, Is.Not.Null, "the previous map is still drawn ahead of the front (" + now + ")");
+                Assert.That(FrontExists(), Is.True);
+                Assert.That(ghost.GetComponentsInChildren<Collider2D>().Any(c => c.enabled), Is.False, "the old map no longer blocks anything");
+                AssertFaces(handle, origin, radius, true, "new " + now);
+                AssertWallsStay();
+                // 복사해 두는 옛 그림은 발판 효과의 발판뿐이다. 벽 같은 다른 시스템의 그림은 복사하지 않는다.
+                if (previous != MapEffectMap.Platform)
+                    Assert.That(ghost.GetComponentsInChildren<SpriteRenderer>().Count(s => s.name == "OldMapSprite"), Is.Zero, "copies after " + previous);
+                AssertFaces(ghost, origin, radius, false, "old before " + now);
+
+                Advance(1f);
+                Assert.That(Phase, Is.EqualTo("None"));
+                yield return null;
+                Assert.That(Ghost(), Is.Null, "nothing of the old map is left after the spread");
+                Assert.That(FrontExists(), Is.False, "front effects are removed");
+                foreach (var tilemap in handle.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>())
+                    foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                    {
+                        if (!tilemap.HasTile(cell)) continue;
+                        if (tilemap.GetTransformMatrix(cell) != Matrix4x4.identity) Assert.Fail(tilemap.name + " cell not restored " + cell);
+                        // 맵마다 바닥 밝기(회색)가 다르다. 연출의 보랏빛이 남으면 세 채널이 어긋난다.
+                        var color = tilemap.GetColor(cell);
+                        if (color.a != 1f || color.r != color.g || color.g != color.b) Assert.Fail(tilemap.name + " colour not restored " + cell + " " + color);
+                    }
+                Assert.That(handle.GetComponentsInChildren<SpriteRenderer>().Any(s => s.forceRenderingOff), Is.False);
+            }
+            Assert.That(covered.Count, Is.EqualTo(4), "all four maps were revealed at least once");
+        }
+
+        // 용암의 사냥꾼 그림을 빼서 켜기가 실패하게 한다.
+        private void BreakHunterLava()
+        {
+            var lava = Find("WardenLava.WardenLavaMap");
+            lava.GetType().GetField("hunterArt", Any).SetValue(lava, null);
+        }
+
+        private int PoolIndex(MapEffectMap map)
+        {
+            var pool = Read<IReadOnlyList<MapEffectMap>>(controller, "Pool");
+            for (var i = 0; i < pool.Count; i++) if (pool[i] == map) return i;
+            Assert.Fail(map + " is not in the pool");
+            return -1;
+        }
+
+        [UnityTest]
+        public IEnumerator FirstMapActivationFailure_LeavesNoHeldEffectsOrSpread()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var lavaIndex = PoolIndex(MapEffectMap.Lava);
+            Call(controller, "EndEncounter");
+            yield return null;
+            Assert.That(manager.IsPaused, Is.False);
+            BreakHunterLava();
+            Call(controller, "SetRandomForTesting", new FixedPick(lavaIndex));
+            var actor = new GameObject("FailingHunter");
+            Assert.Throws<TargetInvocationException>(() => Call(controller, "BeginEncounter", actor));
+            yield return null;
+            Assert.That(manager.IsPaused, Is.False, "the map effect hold is released");
+            Assert.That(FrontExists(), Is.False, "no spread object is left behind");
+        }
+
+        [UnityTest]
+        public IEnumerator ChangeActivationFailure_LeavesNoOldPictureBehind()
+        {
+            yield return Prepare();
+            Call(controller, "SetRandomForTesting", new FixedPick(0));
+            Call(controller, "BeginEncounter", new object[] { null });
+            var lavaIndex = PoolIndex(MapEffectMap.Lava);
+            if (Current == MapEffectMap.Lava) { Call(controller, "SetRandomForTesting", new FixedPick(0)); Advance(30f); Advance(2.6f); }
+            Assert.That(Current, Is.Not.EqualTo(MapEffectMap.Lava));
+            BreakHunterLava();
+            // 다음 맵 목록은 현재 맵을 뺀 순서다.
+            var others = Read<IReadOnlyList<MapEffectMap>>(controller, "Pool").Where(m => m != Current).ToList();
+            Call(controller, "SetRandomForTesting", new FixedPick(others.IndexOf(MapEffectMap.Lava)));
+            Advance(30f);
+            Assert.That(Target, Is.EqualTo(MapEffectMap.Lava));
+            Assert.Throws<TargetInvocationException>(() => Advance(1.05f));
+            yield return null;
+            Assert.That(Ghost(), Is.Null, "the captured old map is disposed");
+            Assert.That(FrontExists(), Is.False);
+            Call(controller, "EndEncounter");
+        }
+
+        [UnityTest]
+        public IEnumerator Spread_NeverChangesTheCollidersOfTheNewMap()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var checkedColliders = 0;
+            for (var round = 0; round < 8; round++)
+            {
+                Advance(30f); Advance(1.05f);
+                var handle = Find(Handles[Current]).transform;
+                var samples = new List<Dictionary<Collider2D, Bounds>>();
+                for (var step = 0; step < 13; step++)
+                {
+                    Advance(.1f);
+                    Physics2D.SyncTransforms();
+                    samples.Add(handle.GetComponentsInChildren<Collider2D>().Where(c => c.enabled).ToDictionary(c => c, c => c.bounds));
+                }
+                Advance(1f);
+                yield return null;
+                Physics2D.SyncTransforms();
+                foreach (var sample in samples)
+                    foreach (var pair in sample)
+                    {
+                        checkedColliders++;
+                        if ((pair.Key.bounds.size - pair.Value.size).sqrMagnitude > 1e-6f || (pair.Key.bounds.center - pair.Value.center).sqrMagnitude > 1e-6f)
+                            Assert.Fail(Current + " collider " + pair.Key.name + " was " + pair.Value + " during the spread, " + pair.Key.bounds + " after");
+                    }
+            }
+            Assert.That(checkedColliders, Is.GreaterThan(0), "at least one map has blocking props");
+        }
+
+        [UnityTest]
+        public IEnumerator DisablingTheControllerDuringTheSpread_DisposesTheOldPicture()
+        {
+            yield return Prepare(manual: false);
+            Call(controller, "BeginEncounter", new object[] { null });
+            Advance(30f); Advance(1.2f);
+            Assert.That(Ghost(), Is.Not.Null);
+            ((Behaviour)controller).enabled = false;
+            yield return null;
+            Assert.That(Ghost(), Is.Null);
+            Assert.That(FrontExists(), Is.False);
+            Assert.That(Paused, Is.False);
+        }
+
+        // 필드 테마의 경계 모습을 읽지 못하게 만들어 확산 연출 준비만 실패시킨다. 맵·판정은 정상이다.
+        private void BreakSpreadPresentation()
+        {
+            var theme = Find("Core.BossMapThemeController");
+            theme.GetType().GetField("usePortalRimColor", Any).SetValue(theme, false);
+            theme.GetType().GetField("themes", Any).SetValue(theme, null);
+        }
+
+        private static void ExpectPresentationError() =>
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("NullReferenceException"));
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtTheStart_StillTurnsTheFirstMapOn()
+        {
+            yield return Prepare();
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            Call(controller, "BeginEncounter", new GameObject("Hunter"));
+            yield return null;
+            Assert.That(Available, Does.Contain(Current), "the map is on");
+            Assert.That(manager.IsPaused, Is.False, "no effect hold is left");
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtAChange_StillCompletesTheChange()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            var first = Current;
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            Advance(30f); Advance(1.05f); Advance(2f);
+            yield return null;
+            Assert.That(Phase, Is.EqualTo("None")); Assert.That(Paused, Is.False);
+            Assert.That(Current, Is.Not.EqualTo(first));
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator PresentationFailureAtTheDefeat_StillEndsTheEncounter()
+        {
+            yield return Prepare();
+            Call(controller, "BeginEncounter", new object[] { null });
+            BreakSpreadPresentation();
+            ExpectPresentationError();
+            // 보스 처치 알림은 보상 등 다른 처리도 함께 받으므로 연출 실패가 밖으로 나가면 안 된다.
+            Call(controller, "OnBossDefeated", 2, 0, 0);
+            yield return null;
+            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+            Assert.That(manager.IsPaused, Is.False);
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        // 첫 맵·다음 맵 선택을 목록의 정해진 번호로 고정한다.
+        private sealed class FixedPick : System.Random
+        {
+            private readonly int index;
+            public FixedPick(int value) { index = value; }
+            public override int Next(int maxValue) => index % maxValue;
+        }
+
+        // 실제 등장 흐름: 최종 보스 시각으로 건너뛰어 BossDirector·등장 연출·필드 확장을 그대로 돌린다.
+        private IEnumerator SpawnHunterForReal(int pick)
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            flow = Find("Core.GameFlow"); player = Find("Player.PlayerStateController"); controller = Find("HunterMapChange.HunterMapChangeController");
+            Call(flow, "StartGame");
+            var story = Find("UI.Story.StoryGameplayController");
+            if (story != null && Read<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            ((Behaviour)Find("Core.SpawnDirector")).enabled = false;
+            ((Behaviour)Find("Player.CollapseSystem")).enabled = false;
+            Write(player, "IsDamageBlockedForTesting", true); Write(player, "IsSoulTimerSuspended", true);
+            Enter("Mage");
+            manager = Read<MapEffectManager>(Find("MapEffectsIntegration.MapEffectHost"), "Manager");
+            Call(controller, "SetRandomForTesting", new FixedPick(pick));
+            var theme = Find("Core.BossMapThemeController");
+            for (var i = 0; i < 10; i++) yield return null;
+            var clock = Find("Core.RunClock");
+            Call(clock, "JumpTo", (float)Call(clock, "GetBossTime", 2) - .1f);
+            yield return Until(() => Read<bool>(controller, "IsEncounterActive"), "the hunter appears");
+        }
+
+        private static IEnumerator Until(Func<bool> condition, string what)
+        {
+            var deadline = Time.realtimeSinceStartup + 25f;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(condition(), Is.True, what);
+        }
+
+        private static int VisibleCells(Transform root)
+        {
+            var visible = 0;
+            foreach (var tilemap in root.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>())
+                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                {
+                    if (!tilemap.HasTile(cell)) continue;
+                    var matrix = tilemap.GetTransformMatrix(cell);
+                    if (Mathf.Abs(matrix.m00 * matrix.m11) > .01f) visible++;
+                }
+            return visible;
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt([Values(0, 1, 2, 3)] int pick)
+        {
+            yield return SpawnHunterForReal(pick);
+            var theme = Find("Core.BossMapThemeController");
+            var handle = Find(Handles[Current]).transform;
+            yield return null;
+            Assert.That(Read<float>(theme, "FrontRadius"), Is.LessThan(0f), "the entrance front has not started yet");
+            Assert.That(VisibleCells(handle), Is.Zero, "the first map must not pop in before the front");
+            Assert.That(handle.GetComponentsInChildren<SpriteRenderer>().Where(s => s.name != ArenaWall && !s.forceRenderingOff).Select(s => s.name).ToArray(), Is.Empty, "no prop pops in either (" + Current + ")");
+            AssertWallsStay();
+            Assert.That(manager.IsPaused, Is.True, "map effects wait until the map is shown");
+
+            yield return Until(() => Read<float>(theme, "FrontRadius") > 9f, "the front reaches the screen");
+            AssertFaces(handle, Read<Vector2>(theme, "FrontOrigin"), Read<float>(theme, "FrontRadius"), true, "first map");
+
+            yield return Until(() => !Read<bool>(theme, "IsTransitioning"), "the field expansion ends");
+            yield return null; yield return null;
+            var total = handle.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>()
+                .Sum(m => { var n = 0; foreach (var c in m.cellBounds.allPositionsWithin) if (m.HasTile(c)) n++; return n; });
+            Assert.That(VisibleCells(handle), Is.EqualTo(total), "the whole first map is shown");
+            Assert.That(handle.GetComponentsInChildren<SpriteRenderer>().Any(s => s.forceRenderingOff), Is.False);
+            Assert.That(manager.IsPaused, Is.False, "effects run once the fight starts");
+            Assert.That(FrontExists(), Is.False);
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront([Values(0, 1, 2, 3)] int pick)
+        {
+            yield return SpawnHunterForReal(pick);
+            var theme = Find("Core.BossMapThemeController");
+            var arrival = Find("Bosses.BossArrivalSequence");
+            yield return Until(() => !Read<bool>(arrival, "IsCinematic") && !Read<bool>(theme, "IsTransitioning"), "the fight starts");
+            var last = Current;
+            var handle = Find(Handles[last]).transform;
+            var health = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
+                .First(c => c.GetType().Name == "EnemyHealth" && c.name.StartsWith("Boss_"));
+            var take = health.GetType().GetMethod("TryTakeDamage");
+            var ctor = take.GetParameters()[0].ParameterType.GetConstructors().OrderBy(c => c.GetParameters().Length).First();
+            var args = ctor.GetParameters().Select((p, i) => i == 0 ? (object)100000f : p.HasDefaultValue ? p.DefaultValue :
+                p.ParameterType.IsValueType ? Activator.CreateInstance(p.ParameterType) : null).ToArray();
+            Assert.That(take.Invoke(health, new[] { ctor.Invoke(args) }), Is.EqualTo(true));
+            yield return null;
+            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None), "gameplay effects stop at once");
+            var ghost = Ghost();
+            Assert.That(ghost, Is.Not.Null, "the picture of the last map stays until the front passes (" + last + ")");
+            Assert.That(ghost.GetComponentsInChildren<Collider2D>().Any(c => c.enabled), Is.False);
+            Assert.That(VisibleCells(ghost), Is.GreaterThan(0));
+            Assert.That(handle.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>(), Is.Empty);
+
+            yield return Until(() => Read<float>(theme, "FrontRadius") > 9f, "the restoring front moves out");
+            AssertFaces(Ghost(), Read<Vector2>(theme, "FrontOrigin"), Read<float>(theme, "FrontRadius"), false, "retiring " + last);
+            yield return Until(() => Ghost() == null, "nothing of the map is left afterwards");
+            Assert.That(FrontExists(), Is.False);
+        }
+
         [UnityTest]
         public IEnumerator EndDuringTheSpread_ReleasesThePause_AndClearsTheMapAndEveryEffect()
         {
@@ -240,6 +602,8 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Read<float>(status, "MapSlowMultiplier"), Is.EqualTo(1f));
             yield return null;
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name == "HunterCemeteryVisuals" || t.name == "HunterRuinsVisuals" || t.name == "HunterManaGlyphs" || t.name == "WardenLavaVisuals" || t.name == "InspectorObservationVisuals" || t.name == "InspectorSensorPlates"), Is.False);
+            Assert.That(Ghost(), Is.Null, "the old map copy is removed with the encounter");
+            Assert.That(FrontExists(), Is.False);
             Advance(100f);
             Assert.That(Phase, Is.EqualTo("None"), "a finished encounter schedules nothing");
             Call(controller, "EndEncounter");   // 여러 번 불려도 안전

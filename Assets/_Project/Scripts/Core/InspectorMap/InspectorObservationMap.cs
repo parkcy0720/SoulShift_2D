@@ -17,7 +17,7 @@ namespace SoulShift.InspectorMap
     /// 28 sensors for the Soul Hunter fight; the boss-theme mask and the Inspector-only lifetime rules do not apply there.
     /// </summary>
     [DefaultExecutionOrder(-50)]
-    public sealed class InspectorObservationMap : MonoBehaviour, IHunterMapHandle
+    public sealed class InspectorObservationMap : MonoBehaviour, IHunterMapHandle, IHunterMapRevealable
     {
         [SerializeField] private InspectorMapArt art;
         [SerializeField] private InspectorMapArt hunterArt;
@@ -68,6 +68,17 @@ namespace SoulShift.InspectorMap
 
         /// <summary>Removes the Hunter platforms (effect, speed boost, visuals). Safe when not active.</summary>
         public void Deactivate() { if (hunterMode) ResetMap(); }
+
+        public Transform RevealRoot => transform;
+
+        /// <summary>#552 확산 연출: 지금 바닥·소품 화면의 소유권을 넘긴다. 발판 효과는 Deactivate가 지운다.</summary>
+        public HunterMapGhost DetachVisuals()
+        {
+            if (!hunterMode || visuals == null || visuals.Root == null) return null;
+            var detached = visuals;
+            visuals = null;
+            return new HunterMapGhost(detached.Root, detached.Destroy);
+        }
 
         // The final boss is the Soul Hunter; sensors speed it up. A missing hunter only disables the speed change.
         private static EnemyBrain2D FindHunter()
