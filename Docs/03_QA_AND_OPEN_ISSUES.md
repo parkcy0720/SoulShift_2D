@@ -2470,3 +2470,17 @@
 - **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다.
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 최종 보스 맵 변경 카메라 (#649, 2026-11-28)
+
+- 이슈: https://github.com/parkcy0720/SoulShift_2D/issues/649
+- 작업: `C:\Unity\SoulShift_wt_649`, `feat/649-hunter-map-camera-focus`, develop `254cc3b6e` 기준. 영혼 혼잣말 #624와 별도 브랜치다.
+- 동작: 최종 보스의 전투 중 30초 맵 변경이 시작될 때 보스를 비춘다. Raise·Flash·Spread 동안 유지하고 확산이 끝나 전투가 재개되면 플레이어 추적으로 돌아온다. 첫 등장은 기존 `BossArrivalSequence`가 맡는다.
+- 맵 변경은 `PauseReason.MapChange`로 게임 시간을 정지한다. 기존 카메라는 `Time.deltaTime`이 0이면 움직이지 않으므로, 연출 소유자가 허용된 실제 경과 시간으로 **초점만** 진행하는 `CameraFollow2D.AdvanceCinematicFocus`를 추가했다. 일반 카메라 추적·복귀는 기존 게임 시간 기준을 유지한다.
+- 메뉴·상점·선택창 등 다른 정지 사유가 겹치면 기존 `OtherPauseReason` 판정에 따라 맵 전환과 카메라가 함께 멈춘다.
+- 처치·새 전투 시작·재시작·게임 오버·비활성화에서 이 컨트롤러가 잡은 초점을 해제한다. 새 런의 카메라 초기화 규칙도 유지한다.
+- Inspector: `HunterMapChangeController`의 `View Camera`(비우면 같은 씬 Main Camera), `Camera Focus Seconds` 0.6, `Camera Return Seconds` 0.5, `Camera Focus Offset` (0, 0.4). 기존 등장 연출 값을 재사용한 조정 가능 초기값이며 새 확정 수치가 아니다. 카메라의 맵 경계 제한을 유지하므로 가장자리에서는 가능한 위치까지 이동한다.
+- 범위(B/D 사전 안내): `HunterMapChangeController.cs`, `CameraFollow2D.cs`와 관련 PlayMode 시험. 공용 Scene·Prefab과 연출 길이·피해·보스 패턴은 수정하지 않는다.
+- 직접 확인: Main에서 최종 보스 전투의 맵 변경을 본다. 낫을 들 때 보스 쪽으로 이동하고, 새 맵이 모두 펼쳐지면 플레이어를 다시 따라야 한다. 중간에 ESC 메뉴를 열면 카메라도 멈추고 닫으면 이어져야 한다. 재시작·처치 후 보스 초점이 남지 않는지 확인한다.
+- 검증: 사용 중이 아닌 `C:\Unity\SoulShift_check`에 이 브랜치의 Assets·Packages·ProjectSettings를 동기화하여 카메라 초점·최종 보스 맵 변경 PlayMode 회귀 시험 **34/34 PASS**. 결과는 `reports/HunterMapCamera_649/PlayMode.xml`에 저장한다.
+- 직접 조작 플레이·Windows 빌드 NOT_RUN. #624와 분리된 기능 PR에서 검토한다.
