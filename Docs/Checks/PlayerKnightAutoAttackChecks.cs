@@ -30,7 +30,7 @@ public static class PlayerKnightAutoAttackChecks
 
         try
         {
-            CheckConeAttack(body, enemyDefinition);
+            CheckNearestAttack(body, enemyDefinition);
             CheckSoulDoesNotAttack(body, enemyDefinition);
             CheckPauseDoesNotAttack(body, enemyDefinition);
             CheckCorpseIsIgnored(body, enemyDefinition);
@@ -58,8 +58,7 @@ public static class PlayerKnightAutoAttackChecks
               && body.AttackDamage == 12f
               && body.AttackSpeed == 8f
               && Mathf.Approximately(body.AttackIntervalSeconds, 10f / 8f)
-              && Mathf.Approximately(body.AttackRange, 2.5f)
-              && body.AttackArcDegrees == 90f,
+              && Mathf.Approximately(body.AttackRange, 3.5f),
             "Authored knight attack data is incomplete.");
 
         var scene = EditorSceneManager.OpenScene(
@@ -117,13 +116,13 @@ public static class PlayerKnightAutoAttackChecks
         }
     }
 
-    private static void CheckConeAttack(BodyDefinition body, EnemyDefinition definition)
+    private static void CheckNearestAttack(BodyDefinition body, EnemyDefinition definition)
     {
         var objects = new List<GameObject>();
         var player = CreatePlayer(body, true, objects, out _, out var attack);
         var primary = CreateEnemy(definition, Origin + new Vector2(0.4f, 0f), objects);
-        var insideCone = CreateEnemy(definition, Origin + new Vector2(0.7f, 0.25f), objects);
-        var outsideCone = CreateEnemy(definition, Origin + new Vector2(-0.8f, 0f), objects);
+        var farther = CreateEnemy(definition, Origin + new Vector2(0.7f, 0.25f), objects);
+        var behind = CreateEnemy(definition, Origin + new Vector2(-0.8f, 0f), objects);
         var outsideRange = CreateEnemy(definition, Origin + new Vector2(2f, 0f), objects);
         int eventHitCount = 0;
         attack.AttackPerformed += info => eventHitCount = info.HitCount;
@@ -133,10 +132,10 @@ public static class PlayerKnightAutoAttackChecks
             Physics2D.SyncTransforms();
             Check(attack.TryAttack(), "Knight did not attack available enemies.");
             Check(attack.LastAttackDirection.x > 0.9f, "Nearest enemy did not determine attack direction.");
-            Check(primary.Health.CurrentHealth == 90f && insideCone.Health.CurrentHealth == 90f
-                  && eventHitCount == 2 && attack.LastHitCount == 2,
-                "Cone did not damage each included enemy exactly once.");
-            Check(outsideCone.Health.CurrentHealth == 100f, "Enemy outside cone received damage.");
+            Check(primary.Health.CurrentHealth == 90f && eventHitCount == 1 && attack.LastHitCount == 1,
+                "Knight did not damage only the nearest enemy exactly once (#622).");
+            Check(farther.Health.CurrentHealth == 100f && behind.Health.CurrentHealth == 100f,
+                "Enemy other than the nearest received damage.");
             Check(outsideRange.Health.CurrentHealth == 100f, "Enemy outside range received damage.");
             Check(!attack.TryAttack() && primary.Health.CurrentHealth == 90f,
                 "Cooldown allowed duplicate attack in the same interval.");

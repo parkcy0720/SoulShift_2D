@@ -61,7 +61,7 @@ public static class PlayerGolemAutoAttackChecks
               && body.AttackDamage == 10f
               && body.AttackSpeed == 10f
               && Mathf.Approximately(body.AttackIntervalSeconds, 1f)
-              && Mathf.Approximately(body.AttackRange, 3.3f)
+              && Mathf.Approximately(body.AttackRange, 3.5f)
               && body.HasUsableBasicAttack,
             "Authored golem data does not match the #251 balance values "
             + "(HP 180, move 4, damage 10, attack speed 10, interval 1s).");
@@ -110,10 +110,10 @@ public static class PlayerGolemAutoAttackChecks
             Physics2D.SyncTransforms();
             float before = Time.time;
             Check(attack.TryAttack(), "Golem did not attack enemies inside its area.");
-            Check(right.Health.CurrentHealth == 85f && behind.Health.CurrentHealth == 85f
-                  && above.Health.CurrentHealth == 85f && diagonal.Health.CurrentHealth == 85f
-                  && attack.LastHitCount == 4 && eventHitCount == 4 && eventCount == 1,
-                "Circle area did not damage every enemy in range exactly once.");
+            Check(right.Health.CurrentHealth == 85f && behind.Health.CurrentHealth == 100f
+                  && above.Health.CurrentHealth == 100f && diagonal.Health.CurrentHealth == 100f
+                  && attack.LastHitCount == 1 && eventHitCount == 1 && eventCount == 1,
+                "Golem did not damage only the nearest enemy exactly once (#622).");
             Check(attack.LastAttackDirection.x > 0.9f, "Nearest enemy did not determine facing direction.");
             Check(outsideRange.Health.CurrentHealth == 100f, "Enemy outside range received damage.");
 

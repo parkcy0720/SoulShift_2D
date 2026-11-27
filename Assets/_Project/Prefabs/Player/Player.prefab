@@ -1914,7 +1914,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
-    fxReach: 4.9998536
+    fxReach: 3.5389159
   - bodyId: test_knight
     poseFrames:
     - {fileID: 5203020334663732221, guid: 80e4e3986fb5ad64db4d9df50d0dda53, type: 3}
@@ -2027,7 +2027,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
-    fxReach: 4.9998536
+    fxReach: 3.5389159
   - bodyId: golem
     poseFrames:
     - {fileID: -5106010322086213015, guid: 502341adaa3522241b78529d3a9abfb3, type: 3}
@@ -2091,7 +2091,7 @@ MonoBehaviour:
     fxDirectional: 0
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
-    fxReach: 1.7106342
+    fxReach: 3.4675534
   - bodyId: assassin
     poseFrames:
     - {fileID: -5260012814192096872, guid: 9459e54c3a1b4c55bc89ae73afb2d206, type: 3}
@@ -2318,7 +2318,7 @@ MonoBehaviour:
     fxDirectional: 1
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
-    fxReach: 4.9998536
+    fxReach: 3.5389159
   - bodyId: mage_stack50
     poseFrames:
     - {fileID: 1386802236, guid: 01bea7f51444cc04e80c5874c9c712ed, type: 3}
@@ -2496,7 +2496,7 @@ MonoBehaviour:
     fxDirectional: 0
     fxOffset: {x: 0, y: 0}
     fxForwardOffset: 0
-    fxReach: 1.7106342
+    fxReach: 3.4675534
   poseFps: 16
   fxFps: 24
   sortingOrder: 100

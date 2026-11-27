@@ -19,13 +19,13 @@ namespace SoulShift.Integration
         public BodyDefinition Body { get; }
         public Vector2 Direction { get; }
         public int HitCount { get; }
-        /// <summary>판정 원의 중심(골렘 내려치기). 없으면 플레이어 위치 기준 공격이다.</summary>
+        /// <summary>판정 원의 중심. 없으면 플레이어 위치 기준 공격이다(#622 이후 기사·골렘은 항상 없음).</summary>
         public Vector2? ImpactPoint { get; }
     }
 
     /// <summary>
     /// 현재 육체 데이터로 주변 적을 자동 선택하고 기본 공격을 실행한다.
-    /// 부채꼴 근접(기사), 원형 범위(골렘), 단일 찌르기(암살자) 공격을 처리하며 다른 공격 방식은 후속 구현이 확장한다.
+    /// 가까운 적 근접(기사·골렘), 단일 찌르기(암살자) 공격을 처리하며 다른 공격 방식은 후속 구현이 확장한다.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerStateController))]
@@ -33,6 +33,10 @@ namespace SoulShift.Integration
     {
         [SerializeField] private PlayerStateController player;
         [SerializeField] private LayerMask targetLayers = ~0;
+
+        [Header("기사·골렘 근접 공격 (#622)")]
+        [Tooltip("켜면(기본) 반경 안에서 가장 가까운 적 1명에게만 피해를 준다. 끄면 반경 안의 모든 적에게 준다(시험·밸런스용).")]
+        [SerializeField] private bool hitOnlyNearestTarget = true;
 
         [Header("암살자 표창 (임시값, TBD)")]
         [Tooltip("표창 1발 피해의 상한 = 영혼 기본 공격 피해(Player/SoulAutoAttack.damage, 현재 20). 값이 Player 쪽 private 필드라 읽을 수 없어 같은 숫자를 둔다(A에게 공개 요청). 실제 피해는 Min(암살자 기본 공격 피해, 이 값).")]
@@ -46,7 +50,6 @@ namespace SoulShift.Integration
         [SerializeField] private ShurikenStackPolicy shurikenStackPolicy = ShurikenStackPolicy.CapBeforeMultiplier;
 
         private PossessionStacks possessionStacks;
-        private PlayerMovement movement;
 
         private readonly List<Collider2D> overlaps = new List<Collider2D>(32);
         private readonly List<MonoBehaviour> parentBehaviours = new List<MonoBehaviour>(8);
@@ -120,9 +123,9 @@ namespace SoulShift.Integration
             switch (body.BasicAttackKind)
             {
                 case BodyBasicAttackKind.MeleeCone:
-                    return TryMeleeCone(body, aimed);
+                    return TryNearestMelee(body, ImpactStyle.Slash, aimed);
                 case BodyBasicAttackKind.CircleArea:
-                    return TryCircleArea(body, aimed);
+                    return TryNearestMelee(body, ImpactStyle.Heavy, aimed);
                 case BodyBasicAttackKind.Stab:
                     return TryStab(body, aimed);
                 case BodyBasicAttackKind.RandomProjectile:
@@ -132,102 +135,45 @@ namespace SoulShift.Integration
             }
         }
 
-        /// <summary>플레이어가 바라보는 방향. 이동 컴포넌트가 없는 씬(진단용)에서는 마지막 공격 방향을 쓴다.</summary>
-        private Vector2 FacingDirection()
-        {
-            if (movement == null) movement = GetComponent<PlayerMovement>();
-            return movement != null && movement.FacingDirection.sqrMagnitude > 0.0001f ? movement.FacingDirection : LastAttackDirection;
-        }
-
         /// <summary>
-        /// 부채꼴 근접(기사). 바라보는 방향(마우스 조준이면 커서 방향) 부채꼴 안의 모든 적을 친다.
-        /// 자동 공격은 부채꼴 안에 적이 있을 때만 휘두르고, 마우스 조준은 허공에 휘둘러도 쿨타임이 돈다.
+        /// 가까운 적 근접 공격(기사 휘두르기·골렘 내려치기, #622). 플레이어 중심 반경(BodyDefinition.AttackRange) 안에서
+        /// 가장 가까운 적을 대상으로 삼아 그쪽을 바라보고 피해를 준다. #520의 부채꼴·앞 원 판정을 대체한다.
+        /// 자동 공격은 반경 안에 적이 있을 때만 공격하고, 마우스 조준은 커서 방향을 유지하며 허공에 휘둘러도 쿨타임이 돈다.
         /// </summary>
-        private bool TryMeleeCone(BodyDefinition body, bool aimed = false)
+        private bool TryNearestMelee(BodyDefinition body, ImpactStyle style, bool aimed = false)
         {
             CollectCandidates(body.AttackRange);
-            var origin = (Vector2)transform.position;
-            if (!aimed)
+            if (candidates.Count == 0)
             {
-                LastAttackDirection = FacingDirection().normalized;
+                return aimed && CompleteAttack(body, 0, true);
             }
 
-            float minimumDot = Mathf.Cos(body.AttackArcDegrees * 0.5f * Mathf.Deg2Rad);
-            if (!aimed)
+            var aim = LastAttackDirection;
+            var nearest = AimAtNearestCandidate((Vector2)transform.position);
+            if (aimed)
             {
-                bool anyInCone = false;
-                for (int i = 0; i < candidates.Count && !anyInCone; i++)
-                {
-                    anyInCone = candidates[i].Damageable.IsAlive && IsInCone(candidates[i].Position - origin, minimumDot);
-                }
-
-                if (!anyInCone)
-                {
-                    return false;
-                }
+                LastAttackDirection = aim;
             }
 
+            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, style);
             int hitCount = 0;
-            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Slash);
-            for (int i = 0; i < candidates.Count; i++)
+            if (hitOnlyNearestTarget)
             {
-                var candidate = candidates[i];
-                if (!candidate.Damageable.IsAlive)
+                hitCount = nearest.Damageable.IsAlive && nearest.Damageable.TryTakeDamage(damage) ? 1 : 0;
+            }
+            else
+            {
+                for (int i = 0; i < candidates.Count; i++)
                 {
-                    continue;
-                }
-
-                if (!IsInCone(candidate.Position - origin, minimumDot))
-                {
-                    continue;
-                }
-
-                if (candidate.Damageable.TryTakeDamage(damage))
-                {
-                    hitCount++;
+                    var candidate = candidates[i];
+                    if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
+                    {
+                        hitCount++;
+                    }
                 }
             }
 
             return CompleteAttack(body, hitCount, aimed);
-        }
-
-        private bool IsInCone(Vector2 offset, float minimumDot)
-        {
-            var direction = offset.sqrMagnitude > 0.0001f ? offset.normalized : LastAttackDirection;
-            return Vector2.Dot(LastAttackDirection, direction) + 0.0001f >= minimumDot;
-        }
-
-        /// <summary>
-        /// 내려치기(골렘). 바라보는 방향(마우스 조준이면 커서 방향, 8방향으로 맞춤)으로 내리치면 플레이어 바로 앞 원 안의 모든 적에게 한 번씩 피해를 준다.
-        /// 원 반지름은 사거리의 절반, 중심은 플레이어에서 그 반지름만큼 앞이다(원 뒤쪽 끝이 플레이어 발밑에 닿는다).
-        /// 자동 공격은 원 안에 적이 있을 때만 내려치고, 마우스 조준은 허공에 내려쳐도 쿨타임이 돈다.
-        /// </summary>
-        private bool TryCircleArea(BodyDefinition body, bool aimed = false)
-        {
-            var origin = (Vector2)transform.position;
-            var aim = aimed ? LastAttackDirection : FacingDirection();
-            float angle = PlayerSpriteAnimator.DirectionIndex(aim) * 45f * Mathf.Deg2Rad;
-            LastAttackDirection = new Vector2(-Mathf.Sin(angle), -Mathf.Cos(angle));
-            float radius = body.AttackRange * 0.5f;
-            var impactPoint = origin + LastAttackDirection * radius;
-            CollectCandidates(radius, impactPoint);
-            if (!aimed && candidates.Count == 0)
-            {
-                return false;
-            }
-
-            int hitCount = 0;
-            var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, ImpactStyle.Heavy);
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                var candidate = candidates[i];
-                if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
-                {
-                    hitCount++;
-                }
-            }
-
-            return CompleteAttack(body, hitCount, aimed, impactPoint);
         }
 
         /// <summary>가장 가까운 후보를 바라보고 그 후보를 돌려준다. 선택 기준은 <see cref="IsPreferredTarget"/> 한 곳에만 둔다.</summary>

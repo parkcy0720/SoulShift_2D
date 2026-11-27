@@ -9,7 +9,7 @@ namespace SoulShift.EditorTools
     {
         private const string MotionRoot = "Assets/_Project/Art/Characters/Generated/BasicAttackMotion_v1";
         private const string FxRoot = "Assets/_Project/Art/Characters/Generated/BasicAttack_v1";
-        // v2: 기사·골렘 이펙트를 실제 판정 크기(기사 사거리 5·부채꼴 90도, 골렘 판정 원 반지름 1.65)에 맞춰 새로 그린 시트.
+        // v2 시트(파일 이름 유지): #622에서 판정 반경 3.5(기사·골렘 모두)에 맞춰 다시 만든 크기. 기사 248px 셀(반지름 112px=3.5), 골렘 256px 셀(반지름 약 110px).
         private const string FxRootV2 = "Assets/_Project/Art/Characters/Generated/BasicAttack_v2";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
 
@@ -29,16 +29,16 @@ namespace SoulShift.EditorTools
         [MenuItem("Tools/SoulShift/Art/Apply Knight Attack Sprites")]
         public static void ApplyKnight()
         {
-            // 휘두르기 이펙트(v2) 352px 7열×8행, 반지름 160px=사거리 5, 90도 부채꼴. 테스트 육체(test_knight)도 기사와 같은 연출을 쓴다.
-            var fx = Slice(FxRootV2, "knight_slash_8dir", 352, 7, 8);
+            // 휘두르기 이펙트(v2) 248px 7열×8행, 반지름 약 112px=반경 3.5, 90도 부채꼴 그림. 가장 가까운 적 방향으로 그린다. 테스트 육체(test_knight)도 기사와 같은 연출을 쓴다.
+            var fx = Slice(FxRootV2, "knight_slash_8dir", 248, 7, 8);
             Assign(new[] { "knight", "test_knight" }, Pose("knight"), MotionColumns, fx, 7, fxDirectional: true, forwardOffset: 0f);
         }
 
         [MenuItem("Tools/SoulShift/Art/Apply Golem Attack Sprites")]
         public static void ApplyGolem()
         {
-            // 내려치기 이펙트(v2)는 128px 7열×1행이고 방향이 없다. 판정 원(반지름 1.65=53px) 중심에 퍼진다.
-            var fx = Slice(FxRootV2, "golem_slam_fx", 128, 7, 1);
+            // 내려치기 이펙트(v2)는 256px 7열×1행이고 방향이 없다. 플레이어 중심 반경 3.5 원으로 퍼진다.
+            var fx = Slice(FxRootV2, "golem_slam_fx", 256, 7, 1);
             Assign(new[] { "golem" }, Pose("golem"), MotionColumns, fx, 7, fxDirectional: false, forwardOffset: 0f);
         }
 
