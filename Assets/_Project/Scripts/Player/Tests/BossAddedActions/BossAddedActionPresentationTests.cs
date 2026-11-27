@@ -90,13 +90,12 @@ namespace SoulShift.Player.ArtTests
             Call(source,"Advance",0.71f);Assert.That(Get(source,"Phase").ToString(),Is.EqualTo("Flash"));Call(visual,"Refresh");
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="HunterMapShiftFlash"),Is.True);
             Call(source,"Advance",0.31f);Call(visual,"Refresh");
-            var front=(Component)Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx"));Assert.That(front,Is.Not.Null);
-            var radius=(float)Get(front,"Radius");var width=(float)Get(front,"RimWidth");
-            Call(source,"Advance",0.3f);Call(visual,"Refresh");Assert.That((float)Get(front,"Radius"),Is.GreaterThan(radius));
-            Assert.That((float)Get(front,"RimWidth"),Is.EqualTo(width),"portal pixel width must not scale with radius");
-            var pauseReason=Enum.Parse(FindType("SoulShift.Core.PauseReason"),"Selection");Call(flow,"Pause",pauseReason);var frozen=(float)Get(front,"Radius");Call(visual,"Refresh");Assert.That((float)Get(front,"Radius"),Is.EqualTo(frozen));Call(flow,"Resume",pauseReason);
+            // 확산 경계는 #613의 HunterMapSpread가 그린다. 같은 경계에 포탈 테두리를 겹쳐 그리지 않는다.
+            var radius=(float)Get(source,"SpreadFrontRadius");Assert.That(radius,Is.GreaterThan(0f),"the map spread owns the front");
+            Assert.That(Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx")),Is.Null,"no second rim on top of the spread front");
+            Call(source,"Advance",0.3f);Call(visual,"Refresh");Assert.That((float)Get(source,"SpreadFrontRadius"),Is.GreaterThan(radius));
+            Assert.That(Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx")),Is.Null);
             Call(source,"EndEncounter");Assert.That((bool)Get(visual,"IsShowing"),Is.False);Assert.That(renderer.sprite,Is.EqualTo(original));
-            Assert.That(front==null || !front.gameObject.activeSelf,Is.True);
         }
         [UnityTearDown] public IEnumerator CleanMain()
         {

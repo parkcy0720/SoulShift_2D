@@ -52,7 +52,8 @@ namespace SoulShift.Player
                     soundsStarted=true;SoulSfx.Play("boss.action.map_flash",library.transitionGain,true);break;
                 case HunterMapChangePhase.Spread:
                     Close(ref flash);Close(ref portalSeed);
-                    front=BossMapPortalFx.Create(boss,library,portalCenter);
+                    // 사냥꾼 맵 확산(#613)이 같은 경계를 이미 그린다. 그 경계가 없을 때만 포탈 테두리를 쓴다.
+                    front=source.SpreadFrontRadius>0f?null:BossMapPortalFx.Create(boss,library,portalCenter);
                     soundsStarted=true;SoulSfx.Play("boss.action.map_spread",library.transitionGain,true);break;
             }
             Refresh();
