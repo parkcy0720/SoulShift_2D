@@ -34,10 +34,6 @@ namespace SoulShift.Integration
         [SerializeField] private PlayerStateController player;
         [SerializeField] private LayerMask targetLayers = ~0;
 
-        [Header("기사·골렘 근접 공격 (#622)")]
-        [Tooltip("켜면(기본) 반경 안에서 가장 가까운 적 1명에게만 피해를 준다. 끄면 반경 안의 모든 적에게 준다(시험·밸런스용).")]
-        [SerializeField] private bool hitOnlyNearestTarget = true;
-
         [Header("암살자 표창 (임시값, TBD)")]
         [Tooltip("표창 1발 피해의 상한 = 영혼 기본 공격 피해(Player/SoulAutoAttack.damage, 현재 20). 값이 Player 쪽 private 필드라 읽을 수 없어 같은 숫자를 둔다(A에게 공개 요청). 실제 피해는 Min(암살자 기본 공격 피해, 이 값).")]
         [SerializeField, Min(0f)] private float shurikenDamageLimit = 20f;
@@ -137,7 +133,7 @@ namespace SoulShift.Integration
 
         /// <summary>
         /// 가까운 적 근접 공격(기사 휘두르기·골렘 내려치기, #622). 플레이어 중심 반경(BodyDefinition.AttackRange) 안에서
-        /// 가장 가까운 적을 대상으로 삼아 그쪽을 바라보고 피해를 준다. #520의 부채꼴·앞 원 판정을 대체한다.
+        /// 가장 가까운 적을 대상으로 삼아 그쪽을 바라보고(방향·이펙트 기준), 반경 안의 모든 적에게 피해를 준다. #520의 부채꼴·앞 원 판정을 대체한다.
         /// 자동 공격은 반경 안에 적이 있을 때만 공격하고, 마우스 조준은 커서 방향을 유지하며 허공에 휘둘러도 쿨타임이 돈다.
         /// </summary>
         private bool TryNearestMelee(BodyDefinition body, ImpactStyle style, bool aimed = false)
@@ -149,7 +145,7 @@ namespace SoulShift.Integration
             }
 
             var aim = LastAttackDirection;
-            var nearest = AimAtNearestCandidate((Vector2)transform.position);
+            AimAtNearestCandidate((Vector2)transform.position);
             if (aimed)
             {
                 LastAttackDirection = aim;
@@ -157,19 +153,12 @@ namespace SoulShift.Integration
 
             var damage = new DamageInfo(ResolveAttackDamage(body.AttackDamage), gameObject, style);
             int hitCount = 0;
-            if (hitOnlyNearestTarget)
+            for (int i = 0; i < candidates.Count; i++)
             {
-                hitCount = nearest.Damageable.IsAlive && nearest.Damageable.TryTakeDamage(damage) ? 1 : 0;
-            }
-            else
-            {
-                for (int i = 0; i < candidates.Count; i++)
+                var candidate = candidates[i];
+                if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
                 {
-                    var candidate = candidates[i];
-                    if (candidate.Damageable.IsAlive && candidate.Damageable.TryTakeDamage(damage))
-                    {
-                        hitCount++;
-                    }
+                    hitCount++;
                 }
             }
 

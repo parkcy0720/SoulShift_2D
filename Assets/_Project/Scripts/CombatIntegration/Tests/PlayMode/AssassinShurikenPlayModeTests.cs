@@ -355,22 +355,22 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator Knight_HitsOnlyNearestEnemyWithinRadius()
+        public IEnumerator Knight_HitsAllEnemiesWithinRadius_FacesNearest()
         {
             Build("Body_Warrior");
-            var nearBehind = Enemy(new Vector2(0f, 1.5f)); // 뒤쪽이어도 가장 가까우면 대상(#622)
+            var nearBehind = Enemy(new Vector2(0f, 1.5f)); // 뒤쪽이어도 가장 가까우면 기준 대상(#622)
             var farFront = Enemy(new Vector2(0f, -3.0f));
             var outside = Enemy(new Vector2(0f, -4.5f)); // 반경 3.5 밖
             float n0 = Hp(nearBehind), f0 = Hp(farFront), o0 = Hp(outside);
             yield return null;
-            Assert.IsTrue(TryAttack(), "반경 3.5 안 가장 가까운 적을 친다");
+            Assert.IsTrue(TryAttack(), "반경 3.5 안에 적이 있으면 친다");
             Assert.Less(Hp(nearBehind), n0, "가장 가까운 적은 방향과 무관하게 맞는다");
-            Assert.AreEqual(f0, Hp(farFront), "더 먼 적은 맞지 않는다");
+            Assert.Less(Hp(farFront), f0, "반경 안의 다른 적도 같이 맞는다");
             Assert.AreEqual(o0, Hp(outside), "반경 밖 적은 맞지 않는다");
         }
 
         [UnityTest]
-        public IEnumerator Golem_HitsNearestEnemyWithinRadius()
+        public IEnumerator Golem_HitsAllEnemiesWithinRadius()
         {
             Build("Body_Golem");
             var near = Enemy(new Vector2(0f, 1.0f));
@@ -380,7 +380,7 @@ namespace SoulShift.Combat.Tests
             yield return null;
             Assert.IsTrue(TryAttack());
             Assert.Less(Hp(near), n0, "가장 가까운 적은 맞는다");
-            Assert.AreEqual(f0, Hp(far), "더 먼 적은 맞지 않는다");
+            Assert.Less(Hp(far), f0, "반경 안의 다른 적도 같이 맞는다");
             Assert.AreEqual(o0, Hp(outside), "반경 밖 적은 맞지 않는다");
         }
 
@@ -395,7 +395,7 @@ namespace SoulShift.Combat.Tests
             Assert.IsTrue(TryAttack());
             Assert.AreEqual(0, ActiveCount, "골렘은 투사체를 쓰지 않는다");
             Assert.Less(Hp(a), a0, "가장 가까운 적은 즉시 피해");
-            Assert.AreEqual(b0, Hp(b), "#622: 가까운 적 1명만 맞는다");
+            Assert.Less(Hp(b), b0, "#622: 반경 안의 다른 적도 같이 맞는다");
         }
 
         [UnityTest]

@@ -110,10 +110,10 @@ public static class PlayerGolemAutoAttackChecks
             Physics2D.SyncTransforms();
             float before = Time.time;
             Check(attack.TryAttack(), "Golem did not attack enemies inside its area.");
-            Check(right.Health.CurrentHealth == 85f && behind.Health.CurrentHealth == 100f
-                  && above.Health.CurrentHealth == 100f && diagonal.Health.CurrentHealth == 100f
-                  && attack.LastHitCount == 1 && eventHitCount == 1 && eventCount == 1,
-                "Golem did not damage only the nearest enemy exactly once (#622).");
+            Check(right.Health.CurrentHealth == 85f && behind.Health.CurrentHealth == 85f
+                  && above.Health.CurrentHealth == 85f && diagonal.Health.CurrentHealth == 85f
+                  && attack.LastHitCount == 4 && eventHitCount == 4 && eventCount == 1,
+                "Golem did not damage every enemy inside the radius exactly once (#622).");
             Check(attack.LastAttackDirection.x > 0.9f, "Nearest enemy did not determine facing direction.");
             Check(outsideRange.Health.CurrentHealth == 100f, "Enemy outside range received damage.");
 

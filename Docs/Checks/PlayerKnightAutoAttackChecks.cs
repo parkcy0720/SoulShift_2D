@@ -132,10 +132,10 @@ public static class PlayerKnightAutoAttackChecks
             Physics2D.SyncTransforms();
             Check(attack.TryAttack(), "Knight did not attack available enemies.");
             Check(attack.LastAttackDirection.x > 0.9f, "Nearest enemy did not determine attack direction.");
-            Check(primary.Health.CurrentHealth == 90f && eventHitCount == 1 && attack.LastHitCount == 1,
-                "Knight did not damage only the nearest enemy exactly once (#622).");
-            Check(farther.Health.CurrentHealth == 100f && behind.Health.CurrentHealth == 100f,
-                "Enemy other than the nearest received damage.");
+            Check(primary.Health.CurrentHealth == 90f && eventHitCount == 3 && attack.LastHitCount == 3,
+                "Knight did not damage the nearest enemy exactly once (#622).");
+            Check(farther.Health.CurrentHealth == 90f && behind.Health.CurrentHealth == 90f,
+                "Other enemy inside the radius did not receive damage exactly once (#622).");
             Check(outsideRange.Health.CurrentHealth == 100f, "Enemy outside range received damage.");
             Check(!attack.TryAttack() && primary.Health.CurrentHealth == 90f,
                 "Cooldown allowed duplicate attack in the same interval.");
