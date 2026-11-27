@@ -1,0 +1,75 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Mobs.Tests
+{
+    /// <summary>엘리트 잡몹(#629): 크기 1.5배·체력 3배·공격력 1.5배가 실제 Mob_ShadowA 프리팹에 한 번만 적용되는지 본다.</summary>
+    public sealed class MobElitePlayModeTests
+    {
+        private const string MobPrefab = "Assets/_Project/Prefabs/Enemies/Mob_ShadowA.prefab";
+        private static readonly Type EliteType = Type.GetType("SoulShift.Mobs.MobElite, Assembly-CSharp", true);
+        private static readonly Type LifecycleType = Type.GetType("SoulShift.Enemies.EnemyLifecycle2D, SoulShift.Enemies", true);
+        private GameObject mob;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (mob != null) Object.DestroyImmediate(mob);
+        }
+
+        private GameObject Spawn()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MobPrefab);
+            Assert.IsNotNull(prefab, MobPrefab);
+            return Object.Instantiate(prefab, new Vector3(50f, 50f, 0f), Quaternion.identity);
+        }
+
+        private static object Prop(object target, string name) => target.GetType().GetProperty(name).GetValue(target);
+
+        [UnityTest]
+        public IEnumerator MakeElite_AppliesSizeHealthAndDamageOnce()
+        {
+            mob = Spawn();
+            yield return null;
+            var lifecycle = mob.GetComponent(LifecycleType);
+            var health = Prop(lifecycle, "Health");
+            var baseMax = (float)Prop(health, "MaxHealth");
+            var baseScale = mob.transform.localScale;
+
+            var ok = (bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob });
+            Assert.IsTrue(ok);
+            Assert.AreEqual(baseMax * 3f, (float)Prop(health, "MaxHealth"), 0.001f);
+            Assert.AreEqual(1.5f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
+            Assert.AreEqual(baseScale.x * 1.5f, mob.transform.localScale.x, 0.001f);
+
+            // 두 번 불러도 누적되지 않는다.
+            Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Assert.AreEqual(baseMax * 3f, (float)Prop(health, "MaxHealth"), 0.001f);
+            Assert.AreEqual(baseScale.x * 1.5f, mob.transform.localScale.x, 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator MakeElite_NullOrDeadMob_ReturnsFalseWithoutScaling()
+        {
+            Assert.IsFalse((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { null }));
+            mob = Spawn();
+            yield return null;
+            var health = Prop(mob.GetComponent(LifecycleType), "Health");
+            var tryDamage = health.GetType().GetMethod("TryTakeDamage");
+            var scale = mob.transform.localScale;
+            var damageType = Type.GetType("SoulShift.Combat.DamageInfo, SoulShift.Combat", true);
+            var info = Activator.CreateInstance(damageType, 99999f, (GameObject)null);
+            tryDamage.Invoke(health, new[] { info });
+            if (mob == null) yield break; // 시체 없이 바로 사라지면 더 볼 것이 없다.
+            Assert.IsFalse((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Assert.AreEqual(scale, mob.transform.localScale);
+        }
+    }
+}
+#endif
