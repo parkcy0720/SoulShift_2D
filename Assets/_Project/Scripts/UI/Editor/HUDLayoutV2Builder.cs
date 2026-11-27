@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -54,7 +54,6 @@ namespace SoulShift.UI.EditorTools
         };
         private static readonly Rect KillsRect = R(25,4,45,14);
         private static readonly Rect CoinsRect = R(91.5f,4,32.5f,14);
-        private static readonly Rect ShopRect = R(127,0,23,22);
 
         // 보스 체력판·타이머 안 칸
         private static readonly Rect TimerTextRect = R(8, 4, 84, 8);
@@ -306,19 +305,7 @@ namespace SoulShift.UI.EditorTools
 
         private static void BuildShopButton(RectTransform counters)
         {
-            var shop = FindOrCreate(counters, "ShopButton");
-            PlaceLocal(shop, ShopRect);
-            var image = shop.GetComponent<Image>() ?? shop.gameObject.AddComponent<Image>();
-            image.sprite = null;
-            image.color = new Color(1f, 1f, 1f, 0f); // 가방은 판 그림에 있다. 버튼은 클릭 영역만 맡는다.
-            image.raycastTarget = true;
-            var button = shop.GetComponent<Button>() ?? shop.gameObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
-            var navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            // 인게임 상점(#413) 전까지는 누를 수 없다.
-            // 활성 상태는 인게임 상점 컨트롤러가 관리한다.
+            QuickBuyShopBuilder.BuildTopShopButton(counters.parent.gameObject);
         }
 
         private static void BuildItemSlots(RectTransform bottom, Font small)

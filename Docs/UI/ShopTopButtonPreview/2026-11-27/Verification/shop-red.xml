@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.501289">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1841" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.501289" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="3189" name="SoulShift.UI.QuickBuy.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.UI.QuickBuy.EditorTests.dll" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.425313" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="36248" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="3190" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.422884" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="3191" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.421317" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="3192" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.420136" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="3186" name="TopShopButtonLayoutTests" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.416559" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="3188" name="Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests.Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" methodname="Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" seed="1646337399" result="Failed" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.225777" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: (-8.00, -56.00)
+  But was:  (-8.00, -114.00)
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.UI.Tests.TopShopButtonLayoutTests.Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction () [0x0001e] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\UI\Tests\QuickBuyEditor\TopShopButtonLayoutTests.cs:27
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="3187" name="Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests.Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" methodname="Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" seed="285111177" result="Failed" start-time="2026-11-27 07:09:47Z" end-time="2026-11-27 07:09:47Z" duration="0.131936" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: same as < < <empty>, <empty>, <empty>, <empty>, <empty> >, < < < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> >, < <empty>, <empty> > >, < < <empty>, <empty>, <empty> >, < <empty>, <empty>, <empty> >, < <empty>, <empty>, <empty> >, < <empty>, <empty>, <empty> >, < <empty>, <empty>, <empty> >, < <empty>, <empty>, <empty> > >, <empty>, < <empty> > >, < <empty>, <empty>, < <empty> >, < <empty> >, <empty>, <empty> >, < <empty>, < <empty> >, <empty>, <empty> >, < <empty> >, < <empty>, <empty>, <empty> >, < <empty> >, <empty> >
+  But was:  < <empty>, <empty>, <empty> >
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.UI.Tests.TopShopButtonLayoutTests.Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle () [0x00036] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\UI\Tests\QuickBuyEditor\TopShopButtonLayoutTests.cs:14
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

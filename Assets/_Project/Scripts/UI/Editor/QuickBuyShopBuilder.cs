@@ -11,13 +11,14 @@ using Object = UnityEngine.Object;
 
 namespace SoulShift.UI.EditorTools
 {
-    /// <summary>#488 승인된 QuickBuy v2 배치를 Prefab과 Main에 적용한다.</summary>
+    /// <summary>승인된 상단 상점 버튼과 빠른 구매창 배치를 Prefab과 Main에 적용한다(#616).</summary>
     public static class QuickBuyShopBuilder
     {
         const string ShopPath = "Assets/_Project/Prefabs/UI/InGameShopPanel.prefab";
         const string HudPath = "Assets/_Project/Prefabs/UI/HUD.prefab";
         const string ShopArt = "Assets/_Project/Art/UI/Shop_BlackSilver_v1/";
         const string HudArt = "Assets/_Project/Art/UI/HUD_BlackSilver_v1/";
+        const string TopArt = "Assets/_Project/Art/UI/Shop_TopButton_v1/";
         static readonly (string id,string icon,string label)[] Products =
         {
             (ShopProductIds.HealthPotion,"HealthPotion","포션"), (ShopProductIds.Teleport,"Teleport","이동"),
@@ -70,21 +71,21 @@ namespace SoulShift.UI.EditorTools
             foreach(var child in root.transform.Cast<Transform>().ToArray()) Object.DestroyImmediate(child.gameObject);
             var oldCursor=root.GetComponent<MenuCursor>(); if(oldCursor!=null) Object.DestroyImmediate(oldCursor);
             var background=root.GetComponent<Image>(); if(background!=null){background.enabled=false;background.raycastTarget=false;}
-            var flyout=Rect("QuickBuyFlyout",root.transform,0,114,248,188);
-            Place(flyout,new Vector2(1,1),new Vector2(-8,-114),new Vector2(248,188));
+            var flyout=Rect("QuickBuyFlyout",root.transform,0,56,248,164);
+            Place(flyout,new Vector2(1,1),new Vector2(-8,-56),new Vector2(248,164));
             var hit=flyout.gameObject.AddComponent<Image>(); hit.color=Color.clear; hit.raycastTarget=true;
             Hover(flyout.gameObject,view,2);
-            var detail=Image("DetailCard",flyout,0,0,248,108,Sprite(ShopArt+"SoulUI_ShopBS_Panel_v1.png"),true);
+            var detail=Image("DetailCard",flyout,0,0,248,98,Sprite(ShopArt+"SoulUI_ShopBS_Panel_v1.png"),true);
             var icon=Image("DetailIcon",detail.transform,13,11,18,18);
             var name=Label("ProductName",detail.transform,"체력 포션",38,10,137,18,11);
             var kind=Label("Kind",detail.transform,"",174,13,49,10,7); kind.alignment=TextAnchor.MiddleRight;
-            var description=Label("Description",detail.transform,"",13,34,222,30,9);
-            var stock=Label("Stock",detail.transform,"",13,64,222,12,8);
-            var reason=Label("Reason",detail.transform,"",13,78,106,21,7);
+            var description=Label("Description",detail.transform,"",13,34,222,26,9);
+            var stock=Label("Stock",detail.transform,"",13,62,222,12,8);
+            var reason=Label("Reason",detail.transform,"",13,76,106,18,7);
             var coinIcon=Sprite("Assets/_Project/Art/UI/GameScreens/SoulUI_ResultIcon_Coins_v1.png");
-            Image("CoinIcon",detail.transform,123,86,10,10,coinIcon);
-            var price=Label("Price",detail.transform,"",135,82,34,18,9); price.alignment=TextAnchor.MiddleRight;
-            var buy=Button(Image("BuyButton",detail.transform,174,82,63,18,Sprite(ShopArt+"SoulUI_ShopBS_BuyButton_v1.png"),true));
+            Image("CoinIcon",detail.transform,123,81,10,10,coinIcon);
+            var price=Label("Price",detail.transform,"",135,76,34,18,9); price.alignment=TextAnchor.MiddleRight;
+            var buy=Button(Image("BuyButton",detail.transform,174,76,63,18,Sprite(ShopArt+"SoulUI_ShopBS_BuyButton_v1.png"),true));
             var buyText=Label("Label",buy.transform,"구매",2,0,59,18,9); buyText.alignment=TextAnchor.MiddleCenter;
             if(close==null) close=Button(Image("ShopCloseButton",detail.transform,228,9,12,14,null,true));
             close.transform.SetParent(detail.transform,false);
@@ -94,7 +95,7 @@ namespace SoulShift.UI.EditorTools
             close.targetGraphic=closeImage; close.navigation=new Navigation { mode=Navigation.Mode.None };
             foreach(var child in close.transform.Cast<Transform>().ToArray()) Object.DestroyImmediate(child.gameObject);
             var closeText=Label("Label",close.transform,"×",0,0,12,14,10);closeText.alignment=TextAnchor.MiddleCenter;
-            var row=Image("ProductList",flyout,0,112,248,60,Sprite(HudArt+"SoulUI_BS_Panel_9Slice.png"),true);
+            var row=Image("ProductList",flyout,0,104,248,60,Sprite(HudArt+"SoulUI_BS_Panel_9Slice.png"),true);
             row.type=UnityEngine.UI.Image.Type.Sliced;
             Label("Title",row.transform,"아이템 구매",9,4,90,11,7);
             var coins=Label("Coins",row.transform,"",105,4,134,11,7); coins.alignment=TextAnchor.MiddleRight;
@@ -118,7 +119,7 @@ namespace SoulShift.UI.EditorTools
                 element.FindPropertyRelative("blockedMark").objectReferenceValue=blocked;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            var arrow=Image("Arrow",flyout,49,169,7,7,Sprite(HudArt+"SoulUI_BS_Panel_9Slice.png"));
+            var arrow=Image("Arrow",flyout,220,-4,6,6,Sprite(HudArt+"SoulUI_BS_Panel_9Slice.png"));
             arrow.rectTransform.localRotation=Quaternion.Euler(0,0,45); arrow.transform.SetSiblingIndex(0);
             SetSerialized(view,"controller",controller); SetSerialized(view,"flyout",flyout);
             SetSerialized(view,"buyButton",buy); SetSerialized(view,"detailIcon",icon);
@@ -129,18 +130,38 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller,"panel",root.GetComponent<UIPanel>());
             SetSerialized(controller,"closeButton",close);
         }
+        public static Button BuildTopShopButton(GameObject hud)
+        {
+            var handle=hud.GetComponentsInChildren<Button>(true).FirstOrDefault(b=>b.name=="ShopButton");
+            if(handle==null) handle=Button(Image("ShopButton",hud.transform,0,0,56,18));
+            handle.transform.SetParent(hud.transform,false);
+            Place((RectTransform)handle.transform,Vector2.one,new Vector2(-8,-36),new Vector2(56,18));
+            var frame=handle.GetComponent<Image>(); frame.sprite=Sprite(TopArt+"SoulUI_ShopTop_OpenFrame.png");
+            frame.type=UnityEngine.UI.Image.Type.Simple; frame.color=Color.white; frame.raycastTarget=true;
+            handle.targetGraphic=frame; handle.transition=Selectable.Transition.ColorTint;
+            var colors=ColorBlock.defaultColorBlock; colors.normalColor=Color.white; colors.highlightedColor=Color.white;
+            colors.pressedColor=new Color(.78f,.8f,.84f,1); colors.disabledColor=Color.white; // Keep the approved open-state art while the controller prevents reopening.
+            colors.fadeDuration=.08f; handle.colors=colors;
+            handle.navigation=new Navigation { mode=Navigation.Mode.None };
+            // Keep prefab child IDs stable when the same layout is applied to a Main instance.
+            var pouch=handle.transform.Find("Pouch")?.GetComponent<Image>();
+            if(pouch==null) pouch=Image("Pouch",handle.transform,6,3,10,12,Sprite(TopArt+"SoulUI_ShopTop_Pouch.png"));
+            var label=handle.transform.Find("Label")?.GetComponent<Text>();
+            if(label==null) label=Label("Label",handle.transform,"상점",19,0,25,18,9);
+            label.alignment=TextAnchor.MiddleCenter;
+            var chevron=handle.transform.Find("Chevron")?.GetComponent<Image>();
+            if(chevron==null) chevron=Image("Chevron",handle.transform,45,7,5,4,Sprite(TopArt+"SoulUI_ShopTop_Chevron.png"));
+            handle.transform.SetAsLastSibling();
+            return handle;
+        }
         static void ApplyHud(GameObject hud)
         {
             var bottom=hud.transform.Find("BottomPanel");
             if(bottom==null) throw new InvalidOperationException("HUD BottomPanel 누락");
-            var handle=bottom.Find("QuickBuyHandle")?.GetComponent<Button>();
-            if(handle==null)
-            {
-                handle=Button(Image("QuickBuyHandle",bottom,246,0,67,14,Sprite(HudArt+"SoulUI_BS_Panel_9Slice.png"),true));
-                handle.GetComponent<Image>().type=UnityEngine.UI.Image.Type.Sliced;
-                var text=Label("Label",handle.transform,"구매 ▴",0,0,67,14,8);text.alignment=TextAnchor.MiddleCenter;
-            }
-            // ItemSlots 자체는 하단 판 전체를 덮는다. 실제 아이템 여섯 칸만 별도 hit 영역으로 둔다.
+            var previous=bottom.Find("QuickBuyHandle");
+            if(previous!=null) Object.DestroyImmediate(previous.gameObject);
+            var handle=BuildTopShopButton(hud);
+            // Preserve existing item-slot click/hover behavior; remove only the bottom purchase handle.
             var slots=bottom.Find("ItemSlots");
             var oldHover=slots.GetComponent<QuickBuyHoverArea>(); if(oldHover!=null) Object.DestroyImmediate(oldHover);
             var oldHit=slots.GetComponent<Image>(); if(oldHit!=null && oldHit.color.a==0) Object.DestroyImmediate(oldHit);
@@ -149,7 +170,6 @@ namespace SoulShift.UI.EditorTools
             area.color=Color.clear;
             Hover(area.gameObject,null,1);
             Hover(handle.gameObject,null,3);
-            handle.transform.SetAsLastSibling();
         }
         public static void ConnectScene()
         {
@@ -162,14 +182,16 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(view,"gameFlow",Object.FindFirstObjectByType<GameFlow>());
             SetSerialized(view,"inventory",Object.FindFirstObjectByType<ShopInventory>());
             SetSerialized(view,"wallet",Object.FindFirstObjectByType<CoinWallet>());
-            SetSerialized(view,"openHandle",hud.transform.Find("BottomPanel/QuickBuyHandle").GetComponent<Button>());
+            var handle=hud.GetComponentsInChildren<Button>(true).Single(b=>b.name=="ShopButton");
+            SetSerialized(view,"openHandle",handle);
+            SetSerialized(controller,"openButton",handle);
             foreach(var hover in hud.GetComponentsInChildren<QuickBuyHoverArea>(true)) SetSerialized(hover,"view",view);
         }
         [MenuItem("Tools/SoulShift/Main/Apply Quick Buy Shop To Main",priority=8)]
         public static void ApplyToMain()
         {
             if(EditorApplication.isPlaying) throw new InvalidOperationException("Play 종료 후 적용하세요.");
-            if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             using(var scope=new PrefabUtility.EditPrefabContentsScope(ShopPath)) ApplyLayout(scope.prefabContentsRoot);
             using(var scope=new PrefabUtility.EditPrefabContentsScope(HudPath)) ApplyHud(scope.prefabContentsRoot);
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Main.unity",OpenSceneMode.Single);

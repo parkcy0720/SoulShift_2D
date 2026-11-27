@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -79,7 +79,7 @@ namespace SoulShift.UI.EditorTools
             RequireSprite(prefab.transform.Find("PlayTimePanel")?.GetComponent<Image>(), "SoulUI_BS_PlayTime");
             RequireSprite(prefab.transform.Find("KillCounter")?.GetComponent<Image>(), "SoulUI_BS_Counters");
             Require(prefab.transform.Find("CoinCounter") == null, "코인은 KillCounter 판 안(CoinValue)으로 옮겨야 합니다.");
-            Require(prefab.transform.Find("KillCounter/ShopButton")?.GetComponent<Button>() != null, "상점 버튼 자리가 없습니다.");
+            Require(prefab.transform.Find("ShopButton")?.GetComponent<Button>() != null, "상점 버튼 자리가 없습니다.");
             Require(prefab.transform.Find("RunTime/BossState_1") == null, "보스 진행 표시 3칸은 지웠어야 합니다.");
 
             var slots = prefab.transform.Find("BottomPanel/PassiveSlots");
