@@ -51,6 +51,15 @@ async function main(){
  const wm=await sharp(warden).metadata();
  await save('warden',await cropSprite(warden,[[0,0,wm.width/2,wm.height/8],[wm.width/2,0,wm.width/2,wm.height/8]],84));
  for(const [key,height]of [['inspector',76],['hunter',92]]){const file=path.join(game,`BossLocomotion_v7/Sheets/${key}_idle_8dir.png`),m=await sharp(file).metadata();await save(key,await cropSprite(file,[[0,0,m.width/2,m.height/8],[m.width/2,0,m.width/2,m.height/8]],height));}
+ const legacy=path.join(ROOT,'Assets/_Project/Art/UI/StoryMotion_v4/StoryScenes.json');
+ if(!fs.existsSync(legacy)){
+  // The old atlases were retired; the checked-in native pack retains these crops.
+  const cached=JSON.parse(fs.readFileSync(path.join(HERE,'Assets.json'),'utf8'));
+  for(const key of ['boy','boyStanding','boySmall','armor','hunterDefeated']){
+   const frames=cached.assets[key];if(!frames)throw new Error('Missing native fallback: '+key);
+   await save(key,frames.map(f=>({w:f.w,h:f.h,pixels:Buffer.from(f.data,'base64')})));
+  }
+ }else{
  const old=JSON.parse(fs.readFileSync(path.join(ROOT,'Assets/_Project/Art/UI/StoryMotion_v4/StoryScenes.json'),'utf8'));
  const boy=path.join(OUT,'assets/boy.png'),armor=path.join(OUT,'assets/knight.png');
  await save('boy',await cropSprite(boy,[old.atlases.boy.frames[4].rect],37));
@@ -58,6 +67,7 @@ async function main(){
  await save('boySmall',await cropSprite(boy,old.atlases.boy.frames.slice(0,2).map(f=>f.rect),31));
  await save('armor',await cropSprite(armor,[old.atlases.knight.frames[4].rect],28));
  await save('hunterDefeated',await cropSprite(path.join(ROOT,'Assets/_Project/Art/UI/StoryMotion_v4/Sheets/hunter.png'),[old.atlases.hunter.frames[4].rect],58));
+ }
  index.font=JSON.parse(fs.readFileSync(path.join(HERE,'font.json'),'utf8'));
  const payload=JSON.stringify({palette:E.PALETTE,assets:index});
  fs.writeFileSync(path.join(HERE,'Assets.json'),payload);
