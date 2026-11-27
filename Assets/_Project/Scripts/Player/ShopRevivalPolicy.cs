@@ -23,7 +23,7 @@ namespace SoulShift.Player
         public const int TicketsPerExpiry = 1;
 
         /// <summary>빙의 이력이 없을 때 영혼 상태를 늘려 주는 시간(초). ShopRevival Inspector 기본값이다.</summary>
-        public const float DefaultExtendSeconds = 60f;
+        public const float DefaultExtendSeconds = 30f;
 
         public static SoulExpiryOutcome Decide(int tickets, bool hasLastBody)
         {

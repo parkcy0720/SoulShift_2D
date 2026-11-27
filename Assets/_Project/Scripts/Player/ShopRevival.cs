@@ -17,7 +17,7 @@ namespace SoulShift.Player
         [Tooltip("부활권 보유 수를 가진 ShopInventory. 비우면 씬에서 찾는다.")]
         [SerializeField] private ShopInventory shop;
 
-        [Tooltip("빙의 이력이 없을 때 영혼 상태로 늘려 주는 시간(초). 기획 수치 60초.")]
+        [Tooltip("빙의 이력이 없을 때 영혼 상태로 늘려 주는 시간(초). 영혼 제한 시간과 같은 30초(2026-11-27, #620).")]
         [SerializeField, Min(1f)] private float soulExtendSeconds = ShopRevivalPolicy.DefaultExtendSeconds;
 
         private PlayerStateController player;

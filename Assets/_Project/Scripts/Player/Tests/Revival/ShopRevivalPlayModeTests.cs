@@ -125,7 +125,7 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
-        public IEnumerator ExpiryWithTicketButNoPossessionHistoryExtendsSoulBySixtySeconds()
+        public IEnumerator ExpiryWithTicketButNoPossessionHistoryExtendsSoulByThirtySeconds()
         {
             SpawnPlayer();
             BuyTickets(1);
@@ -135,7 +135,7 @@ namespace SoulShift.Player.Tests
 
             Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
             Assert.That(shop.ResurrectionTickets, Is.Zero, "연장에도 부활권 1개를 쓴다.");
-            Assert.That((float)Property(State, "SoulTimeRemaining"), Is.InRange(58f, 60.01f));
+            Assert.That((float)Property(State, "SoulTimeRemaining"), Is.InRange(28f, 30.01f));
             Assert.That((bool)Property(State, "IsSoulTimeExpired"), Is.False);
             Assert.That((bool)Property(State, "IsGameOverRequested"), Is.False);
             Assert.That(FlowState, Is.EqualTo("Play"));
@@ -155,6 +155,27 @@ namespace SoulShift.Player.Tests
             Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
         }
 
+        // BodyDissolved(육체 소멸) 횟수와 마지막 사유를 센다. C의 스킬 상실이 이 이벤트 1회당 1개를 잃는다.
+        private sealed class DissolveCounter
+        {
+            public int Count;
+            public string LastReason;
+            public void On(object body, object reason) { Count++; LastReason = reason.ToString(); }
+        }
+
+        private static DissolveCounter CountDissolves(Component state)
+        {
+            var counter = new DissolveCounter();
+            var ev = state.GetType().GetEvent("BodyDissolved");
+            var parameters = ev.EventHandlerType.GetMethod("Invoke").GetParameters()
+                .Select(p => System.Linq.Expressions.Expression.Parameter(p.ParameterType)).ToArray();
+            var call = System.Linq.Expressions.Expression.Call(
+                System.Linq.Expressions.Expression.Constant(counter), typeof(DissolveCounter).GetMethod("On"),
+                parameters.Select(p => (System.Linq.Expressions.Expression)System.Linq.Expressions.Expression.Convert(p, typeof(object))));
+            ev.AddEventHandler(state, System.Linq.Expressions.Expression.Lambda(ev.EventHandlerType, call, parameters).Compile());
+            return counter;
+        }
+
         [UnityTest]
         public IEnumerator BodyHpZeroReturnsToSoulAndKeepsTickets()
         {
@@ -162,13 +183,35 @@ namespace SoulShift.Player.Tests
             BuyTickets(1);
             Assert.That(Call(State, "EnterBody", Body("Warrior")), Is.True);
             yield return null;
+            var dissolves = CountDissolves(State);
             Assert.That(Call(State, "TakeDamage", 100000f, null), Is.True);
             yield return null;
+
+            Assert.That(dissolves.Count, Is.EqualTo(1), "HP 0 복귀는 육체 소멸 알림이 한 번이라 스킬 상실도 한 번이다.");
+            Assert.That(dissolves.LastReason, Is.EqualTo("Death"));
 
             Assert.That((bool)Property(State, "IsGameOverRequested"), Is.False, "HP 0은 게임 오버가 아니라 영혼 복귀다(#620).");
             Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
             Assert.That((float)Property(State, "SoulTimeRemaining"), Is.EqualTo((float)Property(State, "SoulTimeLimit")).Within(0.5f), "영혼 시간은 새로 시작한다.");
             Assert.That(shop.ResurrectionTickets, Is.EqualTo(1), "육체 HP 0에는 부활권을 쓰지 않는다.");
+        }
+
+        [UnityTest]
+        public IEnumerator BodyCollapseZeroReturnsToSoulAndKeepsTickets()
+        {
+            SpawnPlayer();
+            BuyTickets(1);
+            Assert.That(Call(State, "EnterBody", Body("Warrior")), Is.True);
+            yield return null;
+            var dissolves = CountDissolves(State);
+            Assert.That(Call(State, "LeaveBody", Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Collapse")), Is.True);
+            yield return null;
+
+            Assert.That(dissolves.Count, Is.EqualTo(1));
+            Assert.That(dissolves.LastReason, Is.EqualTo("Collapse"));
+            Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.False);
+            Assert.That(shop.ResurrectionTickets, Is.EqualTo(1), "육체 붕괴 0에는 부활권을 쓰지 않는다. 부활권은 영혼 상태의 시간(영혼 붕괴)이 0이 될 때만 쓴다.");
         }
 
         [UnityTest]
