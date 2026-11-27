@@ -47,6 +47,21 @@ namespace SoulShift.Core
         private float slowUntil = -1f;
         private float slowScale = 1f;
 
+        [Tooltip("플레이어가 죽는 순간의 게임 속도(#625). 0.3이면 평소의 30%.")]
+        [SerializeField, Range(MinSlowMotionScale, 1f)] private float defeatSlowScale = 0.3f;
+
+        [Tooltip("플레이어가 죽은 뒤 게임 오버까지의 시간(실제 초, #625). 끝 30% 구간은 1배속으로 돌아온다. 0이면 바로 게임 오버.")]
+        [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 1f;
+
+        // 플레이어가 죽어 슬로우 뒤의 게임 오버를 기다리는 중인지. 게임 오버가 되거나 타이틀로 나가면 지운다.
+        private bool defeatPending;
+
+        /// <summary>사망 슬로우 중이라 곧 게임 오버가 되는지(#625). 이 동안 상태는 PLAY(또는 ESC 메뉴의 PAUSE)다.</summary>
+        public bool IsDefeatPending => defeatPending;
+
+        /// <summary>사망 슬로우가 시작될 때 한 번 호출된다. 사망 효과음 같은 연출을 연결하는 곳이다(#625).</summary>
+        public event Action DefeatStarted;
+
         /// <summary>(이전 상태, 새 상태). 상태가 실제로 바뀐 뒤에 호출된다.</summary>
         public event Action<GameState, GameState> StateChanged;
 
@@ -156,6 +171,12 @@ namespace SoulShift.Core
                 ApplyTimeScale();
             }
 
+            // 사망 슬로우가 끝났거나, 도중에 ESC 메뉴로 끊긴 뒤 재개했으면 게임 오버를 확정한다(#625).
+            if (defeatPending && State == GameState.Play && slowUntil < 0f)
+            {
+                GameOver();
+            }
+
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || IsEscapeOwnedElsewhere())
             {
@@ -222,6 +243,12 @@ namespace SoulShift.Core
         /// </summary>
         public bool Pause(PauseReason reason)
         {
+            // 죽은 뒤에는 상점·선택창을 열지 않는다(코인·보상을 쓸 수 없게, #625). ESC 메뉴와 시스템 정지는 그대로다.
+            if (defeatPending && (reason == PauseReason.Shop || reason == PauseReason.Selection))
+            {
+                return false;
+            }
+
             if (State == GameState.Play)
             {
                 pauseReasons.Add(reason);
@@ -388,6 +415,33 @@ namespace SoulShift.Core
             return true;
         }
 
+        /// <summary>
+        /// 플레이어가 죽은 순간 부른다(#625). 게임 시간을 잠깐 느리게 한 뒤 게임 오버로 바꾼다.
+        /// 이미 기다리는 중이면 시간을 늘리지 않고 true. PLAY가 아니면 false이므로 부르는 쪽이 재개 뒤 다시 요청한다.
+        /// </summary>
+        public bool RequestDefeat()
+        {
+            if (!IsPlaying)
+            {
+                return false;
+            }
+
+            if (defeatPending)
+            {
+                return true;
+            }
+
+            // 시간이 0이면 느리게 하지 않고 바로 끝낸다.
+            if (!RequestSlowMotion(defeatSlowScale, defeatSlowSeconds))
+            {
+                return GameOver();
+            }
+
+            defeatPending = true;
+            DefeatStarted?.Invoke();
+            return true;
+        }
+
         // 슬로모션 배율. 앞 70%는 일정하고, 끝 30%에서 선형으로 1까지 돌아온다.
         private float SlowFactor()
         {
@@ -420,6 +474,12 @@ namespace SoulShift.Core
                     Debug.LogWarning($"[GameFlow] 정지 사유가 남아 있어 PLAY로 바꾸지 않습니다: {string.Join(", ", pauseReasons)}. Resume(reason)으로 해제하세요.");
                 }
 
+                return false;
+            }
+
+            // 먼저 죽었으면 사망 슬로우 중에 보스가 함께 죽어도 클리어하지 않는다(#625). 클리어 연출이 시작되기 전에 거른다.
+            if (defeatPending && next == GameState.Clear)
+            {
                 return false;
             }
 
@@ -462,6 +522,7 @@ namespace SoulShift.Core
             // 상태가 바뀌면 진행 중이던 히트스톱·슬로모션은 끝낸다. 이후 시간은 새 상태가 정한다.
             hitStopUntil = -1f;
             slowUntil = -1f;
+            if (next == GameState.GameOver || next == GameState.Start) defeatPending = false;
             State = next;
             ApplyTimeScale();
 
