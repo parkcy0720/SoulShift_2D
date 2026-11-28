@@ -124,7 +124,8 @@ namespace SoulShift.Core.Tests
         {
             Object.DestroyImmediate(flowObject); // 씬의 GameFlow와 겹치지 않게 한다.
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
-            var scene = SceneManager.GetSceneByPath("Assets/Scenes/Main.unity");
+            // 방금 불러온 씬을 집는다. 경로로 찾으면 앞 시험이 비워 두고 남긴 Main을 집어, 새 씬의 GameFlow가 뒤 시험에 남는다.
+            var scene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
             yield return null;
             var found = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .Count(c => c != null && c.GetType().Name == "BodyDeathSlowMotion"
