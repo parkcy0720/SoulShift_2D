@@ -18,7 +18,7 @@ namespace SoulShift.UI
         // 배경 판 이름. 아이콘(Icon)·막대(Fill, *Bar)·글자는 포함하지 않는다.
         private static readonly HashSet<string> PanelNames = new HashSet<string>
         {
-            "BottomPanel", "PlayTimePanel", "KillCounter", "PlayerStatus", "RunTime", "QuickBuyHandle", "Frame",
+            "BottomPanel", "PlayTimePanel", "KillCounter", "PlayerStatus", "RunTime", "QuickBuyHandle", "ShopButton", "Frame",
         };
 
         // 아이템 칸(Item_1~6)과 스킬 칸(Slot_00~09)의 틀. 안의 Icon은 제외한다.
