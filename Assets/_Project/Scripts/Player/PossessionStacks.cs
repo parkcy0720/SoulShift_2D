@@ -7,8 +7,8 @@ namespace SoulShift.Player
     /// <summary>
     /// 육체 종류별 빙의 스택을 기록하고 스택 보너스(최대 HP·공격력 배율)를 알려 준다(#424, 기획서 §18.3).
     /// 성공한 빙의마다 새로 빙의한 육체 종류에 +1(영혼→육체·육체→육체 모두). 부활권 복귀는 PossessionSystem을 거치지 않으므로 세지 않는다.
-    /// 50스택 이후에는 집계를 멈추고, 새 런에서 0으로 초기화한다. 값은 이 컴포넌트가 관리하고 HUD(#425)는 읽기만 한다.
-    /// 공격력은 이 컴포넌트가 전투에 적용하지 않는다. 전투(B)가 <see cref="GetAttackMultiplier"/>를 읽어 곱한다.
+    /// 30스택 이후에는 집계를 멈추고, 새 런에서 0으로 초기화한다. 값은 이 컴포넌트가 관리하고 HUD(#425)는 읽기만 한다.
+    /// 공격력은 이 컴포넌트가 전투에 적용하지 않는다(적용 방식은 B 확인 대기, #621). 전투(B)가 <see cref="GetAttackMultiplier"/>를 읽어 곱한다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PossessionStacks : MonoBehaviour
@@ -17,10 +17,10 @@ namespace SoulShift.Player
         [Tooltip("몇 스택마다 보너스 단계가 오르는지. 기획서 기준 10.")]
         [SerializeField, Min(1)] private int stepSize = PossessionStackRules.DefaultStep;
 
-        [Tooltip("집계 상한. 이 값에 도달하면 더 세지 않는다. 기획서 기준 50.")]
+        [Tooltip("집계 상한. 이 값에 도달하면 더 세지 않는다. 2026-11-27 회의 기준 30(#621).")]
         [SerializeField, Min(1)] private int maxStacks = PossessionStackRules.DefaultMaxStacks;
 
-        [Tooltip("단계마다 더해지는 비율(0.05 = 기본값의 5%). 최대 HP와 공격력에 각각 적용한다.")]
+        [Tooltip("단계마다 더해지는 비율(0.1 = 기본값의 10%, #621). 최대 HP와 공격력에 각각 적용한다.")]
         [SerializeField, Min(0f)] private float bonusRatePerTier = PossessionStackRules.DefaultBonusRate;
 
         // 육체 종류는 BodyDefinition.Id(knight, mage, assassin, golem)로 구분한다.
@@ -34,7 +34,7 @@ namespace SoulShift.Player
             public readonly int PreviousStacks;
             public readonly int NewStacks;
 
-            /// <summary>이번 빙의로 10·20·30·40·50 중 하나에 새로 도달했는지.</summary>
+            /// <summary>이번 빙의로 10·20·30 중 하나에 새로 도달했는지.</summary>
             public readonly bool ReachedNewTier;
 
             public readonly int Tier;
@@ -48,14 +48,14 @@ namespace SoulShift.Player
                 Tier = tier;
             }
 
-            /// <summary>스택이 실제로 늘었는지. 50스택 이후에는 false다.</summary>
+            /// <summary>스택이 실제로 늘었는지. 30스택 이후에는 false다.</summary>
             public bool Changed => NewStacks != PreviousStacks;
         }
 
         /// <summary>스택이 바뀐 뒤 한 번 호출된다. 인자는 육체와 새 스택. HUD(#425)가 쓴다.</summary>
         public event Action<BodyDefinition, int> StackChanged;
 
-        /// <summary>임계 단계(10·20·…·50)에 도달한 빙의에서 한 번 호출된다. 인자는 육체와 단계(1~5). 레벨업 이펙트·사운드(#426·#427)가 쓴다.</summary>
+        /// <summary>임계 단계(10·20·30)에 도달한 빙의에서 한 번 호출된다. 인자는 육체와 단계(1~3). 레벨업 이펙트·사운드(#426·#427)가 쓴다.</summary>
         public event Action<BodyDefinition, int> TierReached;
 
         /// <summary>
@@ -65,7 +65,7 @@ namespace SoulShift.Player
         public event Action<BodyDefinition, int> TierPresented;
 
         /// <summary>
-        /// 50스택에 도달한 육체를 입은 채 빙의 연출·능력 선택·정지가 모두 끝나면 한 번 호출된다. 이 순간부터 <see cref="IsSkinRevealed"/>가 true가 되고
+        /// 상한(30스택)에 도달한 육체를 입은 채 빙의 연출·능력 선택·정지가 모두 끝나면 한 번 호출된다. 이 순간부터 <see cref="IsSkinRevealed"/>가 true가 되고
         /// 스킨 외형을 쓴다. 호출 시점에는 아직 원래 외형이 그려져 있어서, 듣는 쪽이 바뀌기 직전 모습을 붙잡아 전환 연출을 만들 수 있다.
         /// </summary>
         public event Action<BodyDefinition> SkinRevealed;
@@ -86,7 +86,7 @@ namespace SoulShift.Player
         private int pendingTier;
         private int settleFramesLeft;
 
-        // 50스택 스킨은 도달하자마자 바뀌지 않고, 그 육체를 입은 채 연출·선택이 끝난 뒤 한 번에 드러난다(전환 연출을 위해).
+        // 30스택 스킨은 도달하자마자 바뀌지 않고, 그 육체를 입은 채 연출·선택이 끝난 뒤 한 번에 드러난다(전환 연출을 위해).
         private readonly HashSet<string> skinPending = new HashSet<string>();
         private readonly HashSet<string> skinRevealed = new HashSet<string>();
         private int skinSettleFramesLeft = SettleFrames;
@@ -99,7 +99,7 @@ namespace SoulShift.Player
 
         private void OnDestroy() => ClearPending();
 
-        /// <summary>해당 육체 종류의 50스택 스킨이 드러났는지. 50스택에 도달해도 그 육체를 입고 연출이 끝나기 전까지는 false다.</summary>
+        /// <summary>해당 육체 종류의 30스택 스킨이 드러났는지. 30스택에 도달해도 그 육체를 입고 연출이 끝나기 전까지는 false다.</summary>
         public bool IsSkinRevealed(string bodyId) => !string.IsNullOrEmpty(bodyId) && skinRevealed.Contains(bodyId);
 
         private void UpdateSkinReveal()
@@ -176,7 +176,7 @@ namespace SoulShift.Player
             return PossessionStackRules.ScaledMaxHp(body.MaxHp, GetStacks(body), stepSize, maxStacks, bonusRatePerTier);
         }
 
-        /// <summary>해당 육체의 기본 공격력에 곱할 배율(50스택 1.25). 전투(B)가 기본 공격 피해에 곱한다.</summary>
+        /// <summary>해당 육체의 기본 공격력에 곱할 배율(30스택 1.3). 전투(B)가 기본 공격 피해에 곱한다.</summary>
         public float GetAttackMultiplier(BodyDefinition body)
         {
             return body == null ? 1f : PossessionStackRules.Multiplier(GetStacks(body), stepSize, maxStacks, bonusRatePerTier);
@@ -239,7 +239,7 @@ namespace SoulShift.Player
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
-        /// QA용 개발자 창(#393)에서 해당 육체 종류의 스택을 amount만큼 올린다. 상한(50)에서 멈추고, 이미 상한이면 false.
+        /// QA용 개발자 창(#393)에서 해당 육체 종류의 스택을 amount만큼 올린다. 상한(30)에서 멈추고, 이미 상한이면 false.
         /// 실제 빙의와 같은 알림(StackChanged·TierReached)을 보내 HUD·이펙트가 그대로 반응한다.
         /// 최대 HP 보너스는 실제 규칙처럼 다음 빙의 때 반영된다. 에디터·개발 빌드 전용이며 릴리스 빌드에는 컴파일되지 않는다.
         /// </summary>

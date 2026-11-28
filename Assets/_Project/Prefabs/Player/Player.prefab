@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7818d73f397fdad4f993765062f6d88a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  soulTimeLimit: 60
+  soulTimeLimit: 30
   soulMoveSpeed: 4
 --- !u!114 &1726757025292164836
 MonoBehaviour:
@@ -2638,8 +2638,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stepSize: 10
-  maxStacks: 50
-  bonusRatePerTier: 0.05
+  maxStacks: 30
+  bonusRatePerTier: 0.1
 --- !u!114 &5440128996020666957
 MonoBehaviour:
   m_ObjectHideFlags: 0

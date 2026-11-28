@@ -119,7 +119,7 @@ namespace SoulShift.UI
         private bool stacksSubscribed;
         [Tooltip("possessionStackTexts와 같은 순서의 육체 id(BodyDefinition.Id).")]
         [SerializeField] private string[] possessionStackBodyIds = { "knight", "mage", "assassin", "golem" };
-        [Tooltip("상한(50)에 도달한 칸의 글자 색(시험값).")]
+        [Tooltip("상한(30)에 도달한 칸의 글자 색(시험값).")]
         [SerializeField] private Color possessionStackMaxColor = new Color(1f, 0.84f, 0.32f, 1f);
 
         private Color[] possessionStackBaseColors;
@@ -506,7 +506,7 @@ namespace SoulShift.UI
             }
         }
 
-        /// <summary>스택 칸 글자. 상한 이상이면 "MAX", 아니면 "현재/상한"(AD-Q20 결정: '현재/50', 50에서 MAX).</summary>
+        /// <summary>스택 칸 글자. 상한 이상이면 "MAX", 아니면 "현재/상한"(AD-Q20 결정: '현재/30', 30에서 MAX).</summary>
         public static string FormatPossessionStack(int count, int max)
         {
             if (max <= 0) return "-";

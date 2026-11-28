@@ -50,15 +50,15 @@ namespace SoulShift.Player.Editor
                 var knight = MakeBody("knight", 100f, 10f, assets);
                 var mage = MakeBody("mage", 80f, 8f, assets);
 
-                // 종류별 집계와 50 상한
-                for (var i = 0; i < 60; i++) stacks.RecordPossession(knight);
+                // 종류별 집계와 30 상한(#621)
+                for (var i = 0; i < 40; i++) stacks.RecordPossession(knight);
                 stacks.RecordPossession(mage);
-                Check(stacks.GetStacks(knight) == 50, "기사 50스택 상한: " + stacks.GetStacks(knight));
+                Check(stacks.GetStacks(knight) == 30, "기사 30스택 상한: " + stacks.GetStacks(knight));
                 Check(stacks.GetStacks(mage) == 1, "마법사는 따로 집계");
-                Check(stacks.GetTier(knight) == 5, "50스택 단계 5");
-                Check(Mathf.Approximately(stacks.GetAttackMultiplier(knight), 1.25f), "50스택 공격력 ×1.25");
-                Check(Mathf.Approximately(stacks.GetAttackDamage(knight), 12.5f), "공격력 소수 유지 12.5");
-                Check(stacks.GetMaxHp(knight) == 125f, "50스택 최대 HP 125");
+                Check(stacks.GetTier(knight) == 3, "30스택 단계 3");
+                Check(Mathf.Approximately(stacks.GetAttackMultiplier(knight), 1.3f), "30스택 공격력 ×1.3");
+                Check(Mathf.Approximately(stacks.GetAttackDamage(knight), 13f), "공격력 10 × 1.3 = 13");
+                Check(stacks.GetMaxHp(knight) == 130f, "30스택 최대 HP 130");
 
                 // 초기화
                 stacks.ResetForNewRun();
@@ -75,8 +75,8 @@ namespace SoulShift.Player.Editor
                 record = stacks.RecordPossession(knight);
                 Check(record.ReachedNewTier && record.Tier == 1, "10번째에서 단계 1 도달");
                 Check(player.EnterBody(knight), "육체 진입");
-                Check(player.MaxHp == 105f, "10스택 최대 HP 105: " + player.MaxHp);
-                Check(player.CurrentHp == 105f, "영혼→육체는 보너스 반영 최대 HP로 시작: " + player.CurrentHp);
+                Check(player.MaxHp == 110f, "10스택 최대 HP 110: " + player.MaxHp);
+                Check(player.CurrentHp == 110f, "영혼→육체는 보너스 반영 최대 HP로 시작: " + player.CurrentHp);
                 var priorTimeScale = Time.timeScale;
                 Time.timeScale = 0f; // 정지(능력 선택·메뉴 등) 중에는 표시를 미룬다.
                 stacks.Announce(record);
@@ -94,7 +94,7 @@ namespace SoulShift.Player.Editor
                 Check(!fx.IsPlaying, "새 런 초기화 시 이펙트 정지");
 
                 // 직접 전환은 이전 HP 비율을 보너스 반영 최대 HP에 적용한다.
-                Check(player.TakeDamage(52.5f), "피해 적용");
+                Check(player.TakeDamage(55f), "피해 적용");
                 var mageRecord = stacks.RecordPossession(mage);
                 Check(player.EnterBody(mage), "직접 전환");
                 Check(player.MaxHp == 80f && player.CurrentHp == 40f, $"이전 HP 비율 50% → 40/80: {player.CurrentHp}/{player.MaxHp}");
@@ -119,12 +119,12 @@ namespace SoulShift.Player.Editor
                 Check(stacks.GetStacks("") == 0 && stacks.GetStacks((string)null) == 0, "빈 ID 조회는 0");
                 Check(stacks.GetStacks("mage") == stacks.GetStacks(mage), "ID로 읽어도 같은 값");
 
-                // 50스택 스킨 공개(#478 리뷰): 도달 직후가 아니라 그 육체를 입은 채 연출이 끝난 뒤 1회만 발행하고, 새 판 초기화 후 다시 발행한다.
+                // 30스택 스킨 공개(#478 리뷰, #621): 도달 직후가 아니라 그 육체를 입은 채 연출이 끝난 뒤 1회만 발행하고, 새 판 초기화 후 다시 발행한다.
                 stacks.ResetForNewRun();
                 var revealEvents = 0;
                 stacks.SkinRevealed += _ => revealEvents++;
-                for (var i = 0; i < 50; i++) stacks.Announce(stacks.RecordPossession(knight));
-                Check(!stacks.IsSkinRevealed(knight.Id), "50스택 도달 직후에는 스킨이 아직 공개되지 않음");
+                for (var i = 0; i < 30; i++) stacks.Announce(stacks.RecordPossession(knight));
+                Check(!stacks.IsSkinRevealed(knight.Id), "30스택 도달 직후에는 스킨이 아직 공개되지 않음");
                 Check(player.EnterBody(knight), "기사로 전환");
                 for (var frame = 0; frame < 12; frame++) Call(stacks, "Update");
                 Check(revealEvents == 1 && stacks.IsSkinRevealed(knight.Id), "연출이 끝나면 SkinRevealed 1회: " + revealEvents);
@@ -132,9 +132,9 @@ namespace SoulShift.Player.Editor
                 Check(revealEvents == 1, "공개 뒤에는 다시 발행하지 않음: " + revealEvents);
                 stacks.ResetForNewRun();
                 Check(!stacks.IsSkinRevealed(knight.Id), "새 판 초기화로 스킨 공개 상태 해제");
-                for (var i = 0; i < 50; i++) stacks.Announce(stacks.RecordPossession(knight));
+                for (var i = 0; i < 30; i++) stacks.Announce(stacks.RecordPossession(knight));
                 for (var frame = 0; frame < 12; frame++) Call(stacks, "Update");
-                Check(revealEvents == 2 && stacks.IsSkinRevealed(knight.Id), "초기화 후 다시 50스택이면 재발행: " + revealEvents);
+                Check(revealEvents == 2 && stacks.IsSkinRevealed(knight.Id), "초기화 후 다시 30스택이면 재발행: " + revealEvents);
 
                 return "PossessionStackChecks 통과";
             }
@@ -148,19 +148,19 @@ namespace SoulShift.Player.Editor
 
         private static void CheckRules()
         {
-            Check(PossessionStackRules.Tier(9, 10, 50) == 0, "9스택 단계 0");
-            Check(PossessionStackRules.Tier(10, 10, 50) == 1 && PossessionStackRules.Tier(19, 10, 50) == 1, "10~19스택 단계 1");
-            Check(PossessionStackRules.Tier(99, 10, 50) == 5, "상한 이후 단계 5");
-            Check(Mathf.Approximately(PossessionStackRules.Multiplier(50, 10, 50, 0.05f), 1.25f), "50스택 ×1.25");
-            Check(PossessionStackRules.ScaledMaxHp(150f, 10, 10, 50, 0.05f) == 158f, "157.5 → 158 반올림");
-            Check(Mathf.Approximately(PossessionStackRules.ScaledAttack(10f, 10, 10, 50, 0.05f), 10.5f), "공격력 10.5");
+            Check(PossessionStackRules.Tier(9, 10, 30) == 0, "9스택 단계 0");
+            Check(PossessionStackRules.Tier(10, 10, 30) == 1 && PossessionStackRules.Tier(19, 10, 30) == 1, "10~19스택 단계 1");
+            Check(PossessionStackRules.Tier(99, 10, 30) == 3, "상한 이후 단계 3");
+            Check(Mathf.Approximately(PossessionStackRules.Multiplier(30, 10, 30, 0.1f), 1.3f), "30스택 ×1.3");
+            Check(PossessionStackRules.ScaledMaxHp(155f, 10, 10, 30, 0.1f) == 171f, "170.5 → 171 반올림");
+            Check(Mathf.Approximately(PossessionStackRules.ScaledAttack(10f, 10, 10, 30, 0.1f), 11f), "공격력 11");
 
-            // 임계 도달 소리(#427): 단계 1~4는 레벨업음, 최대 단계는 레벨업음 + 뾰로롱. 클립은 Resources/SoulSfx에 있어야 한다.
-            Check(!PossessionStackFx.EffectsForTier(0, 5).levelUp && PossessionStackFx.EffectsForTier(1, 5) == (true, false) && PossessionStackFx.EffectsForTier(5, 5) == (true, true), "단계별 이펙트 규칙");
-            Check(SoulSfxBindings.StackTierSoundIds(0, 5).Length == 0, "단계 0은 소리 없음");
-            CheckSequence(SoulSfxBindings.StackTierSoundIds(1, 5), "player.stack_levelup");
-            CheckSequence(SoulSfxBindings.StackTierSoundIds(4, 5), "player.stack_levelup");
-            CheckSequence(SoulSfxBindings.StackTierSoundIds(5, 5), "player.stack_unlock", "player.stack_levelup");
+            // 임계 도달 소리(#427): 단계 1~2는 레벨업음, 최대 단계는 레벨업음 + 뾰로롱. 클립은 Resources/SoulSfx에 있어야 한다.
+            Check(!PossessionStackFx.EffectsForTier(0, 3).levelUp && PossessionStackFx.EffectsForTier(1, 3) == (true, false) && PossessionStackFx.EffectsForTier(3, 3) == (true, true), "단계별 이펙트 규칙");
+            Check(SoulSfxBindings.StackTierSoundIds(0, 3).Length == 0, "단계 0은 소리 없음");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(1, 3), "player.stack_levelup");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(2, 3), "player.stack_levelup");
+            CheckSequence(SoulSfxBindings.StackTierSoundIds(3, 3), "player.stack_unlock", "player.stack_levelup");
             Check(SoulSfxBindings.StackSoundGain("player.stack_unlock") > SoulSfxBindings.StackSoundGain("player.stack_levelup"), "뾰로롱 음량이 레벨업음보다 큼");
             Check(SoulSfxBindings.StackSoundPitch("player.stack_unlock") > 1f && SoulSfxBindings.StackSoundPitch("player.stack_levelup") == 1f, "뾰로롱만 피치를 올림");
             Check(Resources.Load<AudioClip>("SoulSfx/player.stack_levelup") != null, "레벨업 클립이 Resources/SoulSfx에 있어야 함");

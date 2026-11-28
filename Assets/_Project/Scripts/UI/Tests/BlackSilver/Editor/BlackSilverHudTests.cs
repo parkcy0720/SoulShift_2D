@@ -67,14 +67,14 @@ namespace SoulShift.UI.Tests
                 var refresh = hud.GetType().GetMethod("RefreshPossessionStacks", Flags);
                 var views = (Text[])Field(hud, "possessionStackTexts");
                 refresh.Invoke(hud, null);
-                foreach (var view in views) Assert.That(view.text, Is.EqualTo("0/50"));
+                foreach (var view in views) Assert.That(view.text, Is.EqualTo("0/30"));
                 var record = stacks.GetType().GetMethod("RecordPossession");
-                for (var i = 0; i < 50; i++) record.Invoke(stacks, new object[] { body });
+                for (var i = 0; i < 30; i++) record.Invoke(stacks, new object[] { body });
                 refresh.Invoke(hud, null);
                 Assert.That(views[0].text, Is.EqualTo("MAX"));
-                for (var i = 1; i < 4; i++) Assert.That(views[i].text, Is.EqualTo("0/50"));
+                for (var i = 1; i < 4; i++) Assert.That(views[i].text, Is.EqualTo("0/30"));
                 stacks.GetType().GetMethod("ResetForNewRun").Invoke(stacks, null); refresh.Invoke(hud, null);
-                Assert.That(views[0].text, Is.EqualTo("0/50"));
+                Assert.That(views[0].text, Is.EqualTo("0/30"));
             }
             finally { Object.DestroyImmediate(holder); Object.DestroyImmediate(actor); Object.DestroyImmediate(body); }
         }

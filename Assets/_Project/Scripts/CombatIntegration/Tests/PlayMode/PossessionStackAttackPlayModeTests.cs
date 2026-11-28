@@ -79,7 +79,7 @@ namespace SoulShift.Combat.Tests
 
         private static float BaseDamage(string body) => (float)LoadBody(body).GetType().GetProperty("AttackDamage").GetValue(LoadBody(body));
 
-        /// <summary>해당 육체 종류에 빙의 스택을 count만큼 기록한다(상한 50).</summary>
+        /// <summary>해당 육체 종류에 빙의 스택을 count만큼 기록한다(상한 30).</summary>
         private void SetStacks(string body, int count)
         {
             var record = stacks.GetType().GetMethod("RecordPossession");
@@ -142,7 +142,7 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator Stacks10And50_AllFourAttacks_DealMultipliedDamage()
+        public IEnumerator Stacks10And30_AllFourAttacks_DealMultipliedDamage()
         {
             foreach (var body in Bodies)
             {
@@ -151,11 +151,11 @@ namespace SoulShift.Combat.Tests
                 SetStacks(body, 9);
                 Assert.AreEqual(CapBeforeBase(body), DealtByOneAttack(), 0.001f, body + " 9스택은 아직 1단계 전");
                 SetStacks(body, 1);
-                Assert.AreEqual(CapBeforeBase(body) * 1.05f, DealtByOneAttack(), 0.001f, body + " 10스택 1.05배");
-                SetStacks(body, 40);
-                Assert.AreEqual(CapBeforeBase(body) * 1.25f, DealtByOneAttack(), 0.001f, body + " 50스택 1.25배");
+                Assert.AreEqual(CapBeforeBase(body) * 1.1f, DealtByOneAttack(), 0.001f, body + " 10스택 1.1배");
+                SetStacks(body, 20);
+                Assert.AreEqual(CapBeforeBase(body) * 1.3f, DealtByOneAttack(), 0.001f, body + " 30스택 1.3배");
                 SetStacks(body, 10);
-                Assert.AreEqual(CapBeforeBase(body) * 1.25f, DealtByOneAttack(), 0.001f, body + " 50스택 이후에도 1.25배");
+                Assert.AreEqual(CapBeforeBase(body) * 1.3f, DealtByOneAttack(), 0.001f, body + " 30스택 이후에도 1.3배");
                 TearDown();
             }
         }
@@ -165,7 +165,7 @@ namespace SoulShift.Combat.Tests
         {
             Build("Body_Warrior");
             yield return null;
-            SetStacks("Body_Golem", 50);
+            SetStacks("Body_Golem", 30);
             Assert.AreEqual(BaseDamage("Body_Warrior"), DealtByOneAttack(), 0.001f, "다른 육체 스택은 현재 육체에 적용되지 않는다");
         }
 
@@ -177,8 +177,8 @@ namespace SoulShift.Combat.Tests
                 Build(body);
                 AddModifier(1.5f);
                 yield return null;
-                SetStacks(body, 50);
-                Assert.AreEqual(CapBeforeBase(body) * 1.25f * 1.5f, DealtByOneAttack(), 0.002f, body + " 스택 1.25 × 포효 1.5");
+                SetStacks(body, 30);
+                Assert.AreEqual(CapBeforeBase(body) * 1.3f * 1.5f, DealtByOneAttack(), 0.002f, body + " 스택 1.3 × 포효 1.5");
                 TearDown();
             }
         }
@@ -190,7 +190,7 @@ namespace SoulShift.Combat.Tests
             {
                 Build(body);
                 yield return null;
-                SetStacks(body, 50);
+                SetStacks(body, 30);
                 SetField("applyPossessionStackMultiplier", false);
                 Assert.AreEqual(CapBeforeBase(body), DealtByOneAttack(), 0.001f, body + " 적용 끄면 기존 피해");
                 TearDown();
@@ -205,12 +205,12 @@ namespace SoulShift.Combat.Tests
             yield return null;
             // 이 시험은 상한과 스택 배율의 순서 정책만 본다. 표창 상한이 영혼 피해(현재 20)를 따라 바뀌어도 기댓값이 흔들리지 않게 10으로 고정한다.
             SetField("shurikenDamageLimit", 10f);
-            SetStacks("Body_Assassin", 50);
+            SetStacks("Body_Assassin", 30);
 
-            // 기본(상한 먼저): 10 × 1.25 × 1.5
-            Assert.AreEqual(10f * 1.25f * 1.5f, DealtByOneAttack(), 0.002f, "CapBeforeMultiplier");
+            // 기본(상한 먼저): 10 × 1.3 × 1.5
+            Assert.AreEqual(10f * 1.3f * 1.5f, DealtByOneAttack(), 0.002f, "CapBeforeMultiplier");
 
-            // 배율 먼저: Min(10 × 1.25, 10) = 10, modifier는 상한 뒤라 10 × 1.5
+            // 배율 먼저: Min(10 × 1.3, 10) = 10, modifier는 상한 뒤라 10 × 1.5
             SetField("shurikenStackPolicy", 1);
             Assert.AreEqual(10f * 1.5f, DealtByOneAttack(), 0.002f, "CapAfterMultiplier는 스택으로 상한을 넘지 않는다");
         }

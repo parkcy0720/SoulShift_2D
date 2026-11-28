@@ -35,14 +35,14 @@ namespace SoulShift.Player.Tests
         }
 
         [Test]
-        public void OneTicketPerExpiryAndExtensionIsSixtySecondsWithSafeFallback()
+        public void OneTicketPerExpiryAndExtensionIsThirtySecondsWithSafeFallback()
         {
             Assert.That((int)Policy.GetField("TicketsPerExpiry").GetRawConstantValue(), Is.EqualTo(1));
-            Assert.That((float)Policy.GetField("DefaultExtendSeconds").GetRawConstantValue(), Is.EqualTo(60f));
+            Assert.That((float)Policy.GetField("DefaultExtendSeconds").GetRawConstantValue(), Is.EqualTo(30f));
             var resolve = Policy.GetMethod("ResolveExtendSeconds");
-            Assert.That((float)resolve.Invoke(null, new object[] { 30f }), Is.EqualTo(30f));
-            Assert.That((float)resolve.Invoke(null, new object[] { 0f }), Is.EqualTo(60f));
-            Assert.That((float)resolve.Invoke(null, new object[] { float.NaN }), Is.EqualTo(60f));
+            Assert.That((float)resolve.Invoke(null, new object[] { 45f }), Is.EqualTo(45f));
+            Assert.That((float)resolve.Invoke(null, new object[] { 0f }), Is.EqualTo(30f));
+            Assert.That((float)resolve.Invoke(null, new object[] { float.NaN }), Is.EqualTo(30f));
         }
 
         [Test]

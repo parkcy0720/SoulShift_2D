@@ -737,7 +737,10 @@ namespace SoulShift.Bosses.Tests
             state.GetType().GetProperty("CurrentHp").SetValue(state, 1f);
             player.transform.position = Orbs()[0].transform.position;
 
-            yield return WaitUntil(() => !(bool)flowType.GetProperty("IsPlaying").GetValue(flow), 5f, "치명 폭발·게임 오버");
+            // #620 이후 HP 0은 영혼 복귀다. 게임 오버 정리 시험을 유지하려고 영혼이 된 뒤 영혼 시간을 바로 만료시킨다(부활권 없음).
+            yield return WaitUntil(() => state.GetType().GetProperty("Form").GetValue(state).ToString() == "Soul", 5f, "치명 폭발·영혼 복귀");
+            state.GetType().GetField("soulTimeRemaining", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(state, 0.05f);
+            yield return WaitUntil(() => !(bool)flowType.GetProperty("IsPlaying").GetValue(flow), 5f, "영혼 시간 만료·게임 오버");
             yield return null;
 
             Assert.That(Blasts().Length, Is.Zero, "게임 오버 정리 뒤에 폭발 그림이 새로 생기지 않는다");
