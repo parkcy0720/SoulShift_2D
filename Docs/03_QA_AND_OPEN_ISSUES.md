@@ -2470,3 +2470,11 @@
 - **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다.
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 맵 밝기·플레이어 빛 삭제·영혼 붕괴 HUD 흔들림 (2026-11-28, #632)
+
+- **플레이어 빛:** Main의 `PlayerLight`·`PlayerSoulGlow`를 지웠다. `MainSceneBuilder`는 더 만들지 않는다.
+- **맵 밝기:** 숲 맵 전역광을 (0.5, 0.62, 0.78)·0.24에서 (0.94, 1, 0.96)·0.75로 올렸다. 값은 임시이며 `ForestMap.prefab`과 `ForestMapSettings`에서 바꾼다.
+- **영혼 붕괴 HUD 흔들림:** '영혼 붕괴 30 이하'를 남은 영혼 시간 30% 이하로 해석했다. 30%에서 1px, 0%에서 최대 4px(HUDController Inspector `soulShakeThresholdPercent`·`soulShakeMaxPixels`, 임시값). 일시정지·육체 상태에서는 흔들리지 않으며 육체 붕괴는 기존 시야 축소를 그대로 쓴다.
+- **미결정:** 카메라 거리는 바꾸지 않았다. 현재 Pixel Perfect 설정(640×360, 32PPU)에서 1080p 화면은 정수 배율만 가능해 1배 다음 단계가 1.5배다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
