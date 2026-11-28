@@ -223,15 +223,23 @@ namespace SoulShift.Bosses.Tests
         // ---- 구조 ----
 
         [Test]
-        public void FinalBossPrefab_HasModule_AndSoulBombIsLastInTheOrder_OthersUnchanged()
+        public void FinalBossPrefab_HasModule_SoulBombFollowsExistingPatterns_InputReversalIsLast()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab);
             Assert.That(Find(prefab, "BossSoulBombPattern"), Is.Not.Null);
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
+            // #608 이후 순서: 기존 7개 → SoulBomb(104) → InputReversal(105)
+            Assert.That(order, Is.EqualTo(new[]
+            {
+                BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave,
+                BossPatternKind.ChainCharge, BossPatternKind.SoulAbsorb, BossPatternKind.SpiralBarrage, BossPatternKind.ShadowClone,
+                BossPatternKind.SoulBomb, BossPatternKind.InputReversal
+            }), "기존 7개 순서 그대로 → SoulBomb → InputReversal");
             Assert.That(order.Take(3), Is.EqualTo(new[] { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave }),
                 "기존 3패턴 순서는 그대로");
-            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.SoulBomb), "새 패턴은 순서 끝에 추가");
+            Assert.That(Array.IndexOf(order, BossPatternKind.SoulBomb), Is.EqualTo(order.Length - 2), "SoulBomb은 기존 패턴 바로 뒤");
+            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.InputReversal), "입력 반전(#608)이 마지막");
             Assert.That(order.Count(k => k == BossPatternKind.SoulBomb), Is.EqualTo(1), "한 번만 들어 있다");
             Assert.That(order.Where(k => k != BossPatternKind.SoulBomb).Distinct().Count(), Is.EqualTo(order.Length - 1),
                 "기존 패턴 항목은 그대로(중복 추가 없음)");
