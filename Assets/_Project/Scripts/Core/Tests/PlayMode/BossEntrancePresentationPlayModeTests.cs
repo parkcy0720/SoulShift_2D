@@ -154,6 +154,16 @@ namespace SoulShift.Core.Tests
         private static Component Find(string name) => (Component)Object.FindFirstObjectByType(T(name));
 
         [UnityTest, Timeout(30000)]
+        public IEnumerator MainScene_BossTimesAre3_8_13Minutes()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var clock = Find("Core.RunClock");
+            var times = (float[])clock.GetType().GetField("bossTimes", Any).GetValue(clock);
+            Assert.That(times, Is.EqualTo(new[] { 180f, 480f, 780f }), "보스 등장 시각은 3·8·13분이다(#626)");
+        }
+
+        [UnityTest, Timeout(30000)]
         public IEnumerator CancelAndRestartDuringLead_RestoresHudAndCamera()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));

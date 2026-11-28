@@ -13,7 +13,7 @@ namespace SoulShift.Core
         [SerializeField] private GameFlow gameFlow;
 
         [Tooltip("보스 등장 시각(초)을 오름차순으로 적는다. 0: 1차 중간, 1: 2차 중간, 2: 최종 보스.")]
-        [SerializeField] private float[] bossTimes = { 300f, 600f, 900f };
+        [SerializeField] private float[] bossTimes = { 180f, 480f, 780f };
 
         [Tooltip("테스트 Scene에서 보스 시각을 빨리 확인하기 위한 배율. 실제 게임에서는 1로 둔다.")]
         [SerializeField, Min(0f)] private float debugTimeScale = 1f;
