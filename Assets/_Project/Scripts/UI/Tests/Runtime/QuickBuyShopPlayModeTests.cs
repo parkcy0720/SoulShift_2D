@@ -417,6 +417,37 @@ namespace SoulShift.UI.Tests
                 settings.editorInputBehaviorInPlayMode = previousEditor;
             }
         }
+        [UnityTest] public IEnumerator SoundHooks_ReportOpenHoverAndSuccessfulPurchaseOnly()
+        {
+            Call(controller,"Close");
+            yield return null;
+            var opened=0; var hovered=new System.Collections.Generic.List<string>(); var bought=new System.Collections.Generic.List<string>();
+            Subscribe("Opened",(Action)(()=>opened++));
+            Subscribe("ProductHovered",(Action<string>)(id=>hovered.Add(id)));
+            Subscribe("Purchased",(Action<string>)(id=>bought.Add(id)));
+
+            Field<Button>(view,"openHandle").onClick.Invoke();
+            yield return null; yield return null;
+            Assert.That(opened,Is.EqualTo(1),"열릴 때 한 번.");
+
+            var tile=((Component)view).GetComponentsInChildren(Find("UI.QuickBuyHoverArea"),true)
+                .Concat(Object.FindObjectsByType(Find("UI.QuickBuyHoverArea"),FindObjectsInactive.Include,FindObjectsSortMode.None).Cast<Component>())
+                .First(a=>Field<string>(a,"productId")==ShopProductIds.Shield);
+            ExecuteEvents.Execute(tile.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerEnterHandler);
+            Assert.That(hovered,Is.EqualTo(new[]{ShopProductIds.Shield}),"상품에 커서를 올릴 때.");
+
+            Field<Button>(view,"buyButton").onClick.Invoke();
+            Assert.That(bought,Is.EqualTo(new[]{ShopProductIds.Shield}),"구매에 성공할 때.");
+            wallet.TrySpend(wallet.Balance);
+            Call(view,"PurchaseSelected");
+            Assert.That(bought.Count,Is.EqualTo(1),"실패한 구매는 알리지 않는다.");
+        }
+        void Subscribe(string name, Delegate handler)
+        {
+            var hook=view.GetType().GetEvent(name);
+            Assert.That(hook,Is.Not.Null,"QuickBuyShopView."+name+" 호출 지점이 있어야 한다.");
+            hook.AddEventHandler(view,handler);
+        }
         [UnityTest] public IEnumerator HandleClick_DuringMenuPause_DoesNotOpen()
         {
             // 일시정지(Pause 메뉴) 중에는 클릭해도 열리지 않는다(AD-SH01).

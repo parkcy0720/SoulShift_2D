@@ -112,8 +112,8 @@ namespace SoulShift.UI
 
         [Tooltip("선택. 비우면 플레이어 아래 AutoSkillSetBinding을 찾아 슬롯 쿨다운을 표시한다.")]
         [SerializeField] private AutoSkillSetBinding autoSkills;
-        [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 반시계 방향으로 밝아진다.")]
-        [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.6f);
+        [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 시계 방향으로 밝아진다(#633). 진하기는 임시값.")]
+        [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.8f);
 
         private PossessionStacks possessionStacks;
         private bool stacksSubscribed;
@@ -129,11 +129,9 @@ namespace SoulShift.UI
         private PlayerSkillLossBinding skillLossBinding;
         private SkillLossShatter skillLossEffect;
 
-        // 슬롯별 쿨다운 덮개·남은 초. Prefab을 바꾸지 않도록 런타임으로 만든다.
+        // 슬롯별 쿨다운 덮개. Prefab을 바꾸지 않도록 런타임으로 만든다.
         private Image[] cooldownFills = System.Array.Empty<Image>();
-        private Text[] cooldownTexts = System.Array.Empty<Text>();
         private string[] slotSkillIds = System.Array.Empty<string>();
-        private int[] shownCooldownSeconds = System.Array.Empty<int>();
         private static Sprite cooldownSprite;
 
         // 같은 초를 매 프레임 다시 쓰지 않도록 마지막으로 표시한 값을 기억한다.
@@ -754,9 +752,7 @@ namespace SoulShift.UI
             var count = skillIconImages != null ? skillIconImages.Length : 0;
             if (cooldownFills.Length == count) return;
             cooldownFills = new Image[count];
-            cooldownTexts = new Text[count];
             slotSkillIds = new string[count];
-            shownCooldownSeconds = new int[count];
             if (cooldownSprite == null)
             {
                 var texture = Texture2D.whiteTexture;
@@ -766,7 +762,6 @@ namespace SoulShift.UI
 
             for (var index = 0; index < count; index++)
             {
-                shownCooldownSeconds[index] = -1;
                 var icon = skillIconImages[index];
                 if (icon == null) continue;
 
@@ -788,39 +783,14 @@ namespace SoulShift.UI
                 fill.type = Image.Type.Filled;
                 fill.fillMethod = Image.FillMethod.Radial360;
                 fill.fillOrigin = (int)Image.Origin360.Top;
-                // 어두운 부분이 위에서 시계 방향으로 덮여 있다가 줄어들어, 밝은 부분은 반시계 방향으로 넓어진다.
-                fill.fillClockwise = true;
+                // 남은 어두운 부분을 위에서 반시계 방향으로 그려, 밝은 부분이 12시부터 시계 방향으로 넓어진다(#633).
+                fill.fillClockwise = false;
                 fill.enabled = false;
                 cooldownFills[index] = fill;
-
-                var level = skillLevelTexts != null && index < skillLevelTexts.Length ? skillLevelTexts[index] : null;
-                if (level == null || level.font == null) continue;
-                var textObject = new GameObject("CooldownSeconds", typeof(RectTransform), typeof(Text));
-                var textRect = (RectTransform)textObject.transform;
-                textRect.SetParent(fillRect, false);
-                StretchToParent(textRect);
-                var text = textObject.GetComponent<Text>();
-                text.font = level.font;
-                text.fontSize = level.fontSize;
-                text.alignment = TextAnchor.MiddleCenter;
-                text.color = Color.white;
-                text.raycastTarget = false;
-                text.horizontalOverflow = HorizontalWrapMode.Overflow;
-                text.verticalOverflow = VerticalWrapMode.Overflow;
-                text.text = string.Empty;
-                cooldownTexts[index] = text;
             }
         }
 
-        private static void StretchToParent(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-        }
-
-        // 남은 쿨다운 비율만큼 아이콘을 덮고, 남은 시간은 올림한 초로 보여 준다. 일시정지 중에는 값이 멈춘다.
+        // 남은 쿨다운 비율만큼 아이콘을 덮는다(숫자는 보여 주지 않는다, #633). 일시정지 중에는 값이 멈춘다.
         private void RefreshCooldowns()
         {
             for (var index = 0; index < cooldownFills.Length; index++)
@@ -829,20 +799,14 @@ namespace SoulShift.UI
                 if (fill == null) continue;
                 var id = slotSkillIds[index];
                 var ratio = 0f;
-                var seconds = 0;
                 if (id != null && autoSkills != null
                     && autoSkills.TryGetCooldown(id, out var remaining, out var interval) && remaining > 0f)
                 {
                     ratio = Mathf.Clamp01(remaining / interval);
-                    seconds = Mathf.CeilToInt(remaining);
                 }
 
                 fill.enabled = ratio > 0f;
                 fill.fillAmount = ratio;
-                var text = cooldownTexts[index];
-                if (text == null || seconds == shownCooldownSeconds[index]) continue;
-                shownCooldownSeconds[index] = seconds;
-                text.text = seconds > 0 ? seconds.ToString() : string.Empty;
             }
         }
 
