@@ -84,8 +84,8 @@ namespace SoulShift.Core.EditorTools
 
         [Header("조명")]
         [Tooltip("맵 Prefab에 포함되는 Global Light 2D. 플레이어 빛과 소품 빛이 밝힌 곳이 잘 보이도록 낮게 둔다(#271, 임시값).")]
-        public Color globalLightColor = new Color(0.5f, 0.62f, 0.78f);
-        [Range(0f, 2f)] public float globalLightIntensity = 0.24f;
+        public Color globalLightColor = new Color(0.94f, 1f, 0.96f);
+        [Range(0f, 2f)] public float globalLightIntensity = 0.75f;
 
         [Header("소품")]
         public List<PropDefinition> props = DefaultProps();
@@ -127,8 +127,8 @@ namespace SoulShift.Core.EditorTools
             borderOuterTint = new Color(0.4f, 0.47f, 0.52f);
             borderFloorShade = 2.4f;
             shadowDirection = new Vector2(0.18f, -0.06f);
-            globalLightColor = new Color(0.5f, 0.62f, 0.78f);
-            globalLightIntensity = 0.24f;
+            globalLightColor = new Color(0.94f, 1f, 0.96f);
+            globalLightIntensity = 0.75f;
         }
 
         public enum ShadowKind
