@@ -42,6 +42,13 @@ namespace SoulShift.UI
         private Vector2 restingPosition;
         private bool wasOpen;
         private const int FlyoutArea = 2; // 상품 줄·상세 카드. 닫히면 숨어서 Exit가 오지 않는다.
+        // 상점 소리를 연결하는 곳(#633, 사운드는 C). 이 화면은 소리를 직접 내지 않는다.
+        /// <summary>상점이 열릴 때(버튼·상점 키 모두) 한 번.</summary>
+        public event Action Opened;
+        /// <summary>상품에 커서를 올릴 때. 값은 상품 ID.</summary>
+        public event Action<string> ProductHovered;
+        /// <summary>구매에 성공했을 때. 값은 상품 ID.</summary>
+        public event Action<string> Purchased;
         private bool CanPurchase => controller != null && controller.IsOpen && gameFlow != null
             && gameFlow.IsPausedFor(PauseReason.Shop) && !gameFlow.IsPausedFor(PauseReason.Menu)
             && !gameFlow.IsPausedFor(PauseReason.Selection);
@@ -89,7 +96,8 @@ namespace SoulShift.UI
         private void ObserveVisibility()
         {
             var isOpen = controller != null && controller.IsOpen;
-            if (isOpen && !wasOpen) { openedAt = Time.unscaledTime; Refresh(); }
+            var justOpened = isOpen && !wasOpen;
+            if (justOpened) { openedAt = Time.unscaledTime; Refresh(); }
             if (!isOpen && wasOpen)
             {
                 closeAt = float.PositiveInfinity;
@@ -98,6 +106,7 @@ namespace SoulShift.UI
                 hoveredAreas.Remove(FlyoutArea);
             }
             wasOpen = isOpen;
+            if (justOpened) Opened?.Invoke();
         }
         private void Update()
         {
@@ -157,6 +166,13 @@ namespace SoulShift.UI
             hoveredAreas.Remove(area);
             if (hoveredAreas.Count == 0) closeAt = Time.unscaledTime + exitDelay;
         }
+        /// <summary>상품 칸에 커서가 올라왔을 때. 상세를 바꾸고 알린다.</summary>
+        public void HoverProduct(string id)
+        {
+            if (inventory == null || inventory.FindProduct(id) == null) return;
+            SelectProduct(id);
+            ProductHovered?.Invoke(id);
+        }
         public void SelectProduct(string id)
         {
             if (inventory == null || inventory.FindProduct(id) == null) return;
@@ -170,6 +186,7 @@ namespace SoulShift.UI
             var result = inventory.TryPurchase(selectedId);
             toast = result == ShopPurchaseResult.Success ? "구매 완료" : ResultMessage(result, inventory.FindProduct(selectedId));
             Refresh();
+            if (result == ShopPurchaseResult.Success) Purchased?.Invoke(selectedId);
         }
         private void OnDataChanged() { toast = ""; Refresh(); }
         private ShopPurchaseResult Availability(ShopProduct product)
