@@ -21,10 +21,13 @@ namespace SoulShift.HunterCemetery
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private PlayerStateController player;
         [SerializeField] private BossDirector bossDirector;
+        [SerializeField, Range(0f, 1f), Tooltip("#630 공포 묘지에서 플레이어·적 스프라이트에 거는 회색 필터 세기. 0이면 끈다.")] private float grayscaleStrength = 1f;
 
         private MapEffectHost host;
         private HunterCemeteryVisuals visuals;
         private HunterFearGraveyardEffect effect;
+        private FearGrayscaleFilter grayscale;
+        public FearGrayscaleFilter Grayscale => grayscale;
         private bool subscribed;
         private bool directorSubscribed;
 
@@ -54,6 +57,11 @@ namespace SoulShift.HunterCemetery
             host.Manager.MapChanged += OnMapChanged;
             subscribed = true;
             host.Manager.SetMap(MapEffectMap.FearGraveyard);
+            if (grayscaleStrength > 0f && grayscale == null)
+            {
+                grayscale = gameObject.AddComponent<FearGrayscaleFilter>();
+                grayscale.Configure(player, grayscaleStrength);
+            }
         }
 
         /// <summary>묘지를 끈다. 효과(둔화)와 화면·충돌체·안개를 모두 지운다. 켜져 있지 않아도 안전하다.</summary>
@@ -89,6 +97,8 @@ namespace SoulShift.HunterCemetery
         private void Cleanup()
         {
             effect = null;
+            if (grayscale != null) { grayscale.Restore(); Destroy(grayscale); } // 맵을 나가면 원래 색으로
+            grayscale = null;
             visuals?.Destroy();
             visuals = null;
             if (subscribed && host != null) host.Manager.MapChanged -= OnMapChanged;

@@ -277,6 +277,73 @@ namespace SoulShift.HunterCemetery.Tests
             }
             finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(texture); Object.DestroyImmediate(go); }
         }
+
+        // #630: 회색 필터는 캐릭터 스프라이트(플레이어·적의 Visual)에만, 맵이 켜진 동안만 적용된다.
+        private const string GrayShader = "SoulShift/2D/FearGrayscaleSprite";
+
+        [UnityTest]
+        public IEnumerator Grayscale_AppliesToPlayerAndEnemyVisuals_KeepsColorAndSpecialMaterials_AndRestoresOnDeactivate()
+        {
+            yield return Prepare(false);
+            var visual = player.GetComponent<SpriteRenderer>();
+            var playerOriginal = visual.sharedMaterial;
+            var originalColor = visual.color;
+            var fakeEnemy = new GameObject("FakeEnemy");
+            var enemyVisual = new GameObject("Visual"); enemyVisual.transform.SetParent(fakeEnemy.transform, false);
+            var enemyRenderer = enemyVisual.AddComponent<SpriteRenderer>();
+            enemyRenderer.sprite = visual.sprite;
+            enemyRenderer.sharedMaterial = playerOriginal;
+            var enemyOriginal = enemyRenderer.sharedMaterial;
+
+            Call(runtime, "Activate");
+            yield return null; yield return null;
+            var filter = Read<Component>(runtime, "Grayscale");
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "플레이어 몸 스프라이트가 회색조여야 한다.");
+            Assert.That(visual.color, Is.EqualTo(originalColor), "색은 건드리지 않는다(영혼 투명도·피격 색 유지).");
+            Call(filter, "TrackRoot", fakeEnemy.transform);
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "적 몸 스프라이트도 회색조여야 한다.");
+
+            // 피격 점멸처럼 색을 바꿔도 필터가 유지된다.
+            enemyRenderer.color = Color.red; visual.color = new Color(1, 1, 1, .5f);
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Assert.That(enemyRenderer.color, Is.EqualTo(Color.red));
+            // 다른 효과의 특수 머티리얼은 덮지 않고, 원래대로 돌려놓으면 다시 회색으로 덮는다.
+            var special = new Material(Shader.Find("Hidden/InternalErrorShader") ?? Shader.Find("Sprites/Default")) { name = "Special" };
+            var gray = enemyRenderer.sharedMaterial;
+            enemyRenderer.sharedMaterial = special;
+            yield return null;
+            if (special.shader.name != "Sprites/Default") Assert.That(enemyRenderer.sharedMaterial, Is.SameAs(special));
+            enemyRenderer.sharedMaterial = enemyOriginal;
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+
+            visual.color = originalColor;
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(visual.sharedMaterial, Is.SameAs(playerOriginal), "맵을 나가면 원래 머티리얼로 돌아온다.");
+            Assert.That(enemyRenderer.sharedMaterial, Is.SameAs(enemyOriginal));
+            Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            Object.Destroy(special);
+        }
+
+        [UnityTest]
+        public IEnumerator Grayscale_StrengthIsAnInspectorValue_ZeroTurnsItOff()
+        {
+            yield return Prepare(false);
+            var field = runtime.GetType().GetField("grayscaleStrength", Any);
+            Assert.That(field, Is.Not.Null, "grayscaleStrength must be a serialized Inspector value.");
+            Assert.That((float)field.GetValue(runtime), Is.EqualTo(1f));
+            field.SetValue(runtime, 0f);
+            Call(runtime, "Activate");
+            yield return null;
+            Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            var visual = player.GetComponent<SpriteRenderer>();
+            Assert.That(visual.sharedMaterial.shader.name, Is.Not.EqualTo(GrayShader));
+        }
     }
 }
 #endif

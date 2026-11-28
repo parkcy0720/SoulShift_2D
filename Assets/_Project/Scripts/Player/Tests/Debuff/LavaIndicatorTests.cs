@@ -192,6 +192,34 @@ namespace SoulShift.Player.Tests.Debuff
             Assert.That(keys[4].value, Is.SameAs(expected[0]));
         }
 
+        [UnityTest]
+        public IEnumerator Visibility630_FlamesAreLargerAndDrawnFrontmost_LingerIsAnInspectorValueOffByDefault()
+        {
+            var marker = player.transform.Find("StatusLavaBurn");
+            var body = player.GetComponent<SpriteRenderer>();
+            var flame = marker.GetComponent<SpriteRenderer>();
+            Assert.That(Get<float>(indicator, "lavaScaleBoost"), Is.GreaterThan(1f), "발바닥 불이 예전보다 커야 한다.");
+            Assert.That(flame.sortingOrder, Is.GreaterThan(body.sortingOrder + Get<int>(indicator, "sortingBehind")), "몸보다 앞에 그린다.");
+            Assert.That(Get<float>(indicator, "lavaLingerSeconds"), Is.Zero, "남기는 시간은 기본 꺼짐(예전 동작).");
+            Set(indicator, "lavaLingerSeconds", .3f);
+            yield return null; // 용암 위에서 한 프레임 지나 남는 시간이 채워진다
+            Assert.That(Shown, Is.True);
+            player.transform.position = new Vector3(-10, -10, 0);
+            yield return null;
+            Assert.That(Exposed, Is.False);
+            Assert.That(Shown, Is.True, "벗어난 직후에도 남는 시간 동안 불꽃이 보인다.");
+            yield return new WaitForSeconds(.5f);
+            Assert.That(Shown, Is.False, "남는 시간이 지나면 숨는다.");
+            player.transform.position = hot;
+            yield return null;
+            Call(state, "EnterSoul");
+            player.transform.position = new Vector3(-10, -10, 0);
+            yield return null;
+            Assert.That(Shown, Is.False, "영혼 상태에서는 남는 시간이 있어도 숨긴다.");
+        }
+
+        private static T Get<T>(object owner, string name) => (T)owner.GetType().GetField(name, Any).GetValue(owner);
+
         private bool Exposed => (bool)Call(map, "IsExposing", state);
         private bool Shown => Read<bool>(indicator, "IsLavaShown");
         private void Enter(string body) => Call(state, "EnterBody", AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/Enemies/Body_" + body + ".asset"));
