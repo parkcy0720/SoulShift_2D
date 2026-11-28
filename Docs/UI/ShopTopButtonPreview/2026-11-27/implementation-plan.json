@@ -1,0 +1,1 @@
+{"issue":616,"approved":"Open-state style and full layout preview","steps":["Extract frame, pouch and chevron from approved style","Move existing ShopButton to upper right; remove bottom handle; preserve inventory","Move flyout under button and reconnect Main","Verify click-only opening, pause, purchase, close, reset and snapshots","Publish isolated PR"]}

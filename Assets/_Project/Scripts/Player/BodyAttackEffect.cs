@@ -209,14 +209,12 @@ namespace SoulShift.Player
         }
 
         /// <summary>
-        /// 그림이 닿는 거리를 실제 판정 거리에 맞추는 배율. 판정 원이 있으면(골렘) 그 반지름(사거리의 절반), 없으면(기사 부채꼴) 사거리다.
-        /// fxReach를 모르면 1(원래 크기).
+        /// 그림이 닿는 거리를 실제 판정 반경(BodyDefinition.AttackRange, #622)에 맞추는 배율. fxReach를 모르면 1(원래 크기).
         /// </summary>
         private static float FxScale(Visual visual, PlayerBasicAttackInfo info)
         {
             if (visual.fxReach <= 0f || info.Body == null) return 1f;
-            float target = info.ImpactPoint.HasValue ? info.Body.AttackRange * 0.5f : info.Body.AttackRange;
-            return target / visual.fxReach;
+            return info.Body.AttackRange / visual.fxReach;
         }
 
         private IEnumerator PlayFx(Visual visual, int row, Vector2 direction, Vector2? impactPoint, float scale)

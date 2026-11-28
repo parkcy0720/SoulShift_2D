@@ -1,0 +1,11 @@
+{
+  "status": "Preview only; awaiting approval before changing implementation or PR",
+  "layout": "One upper-right row: kills, coins, shop; preserve chosen open-state button design",
+  "runtime_sha256": {
+    "Assets/Scenes/Main.unity": "d2a22163fc5f734a06c9a1e5caacb6143c2e9af5fd784912e0a0e5abe4636bcf",
+    "Assets/_Project/Prefabs/UI/HUD.prefab": "2e3356d7b4993bcab589afb55a3e2bce4ee74a0144ba889a140e066c0fe286a3",
+    "Assets/_Project/Prefabs/UI/InGameShopPanel.prefab": "1eb41ecacb27ada4a3e03e5eb5011ffe4c13372ed6a98203027fc17151ca4ee7",
+    "Assets/_Project/Scripts/UI/Editor/QuickBuyShopBuilder.cs": "f157cabb5c2096dd210c825d491bcb3229d582e69b7c23c6c21823cfdba3ee12",
+    "Assets/_Project/Scripts/UI/QuickBuyShopView.cs": "6989f5b978e8e13d5da5fd1511ad5005802ef162b8080291404801635c0faee2"
+  }
+}
