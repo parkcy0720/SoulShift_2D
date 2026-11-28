@@ -21,5 +21,6 @@ StoryPreview.html을 열고 12번부터 새 엔딩을 확인한다. Enter/화면
 - StoryScript_KO.md: 전체 대사
 - ENDING_REVISION_PLAN.md: 컷별 설정
 - Legacy_Ending_v3/: 이전 직접 보복 엔딩 대사와 설정
+- Legacy_Ending_v2/RuntimeAssets/: 더 이상 쓰지 않는 컷(borrowed_voices·souls_released·found_body·return_body)의 게임용 파일. 되살리려면 .meta와 함께 Assets/_Project/Resources/StoryCutscenes/로 되돌린다.
 
 320×180, 공유 64색, 도트 글꼴, 정수 확대를 유지한다. 붉은 영혼은 기존 영혼 스프라이트의 팔레트를 바꿔 합성했다. 검증 상세는 Verification.json과 RenderVerification_320.json 참고. 이번 개정의 브라우저 실조작 및 Unity 실플레이 검증은 실행하지 않았다. 과거 PlayMode 보고서는 이번 개정의 검증 증거로 사용하지 않는다.
