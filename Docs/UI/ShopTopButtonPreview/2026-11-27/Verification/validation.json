@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "issue": 616,
+  "editor_tests": 34,
+  "playmode_tests": 33,
+  "button_size": [
+    56,
+    18
+  ],
+  "button_position": [
+    -8,
+    -36
+  ],
+  "popup_position": [
+    -8,
+    -56
+  ],
+  "popup_size": [
+    248,
+    164
+  ],
+  "bottom_purchase_handle_removed": true,
+  "inventory_slots": 6,
+  "product_purchase_action_retained": true,
+  "purchase_and_pause_rules_preserved": true,
+  "main_ui_references_only": true,
+  "main_matches_tested_copy": true,
+  "review": "No important blockers found",
+  "original_open_unity_workspace_production_files_preserved": true,
+  "generated_hud_validator": "PASS",
+  "final_editor_tests": 34,
+  "final_playmode_tests": 33
+}

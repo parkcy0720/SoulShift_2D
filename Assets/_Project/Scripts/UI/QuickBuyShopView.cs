@@ -18,7 +18,7 @@ namespace SoulShift.UI
         public Text blockedMark;
     }
 
-    /// <summary>하단 빠른 구매 표시. 구매/슬롯 정책과 정지 관리는 기존 시스템에 위임한다.</summary>
+    /// <summary>상단 버튼 아래 빠른 구매 표시. 구매/슬롯 정책과 정지 관리는 기존 시스템에 위임한다.</summary>
     [DisallowMultipleComponent]
     public sealed class QuickBuyShopView : MonoBehaviour
     {
@@ -56,7 +56,7 @@ namespace SoulShift.UI
                 gameFlow.RunResetRequested += ResetForNewRun;
             }
             if (buyButton != null) buyButton.onClick.AddListener(PurchaseSelected);
-            if (openHandle != null) openHandle.onClick.AddListener(Open);
+            if (openHandle != null && (controller == null || controller.OpenButton != openHandle)) openHandle.onClick.AddListener(Open);
             selectionActions.Clear();
             foreach (var tile in products)
             {
@@ -103,7 +103,8 @@ namespace SoulShift.UI
         {
             ObserveVisibility();
             var isOpen = wasOpen;
-            if (openHandle != null) openHandle.interactable = controller != null && (isOpen || controller.CanOpenNow);
+            if (openHandle != null && (controller == null || controller.OpenButton != openHandle))
+                openHandle.interactable = controller != null && (isOpen || controller.CanOpenNow);
             if (!isOpen) return;
             if (hoveredAreas.Count == 0 && Time.unscaledTime >= closeAt) { controller.Close(); return; }
             if (flyout != null)

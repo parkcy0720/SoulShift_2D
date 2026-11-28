@@ -1,0 +1,35 @@
+{
+  "tool": "built-in image_gen",
+  "prompt": "Create a PRODUCTION TRANSPARENT PNG atlas from the approved SoulShift button presentation reference. Use EXACTLY the THIRD button marked 열림 as the design source: dark inset charcoal face, restrained thin silver chamfered pixel-art frame with small corner fittings, no ornate crest. Three evenly spaced cells HORIZONTALLY on a wide 3:1 canvas, each object entirely isolated inside its own equal square cell with generous transparent margin. CELL1: the complete rectangular button FRAME/BACKGROUND ONLY, aspect about 2.8:1, no icon, NO TEXT, no chevron, opaque dark inset face and silver outline, match approved third button precisely. CELL2: the same small SILVER DRAWSTRING COIN POUCH icon from that third button, isolated transparent, no frame or coins scattered, readable gray-white pixel clusters, no gold. CELL3: the small WHITE DOWNWARD CHEVRON from that third button, isolated transparent, crisp pixel stroke, no frame. Strict pixel-art, no smooth illustration, no shadows outside silhouettes, no labels/lettering/grid/backdrop. True alpha background. This will be split into separate UI PNGs with text rendered by the existing game font, so do NOT bake any Korean characters into any cell. Preserve the approved third-button look; do not redesign.",
+  "generated_file": "C:\\Users\\user\\.codex\\generated_images\\01a20180-8428-7e82-b01a-9b1407562f6a\\exec-1bd2618c-c744-4035-87c2-6096aa9fd89c.png",
+  "approved_source": "v1/01-ShopButton-States.png, third Open-state button",
+  "assets": [
+    {
+      "name": "SoulUI_ShopTop_OpenFrame.png",
+      "pixels": [
+        112,
+        36
+      ]
+    },
+    {
+      "name": "SoulUI_ShopTop_Pouch.png",
+      "pixels": [
+        20,
+        24
+      ]
+    },
+    {
+      "name": "SoulUI_ShopTop_Chevron.png",
+      "pixels": [
+        10,
+        6
+      ]
+    }
+  ],
+  "processing": "Three equal-cell alpha crops, binary silhouette alpha cleanup and nearest resizing; text stays in Unity using the existing font",
+  "target_button": [
+    56,
+    18
+  ],
+  "layout": "Matches full-screen approved preview; right8 top36, popup right8 top56, inventory slots retained"
+}

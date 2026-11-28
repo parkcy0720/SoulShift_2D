@@ -33,6 +33,7 @@ namespace SoulShift.UI
         private bool pausedByShop;
 
         public bool IsOpen => panel != null && panel.IsVisible;
+        public Button OpenButton => openButton;
 
         /// <summary>지금 상점을 열 수 있는지. 상점 버튼의 눌림 가능 여부도 이 값을 따른다.</summary>
         public bool CanOpenNow => gameFlow != null && InGameShopRules.CanOpen(gameFlow.State, gameFlow.IsHitStopActive,
@@ -100,7 +101,11 @@ namespace SoulShift.UI
             RefreshButton();
         }
 
-        private void OnOpenClicked() => Open();
+        private void OnOpenClicked()
+        {
+            var view=GetComponent<QuickBuyShopView>();
+            if(view!=null) view.Open(); else Open();
+        }
 
         // PLAY·PAUSE를 벗어나면(결과·타이틀) GameFlow가 정지 사유를 모두 지우므로 화면만 닫는다.
         private void OnStateChanged(GameState before, GameState after)
