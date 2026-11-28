@@ -51,6 +51,32 @@ namespace SoulShift.UI.Tests
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) if (root.name != "Code-based tests runner") Object.DestroyImmediate(root);
             Time.timeScale = 1;
         }
+        [UnityTest] public IEnumerator ApprovedTopButton_KeepsInventory_AndOpensAboveTheBottomHud()
+        {
+            var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            var handle=Field<Button>(view,"openHandle");
+            Assert.That(handle.name,Is.EqualTo("ShopButton"));
+            Assert.That(handle.transform.parent,Is.SameAs(hud.transform));
+            Assert.That(Field<Button>(controller,"openButton"),Is.SameAs(handle));
+            Assert.That(hud.transform.Find("BottomPanel/QuickBuyHandle"),Is.Null);
+            Assert.That(hud.transform.Find("BottomPanel/ItemSlots").Cast<Transform>().Count(t=>t.name.StartsWith("Item_")),Is.EqualTo(6));
+            inventory.TryPurchase(ShopProductIds.HealthPotion); inventory.TryPurchase(ShopProductIds.HealthPotion);
+            inventory.TryPurchase(ShopProductIds.Shield); wallet.TrySpend(wallet.Balance-583);
+            yield return new WaitForSecondsRealtime(.16f);
+            var flyout=Field<RectTransform>(view,"flyout");
+            Assert.That(flyout.anchoredPosition.y,Is.EqualTo(-34).Within(.1f));
+            Assert.That(((RectTransform)handle.transform).anchoredPosition,Is.EqualTo(new Vector2(-8,-8)));
+            Assert.That(handle.transform.Find("Pouch"),Is.Null);
+            Assert.That(handle.transform.Find("Label").GetComponent<Text>().text,Is.EqualTo("상점"));
+            Assert.That(handle.transform.Find("Chevron").GetComponent<Image>().sprite,Is.Not.Null);
+            Assert.That(hud.transform.Find("StackTitle"),Is.Null);
+            Capture("shop_one_row_open");
+            Call(controller,"Close"); yield return null; Capture("shop_one_row_closed");
+            ExecuteEvents.Execute(handle.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerClickHandler);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True);
+            Assert.That(EventSystem.current.currentSelectedGameObject,Is.Null,"Top entry clears keyboard focus just like the old handle.");
+            Assert.That(Time.timeScale,Is.Zero);
+        }
         [UnityTest] public IEnumerator Purchase_UpdatesWalletInventoryAndVisibleSlot()
         {
             Call(view, "SelectProduct", ShopProductIds.HealthPotion);
@@ -352,7 +378,7 @@ namespace SoulShift.UI.Tests
         {
             // 이미 열린 상점을 포인터가 벗어나면 닫히는 기존 동작은 유지한다.
             var hud=(Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
-            var handleArea=hud.GetComponentsInChildren(Find("UI.QuickBuyHoverArea"),true).First(a=>a.name=="QuickBuyHandle");
+            var handleArea=hud.GetComponentsInChildren(Find("UI.QuickBuyHoverArea"),true).First(a=>a.name=="ShopButton");
             ExecuteEvents.Execute(handleArea.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerEnterHandler);
             ExecuteEvents.Execute(handleArea.gameObject,new PointerEventData(EventSystem.current),ExecuteEvents.pointerExitHandler);
             yield return new WaitForSecondsRealtime(.35f);
