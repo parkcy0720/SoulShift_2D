@@ -269,9 +269,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 2464
-        width: 352
-        height: 352
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -290,10 +290,10 @@ TextureImporter:
       name: knight_slash_8dir_1
       rect:
         serializedVersion: 2
-        x: 352
-        y: 2464
-        width: 352
-        height: 352
+        x: 248
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -312,10 +312,10 @@ TextureImporter:
       name: knight_slash_8dir_2
       rect:
         serializedVersion: 2
-        x: 704
-        y: 2464
-        width: 352
-        height: 352
+        x: 496
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -334,10 +334,10 @@ TextureImporter:
       name: knight_slash_8dir_3
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 2464
-        width: 352
-        height: 352
+        x: 744
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -356,10 +356,10 @@ TextureImporter:
       name: knight_slash_8dir_4
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 2464
-        width: 352
-        height: 352
+        x: 992
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -378,10 +378,10 @@ TextureImporter:
       name: knight_slash_8dir_5
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 2464
-        width: 352
-        height: 352
+        x: 1240
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -400,10 +400,10 @@ TextureImporter:
       name: knight_slash_8dir_6
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 2464
-        width: 352
-        height: 352
+        x: 1488
+        y: 1736
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -423,9 +423,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 2112
-        width: 352
-        height: 352
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -444,10 +444,10 @@ TextureImporter:
       name: knight_slash_8dir_8
       rect:
         serializedVersion: 2
-        x: 352
-        y: 2112
-        width: 352
-        height: 352
+        x: 248
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -466,10 +466,10 @@ TextureImporter:
       name: knight_slash_8dir_9
       rect:
         serializedVersion: 2
-        x: 704
-        y: 2112
-        width: 352
-        height: 352
+        x: 496
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -488,10 +488,10 @@ TextureImporter:
       name: knight_slash_8dir_10
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 2112
-        width: 352
-        height: 352
+        x: 744
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -510,10 +510,10 @@ TextureImporter:
       name: knight_slash_8dir_11
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 2112
-        width: 352
-        height: 352
+        x: 992
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -532,10 +532,10 @@ TextureImporter:
       name: knight_slash_8dir_12
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 2112
-        width: 352
-        height: 352
+        x: 1240
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -554,10 +554,10 @@ TextureImporter:
       name: knight_slash_8dir_13
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 2112
-        width: 352
-        height: 352
+        x: 1488
+        y: 1488
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -577,9 +577,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1760
-        width: 352
-        height: 352
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -598,10 +598,10 @@ TextureImporter:
       name: knight_slash_8dir_15
       rect:
         serializedVersion: 2
-        x: 352
-        y: 1760
-        width: 352
-        height: 352
+        x: 248
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -620,10 +620,10 @@ TextureImporter:
       name: knight_slash_8dir_16
       rect:
         serializedVersion: 2
-        x: 704
-        y: 1760
-        width: 352
-        height: 352
+        x: 496
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -642,10 +642,10 @@ TextureImporter:
       name: knight_slash_8dir_17
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 1760
-        width: 352
-        height: 352
+        x: 744
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -664,10 +664,10 @@ TextureImporter:
       name: knight_slash_8dir_18
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 1760
-        width: 352
-        height: 352
+        x: 992
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -686,10 +686,10 @@ TextureImporter:
       name: knight_slash_8dir_19
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 1760
-        width: 352
-        height: 352
+        x: 1240
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -708,10 +708,10 @@ TextureImporter:
       name: knight_slash_8dir_20
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 1760
-        width: 352
-        height: 352
+        x: 1488
+        y: 1240
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -731,9 +731,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1408
-        width: 352
-        height: 352
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -752,10 +752,10 @@ TextureImporter:
       name: knight_slash_8dir_22
       rect:
         serializedVersion: 2
-        x: 352
-        y: 1408
-        width: 352
-        height: 352
+        x: 248
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -774,10 +774,10 @@ TextureImporter:
       name: knight_slash_8dir_23
       rect:
         serializedVersion: 2
-        x: 704
-        y: 1408
-        width: 352
-        height: 352
+        x: 496
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -796,10 +796,10 @@ TextureImporter:
       name: knight_slash_8dir_24
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 1408
-        width: 352
-        height: 352
+        x: 744
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -818,10 +818,10 @@ TextureImporter:
       name: knight_slash_8dir_25
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 1408
-        width: 352
-        height: 352
+        x: 992
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -840,10 +840,10 @@ TextureImporter:
       name: knight_slash_8dir_26
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 1408
-        width: 352
-        height: 352
+        x: 1240
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -862,10 +862,10 @@ TextureImporter:
       name: knight_slash_8dir_27
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 1408
-        width: 352
-        height: 352
+        x: 1488
+        y: 992
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -885,9 +885,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1056
-        width: 352
-        height: 352
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -906,10 +906,10 @@ TextureImporter:
       name: knight_slash_8dir_29
       rect:
         serializedVersion: 2
-        x: 352
-        y: 1056
-        width: 352
-        height: 352
+        x: 248
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -928,10 +928,10 @@ TextureImporter:
       name: knight_slash_8dir_30
       rect:
         serializedVersion: 2
-        x: 704
-        y: 1056
-        width: 352
-        height: 352
+        x: 496
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -950,10 +950,10 @@ TextureImporter:
       name: knight_slash_8dir_31
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 1056
-        width: 352
-        height: 352
+        x: 744
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -972,10 +972,10 @@ TextureImporter:
       name: knight_slash_8dir_32
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 1056
-        width: 352
-        height: 352
+        x: 992
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -994,10 +994,10 @@ TextureImporter:
       name: knight_slash_8dir_33
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 1056
-        width: 352
-        height: 352
+        x: 1240
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1016,10 +1016,10 @@ TextureImporter:
       name: knight_slash_8dir_34
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 1056
-        width: 352
-        height: 352
+        x: 1488
+        y: 744
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1039,9 +1039,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 704
-        width: 352
-        height: 352
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1060,10 +1060,10 @@ TextureImporter:
       name: knight_slash_8dir_36
       rect:
         serializedVersion: 2
-        x: 352
-        y: 704
-        width: 352
-        height: 352
+        x: 248
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1082,10 +1082,10 @@ TextureImporter:
       name: knight_slash_8dir_37
       rect:
         serializedVersion: 2
-        x: 704
-        y: 704
-        width: 352
-        height: 352
+        x: 496
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1104,10 +1104,10 @@ TextureImporter:
       name: knight_slash_8dir_38
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 704
-        width: 352
-        height: 352
+        x: 744
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1126,10 +1126,10 @@ TextureImporter:
       name: knight_slash_8dir_39
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 704
-        width: 352
-        height: 352
+        x: 992
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1148,10 +1148,10 @@ TextureImporter:
       name: knight_slash_8dir_40
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 704
-        width: 352
-        height: 352
+        x: 1240
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1170,10 +1170,10 @@ TextureImporter:
       name: knight_slash_8dir_41
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 704
-        width: 352
-        height: 352
+        x: 1488
+        y: 496
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1193,9 +1193,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 352
-        width: 352
-        height: 352
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1214,10 +1214,10 @@ TextureImporter:
       name: knight_slash_8dir_43
       rect:
         serializedVersion: 2
-        x: 352
-        y: 352
-        width: 352
-        height: 352
+        x: 248
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1236,10 +1236,10 @@ TextureImporter:
       name: knight_slash_8dir_44
       rect:
         serializedVersion: 2
-        x: 704
-        y: 352
-        width: 352
-        height: 352
+        x: 496
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1258,10 +1258,10 @@ TextureImporter:
       name: knight_slash_8dir_45
       rect:
         serializedVersion: 2
-        x: 1056
-        y: 352
-        width: 352
-        height: 352
+        x: 744
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1280,10 +1280,10 @@ TextureImporter:
       name: knight_slash_8dir_46
       rect:
         serializedVersion: 2
-        x: 1408
-        y: 352
-        width: 352
-        height: 352
+        x: 992
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1302,10 +1302,10 @@ TextureImporter:
       name: knight_slash_8dir_47
       rect:
         serializedVersion: 2
-        x: 1760
-        y: 352
-        width: 352
-        height: 352
+        x: 1240
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1324,10 +1324,10 @@ TextureImporter:
       name: knight_slash_8dir_48
       rect:
         serializedVersion: 2
-        x: 2112
-        y: 352
-        width: 352
-        height: 352
+        x: 1488
+        y: 248
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1348,8 +1348,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1368,10 +1368,10 @@ TextureImporter:
       name: knight_slash_8dir_50
       rect:
         serializedVersion: 2
-        x: 352
+        x: 248
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1390,10 +1390,10 @@ TextureImporter:
       name: knight_slash_8dir_51
       rect:
         serializedVersion: 2
-        x: 704
+        x: 496
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1412,10 +1412,10 @@ TextureImporter:
       name: knight_slash_8dir_52
       rect:
         serializedVersion: 2
-        x: 1056
+        x: 744
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1434,10 +1434,10 @@ TextureImporter:
       name: knight_slash_8dir_53
       rect:
         serializedVersion: 2
-        x: 1408
+        x: 992
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1456,10 +1456,10 @@ TextureImporter:
       name: knight_slash_8dir_54
       rect:
         serializedVersion: 2
-        x: 1760
+        x: 1240
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1478,10 +1478,10 @@ TextureImporter:
       name: knight_slash_8dir_55
       rect:
         serializedVersion: 2
-        x: 2112
+        x: 1488
         y: 0
-        width: 352
-        height: 352
+        width: 248
+        height: 248
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
