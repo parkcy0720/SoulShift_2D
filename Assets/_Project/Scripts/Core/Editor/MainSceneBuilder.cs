@@ -81,6 +81,8 @@ namespace SoulShift.Core.EditorTools
         private const string BossThemesPath = "Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab";
         private const string PlayerLightName = "PlayerLight";
         private const string PlayerGlowName = "PlayerSoulGlow";
+        // 카메라 Pixel Perfect 기준 해상도(#632). 1080p에서는 2배로 그려 보이는 범위가 이전(640×360, 3배)의 1.5배다. UI 기준 해상도(640×360)와는 다르다.
+        private const int CameraRefWidth = 768, CameraRefHeight = 432;
         private const float MoodContrast = 12f;
         private const float MoodSaturation = 8f;
 
@@ -361,7 +363,7 @@ namespace SoulShift.Core.EditorTools
         // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
         // 보스 시각 300·600·900초는 Main 값 그대로다(테스트 씬만 25·175·325초).
         // 보스 생성 거리는 연출 테스트 씬과 같은 값으로 맞춘다. BossDirector가 후보를 맵 안으로 당기므로
-        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경(5.625)보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
+        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
         // 너무 가까운지는 직접 플레이로 확인한다(임시값).
         public const float BossArrivalSpawnDistance = 4f;
 
@@ -1330,15 +1332,15 @@ namespace SoulShift.Core.EditorTools
             go.transform.position = new Vector3(start.x, start.y, -10f);
             var camera = go.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = 360f / 2f / TilePixels;
+            camera.orthographicSize = CameraRefHeight / 2f / TilePixels;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.04f, 0.08f, 0.06f);
             go.AddComponent<AudioListener>();
 
             var pixelPerfect = go.AddComponent<PixelPerfectCamera>();
             pixelPerfect.assetsPPU = TilePixels;
-            pixelPerfect.refResolutionX = 640;
-            pixelPerfect.refResolutionY = 360;
+            pixelPerfect.refResolutionX = CameraRefWidth;
+            pixelPerfect.refResolutionY = CameraRefHeight;
 
             var follow = go.AddComponent<CameraFollow2D>();
             SetSerialized(follow, "target", target);
