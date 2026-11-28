@@ -321,9 +321,6 @@ namespace SoulShift.Enemies.Tests
 
             yield return WaitUntil(() => PlayerHp <= 0f, 10f, "첫 피해로 육체 HP 0");
 
-            // 사망 슬로우(#625) 뒤에 게임 오버가 되면 시간이 멈추므로, 그 뒤에 시간을 다시 흘려 확인한다.
-            yield return WaitUntil(() => flow.GetType().GetProperty("State").GetValue(flow).ToString() == "GameOver", 5f, "사망 슬로우 뒤 게임 오버");
-            Assert.That(PlayerHp, Is.EqualTo(0f), "사망 슬로우 중에도 더 깎이지 않는다");
             Time.timeScale = 1f;
             yield return new WaitForSeconds(1f);
             Assert.That(PlayerHp, Is.EqualTo(0f), "게임 오버 요청 뒤에는 더 깎이지 않는다");

@@ -186,7 +186,7 @@ namespace SoulShift.Player.Tests
             yield return null;
             var dissolves = CountDissolves(State);
             Assert.That(Call(State, "TakeDamage", 100000f, null), Is.True);
-            yield return WaitUntilGameOver();
+            yield return null;
 
             Assert.That(dissolves.Count, Is.EqualTo(1), "HP 0 복귀는 육체 소멸 알림이 한 번이라 스킬 상실도 한 번이다.");
             Assert.That(dissolves.LastReason, Is.EqualTo("Death"));

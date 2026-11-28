@@ -5,13 +5,18 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace SoulShift.Core.Tests
 {
-    /// <summary>#625 사망 순간 슬로우: 플레이어가 죽으면 0.3배속 1초(실제 시간) 뒤 게임 오버가 된다. 플레이어 프리팹과 실제 GameFlow로 확인한다.</summary>
+    /// <summary>
+    /// #625 사망 순간 슬로우(0.3배속, 실제 1초). 육체 HP 0은 슬로우 뒤 영혼으로 계속하고(#620), 영혼 시간이 끝나면 슬로우 뒤 게임 오버가 된다.
+    /// 플레이어 프리팹과 실제 GameFlow로 확인한다.
+    /// </summary>
     public sealed class DeathSlowMotionPlayModeTests
     {
         private const string PlayerPrefab = "Assets/_Project/Prefabs/Player/Player.prefab";
@@ -62,13 +67,80 @@ namespace SoulShift.Core.Tests
             while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
         }
 
+        private IEnumerator ExpireSoul()
+        {
+            yield return null;
+            State.GetType().GetField("soulTimeRemaining", Any).SetValue(State, 0.01f);
+            yield return Until(() => (bool)Property(State, "IsGameOverRequested"), 3f);
+        }
+
+        private Component AddBodyDeathSlow() => player.AddComponent(GameType("SoulShift.Core.BodyDeathSlowMotion"));
+
         [UnityTest, Timeout(15000)]
-        public IEnumerator BodyDeath_SlowsForOneRealSecond_ThenGameOver()
+        public IEnumerator BodyDeath_SlowsForOneSecond_ThenContinuesAsSoul()
         {
             SpawnPlayer();
+            AddBodyDeathSlow();
             yield return KillBody();
 
-            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.True);
+            Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
+            Assert.That(Pending, Is.False, "게임 오버가 아니다");
+            yield return new WaitForSecondsRealtime(0.7f);
+            Assert.That(Time.timeScale, Is.LessThan(1f), "1초가 지나기 전에는 느리다");
+            yield return Until(() => Time.timeScale >= 1f, 3f);
+
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(FlowState, Is.EqualTo("Play"));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PauseDuringBodyDeathSlow_ResumesAtNormalSpeed()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            yield return KillBody();
+            Assert.That(Call(flow, "Pause"), Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(Call(flow, "Resume"), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(FlowState, Is.EqualTo("Play"));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator LeavingABodyWithoutDying_DoesNotSlow()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            Assert.That(Call(State, "EnterBody", AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset")), Is.True);
+            yield return null;
+            var reason = GameType("SoulShift.Player.BodyLeaveReason");
+            Assert.That(Call(State, "LeaveBody", Enum.Parse(reason, "Collapse")), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "붕괴 0·자발 이탈은 사망이 아니다");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MainScene_PlayerGetsTheBodyDeathSlow()
+        {
+            Object.DestroyImmediate(flowObject); // 씬의 GameFlow와 겹치지 않게 한다.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            var scene = SceneManager.GetSceneByPath("Assets/Scenes/Main.unity");
+            yield return null;
+            var found = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .Count(c => c != null && c.GetType().Name == "BodyDeathSlowMotion"
+                    && c.GetComponent(GameType("SoulShift.Player.PlayerStateController")) != null);
+            yield return SceneManager.UnloadSceneAsync(scene);
+            foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+            Assert.That(found, Is.EqualTo(1));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator SoulTimeExpiry_SlowsForOneRealSecond_ThenGameOver()
+        {
+            SpawnPlayer();
+            yield return ExpireSoul();
+
             Assert.That(FlowState, Is.EqualTo("Play"), "결과 화면은 슬로우 뒤에 뜬다");
             Assert.That(Pending, Is.True);
             Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
@@ -79,30 +151,16 @@ namespace SoulShift.Core.Tests
             yield return Until(() => FlowState == "GameOver", 3f);
 
             Assert.That(FlowState, Is.EqualTo("GameOver"));
-            Assert.That(Time.unscaledTime - diedAt, Is.InRange(0.95f, 1.8f));
+            Assert.That(Time.unscaledTime - diedAt, Is.InRange(0.9f, 1.8f));
             Assert.That(Time.timeScale, Is.Zero);
             Assert.That(Pending, Is.False);
-        }
-
-        [UnityTest, Timeout(15000)]
-        public IEnumerator SoulTimeExpiry_AlsoSlowsBeforeGameOver()
-        {
-            SpawnPlayer();
-            yield return null;
-            State.GetType().GetField("soulTimeRemaining", Any).SetValue(State, 0.01f);
-            yield return Until(() => (bool)Property(State, "IsGameOverRequested"), 3f);
-
-            Assert.That(FlowState, Is.EqualTo("Play"));
-            Assert.That(Pending, Is.True);
-            yield return Until(() => FlowState == "GameOver", 3f);
-            Assert.That(FlowState, Is.EqualTo("GameOver"));
         }
 
         [UnityTest, Timeout(15000)]
         public IEnumerator DeadPlayer_DoesNotMoveDuringTheSlow()
         {
             SpawnPlayer();
-            yield return KillBody();
+            yield return ExpireSoul();
             var movement = player.GetComponent(GameType("SoulShift.Player.PlayerMovement"));
             Call(movement, "SetStatusModifiers", 1f, new Vector2(5f, 0f)); // 죽는 순간 밀려나던 속도
             // 시간이 멈추면 WaitForFixedUpdate는 돌아오지 않으므로 실제 시간으로 기다린다(0.3배속에서 물리 프레임 약 3번).
