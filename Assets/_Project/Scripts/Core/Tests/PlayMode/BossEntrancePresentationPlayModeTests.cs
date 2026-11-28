@@ -153,13 +153,22 @@ namespace SoulShift.Core.Tests
         private static Type T(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SoulShift." + name)).First(t => t != null);
         private static Component Find(string name) => (Component)Object.FindFirstObjectByType(T(name));
 
-        [UnityTest, Timeout(30000)]
-        public IEnumerator MainScene_BossTimesAre3_8_13Minutes()
+        // Main 씬을 PlayMode로 로드하면 뒤이어 도는 시험(착지 먼지 카운트 등)의 상태가 달라져 순서 의존이 생겼다.
+        // 씬을 열지 않고 씬 파일에 직렬화된 RunClock.bossTimes만 읽는다(값의 의미는 같다).
+        [Test]
+        public void MainScene_BossTimesAre3_8_13Minutes()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
-            yield return null;
-            var clock = Find("Core.RunClock");
-            var times = (float[])clock.GetType().GetField("bossTimes", Any).GetValue(clock);
+            const string scenePath = "Assets/Scenes/Main.unity";
+            var runClockGuid = AssetDatabase.AssetPathToGUID("Assets/_Project/Scripts/Core/RunClock.cs");
+            Assert.That(runClockGuid, Is.Not.Empty, "RunClock 스크립트를 찾는다");
+            var text = System.IO.File.ReadAllText(scenePath);
+            var blocks = System.Text.RegularExpressions.Regex.Split(text, @"(?m)^--- !u!");
+            var matches = blocks.Where(b => b.Contains("guid: " + runClockGuid)).ToArray();
+            Assert.That(matches.Length, Is.EqualTo(1), "Main 씬에 RunClock이 하나 있다");
+            var m = System.Text.RegularExpressions.Regex.Match(matches[0], @"(?m)^  bossTimes:\r?\n((?:  - [^\r\n]*\r?\n?)+)");
+            Assert.That(m.Success, Is.True, "RunClock.bossTimes가 씬에 직렬화되어 있다");
+            var times = m.Groups[1].Value.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(l => float.Parse(l.Substring(4).Trim(), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
             Assert.That(times, Is.EqualTo(new[] { 180f, 480f, 780f }), "보스 등장 시각은 3·8·13분이다(#626)");
         }
 
