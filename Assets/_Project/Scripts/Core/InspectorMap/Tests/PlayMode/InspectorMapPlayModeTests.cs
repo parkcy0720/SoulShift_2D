@@ -156,6 +156,7 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That((float)shake.GetType().GetField("remaining", Any).GetValue(shake), Is.GreaterThan(0f), "화면이 짧게 흔들린다");
 
             var size = ring.transform.localScale.x;
+            Enter("Assassin"); // 옮긴 자리의 다른 발판이 다시 작동해 효과가 처음부터 시작하지 않게 면역 육체로 바꾼다.
             player.transform.position = Read<Rect>(map, "PlayableArea").center + Vector2.right * 3f;
             Advance(.2f);
             Assert.That(ring.transform.localScale.x, Is.GreaterThan(size), "고리가 퍼진다");
