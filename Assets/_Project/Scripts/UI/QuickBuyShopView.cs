@@ -144,7 +144,7 @@ namespace SoulShift.UI
             ObserveVisibility();
             Refresh();
         }
-        // 포인터가 올라간 영역만 기록한다. 마우스를 올리기만 해서는 열지 않는다(#559, AD-SH01: 클릭으로만 연다).
+        // 포인터가 올라간 영역만 기록한다. 마우스를 올리기만 해서는 열지 않는다(#559: 클릭이나 상점 키로만 연다).
         // 기록은 이미 열린 상점을 포인터가 벗어났을 때 자동으로 닫는 데만 쓴다.
         public void EnterArea(int area)
         {

@@ -1,9 +1,11 @@
 using System.IO;
+using System.Linq;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using static SoulShift.UI.EditorTools.UIBuildUtil;
 
@@ -522,7 +524,19 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "closeButton", FindChildButton(shop, "ShopCloseButton"));
             SetSerialized(controller, "bossArrival", bossArrival);
             SetSerialized(controller, "possessionEffect", possessionEffect);
+            ConnectShopKey(controller);
             QuickBuyShopBuilder.ConnectScene();
+        }
+
+        /// <summary>상점과 같은 오브젝트에 ShopKeyInput을 두고 Player/Shop 액션(기본 P)과 상점에 연결한다(#633). 여러 번 실행해도 하나만 남는다.</summary>
+        public static void ConnectShopKey(InGameShopController controller)
+        {
+            var action = AssetDatabase.LoadAllAssetsAtPath(InputActionsPath).OfType<InputActionReference>()
+                .FirstOrDefault(r => r.action != null && r.action.actionMap.name == "Player" && r.action.name == "Shop");
+            if (action == null) throw new System.InvalidOperationException($"{InputActionsPath}에 Player/Shop 액션이 없습니다.");
+            var input = controller.GetComponent<ShopKeyInput>() ?? controller.gameObject.AddComponent<ShopKeyInput>();
+            SetSerialized(input, "shopAction", action);
+            SetSerialized(controller, "shopKey", input);
         }
 
         // ---------------------------------------------------------------- 결과 화면
