@@ -162,8 +162,23 @@ namespace SoulShift.Core
             }
 
             // 일시정지(timeScale 0) 중에는 deltaTime이 0이라 카메라도 멈춘다. 흔들림 오프셋은 그래도 반영한다.
+            FollowStep(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// 맵 전환처럼 전투 시간을 정지한 연출의 소유자가 실제 경과 시간으로 초점만 움직인다.
+        /// 일반 추적에는 쓰지 않는다. 호출자는 메뉴 등 다른 정지 사유가 있을 때 호출하지 않아야 한다.
+        /// </summary>
+        public void AdvanceCinematicFocus(float seconds)
+        {
+            if (focus == null || !(seconds > 0f) || float.IsInfinity(seconds)) return;
+            FollowStep(seconds);
+        }
+
+        private void FollowStep(float seconds)
+        {
             var follow = focus != null ? focus : target;
-            if (follow != null && Time.deltaTime > 0f)
+            if (follow != null && seconds > 0f)
             {
                 var offset = focus != null ? new Vector3(focusOffset.x, focusOffset.y, 0f) : Vector3.zero;
                 var goal = ClampToBounds(WithCameraZ(follow.position + offset));
@@ -171,14 +186,14 @@ namespace SoulShift.Core
                 var blending = focus != null || returning;
                 var time = blending && focusBlendSeconds > 0f ? focusBlendSeconds : smoothTime;
                 var next = time > 0f
-                    ? Vector3.SmoothDamp(basePosition, goal, ref velocity, time)
+                    ? Vector3.SmoothDamp(basePosition, goal, ref velocity, time, Mathf.Infinity, seconds)
                     : goal;
 
                 basePosition = ClampToBounds(next);
                 // 복귀가 거의 끝나거나(0.05유닛 이내) 정해진 시간이 다하면 기본 추적으로 돌아간다. 움직이는 대상도 시간으로 끝난다.
                 if (returning && focus == null)
                 {
-                    returnRemaining -= Time.deltaTime;
+                    returnRemaining -= seconds;
                     if (returnRemaining <= 0f || (basePosition - goal).sqrMagnitude < 0.0025f)
                     {
                         returning = false;
