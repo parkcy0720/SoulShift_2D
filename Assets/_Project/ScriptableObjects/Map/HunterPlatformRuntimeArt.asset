@@ -288,3 +288,4 @@ MonoBehaviour:
   trackThree: {fileID: 21300000, guid: 780e6c2b7e89570783db25eb33df7916, type: 3}
   sensorPrefab: {fileID: 7308730675328153459, guid: b2de211c65dcca74fbf3a632f9155a3e, type: 3}
   spriteMaterial: {fileID: 2100000, guid: d57065b2e0fd0864490c56f01a53d20f, type: 2}
+  stepAlert: {fileID: 21300000, guid: 50f201d643a146fb99a1d2b397732d34, type: 3}

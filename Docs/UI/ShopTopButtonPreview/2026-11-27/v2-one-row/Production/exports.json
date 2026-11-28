@@ -1,0 +1,25 @@
+{
+  "removed": "Pouch pictogram only",
+  "kept": [
+    "상점",
+    "Chevron"
+  ],
+  "exports": [
+    {
+      "file": "SoulUI_ShopTop_Counters.png",
+      "pixels": [
+        254,
+        44
+      ],
+      "guid": "7d19ba79cda057b8843897c0d39c732a"
+    },
+    {
+      "file": "SoulUI_ShopTop_TextFrame.png",
+      "pixels": [
+        96,
+        44
+      ],
+      "guid": "38d98ac81ce15f8b824530bfbde003ea"
+    }
+  ]
+}

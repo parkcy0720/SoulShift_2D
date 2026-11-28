@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Bosses.Tests
 {
     /// <summary>
-    /// #448 리뷰 반영(#421): 선택창 구독자가 없을 때 재개봉, 실제 Player의 E 경로, 상자 물약 소멸 제외(Core 타입은 리플렉션).
+    /// #448 리뷰 반영(#421): 선택창 구독자가 없을 때 재개봉, 실제 Player의 E 경로, 보상 생성 실패 재시도(Core 타입은 리플렉션). 즉시 지급 시험은 BossChestImmediateRewardPlayModeTests(#627).
     /// </summary>
     public sealed class BossChestReviewFixPlayModeTests
     {
@@ -145,27 +145,6 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(1, spy.Requests.Count, "재개봉에서 추가 드롭 없음");
         }
 
-        // C의 재현: 실제 BossChestSettings·DropItem.prefab·어댑터로 1차 보상 11개(코인 10 + 물약 1) 생성 후 AdvanceFading(11).
-        [Test]
-        public void ChestRewards_PotionSurvivesFading_AllElevenRemain()
-        {
-            var drops = NewDropSystem();
-            var settings = LoadSettings();
-            var adapterType = CoreType("SoulShift.Bosses.DropSystemBossChestRewardSpawner");
-            var adapter = (IBossChestRewardSpawner)adapterType.GetConstructors().Single().Invoke(new object[] { settings });
-
-            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, Tiers(settings).Single(t => t.spawnIndex == 0))));
-            Assert.AreEqual(11, drops.Count, "코인 10 + 물약 1");
-
-            drops.AdvanceFading(11f);
-
-            Assert.AreEqual(11, drops.Count, "상자 물약은 사라지지 않는다");
-            var potions = Object.FindObjectsByType<DropItem>(FindObjectsSortMode.None).Where(i => i.IsInitialized && i.Kind == DropKind.Potion).ToList();
-            Assert.AreEqual(1, potions.Count);
-            Assert.IsFalse(potions[0].IsFading);
-            Assert.AreEqual(1f, potions[0].GetComponent<SpriteRenderer>().color.a, 1e-4f);
-        }
-
         [Test]
         public void MobPotion_StillFadesAndDisappearsAfterSameAdvance()
         {
@@ -261,46 +240,6 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(Tier1.coinCount, flaky.TotalCoinsSpawned);
         }
 
-        [Test]
-        public void RealAdapter_NoDropSystemYet_ThenReady_DeliversAllElevenOnRetry()
-        {
-            var settings = LoadSettings();
-            var adapterType = CoreType("SoulShift.Bosses.DropSystemBossChestRewardSpawner");
-            var adapter = (IBossChestRewardSpawner)adapterType.GetConstructors().Single().Invoke(new object[] { settings });
-            var chest = MakeChest(Vector3.zero, adapter);
-            // MakeChest는 Tier1(코인 10, 값 10, 물약 30)을 쓴다. 설정 자산의 1차 사양과 같다.
-
-            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("DropSystem이 없어"));
-            Assert.IsFalse(Open(chest), "DropSystem이 없으면 개봉 실패");
-            Assert.IsTrue(CanOpen(chest));
-            Assert.IsFalse((bool)chest.GetType().GetProperty("IsOpened").GetValue(chest));
-
-            var drops = NewDropSystem();
-            Assert.IsTrue(Open(chest), "준비된 뒤 다시 열면 최초 개봉");
-            Assert.AreEqual(11, drops.Count, "코인 10 + 물약 1");
-            Assert.IsTrue(Open(chest));
-            Assert.AreEqual(11, drops.Count, "정상 재개봉에서는 추가 드롭 없음");
-        }
-
-        [Test]
-        public void RealAdapter_PartialProgress_ResumesWithoutDuplicatingExisting()
-        {
-            var drops = NewDropSystem();
-            var settings = LoadSettings();
-            var adapterType = CoreType("SoulShift.Bosses.DropSystemBossChestRewardSpawner");
-            var adapter = (IBossChestRewardSpawner)adapterType.GetConstructors().Single().Invoke(new object[] { settings });
-            var tier = Tiers(settings).Single(t => t.spawnIndex == 0);
-            var progress = new BossChestRewardProgress { CoinsSpawned = 4 }; // 코인 4개는 이미 만들어진 상태
-
-            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, tier, progress)));
-
-            Assert.AreEqual(7, drops.Count, "남은 코인 6 + 물약 1만 만든다");
-            Assert.AreEqual(tier.coinCount, progress.CoinsSpawned);
-            Assert.IsTrue(progress.PotionSpawned);
-            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, tier, progress)));
-            Assert.AreEqual(7, drops.Count, "완료된 진행 기록으로 다시 호출해도 중복되지 않는다");
-        }
-
         private static ScriptableObject LoadSettings()
         {
             var settings = AssetDatabase.LoadAssetAtPath<ScriptableObject>(SettingsPath);
@@ -308,7 +247,6 @@ namespace SoulShift.Bosses.Tests
             return settings;
         }
 
-        private static BossChestTier[] Tiers(ScriptableObject settings) => (BossChestTier[])settings.GetType().GetProperty("Tiers").GetValue(settings);
         private static DropDefinition[] Definitions(ScriptableObject settings) => (DropDefinition[])settings.GetType().GetProperty("DropDefinitions").GetValue(settings);
 
         private DropSystem NewDropSystem()

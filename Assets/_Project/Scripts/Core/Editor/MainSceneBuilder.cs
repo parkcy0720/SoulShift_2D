@@ -81,6 +81,8 @@ namespace SoulShift.Core.EditorTools
         private const string BossThemesPath = "Assets/_Project/Prefabs/Map/BossThemes/BossMapThemes.prefab";
         private const string PlayerLightName = "PlayerLight";
         private const string PlayerGlowName = "PlayerSoulGlow";
+        // 카메라 Pixel Perfect 기준 해상도(#632). 1080p에서는 2배로 그려 보이는 범위가 이전(640×360, 3배)의 1.5배다. UI 기준 해상도(640×360)와는 다르다.
+        private const int CameraRefWidth = 768, CameraRefHeight = 432;
         private const float MoodContrast = 12f;
         private const float MoodSaturation = 8f;
 
@@ -361,7 +363,7 @@ namespace SoulShift.Core.EditorTools
         // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
         // 보스 시각 300·600·900초는 Main 값 그대로다(테스트 씬만 25·175·325초).
         // 보스 생성 거리는 연출 테스트 씬과 같은 값으로 맞춘다. BossDirector가 후보를 맵 안으로 당기므로
-        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경(5.625)보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
+        // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
         // 너무 가까운지는 직접 플레이로 확인한다(임시값).
         public const float BossArrivalSpawnDistance = 4f;
 
@@ -1278,11 +1280,14 @@ namespace SoulShift.Core.EditorTools
             ValidateMainScene();
         }
 
-        // 빛은 Player 인스턴스의 자식으로 둔다. Player.prefab(A)을 고치지 않고 이동·재시작을 그대로 따라간다.
+        // 맵 밝기는 맵의 전역광 하나로 정하고 플레이어 주변 빛은 두지 않는다(#632). 예전에 붙인 빛이 있으면 지운다.
         private static void BuildMapMood(Camera camera, GameObject player)
         {
-            AddPlayerLight(player.transform, PlayerLightName, new Color(0.95f, 1f, 0.9f), 0.86f, 1.5f, 8.5f);
-            AddPlayerLight(player.transform, PlayerGlowName, new Color(0.35f, 1f, 0.95f), 0.45f, 0f, 2.4f);
+            foreach (var name in new[] { PlayerLightName, PlayerGlowName })
+            {
+                var old = player.transform.Find(name);
+                if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            }
 
             var existing = GameObject.Find(MoodVolumeName);
             if (existing != null) UnityEngine.Object.DestroyImmediate(existing);
@@ -1291,29 +1296,6 @@ namespace SoulShift.Core.EditorTools
             volume.sharedProfile = LoadOrCreateMoodProfile();
 
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-        }
-
-        private static void AddPlayerLight(Transform player, string name, Color color, float intensity, float inner, float outer)
-        {
-            var existing = player.Find(name);
-            if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
-
-            var go = new GameObject(name);
-            go.transform.SetParent(player, false);
-            var light = go.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Point;
-            light.color = color;
-            light.intensity = intensity;
-            light.pointLightInnerRadius = inner;
-            light.pointLightOuterRadius = outer;
-
-            // 스크립트로 추가한 조명은 적용 정렬 레이어가 비어 있을 수 있어 모든 레이어를 명시한다.
-            var serialized = new SerializedObject(light);
-            var layers = serialized.FindProperty("m_ApplyToSortingLayers");
-            var all = SortingLayer.layers;
-            layers.arraySize = all.Length;
-            for (var i = 0; i < all.Length; i++) layers.GetArrayElementAtIndex(i).intValue = all[i].id;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static VolumeProfile LoadOrCreateMoodProfile()
@@ -1334,11 +1316,8 @@ namespace SoulShift.Core.EditorTools
 
         private static void ValidateMapMood(UnityEngine.SceneManagement.Scene scene, Camera camera, PlayerStateController player)
         {
-            var lightObject = player.transform.Find(PlayerLightName);
-            var glowObject = player.transform.Find(PlayerGlowName);
-            if (lightObject == null || lightObject.GetComponent<Light2D>() == null
-                || glowObject == null || glowObject.GetComponent<Light2D>() == null)
-                throw new InvalidOperationException("Player 인스턴스에 분위기 조명이 없습니다.");
+            if (player.transform.Find(PlayerLightName) != null || player.transform.Find(PlayerGlowName) != null)
+                throw new InvalidOperationException("Player 인스턴스에 지운 분위기 조명이 남아 있습니다. 'Apply Map Mood To Main'을 실행하세요.");
 
             var volume = RequireComponentInScene<Volume>(scene, "Volume");
             if (!volume.isGlobal || volume.sharedProfile == null || !volume.sharedProfile.Has<ColorAdjustments>())
@@ -1353,15 +1332,15 @@ namespace SoulShift.Core.EditorTools
             go.transform.position = new Vector3(start.x, start.y, -10f);
             var camera = go.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = 360f / 2f / TilePixels;
+            camera.orthographicSize = CameraRefHeight / 2f / TilePixels;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.04f, 0.08f, 0.06f);
             go.AddComponent<AudioListener>();
 
             var pixelPerfect = go.AddComponent<PixelPerfectCamera>();
             pixelPerfect.assetsPPU = TilePixels;
-            pixelPerfect.refResolutionX = 640;
-            pixelPerfect.refResolutionY = 360;
+            pixelPerfect.refResolutionX = CameraRefWidth;
+            pixelPerfect.refResolutionY = CameraRefHeight;
 
             var follow = go.AddComponent<CameraFollow2D>();
             SetSerialized(follow, "target", target);

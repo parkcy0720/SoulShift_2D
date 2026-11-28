@@ -28,6 +28,10 @@ namespace SoulShift.InspectorMap
         private float originalMultiplier = 1f, appliedMultiplier = 1f;
         private SpriteRenderer flash;
         private float flashRemaining;
+        private InspectorPlateStepFx step;
+
+        /// <summary>발판이 작동한 순간. 값은 밟은 자리(#636).</summary>
+        public event Action<Vector2> Stepped;
 
         public IReadOnlyList<Vector2> Positions => positions;
         public float BoostRemaining => boost.Remaining;
@@ -56,6 +60,8 @@ namespace SoulShift.InspectorMap
                 plates.Add(renderer);
             }
             flash = Renderer("ConsumedSensorFlash", art.plateActive); flash.enabled = false;
+            step = new InspectorPlateStepFx(root.transform, player != null ? player.transform : null, art.stepAlert,
+                material, sortingLayer, sortingOrder + 2);
         }
 
         private SpriteRenderer Renderer(string name, Sprite sprite)
@@ -82,6 +88,7 @@ namespace SoulShift.InspectorMap
         {
             if (paused || context == null || seconds <= 0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) return;
             boost.Advance(seconds);
+            step?.Tick(seconds);
             if (flash != null && flashRemaining > 0f)
             { flashRemaining = Mathf.Max(0f, flashRemaining - seconds); flash.enabled = flashRemaining > 0f; }
             if (player != null && !context.IsImmune)
@@ -96,6 +103,8 @@ namespace SoulShift.InspectorMap
                     plates[i].transform.position = positions[i];
                     if (flash != null) { flash.transform.position = consumed; flashRemaining = .18f; flash.enabled = true; }
                     TriggerCount++;
+                    step?.Play(consumed);
+                    Stepped?.Invoke(consumed);
                     // A single point cannot touch other plates (spawn spacing > trigger diameter).
                     break;
                 }
@@ -153,7 +162,7 @@ namespace SoulShift.InspectorMap
             // Release only the value this effect owns; don't overwrite a later independent writer.
             if (boss != null && Mathf.Approximately(boss.MapMoveSpeedMultiplier, appliedMultiplier))
                 boss.MapMoveSpeedMultiplier = originalMultiplier;
-            context = null; positions.Clear(); plates.Clear(); flash = null; flashRemaining = 0f;
+            context = null; positions.Clear(); plates.Clear(); flash = null; flashRemaining = 0f; step = null;
             if (root != null) { root.SetActive(false); Destroy(root); root = null; }
         }
 

@@ -324,7 +324,7 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [UnityTest]
-        public IEnumerator HudSkillSlotDarkensAfterCastAndBrightensCounterClockwise()
+        public IEnumerator HudSkillSlotDarkensAfterCastAndBrightensClockwiseWithoutNumbers()
         {
             var skills = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "PlayerAutomaticSkills.prefab"), owner.transform);
             var set = skills.GetComponent<AutoSkillSetBinding>();
@@ -343,14 +343,15 @@ namespace SoulShift.SkillsIntegration.Tests
             var skill = Array.Find(skills.GetComponentsInChildren<AutoSkillBehaviour>(true), s => s.ConfiguredDefinition == definition);
             var icon = (UnityEngine.UI.Image)((Array)GetField(hud, "skillIconImages")).GetValue(index);
             var fill = (UnityEngine.UI.Image)((Array)GetField(hud, "cooldownFills")).GetValue(index);
-            var seconds = (UnityEngine.UI.Text)((Array)GetField(hud, "cooldownTexts")).GetValue(index);
             Assert.That(fill.transform.parent, Is.SameAs(icon.transform.parent));
             Assert.That(fill.transform.GetSiblingIndex(), Is.EqualTo(icon.transform.GetSiblingIndex() + 1));
             Assert.That(icon.transform.childCount, Is.Zero, "Icon children stay reserved for the loss effect.");
             Assert.That(fill.type, Is.EqualTo(UnityEngine.UI.Image.Type.Filled));
             Assert.That(fill.fillMethod, Is.EqualTo(UnityEngine.UI.Image.FillMethod.Radial360));
             Assert.That(fill.fillOrigin, Is.EqualTo((int)UnityEngine.UI.Image.Origin360.Top));
-            Assert.That(fill.fillClockwise, Is.True, "Shrinking clockwise dark area reveals brightness counter-clockwise.");
+            Assert.That(fill.fillClockwise, Is.False, "남은 어두운 부분이 반시계 쪽에 있어야 밝은 부분이 시계 방향으로 넓어진다(#633).");
+            Assert.That(fill.color.a, Is.GreaterThanOrEqualTo(0.75f), "명암 대비를 강화한다(#633).");
+            Assert.That(fill.GetComponentsInChildren<UnityEngine.UI.Text>(true), Is.Empty, "남은 초 숫자는 없다(#633).");
 
             var interval = Effect(definition, 1, "interval");
             typeof(AutoSkillBehaviour).GetField("elapsed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(skill, 0f);
@@ -358,7 +359,6 @@ namespace SoulShift.SkillsIntegration.Tests
             yield return null;
             Assert.That(fill.enabled, Is.True);
             Assert.That(fill.fillAmount, Is.EqualTo(1f).Within(0.0001f), "Right after a cast the slot is fully dark.");
-            Assert.That(seconds.text, Is.EqualTo(Mathf.CeilToInt(interval).ToString()));
             yield return null;
             Assert.That(fill.fillAmount, Is.EqualTo(1f).Within(0.0001f), "Pause holds the overlay.");
 
@@ -373,7 +373,6 @@ namespace SoulShift.SkillsIntegration.Tests
             inventory.ResetInventory();
             yield return null;
             Assert.That(fill.enabled, Is.False, "Empty slots show no cooldown.");
-            Assert.That(seconds.text, Is.Empty);
         }
 
         private void Possess(string bodyName)

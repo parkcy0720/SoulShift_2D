@@ -17,7 +17,7 @@ namespace SoulShift.HunterRuins
         }
 
         public int GroundOrder => BaseOrder + 2;
-        public int FloorOrder => BaseOrder + 5;
+        public int FloorOrder => BaseOrder + 12;
         /// <summary>낮게 지나갈 수 있는 소품(숲 맵의 지나가는 소품과 같은 -50).</summary>
         public int LowOrder => BaseOrder + 50;
         /// <summary>공격 예고 문양·폭발: 바닥 소품 위, 캐릭터·적·투사체 아래.</summary>

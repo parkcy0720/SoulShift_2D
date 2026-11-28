@@ -17,7 +17,7 @@ namespace SoulShift.HunterCemetery
         }
 
         public int GroundOrder => BaseOrder + 2;
-        public int FloorOrder => BaseOrder + 5;
+        public int FloorOrder => BaseOrder + 12;
         public int MistOrder => BaseOrder + 45;
         /// <summary>낮게 지나갈 수 있는 소품(숲 맵의 지나가는 소품과 같은 -50).</summary>
         public int LowOrder => BaseOrder + 50;
