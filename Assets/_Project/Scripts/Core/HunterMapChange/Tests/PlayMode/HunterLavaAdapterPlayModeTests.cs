@@ -82,7 +82,7 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [UnityTest]
-        public IEnumerator HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask()
+        public IEnumerator HunterLava_UsesDedicatedArtAndTheSameDamageMask()
         {
             yield return Prepare();
             Call(lava, "Activate");
@@ -94,7 +94,7 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(floor.GetColor(Vector3Int.zero).r, Is.EqualTo(.5f).Within(.001));
             Assert.That(AssetDatabase.GetAssetPath(floor.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>().sharedMaterial), Does.Contain("Hunter_Final_Lava_v1/Materials/"));
             var layout = Read<object>(lava, "Layout");
-            Assert.That(Read<double>(layout, "MoltenCoverage"), Is.EqualTo(.18).Within(.002));
+            Assert.That(Read<bool>(layout, "IsCoverageWithinTolerance"), Is.True, "#628 Hunter lava uses the same cellular generator (50% target).");
             var rift = Object.FindObjectsByType<UnityEngine.Tilemaps.Tilemap>(FindObjectsSortMode.None).Single(t => t.name == "Lava");
             Assert.That(rift.GetUsedTilesCount(), Is.GreaterThan(0));
             var area = Read<Rect>(map, "PlayableArea");
