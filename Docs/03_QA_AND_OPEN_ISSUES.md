@@ -2472,13 +2472,15 @@
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
 
-## 보스·플레이어 사망 순간 슬로우 (2026-11-27, #625)
+## 보스·플레이어 사망 순간 슬로우 (2026-11-27, #625, 2026-11-28 #620 반영)
 
-- **플레이어 사망(육체 HP 0·영혼 시간 만료):** 0.3배속 1초(실제 시간) 뒤에 게임 오버가 된다. `GameFlow.RequestDefeat()`이 맡고 값은 GameFlow Inspector의 `defeatSlowScale`·`defeatSlowSeconds`(0이면 바로 게임 오버)다.
+- **육체 HP 0(영혼 복귀, #620):** 0.3배속 1초(실제 시간)를 걸고 영혼으로 계속한다. `BodyDeathSlowMotion`이 `BodyDied`를 받는다. 붕괴 0·자발 이탈은 느려지지 않는다.
+- **영혼 시간 만료(게임 오버):** 같은 슬로우 뒤에 게임 오버가 된다(`GameFlow.RequestDefeat()`). 값은 GameFlow Inspector의 `defeatSlowScale`·`defeatSlowSeconds`(0이면 느려지지 않음)이며 두 경우가 함께 쓴다.
 - **보스 처치:** 기존 `BossDefeatSlowMotion`의 시간을 0.6초에서 1초로 늘렸다(배율 0.3 그대로).
-- **슬로우 중 처리:** 죽은 플레이어는 움직이지 않는다. 상점·선택창은 열리지 않는다. 최종 보스가 함께 죽어도 클리어하지 않고 게임 오버다. ESC 일시정지는 되며 재개하면 바로 게임 오버, 타이틀로 나가면 취소된다.
+- **게임 오버 대기 중 처리:** 죽은 플레이어는 움직이지 않는다. 상점·선택창은 열리지 않는다. 최종 보스가 함께 죽어도 클리어하지 않는다. ESC 일시정지는 되며 재개하면 바로 게임 오버, 타이틀로 나가면 취소된다. 영혼 복귀 슬로우 중 일시정지하면 재개 뒤 평소 속도다.
 - **바꾸지 않은 것:** 중간 보스 제한 시간 초과는 사망 순간이 아니어서 슬로우 없이 게임 오버다.
-- **사운드(C):** 사망 효과음은 `GameFlow.DefeatStarted`(플레이어), `BossDirector.BossDefeated`(보스)에 연결한다.
+- **사운드(C):** `GameFlow.DefeatStarted`(영혼 시간 만료), `PlayerStateController.BodyDied`(HP 0), `BossDirector.BossDefeated`(보스)에 연결한다.
 - **확인 필요:** 확정 문구는 "0.3배 속도로 1초 후 복구"인데, 기존 슬로우는 마지막 30%(0.3초) 동안 1배속으로 부드럽게 돌아온다. 이번에는 그대로 두었다.
-- **시험:** EditMode 1839/1839. PlayMode 1777개를 6묶음으로 실행해 통과 1773, 건너뜀 2(캡처), 실패 2. 실패 2건(`FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`, `FinalBossPrefab_HasModule_AndSoulBombIsLastInTheOrder_OthersUnchanged`)은 `develop`(`005fafab`)에서도 같게 실패한다(#608의 입력 반전 패턴 추가 영향). 첫 실행에서 PC 대기 모드 구간에 걸린 2건은 단독 재실행에서 통과했다.
+- **시험(2026-11-28, #617·#642·#643·상점 키 연결을 합친 임시 브랜치):** EditMode 1844/1844. PlayMode 1785개 중 건너뜀 2(캡처). 남은 실패 6개는 `develop`의 #608 영향 2개와 #642만 적용해도 실패하는 4개(`PlayerAdapterKeepsAInvincibilityPauseAndDeathRules`, `DeadBodyCannotContinueCasting`, `HpZeroStopsCollectionBeforeGameFlowReceivesGameOver`, `Main_AllBossesDamageOverlapPauseReenableAndReset`)이다.
+- **병합 순서:** #642 뒤에 병합한다(이 브랜치는 #642를 포함한다).
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
