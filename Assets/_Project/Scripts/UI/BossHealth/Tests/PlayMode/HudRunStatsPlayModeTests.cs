@@ -90,6 +90,30 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
+        public IEnumerator Main_ResultScreensShowOnlySurvivalTimeAndKills()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flow = Source("Core.GameFlow");
+            Call(flow, "StartGame");
+            yield return null;
+            Call(flow, "GameOver");
+            yield return null;
+
+            var views = Object.FindObjectsByType(Find("UI.ResultScreenView"), FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Cast<Component>().ToArray();
+            Assert.That(views.Length, Is.GreaterThanOrEqualTo(2), "게임 오버·클리어 결과 화면이 있다.");
+            foreach (var view in views)
+            {
+                Call(view, "Show"); // 보이지 않는 클리어 화면도 같은 방식으로 카드를 고른다.
+                var shown = Field<Array>(view, "cards").Cast<object>()
+                    .Where(c => ((RectTransform)c.GetType().GetField("root").GetValue(c)).gameObject.activeSelf)
+                    .Select(c => c.GetType().GetField("stat").GetValue(c).ToString()).ToArray();
+                Assert.That(shown, Is.EquivalentTo(new[] { "SurvivalTime", "Kills" }), view.name + ": 생존 시간과 처치 수만 남긴다(#633).");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Main_ResultScreenShowsKillCountOfFinishedRun()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));

@@ -52,10 +52,9 @@ namespace SoulShift.UI
         [Tooltip("이번 런 처치 수. HUD와 같은 집계기를 읽는다. 비우면 처치 수 카드는 '-' 또는 숨김.")]
         [SerializeField] private RunKillCounter killCounter;
 
-        [Header("표시 항목 (TBD-12)")]
-        [Tooltip("보일 항목과 순서. 위 3개·아래 2개 순으로 가운데 정렬한다.")]
-        [SerializeField] private ResultStat[] stats =
-            { ResultStat.SurvivalTime, ResultStat.Kills, ResultStat.Coins, ResultStat.Bosses, ResultStat.LastBody };
+        [Header("표시 항목")]
+        [Tooltip("보일 항목과 순서. 기본은 생존 시간·처치 수(#633 확정). 위 3개·아래 나머지를 가운데 정렬한다.")]
+        [SerializeField] private ResultStat[] stats = { ResultStat.SurvivalTime, ResultStat.Kills };
 
         [Tooltip("켜면 데이터 연결이 없는 항목(집계기·보스 미배치 등)은 카드를 숨긴다. 끄면 '-'로 보인다.")]
         [SerializeField] private bool hideUnavailable = true;

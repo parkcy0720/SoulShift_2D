@@ -2479,6 +2479,35 @@
 - **NOT_RUN:** 실제 Main 육안 확인(이펙트 크기가 반경과 맞는지, 가까운 적 방향으로 휘두르는지).
 - **B 확인 요청:** `EnemyHealth` 등 공용 코드는 고치지 않았다. 적이 여럿일 때 시체·보스 콜라이더 중심(`collider.bounds.center`) 기준 거리로 가까운 적을 고르는 점을 B가 확인한다.
 
+## 최종 보스 맵 변경 카메라 (#649, 2026-11-28)
+
+- 이슈: https://github.com/parkcy0720/SoulShift_2D/issues/649
+- 작업: `C:\Unity\SoulShift_wt_649`, `feat/649-hunter-map-camera-focus`, develop `254cc3b6e` 기준. 영혼 혼잣말 #624와 별도 브랜치다.
+- 동작: 최종 보스의 전투 중 30초 맵 변경이 시작될 때 보스를 비춘다. Raise·Flash·Spread 동안 유지하고 확산이 끝나 전투가 재개되면 플레이어 추적으로 돌아온다. 첫 등장은 기존 `BossArrivalSequence`가 맡는다.
+- 맵 변경은 `PauseReason.MapChange`로 게임 시간을 정지한다. 기존 카메라는 `Time.deltaTime`이 0이면 움직이지 않으므로, 연출 소유자가 허용된 실제 경과 시간으로 **초점만** 진행하는 `CameraFollow2D.AdvanceCinematicFocus`를 추가했다. 일반 카메라 추적·복귀는 기존 게임 시간 기준을 유지한다.
+- 메뉴·상점·선택창 등 다른 정지 사유가 겹치면 기존 `OtherPauseReason` 판정에 따라 맵 전환과 카메라가 함께 멈춘다.
+- 처치·새 전투 시작·재시작·게임 오버·비활성화에서 이 컨트롤러가 잡은 초점을 해제한다. 새 런의 카메라 초기화 규칙도 유지한다.
+- Inspector: `HunterMapChangeController`의 `View Camera`(비우면 같은 씬 Main Camera), `Camera Focus Seconds` 0.6, `Camera Return Seconds` 0.5, `Camera Focus Offset` (0, 0.4). 기존 등장 연출 값을 재사용한 조정 가능 초기값이며 새 확정 수치가 아니다. 카메라의 맵 경계 제한을 유지하므로 가장자리에서는 가능한 위치까지 이동한다.
+- 범위(B/D 사전 안내): `HunterMapChangeController.cs`, `CameraFollow2D.cs`와 관련 PlayMode 시험. 공용 Scene·Prefab과 연출 길이·피해·보스 패턴은 수정하지 않는다.
+- 직접 확인: Main에서 최종 보스 전투의 맵 변경을 본다. 낫을 들 때 보스 쪽으로 이동하고, 새 맵이 모두 펼쳐지면 플레이어를 다시 따라야 한다. 중간에 ESC 메뉴를 열면 카메라도 멈추고 닫으면 이어져야 한다. 재시작·처치 후 보스 초점이 남지 않는지 확인한다.
+- 검증: 사용 중이 아닌 `C:\Unity\SoulShift_check`에 이 브랜치의 Assets·Packages·ProjectSettings를 동기화하여 카메라 초점·최종 보스 맵 변경 PlayMode 회귀 시험 **34/34 PASS**. 결과는 `reports/HunterMapCamera_649/PlayMode.xml`에 저장한다.
+- 직접 조작 플레이·Windows 빌드 NOT_RUN. #624와 분리된 기능 PR에서 검토한다.
+
+## 발판 밟기 효과·보스 맵 물체 가시성 (2026-11-28, #636)
+
+- **발판:** 작동하는 순간 밟은 자리에서 고리가 퍼지고(0.45초) 머리 위에 느낌표가 튀어 오르며(0.6초) 화면이 약하게 흔들린다. 감찰관 발판 맵과 사냥꾼 발판 맵 모두다. 연출값은 임시다. 효과음(C)은 `InspectorObservationMap.PlateStepped`에 연결한다.
+- **물체 가시성:** 사냥꾼 테마의 남색 덮개(바닥+11)가 용암·발판·묘지와 유적의 바닥 소품까지 덮고 있었다. 바닥 타일은 그대로 두고 물체 순서만 +12~13으로 올렸다. 맵 배경과 아트 색은 바꾸지 않았다(회색 용암은 승인된 전용 아트).
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## HUD 스킬 타이머·결과 화면·상점 소리 연결 지점 (2026-11-28, #633)
+
+- **스킬 타이머:** 남은 초 숫자를 없앴다. 덮개는 12시부터 밝은 부분이 시계 방향으로 넓어지며 진하기를 0.6에서 0.8로 올렸다(임시값, HUD Prefab `skillCooldownColor`).
+- **결과 화면:** 게임 오버·클리어 모두 생존 시간과 처치 수만 보여 준다.
+- **상점 소리(C):** `QuickBuyShopView.Opened`, `ProductHovered(상품 ID)`, `Purchased(상품 ID)`에 연결한다. 이번에는 소리를 넣지 않았다.
+- **미결정:** HUD 70%의 해석(AD-Q37)은 정하지 않아 기본값을 바꾸지 않았다.
+- **병합 순서:** #617 뒤에 병합한다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
 ## 맵 밝기·플레이어 빛 삭제·영혼 붕괴 HUD 흔들림 (2026-11-28, #632)
 
 - **플레이어 빛:** Main의 `PlayerLight`·`PlayerSoulGlow`를 지웠다. `MainSceneBuilder`는 더 만들지 않는다.

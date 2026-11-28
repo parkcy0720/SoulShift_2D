@@ -7106,7 +7106,7 @@ MonoBehaviour:
   - {fileID: 1093982977829493837}
   - {fileID: 5602792126270232073}
   autoSkills: {fileID: 0}
-  skillCooldownColor: {r: 0, g: 0, b: 0, a: 0.6}
+  skillCooldownColor: {r: 0, g: 0, b: 0, a: 0.8}
   possessionStackBodyIds:
   - knight
   - mage

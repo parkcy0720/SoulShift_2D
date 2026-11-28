@@ -13,7 +13,7 @@ namespace SoulShift.UI
         {
             if (view == null) return;
             if (areaId != 0) view.EnterArea(areaId);
-            if (!string.IsNullOrEmpty(productId)) view.SelectProduct(productId);
+            if (!string.IsNullOrEmpty(productId)) view.HoverProduct(productId);
         }
         public void OnPointerExit(PointerEventData eventData) { if (view != null && areaId != 0) view.ExitArea(areaId); }
         // 명시적 클릭으로만 연다(구매 핸들 클릭과 같다). Enter는 영역 기록만 한다.
