@@ -304,7 +304,7 @@ namespace SoulShift.WardenLava
             var floor = Layer("AshGround", world.min, reference, baseOrder + 2);
             var moss = Layer("DeadMoss", world.min, reference, baseOrder + 3);
             var slate = Layer("BrokenSlate", world.min, reference, baseOrder + 4);
-            var molten = Layer("Lava", playable.min, reference, baseOrder + 5);
+            var molten = Layer("Lava", playable.min, reference, baseOrder + 12); // 보스 필드의 어두운 덮개(+11) 위(#636)
             var random = new System.Random(seed);
             var width = Mathf.CeilToInt(world.width); var height = Mathf.CeilToInt(world.height);
             var offset = (seed & 65535) * .017f;

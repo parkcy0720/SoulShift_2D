@@ -546,6 +546,32 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(FrontExists(), Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator HunterMapObjects_AreDrawnAboveTheDarkFieldCover_WhileGroundStaysBelow()
+        {
+            yield return Prepare();
+            var ground = ((Component)map).GetComponentInChildren<UnityEngine.Tilemaps.TilemapRenderer>();
+            var cover = ground.sortingOrder + 11; // BossMapThemeController의 색 덮개 순서
+            Call(controller, "BeginEncounter", new object[] { null });
+            var seen = new HashSet<MapEffectMap>();
+            for (var round = 0; round < 12 && seen.Count < 4; round++)
+            {
+                if (round > 0) { Advance(30f); Advance(2.6f); }
+                yield return null;
+                seen.Add(Current);
+                var renderers = Find(Handles[Current]).GetComponentsInChildren<Renderer>(true)
+                    .Where(r => r is SpriteRenderer || r is UnityEngine.Tilemaps.TilemapRenderer).ToArray();
+                var covered = renderers.Where(r => r.sortingOrder > ground.sortingOrder + 4 && r.sortingOrder <= cover)
+                    .Select(r => r.name + "@" + r.sortingOrder).Distinct().ToArray();
+                Assert.That(covered, Is.Empty, Current + ": 물체는 어두운 덮개 위에 그린다(#636)");
+                Assert.That(renderers.Any(r => r.sortingOrder < cover), Is.True, Current + ": 바닥은 덮개 아래 그대로다");
+                Assert.That(renderers.Any(r => r.sortingOrder > cover), Is.True, Current + ": 물체가 있다");
+            }
+
+            Assert.That(seen.Count, Is.EqualTo(4), "네 맵 모두 확인");
+            Call(controller, "EndEncounter");
+        }
+
         // 첫 맵·다음 맵 선택을 목록의 정해진 번호로 고정한다.
         private sealed class FixedPick : System.Random
         {
