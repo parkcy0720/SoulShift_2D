@@ -103,6 +103,12 @@ namespace SoulShift.UI
         [SerializeField] private RunKillCounter killCounter;
         [SerializeField] private Text killText;
 
+        [Header("영혼 붕괴 HUD 흔들림 (#632, 임시값)")]
+        [Tooltip("남은 영혼 시간이 이 비율(%) 이하이면 HUD를 흔든다. 0이면 끈다.")]
+        [SerializeField, Range(0f, 100f)] private float soulShakeThresholdPercent = 30f;
+        [Tooltip("영혼 시간이 0에 가까울 때의 흔들림 크기(640x360 기준 px). 임계값에서는 1px.")]
+        [SerializeField, Min(0f)] private float soulShakeMaxPixels = 4f;
+
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
         [SerializeField] private Text coinText;
@@ -152,7 +158,11 @@ namespace SoulShift.UI
         private readonly HashSet<int> defeatedBosses = new HashSet<int>();
 
         // HUD 배경 투명도(#558): 설정값을 배경 판 그림에만 적용한다. 글자·아이콘·게이지는 그대로다.
-        private void Awake() => HudBackgroundOpacity.Attach(gameObject);
+        private void Awake()
+        {
+            HudBackgroundOpacity.Attach(gameObject);
+            SoulCollapseHudShake.Attach(gameObject, player, gameFlow, soulShakeThresholdPercent, soulShakeMaxPixels);
+        }
 
         private void OnEnable()
         {
