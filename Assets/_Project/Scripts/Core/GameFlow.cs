@@ -50,7 +50,7 @@ namespace SoulShift.Core
         [Tooltip("플레이어가 죽는 순간의 게임 속도(#625). 0.3이면 평소의 30%.")]
         [SerializeField, Range(MinSlowMotionScale, 1f)] private float defeatSlowScale = 0.3f;
 
-        [Tooltip("플레이어가 죽은 뒤 게임 오버까지의 시간(실제 초, #625). 끝 30% 구간은 1배속으로 돌아온다. 0이면 바로 게임 오버.")]
+        [Tooltip("사망 슬로우 시간(실제 초, #625). 영혼 시간이 끝나 죽으면 이 시간 뒤 게임 오버가 된다. 끝 30% 구간은 1배속으로 돌아온다. 0이면 느려지지 않는다.")]
         [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 1f;
 
         // 플레이어가 죽어 슬로우 뒤의 게임 오버를 기다리는 중인지. 게임 오버가 되거나 타이틀로 나가면 지운다.
@@ -441,6 +441,12 @@ namespace SoulShift.Core
             DefeatStarted?.Invoke();
             return true;
         }
+
+        /// <summary>
+        /// 육체가 죽고 영혼으로 계속할 때(#620)의 슬로우. 게임 상태는 바꾸지 않으며 값은 사망 슬로우와 같다(#625).
+        /// PLAY가 아니거나 시간이 0이면 false.
+        /// </summary>
+        public bool RequestDeathSlowMotion() => RequestSlowMotion(defeatSlowScale, defeatSlowSeconds);
 
         // 슬로모션 배율. 앞 70%는 일정하고, 끝 30%에서 선형으로 1까지 돌아온다.
         private float SlowFactor()
