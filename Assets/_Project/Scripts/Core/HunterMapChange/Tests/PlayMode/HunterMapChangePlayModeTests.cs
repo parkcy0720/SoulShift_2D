@@ -82,6 +82,72 @@ namespace SoulShift.HunterMapChange.Tests
 
         private static readonly MapEffectMap[] Available = { MapEffectMap.Lava, MapEffectMap.FearGraveyard, MapEffectMap.ManaRuins, MapEffectMap.Platform };
 
+        private Component BeginCameraEncounter()
+        {
+            var camera = Camera.main;
+            Assert.IsNotNull(camera);
+            camera.orthographicSize = 3f;
+            var follow = camera.GetComponent(TypeOf("Core.CameraFollow2D"));
+            var center = Read<Rect>(map, "ExplorationPlayableArea").center;
+            player.transform.position = center;
+            Call(follow, "SetTarget", player.transform, true);
+            var actor = new GameObject("CameraFocusHunter");
+            actor.transform.position = (Vector3)center + Vector3.right * 8f;
+            Call(controller, "BeginEncounter", actor);
+            Assert.That(Read<bool>(follow, "HasFocus"), Is.False, "첫 등장은 기존 BossArrivalSequence가 담당한다.");
+            return follow;
+        }
+
+        [UnityTest]
+        public IEnumerator CameraFocusDuringMapChangeUsesPausedPresentationTimeAndReturns()
+        {
+            yield return Prepare();
+            var follow = BeginCameraEncounter();
+            Advance(30f);
+            Assert.That(Paused, Is.True);
+            Assert.That(Read<bool>(follow, "HasFocus"), Is.True);
+            var before = follow.transform.position;
+            Advance(.35f);
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(Vector2.Distance(before, follow.transform.position), Is.GreaterThan(.05f), "게임 시간이 0이어도 연출 시간으로 이동한다.");
+            Advance(2.3f);
+            Assert.That(Phase, Is.EqualTo("None"));
+            Assert.That(Read<bool>(follow, "HasFocus"), Is.False);
+            Assert.That(Read<bool>(follow, "IsReturning"), Is.True);
+            Assert.That(Read<Transform>(follow, "Target"), Is.EqualTo(player.transform));
+            Assert.That(Paused, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator CameraFocusReleasesOnEncounterInterruptionAndDisable()
+        {
+            yield return Prepare();
+            var follow = BeginCameraEncounter();
+            Advance(30f); Assert.That(Read<bool>(follow, "HasFocus"), Is.True);
+            Call(controller, "EndEncounter"); Assert.That(Read<bool>(follow, "HasFocus"), Is.False);
+            BeginCameraEncounter(); Advance(30f);
+            ((Behaviour)controller).enabled = true;
+            ((Behaviour)controller).enabled = false;
+            Assert.That(Read<bool>(follow, "HasFocus"), Is.False);
+            Assert.That(Paused, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator MenuPauseFreezesMapChangeCameraUntilItCloses()
+        {
+            yield return Prepare(manual: false);
+            var follow = BeginCameraEncounter();
+            Advance(30f);
+            var menu = Enum.Parse(TypeOf("Core.PauseReason"), "Menu");
+            Call(flow, "Pause", menu);
+            yield return null;
+            var before = follow.transform.position;
+            yield return new WaitForSecondsRealtime(.1f);
+            Assert.That(Vector2.Distance(before, follow.transform.position), Is.LessThan(.001f));
+            Call(flow, "Resume", menu);
+            Advance(.2f);
+            Assert.That(Vector2.Distance(before, follow.transform.position), Is.GreaterThan(.01f));
+        }
         // 용암은 자체 피해 규칙을 쓰므로 공통 맵 효과 관리자에 효과를 올리지 않는다(관리자 현재 맵은 None).
         private static MapEffectMap ManagerMapFor(MapEffectMap map) => map == MapEffectMap.Lava ? MapEffectMap.None : map;
 
