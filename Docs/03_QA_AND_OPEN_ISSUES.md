@@ -2507,3 +2507,11 @@
 - **미결정:** HUD 70%의 해석(AD-Q37)은 정하지 않아 기본값을 바꾸지 않았다.
 - **병합 순서:** #617 뒤에 병합한다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 맵 밝기·플레이어 빛 삭제·영혼 붕괴 HUD 흔들림 (2026-11-28, #632)
+
+- **플레이어 빛:** Main의 `PlayerLight`·`PlayerSoulGlow`를 지웠다. `MainSceneBuilder`는 더 만들지 않는다.
+- **맵 밝기:** 숲 맵 전역광을 (0.5, 0.62, 0.78)·0.24에서 (0.94, 1, 0.96)·0.75로 올렸다. 값은 임시이며 `ForestMap.prefab`과 `ForestMapSettings`에서 바꾼다.
+- **영혼 붕괴 HUD 흔들림:** '영혼 붕괴 30 이하'를 남은 영혼 시간 30% 이하로 해석했다. 30%에서 1px, 0%에서 최대 4px(HUDController Inspector `soulShakeThresholdPercent`·`soulShakeMaxPixels`, 임시값). 일시정지·육체 상태에서는 흔들리지 않으며 육체 붕괴는 기존 시야 축소를 그대로 쓴다.
+- **미결정:** 카메라 거리는 바꾸지 않았다. 현재 Pixel Perfect 설정(640×360, 32PPU)에서 1080p 화면은 정수 배율만 가능해 1배 다음 단계가 1.5배다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.

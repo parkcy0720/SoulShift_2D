@@ -1278,11 +1278,14 @@ namespace SoulShift.Core.EditorTools
             ValidateMainScene();
         }
 
-        // 빛은 Player 인스턴스의 자식으로 둔다. Player.prefab(A)을 고치지 않고 이동·재시작을 그대로 따라간다.
+        // 맵 밝기는 맵의 전역광 하나로 정하고 플레이어 주변 빛은 두지 않는다(#632). 예전에 붙인 빛이 있으면 지운다.
         private static void BuildMapMood(Camera camera, GameObject player)
         {
-            AddPlayerLight(player.transform, PlayerLightName, new Color(0.95f, 1f, 0.9f), 0.86f, 1.5f, 8.5f);
-            AddPlayerLight(player.transform, PlayerGlowName, new Color(0.35f, 1f, 0.95f), 0.45f, 0f, 2.4f);
+            foreach (var name in new[] { PlayerLightName, PlayerGlowName })
+            {
+                var old = player.transform.Find(name);
+                if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            }
 
             var existing = GameObject.Find(MoodVolumeName);
             if (existing != null) UnityEngine.Object.DestroyImmediate(existing);
@@ -1291,29 +1294,6 @@ namespace SoulShift.Core.EditorTools
             volume.sharedProfile = LoadOrCreateMoodProfile();
 
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-        }
-
-        private static void AddPlayerLight(Transform player, string name, Color color, float intensity, float inner, float outer)
-        {
-            var existing = player.Find(name);
-            if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
-
-            var go = new GameObject(name);
-            go.transform.SetParent(player, false);
-            var light = go.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Point;
-            light.color = color;
-            light.intensity = intensity;
-            light.pointLightInnerRadius = inner;
-            light.pointLightOuterRadius = outer;
-
-            // 스크립트로 추가한 조명은 적용 정렬 레이어가 비어 있을 수 있어 모든 레이어를 명시한다.
-            var serialized = new SerializedObject(light);
-            var layers = serialized.FindProperty("m_ApplyToSortingLayers");
-            var all = SortingLayer.layers;
-            layers.arraySize = all.Length;
-            for (var i = 0; i < all.Length; i++) layers.GetArrayElementAtIndex(i).intValue = all[i].id;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static VolumeProfile LoadOrCreateMoodProfile()
@@ -1334,11 +1314,8 @@ namespace SoulShift.Core.EditorTools
 
         private static void ValidateMapMood(UnityEngine.SceneManagement.Scene scene, Camera camera, PlayerStateController player)
         {
-            var lightObject = player.transform.Find(PlayerLightName);
-            var glowObject = player.transform.Find(PlayerGlowName);
-            if (lightObject == null || lightObject.GetComponent<Light2D>() == null
-                || glowObject == null || glowObject.GetComponent<Light2D>() == null)
-                throw new InvalidOperationException("Player 인스턴스에 분위기 조명이 없습니다.");
+            if (player.transform.Find(PlayerLightName) != null || player.transform.Find(PlayerGlowName) != null)
+                throw new InvalidOperationException("Player 인스턴스에 지운 분위기 조명이 남아 있습니다. 'Apply Map Mood To Main'을 실행하세요.");
 
             var volume = RequireComponentInScene<Volume>(scene, "Volume");
             if (!volume.isGlobal || volume.sharedProfile == null || !volume.sharedProfile.Has<ColorAdjustments>())
