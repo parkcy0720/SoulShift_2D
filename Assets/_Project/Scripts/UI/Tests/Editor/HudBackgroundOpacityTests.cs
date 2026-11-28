@@ -39,7 +39,7 @@ namespace SoulShift.UI.Tests
         }
 
         [TestCase("BottomPanel", true)] [TestCase("PlayTimePanel", true)] [TestCase("KillCounter", true)]
-        [TestCase("PlayerStatus", true)] [TestCase("RunTime", true)] [TestCase("Frame", true)]
+        [TestCase("ShopButton", true)] [TestCase("PlayerStatus", true)] [TestCase("RunTime", true)] [TestCase("Frame", true)]
         [TestCase("Item_3", true)] [TestCase("Slot_09", true)]
         [TestCase("Icon", false)] [TestCase("Fill", false)] [TestCase("HpBar", false)] [TestCase("CollapseBar", false)]
         [TestCase("SoulTimeBar", false)] [TestCase("Portrait", false)] [TestCase("HpText", false)] [TestCase("", false)]

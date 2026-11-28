@@ -8,7 +8,7 @@ namespace SoulShift.EditorTools
 {
     /// <summary>
     /// 육체 공격 이펙트 그림이 중심에서 가장 멀리 닿는 거리(유닛)를 재서 Player Prefab의 BodyAttackEffect.fxReach에 적는다.
-    /// 런타임은 이 값으로 이펙트 크기를 실제 판정 거리(기사 사거리·골렘 판정 원 반지름)에 맞춘다. 다시 실행해도 안전하다.
+    /// 런타임은 이 값으로 이펙트 크기를 실제 판정 거리(기사·골렘 판정 반경 BodyDefinition.AttackRange)에 맞춘다. 다시 실행해도 안전하다.
     /// </summary>
     public static class BodyAttackFxFit
     {

@@ -1,0 +1,36 @@
+{
+  "editor": {
+    "result": "Passed",
+    "total": "34",
+    "passed": "34",
+    "failed": "0"
+  },
+  "playmode": {
+    "result": "Passed",
+    "total": "33",
+    "passed": "33",
+    "failed": "0"
+  },
+  "result": "PASS",
+  "shop_label": "상점",
+  "chevron_retained": true,
+  "pouch_removed": true,
+  "stack_title_removed": true,
+  "stack_icons_counts_retained": true,
+  "row_layout": "Kills → Coins → 상점 ▾",
+  "button_size": [
+    48,
+    22
+  ],
+  "button_position": [
+    -8,
+    -8
+  ],
+  "flyout_position": [
+    -8,
+    -34
+  ],
+  "hud_validator": "PASS",
+  "final_prefabs_scene_match_playmode_project": true,
+  "review": "No important regressions found"
+}

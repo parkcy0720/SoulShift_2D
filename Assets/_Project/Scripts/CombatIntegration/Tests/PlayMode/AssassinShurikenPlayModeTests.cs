@@ -226,16 +226,16 @@ namespace SoulShift.Combat.Tests
         public IEnumerator Range_AndCooldown_AreKept()
         {
             Build("Body_Assassin");
-            var outside = Enemy(new Vector2(3.2f, 0f)); // 사거리 2.5 밖
+            var outside = Enemy(new Vector2(5.8f, 0f)); // 사거리 5 밖(#622)
             yield return null;
             Assert.IsFalse(TryAttack(), "사거리 밖에서는 던지지 않는다");
             Assert.AreEqual(0, ActiveCount);
             Object.DestroyImmediate(outside);
 
-            // 경계: 새 사거리 2.5 바로 안쪽(2.4)은 던진다. 사거리 밖 3.2와 판정 거리(사거리+적 반경)로 구분된다.
-            var edge = Enemy(new Vector2(2.4f, 0f));
+            // 경계: 사거리 5 바로 안쪽(4.9)은 던진다. 사거리 밖 5.8과 판정 거리(사거리+적 반경)로 구분된다.
+            var edge = Enemy(new Vector2(4.9f, 0f));
             yield return null;
-            Assert.IsTrue(TryAttack(), "사거리 끝 안쪽(2.4)에서는 던진다");
+            Assert.IsTrue(TryAttack(), "사거리 끝 안쪽(4.9)에서는 던진다");
             FlyUntilGone();
             Object.DestroyImmediate(edge);
             yield return new WaitForSeconds(1.1f);
@@ -355,29 +355,33 @@ namespace SoulShift.Combat.Tests
         }
 
         [UnityTest]
-        public IEnumerator Knight_AttacksOnlyFacingCone_AndHasDoubleReach()
+        public IEnumerator Knight_HitsAllEnemiesWithinRadius_FacesNearest()
         {
             Build("Body_Warrior");
-            var front = Enemy(new Vector2(0f, -4.5f));
-            var behind = Enemy(new Vector2(0f, 1.5f));
-            float f0 = Hp(front), b0 = Hp(behind);
+            var nearBehind = Enemy(new Vector2(0f, 1.5f)); // 뒤쪽이어도 가장 가까우면 기준 대상(#622)
+            var farFront = Enemy(new Vector2(0f, -3.0f));
+            var outside = Enemy(new Vector2(0f, -4.5f)); // 반경 3.5 밖
+            float n0 = Hp(nearBehind), f0 = Hp(farFront), o0 = Hp(outside);
             yield return null;
-            Assert.IsTrue(TryAttack(), "바라보는 쪽(아래) 부채꼴 사거리 5 안의 적을 친다");
-            Assert.Less(Hp(front), f0, "앞쪽 4.5칸 적은 맞는다(사거리 2배)");
-            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+            Assert.IsTrue(TryAttack(), "반경 3.5 안에 적이 있으면 친다");
+            Assert.Less(Hp(nearBehind), n0, "가장 가까운 적은 방향과 무관하게 맞는다");
+            Assert.Less(Hp(farFront), f0, "반경 안의 다른 적도 같이 맞는다");
+            Assert.AreEqual(o0, Hp(outside), "반경 밖 적은 맞지 않는다");
         }
 
         [UnityTest]
-        public IEnumerator Golem_HitsCircleInFrontOnly()
+        public IEnumerator Golem_HitsAllEnemiesWithinRadius()
         {
             Build("Body_Golem");
-            var front = Enemy(new Vector2(0f, -1.6f));
-            var behind = Enemy(new Vector2(0f, 1.0f));
-            float f0 = Hp(front), b0 = Hp(behind);
+            var near = Enemy(new Vector2(0f, 1.0f));
+            var far = Enemy(new Vector2(0f, -1.6f));
+            var outside = Enemy(new Vector2(0f, -4.0f)); // 반경 3.5 밖
+            float n0 = Hp(near), f0 = Hp(far), o0 = Hp(outside);
             yield return null;
             Assert.IsTrue(TryAttack());
-            Assert.Less(Hp(front), f0, "바라보는 쪽 앞 원 안의 적은 맞는다");
-            Assert.AreEqual(b0, Hp(behind), "뒤쪽 적은 맞지 않는다");
+            Assert.Less(Hp(near), n0, "가장 가까운 적은 맞는다");
+            Assert.Less(Hp(far), f0, "반경 안의 다른 적도 같이 맞는다");
+            Assert.AreEqual(o0, Hp(outside), "반경 밖 적은 맞지 않는다");
         }
 
         [UnityTest]
@@ -385,13 +389,13 @@ namespace SoulShift.Combat.Tests
         {
             Build("Body_Golem");
             var a = Enemy(new Vector2(0.6f, -1.0f));
-            var b = Enemy(new Vector2(-0.6f, -1.0f));
+            var b = Enemy(new Vector2(-1.5f, -2.0f));
             float a0 = Hp(a), b0 = Hp(b);
             yield return null;
             Assert.IsTrue(TryAttack());
-            Assert.AreEqual(0, ActiveCount);
-            Assert.Less(Hp(a), a0);
-            Assert.Less(Hp(b), b0, "골렘은 범위 안 모두에게 즉시 피해");
+            Assert.AreEqual(0, ActiveCount, "골렘은 투사체를 쓰지 않는다");
+            Assert.Less(Hp(a), a0, "가장 가까운 적은 즉시 피해");
+            Assert.Less(Hp(b), b0, "#622: 반경 안의 다른 적도 같이 맞는다");
         }
 
         [UnityTest]

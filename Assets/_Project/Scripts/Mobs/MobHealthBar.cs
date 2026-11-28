@@ -34,9 +34,6 @@ namespace SoulShift.Mobs
         [Tooltip("켜면 체력이 가득 차 있어도 항상 보인다. 끄면 피해를 입은 뒤부터 보인다.")]
         [SerializeField] private bool showWhenFull;
 
-        [Tooltip("켜면 보스(EnemyDefinition.Id가 boss.로 시작)에는 머리 위 체력바를 표시하지 않는다. 중앙 보스 체력바가 연결·확인된 뒤에 켠다. 기본은 꺼짐.")]
-        [SerializeField] private bool hideForBoss;
-
         private static Sprite centerSprite;
         private static Sprite leftSprite;
 
@@ -83,12 +80,17 @@ namespace SoulShift.Mobs
             fill.localScale = new Vector3(width * ratio, height, 1f);
         }
 
-        // Hide For Boss를 켰을 때만 보스의 머리 위 체력바를 숨긴다. 보스 ID는 "boss."로 시작한다.
+        // 보스는 중앙 보스 체력바(BossHealthHUD)만 쓰므로 머리 위 체력바를 항상 숨긴다(#647).
         private bool IsHiddenBoss()
         {
-            return hideForBoss
-                   && health.Definition != null
-                   && health.Definition.Id.StartsWith(BossIdPrefix, System.StringComparison.Ordinal);
+            return health.Definition != null && IsBossId(health.Definition.Id);
+        }
+
+        /// <summary>EnemyDefinition.Id가 보스("boss."로 시작)인지 판정한다.</summary>
+        public static bool IsBossId(string id)
+        {
+            return !string.IsNullOrEmpty(id)
+                   && id.StartsWith(BossIdPrefix, System.StringComparison.Ordinal);
         }
 
         private void UpdatePosition()
