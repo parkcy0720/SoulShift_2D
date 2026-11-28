@@ -129,6 +129,59 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
         }
 
+        private SpriteRenderer StepPart(string name) => runtime.GetComponentsInChildren<SpriteRenderer>(true).SingleOrDefault(r => r.name == name);
+        private static bool Shown(SpriteRenderer renderer) => renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy;
+
+        [UnityTest]
+        public IEnumerator SteppingOnAPlate_ShowsAlertAndRing_ShakesAndReports_ThenClears()
+        {
+            yield return Prepare();
+            var stepped = new System.Collections.Generic.List<Vector2>();
+            var hook = map.GetType().Assembly.GetType("SoulShift.InspectorMap.InspectorObservationMap").GetEvent("PlateStepped");
+            Assert.That(hook, Is.Not.Null, "사운드를 연결할 호출 지점(#636)");
+            hook.AddEventHandler(runtime, (Action<Vector2>)(at => stepped.Add(at)));
+            var shake = Find("Core.CameraShake");
+            Call(shake, "Cancel");
+            var plate = Positions[0];
+            player.transform.position = plate;
+            Advance(.01f);
+
+            var alert = StepPart("PlateStepAlert");
+            var ring = StepPart("PlateStepRing");
+            Assert.That(Shown(alert) && Shown(ring), Is.True, "밟은 순간 느낌표와 고리가 보인다");
+            Assert.That(alert.sprite, Is.Not.Null);
+            Assert.That(alert.transform.position.y, Is.GreaterThan(player.transform.position.y + .5f), "느낌표는 머리 위");
+            Assert.That((Vector2)ring.transform.position, Is.EqualTo(plate), "고리는 밟은 발판 자리");
+            Assert.That(stepped, Is.EqualTo(new[] { plate }));
+            Assert.That((float)shake.GetType().GetField("remaining", Any).GetValue(shake), Is.GreaterThan(0f), "화면이 짧게 흔들린다");
+
+            var size = ring.transform.localScale.x;
+            player.transform.position = Read<Rect>(map, "PlayableArea").center + Vector2.right * 3f;
+            Advance(.2f);
+            Assert.That(ring.transform.localScale.x, Is.GreaterThan(size), "고리가 퍼진다");
+            Assert.That(alert.transform.position.x, Is.EqualTo(player.transform.position.x).Within(.01f), "느낌표는 플레이어를 따라간다");
+
+            Call(flow, "Pause");
+            var held = ring.transform.localScale.x;
+            Advance(5f);
+            Assert.That(Shown(ring) && ring.transform.localScale.x == held, Is.True, "일시정지 중에는 멈춘다");
+            Call(flow, "Resume");
+            player.transform.position = Read<Rect>(map, "PlayableArea").center;
+            Advance(1f);
+            Assert.That(Shown(StepPart("PlateStepAlert")) || Shown(StepPart("PlateStepRing")), Is.False, "시간이 지나면 사라진다");
+            Assert.That(stepped.Count, Is.GreaterThanOrEqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator ImmuneBody_GetsNoStepEffect()
+        {
+            yield return Prepare();
+            Enter("Assassin");
+            player.transform.position = Positions[0];
+            Advance(.5f);
+            Assert.That(Shown(StepPart("PlateStepAlert")) || Shown(StepPart("PlateStepRing")), Is.False);
+        }
+
         [UnityTest]
         public IEnumerator AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity()
         {
