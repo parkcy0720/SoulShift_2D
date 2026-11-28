@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "type": "image_gen design previews only; not Unity runtime captures",
+  "production_files_unchanged": true,
+  "awaiting_user_approval": true,
+  "images": [
+    {
+      "file": "01-ShopButton-States.png",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    {
+      "file": "02-ShopTop-Layout.png",
+      "size": [
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "03-ShopTop-Layout-TextRefined.png",
+      "size": [
+        1672,
+        941
+      ]
+    }
+  ]
+}
