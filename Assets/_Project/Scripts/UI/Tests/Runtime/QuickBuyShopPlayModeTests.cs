@@ -385,9 +385,9 @@ namespace SoulShift.UI.Tests
             yield return null;
             Assert.That(Prop<bool>(controller,"IsOpen"),Is.False);
         }
-        [UnityTest] public IEnumerator ClosedShop_DoesNotOpenFromKeyboardShortcuts()
+        [UnityTest] public IEnumerator ClosedShop_DoesNotOpenFromOtherKeys()
         {
-            // #559·AD-SH01: 단축키는 없다. 흔한 키를 눌러도 상점이 열리지 않는다.
+            // 상점 키(기본 P, #619·#633) 말고 흔한 키를 눌러도 상점이 열리지 않는다.
             Call(controller,"Close");
             yield return null;
             var settings = UnityEngine.InputSystem.InputSystem.settings;
@@ -399,7 +399,7 @@ namespace SoulShift.UI.Tests
             try
             {
                 var K = typeof(UnityEngine.InputSystem.Key);
-                var keys = new[] { "B", "S", "I", "P", "Tab", "Enter", "Space", "E", "Q", "F", "M", "O", "Digit1", "Digit7", "F1", "Numpad1" };
+                var keys = new[] { "B", "S", "I", "Tab", "Enter", "Space", "E", "Q", "F", "M", "O", "Digit1", "Digit7", "F1", "Numpad1" };
                 foreach (var name in keys)
                 {
                     var key = (UnityEngine.InputSystem.Key)Enum.Parse(K, name);
@@ -409,6 +409,69 @@ namespace SoulShift.UI.Tests
                     yield return null;
                     Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,name+" 키로 상점이 열리면 안 된다.");
                 }
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousEditor;
+            }
+        }
+        [UnityTest] public IEnumerator ShopKey_OpensAndClosesTheShop()
+        {
+            Call(controller,"Close");
+            yield return null;
+            yield return PressKeys(UnityEngine.InputSystem.Key.P);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"P로 연다.");
+            Assert.That(Time.timeScale,Is.Zero);
+            Assert.That(EventSystem.current.currentSelectedGameObject,Is.Null,"Space·Enter에 닫기 버튼이 눌리지 않게 선택을 비운다.");
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"키로 연 상점은 마우스가 올라가 있지 않아도 저절로 닫히지 않는다.");
+            yield return PressKeys(UnityEngine.InputSystem.Key.P);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"P를 다시 누르면 닫는다.");
+            Assert.That(Prop<bool>(flow,"IsPlaying"),Is.True);
+        }
+        [UnityTest] public IEnumerator ShopKey_DoesNothingUnderThePauseMenu()
+        {
+            var menu=Enum.Parse(Find("Core.PauseReason"),"Menu");
+            Call(controller,"Close");
+            yield return null;
+            Assert.That(Call(flow,"Pause",menu),Is.EqualTo(true));
+            yield return PressKeys(UnityEngine.InputSystem.Key.P);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.False,"메뉴 정지 중에는 열지 않는다.");
+            Call(flow,"Resume",menu);
+            yield return null;
+            Call(view,"Open");
+            Assert.That(Call(flow,"Pause",menu),Is.EqualTo(true));
+            yield return PressKeys(UnityEngine.InputSystem.Key.P);
+            Assert.That(Prop<bool>(controller,"IsOpen"),Is.True,"메뉴가 위에 있으면 아래 상점은 그대로 둔다(ESC와 같은 규칙).");
+            Call(flow,"Resume",menu);
+        }
+        [Test] public void ShopKey_UsesTheActionsAssetThatSettingsRebinds()
+        {
+            var input=Object.FindFirstObjectByType(Find("Player.ShopKeyInput")) as Component;
+            Assert.That(input,Is.Not.Null,"Main에 ShopKeyInput이 연결되어야 한다.");
+            var reference=Field<UnityEngine.InputSystem.InputActionReference>(input,"shopAction");
+            Assert.That(reference.action.name,Is.EqualTo("Shop"));
+            var settings=Object.FindFirstObjectByType(Find("UI.SettingsView"),FindObjectsInactive.Include) as Component;
+            Assert.That(reference.action.actionMap.asset,Is.SameAs(Field<UnityEngine.InputSystem.InputActionAsset>(settings,"inputActions")));
+            Assert.That(Field<Array>(settings,"keyRows").Length,Is.EqualTo(6),"설정 화면에 상점 키 줄이 있다.");
+            Assert.That(settings.GetComponentsInChildren<Text>(true).Single(t=>t.name=="KeyLabel_5").text,Is.EqualTo("상점 열기"));
+        }
+        static IEnumerator PressKeys(UnityEngine.InputSystem.Key key)
+        {
+            var settings = UnityEngine.InputSystem.InputSystem.settings;
+            var previousBackground = settings.backgroundBehavior;
+            var previousEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("ShopKeyTestKB");
+            try
+            {
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
             }
             finally
             {
