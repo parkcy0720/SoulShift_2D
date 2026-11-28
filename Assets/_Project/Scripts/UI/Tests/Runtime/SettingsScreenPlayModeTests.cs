@@ -118,7 +118,7 @@ namespace SoulShift.UI.Tests
 
             Field<Button[]>(view, "tabButtons")[1].onClick.Invoke();
             Assert.That(pages[1].activeSelf && !pages[0].activeSelf, Is.True, "조작/키 설정 분류로 바뀐다");
-            Assert.That(Field<Text>(Field<Array>(view, "keyRows").GetValue(4), "keyText").text, Is.EqualTo("E"));
+            Assert.That(Field<Text>(Field<Array>(view, "keyRows").GetValue(4), "keyText").text, Is.EqualTo("SPACE"), "빙의 기본 키는 Space(#619)");
 
             yield return Press(Key.Escape);
             Assert.That(IsOpen, Is.False, "Esc로 닫는다");
@@ -235,7 +235,8 @@ namespace SoulShift.UI.Tests
             Assert.That((string)Call(view, "GetKeyPath", 0), Is.EqualTo("<Keyboard>/w"), "거절하면 그대로");
 
             Call(view, "ResetKeys");
-            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/e"), "기본값으로");
+            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/space"), "기본값으로");
+            Assert.That((string)Call(view, "GetKeyPath", 5), Is.EqualTo("<Keyboard>/p"), "상점 기본 키는 P(#619)");
             Assert.That(PlayerPrefs.GetString("settings.inputOverrides"), Does.Not.Contain("<Keyboard>/f"));
             yield return null;
         }
