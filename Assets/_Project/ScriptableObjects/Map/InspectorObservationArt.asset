@@ -286,3 +286,4 @@ MonoBehaviour:
   plateDormant: {fileID: 21300000, guid: 507b0d14e8fad744493d9cf9450db3ed, type: 3}
   plateActive: {fileID: 21300000, guid: f847e48bbc2798845aef16b6bd79472e, type: 3}
   trackThree: {fileID: 21300000, guid: 0a26bff77819c7f4894090fe2d597c2d, type: 3}
+  stepAlert: {fileID: 21300000, guid: 50f201d643a146fb99a1d2b397732d34, type: 3}
