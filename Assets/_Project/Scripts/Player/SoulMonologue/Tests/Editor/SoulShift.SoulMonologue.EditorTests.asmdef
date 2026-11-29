@@ -1,0 +1,1 @@
+{"name":"SoulShift.SoulMonologue.EditorTests","references":["SoulShift.SoulMonologue.Rules","Unity.ugui"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

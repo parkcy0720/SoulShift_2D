@@ -2489,6 +2489,73 @@
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
 
+## 영혼 혼잣말 (#624, 2026-11-28)
+
+- 브랜치: `feat/624-soul-monologue`, worktree `C:\Unity\SoulShift_wt_624`, 기준 develop `254cc3b6e`.
+- 오른쪽 위 처치 수·코인·상점 아래에 표시. 기존 검정·은색 `SoulUI_BS_Panel_9Slice`와 Galmuri9 재사용, 글자는 회백색. 배경은 대사 폭·줄 수에 맞춰 자동 조절하며 최대 폭·여백·글꼴·글자 크기는 Inspector에서 조정한다.
+- **배경 투명도는 기존 `GameSettings.HudBackgroundTransparency`와 함께 즉시 바뀐다.** 별도 설정을 저장하지 않고 글자 알파는 유지한다. D의 설정 화면·공용 HUD 코드는 수정하지 않는다.
+- 대사당 기본 3초(Inspector). Pause·상점·선택·맵 전환 정지 중에는 숨기고 표시 시간·반복 간격도 멈춘다. 슬로모션 중에는 실제 3초 기준이다.
+- 반복 간격 기본 12초, 오래된 일반 대사 대기 만료 12초는 **임시 정책값**이다. 같은 조건 유지 중에는 반복하지 않고 재진입/사건 재발생 때만 요청한다. 간격 내 거절한 사건을 시간이 지난 뒤 자동 재생하지 않는다.
+- 보스 경고 > 영혼 전환 > HP·붕괴 > 일반 안내 순서. 위험 안내는 낮은 우선순위 대사를 중단할 수 있다. HP·붕괴가 같은 프레임에 기준 이하로 들어가면 HP 대사 하나만 표시한다. 육체 교체·영혼 전환 때 이전 몸의 위험 안내를 지운다.
+- 동시에 발생한 동일한 성장 문구는 한 번으로 합친다. 최초 진입·첫 빙의·상점 안내는 런마다 한 번, 스택은 육체 종류별 10·20·30마다, 스킬 만렙은 스킬 종류별 런마다 한 번. 재시작 시 표시 기록·대기열·조건 기록을 초기화한다.
+
+### PR 검토용 대사·발생 조건 목록
+
+| ID | 상황 / 정확한 조건 | 문구 | 연결 |
+| --- | --- | --- | --- |
+| ForestEnter | 새 런에서 처음 플레이 시작, 숲 복귀에서는 표시하지 않음 | 여기서 멈출 수는 없어...몸이 필요해...! | GameFlow 플레이 상태 |
+| FirstPossession | 런의 첫 성공한 빙의 뒤 연출·스킬 선택이 끝나고 플레이 재개 후 표시. 부활권 복귀는 포함하지 않음 | 살았다!! 그런데...점점 무너지는 것 같아... | PossessionSystem.Possessed + 연출·선택 종료 대기 |
+| BossWarning | 각 보스 등장 직전, 아직 숲 배경인 경고 단계 | 기존 Scene의 경고 원문. 기본: 땅이 흔들려… 뭔가 올라오고 있어. | BossArrivalSequence.WarningRequested |
+| LavaEnter | 용암 맵 전환 연출 완료 | 용암이 너무 뜨거워 보여…! 발밑을 조심해야겠어. | 기존 맵 공개 상태 읽기 |
+| LavaHurt | 실제 용암 피해 성공. 무적·면역·쉴드로 막으면 표시하지 않음 | 아야! 너무 뜨거워… 돌로 된 몸이라면 괜찮을까? | WardenLavaMap.PlayerDamagedByLava |
+| PlatformEnter | 발판 맵 전환 연출 완료 | 수상한 발판이 깔려 있어… 조심해서 움직이자. | 기존 맵 공개 상태 읽기 |
+| PlatformTriggered | 플레이어가 발판을 작동시켜 보스 가속이 발생 | 앗, 저 녀석이 빨라졌어! 예리한 몸이라면 가볍게 지나갈 수 있을까? | InspectorObservationMap.TriggerCount 증가 |
+| FearSlow | 공포 맵 둔화가 실제 적용되기 시작. 묘지 진입 대사는 없음 | 너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까? | HunterCemeteryMap.IsSlowing 재진입 |
+| RuinsEnter | 마력 유적 전환 연출 완료 | 바닥의 문양에서 마력이 느껴져… 가까이 가도 괜찮을까? | 기존 맵 공개 상태 읽기 |
+| RuinsHurt | 문양 폭발로 실제 HP 피해 발생 | 으앗, 문양이 터졌어! 마력을 다루는 몸이라면 괜찮을지도… | HunterManaRuinsEffect.DamageDealt 증가 |
+| Wave | 웨이브 시작 사건 | 기척이 한꺼번에 몰려와…! 빠져나갈 길부터 찾아야겠어. | **호출 지점 대기 #629** |
+| Elite | 엘리트 등장 사건 | 저 녀석… 다른 녀석들보다 기척이 강해. 조심해야겠어. | **호출 지점 대기 #629** |
+| SoulEnter | 육체에서 영혼으로 바뀐 직후. 런 시작 때는 표시하지 않음 | 30초 안에 다른 몸을 찾아야 해. 서두르자! | PlayerStateController.FormChanged |
+| SoulFinal | 최종 보스전 소모 배율 적용 중 영혼으로 전환 | 영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해! | 같은 이벤트 + DrainSpeedMultiplier |
+| LowHp | 육체 HP가 최대치의 30% 이하로 진입. HP 0·이미 영혼이면 표시하지 않음 | 이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어. | 플레이어 실제 HP 읽기 |
+| LowCollapse | 육체 붕괴가 최대치의 30% 이하로 진입. 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| StackMilestone | 육체 종류별 10·20·30스택 달성 | 강해진 기분이야! | PossessionStacks.StackChanged |
+| SkillMax | 각 스킬이 최대 레벨에 처음 도달 | 강해진 기분이야! | SkillInventory.Changed + 이전 레벨 비교 |
+| Shop | 보유 코인이 처음 100 이상이 됨. 한 번에 100을 넘겨도 표시 | 어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까? | CoinWallet.Changed |
+
+### 소유권·병합 연동
+
+- A: 새 기능 전체는 `Scripts/Player/SoulMonologue/`에 둔다. Resources의 전용 `SoulMonologue.prefab`을 플레이어·GameFlow가 있는 게임 씬에 하나만 자동 생성한다. 공용 Scene·Prefab·HUD 자산 원본을 바꾸지 않는다. 별도 테스트 씬만 저장한다.
+- B: 사전 안내한 `BossArrivalSequence`의 경고 전달 이벤트와 가운데 경고 표시 제거만 수정했다. 경고·도주 단계 길이, 포탈 상승·보스 컷신·필드 확장·전투 순서, `BossArrivalDialogue`의 승인 대사 두 줄과 전체 4.4초는 유지한다. 관련 기존 시험도 갱신한다.
+- B #629: 실제 웨이브 시작 때 `SoulMonologueSignals.NotifyWaveStarted()`, 엘리트 실제 생성 뒤 `NotifyEliteSpawned()`를 호출한다. 현재 develop에는 해당 시스템이 없어 **이 작업의 호출 인터페이스만 구현**했다. `SpawnDirector.EnemySpawned`를 웨이브로 오인하지 않는다. 인터페이스 수동 호출 시험과 실제 #629 게임 연동 확인은 구분한다.
+- D: 공통 HUD 투명도 변경 이벤트만 구독한다. 맵 전환 중에는 새 맵 진입 대사를 내보내지 않고 공개 완료 뒤 표시한다. 맵 효과의 수치·수명·피해는 바꾸지 않는다.
+- #620 의존: 기준 develop의 영혼 제한은 60초다. 코드가 `SoulTimeLimit`을 읽어 위 SoulEnter 문구의 `30초`를 실제 값으로 치환하므로 현재는 60초, #620에서 30초가 적용되면 승인 문구 그대로 나온다. 혼잣말 때문에 타이머 규칙을 변경하지 않는다.
+- #621 의존: 스택 안내는 승인한 10·20·30만 대상으로 하며, 이전 develop의 40·50 단계에서는 표시하지 않는다. 스택 상한·보너스 정책은 이 작업에서 바꾸지 않는다.
+- CLI 연결을 위해 worktree에 설치한 `com.unity.pipeline`과 첫 가져오기의 자동 메타데이터 변경은 이 기능 PR에서 제외한다.
+
+### 직접 확인 방법
+
+1. `C:\Unity\SoulShift_wt_624`를 연다. `Tools > SoulShift > Player > Soul Monologue > 1. Create Preview Scene`에서 전용 `Assets/Scenes/Test/SoulMonologueTest.unity`를 연다.
+2. `3. Apply Approved Theme And Save Prefab`은 A의 전용 프리팹과 이 테스트 씬만 갱신한다. Inspector의 대사 버튼으로 짧은 성장 대사와 긴 공포 대사의 폭·높이·줄바꿈을 비교한다.
+3. `SoulMonologuePreview`의 `Top Right Margin`(오른쪽/위 여백), `Maximum Width`(최대 폭), `Text Padding`(안쪽 여백), `Font`·`Font Size`·`Text Color`를 조정한다. 별도 배경 알파 값은 없고 설정 화면의 기존 HUD 투명도를 따른다. Play 중 수정은 종료 시 원복된다.
+4. Main에서는 별도 배치 없이 Play 때 `SoulMonologue`가 하나 생성된다. 첫 진입·빙의·코인 100·스킬 최대 레벨·스택 10/20/30·HP/붕괴 30%·맵 진입과 실제 불이익을 확인한다. 웨이브·엘리트의 실제 자동 표시는 #629 호출 연결 이후 확인한다.
+5. 정지·상점·선택 중 숨김/재개, 재시작 초기화, 같은 조건 유지 중 반복 없음, 면역 시 피격 안내 없음, 가운데 보스 경고만 제거·컷신 유지도 확인한다.
+
+### 검증 기록
+
+- 전용 복사본: `C:\Unity\SoulShift_check`의 Assets·Packages·ProjectSettings만 동기화하고 batch 시험. 사용자용 worktree 에디터에서 Play를 실행하지 않는다.
+- EditMode: `reports/SoulMonologue_624/EditMode.xml` 31/31 PASS(정책·표시·공통 HUD 투명도·기존 보스 대사). PlayMode 최종 원문은 `PlayMode-verified.xml`이다.
+- 최종 EditMode 31/31 PASS, PlayMode 13/13 PASS. PlayMode에는 첫 빙의 선택 종료 대기·최종 보스 첫 필드 확장 대기·공포 둔화/영혼/쉴드 구분을 포함한다. 직접 조작 플레이·Windows 빌드는 아직 NOT_RUN.
+- PR 검토 자료: 본문에는 위 전체 표와 #629 연결 대기, #620/#621 의존 및 최종 시험 결과를 포함한다.
+
+
+
+- 맵 진입/둔화 안내는 최종 보스의 첫 필드 확장(BossMapThemeController.IsTransitioning)과 등장 연출(IsEntrancePresentation)도 모두 끝난 뒤 확인한다. Hunter의 일반 전환 Phase가 None인 것만으로 공개 완료로 보지 않는다.
+- 공포 대사는 실제 둔화 적용 때만 표시한다. 영혼·기사·쉴드 면역은 안내가 없는 것이 의도한 동작이며, 공포 맵 진입 대사는 따로 만들지 않았다.
+- 첫 빙의 안내는 빙의 연출과 스킬 선택 뒤 PLAY 재개 후 3프레임을 기다려 표시한다. 이 대기 중 영혼으로 돌아가면 오래된 빙의 대사를 취소한다.
+- 화면: reports/SoulMonologue_624/long-dialogue.png(긴 대사 200×35), short-dialogue.png(짧은 대사 94×24), 640×360 기준. 기존 HUD와 겹치지 않고, 글자에 맞게 배경이 줄어드는 것을 전용 복사본에서 확인했다.
+- 미리보기 배치를 실제 게임에 적용하려면 Tools > SoulShift > Player > Soul Monologue > 4. Save Preview Settings To Runtime Prefab을 실행한다. 사용자 플레이 중에 추가한 최신 코드는 Unity Play를 종료한 뒤 자동 가져오기되며 다음 실행에 반영된다.
+
 ## 기사·골렘 가까운 적 판정과 기본 스킬 반경 (2026-11-27, #622)
 
 - **변경:** 기사·골렘 자동공격을 #520 부채꼴·앞 원 대신 "플레이어 중심 반경 안에서 가장 가까운 적"으로 바꿨다. 기본 반경(`BodyDefinition.AttackRange`)은 기사 3.5·마법사 5·골렘 3.5(원 반지름)·암살자 5(에셋 값, Inspector 조정 가능). 가장 가까운 적을 기준 대상으로 바라보고(방향·이펙트), 반경 안의 모든 적에게 피해를 준다(2026-11-27 사용자 확정, 1명만 피격이 아님). `hitOnlyNearestTarget` 옵션은 제거했다. 마우스 조준 시험 모드(#499)는 커서 방향 유지·허공 공격 쿨타임 그대로.
