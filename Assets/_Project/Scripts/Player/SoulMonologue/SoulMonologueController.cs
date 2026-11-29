@@ -105,6 +105,7 @@ namespace SoulShift.Player
                 if (wallet != null) wallet.Changed -= OnCoins;
                 if (inventory != null) inventory.Changed -= OnSkills;
                 if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
+                lava = null; // 구독을 풀었으니 참조도 비운다. 같은 맵으로 다시 켜질 때 BindLava가 재연결한다(#669 리뷰)
                 if (arrival != null) arrival.WarningRequested -= OnBossWarning;
             }
             bound = false;
