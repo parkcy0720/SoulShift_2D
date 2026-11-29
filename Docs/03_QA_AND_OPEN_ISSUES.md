@@ -6,6 +6,15 @@
 - Space 겹침: 선택창·상자 선택창·스토리의 확인 키와 같지만 모두 게임을 정지시키는 화면이다. 정지가 풀린 같은 프레임의 입력이 빙의·자발 이탈로 넘어가지 않도록 `PossessionSystem`이 직전 프레임에 정지였으면 입력을 무시한다.
 - 미연결(D 작업): `ShopKeyInput.Pressed`를 `InGameShopController`가 받아 열기·닫기를 호출해야 하고, Main 씬에 `ShopKeyInput`·설정 화면 키 줄 6번째·`ClosedShop_DoesNotOpenFromKeyboardShortcuts`의 키 목록 갱신이 필요하다. 공용 Scene·Prefab은 수정하지 않았다.
 - 검증: Unity 시험은 NOT_RUN(새 worktree 첫 임포트가 40분 넘게 끝나지 않아 중단). 코드는 읽고 확인만 했다.
+### #637 사운드 전체 재점검과 추가 사운드 (2026-11-29, C 정원엽)
+
+- 정리 문서: `Docs/SOUND_REVIEW_637.md`(재생 구조, 172행 목록, 항목별 기존·신규 표, 볼륨 점검, 후속 연결, 청취 확인 목록). 음원 설명은 `Audio/README_SFX.md` 맨 아래 "#637 추가 6종".
+- **추가:** `shop.open`·`shop.hover`·`shop.purchase`(상점), `map.lava_sizzle`(용암 치이익), `map.plate_step`(발판 밟기), `death.slow`(사망 슬로우). 자체 절차 합성(`Tools/Audio/build_issue637_sfx.py`), 외부 음원 없음. 보스 환경 공격은 `hazard.*` 6종이 이미 있어 새로 만들지 않고 일회용 환경 공격(`PlayerEnvironmentAttack.Detonated`)에도 연결했다. 보스 상자 선택창은 기존 `ui.*`를 연결했다.
+- **연결:** `SoulSfxBindings`가 `QuickBuyShopView`(Opened·ProductHovered·Purchased), `WardenLavaMap.PlayerDamagedByLava`, `InspectorObservationMap.PlateStepped`, `PlayerEnvironmentAttack.Detonated`, `GameFlow.IsSlowMotionActive`(켜지는 순간)를 읽기만 한다. 다른 담당 코드는 바꾸지 않았고, `ChestSelectionController`에만 `ui.*` 재생 호출 5줄을 넣었다. 미병합 PR #650·#664·#665·#666 파일은 건드리지 않았다.
+- **재점검 결과(요약):** #615는 BGM 곡별 보정과 `masterVolume` 0.65→0.9만 바꿨고 이번 작업은 두 값을 바꾸지 않았다(이중 보정 방지). 다만 `LegacyVolumeToBankGain`(×3)·피격·상실의 ×2는 0.65 기준으로 맞춘 값이라 지금 약 +2.8dB 크다(청취 후 조정 후보). 측정상 큰 쪽은 `boss.action.input_reversal`(-18.1dBFS), 작은 쪽은 스킬 발동음(-31 ~ -30dBFS).
+- **검증(Unity 6000.0.82f1, 임시 복사본, develop `bf45dd51` 기준):** EditMode 전체 **1864/1864 PASS**(새 시험 `SoulSfxIssue637Tests` 7개 포함). PlayMode는 새 `SoulSfxIssue637PlayModeTests` **12/12 PASS**(실제 Main의 상점 열기·올림·구매 포함, 12음성 한도·정지·타이틀·새 런 정리·구독 해제). 관련 기존 PlayMode(`SoulSfxPlayModeTests`·`ChestSelection*`·`MainBossChest*`·`QuickBuyShop`·`BossHazardFeedback`·`GameFlowSlowMotion`·`MainSoulSfxRig`·`CombatImpactFeedback`·`BossPatternSfx`) 102개 중 101 PASS. 실패 1개(`BossPatternSfxPlayModeTests.FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`의 InputReversal 실행음)는 변경 전 develop에서도 같은 시험이 같게 실패해 이번 변경과 무관하다.
+- **NOT_RUN:** 모든 실제 청취(구분·음량·겹침), 전체 PlayMode, 용암·발판 맵을 실제 Main에서 밟아 보는 확인(이벤트 필드를 직접 호출해 연결만 확인), 15분 플레이, Windows 빌드.
+- **병합 후 연결:** 스킬 가득 참·버리기·정보 팝업(#665), 혼잣말 UI(#650), 플레이어·보스 사망 슬로우 호출(D·A·B), 환경 공격 사용 시점 예고음·상점 구매 실패음(필요하면 호출 한 줄).
 ### 보스 PR #579 마감·develop 충돌 정리 (2026-11-23)
 
 - 보스 공통/3종 공격 연출 제작 범위를 마감하고 환경 공격은 최신develop 기준 별도 art/boss-skill-vfx-v2-hazard 브랜치/PR로 분리한다. 원본 폴더의 미커밋 UI meta10개는 보존하고 충돌 정리는 별도 작업 트리에서 수행했다.
