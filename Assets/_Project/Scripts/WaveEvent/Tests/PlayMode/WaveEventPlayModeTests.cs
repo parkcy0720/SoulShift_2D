@@ -1,0 +1,376 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Enemies;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.WaveEvent.Tests
+{
+    /// <summary>
+    /// 웨이브 이벤트(#629)를 실제 SpawnDirector·어댑터·컨트롤러·GameFlow로 확인한다. Assembly-CSharp 타입은 리플렉션으로 만든다(다른 PlayMode 시험과 같은 방식).
+    /// 보스 처치는 BossDirector.BossKilled 이벤트를 직접 발행해 흉내 낸다(실제 보스를 잡는 경로는 BossDirector 시험이 맡는다).
+    /// 일반 생성 간격은 매우 길게 두어 보이는 적은 모두 웨이브가 만든 것이다.
+    /// </summary>
+    public sealed class WaveEventPlayModeTests
+    {
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private const float Duration = 1f;   // 웨이브 길이(초)
+        private const float Rate = 10f;      // 초당 마릿수 → 총 10마리
+
+        private readonly List<Object> created = new List<Object>();
+        private Component gameFlow, runClock, spawnDirector, controller, bossDirector;
+        private WaveEventSettings waveSettings;
+        private GameObject prefabA, prefabB;
+
+        [SetUp]
+        public void SetUp() => Time.timeScale = 1f;
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var o in created) if (o != null) Object.DestroyImmediate(o);
+            created.Clear();
+            foreach (var e in Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)) Object.DestroyImmediate(e.gameObject);
+            Time.timeScale = 1f;
+        }
+
+        // ---- 시험 ----
+
+        [UnityTest]
+        public IEnumerator Pause_StopsSpawnAndTimer_ResumeContinues()
+        {
+            Build();
+            Play();
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => Count() >= 1, 3f); // 헤드리스에서는 프레임이 짧아 시간 기준으로 기다린다
+            var before = Count();
+            Assert.Greater(before, 0, "시작 직후 일부는 만들어졌어야 한다");
+            Assert.Less(before, 10);
+
+            Call(gameFlow, "Pause");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(before, Count(), "Menu 정지 중에는 스폰이 멈춘다");
+            Assert.IsTrue((bool)Get(controller, "IsActive"));
+
+            Call(gameFlow, "Resume");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(10, (int)Get(controller, "SpawnedCount"), "재개 뒤 남은 수를 마저 만들어 총 rate×duration");
+        }
+
+        [UnityTest]
+        public IEnumerator SelectionAndShopPause_StopsWave()
+        {
+            Build();
+            Play();
+            StartWave(false);
+            yield return WaitUntil(() => Count() >= 1, 3f); // 헤드리스에서는 프레임이 짧아 시간 기준으로 기다린다
+            var reasonType = CoreType("SoulShift.Core.PauseReason");
+
+            var selection = Enum.Parse(reasonType, "Selection");
+            Assert.IsTrue((bool)gameFlow.GetType().GetMethod("Pause", new[] { reasonType }).Invoke(gameFlow, new[] { selection }));
+            var n = Count();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(n, Count(), "상자·능력 선택 정지 중 멈춘다");
+            gameFlow.GetType().GetMethod("Resume", new[] { reasonType }).Invoke(gameFlow, new[] { selection });
+
+            var shop = Enum.Parse(reasonType, "Shop");
+            Assert.IsTrue((bool)gameFlow.GetType().GetMethod("Pause", new[] { reasonType }).Invoke(gameFlow, new[] { shop }));
+            n = Count();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(n, Count(), "인게임 상점 정지 중 멈춘다");
+            gameFlow.GetType().GetMethod("Resume", new[] { reasonType }).Invoke(gameFlow, new[] { shop });
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_ResetsWaveAndRemovesWaveEnemies()
+        {
+            Build();
+            Play();
+            StartWave(false);
+            yield return WaitUntil(() => Count() >= 3, 3f);
+            Assert.Greater(EnemiesInScene().Length, 0);
+
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame"); // 새 런: RunResetRequested
+            yield return null;
+
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "재시작하면 이벤트가 끝난다");
+            Assert.AreEqual(0, (int)Get(controller, "SpawnedCount"));
+            Assert.AreEqual(0, EnemiesInScene().Length, "웨이브가 만든 적도 clearOnRunReset으로 지워진다");
+
+            // 재시작 뒤 첫 보스는 다시 발동한다.
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsActive"));
+        }
+
+        [UnityTest]
+        public IEnumerator WaveEnemies_ComeOnlyFromCurrentPhaseComposition()
+        {
+            Build();
+            Play();
+            StartWave(false);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            var enemies = EnemiesInScene();
+            Assert.AreEqual(10, enemies.Length);
+            Assert.IsTrue(enemies.All(e => e.name.StartsWith("WaveA")), "현재 구간 구성(A)에서만 나온다: " + string.Join(",", enemies.Select(e => e.name).Distinct()));
+            Assert.IsTrue(enemies.All(e => !IsOnScreen(e.transform.position)), "화면 안에는 만들지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator BossKills_FirstWave_SecondWaveWithElite_FinalNothing()
+        {
+            Build(1f);
+            Play();
+            Call(controller, "SetEliteHooks", (Func<GameObject, bool>)(go => true), null);
+
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsEliteActive"), "첫 번째 보스: 웨이브만");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(0, (int)Get(controller, "EliteCount"));
+
+            KillBoss(1, false);
+            Assert.IsTrue((bool)Get(controller, "IsActive"));
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "두 번째 보스: 웨이브 + 엘리트");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(6, (int)Get(controller, "EliteCount"), "확률 1, 상한 6");
+
+            KillBoss(2, true);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "최종 보스는 시작하지 않는다");
+
+            // 같은 번호를 두 번 알려도 다시 시작하지 않는다.
+            KillBoss(0, false);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+        }
+
+        [UnityTest]
+        public IEnumerator Elite_UsesRealMobElite_AndRaisesEvent()
+        {
+            Build(1f);
+            Play();
+            var elites = new List<GameObject>();
+            Action<GameObject> handler = go => elites.Add(go);
+            controller.GetType().GetEvent("EliteSpawned").AddEventHandler(controller, handler);
+
+            KillBoss(1, false);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            Assert.AreEqual(6, elites.Count);
+            var eliteType = CoreType("SoulShift.Mobs.MobElite");
+            Assert.IsTrue(elites.All(e => (bool)eliteType.GetProperty("IsElite").GetValue(e.GetComponent(eliteType))), "실제 MobElite가 적용된다");
+            Assert.AreEqual(1.5f, elites[0].transform.localScale.x / prefabA.transform.localScale.x, 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator Controller_DoesNotDoubleSubscribe_AfterDisableEnable()
+        {
+            Build();
+            Play();
+            var go = ((Component)controller).gameObject;
+            go.SetActive(false);
+            go.SetActive(true);
+            go.SetActive(false);
+            go.SetActive(true);
+            yield return null;
+
+            var started = 0;
+            Action onStarted = () => started++;
+            controller.GetType().GetEvent("WaveStarted").AddEventHandler(controller, onStarted);
+            KillBoss(0, false);
+            Assert.AreEqual(1, started, "구독이 중복되면 시작 이벤트가 두 번 온다");
+        }
+
+        // ---- 구성 ----
+
+        private void Build(float eliteChance = 0f)
+        {
+            prefabA = Template("WaveA");
+            prefabB = Template("WaveB");
+
+            var flowObj = Inactive("GameFlow");
+            gameFlow = flowObj.AddComponent(CoreType("SoulShift.Core.GameFlow"));
+            Set(gameFlow, "logTransitions", false);
+            flowObj.SetActive(true);
+
+            var clockObj = Inactive("RunClock");
+            runClock = clockObj.AddComponent(CoreType("SoulShift.Core.RunClock"));
+            Set(runClock, "gameFlow", gameFlow);
+            clockObj.SetActive(true);
+
+            var camObj = new GameObject("Main Camera (test)") { tag = "MainCamera" };
+            created.Add(camObj);
+            var camera = camObj.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 5f;
+
+            var boundsObj = new GameObject("MapBounds (test)");
+            created.Add(boundsObj);
+            var bounds = boundsObj.AddComponent(CoreType("SoulShift.Core.MapBounds"));
+            Call(bounds, "Configure", new Rect(-60f, -60f, 120f, 120f), new Rect(-50f, -50f, 100f, 100f));
+
+            // 구간 0(0초~): A만. 구간 1(100만 초~): B만. 일반 생성 간격은 아주 길다.
+            var settings = ScriptableObject.CreateInstance(CoreType("SoulShift.Core.SpawnSettings"));
+            created.Add(settings);
+            var weightType = CoreType("SoulShift.Core.SpawnSettings+EnemyWeight");
+            var phaseType = CoreType("SoulShift.Core.SpawnSettings+Phase");
+            var phases = Array.CreateInstance(phaseType, 2);
+            phases.SetValue(MakePhase(phaseType, weightType, 0f, prefabA), 0);
+            phases.SetValue(MakePhase(phaseType, weightType, 1000000f, prefabB), 1);
+            Set(settings, "phases", phases);
+
+            var dirObj = Inactive("SpawnDirector");
+            spawnDirector = dirObj.AddComponent(CoreType("SoulShift.Core.SpawnDirector"));
+            Set(spawnDirector, "gameFlow", gameFlow);
+            Set(spawnDirector, "runClock", runClock);
+            Set(spawnDirector, "mapBounds", bounds);
+            Set(spawnDirector, "settings", settings);
+            Set(spawnDirector, "viewCamera", camera);
+            dirObj.SetActive(true);
+
+            var bossObj = Inactive("BossDirector");
+            bossDirector = bossObj.AddComponent(CoreType("SoulShift.Bosses.BossDirector"));
+            Set(bossDirector, "gameFlow", gameFlow);
+            Set(bossDirector, "runClock", runClock);
+            Set(bossDirector, "bosses", new SoulShift.Bosses.BossDefinition[0]);
+            bossObj.SetActive(true);
+
+            waveSettings = WaveEventSettings.Create(Rate, Duration, 12f, 14f, 8, 22.5f);
+            created.Add(waveSettings);
+            Set(waveSettings, "eliteChance", eliteChance);
+            Set(waveSettings, "maxElites", 6);
+
+            var host = Inactive("WaveEvent");
+            var adapter = host.AddComponent(CoreType("SoulShift.Core.SpawnDirectorWaveSpawner"));
+            Set(adapter, "director", spawnDirector);
+            Set(adapter, "mapBounds", bounds);
+            Set(adapter, "settings", settings);
+            controller = host.AddComponent(CoreType("SoulShift.Core.WaveEventController"));
+            Set(controller, "gameFlow", gameFlow);
+            Set(controller, "settings", waveSettings);
+            Set(controller, "spawnerBehaviour", adapter);
+            Set(controller, "bossDirector", bossDirector);
+            host.SetActive(true);
+        }
+
+        private object MakePhase(Type phaseType, Type weightType, float start, GameObject prefab)
+        {
+            var weight = Activator.CreateInstance(weightType);
+            weightType.GetField("prefab").SetValue(weight, prefab);
+            var weights = Array.CreateInstance(weightType, 1);
+            weights.SetValue(weight, 0);
+            var phase = Activator.CreateInstance(phaseType);
+            phaseType.GetField("startTime").SetValue(phase, start);
+            phaseType.GetField("spawnInterval").SetValue(phase, 100000f);
+            phaseType.GetField("maxAlive").SetValue(phase, 200);
+            phaseType.GetField("enemies").SetValue(phase, weights);
+            return phase;
+        }
+
+        private GameObject Template(string name)
+        {
+            var t = new GameObject(name);
+            created.Add(t);
+            t.transform.position = new Vector3(9000f, 9000f, 0f);
+            t.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            t.AddComponent<CircleCollider2D>();
+            t.AddComponent<EnemyHealth>();
+            t.AddComponent<EnemyBrain2D>();
+            t.AddComponent<EnemyCorpse>();
+            var lifecycle = t.AddComponent<EnemyLifecycle2D>();
+            var def = ScriptableObject.CreateInstance<EnemyDefinition>();
+            created.Add(def);
+            Set(def, "id", "test." + name);
+            Set(def, "maxHealth", 10f);
+            Set(def, "moveSpeed", 0f);
+            Set(def, "alwaysChase", true);
+            lifecycle.Configure(def);
+            return t;
+        }
+
+        private GameObject Inactive(string name)
+        {
+            var go = new GameObject(name + " (test)");
+            go.SetActive(false);
+            created.Add(go);
+            return go;
+        }
+
+        // ---- 도우미 ----
+
+        private void Play() => Assert.IsTrue((bool)Call(gameFlow, "StartGame"));
+
+        private bool StartWave(bool elite) => (bool)controller.GetType().GetMethod("StartWave", new[] { typeof(bool) }).Invoke(controller, new object[] { elite });
+
+        private int Count() => (int)Get(controller, "SpawnedCount");
+
+        private void KillBoss(int index, bool isFinal)
+        {
+            var field = bossDirector.GetType().GetField("BossKilled", Any);
+            var handler = (Delegate)field.GetValue(bossDirector);
+            Assert.IsNotNull(handler, "컨트롤러가 BossKilled를 구독해야 한다");
+            handler.DynamicInvoke(index, Vector2.zero, isFinal);
+        }
+
+        private GameObject[] EnemiesInScene() =>
+            Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
+                .Select(e => e.gameObject).Where(g => g != prefabA && g != prefabB).ToArray();
+
+        private static bool IsOnScreen(Vector3 p)
+        {
+            var cam = Camera.main;
+            var h = cam.orthographicSize;
+            var w = h * cam.aspect;
+            return Mathf.Abs(p.x - cam.transform.position.x) < w && Mathf.Abs(p.y - cam.transform.position.y) < h;
+        }
+
+        private static IEnumerator Frames(int n)
+        {
+            for (var i = 0; i < n; i++) yield return null;
+        }
+
+        private static IEnumerator WaitUntil(Func<bool> condition, float timeout)
+        {
+            var start = Time.realtimeSinceStartup;
+            while (!condition() && Time.realtimeSinceStartup - start < timeout) yield return null;
+            Assert.IsTrue(condition(), "시간 안에 조건이 충족되지 않았다.");
+        }
+
+        private static Type CoreType(string name)
+        {
+            var type = Type.GetType($"{name}, Assembly-CSharp");
+            Assert.IsNotNull(type, name);
+            return type;
+        }
+
+        private static void Set(object target, string field, object value)
+        {
+            for (var type = target.GetType(); type != null; type = type.BaseType)
+            {
+                var info = type.GetField(field, Any | BindingFlags.DeclaredOnly);
+                if (info != null) { info.SetValue(target, value); return; }
+            }
+
+            Assert.Fail($"{target.GetType().Name}.{field} 필드가 없다.");
+        }
+
+        private static object Get(object target, string member)
+        {
+            var p = target.GetType().GetProperty(member, Any);
+            Assert.IsNotNull(p, member);
+            return p.GetValue(target);
+        }
+
+        private static object Call(object target, string method, params object[] args)
+        {
+            var info = target.GetType().GetMethods(Any).FirstOrDefault(m => m.Name == method && m.GetParameters().Length == args.Length);
+            Assert.IsNotNull(info, method);
+            return info.Invoke(target, args);
+        }
+    }
+}
