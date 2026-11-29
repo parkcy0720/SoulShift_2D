@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using SoulShift.Bosses;
+using SoulShift.Mobs;
 using SoulShift.WaveEvent;
 using UnityEngine;
 
@@ -7,7 +10,8 @@ namespace SoulShift.Core
     /// <summary>
     /// 웨이브 이벤트 컴포넌트(#629). 첫 번째 보스 처치 후 몬스터가 사방에서 몰려온다.
     /// 시간·생성은 <see cref="WaveEventRunner"/>가 맡고, 이 컴포넌트는 GameFlow(재생 여부·재시작)와 연결만 한다.
-    /// 실제 생성은 IWaveEnemySpawner(SpawnDirector 어댑터, SpawnEnemyAt 도입 후)로 한다. Core 파일은 수정하지 않는다.
+    /// 실제 생성은 IWaveEnemySpawner(SpawnDirectorWaveSpawner)로 한다.
+    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음.
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -20,7 +24,16 @@ namespace SoulShift.Core
         [Tooltip("IWaveEnemySpawner를 구현한 컴포넌트(SpawnDirector 어댑터). 어댑터 단계에서 연결한다.")]
         [SerializeField] private MonoBehaviour spawnerBehaviour;
 
+        [Tooltip("보스 처치 이벤트를 주는 BossDirector. 비우면 Scene에서 찾는다.")]
+        [SerializeField] private BossDirector bossDirector;
+
         private WaveEventRunner runner;
+        private BossDirector subscribedBoss;
+        private readonly HashSet<int> handledBosses = new HashSet<int>();
+        private bool eliteActive;
+        private int eliteCount;
+        private System.Func<GameObject, bool> eliteMaker = MobElite.MakeElite;
+        private System.Func<float> eliteRoll = DefaultRoll;
         private IWaveEnemySpawner injectedSpawner;
         private bool subscribed;
 
@@ -29,6 +42,24 @@ namespace SoulShift.Core
 
         /// <summary>웨이브가 시작될 때(영혼 혼잣말 등 #650이 구독).</summary>
         public event Action WaveStarted;
+
+        /// <summary>웨이브로 만든 적이 엘리트가 됐을 때(영혼 혼잣말 등 #650이 구독).</summary>
+        public event Action<GameObject> EliteSpawned;
+
+        /// <summary>이번 웨이브에서 엘리트가 된 적 수.</summary>
+        public int EliteCount => eliteCount;
+
+        /// <summary>이번 웨이브에 엘리트가 켜져 있는지.</summary>
+        public bool IsEliteActive => eliteActive;
+
+        /// <summary>시험용: 엘리트 변환·난수를 바꾼다. null이면 기본(MobElite.MakeElite, Random.value).</summary>
+        public void SetEliteHooks(System.Func<GameObject, bool> maker, System.Func<float> roll)
+        {
+            eliteMaker = maker ?? MobElite.MakeElite;
+            eliteRoll = roll ?? DefaultRoll;
+        }
+
+        private static float DefaultRoll() => UnityEngine.Random.value;
 
         /// <summary>웨이브가 시간이 다 돼 끝날 때.</summary>
         public event Action WaveEnded;
@@ -41,8 +72,17 @@ namespace SoulShift.Core
         private void Awake()
         {
             runner = new WaveEventRunner(() => settings, ResolveCenter, () => Spawner);
-            runner.WaveStarted += () => WaveStarted?.Invoke();
-            runner.WaveEnded += () => WaveEnded?.Invoke();
+            runner.WaveStarted += () =>
+            {
+                // TODO(#650): SoulMonologueSignals.NotifyWaveStarted() — #650이 develop에 들어오면 이 이벤트를 구독해 호출한다.
+                WaveStarted?.Invoke();
+            };
+            runner.WaveEnded += () =>
+            {
+                eliteActive = false;
+                WaveEnded?.Invoke();
+            };
+            runner.EnemySpawned += OnWaveEnemySpawned;
 
             if (gameFlow != null)
             {
@@ -51,8 +91,50 @@ namespace SoulShift.Core
             }
         }
 
+        private void OnEnable() => SubscribeBoss();
+        private void Start() => SubscribeBoss(); // BossDirector가 더 늦게 만들어지는 Scene 대응
+        private void OnDisable() => UnsubscribeBoss();
+
+        private void SubscribeBoss()
+        {
+            if (bossDirector == null) bossDirector = FindFirstObjectByType<BossDirector>();
+            if (bossDirector == null || subscribedBoss == bossDirector) return;
+
+            UnsubscribeBoss();
+            subscribedBoss = bossDirector;
+            subscribedBoss.BossKilled += OnBossKilled;
+        }
+
+        private void UnsubscribeBoss()
+        {
+            if (subscribedBoss != null) subscribedBoss.BossKilled -= OnBossKilled;
+            subscribedBoss = null;
+        }
+
+        // 같은 런에서 같은 번호의 보스는 한 번만 발동한다. 최종 보스는 발동하지 않는다.
+        private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
+        {
+            var trigger = WaveEventRules.GetTrigger(spawnIndex, isFinal);
+            if (!trigger.StartsWave || !handledBosses.Add(spawnIndex)) return;
+
+            StartWave(trigger.WithElite);
+        }
+
+        private void OnWaveEnemySpawned(GameObject enemy, Vector2 position)
+        {
+            var s = settings;
+            if (s == null || enemy == null) return;
+            if (!WaveEventRules.ShouldBeElite(eliteActive, s.EliteChance, eliteRoll(), eliteCount, s.MaxElites)) return;
+            if (!eliteMaker(enemy)) return;
+
+            eliteCount++;
+            // TODO(#650): SoulMonologueSignals.NotifyEliteSpawned() — 첫 엘리트에서만 호출할지는 #650 병합 때 정한다.
+            EliteSpawned?.Invoke(enemy);
+        }
+
         private void OnDestroy()
         {
+            UnsubscribeBoss();
             if (subscribed && gameFlow != null)
             {
                 gameFlow.RunResetRequested -= OnRunResetRequested;
@@ -60,12 +142,25 @@ namespace SoulShift.Core
         }
 
         /// <summary>웨이브를 시작한다. 이미 진행 중이거나 설정·스포너가 없으면 false.</summary>
-        public bool StartWave()
+        public bool StartWave() => StartWave(false);
+
+        /// <summary>웨이브를 시작한다. withElite면 이번 웨이브에서 일부 적이 엘리트가 된다. 이미 진행 중이면 엘리트만 켠다(두 번째 보스가 첫 웨이브 중에 죽은 경우).</summary>
+        public bool StartWave(bool withElite)
         {
+            if (runner.IsActive)
+            {
+                eliteActive |= withElite;
+                return false;
+            }
+
+            eliteCount = 0;
+            eliteActive = withElite;
             if (runner.Start())
             {
                 return true;
             }
+
+            eliteActive = false;
 
             if (!runner.IsActive)
             {
@@ -78,7 +173,13 @@ namespace SoulShift.Core
         // SpawnDirector와 같은 기준: PLAY일 때만 시간이 흐르고, Pause(메뉴·상점·상자 선택 등)에서는 멈춘다.
         private void Update() => runner.Tick(Time.deltaTime, gameFlow != null && gameFlow.IsPlaying);
 
-        private void OnRunResetRequested() => runner.Reset();
+        private void OnRunResetRequested()
+        {
+            runner.Reset();
+            handledBosses.Clear();
+            eliteActive = false;
+            eliteCount = 0;
+        }
 
         private Vector2 ResolveCenter()
         {

@@ -29,6 +29,15 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 마리의 유효 위치를 찾는 최대 시도 횟수. 모두 실패하면 그 마리는 건너뛴다.")]
         [SerializeField, Min(1)] private int maxPositionAttempts = 12;
 
+        [Header("엘리트 (두 번째 보스 처치 웨이브)")]
+        [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(TBD).")]
+        [SerializeField, Range(0f, 1f)] private float eliteChance = 0.1f;
+
+        [Tooltip("한 웨이브에서 만들 엘리트 최대 마릿수. 0이면 제한 없음. 임시값(TBD).")]
+        [SerializeField, Min(0)] private int maxElites = 6;
+
+        public float EliteChance => eliteChance;
+        public int MaxElites => maxElites;
         public float SpawnsPerSecond => spawnsPerSecond;
         public float DurationSeconds => durationSeconds;
         public float MinRadius => minRadius;
