@@ -1,6 +1,6 @@
 {
-  "revision": "native320-liberated-souls-ending-v2",
-  "mode": "built-in imagegen backgrounds and native game sprites; offline nearest 64-color conversion",
+  "revision": "native320-open-pursuit-ending-v4",
+  "mode": "Existing native backgrounds and game sprites; victims use red palette in renderer",
   "runtime": "one native 320x180 indexed canvas",
   "sceneCount": 16,
   "palette": [
