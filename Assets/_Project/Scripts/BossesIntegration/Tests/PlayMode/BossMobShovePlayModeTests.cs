@@ -215,6 +215,51 @@ namespace SoulShift.Bosses.Tests
             Assert.That(ShovesApplied(boss), Is.Zero, "멈춰 있는 보스는 몹을 밀지 않는다");
             Assert.That(crowd.All(m => m != null), Is.True);
         }
+
+        // ---- 얼린 몹은 밀지 않는다(PR #656 리뷰) ----
+
+        // 보스 몸에 닿지 않는 옆(1.9)에 둔 몹이 보스가 지나가는 동안 움직인 거리와 최대 속력, 보스의 밀기 횟수를 잰다.
+        private IEnumerator PassBySideMob(bool freezeWhilePassing, bool shoveEnabled, Action<float, float, int> report)
+        {
+            var goal = Goal(new Vector2(14f, 0f));
+            var boss = SpawnBoss(BossPrefab, BossDefinitionPath, new Vector2(-12f, 0f), goal, true);
+            Shove(boss).GetType().GetField("shoveEnabled", Any).SetValue(Shove(boss), shoveEnabled);
+            var mob = SpawnMob(new Vector2(-4f, 1.9f), false);
+            var status = mob.GetComponent<EnemyStatusEffects>();
+            var body = mob.GetComponent<Rigidbody2D>();
+            var start = body.position;
+            float maxSpeed = 0f;
+            float end = Time.realtimeSinceStartup + 30f;
+            while (boss.GetComponent<Rigidbody2D>().position.x < 2f)
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(end), "보스가 지나가지 못했다");
+                if (freezeWhilePassing) status.ApplyFreeze(1f);
+                else status.ReleaseFreeze();
+                maxSpeed = Mathf.Max(maxSpeed, body.linearVelocity.magnitude);
+                yield return new WaitForFixedUpdate();
+            }
+
+            report(Vector2.Distance(body.position, start), maxSpeed, ShovesApplied(boss));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Boss_DoesNotShoveFrozenMob()
+        {
+            float moved = -1f, speed = -1f; int shoves = -1;
+            yield return PassBySideMob(true, true, (m, s, n) => { moved = m; speed = s; shoves = n; });
+            Assert.That(shoves, Is.Zero, "얼린 몹은 밀기 대상이 아니다");
+            Assert.That(moved, Is.LessThan(0.05f), "얼린 몹은 밀려 움직이지 않는다");
+            Assert.That(speed, Is.LessThan(0.05f), "얼린 몹에 옆 속도가 더해지지 않는다");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator Boss_ShovesMobAgain_AfterItThaws()
+        {
+            float moved = -1f; int shoves = -1;
+            yield return PassBySideMob(false, true, (m, s, n) => { moved = m; shoves = n; });
+            Assert.That(shoves, Is.GreaterThan(0), "얼지 않은(해동된) 몹은 같은 자리에서 밀린다");
+            Assert.That(moved, Is.GreaterThan(0.05f));
+        }
     }
 }
 #endif

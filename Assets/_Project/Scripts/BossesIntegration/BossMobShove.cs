@@ -80,13 +80,16 @@ namespace SoulShift.Integration
             }
         }
 
-        // 살아 있는 일반 몹만 민다. 보스(BossPatternController)·플레이어·시체·고정 몸체는 제외한다.
+        // 살아 있고 얼지 않은 일반 몹만 민다. 보스(BossPatternController)·플레이어·시체·고정 몸체·얼린 몹은 제외한다.
         private bool IsShovable(Rigidbody2D mobBody)
         {
             if (mobBody == null || mobBody == body || mobBody.bodyType != RigidbodyType2D.Dynamic) return false;
             var health = mobBody.GetComponent<EnemyHealth>();
             if (health == null || !health.IsAlive) return false;
-            return mobBody.GetComponent<BossPatternController>() == null;
+            if (mobBody.GetComponent<BossPatternController>() != null) return false;
+            // 얼린 몹은 밀리지 않는다(얼림 규칙: 얼어 있는 동안 넉백도 0).
+            var mobStatus = mobBody.GetComponent<EnemyStatusEffects>();
+            return mobStatus == null || !mobStatus.IsFrozen;
         }
 
         private bool CanShove()
