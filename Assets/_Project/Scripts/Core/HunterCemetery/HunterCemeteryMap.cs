@@ -26,7 +26,8 @@ namespace SoulShift.HunterCemetery
         private MapEffectHost host;
         private HunterCemeteryVisuals visuals;
         private HunterFearGraveyardEffect effect;
-        private FearGrayscaleFilter grayscale;
+        private FearGrayscaleFilter grayscale;      // 켜져 있는 동안의 필터(꺼져 있으면 null)
+        private FearGrayscaleFilter grayscaleSpare;  // 끈 필터를 지우지 않고 재사용한다(Destroy는 프레임 끝이라 같은 프레임 재활성 때 AddComponent가 실패함)
         public FearGrayscaleFilter Grayscale => grayscale;
         private bool subscribed;
         private bool directorSubscribed;
@@ -59,8 +60,11 @@ namespace SoulShift.HunterCemetery
             host.Manager.SetMap(MapEffectMap.FearGraveyard);
             if (grayscaleStrength > 0f && grayscale == null)
             {
-                grayscale = gameObject.AddComponent<FearGrayscaleFilter>();
+                if (grayscaleSpare == null) grayscaleSpare = gameObject.GetComponent<FearGrayscaleFilter>();
+                if (grayscaleSpare == null) grayscaleSpare = gameObject.AddComponent<FearGrayscaleFilter>();
+                grayscale = grayscaleSpare;
                 grayscale.Configure(player, grayscaleStrength);
+                grayscale.enabled = true;
             }
         }
 
@@ -97,7 +101,7 @@ namespace SoulShift.HunterCemetery
         private void Cleanup()
         {
             effect = null;
-            if (grayscale != null) { grayscale.Restore(); Destroy(grayscale); } // 맵을 나가면 원래 색으로
+            if (grayscale != null) { grayscale.Restore(); grayscale.enabled = false; } // 맵을 나가면 원래 색으로(컴포넌트는 재사용을 위해 남기고 끈다)
             grayscale = null;
             visuals?.Destroy();
             visuals = null;

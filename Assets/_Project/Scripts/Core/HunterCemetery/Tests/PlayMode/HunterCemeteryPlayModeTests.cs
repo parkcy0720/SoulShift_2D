@@ -344,6 +344,32 @@ namespace SoulShift.HunterCemetery.Tests
             var visual = player.GetComponent<SpriteRenderer>();
             Assert.That(visual.sharedMaterial.shader.name, Is.Not.EqualTo(GrayShader));
         }
+
+        // #659 리뷰: 같은 프레임에 활성→정리→재활성이 반복돼도(Destroy는 프레임 끝에 처리됨) 필터가 하나만 있고 NRE가 없어야 한다.
+        [UnityTest]
+        public IEnumerator Grayscale_ReactivatedInTheSameFrame_ReusesOneFilter_WithoutErrors()
+        {
+            yield return Prepare(false);
+            var visual = player.GetComponent<SpriteRenderer>();
+            var original = visual.sharedMaterial;
+            for (int i = 0; i < 3; i++)
+            {
+                Call(runtime, "Activate");
+                Assert.That(Read<Component>(runtime, "Grayscale"), Is.Not.Null, "활성 직후 필터가 있어야 한다(" + i + ").");
+                Call(runtime, "Deactivate");
+                Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            }
+            Call(runtime, "Activate");
+            yield return null; yield return null;
+            var filter = Read<Component>(runtime, "Grayscale");
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(runtime.GetComponents(filter.GetType()).Length, Is.EqualTo(1), "필터 컴포넌트는 하나만 있어야 한다.");
+            Assert.That(Read<int>(filter, "TrackedCount"), Is.GreaterThan(0));
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(visual.sharedMaterial, Is.SameAs(original), "다시 나가면 원래 머티리얼로 돌아온다.");
+        }
     }
 }
 #endif
