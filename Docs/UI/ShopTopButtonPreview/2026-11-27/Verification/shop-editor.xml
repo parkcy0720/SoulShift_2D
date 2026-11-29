@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="34" result="Passed" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="1.878087">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1842" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="1.878087" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="3119" name="SoulShift.UI.BlackSilver.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.UI.BlackSilver.EditorTests.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.668203" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23576" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="3120" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.664977" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3121" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.663077" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3122" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.661192" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3113" name="BlackSilverHudTests" fullname="SoulShift.UI.Tests.BlackSilverHudTests" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.656011" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3115" name="BossPrefab_IsCompactAndTimerHasNoSeparateFrame" fullname="SoulShift.UI.Tests.BlackSilverHudTests.BossPrefab_IsCompactAndTimerHasNoSeparateFrame" methodname="BossPrefab_IsCompactAndTimerHasNoSeparateFrame" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="1634527462" result="Passed" start-time="2026-11-27 07:14:18Z" end-time="2026-11-27 07:14:19Z" duration="0.544272" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3118" name="CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" fullname="SoulShift.UI.Tests.BlackSilverHudTests.CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" methodname="CollapseTime_IsDerivedFromConfiguredDurationWithoutChangingGauge" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="820064736" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.014335" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3117" name="Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" fullname="SoulShift.UI.Tests.BlackSilverHudTests.Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" methodname="Countdown_OnlyShowsTheDisplayedLimitedEncounterAndRoundsUp" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="275100591" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.013241" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3114" name="HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" fullname="SoulShift.UI.Tests.BlackSilverHudTests.HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" methodname="HudPrefab_UsesStackPanelAndIndependentCenteredPlayTime" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="2111839616" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.003127" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3116" name="StackView_ReadsFourActualCountsAndMaxThenReset" fullname="SoulShift.UI.Tests.BlackSilverHudTests.StackView_ReadsFourActualCountsAndMaxThenReset" methodname="StackView_ReadsFourActualCountsAndMaxThenReset" classname="SoulShift.UI.Tests.BlackSilverHudTests" runstate="Runnable" seed="689628293" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.027809" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="3181" name="SoulShift.UI.HudBossSlot.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.UI.HudBossSlot.EditorTests.dll" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.104714" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23576" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="3182" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.092978" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3183" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.087936" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3184" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.082035" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3138" name="HudBackgroundOpacityTests" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.071984" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3139" name="DefaultTransparencyIsThirtyPercent_SoOpacityIsSeventy" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.DefaultTransparencyIsThirtyPercent_SoOpacityIsSeventy" methodname="DefaultTransparencyIsThirtyPercent_SoOpacityIsSeventy" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1501374049" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.001907" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3167" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.035142" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3150" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;BottomPanel&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;BottomPanel&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="611564444" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.003634" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3151" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;PlayTimePanel&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;PlayTimePanel&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="156478532" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000448" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3152" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;KillCounter&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;KillCounter&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="2032202957" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000614" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3153" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;ShopButton&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;ShopButton&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1528957032" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000358" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3154" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;PlayerStatus&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;PlayerStatus&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="823376587" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000320" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3155" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;RunTime&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;RunTime&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1204267695" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000461" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3156" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Frame&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Frame&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="854590751" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000700" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3157" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Item_3&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Item_3&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="922361597" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000490" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3158" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Slot_09&quot;,True)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Slot_09&quot;,True)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="2093859443" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000383" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3159" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Icon&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Icon&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="866380133" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000344" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3160" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Fill&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Fill&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="320720659" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000308" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3161" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;HpBar&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;HpBar&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="396695459" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000523" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3162" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;CollapseBar&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;CollapseBar&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1116110888" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000273" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3163" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;SoulTimeBar&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;SoulTimeBar&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="2121087483" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000245" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3164" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Portrait&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;Portrait&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="2028343316" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3165" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;HpText&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;HpText&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1841431090" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000488" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3166" name="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;&quot;,False)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText(&quot;&quot;,False)" methodname="OnlyBackgroundPlatesAreDimmed_NotIconsGaugesOrText" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="838789495" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.001666" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="3149" name="ScaleMultipliesTheOriginalAlpha" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.ScaleMultipliesTheOriginalAlpha" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.010817" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3145" name="ScaleMultipliesTheOriginalAlpha(1.0f,0.7f,0.7f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.ScaleMultipliesTheOriginalAlpha(1.0f,0.7f,0.7f)" methodname="ScaleMultipliesTheOriginalAlpha" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1782024041" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.001768" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3146" name="ScaleMultipliesTheOriginalAlpha(0.5f,0.7f,0.35f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.ScaleMultipliesTheOriginalAlpha(0.5f,0.7f,0.35f)" methodname="ScaleMultipliesTheOriginalAlpha" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1527061564" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000990" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3147" name="ScaleMultipliesTheOriginalAlpha(1.0f,0.0f,0.0f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.ScaleMultipliesTheOriginalAlpha(1.0f,0.0f,0.0f)" methodname="ScaleMultipliesTheOriginalAlpha" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1039461451" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000498" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3148" name="ScaleMultipliesTheOriginalAlpha(0.0f,0.7f,0.0f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.ScaleMultipliesTheOriginalAlpha(0.0f,0.7f,0.0f)" methodname="ScaleMultipliesTheOriginalAlpha" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1375210681" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000489" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="3144" name="TransparencyIsClampedToZeroOne_AndNaNMeansDefault" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.TransparencyIsClampedToZeroOne_AndNaNMeansDefault" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.013165" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3140" name="TransparencyIsClampedToZeroOne_AndNaNMeansDefault(-1.0f,0.0f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.TransparencyIsClampedToZeroOne_AndNaNMeansDefault(-1.0f,0.0f)" methodname="TransparencyIsClampedToZeroOne_AndNaNMeansDefault" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1689749229" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.002235" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3141" name="TransparencyIsClampedToZeroOne_AndNaNMeansDefault(0.45f,0.45f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.TransparencyIsClampedToZeroOne_AndNaNMeansDefault(0.45f,0.45f)" methodname="TransparencyIsClampedToZeroOne_AndNaNMeansDefault" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="300222320" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000426" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3142" name="TransparencyIsClampedToZeroOne_AndNaNMeansDefault(2.0f,1.0f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.TransparencyIsClampedToZeroOne_AndNaNMeansDefault(2.0f,1.0f)" methodname="TransparencyIsClampedToZeroOne_AndNaNMeansDefault" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="1783632947" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000693" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3143" name="TransparencyIsClampedToZeroOne_AndNaNMeansDefault(float.NaN,0.3f)" fullname="SoulShift.UI.Tests.HudBackgroundOpacityTests.TransparencyIsClampedToZeroOne_AndNaNMeansDefault(float.NaN,0.3f)" methodname="TransparencyIsClampedToZeroOne_AndNaNMeansDefault" classname="SoulShift.UI.Tests.HudBackgroundOpacityTests" runstate="Runnable" seed="529681011" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.000438" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="3190" name="SoulShift.UI.QuickBuy.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.UI.QuickBuy.EditorTests.dll" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.624715" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23576" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="3191" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.623149" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3192" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.622067" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3193" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.620944" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3185" name="QuickBuyShopBuilderTests" fullname="SoulShift.UI.Tests.QuickBuyShopBuilderTests" classname="SoulShift.UI.Tests.QuickBuyShopBuilderTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.521206" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3186" name="ExistingShopCreationPath_ReconnectsQuickBuyDataAndHud" fullname="SoulShift.UI.Tests.QuickBuyShopBuilderTests.ExistingShopCreationPath_ReconnectsQuickBuyDataAndHud" methodname="ExistingShopCreationPath_ReconnectsQuickBuyDataAndHud" classname="SoulShift.UI.Tests.QuickBuyShopBuilderTests" runstate="Runnable" seed="671740665" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.518235" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3187" name="TopShopButtonLayoutTests" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.097605" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3189" name="Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests.Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" methodname="Flyout_OpensUnderUpperButton_AndKeepsProductBuyAction" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" seed="1996433845" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.047865" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3188" name="Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" fullname="SoulShift.UI.Tests.TopShopButtonLayoutTests.Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" methodname="Hud_HasOneUpperShopButton_AndKeepsInventoryWithoutBottomHandle" classname="SoulShift.UI.Tests.TopShopButtonLayoutTests" runstate="Runnable" seed="1730883119" result="Passed" start-time="2026-11-27 07:14:19Z" end-time="2026-11-27 07:14:19Z" duration="0.045179" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

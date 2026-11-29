@@ -33,7 +33,7 @@ namespace SoulShift.InspectorMap
             Material = art.spriteMaterial != null ? art.spriteMaterial : reference != null ? reference.sharedMaterial : null;
             SortingLayer = reference != null ? reference.sortingLayerID : 0;
             var baseOrder = reference != null ? reference.sortingOrder : -100;
-            PlateOrder = baseOrder + 7;
+            PlateOrder = baseOrder + 13; // 보스 필드의 어두운 덮개(+11) 위(#636)
             root = new GameObject("InspectorObservationVisuals", typeof(Grid)); root.transform.SetParent(owner, false);
             var ground = new GameObject("ObservationGround", typeof(Tilemap), typeof(TilemapRenderer));
             ground.transform.SetParent(root.transform, false); ground.transform.position = bounds.WorldArea.min;
@@ -61,7 +61,7 @@ namespace SoulShift.InspectorMap
                 if (!bounds.PlayableArea.Contains(point)) return;
                 var go = new GameObject(name); go.transform.SetParent(root.transform, false); go.transform.position = point;
                 var view = go.AddComponent<SpriteRenderer>(); view.sprite = sprite; view.sharedMaterial = Material;
-                view.sortingLayerID = SortingLayer; view.sortingOrder = tall ? baseOrder + 19 : baseOrder + 5;
+                view.sortingLayerID = SortingLayer; view.sortingOrder = tall ? baseOrder + 19 : baseOrder + 12;
                 view.spriteSortPoint = SpriteSortPoint.Pivot; view.flipX = flip; view.enabled = false; props.Add(view);
                 if (tall) raisedProps.Add(view);
             }

@@ -42,15 +42,15 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [Test]
-        public void HunterLava_UsesReducedCoverage_WhileWardenKeepsThirtyPercent()
+        public void HunterLava_UsesTheSameCellularGeneratorAsWarden()
         {
             var type = Type.GetType("SoulShift.WardenLava.LavaRiftLayout, SoulShift.WardenLava.Rules", true);
-            var generate = type.GetMethod("GenerateWithCoverage");
-            Assert.That(generate, Is.Not.Null, "Visual and damage masks must share the reduced Hunter coverage.");
-            var hunter = generate.Invoke(null, new object[] { 40, 28, 548, null, .18 });
-            var original = type.GetMethod("Generate").Invoke(null, new object[] { 40, 28, 548, null });
-            Assert.That((double)type.GetProperty("MoltenCoverage").GetValue(hunter), Is.EqualTo(.18).Within(.002));
-            Assert.That((double)type.GetProperty("MoltenCoverage").GetValue(original), Is.EqualTo(.30).Within(.002));
+            var generate = type.GetMethod("GenerateCellular");
+            Assert.That(generate, Is.Not.Null, "Visual and damage masks must share the cellular generator in both lava maps.");
+            var settings = Activator.CreateInstance(Type.GetType("SoulShift.WardenLava.LavaCellularSettings, SoulShift.WardenLava.Rules", true));
+            var hunter = generate.Invoke(null, new object[] { 40, 28, 548, null, settings });
+            Assert.That((bool)type.GetProperty("IsCoverageWithinTolerance").GetValue(hunter), Is.True);
+            Assert.That((double)type.GetProperty("MoltenCoverage").GetValue(hunter), Is.EqualTo(.5).Within(.15));
         }
     }
 }

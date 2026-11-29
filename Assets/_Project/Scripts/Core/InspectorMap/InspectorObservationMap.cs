@@ -39,6 +39,17 @@ namespace SoulShift.InspectorMap
         private readonly object transitionHolder = new object();
 
         public MapEffectMap Map => MapEffectMap.Platform;
+
+        /// <summary>플레이어가 발판을 밟아 작동시킨 순간. 값은 밟은 자리. 효과음을 연결하는 곳이다(#636, 사운드는 C).</summary>
+        public event Action<Vector2> PlateStepped;
+
+        // 밟은 순간의 짧은 화면 흔들림(#636). 알림은 효과음 연결 지점이기도 하다.
+        private void OnPlateStepped(Vector2 at)
+        {
+            var shake = FindFirstObjectByType<CameraShake>();
+            if (shake != null) shake.Shake(ShakeLevel.Light);
+            PlateStepped?.Invoke(at);
+        }
         /// <summary>True while the Hunter map change owns the platforms (Hunter mode on and the effect exists).</summary>
         public bool IsActive => hunterMode && effect != null;
 
@@ -175,6 +186,7 @@ namespace SoulShift.InspectorMap
                 if (this == null || !isActiveAndEnabled || player == null || mapBounds == null || visuals == null) return null;
                 effect = new InspectorPlateEffect(transform, player, hunterBrain, hunterArt, mapBounds.PlayableArea, entrySeed++,
                     visuals.Material, visuals.SortingLayer, visuals.PlateOrder, visuals.CanPlaceSensor);
+                effect.Stepped += OnPlateStepped;
                 return effect;
             }
             if (this == null || !isActiveAndEnabled || owningBoss == null || !owningBoss.activeInHierarchy ||
@@ -182,6 +194,7 @@ namespace SoulShift.InspectorMap
             if (visuals == null) visuals = new InspectorMapVisuals(transform, mapBounds, theme, art);
             effect = new InspectorPlateEffect(transform, player, owningBoss.GetComponent<EnemyBrain2D>(), art,
                 mapBounds.PlayableArea, entrySeed++, visuals.Material, visuals.SortingLayer, visuals.PlateOrder, visuals.CanPlaceSensor);
+            effect.Stepped += OnPlateStepped;
             return effect;
         }
 
