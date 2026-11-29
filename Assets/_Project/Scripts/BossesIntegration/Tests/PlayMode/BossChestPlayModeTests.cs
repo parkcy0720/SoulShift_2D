@@ -24,7 +24,7 @@ namespace SoulShift.Bosses.Tests
     public sealed class BossChestPlayModeTests
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private const float TimeScale = 600f; // 보스 시각 300/600/900초 → 0.5/1/1.5초
+        private const float TimeScale = 600f; // 보스 시각 180/480/780초(3·8·13분) → 0.3/0.8/1.3초
 
         private readonly List<Object> created = new List<Object>();
         private readonly Dictionary<int, GameObject> bosses = new Dictionary<int, GameObject>();

@@ -334,6 +334,58 @@ namespace SoulShift.Bosses.Tests
             StopTicking(boss);
         }
 
+        // ---- 일반 몹은 울타리 안으로 들어올 수 있다(#626) ----
+
+        private GameObject SpawnMob(Vector2 position, Transform target)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Data/Enemies/Enemy_Warrior.asset");
+            var mob = Object.Instantiate(prefab, position, Quaternion.identity);
+            spawned.Add(mob);
+            Assert.That(mob.GetComponent<EnemyLifecycle2D>().Configure(definition, target), Is.True);
+            return mob;
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Fence_SegmentsIgnoreOnlyEnemyLayer_ObstacleLayerStays()
+        {
+            CreatePlayer(new Vector2(0f, 0f), true);
+            var boss = SpawnBoss(new Vector2(14f, 0f), player.transform, fence: 2.5f);
+            yield return WaitUntil(FenceUp, 3f, "울타리 생성");
+
+            int enemy = LayerMask.GetMask("Enemy");
+            foreach (Transform child in LiveFence().transform)
+            {
+                var box = child.GetComponent<BoxCollider2D>();
+                Assert.That(child.gameObject.layer, Is.EqualTo(LayerMask.NameToLayer("Obstacle")), "울타리는 Obstacle 레이어 그대로");
+                Assert.That(box.excludeLayers.value, Is.EqualTo(enemy), "Enemy 레이어만 무시한다");
+            }
+
+            StopTicking(boss);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Fence_NormalMob_CrossesIntoRing_WhilePlayerBodyStaysBlocked()
+        {
+            CreatePlayer(new Vector2(0f, 0f), true);
+            var boss = SpawnBoss(new Vector2(14f, 0f), player.transform, fence: 6f);
+            yield return WaitUntil(FenceUp, 3f, "울타리 생성");
+
+            var center = (Vector2)Get(boss.Module, "FenceCenter");
+            float inner = Radius(boss) - Thickness(boss) * 0.5f;
+            var mob = SpawnMob(center + new Vector2(Radius(boss) + 3f, 0f), player.transform);
+            Assert.That(Vector2.Distance(mob.transform.position, center), Is.GreaterThan(Radius(boss)), "몹은 링 밖에서 시작한다");
+
+            yield return WaitUntil(() => Vector2.Distance(mob.transform.position, center) < inner - 1f, 4f, "일반 몹이 울타리를 지나 안쪽에 도달");
+            Assert.That(FenceUp(), Is.True, "울타리가 서 있는 동안 도달해야 한다");
+
+            // 같은 울타리에서 플레이어(육체)는 여전히 막힌다.
+            FreezePlayerInput();
+            yield return DriveRight(player.GetComponent<Rigidbody2D>(), 0.8f, 8f);
+            Assert.That(Vector2.Distance(player.transform.position, center), Is.LessThan(inner), "육체는 울타리 안쪽에 머문다");
+            StopTicking(boss);
+        }
+
         // ---- 플레이어가 피한 경우 ----
 
         [UnityTest, Timeout(30000)]

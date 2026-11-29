@@ -25,13 +25,13 @@ namespace SoulShift.MapEffects.Tests
         [TestCase(MapEffectBody.Knight)]
         [TestCase(MapEffectBody.Mage)]
         [TestCase(MapEffectBody.Golem)]
-        public void VulnerableBodies_TriggerTwoTimesForFiveSeconds(MapEffectBody body)
+        public void VulnerableBodies_TriggerThreeTimesForFiveSeconds(MapEffectBody body)
         {
             Assert.That(Trigger(body), Is.True);
-            Assert.That(Read("Multiplier"), Is.EqualTo(2f));
+            Assert.That(Read("Multiplier"), Is.EqualTo(3f));
             Assert.That(Read("Remaining"), Is.EqualTo(5f));
             Step(4.9f);
-            Assert.That(Read("Multiplier"), Is.EqualTo(2f));
+            Assert.That(Read("Multiplier"), Is.EqualTo(3f));
             Step(.11f);
             Assert.That(Read("Multiplier"), Is.EqualTo(1f));
         }
@@ -52,7 +52,7 @@ namespace SoulShift.MapEffects.Tests
         {
             Trigger(MapEffectBody.Knight); Step(4f); Trigger(MapEffectBody.Golem);
             Assert.That(Read("Remaining"), Is.EqualTo(5f));
-            Assert.That(Read("Multiplier"), Is.EqualTo(2f));
+            Assert.That(Read("Multiplier"), Is.EqualTo(3f));
         }
 
         [Test]
