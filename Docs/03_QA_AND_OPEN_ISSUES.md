@@ -1,4 +1,11 @@
 # SOUL SHIFT QA와 미정 사항
+### #619 빙의 키 Space·상점 키 P·키 저장 (2026-11-27, A 박채연)
+
+- 구현: `InputSystem_Actions` Interact 기본 Space(Jump의 Space 바인딩은 쓰는 곳이 없어 삭제), `Shop` 액션(P) 추가, `KeyBindingRules.Rebindable`에 상점 줄 추가(겹침·고정 키 검사 공통), `ShopKeyInput`(키 입력을 `Pressed` 이벤트로만 알림), 설정 화면 키 줄 간격 조정(`GameScreenBuilder`). 자동공격은 이미 기본값이며(`MouseAimAttack.Enabled` 기본 꺼짐, 개발자 창에서만 켬) #499 시험 모드 코드는 그대로다.
+- 저장된 E 처리(추천안, 팀 확인 필요): 저장 버전 0인 사용자는 한 번만 빙의 줄의 E 저장을 지우고 Space를 쓴다. 다른 키 저장은 유지하고, 이후 다시 E로 바꾸면 존중한다. `KeyBindingRules.ResetSavedOldDefaultInteract`를 false로 바꾸면 저장한 E를 그대로 둔다.
+- Space 겹침: 선택창·상자 선택창·스토리의 확인 키와 같지만 모두 게임을 정지시키는 화면이다. 정지가 풀린 같은 프레임의 입력이 빙의·자발 이탈로 넘어가지 않도록 `PossessionSystem`이 직전 프레임에 정지였으면 입력을 무시한다.
+- 미연결(D 작업): `ShopKeyInput.Pressed`를 `InGameShopController`가 받아 열기·닫기를 호출해야 하고, Main 씬에 `ShopKeyInput`·설정 화면 키 줄 6번째·`ClosedShop_DoesNotOpenFromKeyboardShortcuts`의 키 목록 갱신이 필요하다. 공용 Scene·Prefab은 수정하지 않았다.
+- 검증: Unity 시험은 NOT_RUN(새 worktree 첫 임포트가 40분 넘게 끝나지 않아 중단). 코드는 읽고 확인만 했다.
 ### 보스 PR #579 마감·develop 충돌 정리 (2026-11-23)
 
 - 보스 공통/3종 공격 연출 제작 범위를 마감하고 환경 공격은 최신develop 기준 별도 art/boss-skill-vfx-v2-hazard 브랜치/PR로 분리한다. 원본 폴더의 미커밋 UI meta10개는 보존하고 충돌 정리는 별도 작업 트리에서 수행했다.

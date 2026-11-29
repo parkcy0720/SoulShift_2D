@@ -145,7 +145,7 @@ namespace SoulShift.Core.Tests
             var keyboard = InputSystem.AddDevice<Keyboard>("HealVirtualKB");
             try
             {
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
                 yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
