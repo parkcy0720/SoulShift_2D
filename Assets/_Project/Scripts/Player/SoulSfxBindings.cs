@@ -4,10 +4,14 @@ using SoulShift.Bosses;
 using SoulShift.Combat;
 using SoulShift.Core;
 using SoulShift.Enemies;
+using SoulShift.EnvironmentAttacks;
+using SoulShift.InspectorMap;
 using SoulShift.Integration;
 using SoulShift.Skills;
 using SoulShift.Skills.Automatic;
 using SoulShift.SkillsIntegration;
+using SoulShift.UI;
+using SoulShift.WardenLava;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -37,6 +41,12 @@ namespace SoulShift.Player
         private readonly Dictionary<string, int> currentSkills = new Dictionary<string, int>();
         private bool resetting, collapseWarned, soulWarned, stunned, slowed;
         private int knockbackSerial;
+        // #637: 상점·용암·발판·환경 공격·사망 슬로우. 모두 이벤트·상태를 읽기만 하고 소유 시스템은 건드리지 않는다.
+        private QuickBuyShopView shopView;
+        private WardenLavaMap lavaMap;
+        private InspectorObservationMap plateMap;
+        private readonly HashSet<PlayerEnvironmentAttack> environmentAttacks = new HashSet<PlayerEnvironmentAttack>();
+        private bool slowMotionWasActive;
         private float nextScan, nextStep;
         private Vector3 lastPosition;
 
@@ -90,6 +100,7 @@ namespace SoulShift.Player
             if (flow != null) flow.RunResetRequested += ResetRun;
             AutoSkillBehaviour.SoundRequested += SkillSound;
             DropCollectionFeedback.SoundRequested += DropSound;
+            PlayerEnvironmentAttack.Enabled += BindEnvironmentAttack;
             lastPosition = player.transform.position;
             Scan();
         }
@@ -98,6 +109,7 @@ namespace SoulShift.Player
             if (player == null) return;
             if (resetting) { Capture(previousSkills); resetting = false; }
             if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + .5f; Scan(); }
+            ObserveSlowMotion();
             if (flow != null && !flow.IsPlaying) { lastPosition = player.transform.position; return; }
             if (Time.timeScale <= 0f) return;
             if (arrival != null)
@@ -136,6 +148,67 @@ namespace SoulShift.Player
         {
             foreach (var health in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
                 if (health.GetComponent<SoulEnemySfx>() == null) health.gameObject.AddComponent<SoulEnemySfx>();
+            BindShop(); BindLava(); BindPlates();
+            environmentAttacks.RemoveWhere(attack => attack == null); // 파괴된 컴포넌트가 쌓이지 않게 정리
+            foreach (var attack in FindObjectsByType<PlayerEnvironmentAttack>(FindObjectsSortMode.None)) BindEnvironmentAttack(attack);
+        }
+
+        // ── #637 추가 소리 ────────────────────────────────────────────────
+        // 상점(#633): 열릴 때·상품에 커서를 올릴 때·구매 성공 때. 정지(Shop) 중이라 표시용으로 재생한다.
+        private void BindShop()
+        {
+            if (shopView != null) return;
+            shopView = FindFirstObjectByType<QuickBuyShopView>(FindObjectsInactive.Include);
+            if (shopView == null) return;
+            shopView.Opened += ShopOpened;
+            shopView.ProductHovered += ShopHovered;
+            shopView.Purchased += ShopPurchased;
+        }
+        private void ShopOpened() => SoulSfx.Play(SoulSfxExtraIds.ShopOpen, .55f, true);
+        private void ShopHovered(string productId) => SoulSfx.Play(SoulSfxExtraIds.ShopHover, .4f, true);
+        private void ShopPurchased(string productId) => SoulSfx.Play(SoulSfxExtraIds.ShopPurchase, .6f, true);
+
+        // 용암 치이익: 실제 용암 피해가 들어간 순간(첫 접촉 즉시, 이후 1초 간격)에만 낸다. 면역·쉴드·정지 중에는 피해가 없으니 소리도 없다.
+        private void BindLava()
+        {
+            var active = WardenLavaMap.Active;
+            if (active == lavaMap) return;
+            if (lavaMap != null) lavaMap.PlayerDamagedByLava -= LavaDamaged;
+            lavaMap = active;
+            if (lavaMap != null) lavaMap.PlayerDamagedByLava += LavaDamaged;
+        }
+        private void LavaDamaged(PlayerStateController target)
+        {
+            if (target == player) SoulSfx.Play(SoulSfxExtraIds.LavaSizzle, .5f);
+        }
+
+        // 발판 밟기: 발판 효과가 작동한 순간 한 번(D의 PlateStepped).
+        private void BindPlates()
+        {
+            if (plateMap != null) return;
+            plateMap = FindFirstObjectByType<InspectorObservationMap>(FindObjectsInactive.Include);
+            if (plateMap != null) plateMap.PlateStepped += PlateStepped;
+        }
+        private void PlateStepped(Vector2 at) => SoulSfx.Play(SoulSfxExtraIds.PlateStep, .6f);
+
+        // 일회용 환경 공격(상자 보상)이 터질 때: 보스 환경 공격과 같은 소리(hazard.*). 한 번에 여러 곳이 터져도 같은 소리는 0.14초 간격 제한으로 한 번만 난다.
+        private void BindEnvironmentAttack(PlayerEnvironmentAttack attack)
+        {
+            if (attack != null && environmentAttacks.Add(attack)) attack.Detonated += EnvironmentAttackDetonated;
+        }
+        private void EnvironmentAttackDetonated(EnvironmentAttackKind kind, BossHazardShape shape, int hits)
+        {
+            var id = SoulSfxExtraIds.EnvironmentAttackDetonation(kind);
+            if (id != null) SoulSfx.Play(id, .7f);
+        }
+
+        // 사망 슬로우: GameFlow.RequestSlowMotion이 켜지는 순간 한 번. 보스·플레이어 처치 호출부가 어디든 같은 소리가 난다.
+        private void ObserveSlowMotion()
+        {
+            var current = flow != null ? flow : GameFlow.Instance;
+            var active = current != null && current.IsSlowMotionActive;
+            if (SoulSfxExtraIds.SlowMotionStarted(slowMotionWasActive, active)) SoulSfx.Play(SoulSfxExtraIds.DeathSlow, .6f, true);
+            slowMotionWasActive = active;
         }
         // 상점 순간이동(#415): 기존 효과음 중 그림자 질주를 재사용한다. 새 음원은 만들지 않는다(#431).
         private void Teleported(Vector2 from, Vector2 to) => SoulSfx.Play("skill.assassin.shadow_dash", .5f);
@@ -241,6 +314,7 @@ namespace SoulShift.Player
             resetting = true; previousSkills.Clear(); collapseWarned = soulWarned = stunned = slowed = false;
             knockbackSerial = 0; nextStep = 0f;
             cinematic = fieldExpanding = bossTimerWarned = false;
+            slowMotionWasActive = false;
         }
         private void OnDestroy()
         {
@@ -256,6 +330,12 @@ namespace SoulShift.Player
             if (wallet != null) wallet.Changed -= CoinsChanged;
             AutoSkillBehaviour.SoundRequested -= SkillSound;
             DropCollectionFeedback.SoundRequested -= DropSound;
+            PlayerEnvironmentAttack.Enabled -= BindEnvironmentAttack;
+            if (shopView != null) { shopView.Opened -= ShopOpened; shopView.ProductHovered -= ShopHovered; shopView.Purchased -= ShopPurchased; }
+            if (lavaMap != null) lavaMap.PlayerDamagedByLava -= LavaDamaged;
+            if (plateMap != null) plateMap.PlateStepped -= PlateStepped;
+            foreach (var attack in environmentAttacks) if (attack != null) attack.Detonated -= EnvironmentAttackDetonated;
+            environmentAttacks.Clear();
         }
     }
 }
