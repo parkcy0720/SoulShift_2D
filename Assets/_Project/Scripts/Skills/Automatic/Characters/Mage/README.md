@@ -35,7 +35,9 @@
 
 5초마다 불씨 1/1/2/2/3개를 생성한다. 각 불씨는 6초 동안 유지되고 주변 유효 대상을 찾아 접근한 뒤 폭발한다. 폭발 피해는 Lv1~5 30/34.5/39/43.5/48, 반경은 1.0/1.15/1.3/1.45/1.6이다. 생성 당시 피해·반경·수명을 저장하므로 레벨이 올라가도 이미 생성한 불씨 수치는 바뀌지 않는다. 목표가 없으면 생성 위치 주변을 떠돌고 수명이 끝나면 폭발 없이 사라진다. 긴 프레임에서도 이동 구간을 훑어 지나친 대상을 감지한다. 일반 장애물은 막지 않으며 맵 Rect 경계 또는 MapBoundary에 닿으면 폭발 없이 제거한다. 맵 밖 중심의 대상은 탐색·폭발에서 제외한다.
 
-기획에 없는 이동값은 Inspector의 **Temporary movement tuning**으로 분리했다. Search Radius 5, Move Speed 3, Contact Radius 0.2, Wander Radius 0.75, Wander Degrees Per Second 90은 모두 임시값이며 밸런스 협의 후 바꿀 수 있다. Search Radius 밖 대상은 추적하지 않는다. Ember Sprite가 있으면 스킬 전용 월드 SpriteRenderer를 생성하고 종료·초기화 때 정리한다. 없으면 피해 판정만 수행한다. Ember Color도 임시 연출값이다.
+떠도는 불씨는 플레이어를 따라다닌다(#635, 회의 [27-9]). 스킬 쿨타임마다 불씨가 플레이어 주변에 새로 생성되고, 대상이 없으면 매 프레임 `Source.transform`의 현재 위치 주변을 돌며 따라간다. 반경 5(Search Radius, 마법사 기본 스킬 반경과 같음) 안에서 대상을 발견하면 날아가 타격하고 폭발한 뒤 사라진다. 대상을 못 찾으면 lifetime이 끝날 때 폭발 없이 사라진다. 플레이 영역이 있으면 따라가는 목적지를 영역 안으로 맞춰 벽에 붙은 플레이어를 따라가다 사라지지 않게 하며, 영역 밖·MapBoundary에 닿은 불씨는 기존처럼 폭발 없이 사라진다.
+
+기획에 없는 이동값은 Inspector의 **Temporary movement tuning**으로 분리했다. Move Speed 3(추적 속도), Contact Radius 0.2, Wander Radius 0.75(플레이어 주변 거리), Wander Degrees Per Second 90, Follow Speed 5(따라가는 속도), Max Follow Distance 3(대상이 없을 때 플레이어에게서 벗어날 수 있는 최대 거리)는 모두 임시값이며 플레이테스트 후 바꿀 수 있다. Search Radius 5는 확정값이다. Search Radius 밖 대상은 추적하지 않는다. Ember Sprite가 있으면 스킬 전용 월드 SpriteRenderer를 생성하고 종료·초기화 때 정리한다. 없으면 피해 판정만 수행한다. Ember Color도 임시 연출값이다.
 
 직접 확인: Lv1 획득 후 5초 기다려 생성된 불씨가 적에게 접근해 30 피해를 주는지 확인한다. Lv3/5에서는 2/3개가 생기며 각각 독립 폭발한다. 대상 없이 6초가 지나면 해당 불씨가 사라져야 한다. Pause 중 이동·수명이 멈추고, 스킬 상실·disable·새 런 요청 시 전부 정리되는지 확인한다.
 

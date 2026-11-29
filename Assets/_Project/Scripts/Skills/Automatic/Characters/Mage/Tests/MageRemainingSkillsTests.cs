@@ -43,7 +43,7 @@ namespace SoulShift.Skills.Automatic.Tests
             Physics2D.SyncTransforms(); embers.Step(5f);
             Assert.That(embers.ActiveEmberCount, Is.EqualTo(count));
             Assert.That(Read(emberDefinition,level,"radius"), Is.EqualTo(radius).Within(.0001));
-            embers.Step(.5f);
+            embers.Step(1f); // #635: 불씨가 플레이어 주변 여러 방향에서 생성되므로 반대편 불씨가 닿을 시간을 준다.
             Assert.That(embers.ActiveEmberCount, Is.Zero);
             Assert.That(target.Hits.Count, Is.EqualTo(count));
             foreach (var hit in target.Hits) Assert.That(hit.Amount, Is.EqualTo(damage).Within(.0001));
@@ -130,15 +130,71 @@ namespace SoulShift.Skills.Automatic.Tests
             Own(emberDefinition,1); embers.Step(5f); embers.Step(4f);
             Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
             embers.Step(2f); // first batch expires; scheduler is allowed to create a fresh batch.
-            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1)); Assert.That(embers.GetEmberPosition(0),Is.EqualTo(Origin));
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            // #635: 새 불씨는 플레이어 위치가 아니라 플레이어 "주변"에 생성된다(임시값 wanderRadius 0.75).
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),Origin),Is.EqualTo(.75f).Within(.001f));
         }
         [Test] public void EmberExplodesOnlyWithinAreaAndDisappearsAtMapBoundary()
         {
             Own(emberDefinition,1); source.Area=new Rect(Origin-Vector2.one,new Vector2(1.5f,1.5f));
             var outside=Target(Vector2.right*.75f); outside.GetComponent<CircleCollider2D>().radius=.4f;
-            Physics2D.SyncTransforms(); embers.Step(5f); embers.Step(1f);
+            Physics2D.SyncTransforms(); embers.Step(5f);
+            // #635: 불씨는 따라다니는 동안 영역 안에 머문다. 영역이 줄어 불씨가 밖에 놓이면 폭발 없이 사라진다.
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            source.Area=new Rect(Origin-Vector2.one*3,new Vector2(1f,1f)); embers.Step(.1f);
             Assert.That(outside.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.Zero);
         }
+        [Test] public void EmberSpawnsAroundPlayerAndFollowsWhilePlayerMoves()
+        {
+            Own(emberDefinition,1); embers.Step(5f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),Origin),Is.EqualTo(.75f).Within(.001f));
+            for (var i=0;i<20;i++)
+            {
+                source.transform.position+=Vector3.right*.2f; embers.Step(.1f);
+                Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+                // 임시값: 따라가는 최대 거리 3 안에서, 대상이 없으면 플레이어와 함께 이동한다.
+                Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.LessThanOrEqualTo(3f+.001f));
+            }
+            Assert.That(embers.GetEmberPosition(0).x,Is.GreaterThan(Origin.x+2f),"4 units walked: ember must not stay at its spawn point");
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.LessThanOrEqualTo(1.5f));
+        }
+        [Test] public void EmberFarFromPlayerIsPulledBackWithinFollowDistance()
+        {
+            Own(emberDefinition,1); embers.Step(5f);
+            source.transform.position+=Vector3.right*50f; embers.Step(.1f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.LessThanOrEqualTo(3f+.001f));
+        }
+        [Test] public void EmberStaysAliveWhenFollowingPlayerAtPlayableAreaEdge()
+        {
+            Own(emberDefinition,1); source.Area=new Rect(Origin-Vector2.one*2,Vector2.one*4);
+            source.transform.position=Origin+Vector2.right*2f; // 플레이어가 오른쪽 벽에 닿아 있다.
+            embers.Step(5f); embers.Step(3f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(MageEffectUtilityInside(source.Area.Value,embers.GetEmberPosition(0)),Is.True);
+        }
+        [Test] public void EmberDetectsFarTargetAtSearchRadiusFliesHitsAndDisappearsThenRespawnsAroundPlayerEachCooldown()
+        {
+            Own(emberDefinition,1); var interval=Read(emberDefinition,1,"interval");
+            var target=Target(Vector2.right*4.8f); Physics2D.SyncTransforms();
+            embers.Step(interval); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(target.Hits,Is.Empty,"cast itself must not damage");
+            embers.Step(2f); // 5 안에서 발견 → 날아가 타격 → 소멸
+            Assert.That(target.Hits.Count,Is.EqualTo(1)); Assert.That(embers.ActiveEmberCount,Is.Zero);
+            source.transform.position=Origin+Vector2.up*3f; Physics2D.SyncTransforms();
+            embers.Step(interval-2f); // 쿨타임이 돌아오면 이동한 플레이어 주변에 새로 생성
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.EqualTo(.75f).Within(.001f));
+        }
+        [Test] public void EmberIgnoresTargetBeyondSearchRadiusAndKeepsFollowing()
+        {
+            Own(emberDefinition,1); var target=Target(Vector2.right*7f); Physics2D.SyncTransforms();
+            embers.Step(5f); embers.Step(.5f);
+            Assert.That(target.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),Origin),Is.LessThanOrEqualTo(.75f+.001f));
+        }
+        private static bool MageEffectUtilityInside(Rect area,Vector2 p)=>p.x>=area.xMin&&p.x<=area.xMax&&p.y>=area.yMin&&p.y<=area.yMax;
         [Test] public void FrostSkipsTargetsOutsideAreaEveryTick()
         {
             Own(frostDefinition,1); source.Area=new Rect(Origin-Vector2.one,Vector2.one*2);
