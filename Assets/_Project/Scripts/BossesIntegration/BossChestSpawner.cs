@@ -9,7 +9,8 @@ namespace SoulShift.Bosses
     /// 중간 보스(Boss_Mid1·Mid2) 처치 위치에 상자를 하나 만든다(#421). 최종 보스는 만들지 않는다.
     /// BossDirector.BossKilled(번호, 위치, 최종 여부)를 구독하고, 같은 런에서 같은 번호의 상자는 한 번만 만든다.
     /// 상자는 열 때까지(다음 보스 등장 뒤에도) 남고, GameFlow.RunResetRequested(새 판)에서 모두 지운다.
-    /// 즉시 코인·HP 지급(구 BossRewardGranter)은 폐지됐다. 씬 수정 없이 BossDirector마다 자동으로 하나 만들어진다.
+    /// 보상은 상자를 열 때 코인·HP를 플레이어에게 바로 넣는다(#627, ImmediateBossChestRewardSpawner). 바닥에는 아무것도 떨어뜨리지 않는다.
+    /// 처치 즉시 지급(구 BossRewardGranter)은 폐지된 상태 그대로다. 씬 수정 없이 BossDirector마다 자동으로 하나 만들어진다.
     /// 처치 위치 상자의 시각은 임시(단색 사각형)이며 아트는 별도 이슈 몫이다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -104,7 +105,7 @@ namespace SoulShift.Bosses
             if (!BossChestRules.TryGetTier(settings.Tiers, spawnIndex, isFinal, out var tier)) return;
             if (!created.Add(spawnIndex)) return;
 
-            rewardSpawner = explicitRewardSpawner ?? rewardSpawner ?? new DropSystemBossChestRewardSpawner(settings);
+            rewardSpawner = explicitRewardSpawner ?? rewardSpawner ?? new ImmediateBossChestRewardSpawner();
 
             var go = new GameObject($"BossChest_{spawnIndex}");
             go.transform.position = position;

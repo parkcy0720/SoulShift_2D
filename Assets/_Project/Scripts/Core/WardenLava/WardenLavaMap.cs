@@ -27,6 +27,8 @@ namespace SoulShift.WardenLava
         [SerializeField] private BossDirector bossDirector;
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private PlayerStateController player;
+        [SerializeField, Tooltip("#628 셀룰러 오토마타 용암 설정. 초기 채움 비율·다듬기 횟수·이웃 규칙·발판 간격 등. 같은 시드면 같은 결과.")]
+        private LavaCellularSettings cellular = new LavaCellularSettings();
         [SerializeField, Tooltip("비우면 Scene에서 찾는다. 용암을 만들기 전에 보스 영역을 확정하는 데 쓴다.")] private BossCombatArena arena;
         private BossArrivalSequence arrival;
         private GameObject boss, visualRoot;
@@ -189,8 +191,10 @@ namespace SoulShift.WardenLava
             ResetVisuals(); boss = owningBoss; LastSeed = seed; playable = mapBounds.PlayableArea;
             var width = Mathf.RoundToInt(playable.width); var height = Mathf.RoundToInt(playable.height);
             if (!Mathf.Approximately(width, playable.width) || !Mathf.Approximately(height, playable.height)) throw new InvalidOperationException("Map bounds must use whole world units.");
-            Layout = hunterMode ? LavaRiftLayout.GenerateWithCoverage(width, height, seed, CollisionRaster(width, height), .18)
-                : LavaRiftLayout.Generate(width, height, seed, CollisionRaster(width, height));
+            // #628: 용암 맵 두 개(첫 중간보스·영혼 사냥꾼)가 같은 셀룰러 오토마타 생성기와 설정을 쓴다.
+            Layout = LavaRiftLayout.GenerateCellular(width, height, seed, CollisionRaster(width, height), cellular);
+            if (!Layout.IsCoverageWithinTolerance)
+                Debug.LogWarning("[WardenLava] Lava coverage " + Layout.MoltenCoverage.ToString("0.000") + " is outside the configured tolerance of the target fill.", this);
             BuildVisuals(seed);
             DamageActive = true; exposure.Reset(); refreshVisuals = true;
         }

@@ -43,7 +43,7 @@ namespace SoulShift.Core.Tests
             Assert.That(globals.Length, Is.EqualTo(1));
             var light = new SerializedObject(globals[0]);
             var color = light.FindProperty("m_Color").colorValue;
-            Assert.That(light.FindProperty("m_Intensity").floatValue, Is.GreaterThanOrEqualTo(0.5f), "플레이어 빛이 비추던 밝기로 맵 전체를 올린다");
+            Assert.That(light.FindProperty("m_Intensity").floatValue, Is.EqualTo(0.85f).Within(0.001f), "플레이어 빛이 비추던 밝기로 맵 전체를 올린다(2026-11-28 결정: 조금 더 밝게)");
             Assert.That(Mathf.Min(color.r, color.g, color.b), Is.GreaterThanOrEqualTo(0.9f), "푸른 어둠 색이 아니라 빛 색에 가깝다");
         }
     }

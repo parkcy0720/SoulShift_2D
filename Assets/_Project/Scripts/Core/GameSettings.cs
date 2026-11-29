@@ -14,13 +14,14 @@ namespace SoulShift.Core
         public const string SfxVolumeKey = "settings.sfxVolume";
         public const string StoryEnabledKey = "settings.storyEnabled";
         public const string InputOverridesKey = "settings.inputOverrides";
+        public const string InputBindingsVersionKey = "settings.inputBindingsVersion";
         public const string HudBackgroundTransparencyKey = "settings.hudBackgroundTransparency";
 
         /// <summary>처음 실행할 때의 크기(시험값). 0~1.</summary>
         public const float DefaultVolume = 1f;
 
-        /// <summary>HUD 배경 투명도 기본값 30%(불투명도 70%). #558 확정 사항.</summary>
-        public const float DefaultHudBackgroundTransparency = 0.3f;
+        /// <summary>HUD 배경 투명도 기본값 70%(불투명도 30%). #633 결정(2026-11-28, 이전 30%). 글자·아이콘·게이지에는 적용하지 않는다.</summary>
+        public const float DefaultHudBackgroundTransparency = 0.7f;
 
         private static bool loaded;
         private static float bgmVolume = DefaultVolume;
@@ -124,6 +125,17 @@ namespace SoulShift.Core
             set
             {
                 PlayerPrefs.SetString(InputOverridesKey, value ?? string.Empty);
+                Save();
+            }
+        }
+
+        /// <summary>저장한 키 배치의 형식 버전(#619). 0이면 옛 형식(빙의 기본 키가 E이던 때). KeyBindingRules.CurrentBindingVersion까지 올린다.</summary>
+        public static int InputBindingsVersion
+        {
+            get => PlayerPrefs.GetInt(InputBindingsVersionKey, 0);
+            set
+            {
+                PlayerPrefs.SetInt(InputBindingsVersionKey, value);
                 Save();
             }
         }

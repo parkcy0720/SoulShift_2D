@@ -40,13 +40,15 @@ if(fs.existsSync(enginePath)){
    for(const a of Object.values(p))assert.ok(Number.isInteger(a));
   }
  });
- test('revised five-cut ending reveals trapped owners, liberation, altar and home',()=>{
-  assert.deepEqual(E.SCENES.map(c=>c.id),['lost_path','same_tree','passing_nights','last_sleep','awakening','refusal','possession','collapse','warden','inspector','hunter','hunter_defeated','borrowed_voices','souls_released','found_body','return_body']);
+ test('five-cut ending reveals returning victims and leaves the pursuit unresolved',()=>{
+  assert.deepEqual(E.SCENES.map(c=>c.id),['lost_path','same_tree','passing_nights','last_sleep','awakening','refusal','possession','collapse','warden','inspector','hunter','hunter_defeated','no_collector','afterlife_escape','victims_return','soul_retribution']);
   assert.equal(E.SCENES.filter(c=>c.chapter==='도입').length,6);assert.equal(E.SCENES.filter(c=>c.chapter==='진행').length,5);assert.equal(E.SCENES.filter(c=>c.chapter==='엔딩').length,5);
   assert.equal(new Set(E.SCENES.map(c=>c.sourceId)).size,16);
   const ending=E.SCENES.slice(11).flatMap(c=>c.lines.map(l=>l[1])).join(' ');
-  for(const word of ['갇혀','함께','고마워','제물대','심장','집으로'])assert.ok(ending.includes(word),word);
-  assert.equal(E.SCENES.find(c=>c.id==='found_body').background,'midAltar');
+  for(const word of ['관리자','사후세계','죽였던','뒤따르는','빠져나갈'])assert.ok(ending.includes(word),word);
+  for(const word of ['문이','문 너머','덮쳤다','네 차례'])assert.ok(!ending.includes(word),word);
+  assert.equal(E.SCENES.at(-1).shot.type,'flight_into_forest_unresolved');
+  assert.equal(E.SCENES.at(-1).background,E.SCENES[0].background);
  });
  test('first eleven cuts retain their exact metadata and dialogue',()=>{
   const old=JSON.parse(fs.readFileSync(path.join(__dirname,'../Legacy_Ending_v1/StoryScenes.json'),'utf8'));
@@ -55,14 +57,8 @@ if(fs.existsSync(enginePath)){
  test('the old fourth cut no longer ends the story; forward input reaches every cut exactly once',()=>{
   const s=E.createState(),visited=[E.SCENES[0].id];
   for(let i=0;i<200&&!s.ended;i++){const before=s.scene;E.advance(s);if(s.scene!==before)visited.push(E.SCENES[s.scene].id);}
-  assert.equal(visited.length,16);assert.deepEqual(visited,E.SCENES.map(c=>c.id));assert.equal(s.ended,true);assert.equal(E.SCENES[s.scene].id,'return_body');
+  assert.equal(visited.length,16);assert.deepEqual(visited,E.SCENES.map(c=>c.id));assert.equal(s.ended,true);assert.equal(E.SCENES[s.scene].id,'soul_retribution');
   const last={...s};E.advance(s);assert.deepEqual(s,last);
- });
- test('return sequence keeps full-size soul, uses dot dissolve and holds the revived boy',()=>{
-  assert.equal(typeof E.returnPose,'function');
-  const before=E.returnPose(0),merging=E.returnPose(3.8),after=E.returnPose(9);
-  assert.equal(before.body,'boy');assert.equal(before.coverage,16);assert.equal(after.body,'boyStanding');assert.equal(after.coverage,0);assert.ok(merging.coverage<16);
-  for(const t of [0,.3,1.4,3.8,5,8,12])for(const [key,value]of Object.entries(E.returnPose(t)))if(typeof value==='number')assert.ok(Number.isInteger(value),key);
  });
  test('collapse shake lasts exactly .3 seconds, max2 dots and never affects dialogue',()=>{
   assert.deepEqual(E.shake(2.69),[0,0]);assert.deepEqual(E.shake(3),[0,0]);

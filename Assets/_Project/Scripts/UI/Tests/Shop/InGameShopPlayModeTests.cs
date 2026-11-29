@@ -117,6 +117,38 @@ namespace SoulShift.UI.Tests
             Assert.That(Prop<float>(clock, "Elapsed"), Is.GreaterThan(elapsed), "닫은 뒤 시간이 다시 흐른다.");
         }
 
+        // 리뷰(#617): 열 수 없을 때는 버튼이 흐려지고, 열려 있을 때와 짧은 히트스톱 동안에는 그대로다.
+        [UnityTest]
+        public IEnumerator Main_ShopButtonDimsOnlyWhileItCannotBeOpened()
+        {
+            yield return LoadMain();
+            Call(flow, "StartGame");
+            yield return null;
+            yield return null;
+            Assert.That(ButtonAlpha(), Is.EqualTo(1f), "플레이 중에는 또렷하다.");
+
+            Call(flow, "Pause", Reason("Menu"));
+            yield return null;
+            yield return null;
+            Assert.That(ButtonAlpha(), Is.LessThan(.8f), "열 수 없을 때는 흐리다.");
+            Call(flow, "Resume", Reason("Menu"));
+            yield return null;
+            yield return null;
+            Assert.That(ButtonAlpha(), Is.EqualTo(1f), "다시 열 수 있으면 돌아온다.");
+
+            Assert.That((bool)Call(flow, "RequestHitStop", 0.3f), Is.True);
+            yield return null;
+            Assert.That(ButtonAlpha(), Is.EqualTo(1f), "히트스톱마다 깜빡이지 않는다.");
+            yield return new WaitForSecondsRealtime(0.45f);
+
+            Assert.That(Open(), Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(ButtonAlpha(), Is.EqualTo(1f), "열린 상태의 그림은 그대로다.");
+        }
+
+        private float ButtonAlpha() => openButton.TryGetComponent<CanvasGroup>(out var group) ? group.alpha : 1f;
+
         [UnityTest]
         public IEnumerator Main_ShopRefusedOutsidePlayAndKeepsOtherPauseReasons()
         {

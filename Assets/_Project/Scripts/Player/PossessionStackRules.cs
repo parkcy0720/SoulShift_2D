@@ -4,26 +4,26 @@ namespace SoulShift.Player
 {
     /// <summary>
     /// 빙의 스택 보너스 계산(#424, 기획서 §18.3·§18.6). 상태가 없는 순수 함수만 둔다.
-    /// 10·20·30·40·50스택마다 기본값의 5%씩 누적 상향하고, 임계 사이에서는 변하지 않는다.
+    /// 10·20·30스택마다 기본값의 10%씩 누적 상향(#621, 2026-11-27 회의: 최대 50→30, 5%→10%)하고, 임계 사이에서는 변하지 않는다.
     /// 단계 간격·상한·비율은 기획서 §18.3 확정값(플레이테스트 후 조정)이라 호출하는 쪽(PossessionStacks의 Inspector)이 넘긴다.
     /// </summary>
     public static class PossessionStackRules
     {
         public const int DefaultStep = 10;
-        public const int DefaultMaxStacks = 50;
-        public const float DefaultBonusRate = 0.05f;
+        public const int DefaultMaxStacks = 30;
+        public const float DefaultBonusRate = 0.1f;
 
-        /// <summary>집계 상한(50)을 넘지 않게 자른다. 음수는 0이다.</summary>
+        /// <summary>집계 상한(30)을 넘지 않게 자른다. 음수는 0이다.</summary>
         public static int Clamp(int stacks, int maxStacks) => Mathf.Clamp(stacks, 0, Mathf.Max(0, maxStacks));
 
-        /// <summary>도달한 임계 단계 수. 0~9스택은 0, 10~19는 1, … 50은 5. 상한 이후에도 5다.</summary>
+        /// <summary>도달한 임계 단계 수. 0~9스택은 0, 10~19는 1, 20~29는 2, 30은 3. 상한 이후에도 3이다.</summary>
         public static int Tier(int stacks, int step, int maxStacks)
         {
             if (step <= 0) return 0;
             return Clamp(stacks, maxStacks) / step;
         }
 
-        /// <summary>기본값에 곱하는 배율. 단계마다 bonusRate가 더해진다(50스택, 5% → 1.25).</summary>
+        /// <summary>기본값에 곱하는 배율. 단계마다 bonusRate가 더해진다(30스택, 10% → 1.3).</summary>
         public static float Multiplier(int stacks, int step, int maxStacks, float bonusRate)
         {
             return 1f + Tier(stacks, step, maxStacks) * Mathf.Max(0f, bonusRate);

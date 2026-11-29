@@ -22,31 +22,6 @@ namespace SoulShift.WardenLava.Tests
             }
         }
 
-        [TestCase(1)] [TestCase(548)] [TestCase(99999)]
-        public void OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(int seed)
-        {
-            var map = Rift(seed);
-            Assert.That(Get<double>(map, "MoltenCoverage"), Is.InRange(.295, .305));
-            var safe = new HashSet<int>();
-            for (var y = 0; y < 17; y++) for (var x = 0; x < 25; x++)
-            {
-                if (!(bool)map.GetType().GetMethod("IsReservedSafe").Invoke(map, new object[] { x, y })) continue;
-                safe.Add(y * 25 + x);
-                for (var dy = .0625; dy < 2; dy += .125) for (var dx = .0625; dx < 2; dx += .125)
-                    Assert.That(RiftHot(map, x * 2 + dx, y * 2 + dy), Is.False, "Protected route must remain two full units wide.");
-            }
-            Assert.That(safe.Count, Is.GreaterThan(20));
-            var q = new Queue<int>(); foreach (var n in safe) { q.Enqueue(n); break; }
-            var seen = new HashSet<int>();
-            while (q.Count > 0)
-            {
-                var n = q.Dequeue(); if (!safe.Contains(n) || !seen.Add(n)) continue;
-                if (n % 25 > 0) q.Enqueue(n - 1); if (n % 25 < 24) q.Enqueue(n + 1);
-                if (n >= 25) q.Enqueue(n - 25); if (n < 400) q.Enqueue(n + 25);
-            }
-            Assert.That(seen.Count, Is.EqualTo(safe.Count));
-        }
-
         [Test]
         public void OrganicRifts_AreStable_ButNotQuantizedToTwoUnitSquares()
         {
@@ -76,7 +51,7 @@ namespace SoulShift.WardenLava.Tests
             var field = map.GetType().GetMethod("SignedDistance");
             for (var y = .0625; y < 34; y += .375) for (var x = .0625; x < 50; x += .375)
                 Assert.That(RiftHot(map, x, y), Is.EqualTo((double)field.Invoke(map, new object[] { (Math.Floor(x * 32) + .5) / 32, (Math.Floor(y * 32) + .5) / 32 }) >= 0));
-            Assert.That(Get<double>(map, "MoltenCoverage"), Is.InRange(.295, .305));
+            Assert.That(Get<bool>(map, "IsCoverageWithinTolerance"), Is.True, "#628: fifty percent cellular coverage, within the configured tolerance.");
             Assert.That(RiftHot(map, -1, 4), Is.False); Assert.That(RiftHot(map, 50, 4), Is.False);
         }
         private static Type Rules(string name)

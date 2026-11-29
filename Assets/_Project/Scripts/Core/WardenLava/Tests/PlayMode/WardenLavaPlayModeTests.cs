@@ -236,7 +236,7 @@ namespace SoulShift.WardenLava.Tests
             Assert.That(Get<bool>(arrival, "IsCinematic"), Is.False);
             var layout = Get<object>(controller, "Layout");
             Assert.That(Get<int>(layout, "Width"), Is.EqualTo(50)); Assert.That(Get<int>(layout, "Height"), Is.EqualTo(34));
-            Assert.That(Get<double>(layout, "MoltenCoverage"), Is.InRange(.295, .305));
+            Assert.That(Get<bool>(layout, "IsCoverageWithinTolerance"), Is.True, "#628 cellular lava stays near the 50% target fill.");
             var compact = Get<Rect>(bounds, "PlayableArea");
             Assert.That(compact.size, Is.EqualTo(new Vector2(50, 34)));
             var arena = Object.FindFirstObjectByType(Find("WardenLava.BossCombatArena"));
