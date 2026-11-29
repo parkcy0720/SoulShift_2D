@@ -22,7 +22,7 @@ namespace SoulShift.UI.Tests
     public sealed class SettingsScreenPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.hudBackgroundTransparency" };
+        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency" };
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Get(object target, string property) => target.GetType().GetProperty(property, Flags).GetValue(target);
@@ -42,7 +42,7 @@ namespace SoulShift.UI.Tests
         public IEnumerator SetUp()
         {
             savedPrefs = PrefKeys.Select(key => PlayerPrefs.HasKey(key)
-                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
+                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
                 : null).ToArray();
             foreach (var key in PrefKeys) PlayerPrefs.DeleteKey(key);
             oldListenerVolume = AudioListener.volume;
@@ -238,6 +238,33 @@ namespace SoulShift.UI.Tests
             Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/space"), "기본값으로");
             Assert.That((string)Call(view, "GetKeyPath", 5), Is.EqualTo("<Keyboard>/p"), "상점 기본 키는 P(#619)");
             Assert.That(PlayerPrefs.GetString("settings.inputOverrides"), Does.Not.Contain("<Keyboard>/f"));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Migration_SavedMoveSpaceDoesNotCollideWithNewSpaceInteract()
+        {
+            // 리뷰(#643 P2): 옛 버전에서 이동을 Space로 저장한 사용자가 새 Space 빙의 기본값과 겹쳐
+            // 이동 입력이 자발 이탈까지 실행하던 문제.
+            var actions = Field<InputActionAsset>(view, "inputActions");
+            Call(view, "ResetKeys");
+            var move = actions.FindAction("Move");
+            var up = move.bindings.ToList().FindIndex(b => b.isPartOfComposite && b.name == "up" && b.path == "<Keyboard>/w");
+            Assert.That(up, Is.GreaterThanOrEqualTo(0));
+            move.ApplyBindingOverride(up, "<Keyboard>/space");
+            var interact = actions.FindAction("Interact");
+            var interactIndex = interact.bindings.ToList().FindIndex(b => b.path == "<Keyboard>/space");
+            Assert.That(interactIndex, Is.GreaterThanOrEqualTo(0));
+            interact.ApplyBindingOverride(interactIndex, "<Keyboard>/e"); // 옛 기본값 E 저장
+            PlayerPrefs.SetString("settings.inputOverrides", actions.SaveBindingOverridesAsJson());
+            PlayerPrefs.SetInt("settings.inputBindingsVersion", 0);
+            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+
+            Find("UI.SettingsView").GetMethod("MigrateSavedBindings").Invoke(null, new object[] { actions });
+
+            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/space"), "빙의는 새 기본 Space");
+            Assert.That((string)Call(view, "GetKeyPath", 0), Is.EqualTo("<Keyboard>/w"), "겹친 이동 줄은 기본 W로 돌아간다");
+            Assert.That(Settings("InputBindingsVersion"), Is.EqualTo(1), "버전이 갱신된다");
             yield return null;
         }
 

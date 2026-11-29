@@ -361,6 +361,22 @@ namespace SoulShift.UI
                 }
             }
 
+            // 새 기본 Space와 옛 저장(예: 이동을 Space로 지정)이 겹치면 겹친 줄의 저장을 지워 그 줄의 기본 키로 되돌린다.
+            // 겹침을 둔 채 저장하면 이동 입력이 빙의·자발 이탈까지 실행한다.
+            if (TryFindBinding(actions, KeyBindingRules.InteractRow, out var interactAction, out var interactIndex))
+            {
+                var interactPath = KeyBindingRules.Normalize(interactAction.bindings[interactIndex].effectivePath);
+                for (var row = 0; row < KeyBindingRules.Rebindable.Length; row++)
+                {
+                    if (row == KeyBindingRules.InteractRow || !TryFindBinding(actions, row, out var other, out var otherIndex)) continue;
+                    var otherBinding = other.bindings[otherIndex];
+                    if (string.IsNullOrEmpty(otherBinding.overridePath)) continue;
+                    if (KeyBindingRules.Normalize(otherBinding.effectivePath) != interactPath) continue;
+                    other.RemoveBindingOverride(otherIndex);
+                    changed = true;
+                }
+            }
+
             if (changed) GameSettings.InputOverridesJson = actions.SaveBindingOverridesAsJson();
             GameSettings.InputBindingsVersion = KeyBindingRules.CurrentBindingVersion;
         }
@@ -447,13 +463,16 @@ namespace SoulShift.UI
             if (rebinding != null) FinishRebind(null);
         }
 
-        private bool TryFindBinding(int row, out InputAction action, out int index)
+        private bool TryFindBinding(int row, out InputAction action, out int index) =>
+            TryFindBinding(inputActions, row, out action, out index);
+
+        private static bool TryFindBinding(InputActionAsset actions, int row, out InputAction action, out int index)
         {
             action = null;
             index = -1;
-            if (inputActions == null || row < 0 || row >= KeyBindingRules.Rebindable.Length) return false;
+            if (actions == null || row < 0 || row >= KeyBindingRules.Rebindable.Length) return false;
             var entry = KeyBindingRules.Rebindable[row];
-            action = inputActions.FindAction(entry.Action);
+            action = actions.FindAction(entry.Action);
             if (action == null) return false;
 
             var bindings = action.bindings;
