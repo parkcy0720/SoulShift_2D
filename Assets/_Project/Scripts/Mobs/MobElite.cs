@@ -58,6 +58,26 @@ namespace SoulShift.Mobs
             return true;
         }
 
+        /// <summary>
+        /// 웨이브 이벤트가 쓰는 진입점. 잡몹에 <see cref="MobElite"/>가 없으면 붙인 뒤 <see cref="ApplyElite()"/>를 호출한다.
+        /// 대상이 null이거나 이미 죽었으면 아무것도 바꾸지 않고 false를 돌려준다.
+        /// </summary>
+        public static bool MakeElite(GameObject mob)
+        {
+            if (mob == null)
+            {
+                return false;
+            }
+
+            var elite = mob.GetComponent<MobElite>();
+            if (elite == null)
+            {
+                elite = mob.AddComponent<MobElite>();
+            }
+
+            return elite.ApplyElite();
+        }
+
         /// <summary>배율을 코드에서 정해 적용한다(웨이브 이벤트가 값을 직접 줄 때). Inspector 값도 함께 바뀐다.</summary>
         public bool ApplyElite(float size, float health, float damage)
         {
