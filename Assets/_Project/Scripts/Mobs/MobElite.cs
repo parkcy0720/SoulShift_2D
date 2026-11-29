@@ -1,0 +1,104 @@
+using SoulShift.Enemies;
+using UnityEngine;
+
+namespace SoulShift.Mobs
+{
+    /// <summary>
+    /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 3배·공격력 1.5배. 새 에셋 없이 기존 잡몹을 키우기만 한다.
+    /// 수치는 모두 Inspector 값이다(팀 합의 전 임시값). 생성 시점·수량(웨이브 이벤트)은 B·D 담당이며,
+    /// 이 컴포넌트는 생성된 잡몹에 <see cref="ApplyElite"/>를 호출받기만 한다.
+    /// 체력·공격력은 기존 <see cref="EnemyLifecycle2D.ApplyDifficulty"/>를 그대로 쓰므로 공용 적 코드는 바꾸지 않는다.
+    /// 크기는 루트 localScale을 키워 스프라이트·충돌체·자식 연출이 함께 커진다. 체력바는 자체 보정으로 크기가 일정하다.
+    /// 크기 배율은 누적되지 않고 처음 크기 기준으로 덮어쓴다. 체력·공격력 배율은 엘리트가 되기 직전의 난이도 배율에 곱하며 재호출해도 누적되지 않는다.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class MobElite : MonoBehaviour
+    {
+        [Header("엘리트 배율 (임시값, 회의 [27-24])")]
+        [SerializeField, Min(0.1f), Tooltip("루트 크기 배율. 스프라이트·충돌체가 함께 커진다.")]
+        private float sizeMultiplier = 1.5f;
+        [SerializeField, Min(0.01f), Tooltip("최대 체력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
+        private float healthMultiplier = 3f;
+        [SerializeField, Min(0f), Tooltip("공격력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
+        private float damageMultiplier = 1.5f;
+
+        private Vector3 baseScale;
+        private bool baseScaleCaptured;
+        private float baseHealthMultiplier = 1f;
+        private float baseDamageMultiplier = 1f;
+        private bool difficultyCaptured;
+
+        public bool IsElite { get; private set; }
+        public float SizeMultiplier => sizeMultiplier;
+        public float HealthMultiplier => healthMultiplier;
+        public float DamageMultiplier => damageMultiplier;
+
+        /// <summary>
+        /// 이 잡몹을 엘리트로 바꾼다. 생성 직후 호출을 가정한다. 이미 엘리트면 같은 값으로 다시 맞출 뿐 누적되지 않는다.
+        /// 체력·공격력을 적용하지 못하면(사망·비정상 배율) 크기도 바꾸지 않고 false를 돌려준다.
+        /// </summary>
+        public bool ApplyElite()
+        {
+            var lifecycle = GetComponent<EnemyLifecycle2D>();
+            if (lifecycle == null || sizeMultiplier <= 0f || damageMultiplier <= 0f)
+            {
+                return false;
+            }
+
+            // 생성할 때 이미 시간 구간·분당 난이도 배율이 적용돼 있다. ApplyDifficulty는 곱하지 않고 덮어쓰므로,
+            // 엘리트가 되기 직전의 배율을 한 번만 저장해 두고 엘리트 배율과 곱한다(재호출해도 누적되지 않는다).
+            var priorHealth = difficultyCaptured ? baseHealthMultiplier : lifecycle.HealthMultiplier;
+            var priorDamage = difficultyCaptured ? baseDamageMultiplier : lifecycle.DamageMultiplier;
+            if (!lifecycle.ApplyDifficulty(priorHealth * healthMultiplier, priorDamage * damageMultiplier))
+            {
+                return false;
+            }
+
+            if (!difficultyCaptured)
+            {
+                baseHealthMultiplier = priorHealth;
+                baseDamageMultiplier = priorDamage;
+                difficultyCaptured = true;
+            }
+
+            if (!baseScaleCaptured)
+            {
+                baseScale = transform.localScale;
+                baseScaleCaptured = true;
+            }
+
+            transform.localScale = baseScale * sizeMultiplier;
+            IsElite = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 웨이브 이벤트가 쓰는 진입점. 잡몹에 <see cref="MobElite"/>가 없으면 붙인 뒤 <see cref="ApplyElite()"/>를 호출한다.
+        /// 대상이 null이거나 이미 죽었으면 아무것도 바꾸지 않고 false를 돌려준다.
+        /// </summary>
+        public static bool MakeElite(GameObject mob)
+        {
+            if (mob == null)
+            {
+                return false;
+            }
+
+            var elite = mob.GetComponent<MobElite>();
+            if (elite == null)
+            {
+                elite = mob.AddComponent<MobElite>();
+            }
+
+            return elite.ApplyElite();
+        }
+
+        /// <summary>배율을 코드에서 정해 적용한다(웨이브 이벤트가 값을 직접 줄 때). Inspector 값도 함께 바뀐다.</summary>
+        public bool ApplyElite(float size, float health, float damage)
+        {
+            sizeMultiplier = Mathf.Max(0.1f, size);
+            healthMultiplier = Mathf.Max(0.01f, health);
+            damageMultiplier = Mathf.Max(0f, damage);
+            return ApplyElite();
+        }
+    }
+}
