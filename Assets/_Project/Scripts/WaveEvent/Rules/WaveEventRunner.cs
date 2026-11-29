@@ -56,7 +56,6 @@ namespace SoulShift.WaveEvent
 
             ClearState();
             IsActive = true;
-            // TODO(#650): 웨이브 시작 혼잣말 호출
             WaveStarted?.Invoke();
             return true;
         }

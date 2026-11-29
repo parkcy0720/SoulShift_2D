@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SoulShift.Bosses;
 using SoulShift.Mobs;
+using SoulShift.Player;
 using SoulShift.WaveEvent;
 using UnityEngine;
 
@@ -74,7 +75,7 @@ namespace SoulShift.Core
             runner = new WaveEventRunner(() => settings, ResolveCenter, () => Spawner);
             runner.WaveStarted += () =>
             {
-                // TODO(#650): SoulMonologueSignals.NotifyWaveStarted() — #650이 develop에 들어오면 이 이벤트를 구독해 호출한다.
+                SoulMonologueSignals.NotifyWaveStarted();
                 WaveStarted?.Invoke();
             };
             runner.WaveEnded += () =>
@@ -128,9 +129,15 @@ namespace SoulShift.Core
             if (!eliteMaker(enemy)) return;
 
             eliteCount++;
-            // TODO(#650): SoulMonologueSignals.NotifyEliteSpawned() — 첫 엘리트에서만 호출할지는 #650 병합 때 정한다.
+            if (ShouldNotifyEliteMonologue(eliteCount)) SoulMonologueSignals.NotifyEliteSpawned();
             EliteSpawned?.Invoke(enemy);
         }
+
+        /// <summary>
+        /// 엘리트 혼잣말은 한 이벤트의 첫 엘리트(생성 성공 후 누적 1마리째)에서만 부른다. TBD: #650 큐가 12초 간격으로 반복을 막지만,
+        /// 엘리트가 한꺼번에 여러 마리 나오는 이벤트에서 같은 대사가 간격마다 되풀이되는 것을 막으려고 호출 쪽에서도 제한한다.
+        /// </summary>
+        public static bool ShouldNotifyEliteMonologue(int eliteCountAfterSpawn) => eliteCountAfterSpawn == 1;
 
         private void OnDestroy()
         {

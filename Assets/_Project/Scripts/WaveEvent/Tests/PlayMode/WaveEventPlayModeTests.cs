@@ -168,6 +168,44 @@ namespace SoulShift.WaveEvent.Tests
         }
 
         [UnityTest]
+        public IEnumerator Monologue_FirstBoss_WaveSignalOnce_NoEliteSignal()
+        {
+            Build(1f);
+            Play();
+            var cues = new List<string>();
+            using (SubscribeCues(cues))
+            {
+                KillBoss(0, false);
+                yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            }
+            CollectionAssert.AreEqual(new[] { "Wave" }, cues, "첫 번째 보스: 웨이브 신호 1회, 엘리트 신호 없음");
+        }
+
+        [UnityTest]
+        public IEnumerator Monologue_SecondBoss_WaveOnce_EliteOncePerEvent_AndAgainAfterRestart()
+        {
+            Build(1f);
+            Play();
+            Call(controller, "SetEliteHooks", (Func<GameObject, bool>)(go => true), null);
+            var cues = new List<string>();
+            using (SubscribeCues(cues))
+            {
+                KillBoss(1, false);
+                yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+                Assert.AreEqual(6, (int)Get(controller, "EliteCount"));
+                CollectionAssert.AreEqual(new[] { "Wave", "Elite" }, cues, "엘리트가 6마리여도 엘리트 신호는 이벤트당 1회");
+
+                // 재시작하면 새 런의 같은 이벤트에서 다시 한 번씩 나온다(상태가 어긋나지 않는다).
+                Call(gameFlow, "GameOver");
+                Call(gameFlow, "StartGame");
+                cues.Clear();
+                KillBoss(1, false);
+                yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+                CollectionAssert.AreEqual(new[] { "Wave", "Elite" }, cues);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Controller_DoesNotDoubleSubscribe_AfterDisableEnable()
         {
             Build();
@@ -302,6 +340,30 @@ namespace SoulShift.WaveEvent.Tests
         }
 
         // ---- 도우미 ----
+
+        private sealed class CueRecorder<T> : IDisposable
+        {
+            private readonly List<string> sink;
+            private readonly System.Reflection.EventInfo evt;
+            private readonly Delegate handler;
+            public CueRecorder(List<string> sink, System.Reflection.EventInfo evt)
+            {
+                this.sink = sink;
+                this.evt = evt;
+                handler = Delegate.CreateDelegate(evt.EventHandlerType, this, GetType().GetMethod(nameof(On)));
+                evt.AddEventHandler(null, handler);
+            }
+            public void On(T cue) => sink.Add(cue.ToString());
+            public void Dispose() => evt.RemoveEventHandler(null, handler);
+        }
+
+        // SoulMonologueSignals.CueRaised(Action<SoulMonologueCue>)를 리플렉션으로 구독해 신호 이름을 모은다.
+        private IDisposable SubscribeCues(List<string> sink)
+        {
+            var evt = CoreType("SoulShift.Player.SoulMonologueSignals").GetEvent("CueRaised");
+            var cueType = evt.EventHandlerType.GetGenericArguments()[0];
+            return (IDisposable)Activator.CreateInstance(typeof(CueRecorder<>).MakeGenericType(cueType), sink, evt);
+        }
 
         private void Play() => Assert.IsTrue((bool)Call(gameFlow, "StartGame"));
 
