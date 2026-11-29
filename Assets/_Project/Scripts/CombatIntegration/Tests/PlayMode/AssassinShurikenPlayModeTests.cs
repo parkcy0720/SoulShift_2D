@@ -140,7 +140,7 @@ namespace SoulShift.Combat.Tests
             var renderer = pool.GetChild(0).GetComponent<SpriteRenderer>();
             Assert.AreEqual("Assassin_Shuriken", renderer.sprite.name);
             Assert.AreEqual(Color.white, renderer.color);
-            Assert.AreEqual(0.5f, renderer.bounds.size.x, 0.001f);
+            Assert.AreEqual(0.8f, renderer.bounds.size.x, 0.001f);
             Step(0.01f);
             Assert.Greater(Quaternion.Angle(Quaternion.identity, renderer.transform.localRotation), 1f);
             FlyUntilGone();
