@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,8 +22,8 @@ namespace SoulShift.UI.EditorTools
         // 각 판의 크기(1배)와 화면 기준 위치. 원점은 판의 왼쪽 위다.
         public static readonly Vector2 ProfileSize = new Vector2(184f, 30f);
         public static readonly Vector2 ProfileOffset = new Vector2(8f, -20f);       // 왼쪽 위 기준
-        public static readonly Vector2 CountersSize = new Vector2(150f, 22f);
-        public static readonly Vector2 CountersOffset = new Vector2(-8f, -8f);     // 오른쪽 위 기준
+        public static readonly Vector2 CountersSize = new Vector2(127f, 22f);
+        public static readonly Vector2 CountersOffset = new Vector2(-58f, -8f);    // 상점 버튼이 바로 오른쪽에 온다
         public static readonly Vector2 BottomSize = new Vector2(320f, 70f);
         public const float BottomMargin = 4f;                                       // 아래 가운데 기준
         public static readonly Vector2 TimerSize = new Vector2(100f, 16f);
@@ -54,7 +54,6 @@ namespace SoulShift.UI.EditorTools
         };
         private static readonly Rect KillsRect = R(25,4,45,14);
         private static readonly Rect CoinsRect = R(91.5f,4,32.5f,14);
-        private static readonly Rect ShopRect = R(127,0,23,22);
 
         // 보스 체력판·타이머 안 칸
         private static readonly Rect TimerTextRect = R(8, 4, 84, 8);
@@ -100,7 +99,7 @@ namespace SoulShift.UI.EditorTools
             Place(profile, new Vector2(0f, 1f), ProfileOffset, ProfileSize);
 
             var counters = Need(root, "KillCounter");
-            SetImage(counters, Sprite("SoulUI_BS_Counters"));
+            SetImage(counters, QuickBuyShopBuilder.CounterSprite());
             Place(counters, new Vector2(1f, 1f), CountersOffset, CountersSize);
 
             var timer = Need(root, "RunTime");
@@ -187,10 +186,8 @@ namespace SoulShift.UI.EditorTools
             StyleText(playTime, name, NameFontSize, TextAnchor.MiddleCenter, Color.white);
             var timeIcon = profile.Find("PlayTimeIcon");
             if (timeIcon != null) timeIcon.gameObject.SetActive(false);
-            var stackTitle = FindOrCreateText(root, "StackTitle", small);
-            Place(stackTitle.rectTransform, new Vector2(0,1), new Vector2(11,-8), new Vector2(100,10));
-            stackTitle.alignment = TextAnchor.MiddleLeft;
-            stackTitle.text = "빙의 스택";
+            var stackTitle = root.Find("StackTitle");
+            if (stackTitle != null) Object.DestroyImmediate(stackTitle.gameObject);
 
             // 프로필에는 보스 시간을 두지 않는다(2026-11-15 사용자 결정). 중간 보스 제한 시간은 체력판 위 카운트다운이 보여 준다.
             var bossInfo = timer.Find("NextBoss") ?? profile.Find("NextBoss");
@@ -306,19 +303,7 @@ namespace SoulShift.UI.EditorTools
 
         private static void BuildShopButton(RectTransform counters)
         {
-            var shop = FindOrCreate(counters, "ShopButton");
-            PlaceLocal(shop, ShopRect);
-            var image = shop.GetComponent<Image>() ?? shop.gameObject.AddComponent<Image>();
-            image.sprite = null;
-            image.color = new Color(1f, 1f, 1f, 0f); // 가방은 판 그림에 있다. 버튼은 클릭 영역만 맡는다.
-            image.raycastTarget = true;
-            var button = shop.GetComponent<Button>() ?? shop.gameObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
-            var navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            // 인게임 상점(#413) 전까지는 누를 수 없다.
-            // 활성 상태는 인게임 상점 컨트롤러가 관리한다.
+            QuickBuyShopBuilder.BuildTopShopButton(counters.parent.gameObject);
         }
 
         private static void BuildItemSlots(RectTransform bottom, Font small)

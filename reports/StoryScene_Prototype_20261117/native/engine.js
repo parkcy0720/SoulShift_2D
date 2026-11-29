@@ -16,11 +16,11 @@ const SCENES=[
  {id:'warden',title:'영혼 집행관',label:'09 / THE WARDEN',chapter:'진행',background:'mid4',style:3,sourceId:'Mid_03_WardenArrival',trigger:'boss_05_spawn_once',duration:8,previewTime:4.2,previewLine:1,requiredAssets:['knightSmall','warden'],shot:{type:'wide_two_shot',actor:[96,121],warden:[239,124],camera:[3,0]},lines:[['영혼 집행관','죽음을 거부하고 육체를 옮겨 다니는 영혼이여.'],['영혼 집행관','사후세계의 질서를 어긴 너를 회수하겠다.'],['나','아직… 돌아갈 수 없어.']]},
  {id:'inspector',title:'영혼 감찰관',label:'10 / THE INSPECTOR',chapter:'진행',background:'midInspector',style:1,sourceId:'Mid_04_InspectorArrival',trigger:'boss_10_spawn_once',duration:8,previewTime:4.5,previewLine:0,requiredAssets:['knightSmall','inspector'],shot:{type:'cloister_two_shot',actor:[88,123],warden:[235,122],camera:[-4,0]},lines:[['영혼 감찰관','남의 몸에 숨어도 네 영혼은 감출 수 없다.'],['영혼 감찰관','네가 어긴 질서의 대가를 치러라.'],['나','나는… 사라지고 싶지 않았을 뿐이야.']]},
  {id:'hunter',title:'영혼 사냥꾼',label:'11 / THE SOUL HUNTER',chapter:'진행',background:'midHunter',style:2,sourceId:'Mid_05_HunterArrival',trigger:'boss_15_spawn_once',duration:8,previewTime:4.5,previewLine:1,requiredAssets:['knightSmall','hunter'],shot:{type:'altar_final_wide',actor:[82,123],warden:[237,123],camera:[4,2]},lines:[['영혼 사냥꾼','죽음을 거역하고 육체를 빼앗은 영혼이여.'],['영혼 사냥꾼','관리자인 내가 직접 너를 거두겠다.'],['나','내가 택한 길이야. 아직 끝내지 않겠어.']]},
- {id:'hunter_defeated',title:'깨진 굴레',label:'12 / BROKEN BONDS',chapter:'엔딩',background:'midDefeat',style:3,sourceId:'Ending_01_HunterDefeated',trigger:'final_boss_defeated_before_results',duration:9,previewTime:5,previewLine:1,requiredAssets:['knightSmall','hunterDefeated','soul'],shot:{type:'broken_seal_aftermath',actor:[89,122],warden:[226,123],camera:[-3,0]},lines:[['나','사냥꾼이 쓰러지자… 숲을 묶던 빛이 갈라졌다.'],['나','빌렸던 몸들에서… 누군가의 목소리가 들려.'],['낯익은 목소리','드디어… 우리를 묶던 봉인이 깨졌어.']]},
- {id:'borrowed_voices',title:'몸속의 목소리',label:'13 / VOICES WITHIN',chapter:'엔딩',background:'midCaptives',style:1,sourceId:'Ending_02_BorrowedVoices',trigger:'ending_next',duration:10,previewTime:5,previewLine:1,requiredAssets:['knightSmall','mageSmall','golemSmall','assassinSmall','soul'],shot:{type:'four_captive_owners',actor:[35,101],camera:[2,0]},lines:[['나','너희는… 내가 빌렸던 몸의 주인들이구나.'],['몸의 주인들','우린 사냥꾼에게 붙잡혀, 이 몸 안에 갇혀 있었어.'],['몸의 주인들','스스로 움직일 수도… 떠날 수도 없었지.'],['몸의 주인들','네가 몸을 움직일 때… 우리도 함께 걷고 있었어.']]},
- {id:'souls_released',title:'해방',label:'14 / SET THEM FREE',chapter:'엔딩',background:'midRelease',style:0,sourceId:'Ending_03_SoulsReleased',trigger:'ending_next',duration:10,previewTime:4.6,previewLine:1,requiredAssets:['knightSmall','mageSmall','golemSmall','assassinSmall','soul'],shot:{type:'liberation_sky_wide',actor:[43,110],camera:[0,5]},lines:[['몸의 주인들','이제야… 우리도 떠날 수 있겠네.'],['몸의 주인들','마지막 길을 함께 걸어 줘서… 고마워.'],['나','나야말로… 너희 덕분에 여기까지 왔어.']]},
- {id:'found_body',title:'제물대 위의 나',label:'15 / THE ALTAR',chapter:'엔딩',background:'midAltar',style:0,sourceId:'Ending_04_FoundMyBody',trigger:'ending_next',duration:10,previewTime:4.8,previewLine:1,requiredAssets:['boy','soul'],shot:{type:'altar_body_reveal',actor:[220,94],camera:[0,1]},lines:[['몸의 주인들','사냥꾼이 네 몸도 저 제물대로 옮겨 놓았어.'],['나','저건… 내 몸이야. 아직 따뜻해.'],['몸의 주인들','봉인이 생명을 붙들고 있었지. 이제 돌아갈 수 있어.'],['나','이번에는… 내 몸으로 돌아갈 거야.']]},
- {id:'return_body',title:'다시 집으로',label:'16 / HOME AGAIN',chapter:'엔딩',background:'midAltar',style:0,sourceId:'Ending_05_ReturnToMyBody',trigger:'ending_end_then_clear_results',duration:11,previewTime:7,previewLine:2,requiredAssets:['boy','soul','boyStanding'],shot:{type:'altar_reunion_close',actor:[220,94],camera:[0,1]},lines:[['나','따뜻해… 심장이 뛰고 있어.'],['나','나, 돌아왔어. 모두… 고마워.'],['나','이제… 집으로 돌아가자.']]}
+ {"id":"hunter_defeated","title":"마지막 인도자","label":"12 / THE LAST GUIDE","chapter":"엔딩","background":"midDefeat","style":3,"sourceId":"Ending_01_HunterDefeated","trigger":"final_boss_defeated_before_results","duration":9,"previewTime":5,"previewLine":1,"requiredAssets":["knightSmall","hunterDefeated","soul"],"shot":{"type":"last_guide_falls","actor":[160,112],"camera":[0,0]},"lines":[["영혼 사냥꾼","내가 사라지면… 죽은 자들을 거둘 이는 없다."],["나","이제… 날 끌고 갈 놈은 없어."],["나","드디어 끝났어."]]},
+ {"id":"no_collector","title":"대답 없는 숲","label":"13 / THE SILENCE","chapter":"엔딩","background":"midDefeat","style":3,"sourceId":"Ending_02_NoCollector","trigger":"ending_next","duration":9,"previewTime":5,"previewLine":1,"requiredAssets":["knightSmall","hunterDefeated","soul"],"shot":{"type":"silence_after_keeper_falls","actor":[160,112],"camera":[0,0]},"lines":[["나","더는… 아무도 날 쫓지 않는다."],["나","영혼을 거두던 마지막 관리자도 사라졌으니까."],["나","그런데… 숲이 너무 조용해."]]},
+ {"id":"afterlife_escape","title":"낯익은 기척","label":"14 / FAMILIAR SHADOWS","chapter":"엔딩","background":"midNights","style":3,"sourceId":"Ending_03_AfterlifeEscape","trigger":"ending_next","duration":10,"previewTime":5,"previewLine":1,"requiredAssets":["soul"],"shot":{"type":"victims_emerge_between_trees","actor":[160,112],"camera":[0,0]},"lines":[["나","나무 사이에서… 누군가 날 보고 있다."],["죽은 자들","이제 사후세계도 우릴 붙잡지 못해."],["죽은 자들","네가 관리자를 죽였으니까."]]},
+ {"id":"victims_return","title":"돌아온 목소리","label":"15 / VOICES RETURN","chapter":"엔딩","background":"midNights","style":3,"sourceId":"Ending_04_VictimsReturn","trigger":"ending_next","duration":10,"previewTime":5,"previewLine":1,"requiredAssets":["soul"],"shot":{"type":"victims_recognize_player","actor":[160,112],"camera":[0,0]},"lines":[["나","그 목소리… 내가 죽였던…?"],["죽은 자들","너는 아직도 살고 싶어?"],["나","난… 그저 돌아가고 싶었을 뿐이야."],["죽은 자들","우리도 그랬어."]]},
+ {"id":"soul_retribution","title":"끝나지 않은 밤","label":"16 / THE NIGHT GOES ON","chapter":"엔딩","background":"midLost","style":0,"sourceId":"Ending_05_SoulRetribution","trigger":"ending_end_then_clear_results","duration":11,"previewTime":7,"previewLine":2,"requiredAssets":["soul"],"shot":{"type":"flight_into_forest_unresolved","actor":[160,112],"camera":[0,0]},"lines":[["나","나는 대답하지 못한 채 숲속으로 달렸다."],["나","뒤따르는 기척은… 멀어지지 않았다."],["나","…이번엔, 빠져나갈 수 있을까."]]}
 ];
 function fitViewport(width,height,dpr=1){const scale=Math.max(1,Math.floor(Math.min(width*dpr/W,height*dpr/H)));return{scale,width:W*scale/dpr,height:H*scale/dpr};}
 function alignViewport(box,frame,dpr=1){return{left:Math.round((box.left+(box.width-frame.width)/2)*dpr)/dpr-box.left,top:Math.round(box.top*dpr)/dpr-box.top};}
@@ -60,6 +60,14 @@ function foreground(r,scene,c,time){const offset=Math.floor(time*.7);for(let i=0
 function particles(r,scene,time,c){const tick=Math.floor(time*6);for(let i=0;i<17;i++){const seed=hash(i+scene*71),x=(seed%352+Math.floor(tick*(i%3+1)/9))%352-16+c.foreX,y=22+(seed>>>10)%104-Math.floor(tick*(i%2+1)/13)%23+c.foreY;const bright=(tick+i)%12<3;r.dot(x,y,bright?19:8);if(i%5===0){r.dot(x+1,y,14);r.dot(x,y+1,15);}}}
 function cracks(r,x,y,time){const n=Math.max(0,Math.min(6,Math.floor((time-1)*2)));const branches=[[[0,-41],[2,-36],[-1,-32],[3,-27],[0,-20]],[[7,-35],[10,-31],[8,-25],[13,-20]],[[0,-21],[-5,-17],[-4,-11],[-10,-7]],[[4,-24],[7,-18],[5,-14],[8,-7]]];branches.forEach((points,b)=>{for(let j=1;j<Math.min(points.length,n);j++){r.line(x+points[j-1][0],y+points[j-1][1],x+points[j][0],y+points[j][1],b%2?47:20);}});if(time>=2.7&&time<3.2)for(let i=0;i<22;i++){const q=hash(i+Math.floor(time*24));r.rect(x-25+q%50,y-52+(q>>>9)%49,1+q%2,1,i%2?18:46);}}
 function returnPose(time){const k=Math.max(0,Math.min(1,(time-1)/2.4));return{body:time>=5.2?'boyStanding':'boy',soulX:116+Math.round(104*k),soulY:82+Math.round(2*k),coverage:time<3.2?16:Math.max(0,16-Math.floor((time-3.2)/1.2*16))};}
+// Reuse the native soul sprite with a palette ramp to distinguish the victims.
+function avenger(r,assets,cx,foot,frame,variant,coverage=16){
+ const original=assets.soul[frame%assets.soul.length];
+ const ramp=[42,43,44,45,46,47,52,53];
+ const pixels=Uint8Array.from(original.pixels,c=>c===255?255:ramp[Math.min(7,Math.floor(c/8))]);
+ r.blit({w:original.w,h:original.h,pixels},cx-Math.floor(original.w/2),foot-original.h,coverage);
+ if(coverage>8){r.rect(cx-4,foot-15,2,1,53);r.rect(cx+2,foot-15,2,1,53);}
+}
 function world(r,assets,scene,time){const cut=SCENES[scene],id=cut.id,c=camera(scene,time),s=id==='collapse'?shake(time):[0,0];const offsets={...c};for(const key of Object.keys(offsets))offsets[key]+=key.endsWith('X')?s[0]:s[1];far(r,scene,offsets);r.blit(assets[cut.background]?.[0],-6+offsets.midX,-24+offsets.midY);
  const x=offsets.actorX,y=offsets.actorY,frame=Math.floor(time*2)%2;
  if(id==='awakening'){shadow(r,174+x,112+y,31);actor(r,assets,'boy',0,174+x,112+y);const rise=Math.min(15,Math.floor(time*2));actor(r,assets,'soul',frame,108+x,90-rise+y);r.ellipse(108+x,114+y,8,2,15,true);}
@@ -72,10 +80,47 @@ function world(r,assets,scene,time){const cut=SCENES[scene],id=cut.id,c=camera(s
  if(id==='refusal'){const bob=Math.floor(time*2)%4===2?1:0;actor(r,assets,'soulClose',frame,ax+x,ay+y+bob);r.ellipse(ax+x,122+y,9,2,15,true);for(let i=0;i<7;i++){const yy=104-i*5-Math.floor(time)%3;r.dot(ax-13+i*4+x,yy+y,i%2?18:16);}}
  if(id==='inspector'){shadow(r,ax+x,ay+y,10);shadow(r,235+x,123+y,25);actor(r,assets,'knightSmall',frame,ax+x,ay+y);actor(r,assets,'inspector',frame,235+x,123+y);const glint=Math.floor(time*6)%4===0?57:55;r.rect(232+x,62+y,2,1,glint);r.dot(207+x,103+y,glint);r.dot(265+x,102+y,glint);}
  if(id==='hunter'){shadow(r,ax+x,ay+y,10);shadow(r,237+x,124+y,32);actor(r,assets,'knightSmall',frame,ax+x,ay+y);actor(r,assets,'hunter',frame,237+x,124+y);for(let i=0;i<5;i++){const xx=172+i*27+x,yy=116-i%2*7+y;r.dot(xx,yy,Math.floor(time*4+i)%5===0?56:54);}}
- if(id==='hunter_defeated'){shadow(r,226+x,124+y,31);actor(r,assets,'hunterDefeated',0,226+x,124+y);const leave=Math.max(0,Math.min(16,Math.floor((time-2.4)*8)));if(leave<16){shadow(r,89+x,122+y,10);actor(r,assets,'knightSmall',frame,89+x,122+y,16-leave);}actor(r,assets,'soul',frame,125+x,90-Math.min(4,Math.floor(time))+y,leave);for(let i=0;i<8;i++){const xx=160+i*9+x,yy=116-i%3*4+y,broken=time>1.7+i*.13;r.rect(xx,yy,3,1,broken?8:18);if(broken){r.dot(xx+2,yy-Math.min(9,Math.floor((time-1.7)*3)),i%2?19:10);r.dot(xx-2,yy+2,5);}}if(time>3.2)for(let i=0;i<4;i++)r.rect(154+i*21+x,86-i%2*9-Math.min(9,Math.floor(time))+y,2,2,i%2?19:20);}
- if(id==='borrowed_voices'||id==='souls_released'){const freed=id==='souls_released',bodyKeys=['knightSmall','mageSmall','golemSmall','assassinSmall'],centers=freed?[106,155,205,258]:[91,150,213,274];actor(r,assets,'soul',frame,(freed?43:35)+x,(freed?110:101)+y);for(let i=0;i<4;i++){const xx=centers[i]+x,foot=freed?124:123;shadow(r,xx,foot+y,11);actor(r,assets,bodyKeys[i],0,xx,foot+y,freed?10:16);const rise=freed?Math.min(69,Math.floor(time*6)):Math.min(8,Math.floor(time));const soulY=(freed?92:90)-rise+(i%2?1:0)+y,coverage=freed?Math.max(0,16-Math.max(0,Math.floor((time-7)*6))):13;actor(r,assets,'soul',frame,xx,soulY,coverage);for(let j=0;j<7;j++){const chainX=xx-13+j*4,chainY=foot+1+(j%2)+y;r.dot(chainX,chainY,freed?6:9);if(!freed&&j%2===0)r.dot(chainX+1,chainY+1,18);}if(freed)for(let j=0;j<6;j++){const sy=97-Math.floor(time*4)-j*7+y;if(sy>18)r.dot(xx-7+(j*5+i)%13,sy,j%2?18:21);}}}
- if(id==='found_body'){shadow(r,220+x,94+y,28);actor(r,assets,'boy',0,220+x,94+y);actor(r,assets,'soul',frame,116+x,82+y);actor(r,assets,'soul',frame,280+x,58-Math.min(14,Math.floor(time*2))+y,Math.max(0,14-Math.floor(time)));for(let i=0;i<7;i++)r.dot(151+i*20+offsets.midX,90+offsets.midY,i%2?7:8);}
- if(id==='return_body'){const pose=returnPose(time);shadow(r,220+x,94+y,pose.body==='boy'?28:12);actor(r,assets,pose.body,pose.body==='boy'?0:frame,220+x,94+y);actor(r,assets,'soul',frame,pose.soulX+x,pose.soulY+y,pose.coverage);if(time>=4.3&&time<5.2){for(let i=0;i<16;i++)r.dot(220+x+(i%5)-2,80+y+Math.floor(i/5),i%2?21:22);}if(time>=5.2){for(let i=0;i<26;i++){const xx=36+i*3+x,yy=27+i*2+y;if(i%3)r.rect(xx,yy,2,1,i%2?11:13);}}}
+ if(id==='hunter_defeated'){
+  shadow(r,226+x,124+y,31);actor(r,assets,'hunterDefeated',0,226+x,124+y);
+  shadow(r,89+x,122+y,10);actor(r,assets,'knightSmall',frame,89+x,122+y);
+  for(let i=0;i<9;i++){const xx=155+i*9+x,yy=115-i%3*3+y;r.rect(xx,yy,3,1,time>2?5:18);if(time>2)r.dot(xx+2,yy-Math.min(14,Math.floor(time*2)),8);}
+ }
+ // The existing forest carries the transition; no new doorway or portal.
+ if(id==='no_collector'){
+  r.darken(1);shadow(r,226+x,124+y,31);actor(r,assets,'hunterDefeated',0,226+x,124+y);
+  const dissolve=Math.max(0,Math.min(16,Math.floor((time-1)*6)));
+  actor(r,assets,'knightSmall',frame,89+x,122+y,16-dissolve);
+  actor(r,assets,'soul',frame,91+x,109-Math.min(6,Math.floor(time))+y,dissolve);
+ }
+ if(id==='afterlife_escape'){
+  r.darken(1);actor(r,assets,'soul',frame,230+x,115+y);
+  // Sparse silhouettes slowly become visible among the established trees.
+  const positions=[[55,92],[112,103],[159,83],[32,119],[184,109]];
+  positions.forEach(([xx,yy],i)=>{
+   const coverage=Math.max(0,Math.min(13,Math.floor((time-1-i*.55)*3)));
+   avenger(r,assets,xx+x,yy+y+(Math.floor(time*2+i)%3===1?1:0),frame,i,coverage);
+  });
+ }
+ if(id==='victims_return'){
+  r.darken(1);actor(r,assets,'soul',frame,237+x,115+y);
+  // Keep the right-hand path open. They approach, but never surround him.
+  const approach=Math.min(12,Math.max(0,Math.floor(time*2)));
+  [[48,101],[82,120],[112,95],[138,116],[32,79]].forEach(([xx,yy],i)=>{
+   avenger(r,assets,xx+approach+x,yy+y+(Math.floor(time*3+i)%3===1?1:0),frame,i,14);
+  });
+ }
+ if(id==='soul_retribution'){
+  // Return to the opening fork. Player and pursuers stay apart through the hold.
+  const progress=Math.min(1,Math.max(0,(time-.5)/8)),px=135+Math.round(progress*144);
+  r.darken(time>8?2:1);
+  actor(r,assets,'soul',frame,px+x,107+y+(Math.floor(time*6)%2));
+  [[9,111],[37,96],[64,119],[89,101]].forEach(([xx,yy],i)=>{
+   avenger(r,assets,xx+Math.round(progress*91)+x,yy+y+(Math.floor(time*5+i)%3===1?1:0),frame,i,12);
+  });
+  // A cold trail and rustling leaves imply pursuit; no impact or capture is shown.
+  for(let i=0;i<5;i++)r.dot(px-19-i*7,106+(i%2)*3,i%2?8:15);
+ }
+
  foreground(r,scene,offsets,time);particles(r,scene,time,offsets);
 }
 function glyphWidth(font,ch){return(font[ch]||font['?'])?.advance||6;}

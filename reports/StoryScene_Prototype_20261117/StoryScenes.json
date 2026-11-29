@@ -1,12 +1,12 @@
 {
-  "revision": "native320-liberated-souls-ending-v2",
+  "revision": "native320-open-pursuit-ending-v4",
   "stage": {
     "width": 320,
     "height": 180
   },
   "pixelScale": 1,
   "sceneCount": 16,
-  "dialogueLines": 45,
+  "dialogueLines": 44,
   "palette": [
     "#070b18",
     "#0b1021",
@@ -73,15 +73,7 @@
     "#66849b",
     "#b4d8dc"
   ],
-  "layerOrder": [
-    "far_moon_and_silhouettes",
-    "cut_specific_midground",
-    "ground_shadow",
-    "characters",
-    "foreground_particles",
-    "bitmap_dialogue"
-  ],
-  "ending": "liberate_borrowed_body_owners_then_return_to_preserved_body_on_altar",
+  "ending": "last_keeper_killed_then_victims_return_and_pursuit_remains_unresolved",
   "scenes": [
     {
       "id": "lost_path",
@@ -534,8 +526,8 @@
     },
     {
       "id": "hunter_defeated",
-      "title": "깨진 굴레",
-      "label": "12 / BROKEN BONDS",
+      "title": "마지막 인도자",
+      "label": "12 / THE LAST GUIDE",
       "chapter": "엔딩",
       "background": "midDefeat",
       "style": 3,
@@ -550,215 +542,198 @@
         "soul"
       ],
       "shot": {
-        "type": "broken_seal_aftermath",
+        "type": "last_guide_falls",
         "actor": [
-          89,
-          122
-        ],
-        "warden": [
-          226,
-          123
+          160,
+          112
         ],
         "camera": [
-          -3,
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "영혼 사냥꾼",
+          "내가 사라지면… 죽은 자들을 거둘 이는 없다."
+        ],
+        [
+          "나",
+          "이제… 날 끌고 갈 놈은 없어."
+        ],
+        [
+          "나",
+          "드디어 끝났어."
+        ]
+      ]
+    },
+    {
+      "id": "no_collector",
+      "title": "대답 없는 숲",
+      "label": "13 / THE SILENCE",
+      "chapter": "엔딩",
+      "background": "midDefeat",
+      "style": 3,
+      "sourceId": "Ending_02_NoCollector",
+      "trigger": "ending_next",
+      "duration": 9,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "knightSmall",
+        "hunterDefeated",
+        "soul"
+      ],
+      "shot": {
+        "type": "silence_after_keeper_falls",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
           0
         ]
       },
       "lines": [
         [
           "나",
-          "사냥꾼이 쓰러지자… 숲을 묶던 빛이 갈라졌다."
+          "더는… 아무도 날 쫓지 않는다."
         ],
         [
           "나",
-          "빌렸던 몸들에서… 누군가의 목소리가 들려."
+          "영혼을 거두던 마지막 관리자도 사라졌으니까."
         ],
         [
-          "낯익은 목소리",
-          "드디어… 우리를 묶던 봉인이 깨졌어."
+          "나",
+          "그런데… 숲이 너무 조용해."
         ]
       ]
     },
     {
-      "id": "borrowed_voices",
-      "title": "몸속의 목소리",
-      "label": "13 / VOICES WITHIN",
+      "id": "afterlife_escape",
+      "title": "낯익은 기척",
+      "label": "14 / FAMILIAR SHADOWS",
       "chapter": "엔딩",
-      "background": "midCaptives",
-      "style": 1,
-      "sourceId": "Ending_02_BorrowedVoices",
+      "background": "midNights",
+      "style": 3,
+      "sourceId": "Ending_03_AfterlifeEscape",
       "trigger": "ending_next",
       "duration": 10,
       "previewTime": 5,
       "previewLine": 1,
       "requiredAssets": [
-        "knightSmall",
-        "mageSmall",
-        "golemSmall",
-        "assassinSmall",
         "soul"
       ],
       "shot": {
-        "type": "four_captive_owners",
+        "type": "victims_emerge_between_trees",
         "actor": [
-          35,
-          101
+          160,
+          112
         ],
         "camera": [
-          2,
+          0,
           0
         ]
       },
       "lines": [
         [
           "나",
-          "너희는… 내가 빌렸던 몸의 주인들이구나."
+          "나무 사이에서… 누군가 날 보고 있다."
         ],
         [
-          "몸의 주인들",
-          "우린 사냥꾼에게 붙잡혀, 이 몸 안에 갇혀 있었어."
+          "죽은 자들",
+          "이제 사후세계도 우릴 붙잡지 못해."
         ],
         [
-          "몸의 주인들",
-          "스스로 움직일 수도… 떠날 수도 없었지."
-        ],
-        [
-          "몸의 주인들",
-          "네가 몸을 움직일 때… 우리도 함께 걷고 있었어."
+          "죽은 자들",
+          "네가 관리자를 죽였으니까."
         ]
       ]
     },
     {
-      "id": "souls_released",
-      "title": "해방",
-      "label": "14 / SET THEM FREE",
+      "id": "victims_return",
+      "title": "돌아온 목소리",
+      "label": "15 / VOICES RETURN",
       "chapter": "엔딩",
-      "background": "midRelease",
-      "style": 0,
-      "sourceId": "Ending_03_SoulsReleased",
+      "background": "midNights",
+      "style": 3,
+      "sourceId": "Ending_04_VictimsReturn",
       "trigger": "ending_next",
       "duration": 10,
-      "previewTime": 4.6,
+      "previewTime": 5,
       "previewLine": 1,
       "requiredAssets": [
-        "knightSmall",
-        "mageSmall",
-        "golemSmall",
-        "assassinSmall",
         "soul"
       ],
       "shot": {
-        "type": "liberation_sky_wide",
+        "type": "victims_recognize_player",
         "actor": [
-          43,
-          110
+          160,
+          112
         ],
         "camera": [
           0,
-          5
+          0
         ]
       },
       "lines": [
         [
-          "몸의 주인들",
-          "이제야… 우리도 떠날 수 있겠네."
+          "나",
+          "그 목소리… 내가 죽였던…?"
         ],
         [
-          "몸의 주인들",
-          "마지막 길을 함께 걸어 줘서… 고마워."
+          "죽은 자들",
+          "너는 아직도 살고 싶어?"
         ],
         [
           "나",
-          "나야말로… 너희 덕분에 여기까지 왔어."
+          "난… 그저 돌아가고 싶었을 뿐이야."
+        ],
+        [
+          "죽은 자들",
+          "우리도 그랬어."
         ]
       ]
     },
     {
-      "id": "found_body",
-      "title": "제물대 위의 나",
-      "label": "15 / THE ALTAR",
+      "id": "soul_retribution",
+      "title": "끝나지 않은 밤",
+      "label": "16 / THE NIGHT GOES ON",
       "chapter": "엔딩",
-      "background": "midAltar",
+      "background": "midLost",
       "style": 0,
-      "sourceId": "Ending_04_FoundMyBody",
-      "trigger": "ending_next",
-      "duration": 10,
-      "previewTime": 4.8,
-      "previewLine": 1,
-      "requiredAssets": [
-        "boy",
-        "soul"
-      ],
-      "shot": {
-        "type": "altar_body_reveal",
-        "actor": [
-          220,
-          94
-        ],
-        "camera": [
-          0,
-          1
-        ]
-      },
-      "lines": [
-        [
-          "몸의 주인들",
-          "사냥꾼이 네 몸도 저 제물대로 옮겨 놓았어."
-        ],
-        [
-          "나",
-          "저건… 내 몸이야. 아직 따뜻해."
-        ],
-        [
-          "몸의 주인들",
-          "봉인이 생명을 붙들고 있었지. 이제 돌아갈 수 있어."
-        ],
-        [
-          "나",
-          "이번에는… 내 몸으로 돌아갈 거야."
-        ]
-      ]
-    },
-    {
-      "id": "return_body",
-      "title": "다시 집으로",
-      "label": "16 / HOME AGAIN",
-      "chapter": "엔딩",
-      "background": "midAltar",
-      "style": 0,
-      "sourceId": "Ending_05_ReturnToMyBody",
+      "sourceId": "Ending_05_SoulRetribution",
       "trigger": "ending_end_then_clear_results",
       "duration": 11,
       "previewTime": 7,
       "previewLine": 2,
       "requiredAssets": [
-        "boy",
-        "soul",
-        "boyStanding"
+        "soul"
       ],
       "shot": {
-        "type": "altar_reunion_close",
+        "type": "flight_into_forest_unresolved",
         "actor": [
-          220,
-          94
+          160,
+          112
         ],
         "camera": [
           0,
-          1
+          0
         ]
       },
       "lines": [
         [
           "나",
-          "따뜻해… 심장이 뛰고 있어."
+          "나는 대답하지 못한 채 숲속으로 달렸다."
         ],
         [
           "나",
-          "나, 돌아왔어. 모두… 고마워."
+          "뒤따르는 기척은… 멀어지지 않았다."
         ],
         [
           "나",
-          "이제… 집으로 돌아가자."
+          "…이번엔, 빠져나갈 수 있을까."
         ]
       ]
     }

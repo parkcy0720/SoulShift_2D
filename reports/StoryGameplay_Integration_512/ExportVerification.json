@@ -75,32 +75,32 @@
       "id": "hunter_defeated",
       "frames": 110,
       "rawBytes": 6336000,
-      "compressedBytes": 1569779
+      "compressedBytes": 1585069
     },
     {
-      "id": "borrowed_voices",
+      "id": "no_collector",
+      "frames": 110,
+      "rawBytes": 6336000,
+      "compressedBytes": 1463789
+    },
+    {
+      "id": "afterlife_escape",
       "frames": 120,
       "rawBytes": 6912000,
-      "compressedBytes": 2304833
+      "compressedBytes": 1238656
     },
     {
-      "id": "souls_released",
+      "id": "victims_return",
       "frames": 120,
       "rawBytes": 6912000,
-      "compressedBytes": 1887100
+      "compressedBytes": 1235349
     },
     {
-      "id": "found_body",
-      "frames": 120,
-      "rawBytes": 6912000,
-      "compressedBytes": 1854225
-    },
-    {
-      "id": "return_body",
+      "id": "soul_retribution",
       "frames": 130,
       "rawBytes": 7488000,
-      "compressedBytes": 1970712
+      "compressedBytes": 1807452
     }
   ],
-  "glyphs": 252
+  "glyphs": 244
 }

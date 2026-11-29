@@ -1,9 +1,8 @@
 {
-  "revision": "native320-liberated-souls-ending-v2",
-  "unitTests": "14/14 PASS",
+  "revision": "native320-open-pursuit-ending-v4",
   "sceneCount": 16,
   "endingCuts": 5,
-  "dialogueLines": 45,
+  "dialogueLines": 44,
   "render": {
     "canvas": [
       320,
@@ -160,7 +159,7 @@
         "sourceId": "Ending_01_HunterDefeated",
         "previewTime": 5,
         "frames": 72,
-        "uniqueFrames": 60,
+        "uniqueFrames": 56,
         "background": "assets_320/midDefeat_0.png",
         "nativeSpriteScale": 1,
         "alpha": 255,
@@ -168,52 +167,52 @@
         "allGlyphsPresent": true
       },
       {
-        "scene": "borrowed_voices",
+        "scene": "no_collector",
         "chapter": "엔딩",
-        "sourceId": "Ending_02_BorrowedVoices",
+        "sourceId": "Ending_02_NoCollector",
+        "previewTime": 5,
+        "frames": 72,
+        "uniqueFrames": 55,
+        "background": "assets_320/midDefeat_0.png",
+        "nativeSpriteScale": 1,
+        "alpha": 255,
+        "requiredAssetsPresent": true,
+        "allGlyphsPresent": true
+      },
+      {
+        "scene": "afterlife_escape",
+        "chapter": "엔딩",
+        "sourceId": "Ending_03_AfterlifeEscape",
+        "previewTime": 5,
+        "frames": 80,
+        "uniqueFrames": 71,
+        "background": "assets_320/midNights_0.png",
+        "nativeSpriteScale": 1,
+        "alpha": 255,
+        "requiredAssetsPresent": true,
+        "allGlyphsPresent": true
+      },
+      {
+        "scene": "victims_return",
+        "chapter": "엔딩",
+        "sourceId": "Ending_04_VictimsReturn",
         "previewTime": 5,
         "frames": 80,
         "uniqueFrames": 61,
-        "background": "assets_320/midCaptives_0.png",
+        "background": "assets_320/midNights_0.png",
         "nativeSpriteScale": 1,
         "alpha": 255,
         "requiredAssetsPresent": true,
         "allGlyphsPresent": true
       },
       {
-        "scene": "souls_released",
+        "scene": "soul_retribution",
         "chapter": "엔딩",
-        "sourceId": "Ending_03_SoulsReleased",
-        "previewTime": 4.6,
-        "frames": 80,
-        "uniqueFrames": 62,
-        "background": "assets_320/midRelease_0.png",
-        "nativeSpriteScale": 1,
-        "alpha": 255,
-        "requiredAssetsPresent": true,
-        "allGlyphsPresent": true
-      },
-      {
-        "scene": "found_body",
-        "chapter": "엔딩",
-        "sourceId": "Ending_04_FoundMyBody",
-        "previewTime": 4.8,
-        "frames": 80,
-        "uniqueFrames": 61,
-        "background": "assets_320/midAltar_0.png",
-        "nativeSpriteScale": 1,
-        "alpha": 255,
-        "requiredAssetsPresent": true,
-        "allGlyphsPresent": true
-      },
-      {
-        "scene": "return_body",
-        "chapter": "엔딩",
-        "sourceId": "Ending_05_ReturnToMyBody",
+        "sourceId": "Ending_05_SoulRetribution",
         "previewTime": 7,
         "frames": 88,
-        "uniqueFrames": 74,
-        "background": "assets_320/midAltar_0.png",
+        "uniqueFrames": 85,
+        "background": "assets_320/midLost_0.png",
         "nativeSpriteScale": 1,
         "alpha": 255,
         "requiredAssetsPresent": true,
@@ -434,14 +433,14 @@
     ],
     "noRuntimeSpriteScale": true,
     "uniqueBackgrounds": 15,
-    "endingContinuity": "hunter defeat breaks soul prisons; four borrowed body owners are liberated; boy returns to preserved body on altar",
+    "endingContinuity": "last keeper killed; forest falls silent; slain victims emerge among trees; player flees into opening forest fork; pursuit unresolved without contact",
     "firstElevenPixelsUnchanged": true
   },
-  "browser": "NOT_RUN for this revision; previous 14-cut browser evidence retained as historical only",
-  "unity": {
-    "status": "15/15 PASS",
-    "mainFlow": "intro -> real possession animation -> skill selection -> story -> collapse -> RunClock 300/600/900 -> original boss entrances and deaths -> five ending cuts -> visible Clear panel",
-    "report": "../StoryGameplay_Integration_512/PlayMode_Final15.json",
-    "clock": "development time jump, not a real-time fifteen-minute session"
-  }
+  "unitTests": {
+    "command": "node --test native/engine.test.cjs",
+    "status": "PASS",
+    "output": "✔ 320x180 renderer and story engine exist (1.9681ms)\n✔ skip ends only the current intro, interstitial, boss or ending group (0.5923ms)\n✔ one fixed 320x180 frame, physical integer pixel scale including 125% display (0.4664ms)\n✔ centering on odd-width viewports preserves the physical pixel origin (0.4724ms)\n✔ Enter/click completes text before advancing; final scene holds; repeat is ignored (2.1302ms)\n✔ pause freezes camera, particles and typewriter; large frame gaps do not jump the scene (0.3541ms)\n✔ camera and layer offsets use integer dots for every shot (6.6787ms)\n✔ five-cut ending reveals returning victims and leaves the pursuit unresolved (2.134ms)\n✔ first eleven cuts retain their exact metadata and dialogue (1.7219ms)\n✔ the old fourth cut no longer ends the story; forward input reaches every cut exactly once (1.4366ms)\n✔ collapse shake lasts exactly .3 seconds, max2 dots and never affects dialogue (0.651ms)\n✔ native raster clipping and indexed output cannot produce antialias or intermediate alpha (9.0964ms)\n✔ soul frame contains one connected soul rather than a cropped group of sprites (12.2727ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 197.6344\n"
+  },
+  "browser": "NOT_RUN_FOR_REVISION",
+  "unity": "Runtime assets exported; live gameplay NOT_RUN_FOR_REVISION"
 }

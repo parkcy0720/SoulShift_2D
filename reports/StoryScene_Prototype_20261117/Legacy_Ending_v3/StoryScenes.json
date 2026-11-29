@@ -1,0 +1,743 @@
+{
+  "revision": "native320-victims-retribution-ending-v3",
+  "stage": {
+    "width": 320,
+    "height": 180
+  },
+  "pixelScale": 1,
+  "sceneCount": 16,
+  "dialogueLines": 45,
+  "palette": [
+    "#070b18",
+    "#0b1021",
+    "#10172b",
+    "#151e36",
+    "#1a2843",
+    "#20334e",
+    "#28415b",
+    "#33516b",
+    "#425f77",
+    "#56758b",
+    "#708d9d",
+    "#96abba",
+    "#bcc9ca",
+    "#e0e6d7",
+    "#132e3d",
+    "#183c4b",
+    "#20505c",
+    "#296572",
+    "#378491",
+    "#50a5af",
+    "#76cbd0",
+    "#a6e5e4",
+    "#d4f4e6",
+    "#233c38",
+    "#2a4a42",
+    "#355b4b",
+    "#46715a",
+    "#64856a",
+    "#889a79",
+    "#312b3e",
+    "#4a3349",
+    "#654155",
+    "#854e60",
+    "#a76b70",
+    "#c08b88",
+    "#3c343c",
+    "#584544",
+    "#77594d",
+    "#9c7554",
+    "#c29660",
+    "#e3bc78",
+    "#f7d99c",
+    "#271b31",
+    "#3c243b",
+    "#57304a",
+    "#76394e",
+    "#994752",
+    "#be5c5d",
+    "#563829",
+    "#805032",
+    "#ac6d3f",
+    "#d9974e",
+    "#f5bf6b",
+    "#ffe3a1",
+    "#392d46",
+    "#51435c",
+    "#6c5b76",
+    "#8d7890",
+    "#3c515d",
+    "#58707b",
+    "#798e94",
+    "#acb8b4",
+    "#66849b",
+    "#b4d8dc"
+  ],
+  "ending": "last_keeper_killed_then_slain_souls_escape_and_attack_player",
+  "scenes": [
+    {
+      "id": "lost_path",
+      "title": "길을 잃다",
+      "label": "01 / LOST PATH",
+      "chapter": "도입",
+      "background": "midLost",
+      "style": 0,
+      "sourceId": "Intro_01_LostPath",
+      "trigger": "before_run",
+      "duration": 8,
+      "previewTime": 4,
+      "previewLine": 0,
+      "requiredAssets": [
+        "boySmall"
+      ],
+      "shot": {
+        "type": "wide_fork",
+        "actor": [
+          108,
+          119
+        ],
+        "camera": [
+          -5,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "분명히 이 길이었는데…."
+        ],
+        [
+          "나",
+          "조금만 더 가면 밖으로 나갈 수 있을 거야."
+        ]
+      ]
+    },
+    {
+      "id": "same_tree",
+      "title": "같은 나무",
+      "label": "02 / THE SAME TREE",
+      "chapter": "도입",
+      "background": "midTree",
+      "style": 1,
+      "sourceId": "Intro_02_SameTree",
+      "trigger": "intro_next",
+      "duration": 8,
+      "previewTime": 4,
+      "previewLine": 0,
+      "requiredAssets": [
+        "boyStanding"
+      ],
+      "shot": {
+        "type": "tree_medium",
+        "actor": [
+          115,
+          121
+        ],
+        "camera": [
+          4,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "어라? 아까 봤던 나무잖아?"
+        ],
+        [
+          "나",
+          "왜 자꾸 같은 곳으로 돌아오는 거지?"
+        ]
+      ]
+    },
+    {
+      "id": "passing_nights",
+      "title": "며칠의 밤",
+      "label": "03 / PASSING NIGHTS",
+      "chapter": "도입",
+      "background": "midNights",
+      "style": 2,
+      "sourceId": "Intro_03_PassingNights",
+      "trigger": "intro_next",
+      "duration": 8,
+      "previewTime": 5,
+      "previewLine": 0,
+      "requiredAssets": [
+        "boySmall"
+      ],
+      "shot": {
+        "type": "wide_hollow",
+        "actor": [
+          144,
+          122
+        ],
+        "camera": [
+          -3,
+          3
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "…벌써 며칠째지?"
+        ],
+        [
+          "나",
+          "아무리 걸어도… 여긴 그대로야."
+        ]
+      ]
+    },
+    {
+      "id": "last_sleep",
+      "title": "마지막 잠",
+      "label": "04 / THE LAST SLEEP",
+      "chapter": "도입",
+      "background": "midSleep",
+      "style": 0,
+      "sourceId": "Intro_04_LastSleep",
+      "trigger": "intro_next",
+      "duration": 8,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "boy"
+      ],
+      "shot": {
+        "type": "root_sleep_close",
+        "actor": [
+          180,
+          119
+        ],
+        "camera": [
+          2,
+          2
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "배고파… 추워… 너무 졸리다."
+        ],
+        [
+          "나",
+          "조금만… 쉬었다 가자…."
+        ]
+      ]
+    },
+    {
+      "id": "awakening",
+      "title": "몸 밖에서 깨어나다",
+      "label": "05 / AWAKENING",
+      "chapter": "도입",
+      "background": "mid1",
+      "style": 0,
+      "sourceId": "Intro_05_Awakening",
+      "trigger": "intro_next",
+      "duration": 8,
+      "previewTime": 5.6,
+      "previewLine": 0,
+      "requiredAssets": [
+        "boy",
+        "soul"
+      ],
+      "shot": {
+        "type": "low_close",
+        "actor": [
+          175,
+          111
+        ],
+        "camera": [
+          0,
+          7
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "눈을 떴는데… 내 몸이 저기에 누워 있었다."
+        ],
+        [
+          "나",
+          "손을 뻗어도 닿지 않아. 이게… 나라고?"
+        ],
+        [
+          "나",
+          "아직은 싫어. 이렇게 끝나고 싶지 않아."
+        ]
+      ]
+    },
+    {
+      "id": "refusal",
+      "title": "죽음의 거부",
+      "label": "06 / REFUSAL",
+      "chapter": "도입",
+      "background": "midRefusal",
+      "style": 2,
+      "sourceId": "Intro_06_Refusal",
+      "trigger": "intro_end_then_run",
+      "duration": 8,
+      "previewTime": 4,
+      "previewLine": 0,
+      "requiredAssets": [
+        "soulClose"
+      ],
+      "shot": {
+        "type": "soul_close",
+        "actor": [
+          162,
+          102
+        ],
+        "camera": [
+          0,
+          5
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "싫어. 이렇게 끝나고 싶지 않아."
+        ],
+        [
+          "나",
+          "빛이 흐려지고 있어… 몸을 찾아야 해."
+        ]
+      ]
+    },
+    {
+      "id": "possession",
+      "title": "처음 빌린 몸",
+      "label": "07 / FIRST POSSESSION",
+      "chapter": "진행",
+      "background": "mid2",
+      "style": 1,
+      "sourceId": "Mid_01_FirstPossession",
+      "trigger": "first_possession_success_once",
+      "duration": 9,
+      "previewTime": 5.4,
+      "previewLine": 2,
+      "requiredAssets": [
+        "armor",
+        "soul",
+        "knight"
+      ],
+      "shot": {
+        "type": "medium_alcove",
+        "actor": [
+          211,
+          120
+        ],
+        "camera": [
+          -5,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "저 갑옷 속이라면… 다시 움직일 수 있을까."
+        ],
+        [
+          "나",
+          "부탁이야. 잠깐만 네 몸을 빌릴게."
+        ],
+        [
+          "나",
+          "움직여… 다시 땅을 밟고 있어."
+        ]
+      ]
+    },
+    {
+      "id": "collapse",
+      "title": "맞지 않는 육체",
+      "label": "08 / BODY REJECTION",
+      "chapter": "진행",
+      "background": "mid3",
+      "style": 2,
+      "sourceId": "Mid_02_CollapseWarning",
+      "trigger": "first_collapse_warning_once",
+      "duration": 5,
+      "previewTime": 2.85,
+      "previewLine": 1,
+      "requiredAssets": [
+        "knight"
+      ],
+      "shot": {
+        "type": "medium_circle",
+        "actor": [
+          161,
+          120
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "방금 전까지 움직이던 몸이… 갈라지고 있어."
+        ],
+        [
+          "나",
+          "내 영혼을 버티지 못하는 거야."
+        ],
+        [
+          "나",
+          "무너지기 전에… 다른 몸을 찾아야 해!"
+        ]
+      ]
+    },
+    {
+      "id": "warden",
+      "title": "영혼 집행관",
+      "label": "09 / THE WARDEN",
+      "chapter": "진행",
+      "background": "mid4",
+      "style": 3,
+      "sourceId": "Mid_03_WardenArrival",
+      "trigger": "boss_05_spawn_once",
+      "duration": 8,
+      "previewTime": 4.2,
+      "previewLine": 1,
+      "requiredAssets": [
+        "knightSmall",
+        "warden"
+      ],
+      "shot": {
+        "type": "wide_two_shot",
+        "actor": [
+          96,
+          121
+        ],
+        "warden": [
+          239,
+          124
+        ],
+        "camera": [
+          3,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "영혼 집행관",
+          "죽음을 거부하고 육체를 옮겨 다니는 영혼이여."
+        ],
+        [
+          "영혼 집행관",
+          "사후세계의 질서를 어긴 너를 회수하겠다."
+        ],
+        [
+          "나",
+          "아직… 돌아갈 수 없어."
+        ]
+      ]
+    },
+    {
+      "id": "inspector",
+      "title": "영혼 감찰관",
+      "label": "10 / THE INSPECTOR",
+      "chapter": "진행",
+      "background": "midInspector",
+      "style": 1,
+      "sourceId": "Mid_04_InspectorArrival",
+      "trigger": "boss_10_spawn_once",
+      "duration": 8,
+      "previewTime": 4.5,
+      "previewLine": 0,
+      "requiredAssets": [
+        "knightSmall",
+        "inspector"
+      ],
+      "shot": {
+        "type": "cloister_two_shot",
+        "actor": [
+          88,
+          123
+        ],
+        "warden": [
+          235,
+          122
+        ],
+        "camera": [
+          -4,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "영혼 감찰관",
+          "남의 몸에 숨어도 네 영혼은 감출 수 없다."
+        ],
+        [
+          "영혼 감찰관",
+          "네가 어긴 질서의 대가를 치러라."
+        ],
+        [
+          "나",
+          "나는… 사라지고 싶지 않았을 뿐이야."
+        ]
+      ]
+    },
+    {
+      "id": "hunter",
+      "title": "영혼 사냥꾼",
+      "label": "11 / THE SOUL HUNTER",
+      "chapter": "진행",
+      "background": "midHunter",
+      "style": 2,
+      "sourceId": "Mid_05_HunterArrival",
+      "trigger": "boss_15_spawn_once",
+      "duration": 8,
+      "previewTime": 4.5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "knightSmall",
+        "hunter"
+      ],
+      "shot": {
+        "type": "altar_final_wide",
+        "actor": [
+          82,
+          123
+        ],
+        "warden": [
+          237,
+          123
+        ],
+        "camera": [
+          4,
+          2
+        ]
+      },
+      "lines": [
+        [
+          "영혼 사냥꾼",
+          "죽음을 거역하고 육체를 빼앗은 영혼이여."
+        ],
+        [
+          "영혼 사냥꾼",
+          "관리자인 내가 직접 너를 거두겠다."
+        ],
+        [
+          "나",
+          "내가 택한 길이야. 아직 끝내지 않겠어."
+        ]
+      ]
+    },
+    {
+      "id": "hunter_defeated",
+      "title": "마지막 인도자",
+      "label": "12 / THE LAST GUIDE",
+      "chapter": "엔딩",
+      "background": "midDefeat",
+      "style": 3,
+      "sourceId": "Ending_01_HunterDefeated",
+      "trigger": "final_boss_defeated_before_results",
+      "duration": 9,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "knightSmall",
+        "hunterDefeated",
+        "soul"
+      ],
+      "shot": {
+        "type": "last_guide_falls",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "영혼 사냥꾼",
+          "내가 사라지면… 죽은 자들을 거둘 이는 없다."
+        ],
+        [
+          "나",
+          "이제… 날 끌고 갈 놈은 없어."
+        ],
+        [
+          "나",
+          "드디어 끝났어."
+        ]
+      ]
+    },
+    {
+      "id": "no_collector",
+      "title": "주인 없는 문",
+      "label": "13 / NO KEEPER",
+      "chapter": "엔딩",
+      "background": "midHunter",
+      "style": 3,
+      "sourceId": "Ending_02_NoCollector",
+      "trigger": "ending_next",
+      "duration": 9,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "soul"
+      ],
+      "shot": {
+        "type": "unwatched_afterlife_gate",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "그런데… 왜 문이 열리는 거지?"
+        ],
+        [
+          "나",
+          "영혼을 데려가고, 사후세계를 지키던 자."
+        ],
+        [
+          "나",
+          "내가… 마지막 관리자를 죽인 거야."
+        ]
+      ]
+    },
+    {
+      "id": "afterlife_escape",
+      "title": "돌아오는 자들",
+      "label": "14 / THE ESCAPE",
+      "chapter": "엔딩",
+      "background": "midDefeat",
+      "style": 3,
+      "sourceId": "Ending_03_AfterlifeEscape",
+      "trigger": "ending_next",
+      "duration": 10,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "soul"
+      ],
+      "shot": {
+        "type": "souls_escape_toward_player",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "문 너머에서… 영혼들이 쏟아져 나온다."
+        ],
+        [
+          "죽은 자들",
+          "관리자가 없어. 이제 우릴 막을 자도 없어."
+        ],
+        [
+          "죽은 자들",
+          "찾았다. 우리를 죽인 놈."
+        ]
+      ]
+    },
+    {
+      "id": "victims_return",
+      "title": "내가 죽인 영혼들",
+      "label": "15 / YOUR VICTIMS",
+      "chapter": "엔딩",
+      "background": "midHunter",
+      "style": 3,
+      "sourceId": "Ending_04_VictimsReturn",
+      "trigger": "ending_next",
+      "duration": 10,
+      "previewTime": 5,
+      "previewLine": 1,
+      "requiredAssets": [
+        "soul"
+      ],
+      "shot": {
+        "type": "victims_surround_player",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "나",
+          "너희는… 내가 죽였던…?"
+        ],
+        [
+          "죽은 자들",
+          "네가 살겠다고 죽인 게 우리야."
+        ],
+        [
+          "죽은 자들",
+          "도망치려고 관리자까지 죽여 줬네."
+        ],
+        [
+          "나",
+          "난… 그저 살고 싶었을 뿐인데."
+        ]
+      ]
+    },
+    {
+      "id": "soul_retribution",
+      "title": "도망칠 곳은 없다",
+      "label": "16 / NO WAY OUT",
+      "chapter": "엔딩",
+      "background": "midDefeat",
+      "style": 3,
+      "sourceId": "Ending_05_SoulRetribution",
+      "trigger": "ending_end_then_clear_results",
+      "duration": 11,
+      "previewTime": 7,
+      "previewLine": 2,
+      "requiredAssets": [
+        "soul"
+      ],
+      "shot": {
+        "type": "mob_converges_and_strikes",
+        "actor": [
+          160,
+          112
+        ],
+        "camera": [
+          0,
+          0
+        ]
+      },
+      "lines": [
+        [
+          "죽은 자들",
+          "우린 죽고 싶었겠어?"
+        ],
+        [
+          "나",
+          "잠깐… 오지 마…!"
+        ],
+        [
+          "죽은 자들",
+          "이번엔 네 차례야."
+        ],
+        [
+          "나",
+          "사방에서 달려든 영혼들이 나를 덮쳤다."
+        ]
+      ]
+    }
+  ]
+}

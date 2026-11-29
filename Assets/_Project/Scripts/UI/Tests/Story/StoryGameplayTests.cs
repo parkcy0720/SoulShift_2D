@@ -58,6 +58,18 @@ namespace SoulShift.UI.Tests
             finally { enabled.SetValue(null, before); }
         }
 
+        [Serializable] private sealed class CutId { public string id; }
+        [Serializable] private sealed class CutList { public CutId[] cuts; }
+
+        // 리뷰(#641): Resources 안의 파일은 쓰지 않아도 빌드에 들어간다. 카탈로그에 있는 컷만 남아 있어야 한다.
+        [Test] public void StoryResourcesContainOnlyCatalogueCuts()
+        {
+            var catalogue = JsonUtility.FromJson<CutList>(Resources.Load<TextAsset>("StoryCutscenes/Catalogue").text);
+            var expected = catalogue.cuts.Select(c => c.id).Concat(new[] { "Catalogue" });
+            var actual = Resources.LoadAll<TextAsset>("StoryCutscenes").Select(a => a.name);
+            Assert.That(actual, Is.EquivalentTo(expected));
+        }
+
         [Test] public void StartWaitsForIntroAndSkipStartsClockState()
         {
             Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));

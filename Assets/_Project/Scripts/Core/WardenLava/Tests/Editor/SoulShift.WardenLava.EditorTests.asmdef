@@ -1,5 +1,6 @@
 {
   "name": "SoulShift.WardenLava.EditorTests",
+  "references": ["SoulShift.WardenLava.Rules"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

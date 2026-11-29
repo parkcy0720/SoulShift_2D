@@ -13,17 +13,17 @@ namespace SoulShift.UI.Tests
             (T)type.GetMethod(method).Invoke(null, args);
 
         [Test]
-        public void DefaultTransparencyIsThirtyPercent_SoOpacityIsSeventy()
+        public void DefaultTransparencyIsSeventyPercent_SoOpacityIsThirty()
         {
             var value = (float)Settings.GetField("DefaultHudBackgroundTransparency").GetValue(null);
-            Assert.That(value, Is.EqualTo(0.3f).Within(1e-6f));
-            Assert.That(1f - value, Is.EqualTo(0.7f).Within(1e-6f));
+            Assert.That(value, Is.EqualTo(0.7f).Within(1e-6f), "#633 결정: 배경 판 투명도 70%");
+            Assert.That(1f - value, Is.EqualTo(0.3f).Within(1e-6f));
         }
 
         [TestCase(-1f, 0f)]
         [TestCase(0.45f, 0.45f)]
         [TestCase(2f, 1f)]
-        [TestCase(float.NaN, 0.3f)]
+        [TestCase(float.NaN, 0.7f)]
         public void TransparencyIsClampedToZeroOne_AndNaNMeansDefault(float input, float expected)
         {
             Assert.That(Static<float>(Settings, "ClampTransparency", input), Is.EqualTo(expected).Within(1e-6f));
@@ -39,7 +39,7 @@ namespace SoulShift.UI.Tests
         }
 
         [TestCase("BottomPanel", true)] [TestCase("PlayTimePanel", true)] [TestCase("KillCounter", true)]
-        [TestCase("PlayerStatus", true)] [TestCase("RunTime", true)] [TestCase("Frame", true)]
+        [TestCase("ShopButton", true)] [TestCase("PlayerStatus", true)] [TestCase("RunTime", true)] [TestCase("Frame", true)]
         [TestCase("Item_3", true)] [TestCase("Slot_09", true)]
         [TestCase("Icon", false)] [TestCase("Fill", false)] [TestCase("HpBar", false)] [TestCase("CollapseBar", false)]
         [TestCase("SoulTimeBar", false)] [TestCase("Portrait", false)] [TestCase("HpText", false)] [TestCase("", false)]
