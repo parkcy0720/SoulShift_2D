@@ -128,22 +128,31 @@ namespace SoulShift.UI.Tests
             {
                 var bossTime = (float)Call(clock, "GetBossTime", index);
                 Call(clock, "JumpTo", bossTime);
-                deadline = Time.realtimeSinceStartup + 3;
-                while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
-                Assert.That(Cut(story), Is.EqualTo(8 + index));
-                Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
-                Capture(story, "Main_Boss_" + index);
-                Call(story, "SkipCurrentStory");
+                // 리뷰(#670): 중간 보스(인덱스 0·1)는 전체 화면 컷 없이 등장·전투가 진행되고, 컷은 최종 보스(인덱스 2)에만 나온다.
+                var hasCut = index == 2;
+                if (hasCut)
+                {
+                    deadline = Time.realtimeSinceStartup + 3;
+                    while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
+                    Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
+                    Assert.That(Cut(story), Is.EqualTo(8 + index));
+                    Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
+                    Capture(story, "Main_Boss_" + index);
+                    Call(story, "SkipCurrentStory");
+                }
                 deadline = Time.realtimeSinceStartup + 35;
-                while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline) yield return null;
+                while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline)
+                {
+                    if (!hasCut) Assert.That(Showing(story), Is.False, "Mid boss must not open a full-screen cut: " + index);
+                    yield return null;
+                }
                 Assert.That(Call(director, "HasSpawned", index), Is.EqualTo(true));
                 Assert.That(Get<bool>(arrival, "IsCinematic"), Is.False, "Existing boss entrance must resume after story");
                 var health = Object.FindObjectsByType(T("Enemies.EnemyHealth"), FindObjectsSortMode.None).Cast<Component>()
                     .First(h => h.GetComponent(T("Integration.BossEntrance")) != null && Get<bool>(h, "IsAlive"));
                 var damage = Activator.CreateInstance(T("Combat.DamageInfo"), new object[] { 1000000f, player.gameObject });
                 Assert.That(Call(health, "TryTakeDamage", damage), Is.EqualTo(true));
-                checks.Add("PASS: RunClock " + bossTime + " seconds -> cut " + (8 + index) + " -> original entrance/fight -> boss defeated");
+                checks.Add("PASS: RunClock " + bossTime + " seconds -> " + (hasCut ? "cut " + (8 + index) : "no cut") + " -> original entrance/fight -> boss defeated");
                 if (index < 2) yield return new WaitForSecondsRealtime(1.5f);
             }
             deadline = Time.realtimeSinceStartup + 8;
