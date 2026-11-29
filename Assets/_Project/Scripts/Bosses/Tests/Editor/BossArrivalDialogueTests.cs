@@ -33,6 +33,15 @@ namespace SoulShift.Bosses.Tests
             Assert.IsNull(BossArrivalDialogue.LineAt(1, -0.1f));
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void SoulMonologueDoesNotReplaceOrRetimeBossCutscene(int boss)
+        {
+            Assert.AreEqual(2, BossArrivalDialogue.LinesFor(boss).Count);
+            Assert.AreEqual(4.4f, BossArrivalDialogue.TotalSeconds(boss), .001f);
+        }
+
         [TestCase(-1)]
         [TestCase(3)]
         [TestCase(99)]

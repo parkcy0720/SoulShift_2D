@@ -126,12 +126,13 @@ namespace SoulShift.UI.Tests
             var arrival = director.GetComponent(T("Bosses.BossArrivalSequence"));
             for (var index = 0; index < 3; index++)
             {
-                Call(clock, "JumpTo", 300f * (index + 1));
+                var bossTime = (float)Call(clock, "GetBossTime", index);
+                Call(clock, "JumpTo", bossTime);
                 deadline = Time.realtimeSinceStartup + 3;
                 while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
                 Assert.That(Cut(story), Is.EqualTo(8 + index));
-                Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(300f * (index + 1), 300f * (index + 1) + .5f));
+                Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
                 Capture(story, "Main_Boss_" + index);
                 Call(story, "SkipCurrentStory");
                 deadline = Time.realtimeSinceStartup + 35;
@@ -142,7 +143,7 @@ namespace SoulShift.UI.Tests
                     .First(h => h.GetComponent(T("Integration.BossEntrance")) != null && Get<bool>(h, "IsAlive"));
                 var damage = Activator.CreateInstance(T("Combat.DamageInfo"), new object[] { 1000000f, player.gameObject });
                 Assert.That(Call(health, "TryTakeDamage", damage), Is.EqualTo(true));
-                checks.Add("PASS: RunClock " + 300 * (index + 1) + " seconds -> cut " + (8 + index) + " -> original entrance/fight -> boss defeated");
+                checks.Add("PASS: RunClock " + bossTime + " seconds -> cut " + (8 + index) + " -> original entrance/fight -> boss defeated");
                 if (index < 2) yield return new WaitForSecondsRealtime(1.5f);
             }
             deadline = Time.realtimeSinceStartup + 8;

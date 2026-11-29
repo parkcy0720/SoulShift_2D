@@ -113,8 +113,8 @@ namespace SoulShift.UI.Tests
             var pool = Pool(5);
             session.TryBegin("knight", Catalog(pool));
             yield return null;
-            Button(Cards[4]).onClick.Invoke();
-            Confirm.onClick.Invoke(); Confirm.onClick.Invoke();
+            // #634: 칸 클릭이 곧 획득이다. 같은 칸을 연달아 눌러도 한 번만 받는다.
+            Button(Cards[4]).onClick.Invoke(); Button(Cards[4]).onClick.Invoke();
             Assert.That(inventory.Count, Is.EqualTo(1));
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[4]));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
@@ -136,7 +136,7 @@ namespace SoulShift.UI.Tests
             var pips = Field<Image[]>(Cards[1], "levelPips");
             Assert.That(pips.Length, Is.EqualTo(10));
             Assert.That(pips.All(x => x.enabled && x.sprite == Field<Sprite>(controller, "pipFilled")), Is.True);
-            Button(Cards[1]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[1]).onClick.Invoke();
             Assert.That(inventory.Slots[slot].Level, Is.EqualTo(10));
             session.TryBegin("knight", catalog);
             Assert.That(session.Candidates.Count, Is.EqualTo(3));
@@ -155,7 +155,7 @@ namespace SoulShift.UI.Tests
             Assert.That(Button(Cards[1]).gameObject.activeSelf, Is.False);
             Assert.That(CancelButton.gameObject.activeSelf, Is.False, "AD-SK01: 코인만 있는 화면에는 취소 버튼이 없다.");
             CapturePreview("coin");
-            Confirm.onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke(); Button(Cards[0]).onClick.Invoke();
             Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(Open, Is.False);
         }
@@ -179,7 +179,7 @@ namespace SoulShift.UI.Tests
                 foreach (var skill in pool) inventory.TryStore(skill, 10, out _);
                 session.TryBegin("knight", Catalog(pool));
                 yield return null;
-                Confirm.onClick.Invoke(); Confirm.onClick.Invoke();
+                Button(Cards[0]).onClick.Invoke(); Button(Cards[0]).onClick.Invoke();
                 Assert.That(wallet.Balance, Is.EqualTo(10));
                 Assert.That(played.Count(x => x == "skill.coin_reward"), Is.EqualTo(1), "코인 보상 효과음은 한 번만 재생된다.");
             }
@@ -205,7 +205,7 @@ namespace SoulShift.UI.Tests
             var catalog = Catalog(new[] { fresh });
             session.TryBegin("knight", catalog);
             yield return null;
-            Button(Cards[0]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke();
             Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
             Assert.That(Field<Image[]>(Field<object>(controller, "newSkillCard"), "levelPips").Length, Is.EqualTo(10));
             CapturePreview("replacement");
@@ -215,7 +215,7 @@ namespace SoulShift.UI.Tests
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(old));
             Assert.That(Open, Is.False);
             session.TryBegin("knight", catalog);
-            Button(Cards[0]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke();
             var slots = Field<Array>(controller, "slots");
             Assert.That(Field<Text>(slots.GetValue(0), "levelText").text, Is.EqualTo("10"));
             Field<Button>(slots.GetValue(0), "button").onClick.Invoke();
@@ -223,6 +223,90 @@ namespace SoulShift.UI.Tests
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(fresh));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
             Assert.That(Open, Is.False);
+        }
+
+        // #634: 선택 확정 버튼은 없고, 칸을 클릭하면 바로 획득한다.
+        [UnityTest]
+        public IEnumerator ClickingCardAcquiresImmediatelyAndChooseConfirmButtonIsGone()
+        {
+            var pool = Pool(3);
+            session.TryBegin("knight", Catalog(pool));
+            yield return null;
+            Assert.That(panel.transform.Find("Frame/ChooseGroup/ConfirmButton"), Is.Null, "선택 확정 버튼은 삭제되었다.");
+            Assert.That(controller.GetType().GetField("chooseConfirmButton", BindingFlags.Instance | BindingFlags.NonPublic), Is.Null);
+            Assert.That(Open, Is.True);
+            Button(Cards[1]).onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(inventory.Count, Is.EqualTo(1));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[1]));
+            Assert.That(Open, Is.False);
+            Assert.That(Paused("Selection"), Is.False);
+        }
+
+        // #634: 가득 차면 "가득 찼습니다" 메시지와 보유 스킬 목록을 보이고, 버릴 스킬을 고른 뒤 버리기로 확정한다.
+        [UnityTest]
+        public IEnumerator FullInventoryShowsFullMessageAndDiscardButtonReplacesChosenSlot()
+        {
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 1, out _);
+            var fresh = Skill("replacement");
+            session.TryBegin("knight", Catalog(new[] { fresh }));
+            yield return null;
+            Button(Cards[0]).onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Assert.That(Open, Is.True);
+            Assert.That(panel.transform.Find("Frame/ReplaceGroup").gameObject.activeSelf, Is.True);
+            Assert.That(panel.transform.Find("Frame/ChooseGroup").gameObject.activeSelf, Is.False);
+            Assert.That(Field<Text>(controller, "replaceFullText").text, Does.Contain("가득 찼습니다"));
+            var discard = Field<Button>(controller, "replaceConfirmButton");
+            Assert.That(discard.GetComponentInChildren<Text>(true).text, Is.EqualTo("버리기"));
+            Assert.That(discard.interactable, Is.False, "버릴 스킬을 고르기 전에는 버리기가 눌리지 않는다.");
+            Assert.That(inventory.Count, Is.EqualTo(SkillInventory.Capacity));
+
+            var slots = Field<Array>(controller, "slots");
+            Field<Button>(slots.GetValue(3), "button").onClick.Invoke();
+            Assert.That(ChosenSlot, Is.EqualTo(3));
+            Assert.That(discard.interactable, Is.True);
+            Assert.That(Field<Text>(controller, "replaceInfoText").text, Does.Contain(inventory.Slots[3].Definition.DisplayName));
+            var kept = inventory.Slots[0].Definition;
+            discard.onClick.Invoke();
+            Assert.That(inventory.Slots[3].Definition, Is.SameAs(fresh));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(kept));
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(Open, Is.False);
+            Assert.That(Paused("Selection"), Is.False);
+        }
+
+        // #634: 가득 찬 뒤 취소하면 스킬 선택창 없이 넘어가고, 같은 빙의에서 다시 열리지 않으며 정지가 남지 않는다.
+        [UnityTest]
+        public IEnumerator FullInventoryCancelPassesWithoutSelectionWindowAndLeavesNoPause()
+        {
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 1, out _);
+            session.TryBegin("knight", Catalog(new[] { Skill("replacement") }));
+            yield return null;
+            Button(Cards[0]).onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Field<Button>(controller, "replaceCancelButton").onClick.Invoke();
+            yield return null;
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(Open, Is.False, "취소하면 스킬 선택창이 다시 뜨지 않는다.");
+            Assert.That(Paused("Selection"), Is.False);
+            Assert.That(inventory.Count, Is.EqualTo(SkillInventory.Capacity));
+            Assert.That(inventory.PendingReplacement, Is.Null);
+        }
+
+        // 이미 가진 스킬은 칸이 가득 차도 레벨만 오르므로 버리기를 묻지 않는다.
+        [UnityTest]
+        public IEnumerator LevelUpWhenFullDoesNotAskToDiscard()
+        {
+            var owned = Pool(10);
+            foreach (var skill in owned) inventory.TryStore(skill, 1, out _);
+            session.TryBegin("knight", Catalog(new[] { owned[2] }));
+            yield return null;
+            Button(Cards[0]).onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(inventory.Slots[2].Level, Is.EqualTo(2));
+            Assert.That(Open, Is.False);
+            Assert.That(Paused("Selection"), Is.False);
         }
 
         [UnityTest]
@@ -238,7 +322,7 @@ namespace SoulShift.UI.Tests
             Set(flow, "allowMenuDuringSelection", true);
             session.TryBegin("knight", Catalog(Pool(5)));
             Escape();
-            Button(Cards[4]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[4]).onClick.Invoke();
             Assert.That(Paused("Menu"), Is.True);
             Assert.That(Paused("Selection"), Is.False);
             Escape();
@@ -264,7 +348,7 @@ namespace SoulShift.UI.Tests
             Assert.That(Open, Is.True);
             Assert.That(Paused("Selection"), Is.True);
             Assert.That(Paused("Menu"), Is.False);
-            Button(Cards[0]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke();
             Assert.That(Paused("Selection"), Is.False);
         }
 
@@ -313,7 +397,6 @@ namespace SoulShift.UI.Tests
             Assert.That(ChosenCard, Is.EqualTo(0), "왼쪽 끝에서 멈춘다.");
             Press(Key.D); Press(Key.RightArrow);
             Assert.That(ChosenCard, Is.EqualTo(2));
-            Assert.That(Confirm.interactable, Is.True);
             for (var i = 0; i < 5; i++) Press(Key.D);
             Assert.That(ChosenCard, Is.EqualTo(4), "오른쪽 끝에서 멈춘다.");
             Press(Key.W); Press(Key.DownArrow);
@@ -450,7 +533,7 @@ namespace SoulShift.UI.Tests
             Assert.That(Paused("Selection"), Is.True);
             Assert.That(Paused("Menu"), Is.False, "Esc가 일시정지를 열지 않는다.");
             Assert.That(wallet.Balance, Is.Zero);
-            Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke();
             Assert.That(wallet.Balance, Is.EqualTo(10));
             Assert.That(Open, Is.False);
         }
@@ -463,7 +546,7 @@ namespace SoulShift.UI.Tests
             for (var i = 0; i < SkillInventory.Capacity; i++) inventory.TryStore(Skill("full_" + i), 1, out _);
             session.TryBegin("knight", Catalog(Pool(2)));
             yield return null;
-            Button(Cards[0]).onClick.Invoke(); Confirm.onClick.Invoke();
+            Button(Cards[0]).onClick.Invoke();
             Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
             Assert.That(CancelButton.gameObject.activeInHierarchy, Is.False, "교체 화면에서는 선택창 취소 버튼이 보이지 않는다.");
             Field<Button>(controller, "replaceCancelButton").onClick.Invoke();
@@ -513,28 +596,26 @@ namespace SoulShift.UI.Tests
                 session.TryBegin("knight", Catalog(pool));
                 yield return null;
 
-                // 마우스로 카드를 고른 것처럼 카드를 누르고(잠금 중에도 마우스는 받는다) 확인 버튼에 포커스를 둔다.
-                Button(Cards[0]).onClick.Invoke();
-                Assert.That(ChosenCard, Is.EqualTo(0), "잠금 중에도 마우스 선택은 받는다.");
-                Assert.That(Confirm.interactable, Is.True);
-                system.SetSelectedGameObject(Confirm.gameObject);
+                // 카드 버튼에 포커스를 둔다(키보드로 카드를 고른 상태). 칸 클릭이 곧 획득이라(#634) Submit이 바로 획득이 된다.
+                var card = Button(Cards[0]).gameObject;
+                system.SetSelectedGameObject(card);
 
-                // 잠금 시간(기본 0.3초) 안에 Enter: UI 모듈이 Submit을 보내도 확정되지 않는다.
+                // 잠금 시간(기본 0.3초) 안에 Enter: UI 모듈이 Submit을 보내도 획득되지 않는다.
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
                 yield return null; yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
-                Assert.That(inventory.Count, Is.Zero, "열린 직후 Enter(UI Submit)로는 확정되지 않는다.");
+                Assert.That(inventory.Count, Is.Zero, "열린 직후 Enter(UI Submit)로는 획득되지 않는다.");
                 Assert.That(Open, Is.True);
 
-                // 잠금이 끝난 뒤에는 같은 Enter로 확정된다.
+                // 잠금이 끝난 뒤에는 같은 Enter로 획득된다.
                 yield return new WaitForSecondsRealtime(0.35f);
-                system.SetSelectedGameObject(Confirm.gameObject);
+                system.SetSelectedGameObject(card);
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Enter));
                 yield return null; yield return null;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
-                Assert.That(inventory.Count, Is.EqualTo(1), "잠금이 끝나면 Enter로 확정된다.");
+                Assert.That(inventory.Count, Is.EqualTo(1), "잠금이 끝나면 Enter로 획득된다.");
                 Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[0]));
                 Assert.That(Open, Is.False);
             }
@@ -697,7 +778,6 @@ namespace SoulShift.UI.Tests
         }
 
         private object[] Cards => Field<Array>(controller, "cards").Cast<object>().ToArray();
-        private Button Confirm => Field<Button>(controller, "chooseConfirmButton");
         private Button CancelButton => Field<Button>(controller, "chooseCancelButton");
         private bool Open => (bool)controller.GetType().GetProperty("IsOpen").GetValue(controller);
         private static Button Button(object card) => Field<Button>(card, "button");

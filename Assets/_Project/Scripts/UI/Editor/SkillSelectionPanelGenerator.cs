@@ -35,7 +35,9 @@ namespace SoulShift.UI.EditorTools
         private static readonly Vector2 CardSize = new Vector2(110f, 180f);
         private static readonly Vector2 ReplaceCardSize = new Vector2(110f, 180f);
         private static readonly Vector2 ButtonSize = new Vector2(70f, 18f);
-        private const int ChooseCancelX = 526; // 선택 화면 오른쪽 아래. 가운데 선택 버튼과 겹치지 않는다.
+        private const int ChooseCancelX = 275; // 선택 화면 아래 가운데. 선택 확정 버튼이 없어져(#634) 그 자리를 쓴다.
+        private const int FullMessageX = 174; // 교체 화면 위쪽 "가득 찼습니다" 메시지(#634). 보유 스킬 라벨 바로 위.
+        private const int FullMessageY = 44;
         private const float SlotSize = 32f;
         private const float SlotGap = 12f;
         private const int SortingOrder = 90; // PAUSE(100) 아래, HUD 위.
@@ -134,7 +136,8 @@ namespace SoulShift.UI.EditorTools
                 PlaceTopLeft((RectTransform)replace.Find("ReplaceButton"), 130, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 PlaceTopLeft((RectTransform)replace.Find("CancelButton"), 220, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 PlaceTopLeft((RectTransform)choose.Find("Hint"), 24, 230, 572, 10);
-                PlaceTopLeft((RectTransform)choose.Find("ConfirmButton"), 275, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+                var oldConfirm = choose.Find("ConfirmButton") as RectTransform; // #634에서 삭제된 버튼. 옛 프리팹에만 있다.
+                if (oldConfirm != null) PlaceTopLeft(oldConfirm, 275, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 var chooseCancel = choose.Find("CancelButton") as RectTransform;
                 if (chooseCancel != null) PlaceTopLeft(chooseCancel, ChooseCancelX, 246, (int)ButtonSize.x, (int)ButtonSize.y);
                 so.FindProperty("maxCandidates").intValue = 5;
@@ -145,6 +148,54 @@ namespace SoulShift.UI.EditorTools
             CreateTestSkills();
             AssetDatabase.SaveAssets();
             Debug.Log("[SkillSelection] Updated existing prefab: 5 cards, 10 pips, 10-level test descriptions.");
+        }
+
+        /// <summary>
+        /// 기존 SkillSelectionPanel.prefab을 #634 흐름으로 바꾼다: 선택 확정 버튼 삭제, 취소 버튼을 가운데로,
+        /// 교체 버튼 이름을 "버리기"로, 교체 화면 위쪽에 "가득 찼습니다" 메시지 추가. 여러 번 실행해도 같다.
+        /// Main의 패널은 Prefab 인스턴스라 다시 배치하지 않아도 함께 바뀐다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Skill Selection Instant Pick (#634)", priority = 5)]
+        public static void ApplyInstantPick()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            nameFont = LoadPixelFont(NameFontPath);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabPath))
+            {
+                var root = scope.prefabContentsRoot;
+                var so = new SerializedObject(root.GetComponent<SkillSelectionController>());
+
+                var choose = (RectTransform)root.transform.Find("Frame/ChooseGroup");
+                var oldConfirm = choose.Find("ConfirmButton");
+                if (oldConfirm != null) Object.DestroyImmediate(oldConfirm.gameObject);
+                PlaceTopLeft((RectTransform)choose.Find("CancelButton"), ChooseCancelX, 246, (int)ButtonSize.x, (int)ButtonSize.y);
+
+                var replace = (RectTransform)root.transform.Find("Frame/ReplaceGroup");
+                var replaceButton = replace.Find("ReplaceButton");
+                var label = replaceButton.GetComponentsInChildren<Text>(true);
+                foreach (var text in label) text.text = "버리기"; // 그림자는 컴포넌트라 글자는 하나
+                var info = (RectTransform)replace.Find("Info");
+                PlaceTopLeft(info, 160, 164, 236, 40);
+
+                var fullTransform = replace.Find("FullMessage") as RectTransform;
+                Text full;
+                if (fullTransform == null)
+                {
+                    full = CreateShadowText("FullMessage", replace, "스킬 칸이 가득 찼습니다.", smallFont, SmallFontSize, TextAnchor.MiddleLeft, AccentColor);
+                    fullTransform = full.rectTransform;
+                }
+                else
+                {
+                    full = fullTransform.GetComponent<Text>();
+                }
+
+                PlaceTopLeft(fullTransform, FullMessageX, FullMessageY, 208, 10);
+                so.FindProperty("replaceFullText").objectReferenceValue = full;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SkillSelection] Applied instant pick (#634): removed choose confirm button, '버리기' button, full message.");
         }
 
         /// <summary>기존 프리팹의 참조와 Scene 오버라이드를 보존하며 일반 선택창 취소 버튼(AD-SK02, #428)만 추가한다.</summary>
@@ -368,7 +419,6 @@ namespace SoulShift.UI.EditorTools
 
             var hint = CreateShadowText("Hint", choose, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, HintColor);
             PlaceTopLeft(hint.rectTransform, 24, 230, 572, 10);
-            var confirm = CreateButton("ConfirmButton", choose, "선택", 275, 246);
             var chooseCancel = CreateButton("CancelButton", choose, "취소", ChooseCancelX, 246); // AD-SK02(#428)
 
             // 교체 화면: 새 스킬 카드 + 보유 10칸 + 안내 + 교체·취소
@@ -387,10 +437,12 @@ namespace SoulShift.UI.EditorTools
                     174 + column * (int)(SlotSize + SlotGap), 72 + row * (int)(SlotSize + SlotGap));
             }
 
+            var full = CreateShadowText("FullMessage", replace, "스킬 칸이 가득 찼습니다.", smallFont, SmallFontSize, TextAnchor.MiddleLeft, AccentColor);
+            PlaceTopLeft(full.rectTransform, FullMessageX, FullMessageY, 208, 10);
             var info = CreateShadowText("Info", replace, string.Empty, smallFont, SmallFontSize, TextAnchor.UpperCenter, HintColor);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;
-            PlaceTopLeft(info.rectTransform, 160, 164, 236, 20);
-            var replaceConfirm = CreateButton("ReplaceButton", replace, "교체", 130, 246);
+            PlaceTopLeft(info.rectTransform, 160, 164, 236, 40);
+            var replaceConfirm = CreateButton("ReplaceButton", replace, "버리기", 130, 246);
             var replaceCancel = CreateButton("CancelButton", replace, "취소", 220, 246);
 
             choose.gameObject.SetActive(false);
@@ -402,11 +454,11 @@ namespace SoulShift.UI.EditorTools
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("crestImage").objectReferenceValue = crest.GetComponent<Image>();
             so.FindProperty("chooseGroup").objectReferenceValue = choose.gameObject;
-            so.FindProperty("chooseConfirmButton").objectReferenceValue = confirm;
             so.FindProperty("chooseCancelButton").objectReferenceValue = chooseCancel;
             so.FindProperty("chooseHintText").objectReferenceValue = hint;
             so.FindProperty("replaceGroup").objectReferenceValue = replace.gameObject;
             so.FindProperty("replaceInfoText").objectReferenceValue = info;
+            so.FindProperty("replaceFullText").objectReferenceValue = full;
             so.FindProperty("replaceConfirmButton").objectReferenceValue = replaceConfirm;
             so.FindProperty("replaceCancelButton").objectReferenceValue = replaceCancel;
             EnsureKeyGuide(frame, so);

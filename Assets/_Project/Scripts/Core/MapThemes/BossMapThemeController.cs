@@ -138,7 +138,7 @@ namespace SoulShift.Core
             var reached = radius >= 0f && EffectiveDistance(world) <= radius - 0.3f;
             return reached ? ActiveThemeIndex == index : previousFieldTheme != null && previousFieldTheme.bossIndex == index;
         }
-        /// <summary>해당 보스 필드의 경계 모습. 사냥꾼 맵 확산(#552)이 등장 연출과 같은 테두리·불티를 쓴다.</summary>
+        /// <summary>해당 보스 필드의 경계 모습. 사냥꾼 맵 확산(#552)이 같은 경계 모양·윤곽선 색을 쓴다. 테두리·불티는 그리지 않는다(#638).</summary>
         public BossFieldFrontStyle FrontStyle(int bossIndex)
         {
             var glow = portalRimColor;
@@ -146,9 +146,8 @@ namespace SoulShift.Core
                 foreach (var theme in themes) if (theme != null && theme.bossIndex == bossIndex) { glow = theme.rimColor; break; }
             return new BossFieldFrontStyle
             {
-                RimMaterial = rimMaterial, ShadowMaterial = rimShadowMaterial, RimWidth = rimWidth, ShadowWidth = rimShadowWidth,
-                ShadowColor = rimShadowColor, GlowColor = glow, Jaggedness = edgeJaggedness, JaggedFullRadius = JaggedFullRadius,
-                Segments = rimSegments, SparkleFrames = sparkleFrames,
+                ShadowMaterial = rimShadowMaterial, GlowColor = glow, Jaggedness = edgeJaggedness, JaggedFullRadius = JaggedFullRadius,
+                Segments = rimSegments,
             };
         }
         /// <summary>지금(또는 마지막) 필드 확장의 중심.</summary>
@@ -408,7 +407,7 @@ namespace SoulShift.Core
             // 테두리 색보다 밝게 해서 어두운 필드에서 점처럼 보이게 한다.
             var color = Color.Lerp(transitioning && usePortalRimColor ? portalRimColor : theme.rimColor,
                 Color.white, 0.25f);
-            var burning = usePortalEmbers && transitioning && targetTheme != null && FrontRadius >= 0f;
+            var burning = usePortalEmbers && transitioning && targetTheme != null && targetTheme.showFieldRim && FrontRadius >= 0f;
             if (burning) portalEdgePoint ??= PortalEmberPosition;
             sparkles.Tick(deltaTime, new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height),
                 insideField, color, burning ? .34f : sparkleLifetime, burning ? 1.4f : sparkleDrift,
@@ -532,7 +531,7 @@ namespace SoulShift.Core
             var outer = previousFieldTheme != null ? previousFieldTheme.fieldColor : Color.clear;
             var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);
             // 색 층 끝은 빛 테두리 가운데쯤에 둬서 테두리가 경계를 덮게 한다.
-            overlay.Draw(origin, radius < 0f ? 0f : radius - rimWidth * 0.25f,
+            overlay.Draw(origin, radius < 0f ? 0f : radius - (RimShown ? rimWidth * 0.25f : 0f),
                 angle => BossMapThemePolicy.EdgeOffset(angle, edgeSeed, amplitude), rimSegments, inner, outer, far);
         }
 
@@ -553,9 +552,12 @@ namespace SoulShift.Core
             return true;
         }
 
+        // 이번 전환의 경계에 빛 테두리를 그릴지. 최종 보스는 테마에서 꺼서 포탈 외곽선 없이 바닥이 바뀌는 모습만 남긴다(#638).
+        private bool RimShown => rimTheme == null || rimTheme.showFieldRim;
+
         private void UpdateRim(float radius)
         {
-            if (radius < 0f || !transitioning) { HideRim(); return; }
+            if (radius < 0f || !transitioning || !RimShown) { HideRim(); return; }
             if (!EnsureRim()) return;
             var glow = usePortalRimColor ? portalRimColor : rimTheme != null ? rimTheme.rimColor : Color.white;
             var amplitude = BossMapThemePolicy.JaggednessAt(radius, edgeJaggedness, JaggedFullRadius);

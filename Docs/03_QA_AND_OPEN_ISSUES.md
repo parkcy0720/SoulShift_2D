@@ -6,6 +6,15 @@
 - Space 겹침: 선택창·상자 선택창·스토리의 확인 키와 같지만 모두 게임을 정지시키는 화면이다. 정지가 풀린 같은 프레임의 입력이 빙의·자발 이탈로 넘어가지 않도록 `PossessionSystem`이 직전 프레임에 정지였으면 입력을 무시한다.
 - 미연결(D 작업): `ShopKeyInput.Pressed`를 `InGameShopController`가 받아 열기·닫기를 호출해야 하고, Main 씬에 `ShopKeyInput`·설정 화면 키 줄 6번째·`ClosedShop_DoesNotOpenFromKeyboardShortcuts`의 키 목록 갱신이 필요하다. 공용 Scene·Prefab은 수정하지 않았다.
 - 검증: Unity 시험은 NOT_RUN(새 worktree 첫 임포트가 40분 넘게 끝나지 않아 중단). 코드는 읽고 확인만 했다.
+### #637 사운드 전체 재점검과 추가 사운드 (2026-11-29, C 정원엽)
+
+- 정리 문서: `Docs/SOUND_REVIEW_637.md`(재생 구조, 172행 목록, 항목별 기존·신규 표, 볼륨 점검, 후속 연결, 청취 확인 목록). 음원 설명은 `Audio/README_SFX.md` 맨 아래 "#637 추가 6종".
+- **추가:** `shop.open`·`shop.hover`·`shop.purchase`(상점), `map.lava_sizzle`(용암 치이익), `map.plate_step`(발판 밟기), `death.slow`(사망 슬로우). 자체 절차 합성(`Tools/Audio/build_issue637_sfx.py`), 외부 음원 없음. 보스 환경 공격은 `hazard.*` 6종이 이미 있어 새로 만들지 않고 일회용 환경 공격(`PlayerEnvironmentAttack.Detonated`)에도 연결했다. 보스 상자 선택창은 기존 `ui.*`를 연결했다.
+- **연결:** `SoulSfxBindings`가 `QuickBuyShopView`(Opened·ProductHovered·Purchased), `WardenLavaMap.PlayerDamagedByLava`, `InspectorObservationMap.PlateStepped`, `PlayerEnvironmentAttack.Detonated`, `GameFlow.IsSlowMotionActive`(켜지는 순간)를 읽기만 한다. 다른 담당 코드는 바꾸지 않았고, `ChestSelectionController`에만 `ui.*` 재생 호출 5줄을 넣었다. 미병합 PR #650·#664·#665·#666 파일은 건드리지 않았다.
+- **재점검 결과(요약):** #615는 BGM 곡별 보정과 `masterVolume` 0.65→0.9만 바꿨고 이번 작업은 두 값을 바꾸지 않았다(이중 보정 방지). 다만 `LegacyVolumeToBankGain`(×3)·피격·상실의 ×2는 0.65 기준으로 맞춘 값이라 지금 약 +2.8dB 크다(청취 후 조정 후보). 측정상 큰 쪽은 `boss.action.input_reversal`(-18.1dBFS), 작은 쪽은 스킬 발동음(-31 ~ -30dBFS).
+- **검증(Unity 6000.0.82f1, 임시 복사본, develop `bf45dd51` 기준):** EditMode 전체 **1864/1864 PASS**(새 시험 `SoulSfxIssue637Tests` 7개 포함). PlayMode는 새 `SoulSfxIssue637PlayModeTests` **12/12 PASS**(실제 Main의 상점 열기·올림·구매 포함, 12음성 한도·정지·타이틀·새 런 정리·구독 해제). 관련 기존 PlayMode(`SoulSfxPlayModeTests`·`ChestSelection*`·`MainBossChest*`·`QuickBuyShop`·`BossHazardFeedback`·`GameFlowSlowMotion`·`MainSoulSfxRig`·`CombatImpactFeedback`·`BossPatternSfx`) 102개 중 101 PASS. 실패 1개(`BossPatternSfxPlayModeTests.FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`의 InputReversal 실행음)는 변경 전 develop에서도 같은 시험이 같게 실패해 이번 변경과 무관하다.
+- **NOT_RUN:** 모든 실제 청취(구분·음량·겹침), 전체 PlayMode, 용암·발판 맵을 실제 Main에서 밟아 보는 확인(이벤트 필드를 직접 호출해 연결만 확인), 15분 플레이, Windows 빌드.
+- **병합 후 연결:** 스킬 가득 참·버리기·정보 팝업(#665), 혼잣말 UI(#650), 플레이어·보스 사망 슬로우 호출(D·A·B), 환경 공격 사용 시점 예고음·상점 구매 실패음(필요하면 호출 한 줄).
 ### 보스 PR #579 마감·develop 충돌 정리 (2026-11-23)
 
 - 보스 공통/3종 공격 연출 제작 범위를 마감하고 환경 공격은 최신develop 기준 별도 art/boss-skill-vfx-v2-hazard 브랜치/PR로 분리한다. 원본 폴더의 미커밋 UI meta10개는 보존하고 충돌 정리는 별도 작업 트리에서 수행했다.
@@ -220,7 +229,7 @@
 ### 새 규칙 구현 후 확인할 사항 (2026-11-20)
 
 - [ ] TC-56: 4개 맵에서 육체 4종·영혼 면역 표대로 효과를 받고, 맵 변경·재시작 후 이전 효과가 남지 않는다.
-- [ ] TC-57~60: 용암(약 30%·즉시 10 + 1초 10), 발판(20개·가속 2배 5초·암살자·영혼 무반응), 공포 묘지(30% 감소·기사·영혼 면역), 마력 유적(3초·5개·1초 예고·피해 20).
+- [ ] TC-57~60: 용암(약 30%·즉시 10 + 1초 10), 발판(28개·가속 3배 5초·암살자·영혼 무반응), 공포 묘지(30% 감소·기사·영혼 면역), 마력 유적(3초·5개·1초 예고·피해 20).
 - [ ] TC-61~62: 사냥꾼 30초 맵 변경(직전 맵 제외·전환 중 정지), 최종 보스전 붕괴·영혼 시간 1.1배(영혼 약 54.5초).
 - [ ] TC-63~67: 보스 HP·이속·스킬 간격·환경 공격 3초, 경고 발동 순간 고정, 도약 착지, 입력 반전, 보스 등장 순서.
 - [ ] TC-68~71: 쉴드 확장, 같은 계열 쿨타임 10%, HUD 배경 투명도, 상점 클릭 전용(마우스 올리기만으로 열리지 않음).
@@ -2376,6 +2385,7 @@
 - 사용자 승인 v2 기반 환경 소품·발판 16종, 연결형 32×32 바닥 256장(32 PPU·Point). 기존 숲·용암·보스 영역은 보존하고 Main에 전용 프리팹 1개를 연결했다.
 - 발판 20개, 반경 0.6, 이동만 2배·5초 및 재발동 갱신, 암살자·영혼 무반응 통과, 쉴드 상태 발동, 소비 후 2유닛 이상 떨어진 다른 위치로 즉시 재생성한다. 큰 유적·수관 아래에 숨는 배치를 차단한다.
 - #547 공통 관리자·면역을 재사용한다. 일시정지·연출·확산 중 정지, 처치·비활성·재시작·다른 맵 전환 시 정리, 발판 맵으로 재진입할 때 새 효과 생성을 검증했다. 감찰관 이동은 1.8→3.6이며 공격 시간 배율·간격은 유지한다.
+- 2026-11 개정(#626): 발판 가속 3배, 감찰관 1.8→5.4, 발판 개수 28개(#592 이후 `InspectorPlateBoost.PlateCount`). 위 검증은 발판 20개·2배 기준이며 3배는 #656의 시험으로 검증한다.
 - 검증: Unity 6000.0.82f1 EditMode 68/68, PlayMode 35/35(감찰관·일반 적 이동·기존 숲/용암/테마), 순수 규칙 7/7. 실제 URP 렌더·XML·구체적인 재현/수정 기록은 `reports/InspectorMap_v2/README_KO.md`.
 - 선행 변경 #585·#587·#573은 로컬 브랜치에 통합했으며 원격 병합하지 않았다. 전체 사냥꾼 맵 전환(#552), 장시간 직접 조작 플레이테스트·Windows 빌드는 이번 범위에서 실행하지 않았다.
 ### 보스 환경 공격 연출·사운드 v2 (2026-11-23 사용자 승인, 별도 PR)
@@ -2475,9 +2485,76 @@
 - **함께 고친 것:** #611의 `HunterRuntimeArtCapture`가 시험 때마다 문서 이미지를 덮어쓰고 `-nographics` 실행에서 에디터가 강제 종료됐다. 다른 캡처 시험과 같이 `SOULSHIFT_CAPTURE=1`이고 그래픽 장치가 있을 때만 저장한다.
 - **측정(에디터 batch, #611 이전 용암):** 확산 준비 15~28ms(1회). 용암 맵 활성화는 생성 코드가 약 300~380ms 걸린다(이번에 바꾸지 않음).
 - **화면:** `reports/HunterMapSpread_552/`(`spread-frames.png` 30초 전환, `entrance-and-defeat.png` 등장·처치, 실제 Main 렌더).
-- **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다.
+- **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다. (→ #638에서 `BossMapPortalFx` 자체를 지웠다. 아래 절 참고)
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 영혼 혼잣말 (#624, 2026-11-28)
+
+- 브랜치: `feat/624-soul-monologue`, worktree `C:\Unity\SoulShift_wt_624`, 기준 develop `254cc3b6e`.
+- 오른쪽 위 처치 수·코인·상점 아래에 표시. 기존 검정·은색 `SoulUI_BS_Panel_9Slice`와 Galmuri9 재사용, 글자는 회백색. 배경은 대사 폭·줄 수에 맞춰 자동 조절하며 최대 폭·여백·글꼴·글자 크기는 Inspector에서 조정한다.
+- **배경 투명도는 기존 `GameSettings.HudBackgroundTransparency`와 함께 즉시 바뀐다.** 별도 설정을 저장하지 않고 글자 알파는 유지한다. D의 설정 화면·공용 HUD 코드는 수정하지 않는다.
+- 대사당 기본 3초(Inspector). Pause·상점·선택·맵 전환 정지 중에는 숨기고 표시 시간·반복 간격도 멈춘다. 슬로모션 중에는 실제 3초 기준이다.
+- 반복 간격 기본 12초, 오래된 일반 대사 대기 만료 12초는 **임시 정책값**이다. 같은 조건 유지 중에는 반복하지 않고 재진입/사건 재발생 때만 요청한다. 간격 내 거절한 사건을 시간이 지난 뒤 자동 재생하지 않는다.
+- 보스 경고 > 영혼 전환 > HP·붕괴 > 일반 안내 순서. 위험 안내는 낮은 우선순위 대사를 중단할 수 있다. HP·붕괴가 같은 프레임에 기준 이하로 들어가면 HP 대사 하나만 표시한다. 육체 교체·영혼 전환 때 이전 몸의 위험 안내를 지운다.
+- 동시에 발생한 동일한 성장 문구는 한 번으로 합친다. 최초 진입·첫 빙의·상점 안내는 런마다 한 번, 스택은 육체 종류별 10·20·30마다, 스킬 만렙은 스킬 종류별 런마다 한 번. 재시작 시 표시 기록·대기열·조건 기록을 초기화한다.
+
+### PR 검토용 대사·발생 조건 목록
+
+| ID | 상황 / 정확한 조건 | 문구 | 연결 |
+| --- | --- | --- | --- |
+| ForestEnter | 새 런에서 처음 플레이 시작, 숲 복귀에서는 표시하지 않음 | 여기서 멈출 수는 없어...몸이 필요해...! | GameFlow 플레이 상태 |
+| FirstPossession | 런의 첫 성공한 빙의 뒤 연출·스킬 선택이 끝나고 플레이 재개 후 표시. 부활권 복귀는 포함하지 않음 | 살았다!! 그런데...점점 무너지는 것 같아... | PossessionSystem.Possessed + 연출·선택 종료 대기 |
+| BossWarning | 각 보스 등장 직전, 아직 숲 배경인 경고 단계 | 기존 Scene의 경고 원문. 기본: 땅이 흔들려… 뭔가 올라오고 있어. | BossArrivalSequence.WarningRequested |
+| LavaEnter | 용암 맵 전환 연출 완료 | 용암이 너무 뜨거워 보여…! 발밑을 조심해야겠어. | 기존 맵 공개 상태 읽기 |
+| LavaHurt | 실제 용암 피해 성공. 무적·면역·쉴드로 막으면 표시하지 않음 | 아야! 너무 뜨거워… 돌로 된 몸이라면 괜찮을까? | WardenLavaMap.PlayerDamagedByLava |
+| PlatformEnter | 발판 맵 전환 연출 완료 | 수상한 발판이 깔려 있어… 조심해서 움직이자. | 기존 맵 공개 상태 읽기 |
+| PlatformTriggered | 플레이어가 발판을 작동시켜 보스 가속이 발생 | 앗, 저 녀석이 빨라졌어! 예리한 몸이라면 가볍게 지나갈 수 있을까? | InspectorObservationMap.TriggerCount 증가 |
+| FearSlow | 공포 맵 둔화가 실제 적용되기 시작. 묘지 진입 대사는 없음 | 너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까? | HunterCemeteryMap.IsSlowing 재진입 |
+| RuinsEnter | 마력 유적 전환 연출 완료 | 바닥의 문양에서 마력이 느껴져… 가까이 가도 괜찮을까? | 기존 맵 공개 상태 읽기 |
+| RuinsHurt | 문양 폭발로 실제 HP 피해 발생 | 으앗, 문양이 터졌어! 마력을 다루는 몸이라면 괜찮을지도… | HunterManaRuinsEffect.DamageDealt 증가 |
+| Wave | 웨이브 시작 사건 | 기척이 한꺼번에 몰려와…! 빠져나갈 길부터 찾아야겠어. | **호출 지점 대기 #629** |
+| Elite | 엘리트 등장 사건 | 저 녀석… 다른 녀석들보다 기척이 강해. 조심해야겠어. | **호출 지점 대기 #629** |
+| SoulEnter | 육체에서 영혼으로 바뀐 직후. 런 시작 때는 표시하지 않음 | 30초 안에 다른 몸을 찾아야 해. 서두르자! | PlayerStateController.FormChanged |
+| SoulFinal | 최종 보스전 소모 배율 적용 중 영혼으로 전환 | 영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해! | 같은 이벤트 + DrainSpeedMultiplier |
+| LowHp | 육체 HP가 최대치의 30% 이하로 진입. HP 0·이미 영혼이면 표시하지 않음 | 이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어. | 플레이어 실제 HP 읽기 |
+| LowCollapse | 육체 붕괴가 최대치의 30% 이하로 진입. 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| StackMilestone | 육체 종류별 10·20·30스택 달성 | 강해진 기분이야! | PossessionStacks.StackChanged |
+| SkillMax | 각 스킬이 최대 레벨에 처음 도달 | 강해진 기분이야! | SkillInventory.Changed + 이전 레벨 비교 |
+| Shop | 보유 코인이 처음 100 이상이 됨. 한 번에 100을 넘겨도 표시 | 어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까? | CoinWallet.Changed |
+
+### 소유권·병합 연동
+
+- A: 새 기능 전체는 `Scripts/Player/SoulMonologue/`에 둔다. Resources의 전용 `SoulMonologue.prefab`을 플레이어·GameFlow가 있는 게임 씬에 하나만 자동 생성한다. 공용 Scene·Prefab·HUD 자산 원본을 바꾸지 않는다. 별도 테스트 씬만 저장한다.
+- B: 사전 안내한 `BossArrivalSequence`의 경고 전달 이벤트와 가운데 경고 표시 제거만 수정했다. 경고·도주 단계 길이, 포탈 상승·보스 컷신·필드 확장·전투 순서, `BossArrivalDialogue`의 승인 대사 두 줄과 전체 4.4초는 유지한다. 관련 기존 시험도 갱신한다.
+- B #629: 실제 웨이브 시작 때 `SoulMonologueSignals.NotifyWaveStarted()`, 엘리트 실제 생성 뒤 `NotifyEliteSpawned()`를 호출한다. 현재 develop에는 해당 시스템이 없어 **이 작업의 호출 인터페이스만 구현**했다. `SpawnDirector.EnemySpawned`를 웨이브로 오인하지 않는다. 인터페이스 수동 호출 시험과 실제 #629 게임 연동 확인은 구분한다.
+- D: 공통 HUD 투명도 변경 이벤트만 구독한다. 맵 전환 중에는 새 맵 진입 대사를 내보내지 않고 공개 완료 뒤 표시한다. 맵 효과의 수치·수명·피해는 바꾸지 않는다.
+- #620 의존: 기준 develop의 영혼 제한은 60초다. 코드가 `SoulTimeLimit`을 읽어 위 SoulEnter 문구의 `30초`를 실제 값으로 치환하므로 현재는 60초, #620에서 30초가 적용되면 승인 문구 그대로 나온다. 혼잣말 때문에 타이머 규칙을 변경하지 않는다.
+- #621 의존: 스택 안내는 승인한 10·20·30만 대상으로 하며, 이전 develop의 40·50 단계에서는 표시하지 않는다. 스택 상한·보너스 정책은 이 작업에서 바꾸지 않는다.
+- CLI 연결을 위해 worktree에 설치한 `com.unity.pipeline`과 첫 가져오기의 자동 메타데이터 변경은 이 기능 PR에서 제외한다.
+
+### 직접 확인 방법
+
+1. `C:\Unity\SoulShift_wt_624`를 연다. `Tools > SoulShift > Player > Soul Monologue > 1. Create Preview Scene`에서 전용 `Assets/Scenes/Test/SoulMonologueTest.unity`를 연다.
+2. `3. Apply Approved Theme And Save Prefab`은 A의 전용 프리팹과 이 테스트 씬만 갱신한다. Inspector의 대사 버튼으로 짧은 성장 대사와 긴 공포 대사의 폭·높이·줄바꿈을 비교한다.
+3. `SoulMonologuePreview`의 `Top Right Margin`(오른쪽/위 여백), `Maximum Width`(최대 폭), `Text Padding`(안쪽 여백), `Font`·`Font Size`·`Text Color`를 조정한다. 별도 배경 알파 값은 없고 설정 화면의 기존 HUD 투명도를 따른다. Play 중 수정은 종료 시 원복된다.
+4. Main에서는 별도 배치 없이 Play 때 `SoulMonologue`가 하나 생성된다. 첫 진입·빙의·코인 100·스킬 최대 레벨·스택 10/20/30·HP/붕괴 30%·맵 진입과 실제 불이익을 확인한다. 웨이브·엘리트의 실제 자동 표시는 #629 호출 연결 이후 확인한다.
+5. 정지·상점·선택 중 숨김/재개, 재시작 초기화, 같은 조건 유지 중 반복 없음, 면역 시 피격 안내 없음, 가운데 보스 경고만 제거·컷신 유지도 확인한다.
+
+### 검증 기록
+
+- 전용 복사본: `C:\Unity\SoulShift_check`의 Assets·Packages·ProjectSettings만 동기화하고 batch 시험. 사용자용 worktree 에디터에서 Play를 실행하지 않는다.
+- EditMode: `reports/SoulMonologue_624/EditMode.xml` 31/31 PASS(정책·표시·공통 HUD 투명도·기존 보스 대사). PlayMode 최종 원문은 `PlayMode-verified.xml`이다.
+- 최종 EditMode 31/31 PASS, PlayMode 13/13 PASS. PlayMode에는 첫 빙의 선택 종료 대기·최종 보스 첫 필드 확장 대기·공포 둔화/영혼/쉴드 구분을 포함한다. 직접 조작 플레이·Windows 빌드는 아직 NOT_RUN.
+- PR 검토 자료: 본문에는 위 전체 표와 #629 연결 대기, #620/#621 의존 및 최종 시험 결과를 포함한다.
+
+
+
+- 맵 진입/둔화 안내는 최종 보스의 첫 필드 확장(BossMapThemeController.IsTransitioning)과 등장 연출(IsEntrancePresentation)도 모두 끝난 뒤 확인한다. Hunter의 일반 전환 Phase가 None인 것만으로 공개 완료로 보지 않는다.
+- 공포 대사는 실제 둔화 적용 때만 표시한다. 영혼·기사·쉴드 면역은 안내가 없는 것이 의도한 동작이며, 공포 맵 진입 대사는 따로 만들지 않았다.
+- 첫 빙의 안내는 빙의 연출과 스킬 선택 뒤 PLAY 재개 후 3프레임을 기다려 표시한다. 이 대기 중 영혼으로 돌아가면 오래된 빙의 대사를 취소한다.
+- 화면: reports/SoulMonologue_624/long-dialogue.png(긴 대사 200×35), short-dialogue.png(짧은 대사 94×24), 640×360 기준. 기존 HUD와 겹치지 않고, 글자에 맞게 배경이 줄어드는 것을 전용 복사본에서 확인했다.
+- 미리보기 배치를 실제 게임에 적용하려면 Tools > SoulShift > Player > Soul Monologue > 4. Save Preview Settings To Runtime Prefab을 실행한다. 사용자 플레이 중에 추가한 최신 코드는 Unity Play를 종료한 뒤 자동 가져오기되며 다음 실행에 반영된다.
 
 ## 기사·골렘 가까운 적 판정과 기본 스킬 반경 (2026-11-27, #622)
 
@@ -2531,3 +2608,11 @@
 - **맵 밝기:** 숲 맵 전역광 0.75 → 0.85(임시값).
 - **함께 확인할 것:** 적 생성 위치·시야 등은 카메라 범위를 따라 계산된다. 보스 미리보기 씬(B)의 카메라는 바꾸지 않았다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 최종 보스 맵 전환 포탈 외곽선 제거 (2026-11-29, #638)
+
+- **확정(2026-11-27 회의 [27-29]):** 최종 보스 맵 전환에서 포탈 외곽선을 지우고 판 뒤집는 효과만 남긴다.
+- **제거한 것:** ① `HunterMapSpread`(30초 전환 확산)의 빛 테두리·메아리 테두리·그림자 띠·불티, ② 확산 경계가 없을 때만 쓰던 대체 테두리 `BossMapPortalFx`(파일 삭제)와 `BossAddedActionLibrary`의 포탈 테두리 값(머티리얼·폭·시작 반지름·들쭉날쭉·색), ③ 최종 보스 등장·처치 필드 확장(`BossMapThemeController`)의 빛 테두리·그림자 띠·포탈 불티. ③은 `BossMapTheme.showFieldRim`(기본 켜짐)을 사냥꾼 테마에서만 꺼서 처리했고, 필드 색 층 끝도 테두리가 없으면 경계에 맞춘다.
+- **그대로 둔 것:** 석판 뒤집기, 석판 윤곽선(`SlabGlint`), 접히는 칸 아래 어두운 바닥, 등장·처치 때 맵 펼침·접힘, 필드 색 층, 낫 들기·섬광, 중간 보스 두 명의 등장 테두리·불티, `Raise` 단계 보스 발밑 포탈 그림(`HunterMapPortalSeed`, 외곽선이 아니라 보스 발밑 연출이라 남겼다).
+- **정리:** `BossFieldFrontStyle`에서 테두리 전용 값(`RimMaterial`·`RimWidth`·`ShadowWidth`·`ShadowColor`·`SparkleFrames`)을 지웠다. `BossMapThemeBuilder.ApplyThemeColors`는 최종 보스(2)만 `showFieldRim=false`로 맞춘다.
+

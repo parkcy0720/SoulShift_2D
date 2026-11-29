@@ -106,8 +106,8 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That(baseSpeed, Is.EqualTo(1.8f));
             Call(player, "SetShielded", true);
             player.transform.position = Positions[0]; Advance(.01f);
-            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
-            Assert.That(baseSpeed * brain.MapMoveSpeedMultiplier, Is.EqualTo(3.6f).Within(.0001f));
+            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(3f));
+            Assert.That(baseSpeed * brain.MapMoveSpeedMultiplier, Is.EqualTo(5.4f).Within(.0001f));
             Assert.That(brain.ActionTimeScale, Is.EqualTo(1f)); Assert.That(boss.Definition.AttackInterval, Is.EqualTo(attackInterval));
             foreach (var behaviour in boss.GetComponents<Behaviour>())
                 if (behaviour.GetType().Name == "BossPatternController") behaviour.enabled = false;
@@ -118,12 +118,12 @@ namespace SoulShift.InspectorMap.Tests
             boss.GetComponent<Rigidbody2D>().simulated = true;
             brain.SetTarget(player.transform); Physics2D.SyncTransforms();
             yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
-            Assert.That(boss.GetComponent<Rigidbody2D>().linearVelocity.magnitude, Is.EqualTo(3.6f).Within(.05f),
+            Assert.That(boss.GetComponent<Rigidbody2D>().linearVelocity.magnitude, Is.EqualTo(5.4f).Within(.05f),
                 "Real FixedUpdate must move at the multiplied speed without changing attack timing. " +
                 $"enabled={brain.enabled}, locked={brain.ActionLocked}, scale={Time.timeScale}, state={brain.State}");
             Advance(4f); player.transform.position = Positions[1]; Advance(.01f);
             Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(5f));
-            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
+            Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(3f));
             player.transform.position = Read<Rect>(map, "PlayableArea").center;
             Advance(5.1f);
             Assert.That(brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));
@@ -247,7 +247,7 @@ namespace SoulShift.InspectorMap.Tests
         {
             yield return Prepare();
             player.transform.position = Positions[0]; Advance(.01f);
-            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(2f));
+            Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(3f));
             boss.gameObject.SetActive(false); yield return null;
             Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
             Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(1f));

@@ -70,7 +70,6 @@ namespace SoulShift.UI
         [Header("선택 화면")]
         [SerializeField] private GameObject chooseGroup;
         [SerializeField] private SkillCardView[] cards = Array.Empty<SkillCardView>();
-        [SerializeField] private Button chooseConfirmButton;
         [Tooltip("일반 선택창(후보 1~5장)의 취소 버튼(AD-SK02). Esc와 같은 동작이며 코인만 있는 화면에서는 숨긴다. 비워도 Esc는 동작한다.")]
         [SerializeField] private Button chooseCancelButton;
         [SerializeField] private Text chooseHintText;
@@ -80,6 +79,8 @@ namespace SoulShift.UI
         [SerializeField] private SkillCardView newSkillCard;
         [SerializeField] private SkillSlotView[] slots = Array.Empty<SkillSlotView>();
         [SerializeField] private Text replaceInfoText;
+        [Tooltip("교체 화면 위쪽 \"가득 찼습니다\" 메시지(#634). 비워도 동작한다.")]
+        [SerializeField] private Text replaceFullText;
         [SerializeField] private Button replaceConfirmButton;
         [SerializeField] private Button replaceCancelButton;
 
@@ -109,10 +110,18 @@ namespace SoulShift.UI
         [Header("조작 키 안내 (#367)")]
         [Tooltip("선택. 패널 아래 한 줄. 비우면 안내를 쓰지 않는다.")]
         [SerializeField] private Text keyGuideText;
-        [Tooltip("일반 선택 화면. 취소 버튼·Esc(#428)가 생기면 함께 고친다.")]
-        [SerializeField] private string chooseKeyGuide = "방향키 이동 · Enter 선택 · Esc 취소";
-        [SerializeField] private string coinKeyGuide = "Enter 받기";
-        [SerializeField] private string replaceKeyGuide = "방향키 이동 · Enter 교체 · Esc 취소";
+        [Tooltip("일반 선택 화면. 칸을 클릭하면 바로 획득한다(#634). 취소 버튼·Esc(#428)가 있다.")]
+        [SerializeField] private string chooseKeyGuide = "클릭 또는 방향키 이동 · Enter 선택 · Esc 취소";
+        [SerializeField] private string coinKeyGuide = "클릭 또는 Enter 받기";
+        [SerializeField] private string replaceKeyGuide = "클릭 또는 방향키 이동 · Enter 버리기 · Esc 취소";
+
+        [Header("가득 참 문구 (#634)")]
+        [SerializeField] private string chooseHint = "스킬 하나를 클릭하세요.";
+        [SerializeField] private string replaceTitle = "스킬 가득 참";
+        [SerializeField] private string replaceFullMessage = "스킬 칸이 가득 찼습니다.";
+        [SerializeField] private string replacePickMessage = "버릴 스킬을 고른 뒤 버리기를 누르세요. 취소하면 새 스킬을 받지 않습니다.";
+        [Tooltip("{0}=버릴 스킬 이름과 레벨")]
+        [SerializeField] private string replaceChosenMessage = "{0}을(를) 버리고 새 스킬을 Lv.1로 받습니다.";
 
         private SkillSelectionSession session;
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
@@ -177,7 +186,6 @@ namespace SoulShift.UI
             if (panel == null) missing.Add(nameof(panel));
             if (chooseGroup == null) missing.Add(nameof(chooseGroup));
             if (replaceGroup == null) missing.Add(nameof(replaceGroup));
-            if (chooseConfirmButton == null) missing.Add(nameof(chooseConfirmButton));
             if (replaceConfirmButton == null) missing.Add(nameof(replaceConfirmButton));
             if (replaceCancelButton == null) missing.Add(nameof(replaceCancelButton));
             if (cards == null || cards.Length == 0) missing.Add(nameof(cards));
@@ -200,7 +208,8 @@ namespace SoulShift.UI
             for (var index = 0; index < cards.Length; index++)
             {
                 var captured = index;
-                cards[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ChooseCard(captured); });
+                // #634: 칸을 클릭하면 고르는 즉시 획득한다. 선택 확정 버튼은 없다.
+                cards[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) PickCard(captured); });
             }
 
             for (var index = 0; index < slots.Length; index++)
@@ -209,7 +218,6 @@ namespace SoulShift.UI
                 slots[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ChooseSlot(captured); });
             }
 
-            chooseConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmChoice(); });
             chooseCancelButton?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) CancelSelection(); });
             replaceConfirmButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) ConfirmReplacement(); });
             replaceCancelButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) CancelReplacement(); });
@@ -219,7 +227,6 @@ namespace SoulShift.UI
             var none = new Navigation { mode = Navigation.Mode.None };
             foreach (var card in cards) if (card.button != null) card.button.navigation = none;
             foreach (var slot in slots) if (slot.button != null) slot.button.navigation = none;
-            chooseConfirmButton.navigation = none;
             if (chooseCancelButton != null) chooseCancelButton.navigation = none;
             replaceConfirmButton.navigation = none;
             replaceCancelButton.navigation = none;
@@ -480,11 +487,10 @@ namespace SoulShift.UI
                     SetCardChosen(cards[index], index == chosenCard);
                 }
 
-                SetHint("스킬 하나를 고르세요.");
+                SetHint(chooseHint);
                 SetText(keyGuideText, chooseKeyGuide);
             }
 
-            SetButtonEnabled(chooseConfirmButton, chosenCard >= 0);
             if (chooseCancelButton != null)
             {
                 // AD-SK01: 코인만 있는 화면은 취소 없이 코인을 받아야 닫힌다.
@@ -510,8 +516,18 @@ namespace SoulShift.UI
             {
                 SetCardChosen(cards[card], card == index);
             }
+        }
 
-            SetButtonEnabled(chooseConfirmButton, true);
+        // 마우스 클릭·UI Submit: 칸을 고르고 바로 획득한다(#634). 코인 화면은 코인 칸 하나를 바로 받는다.
+        // 한 번 성공하면 화면이 바뀌거나 닫혀 view가 달라지므로 같은 클릭이 두 번 처리되지 않는다.
+        private void PickCard(int index)
+        {
+            if (view == View.Choose)
+            {
+                ChooseCard(index);
+            }
+
+            ConfirmChoice();
         }
 
         private void ConfirmChoice()
@@ -571,7 +587,7 @@ namespace SoulShift.UI
 
             view = View.Replace;
             SetText(keyGuideText, replaceKeyGuide);
-            Open(session.SessionId, "스킬 교체");
+            Open(session.SessionId, replaceTitle);
             chooseGroup.SetActive(false);
             replaceGroup.SetActive(true);
 
@@ -612,12 +628,8 @@ namespace SoulShift.UI
         private void RefreshReplaceInfo()
         {
             var hasSlot = chosenSlot >= 0 && !string.IsNullOrEmpty(SlotName(chosenSlot));
-            if (replaceInfoText != null)
-            {
-                replaceInfoText.text = hasSlot
-                    ? $"{SlotName(chosenSlot)} 대신 새 스킬을 Lv.1로 받습니다."
-                    : "슬롯이 가득 찼습니다. 바꿀 스킬을 고르세요.";
-            }
+            SetText(replaceFullText, replaceFullMessage);
+            SetText(replaceInfoText, hasSlot ? string.Format(replaceChosenMessage, SlotName(chosenSlot)) : replacePickMessage);
 
             SetButtonEnabled(replaceConfirmButton, hasSlot);
             SetButtonEnabled(replaceCancelButton, true);

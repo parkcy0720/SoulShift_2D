@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using System.Collections;
 using System.Linq;
@@ -310,6 +310,25 @@ namespace SoulShift.Bosses.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator WarningMovesOutOfCenterWhileCinematicTimingRemains()
+        {
+            yield return Load(fightSeconds: 10f);
+            string warning = null;
+            Action<string> listener = text => warning = text;
+            var signal = arrival.GetType().GetEvent("WarningRequested");
+            Assert.That(signal, Is.Not.Null);
+            signal.AddEventHandler(arrival, listener);
+            try
+            {
+                yield return WaitFor(() => Property<bool>(arrival, "IsCinematic"));
+                Assert.That(warning, Is.EqualTo("땅이 흔들려… 뭔가 올라오고 있어."));
+                Assert.That(Get<GameObject>(arrival, "dialogue").activeSelf, Is.False, "가운데 경고만 제거하고 컷신은 유지한다.");
+                Assert.That(clock.enabled, Is.False, "원래 경고/도주 단계의 런 정지는 유지한다.");
+                Assert.That(BossArrivalDialogue.TotalSeconds(0), Is.EqualTo(4.4f).Within(.001f));
+            }
+            finally { signal.RemoveEventHandler(arrival, listener); }
+        }
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
