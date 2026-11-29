@@ -361,24 +361,39 @@ namespace SoulShift.UI
                 }
             }
 
-            // 새 기본 Space와 옛 저장(예: 이동을 Space로 지정)이 겹치면 겹친 줄의 저장을 지워 그 줄의 기본 키로 되돌린다.
-            // 겹침을 둔 채 저장하면 이동 입력이 빙의·자발 이탈까지 실행한다.
-            if (TryFindBinding(actions, KeyBindingRules.InteractRow, out var interactAction, out var interactIndex))
-            {
-                var interactPath = KeyBindingRules.Normalize(interactAction.bindings[interactIndex].effectivePath);
-                for (var row = 0; row < KeyBindingRules.Rebindable.Length; row++)
-                {
-                    if (row == KeyBindingRules.InteractRow || !TryFindBinding(actions, row, out var other, out var otherIndex)) continue;
-                    var otherBinding = other.bindings[otherIndex];
-                    if (string.IsNullOrEmpty(otherBinding.overridePath)) continue;
-                    if (KeyBindingRules.Normalize(otherBinding.effectivePath) != interactPath) continue;
-                    other.RemoveBindingOverride(otherIndex);
-                    changed = true;
-                }
-            }
+            // 새 기본값(빙의 Space, 상점 P)과 옛 저장(예: 이동을 Space·P로 지정, 빙의를 P로 지정)이 겹치면
+            // 저장을 둔 줄의 저장을 지워 그 줄의 기본 키로 되돌린다. 겹침을 둔 채 저장하면 키 하나가 두 동작을 함께 실행한다.
+            changed |= ResolveSavedDuplicates(actions);
 
             if (changed) GameSettings.InputOverridesJson = actions.SaveBindingOverridesAsJson();
             GameSettings.InputBindingsVersion = KeyBindingRules.CurrentBindingVersion;
+        }
+
+        /// <summary>
+        /// 바꿀 수 있는 모든 줄의 실제 키를 비교해, 다른 줄과 키가 같고 저장(override)이 있는 줄의 저장을 지운다.
+        /// 지운 줄이 있으면 true. 한 줄을 지우면 겹침이 풀릴 수 있어 줄마다 다시 비교한다.
+        /// </summary>
+        private static bool ResolveSavedDuplicates(InputActionAsset actions)
+        {
+            var removed = false;
+            var count = KeyBindingRules.Rebindable.Length;
+            for (var row = 0; row < count; row++)
+            {
+                if (!TryFindBinding(actions, row, out var action, out var index)) continue;
+                var binding = action.bindings[index];
+                if (string.IsNullOrEmpty(binding.overridePath)) continue;
+                var path = KeyBindingRules.Normalize(binding.effectivePath);
+                for (var other = 0; other < count; other++)
+                {
+                    if (other == row || !TryFindBinding(actions, other, out var otherAction, out var otherIndex)) continue;
+                    if (KeyBindingRules.Normalize(otherAction.bindings[otherIndex].effectivePath) != path) continue;
+                    action.RemoveBindingOverride(index);
+                    removed = true;
+                    break;
+                }
+            }
+
+            return removed;
         }
 
         /// <summary>
