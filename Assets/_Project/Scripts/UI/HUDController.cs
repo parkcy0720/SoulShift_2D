@@ -171,6 +171,7 @@ namespace SoulShift.UI
 
             ResolveOptionalSources();
             EnsureCooldownViews();
+            AttachSkillInfo();
             hasRunClock = HasRunClockReferences();
 
             gameFlow.StateChanged += OnStateChanged;
@@ -202,8 +203,17 @@ namespace SoulShift.UI
             if (subscribed)
             {
                 BindStacks();
+                AttachSkillInfo();
                 RefreshAll();
             }
+        }
+
+        // 보유 스킬 아이콘 클릭 정보(#634). 프리팹을 바꾸지 않고 HUD 루트에 붙이며, 다시 불려도 같은 결과다.
+        private void AttachSkillInfo()
+        {
+            if (skillInventory == null || skillIconImages == null || skillIconImages.Length == 0) return;
+            SkillInfoPopup.Attach(gameObject, gameFlow, skillInventory, skillIconImages,
+                coinText != null ? coinText.font : null);
         }
 
         private void OnDisable()
