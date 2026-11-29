@@ -13,6 +13,9 @@ namespace SoulShift.UI.Story
     [DisallowMultipleComponent]
     public sealed class StoryGameplayController : MonoBehaviour
     {
+        private const int IntroFirst = 0, IntroLast = 5;
+        private const int PossessionFirst = 6, PossessionLast = 8;
+        private const int CollapseCut = 9, BossFirst = 10, EndingFirst = 13;
         [SerializeField, Range(.01f, .99f)] private float collapseWarningRemaining = .25f;
         private GameFlow flow;
         private RunClock clock;
@@ -87,13 +90,13 @@ namespace SoulShift.UI.Story
             if (bypassTransition || !isActiveAndEnabled || !StoryOn) return false;
             if (next == GameState.Play && GameFlow.IsNewRun(flow.State, next))
             {
-                if (!IsShowing) Begin(0, 5, () => Transition(GameState.Play));
+                if (!IsShowing) Begin(IntroFirst, IntroLast, () => Transition(GameState.Play));
                 return true;
             }
             if (next == GameState.Clear && flow.IsPlaying)
             {
                 pending.Clear();
-                if (!IsShowing) Begin(11, screen.CutCount - 1, () => Transition(GameState.Clear));
+                if (!IsShowing) Begin(EndingFirst, screen.CutCount - 1, () => Transition(GameState.Clear));
                 return true;
             }
             return false;
@@ -107,19 +110,19 @@ namespace SoulShift.UI.Story
             finally { bypassTransition = false; }
         }
 
-        private void OnPossessed(BodyDefinition body, PossessionKind kind) => QueueOnce(6);
+        private void OnPossessed(BodyDefinition body, PossessionKind kind) => QueueOnce(PossessionFirst);
         private void OnCollapseChanged(float value, float max)
         {
-            if (value > 0 && max > 0 && value / max <= collapseWarningRemaining && flow.IsPlaying) QueueOnce(7);
+            if (value > 0 && max > 0 && value / max <= collapseWarningRemaining && flow.IsPlaying) QueueOnce(CollapseCut);
         }
         private void QueueOnce(int cut) { if (isActiveAndEnabled && StoryOn && shown.Add(cut)) pending.Enqueue(cut); }
 
         private void OnBossTimeReached(int index)
         {
-            if (!isActiveAndEnabled || !StoryOn || index < 0 || index > 2 || !shown.Add(8 + index)) return;
+            if (!isActiveAndEnabled || !StoryOn || index < 0 || index > 2 || !shown.Add(BossFirst + index)) return;
             // Clock's scheduled signal arrives before any combat frame at the new boss time.
-            if (!IsShowing && flow.IsPlaying) Begin(8 + index, 8 + index, null);
-            else pending.Enqueue(8 + index);
+            if (!IsShowing && flow.IsPlaying) Begin(BossFirst + index, BossFirst + index, null);
+            else pending.Enqueue(BossFirst + index);
         }
 
         private void LateUpdate()
@@ -131,7 +134,11 @@ namespace SoulShift.UI.Story
                 if (!StoryOn) { pending.Clear(); return; }
                 if (pending.Count > 0 && flow.IsPlaying && !flow.IsHitStopActive &&
                     (possessionEffect == null || !possessionEffect.IsPlaying) && (arrival == null || !arrival.IsCinematic))
-                { var cut = pending.Dequeue(); Begin(cut, cut, null); }
+                {
+                    var cut = pending.Dequeue();
+                    // 첫 빙의·발각·저지는 한 묶음으로 재생하고, 스킵도 묶음 전체를 닫는다.
+                    Begin(cut, cut == PossessionFirst ? PossessionLast : cut, null);
+                }
                 return;
             }
             elapsed += Time.unscaledDeltaTime;
