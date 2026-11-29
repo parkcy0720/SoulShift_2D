@@ -189,6 +189,15 @@ namespace SoulShift.Player.Tests
             Assert.IsNull(queue.CurrentKey, "붕괴 경고는 한 번만 표시한다.");
         }
         [UnityTest]
+        public IEnumerator CollapseWarningStartsAtFiftyPercentNotBefore()
+        {
+            EnterBody(); yield return null;
+            SetCollapse(60f); yield return null;
+            Assert.IsNull(queue.CurrentKey, "붕괴 60%에서는 말하지 않는다.");
+            SetCollapse(50f); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "붕괴 50% 이하부터 말한다.");
+        }
+        [UnityTest]
         public IEnumerator CollapseWarningShowsAfterHpRecoversWhileCollapseStaysLow()
         {
             EnterBody(); var maximum = DropHpAndMaybeCollapse(false); yield return null;
@@ -216,7 +225,7 @@ namespace SoulShift.Player.Tests
             yield return null;
         }
         [UnityTest]
-        public IEnumerator StackMessagesUseTenTwentyThirtyButNotLegacyForty()
+        public IEnumerator StackMessagesComeWithTierEffectAtTenTwentyThirtyButNotLegacyForty()
         {
             var stacks = body.GetComponent(Runtime("Player.PossessionStacks"));
             var definition = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Mage.asset");
@@ -224,13 +233,15 @@ namespace SoulShift.Player.Tests
             {
                 var record = Call(stacks, "RecordPossession", definition);
                 Call(stacks, "Announce", record);
-                if (count % 10 != 0) continue;
                 queue.Tick(0, 3, 12);
-                if (count <= 30) StringAssert.EndsWith(":" + count, queue.CurrentKey);
+                // 이펙트·소리(TierPresented)가 나오기 전에는 말하지 않는다.
+                Assert.IsNull(queue.CurrentKey, "이펙트 전 count " + count);
+                if (count % 10 != 0) continue;
+                for (var frame = 0; frame < 10 && queue.CurrentKey == null; frame++) { yield return null; queue.Tick(0, 3, 12); }
+                if (count <= 30) StringAssert.EndsWith(":" + count / 10, queue.CurrentKey);
                 else Assert.IsNull(queue.CurrentKey);
                 queue.Tick(4, 3, 12);
             }
-            yield return null;
         }
         [UnityTest]
         public IEnumerator WaveAndEliteUseExplicitSignalsRatherThanOrdinarySpawns()

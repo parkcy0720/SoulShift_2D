@@ -19,7 +19,12 @@ namespace SoulShift.Player
     {
         [SerializeField] private SoulMonologueView view;
         [Header("조건·반복 정책 (간격과 대기 만료는 임시값)")]
+        [Tooltip("육체 HP가 이 비율 이하이면 경고한다.")]
         [SerializeField, Range(0f, 1f)] private float lowBodyThreshold = .3f;
+        [Tooltip("육체 붕괴 값이 이 비율 이하이면 경고한다(2026-11-29 50%로 변경).")]
+        [SerializeField, Range(0f, 1f)] private float lowCollapseThreshold = .5f;
+        [Tooltip("영혼 남은 시간이 이 비율 이하로 줄면 경고한다(2026-11-29 신규, 50%).")]
+        [SerializeField, Range(0f, 1f)] private float lowSoulThreshold = .5f;
         [SerializeField, Min(0f)] private float repeatInterval = 12f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
@@ -73,16 +78,15 @@ namespace SoulShift.Player
             stacks = player.GetComponent<PossessionStacks>();
             wallet = Local<CoinWallet>(); inventory = Local<SkillInventory>();
             arrival = Local<BossArrivalSequence>(); theme = Local<BossMapThemeController>();
-            hunter = Local<HunterMapChangeController>(); lava = Local<WardenLavaMap>();
+            hunter = Local<HunterMapChangeController>(); BindLava();
             plates = Local<InspectorObservationMap>(); cemetery = Local<HunterCemeteryMap>(); ruins = Local<HunterRuinsMap>();
             flow.RunResetRequested += ResetRun;
             flow.StateChanged += OnStateChanged;
             player.FormChanged += OnFormChanged;
             if (possession != null) possession.Possessed += OnPossessed;
-            if (stacks != null) stacks.StackChanged += OnStacks;
+            if (stacks != null) stacks.TierPresented += OnStackTier;
             if (wallet != null) wallet.Changed += OnCoins;
             if (inventory != null) inventory.Changed += OnSkills;
-            if (lava != null) lava.PlayerDamagedByLava += OnLavaDamage;
             if (arrival != null) arrival.WarningRequested += OnBossWarning;
             bound = true;
             view.Managed = true;
@@ -97,7 +101,7 @@ namespace SoulShift.Player
                 if (flow != null) { flow.RunResetRequested -= ResetRun; flow.StateChanged -= OnStateChanged; }
                 if (player != null) player.FormChanged -= OnFormChanged;
                 if (possession != null) possession.Possessed -= OnPossessed;
-                if (stacks != null) stacks.StackChanged -= OnStacks;
+                if (stacks != null) stacks.TierPresented -= OnStackTier;
                 if (wallet != null) wallet.Changed -= OnCoins;
                 if (inventory != null) inventory.Changed -= OnSkills;
                 if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
@@ -138,6 +142,7 @@ namespace SoulShift.Player
             queue.Cancel(SoulMonologueCue.LowHp.ToString()); queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
             queue.Cancel(SoulMonologueCue.FearSlow.ToString());
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
+            queue.Rising("soul", false); queue.Cancel(SoulMonologueCue.SoulLow.ToString());
             collapseWarningPending = false;
             if (form == PlayerForm.Body)
             {
@@ -154,10 +159,11 @@ namespace SoulShift.Player
                 Say(cue, text: text);
             }
         }
-        private void OnStacks(BodyDefinition body, int count)
+        // 스택 임계(10·20·30) 이펙트·효과음과 같은 이벤트(TierPresented)로 말한다. 빙의 연출·정지가 끝난 뒤 이펙트와 같은 시점에 나온다.
+        private void OnStackTier(BodyDefinition body, int tier)
         {
-            if (body != null && count > 0 && count <= 30 && count % 10 == 0)
-                Say(SoulMonologueCue.StackMilestone, "stack:" + body.Id + ":" + count, true);
+            if (body != null && tier > 0)
+                Say(SoulMonologueCue.StackMilestone, "stack:" + body.Id + ":" + tier, true);
         }
         private void OnCoins()
         {
@@ -181,6 +187,16 @@ namespace SoulShift.Player
             }
             CaptureSkillLevels();
         }
+        // 용암 맵은 보스 등장·맵 전환으로 켜지고 꺼지므로 한 번만 찾지 않고, 지금 켜진 맵(WardenLavaMap.Active)을 따라간다.
+        // 처음 찾은 맵 하나에만 연결하면 실제 피해를 주는 맵과 달라 피해 때 대사 신호가 오지 않는다(SoulSfxBindings·PlayerLavaDamageTint와 같은 기준).
+        private void BindLava()
+        {
+            var active = WardenLavaMap.Active;
+            if (active == lava) return;
+            if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
+            lava = active;
+            if (lava != null) lava.PlayerDamagedByLava += OnLavaDamage;
+        }
         private void OnLavaDamage(PlayerStateController target)
         {
             if (target == player && player.Form == PlayerForm.Body) Say(SoulMonologueCue.LavaHurt);
@@ -199,9 +215,11 @@ namespace SoulShift.Player
                 Say(SoulMonologueCue.ForestEnter, once: true);
                 OnCoins();
             }
+            BindLava();
             PresentFirstPossession();
             ObserveMap();
             ObserveBody();
+            ObserveSoul();
             ObserveEnvironment();
             queue.Tick(PlayerPauseRule.IsGamePaused() ? 0f : Time.unscaledDeltaTime, view.DisplaySeconds, maximumQueuedSeconds);
             if (queue.CurrentText == null) view.Hide();
@@ -221,11 +239,19 @@ namespace SoulShift.Player
             firstPossessionPending = false;
             Say(SoulMonologueCue.FirstPossession, once: true);
         }
+        // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
+        private void ObserveSoul()
+        {
+            var soul = player.Form == PlayerForm.Soul && !player.IsSoulTimeExpired && player.SoulTimeLimit > 0f;
+            var low = soul && player.SoulTimeRemaining / player.SoulTimeLimit <= lowSoulThreshold;
+            if (queue.Rising("soul", low)) Say(SoulMonologueCue.SoulLow);
+            if (!low) queue.Cancel(SoulMonologueCue.SoulLow.ToString());
+        }
         private void ObserveBody()
         {
             var body = player.Form == PlayerForm.Body && player.CurrentHp > 0f && !player.IsGameOverRequested;
             var hp = body && player.MaxHp > 0f && player.CurrentHp / player.MaxHp <= lowBodyThreshold;
-            var collapsing = body && collapse != null && collapse.Value > 0f && collapse.Normalized <= lowBodyThreshold;
+            var collapsing = body && collapse != null && collapse.Value > 0f && collapse.Normalized <= lowCollapseThreshold;
             var hpEntered = queue.Rising("hp", hp);
             var collapseEntered = queue.Rising("collapse", collapsing);
             if (!hp) queue.Cancel(SoulMonologueCue.LowHp.ToString());

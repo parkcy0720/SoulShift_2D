@@ -7,7 +7,7 @@ namespace SoulShift.Player.Monologue
     {
         ForestEnter, FirstPossession, BossWarning, LavaEnter, LavaHurt, PlatformEnter,
         PlatformTriggered, FearSlow, RuinsEnter, RuinsHurt, Wave, Elite, SoulEnter,
-        SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop
+        SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop, SoulLow
     }
 
     public static class SoulMonologueCatalog
@@ -32,6 +32,7 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.SoulFinal: return "영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해!";
                 case SoulMonologueCue.LowHp: return "이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어.";
                 case SoulMonologueCue.LowCollapse: return "몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어.";
+                case SoulMonologueCue.SoulLow: return "영혼이 점점 흩어지고 있어… 더 늦기 전에 몸을 찾아야 해!";
                 case SoulMonologueCue.StackMilestone:
                 case SoulMonologueCue.SkillMax: return "강해진 기분이야!";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
@@ -47,7 +48,8 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.SoulEnter:
                 case SoulMonologueCue.SoulFinal: return 100;
                 case SoulMonologueCue.LowHp:
-                case SoulMonologueCue.LowCollapse: return 80;
+                case SoulMonologueCue.LowCollapse:
+                case SoulMonologueCue.SoulLow: return 80;
                 default: return 20;
             }
         }
