@@ -168,6 +168,43 @@ namespace SoulShift.Player.Tests
             player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] {maximum * .71f});
             yield return null; Assert.AreEqual("LowHp", queue.CurrentKey);
         }
+        private float DropHpAndMaybeCollapse(bool collapseToo)
+        {
+            var maximum = (float)player.GetType().GetProperty("MaxHp").GetValue(player);
+            player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] { maximum * .71f });
+            if (collapseToo) SetCollapse(20f);
+            return maximum;
+        }
+        private void SetCollapse(float value) => Call(body.GetComponent(Runtime("Player.CollapseSystem")), "TrySetValueForTesting", value);
+        [UnityTest]
+        public IEnumerator CollapseWarningWaitsForLowHpWarningThenShowsOnce()
+        {
+            EnterBody(); DropHpAndMaybeCollapse(false); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            SetCollapse(20f); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey, "HP 경고가 우선이다.");
+            queue.Tick(4, 3, 12); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "HP 경고가 끝나면 보류한 붕괴 경고를 표시한다.");
+            queue.Tick(4, 3, 12); yield return null; yield return null;
+            Assert.IsNull(queue.CurrentKey, "붕괴 경고는 한 번만 표시한다.");
+        }
+        [UnityTest]
+        public IEnumerator CollapseWarningShowsAfterHpRecoversWhileCollapseStaysLow()
+        {
+            EnterBody(); var maximum = DropHpAndMaybeCollapse(false); yield return null;
+            SetCollapse(20f); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            Call(player, "Heal", maximum); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "HP가 회복되면 붕괴 경고를 표시한다.");
+        }
+        [UnityTest]
+        public IEnumerator CollapseWarningIsNotLostWhenBothThresholdsAreEnteredInSameFrame()
+        {
+            EnterBody(); DropHpAndMaybeCollapse(true); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            queue.Tick(4, 3, 12); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey);
+        }
         [UnityTest]
         public IEnumerator SkillMaxEventComesFromInventoryChange()
         {

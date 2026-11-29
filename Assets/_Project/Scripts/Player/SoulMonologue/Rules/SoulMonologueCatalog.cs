@@ -74,6 +74,8 @@ namespace SoulShift.Player.Monologue
         public float Remaining { get; private set; }
         public int PendingCount => pending.Count;
 
+        public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
+
         public bool Rising(string key, bool active)
         {
             conditions.TryGetValue(key, out var previous);

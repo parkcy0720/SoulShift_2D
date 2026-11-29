@@ -43,6 +43,7 @@ namespace SoulShift.Player
         private readonly Dictionary<string, int> skillLevels = new Dictionary<string, int>();
         private bool bound, startedRun;
         private bool firstPossessionSeen, firstPossessionPending;
+        private bool collapseWarningPending; // HP 경고에 밀린 붕괴 경고를 HP 경고가 끝난 뒤 한 번 내보낸다.
         private int possessionSettleFrames;
         private const int SelectionSettleFrames = 3;
         private MapEffectMap currentMap;
@@ -109,7 +110,7 @@ namespace SoulShift.Player
         public void ResetRun()
         {
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
-            firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0;
+            firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
             manaDamage = observedMana != null ? observedMana.DamageDealt : 0f;
@@ -137,6 +138,7 @@ namespace SoulShift.Player
             queue.Cancel(SoulMonologueCue.LowHp.ToString()); queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
             queue.Cancel(SoulMonologueCue.FearSlow.ToString());
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
+            collapseWarningPending = false;
             if (form == PlayerForm.Body)
             {
                 queue.Cancel(SoulMonologueCue.SoulEnter.ToString()); queue.Cancel(SoulMonologueCue.SoulFinal.ToString());
@@ -228,8 +230,15 @@ namespace SoulShift.Player
             var collapseEntered = queue.Rising("collapse", collapsing);
             if (!hp) queue.Cancel(SoulMonologueCue.LowHp.ToString());
             if (!collapsing) queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
+            if (collapseEntered) collapseWarningPending = true;
+            if (!collapsing) collapseWarningPending = false;
             if (hpEntered) Say(SoulMonologueCue.LowHp);
-            else if (collapseEntered && !hp) Say(SoulMonologueCue.LowCollapse);
+            // HP 경고가 우선이다. 붕괴 경고는 보류했다가 HP 경고가 끝나거나 HP가 회복되면 한 번 표시한다.
+            if (collapseWarningPending && !queue.Contains(SoulMonologueCue.LowHp.ToString()))
+            {
+                collapseWarningPending = false;
+                Say(SoulMonologueCue.LowCollapse);
+            }
         }
         // 최종 보스 첫 맵은 Hunter.Phase가 None이어도 기존 필드 확장을 따라 공개된다.
         private bool IsMapRevealing => (arrival != null && arrival.IsEntrancePresentation)
