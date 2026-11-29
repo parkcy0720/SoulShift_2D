@@ -243,13 +243,14 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(body.position.x, Is.GreaterThan(x));
         }
 
-        [UnityTest] public IEnumerator GameOverRequestRejectsPull()
+        [UnityTest] public IEnumerator SoulReturnAfterHpZeroRejectsPull()
         {
             EnterBody();
             Call(state, "TakeDamage", 99999f);
             yield return null;
-            Assert.That(Get<bool>(state, "IsGameOverRequested"), Is.True);
-            Assert.That(Pull(Boss, Vector2.right * 5, 6f, 1f, PullKind.SoulAbsorb), Is.False);
+            Assert.That(Get<bool>(state, "IsGameOverRequested"), Is.False, "HP 0은 영혼 복귀다(#620)");
+            Assert.That(Get<object>(state, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That(Pull(Boss, Vector2.right * 5, 6f, 1f, PullKind.Chain), Is.False, "영혼은 사슬 당기기를 받지 않는다");
         }
     }
 }

@@ -22,7 +22,7 @@ namespace SoulShift.UI.Tests
     public sealed class SettingsScreenPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.hudBackgroundTransparency" };
+        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency" };
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Get(object target, string property) => target.GetType().GetProperty(property, Flags).GetValue(target);
@@ -42,7 +42,7 @@ namespace SoulShift.UI.Tests
         public IEnumerator SetUp()
         {
             savedPrefs = PrefKeys.Select(key => PlayerPrefs.HasKey(key)
-                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
+                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
                 : null).ToArray();
             foreach (var key in PrefKeys) PlayerPrefs.DeleteKey(key);
             oldListenerVolume = AudioListener.volume;
@@ -118,7 +118,7 @@ namespace SoulShift.UI.Tests
 
             Field<Button[]>(view, "tabButtons")[1].onClick.Invoke();
             Assert.That(pages[1].activeSelf && !pages[0].activeSelf, Is.True, "조작/키 설정 분류로 바뀐다");
-            Assert.That(Field<Text>(Field<Array>(view, "keyRows").GetValue(4), "keyText").text, Is.EqualTo("E"));
+            Assert.That(Field<Text>(Field<Array>(view, "keyRows").GetValue(4), "keyText").text, Is.EqualTo("SPACE"), "빙의 기본 키는 Space(#619)");
 
             yield return Press(Key.Escape);
             Assert.That(IsOpen, Is.False, "Esc로 닫는다");
@@ -235,10 +235,77 @@ namespace SoulShift.UI.Tests
             Assert.That((string)Call(view, "GetKeyPath", 0), Is.EqualTo("<Keyboard>/w"), "거절하면 그대로");
 
             Call(view, "ResetKeys");
-            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/e"), "기본값으로");
+            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/space"), "기본값으로");
+            Assert.That((string)Call(view, "GetKeyPath", 5), Is.EqualTo("<Keyboard>/p"), "상점 기본 키는 P(#619)");
             Assert.That(PlayerPrefs.GetString("settings.inputOverrides"), Does.Not.Contain("<Keyboard>/f"));
             yield return null;
         }
+
+        // 옛 버전(저장 형식 0)이 저장했을 법한 키를 직접 덮어쓴다. TryAssignKey는 겹침을 거절하므로 쓰지 않는다.
+        private void SaveOldKey(string actionName, string part, string defaultPath, string newPath)
+        {
+            var actions = Field<InputActionAsset>(view, "inputActions");
+            var action = actions.FindAction(actionName);
+            var index = action.bindings.ToList().FindIndex(b =>
+                !b.isComposite && (part == null ? !b.isPartOfComposite : b.isPartOfComposite && b.name == part) && b.path == defaultPath);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), actionName + "/" + part);
+            action.ApplyBindingOverride(index, newPath);
+        }
+
+        private void MigrateOldSave()
+        {
+            var actions = Field<InputActionAsset>(view, "inputActions");
+            PlayerPrefs.SetString("settings.inputOverrides", actions.SaveBindingOverridesAsJson());
+            PlayerPrefs.SetInt("settings.inputBindingsVersion", 0);
+            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            Find("UI.SettingsView").GetMethod("MigrateSavedBindings").Invoke(null, new object[] { actions });
+            Assert.That(Settings("InputBindingsVersion"), Is.EqualTo(1), "버전이 갱신된다");
+        }
+
+        private void AssertDefaultKeys()
+        {
+            Assert.That((string)Call(view, "GetKeyPath", 0), Is.EqualTo("<Keyboard>/w"), "이동 위는 기본 W");
+            Assert.That((string)Call(view, "GetKeyPath", 4), Is.EqualTo("<Keyboard>/space"), "빙의는 새 기본 Space");
+            Assert.That((string)Call(view, "GetKeyPath", 5), Is.EqualTo("<Keyboard>/p"), "상점은 새 기본 P");
+            var paths = Enumerable.Range(0, 6).Select(row => (string)Call(view, "GetKeyPath", row)).ToArray();
+            Assert.That(paths.Distinct().Count(), Is.EqualTo(paths.Length), "겹치는 키가 없다");
+        }
+
+        [UnityTest]
+        public IEnumerator Migration_SavedMoveSpaceDoesNotCollideWithNewSpaceInteract()
+        {
+            // 리뷰(#643 P2): 옛 버전에서 이동을 Space로 저장한 사용자가 새 Space 빙의 기본값과 겹쳐
+            // 이동 입력이 자발 이탈까지 실행하던 문제.
+            Call(view, "ResetKeys");
+            SaveOldKey("Move", "up", "<Keyboard>/w", "<Keyboard>/space");
+            SaveOldKey("Interact", null, "<Keyboard>/space", "<Keyboard>/e"); // 옛 기본값 E 저장
+            MigrateOldSave();
+            AssertDefaultKeys();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Migration_SavedMovePDoesNotCollideWithNewPShop()
+        {
+            // 리뷰(#643 P2): 이동을 P로 저장한 사용자가 새 상점 기본 P와 겹치던 문제.
+            Call(view, "ResetKeys");
+            SaveOldKey("Move", "up", "<Keyboard>/w", "<Keyboard>/p");
+            MigrateOldSave();
+            AssertDefaultKeys();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Migration_SavedInteractPDoesNotCollideWithNewPShop()
+        {
+            // 리뷰(#643 P2): 빙의를 P로 저장한 사용자는 P 한 번에 상점과 빙의·자발 이탈이 함께 반응할 수 있었다.
+            Call(view, "ResetKeys");
+            SaveOldKey("Interact", null, "<Keyboard>/space", "<Keyboard>/p");
+            MigrateOldSave();
+            AssertDefaultKeys();
+            yield return null;
+        }
+
 
         [UnityTest]
         public IEnumerator Story_ToggleIsSaved()

@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Bosses.Tests
 {
     /// <summary>
-    /// #344: 영혼 60초 타이머는 보스 등장 연출(컷씬·필드 확장) 동안만 멈추고, 전투 중에는 흐르며,
+    /// #344: 영혼 30초 타이머는 보스 등장 연출(컷씬·필드 확장) 동안만 멈추고, 전투 중에는 흐르며,
     /// 중단·재시작·일시정지와 겹쳐도 정지가 남지 않는지 확인한다. 운영 코드는 바꾸지 않고 검증만 한다.
     /// 기본 정지·재개 단언은 BossArrivalSequencePlayModeTests가 이미 가진다. 여기서는 겹치지 않는 변형만 둔다.
     /// </summary>
@@ -75,7 +75,7 @@ namespace SoulShift.Bosses.Tests
             Assert.That(Bool(arrival, "IsEncounterActive"), Is.False);
             Assert.That(Bool(player, "IsSoulTimerSuspended"), Is.False, "게임 오버로 연출이 끝나면 정지가 남지 않는다.");
 
-            // 재시작: 새 런 초기화가 영혼 60초를 되돌리고 정지도 없어야 한다.
+            // 재시작: 새 런 초기화가 영혼 30초를 되돌리고 정지도 없어야 한다.
             var restarted = (bool)flow.GetType().GetMethod("TryChangeState")
                 .Invoke(flow, new object[] { Enum.Parse(flow.GetType().GetProperty("State").PropertyType, "Play") });
             Assert.That(restarted, Is.True, "GameOver에서 PLAY로 다시 시작할 수 있어야 한다.");

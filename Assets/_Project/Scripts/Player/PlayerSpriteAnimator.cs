@@ -70,7 +70,7 @@ namespace SoulShift.Player
             string form = "soul";
             if (state.Form == PlayerForm.Body && state.CurrentBody != null)
             {
-                // 50스택에 도달한 육체는 스킨 외형(예: knight_stack50)을 쓴다. 스킨이 등록되지 않았으면 원래 외형을 쓴다.
+                // 상한(30스택)에 도달한 육체는 스킨 외형(예: knight_stack50)을 쓴다. 스킨이 등록되지 않았으면 원래 외형을 쓴다.
                 if (stacks == null) TryGetComponent(out stacks); // PossessionSystem이 Awake에서 붙이므로 쓸 때 가져온다.
                 if (stacks != null && !skinSubscribed)
                 {

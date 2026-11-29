@@ -21,12 +21,12 @@ namespace SoulShift.Player.Tests
         }
 
         [Test]
-        public void Soul60SecondsEmptiesInAbout54_5SecondsNot54()
+        public void Soul30SecondsEmptiesInAbout27_3SecondsNot27()
         {
-            var seconds = (float)Call("SecondsUntilEmpty", 60f, Const("FinalBossFightMultiplier"));
-            Assert.AreEqual(54.545f, seconds, 0.01f);
-            Assert.Greater(seconds, 54.2f, "10% 차감한 54초 고정이 아니다.");
-            Assert.AreEqual(60f, (float)Call("SecondsUntilEmpty", 60f, 1f), 1e-4f, "평소에는 60초.");
+            var seconds = (float)Call("SecondsUntilEmpty", 30f, Const("FinalBossFightMultiplier"));
+            Assert.AreEqual(27.273f, seconds, 0.01f);
+            Assert.Greater(seconds, 27.1f, "10% 차감한 27초 고정이 아니다.");
+            Assert.AreEqual(30f, (float)Call("SecondsUntilEmpty", 30f, 1f), 1e-4f, "평소에는 30초.");
         }
 
         [Test]

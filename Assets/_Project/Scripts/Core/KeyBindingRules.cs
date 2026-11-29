@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace SoulShift.Core
 {
     /// <summary>
-    /// 키 설정(#518) 정책. 바꿀 수 있는 키는 InputSystem_Actions의 이동 4방향(WASD 묶음)과 빙의·상자 열기(Interact)뿐이다.
+    /// 키 설정(#518) 정책. 바꿀 수 있는 키는 InputSystem_Actions의 이동 4방향(WASD 묶음), 빙의·상자 열기(Interact, 기본 Space), 상점 열기(Shop, 기본 P)뿐이다.
     /// 방향키(보조 이동)·아이템 1~6(C ShopSlotInput)·Esc(GameFlow)는 코드가 키를 직접 읽어 바꿀 수 없으므로 '고정'으로 보여 주고,
     /// 다른 키에 배정하지 못하게 막는다. 규칙(겹침 거절·고정 키 거절)은 임시로 정한 것이라 여기 한 곳에 둔다.
     /// </summary>
@@ -48,8 +48,29 @@ namespace SoulShift.Core
             new Entry("아래로 이동", "Move", "down", "<Keyboard>/s"),
             new Entry("왼쪽 이동", "Move", "left", "<Keyboard>/a"),
             new Entry("오른쪽 이동", "Move", "right", "<Keyboard>/d"),
-            new Entry("빙의·상자 열기", "Interact", null, "<Keyboard>/e"),
+            new Entry("빙의·상자 열기", "Interact", null, "<Keyboard>/space"),
+            new Entry("상점 열기", "Shop", null, "<Keyboard>/p"),
         };
+
+        /// <summary>Rebindable에서 빙의·상자 열기(Interact) 줄의 번호.</summary>
+        public const int InteractRow = 4;
+
+        /// <summary>
+        /// 키 배치 저장 형식 버전(#619). 1: 빙의 기본 키가 E → Space로 바뀐 뒤. 저장한 값이 이보다 낮으면 한 번 정책(ShouldResetSavedInteract)을 적용한다.
+        /// </summary>
+        public const int CurrentBindingVersion = 1;
+
+        /// <summary>
+        /// 옛 기본값 E를 저장해 둔 사용자 처리 정책(#619, 추천안·미확정 → 팀 확인 필요).
+        /// true: 한 번만 E 저장을 지우고 새 기본 Space를 쓴다(이동 키 등 다른 저장은 유지). 옛 기본값 E는 '일부러 고른 E'와 구별되지 않고,
+        /// 이동 중 실수로 누르지 않게 하려는 변경 취지가 사용자 전체에 적용되기 때문이다. 이후 사용자가 다시 E로 바꾸면 그대로 존중한다.
+        /// false: 저장한 E를 그대로 둔다.
+        /// </summary>
+        public const bool ResetSavedOldDefaultInteract = true;
+
+        /// <summary>저장 버전이 낮고, 빙의 줄에 저장된 키가 옛 기본값(E)이면 그 저장을 지워야 하는지.</summary>
+        public static bool ShouldResetSavedInteract(int savedVersion, string savedInteractPath) =>
+            ResetSavedOldDefaultInteract && savedVersion < 1 && Normalize(savedInteractPath) == "<keyboard>/e";
 
         /// <summary>바꿀 수 없는 키 안내(이름, 키).</summary>
         public static readonly (string label, string keys)[] Fixed =

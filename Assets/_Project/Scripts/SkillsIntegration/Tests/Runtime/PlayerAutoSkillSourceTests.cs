@@ -103,7 +103,7 @@ namespace SoulShift.SkillsIntegration.Tests
             finally { UnityEngine.Object.DestroyImmediate(body); }
         }
 
-        [Test] public void DeadBodyCannotContinueCasting()
+        [Test] public void DeadBodyReturnsToSoulAndKeepsCasting()
         {
             InvokeFlow("StartGame");
             var body = ScriptableObject.CreateInstance(GameType("SoulShift.Player.BodyDefinition"));
@@ -113,7 +113,8 @@ namespace SoulShift.SkillsIntegration.Tests
                 Assert.IsTrue((bool)player.GetType().GetMethod("EnterBody").Invoke(player, new object[] { body }));
                 Assert.IsTrue(source.CanSimulate);
                 Assert.IsTrue((bool)player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] { 100000f }));
-                Assert.IsFalse(source.CanSimulate);
+                Assert.AreEqual("Soul", player.GetType().GetProperty("Form").GetValue(player).ToString());
+                Assert.IsTrue(source.CanSimulate, "HP 0 뒤 영혼은 스킬을 계속 쓴다(#620).");
             }
             finally { UnityEngine.Object.DestroyImmediate(body); }
         }
