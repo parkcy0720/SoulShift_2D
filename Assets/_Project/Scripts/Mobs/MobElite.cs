@@ -9,7 +9,7 @@ namespace SoulShift.Mobs
     /// 이 컴포넌트는 생성된 잡몹에 <see cref="ApplyElite"/>를 호출받기만 한다.
     /// 체력·공격력은 기존 <see cref="EnemyLifecycle2D.ApplyDifficulty"/>를 그대로 쓰므로 공용 적 코드는 바꾸지 않는다.
     /// 크기는 루트 localScale을 키워 스프라이트·충돌체·자식 연출이 함께 커진다. 체력바는 자체 보정으로 크기가 일정하다.
-    /// 배율은 누적되지 않고 처음 크기 기준으로 덮어쓴다.
+    /// 크기 배율은 누적되지 않고 처음 크기 기준으로 덮어쓴다. 체력·공격력 배율은 엘리트가 되기 직전의 난이도 배율에 곱하며 재호출해도 누적되지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MobElite : MonoBehaviour
@@ -17,13 +17,16 @@ namespace SoulShift.Mobs
         [Header("엘리트 배율 (임시값, 회의 [27-24])")]
         [SerializeField, Min(0.1f), Tooltip("루트 크기 배율. 스프라이트·충돌체가 함께 커진다.")]
         private float sizeMultiplier = 1.5f;
-        [SerializeField, Min(0.01f), Tooltip("최대 체력 배율(원본 EnemyDefinition 기준).")]
+        [SerializeField, Min(0.01f), Tooltip("최대 체력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
         private float healthMultiplier = 3f;
-        [SerializeField, Min(0f), Tooltip("공격력 배율(원본 EnemyDefinition 기준).")]
+        [SerializeField, Min(0f), Tooltip("공격력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
         private float damageMultiplier = 1.5f;
 
         private Vector3 baseScale;
         private bool baseScaleCaptured;
+        private float baseHealthMultiplier = 1f;
+        private float baseDamageMultiplier = 1f;
+        private bool difficultyCaptured;
 
         public bool IsElite { get; private set; }
         public float SizeMultiplier => sizeMultiplier;
@@ -42,9 +45,20 @@ namespace SoulShift.Mobs
                 return false;
             }
 
-            if (!lifecycle.ApplyDifficulty(healthMultiplier, damageMultiplier))
+            // 생성할 때 이미 시간 구간·분당 난이도 배율이 적용돼 있다. ApplyDifficulty는 곱하지 않고 덮어쓰므로,
+            // 엘리트가 되기 직전의 배율을 한 번만 저장해 두고 엘리트 배율과 곱한다(재호출해도 누적되지 않는다).
+            var priorHealth = difficultyCaptured ? baseHealthMultiplier : lifecycle.HealthMultiplier;
+            var priorDamage = difficultyCaptured ? baseDamageMultiplier : lifecycle.DamageMultiplier;
+            if (!lifecycle.ApplyDifficulty(priorHealth * healthMultiplier, priorDamage * damageMultiplier))
             {
                 return false;
+            }
+
+            if (!difficultyCaptured)
+            {
+                baseHealthMultiplier = priorHealth;
+                baseDamageMultiplier = priorDamage;
+                difficultyCaptured = true;
             }
 
             if (!baseScaleCaptured)

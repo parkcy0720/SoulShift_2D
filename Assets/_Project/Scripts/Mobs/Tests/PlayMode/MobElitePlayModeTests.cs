@@ -55,6 +55,27 @@ namespace SoulShift.Mobs.Tests
         }
 
         [UnityTest]
+        public IEnumerator MakeElite_KeepsSpawnDifficultyAndDoesNotStackOnRecall()
+        {
+            // 리뷰(#646 P2): 생성 직후 SpawnDirector가 적용한 난이도 배율이 엘리트 전환으로 사라졌다.
+            mob = Spawn();
+            yield return null;
+            var lifecycle = mob.GetComponent(LifecycleType);
+            var health = Prop(lifecycle, "Health");
+            var baseMax = (float)Prop(health, "MaxHealth");
+            Assert.IsTrue((bool)LifecycleType.GetMethod("ApplyDifficulty").Invoke(lifecycle, new object[] { 2f, 1.2f }));
+            Assert.AreEqual(baseMax * 2f, (float)Prop(health, "MaxHealth"), 0.001f, "시험 전제: 난이도 체력 ×2");
+
+            Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Assert.AreEqual(baseMax * 6f, (float)Prop(health, "MaxHealth"), 0.001f, "체력 2 × 3 = 6");
+            Assert.AreEqual(1.8f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f, "공격력 1.2 × 1.5 = 1.8");
+
+            Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Assert.AreEqual(baseMax * 6f, (float)Prop(health, "MaxHealth"), 0.001f, "다시 불러도 누적되지 않는다");
+            Assert.AreEqual(1.8f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
+        }
+
+        [UnityTest]
         public IEnumerator MakeElite_NullOrDeadMob_ReturnsFalseWithoutScaling()
         {
             Assert.IsFalse((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { null }));
