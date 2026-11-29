@@ -73,6 +73,9 @@ namespace SoulShift.Core.EditorTools
         /// <summary>바닥 어둡기(곱하기)·필드 색 층·테두리 색을 보스별 값으로 맞춘다.</summary>
         public static void ApplyThemeColors(BossMapTheme theme, int index)
         {
+            // 최종 보스(2)는 포탈 외곽선 없이 판 뒤집기만 보이게 경계 테두리를 끈다(#638).
+            theme.showFieldRim = index != 2;
+            EditorUtility.SetDirty(theme);
             if (SoulShift.InspectorMap.Editor.InspectorMapInstaller.TryApplyTheme(theme)) return;
             theme.groundTint = GroundTints[index];
             theme.fieldColor = FieldColors[index];

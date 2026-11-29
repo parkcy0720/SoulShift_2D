@@ -44,11 +44,6 @@ MonoBehaviour:
   - {fileID: -3915639208948346784, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
   - {fileID: -3033809610568824558, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
   - {fileID: 1726580901711210802, guid: bcb878ce1f6b50fdafc8706465df0ee5, type: 3}
-  portalRimMaterial: {fileID: 2100000, guid: 0328bfe556b3ff243b0512323fde9a9b, type: 2}
-  portalRimWidth: 0.375
-  portalStartRadius: 1.2
-  portalJaggedness: 0.65
-  portalColor: {r: 0.66, g: 0.28, b: 0.9, a: 0.9}
   leapLiftHeight: 1.4
   hunterRaise:
   - {fileID: -507327582913524581, guid: 67d9cc52cdda5deeb9581f9704f11072, type: 3}

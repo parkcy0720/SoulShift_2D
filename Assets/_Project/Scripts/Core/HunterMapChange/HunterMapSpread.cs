@@ -30,9 +30,10 @@ namespace SoulShift.HunterMapChange
 
     /// <summary>
     /// #552 맵 확산 연출 한 번. 보스 발밑에서 경계가 퍼지며 바닥이 2×2칸 석판 단위로 옛 맵 면에서 접혔다가 새 맵 면으로
-    /// 펼쳐지고(석판마다 빛 윤곽선), 소품은 경계가 지날 때 옛 것은 가라앉고 새 것은 솟아오른다. 경계에는 보스 등장 필드 확장의 빛 테두리·그림자 띠·불티를 그대로 쓴다.
+    /// 펼쳐지고(석판마다 빛 윤곽선), 소품은 경계가 지날 때 옛 것은 가라앉고 새 것은 솟아오른다.
     /// 시간은 <see cref="Sample"/>에 준 진행도로만 흐르므로 정지하면 그 모습에서 멈춘다. 판정·충돌·맵 효과는 바꾸지 않는다.
     /// 보스 등장·처치 때는 자체 경계를 만들지 않고 <see cref="Follow"/>로 보스 필드 확장의 경계를 따라 뒤집는다.
+    /// 포탈 외곽선(#638): 경계에는 빛 테두리·그림자 띠·불티를 그리지 않는다. 석판 뒤집힘과 석판 윤곽선만 남는다.
     /// </summary>
     internal sealed class HunterMapSpread
     {
@@ -44,14 +45,9 @@ namespace SoulShift.HunterMapChange
         private const int PixelsPerUnit = 32;
         private const float StartRadius = 1.2f;
         private const float FallbackViewRadius = 14f;
-        private const int ShadowLayers = 3;
-        private const int EmberCount = 96;
         // 바닥 타일맵 정렬 순서에 더하는 값. 맵 바닥·낮은 소품(최대 +60 미만) 위, 캐릭터(0) 아래다.
         private const int VoidOrder = 1;
-        private const int ShadowOrder = 60;
         private const int GlintOrder = 61;
-        private const int RimOrder = 62;
-        private const int EmberOrder = 63;
         private static readonly Color VoidColor = new Color(0.07f, 0.02f, 0.12f, 1f);
         private static readonly Matrix4x4 Hidden = Matrix4x4.Scale(new Vector3(0f, 0f, 1f));
 
@@ -86,13 +82,9 @@ namespace SoulShift.HunterMapChange
         private Sprite glintSprite;
         private Material glintMaterial;
         private int nextGlint;
-        private LineRenderer rim, echo;
-        private LineRenderer[] shadows = Array.Empty<LineRenderer>();
         private BossFieldOverlay gap;
-        private BossFieldSparkles embers;
         private Material runtimeMaterial;
         private Func<float, float> edge;
-        private Func<float, Vector2> emberPoint;
         private float viewRadius, farRadius, lastProgress;
         private int next;
         private bool finished, arranged;
@@ -187,13 +179,11 @@ namespace SoulShift.HunterMapChange
         {
             if (finished) return;
             progress = Mathf.Max(lastProgress, Mathf.Clamp01(progress));
-            var seconds = (progress - lastProgress) * HunterMapChangeRules.SpreadSeconds;
             lastProgress = progress;
             FrontRadius = HunterMapSpreadRules.FrontRadius(progress, StartRadius, viewRadius, farRadius);
             Advance();
             DrawFront(progress);
             DrawGlints(progress);
-            TickEmbers(seconds);
         }
 
         /// <summary>연출을 끝낸다: 새 맵을 온전한 상태로 되돌리고 옛 맵 화면과 경계 효과를 지운다. 여러 번 불려도 안전하다.</summary>
@@ -205,7 +195,6 @@ namespace SoulShift.HunterMapChange
             faces.Clear(); active.Clear(); slabs.Clear(); glints.Clear(); glintViews.Clear();
             if (glintSprite != null) DestroyOwned(glintSprite);
             if (glintTexture != null) DestroyOwned(glintTexture);
-            embers?.Destroy(); embers = null;
             gap?.Destroy(); gap = null;
             if (root != null) root.SetActive(false);
             foreach (var dispose in ghostDisposals) dispose?.Invoke();
@@ -441,91 +430,19 @@ namespace SoulShift.HunterMapChange
         {
             edge = angle => BossMapThemePolicy.EdgeOffset(angle, seed,
                 BossMapThemePolicy.JaggednessAt(FrontRadius, style.Jaggedness, style.JaggedFullRadius));
-            var glowMaterial = style.RimMaterial != null ? style.RimMaterial : PlainMaterial();
             var plain = style.ShadowMaterial != null ? style.ShadowMaterial : PlainMaterial();
-            if (glowMaterial == null || plain == null) return;
-            // 접히는 칸 사이로 원래 숲이 비치지 않게 띠 아래를 어둡게 깐다.
+            if (plain == null) return;
+            // 접히는 칸 사이로 원래 숲이 비치지 않게 띠 아래를 어둡게 깐다. 보이는 테두리는 그리지 않는다(#638).
             gap = new BossFieldOverlay(root.transform, plain, layerId, baseOrder + VoidOrder);
-            shadows = new LineRenderer[ShadowLayers];
-            for (var i = 0; i < ShadowLayers; i++) shadows[i] = Line("Shadow" + i, plain, ShadowOrder);
-            rim = Line("Rim", glowMaterial, RimOrder);
-            echo = Line("EchoRim", glowMaterial, RimOrder);
-            var texture = glowMaterial.mainTexture;
-            if (texture != null && texture.width > 0)
-                foreach (var line in new[] { rim, echo })
-                {
-                    line.textureMode = LineTextureMode.Tile;
-                    line.textureScale = new Vector2(texture.height / (float)texture.width, 1f);
-                }
             BuildGlint(plain);
-            embers = new BossFieldSparkles(root.transform, EmberCount, style.SparkleFrames, plain, layerId, baseOrder + EmberOrder);
-            emberPoint = angle => Point(angle, FrontRadius - 0.17f);
         }
-
-        private LineRenderer Line(string name, Material material, int order)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(root.transform, false);
-            var line = go.AddComponent<LineRenderer>();
-            line.sharedMaterial = material;
-            line.useWorldSpace = true; line.loop = true;
-            line.numCornerVertices = 0; line.numCapVertices = 0;
-            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            line.receiveShadows = false;
-            line.sortingLayerID = layerId; line.sortingOrder = baseOrder + order;
-            line.positionCount = style.Segments;
-            return line;
-        }
-
-        private Vector2 Point(float angle, float radius) =>
-            Origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Mathf.Max(0f, radius + edge(angle));
 
         private void DrawFront(float progress)
         {
-            if (rim == null) return;
-            var opacity = 1f - Mathf.InverseLerp(0.85f, 1f, progress);
+            if (gap == null) return;
             // 시차와 석판 크기 때문에 늦게 뒤집히는 칸 아래까지 깔리도록 안쪽을 넉넉히 덮는다.
             gap.Draw(Origin, Mathf.Max(0f, FrontRadius - Band - Stagger - Slab - style.Jaggedness), edge, style.Segments, Color.clear,
                 progress < 1f ? VoidColor : Color.clear, FrontRadius + style.Jaggedness + 0.3f);
-
-            var glow = style.GlowColor;
-            glow.a *= opacity;
-            rim.startColor = rim.endColor = glow;
-            rim.startWidth = rim.endWidth = style.RimWidth;
-            // 뒤따르는 옅은 두 번째 윤곽선: 접힘이 끝나는 자리를 따라간다.
-            glow.a *= 0.45f;
-            echo.startColor = echo.endColor = glow;
-            echo.startWidth = echo.endWidth = style.RimWidth * 0.5f;
-            echo.enabled = FrontRadius > Band;
-            // 그림자 띠는 뒤집히는 칸이 보이도록 등장 연출보다 좁고 옅게 쓴다.
-            var layerWidth = style.ShadowWidth * 0.6f / ShadowLayers;
-            for (var k = 0; k < ShadowLayers; k++)
-            {
-                var color = style.ShadowColor;
-                color.a *= 0.6f * opacity * (1f - k / (float)ShadowLayers);
-                shadows[k].startColor = shadows[k].endColor = color;
-                shadows[k].startWidth = shadows[k].endWidth = layerWidth;
-                shadows[k].enabled = layerWidth > 0f;
-            }
-
-            for (var i = 0; i < style.Segments; i++)
-            {
-                var angle = i * Mathf.PI * 2f / style.Segments;
-                rim.SetPosition(i, Point(angle, FrontRadius));
-                echo.SetPosition(i, Point(angle, FrontRadius - Band * 0.9f));
-                for (var k = 0; k < ShadowLayers; k++) shadows[k].SetPosition(i, Point(angle, FrontRadius - layerWidth * (k + 0.5f)));
-            }
-        }
-
-        private void TickEmbers(float seconds)
-        {
-            var camera = Camera.main;
-            if (embers == null || camera == null || !camera.orthographic || !(seconds > 0f)) return;
-            var height = camera.orthographicSize * 2f;
-            var width = height * camera.aspect;
-            var center = (Vector2)camera.transform.position;
-            embers.Tick(seconds, new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height),
-                _ => true, Color.Lerp(style.GlowColor, Color.white, 0.25f), 0.34f, 1.4f, emberPoint);
         }
 
         private Material PlainMaterial()
