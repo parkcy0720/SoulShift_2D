@@ -2467,7 +2467,7 @@
 - **함께 고친 것:** #611의 `HunterRuntimeArtCapture`가 시험 때마다 문서 이미지를 덮어쓰고 `-nographics` 실행에서 에디터가 강제 종료됐다. 다른 캡처 시험과 같이 `SOULSHIFT_CAPTURE=1`이고 그래픽 장치가 있을 때만 저장한다.
 - **측정(에디터 batch, #611 이전 용암):** 확산 준비 15~28ms(1회). 용암 맵 활성화는 생성 코드가 약 300~380ms 걸린다(이번에 바꾸지 않음).
 - **화면:** `reports/HunterMapSpread_552/`(`spread-frames.png` 30초 전환, `entrance-and-defeat.png` 등장·처치, 실제 Main 렌더).
-- **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다.
+- **#608 겹침:** #608의 `BossMapPortalFx`도 확산 단계에 테두리를 그린다. 둘 다 병합하면 테두리가 두 겹이 되므로 #608에서 `SpreadFrontRadius > 0`일 때 테두리를 만들지 않게 해야 한다. (→ #638에서 `BossMapPortalFx` 자체를 지웠다. 아래 절 참고)
 - **시험:** 아래 PR 본문의 최신 수치를 따른다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
 
@@ -2523,3 +2523,11 @@
 - **맵 밝기:** 숲 맵 전역광 0.75 → 0.85(임시값).
 - **함께 확인할 것:** 적 생성 위치·시야 등은 카메라 범위를 따라 계산된다. 보스 미리보기 씬(B)의 카메라는 바꾸지 않았다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 최종 보스 맵 전환 포탈 외곽선 제거 (2026-11-29, #638)
+
+- **확정(2026-11-27 회의 [27-29]):** 최종 보스 맵 전환에서 포탈 외곽선을 지우고 판 뒤집는 효과만 남긴다.
+- **제거한 것:** ① `HunterMapSpread`(30초 전환 확산)의 빛 테두리·메아리 테두리·그림자 띠·불티, ② 확산 경계가 없을 때만 쓰던 대체 테두리 `BossMapPortalFx`(파일 삭제)와 `BossAddedActionLibrary`의 포탈 테두리 값(머티리얼·폭·시작 반지름·들쭉날쭉·색), ③ 최종 보스 등장·처치 필드 확장(`BossMapThemeController`)의 빛 테두리·그림자 띠·포탈 불티. ③은 `BossMapTheme.showFieldRim`(기본 켜짐)을 사냥꾼 테마에서만 꺼서 처리했고, 필드 색 층 끝도 테두리가 없으면 경계에 맞춘다.
+- **그대로 둔 것:** 석판 뒤집기, 석판 윤곽선(`SlabGlint`), 접히는 칸 아래 어두운 바닥, 등장·처치 때 맵 펼침·접힘, 필드 색 층, 낫 들기·섬광, 중간 보스 두 명의 등장 테두리·불티, `Raise` 단계 보스 발밑 포탈 그림(`HunterMapPortalSeed`, 외곽선이 아니라 보스 발밑 연출이라 남겼다).
+- **정리:** `BossFieldFrontStyle`에서 테두리 전용 값(`RimMaterial`·`RimWidth`·`ShadowWidth`·`ShadowColor`·`SparkleFrames`)을 지웠다. `BossMapThemeBuilder.ApplyThemeColors`는 최종 보스(2)만 `showFieldRim=false`로 맞춘다.
+

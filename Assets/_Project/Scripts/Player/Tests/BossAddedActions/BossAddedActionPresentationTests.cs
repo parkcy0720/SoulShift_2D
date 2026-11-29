@@ -90,12 +90,20 @@ namespace SoulShift.Player.ArtTests
             Call(source,"Advance",0.71f);Assert.That(Get(source,"Phase").ToString(),Is.EqualTo("Flash"));Call(visual,"Refresh");
             Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="HunterMapShiftFlash"),Is.True);
             Call(source,"Advance",0.31f);Call(visual,"Refresh");
-            // 확산 경계는 #613의 HunterMapSpread가 그린다. 같은 경계에 포탈 테두리를 겹쳐 그리지 않는다.
+            // #638: 확산 경계에는 포탈 외곽선(테두리·메아리 테두리·그림자 띠·포탈 링)이 없고 석판 뒤집기만 남는다.
             var radius=(float)Get(source,"SpreadFrontRadius");Assert.That(radius,Is.GreaterThan(0f),"the map spread owns the front");
-            Assert.That(Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx")),Is.Null,"no second rim on top of the spread front");
+            AssertNoPortalOutline();
             Call(source,"Advance",0.3f);Call(visual,"Refresh");Assert.That((float)Get(source,"SpreadFrontRadius"),Is.GreaterThan(radius));
-            Assert.That(Object.FindFirstObjectByType(FindType("SoulShift.Player.BossMapPortalFx")),Is.Null);
+            AssertNoPortalOutline();
+            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="HunterMapSpread"),Is.True,"slab-flip spread keeps running");
+            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(r=>r.name=="SlabGlint"),Is.True,"slab outlines stay");
             Call(source,"EndEncounter");Assert.That((bool)Get(visual,"IsShowing"),Is.False);Assert.That(renderer.sprite,Is.EqualTo(original));
+        }
+        private static void AssertNoPortalOutline()
+        {
+            var lines=Object.FindObjectsByType<LineRenderer>(FindObjectsSortMode.None);
+            Assert.That(lines.Select(l=>l.name).Where(n=>n=="Rim" || n=="EchoRim" || n=="PortalRim" || n=="PortalInnerShadow" || n.StartsWith("Shadow")),Is.Empty,"no portal outline lines");
+            Assert.That(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t=>t.name=="HunterMapSpreadPortal"),Is.False,"no fallback portal ring");
         }
         [UnityTearDown] public IEnumerator CleanMain()
         {
