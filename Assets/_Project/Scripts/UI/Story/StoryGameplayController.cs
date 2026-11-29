@@ -116,7 +116,9 @@ namespace SoulShift.UI.Story
 
         private void OnBossTimeReached(int index)
         {
-            if (!isActiveAndEnabled || !StoryOn || index < 0 || index > 2 || !shown.Add(8 + index)) return;
+            // 중간 보스(0 철쇄 집행관, 1 영혼 감찰관)는 전체 화면 컷을 보여 주지 않는다. 등장 대사만 BossArrivalSequence가 보여 준다.
+            // 컷 8·9 데이터는 남겨 두므로 다시 켜려면 이 조건만 바꾸면 된다. 최종 보스(2)만 컷 10을 보여 준다.
+            if (!isActiveAndEnabled || !StoryOn || index != 2 || !shown.Add(8 + index)) return;
             // Clock's scheduled signal arrives before any combat frame at the new boss time.
             if (!IsShowing && flow.IsPlaying) Begin(8 + index, 8 + index, null);
             else pending.Enqueue(8 + index);

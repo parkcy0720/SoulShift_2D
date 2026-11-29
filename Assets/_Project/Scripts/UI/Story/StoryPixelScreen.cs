@@ -77,23 +77,15 @@ namespace SoulShift.UI.Story
             Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
-            Text(line.speaker, 18, 136, 20, 210); Text("ENTER / CLICK", 236, 136, 8, 70);
+            Text(line.speaker, 18, 136, 20, 210); Text("ENTER", 262, 136, 8, 44);
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
-            Rect(266, 164, 38, 12, 8); Rect(267, 165, 36, 10, 1); Text("스킵", 275, 163, 10, 28);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) pixels[(H - 1 - y) * W + x] = palette[indices[y * W + x]];
             texture.SetPixels32(pixels); texture.Apply(false, false);
         }
 
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (e.button != PointerEventData.InputButton.Left) return;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, e.position, null, out var p))
-            {
-                var x = (p.x / frame.rect.width + .5f) * W; var y = (.5f - p.y / frame.rect.height) * H;
-                if (x >= 266 && x < 304 && y >= 164 && y < 176) { Skip?.Invoke(); return; }
-            }
-            Advance?.Invoke();
-        }
+        // 대사가 나오는 동안 마우스 입력은 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
+        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 클릭은 여기서 버린다.
+        public void OnPointerClick(PointerEventData e) { }
 
         private void Dot(int x, int y, byte c) { if (x >= 0 && x < W && y >= 0 && y < H) indices[y * W + x] = c; }
         private void Rect(int x, int y, int w, int h, byte c) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) Dot(xx, yy, c); }
