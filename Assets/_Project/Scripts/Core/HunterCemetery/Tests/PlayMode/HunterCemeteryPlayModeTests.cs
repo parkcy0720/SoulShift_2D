@@ -370,6 +370,35 @@ namespace SoulShift.HunterCemetery.Tests
             yield return null;
             Assert.That(visual.sharedMaterial, Is.SameAs(original), "다시 나가면 원래 머티리얼로 돌아온다.");
         }
+
+        // #659 리뷰: 회색 적이 얼고, 얼린 채 공포 맵을 나간 뒤 해동되면 원래(회색 아닌) 머티리얼로 돌아와야 한다.
+        [UnityTest]
+        public IEnumerator Grayscale_EnemyFrozenThenMapLeft_ThawsToOriginalMaterial()
+        {
+            yield return Prepare(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var enemy = Object.Instantiate(prefab, new Vector2(Playable.center.x + 6f, Playable.center.y), Quaternion.identity);
+            var renderer = enemy.GetComponentsInChildren<SpriteRenderer>().First(r => r.sharedMaterial != null);
+            var original = renderer.sharedMaterial;
+            var effects = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusEffects");
+            Assert.That(effects, Is.Not.Null);
+            Call(runtime, "Activate");
+            for (int i = 0; i < 20 && renderer.sharedMaterial.shader.name != GrayShader; i++) yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "얼리기 전에 적이 회색이어야 한다.");
+            Assert.That(Call(effects, "ApplyFreeze", 5f), Is.EqualTo(true));
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.Not.EqualTo(GrayShader), "얼리기 머티리얼이 회색을 덮는다.");
+            var frozenMaterial = renderer.sharedMaterial;
+
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(renderer.sharedMaterial, Is.SameAs(frozenMaterial), "맵을 나가도 얼린 적은 얼림 표시를 유지한다.");
+            Call(effects, "ReleaseFreeze");
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial != null, Is.True, "해동 뒤 머티리얼이 삭제되면 안 된다.");
+            Assert.That(renderer.sharedMaterial, Is.SameAs(original), "맵 밖에서 해동되면 원래 머티리얼로 돌아온다(회색 아님).");
+            Object.Destroy(enemy);
+        }
     }
 }
 #endif

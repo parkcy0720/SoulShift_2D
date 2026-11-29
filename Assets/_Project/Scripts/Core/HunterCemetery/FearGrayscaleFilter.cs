@@ -107,11 +107,29 @@ namespace SoulShift.HunterCemetery
             return name == "Sprites/Default" || name.EndsWith("Sprite-Lit-Default") || name.EndsWith("Sprite-Unlit-Default");
         }
 
+        // 필터가 꺼질 때 다른 효과(얼림)가 덮고 있던 렌더러의 원래 머티리얼. 그 효과가 풀릴 때 한 번 꺼내 쓴다(#659 리뷰).
+        private static readonly Dictionary<SpriteRenderer, Material> Retired = new Dictionary<SpriteRenderer, Material>();
+
+        /// <summary>
+        /// 삭제된 회색 머티리얼 대신 되돌릴 원래 머티리얼을 한 번 돌려준다. 없으면 null. 얼림 해제(EnemyStatusIndicator)가
+        /// 저장해 둔 회색 머티리얼이 이미 지워졌을 때 쓴다.
+        /// </summary>
+        public static Material TakeRetiredOriginal(SpriteRenderer renderer)
+        {
+            if (renderer == null || !Retired.TryGetValue(renderer, out var original)) return null;
+            Retired.Remove(renderer);
+            return original;
+        }
+
         /// <summary>회색으로 바꾼 렌더러를 원래 머티리얼로 되돌린다. 여러 번 불러도 안전하다.</summary>
         public void Restore()
         {
             foreach (var pair in originals)
-                if (pair.Key != null && pair.Value != null && pair.Key.sharedMaterial == gray) pair.Key.sharedMaterial = pair.Value;
+            {
+                if (pair.Key == null || pair.Value == null) continue;
+                if (pair.Key.sharedMaterial == gray) pair.Key.sharedMaterial = pair.Value;
+                else if (gray != null) Retired[pair.Key] = pair.Value; // 얼림 등 다른 효과가 덮고 있는 중: 그 효과가 풀릴 때 쓸 원본을 남긴다
+            }
             originals.Clear();
             if (gray != null)
             {
