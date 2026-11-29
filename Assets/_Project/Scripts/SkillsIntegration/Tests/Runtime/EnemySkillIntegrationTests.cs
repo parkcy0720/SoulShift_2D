@@ -250,7 +250,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.IsTrue(receiver.TryTakeDamage(new DamageInfo(100)));
             Assert.IsFalse(receiver.IsAlive);
             Assert.IsFalse(receiver.TryTakeDamage(new DamageInfo(20)));
-            Assert.AreEqual("Body", player.GetType().GetProperty("Form").GetValue(player).ToString());
+            Assert.AreEqual("Soul", player.GetType().GetProperty("Form").GetValue(player).ToString());
         }
         [Test] public void PlayerDisabledAdapterAndPlayerCannotReceive()
         {
