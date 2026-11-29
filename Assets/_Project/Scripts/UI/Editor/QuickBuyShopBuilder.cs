@@ -149,10 +149,10 @@ namespace SoulShift.UI.EditorTools
             frame.type=UnityEngine.UI.Image.Type.Simple; frame.color=Color.white; frame.raycastTarget=true;
             handle.targetGraphic=frame; handle.transition=Selectable.Transition.ColorTint;
             var colors=ColorBlock.defaultColorBlock; colors.normalColor=Color.white; colors.highlightedColor=Color.white;
-            colors.pressedColor=new Color(.78f,.8f,.84f,1); colors.disabledColor=Color.white; // Keep the approved open-state art while the controller prevents reopening.
+            colors.pressedColor=new Color(.78f,.8f,.84f,1); colors.disabledColor=Color.white; // 열린 동안 다시 누를 수 없게 해도 승인된 열린 상태 그림은 그대로 둔다. 열 수 없다는 흐림은 InGameShopController가 처리한다.
             colors.fadeDuration=.08f; handle.colors=colors;
             handle.navigation=new Navigation { mode=Navigation.Mode.None };
-            // Keep prefab child IDs stable when the same layout is applied to a Main instance.
+            // 같은 배치를 Main의 인스턴스에 다시 적용해도 프리팹 자식 ID가 바뀌지 않게 한다.
             var pouch=handle.transform.Find("Pouch");
             if(pouch!=null) Object.DestroyImmediate(pouch.gameObject);
             var label=handle.transform.Find("Label")?.GetComponent<Text>();
@@ -172,7 +172,7 @@ namespace SoulShift.UI.EditorTools
             var previous=bottom.Find("QuickBuyHandle");
             if(previous!=null) Object.DestroyImmediate(previous.gameObject);
             var handle=BuildTopShopButton(hud);
-            // Preserve existing item-slot click/hover behavior; remove only the bottom purchase handle.
+            // 아이템 칸의 클릭·올리기 동작은 그대로 두고 아래쪽 구매 손잡이만 지운다.
             var slots=bottom.Find("ItemSlots");
             var oldHover=slots.GetComponent<QuickBuyHoverArea>(); if(oldHover!=null) Object.DestroyImmediate(oldHover);
             var oldHit=slots.GetComponent<Image>(); if(oldHit!=null && oldHit.color.a==0) Object.DestroyImmediate(oldHit);
