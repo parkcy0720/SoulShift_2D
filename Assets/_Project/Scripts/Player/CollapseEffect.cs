@@ -8,7 +8,7 @@ namespace SoulShift.Player
     /// <summary>
     /// 붕괴 경고 연출과 육체 소멸 연출을 재생한다(#82).
     /// 경고: 붕괴 수치가 Warning Threshold 이하·0 초과인 동안 육체 외형을 경고 시트(반복)로 바꾼다.
-    /// 소멸: 붕괴 0·자발 이탈로 육체가 사라질 때 그 자리에서 소멸 시트를 한 번 재생한다. 직접 전환·HP 0에서는 재생하지 않는다.
+    /// 소멸: 붕괴 0·자발 이탈로 육체가 사라질 때 그 자리에서 소멸 시트를 한 번 재생한다. 직접 전환에서는 재생하지 않는다. HP 0(#620)도 영혼으로 돌아가므로 같은 소멸 시트를 쓴다.
     /// 시간은 Time.deltaTime으로 세므로 일시정지 중에는 연출도 멈춘다.
     /// </summary>
     [RequireComponent(typeof(PlayerStateController), typeof(PlayerMovement), typeof(CollapseSystem))]

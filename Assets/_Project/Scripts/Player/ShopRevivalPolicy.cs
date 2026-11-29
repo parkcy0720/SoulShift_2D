@@ -15,7 +15,7 @@ namespace SoulShift.Player
 
     /// <summary>
     /// 부활권 만료 판정 정책(01 §18.1, AD-SH07). 숫자는 이 클래스 한 곳에서만 정한다.
-    /// 육체 HP 0과 중간 보스 120초 만료는 영혼 만료 경로를 거치지 않으므로 여기에 오지 않는다.
+    /// 육체 HP 0(#620 이후 영혼 복귀)과 중간 보스 120초 만료는 영혼 만료 경로를 거치지 않으므로 여기에 오지 않는다.
     /// </summary>
     public static class ShopRevivalPolicy
     {
@@ -23,7 +23,7 @@ namespace SoulShift.Player
         public const int TicketsPerExpiry = 1;
 
         /// <summary>빙의 이력이 없을 때 영혼 상태를 늘려 주는 시간(초). ShopRevival Inspector 기본값이다.</summary>
-        public const float DefaultExtendSeconds = 60f;
+        public const float DefaultExtendSeconds = 30f;
 
         public static SoulExpiryOutcome Decide(int tickets, bool hasLastBody)
         {
