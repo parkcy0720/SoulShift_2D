@@ -23,14 +23,15 @@ async function main(){
   pictures.push({chapter:cut.chapter,rgba});
   const frames=[],duration=cut.duration;
   for(let n=0;n<duration*8;n++){state.time=n/8;frames.push(Uint8Array.from(E.render(new E.Raster(),assets,state).pixels));}
-  fs.writeFileSync(path.join(DEST,name+'_motion.gif'),gif(frames,12));
+  const gifPath=path.join(DEST,name+'_motion.gif'),gifData=gif(frames,12);
+  if(!fs.existsSync(gifPath)||!fs.readFileSync(gifPath).equals(gifData)){fs.writeFileSync(gifPath+'.tmp',gifData);fs.renameSync(gifPath+'.tmp',gifPath);}
   const hashes=new Set(frames.map(f=>crypto.createHash('sha256').update(f).digest('hex')));assert.ok(hashes.size>1);
   report.cuts.push({scene:cut.id,chapter:cut.chapter,sourceId:cut.sourceId,previewTime:cut.previewTime,frames:frames.length,uniqueFrames:hashes.size,background:'assets_320/'+cut.background+'_0.png',nativeSpriteScale:1,alpha:255,requiredAssetsPresent:true,allGlyphsPresent:true});
  }
  async function sheet(entries,name){const width=960,height=Math.ceil(entries.length/3)*180,grid=Buffer.alloc(width*height*4);for(let i=3;i<grid.length;i+=4)grid[i]=255;entries.forEach(({rgba},i)=>{const gx=i%3*320,gy=Math.floor(i/3)*180;for(let y=0;y<180;y++)rgba.copy(grid,((gy+y)*width+gx)*4,y*320*4,(y+1)*320*4);});await sharp(grid,{raw:{width,height,channels:4}}).resize(width*2,height*2,{kernel:'nearest'}).png().toFile(path.join(DEST,name));}
  await sheet(pictures,'All_16_Cuts.png');for(const[chapter,name]of [['도입','Intro_6_Cuts.png'],['진행','Boss_and_Progress_5_Cuts.png'],['엔딩','Ending_5_Cuts.png']])await sheet(pictures.filter(p=>p.chapter===chapter),name);
  const hashes=Object.keys(assets).filter(k=>k.startsWith('mid')).map(k=>crypto.createHash('sha256').update(assets[k][0].pixels).digest('hex'));assert.equal(new Set(hashes).size,15);report.uniqueBackgrounds=15;
- report.endingContinuity='hunter defeat breaks soul prisons; four borrowed body owners are liberated; boy returns to preserved body on altar';report.firstElevenPixelsUnchanged=true;
+ report.endingContinuity='last keeper killed; forest falls silent; slain victims emerge among trees; player flees into opening forest fork; pursuit unresolved without contact';report.firstElevenPixelsUnchanged=true;
  fs.writeFileSync(path.join(OUT,'RenderVerification_320.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({cuts:E.SCENES.length,uniqueBackgrounds:15,assets:report.assets.length,firstElevenPixelsUnchanged:true,rendered:'native 320x180; palette indices only',gifFrames:report.cuts.map(c=>c.frames)}));
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

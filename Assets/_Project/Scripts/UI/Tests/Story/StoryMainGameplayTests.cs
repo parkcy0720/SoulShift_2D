@@ -163,6 +163,42 @@ namespace SoulShift.UI.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
+        // 리뷰(#641): Main에서 엔딩을 건너뛰어도 클리어 결과 화면까지 이어진다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MainSkippedEndingReachesClearResults()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            try
+            {
+                var flow = Find("Core.GameFlow");
+                var story = flow.GetComponent(T("UI.Story.StoryGameplayController"));
+                Call(flow, "StartGame");
+                Call(story, "SkipCurrentStory");
+                yield return null;
+                Call(flow, "Clear");
+                Assert.That(Showing(story), Is.True, "클리어 전에 엔딩이 열린다");
+                Assert.That(Cut(story), Is.EqualTo(11), "엔딩 첫 컷");
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(Get<object>(flow, "State").ToString(), Is.EqualTo("Pause"), "엔딩 중에는 결과 화면으로 넘어가지 않는다");
+                Call(story, "SkipCurrentStory");
+                yield return null;
+                yield return null;
+                Assert.That(Showing(story), Is.False);
+                Assert.That(Get<object>(flow, "State").ToString(), Is.EqualTo("Clear"));
+                var screens = Find("UI.GameScreenController");
+                var clearPanel = screens.GetType().GetField("clearPanel", Flags).GetValue(screens);
+                Assert.That(Get<bool>(clearPanel, "IsVisible"), Is.True, "건너뛰어도 클리어 결과 화면이 보인다");
+                checks.Add("PASS: Main ending skip -> Clear results");
+                Assert.That(errors, Is.Empty, string.Join("\n", errors));
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+            }
+        }
+
         private static void Capture(Component story, string name)
         {
             var screen = (Component)story.GetType().GetField("screen", Flags).GetValue(story);
