@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="21" result="Passed" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.5622676">
+  <test-suite type="TestSuite" id="3263" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1837" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.562268" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="3241" name="SoulShift.UI.Story.PlayModeTests.dll" fullname="C:/Unity/SoulShift_2D/Library/ScriptAssemblies/SoulShift.UI.Story.PlayModeTests.dll" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.527949" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14384" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="3242" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.526531" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3243" name="UI" fullname="SoulShift.UI" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.525429" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3244" name="Tests" fullname="SoulShift.UI.Tests" runstate="Runnable" testcasecount="24" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.524419" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3215" name="StoryGameplayTests" fullname="SoulShift.UI.Tests.StoryGameplayTests" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:38Z" duration="2.522387" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3218" name="ApprovedFramesAndEveryDialogueGlyphAreComplete" fullname="SoulShift.UI.Tests.StoryGameplayTests.ApprovedFramesAndEveryDialogueGlyphAreComplete" methodname="ApprovedFramesAndEveryDialogueGlyphAreComplete" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1989067697" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:35Z" duration="0.141122" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3236" name="BottomPixelSkipClickSkipsWholeIntro" fullname="SoulShift.UI.Tests.StoryGameplayTests.BottomPixelSkipClickSkipsWholeIntro" methodname="BottomPixelSkipClickSkipsWholeIntro" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="225131397" result="Passed" start-time="2026-11-29 14:38:35Z" end-time="2026-11-29 14:38:36Z" duration="0.043401" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="3221" name="CaptureNativeFontAndMotionForVisualReview" fullname="SoulShift.UI.Tests.StoryGameplayTests.CaptureNativeFontAndMotionForVisualReview" methodname="CaptureNativeFontAndMotionForVisualReview" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1611295513" result="Passed" start-time="2026-11-29 14:38:36Z" end-time="2026-11-29 14:38:37Z" duration="1.154580" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3224" name="ClearWaitsForEntireEndingAndSkipReachesResults" fullname="SoulShift.UI.Tests.StoryGameplayTests.ClearWaitsForEntireEndingAndSkipReachesResults" methodname="ClearWaitsForEntireEndingAndSkipReachesResults" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="29801530" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.011700" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+[GameFlow] Play → Clear
+]]></output>
+              </test-case>
+              <test-case id="3233" name="CollapseOnlyWarnsAtThresholdAndOncePerRun" fullname="SoulShift.UI.Tests.StoryGameplayTests.CollapseOnlyWarnsAtThresholdAndOncePerRun" methodname="CollapseOnlyWarnsAtThresholdAndOncePerRun" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="2083349866" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.009114" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="3234" name="DisabledControllerNeverTakesStoryPause" fullname="SoulShift.UI.Tests.StoryGameplayTests.DisabledControllerNeverTakesStoryPause" methodname="DisabledControllerNeverTakesStoryPause" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="487480457" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.004681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="3237" name="EndingCompletionSurvivesAnotherPauseOwner" fullname="SoulShift.UI.Tests.StoryGameplayTests.EndingCompletionSurvivesAnotherPauseOwner" methodname="EndingCompletionSurvivesAnotherPauseOwner" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1918329284" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.012418" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] 정지 사유: Story, DeveloperTool
+[GameFlow] 정지 사유: DeveloperTool
+[GameFlow] Pause → Play
+[GameFlow] Play → Clear
+]]></output>
+              </test-case>
+              <test-case id="3222" name="EndingShowsStillRunningBeforeClearResults" fullname="SoulShift.UI.Tests.StoryGameplayTests.EndingShowsStillRunningBeforeClearResults" methodname="EndingShowsStillRunningBeforeClearResults" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="2130876678" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.020726" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+[GameFlow] Play → Clear
+]]></output>
+              </test-case>
+              <test-case id="3235" name="EnterAdvanceCompletesAllIntroDialogueBeforeStarting" fullname="SoulShift.UI.Tests.StoryGameplayTests.EnterAdvanceCompletesAllIntroDialogueBeforeStarting" methodname="EnterAdvanceCompletesAllIntroDialogueBeforeStarting" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="286141733" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:37Z" duration="0.009866" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="3220" name="EverySceneAnimatesWhileDialoguePixelsStayStill" fullname="SoulShift.UI.Tests.StoryGameplayTests.EverySceneAnimatesWhileDialoguePixelsStayStill" methodname="EverySceneAnimatesWhileDialoguePixelsStayStill" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1701153167" result="Passed" start-time="2026-11-29 14:38:37Z" end-time="2026-11-29 14:38:38Z" duration="0.999894" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3219" name="FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming" fullname="SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming" methodname="FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1174762267" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.011706" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="3232" name="FirstPossessionWaitsForSelectionAndOnlyShowsOnce" fullname="SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionWaitsForSelectionAndOnlyShowsOnce" methodname="FirstPossessionWaitsForSelectionAndOnlyShowsOnce" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1376561592" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.008738" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Selection
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="3230" name="RestartResetsBossStoryHistory" fullname="SoulShift.UI.Tests.StoryGameplayTests.RestartResetsBossStoryHistory" methodname="RestartResetsBossStoryHistory" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="380928959" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.014678" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+[GameFlow] Play → GameOver
+[GameFlow] 런 초기화 요청
+[GameFlow] GameOver → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3229" name="ScheduledBossSelectsItsOwnCut" fullname="SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.026765" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3226" name="ScheduledBossSelectsItsOwnCut(0,10)" fullname="SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(0,10)" methodname="ScheduledBossSelectsItsOwnCut" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1404031098" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.007713" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+                </test-case>
+                <test-case id="3227" name="ScheduledBossSelectsItsOwnCut(1,11)" fullname="SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(1,11)" methodname="ScheduledBossSelectsItsOwnCut" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="611072184" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.005885" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+                </test-case>
+                <test-case id="3228" name="ScheduledBossSelectsItsOwnCut(2,12)" fullname="SoulShift.UI.Tests.StoryGameplayTests.ScheduledBossSelectsItsOwnCut(2,12)" methodname="ScheduledBossSelectsItsOwnCut" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="976857988" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.009174" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Play
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="3225" name="SkipOnlyReleasesStoryPause" fullname="SoulShift.UI.Tests.StoryGameplayTests.SkipOnlyReleasesStoryPause" methodname="SkipOnlyReleasesStoryPause" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1979509155" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.011132" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] 정지 사유: Story, Selection
+[GameFlow] 정지 사유: Selection
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="3223" name="StartWaitsForIntroAndSkipStartsClockState" fullname="SoulShift.UI.Tests.StoryGameplayTests.StartWaitsForIntroAndSkipStartsClockState" methodname="StartWaitsForIntroAndSkipStartsClockState" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="535774125" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.003181" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+]]></output>
+              </test-case>
+              <test-case id="3216" name="StoryDisabledInSettings_StartsAndClearsWithoutStory" fullname="SoulShift.UI.Tests.StoryGameplayTests.StoryDisabledInSettings_StartsAndClearsWithoutStory" methodname="StoryDisabledInSettings_StartsAndClearsWithoutStory" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1479316591" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.004786" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Clear
+]]></output>
+              </test-case>
+              <test-case id="3217" name="StoryResourcesContainOnlyCatalogueCuts" fullname="SoulShift.UI.Tests.StoryGameplayTests.StoryResourcesContainOnlyCatalogueCuts" methodname="StoryResourcesContainOnlyCatalogueCuts" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1057710075" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.004321" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3231" name="TitleCancelsPendingStoryWithoutRestartingRun" fullname="SoulShift.UI.Tests.StoryGameplayTests.TitleCancelsPendingStoryWithoutRestartingRun" methodname="TitleCancelsPendingStoryWithoutRestartingRun" classname="SoulShift.UI.Tests.StoryGameplayTests" runstate="Runnable" seed="1888989842" result="Passed" start-time="2026-11-29 14:38:38Z" end-time="2026-11-29 14:38:38Z" duration="0.008155" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Story
+[GameFlow] Pause → Start
+Saving results to: C:/Users/chaey/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -2518,7 +2518,8 @@
 | SoulEnter | 육체에서 영혼으로 바뀐 직후. 런 시작 때는 표시하지 않음 | 30초 안에 다른 몸을 찾아야 해. 서두르자! | PlayerStateController.FormChanged |
 | SoulFinal | 최종 보스전 소모 배율 적용 중 영혼으로 전환 | 영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해! | 같은 이벤트 + DrainSpeedMultiplier |
 | LowHp | 육체 HP가 최대치의 30% 이하로 진입. HP 0·이미 영혼이면 표시하지 않음 | 이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어. | 플레이어 실제 HP 읽기 |
-| LowCollapse | 육체 붕괴가 최대치의 30% 이하로 진입. 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| LowCollapse | 육체 붕괴가 최대치의 50% 이하로 진입(2026-11-29 30%에서 변경). 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| SoulLow | 영혼 남은 시간이 제한의 50% 이하로 진입(2026-11-29 신규). 육체 복귀·만료면 표시하지 않음 | 영혼이 점점 흩어지고 있어… 더 늦기 전에 몸을 찾아야 해! | PlayerStateController 영혼 시간 읽기, Inspector `lowSoulThreshold` |
 | StackMilestone | 육체 종류별 10·20·30스택 달성 | 강해진 기분이야! | PossessionStacks.StackChanged |
 | SkillMax | 각 스킬이 최대 레벨에 처음 도달 | 강해진 기분이야! | SkillInventory.Changed + 이전 레벨 비교 |
 | Shop | 보유 코인이 처음 100 이상이 됨. 한 번에 100을 넘겨도 표시 | 어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까? | CoinWallet.Changed |
@@ -2616,3 +2617,23 @@
 - **그대로 둔 것:** 석판 뒤집기, 석판 윤곽선(`SlabGlint`), 접히는 칸 아래 어두운 바닥, 등장·처치 때 맵 펼침·접힘, 필드 색 층, 낫 들기·섬광, 중간 보스 두 명의 등장 테두리·불티, `Raise` 단계 보스 발밑 포탈 그림(`HunterMapPortalSeed`, 외곽선이 아니라 보스 발밑 연출이라 남겼다).
 - **정리:** `BossFieldFrontStyle`에서 테두리 전용 값(`RimMaterial`·`RimWidth`·`ShadowWidth`·`ShadowColor`·`SparkleFrames`)을 지웠다. `BossMapThemeBuilder.ApplyThemeColors`는 최종 보스(2)만 `showFieldRim=false`로 맞춘다.
 
+## 승인 컷씬 이미지·대사 적용 (2026-11-29)
+
+- 사용자 검토본 19장·대사 47줄을 `Resources/StoryCutscenes`의 기존 압축 픽셀 형식으로 적용했다. 승인 그림은 장면별 1프레임으로 보관하고, 재생 시 `StoryPixelMotion`이 영혼의 부유·인물의 호흡·추격자의 흔들림·배경 입자·카메라 이동을 정수 픽셀로 합성한다. 320×180·Point 표시와 10fps 움직임을 유지하며 대사·버튼은 움직이지 않는다. #670 적용 후 전체 화면 진행은 Enter·Space만 받는다. 중간 보스 두 명은 등장 대사만 표시하고 최종 보스는 전체 화면 컷(12번)도 표시한다.
+- 첫 빙의는 빙의→적 4종의 발각→저지 3장을 한 묶음으로 재생한다. 빙의 연출·능력 선택이 끝난 뒤 처음 한 번만 표시하며, 묶음 전체가 같은 스토리 정지를 소유하고 스킵 시 전부 닫힌다. 다른 정지 사유는 해제하지 않는다.
+- 빙의 3장은 도입·각성의 밤 색감을 참고한 최종 수정본을 사용한다. 마지막 추격과 추가 엔딩은 사용자의 요청대로 과도하게 어둡게 한 수정본을 취소했다. 엔딩은 6장이며 마지막에 “영혼은 아직도, 숲속 어딘가에서 도망치고 있다.”를 표시한 뒤 클리어 결과로 진행한다.
+- 영혼·기사·암살자·마법사·골렘은 실제 스프라이트를 참고했다. 공유 팔레트는 132색이다. 깨지던 대사는 게임에서 이미 사용하는 `Galmuri9.ttf`를 네이티브 10px로 래스터화한 251자로 통일했다(`Tools/StoryCutscenes/BuildGlyphs.ps1`). 대사창 내부는 단색으로 채워 작은 글자 사이로 배경 무늬가 비치지 않게 했다. 공용 Scene·Prefab·전투 로직은 수정하지 않았다.
+- **PASS:** Unity 6000.0.82f1 컴파일, `StoryGameplayTests` 21개(19장 움직임·대사 영역 고정 및 글꼴/움직임 렌더링 포함), `StoryMainGameplayTests` 2개, `StoryBgmPlayModeTests` 1개(총 24개). 실제 Main의 도입→빙의/선택→붕괴→보스 3회→엔딩 6장→결과 화면과 스킵·BGM 복귀가 통과했다. 모든 컷의 픽셀 길이·팔레트 인덱스와 대사 글자·그리기도 검사했다.
+- 결과: `reports/StoryCutscenes_Approved19/FontMotion.xml`, `MainAndBgm-FontMotion.xml`. 47줄 전체 대사와 4장면의 10fps 렌더링은 같은 폴더의 `Visuals/`에 있다. 실제 Main의 컷씬 텍스처 캡처는 `reports/StoryGameplay_Integration_512/`에 있다. 최초 샌드박스 배치는 에디터 초기화 중 종료되어 결과가 없었고, 이후 검증은 샌드박스 밖에서 실행했다.
+- 수정 전 자료 백업: 게임 폴더 밖 `C:\Users\chaey\Documents\ChatGPT\박박채연\SoulShift_Cutscenes_v1\integration-backup`. 개별 그림·대사 미리보기·제작 프롬프트도 해당 제작 폴더에 보관한다.
+- **NOT_RUN:** 사람이 직접 조작하는 육안 플레이, Windows 실행 빌드. 직접 확인: Main 실행→설정에서 스토리 켜기→게임 시작→첫 빙의 후 능력 선택 종료→발각·저지 확인. Enter·Space로 대사를 넘겨 정상 재개되는지, 마우스 클릭으로는 진행되지 않는지 확인한다.
+
+
+## 상점 키 P 연결 (2026-11-28, #633·#619)
+
+- **동작:** 상점 키(기본 P, 설정에서 변경)를 누르면 상점 버튼과 같은 경로로 열고, 다시 누르면 닫는다. 키로 연 상점은 마우스를 올렸다가 벗어나기 전에는 저절로 닫히지 않는다. ESC 메뉴가 위에 있으면 무시하고, 보스·빙의 연출 중에는 버튼처럼 열리지 않는다.
+- **연결:** Main의 상점 오브젝트에 `ShopKeyInput`을 두었다. 설정 화면은 키 줄 6개(상점 열기)로 다시 만들었다(Prefab 내부 ID 변경). 'Tools/SoulShift/Main/Apply Shop Key To Main'이 두 작업을 다시 적용한다.
+- **시험:** `QuickBuyShopPlayModeTests`의 '단축키 없음' 시험은 P를 뺀 '다른 키로는 열리지 않음'으로 바꾸고, P 열기·닫기·메뉴 중 무시·설정과 같은 입력 에셋·상점 키 줄을 추가했다.
+- **테스트 Scene의 P 겹침(D 결정):** 게임의 P는 상점으로 두고, 테스트 전용 `PlayerTestPauseToggle`(A)의 키를 O로 바꾸는 것을 제안한다. 이번 작업에서는 바꾸지 않았다.
+- **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.

@@ -65,7 +65,7 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator MainRunsIntroPossessionCollapseScheduledBossesAndFiveEndingCuts()
+        public IEnumerator MainRunsIntroPossessionCollapseScheduledBossesAndSixEndingCuts()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -118,7 +118,7 @@ namespace SoulShift.UI.Tests
             Assert.That(Call(collapse, "TrySetValueForTesting", 25f), Is.EqualTo(true));
             yield return null; yield return null;
             Assert.That(Showing(story), Is.True);
-            Assert.That(Cut(story), Is.EqualTo(7));
+            Assert.That(Cut(story), Is.EqualTo(9));
             Call(story, "SkipCurrentStory");
             checks.Add("PASS: Actual collapse threshold opens warning once and skip resumes play");
 
@@ -128,22 +128,31 @@ namespace SoulShift.UI.Tests
             {
                 var bossTime = (float)Call(clock, "GetBossTime", index);
                 Call(clock, "JumpTo", bossTime);
-                deadline = Time.realtimeSinceStartup + 3;
-                while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
-                Assert.That(Cut(story), Is.EqualTo(8 + index));
-                Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
-                Capture(story, "Main_Boss_" + index);
-                Call(story, "SkipCurrentStory");
+                // 리뷰(#670): 중간 보스(인덱스 0·1)는 전체 화면 컷 없이 등장·전투가 진행되고, 컷은 최종 보스(인덱스 2)에만 나온다.
+                var hasCut = index == 2;
+                if (hasCut)
+                {
+                    deadline = Time.realtimeSinceStartup + 3;
+                    while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
+                    Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
+                    Assert.That(Cut(story), Is.EqualTo(10 + index));
+                    Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
+                    Capture(story, "Main_Boss_" + index);
+                    Call(story, "SkipCurrentStory");
+                }
                 deadline = Time.realtimeSinceStartup + 35;
-                while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline) yield return null;
+                while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline)
+                {
+                    if (!hasCut) Assert.That(Showing(story), Is.False, "Mid boss must not open a full-screen cut: " + index);
+                    yield return null;
+                }
                 Assert.That(Call(director, "HasSpawned", index), Is.EqualTo(true));
                 Assert.That(Get<bool>(arrival, "IsCinematic"), Is.False, "Existing boss entrance must resume after story");
                 var health = Object.FindObjectsByType(T("Enemies.EnemyHealth"), FindObjectsSortMode.None).Cast<Component>()
                     .First(h => h.GetComponent(T("Integration.BossEntrance")) != null && Get<bool>(h, "IsAlive"));
                 var damage = Activator.CreateInstance(T("Combat.DamageInfo"), new object[] { 1000000f, player.gameObject });
                 Assert.That(Call(health, "TryTakeDamage", damage), Is.EqualTo(true));
-                checks.Add("PASS: RunClock " + bossTime + " seconds -> cut " + (8 + index) + " -> original entrance/fight -> boss defeated");
+                checks.Add("PASS: RunClock " + bossTime + " seconds -> " + (hasCut ? "cut " + (10 + index) : "no cut") + " -> original entrance/fight -> boss defeated");
                 if (index < 2) yield return new WaitForSecondsRealtime(1.5f);
             }
             deadline = Time.realtimeSinceStartup + 8;
@@ -155,12 +164,12 @@ namespace SoulShift.UI.Tests
                 if (!seen.Contains(Cut(story))) { seen.Add(Cut(story)); Capture(story, "Main_Ending_" + Cut(story)); }
                 Call(story, "Advance");
             }
-            CollectionAssert.AreEqual(new[] { 11, 12, 13, 14, 15 }, seen);
+            CollectionAssert.AreEqual(new[] { 13, 14, 15, 16, 17, 18 }, seen);
             Assert.That(Get<object>(flow, "State").ToString(), Is.EqualTo("Clear"));
             var screens = Find("UI.GameScreenController");
             var clearPanel = screens.GetType().GetField("clearPanel", Flags).GetValue(screens);
             Assert.That(Get<bool>(clearPanel, "IsVisible"), Is.True, "The actual Clear result panel must be visible");
-            checks.Add("PASS: Real final-boss death -> all five revised ending cuts -> Clear results");
+            checks.Add("PASS: Real final-boss death -> all six revised ending cuts -> Clear results");
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
@@ -179,7 +188,7 @@ namespace SoulShift.UI.Tests
                 yield return null;
                 Call(flow, "Clear");
                 Assert.That(Showing(story), Is.True, "클리어 전에 엔딩이 열린다");
-                Assert.That(Cut(story), Is.EqualTo(11), "엔딩 첫 컷");
+                Assert.That(Cut(story), Is.EqualTo(13), "엔딩 첫 컷");
                 yield return new WaitForSecondsRealtime(.3f);
                 Assert.That(Get<object>(flow, "State").ToString(), Is.EqualTo("Pause"), "엔딩 중에는 결과 화면으로 넘어가지 않는다");
                 Call(story, "SkipCurrentStory");
