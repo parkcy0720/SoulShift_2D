@@ -129,9 +129,9 @@ namespace SoulShift.Core.Tests
             yield return null;
         }
 
-        // 플레이어 오른쪽 1유닛에 시체를 두고 가상 키보드 E를 눌러 실제 입력 경로(Possess Action → HandleInteract)로 빙의한다.
+        // 플레이어 오른쪽 1유닛에 시체를 두고 가상 키보드의 빙의 키(기본 Space, #619)를 눌러 실제 입력 경로(Possess Action → HandleInteract)로 빙의한다.
         // 빙의 연출(히트스톱 포함)과 몸이 일어나는 장면이 끝나 스킬 선택 창이 열리면 첫 카드를 골라 닫는다.
-        private IEnumerator PossessWithE(string bodyName)
+        private IEnumerator PossessWithKey(string bodyName)
         {
             var corpse = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CorpsePrefab),
                 player.transform.position + Vector3.right, Quaternion.identity);
@@ -158,7 +158,7 @@ namespace SoulShift.Core.Tests
             }
 
             var current = Get<ScriptableObject>(player, "CurrentBody");
-            Assert.That(current, Is.SameAs(BodyAsset(bodyName)), "E로 시체에 빙의했다.");
+            Assert.That(current, Is.SameAs(BodyAsset(bodyName)), "빙의 키로 시체에 빙의했다.");
 
             var binding = possession.GetComponent(Find("SkillsIntegration.PlayerSkillSelectionBinding"));
             var session = Get<object>(binding, "Session");
@@ -175,7 +175,7 @@ namespace SoulShift.Core.Tests
         }
 
         [UnityTest]
-        public IEnumerator Main_RealBodyToBodyPossessionWithE_HealsFiveOnceThroughHitStopAndSelection()
+        public IEnumerator Main_RealBodyToBodyPossessionWithKey_HealsFiveOnceThroughHitStopAndSelection()
         {
             yield return LoadMainSoul();
             Assert.That(Call(player, "EnterBody", BodyAsset("Mage")), Is.EqualTo(true));
@@ -191,7 +191,7 @@ namespace SoulShift.Core.Tests
             var expected = Mathf.Min(warriorMax, entry + 5f);
             Assert.That(expected, Is.GreaterThan(entry), "이 조건에서는 회복이 눈에 보여야 한다.");
 
-            yield return PossessWithE("Warrior");
+            yield return PossessWithKey("Warrior");
             Assert.That(Hp, Is.EqualTo(expected), "빙의 → 히트스톱 → 스킬 선택을 거친 뒤 HP는 시작 HP + 5다.");
             Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero);
             yield return new WaitForSeconds(0.3f);
@@ -204,7 +204,7 @@ namespace SoulShift.Core.Tests
             yield return LoadMainSoul();
             Assert.That(Get<object>(player, "Form").ToString(), Is.EqualTo("Soul"));
 
-            yield return PossessWithE("Warrior");
+            yield return PossessWithKey("Warrior");
             Assert.That(Hp, Is.EqualTo(MaxHp), "영혼→육체 빙의는 가득 찬 HP로 시작한다.");
             Assert.That(Get<float>(heal, "PendingHeal"), Is.Zero, "만피라 더할 것이 없고 대기 회복도 남지 않는다.");
             yield return new WaitForSeconds(0.3f);

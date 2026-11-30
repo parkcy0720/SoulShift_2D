@@ -151,6 +151,27 @@ namespace SoulShift.Player.Tests
             StringAssert.Contains(Mathf.CeilToInt(seconds) + "초", queue.CurrentText);
             yield return null;
         }
+        // 리뷰(#669): HUD를 껐다 켜도 같은 용암 맵의 피해 이벤트가 다시 연결돼야 한다.
+        [UnityTest]
+        public IEnumerator LavaHurtStillWorksAfterHudReenabledOnSameMap()
+        {
+            var mapObject = new GameObject("Lava"); mapObject.SetActive(false);
+            var map = mapObject.AddComponent(Runtime("WardenLava.WardenLavaMap"));
+            var flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var active = map.GetType().GetProperty("Active", flags);
+            active.SetValue(null, map);
+            EnterBody();
+            var raise = map.GetType().GetField("PlayerDamagedByLava", flags);
+            void Fire() => ((Delegate)raise.GetValue(map))?.DynamicInvoke(player);
+            yield return null; yield return null;
+            Fire(); queue.Tick(0, 3, 12);
+            Assert.AreEqual("LavaHurt", queue.CurrentKey, "첫 피해 대사");
+            controller.gameObject.SetActive(false); controller.gameObject.SetActive(true);
+            yield return null; yield return null;
+            queue.Reset(); Fire(); queue.Tick(0, 3, 12);
+            Assert.AreEqual("LavaHurt", queue.CurrentKey, "HUD를 다시 켠 뒤에도 같은 맵 피해 대사가 나와야 한다.");
+            active.SetValue(null, null);
+        }
         [UnityTest]
         public IEnumerator LowHpRequiresRecoveryBeforeNewEntry()
         {
@@ -189,6 +210,15 @@ namespace SoulShift.Player.Tests
             Assert.IsNull(queue.CurrentKey, "붕괴 경고는 한 번만 표시한다.");
         }
         [UnityTest]
+        public IEnumerator CollapseWarningStartsAtFiftyPercentNotBefore()
+        {
+            EnterBody(); yield return null;
+            SetCollapse(60f); yield return null;
+            Assert.IsNull(queue.CurrentKey, "붕괴 60%에서는 말하지 않는다.");
+            SetCollapse(50f); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "붕괴 50% 이하부터 말한다.");
+        }
+        [UnityTest]
         public IEnumerator CollapseWarningShowsAfterHpRecoversWhileCollapseStaysLow()
         {
             EnterBody(); var maximum = DropHpAndMaybeCollapse(false); yield return null;
@@ -216,7 +246,7 @@ namespace SoulShift.Player.Tests
             yield return null;
         }
         [UnityTest]
-        public IEnumerator StackMessagesUseTenTwentyThirtyButNotLegacyForty()
+        public IEnumerator StackMessagesComeWithTierEffectAtTenTwentyThirtyButNotLegacyForty()
         {
             var stacks = body.GetComponent(Runtime("Player.PossessionStacks"));
             var definition = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Mage.asset");
@@ -224,13 +254,15 @@ namespace SoulShift.Player.Tests
             {
                 var record = Call(stacks, "RecordPossession", definition);
                 Call(stacks, "Announce", record);
-                if (count % 10 != 0) continue;
                 queue.Tick(0, 3, 12);
-                if (count <= 30) StringAssert.EndsWith(":" + count, queue.CurrentKey);
+                // 이펙트·소리(TierPresented)가 나오기 전에는 말하지 않는다.
+                Assert.IsNull(queue.CurrentKey, "이펙트 전 count " + count);
+                if (count % 10 != 0) continue;
+                for (var frame = 0; frame < 10 && queue.CurrentKey == null; frame++) { yield return null; queue.Tick(0, 3, 12); }
+                if (count <= 30) StringAssert.EndsWith(":" + count / 10, queue.CurrentKey);
                 else Assert.IsNull(queue.CurrentKey);
                 queue.Tick(4, 3, 12);
             }
-            yield return null;
         }
         [UnityTest]
         public IEnumerator WaveAndEliteUseExplicitSignalsRatherThanOrdinarySpawns()
