@@ -204,7 +204,8 @@ namespace SoulShift.Core
         /// </summary>
         public GameObject SpawnEnemyAt(Vector2 position)
         {
-            if (!ready || !TryResolveCamera())
+            // 보스 등장 연출이 이 컴포넌트를 꺼 둔 동안은 만들지 않는다(연출이 기존 적을 정리한 뒤 적이 생기지 않게).
+            if (!isActiveAndEnabled || !ready || !TryResolveCamera())
             {
                 return null;
             }

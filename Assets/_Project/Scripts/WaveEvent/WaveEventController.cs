@@ -12,6 +12,8 @@ namespace SoulShift.Core
     /// 웨이브 이벤트 컴포넌트(#629). 첫 번째 보스 처치 후 몬스터가 사방에서 몰려온다.
     /// 시간·생성은 <see cref="WaveEventRunner"/>가 맡고, 이 컴포넌트는 GameFlow(재생 여부·재시작)와 연결만 한다.
     /// 실제 생성은 IWaveEnemySpawner(SpawnDirectorWaveSpawner)로 한다.
+    /// 주의: 웨이브 적도 SpawnDirector.CountAlive()에 들어가므로, 웨이브 뒤에는 일반 생성이 구간 최대(15·25·35) 아래로 내려올 때까지 멈춘다.
+    /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
     /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음.
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
@@ -178,7 +180,10 @@ namespace SoulShift.Core
         }
 
         // SpawnDirector와 같은 기준: PLAY일 때만 시간이 흐르고, Pause(메뉴·상점·상자 선택 등)에서는 멈춘다.
-        private void Update() => runner.Tick(Time.deltaTime, gameFlow != null && gameFlow.IsPlaying);
+        // 보스 등장 연출 등으로 스포너가 꺼져 있는 동안도 같은 경로로 시간과 생성 기회를 함께 멈추고, 끝나면 남은 시간으로 이어 간다.
+        private void Update() => runner.Tick(Time.deltaTime, gameFlow != null && gameFlow.IsPlaying && IsSpawnerAvailable());
+
+        private bool IsSpawnerAvailable() => !(Spawner is IWaveSpawnAvailability gate) || gate.IsSpawnAvailable;
 
         private void OnRunResetRequested()
         {
