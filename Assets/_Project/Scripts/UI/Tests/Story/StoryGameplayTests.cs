@@ -53,7 +53,7 @@ namespace SoulShift.UI.Tests
                 Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Play"), "도입 스토리 없이 바로 시작한다");
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-                Call(story, "OnBossTimeReached", 0);
+                Call(story, "OnBossTimeReached", 2);
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False, "보스 등장 스토리도 건너뛴다");
                 Assert.That(Call(flow, "Clear"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Clear"), "엔딩 없이 결과 화면으로 간다");
@@ -217,7 +217,7 @@ namespace SoulShift.UI.Tests
         [Test] public void SkipOnlyReleasesStoryPause()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             var reason = Enum.Parse(Find("Core.PauseReason"), "Selection");
             Call(flow, "Pause", reason);
             Call(story, "SkipCurrentStory");
@@ -227,32 +227,40 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [TestCase(0, 10)] [TestCase(1, 11)] [TestCase(2, 12)]
-        public void ScheduledBossSelectsItsOwnCut(int boss, int cut)
+        [Test] public void FinalBossShowsItsCutOnlyOnce()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
+            Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2);
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+        }
+
+        [TestCase(0)] [TestCase(1)]
+        public void MidBossesShowNoFullScreenCut(int boss)
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             Call(story, "OnBossTimeReached", boss);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(cut));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", boss);
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
         }
 
         [Test] public void RestartResetsBossStoryHistory()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0); Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2); Call(story, "SkipCurrentStory");
             Call(flow, "GameOver"); Call(flow, "StartGame");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
             Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
         }
 
         [Test] public void TitleCancelsPendingStoryWithoutRestartingRun()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Call(flow, "BackToStart"); Call(story, "SkipCurrentStory");
             Assert.That(State, Is.EqualTo("Start"));
         }
@@ -287,7 +295,7 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             ((Behaviour)story).enabled = false;
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Assert.That(State, Is.EqualTo("Play"));
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
@@ -300,7 +308,7 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void BottomPixelSkipClickSkipsWholeIntro()
+        [Test] public void MouseClicksNeverAdvanceOrSkipStory()
         {
             Call(flow, "StartGame");
             Canvas.ForceUpdateCanvases();
@@ -312,9 +320,15 @@ namespace SoulShift.UI.Tests
                 position = RectTransformUtility.WorldToScreenPoint(null, point),
                 button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
             };
+            var cut = Get<int>(story, "CurrentCut");
+            // 예전 스킵 버튼 위치와 화면 아무 곳이든 클릭해도 대사가 넘어가거나 스토리가 끝나지 않는다. 키보드(Enter·Space)만 받는다.
             Call(view, "OnPointerClick", input); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Assert.That(State, Is.EqualTo("Play"));
+            input.position = new Vector2(Screen.width * .5f, Screen.height * .5f);
+            Call(view, "OnPointerClick", input); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(cut));
+            Call(story, "Advance");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True, "키보드 입력은 그대로 대사를 진행한다");
         }
 
         [Test] public void EndingCompletionSurvivesAnotherPauseOwner()

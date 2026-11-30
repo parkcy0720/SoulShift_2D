@@ -5,7 +5,7 @@ namespace SoulShift.Bosses.Tests
     /// <summary>보스 등장 컷씬 대사(#565). 원문은 명세서 20.5.1이다.</summary>
     public sealed class BossArrivalDialogueTests
     {
-        [TestCase(0, "육체를 버리면 죄도 벗을 줄 알았나.", "네가 숨은 껍데기까지, 모조리 부숴 주마.")]
+        [TestCase(0, "죽음을 거부하고 육체를 옮겨 다니는 영혼이여.", "사후세계의 질서를 어긴 너를 회수하겠다.")]
         [TestCase(1, "육체는 달라도, 영혼의 흔적은 같군.", "네가 빼앗은 삶을 하나씩 조사하겠다.")]
         [TestCase(2, "죽음을 미루려고 남의 몸을 전전했구나.", "어떤 육체에 숨든, 내가 거둘 것은 네 영혼이다.")]
         public void EachBoss_HasTwoApprovedLines(int boss, string first, string second)
