@@ -226,13 +226,16 @@ namespace SoulShift.Core.Tests
         }
 
         [Test]
-        public void ShopAndSelection_CannotOpenAfterDeath_ButMenuCan()
+        public void ScreensAndCinematics_CannotOpenAfterDeath_ButMenuCan()
         {
             var reason = GameType("SoulShift.Core.PauseReason");
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             var pause = flow.GetType().GetMethod("Pause", new[] { reason });
             Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Shop") }), Is.False);
             Assert.That(Call(flow, "Hold", Enum.Parse(reason, "Selection"), this), Is.False);
+            Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Story") }), Is.False);
+            Assert.That(Call(flow, "Hold", Enum.Parse(reason, "MapChange"), this), Is.False, "사냥꾼 맵 전환도 사망 뒤에는 시작하지 않는다");
+            Assert.That((bool)Property(flow, "IsSlowMotionActive"), Is.True, "거부한 정지는 슬로우를 끊지 않는다");
             Assert.That(FlowState, Is.EqualTo("Play"));
             Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Menu") }), Is.True);
         }
@@ -251,6 +254,36 @@ namespace SoulShift.Core.Tests
             flow.GetType().GetField("defeatSlowSeconds", Any).SetValue(flow, 0f);
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             Assert.That(FlowState, Is.EqualTo("GameOver"));
+        }
+
+        // #673 리뷰: 사망 대기 중 보스 시각이 와도 컷이 열리지 않고, 입력 없이 게임 오버까지 간다.
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput()
+        {
+            var settings = GameType("SoulShift.Core.GameSettings");
+            var suppress = settings.GetProperty("SuppressStoryForTests");
+            var enabled = settings.GetProperty("StoryEnabled");
+            var priorSuppress = suppress.GetValue(null);
+            var priorEnabled = enabled.GetValue(null);
+            try
+            {
+                suppress.SetValue(null, false);
+                enabled.SetValue(null, true);
+                var story = flowObject.AddComponent(GameType("SoulShift.UI.Story.StoryGameplayController"));
+                Call(story, "Bind", flow);
+                Assert.That(Call(flow, "RequestDefeat"), Is.True);
+                story.GetType().GetMethod("OnBossTimeReached", Any).Invoke(story, new object[] { 2 });
+
+                Assert.That(Property(story, "IsShowing"), Is.False);
+                yield return Until(() => FlowState == "GameOver", 4f);
+                Assert.That(FlowState, Is.EqualTo("GameOver"));
+                Assert.That(Property(story, "IsShowing"), Is.False);
+            }
+            finally
+            {
+                suppress.SetValue(null, priorSuppress);
+                enabled.SetValue(null, priorEnabled);
+            }
         }
 
         // #667 리뷰(B): 실제 Main에서 최종 보스 처치 슬로우가 클리어 화면에 잘리지 않고, 사망 효과음이 한 번 난다.

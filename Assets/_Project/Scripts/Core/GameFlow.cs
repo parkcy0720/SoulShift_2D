@@ -243,8 +243,9 @@ namespace SoulShift.Core
         /// </summary>
         public bool Pause(PauseReason reason)
         {
-            // 죽은 뒤에는 상점·선택창을 열지 않는다(코인·보상을 쓸 수 없게, #625). ESC 메뉴와 시스템 정지는 그대로다.
-            if (defeatPending && (reason == PauseReason.Shop || reason == PauseReason.Selection))
+            // 죽은 뒤에는 새 화면·연출(상점·선택창·스토리·맵 전환)을 열지 않는다(#625). 코인·보상을 쓸 수 없게 하고,
+            // 정지가 슬로우를 끊어 결과 화면이 입력을 기다리는 일을 막는다. ESC 메뉴와 개발자 창은 그대로다.
+            if (defeatPending && reason != PauseReason.Menu && reason != PauseReason.DeveloperTool)
             {
                 return false;
             }
