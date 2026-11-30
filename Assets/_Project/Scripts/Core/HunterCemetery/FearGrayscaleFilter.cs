@@ -124,6 +124,11 @@ namespace SoulShift.HunterCemetery
         /// <summary>회색으로 바꾼 렌더러를 원래 머티리얼로 되돌린다. 여러 번 불러도 안전하다.</summary>
         public void Restore()
         {
+            // 해동 전에 파괴된 적의 보관 항목(누수)을 정리한다.
+            dead.Clear();
+            foreach (var key in Retired.Keys) if (key == null) dead.Add(key);
+            foreach (var key in dead) Retired.Remove(key);
+            dead.Clear();
             foreach (var pair in originals)
             {
                 if (pair.Key == null || pair.Value == null) continue;

@@ -333,8 +333,9 @@ namespace SoulShift.Integration
                 if (tinted[i] == null) continue;
                 if (i < tintedMaterials.Count && freezeMaterial != null && tinted[i].sharedMaterial == freezeMaterial)
                 {
-                    // 얼리기 전에 입었던 공포 맵 회색 머티리얼이 맵을 나가며 지워졌으면 필터가 남긴 원본으로 되돌린다(#659 리뷰).
-                    tinted[i].sharedMaterial = tintedMaterials[i] != null ? tintedMaterials[i] : SoulShift.HunterCemetery.FearGrayscaleFilter.TakeRetiredOriginal(tinted[i]);
+                    // 공포 맵 필터가 남긴 원본이 있으면 저장한 머티리얼의 null 여부와 무관하게 그것을 먼저 쓴다(#659 리뷰).
+                    // 같은 프레임에 맵을 나가면 회색 머티리얼이 아직 null이 아니어도 프레임 끝에 삭제 예정이기 때문이다.
+                    tinted[i].sharedMaterial = SoulShift.HunterCemetery.FearGrayscaleFilter.TakeRetiredOriginal(tinted[i]) ?? tintedMaterials[i];
                     continue;
                 }
 

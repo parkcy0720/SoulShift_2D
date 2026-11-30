@@ -399,6 +399,35 @@ namespace SoulShift.HunterCemetery.Tests
             Assert.That(renderer.sharedMaterial, Is.SameAs(original), "맵 밖에서 해동되면 원래 머티리얼로 돌아온다(회색 아님).");
             Object.Destroy(enemy);
         }
+
+        // #659 2차 리뷰: 맵 이탈과 해동이 같은 프레임이면(회색 머티리얼 Destroy는 프레임 끝) 삭제 예정 회색 대신 원본으로 돌아와야 한다.
+        private IEnumerator FrozenInGrayMap_ThenSameFrame(bool leaveFirst)
+        {
+            yield return Prepare(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var enemy = Object.Instantiate(prefab, new Vector2(Playable.center.x + 6f, Playable.center.y), Quaternion.identity);
+            var renderer = enemy.GetComponentsInChildren<SpriteRenderer>().First(r => r.sharedMaterial != null);
+            var original = renderer.sharedMaterial;
+            var effects = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusEffects");
+            Call(runtime, "Activate");
+            for (int i = 0; i < 20 && renderer.sharedMaterial.shader.name != GrayShader; i++) yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "얼리기 전에 적이 회색이어야 한다.");
+            Assert.That(Call(effects, "ApplyFreeze", 5f), Is.EqualTo(true));
+            yield return null; yield return null;
+
+            if (leaveFirst) { Call(runtime, "Deactivate"); Call(effects, "ReleaseFreeze"); }
+            else { Call(effects, "ReleaseFreeze"); Call(runtime, "Deactivate"); }
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial != null, Is.True, "삭제된 회색 머티리얼이 남으면 안 된다.");
+            Assert.That(renderer.sharedMaterial, Is.SameAs(original), "같은 프레임 이탈·해동 뒤 원래 머티리얼이어야 한다.");
+            Object.Destroy(enemy);
+        }
+
+        [UnityTest]
+        public IEnumerator Grayscale_MapLeftAndThawedInTheSameFrame_LeaveFirst_RestoresOriginal() => FrozenInGrayMap_ThenSameFrame(true);
+
+        [UnityTest]
+        public IEnumerator Grayscale_MapLeftAndThawedInTheSameFrame_ThawFirst_RestoresOriginal() => FrozenInGrayMap_ThenSameFrame(false);
     }
 }
 #endif
