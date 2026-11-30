@@ -120,7 +120,8 @@ namespace SoulShift.UI.Story
         private void OnBossTimeReached(int index)
         {
             // 중간 보스는 등장 대사만 표시하고, 전체 화면 컷은 최종 보스에게만 표시한다.
-            if (!isActiveAndEnabled || !StoryOn || index != 2 || !shown.Add(BossFirst + index)) return;
+            // 사망 대기 중(#625)에는 컷을 열지 않는다. 컷은 입력을 기다리므로 결과 화면이 막힌다.
+            if (!isActiveAndEnabled || !StoryOn || flow.IsDefeatPending || index != 2 || !shown.Add(BossFirst + index)) return;
             // Clock's scheduled signal arrives before any combat frame at the new boss time.
             if (!IsShowing && flow.IsPlaying) Begin(BossFirst + index, BossFirst + index, null);
             else pending.Enqueue(BossFirst + index);
@@ -133,7 +134,7 @@ namespace SoulShift.UI.Story
             {
                 if (pendingClear && flow.IsPlaying) { pendingClear = false; Transition(GameState.Clear); return; }
                 if (!StoryOn) { pending.Clear(); return; }
-                if (pending.Count > 0 && flow.IsPlaying && !flow.IsHitStopActive &&
+                if (pending.Count > 0 && flow.IsPlaying && !flow.IsDefeatPending && !flow.IsHitStopActive &&
                     (possessionEffect == null || !possessionEffect.IsPlaying) && (arrival == null || !arrival.IsCinematic))
                 {
                     var cut = pending.Dequeue();

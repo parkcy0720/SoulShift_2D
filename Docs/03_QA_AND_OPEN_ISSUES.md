@@ -2637,3 +2637,16 @@
 - **테스트 Scene의 P 겹침(D 결정):** 게임의 P는 상점으로 두고, 테스트 전용 `PlayerTestPauseToggle`(A)의 키를 O로 바꾸는 것을 제안한다. 이번 작업에서는 바꾸지 않았다.
 - **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 보스·플레이어 사망 순간 슬로우 (2026-11-27, #625, 2026-11-28 #620 반영)
+
+- **육체 HP 0(영혼 복귀, #620):** 0.3배속 1초(실제 시간)를 걸고 영혼으로 계속한다. `BodyDeathSlowMotion`이 `BodyDied`를 받는다. 붕괴 0·자발 이탈은 느려지지 않는다.
+- **영혼 시간 만료(게임 오버):** 같은 슬로우 뒤에 게임 오버가 된다(`GameFlow.RequestDefeat()`). 값은 GameFlow Inspector의 `defeatSlowScale`·`defeatSlowSeconds`(0이면 느려지지 않음)이며 두 경우가 함께 쓴다.
+- **보스 처치:** 기존 `BossDefeatSlowMotion`의 시간을 0.6초에서 1초로 늘렸다(배율 0.3 그대로).
+- **게임 오버 대기 중 처리:** 죽은 플레이어는 움직이지 않는다. 상점·선택창·스토리 컷·사냥꾼 맵 전환은 시작하지 않는다(#673 리뷰: 대기 중 보스 시각이 되면 컷이 열려 결과 화면이 입력을 기다렸다). 최종 보스가 함께 죽어도 클리어하지 않는다. ESC 일시정지는 되며 재개하면 바로 게임 오버, 타이틀로 나가면 취소된다. 영혼 복귀 슬로우 중 일시정지하면 재개 뒤 평소 속도다.
+- **바꾸지 않은 것:** 중간 보스 제한 시간 초과는 사망 순간이 아니어서 슬로우 없이 게임 오버다.
+- **사운드(C, #667):** `GameFlow.IsSlowMotionActive`가 켜지는 순간 `death.slow`가 한 번 난다. 세 경우 모두 따로 연결하지 않아도 된다. 연출을 더 붙일 때는 `GameFlow.DefeatStarted`(영혼 시간 만료)를 쓸 수 있다.
+- **확인 필요:** 확정 문구는 "0.3배 속도로 1초 후 복구"인데, 기존 슬로우는 마지막 30%(0.3초) 동안 1배속으로 부드럽게 돌아온다. 이번에는 그대로 두었다.
+- **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
+- **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.

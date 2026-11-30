@@ -21,10 +21,14 @@ namespace SoulShift.HunterCemetery
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private PlayerStateController player;
         [SerializeField] private BossDirector bossDirector;
+        [SerializeField, Range(0f, 1f), Tooltip("#630 공포 묘지에서 플레이어·적 스프라이트에 거는 회색 필터 세기. 0이면 끈다.")] private float grayscaleStrength = 1f;
 
         private MapEffectHost host;
         private HunterCemeteryVisuals visuals;
         private HunterFearGraveyardEffect effect;
+        private FearGrayscaleFilter grayscale;      // 켜져 있는 동안의 필터(꺼져 있으면 null)
+        private FearGrayscaleFilter grayscaleSpare;  // 끈 필터를 지우지 않고 재사용한다(Destroy는 프레임 끝이라 같은 프레임 재활성 때 AddComponent가 실패함)
+        public FearGrayscaleFilter Grayscale => grayscale;
         private bool subscribed;
         private bool directorSubscribed;
 
@@ -54,6 +58,14 @@ namespace SoulShift.HunterCemetery
             host.Manager.MapChanged += OnMapChanged;
             subscribed = true;
             host.Manager.SetMap(MapEffectMap.FearGraveyard);
+            if (grayscaleStrength > 0f && grayscale == null)
+            {
+                if (grayscaleSpare == null) grayscaleSpare = gameObject.GetComponent<FearGrayscaleFilter>();
+                if (grayscaleSpare == null) grayscaleSpare = gameObject.AddComponent<FearGrayscaleFilter>();
+                grayscale = grayscaleSpare;
+                grayscale.Configure(player, grayscaleStrength);
+                grayscale.enabled = true;
+            }
         }
 
         /// <summary>묘지를 끈다. 효과(둔화)와 화면·충돌체·안개를 모두 지운다. 켜져 있지 않아도 안전하다.</summary>
@@ -89,6 +101,8 @@ namespace SoulShift.HunterCemetery
         private void Cleanup()
         {
             effect = null;
+            if (grayscale != null) { grayscale.Restore(); grayscale.enabled = false; } // 맵을 나가면 원래 색으로(컴포넌트는 재사용을 위해 남기고 끈다)
+            grayscale = null;
             visuals?.Destroy();
             visuals = null;
             if (subscribed && host != null) host.Manager.MapChanged -= OnMapChanged;

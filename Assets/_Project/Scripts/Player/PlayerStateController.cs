@@ -460,7 +460,8 @@ namespace SoulShift.Player
             }
 
             Debug.Log($"{name}: 게임 오버 요청({reason})", this);
-            if (!flow.GameOver())
+            // 사망 순간 슬로우(#625) 뒤에 게임 오버가 된다.
+            if (!flow.RequestDefeat())
             {
                 // 거부된 요청을 완료로 두면 HP 0인 채로 진행이 막히므로, 보류했다가 PLAY로 돌아오면 다시 요청한다.
                 pendingGameOverReason = reason;
@@ -478,7 +479,7 @@ namespace SoulShift.Player
             switch (flow.State)
             {
                 case GameState.Play:
-                    if (flow.GameOver())
+                    if (flow.RequestDefeat())
                     {
                         Debug.Log($"{name}: 보류한 게임 오버 요청({pendingGameOverReason}) 확정", this);
                         pendingGameOverReason = null;
