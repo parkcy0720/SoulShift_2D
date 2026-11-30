@@ -285,11 +285,11 @@ namespace SoulShift.Core.Tests
                 Assert.That(Call(director, "HasSpawned", finalIndex), Is.True, "최종 보스가 등장한다");
                 Assert.That(Property(arrival, "IsCinematic"), Is.False);
 
-                var healthType = GameType("SoulShift.Enemies.EnemyHealth");
+                var healthType = AnyType("SoulShift.Enemies.EnemyHealth");
                 var health = Object.FindObjectsByType(healthType, FindObjectsSortMode.None).Cast<Component>()
-                    .First(h => h.GetComponent(GameType("SoulShift.Integration.BossEntrance")) != null && (bool)Property(h, "IsAlive"));
+                    .First(h => h.GetComponent(AnyType("SoulShift.Integration.BossEntrance")) != null && (bool)Property(h, "IsAlive"));
                 accepted.AddEventHandler(null, record);
-                var damage = Activator.CreateInstance(GameType("SoulShift.Combat.DamageInfo"), new object[] { 1000000f, state.gameObject });
+                var damage = Activator.CreateInstance(AnyType("SoulShift.Combat.DamageInfo"), new object[] { 1000000f, state.gameObject });
                 var killedAt = Time.unscaledTime;
                 Assert.That(Call(health, "TryTakeDamage", damage), Is.True);
                 yield return null;
@@ -315,6 +315,8 @@ namespace SoulShift.Core.Tests
             }
         }
 
+        // 전투 타입은 Assembly-CSharp 밖의 어셈블리에 있다.
+        private static Type AnyType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
         private static Component Find(string typeName) => (Component)Object.FindFirstObjectByType(GameType(typeName));
 
         [Test]
