@@ -14,11 +14,14 @@ namespace SoulShift.WaveEvent
         [SerializeField, Min(0f)] private float durationSeconds = 20f;
 
         [Header("위치 (플레이어 주변 사방)")]
-        [Tooltip("플레이어에서 가장 가까운 생성 거리(유닛). 화면 밖이 되도록 카메라 대각 절반보다 크게 둔다.")]
+        [Tooltip("화면 제외 영역을 못 얻을 때의 대체값: 플레이어에서 가장 가까운 생성 거리(유닛).")]
         [SerializeField, Min(0f)] private float minRadius = 14f;
 
-        [Tooltip("플레이어에서 가장 먼 생성 거리(유닛).")]
+        [Tooltip("화면 제외 영역을 못 얻을 때의 대체값: 플레이어에서 가장 먼 생성 거리(유닛).")]
         [SerializeField, Min(0f)] private float maxRadius = 18f;
+
+        [Tooltip("화면 제외 영역을 벗어나는 거리에 더하는 폭 0~이 값(유닛). 카메라 크기(해상도)와 무관하게 사방이 화면 밖에 놓인다. 임시값(TBD).")]
+        [SerializeField, Min(0f)] private float outsideBandWidth = 4f;
 
         [Tooltip("방향 구간 수. 360도를 이 수로 나눠 한 마리씩 돌아가며 채우므로 연속한 이 수만큼의 생성이 사방을 덮는다.")]
         [SerializeField, Min(1)] private int directionSectors = 8;
@@ -41,6 +44,7 @@ namespace SoulShift.WaveEvent
         public float SpawnsPerSecond => spawnsPerSecond;
         public float DurationSeconds => durationSeconds;
         public float MinRadius => minRadius;
+        public float OutsideBandWidth => outsideBandWidth;
         public float MaxRadius => Mathf.Max(minRadius, maxRadius);
         public int DirectionSectors => Mathf.Max(1, directionSectors);
         public float AngleJitterDegrees => angleJitterDegrees;
@@ -51,7 +55,7 @@ namespace SoulShift.WaveEvent
 
         /// <summary>코드·시험에서 값을 직접 정해 만든다(에셋 없이).</summary>
         public static WaveEventSettings Create(float spawnsPerSecond, float durationSeconds, float minRadius, float maxRadius,
-            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12)
+            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f)
         {
             var s = CreateInstance<WaveEventSettings>();
             s.spawnsPerSecond = spawnsPerSecond;
@@ -61,6 +65,7 @@ namespace SoulShift.WaveEvent
             s.directionSectors = directionSectors;
             s.angleJitterDegrees = angleJitterDegrees;
             s.maxPositionAttempts = maxPositionAttempts;
+            s.outsideBandWidth = outsideBandWidth;
             return s;
         }
     }

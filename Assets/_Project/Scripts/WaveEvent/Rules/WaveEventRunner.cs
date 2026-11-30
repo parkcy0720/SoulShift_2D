@@ -96,39 +96,100 @@ namespace SoulShift.WaveEvent
             }
         }
 
-        /// <summary>방향 구간 중앙에서 흩어진 각도와 최소~최대 반경으로 한 점을 정한다.</summary>
-        public Vector2 PickPosition(WaveEventSettings s, int sector)
+        /// <summary>방향 구간 중앙에서 흩어진 각도와 최소~최대 반경으로 한 점을 정한다(제외 영역 정보가 없을 때의 대체 규칙).</summary>
+        public Vector2 PickPosition(WaveEventSettings s, int sector) => PickPosition(s, sector, null);
+
+        /// <summary>
+        /// excluded가 있으면(화면 + 여유선) 그 방향으로 영역을 벗어나는 거리에서 0~OutsideBandWidth를 더한 반경으로 정한다.
+        /// 해상도(카메라 크기)에 따라 영역이 달라져도 어느 방향이든 화면 밖에 놓인다. 없으면 MinRadius~MaxRadius.
+        /// </summary>
+        public Vector2 PickPosition(WaveEventSettings s, int sector, Rect? excluded)
         {
             var sectorSize = 360f / s.DirectionSectors;
             var jitter = (random01() * 2f - 1f) * s.AngleJitterDegrees;
             var angle = (sector * sectorSize + sectorSize * 0.5f + jitter) * Mathf.Deg2Rad;
-            var radius = Mathf.Lerp(s.MinRadius, s.MaxRadius, random01());
-            return center() + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+            var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var origin = center();
+            float radius;
+            if (excluded.HasValue)
+            {
+                radius = ExitDistance(origin, direction, excluded.Value) + ExitEpsilon + random01() * s.OutsideBandWidth;
+            }
+            else
+            {
+                radius = Mathf.Lerp(s.MinRadius, s.MaxRadius, random01());
+            }
+
+            return origin + direction * radius;
+        }
+
+        private const float ExitEpsilon = 0.05f;
+
+        // origin에서 direction으로 나아가 사각형 밖으로 나가는 거리. origin이 이미 밖이면 0.
+        private static float ExitDistance(Vector2 origin, Vector2 direction, Rect rect)
+        {
+            if (!rect.Contains(origin))
+            {
+                return 0f;
+            }
+
+            var tx = direction.x > 1e-6f ? (rect.xMax - origin.x) / direction.x
+                : direction.x < -1e-6f ? (rect.xMin - origin.x) / direction.x : float.PositiveInfinity;
+            var ty = direction.y > 1e-6f ? (rect.yMax - origin.y) / direction.y
+                : direction.y < -1e-6f ? (rect.yMin - origin.y) / direction.y : float.PositiveInfinity;
+            return Mathf.Max(0f, Mathf.Min(tx, ty));
+        }
+
+        // 한 구간에서 유효한 위치를 못 찾았을 때 돌아볼 구간 순서: 반대편부터 시작해 양쪽으로 번갈아 넓힌다(원래 구간은 제외).
+        private static int FallbackSector(int primary, int index, int count)
+        {
+            var offset = index == 0 ? 0 : (index % 2 == 1 ? (index + 1) / 2 : -(index / 2));
+            return (((primary + count / 2 + offset) % count) + count) % count;
         }
 
         private void TrySpawnOne(WaveEventSettings s)
         {
             var target = spawner();
             var validator = target as IWaveSpawnPositionValidator;
-            var sector = sectorCursor++ % s.DirectionSectors;
-
-            for (var attempt = 0; attempt < s.MaxPositionAttempts; attempt++)
+            var provider = target as IWaveSpawnViewProvider;
+            Rect? excluded = null;
+            if (provider != null && provider.TryGetExcludedRect(out var rect))
             {
-                var position = PickPosition(s, sector);
-                if (validator != null && !validator.IsValidSpawnPosition(position))
+                excluded = rect;
+            }
+
+            var count = s.DirectionSectors;
+            var primary = sectorCursor++ % count;
+
+            // 계획한 방향 구간을 먼저 시도하고, 모두 실패하면 다른 구간으로 대체한다. 모든 구간이 실패했을 때만 이 기회를 소모한다.
+            for (var i = -1; i < count; i++)
+            {
+                var sector = i < 0 ? primary : FallbackSector(primary, i, count);
+                if (i >= 0 && sector == primary)
                 {
                     continue;
                 }
 
-                var enemy = target.SpawnEnemyAt(position);
-                if (enemy == null)
+                for (var attempt = 0; attempt < s.MaxPositionAttempts; attempt++)
                 {
-                    break;
-                }
+                    var position = PickPosition(s, sector, excluded);
+                    if (validator != null && !validator.IsValidSpawnPosition(position))
+                    {
+                        continue;
+                    }
 
-                SpawnedCount++;
-                EnemySpawned?.Invoke(enemy, position);
-                return;
+                    var enemy = target.SpawnEnemyAt(position);
+                    if (enemy == null)
+                    {
+                        // 스포너가 거절(준비 안 됨·구간 없음)한 것이라 다른 방향도 같다.
+                        SkippedCount++;
+                        return;
+                    }
+
+                    SpawnedCount++;
+                    EnemySpawned?.Invoke(enemy, position);
+                    return;
+                }
             }
 
             SkippedCount++;

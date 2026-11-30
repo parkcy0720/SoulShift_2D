@@ -17,4 +17,19 @@ namespace SoulShift.WaveEvent
     {
         bool IsValidSpawnPosition(Vector2 position);
     }
+
+    /// <summary>
+    /// 화면 제외 영역(카메라 범위 + 여유선)을 알려 주는 선택 창구. 규칙은 UnityEngine.Rect 값만 받아 카메라·SpawnDirector에 의존하지 않는다.
+    /// false면 규칙은 WaveEventSettings의 고정 반경(MinRadius~MaxRadius)을 대체값으로 쓴다.
+    /// </summary>
+    public interface IWaveSpawnViewProvider
+    {
+        bool TryGetExcludedRect(out Rect rect);
+    }
+
+    /// <summary>지금 적을 만들 수 있는 상태인지(예: 보스 등장 연출이 일반 스포너를 꺼 둔 동안은 false). false인 동안 웨이브는 시간과 생성 기회를 함께 멈춘다.</summary>
+    public interface IWaveSpawnAvailability
+    {
+        bool IsSpawnAvailable { get; }
+    }
 }
