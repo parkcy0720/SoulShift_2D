@@ -1,9 +1,11 @@
 using System.IO;
+using System.Linq;
 using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using static SoulShift.UI.EditorTools.UIBuildUtil;
 
@@ -148,17 +150,17 @@ namespace SoulShift.UI.EditorTools
             var keyTexts = new Text[keyButtons.Length];
             for (var i = 0; i < keyButtons.Length; i++)
             {
-                var y = 66 + i * 22;
+                var y = 66 + i * 20; // 줄이 6개(이동 4·빙의·상점, #619)라 간격을 20으로 줄였다.
                 PageLabel($"KeyLabel_{i}", keysPage, SoulShift.Core.KeyBindingRules.Rebindable[i].Label, y + 2);
                 keyButtons[i] = CreateKeyCap($"KeyButton_{i}", keysPage, "-", KeyCapX, y, KeyCapWidth, false, out keyTexts[i]);
             }
 
             var fixedHeader = CreateShadowText("FixedHeader", keysPage, "고정된 키 (바꿀 수 없음)", smallFont, SmallFontSize, TextAnchor.MiddleLeft, SettingsMuted);
-            PlaceTop(fixedHeader.rectTransform, ContentX, 176, new Vector2(ContentWidth - 36, 10f));
+            PlaceTop(fixedHeader.rectTransform, ContentX, 186, new Vector2(ContentWidth - 36, 10f));
             var fixedRows = SoulShift.Core.KeyBindingRules.Fixed;
             for (var i = 0; i < fixedRows.Length; i++)
             {
-                var y = 190 + i * 18;
+                var y = 200 + i * 17;
                 var label = PageLabel($"FixedLabel_{i}", keysPage, fixedRows[i].label, y + 2);
                 label.color = SettingsMuted;
                 CreateKeyCap($"FixedKey_{i}", keysPage, fixedRows[i].keys, KeyCapX, y, KeyCapWidth, true, out _);
@@ -522,7 +524,19 @@ namespace SoulShift.UI.EditorTools
             SetSerialized(controller, "closeButton", FindChildButton(shop, "ShopCloseButton"));
             SetSerialized(controller, "bossArrival", bossArrival);
             SetSerialized(controller, "possessionEffect", possessionEffect);
+            ConnectShopKey(controller);
             QuickBuyShopBuilder.ConnectScene();
+        }
+
+        /// <summary>상점과 같은 오브젝트에 ShopKeyInput을 두고 Player/Shop 액션(기본 P)과 상점에 연결한다(#633). 여러 번 실행해도 하나만 남는다.</summary>
+        public static void ConnectShopKey(InGameShopController controller)
+        {
+            var action = AssetDatabase.LoadAllAssetsAtPath(InputActionsPath).OfType<InputActionReference>()
+                .FirstOrDefault(r => r.action != null && r.action.actionMap.name == "Player" && r.action.name == "Shop");
+            if (action == null) throw new System.InvalidOperationException($"{InputActionsPath}에 Player/Shop 액션이 없습니다.");
+            var input = controller.GetComponent<ShopKeyInput>() ?? controller.gameObject.AddComponent<ShopKeyInput>();
+            SetSerialized(input, "shopAction", action);
+            SetSerialized(controller, "shopKey", input);
         }
 
         // ---------------------------------------------------------------- 결과 화면

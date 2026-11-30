@@ -7,7 +7,7 @@ namespace SoulShift.MapEffects
     {
         public const int PlateCount = 28;
         public const float Duration = 5f;
-        public const float SpeedMultiplier = 2f;
+        public const float SpeedMultiplier = 3f;
         public const float Radius = .6f;
         public const float SpawnClearance = 2f;
         public float Remaining { get; private set; }

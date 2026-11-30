@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SoulShift.Player
 {
     /// <summary>
-    /// 빙의 스택 임계 도달(PossessionStacks.TierReached) 때 레벨업 이펙트를, 최대 단계(50스택)에서는 뾰로롱 이펙트를 더해 보여 준다(#426).
+    /// 빙의 스택 임계 도달(PossessionStacks.TierReached) 때 레벨업 이펙트를, 최대 단계(30스택)에서는 뾰로롱 이펙트를 더해 보여 준다(#426).
     /// PossessionSystem이 코드로 붙인다(공용 Player 프리팹을 고치지 않는다). 프레임은 Resources/PossessionStackFx 에셋에서 읽는다.
     /// 시간은 Time.deltaTime으로 세므로 일시정지 중에는 이펙트도 멈춘다. 소리는 SoulSfxBindings(#427)가 같은 이벤트로 낸다.
     /// </summary>

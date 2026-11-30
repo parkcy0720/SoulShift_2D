@@ -361,7 +361,7 @@ namespace SoulShift.Core.EditorTools
         }
 
         // 보스 등장 연출(#287·#288). 기존 BossDirector에 붙이고 진행·생성·붕괴·이동·카메라 참조를 Scene 안 오브젝트로 연결한다.
-        // 보스 시각 300·600·900초는 Main 값 그대로다(테스트 씬만 25·175·325초).
+        // 보스 시각 180·480·780초는 Main 값 그대로다(테스트 씬만 25·175·325초).
         // 보스 생성 거리는 연출 테스트 씬과 같은 값으로 맞춘다. BossDirector가 후보를 맵 안으로 당기므로
         // 보스는 항상 플레이어에서 이 거리 이내에 생기고, 카메라 세로 반경보다 작아 포탈이 화면 안에 보인다(PR #335 리뷰 P2).
         // 너무 가까운지는 직접 플레이로 확인한다(임시값).
@@ -506,6 +506,35 @@ namespace SoulShift.Core.EditorTools
             ValidateMainScene();
         }
 
+        /// <summary>
+        /// 상점을 다시 만들지 않고 Main의 상점에 상점 키(#633)를 연결한다.
+        /// 설정 화면의 키 줄 수가 KeyBindingRules.Rebindable과 다를 때만 설정 화면도 새로 만든다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/Main/Apply Shop Key To Main", priority = 15)]
+        public static void ApplyShopKeyToMain()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("[MainScene] Play 중에는 적용할 수 없습니다.");
+                return;
+            }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            GameScreenBuilder.ApplyTitleSettingsButton(StartPanelPath);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var shop = RequireComponentInScene<InGameShopController>(scene, "InGameShopController");
+            GameScreenBuilder.ConnectShopKey(shop);
+            var settings = RequireComponentInScene<SettingsView>(scene, "SettingsView");
+            if (new SerializedObject(settings).FindProperty("keyRows").arraySize != KeyBindingRules.Rebindable.Length)
+                BuildSettings(rebuild: true);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException($"Scene 저장에 실패했습니다: {ScenePath}");
+
+            ValidateMainScene();
+        }
+
         private static void RemoveTitleShopFromMain()
         {
             var screens = UnityEngine.Object.FindFirstObjectByType<GameScreenController>(FindObjectsInactive.Include);
@@ -549,7 +578,8 @@ namespace SoulShift.Core.EditorTools
                 throw new InvalidOperationException("시작 화면에 SHOP 버튼이 남아 있습니다. 'Apply In-Game Shop To Main'을 실행하세요.");
 
             var shop = RequireComponentInScene<InGameShopController>(scene, "InGameShopController");
-            RequireSceneReferences(scene, shop, "gameFlow", "panel", "openButton", "closeButton", "bossArrival", "possessionEffect");
+            RequireSceneReferences(scene, shop, "gameFlow", "panel", "openButton", "closeButton", "bossArrival", "possessionEffect", "shopKey");
+            RequireReferences(RequireComponentInScene<ShopKeyInput>(scene, "ShopKeyInput"), "shopAction");
             var quickBuy = RequireComponentInScene<QuickBuyShopView>(scene, "QuickBuyShopView");
             RequireSceneReferences(scene, quickBuy, "controller", "gameFlow", "inventory", "wallet", "flyout", "openHandle", "buyButton");
             var openButton = (Button)new SerializedObject(shop).FindProperty("openButton").objectReferenceValue;

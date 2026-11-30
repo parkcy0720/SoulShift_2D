@@ -15,7 +15,9 @@ namespace SoulShift.Player
     public enum BodyLeaveReason
     {
         Collapse,
-        Voluntary
+        Voluntary,
+        /// <summary>육체 HP 0(#620). 붕괴 0과 같이 영혼으로 돌아간다.</summary>
+        Death
     }
 
     /// <summary>
@@ -26,11 +28,14 @@ namespace SoulShift.Player
     public class PlayerStateController : MonoBehaviour, IPlayerDamageFilterHost, IPlayerDamageNotifier, IPlayerShieldHost
     {
         [Header("영혼")]
-        [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다.")]
-        [SerializeField, Min(1f)] private float soulTimeLimit = 60f;
+        [Tooltip("영혼 상태로 버틸 수 있는 시간(초). 넘기면 게임 오버를 요청한다. 영혼으로 돌아올 때마다 이 값으로 새로 시작한다(#620, 30초).")]
+        [SerializeField, Min(1f)] private float soulTimeLimit = DefaultSoulTimeLimit;
 
         [Tooltip("영혼 이동속도(유닛/초). 기획 수치 미정이라 임시값.")]
         [SerializeField, Min(0f)] private float soulMoveSpeed = 4f;
+
+        /// <summary>영혼 시간 기본값(초). 2026-11-27 회의로 60초에서 30초로 줄였다(#620).</summary>
+        public const float DefaultSoulTimeLimit = 30f;
 
         private PlayerMovement movement;
         private PossessionStacks possessionStacks;
@@ -126,7 +131,7 @@ namespace SoulShift.Player
         /// <summary>(현재 HP, 최대 HP). 육체 진입과 피해 후에 호출된다. HUD는 읽기만 한다.</summary>
         public event Action<float, float> HpChanged;
 
-        /// <summary>육체 HP가 0이 되었을 때 한 번 호출된다. 영혼으로 전환하지 않는다.</summary>
+        /// <summary>육체 HP가 0이 되었을 때 한 번 호출된다. 직후 영혼으로 돌아가며(#620) BodyDissolved(Death)가 이어진다.</summary>
         public event Action BodyDied;
 
         /// <summary>
@@ -140,7 +145,7 @@ namespace SoulShift.Player
 
         /// <summary>
         /// 붕괴 0·자발 이탈로 육체가 소멸해 영혼이 된 직후 한 번 호출된다. 인자는 사라진 육체와 사유.
-        /// 스킬 1개 상실 처리(C)는 이 이벤트를 쓴다. 재시작 초기화·HP 0에서는 호출되지 않는다.
+        /// 스킬 1개 상실 처리(C)는 이 이벤트를 쓴다. 붕괴 0·자발 이탈·HP 0(#620)에서 호출되고 재시작 초기화에서는 호출되지 않는다.
         /// </summary>
         public event Action<BodyDefinition, BodyLeaveReason> BodyDissolved;
 
@@ -265,7 +270,7 @@ namespace SoulShift.Player
         /// 거부 조건을 통과하면 Player에 붙은 <see cref="IPlayerDamageFilter"/>가 피해를 막거나 줄일 수 있다(#363).
         /// 필터가 전부 막으면 HP는 그대로이고 <see cref="DamageBlocked"/>가 호출되며 false를 반환한다. 반환값은 실제 HP 피해 적용 여부다.
         /// <paramref name="source"/>는 공격한 적·보스이며, 공격자가 없는 환경·바닥 피해는 null이다.
-        /// HP가 0이 되면 영혼으로 전환하지 않고 게임 오버를 요청한다.
+        /// HP가 0이 되면 붕괴 0과 같이 영혼으로 돌아간다(#620). 영혼 시간은 새로 시작하고 스킬 상실은 <see cref="BodyDissolved"/>로 한 번만 알린다.
         /// </summary>
         public bool TakeDamage(float amount, GameObject source)
         {
@@ -288,7 +293,7 @@ namespace SoulShift.Player
             if (CurrentHp <= 0f)
             {
                 BodyDied?.Invoke();
-                RequestGameOver("육체 HP 0");
+                DissolveBody(BodyLeaveReason.Death);
             }
 
             // HP 반영과 사망 처리를 끝낸 뒤 알린다. 구독자 예외가 피해 처리를 되돌리지 않는다.
@@ -360,11 +365,17 @@ namespace SoulShift.Player
             if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
             if (PlayerPauseRule.IsGamePaused()) return false;
 
+            DissolveBody(reason);
+            return true;
+        }
+
+        // 육체 소멸의 유일한 확정 지점. 붕괴 0·자발 이탈·HP 0이 모두 여기를 지나므로 영혼 전환과 BodyDissolved는 한 번만 일어난다(#620).
+        private void DissolveBody(BodyLeaveReason reason)
+        {
             var dissolvedBody = CurrentBody;
             Debug.Log($"{name}: 육체 소멸({reason})", this);
             EnterSoul();
             BodyDissolved?.Invoke(dissolvedBody, reason);
-            return true;
         }
 
         /// <summary>

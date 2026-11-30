@@ -182,14 +182,14 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(filter.Calls, Is.EqualTo(1));
         }
 
-        [Test] public void LethalDamageStillRequestsGameOverAfterFilters()
+        [Test] public void LethalDamageStillReturnsToSoulAfterFilters()
         {
             EnterBody();
             AddFilter(0, c => c.CurrentAmount * 0.5f);
             var max = Hp;
             Call(player, "TakeDamage", max * 2f, attacker);
             Assert.That(Hp, Is.EqualTo(0f).Within(.0001));
-            Assert.That((bool)player.GetType().GetProperty("IsGameOverRequested").GetValue(player), Is.True);
+            Assert.That((bool)player.GetType().GetProperty("IsGameOverRequested").GetValue(player), Is.False, "HP 0은 게임 오버가 아니라 영혼 복귀다(#620)");
             Assert.That(damaged, Has.Count.EqualTo(1));
         }
 

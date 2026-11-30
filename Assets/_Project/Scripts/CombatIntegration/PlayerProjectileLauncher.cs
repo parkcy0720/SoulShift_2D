@@ -42,8 +42,8 @@ namespace SoulShift.Integration
         [SerializeField, Min(0.01f)] private float frameRate = 12f;
         [SerializeField] private Color projectileColor = new Color(0.55f, 0.8f, 1f, 1f);
         [SerializeField, Min(0.01f)] private float visualSize = 0.25f;
-        [Tooltip("암살자 표창의 표시 너비(유닛). 명중 판정에는 영향을 주지 않는다.")]
-        [SerializeField, Min(0.01f)] private float shurikenVisualSize = 0.5f;
+        [Tooltip("암살자 표창의 표시 너비(유닛). 명중 판정에는 영향을 주지 않는다. 필드 이름을 바꿔 씬에 저장된 예전 값(0.5)을 쓰지 않는다.")]
+        [SerializeField, Min(0.01f)] private float shurikenDisplaySize = 0.8f;
         [SerializeField] private int sortingOrder = 50;
 
         private readonly List<Projectile> active = new List<Projectile>(8);
@@ -401,7 +401,7 @@ namespace SoulShift.Integration
             projectile.Transform.localRotation = Quaternion.identity;
 
             float width = projectile.Renderer.sprite != null ? projectile.Renderer.sprite.bounds.size.x : 0f;
-            float displayWidth = sprite != null ? shurikenVisualSize : visualSize;
+            float displayWidth = sprite != null ? shurikenDisplaySize : visualSize;
             float scale = useSheet ? ResolveSheetScale() : width > 0f ? displayWidth / width : 1f;
             projectile.Transform.localScale = Vector3.one * scale;
         }
@@ -508,7 +508,7 @@ namespace SoulShift.Integration
             maxLifetime = Mathf.Max(0.01f, maxLifetime);
             hitRadius = Mathf.Max(0.01f, hitRadius);
             visualSize = Mathf.Max(0.01f, visualSize);
-            shurikenVisualSize = Mathf.Max(0.01f, shurikenVisualSize);
+            shurikenDisplaySize = Mathf.Max(0.01f, shurikenDisplaySize);
             directionFrameCount = Mathf.Max(1, directionFrameCount);
             frameRate = Mathf.Max(0.01f, frameRate);
             sheetScale = 0f;

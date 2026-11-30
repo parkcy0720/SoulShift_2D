@@ -16,7 +16,6 @@ namespace SoulShift.UI.Story
         [Serializable] private sealed class Glyph { public string character, bits; public int w, h, advance; }
         [Serializable] private sealed class Catalogue { public string[] palette; public Glyph[] glyphs; public Cut[] cuts; }
         private const int W = 320, H = 180;
-        private static readonly int[] Bayer = {0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
         private readonly Dictionary<char, Glyph> font = new Dictionary<char, Glyph>();
         private readonly Color32[] pixels = new Color32[W * H];
         private readonly byte[] indices = new byte[W * H];
@@ -26,6 +25,7 @@ namespace SoulShift.UI.Story
         private RectTransform frame;
         private Canvas canvas;
         private byte[] frames;
+        private StoryPixelMotion motion;
         private int cutIndex = -1;
         public Action Advance, Skip;
         public Cut Current => catalogue.cuts[cutIndex];
@@ -60,6 +60,7 @@ namespace SoulShift.UI.Story
             using (var gzip = new GZipStream(input, CompressionMode.Decompress))
             using (var output = new MemoryStream()) { gzip.CopyTo(output); frames = output.ToArray(); }
             if (frames.Length % (W * H) != 0) throw new InvalidDataException("Invalid story frame length");
+            motion = frames.Length == W * H ? new StoryPixelMotion(Current.id, frames, palette) : null;
             gameObject.SetActive(true);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
@@ -74,26 +75,19 @@ namespace SoulShift.UI.Story
             var count = frames.Length / (W * H);
             var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
             Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
+            motion?.Apply(indices, time);
             Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
-            Text(line.speaker, 18, 136, 20, 210); Text("ENTER / CLICK", 236, 136, 8, 70);
+            Text(line.speaker, 18, 136, 20, 210); Text("ENTER", 262, 136, 8, 44);
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
-            Rect(266, 164, 38, 12, 8); Rect(267, 165, 36, 10, 1); Text("스킵", 275, 163, 10, 28);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) pixels[(H - 1 - y) * W + x] = palette[indices[y * W + x]];
             texture.SetPixels32(pixels); texture.Apply(false, false);
         }
 
-        public void OnPointerClick(PointerEventData e)
-        {
-            if (e.button != PointerEventData.InputButton.Left) return;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, e.position, null, out var p))
-            {
-                var x = (p.x / frame.rect.width + .5f) * W; var y = (.5f - p.y / frame.rect.height) * H;
-                if (x >= 266 && x < 304 && y >= 164 && y < 176) { Skip?.Invoke(); return; }
-            }
-            Advance?.Invoke();
-        }
+        // 대사가 나오는 동안 마우스 입력은 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
+        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 클릭은 여기서 버린다.
+        public void OnPointerClick(PointerEventData e) { }
 
         private void Dot(int x, int y, byte c) { if (x >= 0 && x < W && y >= 0 && y < H) indices[y * W + x] = c; }
         private void Rect(int x, int y, int w, int h, byte c) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) Dot(xx, yy, c); }
@@ -110,7 +104,8 @@ namespace SoulShift.UI.Story
         }
         private void Panel(int x, int y, int w, int h)
         {
-            for (var yy = y + 2; yy < y + h - 2; yy++) for (var xx = x + 2; xx < x + w - 2; xx++) if (Bayer[(yy & 3) * 4 + (xx & 3)] < 13) Dot(xx, yy, 1);
+            // 글자의 빈 픽셀 사이로 배경 무늬가 비치지 않도록 단색을 쓴다.
+            Rect(x + 2, y + 2, w - 4, h - 4, 1);
             Rect(x + 3, y, w - 6, 1, 8); Rect(x + 3, y + 1, w - 6, 1, 4);
             Rect(x + 3, y + h - 1, w - 6, 1, 8); Rect(x + 3, y + h - 2, w - 6, 1, 4);
             Rect(x, y + 3, 1, h - 6, 8); Rect(x + 1, y + 3, 1, h - 6, 4);

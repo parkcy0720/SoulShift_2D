@@ -152,9 +152,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameFlow: {fileID: 23915188}
   bossTimes:
-  - 300
-  - 600
-  - 900
+  - 180
+  - 480
+  - 780
   debugTimeScale: 60
 --- !u!114 &23915188
 MonoBehaviour:
@@ -243,7 +243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7818d73f397fdad4f993765062f6d88a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  soulTimeLimit: 60
+  soulTimeLimit: 30
   soulMoveSpeed: 4
 --- !u!114 &499923837
 MonoBehaviour:

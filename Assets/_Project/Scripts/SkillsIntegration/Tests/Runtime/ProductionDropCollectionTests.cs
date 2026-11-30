@@ -189,7 +189,7 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
-        public void HpZeroStopsCollectionBeforeGameFlowReceivesGameOver()
+        public void HpZeroReturnsToSoulAndCoinCollectionContinues()
         {
             EnterBody();
             var item = Spawn(coin, Vector3.zero);
@@ -197,21 +197,20 @@ namespace SoulShift.SkillsIntegration.Tests
             Action onDeath = () =>
             {
                 observed = true;
-                // A emits BodyDied after HP reaches zero but before requesting GameOver.
+                // #620: HP 0이면 게임 오버가 아니라 영혼으로 돌아가므로 게임은 계속 진행 중이다.
                 Assert.That((bool)flow.GetType().GetProperty("IsPlaying").GetValue(flow), Is.True);
-                collector.ProcessDrops(1f);
-                Assert.That(source.CanCollect, Is.False);
-                Assert.That(item.IsInitialized, Is.True);
-                Assert.That(wallet.Balance, Is.Zero);
             };
             var death = player.GetType().GetEvent("BodyDied");
             death.AddEventHandler(player, onDeath);
             try { Assert.That((bool)Call(player, "TakeDamage", 100000f), Is.True); }
             finally { death.RemoveEventHandler(player, onDeath); }
             Assert.That(observed, Is.True);
-            Assert.That(source.CanCollect, Is.False);
-            Assert.That(item.IsInitialized, Is.True);
-            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(player.GetType().GetProperty("Form").GetValue(player).ToString(), Is.EqualTo("Soul"));
+            // 영혼은 코인을 계속 모을 수 있다(영혼도 시전·수집, 2026-11-02 확정).
+            Assert.That(source.CanCollect, Is.True);
+            collector.ProcessDrops(1f);
+            Assert.That(item.IsInitialized, Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(coin.Amount));
         }
 
         [Test]

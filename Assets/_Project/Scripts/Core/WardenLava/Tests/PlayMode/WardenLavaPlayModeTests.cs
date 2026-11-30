@@ -222,7 +222,8 @@ namespace SoulShift.WardenLava.Tests
             yield return null;
             player.GetType().GetProperty("IsDamageBlockedForTesting").SetValue(player, true);
             player.GetType().GetProperty("IsSoulTimerSuspended").SetValue(player, true);
-            Call(Object.FindFirstObjectByType(Find("Core.RunClock")), "JumpTo", 300f);
+            var runClock = Object.FindFirstObjectByType(Find("Core.RunClock"));
+            Call(runClock, "JumpTo", (float)Call(runClock, "GetBossTime", 0));
             var deadline = Time.realtimeSinceStartup + 60f;
             var arrival = Object.FindFirstObjectByType(Find("Bosses.BossArrivalSequence"));
             while (Time.realtimeSinceStartup < deadline)

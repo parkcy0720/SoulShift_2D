@@ -12,14 +12,14 @@ namespace SoulShift.Player
     }
 
     /// <summary>
-    /// E 입력을 처리한다. 가장 가까운 유효 시체에 빙의하고, 육체 상태에서 시체가 없으면 자발 이탈한다(HandleInteract).
+    /// 빙의 키(기본 Space, 설정에서 변경, #619) 입력을 처리한다. 아래 주석의 'E'는 이 키를 뜻한다. 가장 가까운 유효 시체에 빙의하고, 육체 상태에서 시체가 없으면 자발 이탈한다(HandleInteract).
     /// 육체 전환·소멸 자체는 PlayerStateController(EnterBody·LeaveBody)가 수행하고,
     /// 이 컴포넌트는 시체 선택·유효 여부 재검사·소비와 E 판정 순서만 맡는다.
     /// </summary>
     [RequireComponent(typeof(PlayerStateController))]
     public class PossessionSystem : MonoBehaviour
     {
-        [Tooltip("InputSystem_Actions의 Player/Interact 액션(E 키)을 연결한다.")]
+        [Tooltip("InputSystem_Actions의 Player/Interact 액션(기본 Space 키)을 연결한다.")]
         [SerializeField] private InputActionReference possessAction;
 
         [Tooltip("이 거리(유닛) 안의 시체만 빙의할 수 있다. 기획 수치 미정이라 임시값. 1유닛 = 32px.")]
@@ -34,6 +34,7 @@ namespace SoulShift.Player
         private ContactFilter2D filter;
         private PossessionEffect effect;
         private PossessionStacks stacks;
+        private bool blockedLastFrame;
 
         /// <summary>육체 종류별 빙의 스택(#424). HUD·이펙트가 이 값을 읽고 이벤트를 구독한다.</summary>
         public PossessionStacks Stacks => stacks;
@@ -71,7 +72,12 @@ namespace SoulShift.Player
         private void Update()
         {
             if (possessAction == null) return;
-            if (!possessAction.action.WasPressedThisFrame()) return;
+            // Space는 선택창·스토리의 확인 키이기도 하다(#619). 그 화면을 닫아 정지가 풀린 같은 프레임의 입력이
+            // 빙의·자발 이탈로 넘어오지 않게, 직전 프레임에 정지 중이었으면 이번 입력은 무시한다.
+            var blockedNow = InteractionBlocked();
+            var ignore = blockedNow || blockedLastFrame;
+            blockedLastFrame = blockedNow;
+            if (!possessAction.action.WasPressedThisFrame() || ignore) return;
 
             HandleInteract();
         }

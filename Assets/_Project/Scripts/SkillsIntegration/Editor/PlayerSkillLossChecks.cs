@@ -107,10 +107,10 @@ namespace SoulShift.SkillsIntegration.Editor
                 changes = 0;
                 player.EnterBody(body);
                 Check(player.TakeDamage(body.MaxHp), "치명 피해 거부");
-                Check(player.Form == PlayerForm.Body && player.IsGameOverRequested
-                    && inventory.Count == 1 && changes == 0, "HP 0에서 영혼 전환 또는 상실");
+                Check(player.Form == PlayerForm.Soul && !player.IsGameOverRequested
+                    && inventory.Count == 0 && changes == 1, "HP 0은 영혼 복귀와 스킬 상실 1회여야 함(#620)");
                 Check(!player.LeaveBody(BodyLeaveReason.Collapse), "사망 후 이탈 허용");
-                passed.Add("HP zero preserves skills and rejects later body exit");
+                passed.Add("HP zero returns to soul and loses exactly one skill; later body exit rejected");
 
                 player.ResetForNewRun();
                 inventory.ResetInventory();

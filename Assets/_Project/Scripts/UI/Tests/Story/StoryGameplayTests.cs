@@ -1,5 +1,8 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -50,7 +53,7 @@ namespace SoulShift.UI.Tests
                 Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Play"), "도입 스토리 없이 바로 시작한다");
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-                Call(story, "OnBossTimeReached", 0);
+                Call(story, "OnBossTimeReached", 2);
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False, "보스 등장 스토리도 건너뛴다");
                 Assert.That(Call(flow, "Clear"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Clear"), "엔딩 없이 결과 화면으로 간다");
@@ -58,8 +61,10 @@ namespace SoulShift.UI.Tests
             finally { enabled.SetValue(null, before); }
         }
 
-        [Serializable] private sealed class CutId { public string id; }
-        [Serializable] private sealed class CutList { public CutId[] cuts; }
+        [Serializable] private sealed class StoryLine { public string speaker, text; }
+        [Serializable] private sealed class CutId { public string id, label; public StoryLine[] lines; }
+        [Serializable] private sealed class PixelGlyph { public string character, bits; public int w, h; }
+        [Serializable] private sealed class CutList { public CutId[] cuts; public string[] palette; public PixelGlyph[] glyphs; }
 
         // 리뷰(#641): Resources 안의 파일은 쓰지 않아도 빌드에 들어간다. 카탈로그에 있는 컷만 남아 있어야 한다.
         [Test] public void StoryResourcesContainOnlyCatalogueCuts()
@@ -68,6 +73,125 @@ namespace SoulShift.UI.Tests
             var expected = catalogue.cuts.Select(c => c.id).Concat(new[] { "Catalogue" });
             var actual = Resources.LoadAll<TextAsset>("StoryCutscenes").Select(a => a.name);
             Assert.That(actual, Is.EquivalentTo(expected));
+        }
+
+        [Test] public void ApprovedFramesAndEveryDialogueGlyphAreComplete()
+        {
+            var catalogue = JsonUtility.FromJson<CutList>(Resources.Load<TextAsset>("StoryCutscenes/Catalogue").text);
+            CollectionAssert.AreEqual(new[] {
+                "lost_path", "same_tree", "passing_nights", "last_sleep", "awakening", "refusal",
+                "possession", "discovery", "interception", "collapse", "warden", "inspector", "hunter",
+                "hunter_defeated", "no_collector", "afterlife_escape", "victims_return", "soul_retribution", "still_running"
+            }, catalogue.cuts.Select(c => c.id).ToArray());
+            Assert.That(catalogue.palette.Length, Is.InRange(1, 256));
+            var glyphs = catalogue.glyphs.ToDictionary(g => g.character[0]);
+            foreach (var glyph in glyphs.Values) Assert.That(glyph.bits.Length, Is.EqualTo(glyph.w * glyph.h), glyph.character);
+            var view = (Component)story.GetType().GetField("screen", Flags).GetValue(story);
+            for (var index = 0; index < catalogue.cuts.Length; index++)
+            {
+                var cut = catalogue.cuts[index];
+                using (var packed = new MemoryStream(Resources.Load<TextAsset>("StoryCutscenes/" + cut.id).bytes))
+                using (var gzip = new GZipStream(packed, CompressionMode.Decompress))
+                using (var decoded = new MemoryStream())
+                {
+                    gzip.CopyTo(decoded);
+                    var pixels = decoded.ToArray();
+                    Assert.That(pixels.Length, Is.EqualTo(320 * 180), cut.id + " must contain the approved static frame");
+                    Assert.That(pixels.All(p => p < catalogue.palette.Length), Is.True, cut.id + " palette index");
+                }
+                foreach (var ch in cut.label.Concat(cut.lines.SelectMany(l => l.speaker + l.text)))
+                    Assert.That(glyphs.ContainsKey(ch), Is.True, cut.id + " missing glyph: " + ch);
+                Call(view, "Show", index);
+                for (var line = 0; line < cut.lines.Length; line++) Call(view, "Draw", 999f, line, 999f);
+            }
+        }
+
+        [Test] public void FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate");
+            var seen = new List<int>();
+            for (var steps = 0; Get<bool>(story, "IsShowing") && steps < 20; steps++)
+            {
+                var cut = Get<int>(story, "CurrentCut");
+                if (!seen.Contains(cut)) seen.Add(cut);
+                Assert.That(State, Is.EqualTo("Pause"), "The entire first-possession story owns its pause");
+                Call(story, "Advance");
+            }
+            CollectionAssert.AreEqual(new[] { 6, 7, 8 }, seen);
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False, "Only the first possession opens this story");
+        }
+
+        [Test] public void EverySceneAnimatesWhileDialoguePixelsStayStill()
+        {
+            var view = (Component)story.GetType().GetField("screen", Flags).GetValue(story);
+            var texture = (Texture2D)view.GetType().GetField("texture", Flags).GetValue(view);
+            for (var cut = 0; cut < 19; cut++)
+            {
+                Call(view, "Show", cut); Call(view, "Draw", 0f, 0, 999f);
+                var opening = texture.GetPixels32();
+                Call(view, "Draw", .7f, 0, 999f);
+                var animated = texture.GetPixels32();
+                var changed = 0;
+                for (var y = 21; y < 131; y++)
+                for (var x = 0; x < 320; x++)
+                    if (!opening[(179 - y) * 320 + x].Equals(animated[(179 - y) * 320 + x])) changed++;
+                Assert.That(changed, Is.GreaterThan(16), "Scene must have visible motion: " + cut);
+                for (var y = 133; y < 176; y++)
+                for (var x = 10; x < 310; x++)
+                    Assert.That(animated[(179 - y) * 320 + x], Is.EqualTo(opening[(179 - y) * 320 + x]),
+                        "Motion must not shift or shimmer dialogue pixels: " + cut);
+            }
+        }
+
+        [Test] public void CaptureNativeFontAndMotionForVisualReview()
+        {
+            var view = (Component)story.GetType().GetField("screen", Flags).GetValue(story);
+            var texture = (Texture2D)view.GetType().GetField("texture", Flags).GetValue(view);
+            const string directory = "reports/StoryCutscenes_Approved19/Visuals";
+            Directory.CreateDirectory(directory);
+            for (var cut = 0; cut < 19; cut++)
+            {
+                Call(view, "Show", cut);
+                var current = Get<object>(view, "Current");
+                var lines = (Array)current.GetType().GetField("lines").GetValue(current);
+                for (var line = 0; line < lines.Length; line++)
+                {
+                    Call(view, "Draw", .7f, line, 999f);
+                    File.WriteAllBytes(directory + "/cut_" + cut.ToString("00") + "_line_" + line.ToString("00") + ".png", texture.EncodeToPNG());
+                }
+            }
+            foreach (var cut in new[] { 4, 6, 7, 18 })
+            {
+                var framesDirectory = directory + "/motion_" + cut.ToString("00");
+                Directory.CreateDirectory(framesDirectory);
+                Call(view, "Show", cut);
+                for (var frame = 0; frame < 40; frame++)
+                {
+                    Call(view, "Draw", frame / 10f, 0, 999f);
+                    File.WriteAllBytes(framesDirectory + "/frame_" + frame.ToString("000") + ".png", texture.EncodeToPNG());
+                }
+            }
+        }
+
+        [Test] public void EndingShowsStillRunningBeforeClearResults()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory"); Call(flow, "Clear");
+            var seen = new List<int>();
+            for (var steps = 0; Get<bool>(story, "IsShowing") && steps < 70; steps++)
+            {
+                var cut = Get<int>(story, "CurrentCut");
+                if (!seen.Contains(cut)) seen.Add(cut);
+                Assert.That(State, Is.EqualTo("Pause"));
+                Call(story, "Advance");
+            }
+            CollectionAssert.AreEqual(new[] { 13, 14, 15, 16, 17, 18 }, seen);
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Clear"));
         }
 
         [Test] public void StartWaitsForIntroAndSkipStartsClockState()
@@ -85,7 +209,7 @@ namespace SoulShift.UI.Tests
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             Call(flow, "Clear");
             Assert.That(State, Is.EqualTo("Pause"));
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(11));
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(13));
             Call(story, "SkipCurrentStory");
             Assert.That(State, Is.EqualTo("Clear"));
         }
@@ -93,7 +217,7 @@ namespace SoulShift.UI.Tests
         [Test] public void SkipOnlyReleasesStoryPause()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             var reason = Enum.Parse(Find("Core.PauseReason"), "Selection");
             Call(flow, "Pause", reason);
             Call(story, "SkipCurrentStory");
@@ -103,32 +227,40 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [TestCase(0, 8)] [TestCase(1, 9)] [TestCase(2, 10)]
-        public void ScheduledBossSelectsItsOwnCut(int boss, int cut)
+        [Test] public void FinalBossShowsItsCutOnlyOnce()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
+            Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2);
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+        }
+
+        [TestCase(0)] [TestCase(1)]
+        public void MidBossesShowNoFullScreenCut(int boss)
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             Call(story, "OnBossTimeReached", boss);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(cut));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", boss);
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
         }
 
         [Test] public void RestartResetsBossStoryHistory()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0); Call(story, "SkipCurrentStory");
+            Call(story, "OnBossTimeReached", 2); Call(story, "SkipCurrentStory");
             Call(flow, "GameOver"); Call(flow, "StartGame");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
             Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
         }
 
         [Test] public void TitleCancelsPendingStoryWithoutRestartingRun()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Call(flow, "BackToStart"); Call(story, "SkipCurrentStory");
             Assert.That(State, Is.EqualTo("Start"));
         }
@@ -153,7 +285,7 @@ namespace SoulShift.UI.Tests
             Call(story, "OnCollapseChanged", 26f, 100f); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
             Call(story, "OnCollapseChanged", 25f, 100f); Call(story, "LateUpdate");
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(7));
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(9));
             Call(story, "SkipCurrentStory");
             Call(story, "OnCollapseChanged", 10f, 100f); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
@@ -163,7 +295,7 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             ((Behaviour)story).enabled = false;
-            Call(story, "OnBossTimeReached", 0);
+            Call(story, "OnBossTimeReached", 2);
             Assert.That(State, Is.EqualTo("Play"));
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
@@ -176,7 +308,7 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void BottomPixelSkipClickSkipsWholeIntro()
+        [Test] public void MouseClicksNeverAdvanceOrSkipStory()
         {
             Call(flow, "StartGame");
             Canvas.ForceUpdateCanvases();
@@ -188,9 +320,15 @@ namespace SoulShift.UI.Tests
                 position = RectTransformUtility.WorldToScreenPoint(null, point),
                 button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
             };
+            var cut = Get<int>(story, "CurrentCut");
+            // 예전 스킵 버튼 위치와 화면 아무 곳이든 클릭해도 대사가 넘어가거나 스토리가 끝나지 않는다. 키보드(Enter·Space)만 받는다.
             Call(view, "OnPointerClick", input); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Assert.That(State, Is.EqualTo("Play"));
+            input.position = new Vector2(Screen.width * .5f, Screen.height * .5f);
+            Call(view, "OnPointerClick", input); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(cut));
+            Call(story, "Advance");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True, "키보드 입력은 그대로 대사를 진행한다");
         }
 
         [Test] public void EndingCompletionSurvivesAnotherPauseOwner()

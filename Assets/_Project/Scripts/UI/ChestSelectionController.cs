@@ -69,6 +69,9 @@ namespace SoulShift.UI
         private int chosen = -1;
         private bool pausedBySelf;
         private float keyboardReadyAt;
+        // 사운드(#637, C): 메뉴와 같은 UI 소리·음량(MenuCursor 0.18 × 뱅크 배수)을 쓰며, 새 음원은 없다. 정지(Selection) 중이라 표시용으로 재생한다.
+        private const float UiSoundGain = 0.18f * SoulShift.Player.SoulSfx.LegacyVolumeToBankGain;
+        private static void PlayUi(string id) => SoulShift.Player.SoulSfx.Play(id, UiSoundGain, true);
 
         public bool IsOpen => panel != null && panel.IsVisible;
 
@@ -134,6 +137,7 @@ namespace SoulShift.UI
             panel.SetVisible(true);
             keyboardReadyAt = Time.unscaledTime + inputIgnoreSeconds;
             Select(null);
+            PlayUi("ui.confirm");
             return true;
         }
 
@@ -141,6 +145,7 @@ namespace SoulShift.UI
         public void Choose(int index)
         {
             if (!IsOpen || index < 0 || index >= VisibleCount) return;
+            if (chosen != index) PlayUi("ui.move");
             chosen = index;
             for (var card = 0; card < cards.Length; card++) SetCardChosen(card, card == chosen);
             SetButtonEnabled(confirmButton, true);
@@ -166,12 +171,15 @@ namespace SoulShift.UI
             switch (outcome)
             {
                 case ChestChoiceOutcome.Granted:
+                    PlayUi("ui.confirm");
                     Close(notifyDeferred: false);
                     break;
                 case ChestChoiceOutcome.SlotsFull:
+                    PlayUi("ui.cancel");
                     SetText(hintText, slotsFullHint);
                     break;
                 default:
+                    PlayUi("ui.cancel");
                     SetText(hintText, kindFullHint);
                     break;
             }
@@ -181,6 +189,7 @@ namespace SoulShift.UI
         public void CloseAndDefer()
         {
             if (!IsOpen) return;
+            PlayUi("ui.cancel");
             Close(notifyDeferred: true);
         }
 

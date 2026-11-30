@@ -39,16 +39,48 @@ namespace SoulShift.UI.Tests
         {
             var check = Find("Core.KeyBindingRules").GetMethod("Check");
             string Verdict(string path, int row, List<string> current) => check.Invoke(null, new object[] { path, row, current }).ToString();
-            var current = new List<string> { "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/a", "<Keyboard>/d", "<Keyboard>/e" };
+            var current = new List<string> { "<Keyboard>/w", "<Keyboard>/s", "<Keyboard>/a", "<Keyboard>/d", "<Keyboard>/space", "<Keyboard>/p" };
 
             Assert.That(Verdict("<Keyboard>/i", 0, current), Is.EqualTo("Ok"));
             Assert.That(Verdict("/Keyboard/I", 0, current), Is.EqualTo("Ok"), "컨트롤 경로 꼴도 같은 키로 본다");
             Assert.That(Verdict("<Keyboard>/w", 0, current), Is.EqualTo("Ok"), "같은 줄에 같은 키는 괜찮다");
-            Assert.That(Verdict("<Keyboard>/e", 0, current), Is.EqualTo("Duplicate"), "빙의 키와 겹친다");
+            Assert.That(Verdict("<Keyboard>/space", 0, current), Is.EqualTo("Duplicate"), "빙의 키와 겹친다");
+            Assert.That(Verdict("<Keyboard>/p", 0, current), Is.EqualTo("Duplicate"), "상점 키와 겹친다");
+            Assert.That(Verdict("<Keyboard>/e", 5, current), Is.EqualTo("Ok"), "옛 빙의 키 E는 이제 비어 있다");
+            Assert.That(Verdict("<Keyboard>/space", 5, current), Is.EqualTo("Duplicate"), "상점 줄에도 겹침 검사");
             Assert.That(Verdict("<Keyboard>/escape", 4, current), Is.EqualTo("Reserved"));
             Assert.That(Verdict("<Keyboard>/3", 4, current), Is.EqualTo("Reserved"), "아이템 1~6");
             Assert.That(Verdict("<Keyboard>/leftArrow", 2, current), Is.EqualTo("Reserved"), "방향키는 보조 이동");
             Assert.That(Verdict("<Mouse>/leftButton", 4, current), Is.EqualTo("NotKeyboard"));
+        }
+
+        [Test]
+        public void KeyRules_DefaultsAndSavedOldInteractPolicy()
+        {
+            var rules = Find("Core.KeyBindingRules");
+            var entries = (Array)rules.GetField("Rebindable").GetValue(null);
+            Assert.That(entries.Length, Is.EqualTo(6), "이동 4 + 빙의 + 상점");
+            string Prop(object entry, string name) => (string)entry.GetType().GetProperty(name).GetValue(entry);
+            var interactRow = (int)rules.GetField("InteractRow").GetRawConstantValue();
+            Assert.That(Prop(entries.GetValue(interactRow), "Action"), Is.EqualTo("Interact"));
+            Assert.That(Prop(entries.GetValue(interactRow), "DefaultPath"), Is.EqualTo("<Keyboard>/space"));
+            Assert.That(Prop(entries.GetValue(5), "Action"), Is.EqualTo("Shop"));
+            Assert.That(Prop(entries.GetValue(5), "DefaultPath"), Is.EqualTo("<Keyboard>/p"));
+
+            var should = rules.GetMethod("ShouldResetSavedInteract");
+            bool Reset(int version, string path) => (bool)should.Invoke(null, new object[] { version, path });
+            Assert.That(Reset(0, "<Keyboard>/e"), Is.True, "옛 버전의 E 저장은 한 번 지운다");
+            Assert.That(Reset(0, "/Keyboard/E"), Is.True, "컨트롤 경로 꼴도 같다");
+            Assert.That(Reset(0, "<Keyboard>/f"), Is.False, "다른 키 저장은 유지");
+            Assert.That(Reset(0, null), Is.False, "저장 없음");
+            Assert.That(Reset(1, "<Keyboard>/e"), Is.False, "이미 옮긴 뒤 다시 고른 E는 존중");
+        }
+
+        [Test]
+        public void MouseAimAttack_IsOffByDefault_AutoAttackIsDefault()
+        {
+            var enabled = (bool)Find("Player.MouseAimAttack").GetProperty("Enabled").GetValue(null);
+            Assert.That(enabled, Is.False, "자동공격이 기본값(#619). 마우스 조준은 개발자 창 시험 모드");
         }
 
         [Test]

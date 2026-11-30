@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 
 namespace SoulShift.UI.Tests
 {
-    /// <summary>빙의 스택 HUD(#425, AD-PS03): 실제 Main에서 4종 '현재/50', 50에서 MAX, 새 판 초기화.</summary>
+    /// <summary>빙의 스택 HUD(#425, AD-PS03): 실제 Main에서 4종 '현재/30', 30에서 MAX, 새 판 초기화.</summary>
     public sealed class PossessionStackHudPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -42,11 +42,11 @@ namespace SoulShift.UI.Tests
         {
             var format = Find("UI.HUDController").GetMethod("FormatPossessionStack");
             string F(int count, int max) => (string)format.Invoke(null, new object[] { count, max });
-            Assert.That(F(0, 50), Is.EqualTo("0/50"));
-            Assert.That(F(12, 50), Is.EqualTo("12/50"));
-            Assert.That(F(49, 50), Is.EqualTo("49/50"));
-            Assert.That(F(50, 50), Is.EqualTo("MAX"), "50에서 MAX(AD-Q20).");
-            Assert.That(F(-3, 50), Is.EqualTo("0/50"));
+            Assert.That(F(0, 30), Is.EqualTo("0/30"));
+            Assert.That(F(12, 30), Is.EqualTo("12/30"));
+            Assert.That(F(29, 30), Is.EqualTo("29/30"));
+            Assert.That(F(30, 30), Is.EqualTo("MAX"), "30에서 MAX(AD-Q20).");
+            Assert.That(F(-3, 30), Is.EqualTo("0/30"));
             Assert.That(F(5, 0), Is.EqualTo("-"));
         }
 
@@ -78,36 +78,36 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator Main_StackCellsShowCountsPerBodyAndMaxAtFifty()
+        public IEnumerator Main_StackCellsShowCountsPerBodyAndMaxAtThirty()
         {
             yield return LoadMain();
             Assert.That(Cells.Length, Is.EqualTo(4));
-            Assert.That(Labels, Is.EqualTo(new[] { "0/50", "0/50", "0/50", "0/50" }), "새 판은 4종 모두 0/50이다.");
+            Assert.That(Labels, Is.EqualTo(new[] { "0/30", "0/30", "0/30", "0/30" }), "새 판은 4종 모두 0/30이다.");
 
             Possess("Warrior");
-            Assert.That(Labels, Is.EqualTo(new[] { "1/50", "0/50", "0/50", "0/50" }), "기사 칸만 오른다.");
+            Assert.That(Labels, Is.EqualTo(new[] { "1/30", "0/30", "0/30", "0/30" }), "기사 칸만 오른다.");
             Possess("Mage", 12);
             Possess("Golem", 3);
-            Assert.That(Labels, Is.EqualTo(new[] { "1/50", "12/50", "0/50", "3/50" }));
-            Possess("Warrior", 48);
-            Possess("Golem", 46);
-            Capture(Cells[0].canvas.rootCanvas, "stack_hud_two_digits"); // 49/50·12/50 두 자리 폭 확인
+            Assert.That(Labels, Is.EqualTo(new[] { "1/30", "12/30", "0/30", "3/30" }));
+            Possess("Warrior", 28);
+            Possess("Golem", 26);
+            Capture(Cells[0].canvas.rootCanvas, "stack_hud_two_digits"); // 29/30·12/30 두 자리 폭 확인
 
             var baseColor = Cells[1].color;
-            Possess("Mage", 40);
-            Assert.That(Labels[1], Is.EqualTo("MAX"), "50에 도달하면 MAX.");
+            Possess("Mage", 18);
+            Assert.That(Labels[1], Is.EqualTo("MAX"), "30에 도달하면 MAX.");
             Assert.That(Cells[1].color, Is.Not.EqualTo(baseColor), "MAX 칸은 강조 색이다.");
             Possess("Mage");
-            Assert.That(Labels[1], Is.EqualTo("MAX"), "50 이후에는 집계를 멈춘다.");
-            Assert.That(Labels[0], Is.EqualTo("49/50"));
-            Assert.That(Labels[3], Is.EqualTo("49/50"));
+            Assert.That(Labels[1], Is.EqualTo("MAX"), "30 이후에는 집계를 멈춘다.");
+            Assert.That(Labels[0], Is.EqualTo("29/30"));
+            Assert.That(Labels[3], Is.EqualTo("29/30"));
             Capture(Cells[0].canvas.rootCanvas, "stack_hud");
 
             // 새 판: 결과 화면에서 다시 시작하면 4종 모두 0으로 돌아가고 색도 원래대로다.
             Assert.That(Call(flow, "GameOver"), Is.EqualTo(true));
             Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
             yield return null;
-            Assert.That(Labels, Is.EqualTo(new[] { "0/50", "0/50", "0/50", "0/50" }), "새 판에서 초기화된다.");
+            Assert.That(Labels, Is.EqualTo(new[] { "0/30", "0/30", "0/30", "0/30" }), "새 판에서 초기화된다.");
             Assert.That(Cells[1].color, Is.EqualTo(baseColor));
         }
 
