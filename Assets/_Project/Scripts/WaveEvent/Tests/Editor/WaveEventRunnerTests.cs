@@ -127,9 +127,71 @@ namespace SoulShift.WaveEvent.Tests
             var runner = NewRunner();
             runner.Start();
             runner.Tick(500f, true);
+            Assert.AreEqual(5, runner.SpawnedCount, "의도된 동작 변경: 한 프레임에는 상한(5)까지만");
+            Assert.IsTrue(runner.IsActive, "몫이 남았으면 끝나지 않는다");
+
+            for (var i = 0; i < 20 && runner.IsActive; i++) runner.Tick(500f, true);
+
+            Assert.AreEqual(60, runner.SpawnedCount, "다음 프레임들에 몫이 이어져 합계는 계획과 같다");
+            Assert.IsFalse(runner.IsActive);
+        }
+
+        [Test]
+        public void SpawnsPerFrameNeverExceedCap_AndRemainderCarriesOver()
+        {
+            var runner = NewRunner();
+            runner.Start();
+            runner.Tick(10f, true); // 프레임이 10초 튐: 계획 30마리 중 상한만
+            Assert.AreEqual(5, runner.SpawnedCount);
+
+            var guard = 0;
+            while (runner.IsActive && guard++ < 100)
+            {
+                var before = runner.SpawnedCount;
+                runner.Tick(1f, true);
+                Assert.LessOrEqual(runner.SpawnedCount - before, 5);
+            }
 
             Assert.AreEqual(60, runner.SpawnedCount);
+            Assert.AreEqual(0, runner.SkippedCount);
+        }
+
+        [Test]
+        public void RaisingTheCapRestoresPreviousBehavior()
+        {
+            Object.DestroyImmediate(settings);
+            settings = WaveEventSettings.Create(3f, 20f, 14f, 18f, 8, 22.5f, 12, 4f, maxSpawnPerFrame: 1000);
+            var runner = NewRunner();
+            runner.Start();
+            runner.Tick(10f, true);
+            Assert.AreEqual(30, runner.SpawnedCount, "상한이 크면 한 프레임에 계획 몫 전부");
+            runner.Tick(500f, true);
+            Assert.AreEqual(60, runner.SpawnedCount);
             Assert.IsFalse(runner.IsActive);
+        }
+
+        [Test]
+        public void BacklogIsKeptWhilePausedAndWaveEndIsDeferredUntilItIsFilled()
+        {
+            var runner = NewRunner();
+            var ended = 0;
+            runner.WaveEnded += () => ended++;
+            runner.Start();
+            runner.Tick(500f, true);
+            Assert.AreEqual(5, runner.SpawnedCount);
+
+            for (var i = 0; i < 30; i++) runner.Tick(0.1f, false);
+            Assert.AreEqual(5, runner.SpawnedCount, "일시정지 중에는 몫을 만들지 않는다");
+            Assert.AreEqual(0, ended);
+            Assert.IsTrue(runner.IsActive);
+
+            runner.Tick(0.016f, true);
+            Assert.AreEqual(10, runner.SpawnedCount, "재개하면 이어서 만든다(몫 유지)");
+
+            var guard = 0;
+            while (runner.IsActive && guard++ < 100) runner.Tick(0.016f, true);
+            Assert.AreEqual(60, runner.SpawnedCount);
+            Assert.AreEqual(1, ended, "종료 이벤트는 한 번, 몫을 채운 뒤");
         }
 
         [Test]

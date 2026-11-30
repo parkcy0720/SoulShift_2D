@@ -320,6 +320,88 @@ namespace SoulShift.WaveEvent.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator WaveEnemies_AreNotCounted_RegularSpawnKeepsReachingPhaseMax()
+        {
+            Build();
+            SetPhaseSpawn(0.05f, 3);
+            Set(waveSettings, "spawnsPerSecond", 60f);
+            Set(waveSettings, "maxSpawnPerFrame", 100);
+            Play();
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            // 웨이브 직후: 웨이브 적 60마리가 살아 있어도 일반 생성은 구간 최대(3)까지 이어진다.
+            Assert.AreEqual(60, WaveEnemies().Length, "웨이브 적 60마리");
+            yield return WaitUntil(() => RegularEnemies().Length >= 3, 5f);
+            Assert.AreEqual(3, RegularEnemies().Length, "일반 적은 구간 최대까지 만들어진다");
+            Assert.AreEqual(3, (int)Call(spawnDirector, "CountAlive"), "CountAlive는 웨이브 적을 세지 않는다");
+
+            // 웨이브가 끝나고 시간이 지난 뒤에도 구간 최대에서 유지되고 넘지 않는다.
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(3, RegularEnemies().Length);
+            Assert.AreEqual(60, WaveEnemies().Length);
+
+            // 일반 적이 줄면 웨이브 적이 60마리여도 다시 채운다.
+            Object.DestroyImmediate(RegularEnemies()[0]);
+            Assert.AreEqual(2, (int)Call(spawnDirector, "CountAlive"));
+            yield return WaitUntil(() => RegularEnemies().Length >= 3, 5f);
+        }
+
+        [UnityTest]
+        public IEnumerator NonWaveEnemies_AreStillCounted_AndMarkerFollowsWaveEnemyLifetime()
+        {
+            Build();
+            Play();
+            // 어댑터를 거치지 않은 생성(일반 생성과 같은 경로)은 이전처럼 센다.
+            var plain = (GameObject)Call(spawnDirector, "SpawnEnemyAt", new Vector2(30f, 30f));
+            Assert.IsNotNull(plain);
+            Assert.IsNull(plain.GetComponent(MarkerType()));
+            Assert.AreEqual(1, (int)Call(spawnDirector, "CountAlive"));
+
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(10, WaveEnemies().Length);
+            Assert.AreEqual(1, (int)Call(spawnDirector, "CountAlive"), "웨이브 적 10마리는 세지 않는다");
+
+            // 웨이브 적이 사라져도 카운트는 어긋나지 않는다.
+            Object.DestroyImmediate(WaveEnemies()[0]);
+            Assert.AreEqual(1, (int)Call(spawnDirector, "CountAlive"));
+            Object.DestroyImmediate(plain);
+            Assert.AreEqual(0, (int)Call(spawnDirector, "CountAlive"));
+
+            // 재시작: 웨이브 적과 표식이 함께 사라지고 카운트는 0이다.
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.AreEqual(0, WaveEnemies().Length);
+            Assert.AreEqual(0, Object.FindObjectsByType(MarkerType(), FindObjectsSortMode.None).Length, "표식이 남지 않는다");
+            Assert.AreEqual(0, (int)Call(spawnDirector, "CountAlive"));
+        }
+
+        [UnityTest]
+        public IEnumerator FrameSpawnCap_LimitsPerFrame_AndCarriesRemainderToNextFrames()
+        {
+            Build();
+            Set(waveSettings, "spawnsPerSecond", 60f);
+            Set(waveSettings, "maxSpawnPerFrame", 4);
+            Play();
+            Assert.IsTrue(StartWave(false));
+            var last = 0;
+            var maxStep = 0;
+            var guard = 0;
+            while ((bool)Get(controller, "IsActive") && guard++ < 200000)
+            {
+                yield return null;
+                var now = Count();
+                maxStep = Mathf.Max(maxStep, now - last);
+                last = now;
+            }
+
+            Assert.LessOrEqual(maxStep, 4, "한 프레임 생성 수가 상한 이하");
+            Assert.AreEqual(60, Count(), "남은 몫이 다음 프레임으로 이어져 계획 수량을 채운다");
+        }
+
         // ---- 구성 ----
 
         private void Build(float eliteChance = 0f)
@@ -466,6 +548,26 @@ namespace SoulShift.WaveEvent.Tests
         private void Play() => Assert.IsTrue((bool)Call(gameFlow, "StartGame"));
 
         private bool StartWave(bool elite) => (bool)controller.GetType().GetMethod("StartWave", new[] { typeof(bool) }).Invoke(controller, new object[] { elite });
+
+        private Type MarkerType() => CoreType("SoulShift.Core.WaveSpawnedEnemy");
+
+        private GameObject[] WaveEnemies() => EnemiesInScene().Where(g => g.GetComponent(MarkerType()) != null).ToArray();
+
+        private GameObject[] RegularEnemies() => EnemiesInScene().Where(g => g.GetComponent(MarkerType()) == null).ToArray();
+
+        // 일반 생성의 간격과 구간 최대를 바꾼다(Phase가 클래스든 구조체든 배열에 다시 넣어 반영).
+        private void SetPhaseSpawn(float interval, int maxAlive)
+        {
+            var settings = spawnDirector.GetType().GetField("settings", Any).GetValue(spawnDirector);
+            var phases = (Array)settings.GetType().GetField("phases", Any).GetValue(settings);
+            for (var i = 0; i < phases.Length; i++)
+            {
+                var phase = phases.GetValue(i);
+                phase.GetType().GetField("spawnInterval").SetValue(phase, interval);
+                phase.GetType().GetField("maxAlive").SetValue(phase, maxAlive);
+                phases.SetValue(phase, i);
+            }
+        }
 
         private int Count() => (int)Get(controller, "SpawnedCount");
 
