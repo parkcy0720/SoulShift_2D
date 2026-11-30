@@ -174,6 +174,74 @@ namespace SoulShift.Skills.Automatic.Tests
             Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
             Assert.That(MageEffectUtilityInside(source.Area.Value,embers.GetEmberPosition(0)),Is.True);
         }
+        // PR #664 리뷰 [P2]: 목적지가 영역 경계에 맞춰지므로 공전 도중 경계에 "도착"해도 불씨를 제거하면 안 된다.
+        // 한 번에 3초를 건너뛰면 중간 경로를 놓치므로 1/60초씩 여러 초 진행한다(수명 6초 + 재생성 구간 포함 12초).
+        [TestCase(2f,0f)] [TestCase(2f,2f)] [TestCase(-2f,0f)] [TestCase(0f,-2f)] [TestCase(0f,2f)]
+        public void EmberOrbitingAlongPlayableAreaEdgeSurvivesWithSmallFrames(float x,float y)
+        {
+            Own(emberDefinition,1); source.Area=new Rect(Origin-Vector2.one*2,Vector2.one*4);
+            source.transform.position=Origin+new Vector2(x,y);
+            var interval=Read(emberDefinition,1,"interval");
+            var frame=1f/60f; var elapsed=0f; var cast=false;
+            for (var i=0;i<720;i++)
+            {
+                embers.Step(frame); elapsed+=frame;
+                if (embers.ActiveEmberCount>0) cast=true;
+                // 첫 생성 뒤에는 수명이 겹치는 재생성 덕분에 항상 1개 이상 살아 있어야 한다. 도중 제거되면 0이 된다.
+                if (cast) Assert.That(embers.ActiveEmberCount,Is.GreaterThan(0),$"ember vanished at t={elapsed:F2}s (interval {interval})");
+            }
+            Assert.That(cast,Is.True);
+        }
+        [Test] public void EmberChasingTargetIsRemovedWithoutExplodingWhenMapBoundaryBlocksIt()
+        {
+            var layer=LayerMask.NameToLayer("MapBoundary"); Assert.That(layer,Is.GreaterThanOrEqualTo(0),"MapBoundary layer must exist");
+            Own(emberDefinition,1); var target=Target(Vector2.right*4f);
+            var wall=Create("BoundaryWall"); wall.layer=layer; wall.transform.position=Origin+Vector2.right*2f;
+            wall.AddComponent<BoxCollider2D>().size=new Vector2(.1f,8f);
+            // 대상까지 직선 경로(불씨 x≈0.75 → 대상 x=4) 중간 x=2에 MapBoundary 벽이 있다.
+            Physics2D.SyncTransforms(); embers.Step(5f); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            embers.Step(2f);
+            Assert.That(target.Hits,Is.Empty,"explosion must not pass through the boundary");
+            Assert.That(embers.ActiveEmberCount,Is.Zero,"chasing ember blocked by MapBoundary is removed (existing behaviour)");
+        }
+        // 발견 반경 5는 불씨 위치가 아니라 소유자 위치 기준이다.
+        [Test] public void EmberDoesNotDiscoverTargetOutsideOwnerRadiusEvenWhenEmberIsNear()
+        {
+            Own(emberDefinition,1); embers.Step(5f);
+            source.transform.position=Origin+Vector2.left*3f; // 불씨는 원래 자리 근처에 남고 소유자만 멀어진다.
+            var target=Target(Vector2.right*2.5f); Physics2D.SyncTransforms();
+            // 불씨→대상은 약 2.5~3.25이지만 소유자→대상은 5.5로 반경 5 밖이다.
+            for (var i=0;i<5;i++) embers.Step(.1f);
+            Assert.That(target.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.LessThanOrEqualTo(3f+.001f));
+        }
+        [Test] public void EmberGivesUpChaseWhenTargetLeavesOwnerRadiusAndReturnsToOwner()
+        {
+            Own(emberDefinition,1); var target=Target(Vector2.right*4.5f); Physics2D.SyncTransforms();
+            embers.Step(5f); embers.Step(.5f);
+            Assert.That(embers.ActiveEmberCount,Is.EqualTo(1)); Assert.That(target.Hits,Is.Empty);
+            Assert.That(embers.GetEmberPosition(0).x,Is.GreaterThan(Origin.x+1.5f),"ember was flying toward the target");
+            target.transform.position=Origin+Vector2.right*9f; Physics2D.SyncTransforms(); // 반경 밖으로 이탈
+            for (var i=0;i<10;i++) embers.Step(.2f);
+            Assert.That(target.Hits,Is.Empty); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),Origin),Is.LessThanOrEqualTo(.75f+.01f),"ember returned to orbiting the owner");
+        }
+        // 적 마법사(Enemy_Mage)도 같은 스킬을 쓴다. 적 불씨는 적 마법사를 따라다니고 플레이어를 발견하면 날아간다(의도된 동작).
+        [Test] public void EnemyOwnedEmberFollowsOwnerAndFliesAtPlayerWithinOwnerRadius()
+        {
+            source.External=true; source.Level=1; embers.Configure(null,source,emberDefinition);
+            embers.Step(5f); Assert.That(embers.ActiveEmberCount,Is.EqualTo(1));
+            for (var i=0;i<20;i++)
+            {
+                source.transform.position+=Vector3.right*.25f; embers.Step(.1f); // 적 마법사가 이동한다.
+                Assert.That(Vector2.Distance(embers.GetEmberPosition(0),source.transform.position),Is.LessThanOrEqualTo(3f+.001f));
+            }
+            var enemy=(Vector2)source.transform.position;
+            Assert.That(Vector2.Distance(embers.GetEmberPosition(0),enemy),Is.LessThanOrEqualTo(1.5f));
+            var player=Target(enemy-(Vector2)Origin+Vector2.up*4f); Physics2D.SyncTransforms(); // 플레이어(대상 레이어)가 적 기준 반경 5 안에 들어온다.
+            embers.Step(2f);
+            Assert.That(player.Hits.Count,Is.EqualTo(1)); Assert.That(embers.ActiveEmberCount,Is.Zero);
+        }
         [Test] public void EmberDetectsFarTargetAtSearchRadiusFliesHitsAndDisappearsThenRespawnsAroundPlayerEachCooldown()
         {
             Own(emberDefinition,1); var interval=Read(emberDefinition,1,"interval");

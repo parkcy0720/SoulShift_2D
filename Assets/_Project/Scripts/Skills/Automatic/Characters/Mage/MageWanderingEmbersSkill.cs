@@ -38,13 +38,21 @@ namespace SoulShift.Skills.Automatic
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
         private readonly List<RaycastHit2D> boundaryHits = new List<RaycastHit2D>();
         private int boundaryMask;
+        private bool boundaryMaskResolved;
         public int ActiveEmberCount => embers.Count;
         public Vector2 GetEmberPosition(int index) => embers[index].Position;
 
         protected override void Awake()
         {
             base.Awake();
+            ResolveBoundaryMask();
+        }
+        // EditMode에서는 Awake가 호출되지 않을 수 있어 처음 쓸 때도 레이어를 확인한다.
+        private void ResolveBoundaryMask()
+        {
+            if (boundaryMaskResolved) return;
             boundaryMask = LayerMask.GetMask("MapBoundary");
+            boundaryMaskResolved = true;
         }
         protected override void Cast(int level)
         {
@@ -80,7 +88,9 @@ namespace SoulShift.Skills.Automatic
                 var ember = embers[i];
                 if (hasArea && !MageEffectUtility.Inside(area, ember.Position)) { Remove(i); continue; }
                 var step = Mathf.Min(deltaTime, ember.Remaining);
-                SkillTargetQuery.Collect(ember.Position, searchRadius, TargetLayers, Source.transform, candidates);
+                // 발견 반경은 불씨 위치가 아니라 소유자(플레이어, 적이면 그 적 마법사) 위치 기준이다.
+                // 이미 쫓던 대상이 반경 밖으로 나가면 더 이상 후보가 아니므로 포기하고 따라가기로 복귀한다.
+                SkillTargetQuery.Collect(Source.transform.position, searchRadius, TargetLayers, Source.transform, candidates);
                 var target = default(SkillTarget);
                 for (var c = 0; c < candidates.Count; c++)
                 {
@@ -96,8 +106,10 @@ namespace SoulShift.Skills.Automatic
                 var distance = travel.magnitude;
                 var direction = distance > 0f ? travel / distance : Vector2.right;
                 var allowed = BoundaryDistance(ember.Position, direction, distance, hasArea, area);
-                // 제자리에 머무는 불씨(distance 0)가 영역 가장자리에 있다는 이유만으로 사라지지 않게 한다.
-                var reachedBoundary = distance > 0f && allowed <= distance;
+                // 영역 이탈로 보고 제거하는 경우는 "대상을 쫓는 중 경계(영역 끝·MapBoundary)에 막힌" 때뿐이다.
+                // 따라가기 목적지는 영역 안으로 맞춰져 있으므로, 따라가는 불씨가 영역 가장자리에 도착하거나
+                // 경계에 막혀 멈추는 것은 이탈이 아니다. 제거하지 않고 그 자리에서 멈춘다(수명이 다하면 사라진다).
+                var reachedBoundary = chasing && distance > 0f && allowed <= distance;
                 var travelDistance = Mathf.Min(distance, allowed);
                 var explode = false;
                 var explosion = ember.Position;
@@ -171,6 +183,7 @@ namespace SoulShift.Skills.Automatic
         }
         private float BoundaryDistance(Vector2 from, Vector2 direction, float travel, bool hasArea, Rect area)
         {
+            ResolveBoundaryMask();
             var limit = float.MaxValue;
             if (hasArea)
             {
