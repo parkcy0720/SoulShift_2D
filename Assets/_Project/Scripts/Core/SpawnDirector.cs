@@ -170,6 +170,8 @@ namespace SoulShift.Core
                     continue;
                 }
 
+                if (enemy.GetComponent<WaveSpawnedEnemy>() != null) continue; // 웨이브(#629) 적은 일반 생성 마릿수에서 제외
+
                 var health = enemy.GetComponent<EnemyHealth>();
                 if (health == null || health.IsAlive)
                 {

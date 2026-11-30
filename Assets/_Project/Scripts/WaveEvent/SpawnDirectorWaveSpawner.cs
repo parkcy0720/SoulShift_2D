@@ -13,7 +13,13 @@ namespace SoulShift.Core
         [SerializeField] private MapBounds mapBounds;
         [SerializeField] private SpawnSettings settings;
 
-        public GameObject SpawnEnemyAt(Vector2 position) => director != null ? director.SpawnEnemyAt(position) : null;
+        public GameObject SpawnEnemyAt(Vector2 position)
+        {
+            var enemy = director != null ? director.SpawnEnemyAt(position) : null;
+            // 표식을 붙여 SpawnDirector.CountAlive가 세지 않게 한다(웨이브 적 때문에 일반 생성이 멈추지 않도록).
+            if (enemy != null && enemy.GetComponent<WaveSpawnedEnemy>() == null) enemy.AddComponent<WaveSpawnedEnemy>();
+            return enemy;
+        }
 
         /// <summary>보스 등장 연출·전투가 일반 스포너(SpawnDirector)를 꺼 두는 동안은 false. 웨이브는 이때 시간과 생성 기회를 함께 멈춘다.</summary>
         public bool IsSpawnAvailable => director != null && director.isActiveAndEnabled;
