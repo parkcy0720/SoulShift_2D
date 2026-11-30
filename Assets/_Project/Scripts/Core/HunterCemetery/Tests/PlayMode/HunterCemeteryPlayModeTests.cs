@@ -277,6 +277,157 @@ namespace SoulShift.HunterCemetery.Tests
             }
             finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(texture); Object.DestroyImmediate(go); }
         }
+
+        // #630: 회색 필터는 캐릭터 스프라이트(플레이어·적의 Visual)에만, 맵이 켜진 동안만 적용된다.
+        private const string GrayShader = "SoulShift/2D/FearGrayscaleSprite";
+
+        [UnityTest]
+        public IEnumerator Grayscale_AppliesToPlayerAndEnemyVisuals_KeepsColorAndSpecialMaterials_AndRestoresOnDeactivate()
+        {
+            yield return Prepare(false);
+            var visual = player.GetComponent<SpriteRenderer>();
+            var playerOriginal = visual.sharedMaterial;
+            var originalColor = visual.color;
+            var fakeEnemy = new GameObject("FakeEnemy");
+            var enemyVisual = new GameObject("Visual"); enemyVisual.transform.SetParent(fakeEnemy.transform, false);
+            var enemyRenderer = enemyVisual.AddComponent<SpriteRenderer>();
+            enemyRenderer.sprite = visual.sprite;
+            enemyRenderer.sharedMaterial = playerOriginal;
+            var enemyOriginal = enemyRenderer.sharedMaterial;
+
+            Call(runtime, "Activate");
+            yield return null; yield return null;
+            var filter = Read<Component>(runtime, "Grayscale");
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "플레이어 몸 스프라이트가 회색조여야 한다.");
+            Assert.That(visual.color, Is.EqualTo(originalColor), "색은 건드리지 않는다(영혼 투명도·피격 색 유지).");
+            Call(filter, "TrackRoot", fakeEnemy.transform);
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "적 몸 스프라이트도 회색조여야 한다.");
+
+            // 피격 점멸처럼 색을 바꿔도 필터가 유지된다.
+            enemyRenderer.color = Color.red; visual.color = new Color(1, 1, 1, .5f);
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Assert.That(enemyRenderer.color, Is.EqualTo(Color.red));
+            // 다른 효과의 특수 머티리얼은 덮지 않고, 원래대로 돌려놓으면 다시 회색으로 덮는다.
+            var special = new Material(Shader.Find("Hidden/InternalErrorShader") ?? Shader.Find("Sprites/Default")) { name = "Special" };
+            var gray = enemyRenderer.sharedMaterial;
+            enemyRenderer.sharedMaterial = special;
+            yield return null;
+            if (special.shader.name != "Sprites/Default") Assert.That(enemyRenderer.sharedMaterial, Is.SameAs(special));
+            enemyRenderer.sharedMaterial = enemyOriginal;
+            yield return null;
+            Assert.That(enemyRenderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+
+            visual.color = originalColor;
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(visual.sharedMaterial, Is.SameAs(playerOriginal), "맵을 나가면 원래 머티리얼로 돌아온다.");
+            Assert.That(enemyRenderer.sharedMaterial, Is.SameAs(enemyOriginal));
+            Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            Object.Destroy(special);
+        }
+
+        [UnityTest]
+        public IEnumerator Grayscale_StrengthIsAnInspectorValue_ZeroTurnsItOff()
+        {
+            yield return Prepare(false);
+            var field = runtime.GetType().GetField("grayscaleStrength", Any);
+            Assert.That(field, Is.Not.Null, "grayscaleStrength must be a serialized Inspector value.");
+            Assert.That((float)field.GetValue(runtime), Is.EqualTo(1f));
+            field.SetValue(runtime, 0f);
+            Call(runtime, "Activate");
+            yield return null;
+            Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            var visual = player.GetComponent<SpriteRenderer>();
+            Assert.That(visual.sharedMaterial.shader.name, Is.Not.EqualTo(GrayShader));
+        }
+
+        // #659 리뷰: 같은 프레임에 활성→정리→재활성이 반복돼도(Destroy는 프레임 끝에 처리됨) 필터가 하나만 있고 NRE가 없어야 한다.
+        [UnityTest]
+        public IEnumerator Grayscale_ReactivatedInTheSameFrame_ReusesOneFilter_WithoutErrors()
+        {
+            yield return Prepare(false);
+            var visual = player.GetComponent<SpriteRenderer>();
+            var original = visual.sharedMaterial;
+            for (int i = 0; i < 3; i++)
+            {
+                Call(runtime, "Activate");
+                Assert.That(Read<Component>(runtime, "Grayscale"), Is.Not.Null, "활성 직후 필터가 있어야 한다(" + i + ").");
+                Call(runtime, "Deactivate");
+                Assert.That(Read<Component>(runtime, "Grayscale"), Is.Null);
+            }
+            Call(runtime, "Activate");
+            yield return null; yield return null;
+            var filter = Read<Component>(runtime, "Grayscale");
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(runtime.GetComponents(filter.GetType()).Length, Is.EqualTo(1), "필터 컴포넌트는 하나만 있어야 한다.");
+            Assert.That(Read<int>(filter, "TrackedCount"), Is.GreaterThan(0));
+            Assert.That(visual.sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(visual.sharedMaterial, Is.SameAs(original), "다시 나가면 원래 머티리얼로 돌아온다.");
+        }
+
+        // #659 리뷰: 회색 적이 얼고, 얼린 채 공포 맵을 나간 뒤 해동되면 원래(회색 아닌) 머티리얼로 돌아와야 한다.
+        [UnityTest]
+        public IEnumerator Grayscale_EnemyFrozenThenMapLeft_ThawsToOriginalMaterial()
+        {
+            yield return Prepare(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var enemy = Object.Instantiate(prefab, new Vector2(Playable.center.x + 6f, Playable.center.y), Quaternion.identity);
+            var renderer = enemy.GetComponentsInChildren<SpriteRenderer>().First(r => r.sharedMaterial != null);
+            var original = renderer.sharedMaterial;
+            var effects = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusEffects");
+            Assert.That(effects, Is.Not.Null);
+            Call(runtime, "Activate");
+            for (int i = 0; i < 20 && renderer.sharedMaterial.shader.name != GrayShader; i++) yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "얼리기 전에 적이 회색이어야 한다.");
+            Assert.That(Call(effects, "ApplyFreeze", 5f), Is.EqualTo(true));
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.Not.EqualTo(GrayShader), "얼리기 머티리얼이 회색을 덮는다.");
+            var frozenMaterial = renderer.sharedMaterial;
+
+            Call(runtime, "Deactivate");
+            yield return null;
+            Assert.That(renderer.sharedMaterial, Is.SameAs(frozenMaterial), "맵을 나가도 얼린 적은 얼림 표시를 유지한다.");
+            Call(effects, "ReleaseFreeze");
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial != null, Is.True, "해동 뒤 머티리얼이 삭제되면 안 된다.");
+            Assert.That(renderer.sharedMaterial, Is.SameAs(original), "맵 밖에서 해동되면 원래 머티리얼로 돌아온다(회색 아님).");
+            Object.Destroy(enemy);
+        }
+
+        // #659 2차 리뷰: 맵 이탈과 해동이 같은 프레임이면(회색 머티리얼 Destroy는 프레임 끝) 삭제 예정 회색 대신 원본으로 돌아와야 한다.
+        private IEnumerator FrozenInGrayMap_ThenSameFrame(bool leaveFirst)
+        {
+            yield return Prepare(false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var enemy = Object.Instantiate(prefab, new Vector2(Playable.center.x + 6f, Playable.center.y), Quaternion.identity);
+            var renderer = enemy.GetComponentsInChildren<SpriteRenderer>().First(r => r.sharedMaterial != null);
+            var original = renderer.sharedMaterial;
+            var effects = enemy.GetComponents<Component>().First(c => c != null && c.GetType().Name == "EnemyStatusEffects");
+            Call(runtime, "Activate");
+            for (int i = 0; i < 20 && renderer.sharedMaterial.shader.name != GrayShader; i++) yield return null;
+            Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo(GrayShader), "얼리기 전에 적이 회색이어야 한다.");
+            Assert.That(Call(effects, "ApplyFreeze", 5f), Is.EqualTo(true));
+            yield return null; yield return null;
+
+            if (leaveFirst) { Call(runtime, "Deactivate"); Call(effects, "ReleaseFreeze"); }
+            else { Call(effects, "ReleaseFreeze"); Call(runtime, "Deactivate"); }
+            yield return null; yield return null;
+            Assert.That(renderer.sharedMaterial != null, Is.True, "삭제된 회색 머티리얼이 남으면 안 된다.");
+            Assert.That(renderer.sharedMaterial, Is.SameAs(original), "같은 프레임 이탈·해동 뒤 원래 머티리얼이어야 한다.");
+            Object.Destroy(enemy);
+        }
+
+        [UnityTest]
+        public IEnumerator Grayscale_MapLeftAndThawedInTheSameFrame_LeaveFirst_RestoresOriginal() => FrozenInGrayMap_ThenSameFrame(true);
+
+        [UnityTest]
+        public IEnumerator Grayscale_MapLeftAndThawedInTheSameFrame_ThawFirst_RestoresOriginal() => FrozenInGrayMap_ThenSameFrame(false);
     }
 }
 #endif

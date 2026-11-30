@@ -34,6 +34,13 @@ namespace SoulShift.Player
         [SerializeField, Min(0.1f)] private float lavaScale = 1.05f;
         [SerializeField] private PlayerSpriteFootAnchors footAnchors;
         [SerializeField] private Color lavaColor = Color.white;
+        [Header("용암 발바닥 불 가시성 (#630, 시각 값은 제안)")]
+        [Tooltip("lavaScale에 곱하는 배율. 기존 값(1.05)이 작아 안 보인다는 지적이라 키운다. 1이면 예전과 같다.")]
+        [SerializeField, Min(1f)] private float lavaScaleBoost = 1.4f;
+        [Tooltip("불꽃을 몸보다 더 앞에 그리기 위한 정렬 순서 추가값. 0이면 예전과 같다.")]
+        [SerializeField, Min(0)] private int lavaSortingBoost = 4;
+        [Tooltip("용암을 벗어난 뒤에도 불꽃을 남기는 시간(초). 0이면 벗어나자마자 숨긴다(예전 동작).")]
+        [SerializeField, Min(0f)] private float lavaLingerSeconds = 0f;
         [Tooltip("비우면 활성 용암 맵을 자동으로 찾는다. Scene 연결은 필요 없다.")]
         [SerializeField] private WardenLavaMap lavaMap;
 
@@ -69,6 +76,7 @@ namespace SoulShift.Player
         private SpriteRenderer mainRenderer;
         private PlayerIdentityVisual identity;
         private int lastKnockbackSerial;
+        private float lavaLinger;
 
         /// <summary>테스트와 점검용: 해당 표시가 지금 켜져 있는지.</summary>
         public bool IsStunShown => stun.Shown;
@@ -110,8 +118,13 @@ namespace SoulShift.Player
 
             if (lavaMap == null || !lavaMap.isActiveAndEnabled) lavaMap = WardenLavaMap.Active;
             bool burning = mapEffectsAllowed && !paused && lavaMap != null && lavaMap.IsExposing(state);
-            Refresh(lava, lavaPrefab, "StatusLavaBurn", burning,
-                FeetPosition() + (Vector3)lavaOffset, 0f, paused, lavaScale, lavaColor, true);
+            // 벗어난 뒤 남기는 시간: 면역·쉴드·정지·결과 화면처럼 불꽃을 숨겨야 하는 조건에서는 바로 끈다.
+            bool hideNow = !mapEffectsAllowed || paused || lavaMap == null || state.IsShielded || state.IsInvincible;
+            if (burning) lavaLinger = lavaLingerSeconds;
+            else if (hideNow) lavaLinger = 0f;
+            else if (lavaLinger > 0f) lavaLinger -= Time.deltaTime;
+            Refresh(lava, lavaPrefab, "StatusLavaBurn", burning || lavaLinger > 0f,
+                FeetPosition() + (Vector3)lavaOffset, 0f, paused, lavaScale * lavaScaleBoost, lavaColor, true, lavaSortingBoost);
 
             bool knocked = allowed && effects.IsKnockedBack;
             float angle = 0f;
@@ -130,7 +143,7 @@ namespace SoulShift.Player
         }
 
         private void Refresh(Marker marker, GameObject prefab, string childName, bool visible, Vector3 position, float angle, bool paused,
-            float size = -1f, Color? tint = null, bool inFront = false)
+            float size = -1f, Color? tint = null, bool inFront = false, int extraOrder = 0)
         {
             if (!visible)
             {
@@ -158,7 +171,7 @@ namespace SoulShift.Player
             foreach (var renderer in marker.Renderers)
             {
                 renderer.sortingLayerID = mainRenderer.sortingLayerID;
-                renderer.sortingOrder = mainRenderer.sortingOrder + (inFront ? sortingBehind : -sortingBehind);
+                renderer.sortingOrder = mainRenderer.sortingOrder + (inFront ? sortingBehind + extraOrder : -sortingBehind);
                 if (tint.HasValue) renderer.color = tint.Value;
             }
 
