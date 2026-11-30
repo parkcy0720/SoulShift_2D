@@ -253,6 +253,70 @@ namespace SoulShift.Core.Tests
             Assert.That(FlowState, Is.EqualTo("GameOver"));
         }
 
+        // #667 리뷰(B): 실제 Main에서 최종 보스 처치 슬로우가 클리어 화면에 잘리지 않고, 사망 효과음이 한 번 난다.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears()
+        {
+            Object.DestroyImmediate(flowObject); // 씬의 GameFlow와 겹치지 않게 한다.
+            var ignored = LogAssert.ignoreFailingMessages;
+            LogAssert.ignoreFailingMessages = true;
+            var sounds = new System.Collections.Generic.List<string>();
+            Action<string> record = id => { if (id == "death.slow") sounds.Add(id); };
+            var accepted = GameType("SoulShift.Player.SoulSfx").GetEvent("Accepted");
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                flow = Find("SoulShift.Core.GameFlow");
+                Assert.That(Call(flow, "StartGame"), Is.True);
+                var state = Find("SoulShift.Player.PlayerStateController");
+                state.GetType().GetProperty("IsDamageBlockedForTesting").SetValue(state, true);
+                state.GetType().GetProperty("IsSoulTimerSuspended").SetValue(state, true);
+                state.GetType().GetProperty("IsAttackSuspended").SetValue(state, true);
+                ((Behaviour)Find("SoulShift.Core.SpawnDirector")).enabled = false;
+
+                var clock = Find("SoulShift.Core.RunClock");
+                var finalIndex = (int)Property(clock, "BossCount") - 1;
+                var finalTime = (float)Call(clock, "GetBossTime", finalIndex);
+                Assert.That(Call(clock, "JumpTo", finalTime - .01f), Is.Not.EqualTo(false));
+                var director = Find("SoulShift.Bosses.BossDirector");
+                var arrival = Find("SoulShift.Bosses.BossArrivalSequence");
+                yield return Until(() => (bool)Call(director, "HasSpawned", finalIndex) && !(bool)Property(arrival, "IsCinematic"), 45f);
+                Assert.That(Call(director, "HasSpawned", finalIndex), Is.True, "최종 보스가 등장한다");
+                Assert.That(Property(arrival, "IsCinematic"), Is.False);
+
+                var healthType = GameType("SoulShift.Enemies.EnemyHealth");
+                var health = Object.FindObjectsByType(healthType, FindObjectsSortMode.None).Cast<Component>()
+                    .First(h => h.GetComponent(GameType("SoulShift.Integration.BossEntrance")) != null && (bool)Property(h, "IsAlive"));
+                accepted.AddEventHandler(null, record);
+                var damage = Activator.CreateInstance(GameType("SoulShift.Combat.DamageInfo"), new object[] { 1000000f, state.gameObject });
+                var killedAt = Time.unscaledTime;
+                Assert.That(Call(health, "TryTakeDamage", damage), Is.True);
+                yield return null;
+                yield return null;
+                Assert.That(FlowState, Is.EqualTo("Play"), "슬로우 동안 PLAY를 유지한다");
+                Assert.That(Property(flow, "IsSlowMotionActive"), Is.True);
+                Assert.That(sounds.Count, Is.EqualTo(1), "사망 효과음이 한 번 난다");
+
+                yield return Until(() => FlowState == "Clear", 10f);
+                Assert.That(FlowState, Is.EqualTo("Clear"));
+                Assert.That(Time.unscaledTime - killedAt, Is.GreaterThanOrEqualTo(1f), "1초 슬로우가 끝난 뒤에 클리어한다");
+                Assert.That(sounds.Count, Is.EqualTo(1));
+            }
+            finally
+            {
+                accepted.RemoveEventHandler(null, record);
+                LogAssert.ignoreFailingMessages = ignored;
+                Time.timeScale = 1f;
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+                    if (root.name != "Code-based tests runner") Object.DestroyImmediate(root);
+                foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+            }
+        }
+
+        private static Component Find(string typeName) => (Component)Object.FindFirstObjectByType(GameType(typeName));
+
         [Test]
         public void BossKillSlow_UsesTheSameSpeedAndOneSecond()
         {
