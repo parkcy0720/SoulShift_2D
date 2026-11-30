@@ -336,6 +336,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   view: {fileID: 1377943613064031247}
   lowBodyThreshold: 0.3
+  lowCollapseThreshold: 0.5
+  lowSoulThreshold: 0.5
   repeatInterval: 12
   maximumQueuedSeconds: 12
   shopCoinThreshold: 100

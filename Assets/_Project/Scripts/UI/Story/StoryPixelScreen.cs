@@ -16,7 +16,6 @@ namespace SoulShift.UI.Story
         [Serializable] private sealed class Glyph { public string character, bits; public int w, h, advance; }
         [Serializable] private sealed class Catalogue { public string[] palette; public Glyph[] glyphs; public Cut[] cuts; }
         private const int W = 320, H = 180;
-        private static readonly int[] Bayer = {0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
         private readonly Dictionary<char, Glyph> font = new Dictionary<char, Glyph>();
         private readonly Color32[] pixels = new Color32[W * H];
         private readonly byte[] indices = new byte[W * H];
@@ -26,6 +25,7 @@ namespace SoulShift.UI.Story
         private RectTransform frame;
         private Canvas canvas;
         private byte[] frames;
+        private StoryPixelMotion motion;
         private int cutIndex = -1;
         public Action Advance, Skip;
         public Cut Current => catalogue.cuts[cutIndex];
@@ -60,6 +60,7 @@ namespace SoulShift.UI.Story
             using (var gzip = new GZipStream(input, CompressionMode.Decompress))
             using (var output = new MemoryStream()) { gzip.CopyTo(output); frames = output.ToArray(); }
             if (frames.Length % (W * H) != 0) throw new InvalidDataException("Invalid story frame length");
+            motion = frames.Length == W * H ? new StoryPixelMotion(Current.id, frames, palette) : null;
             gameObject.SetActive(true);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
@@ -74,6 +75,7 @@ namespace SoulShift.UI.Story
             var count = frames.Length / (W * H);
             var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
             Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
+            motion?.Apply(indices, time);
             Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
@@ -102,7 +104,8 @@ namespace SoulShift.UI.Story
         }
         private void Panel(int x, int y, int w, int h)
         {
-            for (var yy = y + 2; yy < y + h - 2; yy++) for (var xx = x + 2; xx < x + w - 2; xx++) if (Bayer[(yy & 3) * 4 + (xx & 3)] < 13) Dot(xx, yy, 1);
+            // 글자의 빈 픽셀 사이로 배경 무늬가 비치지 않도록 단색을 쓴다.
+            Rect(x + 2, y + 2, w - 4, h - 4, 1);
             Rect(x + 3, y, w - 6, 1, 8); Rect(x + 3, y + 1, w - 6, 1, 4);
             Rect(x + 3, y + h - 1, w - 6, 1, 8); Rect(x + 3, y + h - 2, w - 6, 1, 4);
             Rect(x, y + 3, 1, h - 6, 8); Rect(x + 1, y + 3, 1, h - 6, 4);
