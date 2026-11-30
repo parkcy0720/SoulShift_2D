@@ -2634,3 +2634,5 @@
 - **연결:** Main의 상점 오브젝트에 `ShopKeyInput`을 두었다. 설정 화면은 키 줄 6개(상점 열기)로 다시 만들었다(Prefab 내부 ID 변경). 'Tools/SoulShift/Main/Apply Shop Key To Main'이 두 작업을 다시 적용한다.
 - **시험:** `QuickBuyShopPlayModeTests`의 '단축키 없음' 시험은 P를 뺀 '다른 키로는 열리지 않음'으로 바꾸고, P 열기·닫기·메뉴 중 무시·설정과 같은 입력 에셋·상점 키 줄을 추가했다.
 - **테스트 Scene의 P 겹침(D 결정):** 게임의 P는 상점으로 두고, 테스트 전용 `PlayerTestPauseToggle`(A)의 키를 O로 바꾸는 것을 제안한다. 이번 작업에서는 바꾸지 않았다.
+- **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
