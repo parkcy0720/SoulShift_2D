@@ -83,13 +83,15 @@ namespace SoulShift.WaveEvent
             elapsed += deltaTime;
             var effective = Mathf.Min(elapsed, s.DurationSeconds);
             var target = Mathf.FloorToInt(s.SpawnsPerSecond * effective + 1e-4f);
-            while (attempted < target)
+            // 한 프레임에 만드는 수는 상한까지만. 못 만든 몫(attempted < target)은 다음 Tick에서 이어 처리한다.
+            for (var budget = s.MaxSpawnPerFrame; attempted < target && budget > 0; budget--)
             {
                 attempted++;
                 TrySpawnOne(s);
             }
 
-            if (elapsed >= s.DurationSeconds)
+            // 시간이 다 됐어도 계획 몫이 남았으면 끝내지 않고 몫을 마저 만든 뒤 끝낸다(몫을 버리지도, 한꺼번에 만들지도 않는다).
+            if (elapsed >= s.DurationSeconds && attempted >= target)
             {
                 IsActive = false;
                 WaveEnded?.Invoke();

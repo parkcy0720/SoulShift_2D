@@ -32,6 +32,9 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 마리의 유효 위치를 찾는 최대 시도 횟수. 모두 실패하면 그 마리는 건너뛴다.")]
         [SerializeField, Min(1)] private int maxPositionAttempts = 12;
 
+        [Tooltip("한 프레임에 만드는 최대 마릿수(방향 대체 재시도는 한 마리 안의 시도라 세지 않는다). 프레임이 크게 튀어도 한꺼번에 몰아 만들지 않고 남은 몫은 다음 프레임으로 넘긴다. 임시값(TBD).")]
+        [SerializeField, Min(1)] private int maxSpawnPerFrame = 5;
+
         [Header("엘리트 (두 번째 보스 처치 웨이브)")]
         [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(TBD).")]
         [SerializeField, Range(0f, 1f)] private float eliteChance = 0.1f;
@@ -41,6 +44,7 @@ namespace SoulShift.WaveEvent
 
         public float EliteChance => eliteChance;
         public int MaxElites => maxElites;
+        public int MaxSpawnPerFrame => Mathf.Max(1, maxSpawnPerFrame);
         public float SpawnsPerSecond => spawnsPerSecond;
         public float DurationSeconds => durationSeconds;
         public float MinRadius => minRadius;
@@ -55,7 +59,7 @@ namespace SoulShift.WaveEvent
 
         /// <summary>코드·시험에서 값을 직접 정해 만든다(에셋 없이).</summary>
         public static WaveEventSettings Create(float spawnsPerSecond, float durationSeconds, float minRadius, float maxRadius,
-            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f)
+            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f, int maxSpawnPerFrame = 5)
         {
             var s = CreateInstance<WaveEventSettings>();
             s.spawnsPerSecond = spawnsPerSecond;
@@ -66,6 +70,7 @@ namespace SoulShift.WaveEvent
             s.angleJitterDegrees = angleJitterDegrees;
             s.maxPositionAttempts = maxPositionAttempts;
             s.outsideBandWidth = outsideBandWidth;
+            s.maxSpawnPerFrame = maxSpawnPerFrame;
             return s;
         }
     }
