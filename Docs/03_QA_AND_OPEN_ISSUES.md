@@ -2647,6 +2647,6 @@
 - **바꾸지 않은 것:** 중간 보스 제한 시간 초과는 사망 순간이 아니어서 슬로우 없이 게임 오버다.
 - **사운드(C, #667):** `GameFlow.IsSlowMotionActive`가 켜지는 순간 `death.slow`가 한 번 난다. 세 경우 모두 따로 연결하지 않아도 된다. 연출을 더 붙일 때는 `GameFlow.DefeatStarted`(영혼 시간 만료)를 쓸 수 있다.
 - **확인 필요:** 확정 문구는 "0.3배 속도로 1초 후 복구"인데, 기존 슬로우는 마지막 30%(0.3초) 동안 1배속으로 부드럽게 돌아온다. 이번에는 그대로 두었다.
-- **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
+- **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
