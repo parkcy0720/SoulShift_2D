@@ -1,0 +1,13 @@
+{
+  "name": "SoulShift.WaveEvent.EditorTests",
+  "rootNamespace": "SoulShift.WaveEvent.Tests",
+  "references": [
+    "SoulShift.WaveEvent"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

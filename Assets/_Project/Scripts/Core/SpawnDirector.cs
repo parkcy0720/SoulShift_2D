@@ -170,6 +170,8 @@ namespace SoulShift.Core
                     continue;
                 }
 
+                if (enemy.GetComponent<WaveSpawnedEnemy>() != null) continue; // 웨이브(#629) 적은 일반 생성 마릿수에서 제외
+
                 var health = enemy.GetComponent<EnemyHealth>();
                 if (health == null || health.IsAlive)
                 {
@@ -193,13 +195,44 @@ namespace SoulShift.Core
                 return false;
             }
 
+            CreateEnemy(prefab, position, phase);
+            return true;
+        }
+
+        /// <summary>
+        /// 지정 위치에 현재 구간의 적 1마리를 만든다(웨이브 이벤트 #629). 간격 타이머·최대 마릿수는 무시한다.
+        /// 프리팹 선택·난이도 배율·새 런 정리 대상 등록은 일반 생성과 같다. 위치 검사는 호출한 쪽이 한다(IsValidSpawnPosition).
+        /// 아직 구간이 없거나 준비가 안 됐으면 null.
+        /// </summary>
+        public GameObject SpawnEnemyAt(Vector2 position)
+        {
+            // 보스 등장 연출이 이 컴포넌트를 꺼 둔 동안은 만들지 않는다(연출이 기존 적을 정리한 뒤 적이 생기지 않게).
+            if (!isActiveAndEnabled || !ready || !TryResolveCamera())
+            {
+                return null;
+            }
+
+            var index = settings.GetPhaseIndex(runClock.Elapsed);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            var phase = settings.GetPhase(index);
+            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value);
+            return prefab == null ? null : CreateEnemy(prefab, position, phase);
+        }
+
+        // 일반 생성(TrySpawn)과 SpawnEnemyAt이 같이 쓰는 생성 부분.
+        private GameObject CreateEnemy(GameObject prefab, Vector2 position, SpawnSettings.Phase phase)
+        {
             WarnIfOutsideDetection(prefab);
 
             var enemy = Instantiate(prefab, position, Quaternion.identity, enemyParent);
             ApplyDifficulty(enemy, phase, runClock.Elapsed);
             spawned.Add(enemy);
             EnemySpawned?.Invoke(enemy);
-            return true;
+            return enemy;
         }
 
         /// <summary>화면 중심(플레이어)에서 가장 가까운 생성 위치까지의 거리. 화면 반높이·반너비 중 짧은 쪽 + 여유선.</summary>

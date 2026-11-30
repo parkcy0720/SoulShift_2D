@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.WaveEvent.PlayModeTests",
+  "rootNamespace": "SoulShift.WaveEvent.Tests",
+  "references": [
+    "SoulShift.WaveEvent",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -2617,6 +2617,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1789717788}
   - component: {fileID: 1789717787}
+  - component: {fileID: 1789717789}
+  - component: {fileID: 1789717790}
   m_Layer: 0
   m_Name: SpawnDirector
   m_TagString: Untagged
@@ -2658,6 +2660,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1789717789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789717786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93230d403b8b0e649a31e62d34cbe106, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameFlow: {fileID: 921256345}
+  settings: {fileID: 11400000, guid: 32918565389f75d41ba362c7ae53797d, type: 2}
+  center: {fileID: 1067894668}
+  spawnerBehaviour: {fileID: 1789717790}
+  bossDirector: {fileID: 2145195186}
+--- !u!114 &1789717790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789717786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9b5657e94d90a540ac7375021de1ddb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  director: {fileID: 1789717787}
+  mapBounds: {fileID: 941363749}
+  settings: {fileID: 11400000, guid: 9815a48729066d043b098c53410127bf, type: 2}
 --- !u!1 &1905483593
 GameObject:
   m_ObjectHideFlags: 0
