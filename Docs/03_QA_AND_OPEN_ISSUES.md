@@ -2518,7 +2518,8 @@
 | SoulEnter | 육체에서 영혼으로 바뀐 직후. 런 시작 때는 표시하지 않음 | 30초 안에 다른 몸을 찾아야 해. 서두르자! | PlayerStateController.FormChanged |
 | SoulFinal | 최종 보스전 소모 배율 적용 중 영혼으로 전환 | 영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해! | 같은 이벤트 + DrainSpeedMultiplier |
 | LowHp | 육체 HP가 최대치의 30% 이하로 진입. HP 0·이미 영혼이면 표시하지 않음 | 이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어. | 플레이어 실제 HP 읽기 |
-| LowCollapse | 육체 붕괴가 최대치의 30% 이하로 진입. 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| LowCollapse | 육체 붕괴가 최대치의 50% 이하로 진입(2026-11-29 30%에서 변경). 0·영혼이면 표시하지 않음 | 몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어. | CollapseSystem 실제 값 읽기 |
+| SoulLow | 영혼 남은 시간이 제한의 50% 이하로 진입(2026-11-29 신규). 육체 복귀·만료면 표시하지 않음 | 영혼이 점점 흩어지고 있어… 더 늦기 전에 몸을 찾아야 해! | PlayerStateController 영혼 시간 읽기, Inspector `lowSoulThreshold` |
 | StackMilestone | 육체 종류별 10·20·30스택 달성 | 강해진 기분이야! | PossessionStacks.StackChanged |
 | SkillMax | 각 스킬이 최대 레벨에 처음 도달 | 강해진 기분이야! | SkillInventory.Changed + 이전 레벨 비교 |
 | Shop | 보유 코인이 처음 100 이상이 됨. 한 번에 100을 넘겨도 표시 | 어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까? | CoinWallet.Changed |
