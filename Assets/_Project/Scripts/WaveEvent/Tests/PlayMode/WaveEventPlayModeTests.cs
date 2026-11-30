@@ -26,6 +26,8 @@ namespace SoulShift.WaveEvent.Tests
         private Component gameFlow, runClock, spawnDirector, controller, bossDirector;
         private WaveEventSettings waveSettings;
         private GameObject prefabA, prefabB;
+        private Camera viewCamera;
+        private Component mapBounds;
 
         [SetUp]
         public void SetUp() => Time.timeScale = 1f;
@@ -224,6 +226,100 @@ namespace SoulShift.WaveEvent.Tests
             Assert.AreEqual(1, started, "구독이 중복되면 시작 이벤트가 두 번 온다");
         }
 
+        // ---- #668 2차 리뷰: 해상도 무관 사방 스폰, 모서리 대체 방향, 등장 연출 중 보류 ----
+
+        // 카메라·중심을 (x, y)에 두고 16:9, 지정 orthographicSize로 만든다(1280x720 = 11.25, 배율 1).
+        private Transform Frame(float orthoSize, Vector2 at)
+        {
+            viewCamera.orthographicSize = orthoSize;
+            viewCamera.aspect = 16f / 9f;
+            viewCamera.transform.position = new Vector3(at.x, at.y, -10f);
+            var player = new GameObject("Wave center (test)");
+            created.Add(player);
+            player.transform.position = at;
+            Set(controller, "center", player.transform);
+            return player.transform;
+        }
+
+        private static int SectorOf(Vector3 p, Vector2 center)
+        {
+            var d = (Vector2)p - center;
+            var angle = (Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 360f) % 360f;
+            return Mathf.Min(Mathf.FloorToInt(angle / 45f), 7);
+        }
+
+        [UnityTest]
+        public IEnumerator Resolution720p_EveryDirectionGetsEnemies_AllOffScreen()
+        {
+            Build();
+            Set(waveSettings, "spawnsPerSecond", 80f); // 80마리: 방향별 10마리
+            Play();
+            Frame(11.25f, Vector2.zero);
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            var enemies = EnemiesInScene();
+            var perSector = new int[8];
+            foreach (var e in enemies) perSector[SectorOf(e.transform.position, Vector2.zero)]++;
+            Debug.Log($"[WAVE-720p] total={enemies.Length}/80 perSector={string.Join(",", perSector)} skipped={Get(controller.GetType().GetField("runner", Any).GetValue(controller), "SkippedCount")}");
+            Assert.AreEqual(80, enemies.Length, "720p에서도 계획한 수량을 모두 만든다");
+            Assert.IsTrue(perSector.All(n => n >= 8), "8방향 모두에서 생성: " + string.Join(",", perSector));
+            Assert.IsTrue(enemies.All(e => !IsOnScreen(e.transform.position)), "화면 안에는 만들지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator MapCorner_PlayerNearSouthWest_MostPlannedEnemiesAreStillMade()
+        {
+            Build();
+            Call(mapBounds, "Configure", new Rect(-5f, -5f, 110f, 110f), new Rect(5f, 5f, 90f, 90f));
+            Set(waveSettings, "spawnsPerSecond", 60f); // 60마리 계획
+            Play();
+            Frame(5f, new Vector2(6f, 6f));
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            var enemies = EnemiesInScene();
+            Debug.Log($"[WAVE-CORNER] total={enemies.Length}/60");
+            // 근거: 모서리에서도 화면 밖 위치(동쪽·북쪽)는 충분하므로 방향을 바꿔 가며 찾으면 거의 전부 만들어진다.
+            // 이전 규칙은 방향 구간 8개 중 서·남쪽 4개가 범위 밖이라 최소 30마리(50%)가 사라졌다.
+            Assert.GreaterOrEqual(enemies.Length, 54, "계획 60마리의 90% 이상");
+            Assert.IsTrue(enemies.All(e => e.transform.position.x >= 5f && e.transform.position.y >= 5f), "맵 밖에는 만들지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnerDisabled_WaveTimeAndSpawnsPause_ResumeWithRemainingTime()
+        {
+            Build();
+            Play();
+            Assert.IsTrue(StartWave(false));
+            yield return WaitUntil(() => Count() >= 2, 3f);
+
+            // 보스 등장 연출은 일반 스포너(SpawnDirector)를 꺼 둔다. 그동안 웨이브도 멈춘다.
+            ((Behaviour)spawnDirector).enabled = false;
+            var before = Count();
+            var runner = controller.GetType().GetField("runner", Any).GetValue(controller);
+            var elapsed = (float)Get(runner, "Elapsed");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(before, Count(), "스포너가 꺼진 동안 생성이 없다");
+            Assert.AreEqual(elapsed, (float)Get(runner, "Elapsed"), 1e-4f, "웨이브 시간도 흐르지 않는다");
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "취소되지 않고 보류된다");
+
+            ((Behaviour)spawnDirector).enabled = true;
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(10, Count(), "재개 뒤 남은 시간으로 계획 수량을 마저 만든다");
+        }
+
+        [UnityTest]
+        public IEnumerator SpawnEnemyAt_ReturnsNullWhileDirectorDisabled()
+        {
+            Build();
+            Play();
+            Assert.IsNotNull(Call(spawnDirector, "SpawnEnemyAt", new Vector2(30f, 30f)), "켜져 있으면 만든다");
+            ((Behaviour)spawnDirector).enabled = false;
+            Assert.IsNull(Call(spawnDirector, "SpawnEnemyAt", new Vector2(30f, 30f)), "꺼져 있으면 null");
+            yield return null;
+        }
+
         // ---- 구성 ----
 
         private void Build(float eliteChance = 0f)
@@ -246,11 +342,13 @@ namespace SoulShift.WaveEvent.Tests
             var camera = camObj.AddComponent<Camera>();
             camera.orthographic = true;
             camera.orthographicSize = 5f;
+            viewCamera = camera;
 
             var boundsObj = new GameObject("MapBounds (test)");
             created.Add(boundsObj);
             var bounds = boundsObj.AddComponent(CoreType("SoulShift.Core.MapBounds"));
             Call(bounds, "Configure", new Rect(-60f, -60f, 120f, 120f), new Rect(-50f, -50f, 100f, 100f));
+            mapBounds = bounds;
 
             // 구간 0(0초~): A만. 구간 1(100만 초~): B만. 일반 생성 간격은 아주 길다.
             var settings = ScriptableObject.CreateInstance(CoreType("SoulShift.Core.SpawnSettings"));

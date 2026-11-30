@@ -7,13 +7,20 @@ namespace SoulShift.WaveEvent.Tests
     /// <summary>웨이브 이벤트 규칙(#629). 가짜 스포너·가짜 시계(Tick 인자)·고정 난수로 결정적으로 확인한다.</summary>
     public sealed class WaveEventRunnerTests
     {
-        private sealed class FakeSpawner : IWaveEnemySpawner, IWaveSpawnPositionValidator
+        private sealed class FakeSpawner : IWaveEnemySpawner, IWaveSpawnPositionValidator, IWaveSpawnViewProvider
         {
             public readonly List<GameObject> Made = new List<GameObject>();
             public readonly List<Vector2> Positions = new List<Vector2>();
             public int ValidChecks;
             public System.Func<Vector2, bool> Valid = _ => true;
             public bool Refuse;
+            public Rect? Excluded;
+
+            public bool TryGetExcludedRect(out Rect rect)
+            {
+                rect = Excluded ?? default;
+                return Excluded.HasValue;
+            }
 
             public GameObject SpawnEnemyAt(Vector2 position)
             {
@@ -287,7 +294,7 @@ namespace SoulShift.WaveEvent.Tests
 
             Assert.AreEqual(0, runner.SpawnedCount);
             Assert.AreEqual(60, runner.SkippedCount);
-            Assert.AreEqual(60 * settings.MaxPositionAttempts, spawner.ValidChecks);
+            Assert.AreEqual(60 * settings.MaxPositionAttempts * settings.DirectionSectors, spawner.ValidChecks, "모든 방향을 돌아본 뒤에만 포기한다");
         }
 
         [Test]
@@ -323,6 +330,103 @@ namespace SoulShift.WaveEvent.Tests
             Run(runner, 20f);
 
             CollectionAssert.AreEqual(spawner.Made, reported);
+        }
+
+        private static int SectorOf(Vector2 d, int sectors)
+        {
+            var angle = (Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 360f) % 360f;
+            return Mathf.Min(Mathf.FloorToInt(angle / (360f / sectors)), sectors - 1);
+        }
+
+        [Test]
+        public void BlockedDirectionFallsBackToOtherDirectionsWithoutLosingTheChance()
+        {
+            // 서쪽 절반(맵 모서리 밖)이 전부 막힌 상황: 이전 규칙은 4/8 방향 몫을 잃었다.
+            spawner.Valid = p => p.x >= center.x;
+            var runner = NewRunner();
+            runner.Start();
+            Run(runner, 20f);
+
+            Assert.AreEqual(60, runner.SpawnedCount);
+            Assert.AreEqual(0, runner.SkippedCount);
+            foreach (var p in spawner.Positions)
+            {
+                Assert.GreaterOrEqual(p.x, center.x);
+            }
+        }
+
+        [Test]
+        public void FallbackStartsOppositeAndSpreadsAcrossRemainingDirections()
+        {
+            // 한 구간(0번)만 열려 있어도 나머지 7개 몫이 전부 그 구간으로 대체돼 생성된다.
+            spawner.Valid = p => SectorOf(p - center, 8) == 0;
+            var runner = NewRunner();
+            runner.Start();
+            Run(runner, 20f);
+
+            Assert.AreEqual(60, runner.SpawnedCount);
+            Assert.AreEqual(0, runner.SkippedCount);
+        }
+
+        [Test]
+        public void ChanceIsConsumedOnlyWhenEveryDirectionFails()
+        {
+            // 첫 8개 몫 동안만 전부 막고 이후 허용: 막힌 동안만 건너뛰고 이후는 모두 생성.
+            var attemptsBlocked = 8 * settings.MaxPositionAttempts * settings.DirectionSectors;
+            var calls = 0;
+            spawner.Valid = _ => ++calls > attemptsBlocked;
+            var runner = NewRunner();
+            runner.Start();
+            Run(runner, 20f);
+
+            Assert.AreEqual(8, runner.SkippedCount);
+            Assert.AreEqual(52, runner.SpawnedCount);
+        }
+
+        [Test]
+        public void UnblockedSpawnsKeepEvenSpreadAcrossAllDirections()
+        {
+            spawner.Excluded = new Rect(center.x - 20f, center.y - 11.25f, 40f, 22.5f);
+            var runner = NewRunner();
+            runner.Start();
+            Run(runner, 20f);
+
+            var perSector = new int[8];
+            foreach (var p in spawner.Positions)
+            {
+                perSector[SectorOf(p - center, 8)]++;
+            }
+
+            Assert.AreEqual(60, runner.SpawnedCount);
+            foreach (var n in perSector)
+            {
+                Assert.That(n, Is.InRange(7, 8), "60마리를 8방향에 7~8마리씩");
+            }
+        }
+
+        [TestCase(40f, 22.5f)]   // 1280x720 (배율 1)
+        [TestCase(48f, 27f)]
+        [TestCase(20f, 11.25f)]
+        public void PositionsLeaveTheExcludedRectInEveryDirectionForAnyViewSize(float width, float height)
+        {
+            // 제외 영역은 화면 + 여유선 2칸(양쪽).
+            var excluded = new Rect(center.x - width / 2f - 2f, center.y - height / 2f - 2f, width + 4f, height + 4f);
+            spawner.Excluded = excluded;
+            spawner.Valid = p => !excluded.Contains(p);   // 일반 생성과 같은 판정
+            var runner = NewRunner();
+            runner.Start();
+            Run(runner, 20f);
+
+            Assert.AreEqual(60, runner.SpawnedCount);
+            Assert.AreEqual(0, runner.SkippedCount);
+            Assert.AreEqual(60 * 1, spawner.ValidChecks, "위치가 첫 시도에 모두 유효: 고정 반경이 아니라 영역 바깥에서 시작");
+            var seen = new HashSet<int>();
+            foreach (var p in spawner.Positions)
+            {
+                seen.Add(SectorOf(p - center, 8));
+            }
+
+            Assert.AreEqual(8, seen.Count);
         }
     }
 }
