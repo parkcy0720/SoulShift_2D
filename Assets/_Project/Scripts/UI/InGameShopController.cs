@@ -19,9 +19,12 @@ namespace SoulShift.UI
     {
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private UIPanel panel;
-        [Tooltip("HUD 코인 표시 옆 상점 버튼. 단축키는 없고 마우스로만 연다.")]
+        [Tooltip("HUD 코인 표시 옆 상점 버튼. 마우스 클릭이나 상점 키로 연다.")]
         [SerializeField] private Button openButton;
         [SerializeField] private Button closeButton;
+
+        [Tooltip("상점 키(기본 P, 설정에서 변경)의 입력. 누를 때마다 열고 닫는다(#619·#633).")]
+        [SerializeField] private ShopKeyInput shopKey;
 
         [Header("열기 금지 연출 (비워 두면 그 검사를 건너뜀)")]
         [SerializeField] private BossArrivalSequence bossArrival;
@@ -47,6 +50,7 @@ namespace SoulShift.UI
         {
             if (openButton != null) openButton.onClick.AddListener(OnOpenClicked);
             if (closeButton != null) closeButton.onClick.AddListener(Close);
+            if (shopKey != null) shopKey.Pressed += OnShopKey;
             if (gameFlow != null)
             {
                 gameFlow.StateChanged += OnStateChanged;
@@ -62,6 +66,7 @@ namespace SoulShift.UI
             Close();
             if (openButton != null) openButton.onClick.RemoveListener(OnOpenClicked);
             if (closeButton != null) closeButton.onClick.RemoveListener(Close);
+            if (shopKey != null) shopKey.Pressed -= OnShopKey;
             if (gameFlow != null)
             {
                 gameFlow.StateChanged -= OnStateChanged;
@@ -109,6 +114,14 @@ namespace SoulShift.UI
         {
             var view=GetComponent<QuickBuyShopView>();
             if(view!=null) view.Open(); else Open();
+        }
+
+        // 버튼과 같은 경로로 열어 선택·자동 닫힘 규칙을 맞춘다. ESC 메뉴가 위에 있으면 아래 상점은 그대로 둔다(ESC와 같은 규칙).
+        private void OnShopKey()
+        {
+            if (gameFlow != null && gameFlow.IsPausedFor(PauseReason.Menu)) return;
+            if (IsOpen) Close();
+            else OnOpenClicked();
         }
 
         // PLAY·PAUSE를 벗어나면(결과·타이틀) GameFlow가 정지 사유를 모두 지우므로 화면만 닫는다.

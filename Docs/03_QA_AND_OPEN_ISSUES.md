@@ -2628,3 +2628,12 @@
 - 수정 전 자료 백업: 게임 폴더 밖 `C:\Users\chaey\Documents\ChatGPT\박박채연\SoulShift_Cutscenes_v1\integration-backup`. 개별 그림·대사 미리보기·제작 프롬프트도 해당 제작 폴더에 보관한다.
 - **NOT_RUN:** 사람이 직접 조작하는 육안 플레이, Windows 실행 빌드. 직접 확인: Main 실행→설정에서 스토리 켜기→게임 시작→첫 빙의 후 능력 선택 종료→발각·저지 확인. Enter·Space로 대사를 넘겨 정상 재개되는지, 마우스 클릭으로는 진행되지 않는지 확인한다.
 
+
+## 상점 키 P 연결 (2026-11-28, #633·#619)
+
+- **동작:** 상점 키(기본 P, 설정에서 변경)를 누르면 상점 버튼과 같은 경로로 열고, 다시 누르면 닫는다. 키로 연 상점은 마우스를 올렸다가 벗어나기 전에는 저절로 닫히지 않는다. ESC 메뉴가 위에 있으면 무시하고, 보스·빙의 연출 중에는 버튼처럼 열리지 않는다.
+- **연결:** Main의 상점 오브젝트에 `ShopKeyInput`을 두었다. 설정 화면은 키 줄 6개(상점 열기)로 다시 만들었다(Prefab 내부 ID 변경). 'Tools/SoulShift/Main/Apply Shop Key To Main'이 두 작업을 다시 적용한다.
+- **시험:** `QuickBuyShopPlayModeTests`의 '단축키 없음' 시험은 P를 뺀 '다른 키로는 열리지 않음'으로 바꾸고, P 열기·닫기·메뉴 중 무시·설정과 같은 입력 에셋·상점 키 줄을 추가했다.
+- **테스트 Scene의 P 겹침(D 결정):** 게임의 P는 상점으로 두고, 테스트 전용 `PlayerTestPauseToggle`(A)의 키를 O로 바꾸는 것을 제안한다. 이번 작업에서는 바꾸지 않았다.
+- **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
+- **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
