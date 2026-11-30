@@ -2635,8 +2635,8 @@
 - **보스 처치:** 기존 `BossDefeatSlowMotion`의 시간을 0.6초에서 1초로 늘렸다(배율 0.3 그대로).
 - **게임 오버 대기 중 처리:** 죽은 플레이어는 움직이지 않는다. 상점·선택창은 열리지 않는다. 최종 보스가 함께 죽어도 클리어하지 않는다. ESC 일시정지는 되며 재개하면 바로 게임 오버, 타이틀로 나가면 취소된다. 영혼 복귀 슬로우 중 일시정지하면 재개 뒤 평소 속도다.
 - **바꾸지 않은 것:** 중간 보스 제한 시간 초과는 사망 순간이 아니어서 슬로우 없이 게임 오버다.
-- **사운드(C):** `GameFlow.DefeatStarted`(영혼 시간 만료), `PlayerStateController.BodyDied`(HP 0), `BossDirector.BossDefeated`(보스)에 연결한다.
+- **사운드(C, #667):** `GameFlow.IsSlowMotionActive`가 켜지는 순간 `death.slow`가 한 번 난다. 세 경우 모두 따로 연결하지 않아도 된다. 연출을 더 붙일 때는 `GameFlow.DefeatStarted`(영혼 시간 만료)를 쓸 수 있다.
 - **확인 필요:** 확정 문구는 "0.3배 속도로 1초 후 복구"인데, 기존 슬로우는 마지막 30%(0.3초) 동안 1배속으로 부드럽게 돌아온다. 이번에는 그대로 두었다.
-- **시험(2026-11-28, #617·#642·#643·상점 키 연결을 합친 임시 브랜치):** EditMode 1844/1844. PlayMode 1785개 중 건너뜀 2(캡처). 남은 실패 6개는 `develop`의 #608 영향 2개와 #642만 적용해도 실패하는 4개(`PlayerAdapterKeepsAInvincibilityPauseAndDeathRules`, `DeadBodyCannotContinueCasting`, `HpZeroStopsCollectionBeforeGameFlowReceivesGameOver`, `Main_AllBossesDamageOverlapPauseReenableAndReset`)이다.
-- **병합 순서:** #642 뒤에 병합한다(이 브랜치는 #642를 포함한다).
+- **시험(2026-11-30, `develop` 57a20758에 상점 키 연결·사망 슬로우를 함께 합친 상태):** EditMode 1890/1890. PlayMode 1869개 중 1864 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다.
+- **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
