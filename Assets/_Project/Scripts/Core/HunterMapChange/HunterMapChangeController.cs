@@ -29,6 +29,12 @@ namespace SoulShift.HunterMapChange
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private BossDirector bossDirector;
 
+        [Header("맵 변경 카메라 (#649, 기존 등장 연출 기준의 조정 가능 값)")]
+        [SerializeField] private Camera viewCamera;
+        [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
+        [SerializeField, Min(0f)] private float cameraReturnSeconds = .5f;
+        [SerializeField] private Vector2 cameraFocusOffset = new Vector2(0f, .4f);
+        private CameraFollow2D transitionCamera;
         private readonly List<IHunterMapHandle> handles = new List<IHunterMapHandle>();
         private readonly List<MapEffectMap> pool = new List<MapEffectMap>();
         private System.Random random;
@@ -223,6 +229,7 @@ namespace SoulShift.HunterMapChange
         /// <summary>사냥꾼 전투를 끝낸다: 정지를 풀고 켜진 맵과 남은 연출을 모두 지운다. 여러 번 불려도 안전하다.</summary>
         public void EndEncounter()
         {
+            ReleaseTransitionCamera();
             var wasTransitioning = IsTransitioning;
             Phase = HunterMapChangePhase.None;
             transitionElapsed = 0f;
@@ -281,11 +288,13 @@ namespace SoulShift.HunterMapChange
             holdsPause = true;
             target = next;
             transitionElapsed = 0f;
+            FocusTransitionCamera();
             SetPhase(HunterMapChangePhase.Raise);
         }
 
         private void AdvanceTransition(float seconds)
         {
+            if (transitionCamera != null && (gameFlow == null || !OtherPauseReason())) transitionCamera.AdvanceCinematicFocus(seconds);
             transitionElapsed += seconds;
             var phase = HunterMapChangeRules.PhaseAt(transitionElapsed);
             if (phase == HunterMapChangePhase.Spread && Phase != HunterMapChangePhase.Spread)
@@ -356,6 +365,7 @@ namespace SoulShift.HunterMapChange
 
         private void FinishTransition()
         {
+            ReleaseTransitionCamera();
             var finished = target != null ? target.Map : MapEffectMap.None;
             target = null;
             EndSpread();
@@ -406,6 +416,23 @@ namespace SoulShift.HunterMapChange
             PhaseChanged?.Invoke(phase, target != null ? target.Map : MapEffectMap.None);
         }
 
+        private void FocusTransitionCamera()
+        {
+            ReleaseTransitionCamera();
+            if (boss == null) return;
+            var camera = viewCamera != null ? viewCamera : Camera.main;
+            if (camera == null || camera.gameObject.scene != gameObject.scene) return;
+            var follow = camera.GetComponent<CameraFollow2D>();
+            if (follow == null) return;
+            follow.SetFocusWithOffset(boss.transform, cameraFocusOffset, cameraFocusSeconds);
+            transitionCamera = follow;
+        }
+
+        private void ReleaseTransitionCamera()
+        {
+            if (transitionCamera != null) transitionCamera.ClearFocus(cameraReturnSeconds);
+            transitionCamera = null;
+        }
         private void ReleasePause()
         {
             if (!holdsPause) return;

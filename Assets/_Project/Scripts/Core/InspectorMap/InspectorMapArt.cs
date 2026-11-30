@@ -16,6 +16,9 @@ namespace SoulShift.InspectorMap
         public GameObject sensorPrefab;
         public Material spriteMaterial;
 
+        [Tooltip("발판을 밟았을 때 머리 위에 띄우는 느낌표(#636). 비우면 고리만 보인다.")]
+        public Sprite stepAlert;
+
         public bool Validate(out string error)
         {
             if (inspectorEnemy == null || ground == null || ground.Length != 256)

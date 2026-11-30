@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="31" result="Passed" total="31" passed="31" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.2853044">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1862" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.285304" total="31" passed="31" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1581" name="SoulShift.Bosses.EditorTests.dll" fullname="C:/Unity/SoulShift_check/Library/ScriptAssemblies/SoulShift.Bosses.EditorTests.dll" runstate="Runnable" testcasecount="498" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.116892" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34072" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1582" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="498" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.108885" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1583" name="Bosses" fullname="SoulShift.Bosses" runstate="Runnable" testcasecount="498" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.100422" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1584" name="Tests" fullname="SoulShift.Bosses.Tests" runstate="Runnable" testcasecount="498" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.093161" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1002" name="BossArrivalDialogueTests" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.047602" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1006" name="EachBoss_HasTwoApprovedLines" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.EachBoss_HasTwoApprovedLines" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.026585" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1003" name="EachBoss_HasTwoApprovedLines(0,&quot;육체를 버리면 죄도 벗을 줄 알았나.&quot;,&quot;네가 숨은 껍데기까지, 모조리 부숴 주마.&quot;)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.EachBoss_HasTwoApprovedLines(0,&quot;육체를 버리면 죄도 벗을 줄 알았나.&quot;,&quot;네가 숨은 껍데기까지, 모조리 부숴 주마.&quot;)" methodname="EachBoss_HasTwoApprovedLines" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="334160350" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.016329" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1004" name="EachBoss_HasTwoApprovedLines(1,&quot;육체는 달라도, 영혼의 흔적은 같군.&quot;,&quot;네가 빼앗은 삶을 하나씩 조사하겠다.&quot;)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.EachBoss_HasTwoApprovedLines(1,&quot;육체는 달라도, 영혼의 흔적은 같군.&quot;,&quot;네가 빼앗은 삶을 하나씩 조사하겠다.&quot;)" methodname="EachBoss_HasTwoApprovedLines" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1632394772" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000236" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1005" name="EachBoss_HasTwoApprovedLines(2,&quot;죽음을 미루려고 남의 몸을 전전했구나.&quot;,&quot;어떤 육체에 숨든, 내가 거둘 것은 네 영혼이다.&quot;)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.EachBoss_HasTwoApprovedLines(2,&quot;죽음을 미루려고 남의 몸을 전전했구나.&quot;,&quot;어떤 육체에 숨든, 내가 거둘 것은 네 영혼이다.&quot;)" methodname="EachBoss_HasTwoApprovedLines" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="199357262" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000104" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1008" name="LineAt_FollowsTimeAndEndsAfterLastLine" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.LineAt_FollowsTimeAndEndsAfterLastLine" methodname="LineAt_FollowsTimeAndEndsAfterLastLine" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="627301254" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000677" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1012" name="SoulMonologueDoesNotReplaceOrRetimeBossCutscene" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.SoulMonologueDoesNotReplaceOrRetimeBossCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.003096" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1009" name="SoulMonologueDoesNotReplaceOrRetimeBossCutscene(0)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.SoulMonologueDoesNotReplaceOrRetimeBossCutscene(0)" methodname="SoulMonologueDoesNotReplaceOrRetimeBossCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1697268361" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.001539" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1010" name="SoulMonologueDoesNotReplaceOrRetimeBossCutscene(1)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.SoulMonologueDoesNotReplaceOrRetimeBossCutscene(1)" methodname="SoulMonologueDoesNotReplaceOrRetimeBossCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1427237330" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000135" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1011" name="SoulMonologueDoesNotReplaceOrRetimeBossCutscene(2)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.SoulMonologueDoesNotReplaceOrRetimeBossCutscene(2)" methodname="SoulMonologueDoesNotReplaceOrRetimeBossCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="560401315" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000059" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1007" name="TotalSeconds_IsLineCountTimesLineLength" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.TotalSeconds_IsLineCountTimesLineLength" methodname="TotalSeconds_IsLineCountTimesLineLength" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1770529879" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000283" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1016" name="UnknownBoss_HasNoCutscene" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.UnknownBoss_HasNoCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.002056" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1013" name="UnknownBoss_HasNoCutscene(-1)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.UnknownBoss_HasNoCutscene(-1)" methodname="UnknownBoss_HasNoCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1804429432" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000918" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1014" name="UnknownBoss_HasNoCutscene(3)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.UnknownBoss_HasNoCutscene(3)" methodname="UnknownBoss_HasNoCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="403921928" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000100" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1015" name="UnknownBoss_HasNoCutscene(99)" fullname="SoulShift.Bosses.Tests.BossArrivalDialogueTests.UnknownBoss_HasNoCutscene(99)" methodname="UnknownBoss_HasNoCutscene" classname="SoulShift.Bosses.Tests.BossArrivalDialogueTests" runstate="Runnable" seed="1433504367" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000052" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="3140" name="SoulShift.SoulMonologue.EditorTests.dll" fullname="C:/Unity/SoulShift_check/Library/ScriptAssemblies/SoulShift.SoulMonologue.EditorTests.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.127961" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34072" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="3141" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.126898" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3142" name="Player" fullname="SoulShift.Player" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.126345" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3143" name="Tests" fullname="SoulShift.Player.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.125618" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3117" name="SoulMonologuePolicyTests" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.015811" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3134" name="AllCuesHaveTextAndHintsAvoidDirectBodyNames" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.AllCuesHaveTextAndHintsAvoidDirectBodyNames" methodname="AllCuesHaveTextAndHintsAvoidDirectBodyNames" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="554312180" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.003061" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3118" name="ConditionMustLeaveBeforeItCanRiseAgain" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.ConditionMustLeaveBeforeItCanRiseAgain" methodname="ConditionMustLeaveBeforeItCanRiseAgain" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1510420382" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000948" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3122" name="HigherPrioritySoulReplacesOrdinaryHint" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.HigherPrioritySoulReplacesOrdinaryHint" methodname="HigherPrioritySoulReplacesOrdinaryHint" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1957266623" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.003278" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3133" name="LatestUserWordingIsPreserved" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.LatestUserWordingIsPreserved" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.001442" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3129" name="LatestUserWordingIsPreserved(ForestEnter,&quot;여기서 멈출 수는 없어...몸이 필요해...!&quot;)" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.LatestUserWordingIsPreserved(ForestEnter,&quot;여기서 멈출 수는 없어...몸이 필요해...!&quot;)" methodname="LatestUserWordingIsPreserved" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1169391956" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000325" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3130" name="LatestUserWordingIsPreserved(FirstPossession,&quot;살았다!! 그런데...점점 무너지는 것 같아...&quot;)" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.LatestUserWordingIsPreserved(FirstPossession,&quot;살았다!! 그런데...점점 무너지는 것 같아...&quot;)" methodname="LatestUserWordingIsPreserved" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="393715521" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000085" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3131" name="LatestUserWordingIsPreserved(FearSlow,&quot;너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까?&quot;)" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.LatestUserWordingIsPreserved(FearSlow,&quot;너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까?&quot;)" methodname="LatestUserWordingIsPreserved" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="553815340" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3132" name="LatestUserWordingIsPreserved(Shop,&quot;어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?&quot;)" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.LatestUserWordingIsPreserved(Shop,&quot;어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?&quot;)" methodname="LatestUserWordingIsPreserved" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="290858490" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000049" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3124" name="ObsoleteBodyWarningCanBeCancelledBeforeSoulTransition" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.ObsoleteBodyWarningCanBeCancelledBeforeSoulTransition" methodname="ObsoleteBodyWarningCanBeCancelledBeforeSoulTransition" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="430147076" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000341" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3127" name="OldOrdinaryHintExpiresWhileOncePerRunInformationRemains" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.OldOrdinaryHintExpiresWhileOncePerRunInformationRemains" methodname="OldOrdinaryHintExpiresWhileOncePerRunInformationRemains" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1547006343" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000630" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3121" name="OncePerRunSurvivesCooldownButResetsOnNewRun" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.OncePerRunSurvivesCooldownButResetsOnNewRun" methodname="OncePerRunSurvivesCooldownButResetsOnNewRun" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="533318498" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000720" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3123" name="PendingDangerGoesBeforeOrdinaryHint" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.PendingDangerGoesBeforeOrdinaryHint" methodname="PendingDangerGoesBeforeOrdinaryHint" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="968302482" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000228" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3125" name="RepeatedContinuousDamageCannotFillQueue" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.RepeatedContinuousDamageCannotFillQueue" methodname="RepeatedContinuousDamageCannotFillQueue" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1470414076" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3120" name="RepeatGapDoesNotAutomaticallyReplayRejectedEvent" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.RepeatGapDoesNotAutomaticallyReplayRejectedEvent" methodname="RepeatGapDoesNotAutomaticallyReplayRejectedEvent" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="456804961" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000181" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3126" name="SimultaneousGrowthMessagesAreCoalescedAndBothRecorded" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.SimultaneousGrowthMessagesAreCoalescedAndBothRecorded" methodname="SimultaneousGrowthMessagesAreCoalescedAndBothRecorded" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="932625396" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000611" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3119" name="ThreeSecondsThenHidden" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.ThreeSecondsThenHidden" methodname="ThreeSecondsThenHidden" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="1871846701" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000242" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3128" name="ZeroElapsedTimePreservesTimerAndCooldownDuringPause" fullname="SoulShift.Player.Tests.SoulMonologuePolicyTests.ZeroElapsedTimePreservesTimerAndCooldownDuringPause" methodname="ZeroElapsedTimePreservesTimerAndCooldownDuringPause" classname="SoulShift.Player.Tests.SoulMonologuePolicyTests" runstate="Runnable" seed="415972546" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.000392" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3135" name="SoulMonologueViewTests" fullname="SoulShift.Player.Tests.SoulMonologueViewTests" classname="SoulShift.Player.Tests.SoulMonologueViewTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.108795" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3138" name="CommonHudOpacityChangesOnlyPanelAndNeverAccumulates" fullname="SoulShift.Player.Tests.SoulMonologueViewTests.CommonHudOpacityChangesOnlyPanelAndNeverAccumulates" methodname="CommonHudOpacityChangesOnlyPanelAndNeverAccumulates" classname="SoulShift.Player.Tests.SoulMonologueViewTests" runstate="Runnable" seed="1520186783" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.093021" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3137" name="EveryApprovedLineFitsAndPanelsDoNotBlockHudClicks" fullname="SoulShift.Player.Tests.SoulMonologueViewTests.EveryApprovedLineFitsAndPanelsDoNotBlockHudClicks" methodname="EveryApprovedLineFitsAndPanelsDoNotBlockHudClicks" classname="SoulShift.Player.Tests.SoulMonologueViewTests" runstate="Runnable" seed="2076839117" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.009018" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3139" name="RuntimePrefabIncludesControllerAndStartsHidden" fullname="SoulShift.Player.Tests.SoulMonologueViewTests.RuntimePrefabIncludesControllerAndStartsHidden" methodname="RuntimePrefabIncludesControllerAndStartsHidden" classname="SoulShift.Player.Tests.SoulMonologueViewTests" runstate="Runnable" seed="2070957216" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.001527" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3136" name="ShortTextShrinksPanelAndLongTextFitsWithoutUnusedHeight" fullname="SoulShift.Player.Tests.SoulMonologueViewTests.ShortTextShrinksPanelAndLongTextFitsWithoutUnusedHeight" methodname="ShortTextShrinksPanelAndLongTextFitsWithoutUnusedHeight" classname="SoulShift.Player.Tests.SoulMonologueViewTests" runstate="Runnable" seed="1962162656" result="Passed" start-time="2026-11-27 19:21:18Z" end-time="2026-11-27 19:21:18Z" duration="0.002560" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/chaey/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

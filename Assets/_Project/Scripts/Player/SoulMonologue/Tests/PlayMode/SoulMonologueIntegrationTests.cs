@@ -1,0 +1,261 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using SoulShift.Player.Monologue;
+using SoulShift.Skills;
+using SoulShift.MapEffects;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Player.Tests
+{
+    public sealed class SoulMonologueIntegrationTests
+    {
+        private Scene scene, previous;
+        private Component flow, player, controller;
+        private GameObject body;
+        private InputAction moveAction;
+        private InputActionAsset moveAsset;
+        private InputActionReference moveReference;
+        private CoinWallet wallet;
+        private SkillInventory skills;
+        private SoulMonologueQueue queue;
+        private static Type Runtime(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
+        private static object Call(object target, string method, params object[] args) => target.GetType().GetMethod(method,
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(target, args);
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            previous = SceneManager.GetActiveScene();
+            scene = SceneManager.CreateScene("SoulMonologueIntegration"); SceneManager.SetActiveScene(scene);
+            flow = new GameObject("Flow").AddComponent(Runtime("Core.GameFlow"));
+            body = new GameObject("Player"); body.SetActive(false);
+            var movement = body.AddComponent(Runtime("Player.PlayerMovement"));
+            moveAsset = ScriptableObject.CreateInstance<InputActionAsset>();
+            var actionMap = new InputActionMap("Player");
+            moveAction = actionMap.AddAction("Move", InputActionType.Value, expectedControlLayout: "Vector2");
+            moveAsset.AddActionMap(actionMap);
+            moveReference = InputActionReference.Create(moveAction);
+            movement.GetType().GetField("moveAction", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(movement, moveReference);
+            player = body.AddComponent(Runtime("Player.PlayerStateController"));
+            body.AddComponent(Runtime("Player.CollapseSystem")); body.AddComponent(Runtime("Player.PossessionStacks"));
+            body.AddComponent(Runtime("Player.PlayerStatusEffects"));
+            wallet = body.AddComponent<CoinWallet>(); skills = body.AddComponent<SkillInventory>();
+            body.SetActive(true);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Scripts/Player/SoulMonologue/Resources/SoulMonologue/SoulMonologue.prefab");
+            var root = Object.Instantiate(prefab);
+            controller = root.GetComponent(Runtime("Player.SoulMonologueController"));
+            Call(flow, "StartGame"); yield return null;
+            queue = (SoulMonologueQueue)controller.GetType().GetProperty("Queue").GetValue(controller);
+            queue.Reset();
+        }
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            SceneManager.SetActiveScene(previous);
+            yield return SceneManager.UnloadSceneAsync(scene);
+            if (moveReference != null) Object.DestroyImmediate(moveReference);
+            if (moveAsset != null) Object.DestroyImmediate(moveAsset);
+            Time.timeScale = 1f;
+        }
+        private void EnterBody()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Mage.asset");
+            Assert.IsNotNull(definition); Assert.AreEqual(true, Call(player, "EnterBody", definition));
+        }
+        [UnityTest]
+        public IEnumerator FirstPossessionHintWaitsForSkillSelectionAndAnimation()
+        {
+            EnterBody();
+            var definition = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Mage.asset");
+            Call(controller, "OnPossessed", definition, Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul"));
+            var reasonType = Runtime("Core.PauseReason");
+            var selection = Enum.Parse(reasonType, "Selection");
+            flow.GetType().GetMethod("Pause", new[] { reasonType }).Invoke(flow, new[] { selection });
+            yield return new WaitForSecondsRealtime(.05f);
+            Assert.IsNull(queue.CurrentKey);
+            Assert.AreEqual(0, queue.PendingCount, "선택 중에는 대기열에도 넣지 않는다.");
+            flow.GetType().GetMethod("Resume", new[] { reasonType }).Invoke(flow, new[] { selection });
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.AreEqual("FirstPossession", queue.CurrentKey);
+            Assert.AreEqual("살았다!! 그런데...점점 무너지는 것 같아...", queue.CurrentText);
+            Call(controller, "OnPossessed", definition, Enum.Parse(Runtime("Player.PossessionKind"), "FromBody"));
+            queue.Tick(4, 3, 12);
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.IsNull(queue.CurrentKey, "다음 빙의에는 최초 안내를 반복하지 않는다.");
+        }
+        [UnityTest]
+        public IEnumerator FirstHunterMapWaitsForFieldExpansionEvenWhenHunterPhaseIsNone()
+        {
+            var state = new GameObject("Reveal State"); state.SetActive(false);
+            var theme = state.AddComponent(Runtime("Core.BossMapThemeController"));
+            var hunter = state.AddComponent(Runtime("HunterMapChange.HunterMapChangeController"));
+            var ruins = state.AddComponent(Runtime("HunterRuins.HunterRuinsMap"));
+            var fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            theme.GetType().GetField("transitioning", fields).SetValue(theme, true);
+            hunter.GetType().GetField("encounterActive", fields).SetValue(hunter, true);
+            hunter.GetType().GetField("current", fields).SetValue(hunter, ruins);
+            controller.GetType().GetField("theme", fields).SetValue(controller, theme);
+            controller.GetType().GetField("hunter", fields).SetValue(controller, hunter);
+            Assert.IsFalse((bool)hunter.GetType().GetProperty("IsTransitioning").GetValue(hunter));
+            Call(controller, "ObserveMap"); Assert.AreEqual(0, queue.PendingCount, "첫 필드 확장 중에는 맵 진입 대사를 내보내지 않는다.");
+            theme.GetType().GetField("transitioning", fields).SetValue(theme, false);
+            Call(controller, "ObserveMap"); queue.Tick(0, 3, 12);
+            Assert.AreEqual("RuinsEnter", queue.CurrentKey);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator FearHintRequiresActualSlowAndDoesNotShowForSoulOrShield()
+        {
+            var state = new GameObject("Fear State"); state.SetActive(false);
+            var cemetery = state.AddComponent(Runtime("HunterCemetery.HunterCemeteryMap"));
+            var effect = (IMapEffect)Activator.CreateInstance(Runtime("HunterCemetery.HunterFearGraveyardEffect"), new object[] { player });
+            var manager = new MapEffectManager();
+            manager.Register(MapEffectMap.FearGraveyard, () => effect);
+            manager.SetBody(MapEffectBody.Soul); manager.SetMap(MapEffectMap.FearGraveyard);
+            var fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            cemetery.GetType().GetField("effect", fields).SetValue(cemetery, effect);
+            controller.GetType().GetField("cemetery", fields).SetValue(controller, cemetery);
+            Call(controller, "ObserveEnvironment"); Assert.AreEqual(0, queue.PendingCount, "영혼은 공포 둔화 면역이다.");
+            EnterBody(); manager.SetBody(MapEffectBody.Mage); manager.Tick(.01f);
+            Call(controller, "ObserveEnvironment"); queue.Tick(0, 3, 12);
+            Assert.AreEqual("FearSlow", queue.CurrentKey, "둔화가 실제 적용되면 안내한다.");
+            Call(player, "SetShielded", true); manager.Tick(.01f);
+            Call(controller, "ObserveEnvironment"); Assert.IsNull(queue.CurrentKey, "쉴드로 둔화가 해제되면 이전 안내를 지운다.");
+            manager.ResetRun();
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator CoinsCrossing100IncludingOvershootShowsOnlyOnce()
+        {
+            wallet.TryAdd(99); Assert.AreEqual(0, queue.PendingCount);
+            wallet.TryAdd(21); queue.Tick(0, 3, 12); Assert.AreEqual("Shop", queue.CurrentKey);
+            queue.Tick(4, 3, 12); wallet.TrySpend(100); wallet.TryAdd(200);
+            Assert.AreEqual(0, queue.PendingCount); yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SoulSwitchReplacesBodyWarningAndUsesActualTimer()
+        {
+            EnterBody(); queue.Request("LowHp", "warning", 80, 0); queue.Tick(0, 3, 12);
+            var reason = Enum.Parse(Runtime("Player.BodyLeaveReason"), "Voluntary");
+            Call(player, "LeaveBody", reason);
+            queue.Tick(0, 3, 12);
+            Assert.AreEqual("SoulEnter", queue.CurrentKey);
+            var seconds = (float)player.GetType().GetProperty("SoulTimeLimit").GetValue(player);
+            StringAssert.Contains(Mathf.CeilToInt(seconds) + "초", queue.CurrentText);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator LowHpRequiresRecoveryBeforeNewEntry()
+        {
+            EnterBody();
+            var maximum = (float)player.GetType().GetProperty("MaxHp").GetValue(player);
+            player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] {maximum * .71f});
+            yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            queue.Tick(4, 3, 12); yield return null;
+            Assert.IsNull(queue.CurrentKey, "낮은 HP 유지 중에는 반복하지 않는다.");
+            Call(player, "Heal", maximum); yield return null;
+            var interval = controller.GetType().GetField("repeatInterval", BindingFlags.NonPublic | BindingFlags.Instance);
+            interval.SetValue(controller, 0f);
+            Call(player, "ClearInvincibility");
+            player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] {maximum * .71f});
+            yield return null; Assert.AreEqual("LowHp", queue.CurrentKey);
+        }
+        private float DropHpAndMaybeCollapse(bool collapseToo)
+        {
+            var maximum = (float)player.GetType().GetProperty("MaxHp").GetValue(player);
+            player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] { maximum * .71f });
+            if (collapseToo) SetCollapse(20f);
+            return maximum;
+        }
+        private void SetCollapse(float value) => Call(body.GetComponent(Runtime("Player.CollapseSystem")), "TrySetValueForTesting", value);
+        [UnityTest]
+        public IEnumerator CollapseWarningWaitsForLowHpWarningThenShowsOnce()
+        {
+            EnterBody(); DropHpAndMaybeCollapse(false); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            SetCollapse(20f); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey, "HP 경고가 우선이다.");
+            queue.Tick(4, 3, 12); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "HP 경고가 끝나면 보류한 붕괴 경고를 표시한다.");
+            queue.Tick(4, 3, 12); yield return null; yield return null;
+            Assert.IsNull(queue.CurrentKey, "붕괴 경고는 한 번만 표시한다.");
+        }
+        [UnityTest]
+        public IEnumerator CollapseWarningShowsAfterHpRecoversWhileCollapseStaysLow()
+        {
+            EnterBody(); var maximum = DropHpAndMaybeCollapse(false); yield return null;
+            SetCollapse(20f); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            Call(player, "Heal", maximum); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey, "HP가 회복되면 붕괴 경고를 표시한다.");
+        }
+        [UnityTest]
+        public IEnumerator CollapseWarningIsNotLostWhenBothThresholdsAreEnteredInSameFrame()
+        {
+            EnterBody(); DropHpAndMaybeCollapse(true); yield return null;
+            Assert.AreEqual("LowHp", queue.CurrentKey);
+            queue.Tick(4, 3, 12); yield return null;
+            Assert.AreEqual("LowCollapse", queue.CurrentKey);
+        }
+        [UnityTest]
+        public IEnumerator SkillMaxEventComesFromInventoryChange()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/Skill_MageFrostField.asset");
+            Assert.IsTrue(skills.TryStore(definition, 9, out var index));
+            Assert.AreEqual(0, queue.PendingCount);
+            Assert.IsTrue(skills.TrySetLevel(index, SkillDefinition.MaxLevel));
+            queue.Tick(0, 3, 12); Assert.AreEqual("skill:" + definition.Id, queue.CurrentKey);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator StackMessagesUseTenTwentyThirtyButNotLegacyForty()
+        {
+            var stacks = body.GetComponent(Runtime("Player.PossessionStacks"));
+            var definition = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Mage.asset");
+            for (var count = 1; count <= 40; count++)
+            {
+                var record = Call(stacks, "RecordPossession", definition);
+                Call(stacks, "Announce", record);
+                if (count % 10 != 0) continue;
+                queue.Tick(0, 3, 12);
+                if (count <= 30) StringAssert.EndsWith(":" + count, queue.CurrentKey);
+                else Assert.IsNull(queue.CurrentKey);
+                queue.Tick(4, 3, 12);
+            }
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator WaveAndEliteUseExplicitSignalsRatherThanOrdinarySpawns()
+        {
+            var signals = Runtime("Player.SoulMonologueSignals");
+            signals.GetMethod("NotifyWaveStarted").Invoke(null, null);
+            queue.Tick(0, 3, 12); Assert.AreEqual("Wave", queue.CurrentKey);
+            queue.Tick(4, 3, 12);
+            signals.GetMethod("NotifyEliteSpawned").Invoke(null, null);
+            queue.Tick(0, 3, 12); Assert.AreEqual("Elite", queue.CurrentKey);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()
+        {
+            wallet.TryAdd(100); yield return null;
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            var before = queue.Remaining;
+            flow.GetType().GetMethod("Pause", new[] { Type.GetType("SoulShift.Core.PauseReason, Assembly-CSharp", true) })
+                .Invoke(flow, new object[] { Enum.Parse(Runtime("Core.PauseReason"), "Menu") });
+            yield return new WaitForSecondsRealtime(.1f);
+            Assert.AreEqual(before, queue.Remaining, .001f);
+            var view = controller.GetComponent(Runtime("Player.SoulMonologueView"));
+            Assert.IsFalse((bool)view.GetType().GetProperty("IsVisible").GetValue(view));
+        }
+    }
+}
+#endif

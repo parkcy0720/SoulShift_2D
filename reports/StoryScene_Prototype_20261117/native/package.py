@@ -19,9 +19,12 @@ backup=OUT/'Legacy_640/SoulShift_StoryScene_Prototype.zip'
 if old.exists() and not backup.exists():shutil.copy2(old,backup)
 shutil.copy2(target,old)
 shutil.copy2(target,OUT/'SoulShift_StoryScene_320.zip')
-ending_paths=[OUT/name for name in ['ENDING_REVISION_PLAN.md','StoryScript_KO.md','StoryScenes.json','GenerationPrompts_Ending_320.json','README_KO.md','RenderVerification_320.json']]
+ending_paths=[OUT/name for name in ['ENDING_REVISION_PLAN.md','StoryScript_KO.md','StoryScenes.json','StoryPreview.html','README_KO.md','RenderVerification_320.json','Verification.json']]
 ending_paths.extend(p for p in sorted((OUT/'Preview_StoryEnding_Revised_320').glob('*')) if p.name[:2] in ['12','13','14','15','16'] or p.name=='Ending_5_Cuts.png')
 ending_paths.extend(p for p in sorted((OUT/'assets_320').glob('*')) if p.stem.startswith(('midCaptives','midRelease','midAltar','mageSmall','golemSmall','assassinSmall')))
-with zipfile.ZipFile(OUT/'Ending_Revised_320.zip','w',zipfile.ZIP_DEFLATED) as z:
+ending_target=OUT/'Ending_Revised_320.zip'
+ending_temp=OUT/'Ending_Revised_320.build.zip'
+with zipfile.ZipFile(ending_temp,'w',zipfile.ZIP_DEFLATED) as z:
     for p in ending_paths:z.write(p,p.relative_to(OUT))
+ending_temp.replace(ending_target)
 print(json.dumps({'zip':str(target),'files':count,'bytes':target.stat().st_size,'legacyLinkUpdated':True}))

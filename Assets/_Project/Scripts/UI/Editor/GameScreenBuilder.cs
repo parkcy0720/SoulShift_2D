@@ -148,17 +148,17 @@ namespace SoulShift.UI.EditorTools
             var keyTexts = new Text[keyButtons.Length];
             for (var i = 0; i < keyButtons.Length; i++)
             {
-                var y = 66 + i * 22;
+                var y = 66 + i * 20; // 줄이 6개(이동 4·빙의·상점, #619)라 간격을 20으로 줄였다.
                 PageLabel($"KeyLabel_{i}", keysPage, SoulShift.Core.KeyBindingRules.Rebindable[i].Label, y + 2);
                 keyButtons[i] = CreateKeyCap($"KeyButton_{i}", keysPage, "-", KeyCapX, y, KeyCapWidth, false, out keyTexts[i]);
             }
 
             var fixedHeader = CreateShadowText("FixedHeader", keysPage, "고정된 키 (바꿀 수 없음)", smallFont, SmallFontSize, TextAnchor.MiddleLeft, SettingsMuted);
-            PlaceTop(fixedHeader.rectTransform, ContentX, 176, new Vector2(ContentWidth - 36, 10f));
+            PlaceTop(fixedHeader.rectTransform, ContentX, 186, new Vector2(ContentWidth - 36, 10f));
             var fixedRows = SoulShift.Core.KeyBindingRules.Fixed;
             for (var i = 0; i < fixedRows.Length; i++)
             {
-                var y = 190 + i * 18;
+                var y = 200 + i * 17;
                 var label = PageLabel($"FixedLabel_{i}", keysPage, fixedRows[i].label, y + 2);
                 label.color = SettingsMuted;
                 CreateKeyCap($"FixedKey_{i}", keysPage, fixedRows[i].keys, KeyCapX, y, KeyCapWidth, true, out _);

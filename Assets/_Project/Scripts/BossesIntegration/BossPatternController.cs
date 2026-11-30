@@ -148,6 +148,7 @@ namespace SoulShift.Integration
             entrance = GetComponent<BossEntrance>();
             movementFx = GetComponent<BossMovementFx>();
             if (GetComponent<BossObstacleSteering>() == null) gameObject.AddComponent<BossObstacleSteering>(); // #582: 막는 소품 앞 막힘 조향(프리팹 수정 없이 보스에만)
+            if (GetComponent<BossMobShove>() == null) gameObject.AddComponent<BossMobShove>(); // #626: 앞을 막는 일반 몹을 옆으로 밀어내며 지나간다(보스에만)
             modules = GetComponents<IBossPatternModule>();
             for (int i = 0; i < modules.Length; i++)
             {

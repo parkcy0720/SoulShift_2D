@@ -62,6 +62,26 @@ namespace SoulShift.Core.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator CinematicFocusAdvancesWithExplicitTimeWhileGameplayIsPaused()
+        {
+            yield return null;
+            var previous = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0f;
+                SetFocus(boss.transform, .2f);
+                var advance = follow.GetType().GetMethod("AdvanceCinematicFocus");
+                Assert.IsNotNull(advance);
+                for (var i = 0; i < 90; i++) advance.Invoke(follow, new object[] { 1f / 60f });
+                Assert.That((CameraXY - (Vector2)boss.transform.position).magnitude, Is.LessThan(.05f));
+                ClearFocus(.2f);
+                var stopped = CameraXY;
+                advance.Invoke(follow, new object[] { .2f });
+                Assert.That(CameraXY, Is.EqualTo(stopped), "초점 해제 후에는 일반 플레이어 추적을 실제 시간으로 강제 진행하지 않는다.");
+            }
+            finally { Time.timeScale = previous; }
+        }
         [UnityTest, Timeout(20000)]
         public IEnumerator Focus_MovesCameraToTarget_ThenClearReturnsToPlayer()
         {

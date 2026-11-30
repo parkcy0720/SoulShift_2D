@@ -15,7 +15,7 @@ namespace SoulShift.Core.EditorTools
         private const string SourceScenePath = "Assets/Scenes/Main.unity";
         private const string TestScenePath = "Assets/Scenes/Test/BossThemeTest.unity";
         private const string AutoStartKey = "SoulShift.BossThemeTest.AutoStart";
-        // 보스 시각 300·600·900초가 실제 5·10·15초가 된다.
+        // 보스 시각 180·480·780초가 실제 3·8·13초가 된다.
         private const float TestRunClockScale = 60f;
         // 화면 세로 반높이(약 5.6유닛) 안쪽이라 포탈·등장 연출이 보인다. Main 기본값은 10.
         private const float TestBossSpawnDistance = 4f;

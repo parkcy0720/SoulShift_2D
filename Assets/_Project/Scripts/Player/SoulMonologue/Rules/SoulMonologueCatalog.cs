@@ -1,0 +1,134 @@
+using System;
+using System.Collections.Generic;
+
+namespace SoulShift.Player.Monologue
+{
+    public enum SoulMonologueCue
+    {
+        ForestEnter, FirstPossession, BossWarning, LavaEnter, LavaHurt, PlatformEnter,
+        PlatformTriggered, FearSlow, RuinsEnter, RuinsHurt, Wave, Elite, SoulEnter,
+        SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop
+    }
+
+    public static class SoulMonologueCatalog
+    {
+        public static string Text(SoulMonologueCue cue)
+        {
+            switch (cue)
+            {
+                case SoulMonologueCue.ForestEnter: return "여기서 멈출 수는 없어...몸이 필요해...!";
+                case SoulMonologueCue.FirstPossession: return "살았다!! 그런데...점점 무너지는 것 같아...";
+                case SoulMonologueCue.BossWarning: return "땅이 흔들려… 뭔가 올라오고 있어.";
+                case SoulMonologueCue.LavaEnter: return "용암이 너무 뜨거워 보여…! 발밑을 조심해야겠어.";
+                case SoulMonologueCue.LavaHurt: return "아야! 너무 뜨거워… 돌로 된 몸이라면 괜찮을까?";
+                case SoulMonologueCue.PlatformEnter: return "수상한 발판이 깔려 있어… 조심해서 움직이자.";
+                case SoulMonologueCue.PlatformTriggered: return "앗, 저 녀석이 빨라졌어! 예리한 몸이라면 가볍게 지나갈 수 있을까?";
+                case SoulMonologueCue.FearSlow: return "너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까?";
+                case SoulMonologueCue.RuinsEnter: return "바닥의 문양에서 마력이 느껴져… 가까이 가도 괜찮을까?";
+                case SoulMonologueCue.RuinsHurt: return "으앗, 문양이 터졌어! 마력을 다루는 몸이라면 괜찮을지도…";
+                case SoulMonologueCue.Wave: return "기척이 한꺼번에 몰려와…! 빠져나갈 길부터 찾아야겠어.";
+                case SoulMonologueCue.Elite: return "저 녀석… 다른 녀석들보다 기척이 강해. 조심해야겠어.";
+                case SoulMonologueCue.SoulEnter: return "30초 안에 다른 몸을 찾아야 해. 서두르자!";
+                case SoulMonologueCue.SoulFinal: return "영혼이 더 빨리 흩어지고 있어… 서둘러 다른 몸을 찾아야 해!";
+                case SoulMonologueCue.LowHp: return "이 몸이 곧 끝날 것 같아… 다른 몸을 찾아야겠어.";
+                case SoulMonologueCue.LowCollapse: return "몸이 무너지고 있어… 더 버티기 전에 옮겨야겠어.";
+                case SoulMonologueCue.StackMilestone:
+                case SoulMonologueCue.SkillMax: return "강해진 기분이야!";
+                case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
+                default: throw new ArgumentOutOfRangeException(nameof(cue));
+            }
+        }
+
+        public static int Priority(SoulMonologueCue cue)
+        {
+            switch (cue)
+            {
+                case SoulMonologueCue.BossWarning: return 120;
+                case SoulMonologueCue.SoulEnter:
+                case SoulMonologueCue.SoulFinal: return 100;
+                case SoulMonologueCue.LowHp:
+                case SoulMonologueCue.LowCollapse: return 80;
+                default: return 20;
+            }
+        }
+    }
+
+    /// <summary>실제 사건 재발생 시만 요청한다. 간격 안의 요청을 나중에 자동 재생하지 않는다.</summary>
+    public sealed class SoulMonologueQueue
+    {
+        private sealed class Entry
+        {
+            public string Key, Text;
+            public int Priority;
+            public float Age;
+            public bool Persistent;
+        }
+        private readonly List<Entry> pending = new List<Entry>();
+        private readonly HashSet<string> once = new HashSet<string>();
+        private readonly Dictionary<string, float> last = new Dictionary<string, float>();
+        private readonly Dictionary<string, bool> conditions = new Dictionary<string, bool>();
+        private Entry current;
+        private float time;
+        public string CurrentKey => current?.Key;
+        public string CurrentText => current?.Text;
+        public float Remaining { get; private set; }
+        public int PendingCount => pending.Count;
+
+        public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
+
+        public bool Rising(string key, bool active)
+        {
+            conditions.TryGetValue(key, out var previous);
+            conditions[key] = active;
+            return active && !previous;
+        }
+
+        public bool Request(string key, string text, int priority, float gap, bool oncePerRun = false)
+        {
+            if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(text) || once.Contains(key)) return false;
+            if (current?.Key == key || pending.Exists(e => e.Key == key)) return false;
+            if (last.TryGetValue(key, out var previous) && time - previous < Math.Max(0f, gap)) return false;
+            if (current?.Text == text || pending.Exists(e => e.Text == text))
+            {
+                last[key] = time;
+                if (oncePerRun) once.Add(key);
+                return false;
+            }
+            if (pending.Count >= 12) return false;
+            last[key] = time;
+            if (oncePerRun) once.Add(key);
+            if (priority >= 80 && current != null && priority > current.Priority) { current = null; Remaining = 0f; }
+            pending.Add(new Entry { Key = key, Text = text, Priority = priority, Persistent = oncePerRun });
+            return true;
+        }
+
+        public void Tick(float seconds, float duration, float maxQueuedAge)
+        {
+            seconds = Math.Max(0f, seconds);
+            time += seconds;
+            foreach (var item in pending) item.Age += seconds;
+            pending.RemoveAll(e => !e.Persistent && e.Age > Math.Max(duration, maxQueuedAge));
+            if (current != null)
+            {
+                Remaining = Math.Max(0f, Remaining - seconds);
+                if (Remaining <= 0f) current = null;
+            }
+            if (current != null || pending.Count == 0) return;
+            var best = 0;
+            for (var i = 1; i < pending.Count; i++) if (pending[i].Priority > pending[best].Priority) best = i;
+            current = pending[best];
+            pending.RemoveAt(best);
+            Remaining = Math.Max(.1f, duration);
+        }
+
+        public void Cancel(string key)
+        {
+            pending.RemoveAll(e => e.Key == key);
+            if (current?.Key == key) { current = null; Remaining = 0f; }
+        }
+        public void Reset()
+        {
+            pending.Clear(); once.Clear(); last.Clear(); conditions.Clear(); current = null; Remaining = 0f; time = 0f;
+        }
+    }
+}
