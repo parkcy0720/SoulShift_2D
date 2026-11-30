@@ -291,6 +291,26 @@ namespace SoulShift.UI.Tests
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
 
+        // #673 리뷰: 사망 대기 중에 컷이 열리면 정지가 슬로우를 끊고, 결과 화면이 컷 입력을 기다린다.
+        [Test] public void NoBossCutOpensWhileDefeatIsPending()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Call(story, "OnBossTimeReached", 2); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+        }
+
+        [Test] public void QueuedStoryDoesNotStartWhileDefeatIsPending()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Call(story, "OnCollapseChanged", 25f, 100f);
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+        }
+
         [Test] public void DisabledControllerNeverTakesStoryPause()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");

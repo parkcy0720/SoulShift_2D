@@ -148,6 +148,7 @@ namespace SoulShift.Player.Tests
             yield return BecomeSoulAfterBody("Warrior");
             ExpireSoulTimer(State);
             yield return WaitUntilExpiryHandled();
+            yield return WaitUntilGameOver();
 
             Assert.That((bool)Property(State, "IsSoulTimeExpired"), Is.True);
             Assert.That((bool)Property(State, "IsGameOverRequested"), Is.True);
@@ -281,6 +282,13 @@ namespace SoulShift.Player.Tests
             while (Property(State, "Form").ToString() != "Body" && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Body"), "재개 뒤 만료되면 그때 복귀한다.");
             Assert.That(shop.ResurrectionTickets, Is.Zero);
+        }
+
+        // 사망 순간 슬로우(#625) 뒤에 게임 오버가 된다.
+        private IEnumerator WaitUntilGameOver()
+        {
+            var deadline = Time.realtimeSinceStartup + 3f;
+            while (FlowState != "GameOver" && Time.realtimeSinceStartup < deadline) yield return null;
         }
 
         // 0.05초 남긴 타이머가 실제로 만료되어 처리될 때까지 기다린다(프레임이 빨라 고정 프레임 수로는 부족하다).

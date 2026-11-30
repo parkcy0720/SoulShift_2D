@@ -55,8 +55,11 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
 
         /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
-        public Vector2 DesiredVelocity => player != null && player.IsPossessionAnimating
+        public Vector2 DesiredVelocity => IsMovementLocked
             ? Vector2.zero : IsPulled ? pullVelocity : BaseVelocity * statusSpeedMultiplier + statusVelocity;
+
+        // 빙의 연출 중이거나 죽은 뒤(사망 슬로우 #625)에는 입력·밀림·끌림 모두 움직이지 않는다.
+        private bool IsMovementLocked => player != null && (player.IsPossessionAnimating || player.IsGameOverRequested);
 
         /// <summary>스킬이 요청한 이동 속도 배율들의 곱(요청이 없으면 1).</summary>
         public float SkillSpeedMultiplier => skillSpeedMultiplier;
@@ -107,7 +110,7 @@ namespace SoulShift.Player
             TrackShortcutD(keyboard);
 
             // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
-            if (PlayerPauseRule.IsGamePaused() || (player != null && player.IsPossessionAnimating))
+            if (PlayerPauseRule.IsGamePaused() || IsMovementLocked)
             {
                 moveInput = Vector2.zero;
                 return;

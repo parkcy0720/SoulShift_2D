@@ -1,0 +1,375 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace SoulShift.Core.Tests
+{
+    /// <summary>
+    /// #625 사망 순간 슬로우(0.3배속, 실제 1초). 육체 HP 0은 슬로우 뒤 영혼으로 계속하고(#620), 영혼 시간이 끝나면 슬로우 뒤 게임 오버가 된다.
+    /// 플레이어 프리팹과 실제 GameFlow로 확인한다.
+    /// </summary>
+    public sealed class DeathSlowMotionPlayModeTests
+    {
+        private const string PlayerPrefab = "Assets/_Project/Prefabs/Player/Player.prefab";
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private GameObject player, flowObject, view;
+        private Component flow;
+        private float priorScale;
+
+        [SetUp]
+        public void SetUp()
+        {
+            priorScale = Time.timeScale;
+            Time.timeScale = 1f;
+            flowObject = new GameObject("DeathSlowFlow");
+            flow = flowObject.AddComponent(GameType("SoulShift.Core.GameFlow"));
+            Assert.That(Call(flow, "StartGame"), Is.True);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var o in new[] { view, player, flowObject }) if (o != null) Object.DestroyImmediate(o);
+            Time.timeScale = priorScale;
+        }
+
+        private string FlowState => Property(flow, "State").ToString();
+        private bool Pending => (bool)Property(flow, "IsDefeatPending");
+        private Component State => player.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+
+        private void SpawnPlayer()
+        {
+            player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab), new Vector3(60f, 60f), Quaternion.identity);
+            view = new GameObject("DeathSlowCamera") { tag = "MainCamera" };
+            view.transform.position = player.transform.position + Vector3.back * 10f;
+            view.AddComponent<Camera>().orthographic = true;
+        }
+
+        private IEnumerator KillBody()
+        {
+            Assert.That(Call(State, "EnterBody", AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset")), Is.True);
+            yield return null;
+            Assert.That(Call(State, "TakeDamage", 100000f, null), Is.True);
+        }
+
+        private static IEnumerator Until(Func<bool> condition, float seconds)
+        {
+            var deadline = Time.realtimeSinceStartup + seconds;
+            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+        }
+
+        private IEnumerator ExpireSoul()
+        {
+            yield return null;
+            State.GetType().GetField("soulTimeRemaining", Any).SetValue(State, 0.01f);
+            yield return Until(() => (bool)Property(State, "IsGameOverRequested"), 3f);
+        }
+
+        private Component AddBodyDeathSlow() => player.AddComponent(GameType("SoulShift.Core.BodyDeathSlowMotion"));
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BodyDeath_SlowsForOneSecond_ThenContinuesAsSoul()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            yield return KillBody();
+
+            Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
+            Assert.That(Pending, Is.False, "게임 오버가 아니다");
+            yield return new WaitForSecondsRealtime(0.7f);
+            Assert.That(Time.timeScale, Is.LessThan(1f), "1초가 지나기 전에는 느리다");
+            yield return Until(() => Time.timeScale >= 1f, 3f);
+
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(FlowState, Is.EqualTo("Play"));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PauseDuringBodyDeathSlow_ResumesAtNormalSpeed()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            yield return KillBody();
+            Assert.That(Call(flow, "Pause"), Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(Call(flow, "Resume"), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(FlowState, Is.EqualTo("Play"));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator LeavingABodyWithoutDying_DoesNotSlow()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            Assert.That(Call(State, "EnterBody", AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset")), Is.True);
+            yield return null;
+            var reason = GameType("SoulShift.Player.BodyLeaveReason");
+            Assert.That(Call(State, "LeaveBody", Enum.Parse(reason, "Collapse")), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "붕괴 0·자발 이탈은 사망이 아니다");
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator MainScene_PlayerGetsTheBodyDeathSlow()
+        {
+            Object.DestroyImmediate(flowObject); // 씬의 GameFlow와 겹치지 않게 한다.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Additive));
+            // 방금 불러온 씬을 집는다. 경로로 찾으면 앞 시험이 비워 두고 남긴 Main을 집어, 새 씬의 GameFlow가 뒤 시험에 남는다.
+            var scene = SceneManager.GetSceneAt(SceneManager.sceneCount - 1);
+            yield return null;
+            var found = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
+                .Count(c => c != null && c.GetType().Name == "BodyDeathSlowMotion"
+                    && c.GetComponent(GameType("SoulShift.Player.PlayerStateController")) != null);
+            yield return SceneManager.UnloadSceneAsync(scene);
+            foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+            Assert.That(found, Is.EqualTo(1));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator SoulTimeExpiry_SlowsForOneRealSecond_ThenGameOver()
+        {
+            SpawnPlayer();
+            yield return ExpireSoul();
+
+            Assert.That(FlowState, Is.EqualTo("Play"), "결과 화면은 슬로우 뒤에 뜬다");
+            Assert.That(Pending, Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
+
+            var diedAt = Time.unscaledTime;
+            yield return new WaitForSecondsRealtime(0.7f);
+            Assert.That(FlowState, Is.EqualTo("Play"), "1초가 지나기 전에는 끝나지 않는다");
+            yield return Until(() => FlowState == "GameOver", 3f);
+
+            Assert.That(FlowState, Is.EqualTo("GameOver"));
+            Assert.That(Time.unscaledTime - diedAt, Is.InRange(0.9f, 1.8f));
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(Pending, Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator DeadPlayer_DoesNotMoveDuringTheSlow()
+        {
+            SpawnPlayer();
+            yield return ExpireSoul();
+            var movement = player.GetComponent(GameType("SoulShift.Player.PlayerMovement"));
+            Call(movement, "SetStatusModifiers", 1f, new Vector2(5f, 0f)); // 죽는 순간 밀려나던 속도
+            // 시간이 멈추면 WaitForFixedUpdate는 돌아오지 않으므로 실제 시간으로 기다린다(0.3배속에서 물리 프레임 약 3번).
+            yield return new WaitForSecondsRealtime(0.25f);
+
+            Assert.That(FlowState, Is.EqualTo("Play"));
+            Assert.That((Vector2)Property(movement, "DesiredVelocity"), Is.EqualTo(Vector2.zero));
+            Assert.That(player.GetComponent<Rigidbody2D>().linearVelocity, Is.EqualTo(Vector2.zero));
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PauseDuringTheSlow_StopsTime_AndResumeEndsTheRun()
+        {
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Assert.That(Call(flow, "Pause"), Is.True);
+            Assert.That(Time.timeScale, Is.Zero);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(FlowState, Is.EqualTo("Pause"), "정지 중에는 게임 오버로 넘어가지 않는다");
+
+            Assert.That(Call(flow, "Resume"), Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(FlowState, Is.EqualTo("GameOver"));
+            Assert.That((bool)Property(flow, "IsSlowMotionActive"), Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator QuitDuringTheSlow_ThenRestart_RunsAtNormalSpeed()
+        {
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Call(flow, "Pause");
+            Assert.That(Call(flow, "BackToStart"), Is.True);
+            Assert.That(Pending, Is.False);
+            Assert.That(Call(flow, "StartGame"), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(FlowState, Is.EqualTo("Play"), "이전 판의 사망이 새 판을 끝내지 않는다");
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator ASecondRequest_DoesNotExtendTheSlow()
+        {
+            var started = 0;
+            Action count = () => started++;
+            flow.GetType().GetEvent("DefeatStarted").AddEventHandler(flow, count);
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            var diedAt = Time.unscaledTime;
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            yield return Until(() => FlowState == "GameOver", 3f);
+
+            Assert.That(Time.unscaledTime - diedAt, Is.LessThan(1.5f));
+            Assert.That(started, Is.EqualTo(1), "사운드 연결 지점은 한 번만 알린다");
+        }
+
+        [Test]
+        public void ClearAfterDeath_IsRejected()
+        {
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Assert.That(Call(flow, "Clear"), Is.False, "먼저 죽었으면 동시에 보스를 잡아도 클리어가 아니다");
+            Assert.That(FlowState, Is.EqualTo("Play"));
+        }
+
+        [Test]
+        public void ScreensAndCinematics_CannotOpenAfterDeath_ButMenuCan()
+        {
+            var reason = GameType("SoulShift.Core.PauseReason");
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            var pause = flow.GetType().GetMethod("Pause", new[] { reason });
+            Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Shop") }), Is.False);
+            Assert.That(Call(flow, "Hold", Enum.Parse(reason, "Selection"), this), Is.False);
+            Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Story") }), Is.False);
+            Assert.That(Call(flow, "Hold", Enum.Parse(reason, "MapChange"), this), Is.False, "사냥꾼 맵 전환도 사망 뒤에는 시작하지 않는다");
+            Assert.That((bool)Property(flow, "IsSlowMotionActive"), Is.True, "거부한 정지는 슬로우를 끊지 않는다");
+            Assert.That(FlowState, Is.EqualTo("Play"));
+            Assert.That(pause.Invoke(flow, new[] { Enum.Parse(reason, "Menu") }), Is.True);
+        }
+
+        [Test]
+        public void RequestDefeat_OutsidePlay_IsRejected()
+        {
+            Call(flow, "Pause");
+            Assert.That(Call(flow, "RequestDefeat"), Is.False);
+            Assert.That(Pending, Is.False);
+        }
+
+        [Test]
+        public void ZeroSeconds_EndsTheRunImmediately()
+        {
+            flow.GetType().GetField("defeatSlowSeconds", Any).SetValue(flow, 0f);
+            Assert.That(Call(flow, "RequestDefeat"), Is.True);
+            Assert.That(FlowState, Is.EqualTo("GameOver"));
+        }
+
+        // #673 리뷰: 사망 대기 중 보스 시각이 와도 컷이 열리지 않고, 입력 없이 게임 오버까지 간다.
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput()
+        {
+            var settings = GameType("SoulShift.Core.GameSettings");
+            var suppress = settings.GetProperty("SuppressStoryForTests");
+            var enabled = settings.GetProperty("StoryEnabled");
+            var priorSuppress = suppress.GetValue(null);
+            var priorEnabled = enabled.GetValue(null);
+            try
+            {
+                suppress.SetValue(null, false);
+                enabled.SetValue(null, true);
+                var story = flowObject.AddComponent(GameType("SoulShift.UI.Story.StoryGameplayController"));
+                Call(story, "Bind", flow);
+                Assert.That(Call(flow, "RequestDefeat"), Is.True);
+                story.GetType().GetMethod("OnBossTimeReached", Any).Invoke(story, new object[] { 2 });
+
+                Assert.That(Property(story, "IsShowing"), Is.False);
+                yield return Until(() => FlowState == "GameOver", 4f);
+                Assert.That(FlowState, Is.EqualTo("GameOver"));
+                Assert.That(Property(story, "IsShowing"), Is.False);
+            }
+            finally
+            {
+                suppress.SetValue(null, priorSuppress);
+                enabled.SetValue(null, priorEnabled);
+            }
+        }
+
+        // #667 리뷰(B): 실제 Main에서 최종 보스 처치 슬로우가 클리어 화면에 잘리지 않고, 사망 효과음이 한 번 난다.
+        [UnityTest, Timeout(90000)]
+        public IEnumerator MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears()
+        {
+            Object.DestroyImmediate(flowObject); // 씬의 GameFlow와 겹치지 않게 한다.
+            var ignored = LogAssert.ignoreFailingMessages;
+            LogAssert.ignoreFailingMessages = true;
+            var sounds = new System.Collections.Generic.List<string>();
+            Action<string> record = id => { if (id == "death.slow") sounds.Add(id); };
+            var accepted = GameType("SoulShift.Player.SoulSfx").GetEvent("Accepted");
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                flow = Find("SoulShift.Core.GameFlow");
+                Assert.That(Call(flow, "StartGame"), Is.True);
+                var state = Find("SoulShift.Player.PlayerStateController");
+                state.GetType().GetProperty("IsDamageBlockedForTesting").SetValue(state, true);
+                state.GetType().GetProperty("IsSoulTimerSuspended").SetValue(state, true);
+                state.GetType().GetProperty("IsAttackSuspended").SetValue(state, true);
+                ((Behaviour)Find("SoulShift.Core.SpawnDirector")).enabled = false;
+
+                var clock = Find("SoulShift.Core.RunClock");
+                var finalIndex = (int)Property(clock, "BossCount") - 1;
+                var finalTime = (float)Call(clock, "GetBossTime", finalIndex);
+                Assert.That(Call(clock, "JumpTo", finalTime - .01f), Is.Not.EqualTo(false));
+                var director = Find("SoulShift.Bosses.BossDirector");
+                var arrival = Find("SoulShift.Bosses.BossArrivalSequence");
+                yield return Until(() => (bool)Call(director, "HasSpawned", finalIndex) && !(bool)Property(arrival, "IsCinematic"), 45f);
+                Assert.That(Call(director, "HasSpawned", finalIndex), Is.True, "최종 보스가 등장한다");
+                Assert.That(Property(arrival, "IsCinematic"), Is.False);
+
+                var healthType = AnyType("SoulShift.Enemies.EnemyHealth");
+                var health = Object.FindObjectsByType(healthType, FindObjectsSortMode.None).Cast<Component>()
+                    .First(h => h.GetComponent(AnyType("SoulShift.Integration.BossEntrance")) != null && (bool)Property(h, "IsAlive"));
+                accepted.AddEventHandler(null, record);
+                var damage = Activator.CreateInstance(AnyType("SoulShift.Combat.DamageInfo"), new object[] { 1000000f, state.gameObject });
+                var killedAt = Time.unscaledTime;
+                Assert.That(Call(health, "TryTakeDamage", damage), Is.True);
+                yield return null;
+                yield return null;
+                Assert.That(FlowState, Is.EqualTo("Play"), "슬로우 동안 PLAY를 유지한다");
+                Assert.That(Property(flow, "IsSlowMotionActive"), Is.True);
+                Assert.That(sounds.Count, Is.EqualTo(1), "사망 효과음이 한 번 난다");
+
+                yield return Until(() => FlowState == "Clear", 10f);
+                Assert.That(FlowState, Is.EqualTo("Clear"));
+                Assert.That(Time.unscaledTime - killedAt, Is.GreaterThanOrEqualTo(1f), "1초 슬로우가 끝난 뒤에 클리어한다");
+                Assert.That(sounds.Count, Is.EqualTo(1));
+            }
+            finally
+            {
+                accepted.RemoveEventHandler(null, record);
+                LogAssert.ignoreFailingMessages = ignored;
+                Time.timeScale = 1f;
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+                    if (root.name != "Code-based tests runner") Object.DestroyImmediate(root);
+                foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (behaviour != null && behaviour.GetType().Name == "BossRewardGranter") Object.DestroyImmediate(behaviour.gameObject);
+            }
+        }
+
+        // 전투 타입은 Assembly-CSharp 밖의 어셈블리에 있다.
+        private static Type AnyType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
+        private static Component Find(string typeName) => (Component)Object.FindFirstObjectByType(GameType(typeName));
+
+        [Test]
+        public void BossKillSlow_UsesTheSameSpeedAndOneSecond()
+        {
+            player = new GameObject("BossKillSlowDefaults");
+            player.SetActive(false);
+            var slow = player.AddComponent(GameType("SoulShift.Player.BossDefeatSlowMotion"));
+            Assert.That(slow.GetType().GetField("slowScale", Any).GetValue(slow), Is.EqualTo(0.3f));
+            Assert.That(slow.GetType().GetField("slowSeconds", Any).GetValue(slow), Is.EqualTo(1f));
+        }
+
+        private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
+        private static object Property(object owner, string name) => owner.GetType().GetProperty(name).GetValue(owner);
+
+        private static object Call(object owner, string name, params object[] args)
+        {
+            var method = owner.GetType().GetMethods().First(m => m.Name == name && m.GetParameters().Length == args.Length);
+            return method.Invoke(owner, args);
+        }
+    }
+}
+#endif

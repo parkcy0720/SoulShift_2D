@@ -20,7 +20,7 @@ namespace SoulShift.Player
         [SerializeField, Range(GameFlow.MinSlowMotionScale, 1f)] private float slowScale = 0.3f;
 
         [Tooltip("느려지는 시간(실제 초). 끝 30% 구간에서 부드럽게 1배속으로 돌아온다.")]
-        [SerializeField, Range(0.1f, GameFlow.MaxSlowMotionSeconds)] private float slowSeconds = 0.6f;
+        [SerializeField, Range(0.1f, GameFlow.MaxSlowMotionSeconds)] private float slowSeconds = 1f;
 
         private BossDirector director;
         private GameFlow flow;
