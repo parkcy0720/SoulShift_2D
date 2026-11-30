@@ -12,11 +12,6 @@ namespace SoulShift.Player
         public Sprite mapFront;
         public Sprite leapShadow;
         public Sprite[] hunterPortal; // 기존 사냥꾼 등장 포탈 12프레임, 참조만 재사용
-        public Material portalRimMaterial;
-        [Min(0.02f)] public float portalRimWidth = 0.375f;
-        [Min(0f)] public float portalStartRadius = 1.2f;
-        [Min(0f)] public float portalJaggedness = 0.65f;
-        public Color portalColor = new Color(0.66f,0.28f,0.9f,0.9f);
         [Min(0f)] public float leapLiftHeight = 1.4f;
         public Sprite[] hunterRaise; // 방향 S,SW,W,NW,N,NE,E,SE × 기존 1/2/3번 자세
         [Min(1)] public float impactFps = 20f;

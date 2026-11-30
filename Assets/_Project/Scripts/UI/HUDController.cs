@@ -103,6 +103,12 @@ namespace SoulShift.UI
         [SerializeField] private RunKillCounter killCounter;
         [SerializeField] private Text killText;
 
+        [Header("영혼 붕괴 HUD 흔들림 (#632, 임시값)")]
+        [Tooltip("남은 영혼 시간이 이 비율(%) 이하이면 HUD를 흔든다. 0이면 끈다.")]
+        [SerializeField, Range(0f, 100f)] private float soulShakeThresholdPercent = 30f;
+        [Tooltip("영혼 시간이 0에 가까울 때의 흔들림 크기(640x360 기준 px). 임계값에서는 1px.")]
+        [SerializeField, Min(0f)] private float soulShakeMaxPixels = 4f;
+
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
         [SerializeField] private Text coinText;
@@ -112,14 +118,14 @@ namespace SoulShift.UI
 
         [Tooltip("선택. 비우면 플레이어 아래 AutoSkillSetBinding을 찾아 슬롯 쿨다운을 표시한다.")]
         [SerializeField] private AutoSkillSetBinding autoSkills;
-        [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 반시계 방향으로 밝아진다.")]
-        [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.6f);
+        [Tooltip("쿨다운 중 아이콘을 덮는 색. 발동 직후 전체가 어두워지고, 남은 비율이 줄며 시계 방향으로 밝아진다(#633). 진하기는 임시값.")]
+        [SerializeField] private Color skillCooldownColor = new Color(0f, 0f, 0f, 0.8f);
 
         private PossessionStacks possessionStacks;
         private bool stacksSubscribed;
         [Tooltip("possessionStackTexts와 같은 순서의 육체 id(BodyDefinition.Id).")]
         [SerializeField] private string[] possessionStackBodyIds = { "knight", "mage", "assassin", "golem" };
-        [Tooltip("상한(50)에 도달한 칸의 글자 색(시험값).")]
+        [Tooltip("상한(30)에 도달한 칸의 글자 색(시험값).")]
         [SerializeField] private Color possessionStackMaxColor = new Color(1f, 0.84f, 0.32f, 1f);
 
         private Color[] possessionStackBaseColors;
@@ -129,11 +135,9 @@ namespace SoulShift.UI
         private PlayerSkillLossBinding skillLossBinding;
         private SkillLossShatter skillLossEffect;
 
-        // 슬롯별 쿨다운 덮개·남은 초. Prefab을 바꾸지 않도록 런타임으로 만든다.
+        // 슬롯별 쿨다운 덮개. Prefab을 바꾸지 않도록 런타임으로 만든다.
         private Image[] cooldownFills = System.Array.Empty<Image>();
-        private Text[] cooldownTexts = System.Array.Empty<Text>();
         private string[] slotSkillIds = System.Array.Empty<string>();
-        private int[] shownCooldownSeconds = System.Array.Empty<int>();
         private static Sprite cooldownSprite;
 
         // 같은 초를 매 프레임 다시 쓰지 않도록 마지막으로 표시한 값을 기억한다.
@@ -152,7 +156,11 @@ namespace SoulShift.UI
         private readonly HashSet<int> defeatedBosses = new HashSet<int>();
 
         // HUD 배경 투명도(#558): 설정값을 배경 판 그림에만 적용한다. 글자·아이콘·게이지는 그대로다.
-        private void Awake() => HudBackgroundOpacity.Attach(gameObject);
+        private void Awake()
+        {
+            HudBackgroundOpacity.Attach(gameObject);
+            SoulCollapseHudShake.Attach(gameObject, player, gameFlow, soulShakeThresholdPercent, soulShakeMaxPixels);
+        }
 
         private void OnEnable()
         {
@@ -163,6 +171,7 @@ namespace SoulShift.UI
 
             ResolveOptionalSources();
             EnsureCooldownViews();
+            AttachSkillInfo();
             hasRunClock = HasRunClockReferences();
 
             gameFlow.StateChanged += OnStateChanged;
@@ -194,8 +203,17 @@ namespace SoulShift.UI
             if (subscribed)
             {
                 BindStacks();
+                AttachSkillInfo();
                 RefreshAll();
             }
+        }
+
+        // 보유 스킬 아이콘 클릭 정보(#634). 프리팹을 바꾸지 않고 HUD 루트에 붙이며, 다시 불려도 같은 결과다.
+        private void AttachSkillInfo()
+        {
+            if (skillInventory == null || skillIconImages == null || skillIconImages.Length == 0) return;
+            SkillInfoPopup.Attach(gameObject, gameFlow, skillInventory, skillIconImages,
+                coinText != null ? coinText.font : null);
         }
 
         private void OnDisable()
@@ -506,7 +524,7 @@ namespace SoulShift.UI
             }
         }
 
-        /// <summary>스택 칸 글자. 상한 이상이면 "MAX", 아니면 "현재/상한"(AD-Q20 결정: '현재/50', 50에서 MAX).</summary>
+        /// <summary>스택 칸 글자. 상한 이상이면 "MAX", 아니면 "현재/상한"(AD-Q20 결정: '현재/30', 30에서 MAX).</summary>
         public static string FormatPossessionStack(int count, int max)
         {
             if (max <= 0) return "-";
@@ -754,9 +772,7 @@ namespace SoulShift.UI
             var count = skillIconImages != null ? skillIconImages.Length : 0;
             if (cooldownFills.Length == count) return;
             cooldownFills = new Image[count];
-            cooldownTexts = new Text[count];
             slotSkillIds = new string[count];
-            shownCooldownSeconds = new int[count];
             if (cooldownSprite == null)
             {
                 var texture = Texture2D.whiteTexture;
@@ -766,7 +782,6 @@ namespace SoulShift.UI
 
             for (var index = 0; index < count; index++)
             {
-                shownCooldownSeconds[index] = -1;
                 var icon = skillIconImages[index];
                 if (icon == null) continue;
 
@@ -788,39 +803,14 @@ namespace SoulShift.UI
                 fill.type = Image.Type.Filled;
                 fill.fillMethod = Image.FillMethod.Radial360;
                 fill.fillOrigin = (int)Image.Origin360.Top;
-                // 어두운 부분이 위에서 시계 방향으로 덮여 있다가 줄어들어, 밝은 부분은 반시계 방향으로 넓어진다.
-                fill.fillClockwise = true;
+                // 남은 어두운 부분을 위에서 반시계 방향으로 그려, 밝은 부분이 12시부터 시계 방향으로 넓어진다(#633).
+                fill.fillClockwise = false;
                 fill.enabled = false;
                 cooldownFills[index] = fill;
-
-                var level = skillLevelTexts != null && index < skillLevelTexts.Length ? skillLevelTexts[index] : null;
-                if (level == null || level.font == null) continue;
-                var textObject = new GameObject("CooldownSeconds", typeof(RectTransform), typeof(Text));
-                var textRect = (RectTransform)textObject.transform;
-                textRect.SetParent(fillRect, false);
-                StretchToParent(textRect);
-                var text = textObject.GetComponent<Text>();
-                text.font = level.font;
-                text.fontSize = level.fontSize;
-                text.alignment = TextAnchor.MiddleCenter;
-                text.color = Color.white;
-                text.raycastTarget = false;
-                text.horizontalOverflow = HorizontalWrapMode.Overflow;
-                text.verticalOverflow = VerticalWrapMode.Overflow;
-                text.text = string.Empty;
-                cooldownTexts[index] = text;
             }
         }
 
-        private static void StretchToParent(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-        }
-
-        // 남은 쿨다운 비율만큼 아이콘을 덮고, 남은 시간은 올림한 초로 보여 준다. 일시정지 중에는 값이 멈춘다.
+        // 남은 쿨다운 비율만큼 아이콘을 덮는다(숫자는 보여 주지 않는다, #633). 일시정지 중에는 값이 멈춘다.
         private void RefreshCooldowns()
         {
             for (var index = 0; index < cooldownFills.Length; index++)
@@ -829,20 +819,14 @@ namespace SoulShift.UI
                 if (fill == null) continue;
                 var id = slotSkillIds[index];
                 var ratio = 0f;
-                var seconds = 0;
                 if (id != null && autoSkills != null
                     && autoSkills.TryGetCooldown(id, out var remaining, out var interval) && remaining > 0f)
                 {
                     ratio = Mathf.Clamp01(remaining / interval);
-                    seconds = Mathf.CeilToInt(remaining);
                 }
 
                 fill.enabled = ratio > 0f;
                 fill.fillAmount = ratio;
-                var text = cooldownTexts[index];
-                if (text == null || seconds == shownCooldownSeconds[index]) continue;
-                shownCooldownSeconds[index] = seconds;
-                text.text = seconds > 0 ? seconds.ToString() : string.Empty;
             }
         }
 

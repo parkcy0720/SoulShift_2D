@@ -223,15 +223,23 @@ namespace SoulShift.Bosses.Tests
         // ---- 구조 ----
 
         [Test]
-        public void FinalBossPrefab_HasModule_AndSoulBombIsLastInTheOrder_OthersUnchanged()
+        public void FinalBossPrefab_HasModule_SoulBombFollowsExistingPatterns_InputReversalIsLast()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab);
             Assert.That(Find(prefab, "BossSoulBombPattern"), Is.Not.Null);
 
             var order = ((BossPatternKind[])Get(Find(prefab, "BossPatternController"), "patternOrder")).ToArray();
+            // #608 이후 순서: 기존 7개 → SoulBomb(104) → InputReversal(105)
+            Assert.That(order, Is.EqualTo(new[]
+            {
+                BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave,
+                BossPatternKind.ChainCharge, BossPatternKind.SoulAbsorb, BossPatternKind.SpiralBarrage, BossPatternKind.ShadowClone,
+                BossPatternKind.SoulBomb, BossPatternKind.InputReversal
+            }), "기존 7개 순서 그대로 → SoulBomb → InputReversal");
             Assert.That(order.Take(3), Is.EqualTo(new[] { BossPatternKind.Charge, BossPatternKind.Radial, BossPatternKind.Shockwave }),
                 "기존 3패턴 순서는 그대로");
-            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.SoulBomb), "새 패턴은 순서 끝에 추가");
+            Assert.That(Array.IndexOf(order, BossPatternKind.SoulBomb), Is.EqualTo(order.Length - 2), "SoulBomb은 기존 패턴 바로 뒤");
+            Assert.That(order.Last(), Is.EqualTo(BossPatternKind.InputReversal), "입력 반전(#608)이 마지막");
             Assert.That(order.Count(k => k == BossPatternKind.SoulBomb), Is.EqualTo(1), "한 번만 들어 있다");
             Assert.That(order.Where(k => k != BossPatternKind.SoulBomb).Distinct().Count(), Is.EqualTo(order.Length - 1),
                 "기존 패턴 항목은 그대로(중복 추가 없음)");
@@ -737,7 +745,10 @@ namespace SoulShift.Bosses.Tests
             state.GetType().GetProperty("CurrentHp").SetValue(state, 1f);
             player.transform.position = Orbs()[0].transform.position;
 
-            yield return WaitUntil(() => !(bool)flowType.GetProperty("IsPlaying").GetValue(flow), 5f, "치명 폭발·게임 오버");
+            // #620 이후 HP 0은 영혼 복귀다. 게임 오버 정리 시험을 유지하려고 영혼이 된 뒤 영혼 시간을 바로 만료시킨다(부활권 없음).
+            yield return WaitUntil(() => state.GetType().GetProperty("Form").GetValue(state).ToString() == "Soul", 5f, "치명 폭발·영혼 복귀");
+            state.GetType().GetField("soulTimeRemaining", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(state, 0.05f);
+            yield return WaitUntil(() => !(bool)flowType.GetProperty("IsPlaying").GetValue(flow), 5f, "영혼 시간 만료·게임 오버");
             yield return null;
 
             Assert.That(Blasts().Length, Is.Zero, "게임 오버 정리 뒤에 폭발 그림이 새로 생기지 않는다");

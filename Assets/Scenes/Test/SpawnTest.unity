@@ -535,9 +535,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameFlow: {fileID: 1355062187}
   bossTimes:
-  - 300
-  - 600
-  - 900
+  - 180
+  - 480
+  - 780
   debugTimeScale: 60
 --- !u!114 &1355062187
 MonoBehaviour:

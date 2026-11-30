@@ -67,6 +67,17 @@ namespace SoulShift.Core.Tests
             Assert.That(Shade(10f, 5f), Is.EqualTo(1f), "띠를 벗어나면 목표색으로 정확히 멈춘다.");
         }
 
+        // #638: 최종 보스(사냥꾼)만 경계 테두리를 끄고, 중간 보스 두 명의 등장 테두리는 그대로 둔다.
+        [TestCase("Warden", true)]
+        [TestCase("Inspector", true)]
+        [TestCase("Hunter", false)]
+        public void ThemeAssets_OnlyTheFinalBossHidesTheFieldRim(string name, bool showsRim)
+        {
+            var theme = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/ScriptableObjects/Map/BossThemes/" + name + ".asset");
+            Assert.That(theme, Is.Not.Null);
+            Assert.That(theme.GetType().GetField("showFieldRim").GetValue(theme), Is.EqualTo(showsRim));
+        }
+
         [TestCase(0, "Warden")]
         [TestCase(1, "Inspector")]
         [TestCase(2, "Hunter")]

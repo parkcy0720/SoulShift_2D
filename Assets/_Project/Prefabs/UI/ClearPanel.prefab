@@ -2589,7 +2589,7 @@ MonoBehaviour:
   player: {fileID: 0}
   wallet: {fileID: 0}
   bossDirector: {fileID: 0}
-  stats: 0000000001000000020000000300000004000000
+  stats: 0000000001000000
   hideUnavailable: 1
   statPanel: {fileID: 5736888462714028223}
   cards:

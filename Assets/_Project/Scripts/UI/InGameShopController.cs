@@ -33,7 +33,11 @@ namespace SoulShift.UI
         [Tooltip("ESC로 상점을 닫을지. 01 §13 'ESC는 이전 화면' 해석에 따른 임시값(문서 미정).")]
         [SerializeField] private bool closeWithEscape = true;
 
+        [Tooltip("지금 열 수 없을 때 상점 버튼 전체(틀·글자·화살표)의 불투명도. 열려 있는 동안과 히트스톱 중에는 그대로 둔다(임시값).")]
+        [SerializeField, Range(0f, 1f)] private float unavailableAlpha = 0.5f;
+
         private bool pausedByShop;
+        private CanvasGroup openButtonGroup;
 
         public bool IsOpen => panel != null && panel.IsVisible;
         public Button OpenButton => openButton;
@@ -143,6 +147,23 @@ namespace SoulShift.UI
             if (openButton == null) return;
             var interactable = !IsOpen && CanOpenNow;
             if (openButton.interactable != interactable) openButton.interactable = interactable;
+            RefreshButtonDim();
+        }
+
+        // 버튼의 비활성 색은 열린 상태의 승인 그림을 지키려고 흰색이다. 열 수 없다는 표시는 따로 흐리게 해서 알린다.
+        // 히트스톱은 아주 짧고 자주 걸리므로 흐림 판단에서 뺀다(타격마다 깜빡이지 않게).
+        private void RefreshButtonDim()
+        {
+            var dim = !IsOpen && gameFlow != null && !InGameShopRules.CanOpen(gameFlow.State, false,
+                bossArrival != null && bossArrival.IsCinematic, possessionEffect != null && possessionEffect.IsPlaying);
+            if (openButtonGroup == null || openButtonGroup.gameObject != openButton.gameObject)
+            {
+                if (!openButton.TryGetComponent(out openButtonGroup))
+                    openButtonGroup = openButton.gameObject.AddComponent<CanvasGroup>();
+            }
+
+            var alpha = dim ? unavailableAlpha : 1f;
+            if (!Mathf.Approximately(openButtonGroup.alpha, alpha)) openButtonGroup.alpha = alpha;
         }
 
         private static void Select(GameObject target)

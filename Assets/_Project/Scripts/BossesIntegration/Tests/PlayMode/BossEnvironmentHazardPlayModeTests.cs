@@ -513,6 +513,18 @@ namespace SoulShift.Bosses.Tests
             }
         }
 
+        /// <summary>
+        /// #620 이후 HP 0은 게임 오버가 아니라 영혼 복귀다. 이 시험의 목적(게임 오버 뒤 환경 공격 정리)을 유지하려고
+        /// 치명타로 영혼이 된 뒤 영혼 시간을 바로 만료시켜 게임 오버로 이어 준다(부활권 없음).
+        /// </summary>
+        private IEnumerator ExpireSoulAfterFatal(GameObject player)
+        {
+            var state = StateOf(player);
+            yield return WaitUntil(() => state.GetType().GetProperty("Form").GetValue(state).ToString() == "Soul", 3f, "치명타로 영혼 복귀");
+            state.GetType().GetField("soulTimeRemaining", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(state, 0.05f);
+            yield return WaitUntil(() => flowType.GetProperty("State").GetValue(flow).ToString() == "GameOver", 3f, "영혼 시간 만료 게임 오버");
+        }
+
         private IEnumerator AssertCleanAfterFatal(Setup setup)
         {
             LogAssert.ignoreFailingMessages = false; // 예외·오류 로그가 하나라도 찍히면 이 테스트는 실패한다(Unity 기본 동작을 명시)
@@ -542,7 +554,7 @@ namespace SoulShift.Bosses.Tests
 
             SetHp(setup.Player, 1f); // 다음 피해가 치명타
             ExpireAllHazards((Component)setup.Director);
-            yield return WaitUntil(() => flowType.GetProperty("State").GetValue(flow).ToString() == "GameOver", 3f, "치명타 게임 오버");
+            yield return ExpireSoulAfterFatal(setup.Player);
 
             yield return AssertCleanAfterFatal(setup);
         }
@@ -563,7 +575,7 @@ namespace SoulShift.Bosses.Tests
 
             SetHp(setup.Player, 1f);
             ExpireAllHazards((Component)setup.Director);
-            yield return WaitUntil(() => flowType.GetProperty("State").GetValue(flow).ToString() == "GameOver", 3f, "치명타 게임 오버");
+            yield return ExpireSoulAfterFatal(setup.Player);
 
             yield return AssertCleanAfterFatal(setup);
         }

@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="34" result="Passed" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:44:51Z" duration="118.1383992">
+  <test-suite type="TestSuite" id="3168" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1756" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:44:51Z" duration="118.138399" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1973" name="SoulShift.Core.HitStop.PlayModeTests.dll" fullname="C:/Unity/SoulShift_check/Library/ScriptAssemblies/SoulShift.Core.HitStop.PlayModeTests.dll" runstate="Runnable" testcasecount="110" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:43:01Z" duration="8.590370" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="42132" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1974" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="110" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:43:01Z" duration="8.588264" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1975" name="Core" fullname="SoulShift.Core" runstate="Runnable" testcasecount="110" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:43:01Z" duration="8.586423" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1976" name="Tests" fullname="SoulShift.Core.Tests" runstate="Runnable" testcasecount="110" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:43:01Z" duration="8.584535" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1928" name="CameraFollowFocusPlayModeTests" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:43:01Z" duration="8.580925" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1929" name="CinematicFocusAdvancesWithExplicitTimeWhileGameplayIsPaused" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.CinematicFocusAdvancesWithExplicitTimeWhileGameplayIsPaused" methodname="CinematicFocusAdvancesWithExplicitTimeWhileGameplayIsPaused" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="119997027" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:42:53Z" duration="0.026475" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1934" name="ClearFocus_WithoutFocus_DoesNothing" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.ClearFocus_WithoutFocus_DoesNothing" methodname="ClearFocus_WithoutFocus_DoesNothing" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="350109882" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:42:53Z" duration="0.002626" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1935" name="EntranceFramingOffset_IsAppliedAndClearedBeforePlayerReturn" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.EntranceFramingOffset_IsAppliedAndClearedBeforePlayerReturn" methodname="EntranceFramingOffset_IsAppliedAndClearedBeforePlayerReturn" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="2097630002" result="Passed" start-time="2026-11-27 19:42:53Z" end-time="2026-11-27 19:42:54Z" duration="0.641034" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1930" name="Focus_MovesCameraToTarget_ThenClearReturnsToPlayer" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.Focus_MovesCameraToTarget_ThenClearReturnsToPlayer" methodname="Focus_MovesCameraToTarget_ThenClearReturnsToPlayer" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="1078046373" result="Passed" start-time="2026-11-27 19:42:54Z" end-time="2026-11-27 19:42:55Z" duration="1.489607" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1931" name="Focus_TargetDestroyed_FallsBackToPlayer" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.Focus_TargetDestroyed_FallsBackToPlayer" methodname="Focus_TargetDestroyed_FallsBackToPlayer" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="1238306041" result="Passed" start-time="2026-11-27 19:42:55Z" end-time="2026-11-27 19:42:56Z" duration="0.691230" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1932" name="Review_ReturnEndsByTime_EvenWhileThePlayerKeepsMoving" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.Review_ReturnEndsByTime_EvenWhileThePlayerKeepsMoving" methodname="Review_ReturnEndsByTime_EvenWhileThePlayerKeepsMoving" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="2120771138" result="Passed" start-time="2026-11-27 19:42:56Z" end-time="2026-11-27 19:43:00Z" duration="4.028455" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1933" name="Review_StationaryPlayer_StillEndsTheReturnQuickly" fullname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests.Review_StationaryPlayer_StillEndsTheReturnQuickly" methodname="Review_StationaryPlayer_StillEndsTheReturnQuickly" classname="SoulShift.Core.Tests.CameraFollowFocusPlayModeTests" runstate="Runnable" seed="1730917746" result="Passed" start-time="2026-11-27 19:43:00Z" end-time="2026-11-27 19:43:01Z" duration="1.686474" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="20000" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="2400" name="SoulShift.HunterMapChange.PlayModeTests.dll" fullname="C:/Unity/SoulShift_check/Library/ScriptAssemblies/SoulShift.HunterMapChange.PlayModeTests.dll" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:44:51Z" duration="109.524303" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="42132" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2401" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:44:51Z" duration="109.523456" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2402" name="HunterMapChange" fullname="SoulShift.HunterMapChange" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:44:51Z" duration="109.522806" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2403" name="Tests" fullname="SoulShift.HunterMapChange.Tests" runstate="Runnable" testcasecount="41" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:44:51Z" duration="109.522197" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2362" name="HunterMapChangePlayModeTests" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:44:51Z" duration="109.521348" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2363" name="CameraFocusDuringMapChangeUsesPausedPresentationTimeAndReturns" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.CameraFocusDuringMapChangeUsesPausedPresentationTimeAndReturns" methodname="CameraFocusDuringMapChangeUsesPausedPresentationTimeAndReturns" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="675776413" result="Passed" start-time="2026-11-27 19:43:01Z" end-time="2026-11-27 19:43:19Z" duration="17.599771" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2364" name="CameraFocusReleasesOnEncounterInterruptionAndDisable" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.CameraFocusReleasesOnEncounterInterruptionAndDisable" methodname="CameraFocusReleasesOnEncounterInterruptionAndDisable" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="890491613" result="Passed" start-time="2026-11-27 19:43:19Z" end-time="2026-11-27 19:43:20Z" duration="0.527988" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2374" name="ChangeActivationFailure_LeavesNoOldPictureBehind" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.ChangeActivationFailure_LeavesNoOldPictureBehind" methodname="ChangeActivationFailure_LeavesNoOldPictureBehind" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1678187334" result="Passed" start-time="2026-11-27 19:43:20Z" end-time="2026-11-27 19:43:20Z" duration="0.426012" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2369" name="ChangeWaitsForARunningBossAttack_ThenStarts" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.ChangeWaitsForARunningBossAttack_ThenStarts" methodname="ChangeWaitsForARunningBossAttack_ThenStarts" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="639987955" result="Passed" start-time="2026-11-27 19:43:20Z" end-time="2026-11-27 19:43:20Z" duration="0.403791" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2389" name="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 19:43:20Z" end-time="2026-11-27 19:44:06Z" duration="45.289486" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="90000" />
+                </properties>
+                <test-case id="2385" name="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(0)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(0)" methodname="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1272916501" result="Passed" start-time="2026-11-27 19:43:20Z" end-time="2026-11-27 19:43:32Z" duration="11.356247" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (38.77, 31.81)
+[GameFlow] Play → Clear
+]]></output>
+                </test-case>
+                <test-case id="2386" name="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(1)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(1)" methodname="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="2116207515" result="Passed" start-time="2026-11-27 19:43:32Z" end-time="2026-11-27 19:43:43Z" duration="11.335616" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (36.23, 26.67)
+[GameFlow] Play → Clear
+]]></output>
+                </test-case>
+                <test-case id="2387" name="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(2)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(2)" methodname="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="107051550" result="Passed" start-time="2026-11-27 19:43:43Z" end-time="2026-11-27 19:43:54Z" duration="11.280169" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (39.92, 32.00)
+[GameFlow] Play → Clear
+]]></output>
+                </test-case>
+                <test-case id="2388" name="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(3)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront(3)" methodname="DefeatingTheHunter_FoldsTheMapAwayWithTheRestoringFront" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="263074626" result="Passed" start-time="2026-11-27 19:43:54Z" end-time="2026-11-27 19:44:06Z" duration="11.315947" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (44.00, 28.07)
+[GameFlow] Play → Clear
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2376" name="DisablingTheControllerDuringTheSpread_DisposesTheOldPicture" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.DisablingTheControllerDuringTheSpread_DisposesTheOldPicture" methodname="DisablingTheControllerDuringTheSpread_DisposesTheOldPicture" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1029851884" result="Passed" start-time="2026-11-27 19:44:06Z" end-time="2026-11-27 19:44:06Z" duration="0.424838" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2390" name="EndDuringTheSpread_ReleasesThePause_AndClearsTheMapAndEveryEffect" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.EndDuringTheSpread_ReleasesThePause_AndClearsTheMapAndEveryEffect" methodname="EndDuringTheSpread_ReleasesThePause_AndClearsTheMapAndEveryEffect" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1182306177" result="Passed" start-time="2026-11-27 19:44:06Z" end-time="2026-11-27 19:44:06Z" duration="0.416334" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2366" name="FirstMap_IsOneOfTheAvailableMaps_AndIsAppliedAtOnce" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_IsOneOfTheAvailableMaps_AndIsAppliedAtOnce" methodname="FirstMap_IsOneOfTheAvailableMaps_AndIsAppliedAtOnce" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="524702712" result="Passed" start-time="2026-11-27 19:44:06Z" end-time="2026-11-27 19:44:07Z" duration="0.398035" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+]]></output>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="2384" name="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-27 19:44:07Z" end-time="2026-11-27 19:44:44Z" duration="37.045325" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="Timeout" value="90000" />
+                </properties>
+                <test-case id="2380" name="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(0)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(0)" methodname="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="698761532" result="Passed" start-time="2026-11-27 19:44:07Z" end-time="2026-11-27 19:44:16Z" duration="9.309583" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (39.97, 24.00)
+]]></output>
+                </test-case>
+                <test-case id="2381" name="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(1)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(1)" methodname="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="704536177" result="Passed" start-time="2026-11-27 19:44:16Z" end-time="2026-11-27 19:44:25Z" duration="9.230227" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (41.31, 31.78)
+]]></output>
+                </test-case>
+                <test-case id="2382" name="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(2)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(2)" methodname="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1399225129" result="Passed" start-time="2026-11-27 19:44:25Z" end-time="2026-11-27 19:44:35Z" duration="9.283066" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (42.92, 30.73)
+]]></output>
+                </test-case>
+                <test-case id="2383" name="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(3)" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt(3)" methodname="FirstMap_UnfoldsWithTheEntranceFront_AndItsEffectWaitsForIt" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="217624039" result="Passed" start-time="2026-11-27 19:44:35Z" end-time="2026-11-27 19:44:44Z" duration="9.221199" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[RunClock] 런 시간 이동: 14:59 (다음 보스 2)
+[RunClock] 보스 2 등장 시각 도달 (15:00)
+[BossDirector] 보스 2 생성: Boss_Final @ (39.40, 24.05)
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="2373" name="FirstMapActivationFailure_LeavesNoHeldEffectsOrSpread" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.FirstMapActivationFailure_LeavesNoHeldEffectsOrSpread" methodname="FirstMapActivationFailure_LeavesNoHeldEffectsOrSpread" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1853559967" result="Passed" start-time="2026-11-27 19:44:44Z" end-time="2026-11-27 19:44:44Z" duration="0.504133" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+]]></output>
+              </test-case>
+              <test-case id="2391" name="GameOverAndRestart_EndTheEncounterAndClearTheMap" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.GameOverAndRestart_EndTheEncounterAndClearTheMap" methodname="GameOverAndRestart_EndTheEncounterAndClearTheMap" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="323127276" result="Passed" start-time="2026-11-27 19:44:44Z" end-time="2026-11-27 19:44:45Z" duration="0.435919" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → GameOver
+[GameFlow] 런 초기화 요청
+[GameFlow] GameOver → Play
+]]></output>
+              </test-case>
+              <test-case id="2365" name="MenuPauseFreezesMapChangeCameraUntilItCloses" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.MenuPauseFreezesMapChangeCameraUntilItCloses" methodname="MenuPauseFreezesMapChangeCameraUntilItCloses" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="2116252902" result="Passed" start-time="2026-11-27 19:44:45Z" end-time="2026-11-27 19:44:45Z" duration="0.507317" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] 정지 사유: MapChange, Menu
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2368" name="NeverRepeatsThePreviousMap_AcrossManyChanges" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.NeverRepeatsThePreviousMap_AcrossManyChanges" methodname="NeverRepeatsThePreviousMap_AcrossManyChanges" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="406868402" result="Passed" start-time="2026-11-27 19:44:45Z" end-time="2026-11-27 19:44:46Z" duration="0.701984" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2371" name="OldMapEffectsAreRemoved_NewMapEffectsApply_NoVisualsLeftBehind" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.OldMapEffectsAreRemoved_NewMapEffectsApply_NoVisualsLeftBehind" methodname="OldMapEffectsAreRemoved_NewMapEffectsApply_NoVisualsLeftBehind" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1887158715" result="Passed" start-time="2026-11-27 19:44:46Z" end-time="2026-11-27 19:44:47Z" duration="0.554656" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2370" name="PauseStopsTheThirtySecondClock_AndTheTransitionKeepsEverythingElseStopped" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.PauseStopsTheThirtySecondClock_AndTheTransitionKeepsEverythingElseStopped" methodname="PauseStopsTheThirtySecondClock_AndTheTransitionKeepsEverythingElseStopped" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1210671657" result="Passed" start-time="2026-11-27 19:44:47Z" end-time="2026-11-27 19:44:47Z" duration="0.569678" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: Menu
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2378" name="PresentationFailureAtAChange_StillCompletesTheChange" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.PresentationFailureAtAChange_StillCompletesTheChange" methodname="PresentationFailureAtAChange_StillCompletesTheChange" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="1205485896" result="Passed" start-time="2026-11-27 19:44:47Z" end-time="2026-11-27 19:44:48Z" duration="0.525873" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+NullReferenceException: Object reference not set to an instance of an object
+SoulShift.Core.BossMapThemeController.FrontStyle (System.Int32 bossIndex) (at Assets/_Project/Scripts/Core/MapThemes/BossMapThemeController.cs:146)
+SoulShift.HunterMapChange.HunterMapChangeController.CreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:352)
+SoulShift.HunterMapChange.HunterMapChangeController.TryCreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:175)
+UnityEngine.Debug:LogException(Exception, Object)
+SoulShift.HunterMapChange.HunterMapChangeController:TryCreateSpread(BossMapThemeController) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:176)
+SoulShift.HunterMapChange.HunterMapChangeController:SwapMaps() (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:327)
+SoulShift.HunterMapChange.HunterMapChangeController:AdvanceTransition(Single) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:303)
+SoulShift.HunterMapChange.HunterMapChangeController:Advance(Single) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:275)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests:Call(Object, String, Object[]) (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:28)
+SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests:Advance(Single) (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:40)
+SoulShift.HunterMapChange.Tests.<PresentationFailureAtAChange_StillCompletesTheChange>d__57:MoveNext() (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:526)
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2379" name="PresentationFailureAtTheDefeat_StillEndsTheEncounter" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.PresentationFailureAtTheDefeat_StillEndsTheEncounter" methodname="PresentationFailureAtTheDefeat_StillEndsTheEncounter" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="2046948887" result="Passed" start-time="2026-11-27 19:44:48Z" end-time="2026-11-27 19:44:48Z" duration="0.397886" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+NullReferenceException: Object reference not set to an instance of an object
+SoulShift.Core.BossMapThemeController.FrontStyle (System.Int32 bossIndex) (at Assets/_Project/Scripts/Core/MapThemes/BossMapThemeController.cs:146)
+SoulShift.HunterMapChange.HunterMapChangeController.CreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:352)
+SoulShift.HunterMapChange.HunterMapChangeController.TryCreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:175)
+UnityEngine.Debug:LogException(Exception, Object)
+SoulShift.HunterMapChange.HunterMapChangeController:TryCreateSpread(BossMapThemeController) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:176)
+SoulShift.HunterMapChange.HunterMapChangeController:OnBossDefeated(Int32, Int32, Int32) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:160)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests:Call(Object, String, Object[]) (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:28)
+SoulShift.HunterMapChange.Tests.<PresentationFailureAtTheDefeat_StillEndsTheEncounter>d__58:MoveNext() (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:541)
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+]]></output>
+              </test-case>
+              <test-case id="2377" name="PresentationFailureAtTheStart_StillTurnsTheFirstMapOn" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.PresentationFailureAtTheStart_StillTurnsTheFirstMapOn" methodname="PresentationFailureAtTheStart_StillTurnsTheFirstMapOn" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="2024956105" result="Passed" start-time="2026-11-27 19:44:48Z" end-time="2026-11-27 19:44:49Z" duration="0.443407" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+NullReferenceException: Object reference not set to an instance of an object
+SoulShift.Core.BossMapThemeController.FrontStyle (System.Int32 bossIndex) (at Assets/_Project/Scripts/Core/MapThemes/BossMapThemeController.cs:146)
+SoulShift.HunterMapChange.HunterMapChangeController.CreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:352)
+SoulShift.HunterMapChange.HunterMapChangeController.TryCreateSpread (SoulShift.Core.BossMapThemeController theme) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:175)
+UnityEngine.Debug:LogException(Exception, Object)
+SoulShift.HunterMapChange.HunterMapChangeController:TryCreateSpread(BossMapThemeController) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:176)
+SoulShift.HunterMapChange.HunterMapChangeController:Switch(IHunterMapHandle) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:389)
+SoulShift.HunterMapChange.HunterMapChangeController:BeginEncounter(GameObject) (at Assets/_Project/Scripts/Core/HunterMapChange/HunterMapChangeController.cs:226)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests:Call(Object, String, Object[]) (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:28)
+SoulShift.HunterMapChange.Tests.<PresentationFailureAtTheStart_StillTurnsTheFirstMapOn>d__56:MoveNext() (at Assets/_Project/Scripts/Core/HunterMapChange/Tests/PlayMode/HunterMapChangePlayModeTests.cs:511)
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+]]></output>
+              </test-case>
+              <test-case id="2375" name="Spread_NeverChangesTheCollidersOfTheNewMap" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.Spread_NeverChangesTheCollidersOfTheNewMap" methodname="Spread_NeverChangesTheCollidersOfTheNewMap" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="599972305" result="Passed" start-time="2026-11-27 19:44:49Z" end-time="2026-11-27 19:44:49Z" duration="0.824398" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2372" name="Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead" methodname="Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="100107728" result="Passed" start-time="2026-11-27 19:44:49Z" end-time="2026-11-27 19:44:50Z" duration="0.935584" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+]]></output>
+              </test-case>
+              <test-case id="2367" name="ThirtySeconds_ThenRaiseFlashSpread_SwapsMapOnSpread_AndResumesWithAFreshThirtySeconds" fullname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests.ThirtySeconds_ThenRaiseFlashSpread_SwapsMapOnSpread_AndResumesWithAFreshThirtySeconds" methodname="ThirtySeconds_ThenRaiseFlashSpread_SwapsMapOnSpread_AndResumesWithAFreshThirtySeconds" classname="SoulShift.HunterMapChange.Tests.HunterMapChangePlayModeTests" runstate="Runnable" seed="861860047" result="Passed" start-time="2026-11-27 19:44:50Z" end-time="2026-11-27 19:44:51Z" duration="0.581780" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+[GameFlow] Pause → Play
+[GameFlow] Play → Pause
+[GameFlow] 정지 사유: MapChange
+Saving results to: C:/Users/chaey/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

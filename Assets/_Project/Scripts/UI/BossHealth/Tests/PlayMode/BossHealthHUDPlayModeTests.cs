@@ -65,7 +65,8 @@ namespace SoulShift.UI.Tests
                 existingHUD.gameObject.SetActive(false);
                 Call(stacks, "ResetForNewRun");
                 existingHUD.gameObject.SetActive(true);
-                Assert.That(stackViews.All(v => v.text == "0/50"), Is.True, "비활성 중 초기화도 다시 켜면 반영한다.");
+                var maxStacks = stacks.GetType().GetProperty("MaxStacks").GetValue(stacks);
+                Assert.That(stackViews.All(v => v.text == $"0/{maxStacks}"), Is.True, "비활성 중 초기화도 다시 켜면 반영한다.");
                 var actors = new EnemyHealth[3];
                 for (var index = 0; index < 3; index++)
                 {

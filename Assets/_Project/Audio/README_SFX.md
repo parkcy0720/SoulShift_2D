@@ -164,3 +164,20 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 연결: A의 BossHazardFeedback이 B의 HazardTelegraphed에서 PlayPriority로 예고, HazardResolved에서 일반 Play로 실행한다. 예고/판정 실제 이벤트에 즉시 반응하므로 보스 스킬의 복합 클립처럼 미래 시각을 미리 합성하지 않았다. HazardsCleared/비활성에서 자기 hazard.* 소리만 중단한다. SoulEnemySfx/SoulSfx/임시대체음표는 수정하지 않았다. #566 보스 스킬 사운드와 별도 ID그룹이다.
 
 새 클립과 .meta는 Resources/SoulSfx/hazard.*.wav로 추가했다. preview.html 또는 Unity Inspector에서 개별청취 가능. 재생성: python Tools/Audio/build_hazard_sfx.py. 사용자 직접 청취·Main 혼합음량·Windows 빌드 청취는 NOT_RUN.
+
+## 2026-11-29 · #637 추가 6종 (issue637-v1)
+
+| ID | 용도 | 길이 | 연결 |
+| --- | --- | --- | --- |
+| shop.open | 상점이 열릴 때 | 0.42초 | `QuickBuyShopView.Opened` |
+| shop.hover | 상점 상품에 커서를 올릴 때 | 0.10초 | `QuickBuyShopView.ProductHovered` |
+| shop.purchase | 구매 성공 | 0.62초 | `QuickBuyShopView.Purchased` |
+| map.lava_sizzle | 용암 치이익(실제 용암 피해가 들어간 순간) | 0.80초 | `WardenLavaMap.PlayerDamagedByLava` |
+| map.plate_step | 발판을 밟아 효과가 작동한 순간 | 0.46초 | `InspectorObservationMap.PlateStepped` |
+| death.slow | 사망 슬로우(슬로모션이 켜지는 순간) | 1.15초 | `GameFlow.IsSlowMotionActive` 감시 |
+
+- 연결은 `SoulSfxBindings`가 이벤트를 읽기만 하며 소유 시스템 코드는 바꾸지 않았다. 보스·일회용 환경 공격은 기존 `hazard.*` 6종을 쓴다(`PlayerEnvironmentAttack.Detonated` 연결, 새 음원 없음). 상자 선택창은 기존 `ui.*`를 쓴다.
+- **출처/권리:** SOUL SHIFT 자체 제작 — Codex 절차적 합성. 사인파·비정수 배음·대역 제한 잡음·짧은 반사만 사용했고 외부 샘플·녹음·음원 생성 모델은 쓰지 않았다. 외부 저작자 표시 의무 없음.
+- **규격:** 44.1kHz·모노·PCM16, 시작·끝 샘플 0, Peak ≤ 0.42, 4kHz 초과 에너지 < 15%. 측정값과 SHA-256은 `sfx_manifest.csv/json`(`timbre_revision` = `issue637-v1`).
+- **재생성:** `python Tools/Audio/build_issue637_sfx.py [--only ID ...]`. 같은 ID는 같은 시드로 같은 파일이 나온다. 자기 WAV·`.meta`·매니페스트 행만 갱신한다.
+- 전체 목록·볼륨 점검·후속 연결은 `Docs/SOUND_REVIEW_637.md`. 실제 청취·최종 믹스는 NOT_RUN이다.

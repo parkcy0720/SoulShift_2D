@@ -20,5 +20,5 @@ MonoBehaviour:
   attackDamage: 10
   attackSpeed: 10
   attackIntervalBase: 10
-  attackRange: 2.5
+  attackRange: 5
   attackArcDegrees: 30

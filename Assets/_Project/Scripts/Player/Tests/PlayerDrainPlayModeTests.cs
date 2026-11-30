@@ -11,7 +11,7 @@ namespace SoulShift.Player.Tests
 {
     /// <summary>
     /// 최종 보스전 소모 배율(#553): 실제 Player 프리팹에서 영혼 시간과 육체 붕괴가 배율만큼 빨리 줄고, 새 런에서 1배로 돌아오는지 본다.
-    /// 54.5초를 그대로 기다리지 않고 같은 길이 구간의 감소 속도(초당 감소량)로 1.0배와 1.1배를 비교한다.
+    /// 27.3초를 그대로 기다리지 않고 같은 길이 구간의 감소 속도(초당 감소량)로 1.0배와 1.1배를 비교한다.
     /// </summary>
     public sealed class PlayerDrainPlayModeTests
     {

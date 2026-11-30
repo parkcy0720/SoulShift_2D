@@ -13,7 +13,7 @@ namespace SoulShift.Bosses
     /// 예고는 기존 Telegraph 프리팹(Telegraph_Area·Telegraph_Charge)과 BossTelegraphScale을 쓰고,
     /// 예고 시간이 끝나는 순간 같은 범위(BossHazardShape) 안에 있는 플레이어에게만 피해를 준다.
     /// 피해는 PlayerStateController.TakeDamage 경로를 쓰므로 영혼 상태(FR-P04)·정지 중·게임 오버 요청 뒤에는 무시되고,
-    /// 육체 HP 0은 기존대로 즉시 게임 오버다. 붕괴 게이지는 건드리지 않는다.
+    /// 육체 HP 0은 붕괴 0과 같이 영혼으로 돌아간다(#620). 붕괴 게이지는 건드리지 않는다.
     /// 시간은 PlayerPauseRule(GameFlow가 PLAY가 아니거나 timeScale 0)일 때 함께 멈춘다.
     /// 목록·수치는 모두 임시안(제안, 팀 합의 대기, AD-Q04)이며 BossHazardSettings 에셋에서 조정한다.
     /// 맵 테마(#279)·BossDefinition·BossPatternController는 건드리지 않는다. Main에는 이 컴포넌트만 배치하면 된다.

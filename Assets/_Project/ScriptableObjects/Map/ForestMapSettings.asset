@@ -52,8 +52,8 @@ MonoBehaviour:
   borderOuterTint: {r: 0.4, g: 0.47, b: 0.52, a: 1}
   borderFloorShade: 2.4
   shadowDirection: {x: 0.18, y: -0.06}
-  globalLightColor: {r: 0.5, g: 0.62, b: 0.78, a: 1}
-  globalLightIntensity: 0.24
+  globalLightColor: {r: 0.94, g: 1, b: 0.96, a: 1}
+  globalLightIntensity: 0.85
   props:
   - id: forest_tree
     radius: 1.8

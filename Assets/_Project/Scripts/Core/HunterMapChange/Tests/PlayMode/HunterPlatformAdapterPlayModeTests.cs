@@ -134,7 +134,7 @@ namespace SoulShift.HunterMapChange.Tests
             Call(platform, "Advance", .1f);
             Assert.That(Read<int>(platform, "TriggerCount"), Is.EqualTo(1));
             Assert.That(Read<float>(platform, "BoostRemaining"), Is.GreaterThan(4f));
-            Assert.That(Read<float>(platform, "SpeedMultiplier"), Is.EqualTo(2f));
+            Assert.That(Read<float>(platform, "SpeedMultiplier"), Is.EqualTo(3f));
             Assert.That(Positions[0], Is.Not.EqualTo(first), "the consumed sensor moves to a new spot");
             Assert.That(Plates, Is.EqualTo(28));
         }

@@ -6,8 +6,8 @@ namespace SoulShift.Bosses
 {
     /// <summary>
     /// 중간 보스 처치 위치에 남는 보물상자(#421). Trigger Collider2D와 함께 두면 PossessionSystem이 IOpenableChest로 읽고 E로 연다(#422).
-    /// 최초 개봉에서 드롭 요청(IBossChestRewardSpawner)을 보내고(생성이 끝나야 지급 완료, 실패하면 다음 개봉에서 이어서 재시도) 선택창 요청 이벤트를 발행한다. 선택창 UI는 D가 만든다.
-    /// 선택을 미룬 상자(DeferSelection)는 다시 열 수 있고, 이때는 드롭 없이 선택창 요청만 다시 보낸다. 선택이 끝나면(CompleteSelection) 더는 열리지 않는다.
+    /// 최초 개봉에서 보상 지급 요청(IBossChestRewardSpawner, #627부터 코인·HP를 플레이어에게 바로 넣음)을 보내고(지급이 끝나야 지급 완료, 실패하면 다음 개봉에서 이어서 재시도) 선택창 요청 이벤트를 발행한다. 선택창 UI는 D가 만든다.
+    /// 선택을 미룬 상자(DeferSelection)는 다시 열 수 있고, 이때는 보상 없이 선택창 요청만 다시 보낸다. 선택이 끝나면(CompleteSelection) 더는 열리지 않는다.
     /// 상자는 열 때까지 유지되고, 선택이 끝나면(Consumed) 서서히 사라지며 지워진다. 런 리셋 때는 BossChestSpawner가 남은 상자를 지운다.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]

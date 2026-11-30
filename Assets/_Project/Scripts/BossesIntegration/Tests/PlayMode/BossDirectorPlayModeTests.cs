@@ -18,7 +18,7 @@ namespace SoulShift.Bosses.Tests
     {
         private const BindingFlags AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        // 기본 보스 시각 300/600/900초를 600배로 돌리면 실제 0.5·1·1.5초에 도달한다.
+        // 기본 보스 시각 180/480/780초(3·8·13분)를 600배로 돌리면 실제 0.3·0.8·1.3초에 도달한다.
         private const float TimeScale = 600f;
 
         private readonly List<Object> created = new List<Object>();
@@ -69,7 +69,7 @@ namespace SoulShift.Bosses.Tests
             // 인덱스가 모두 도달한 뒤에도 더 기다려 중복 생성이 없는지 본다.
             yield return new WaitForSeconds(0.5f);
 
-            Assert.AreEqual(new[] { 0, 1, 2 }, spawned.ToArray(), "5·10·15분 보스가 순서대로 한 번씩 생성돼야 한다.");
+            Assert.AreEqual(new[] { 0, 1, 2 }, spawned.ToArray(), "3·8·13분 보스가 순서대로 한 번씩 생성돼야 한다.");
             Assert.AreEqual(3, CountBosses());
             Assert.IsTrue(director.HasSpawned(0) && director.HasSpawned(1) && director.HasSpawned(2));
         }

@@ -21,7 +21,7 @@ for path in preview.glob('*motion.gif'):
 for path in preview.glob('*_320.png'):
     with Image.open(path) as image:assert image.size==(320,180)
 data=json.loads((OUT/'StoryScenes.json').read_text(encoding='utf-8'))
-assert len(data['scenes'])==16 and data['scenes'][-1]['id']=='return_body'
+assert len(data['scenes'])==16 and data['scenes'][-1]['id']=='soul_retribution'
 assert len([c for c in data['scenes'] if c['chapter']=='엔딩'])==5
 assert 'id="skip"' in html
 palette={tuple(bytes.fromhex(c[1:])) for c in data['palette']}

@@ -361,8 +361,39 @@ namespace SoulShift.UI
                 }
             }
 
+            // 새 기본값(빙의 Space, 상점 P)과 옛 저장(예: 이동을 Space·P로 지정, 빙의를 P로 지정)이 겹치면
+            // 저장을 둔 줄의 저장을 지워 그 줄의 기본 키로 되돌린다. 겹침을 둔 채 저장하면 키 하나가 두 동작을 함께 실행한다.
+            changed |= ResolveSavedDuplicates(actions);
+
             if (changed) GameSettings.InputOverridesJson = actions.SaveBindingOverridesAsJson();
             GameSettings.InputBindingsVersion = KeyBindingRules.CurrentBindingVersion;
+        }
+
+        /// <summary>
+        /// 바꿀 수 있는 모든 줄의 실제 키를 비교해, 다른 줄과 키가 같고 저장(override)이 있는 줄의 저장을 지운다.
+        /// 지운 줄이 있으면 true. 한 줄을 지우면 겹침이 풀릴 수 있어 줄마다 다시 비교한다.
+        /// </summary>
+        private static bool ResolveSavedDuplicates(InputActionAsset actions)
+        {
+            var removed = false;
+            var count = KeyBindingRules.Rebindable.Length;
+            for (var row = 0; row < count; row++)
+            {
+                if (!TryFindBinding(actions, row, out var action, out var index)) continue;
+                var binding = action.bindings[index];
+                if (string.IsNullOrEmpty(binding.overridePath)) continue;
+                var path = KeyBindingRules.Normalize(binding.effectivePath);
+                for (var other = 0; other < count; other++)
+                {
+                    if (other == row || !TryFindBinding(actions, other, out var otherAction, out var otherIndex)) continue;
+                    if (KeyBindingRules.Normalize(otherAction.bindings[otherIndex].effectivePath) != path) continue;
+                    action.RemoveBindingOverride(index);
+                    removed = true;
+                    break;
+                }
+            }
+
+            return removed;
         }
 
         /// <summary>
@@ -447,13 +478,16 @@ namespace SoulShift.UI
             if (rebinding != null) FinishRebind(null);
         }
 
-        private bool TryFindBinding(int row, out InputAction action, out int index)
+        private bool TryFindBinding(int row, out InputAction action, out int index) =>
+            TryFindBinding(inputActions, row, out action, out index);
+
+        private static bool TryFindBinding(InputActionAsset actions, int row, out InputAction action, out int index)
         {
             action = null;
             index = -1;
-            if (inputActions == null || row < 0 || row >= KeyBindingRules.Rebindable.Length) return false;
+            if (actions == null || row < 0 || row >= KeyBindingRules.Rebindable.Length) return false;
             var entry = KeyBindingRules.Rebindable[row];
-            action = inputActions.FindAction(entry.Action);
+            action = actions.FindAction(entry.Action);
             if (action == null) return false;
 
             var bindings = action.bindings;
