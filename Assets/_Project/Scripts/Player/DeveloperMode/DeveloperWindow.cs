@@ -92,6 +92,10 @@ namespace SoulShift.Player.DeveloperMode
                 else Open();
             }
 
+            // 창이 닫혀 있고 게임이 진행 중일 때만 보스를 처치한다(정지 중에는 사망 연출·클리어가 꼬일 수 있다).
+            if (!IsOpen && DeveloperShortcut.KillBossWasPressedThisFrame(Keyboard.current))
+                KillAllBosses();
+
             if (!IsOpen) return;
 
             // 타이틀 이동 등으로 정지 사유가 모두 지워졌으면 창만 닫는다(풀 정지가 없다).
@@ -231,6 +235,19 @@ namespace SoulShift.Player.DeveloperMode
                 var sprite = i == currentTab ? view.tabSelectedSprite : view.tabNormalSprite;
                 if (sprite != null) button.image.sprite = sprite;
             }
+        }
+
+        // ---------------------------------------------------------------- 보스 처치 (Ctrl + Shift + K)
+
+        /// <summary>살아 있는 보스를 모두 처치한다. PLAY 상태가 아니거나 보스가 없으면 0. 처치한 수를 돌려준다.</summary>
+        public int KillAllBosses()
+        {
+            ResolveReferences();
+            if (flow == null || !flow.IsPlaying || bossDirector == null) return 0;
+
+            var killed = bossDirector.KillAllBossesForTesting();
+            Debug.Log($"[DeveloperWindow] Ctrl+Shift+K: 보스 {killed}마리 처치");
+            return killed;
         }
 
         // ---------------------------------------------------------------- 보스 시점 이동

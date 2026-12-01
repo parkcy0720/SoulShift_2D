@@ -26,6 +26,12 @@ namespace SoulShift.Player
         {
             return IsAvailable && keyboard != null && keyboard.dKey.wasPressedThisFrame && AreModifiersHeld(keyboard);
         }
+
+        /// <summary>이번 프레임에 Ctrl + Shift를 누른 채 K를 눌렀는지. 살아 있는 보스를 모두 처치하는 QA 명령이다.</summary>
+        public static bool KillBossWasPressedThisFrame(Keyboard keyboard)
+        {
+            return IsAvailable && keyboard != null && keyboard.kKey.wasPressedThisFrame && AreModifiersHeld(keyboard);
+        }
     }
 }
 #endif
