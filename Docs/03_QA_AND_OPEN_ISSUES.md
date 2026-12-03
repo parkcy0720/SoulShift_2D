@@ -2650,3 +2650,16 @@
 - **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+
+## 보스 상자 보상 연동 — 이벤트 계약 (#690, #627, 상위 #676 결정 §3)
+
+회의 결정: 상자를 열면 **환경 공격 / 코인 / 체력 물약 3종을 함께 보여 주고 아래 확인 버튼만** 둔다. 고르지 않고 **모두 받는다**. B가 `BossChestSpawner`·`BossChest`와 이 계약을, C(#691)가 지급을, D(#692)가 화면을 맡는다. 수치·정책은 시험값(TBD)이다. 타입은 `Assets/_Project/Scripts/Bosses/BossChestRewardContract.cs`에 있다.
+
+### 계약 전문
+1. **개봉 이벤트(화면이 받는 것):** `BossChest.RewardOffered(BossChest chest, BossChestRewardSession session)`. 개봉(최초·재개봉)마다 한 번 발행한다. `session.Context`(`BossChestRewardContext`)에 `SpawnIndex`, `Position`(상자 위치), `Coins`(합계), `HealAmount`(체력 물약 회복량), `EnvironmentAttackId`((int)`EnvironmentAttackKind`, 없으면 -1)가 있다. 화면(D)은 `BossChestSpawner.ChestCreated`로 받은 상자마다 `RewardOffered`를 구독한다.
+2. **확인(화면이 B에게 알리는 것):** `session.Confirm()` → `BossChestConfirmResult`(`Claimed` / `RewardFailed` / `EnvironmentBlocked` / `AlreadyClaimed` / `NotActive`). 화면을 지우거나 닫을 때는 `session.Dismiss()`(아무것도 지급하지 않고 상자를 보류, E로 다시 열 수 있음).
+3. **지급 책임:** 코인·HP 지급은 #657의 `ImmediateBossChestRewardSpawner`(`CoinWallet.TryAdd`, `PlayerStateController.Heal`)를 그대로 쓴다. 환경 공격은 C의 접점 `IBossChestEnvironmentGrant.TryGrant(id)`가 넣는다(기본 구현은 `ShopSlotWiring.TryGrantEnvironmentAttack`). B는 `Confirm()` 때 한 번 호출하는 시점만 정한다.
+4. **중복 방지:** `RewardOffered`가 발행된 뒤 확인·Dismiss 전까지 상자는 잠겨 다시 열리지 않고(`CanOpen == false`), 지급은 `Confirm` 성공 한 번뿐이다. 이미 지급한 세션에서 `Confirm`을 또 부르면 `AlreadyClaimed`이며 지급하지 않는다. 지급 일부가 실패하면 이미 넣은 것은 진행 기록으로 건너뛴다. 바닥 드랍은 없다.
+5. **화면이 없을 때(폴백):** 아래 구현 절 참고.
+6. **환경 공격 종류 정책(AD-Q44 TBD):** 기본 `CycleBySpawnIndex`(보스 번호 % 종류 수). 정하는 로직은 `BossChestRules.PickEnvironmentAttackId`(순수 함수)로 분리했고 `BossChestSettings`(Inspector)에서 `CycleBySpawnIndex`/`Fixed`/`None`을 고른다.
