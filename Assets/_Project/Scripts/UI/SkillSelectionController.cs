@@ -94,7 +94,7 @@ namespace SoulShift.UI
         [SerializeField] private Sprite coinIcon;
 
         [Header("규칙 값")]
-        [Tooltip("만렙 제외 후 최대 5종을 카탈로그 순서대로 모두 표시한다.")]
+        [Tooltip("세션이 제공한 후보를 표시할 수 있는 카드 수 상한입니다.")]
         [SerializeField, Min(1)] private int maxCandidates = 5;
 
         [SerializeField] private Color enabledLabelColor = Color.white;
@@ -124,6 +124,7 @@ namespace SoulShift.UI
         [SerializeField] private string replaceChosenMessage = "{0}을(를) 버리고 새 스킬을 Lv.1로 받습니다.";
 
         private SkillSelectionSession session;
+        private UnityEngine.UI.Button rerollButton;
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
         private View view = View.None;
         private long openedSessionId = -1;
@@ -160,6 +161,7 @@ namespace SoulShift.UI
 
             BindButtons();
             session.Changed += Refresh;
+            if (wallet != null) wallet.Changed += RefreshRerollButton;
             gameFlow.StateChanged += OnStateChanged;
             started = true;
             Close();
@@ -175,6 +177,7 @@ namespace SoulShift.UI
 
             started = false;
             session.Changed -= Refresh;
+            if (wallet != null) wallet.Changed -= RefreshRerollButton;
             gameFlow.StateChanged -= OnStateChanged;
         }
 
@@ -203,6 +206,18 @@ namespace SoulShift.UI
 
         private void BindButtons()
         {
+            // Reuse the selection panel's button art and font on existing prefab instances.
+            if (chooseCancelButton != null)
+            {
+                rerollButton = Instantiate(chooseCancelButton, chooseGroup.transform, false);
+                rerollButton.name = "RerollButton";
+                var rect = (RectTransform)rerollButton.transform;
+                rect.anchoredPosition += Vector2.left * (rect.rect.width + 10f);
+                SetText(rerollButton.GetComponentInChildren<Text>(true), $"리롤 {SkillSelectionSession.RerollCoinCost} (R)");
+                rerollButton.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+                rerollButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) Reroll(); });
+            }
+
             // 버튼 클릭은 마우스뿐 아니라 EventSystem의 Submit(Enter·Space)으로도 들어온다.
             // Submit도 키보드 입력이라 열린 직후 잠금 시간에는 막는다(PR #383 리뷰 P2). 마우스 클릭은 바로 받는다.
             for (var index = 0; index < cards.Length; index++)
@@ -228,6 +243,7 @@ namespace SoulShift.UI
             foreach (var card in cards) if (card.button != null) card.button.navigation = none;
             foreach (var slot in slots) if (slot.button != null) slot.button.navigation = none;
             if (chooseCancelButton != null) chooseCancelButton.navigation = none;
+            if (rerollButton != null) rerollButton.navigation = none;
             replaceConfirmButton.navigation = none;
             replaceCancelButton.navigation = none;
         }
@@ -247,19 +263,14 @@ namespace SoulShift.UI
 
             // Pause 메뉴가 위에 열려 있으면(GameFlow.allowMenuDuringSelection) 키는 메뉴가 쓴다.
             var keyboard = Keyboard.current;
-            if (keyboard == null || gameFlow.IsPausedFor(PauseReason.Menu) || Time.unscaledTime < keyboardReadyAt)
-            {
-                return;
-            }
-
-            // 상자 선택창(#461)이 나중에 위에 열렸으면 키는 그 창이 쓴다.
-            if (pausedBySelection && !gameFlow.IsLatestHolder(PauseReason.Selection, this))
+            if (keyboard == null || Time.unscaledTime < keyboardReadyAt || !OwnsSelectionInput())
             {
                 return;
             }
 
             // 위 창이 이번 키로 닫히며 이 창이 맨 위가 됐으면 그 키는 이미 쓰였다. 키 한 번에 창 하나만(#463 리뷰).
-            if (SkillSelectionRules.AnySelectionKeyPressed(keyboard) && !gameFlow.TryClaimSelectionInput())
+            var rerollPressed = view == View.Choose && keyboard.rKey.wasPressedThisFrame;
+            if ((rerollPressed || SkillSelectionRules.AnySelectionKeyPressed(keyboard)) && !gameFlow.TryClaimSelectionInput())
             {
                 return;
             }
@@ -293,6 +304,12 @@ namespace SoulShift.UI
                 return;
             }
 
+            if (rerollPressed)
+            {
+                Reroll();
+                return;
+            }
+
             // 코인 화면은 선택지가 하나라 이동이 없고 확정만 받는다.
             if (view == View.Choose && dx != 0)
             {
@@ -302,6 +319,14 @@ namespace SoulShift.UI
             {
                 ConfirmChoice();
             }
+        }
+
+        private bool OwnsSelectionInput() => !gameFlow.IsPausedFor(PauseReason.Menu)
+            && (!pausedBySelection || gameFlow.IsLatestHolder(PauseReason.Selection, this));
+
+        private void Reroll()
+        {
+            if (view == View.Choose && OwnsSelectionInput()) selection.TryReroll(openedSessionId);
         }
 
         /// <summary>
@@ -498,10 +523,20 @@ namespace SoulShift.UI
                 SetButtonEnabled(chooseCancelButton, true);
             }
 
+            RefreshRerollButton();
+
             if (!sameSession)
             {
                 BeginKeyboardInput();
             }
+        }
+
+        private void RefreshRerollButton()
+        {
+            if (rerollButton == null) return;
+            var visible = view == View.Choose && session.HasRerollChoices;
+            rerollButton.gameObject.SetActive(visible);
+            if (visible) SetButtonEnabled(rerollButton, selection.CanReroll(openedSessionId));
         }
 
         private void ChooseCard(int index)

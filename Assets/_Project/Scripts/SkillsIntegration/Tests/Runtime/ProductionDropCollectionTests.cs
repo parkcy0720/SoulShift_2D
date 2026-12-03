@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using SoulShift.Combat;
 using SoulShift.Skills;
 using UnityEditor;
 using UnityEngine;
@@ -83,6 +84,42 @@ namespace SoulShift.SkillsIntegration.Tests
                 if (objects[i] != null) Object.DestroyImmediate(objects[i]);
             objects.Clear();
             Time.timeScale = previousScale;
+        }
+
+        [UnityTest]
+        public IEnumerator EliteDeathDropsOnePouchAtDeathPositionAndExistingCollectorPaysIt()
+        {
+            var prefab = Load<GameObject>("Assets/_Project/Prefabs/Enemies/Mob_ShadowA.prefab");
+            var position = source.Position + Vector3.right;
+            var normal = Object.Instantiate(prefab, position, Quaternion.identity);
+            var elite = Object.Instantiate(prefab, position, Quaternion.identity);
+            objects.Add(normal);
+            objects.Add(elite);
+            var healthType = Type.GetType("SoulShift.Enemies.EnemyHealth, SoulShift.Enemies", true);
+            var normalHealth = (IDamageable)normal.GetComponent(healthType);
+            var eliteHealth = (IDamageable)elite.GetComponent(healthType);
+            yield return null;
+
+            var eliteType = GameType("SoulShift.Mobs.MobElite");
+            Assert.That(eliteType.GetMethod("MakeElite").Invoke(null, new object[] { elite }), Is.True);
+            var pouch = Resources.Load<DropDefinition>("Drop_EliteCoinPouch");
+            Assert.That(pouch.Sprite, Is.Not.Null);
+
+            Assert.That(normalHealth.TryTakeDamage(new DamageInfo(10000f)), Is.True);
+            var deathPosition = elite.transform.position;
+            Assert.That(eliteHealth.TryTakeDamage(new DamageInfo(10000f)), Is.True);
+
+            var pouchCount = 0;
+            foreach (var drop in drops.GetComponentsInChildren<DropItem>())
+            {
+                if (drop.GetComponent<SpriteRenderer>().sprite != pouch.Sprite) continue;
+                pouchCount++;
+                Assert.That(drop.Amount, Is.EqualTo(pouch.Amount));
+                Assert.That(drop.transform.position, Is.EqualTo(deathPosition));
+            }
+            Assert.That(pouchCount, Is.EqualTo(1));
+            collector.ProcessDrops(10f);
+            Assert.That(wallet.Balance, Is.EqualTo(2 * coin.Amount + pouch.Amount));
         }
 
         [Test]

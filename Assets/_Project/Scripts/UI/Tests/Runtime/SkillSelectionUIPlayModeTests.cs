@@ -70,7 +70,7 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator ZeroThroughFiveCandidatesKeepOrderAndCenterWithoutOverlap()
+        public IEnumerator ZeroThroughFiveCandidatePoolsDisplayUpToThreeCenteredCards()
         {
             for (var count = 0; count <= 5; count++)
             {
@@ -80,10 +80,13 @@ namespace SoulShift.UI.Tests
                 yield return null;
                 Assert.That(Open, Is.EqualTo(count > 0));
                 var cards = Cards;
+                var visible = Math.Min(3, count);
+                Assert.That(session.Candidates.Count, Is.EqualTo(visible));
                 for (var i = 0; i < cards.Length; i++)
                 {
-                    Assert.That(Button(cards[i]).gameObject.activeInHierarchy, Is.EqualTo(i < count));
-                    if (i < count) Assert.That(Field<Text>(cards[i], "nameText").text, Is.EqualTo(pool[i].DisplayName));
+                    Assert.That(Button(cards[i]).gameObject.activeInHierarchy, Is.EqualTo(i < visible));
+                    if (i < visible) Assert.That(Field<Text>(cards[i], "nameText").text,
+                        Is.EqualTo(session.Candidates[i].DisplayName));
                 }
                 if (count == 0) continue;
                 Assert.That(Paused("Selection"), Is.True);
@@ -91,13 +94,13 @@ namespace SoulShift.UI.Tests
                 var frame = (RectTransform)panel.transform.Find("Frame");
                 var row = (RectTransform)frame.Find("ChooseGroup/Cards");
                 var first = (RectTransform)Button(cards[0]).transform;
-                var last = (RectTransform)Button(cards[count - 1]).transform;
+                var last = (RectTransform)Button(cards[visible - 1]).transform;
                 var a = new Vector3[4]; var b = new Vector3[4]; var f = new Vector3[4];
                 first.GetWorldCorners(a); last.GetWorldCorners(b); frame.GetWorldCorners(f);
                 Assert.That((a[0].x + b[2].x) / 2, Is.EqualTo(row.TransformPoint(row.rect.center).x).Within(1f));
                 Assert.That(a[0].x, Is.GreaterThan(f[0].x));
                 Assert.That(b[2].x, Is.LessThan(f[2].x));
-                for (var i = 1; i < count; i++)
+                for (var i = 1; i < visible; i++)
                 {
                     ((RectTransform)Button(cards[i - 1]).transform).GetWorldCorners(a);
                     ((RectTransform)Button(cards[i]).transform).GetWorldCorners(b);
@@ -108,15 +111,16 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator FifthCardSelectsFifthSessionCandidateOnce()
+        public IEnumerator ThirdCardSelectsThirdSessionCandidateOnce()
         {
             var pool = Pool(5);
             session.TryBegin("knight", Catalog(pool));
             yield return null;
+            var expected = session.Candidates[2];
             // #634: 칸 클릭이 곧 획득이다. 같은 칸을 연달아 눌러도 한 번만 받는다.
-            Button(Cards[4]).onClick.Invoke(); Button(Cards[4]).onClick.Invoke();
+            Button(Cards[2]).onClick.Invoke(); Button(Cards[2]).onClick.Invoke();
             Assert.That(inventory.Count, Is.EqualTo(1));
-            Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[4]));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(expected));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
             Assert.That(Open, Is.False);
             Assert.That(Paused("Selection"), Is.False);
@@ -127,6 +131,7 @@ namespace SoulShift.UI.Tests
         {
             var pool = Pool(5);
             inventory.TryStore(pool[0], 10, out _);
+            inventory.TryStore(pool[4], 10, out _);
             inventory.TryStore(pool[2], 9, out var slot);
             var catalog = Catalog(pool);
             session.TryBegin("knight", catalog);
@@ -139,7 +144,7 @@ namespace SoulShift.UI.Tests
             Button(Cards[1]).onClick.Invoke();
             Assert.That(inventory.Slots[slot].Level, Is.EqualTo(10));
             session.TryBegin("knight", catalog);
-            Assert.That(session.Candidates.Count, Is.EqualTo(3));
+            Assert.That(session.Candidates.Count, Is.EqualTo(2));
             Assert.That(Field<Text>(Cards[1], "nameText").text, Is.EqualTo(pool[3].DisplayName));
         }
 
@@ -322,7 +327,7 @@ namespace SoulShift.UI.Tests
             Set(flow, "allowMenuDuringSelection", true);
             session.TryBegin("knight", Catalog(Pool(5)));
             Escape();
-            Button(Cards[4]).onClick.Invoke();
+            Button(Cards[2]).onClick.Invoke();
             Assert.That(Paused("Menu"), Is.True);
             Assert.That(Paused("Selection"), Is.False);
             Escape();
@@ -353,7 +358,7 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator ProductionDescriptionsFitAndFiveCardPreviewRendersAt640By360()
+        public IEnumerator ProductionDescriptionsFitAndThreeCardPreviewRendersAt640By360()
         {
             var paths = AssetDatabase.FindAssets("t:SkillDefinition", new[] { "Assets/Scenes/Test/SkillSelection" });
             Assert.That(paths.Length, Is.EqualTo(12));
@@ -376,7 +381,7 @@ namespace SoulShift.UI.Tests
             inventory.TryStore(preview[1], 9, out _);
             session.TryBegin("knight", Catalog(preview));
             yield return null;
-            CapturePreview("five-cards");
+            CapturePreview("three-cards");
         }
 
         // ---- 키보드 조작 (#370, AD-U01)
@@ -388,6 +393,7 @@ namespace SoulShift.UI.Tests
             var pool = Pool(5);
             session.TryBegin("knight", Catalog(pool));
             yield return null;
+            var expected = session.Candidates[2];
             Press(Key.Space);
             Assert.That(Open, Is.True, "고른 카드가 없으면 확정되지 않는다.");
             Assert.That(inventory.Count, Is.Zero);
@@ -398,14 +404,51 @@ namespace SoulShift.UI.Tests
             Press(Key.D); Press(Key.RightArrow);
             Assert.That(ChosenCard, Is.EqualTo(2));
             for (var i = 0; i < 5; i++) Press(Key.D);
-            Assert.That(ChosenCard, Is.EqualTo(4), "오른쪽 끝에서 멈춘다.");
+            Assert.That(ChosenCard, Is.EqualTo(2), "오른쪽 끝에서 멈춘다.");
             Press(Key.W); Press(Key.DownArrow);
-            Assert.That(ChosenCard, Is.EqualTo(4), "카드는 한 줄이라 위·아래는 움직이지 않는다.");
+            Assert.That(ChosenCard, Is.EqualTo(2), "카드는 한 줄이라 위·아래는 움직이지 않는다.");
             Press(Key.Space);
             Assert.That(inventory.Count, Is.EqualTo(1));
-            Assert.That(inventory.Slots[0].Definition, Is.SameAs(pool[4]));
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(expected));
             Assert.That(Open, Is.False);
             Assert.That(Paused("Selection"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator RerollKeyAndButtonUseTheSamePriceAndKeepSelectionOpen()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            session.TryBegin("knight", Catalog(Pool(5)));
+            yield return null;
+            var reroll = Field<Button>(controller, "rerollButton");
+            Assert.That(reroll.gameObject.activeInHierarchy, Is.True);
+            Assert.That(reroll.interactable, Is.False);
+            var original = session.Candidates;
+            wallet.TryAdd(9);
+            Press(Key.R);
+            Assert.That(session.Candidates, Is.SameAs(original));
+            Assert.That(wallet.Balance, Is.EqualTo(9));
+
+            wallet.TryAdd(11);
+            Assert.That(reroll.interactable, Is.True);
+            Press(Key.RightArrow);
+            Press(Key.R);
+            Assert.That(wallet.Balance, Is.EqualTo(10));
+            Assert.That(ChosenCard, Is.EqualTo(-1));
+            Assert.That(Open, Is.True);
+            Assert.That(Paused("Selection"), Is.True);
+            CollectionAssert.AreNotEquivalent(original, session.Candidates);
+            for (var index = 0; index < 3; index++)
+                Assert.That(Field<Text>(Cards[index], "nameText").text,
+                    Is.EqualTo(session.Candidates[index].DisplayName));
+
+            yield return null;
+            var afterKey = session.Candidates;
+            reroll.onClick.Invoke();
+            CollectionAssert.AreNotEquivalent(afterKey, session.Candidates);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(reroll.interactable, Is.False);
+            Assert.That(inventory.Count, Is.Zero);
         }
 
         [UnityTest]
