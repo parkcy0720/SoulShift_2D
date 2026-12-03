@@ -7,7 +7,8 @@ namespace SoulShift.Mobs
     /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 5배·공격력 3배·스킬 쿨타임 2.5초·빙의 불가(#677, AD4-01·AD-Q57). 새 에셋 없이 기존 잡몹을 키우기만 한다.
     /// 수치는 모두 Inspector 값이다(팀 합의 전 임시값). 생성 시점·수량(웨이브 이벤트)은 B·D 담당이며,
     /// 이 컴포넌트는 생성된 잡몹에 <see cref="ApplyElite"/>를 호출받기만 한다.
-    /// 빙의 불가는 시체 규칙을 건드리지 않고 EnemyPossessableCorpseAdapter.IsPossessable에서만 거른다(<see cref="IsEliteObject"/>).
+    /// 빙의 불가: 엘리트는 시체를 남기지 않고 사라진다. EnemyLifecycle2D가 만든 시체를 이 컴포넌트가 같은 프레임에 즉시 소비·제거하므로
+    /// 빙의 대상에 잡히지 않는다(B 소유 코드는 수정하지 않는다). 사망 위치·종류는 <see cref="EliteDied"/>로 C(코인 주머니, #679)에 전달한다.
     /// 빨간 외곽선은 정식 에셋 전 임시로 빨간 틴트와 선택적 외곽선 머티리얼 슬롯으로 켜고 끈다(<see cref="SetOutline"/>).
     /// 체력·공격력은 기존 <see cref="EnemyLifecycle2D.ApplyDifficulty"/>를 그대로 쓰므로 공용 적 코드는 바꾸지 않는다.
     /// 크기는 루트 localScale을 키워 스프라이트·충돌체·자식 연출이 함께 커진다. 체력바는 자체 보정으로 크기가 일정하다.
@@ -42,6 +43,34 @@ namespace SoulShift.Mobs
         private float baseHealthMultiplier = 1f;
         private float baseDamageMultiplier = 1f;
         private bool difficultyCaptured;
+
+        /// <summary>엘리트가 죽은 위치·종류(EnemyDefinition.Id). 코인 주머니(C, #679)가 구독한다. 일반 사망 이벤트(EnemyDeathEvents)와 별개다.</summary>
+        public static event System.Action<string, Vector3> EliteDied;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetEvents() => EliteDied = null;
+
+        private EnemyHealth subscribedHealth;
+
+        private void OnDestroy() => Unsubscribe();
+
+        private void Unsubscribe()
+        {
+            if (subscribedHealth != null) subscribedHealth.Died -= OnEliteDied;
+            subscribedHealth = null;
+        }
+
+        // EnemyLifecycle2D.OnDied(먼저 구독)가 시체를 만든 뒤 호출된다. 시체를 소비해 즉시 제거하고 C에 알린다.
+        private void OnEliteDied(EnemyDeathInfo info)
+        {
+            var lifecycle = GetComponent<EnemyLifecycle2D>();
+            var corpse = lifecycle != null ? lifecycle.Corpse : null;
+            EliteDied?.Invoke(info.EnemyId, info.Position);
+            if (corpse != null && corpse.IsAvailable)
+            {
+                corpse.TryConsume();
+            }
+        }
 
         public bool IsElite { get; private set; }
         public float SizeMultiplier => sizeMultiplier;
@@ -125,6 +154,11 @@ namespace SoulShift.Mobs
             var skillSource = GetComponentInChildren<SoulShift.Integration.EnemyStatusAwareSkillSource>(true);
             if (skillSource != null) skillSource.CooldownSecondsOverride = skillCooldownSeconds;
             IsElite = true;
+            if (subscribedHealth == null && lifecycle.Health != null)
+            {
+                subscribedHealth = lifecycle.Health;
+                subscribedHealth.Died += OnEliteDied;
+            }
             SetOutline(true);
             return true;
         }

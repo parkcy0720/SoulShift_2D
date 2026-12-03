@@ -17,9 +17,7 @@ namespace SoulShift.Integration
         private EnemyCorpse corpse;
 
         public Vector2 Position => transform.position;
-        // 엘리트(#677)는 시체가 남아도 빙의 대상이 아니다. 시체·드롭·수명 규칙은 그대로 두고 여기서만 거른다.
-        public bool IsPossessable => corpse != null && corpse.IsAvailable && body != null
-            && !SoulShift.Mobs.MobElite.IsEliteObject(gameObject);
+        public bool IsPossessable => corpse != null && corpse.IsAvailable && body != null;
         public BodyDefinition Body => body;
 
         private void Awake()

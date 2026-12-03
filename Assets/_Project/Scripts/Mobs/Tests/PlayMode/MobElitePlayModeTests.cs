@@ -112,9 +112,9 @@ namespace SoulShift.Mobs.Tests
         }
 
         [UnityTest]
-        public IEnumerator EliteEnemy_CorpseStaysButCannotBePossessed()
+        public IEnumerator EliteEnemy_LeavesNoCorpse_RaisesEliteDied_NormalKeepsCorpse()
         {
-            // 시체 규칙(수명·드롭)은 그대로 두고 빙의 후보에서만 빠진다(#677).
+            // 엘리트는 시체 없이 사라지고 위치·종류가 이벤트로 전달된다. 일반 적은 기존대로 시체가 남는다(#677).
             mob = SpawnWarrior();
             yield return null;
             var normal = SpawnWarrior();
@@ -122,14 +122,28 @@ namespace SoulShift.Mobs.Tests
             try
             {
                 Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
-                Kill(mob);
-                Kill(normal);
-                var eliteAdapter = mob.GetComponent(AdapterType);
-                var normalAdapter = normal.GetComponent(AdapterType);
-                Assert.IsNotNull(eliteAdapter);
-                Assert.IsTrue((bool)Prop(Prop(mob.GetComponent(LifecycleType), "Corpse"), "IsAvailable"), "엘리트 시체는 남는다");
-                Assert.IsFalse((bool)Prop(eliteAdapter, "IsPossessable"), "엘리트 시체는 빙의 불가");
-                Assert.IsTrue((bool)Prop(normalAdapter, "IsPossessable"), "일반 적 시체는 그대로 빙의 가능");
+                var eliteGo = mob;
+                var pos = mob.transform.position;
+                var received = new System.Collections.Generic.List<(string, Vector3)>();
+                var evt = EliteType.GetEvent("EliteDied");
+                Action<string, Vector3> relay = (id, p) => received.Add((id, p));
+                var handler = Delegate.CreateDelegate(evt.EventHandlerType, relay.Target, relay.Method);
+                evt.AddEventHandler(null, handler);
+                try
+                {
+                    Kill(mob);
+                    Kill(normal);
+                }
+                finally { evt.RemoveEventHandler(null, handler); }
+
+                Assert.AreEqual(1, received.Count, "엘리트 사망 이벤트 1회");
+                Assert.AreEqual(pos, received[0].Item2);
+                Assert.IsFalse(string.IsNullOrEmpty(received[0].Item1), "종류 전달");
+                yield return null;
+                Assert.IsTrue(eliteGo == null, "엘리트는 시체 없이 제거된다");
+                mob = null;
+                Assert.IsFalse(normal == null, "일반 적은 시체로 남는다");
+                Assert.IsTrue((bool)Prop(normal.GetComponent(AdapterType), "IsPossessable"), "일반 적 시체는 빙의 가능");
             }
             finally
             {
