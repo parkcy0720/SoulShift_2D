@@ -16,6 +16,7 @@ namespace SoulShift.UI.Tests
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private GameObject root;
         private Component flow, story;
+        private readonly List<Object> temporaryArt = new List<Object>();
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Call(object target, string method, params object[] args) => target.GetType().GetMethods(Flags)
             .First(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
@@ -39,7 +40,7 @@ namespace SoulShift.UI.Tests
             story = root.AddComponent(Find("UI.Story.StoryGameplayController"));
             Call(story, "Bind", flow);
         }
-        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); StoryEnabledSetting.SetValue(null, previousEnabled); }
+        [TearDown] public void TearDown() { Object.DestroyImmediate(root); foreach (var item in temporaryArt) Object.DestroyImmediate(item); temporaryArt.Clear(); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); StoryEnabledSetting.SetValue(null, previousEnabled); }
 
         [Test] public void StoryDisabledInSettings_StartsAndClearsWithoutStory()
         {
@@ -104,6 +105,108 @@ namespace SoulShift.UI.Tests
                 Call(view, "Show", index);
                 for (var line = 0; line < cut.lines.Length; line++) Call(view, "Draw", 999f, line, 999f);
             }
+        }
+
+        private object Field(object target, string name) => target.GetType().GetField(name, Flags).GetValue(target);
+        private void SetField(object target, string name, object value) => target.GetType().GetField(name, Flags).SetValue(target, value);
+        private Component View => (Component)Field(story, "screen");
+        private UnityEngine.UI.Image Illustration => (UnityEngine.UI.Image)Field(View, "illustration");
+
+        private ScriptableObject Body(string id)
+        {
+            var body = ScriptableObject.CreateInstance(Find("Player.BodyDefinition"));
+            SetField(body, "id", id); temporaryArt.Add(body); return body;
+        }
+
+        private Dictionary<string, Sprite> InstallDistinctArt()
+        {
+            var art = Object.Instantiate(Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt"));
+            temporaryArt.Add(art);
+            var sprites = new Dictionary<string, Sprite>();
+            foreach (var entry in (Array)Field(art, "bodies"))
+            {
+                var texture = new Texture2D(2, 2);
+                texture.SetPixels(Enumerable.Repeat(Color.red, 4).ToArray()); texture.Apply();
+                var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f);
+                temporaryArt.Add(sprite); temporaryArt.Add(texture);
+                sprites.Add((string)Field(entry, "bodyId"), sprite);
+                SetField(entry, "illustration", sprite);
+            }
+            SetField(story, "possessionArt", art);
+            return sprites;
+        }
+
+        [TestCase("knight")] [TestCase("mage")] [TestCase("assassin")] [TestCase("golem")]
+        public void FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(string id)
+        {
+            var sprites = InstallDistinctArt();
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            var selection = Enum.Parse(Find("Core.PauseReason"), "Selection");
+            var fromSoul = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            var fromBody = Enum.Parse(Find("Player.PossessionKind"), "FromBody");
+            Call(flow, "Pause", selection);
+            Call(story, "OnPossessed", Body(id), fromSoul);
+            Call(story, "OnPossessed", Body(id == "mage" ? "golem" : "mage"), fromBody);
+            Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False, "선택창 종료를 기다린다");
+            Call(flow, "Resume", selection); Call(story, "LateUpdate");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.enabled, Is.True);
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]), "후속 빙의가 최초 몸 정보를 덮어쓰면 안 된다");
+            var pixels = ((Texture2D)Field(View, "texture")).GetPixels32();
+            Assert.That(pixels[(179 - 80) * 320 + 160].a, Is.EqualTo(0), "Sprite 배경을 가리지 않는다");
+            Assert.That(pixels[(179 - 140) * 320 + 160].a, Is.EqualTo(255), "대사창은 불투명하게 유지한다");
+            for (var i = 0; i < 12 && Get<int>(story, "CurrentCut") == 6; i++) Call(story, "Advance");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(7));
+            Assert.That(Illustration.enabled, Is.False, "발각·저지는 기존 그림을 유지한다");
+            Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", Body(id), fromBody); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False, "같은 런에서는 한 번만 표시한다");
+        }
+
+        [TestCase("knight")] [TestCase("mage")] [TestCase("assassin")] [TestCase("golem")]
+        public void RestartForgetsFirstBodyAndSelectsNewFirstPossession(string id)
+        {
+            var sprites = InstallDistinctArt();
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", Body(id == "mage" ? "golem" : "mage"), kind);
+            Call(story, "LateUpdate"); Call(story, "SkipCurrentStory");
+            Call(flow, "GameOver"); Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Assert.That(Field(story, "firstPossessedBody"), Is.Null, "새 런 요청이 몸 정보도 초기화한다");
+            Call(story, "OnPossessed", Body(id), kind); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]));
+        }
+
+        [TestCase(null)] [TestCase("unknown")] [TestCase("mage")]
+        public void MissingIllustrationUsesExistingPossessionFrame(string id)
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(story, "OnPossessed", id == null ? null : Body(id), kind); Call(story, "LateUpdate");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.enabled, Is.False);
+            var actual = ((Texture2D)Field(View, "texture")).GetPixels32();
+            Call(View, "Show", 6); Call(View, "Draw", 0f, 0, 0f);
+            CollectionAssert.AreEqual(actual, ((Texture2D)Field(View, "texture")).GetPixels32());
+        }
+
+        [Test] public void DefaultArtContainsFourBodySlotsWithExistingFramePlaceholders()
+        {
+            var art = Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt");
+            Assert.That(art, Is.Not.Null);
+            var entries = (Array)Field(art, "bodies");
+            Assert.That(entries.Length, Is.EqualTo(4));
+            foreach (var id in new[] { "knight", "mage", "assassin", "golem" })
+            {
+                var entry = Call(art, "Find", Body(id));
+                Assert.That(entry, Is.Not.Null, id);
+                Assert.That(Field(entry, "placeholder"), Is.SameAs(Resources.Load<TextAsset>("StoryCutscenes/possession")));
+            }
+            Assert.That(Call(art, "Find", Body("unknown")), Is.Null);
+            Assert.That(Call(art, "Find", new object[] { null }), Is.Null);
         }
 
         [Test] public void FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming()
