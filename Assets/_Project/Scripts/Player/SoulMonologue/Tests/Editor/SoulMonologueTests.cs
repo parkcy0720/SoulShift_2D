@@ -102,7 +102,7 @@ namespace SoulShift.Player.Tests
         [Test]
         public void SituationCuesHaveTextAndUsePolicy()
         {
-            Assert.AreEqual("이 몸이라면 뜨겁지 않아…", SoulMonologueCatalog.Text(SoulMonologueCue.BossBodyLava));
+            Assert.AreEqual("이 몸이라면 뜨겁지않아!",SoulMonologueCatalog.Text(SoulMonologueCue.BossBodyLava));
             Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.SkillLost));
             Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.PlatformTriggered));
             Assert.IsFalse(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.LowHp));

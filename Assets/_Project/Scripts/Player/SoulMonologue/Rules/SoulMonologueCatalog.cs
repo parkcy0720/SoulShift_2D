@@ -37,10 +37,10 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.SoulLow: return "영혼이 점점 흩어지고 있어… 더 늦기 전에 몸을 찾아야 해!";
                 case SoulMonologueCue.StackMilestone:
                 case SoulMonologueCue.SkillMax: return "강해진 기분이야!";
-                case SoulMonologueCue.SkillLost: return "으윽… 몸과 함께 힘 하나가 흩어져 버렸어.";
-                case SoulMonologueCue.BossBodyLava: return "이 몸이라면 뜨겁지 않아…";
+                case SoulMonologueCue.SkillLost: return "으윽...몸이 붕괴해버렸다...스킬도 사라진 것 같아...";
+                case SoulMonologueCue.BossBodyLava: return "이 몸이라면 뜨겁지않아!";
                 case SoulMonologueCue.BossBodyPlatform: return "이 몸이라면 발판도 나를 눈치채지 못할 거야…";
-                case SoulMonologueCue.BossBodyFear: return "이 몸이라면 공포에 짓눌리지 않아…";
+                case SoulMonologueCue.BossBodyFear: return "이 몸이라면...두렵지않아!";
                 case SoulMonologueCue.BossBodyRuins: return "이 몸이라면 문양의 마력도 버틸 수 있어…";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
