@@ -86,7 +86,7 @@ namespace SoulShift.Player.Tests
             Assert.AreEqual("FirstPossession", queue.CurrentKey);
             Assert.AreEqual("살았다!! 그런데...점점 무너지는 것 같아...", queue.CurrentText);
             Call(controller, "OnPossessed", definition, Enum.Parse(Runtime("Player.PossessionKind"), "FromBody"));
-            queue.Tick(4, 3, 12);
+            queue.Tick(6, 5, 12);
             for (var i = 0; i < 5; i++) yield return null;
             Assert.IsNull(queue.CurrentKey, "다음 빙의에는 최초 안내를 반복하지 않는다.");
         }
@@ -106,7 +106,7 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse((bool)hunter.GetType().GetProperty("IsTransitioning").GetValue(hunter));
             Call(controller, "ObserveMap"); Assert.AreEqual(0, queue.PendingCount, "첫 필드 확장 중에는 맵 진입 대사를 내보내지 않는다.");
             theme.GetType().GetField("transitioning", fields).SetValue(theme, false);
-            Call(controller, "ObserveMap"); queue.Tick(0, 3, 12);
+            Call(controller, "ObserveMap"); queue.Tick(0, 5, 12);
             Assert.AreEqual("RuinsEnter", queue.CurrentKey);
             yield return null;
         }
@@ -124,7 +124,7 @@ namespace SoulShift.Player.Tests
             controller.GetType().GetField("cemetery", fields).SetValue(controller, cemetery);
             Call(controller, "ObserveEnvironment"); Assert.AreEqual(0, queue.PendingCount, "영혼은 공포 둔화 면역이다.");
             EnterBody(); manager.SetBody(MapEffectBody.Mage); manager.Tick(.01f);
-            Call(controller, "ObserveEnvironment"); queue.Tick(0, 3, 12);
+            Call(controller, "ObserveEnvironment"); queue.Tick(0, 5, 12);
             Assert.AreEqual("FearSlow", queue.CurrentKey, "둔화가 실제 적용되면 안내한다.");
             Call(player, "SetShielded", true); manager.Tick(.01f);
             Call(controller, "ObserveEnvironment"); Assert.IsNull(queue.CurrentKey, "쉴드로 둔화가 해제되면 이전 안내를 지운다.");
@@ -135,17 +135,17 @@ namespace SoulShift.Player.Tests
         public IEnumerator CoinsCrossing100IncludingOvershootShowsOnlyOnce()
         {
             wallet.TryAdd(99); Assert.AreEqual(0, queue.PendingCount);
-            wallet.TryAdd(21); queue.Tick(0, 3, 12); Assert.AreEqual("Shop", queue.CurrentKey);
-            queue.Tick(4, 3, 12); wallet.TrySpend(100); wallet.TryAdd(200);
+            wallet.TryAdd(21); queue.Tick(0, 5, 12); Assert.AreEqual("Shop", queue.CurrentKey);
+            queue.Tick(6, 5, 12); wallet.TrySpend(100); wallet.TryAdd(200);
             Assert.AreEqual(0, queue.PendingCount); yield return null;
         }
         [UnityTest]
         public IEnumerator SoulSwitchReplacesBodyWarningAndUsesActualTimer()
         {
-            EnterBody(); queue.Request("LowHp", "warning", 80, 0); queue.Tick(0, 3, 12);
+            EnterBody(); queue.Request("LowHp", "warning", 80, 0); queue.Tick(0, 5, 12);
             var reason = Enum.Parse(Runtime("Player.BodyLeaveReason"), "Voluntary");
             Call(player, "LeaveBody", reason);
-            queue.Tick(0, 3, 12);
+            queue.Tick(0, 5, 12);
             Assert.AreEqual("SoulEnter", queue.CurrentKey);
             var seconds = (float)player.GetType().GetProperty("SoulTimeLimit").GetValue(player);
             StringAssert.Contains(Mathf.CeilToInt(seconds) + "초", queue.CurrentText);
@@ -164,11 +164,11 @@ namespace SoulShift.Player.Tests
             var raise = map.GetType().GetField("PlayerDamagedByLava", flags);
             void Fire() => ((Delegate)raise.GetValue(map))?.DynamicInvoke(player);
             yield return null; yield return null;
-            Fire(); queue.Tick(0, 3, 12);
+            Fire(); queue.Tick(0, 5, 12);
             Assert.AreEqual("LavaHurt", queue.CurrentKey, "첫 피해 대사");
             controller.gameObject.SetActive(false); controller.gameObject.SetActive(true);
             yield return null; yield return null;
-            queue.Reset(); Fire(); queue.Tick(0, 3, 12);
+            queue.Reset(); Fire(); queue.Tick(0, 5, 12);
             Assert.AreEqual("LavaHurt", queue.CurrentKey, "HUD를 다시 켠 뒤에도 같은 맵 피해 대사가 나와야 한다.");
             active.SetValue(null, null);
         }
@@ -180,7 +180,7 @@ namespace SoulShift.Player.Tests
             player.GetType().GetMethod("TakeDamage", new[] { typeof(float) }).Invoke(player, new object[] {maximum * .71f});
             yield return null;
             Assert.AreEqual("LowHp", queue.CurrentKey);
-            queue.Tick(4, 3, 12); yield return null;
+            queue.Tick(6, 5, 12); yield return null;
             Assert.IsNull(queue.CurrentKey, "낮은 HP 유지 중에는 반복하지 않는다.");
             Call(player, "Heal", maximum); yield return null;
             var interval = controller.GetType().GetField("repeatInterval", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -204,9 +204,9 @@ namespace SoulShift.Player.Tests
             Assert.AreEqual("LowHp", queue.CurrentKey);
             SetCollapse(20f); yield return null;
             Assert.AreEqual("LowHp", queue.CurrentKey, "HP 경고가 우선이다.");
-            queue.Tick(4, 3, 12); yield return null;
+            queue.Tick(6, 5, 12); yield return null;
             Assert.AreEqual("LowCollapse", queue.CurrentKey, "HP 경고가 끝나면 보류한 붕괴 경고를 표시한다.");
-            queue.Tick(4, 3, 12); yield return null; yield return null;
+            queue.Tick(6, 5, 12); yield return null; yield return null;
             Assert.IsNull(queue.CurrentKey, "붕괴 경고는 한 번만 표시한다.");
         }
         [UnityTest]
@@ -232,7 +232,7 @@ namespace SoulShift.Player.Tests
         {
             EnterBody(); DropHpAndMaybeCollapse(true); yield return null;
             Assert.AreEqual("LowHp", queue.CurrentKey);
-            queue.Tick(4, 3, 12); yield return null;
+            queue.Tick(6, 5, 12); yield return null;
             Assert.AreEqual("LowCollapse", queue.CurrentKey);
         }
         [UnityTest]
@@ -242,7 +242,7 @@ namespace SoulShift.Player.Tests
             Assert.IsTrue(skills.TryStore(definition, 9, out var index));
             Assert.AreEqual(0, queue.PendingCount);
             Assert.IsTrue(skills.TrySetLevel(index, SkillDefinition.MaxLevel));
-            queue.Tick(0, 3, 12); Assert.AreEqual("skill:" + definition.Id, queue.CurrentKey);
+            queue.Tick(0, 5, 12); Assert.AreEqual("skill:" + definition.Id, queue.CurrentKey);
             yield return null;
         }
         [UnityTest]
@@ -254,14 +254,14 @@ namespace SoulShift.Player.Tests
             {
                 var record = Call(stacks, "RecordPossession", definition);
                 Call(stacks, "Announce", record);
-                queue.Tick(0, 3, 12);
+                queue.Tick(0, 5, 12);
                 // 이펙트·소리(TierPresented)가 나오기 전에는 말하지 않는다.
                 Assert.IsNull(queue.CurrentKey, "이펙트 전 count " + count);
                 if (count % 10 != 0) continue;
-                for (var frame = 0; frame < 10 && queue.CurrentKey == null; frame++) { yield return null; queue.Tick(0, 3, 12); }
+                for (var frame = 0; frame < 10 && queue.CurrentKey == null; frame++) { yield return null; queue.Tick(0, 5, 12); }
                 if (count <= 30) StringAssert.EndsWith(":" + count / 10, queue.CurrentKey);
                 else Assert.IsNull(queue.CurrentKey);
-                queue.Tick(4, 3, 12);
+                queue.Tick(6, 5, 12);
             }
         }
         [UnityTest]
@@ -269,10 +269,10 @@ namespace SoulShift.Player.Tests
         {
             var signals = Runtime("Player.SoulMonologueSignals");
             signals.GetMethod("NotifyWaveStarted").Invoke(null, null);
-            queue.Tick(0, 3, 12); Assert.AreEqual("Wave", queue.CurrentKey);
-            queue.Tick(4, 3, 12);
+            queue.Tick(0, 5, 12); Assert.AreEqual("Wave", queue.CurrentKey);
+            queue.Tick(6, 5, 12);
             signals.GetMethod("NotifyEliteSpawned").Invoke(null, null);
-            queue.Tick(0, 3, 12); Assert.AreEqual("Elite", queue.CurrentKey);
+            queue.Tick(0, 5, 12); Assert.AreEqual("Elite", queue.CurrentKey);
             yield return null;
         }
         // ---- #701 (AD4-19, AD-Q61) ----
@@ -315,22 +315,20 @@ namespace SoulShift.Player.Tests
         [TestCase("Assassin", MapEffectMap.Platform, "BossBodyPlatform")]
         [TestCase("Warrior", MapEffectMap.FearGraveyard, "BossBodyFear")]
         [TestCase("Mage", MapEffectMap.ManaRuins, "BossBodyRuins")]
-        [UnityTest]
-        public IEnumerator PossessingBodyImmuneToBossMapShowsHint(string bodyId, MapEffectMap map, string key)
+        [Test]
+        public void PossessingBodyImmuneToBossMapShowsHint(string bodyId, MapEffectMap map, string key)
         {
             SetMap(map); Possess(bodyId); queue.Tick(0, 5, 12);
             Assert.AreEqual(key, queue.CurrentKey);
-            yield return null;
         }
         [TestCase("Mage", MapEffectMap.Lava)]
         [TestCase("Golem", MapEffectMap.Platform)]
         [TestCase("Golem", MapEffectMap.None)]
-        [UnityTest]
-        public IEnumerator PossessingNonImmuneBodyOrOutsideBossMapShowsNoHint(string bodyId, MapEffectMap map)
+        [Test]
+        public void PossessingNonImmuneBodyOrOutsideBossMapShowsNoHint(string bodyId, MapEffectMap map)
         {
             SetMap(map); Possess(bodyId); queue.Tick(0, 5, 12);
             Assert.IsFalse(queue.CurrentKey != null && queue.CurrentKey.StartsWith("BossBody"));
-            yield return null;
         }
         [UnityTest]
         public IEnumerator DisabledSettingShowsNothingAndClearsCurrentLine()
