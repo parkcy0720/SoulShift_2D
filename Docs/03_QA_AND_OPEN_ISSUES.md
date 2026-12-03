@@ -2650,3 +2650,14 @@
 - **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
+
+- **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 붕괴 경고 1컷, 최종 보스 1컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.
+- **ESC:** 스토리가 열려 있는 동안 `GameFlow.AddEscapeOwner`로 ESC 처리를 넘겨받아 일시정지 메뉴가 같이 열리지 않는다. 스토리가 닫히면 ESC는 이전처럼 일시정지 메뉴를 연다.
+- **마우스:** 스토리 컷의 마우스 차단(#670)은 유지한다. 왼쪽 버튼으로 스킵 버튼 사각형을 누를 때만 스킵하고, 그 밖의 클릭과 오른쪽 클릭은 버린다.
+- **삼각형:** 대사창 오른쪽의 "ENTER" 글자를 지우고 5x9 픽셀 삼각형(▶)으로 바꿨다(글꼴에 ▶ 글리프가 없어 픽셀 도형). "space로 넘기기" 문구는 코드에 없었고 화면에 있던 건 "ENTER"였다.
+- **사망 대기(#673):** 변경 없음. 사망 대기 중에는 컷을 열지 않으므로 스킵과 겹치지 않는다.
+- **스킵이 안 되는 종류:** 없음(전체 화면 컷 4종류 모두 같은 경로). 중간 보스 등장 대사(`BossArrival` 대사 상자)는 스토리 컷이 아니라 이 스킵 대상이 아니다.
+- **시험:** `StorySkipPlayModeTests`(ESC 스킵 도입·빙의·엔딩·최종 보스, 일시정지 메뉴 비개방, 버튼 클릭과 버튼 밖 클릭 차단, 삼각형 표시와 ENTER 글자 없음).
+- **확인 필요(사람 눈):** 실제 화면에서 버튼 위치·크기, 삼각형 모양, ESC 체감. 버튼 위치와 문구는 임시값이다.

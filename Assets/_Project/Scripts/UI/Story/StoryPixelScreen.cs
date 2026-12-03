@@ -28,6 +28,10 @@ namespace SoulShift.UI.Story
         private StoryPixelMotion motion;
         private int cutIndex = -1;
         public Action Advance, Skip;
+        // #699: 화면 오른쪽 위의 스킵 버튼(320x180 픽셀 좌표, 위가 y=0)과 대사창의 "다음" 삼각형(▶).
+        public const int SkipX = 252, SkipY = 7, SkipW = 60, SkipH = 15;
+        public const int TriangleX = 298, TriangleY = 137, TriangleRows = 9;
+        public const byte TriangleColor = 13;
         public Cut Current => catalogue.cuts[cutIndex];
         public int CutCount => catalogue.cuts.Length;
 
@@ -79,15 +83,42 @@ namespace SoulShift.UI.Story
             Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
-            Text(line.speaker, 18, 136, 20, 210); Text("ENTER", 262, 136, 8, 44);
+            Text(line.speaker, 18, 136, 20, 210); Triangle();
+            DrawSkipButton();
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) pixels[(H - 1 - y) * W + x] = palette[indices[y * W + x]];
             texture.SetPixels32(pixels); texture.Apply(false, false);
         }
 
-        // 대사가 나오는 동안 마우스 입력은 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
-        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 클릭은 여기서 버린다.
-        public void OnPointerClick(PointerEventData e) { }
+        // 대사가 나오는 동안 마우스 입력은 스킵 버튼 외에는 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
+        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 버튼 밖 클릭은 여기서 버린다(#670 유지, #699).
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e == null || e.button != PointerEventData.InputButton.Left || frame == null) return;
+            if (IsSkipButtonAt(e.position)) Skip?.Invoke();
+        }
+
+        /// <summary>화면 좌표(픽셀)가 스킵 버튼 위인지. 320x180 프레임 안의 위치로 환산해 비교한다.</summary>
+        public bool IsSkipButtonAt(Vector2 screenPosition)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, screenPosition, null, out var local)) return false;
+            var rect = frame.rect;
+            if (rect.width <= 0f || rect.height <= 0f) return false;
+            var x = (local.x - rect.xMin) / rect.width * W;
+            var y = (rect.yMax - local.y) / rect.height * H;
+            return x >= SkipX && x < SkipX + SkipW && y >= SkipY && y < SkipY + SkipH;
+        }
+
+        private void Triangle()
+        {
+            for (var r = 0; r < TriangleRows; r++) Rect(TriangleX, TriangleY + r, 5 - Mathf.Abs(r - TriangleRows / 2), 1, TriangleColor);
+        }
+
+        private void DrawSkipButton()
+        {
+            Panel(SkipX, SkipY, SkipW, SkipH);
+            Text("SKIP", SkipX + 7, SkipY + 2, 13, 26); Text("ESC", SkipX + 33, SkipY + 2, 10, 24);
+        }
 
         private void Dot(int x, int y, byte c) { if (x >= 0 && x < W && y >= 0 && y < H) indices[y * W + x] = c; }
         private void Rect(int x, int y, int w, int h, byte c) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) Dot(xx, yy, c); }
