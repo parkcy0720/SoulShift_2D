@@ -20,6 +20,18 @@ namespace SoulShift.Bosses
         [SerializeField, Min(0.1f), Tooltip("드롭이 상자 둘레에 흩어지는 반지름(유닛).")]
         private float scatterRadius = 0.8f;
 
+        [SerializeField, Tooltip("상자가 주는 환경 공격 종류 정책(AD-Q44 TBD). 기본은 보스 번호 순환.")]
+        private BossChestEnvironmentPolicy environmentPolicy = BossChestEnvironmentPolicy.CycleBySpawnIndex;
+
+        [SerializeField, Min(0), Tooltip("정책이 Fixed일 때 줄 환경 공격 종류 번호((int)EnvironmentAttackKind).")]
+        private int fixedEnvironmentAttack;
+
+        [SerializeField, Tooltip("확인 화면(RewardOffered 구독)도, 기존 선택 화면(SelectionRequested 구독)도 없을 때 열자마자 3종을 자동 수령한다(#690 폴백). 끄면 구독자가 생길 때까지 보류한다.")]
+        private bool autoClaimWithoutScreen = true;
+
+        public BossChestEnvironmentPolicy EnvironmentPolicy => environmentPolicy;
+        public int FixedEnvironmentAttack => fixedEnvironmentAttack;
+        public bool AutoClaimWithoutScreen => autoClaimWithoutScreen;
         public BossChestTier[] Tiers => tiers;
         public DropDefinition[] DropDefinitions => dropDefinitions;
         public float ScatterRadius => scatterRadius;
