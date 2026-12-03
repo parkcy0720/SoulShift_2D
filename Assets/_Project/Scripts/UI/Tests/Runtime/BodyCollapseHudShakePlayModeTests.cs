@@ -13,11 +13,11 @@ using Object = UnityEngine.Object;
 
 namespace SoulShift.UI.Tests
 {
-    /// <summary>#632 영혼 붕괴 HUD 흔들림: 영혼 시간이 30% 이하일 때만 흔들리고 0에 가까울수록 강하다.</summary>
-    public sealed class SoulCollapseHudShakePlayModeTests
+    /// <summary>#707 육체 붕괴 HUD 흔들림: 육체 붕괴가 30% 이하일 때만 흔들리고 0에 가까울수록 강하다. 영혼 시간은 흔들지 않는다.</summary>
+    public sealed class BodyCollapseHudShakePlayModeTests
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private Component flow, player, hud;
+        private Component flow, player, hud, collapse;
         private RectTransform rect;
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
@@ -26,7 +26,7 @@ namespace SoulShift.UI.Tests
             o.GetType().GetMethods(Any).First(m => m.Name == name && m.GetParameters().Length == args.Length).Invoke(o, args);
 
         private static float Amplitude(float percent, float threshold, float max) =>
-            (float)Find("UI.SoulCollapseHudShake").GetMethod("Amplitude").Invoke(null, new object[] { percent, threshold, max });
+            (float)Find("UI.BodyCollapseHudShake").GetMethod("Amplitude").Invoke(null, new object[] { percent, threshold, max });
 
         [Test]
         public void Amplitude_StartsAtTheThreshold_AndGrowsTowardZero()
@@ -48,6 +48,7 @@ namespace SoulShift.UI.Tests
             flow = (Component)Object.FindFirstObjectByType(Find("Core.GameFlow"));
             player = (Component)Object.FindFirstObjectByType(Find("Player.PlayerStateController"));
             hud = (Component)Object.FindFirstObjectByType(Find("UI.HUDController"));
+            collapse = player.GetComponent(Find("Player.CollapseSystem"));
             rect = (RectTransform)hud.transform;
             Call(flow, "StartGame");
             yield return null;
@@ -65,6 +66,17 @@ namespace SoulShift.UI.Tests
         private void SetSoulTime(float ratio) => player.GetType().GetField("soulTimeRemaining", Any)
             .SetValue(player, (float)Prop(player, "SoulTimeLimit") * ratio);
 
+        private void SetCollapse(float value) => collapse.GetType().GetField("value", Any).SetValue(collapse, value);
+
+        private IEnumerator EnterBody()
+        {
+            var body = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+            Assert.That(Call(player, "EnterBody", body), Is.True);
+            yield return null;
+            // 테스트 도중 붕괴가 저절로 줄어 값이 바뀌지 않게 감소를 멈춘다.
+            ((Behaviour)collapse).enabled = false;
+        }
+
         // seconds 동안 HUD가 기준 위치에서 벗어난 가장 큰 거리(축별).
         private IEnumerator Measure(Vector2 rest, float seconds, Action<float> result)
         {
@@ -81,33 +93,43 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator SoulHud_ShakesOnlyAtLowSoulTime_AndReturnsToRest()
+        public IEnumerator BodyHud_ShakesOnlyAtLowCollapse_AndReturnsToRest()
         {
             yield return LoadMain();
-            Assert.That(Prop(player, "Form").ToString(), Is.EqualTo("Soul"));
             var rest = rect.anchoredPosition;
+            yield return EnterBody();
+            Assert.That(Prop(player, "Form").ToString(), Is.EqualTo("Body"));
+
             var calm = -1f;
-            SetSoulTime(.9f);
+            SetCollapse(90f);
             yield return Measure(rest, .3f, v => calm = v);
             Assert.That(calm, Is.Zero, "30% 위에서는 흔들리지 않는다");
 
             var shaken = 0f;
-            SetSoulTime(.08f);
+            SetCollapse(8f);
             yield return Measure(rest, .5f, v => shaken = v);
             Assert.That(shaken, Is.InRange(1f, 4f), "30% 아래에서는 흔들린다(최대 4픽셀)");
 
-            SetSoulTime(.9f);
+            SetCollapse(90f);
             yield return null;
             yield return null;
             Assert.That(rect.anchoredPosition, Is.EqualTo(rest), "회복하면 제자리");
         }
 
         [UnityTest, Timeout(30000)]
-        public IEnumerator PauseAndBodyForm_DoNotShake()
+        public IEnumerator SoulFormAndPause_DoNotShake()
         {
             yield return LoadMain();
             var rest = rect.anchoredPosition;
+            Assert.That(Prop(player, "Form").ToString(), Is.EqualTo("Soul"));
+            player.GetType().GetProperty("IsSoulTimerSuspended").SetValue(player, true);
             SetSoulTime(.05f);
+            var inSoul = -1f;
+            yield return Measure(rest, .3f, v => inSoul = v);
+            Assert.That(inSoul, Is.Zero, "영혼 붕괴는 시야 축소만 쓴다");
+
+            yield return EnterBody();
+            SetCollapse(5f);
             yield return null;
             Call(flow, "Pause");
             yield return null;
@@ -115,15 +137,6 @@ namespace SoulShift.UI.Tests
             yield return Measure(rest, .3f, v => paused = v);
             Assert.That(paused, Is.Zero, "일시정지 중에는 흔들리지 않는다");
             Call(flow, "Resume");
-
-            var body = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
-            Assert.That(Call(player, "EnterBody", body), Is.True);
-            yield return null;
-            var collapse = player.GetComponent(Find("Player.CollapseSystem"));
-            collapse.GetType().GetField("value", Any).SetValue(collapse, 5f);
-            var inBody = -1f;
-            yield return Measure(rest, .3f, v => inBody = v);
-            Assert.That(inBody, Is.Zero, "육체 붕괴는 시야 축소만 쓴다");
         }
     }
 }

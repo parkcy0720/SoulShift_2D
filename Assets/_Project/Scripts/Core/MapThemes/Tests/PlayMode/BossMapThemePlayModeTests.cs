@@ -83,9 +83,9 @@ namespace SoulShift.Core.Tests
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
         }
 
-        // PR #335 리뷰 P1·P2: 이동이 잠긴 연출 중 적 투사체에 맞아 죽지 않고, 붕괴가 낮아도 포탈·보스가 시야에 가려지지 않는다.
+        // PR #335 리뷰 P1: 이동이 잠긴 연출 중 적 투사체에 맞아 죽지 않는다. 피해는 육체만 받으므로 육체로 확인한다.
         [UnityTest]
-        public IEnumerator MainScene_CinematicProtectsPlayerAndShowsPortalAtLowCollapse()
+        public IEnumerator MainScene_CinematicProtectsPlayer()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -93,13 +93,8 @@ namespace SoulShift.Core.Tests
             var director = Component(Find("Bosses.BossDirector"));
             var arrival = Component(Find("Bosses.BossArrivalSequence"));
             var player = Component(Find("Player.PlayerStateController"));
-            var collapse = Component(Find("Player.CollapseSystem"));
-            var mask = Component(Find("UI.CollapseVisionMask"));
-            var camera = Camera.main;
             bool Get(string name) => (bool)arrival.GetType().GetProperty(name).GetValue(arrival);
             float Hp() => (float)player.GetType().GetProperty("CurrentHp").GetValue(player);
-            float Radius() => (float)mask.GetType().GetProperty("CurrentRadius").GetValue(mask);
-            var softness = (float)mask.GetType().GetField("edgeSoftness", Instance).GetValue(mask);
 
             try
             {
@@ -108,11 +103,6 @@ namespace SoulShift.Core.Tests
                 var body = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
                 Assert.That(Call(player, "EnterBody", body), Is.EqualTo(true));
                 Call(player, "ClearInvincibility");
-                // 붕괴 6: 시야가 3.5유닛보다 좁아 4유닛 거리의 보스는 평소라면 어둠 속이다.
-                collapse.GetType().GetField("value", Instance).SetValue(collapse, 6f);
-                var settle = Time.realtimeSinceStartup + 1f;
-                while (Time.realtimeSinceStartup < settle) yield return null;
-                Assert.That(Radius(), Is.LessThan(3.5f), "붕괴가 낮아 시야가 좁다.");
 
                 // 연출 직전에 플레이어를 향해 날아오는 적 투사체.
                 var shot = new GameObject("IncomingEnemyShot").AddComponent<EnemyProjectile2D>();
@@ -127,6 +117,53 @@ namespace SoulShift.Core.Tests
                 var hp = Hp();
                 Assert.That(Call(player, "TakeDamage", 50f), Is.EqualTo(false), "이동이 잠긴 연출 중에는 피해를 받지 않는다.");
                 Assert.That(Hp(), Is.EqualTo(hp));
+
+                var deadline = Time.realtimeSinceStartup + 20f;
+                while (Time.realtimeSinceStartup < deadline && Get("IsCinematic")) yield return null;
+                Assert.That(Get("IsCinematic"), Is.False, "연출이 끝난다.");
+                Assert.That(Hp(), Is.EqualTo(hp), "연출 내내 HP가 유지된다.");
+            }
+            finally
+            {
+                // 중간에 실패해도 연출 정지를 먼저 풀고 씬을 정리해 다음 테스트를 오염시키지 않는다.
+                if (arrival != null) ((Behaviour)arrival).enabled = false;
+                foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects()) Object.DestroyImmediate(root);
+                Time.timeScale = 1f;
+            }
+        }
+
+        // PR #335 리뷰 P2: 영혼 시간이 적어 시야가 좁아도(#707 이후 시야 축소는 영혼 붕괴) 연출 중에는 포탈·보스가 가려지지 않는다.
+        [UnityTest]
+        public IEnumerator MainScene_CinematicShowsPortalAtLowSoulTime()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flow = Component(Find("Core.GameFlow"));
+            var director = Component(Find("Bosses.BossDirector"));
+            var arrival = Component(Find("Bosses.BossArrivalSequence"));
+            var player = Component(Find("Player.PlayerStateController"));
+            var mask = Component(Find("UI.CollapseVisionMask"));
+            var camera = Camera.main;
+            bool Get(string name) => (bool)arrival.GetType().GetProperty(name).GetValue(arrival);
+            float Radius() => (float)mask.GetType().GetProperty("CurrentRadius").GetValue(mask);
+            var softness = (float)mask.GetType().GetField("edgeSoftness", Instance).GetValue(mask);
+
+            try
+            {
+                Call(flow, "StartGame");
+                yield return null;
+                Assert.That(player.GetType().GetProperty("Form").GetValue(player).ToString(), Is.EqualTo("Soul"));
+                // 영혼 6%: 시야가 3.5유닛보다 좁아 4유닛 거리의 보스는 평소라면 어둠 속이다. 테스트 동안 시간이 줄지 않게 멈춘다.
+                player.GetType().GetProperty("IsSoulTimerSuspended").SetValue(player, true);
+                var limit = (float)player.GetType().GetProperty("SoulTimeLimit").GetValue(player);
+                player.GetType().GetField("soulTimeRemaining", Instance).SetValue(player, limit * 0.06f);
+                var settle = Time.realtimeSinceStartup + 1f;
+                while (Time.realtimeSinceStartup < settle) yield return null;
+                Assert.That(Radius(), Is.LessThan(3.5f), "영혼 시간이 적어 시야가 좁다.");
+
+                Call(director, "OnBossTimeReached", 0);
+                yield return null;
+                Assert.That(Get("IsCinematic"), Is.True);
 
                 // 연출 동안 시야는 화면 전체로 넓어진다(가장 먼 화면 모서리까지 밝다).
                 // 반경은 0.35초 보간으로 따라가므로 충분히 기다린 뒤 잰다(경고 단계만 약 3.4초다).
@@ -150,13 +187,12 @@ namespace SoulShift.Core.Tests
                 Assert.That(boss, Is.Not.Null, "연출 중에 보스가 나타난다.");
                 var distance = Vector2.Distance(player.transform.position, boss.transform.position);
                 Assert.That(distance, Is.LessThan(Radius() - softness * 0.5f), "포탈·보스 자리가 시야 마스크에 가려지지 않는다.");
-                Assert.That(Hp(), Is.EqualTo(hp), "연출 내내 HP가 유지된다.");
 
-                // 전투가 시작되면 시야는 다시 붕괴 값 반경으로 돌아간다.
+                // 전투가 시작되면 시야는 다시 영혼 시간 반경으로 돌아간다.
                 while (Time.realtimeSinceStartup < deadline && Get("IsCinematic")) yield return null;
                 settle = Time.realtimeSinceStartup + 1.2f;
                 while (Time.realtimeSinceStartup < settle) yield return null;
-                Assert.That(Radius(), Is.LessThan(3.5f), "전투가 시작되면 붕괴 시야로 돌아간다.");
+                Assert.That(Radius(), Is.LessThan(3.5f), "전투가 시작되면 영혼 시간 시야로 돌아간다.");
             }
             finally
             {
