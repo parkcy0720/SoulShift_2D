@@ -7,7 +7,9 @@ namespace SoulShift.Player.Monologue
     {
         ForestEnter, FirstPossession, BossWarning, LavaEnter, LavaHurt, PlatformEnter,
         PlatformTriggered, FearSlow, RuinsEnter, RuinsHurt, Wave, Elite, SoulEnter,
-        SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop, SoulLow
+        SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop, SoulLow,
+        // AD4-19(#701): 상황별 30초 쿨다운·표시 중 새 대사 무시 정책을 쓰는 대사
+        SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins
     }
 
     public static class SoulMonologueCatalog
@@ -35,8 +37,28 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.SoulLow: return "영혼이 점점 흩어지고 있어… 더 늦기 전에 몸을 찾아야 해!";
                 case SoulMonologueCue.StackMilestone:
                 case SoulMonologueCue.SkillMax: return "강해진 기분이야!";
+                case SoulMonologueCue.SkillLost: return "으윽… 몸과 함께 힘 하나가 흩어져 버렸어.";
+                case SoulMonologueCue.BossBodyLava: return "이 몸이라면 뜨겁지 않아…";
+                case SoulMonologueCue.BossBodyPlatform: return "이 몸이라면 발판도 나를 눈치채지 못할 거야…";
+                case SoulMonologueCue.BossBodyFear: return "이 몸이라면 공포에 짓눌리지 않아…";
+                case SoulMonologueCue.BossBodyRuins: return "이 몸이라면 문양의 마력도 버틸 수 있어…";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
+            }
+        }
+
+        /// <summary>AD-Q61: 상황별 쿨다운을 쓰고, 다른 대사가 표시 중이면 무시하는 대사. 감찰관 발판(PlatformTriggered)도 포함한다.</summary>
+        public static bool UsesSituationPolicy(SoulMonologueCue cue)
+        {
+            switch (cue)
+            {
+                case SoulMonologueCue.SkillLost:
+                case SoulMonologueCue.PlatformTriggered:
+                case SoulMonologueCue.BossBodyLava:
+                case SoulMonologueCue.BossBodyPlatform:
+                case SoulMonologueCue.BossBodyFear:
+                case SoulMonologueCue.BossBodyRuins: return true;
+                default: return false;
             }
         }
 
@@ -75,6 +97,9 @@ namespace SoulShift.Player.Monologue
         public string CurrentText => current?.Text;
         public float Remaining { get; private set; }
         public int PendingCount => pending.Count;
+
+        /// <summary>지금 화면에 대사가 표시 중인지.</summary>
+        public bool IsShowing => current != null;
 
         public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
 
@@ -128,6 +153,8 @@ namespace SoulShift.Player.Monologue
             pending.RemoveAll(e => e.Key == key);
             if (current?.Key == key) { current = null; Remaining = 0f; }
         }
+        /// <summary>대사 기능을 끌 때: 표시 중·대기 중 대사만 비운다(쿨다운·한 번만 기록은 유지).</summary>
+        public void Flush() { pending.Clear(); current = null; Remaining = 0f; }
         public void Reset()
         {
             pending.Clear(); once.Clear(); last.Clear(); conditions.Clear(); current = null; Remaining = 0f; time = 0f;

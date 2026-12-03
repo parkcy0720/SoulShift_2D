@@ -91,6 +91,50 @@ namespace SoulShift.Player.Tests
             for (var i = 0; i < 200; i++) q.Tick(0, 3, 12);
             Assert.AreEqual(3, q.Remaining);
         }
+        [Test]
+        public void FlushClearsLinesButKeepsCooldown()
+        {
+            var q = new SoulMonologueQueue(); q.Request("a", "a", 20, 30); q.Tick(0, 5, 12);
+            q.Request("b", "b", 20, 0); q.Flush();
+            Assert.IsNull(q.CurrentText); Assert.AreEqual(0, q.PendingCount); Assert.IsFalse(q.IsShowing);
+            Assert.IsFalse(q.Request("a", "a2", 20, 30), "쿨다운은 유지");
+        }
+        [Test]
+        public void SituationCuesHaveTextAndUsePolicy()
+        {
+            Assert.AreEqual("이 몸이라면 뜨겁지 않아…", SoulMonologueCatalog.Text(SoulMonologueCue.BossBodyLava));
+            Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.SkillLost));
+            Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.PlatformTriggered));
+            Assert.IsFalse(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.LowHp));
+        }
+        [Test]
+        public void SettingDefaultsOnAndPersistsInOneKey()
+        {
+            var type = Type.GetType("SoulShift.Player.SoulMonologueSettings, Assembly-CSharp", true);
+            var key = (string)type.GetField("EnabledKey").GetValue(null);
+            var had = PlayerPrefs.HasKey(key); var old = PlayerPrefs.GetInt(key, 1);
+            try
+            {
+                PlayerPrefs.DeleteKey(key); type.GetMethod("Reload").Invoke(null, null);
+                Assert.IsTrue((bool)type.GetProperty("Enabled").GetValue(null), "기본 ON");
+                type.GetProperty("Enabled").SetValue(null, false);
+                Assert.AreEqual(0, PlayerPrefs.GetInt(key, 1));
+                type.GetMethod("Reload").Invoke(null, null);
+                Assert.IsFalse((bool)type.GetProperty("Enabled").GetValue(null), "저장된 값을 다시 읽는다");
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetInt(key, old); else PlayerPrefs.DeleteKey(key);
+                type.GetMethod("Reload").Invoke(null, null);
+            }
+        }
+        [Test]
+        public void PrefabShowsLinesForFiveSeconds()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Scripts/Player/SoulMonologue/Resources/SoulMonologue/SoulMonologue.prefab");
+            var view = prefab.GetComponent(Type.GetType("SoulShift.Player.SoulMonologueView, Assembly-CSharp", true));
+            Assert.AreEqual(5f, (float)view.GetType().GetProperty("DisplaySeconds").GetValue(view));
+        }
         [TestCase(SoulMonologueCue.ForestEnter, "여기서 멈출 수는 없어...몸이 필요해...!")]
         [TestCase(SoulMonologueCue.FirstPossession, "살았다!! 그런데...점점 무너지는 것 같아...")]
         [TestCase(SoulMonologueCue.FearSlow, "너무 무서워서 못 걷겠어… 굳센 갑옷에 기대면 이 공포를 버틸 수 있을까?")]

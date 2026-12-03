@@ -275,6 +275,102 @@ namespace SoulShift.Player.Tests
             queue.Tick(0, 3, 12); Assert.AreEqual("Elite", queue.CurrentKey);
             yield return null;
         }
+        // ---- #701 (AD4-19, AD-Q61) ----
+        private static Type SettingsType => Runtime("Player.SoulMonologueSettings");
+        private static bool MonologueEnabled
+        {
+            get => (bool)SettingsType.GetProperty("Enabled").GetValue(null);
+            set => SettingsType.GetProperty("Enabled").SetValue(null, value);
+        }
+        private ScriptableObject LoadBody(string id) => AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_" + id + ".asset");
+        private void SetMap(MapEffectMap map) => controller.GetType().GetField("currentMap", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(controller, map);
+        private void Possess(string id) => Call(controller, "OnPossessed", LoadBody(id), Enum.Parse(Runtime("Player.PossessionKind"), "FromBody"));
+        [UnityTest]
+        public IEnumerator SkillLostSignalShowsFiveSecondLineThenCooldownBlocksSameSituation()
+        {
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+            Assert.AreEqual("SkillLost", queue.CurrentKey);
+            queue.Tick(4.9f, 5, 12); Assert.AreEqual("SkillLost", queue.CurrentKey, "5초 동안 표시");
+            queue.Tick(.2f, 5, 12); Assert.IsNull(queue.CurrentKey);
+            queue.Tick(20f, 5, 12);
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+            Assert.IsNull(queue.CurrentKey, "30초 쿨다운 안에는 같은 상황을 다시 말하지 않는다.");
+            queue.Tick(10f, 5, 12);
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+            Assert.AreEqual("SkillLost", queue.CurrentKey, "30초 뒤에는 다시 말한다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator NewSituationLineIsIgnoredWhileAnotherLineIsShowing()
+        {
+            wallet.TryAdd(100); yield return null;
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            Call(controller, "OnSkillLost", 0, default(SkillSlot));
+            Assert.AreEqual(0, queue.PendingCount, "표시 중에 온 새 대사는 무시한다.");
+            queue.Tick(6f, 5, 12);
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+            Assert.AreEqual("SkillLost", queue.CurrentKey, "무시된 대사는 쿨다운을 쓰지 않았으므로 표시가 끝난 뒤에는 나온다.");
+        }
+        [TestCase("Golem", MapEffectMap.Lava, "BossBodyLava")]
+        [TestCase("Assassin", MapEffectMap.Platform, "BossBodyPlatform")]
+        [TestCase("Warrior", MapEffectMap.FearGraveyard, "BossBodyFear")]
+        [TestCase("Mage", MapEffectMap.ManaRuins, "BossBodyRuins")]
+        [UnityTest]
+        public IEnumerator PossessingBodyImmuneToBossMapShowsHint(string bodyId, MapEffectMap map, string key)
+        {
+            SetMap(map); Possess(bodyId); queue.Tick(0, 5, 12);
+            Assert.AreEqual(key, queue.CurrentKey);
+            yield return null;
+        }
+        [TestCase("Mage", MapEffectMap.Lava)]
+        [TestCase("Golem", MapEffectMap.Platform)]
+        [TestCase("Golem", MapEffectMap.None)]
+        [UnityTest]
+        public IEnumerator PossessingNonImmuneBodyOrOutsideBossMapShowsNoHint(string bodyId, MapEffectMap map)
+        {
+            SetMap(map); Possess(bodyId); queue.Tick(0, 5, 12);
+            Assert.IsFalse(queue.CurrentKey != null && queue.CurrentKey.StartsWith("BossBody"));
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator DisabledSettingShowsNothingAndClearsCurrentLine()
+        {
+            var before = MonologueEnabled;
+            try
+            {
+                wallet.TryAdd(100); yield return null;
+                Assert.AreEqual("Shop", queue.CurrentKey);
+                MonologueEnabled = false; yield return null;
+                Assert.IsNull(queue.CurrentKey, "끄면 표시 중인 대사도 사라진다.");
+                Call(controller, "OnSkillLost", 0, default(SkillSlot)); yield return null;
+                Assert.IsNull(queue.CurrentKey); Assert.AreEqual(0, queue.PendingCount);
+                MonologueEnabled = true;
+                Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+                Assert.AreEqual("SkillLost", queue.CurrentKey);
+            }
+            finally { MonologueEnabled = before; }
+        }
+        [UnityTest]
+        public IEnumerator RunResetClearsSituationCooldown()
+        {
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12); queue.Tick(6f, 5, 12);
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); Assert.AreEqual(0, queue.PendingCount, "쿨다운 중");
+            Call(controller, "ResetRun");
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
+            Assert.AreEqual("SkillLost", queue.CurrentKey, "재시작 뒤 쿨다운은 초기화된다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SituationLineTimerAndCooldownStopWhilePaused()
+        {
+            Call(controller, "OnSkillLost", 0, default(SkillSlot)); yield return null;
+            Assert.AreEqual("SkillLost", queue.CurrentKey);
+            var reasonType = Runtime("Core.PauseReason");
+            flow.GetType().GetMethod("Pause", new[] { reasonType }).Invoke(flow, new object[] { Enum.Parse(reasonType, "Menu") });
+            var before = queue.Remaining;
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.AreEqual(before, queue.Remaining, .001f, "일시정지 중에는 5초 타이머가 멈춘다.");
+        }
         [UnityTest]
         public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()
         {
