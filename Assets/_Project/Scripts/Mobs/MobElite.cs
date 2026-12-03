@@ -4,12 +4,12 @@ using UnityEngine;
 namespace SoulShift.Mobs
 {
     /// <summary>
-    /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 5배·공격력 3배·스킬 쿨타임 2.5초·빙의 불가(#677, AD4-01·AD-Q57). 새 에셋 없이 기존 잡몹을 키우기만 한다.
-    /// 수치는 모두 Inspector 값이다(팀 합의 전 임시값). 생성 시점·수량(웨이브 이벤트)은 B·D 담당이며,
+    /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 5배·공격력 3배·스킬 쿨타임 2.5초·빙의 불가(#677, AD4-01·AD-Q57). 기존 적 그림에 외곽선과 소멸 연출을 적용한다.
+    /// 수치는 AD-Q57 확정값이며 Inspector에서 조정할 수 있다. 생성 시점·수량(웨이브 이벤트)은 B·D 담당이며,
     /// 이 컴포넌트는 생성된 잡몹에 <see cref="ApplyElite"/>를 호출받기만 한다.
     /// 빙의 불가: 엘리트는 시체를 남기지 않고 사라진다. EnemyLifecycle2D가 만든 시체를 이 컴포넌트가 같은 프레임에 즉시 소비·제거하므로
     /// 빙의 대상에 잡히지 않는다(B 소유 코드는 수정하지 않는다). 사망 위치·종류는 <see cref="EliteDied"/>로 C(코인 주머니, #679)에 전달한다.
-    /// 빨간 외곽선은 정식 에셋 전 임시로 빨간 틴트와 선택적 외곽선 머티리얼 슬롯으로 켜고 끈다(<see cref="SetOutline"/>).
+    /// 빨간 외곽선은 Resources의 공용 머티리얼을 런타임에 연결해 켜고 끈다(<see cref="SetOutline"/>).
     /// 체력·공격력은 기존 <see cref="EnemyLifecycle2D.ApplyDifficulty"/>를 그대로 쓰므로 공용 적 코드는 바꾸지 않는다.
     /// 크기는 루트 localScale을 키워 스프라이트·충돌체·자식 연출이 함께 커진다. 체력바는 자체 보정으로 크기가 일정하다.
     /// 크기 배율은 누적되지 않고 처음 크기 기준으로 덮어쓴다. 체력·공격력 배율은 엘리트가 되기 직전의 난이도 배율에 곱하며 재호출해도 누적되지 않는다.
@@ -27,16 +27,18 @@ namespace SoulShift.Mobs
         [SerializeField, Min(0f), Tooltip("엘리트 적 스킬 쿨타임(초). 0이면 스킬 정의 값을 쓴다.")]
         private float skillCooldownSeconds = 2.5f;
 
-        [Header("엘리트 표시 (정식 빨간 외곽선 에셋 전 임시)")]
-        [SerializeField, Tooltip("엘리트 스프라이트에 곱하는 임시 틴트. 흰색이면 틴트를 쓰지 않는다.")]
-        private Color outlineTint = new Color(1f, 0.45f, 0.45f, 1f);
-        [SerializeField, Tooltip("정식 외곽선 머티리얼을 꽂는 슬롯. 비어 있으면 머티리얼은 바꾸지 않는다.")]
+        [Header("엘리트 표시")]
+        [SerializeField, Tooltip("비어 있으면 EliteFx/EliteOutline을 런타임에 불러온다. B 프리팹 수정 불필요.")]
         private Material outlineMaterial;
+        [SerializeField, Tooltip("선택적 소멸 사운드 슬롯. 이번 작업에서는 무음이며 재생 연결은 후속 작업이다.")]
+        private AudioClip deathSound;
 
         private SpriteRenderer[] outlineRenderers = System.Array.Empty<SpriteRenderer>();
-        private Color[] outlineBaseColors = System.Array.Empty<Color>();
         private Material[] outlineBaseMaterials = System.Array.Empty<Material>();
+        private MaterialPropertyBlock outlineProperties;
         private bool outlineOn;
+        private bool deathHandled;
+        private static readonly int UvRectId = Shader.PropertyToID("_EliteUVRect");
 
         private Vector3 baseScale;
         private bool baseScaleCaptured;
@@ -65,11 +67,14 @@ namespace SoulShift.Mobs
         {
             var lifecycle = GetComponent<EnemyLifecycle2D>();
             var corpse = lifecycle != null ? lifecycle.Corpse : null;
-            EliteDied?.Invoke(info.EnemyId, info.Position);
+            if (deathHandled) return;
+            deathHandled = true;
+            PlayDeathFx(info.Position);
             if (corpse != null && corpse.IsAvailable)
             {
                 corpse.TryConsume();
             }
+            EliteDied?.Invoke(info.EnemyId, info.Position);
         }
 
         public bool IsElite { get; private set; }
@@ -84,36 +89,68 @@ namespace SoulShift.Mobs
             return target != null && target.TryGetComponent<MobElite>(out var elite) && elite.IsElite;
         }
 
-        /// <summary>엘리트 표시(임시 틴트·외곽선 머티리얼)를 켜고 끈다. 끄면 원래 색과 머티리얼로 되돌린다.</summary>
+        /// <summary>몸 그림에만 외곽선을 적용한다. 끄면 원래 머티리얼로 복원하며 색조는 바꾸지 않는다.</summary>
         public void SetOutline(bool on)
         {
             if (on == outlineOn) return;
             if (on)
             {
-                outlineRenderers = GetComponentsInChildren<SpriteRenderer>(true);
-                outlineBaseColors = new Color[outlineRenderers.Length];
+                if (outlineMaterial == null) outlineMaterial = Resources.Load<Material>("EliteFx/EliteOutline");
+                if (outlineMaterial == null) return;
+                // 체력바·그림자·스킬 자식에는 외곽선을 입히지 않는다.
+                var bodies = new System.Collections.Generic.List<SpriteRenderer>();
+                foreach (var animator in GetComponentsInChildren<EnemyAnimator2D>(true))
+                    if (animator.TryGetComponent<SpriteRenderer>(out var body)) bodies.Add(body);
+                if (bodies.Count == 0)
+                {
+                    var body = GetComponentInChildren<SpriteRenderer>(true);
+                    if (body != null) bodies.Add(body);
+                }
+                outlineRenderers = bodies.ToArray();
                 outlineBaseMaterials = new Material[outlineRenderers.Length];
                 for (var i = 0; i < outlineRenderers.Length; i++)
                 {
-                    var sr = outlineRenderers[i];
-                    outlineBaseColors[i] = sr.color;
-                    outlineBaseMaterials[i] = sr.sharedMaterial;
-                    sr.color = sr.color * outlineTint;
-                    if (outlineMaterial != null) sr.sharedMaterial = outlineMaterial;
+                    outlineBaseMaterials[i] = outlineRenderers[i].sharedMaterial;
+                    outlineRenderers[i].sharedMaterial = outlineMaterial;
                 }
             }
             else
             {
                 for (var i = 0; i < outlineRenderers.Length; i++)
-                {
-                    var sr = outlineRenderers[i];
-                    if (sr == null) continue;
-                    sr.color = outlineBaseColors[i];
-                    sr.sharedMaterial = outlineBaseMaterials[i];
-                }
+                    if (outlineRenderers[i] != null) outlineRenderers[i].sharedMaterial = outlineBaseMaterials[i];
             }
-
             outlineOn = on;
+            LateUpdate();
+        }
+
+        // Animator가 프레임을 바꾼 뒤 현재 셀의 UV만 허용한다. 이웃 방향/프레임의 알파가 새어 나오지 않는다.
+        private void LateUpdate()
+        {
+            if (!outlineOn) return;
+            if (outlineProperties == null) outlineProperties = new MaterialPropertyBlock();
+            foreach (var renderer in outlineRenderers)
+            {
+                if (renderer == null || renderer.sprite == null) continue;
+                var sprite = renderer.sprite;
+                var rect = sprite.textureRect;
+                var texture = sprite.texture;
+                renderer.GetPropertyBlock(outlineProperties);
+                outlineProperties.SetVector(UvRectId, new Vector4(rect.xMin / texture.width, rect.yMin / texture.height,
+                    rect.xMax / texture.width, rect.yMax / texture.height));
+                renderer.SetPropertyBlock(outlineProperties);
+            }
+        }
+
+        private void PlayDeathFx(Vector3 position)
+        {
+            var frames = Resources.LoadAll<Sprite>("EliteFx/EliteVanish");
+            System.Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+            var source = outlineRenderers.Length > 0 ? outlineRenderers[0] : GetComponentInChildren<SpriteRenderer>();
+            // 128px 시트를 실제 엘리트 몸 폭에 맞춘다. 본체가 사라져도 독립 재생한다.
+            var width = source != null ? Mathf.Max(source.bounds.size.x, source.bounds.size.y) : 3f;
+            var fx = SoulShift.Integration.BossSpriteFx.Play(frames, 20f, position, width / 4f,
+                source != null ? source.sortingLayerID : 0, source != null ? source.sortingOrder + 2 : 2, gameObject.scene);
+            if (fx != null) fx.gameObject.name = "EliteVanishFx";
         }
 
         /// <summary>
