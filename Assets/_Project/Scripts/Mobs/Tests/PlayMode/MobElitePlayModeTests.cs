@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace SoulShift.Mobs.Tests
 {
-    /// <summary>엘리트 잡몹(#629): 크기 1.5배·체력 3배·공격력 1.5배가 실제 Mob_ShadowA 프리팹에 한 번만 적용되는지 본다.</summary>
+    /// <summary>엘리트 잡몹(#629): 크기 1.5배·체력 5배·공격력 3배(#677)가 실제 Mob_ShadowA 프리팹에 한 번만 적용되는지 본다.</summary>
     public sealed class MobElitePlayModeTests
     {
         private const string MobPrefab = "Assets/_Project/Prefabs/Enemies/Mob_ShadowA.prefab";
@@ -44,13 +44,13 @@ namespace SoulShift.Mobs.Tests
 
             var ok = (bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob });
             Assert.IsTrue(ok);
-            Assert.AreEqual(baseMax * 3f, (float)Prop(health, "MaxHealth"), 0.001f);
-            Assert.AreEqual(1.5f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
+            Assert.AreEqual(baseMax * 5f, (float)Prop(health, "MaxHealth"), 0.001f);
+            Assert.AreEqual(3f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
             Assert.AreEqual(baseScale.x * 1.5f, mob.transform.localScale.x, 0.001f);
 
             // 두 번 불러도 누적되지 않는다.
             Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
-            Assert.AreEqual(baseMax * 3f, (float)Prop(health, "MaxHealth"), 0.001f);
+            Assert.AreEqual(baseMax * 5f, (float)Prop(health, "MaxHealth"), 0.001f);
             Assert.AreEqual(baseScale.x * 1.5f, mob.transform.localScale.x, 0.001f);
         }
 
@@ -67,12 +67,12 @@ namespace SoulShift.Mobs.Tests
             Assert.AreEqual(baseMax * 2f, (float)Prop(health, "MaxHealth"), 0.001f, "시험 전제: 난이도 체력 ×2");
 
             Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
-            Assert.AreEqual(baseMax * 6f, (float)Prop(health, "MaxHealth"), 0.001f, "체력 2 × 3 = 6");
-            Assert.AreEqual(1.8f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f, "공격력 1.2 × 1.5 = 1.8");
+            Assert.AreEqual(baseMax * 10f, (float)Prop(health, "MaxHealth"), 0.001f, "체력 2 × 5 = 10");
+            Assert.AreEqual(3.6f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f, "공격력 1.2 × 3 = 3.6");
 
             Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
-            Assert.AreEqual(baseMax * 6f, (float)Prop(health, "MaxHealth"), 0.001f, "다시 불러도 누적되지 않는다");
-            Assert.AreEqual(1.8f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
+            Assert.AreEqual(baseMax * 10f, (float)Prop(health, "MaxHealth"), 0.001f, "다시 불러도 누적되지 않는다");
+            Assert.AreEqual(3.6f, (float)Prop(lifecycle, "DamageMultiplier"), 0.001f);
         }
 
         [UnityTest]
@@ -90,6 +90,71 @@ namespace SoulShift.Mobs.Tests
             if (mob == null) yield break; // 시체 없이 바로 사라지면 더 볼 것이 없다.
             Assert.IsFalse((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
             Assert.AreEqual(scale, mob.transform.localScale);
+        }
+
+        private const string WarriorPrefab = "Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab";
+        private static readonly Type AdapterType = Type.GetType("SoulShift.Integration.EnemyPossessableCorpseAdapter, Assembly-CSharp", true);
+        private static readonly Type SkillSourceType = Type.GetType("SoulShift.Integration.EnemyStatusAwareSkillSource, Assembly-CSharp", true);
+
+        private GameObject SpawnWarrior()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WarriorPrefab);
+            Assert.IsNotNull(prefab, WarriorPrefab);
+            return Object.Instantiate(prefab, new Vector3(50f, 50f, 0f), Quaternion.identity);
+        }
+
+        private static void Kill(GameObject enemy)
+        {
+            var health = Prop(enemy.GetComponent(LifecycleType), "Health");
+            var damageType = Type.GetType("SoulShift.Combat.DamageInfo, SoulShift.Combat", true);
+            var info = Activator.CreateInstance(damageType, 999999f, (GameObject)null);
+            health.GetType().GetMethod("TryTakeDamage").Invoke(health, new[] { info });
+        }
+
+        [UnityTest]
+        public IEnumerator EliteEnemy_CorpseStaysButCannotBePossessed()
+        {
+            // 시체 규칙(수명·드롭)은 그대로 두고 빙의 후보에서만 빠진다(#677).
+            mob = SpawnWarrior();
+            yield return null;
+            var normal = SpawnWarrior();
+            yield return null;
+            try
+            {
+                Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+                Kill(mob);
+                Kill(normal);
+                var eliteAdapter = mob.GetComponent(AdapterType);
+                var normalAdapter = normal.GetComponent(AdapterType);
+                Assert.IsNotNull(eliteAdapter);
+                Assert.IsTrue((bool)Prop(Prop(mob.GetComponent(LifecycleType), "Corpse"), "IsAvailable"), "엘리트 시체는 남는다");
+                Assert.IsFalse((bool)Prop(eliteAdapter, "IsPossessable"), "엘리트 시체는 빙의 불가");
+                Assert.IsTrue((bool)Prop(normalAdapter, "IsPossessable"), "일반 적 시체는 그대로 빙의 가능");
+            }
+            finally
+            {
+                if (normal != null) Object.DestroyImmediate(normal);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EliteEnemy_SkillCooldownIsFixedAndOutlineToggles()
+        {
+            mob = SpawnWarrior();
+            yield return null;
+            var source = mob.GetComponentInChildren(SkillSourceType, true);
+            Assert.IsNotNull(source);
+            Assert.AreEqual(0f, (float)Prop(source, "EnemyCooldownSecondsOverride"), "일반 적은 고정 쿨타임이 없다");
+            var renderer = mob.GetComponentInChildren<SpriteRenderer>(true);
+            var baseColor = renderer.color;
+
+            Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Assert.AreEqual(2.5f, (float)Prop(source, "EnemyCooldownSecondsOverride"), 0.001f);
+            Assert.AreNotEqual(baseColor, renderer.color, "임시 빨간 틴트가 켜진다");
+
+            var elite = mob.GetComponent(EliteType);
+            EliteType.GetMethod("SetOutline").Invoke(elite, new object[] { false });
+            Assert.AreEqual(baseColor, renderer.color, "외곽선을 끄면 원래 색");
         }
     }
 }

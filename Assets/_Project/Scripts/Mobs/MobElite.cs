@@ -4,9 +4,11 @@ using UnityEngine;
 namespace SoulShift.Mobs
 {
     /// <summary>
-    /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 3배·공격력 1.5배. 새 에셋 없이 기존 잡몹을 키우기만 한다.
+    /// 잡몹을 엘리트로 만든다(#629, 회의 [27-24]): 크기 1.5배·체력 5배·공격력 3배·스킬 쿨타임 2.5초·빙의 불가(#677, AD4-01·AD-Q57). 새 에셋 없이 기존 잡몹을 키우기만 한다.
     /// 수치는 모두 Inspector 값이다(팀 합의 전 임시값). 생성 시점·수량(웨이브 이벤트)은 B·D 담당이며,
     /// 이 컴포넌트는 생성된 잡몹에 <see cref="ApplyElite"/>를 호출받기만 한다.
+    /// 빙의 불가는 시체 규칙을 건드리지 않고 EnemyPossessableCorpseAdapter.IsPossessable에서만 거른다(<see cref="IsEliteObject"/>).
+    /// 빨간 외곽선은 정식 에셋 전 임시로 빨간 틴트와 선택적 외곽선 머티리얼 슬롯으로 켜고 끈다(<see cref="SetOutline"/>).
     /// 체력·공격력은 기존 <see cref="EnemyLifecycle2D.ApplyDifficulty"/>를 그대로 쓰므로 공용 적 코드는 바꾸지 않는다.
     /// 크기는 루트 localScale을 키워 스프라이트·충돌체·자식 연출이 함께 커진다. 체력바는 자체 보정으로 크기가 일정하다.
     /// 크기 배율은 누적되지 않고 처음 크기 기준으로 덮어쓴다. 체력·공격력 배율은 엘리트가 되기 직전의 난이도 배율에 곱하며 재호출해도 누적되지 않는다.
@@ -14,13 +16,26 @@ namespace SoulShift.Mobs
     [DisallowMultipleComponent]
     public sealed class MobElite : MonoBehaviour
     {
-        [Header("엘리트 배율 (임시값, 회의 [27-24])")]
+        [Header("엘리트 배율 (AD-Q57 확정, 수량은 B 웨이브와 협의)")]
         [SerializeField, Min(0.1f), Tooltip("루트 크기 배율. 스프라이트·충돌체가 함께 커진다.")]
         private float sizeMultiplier = 1.5f;
         [SerializeField, Min(0.01f), Tooltip("최대 체력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
-        private float healthMultiplier = 3f;
+        private float healthMultiplier = 5f;
         [SerializeField, Min(0f), Tooltip("공격력 배율. 생성 때 적용된 난이도 배율에 곱한다.")]
-        private float damageMultiplier = 1.5f;
+        private float damageMultiplier = 3f;
+        [SerializeField, Min(0f), Tooltip("엘리트 적 스킬 쿨타임(초). 0이면 스킬 정의 값을 쓴다.")]
+        private float skillCooldownSeconds = 2.5f;
+
+        [Header("엘리트 표시 (정식 빨간 외곽선 에셋 전 임시)")]
+        [SerializeField, Tooltip("엘리트 스프라이트에 곱하는 임시 틴트. 흰색이면 틴트를 쓰지 않는다.")]
+        private Color outlineTint = new Color(1f, 0.45f, 0.45f, 1f);
+        [SerializeField, Tooltip("정식 외곽선 머티리얼을 꽂는 슬롯. 비어 있으면 머티리얼은 바꾸지 않는다.")]
+        private Material outlineMaterial;
+
+        private SpriteRenderer[] outlineRenderers = System.Array.Empty<SpriteRenderer>();
+        private Color[] outlineBaseColors = System.Array.Empty<Color>();
+        private Material[] outlineBaseMaterials = System.Array.Empty<Material>();
+        private bool outlineOn;
 
         private Vector3 baseScale;
         private bool baseScaleCaptured;
@@ -32,6 +47,45 @@ namespace SoulShift.Mobs
         public float SizeMultiplier => sizeMultiplier;
         public float HealthMultiplier => healthMultiplier;
         public float DamageMultiplier => damageMultiplier;
+        public float SkillCooldownSeconds => skillCooldownSeconds;
+
+        /// <summary>오브젝트가 엘리트로 적용된 상태인지. 빙의 어댑터가 쓴다.</summary>
+        public static bool IsEliteObject(GameObject target)
+        {
+            return target != null && target.TryGetComponent<MobElite>(out var elite) && elite.IsElite;
+        }
+
+        /// <summary>엘리트 표시(임시 틴트·외곽선 머티리얼)를 켜고 끈다. 끄면 원래 색과 머티리얼로 되돌린다.</summary>
+        public void SetOutline(bool on)
+        {
+            if (on == outlineOn) return;
+            if (on)
+            {
+                outlineRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+                outlineBaseColors = new Color[outlineRenderers.Length];
+                outlineBaseMaterials = new Material[outlineRenderers.Length];
+                for (var i = 0; i < outlineRenderers.Length; i++)
+                {
+                    var sr = outlineRenderers[i];
+                    outlineBaseColors[i] = sr.color;
+                    outlineBaseMaterials[i] = sr.sharedMaterial;
+                    sr.color = sr.color * outlineTint;
+                    if (outlineMaterial != null) sr.sharedMaterial = outlineMaterial;
+                }
+            }
+            else
+            {
+                for (var i = 0; i < outlineRenderers.Length; i++)
+                {
+                    var sr = outlineRenderers[i];
+                    if (sr == null) continue;
+                    sr.color = outlineBaseColors[i];
+                    sr.sharedMaterial = outlineBaseMaterials[i];
+                }
+            }
+
+            outlineOn = on;
+        }
 
         /// <summary>
         /// 이 잡몹을 엘리트로 바꾼다. 생성 직후 호출을 가정한다. 이미 엘리트면 같은 값으로 다시 맞출 뿐 누적되지 않는다.
@@ -68,7 +122,10 @@ namespace SoulShift.Mobs
             }
 
             transform.localScale = baseScale * sizeMultiplier;
+            var skillSource = GetComponentInChildren<SoulShift.Integration.EnemyStatusAwareSkillSource>(true);
+            if (skillSource != null) skillSource.CooldownSecondsOverride = skillCooldownSeconds;
             IsElite = true;
+            SetOutline(true);
             return true;
         }
 
