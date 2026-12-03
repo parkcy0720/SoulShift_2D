@@ -79,9 +79,13 @@ namespace SoulShift.Integration
         private bool chargeHit;
         private bool telegraphed;
         private bool stopped;
+        private bool halted; // 시간 종료 연출(#686)이 패턴·추적을 멈춰 둔 상태. 사망(stopped)과 별개라 되돌릴 수 있다.
 
-        /// <summary>지금 진행 중인 패턴 단계(테스트·표시용).</summary>
-        public BossPatternPhase Phase => scheduler.Phase;
+        /// <summary>
+        /// 지금 진행 중인 패턴 단계(테스트·표시용). 시간 종료 연출이 멈춰 둔 동안은 '패턴 진행 중'(Active)으로 보인다
+        /// (사냥꾼 맵 변경이 패턴 중에는 시작하지 않는 기존 규칙을 그대로 따르게 한다).
+        /// </summary>
+        public BossPatternPhase Phase => halted ? BossPatternPhase.Active : scheduler.Phase;
 
         public BossPatternKind CurrentPattern => scheduler.Current;
 
@@ -247,7 +251,7 @@ namespace SoulShift.Integration
         {
             // 기절·밀쳐내기 중에는 예고·시전 시간도 흐르지 않고 패턴이 멈춘다(끝나면 이어서 진행).
             // 등장 연출 중에는 패턴도 시작하지 않는다(무적·AI 정지 구간).
-            if (stopped || PlayerPauseRule.IsGamePaused() || IsActionBlocked || (entrance != null && entrance.IsPlaying))
+            if (stopped || halted || PlayerPauseRule.IsGamePaused() || IsActionBlocked || (entrance != null && entrance.IsPlaying))
             {
                 return;
             }
@@ -311,6 +315,12 @@ namespace SoulShift.Integration
 
         private void FixedUpdate()
         {
+            if (halted)
+            {
+                if (!stopped) body.linearVelocity = Vector2.zero;
+                return;
+            }
+
             if (!stopped && HandleStatusEffectsMovement())
             {
                 return;
@@ -808,9 +818,37 @@ namespace SoulShift.Integration
             ClearVisuals();
         }
 
+        /// <summary>
+        /// 시간 종료 연출(#686)이 보스를 멈춘다: 진행 중인 패턴·공격·예고·투사체를 피해 없이 끊고, 추적·접촉 공격(EnemyBrain2D)을 끄고,
+        /// 풀어 줄 때까지 새 패턴을 시작하지 않는다. 이미 죽었거나 멈춘 상태면 무시한다. 여러 번 불러도 안전하다.
+        /// </summary>
+        internal void HaltForTimeUp()
+        {
+            if (halted || stopped) return;
+            halted = true;
+            scheduler.Reset();
+            telegraphed = false;
+            ClearVisuals();
+            if (attackSequence != null) attackSequence.Cancel();
+            SetBrainActive(false);
+            if (body != null) body.linearVelocity = Vector2.zero;
+        }
+
+        /// <summary>HaltForTimeUp을 풀고 패턴 시간을 처음부터 다시 센다(추적 재개). 멈춘 적이 없으면 무시한다.</summary>
+        internal void ResumeFromTimeUp()
+        {
+            if (!halted) return;
+            halted = false;
+            scheduler.Reset();
+            telegraphed = false;
+            if (visual != null) visual.CancelOneShot(); // 연출이 유지해 둔 자세를 풀어 평소 모습으로 돌아온다.
+            SetBrainActive(true);
+        }
+
         /// <summary>새 런 시작: 진행 중인 패턴을 취소하고 처음부터 다시 센다.</summary>
         private void OnRunResetRequested()
         {
+            halted = false;
             scheduler.Reset();
             telegraphed = false;
             ClearVisuals();

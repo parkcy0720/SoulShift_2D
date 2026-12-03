@@ -2653,7 +2653,7 @@
 
 ## 시간 종료 연출 — 영혼 사냥꾼 워프 후 일격 처치 (2026-12-04, #686, B 몫) — 연결점 계약
 
-- **범위:** 시간이 끝나면 **영혼 사냥꾼(최종 보스)이 플레이어 옆으로 워프해 일격으로 처치**하는 연출 중 **B 몫(워프 + 일격)만** 만든다. 사냥꾼에만 동작한다(사용자 결정). 5분 타이머·시작 신호는 #684(D), 사망 후 처리·낙하 이펙트·사운드는 #685(A)다. 이 절은 D·A가 연결할 계약이다(구현은 같은 브랜치 뒤 커밋).
+- **범위:** 시간이 끝나면 **영혼 사냥꾼(최종 보스)이 플레이어 옆으로 워프해 일격으로 처치**하는 연출 중 **B 몫(워프 + 일격)만** 만든다. 사냥꾼에만 동작한다(사용자 결정). 5분 타이머·시작 신호는 #684(D), 사망 후 처리·낙하 이펙트·사운드는 #685(A)다. 이 절은 D·A가 연결할 계약이다.
 - **진입점(D가 부른다):** `TimeUpStrikeSequence.Begin()` → `TimeUpStrikeBeginResult`. 정적 도우미 `TimeUpStrikeSequence.TryBegin()`은 Scene 안의 인스턴스를 찾거나 만들어 `Begin()`을 부른다(Scene에 따로 두지 않아도 된다).
   - `Started`: 시작했다(이후 `Completed`까지 진행). `NoHunter`: 살아 있는 최종 보스가 없다(중간 보스·보스 없음 포함, 아무것도 바꾸지 않는다). `AlreadyRunning`: 이미 진행 중이라 무시한다(중복 호출 안전). `NoPlayer`: 플레이어를 못 찾았다. `NotInRun`: GameFlow가 PLAY·PAUSE가 아니다(타이틀·게임 오버·클리어).
   - PAUSE 중 호출은 받아 두고, 시간은 PLAY일 때만 흐른다(일시정지 메뉴와 충돌 없음). `Cancel()`은 모든 정지·무적·숨김을 원복한다(여러 번 불러도 안전). 새 런(`RunResetRequested`)·타이틀·클리어·게임 오버 상태 전환·컴포넌트 비활성에서도 자동으로 `Cancel()`된다.
@@ -2662,3 +2662,4 @@
 - **B가 보장하는 것:** 육체·영혼 **두 상태 모두에서 사망 처리(게임 오버 요청)까지** 한 번 일어난다. **보장하지 않는 것:** 사망 후 화면·낙하 이펙트·사운드(A), 시간 종료 시작 신호와 5분 타이머(D). "영혼 상태에서도 죽는가"는 A와 합의가 필요하므로 B는 두 상태 모두 죽이는 쪽을 임시로 구현해 두었다(TBD, 아니면 `ApplyLethalStrike`의 영혼 분기 한 곳만 고치면 된다).
 - **연출 중 정지 규칙:** 일반 스폰·웨이브(`SpawnDirector` 정지, 웨이브는 스포너가 꺼지면 같이 멈춘다)·플레이어 붕괴(`CollapseSystem`)·영혼 제한 시간·보스 패턴·보스 추적/접촉 공격을 멈추고, 보스는 연출 내내 무적이다. 맵 변경은 보스가 "패턴 진행 중"으로 보이게 해 새로 시작하지 않는다.
 - **임시값(TBD):** `warpTelegraphSeconds` 0.8초, `strikeDelaySeconds` 0.4초, `completeHoldSeconds` 0.6초, 워프 거리 1.6~2.4유닛. 새 에셋은 쓰지 않고 기존 순간이동 연출(`BossAttackVfx.TeleportOutAt/InAt/StrikeAt`)과 원형 예고(`Telegraph_Area`)를 재사용한다.
+- **구현·시험(2026-12-04):** `Bosses/TimeUpStrikeTimeline.cs`(순수 단계 계산), `BossesIntegration/TimeUpStrikeSequence.cs`, `BossPatternController.HaltForTimeUp/ResumeFromTimeUp`, `BossDirector.TryGetAliveFinalBoss`, `PlayerStateController.ApplyLethalStrike`(A 소유 파일, 추가 22줄). 보스 환경 공격 디렉터도 연출 중 꺼 둔다(Cancel 때 켜지만 이미 진행 중이던 환경 공격은 다시 시작하지 않는다). 시험: EditMode `TimeUpStrikeTimelineTests` 13개, PlayMode `TimeUpStrikePlayModeTests` 16개(워프·일격·쉴드/무적/영혼 우회·비사냥꾼·중복·정지·Cancel·일시정지·타이틀). **NOT_RUN:** Main에서 사냥꾼전 육안 확인, D 신호·A 사망 화면/이펙트 실연동.

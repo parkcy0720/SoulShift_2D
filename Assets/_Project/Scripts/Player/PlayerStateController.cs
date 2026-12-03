@@ -301,6 +301,28 @@ namespace SoulShift.Player
             return true;
         }
 
+        /// <summary>
+        /// 시간 종료 일격(#686): 무적·쉴드·피해 필터·개발자 무적·영혼 상태·일시정지 검사를 모두 우회해 플레이어를 죽이고 게임 오버를 요청한다.
+        /// 육체면 HP를 0으로 만들고 BodyDied·Damaged를 알린다(영혼으로 계속하는 #620 경로는 타지 않는다). 영혼이면 곧바로 게임 오버를 요청한다.
+        /// 사망 슬로우(#625)는 GameFlow.RequestDefeat가 맡고, 일시정지 중이면 PLAY로 돌아온 뒤 확정된다. 이미 게임 오버 요청 뒤면 false.
+        /// </summary>
+        public bool ApplyLethalStrike(GameObject source)
+        {
+            if (gameOverRequested) return false;
+
+            if (Form == PlayerForm.Body && CurrentHp > 0f)
+            {
+                var lost = CurrentHp;
+                CurrentHp = 0f;
+                HpChanged?.Invoke(CurrentHp, MaxHp);
+                BodyDied?.Invoke();
+                Damaged?.Invoke(new PlayerDamageResult(lost, lost, source));
+            }
+
+            RequestGameOver("시간 종료 일격");
+            return true;
+        }
+
         /// <summary>플레이어의 자식이 아닌 곳에 있는 필터를 명시적으로 등록한다(#292·#298). 중복 등록은 무시한다.</summary>
         public void RegisterDamageFilter(IPlayerDamageFilter filter)
         {

@@ -121,6 +121,23 @@ namespace SoulShift.Bosses
         /// <summary>이번 런에서 이 인덱스의 보스를 이미 생성했는지.</summary>
         public bool HasSpawned(int index) => spawnedIndices.Contains(index);
 
+        /// <summary>살아 있는 최종 보스(영혼 사냥꾼) 인스턴스를 찾는다. 시간 종료 연출(#686)이 쓴다. 없으면 false.</summary>
+        public bool TryGetAliveFinalBoss(out GameObject boss)
+        {
+            foreach (var entry in entries)
+            {
+                if (entry.Instance != null && entry.Health != null && entry.Health.IsAlive
+                    && entry.Definition != null && entry.Definition.IsFinal)
+                {
+                    boss = entry.Instance;
+                    return true;
+                }
+            }
+
+            boss = null;
+            return false;
+        }
+
         // 초기화 요청은 컴포넌트가 꺼져 있어도 받아야 하므로 SpawnDirector처럼 생성~파괴 동안 구독을 유지한다(NFR-08).
         private void Awake()
         {
