@@ -22,7 +22,7 @@ namespace SoulShift.UI.Tests
     public sealed class SettingsScreenPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency" };
+        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency", "settings.monologueEnabled" };
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Get(object target, string property) => target.GetType().GetProperty(property, Flags).GetValue(target);
@@ -42,7 +42,7 @@ namespace SoulShift.UI.Tests
         public IEnumerator SetUp()
         {
             savedPrefs = PrefKeys.Select(key => PlayerPrefs.HasKey(key)
-                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
+                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.monologueEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
                 : null).ToArray();
             foreach (var key in PrefKeys) PlayerPrefs.DeleteKey(key);
             oldListenerVolume = AudioListener.volume;
@@ -316,6 +316,33 @@ namespace SoulShift.UI.Tests
             Assert.That((bool)Settings("StoryEnabled"), Is.False);
             Assert.That(PlayerPrefs.GetInt("settings.storyEnabled"), Is.EqualTo(0));
             Assert.That(Field<Text>(view, "storyToggleText").text, Is.EqualTo("꺼짐"));
+            yield return null;
+        }
+
+        // #703: 스토리 분류의 스토리 줄 아래에 혼잣말 켜짐/꺼짐 줄이 있고, 누르면 저장된다. 스토리 설정은 그대로다.
+        [UnityTest]
+        public IEnumerator Monologue_ToggleIsBelowStoryAndSaved()
+        {
+            StartSettingsButton.onClick.Invoke();
+            var story = Field<Button>(view, "storyToggleButton");
+            var monologue = Field<Button>(view, "monologueToggleButton");
+            Assert.That(monologue, Is.Not.Null, "혼잣말 줄이 만들어진다");
+            Assert.That(monologue, Is.Not.SameAs(story));
+            Assert.That(monologue.transform.parent, Is.SameAs(story.transform.parent), "스토리 분류 안에 있다");
+            Assert.That(((RectTransform)monologue.transform).anchoredPosition.y,
+                Is.LessThan(((RectTransform)story.transform).anchoredPosition.y), "스토리 줄 아래에 있다");
+
+            Assert.That((bool)Settings("MonologueEnabled"), Is.True, "기본 켜짐");
+            Assert.That(Field<Text>(view, "monologueToggleText").text, Is.EqualTo("켜짐"));
+            monologue.onClick.Invoke();
+            Assert.That((bool)Settings("MonologueEnabled"), Is.False);
+            Assert.That(PlayerPrefs.GetInt("settings.monologueEnabled"), Is.EqualTo(0));
+            Assert.That(Field<Text>(view, "monologueToggleText").text, Is.EqualTo("꺼짐"));
+            Assert.That(Field<Text>(view, "storyToggleText").text, Is.EqualTo("켜짐"), "스토리 줄 글자는 바뀌지 않는다");
+            Assert.That((bool)Settings("StoryEnabled"), Is.True, "스토리 설정은 그대로다");
+
+            monologue.onClick.Invoke();
+            Assert.That((bool)Settings("MonologueEnabled"), Is.True, "다시 누르면 켜진다");
             yield return null;
         }
 
