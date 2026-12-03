@@ -31,6 +31,7 @@ namespace SoulShift.Core
         [SerializeField] private BossDirector bossDirector;
 
         private WaveEventRunner runner;
+        private readonly PeriodicWaveTimer periodicTimer = new PeriodicWaveTimer();
         private BossDirector subscribedBoss;
         private readonly HashSet<int> handledBosses = new HashSet<int>();
         private bool eliteActive;
@@ -41,6 +42,12 @@ namespace SoulShift.Core
         private bool subscribed;
 
         public bool IsActive => runner != null && runner.IsActive;
+        /// <summary>주기 웨이브(#680) 타이머의 현재 경과(시험·진단용).</summary>
+        public float PeriodicElapsed => periodicTimer.Elapsed;
+
+        /// <summary>진행 중인 웨이브가 주기 웨이브인지.</summary>
+        public bool IsPeriodicWave { get; private set; }
+
         public int SpawnedCount => runner != null ? runner.SpawnedCount : 0;
 
         /// <summary>웨이브가 시작될 때(영혼 혼잣말 등 #650이 구독).</summary>
@@ -83,6 +90,7 @@ namespace SoulShift.Core
             runner.WaveEnded += () =>
             {
                 eliteActive = false;
+                IsPeriodicWave = false;
                 WaveEnded?.Invoke();
             };
             runner.EnemySpawned += OnWaveEnemySpawned;
@@ -181,13 +189,44 @@ namespace SoulShift.Core
 
         // SpawnDirector와 같은 기준: PLAY일 때만 시간이 흐르고, Pause(메뉴·상점·상자 선택 등)에서는 멈춘다.
         // 보스 등장 연출 등으로 스포너가 꺼져 있는 동안도 같은 경로로 시간과 생성 기회를 함께 멈추고, 끝나면 남은 시간으로 이어 간다.
-        private void Update() => runner.Tick(Time.deltaTime, gameFlow != null && gameFlow.IsPlaying && IsSpawnerAvailable());
+        private void Update()
+        {
+            var canRun = gameFlow != null && gameFlow.IsPlaying && IsSpawnerAvailable();
+            runner.Tick(Time.deltaTime, canRun);
+
+            // 주기 웨이브(#680): 웨이브와 같은 게이트(PLAY·스포너 사용 가능)에서만 타이머가 흐른다.
+            // 겹침: 진행 중인 웨이브(보스 처치 웨이브 포함)가 있으면 이번 회차는 건너뛴다.
+            var s = settings;
+            if (s != null && periodicTimer.Tick(Time.deltaTime, canRun, s.PeriodicEnabled, s.PeriodicInterval, runner.IsActive))
+            {
+                StartPeriodicWave();
+            }
+        }
+
+        /// <summary>주기 웨이브를 시작한다(경고·사이렌은 보스 처치 웨이브와 같은 WaveStarted를 쓴다). 진행 중이거나 설정·스포너가 없으면 false.</summary>
+        public bool StartPeriodicWave()
+        {
+            var s = settings;
+            if (s == null || runner.IsActive) return false;
+
+            eliteCount = 0;
+            eliteActive = false;
+            if (runner.Start(s.PeriodicDuration, s.PeriodicCountMultiplier))
+            {
+                IsPeriodicWave = true;
+                return true;
+            }
+
+            return false;
+        }
 
         private bool IsSpawnerAvailable() => !(Spawner is IWaveSpawnAvailability gate) || gate.IsSpawnAvailable;
 
         private void OnRunResetRequested()
         {
             runner.Reset();
+            periodicTimer.Reset();
+            IsPeriodicWave = false;
             handledBosses.Clear();
             eliteActive = false;
             eliteCount = 0;
