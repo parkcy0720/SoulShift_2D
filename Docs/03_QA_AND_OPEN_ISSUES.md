@@ -2650,3 +2650,15 @@
 - **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 영혼 감찰관 발판 5초 웨이브 (2026-12-04, #683, 상위 #676)
+
+- **동작:** 영혼 감찰관 전투에서 플레이어가 발판을 밟으면 5초 동안 웨이브 적이 사방 화면 밖에서 나온다. 적 종류·방향 분포·화면 밖 위치 규칙은 정규 웨이브 설정을 그대로 쓴다. 기존 감찰관 규칙(발판 28개, 감찰관 3배 이동, 발판 위 규칙)은 바꾸지 않았다. 소울 헌터(최종 보스) 발판에서는 발동하지 않는다.
+- **구성:** `PlateWaveController`(Core 네임스페이스, `WaveEvent/`)가 `InspectorObservationMap.PlateStepped`(기존 이벤트)를 구독하고, `WaveEventRunner`·`SpawnDirectorWaveSpawner`의 기존 공개 API만 호출한다. `WaveEventController`·`WaveEventSettings`는 수정하지 않았다(60초 주기 웨이브 #680과 충돌 방지). 설정은 `PlateWaveSettings`. Main 적용은 'Tools/SoulShift/Main/Apply Plate Wave To Main'(먼저 'Apply Wave Event To Main'이 적용돼 있어야 함).
+- **이벤트 계약:** `PlateWaveController.PlateWaveStarted` / `PlateWaveEnded` (`event Action`, 구독자 없어도 안전). 발판 웨이브는 `WaveEventController.WaveStarted`와 `SoulMonologueSignals.NotifyWaveStarted`를 부르지 않는다(#714 경고 화면은 정규 웨이브에서만). `PlateWaveEnded`는 시간 종료·감찰관 전투 종료·정규 웨이브에 밀림 모두에서 한 번 불린다.
+- **반복 밟음 규칙(결정 문서에 없어 가장 작은 쪽으로 정함):** 진행 중에 밟는 다른 발판은 무시(연장 없음), 끝난 뒤 `plateWaveCooldown`이 지나야 다시 발동. 대안: (a) 발판당 1회 — 발판이 밟으면 사라지고 다른 자리에 다시 생기는 기존 구조와 맞지 않는다. (c) 시간 연장 — 기존 3배 이동은 밟을 때마다 5초로 갱신되지만, 웨이브를 연장하면 수량 상한이 없어진다.
+- **동시에 웨이브 1개:** 정규 웨이브(보스 처치)가 진행 중이면 발판 웨이브는 시작하지 않고, 발판 웨이브 중 정규 웨이브가 시작되면 발판 웨이브를 끊는다(정규 웨이브가 우선).
+- **정지 규칙:** 정규 웨이브와 같은 경로(`gameFlow.IsPlaying` + 스포너 `IsSpawnAvailable`)라 일시정지·상점·선택·보스 등장 연출 중에는 시간·생성이 멈추고 이어진다. 새 런(`RunResetRequested`)에서 진행 중 웨이브와 쿨다운을 지운다. 감찰관 전투가 끝나면(발판이 사라지면) 진행 중 웨이브를 끊는다.
+- **임시값(TBD, 모두 Inspector):** `plateWaveDuration` 5초(회의 결정), `plateWaveCountMultiplier` 0.25(정규 3마리/초×20초=60마리의 5/20 → 15마리, 초당 3마리로 정규와 같은 밀도), `plateWaveCooldown` 5초. 엘리트는 이번 범위에서 켜지 않았다(정규 웨이브의 두 번째 보스 규칙만 엘리트).
+- **시험:** EditMode(`PlateWaveRulesTests` 등 57개)·PlayMode(`PlateWavePlayModeTests` 9개 등 63개) 통과. 회귀로 `WaveEventPlayModeTests`·`InspectorMapPlayModeTests`·`BossDirectorPlayModeTests`·`BossArrival*`·`MobElitePlayModeTests`·`InspectorPlateRulesTests`·`InspectorMapAssetTests`를 함께 돌렸다. 시험은 Main 씬에 컨트롤러를 시험 안에서 붙여 쓴다.
+- **NOT_RUN:** Main 감찰관전에서 발판을 밟아 보는 육안 확인, Main.unity에 컨트롤러 적용(적용 도구는 만들었으나 #680과 씬 충돌을 피하려고 실행하지 않음), 소울 헌터 발판에서 발동하지 않는 것의 PlayMode 시험.
