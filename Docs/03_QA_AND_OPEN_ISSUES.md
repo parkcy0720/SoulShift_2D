@@ -2650,3 +2650,15 @@
 - **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## 시간 종료 연출 — 영혼 사냥꾼 워프 후 일격 처치 (2026-12-04, #686, B 몫) — 연결점 계약
+
+- **범위:** 시간이 끝나면 **영혼 사냥꾼(최종 보스)이 플레이어 옆으로 워프해 일격으로 처치**하는 연출 중 **B 몫(워프 + 일격)만** 만든다. 사냥꾼에만 동작한다(사용자 결정). 5분 타이머·시작 신호는 #684(D), 사망 후 처리·낙하 이펙트·사운드는 #685(A)다. 이 절은 D·A가 연결할 계약이다(구현은 같은 브랜치 뒤 커밋).
+- **진입점(D가 부른다):** `TimeUpStrikeSequence.Begin()` → `TimeUpStrikeBeginResult`. 정적 도우미 `TimeUpStrikeSequence.TryBegin()`은 Scene 안의 인스턴스를 찾거나 만들어 `Begin()`을 부른다(Scene에 따로 두지 않아도 된다).
+  - `Started`: 시작했다(이후 `Completed`까지 진행). `NoHunter`: 살아 있는 최종 보스가 없다(중간 보스·보스 없음 포함, 아무것도 바꾸지 않는다). `AlreadyRunning`: 이미 진행 중이라 무시한다(중복 호출 안전). `NoPlayer`: 플레이어를 못 찾았다. `NotInRun`: GameFlow가 PLAY·PAUSE가 아니다(타이틀·게임 오버·클리어).
+  - PAUSE 중 호출은 받아 두고, 시간은 PLAY일 때만 흐른다(일시정지 메뉴와 충돌 없음). `Cancel()`은 모든 정지·무적·숨김을 원복한다(여러 번 불러도 안전). 새 런(`RunResetRequested`)·타이틀·클리어·게임 오버 상태 전환·컴포넌트 비활성에서도 자동으로 `Cancel()`된다.
+- **단계와 이벤트(A가 낙하 이펙트·사운드를 맞추려고 구독):** 예고(`warpTelegraphSeconds`) → **`Warped`**(보스가 플레이어 옆에 나타난 순간) → 일격 대기(`strikeDelaySeconds`) → **`Struck`**(치명 피해를 준 순간, 플레이어 사망 처리 요청과 같은 프레임) → 마무리(`completeHoldSeconds`) → **`Completed`**. 세 이벤트 모두 `System.Action`이고 한 번 진행에 한 번씩만 순서대로 온다. 취소되면 오지 않는다.
+- **치명 피해:** `PlayerStateController.ApplyLethalStrike(GameObject source)`(A 소유 파일에 추가하는 최소 줄, 상태 파일에 줄 기록). 무적·쉴드·피해 필터·개발자 무적·**영혼 상태를 모두 우회**해 HP를 0으로 만들고 게임 오버를 요청한다(`GameFlow.RequestDefeat()` 경로, 사망 슬로우 #625 그대로). 일반 HP 0 경로(#620)는 영혼으로 계속하므로 쓰지 않는다.
+- **B가 보장하는 것:** 육체·영혼 **두 상태 모두에서 사망 처리(게임 오버 요청)까지** 한 번 일어난다. **보장하지 않는 것:** 사망 후 화면·낙하 이펙트·사운드(A), 시간 종료 시작 신호와 5분 타이머(D). "영혼 상태에서도 죽는가"는 A와 합의가 필요하므로 B는 두 상태 모두 죽이는 쪽을 임시로 구현해 두었다(TBD, 아니면 `ApplyLethalStrike`의 영혼 분기 한 곳만 고치면 된다).
+- **연출 중 정지 규칙:** 일반 스폰·웨이브(`SpawnDirector` 정지, 웨이브는 스포너가 꺼지면 같이 멈춘다)·플레이어 붕괴(`CollapseSystem`)·영혼 제한 시간·보스 패턴·보스 추적/접촉 공격을 멈추고, 보스는 연출 내내 무적이다. 맵 변경은 보스가 "패턴 진행 중"으로 보이게 해 새로 시작하지 않는다.
+- **임시값(TBD):** `warpTelegraphSeconds` 0.8초, `strikeDelaySeconds` 0.4초, `completeHoldSeconds` 0.6초, 워프 거리 1.6~2.4유닛. 새 에셋은 쓰지 않고 기존 순간이동 연출(`BossAttackVfx.TeleportOutAt/InAt/StrikeAt`)과 원형 예고(`Telegraph_Area`)를 재사용한다.
