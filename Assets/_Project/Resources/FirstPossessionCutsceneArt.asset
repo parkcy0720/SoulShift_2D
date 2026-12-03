@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   bodies:
   - bodyId: knight
-    illustration: {fileID: 0}
+    illustration: {fileID: 21300000, guid: c729e26266374caf827aab6bfb6ee6a5, type: 3}
     placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
   - bodyId: mage
-    illustration: {fileID: 0}
+    illustration: {fileID: 21300000, guid: 5845a39113d046d695cee26bb535ab63, type: 3}
     placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
   - bodyId: assassin
-    illustration: {fileID: 0}
+    illustration: {fileID: 21300000, guid: b21a358337de41acab99a026fe9a703e, type: 3}
     placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
   - bodyId: golem
-    illustration: {fileID: 0}
+    illustration: {fileID: 21300000, guid: 975b53988e2c4d77a4fbb9bd5eabfb50, type: 3}
     placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}

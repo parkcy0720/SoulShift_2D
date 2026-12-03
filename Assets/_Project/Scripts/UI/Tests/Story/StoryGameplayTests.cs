@@ -183,6 +183,11 @@ namespace SoulShift.UI.Tests
         [TestCase(null)] [TestCase("unknown")] [TestCase("mage")]
         public void MissingIllustrationUsesExistingPossessionFrame(string id)
         {
+            // 실제 아트 등록 여부와 독립적으로 누락 상태를 재현한다.
+            var missingArt = Object.Instantiate(Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt"));
+            temporaryArt.Add(missingArt);
+            foreach (var entry in (Array)Field(missingArt, "bodies")) SetField(entry, "illustration", null);
+            SetField(story, "possessionArt", missingArt);
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
             Call(story, "OnPossessed", id == null ? null : Body(id), kind); Call(story, "LateUpdate");
@@ -193,16 +198,20 @@ namespace SoulShift.UI.Tests
             CollectionAssert.AreEqual(actual, ((Texture2D)Field(View, "texture")).GetPixels32());
         }
 
-        [Test] public void DefaultArtContainsFourBodySlotsWithExistingFramePlaceholders()
+        [Test] public void DefaultArtContainsFourDistinctIllustrationsAndFallbackFrames()
         {
             var art = Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt");
             Assert.That(art, Is.Not.Null);
             var entries = (Array)Field(art, "bodies");
             Assert.That(entries.Length, Is.EqualTo(4));
+            var illustrations = new HashSet<Sprite>();
             foreach (var id in new[] { "knight", "mage", "assassin", "golem" })
             {
                 var entry = Call(art, "Find", Body(id));
                 Assert.That(entry, Is.Not.Null, id);
+                var sprite = Field(entry, "illustration") as Sprite;
+                Assert.That(sprite, Is.Not.Null, id + " 컷씬 일러스트 누락");
+                Assert.That(illustrations.Add(sprite), Is.True, id + " 일러스트가 다른 몸과 중복됨");
                 Assert.That(Field(entry, "placeholder"), Is.SameAs(Resources.Load<TextAsset>("StoryCutscenes/possession")));
             }
             Assert.That(Call(art, "Find", Body("unknown")), Is.Null);
