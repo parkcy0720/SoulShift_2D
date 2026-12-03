@@ -67,6 +67,7 @@ namespace SoulShift.Player.DeveloperMode
             WireBossButtons();
             WireSkillButtons();
             WirePlayerButtons();
+            WireCollapseDebugButtons();
         }
 
         private void Start() => ResolveReferences();
@@ -208,6 +209,7 @@ namespace SoulShift.Player.DeveloperMode
             RefreshBossPage();
             RefreshSkills();
             RefreshPlayerPage();
+            RefreshCollapseDebugPage();
         }
 
         // ---------------------------------------------------------------- 공통 화면
