@@ -402,6 +402,158 @@ namespace SoulShift.WaveEvent.Tests
             Assert.AreEqual(60, Count(), "남은 몫이 다음 프레임으로 이어져 계획 수량을 채운다");
         }
 
+        // ---- #680 주기 웨이브(60초마다 20초): 시험에서는 간격·지속을 초 단위로 줄여 실제 시계로 확인한다 ----
+
+        private void SetPeriodic(float interval, float duration, float multiplier = 1f)
+        {
+            Set(waveSettings, "periodicEnabled", true);
+            Set(waveSettings, "periodicInterval", interval);
+            Set(waveSettings, "periodicDuration", duration);
+            Set(waveSettings, "periodicCountMultiplier", multiplier);
+        }
+
+        private void DisablePeriodic() => Set(waveSettings, "periodicEnabled", false);
+
+        private int CountStarted(Action onEnded = null)
+        {
+            var box = new int[1];
+            Action onStarted = () => box[0]++;
+            controller.GetType().GetEvent("WaveStarted").AddEventHandler(controller, onStarted);
+            if (onEnded != null) controller.GetType().GetEvent("WaveEnded").AddEventHandler(controller, onEnded);
+            startedBox = box;
+            return 0;
+        }
+
+        private int[] startedBox;
+
+        [UnityTest]
+        public IEnumerator Periodic_StartsAfterInterval_EndsAfterDuration_WaveStartedOnce()
+        {
+            Build();
+            SetPeriodic(0.6f, 0.4f);
+            Play();
+            var ended = 0;
+            Action onEnded = () => { ended++; DisablePeriodic(); };
+            CountStarted(onEnded);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "간격 전에는 시작하지 않는다");
+            Assert.AreEqual(0, startedBox[0]);
+
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+            yield return WaitUntil(() => ended == 1, 5f);
+
+            Assert.AreEqual(1, startedBox[0], "WaveStarted는 주기 웨이브당 정확히 한 번");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(4, Count(), "초당 10마리 × 0.4초 × 배율 1");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_CountMultiplier_ScalesSpawnTotal()
+        {
+            Build();
+            SetPeriodic(0.3f, 0.5f, 2f);
+            Play();
+            var ended = 0;
+            CountStarted(() => { ended++; DisablePeriodic(); });
+            yield return WaitUntil(() => ended == 1, 5f);
+            Assert.AreEqual(10, Count(), "10/초 × 0.5초 × 2배");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_PauseHoldsTimer_ResumeContinues()
+        {
+            Build();
+            SetPeriodic(0.5f, 0.2f);
+            Play();
+            Call(gameFlow, "Pause");
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "정지 중에는 주기 시각이 지나도 시작하지 않는다");
+            Assert.AreEqual(0f, (float)Get(controller, "PeriodicElapsed"), 1e-4f);
+
+            Call(gameFlow, "Resume");
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_HoldsWhileSpawnerDisabled_LikeBossArrival()
+        {
+            Build();
+            SetPeriodic(0.5f, 0.2f);
+            Play();
+            ((Behaviour)spawnDirector).enabled = false; // 보스 등장 연출·보스전이 SpawnDirector를 꺼 둔 상태
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.AreEqual(0f, (float)Get(controller, "PeriodicElapsed"), 1e-4f, "연출 중에는 주기 타이머가 흐르지 않는다");
+
+            ((Behaviour)spawnDirector).enabled = true;
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_SkippedWhileBossWaveActive_NoDoubleStart()
+        {
+            Build();
+            Set(waveSettings, "durationSeconds", 1f);
+            SetPeriodic(0.4f, 0.2f);
+            Play();
+            var ended = 0;
+            CountStarted(() => { ended++; DisablePeriodic(); });
+
+            KillBoss(0, false); // 보스 처치 웨이브(1초) 시작 → 0.4초 시각에 겹침
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            yield return WaitUntil(() => ended == 1, 5f);
+
+            Assert.AreEqual(1, startedBox[0], "겹친 주기 회차는 건너뛰어 WaveStarted가 한 번뿐");
+            Assert.AreEqual(10, Count(), "보스 처치 웨이브 수량 그대로(10/초 × 1초)");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_NewRun_ResetsTimerAndWave()
+        {
+            Build();
+            SetPeriodic(5f, 0.3f);
+            Play();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.Greater((float)Get(controller, "PeriodicElapsed"), 0.1f);
+
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.Less((float)Get(controller, "PeriodicElapsed"), 0.1f, "새 런에서 주기 타이머가 처음부터");
+
+            // 진행 중이던 주기 웨이브도 새 런에서 끊긴다.
+            SetPeriodic(0.2f, 3f);
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(0, Count());
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_WaveEnemiesNotCounted_RegularSpawnContinuesDuringWave()
+        {
+            Build();
+            SetPhaseSpawn(0.05f, 3);
+            Set(waveSettings, "maxSpawnPerFrame", 100);
+            SetPeriodic(0.3f, 1.5f, 6f); // 10/초 × 1.5 × 6 = 90마리
+            Play();
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+            yield return WaitUntil(() => WaveEnemies().Length >= 20 && RegularEnemies().Length >= 3, 5f);
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "웨이브 중에도 일반 생성이 구간 최대까지 이어진다");
+            Assert.AreEqual(3, RegularEnemies().Length);
+            Assert.AreEqual(3, (int)Call(spawnDirector, "CountAlive"), "CountAlive는 웨이브 적을 세지 않는다");
+        }
+
         // ---- 구성 ----
 
         private void Build(float eliteChance = 0f)

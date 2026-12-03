@@ -2650,3 +2650,12 @@
 - **시험(2026-11-30, `develop` ad94159f를 합친 상태):** EditMode 1890/1890. PlayMode 1874개 중 1869 통과·4 건너뜀·1 실패. 실패는 `develop`에도 있는 `FinalBossAllSevenPatterns_EachWarnAndExecuteOnce_WithMatchingSounds`(B 담당)다. 스토리를 켠 사망 대기 시험(`BossTimeDuringTheSlow_OpensNoStory_AndEndsTheRunWithoutInput`, `NoBossCutOpensWhileDefeatIsPending`, `QueuedStoryDoesNotStartWhileDefeatIsPending`)이 포함된다.
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
+
+## #680 60초마다 20초 주기 웨이브 (B)
+
+- **동작:** 런 시작 후 게임 시간 60초마다 웨이브가 시작해 20초 이어진다(60·120·180초…). 시계는 기존 웨이브 시계와 같은 게이트(PLAY일 때만, 일시정지·상점·선택·보스 등장 연출로 SpawnDirector가 꺼진 동안 정지)를 쓴다. 새 런·재시작·타이틀 복귀(`RunResetRequested`)에서 타이머와 진행 상태를 초기화한다.
+- **겹침 규칙:** 주기 시각에 다른 웨이브(보스 처치 웨이브 포함)가 진행 중이면 그 회차는 **건너뛴다**(미루지 않는다, 다음 시각은 원래 주기). 웨이브는 한 번에 최대 1개. 반대로 주기 웨이브 중에 보스 처치 웨이브가 오면 기존 규칙대로 새로 시작하지 않고 엘리트 여부만 합친다. 보스 처치 웨이브(#629)는 그대로 유지한다.
+- **신호:** 주기 웨이브도 `WaveEventController.WaveStarted`(시작 시 1회)·`WaveEnded`(종료 시 1회)를 그대로 쓴다. D 경고 화면(#714)과 A 사이렌(#682)은 따로 연결하지 않는다. 감찰관 발판 웨이브(#683)는 이 이벤트를 쓰지 않는다.
+- **내용:** `WaveEventSettings`의 수량·방향·위치 규칙을 그대로 쓰고 수량만 `periodicCountMultiplier`로 곱한다. 일반 생성은 웨이브 중에도 이어진다(웨이브 적은 `CountAlive` 제외).
+- **임시값(TBD, `WaveEventSettings` Inspector):** `periodicInterval` 60초(회의 확정), `periodicDuration` 20초, `periodicCountMultiplier` 1, `periodicEnabled` true.
+- **NOT_RUN:** Main에서 실제로 60초를 기다려 웨이브·경고·사이렌이 오는 육안 확인, 성능 측정.
