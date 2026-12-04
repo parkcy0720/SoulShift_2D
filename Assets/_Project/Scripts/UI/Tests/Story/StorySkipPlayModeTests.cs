@@ -138,12 +138,14 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Clear"));
         }
 
-        [UnityTest] public IEnumerator EscapeSkipsFinalBossCutAndResumes()
+        // 2026-12-04: 보스 등장 컷(12번)은 develop에서 제거돼, 같은 검증(ESC로 닫고 PLAY·시간 복구)을 몸 이탈 뒤 재빙의(FromBody) 컷으로 옮겼다.
+        [UnityTest] public IEnumerator EscapeSkipsFromBodyPossessionCutAndResumes()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             yield return null;
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromBody"));
+            yield return null;
+            Assert.That(Showing, Is.True);
             yield return Press(Key.Escape);
             Assert.That(Showing, Is.False);
             Assert.That(State, Is.EqualTo("Play"));
@@ -184,9 +186,10 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             yield return null;
-            Call(story, "OnCollapseChanged", 25f, 100f);
+            // 2026-12-04: 몸 붕괴 경고 컷(9번)은 develop에서 제거돼 첫 빙의 컷(6번)으로 옮겼다. 검증 내용(버튼으로 닫고 PLAY·시간 복구)은 같다.
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             yield return null;
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(9));
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
             Assert.That(State, Is.EqualTo("Pause"));
             Call(view, "OnPointerClick", ClickAtPixel(Const("SkipX") + 10, Const("SkipY") + 6));
             yield return null;
