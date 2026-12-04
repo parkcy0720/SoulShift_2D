@@ -21,7 +21,11 @@ namespace SoulShift.Player
         [SerializeField] private Color ringColor = new Color(0.95f, 0.83f, 0.58f, 0.8f);
         [SerializeField] private Color dustColor = new Color(0.64f, 0.53f, 0.37f, 1f);
         [SerializeField] private Color debrisColor = new Color(0.38f, 0.32f, 0.23f, 1f);
+        [Tooltip("먼지·파편의 그리기 순서(플레이어 기준). 양수면 캐릭터 위.")]
         [SerializeField] private int sortingOffset = 2;
+        [Tooltip("바닥 충격파 링의 그리기 순서(플레이어 기준). 음수면 같은 곳의 보스·적 뒤(바닥 위)에 깔려 캐릭터를 가리지 않는다(#758과 같은 기준).")]
+        [SerializeField] private int ringSortingOffset = -2;
+        private bool wasPresentable = true;
         private PlayerTimeOverDeath victim;
         private GameFlow flow;
         private GameObject root;
@@ -43,13 +47,13 @@ namespace SoulShift.Player
             sprites[0] = MakeSprite(128, 64, 0);
             sprites[1] = MakeSprite(16, 16, 1);
             sprites[2] = MakeSprite(4, 4, 2);
-            ring = MakeRenderer("Shockwave", sprites[0]);
-            for (var i = 0; i < MaxDust; i++) dust[i] = MakeRenderer("Dust", sprites[1]);
-            for (var i = 0; i < MaxDebris; i++) debris[i] = MakeRenderer("Debris", sprites[2]);
+            ring = MakeRenderer("Shockwave", sprites[0], ringSortingOffset);
+            for (var i = 0; i < MaxDust; i++) dust[i] = MakeRenderer("Dust", sprites[1], sortingOffset);
+            for (var i = 0; i < MaxDebris; i++) debris[i] = MakeRenderer("Debris", sprites[2], sortingOffset);
             root.SetActive(false);
         }
 
-        private SpriteRenderer MakeRenderer(string label, Sprite sprite)
+        private SpriteRenderer MakeRenderer(string label, Sprite sprite, int offset)
         {
             var go = new GameObject(label);
             go.transform.SetParent(root.transform, false);
@@ -57,7 +61,7 @@ namespace SoulShift.Player
             renderer.sprite = sprite;
             var source = GetComponent<SpriteRenderer>();
             renderer.sortingLayerID = source != null ? source.sortingLayerID : 0;
-            renderer.sortingOrder = (source != null ? source.sortingOrder : 0) + sortingOffset;
+            renderer.sortingOrder = (source != null ? source.sortingOrder : 0) + offset;
             return renderer;
         }
 
@@ -121,7 +125,16 @@ namespace SoulShift.Player
         private void Update()
         {
             BindFlow();
-            if (!CanPresent(flow)) { Clear(); return; }
+            // 정지로 연출할 수 없게 되는 순간 한 번만 정리한다(정지 내내 매 프레임 StopMatching을 부르지 않는다).
+            var presentable = CanPresent(flow);
+            if (!presentable)
+            {
+                if (wasPresentable) Clear();
+                wasPresentable = false;
+                return;
+            }
+
+            wasPresentable = true;
             if (!IsPlaying) return;
             elapsed += Time.unscaledDeltaTime;
             var life = Mathf.Clamp(seconds, 0.2f, MaxSeconds);

@@ -68,6 +68,34 @@ namespace SoulShift.Player.Tests
             Assert.That((bool)Get(flow, "IsSlowMotionActive"), Is.True);
         }
 
+        // 리뷰(#760): 바닥 충격파 링은 캐릭터 뒤, 먼지·파편은 캐릭터 위(서리지대 #758과 같은 기준).
+        [UnityTest, Timeout(15000)]
+        public IEnumerator ShockwaveRing_SortsBehindCharacters_DustAndDebrisInFront()
+        {
+            yield return null;
+            var characterOrder = player.GetComponent<SpriteRenderer>().sortingOrder;
+            var ring = (SpriteRenderer)Field(fx, "ring");
+            Assert.That(ring.sortingOrder, Is.LessThan(characterOrder), "링은 같은 곳의 보스·적을 가리지 않는다");
+            foreach (var name in new[] { "dust", "debris" })
+                foreach (var renderer in (SpriteRenderer[])Field(fx, name))
+                    Assert.That(renderer.sortingOrder, Is.GreaterThan(characterOrder), name);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator MenuPause_ClearsOnce_NotEveryFrame()
+        {
+            yield return null;
+            Assert.That(Call(flow, "Pause", Reason("Menu")), Is.True);
+            yield return null;
+            Assert.That((bool)Field(fx, "wasPresentable"), Is.False, "정지로 연출할 수 없게 되면 한 번 정리하고 표시를 바꾼다");
+            yield return null;
+            yield return null;
+            Assert.That((bool)Field(fx, "wasPresentable"), Is.False, "정지 동안 상태가 유지된다");
+            Call(flow, "Resume", Reason("Menu"));
+            yield return null;
+            Assert.That((bool)Field(fx, "wasPresentable"), Is.True, "재개하면 다시 연출할 수 있다");
+        }
+
         [UnityTest, Timeout(15000)]
         public IEnumerator TimeOverPause_AllowsJump_ButMenuPauseStopsAndRejectsIt()
         {
