@@ -21,6 +21,10 @@ namespace SoulShift.Player
         /// </summary>
         public const float LegacyVolumeToBankGain = 3f;
 
+        [Tooltip("사망·보스 처치 슬로우 효과음만 낮은 피치로 늘인다. 마지막 0.3초에 정상 복귀한다.")]
+        [SerializeField, Range(SlowMotionFx.MinAllowedSlowPitch, SlowMotionFx.MaxAllowedSlowPitch)]
+        private float deathSlowPitch = SlowMotionFx.DefaultSlowPitch;
+        private float deathSlowStartedAt = -1f;
         private AudioSource[] voices;
         private bool[] presentationVoices;
         private bool[] priorityVoices;
@@ -70,6 +74,20 @@ namespace SoulShift.Player
 
         private void Start() => BindFlow();
         private void Update() => BindFlow();
+        private void LateUpdate()
+        {
+            if (voices == null) return;
+            for (var i = 0; i < voices.Length; i++)
+            {
+                if (voiceIds[i] != SoulSfxExtraIds.DeathSlow) continue;
+                if (flow == null || !flow.IsSlowMotionActive || Time.unscaledTime - deathSlowStartedAt >= 2f)
+                {
+                    voices[i].Stop();
+                    voices[i].pitch = 1f;
+                }
+                else voices[i].pitch = SlowMotionFx.SlowPitchAt(Time.unscaledTime - deathSlowStartedAt, 2f, 0.3f, deathSlowPitch);
+            }
+        }
         private void BindFlow()
         {
             if (flow != null || GameFlow.Instance == null) return;
@@ -137,6 +155,12 @@ namespace SoulShift.Player
             for (var i = 0; i < voices.Length; i++)
                 if (voices[i] == free) { presentationVoices[i] = presentation; priorityVoices[i] = priority; voiceIds[i] = id; }
             free.pitch = pendingPitch;
+            if (id == SoulSfxExtraIds.DeathSlow)
+            {
+                BindFlow();
+                deathSlowStartedAt = now;
+                free.pitch = SlowMotionFx.SlowPitchAt(0f, 2f, 0.3f, deathSlowPitch);
+            }
             free.volume = Mathf.Clamp01(masterVolume * gain) / Mathf.Sqrt(Mathf.Max(1, active + 1));
             free.Play();
             AcceptedCount++;
@@ -172,6 +196,9 @@ namespace SoulShift.Player
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private void StateChanged(GameState previous, GameState current)
         {
+            if (current != GameState.Play)
+                for (var i = 0; i < voices.Length; i++)
+                    if (voiceIds[i] == SoulSfxExtraIds.DeathSlow) { voices[i].Stop(); voices[i].pitch = 1f; }
             // Combat tails do not leak through menus, skill selection or results.
             if (current != GameState.Play)
                 for (var i = 0; i < voices.Length; i++) if (!presentationVoices[i]) voices[i].Stop();
@@ -206,7 +233,7 @@ namespace SoulShift.Player
 
         public void StopAll()
         {
-            if (voices != null) foreach (var voice in voices) if (voice != null) voice.Stop();
+            if (voices != null) foreach (var voice in voices) if (voice != null) { voice.Stop(); voice.pitch = 1f; }
             ready.Clear();
         }
         private void OnDisable() => StopAll();

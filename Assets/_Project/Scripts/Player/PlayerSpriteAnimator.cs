@@ -105,9 +105,11 @@ namespace SoulShift.Player
                 }
             }
 
-            bool paused = PlayerPauseRule.IsGamePaused() || state.IsGameOverRequested;
+            bool deathPresentation = state.IsGameOverRequested && SoulShift.Core.GameFlow.Instance != null
+                && SoulShift.Core.GameFlow.Instance.IsDefeatPending;
+            bool paused = PlayerPauseRule.IsPresentationPaused() || (state.IsGameOverRequested && !deathPresentation);
             targetAnimator.speed = paused ? 0f : 1f;
-            if (paused && hasState) return;
+            if ((paused && hasState) || deathPresentation) return; // 사망 연출이 소유한 애니메이터 상태를 덮어쓰지 않는다.
             bool moving = movement.MoveInput.sqrMagnitude > 0.01f;
             int direction = DirectionIndex(movement.FacingDirection);
             string animationName = (moving ? "Walk_" : "Idle_") + DirectionNames[direction];

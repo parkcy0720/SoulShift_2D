@@ -2662,13 +2662,13 @@
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
 
-## 엘리트 적 스킬 사용과 사망 이벤트 (2026-12-03, #678)
+## 엘리트 적 스킬 사용 (2026-12-03, #678)
 
 - **변경:** 엘리트가 된 적(`MobElite.IsElite`)에 종류별 스킬 1종을 설치한다. 기사 검기 파동(`knight.sword_wave`), 마법사 떠도는 불씨(`mage.wandering_embers`), 암살자 사방 비수(`assassin.fan_daggers`), 골렘 거석 투척(`golem.boulder_throw`). 새 스킬 클래스는 없고 C의 종류별 스킬 세트와 적 스킬 소스(발동 거리·기절/밀쳐내기/얼림/아군 정책)를 그대로 쓴다. `EliteSkillUser`(Enemy_Warrior 프리팹에 추가, 변형 4종이 상속)가 엘리트가 되는 순간을 보고 `EnemySkillSetInstaller.InstallExtraSkill`로 설치한다. `MobElite`와 엘리트 수치 코드는 바꾸지 않았다.
-- **쿨타임:** Inspector `eliteSkillCooldown` = 2.5초(`EliteEnemyRules.DefaultSkillCooldown`). A(#677)의 수치와 같아야 하는 **임시값(TBD)**이다. 스킬 에셋은 그대로 두고 그 개체가 쓰는 런타임 사본의 `interval`만 바꾼다(레벨 1~3 모두). 첫 시전은 한 주기 뒤다.
+- **쿨타임:** Inspector `eliteSkillCooldown` = 2.5초(`EliteEnemyRules.DefaultSkillCooldown`). A(#677)의 수치와 같아야 하는 **임시값(TBD)**이다. 스킬 에셋은 그대로 두고 그 개체가 쓰는 런타임 사본의 `interval`만 바꾼다(레벨 1~3 모두). 첫 시전은 한 주기 뒤다. 쿨타임 2.5초는 임시값이며 #724 병합 후 `EnemyCooldownSecondsOverride`로 합칠 수 있다(값이 같아 지금도 충돌하지 않는다).
 - **일반 적:** 기본값은 허용 목록이 비어 스킬 없이 기본 공격만 쓰므로(AD-Q09) 엘리트가 아닌 적은 달라지지 않는다. 그래서 마법사도 "이미 쓰는 스킬"이 없어 중복 부착 문제가 없다. 일반 잡몹 `Mob_ShadowA`의 엘리트는 네 종류 밖이라 스킬이 없다(TBD: 잡몹 엘리트의 스킬을 정할지).
-- **사망 이벤트:** `SoulShift.Enemies.EliteEnemyEvents.Died`(`Action<EliteEnemyDeathInfo>`, 어셈블리 `SoulShift.Enemies`). 값은 `Position`(Vector2, 사망 위치)·`Kind`(`EliteEnemyKind`: Other/Knight/Mage/Assassin/Golem)·`EnemyId`(정의 ID)·`IsElite`(항상 true). 엘리트가 죽을 때 한 번만 발행하고, 구독자가 없어도 오류가 없으며 한 구독자의 예외가 다른 구독자를 막지 않는다(로그만 남긴다). 일반 적의 사망은 발행하지 않는다.
-- **시험:** EditMode `EliteEnemyRulesTests` 24개. PlayMode `EliteSkillPlayModeTests` 31개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 사망 이벤트 1회·위치·종류, 구독자 없음·예외, 새 런 뒤 초기화). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
+- **사망 이벤트:** 엘리트 사망 이벤트는 A의 `MobElite.EliteDied`(#724)를 쓴다. 이 작업은 사망 이벤트를 발행하지 않는다(`EliteEnemyEvents.Died`는 제거).
+- **시험:** EditMode `EliteEnemyRulesTests` 15개. PlayMode `EliteSkillPlayModeTests` 19개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 중복 설치 한 번). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
 - **미확인(NOT_RUN):** Main 장면에서 실제 웨이브 엘리트가 스킬을 쓰는 모습의 육안 확인. A(#677)의 쿨타임 수치와 일치 여부. 스킬 피해·발동 거리(기사 7·마법사 6·암살자 6·골렘 7)가 엘리트에게도 적절한지는 밸런스 확인 전이다.
 
 ## 플레이어 환경 공격 그림·예고 프리팹 연결 (2026-12-04, #696)
@@ -2677,3 +2677,26 @@
 - **임시 결정(TBD):** 플레이어 버전도 보스와 같은 그림을 쓴다(아트 담당 A 확인 대기).
 - **시험:** `PlayerEnvironmentAttackFeedbackPlayModeTests`(6), `ShopSlotWiringTelegraphPlayModeTests`(3). 회귀 PlayMode 104/104 통과.
 - **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
+
+## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
+
+- **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.
+- **ESC:** 스토리가 열려 있는 동안 `GameFlow.AddEscapeOwner`로 ESC 처리를 넘겨받아 일시정지 메뉴가 같이 열리지 않는다. 스토리가 닫히면 ESC는 이전처럼 일시정지 메뉴를 연다.
+- **ESC 프레임 규칙(#718 리뷰):** ESC를 스토리가 소비한 프레임에는 컷을 닫은 뒤에도 그 프레임이 끝날 때까지 ESC 소유권을 유지한다(`escapeConsumedFrame == Time.frameCount`). 그래서 `GameFlow.Update`와 스토리 입력 처리의 호출 순서가 어느 쪽이어도 같은 프레임에 일시정지 메뉴가 열리지 않고, 다음 프레임의 ESC는 평소처럼 메뉴를 연다. 현재 스토리 ESC 처리는 `LateUpdate`에서 실행하며 테스트는 두 호출 순서를 모두 확인한다. 버튼 클릭 스킵은 ESC가 아니라 이 규칙과 무관하다.
+- **마우스:** 스토리 컷의 마우스 차단(#670)은 유지한다. 왼쪽 버튼으로 스킵 버튼 사각형을 누를 때만 스킵하고, 그 밖의 클릭과 오른쪽 클릭은 버린다.
+- **삼각형:** 대사창 오른쪽의 "ENTER" 글자를 지우고 5x9 픽셀 삼각형(▶)으로 바꿨다(글꼴에 ▶ 글리프가 없어 픽셀 도형). "space로 넘기기" 문구는 코드에 없었고 화면에 있던 건 "ENTER"였다.
+- **사망 대기(#673):** 변경 없음. 사망 대기 중에는 컷을 열지 않으므로 스킵과 겹치지 않는다.
+- **스킵이 안 되는 종류:** 없음(현재 재생하는 전체 화면 컷 3종류 모두 같은 경로). 중간 보스 등장 대사(`BossArrival` 대사 상자)는 스토리 컷이 아니라 이 스킵 대상이 아니다.
+- **시험:** `StorySkipPlayModeTests`(ESC 스킵 도입·빙의·엔딩, 두 호출 순서에서 일시정지 메뉴 비개방, 버튼 클릭과 버튼 밖 클릭 차단, 삼각형 표시와 ENTER 글자 없음).
+- **확인 필요(사람 눈):** 실제 화면에서 버튼 위치·크기, 삼각형 모양, ESC 체감. 버튼 위치와 문구는 임시값이다.
+
+## 공포 묘지 회색 필터를 필드 확장이 끝난 뒤에 적용 (2026-12-04, #742)
+- **증상·원인:** 최종 보스 첫 맵이 공포 묘지면 필드가 확장되기 전에 플레이어·적이 이미 회색이었다. `HunterCemeteryMap.Activate()`가 켜지는 즉시 `FearGrayscaleFilter`를 켰고, 맵 화면은 `HunterMapSpread`가 확장 경계에 맞춰 드러내는데 필터는 그 진행과 무관했다.
+- **결정(B, TBD):** 확장이 끝나면 회색을 0에서 전체 세기까지 짧게 페이드 인한다. `HunterCemeteryMap.fadeInSeconds` Inspector 값 기본 0.4초(실시간 기준). 확정 전 임시값이다.
+- **확장 완료 신호를 얻은 방법:** `HunterMapChangeController`는 필드 확장·맵 확산 동안 `spread`를 갖고 끝나면 `EndSpread()`로 비운다(첫 맵은 확장이 끝나거나 다른 전환으로 바뀔 때, 맵 변경은 `FinishTransition`). 그 상태를 읽기 전용 `public bool IsRevealing => spread != null;` 한 줄로만 노출했고, 공포 묘지가 `Update`에서 이 값이 false가 되면 필터를 건다. D의 확장 코드(`BossMapThemeController`)에는 의존하지 않는다. `Activate` 시점에 `spread`는 이미 만들어져 있다(`Switch`·`SwapMaps` 모두 `Activate` 전에 만든다).
+- **적용 규칙:** 확장·확산 중이면 원래 색으로 두고(`IsGrayscalePending`), 끝나면 0.4초 페이드 인. 연출이 없으면(일반 활성화, 보스 없는 첫 맵, 컨트롤러 없음) 기존처럼 지연·페이드 없이 즉시 전체 세기. 사냥꾼 맵 변경(#552)으로 공포 묘지가 되는 경우도 같은 규칙이라 확산(Spread 단계)이 끝난 뒤에 페이드 인한다.
+- **취소 규칙:** `Cleanup`(= `Deactivate`, 다른 맵으로 변경, 보스 처치, 게임 오버·재시작·타이틀로 인한 `EndEncounter`)이 대기를 취소하고 기존 `Restore`가 원래 색으로 돌린다. 이미 켜져 있거나 대기 중에 `Activate`가 다시 불려도 `visuals != null` 가드로 이중 적용·이중 페이드가 없다.
+- **바꾼 파일:** `Core/HunterCemetery/HunterCemeteryMap.cs`, `Core/HunterCemetery/FearGrayscaleFilter.cs`(`BeginFadeIn`, `CurrentStrength`, `IsFading`), `Core/HunterMapChange/HunterMapChangeController.cs`(`IsRevealing` 한 줄).
+- **D 확인 필요:** `HunterMapChangeController.cs`의 `IsRevealing` 한 줄 추가(D 담당 영역). 맵 변경(#552)에서는 확산 연출 내내 새 맵이 원래 색이다가 끝난 뒤 회색이 된다는 점이 의도와 맞는지.
+- **시험:** `HunterMapChangePlayModeTests`에 확장 전 원래 색→확장 후 회색, 확장 중 재시작·`Deactivate` 취소, 확장 없는 즉시 적용, 맵 변경 후 적용·종료 시 복원, `HunterCemeteryPlayModeTests`에 페이드 인 시작·완료를 추가했다. 기존 단언은 바꾸지 않았다.
+- **NOT_RUN:** 실제 화면에서 확장 연출과 페이드 타이밍의 육안 확인, 전체 EditMode·PlayMode.

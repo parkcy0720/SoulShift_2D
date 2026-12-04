@@ -63,6 +63,9 @@ namespace SoulShift.HunterMapChange
         /// <summary>확산 중인 경계의 반지름(유닛). 확산 중이 아니면 0.</summary>
         public float SpreadFrontRadius => spread != null ? spread.FrontRadius : 0f;
 
+        /// <summary>#742: 맵 확산·필드 확장 연출이 진행 중이면 true. 공포 묘지 회색 필터가 확장이 끝난 뒤에 켜지도록 기다리는 신호다(읽기 전용).</summary>
+        public bool IsRevealing => spread != null;
+
         /// <summary>A 표시 전용 읽기. 보스/단계 시간의 소유권은 이 컨트롤러에 있다.</summary>
         public GameObject ActiveBoss => boss;
         public float TransitionElapsed => transitionElapsed;

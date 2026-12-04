@@ -23,12 +23,18 @@ namespace SoulShift.HunterCemetery
         [SerializeField] private BossDirector bossDirector;
         [SerializeField, Range(0f, 1f), Tooltip("#630 공포 묘지에서 플레이어·적 스프라이트에 거는 회색 필터 세기. 0이면 끈다.")] private float grayscaleStrength = 1f;
 
+        [SerializeField, Min(0f), Tooltip("#742 필드 확장·맵 확산 연출이 끝난 뒤 회색이 0에서 전체 세기까지 오르는 시간(초, 실시간). 연출이 없을 때는 쓰지 않고 바로 적용한다. TBD: 확정 전 임시값.")] private float fadeInSeconds = .4f;
+
         private MapEffectHost host;
+        private HunterMapChangeController changeController;
+        private bool grayscalePending;   // 확장 연출이 끝나기를 기다리는 중
         private HunterCemeteryVisuals visuals;
         private HunterFearGraveyardEffect effect;
         private FearGrayscaleFilter grayscale;      // 켜져 있는 동안의 필터(꺼져 있으면 null)
         private FearGrayscaleFilter grayscaleSpare;  // 끈 필터를 지우지 않고 재사용한다(Destroy는 프레임 끝이라 같은 프레임 재활성 때 AddComponent가 실패함)
         public FearGrayscaleFilter Grayscale => grayscale;
+        /// <summary>#742 회색 필터가 확장 연출이 끝나기를 기다리는 중이면 true(그동안 원래 색).</summary>
+        public bool IsGrayscalePending => grayscalePending;
         private bool subscribed;
         private bool directorSubscribed;
 
@@ -60,12 +66,28 @@ namespace SoulShift.HunterCemetery
             host.Manager.SetMap(MapEffectMap.FearGraveyard);
             if (grayscaleStrength > 0f && grayscale == null)
             {
-                if (grayscaleSpare == null) grayscaleSpare = gameObject.GetComponent<FearGrayscaleFilter>();
-                if (grayscaleSpare == null) grayscaleSpare = gameObject.AddComponent<FearGrayscaleFilter>();
-                grayscale = grayscaleSpare;
-                grayscale.Configure(player, grayscaleStrength);
-                grayscale.enabled = true;
+                // #742: 필드 확장·맵 확산 연출 중이면 끝날 때까지 원래 색으로 둔다. 연출이 없으면 기존처럼 바로 켠다.
+                if (changeController != null && changeController.IsRevealing) grayscalePending = true;
+                else ApplyGrayscale(0f);
             }
+        }
+
+        private void ApplyGrayscale(float fadeSeconds)
+        {
+            grayscalePending = false;
+            if (grayscale != null || visuals == null || player == null) return;
+            if (grayscaleSpare == null) grayscaleSpare = gameObject.GetComponent<FearGrayscaleFilter>();
+            if (grayscaleSpare == null) grayscaleSpare = gameObject.AddComponent<FearGrayscaleFilter>();
+            grayscale = grayscaleSpare;
+            grayscale.Configure(player, grayscaleStrength);
+            if (fadeSeconds > 0f) grayscale.BeginFadeIn(fadeSeconds);
+            grayscale.enabled = true;
+        }
+
+        // 확장 연출이 끝나면(컨트롤러가 사라진 경우 포함) 짧게 페이드 인하며 회색을 건다. 맵이 꺼지면 Cleanup이 대기를 취소한다.
+        private void Update()
+        {
+            if (grayscalePending && (changeController == null || !changeController.IsRevealing)) ApplyGrayscale(fadeInSeconds);
         }
 
         /// <summary>묘지를 끈다. 효과(둔화)와 화면·충돌체·안개를 모두 지운다. 켜져 있지 않아도 안전하다.</summary>
@@ -101,6 +123,7 @@ namespace SoulShift.HunterCemetery
         private void Cleanup()
         {
             effect = null;
+            grayscalePending = false;   // 예약된 회색 적용을 취소한다
             if (grayscale != null) { grayscale.Restore(); grayscale.enabled = false; } // 맵을 나가면 원래 색으로(컴포넌트는 재사용을 위해 남기고 끈다)
             grayscale = null;
             visuals?.Destroy();
@@ -114,6 +137,7 @@ namespace SoulShift.HunterCemetery
             if (mapBounds == null) mapBounds = FindFirstObjectByType<MapBounds>();
             if (player == null) player = FindFirstObjectByType<PlayerStateController>();
             if (bossDirector == null) bossDirector = FindFirstObjectByType<BossDirector>();
+            if (changeController == null) changeController = FindFirstObjectByType<HunterMapChangeController>();
             host = MapEffectHost.Instance;
             if (bossDirector != null && !directorSubscribed)
             {

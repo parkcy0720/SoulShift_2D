@@ -49,7 +49,7 @@ namespace SoulShift.Player
         private void OnLavaDamage(PlayerStateController target)
         {
             if (target != state || !tintEnabled || !isActiveAndEnabled || state.Form != PlayerForm.Body ||
-                state.IsGameOverRequested || state.IsShielded || PlayerPauseRule.IsGamePaused()) return;
+                state.IsGameOverRequested || state.IsShielded || PlayerPauseRule.IsPresentationPaused()) return;
             remaining = tintSeconds;
             FlashCount++;
             Draw();
@@ -59,7 +59,7 @@ namespace SoulShift.Player
         {
             BindMap();
             if (!tintEnabled || state.Form != PlayerForm.Body || state.IsGameOverRequested ||
-                state.IsShielded || PlayerPauseRule.IsGamePaused()) { ClearTint(); return; }
+                state.IsShielded || PlayerPauseRule.IsPresentationPaused()) { ClearTint(); return; }
             Draw();
             remaining = Mathf.Max(0f, remaining - Time.deltaTime);
         }
