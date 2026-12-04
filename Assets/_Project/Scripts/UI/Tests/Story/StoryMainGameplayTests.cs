@@ -97,6 +97,8 @@ namespace SoulShift.UI.Tests
             Call(corpse.GetComponent(T("Player.PlayerTestCorpse")), "SetBody", body);
             Physics2D.SyncTransforms();
             Assert.That(Call(possession, "TryPossess"), Is.EqualTo(true));
+            Assert.That(story.GetType().GetField("firstPossessedBody", Flags).GetValue(story), Is.SameAs(body),
+                "실제 Possessed 이벤트로 빙의한 몸이 스토리에 전달된다");
             var deadline = Time.realtimeSinceStartup + 8;
             while (Get<bool>(effect, "IsPlaying") && Time.realtimeSinceStartup < deadline)
             {

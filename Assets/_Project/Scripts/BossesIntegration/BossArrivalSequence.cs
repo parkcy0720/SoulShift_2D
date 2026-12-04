@@ -29,6 +29,8 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.2f)] private float glanceSeconds = 1.18f;
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
+        [Tooltip("켜면 120초 만료 때 바로 게임 오버 대신 시간 종료 보스 점프 일격(#686)을 시작한다. 기본은 끔(기존 동작 유지, B와 협의 후 전환).")]
+        [SerializeField] private bool useJumpStrikeOnTimeout;
         [Tooltip("보스가 나타나면 카메라가 보스 중앙으로 이동하는 시간(초). 임시값.")]
         [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
         [Tooltip("카메라가 먼저 이동한 뒤 보스 몸체·포탈을 보여 주기까지의 시간(초, 시험값).")]
@@ -82,6 +84,9 @@ namespace SoulShift.Bosses
         // 설정 화면의 스토리 끄기(#518)면 컷씬 대사를 건너뛴다. 등장마다 시작 때 한 번 정해 중간에 바뀌어도 어긋나지 않는다.
         private bool cutsceneEnabled;
         private UnityEngine.UI.Text dialogueText;
+        private GameObject activeBoss;
+        // 시간 종료 점프 일격(#686)의 대사. 값이 있으면 RefreshUi가 가운데 대사 화면을 이 문구로 유지한다.
+        private string overrideLine;
         private string warningLine;
         private float remaining;
         private bool limited;
@@ -212,9 +217,37 @@ namespace SoulShift.Bosses
             remaining = Mathf.Max(0f, remaining - Time.deltaTime);
             RefreshUi();
             if (remaining > 0f) return;
+            // #686: 켜져 있으면 점프 일격이 대신 처리한다(시작하지 못하면 기존대로 게임 오버). 한 번만 시작하도록 제한은 해제한다.
+            if (useJumpStrikeOnTimeout && TryBeginJumpStrike())
+            {
+                limited = false;
+                return;
+            }
+
             flashRemaining = .28f;
             UpdateFlash();
             flow.GameOver();
+        }
+
+        private bool TryBeginJumpStrike()
+        {
+            if (activeBoss == null) return false;
+            var strike = GetComponent<SoulShift.Player.BossTimeOverJumpStrike>();
+            if (strike == null) strike = gameObject.AddComponent<SoulShift.Player.BossTimeOverJumpStrike>();
+            return strike.Begin(activeBoss, bossIndex);
+        }
+
+        /// <summary>시간 종료 대사(#686)를 가운데 대사 화면에 표시한다. HideOverrideLine 전까지 RefreshUi가 지우지 않는다.</summary>
+        public void ShowOverrideLine(string line)
+        {
+            overrideLine = line;
+            RefreshUi();
+        }
+
+        public void HideOverrideLine()
+        {
+            overrideLine = null;
+            RefreshUi();
         }
 
         private void CaptureActors()
@@ -362,6 +395,7 @@ namespace SoulShift.Bosses
         {
             if (phase != Phase.Entrance) return;
             bossIndex = index;
+            activeBoss = boss;
             entrance = boss.GetComponent<BossEntrance>();
             if (entrance == null) return;
             // 보스가 나타나는 순간 흔들고, 카메라를 보스 중앙으로 옮긴다. 영역 전개가 끝나면 ReleaseCameraFocus가 되돌린다.
@@ -434,6 +468,8 @@ namespace SoulShift.Bosses
             bossIndex = -1;
             remaining = 0f;
             limited = false;
+            activeBoss = null;
+            overrideLine = null;
         }
 
         // 최종 보스전 붕괴·영혼 시간 소모 배율(#553). 켠 쪽 플레이어를 기억해 두었다가 끌 때 그대로 되돌린다(여러 번 불러도 안전).
@@ -545,6 +581,8 @@ namespace SoulShift.Bosses
                     ? BossArrivalDialogue.LineAt(bossIndex, cutsceneElapsed)
                     : null;
                 // 경고는 WarningRequested로 오른쪽 위 UI가 표시한다(#624).
+                // 시간 종료 대사(#686)는 일시정지 중에도 보여야 하므로 우선한다.
+                if (!string.IsNullOrEmpty(overrideLine)) cutsceneLine = overrideLine;
                 SetDialogueText(cutsceneLine);
                 dialogue.SetActive(cutsceneLine != null);
             }

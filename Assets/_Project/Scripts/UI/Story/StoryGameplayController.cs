@@ -17,6 +17,9 @@ namespace SoulShift.UI.Story
         private const int PossessionFirst = 6, PossessionLast = 8;
         private const int CollapseCut = 9, BossFirst = 10, EndingFirst = 13;
         [SerializeField, Range(.01f, .99f)] private float collapseWarningRemaining = .25f;
+        [Tooltip("첫 빙의 4종 이미지. 비어 있으면 Resources의 기본 매핑을 사용한다.")]
+        [SerializeField] private FirstPossessionCutsceneArt possessionArt;
+        private BodyDefinition firstPossessedBody;
         private GameFlow flow;
         private RunClock clock;
         private PossessionSystem possession;
@@ -67,6 +70,7 @@ namespace SoulShift.UI.Story
             screen.Advance = () => pointerAdvance = true;
             screen.Skip = () => pointerSkip = true;
             flow = owner;
+            if (possessionArt == null) possessionArt = Resources.Load<FirstPossessionCutsceneArt>("FirstPossessionCutsceneArt");
             clock = InScene<RunClock>(); possession = InScene<PossessionSystem>(); collapse = InScene<CollapseSystem>();
             possessionEffect = possession != null ? possession.GetComponent<PossessionEffect>() : null;
             arrival = InScene<BossArrivalSequence>(); bgm = InScene<BgmDirector>();
@@ -110,7 +114,13 @@ namespace SoulShift.UI.Story
             finally { bypassTransition = false; }
         }
 
-        private void OnPossessed(BodyDefinition body, PossessionKind kind) => QueueOnce(PossessionFirst);
+        private void OnPossessed(BodyDefinition body, PossessionKind kind)
+        {
+            // 성공 이벤트의 몸 정보를 보관한다. 선택창 대기 중 후속 빙의가 와도 덮어쓰지 않는다.
+            if (shown.Contains(PossessionFirst)) return;
+            firstPossessedBody = body;
+            QueueOnce(PossessionFirst);
+        }
         private void OnCollapseChanged(float value, float max)
         {
             if (value > 0 && max > 0 && value / max <= collapseWarningRemaining && flow.IsPlaying) QueueOnce(CollapseCut);
@@ -163,7 +173,9 @@ namespace SoulShift.UI.Story
         private void ShowCut(int cut)
         {
             CurrentCut = cut; line = 0; elapsed = reveal = 0; pointerAdvance = pointerSkip = false;
-            screen.Show(cut); screen.Draw(0, 0, 0);
+            // #565의 대사·후속 컷(발각/저지)·보스 화면에는 적용하지 않는다.
+            var art = cut == PossessionFirst && possessionArt != null ? possessionArt.Find(firstPossessedBody) : null;
+            screen.Show(cut, art?.illustration, art?.placeholder); screen.Draw(0, 0, 0);
         }
 
         public void Advance()
@@ -190,7 +202,7 @@ namespace SoulShift.UI.Story
             callback?.Invoke();
         }
 
-        private void ResetRun() { pending.Clear(); shown.Clear(); pendingClear = false; }
+        private void ResetRun() { pending.Clear(); shown.Clear(); firstPossessedBody = null; pendingClear = false; }
         private void OnStateChanged(GameState previous, GameState next)
         {
             if (next == GameState.Start || next == GameState.GameOver || next == GameState.Clear)
