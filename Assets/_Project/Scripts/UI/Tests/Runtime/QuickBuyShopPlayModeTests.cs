@@ -104,6 +104,25 @@ namespace SoulShift.UI.Tests
             Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
             Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
         }
+        [UnityTest] public IEnumerator DeveloperWindowCoinButton_UsesTheMainShopWallet()
+        {
+            Call(controller, "Close");
+            var bootstrap = Find("Player.DeveloperMode.DeveloperWindowBootstrap");
+            var window = (Component)bootstrap.GetMethod("TrySpawn").Invoke(null, null);
+            Assert.That(window, Is.Not.Null);
+            Assert.That(Call(window, "Open"), Is.True);
+            Call(window, "ShowTab", 2);
+            var grant = window.GetComponentsInChildren<Button>().Single(button => button.name == "GrantCoins");
+            var before = wallet.Balance;
+
+            grant.onClick.Invoke();
+            Assert.That(wallet.Balance, Is.EqualTo(before + 100));
+            Assert.That(Time.timeScale, Is.Zero);
+            Call(window, "Close");
+            Assert.That(Call(window, "TryGrantCoins", 100), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(before + 100));
+            yield return null;
+        }
         [UnityTest] public IEnumerator WalletChange_EnablesPurchaseWithoutReselecting()
         {
             Call(view, "SelectProduct", ShopProductIds.HealthPotion);
