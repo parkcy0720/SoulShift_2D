@@ -4,6 +4,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -27,7 +28,7 @@ namespace SoulShift.Core.Tests
             target.GetType().GetMethods(Flags).First(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
 
         [UnityTest]
-        public IEnumerator Main_MidBossChestConfirm_GrantsCoinsAndEnvironmentAttackToSlotWithIcon()
+        public IEnumerator Main_MidBossChestConfirm_GrantsCoinsHpAndEnvironmentAttackToSlotWithIcon()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -40,6 +41,11 @@ namespace SoulShift.Core.Tests
 
                 // 1차 중간 보스(번호 0)가 플레이어 옆에서 죽은 것처럼 상자 생성기에 알린다.
                 var player = GameObject.FindGameObjectWithTag("Player");
+                var playerState = player.GetComponent(Find("SoulShift.Player.PlayerStateController"));
+                var body = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+                Assert.That(Call(playerState, "EnterBody", body), Is.EqualTo(true));
+                Assert.That(Call(playerState, "TakeDamage", 50f), Is.EqualTo(true));
+                var hpBefore = (float)Get(playerState, "CurrentHp");
                 var spawner = (Component)Object.FindFirstObjectByType(Find("SoulShift.Bosses.BossChestSpawner"));
                 Call(spawner, "OnBossKilled", 0, (Vector2)player.transform.position + Vector2.right, false);
                 var chests = ((IEnumerable)Get(spawner, "Chests")).Cast<Component>().ToArray();
@@ -59,13 +65,17 @@ namespace SoulShift.Core.Tests
                 Assert.That(Get(flow, "State").ToString(), Is.EqualTo("Pause"));
 
                 Assert.That(Get(wallet, "Balance"), Is.EqualTo(before), "확인 전에는 코인을 지급하지 않는다.");
+                Assert.That(Get(playerState, "CurrentHp"), Is.EqualTo(hpBefore), "확인 전에는 회복하지 않는다.");
                 Assert.That(Get(controller, "ChosenIndex"), Is.EqualTo(-1));
                 var confirm = (Button)controller.GetType().GetField("confirmButton", Flags).GetValue(controller);
                 Assert.That(confirm.GetComponentInChildren<Text>(true).text, Is.EqualTo("확인"));
                 confirm.onClick.Invoke();
                 var after = (int)Get(wallet, "Balance");
                 Assert.That(after, Is.GreaterThan(before));
+                var hpAfter = (float)Get(playerState, "CurrentHp");
+                Assert.That(hpAfter, Is.GreaterThan(hpBefore), "선택 정지 중 확인 한 번으로 회복한다.");
                 Call(controller, "Confirm");
+                Assert.That(Get(playerState, "CurrentHp"), Is.EqualTo(hpAfter), "회복 보상도 중복 지급하지 않는다.");
                 Assert.That(Get(wallet, "Balance"), Is.EqualTo(after), "확인을 반복해도 코인을 중복 지급하지 않는다.");
                 Assert.That(Get(controller, "IsOpen"), Is.EqualTo(false), "받으면 닫힌다.");
                 Assert.That(Get(flow, "State").ToString(), Is.EqualTo("Play"));
