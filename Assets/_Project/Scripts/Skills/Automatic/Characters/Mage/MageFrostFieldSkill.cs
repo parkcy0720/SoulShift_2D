@@ -14,6 +14,8 @@ namespace SoulShift.Skills.Automatic
         [Header("Optional temporary presentation")]
         [SerializeField] private Sprite fieldSprite;
         [SerializeField] private Color fieldColor = new Color(0.4f, 0.8f, 1f, 0.35f);
+        [Tooltip("지대 그림의 그리기 순서. 캐릭터(0)보다 낮아야 바닥에 깔려 캐릭터를 가리지 않는다. 바닥 타일보다는 높게(타일 -100대) 둔다.")]
+        [SerializeField] private int fieldSortingOrder = -20;
         private readonly List<Field> fields = new List<Field>();
         private readonly List<SkillTarget> candidates = new List<SkillTarget>();
         private readonly List<SkillTarget> hits = new List<SkillTarget>();
@@ -58,7 +60,7 @@ namespace SoulShift.Skills.Automatic
             WarnBeforeAttack(field.Position, radius, false, () =>
             {
                 field.Visual = MageEffectUtility.Visual("Skill Frost Field", fieldSprite, field.Position,
-                    radius * 2f, fieldColor, Source.transform);
+                    radius * 2f, fieldColor, Source.transform, fieldSortingOrder);
                 fields.Add(field);
                 ReportSound(field.Position);
             });
