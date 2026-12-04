@@ -1,3 +1,4 @@
+using SoulShift.Core;
 using SoulShift.Player;
 using SoulShift.Skills;
 using UnityEngine;
@@ -6,8 +7,8 @@ namespace SoulShift.Bosses
 {
     /// <summary>
     /// 상자 개봉 보상을 플레이어에게 바로 넣는 어댑터(#627). 바닥에는 아무것도 만들지 않는다(구 DropSystemBossChestRewardSpawner 폐지).
-    /// 코인은 사양의 합계(개수×개당 값)를 CoinWallet.TryAdd로 한 번에 넣고, HP는 PlayerStateController.Heal로 회복한다.
-    /// Heal이 false(영혼 상태·이미 최대 HP·일시정지 등)인 것은 오류가 아니라 회복할 게 없다는 뜻이라 지급 완료로 본다.
+    /// 코인은 사양의 합계(개수×개당 값)를 CoinWallet.TryAdd로 한 번에 넣고, HP는 PlayerStateController.HealFromChestReward로 회복한다.
+    /// 상자 선택창이 단독으로 정지한 동안 회복할 수 있다. 다른 정지 사유 중인 육체에는 다음 확인 때 지급한다.
     /// 코인 지갑이나 플레이어를 못 찾으면 false를 돌려줘 상자가 지급 완료로 기록되지 않고 다음 개봉에서 이어서 재시도한다.
     /// 재시도에서 이미 넣은 코인이 중복되지 않도록 진행 기록(Progress.CoinsSpawned = 지급한 코인 개수 단위, PotionSpawned = HP 회복 시도 끝)을 쓴다.
     /// </summary>
@@ -53,9 +54,14 @@ namespace SoulShift.Bosses
                     Debug.LogWarning("[BossChest] Scene에 PlayerStateController가 없어 상자 HP 회복을 하지 못했습니다.");
                     complete = false;
                 }
+                else if (player.Form == PlayerForm.Body && player.CurrentHp > 0f
+                    && GameFlow.Instance is { State: GameState.Pause } flow && !flow.IsOnlyPausedFor(PauseReason.Selection))
+                {
+                    complete = false;
+                }
                 else
                 {
-                    player.Heal(tier.potionHeal);
+                    player.HealFromChestReward(tier.potionHeal);
                     progress.PotionSpawned = true;
                 }
             }

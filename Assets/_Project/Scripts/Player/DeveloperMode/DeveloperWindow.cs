@@ -67,6 +67,7 @@ namespace SoulShift.Player.DeveloperMode
             WireBossButtons();
             WireSkillButtons();
             WirePlayerButtons();
+            WireCoinGrantButton();
             WireCollapseDebugButtons();
         }
 
@@ -211,6 +212,7 @@ namespace SoulShift.Player.DeveloperMode
             RefreshBossPage();
             RefreshSkills();
             RefreshPlayerPage();
+            RefreshCoinGrantButton();
             RefreshCollapseDebugPage();
         }
 

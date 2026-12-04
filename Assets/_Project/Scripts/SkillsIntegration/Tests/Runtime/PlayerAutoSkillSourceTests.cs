@@ -2,6 +2,11 @@ using System;
 using System.Reflection;
 using NUnit.Framework;
 using SoulShift.Skills.Automatic;
+#if UNITY_EDITOR
+using SoulShift.Combat;
+using SoulShift.Skills;
+using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -102,6 +107,64 @@ namespace SoulShift.SkillsIntegration.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(body); }
         }
+
+#if UNITY_EDITOR
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DeadFootstepsEndsAtBodyChangeWithoutResettingCooldown(bool directPossession)
+        {
+            InvokeFlow("StartGame");
+            var player = owner.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+            var enter = player.GetType().GetMethod("EnterBody");
+            var golem = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Golem.asset");
+            var warrior = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_Warrior.asset");
+            Assert.That(enter.Invoke(player, new object[] { golem }), Is.True);
+
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>(
+                "Assets/_Project/Scripts/Skills/Automatic/Characters/Assassin/Skill_Assassin_DeadFootsteps.asset");
+            var inventory = owner.AddComponent<SkillInventory>();
+            Assert.That(inventory.TryStore(definition, 10, out _), Is.True);
+            var skill = owner.AddComponent<AssassinDeadFootstepsSkill>();
+            skill.Configure(inventory, source, definition);
+            skill.SetTargetLayers(LayerMask.GetMask("Enemy"));
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Warrior.prefab");
+            var enemy = UnityEngine.Object.Instantiate(prefab, new Vector3(3f, 0f), Quaternion.identity);
+            try
+            {
+                var chaseBlock = enemy.GetComponent<IEnemyChaseBlock>();
+                Assert.That(chaseBlock, Is.Not.Null);
+                Physics2D.SyncTransforms();
+                skill.Step(15f);
+                skill.Step(.5f);
+                Assert.That(skill.IsActive, Is.True);
+                Assert.That(chaseBlock.IsChaseBlocked, Is.True);
+
+                if (directPossession)
+                {
+                    Assert.That(enter.Invoke(player, new object[] { warrior }), Is.True);
+                }
+                else
+                {
+                    var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+                    Assert.That(player.GetType().GetMethod("LeaveBody").Invoke(player, new[] { reason }), Is.True);
+                }
+
+                Assert.That(skill.IsActive, Is.False);
+                Assert.That(skill.BlockedCount, Is.Zero);
+                Assert.That(chaseBlock.IsChaseBlocked, Is.False);
+
+                skill.Step(14.5f);
+                Assert.That(skill.IsActive, Is.True, "The cooldown continues from before the change.");
+                Assert.That(chaseBlock.IsChaseBlocked, Is.True);
+            }
+            finally
+            {
+                skill.ResetRuntime();
+                UnityEngine.Object.DestroyImmediate(enemy);
+            }
+        }
+#endif
 
         [Test] public void DeadBodyReturnsToSoulAndKeepsCasting()
         {

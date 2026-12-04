@@ -83,7 +83,8 @@ namespace SoulShift.SkillsIntegration.Tests
         {
             var data = new SerializedObject(settings);
             var probability = data.FindProperty("potionProbability").floatValue;
-            var samples = new[] { 0f, probability, 0.99999994f }.Where(value => value < 1f);
+            Assert.That(probability, Is.EqualTo(0.1f), "The production drop chance must match the agreed 10%.");
+            var samples = new[] { 0f, 0.0999f, 0.1f, 0.99999994f };
             foreach (var sample in samples)
             {
                 var before = drops.Count;

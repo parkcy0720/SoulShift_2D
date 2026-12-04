@@ -2,7 +2,10 @@
 // QA용 개발자 기능(#393). 릴리스 빌드에는 컴파일되지 않는다.
 using System;
 using System.Collections.Generic;
+using SoulShift.Core;
+using SoulShift.Skills;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SoulShift.Player.DeveloperMode
 {
@@ -232,6 +235,49 @@ namespace SoulShift.Player.DeveloperMode
             SetText(view.invincibleStatusText, on
                 ? "받는 피해를 막아요. 붕괴·영혼 시간은 그대로 흘러요."
                 : "피격 피해가 정상 적용돼요.");
+        }
+
+        private const int DebugCoinAmount = 100;
+        private Button coinGrantButton;
+        private Text coinGrantLabel;
+        private CoinWallet coinWallet;
+
+        private void WireCoinGrantButton()
+        {
+            var source = view.mouseAimButton;
+            if (source == null) return;
+
+            var buttonObject = Instantiate(source.gameObject, source.transform.parent);
+            buttonObject.name = "GrantCoins";
+            var rect = (RectTransform)buttonObject.transform;
+            rect.anchoredPosition = ((RectTransform)source.transform).anchoredPosition + new Vector2(234f, 17f);
+            rect.sizeDelta = new Vector2(190f, 14f);
+            coinGrantButton = buttonObject.GetComponent<Button>();
+            coinGrantLabel = buttonObject.transform.Find("Label")?.GetComponent<Text>();
+            coinGrantButton.onClick = new Button.ButtonClickedEvent();
+            coinGrantButton.onClick.AddListener(() => TryGrantCoins(DebugCoinAmount));
+        }
+
+        public bool TryGrantCoins(int amount)
+        {
+            if (!IsOpen || flow == null || !flow.IsPausedFor(PauseReason.DeveloperTool)) return false;
+            ResolveCoinWallet();
+            var granted = coinWallet != null && coinWallet.TryAdd(amount);
+            RefreshCoinGrantButton();
+            return granted;
+        }
+
+        private void ResolveCoinWallet()
+        {
+            if (coinWallet == null) coinWallet = FindFirstObjectByType<CoinWallet>();
+        }
+
+        private void RefreshCoinGrantButton()
+        {
+            if (coinGrantButton == null) return;
+            ResolveCoinWallet();
+            coinGrantButton.interactable = coinWallet != null && coinWallet.Balance <= int.MaxValue - DebugCoinAmount;
+            SetText(coinGrantLabel, coinWallet == null ? "코인 +100" : $"코인 +100 (보유 {coinWallet.Balance:N0})");
         }
 
         private static void SetText(UnityEngine.UI.Text text, string value)

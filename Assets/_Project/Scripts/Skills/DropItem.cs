@@ -16,6 +16,7 @@ namespace SoulShift.Skills
         // Fade-out starts when a potion spawns. DropSystem advances fading potions
         // together, without a per-item Update or an expiry timer for coins.
         private SpriteRenderer spriteRenderer;
+        private Animator visualAnimator;
         private Color baseColor = Color.white;
         private float fadeElapsed;
         public bool IsFading { get; private set; }
@@ -30,7 +31,13 @@ namespace SoulShift.Skills
         }
 
         internal void ReleaseClaim() => claimed = false;
-        internal void Retire() { ClearFade(); claimed = true; IsInitialized = false; }
+        internal void Retire()
+        {
+            ClearFade();
+            if (visualAnimator != null) visualAnimator.enabled = false;
+            claimed = true;
+            IsInitialized = false;
+        }
 
         internal void BeginFade()
         {
@@ -69,6 +76,13 @@ namespace SoulShift.Skills
             Kind = definition.Kind;
             Amount = definition.Amount;
             GetComponent<SpriteRenderer>().sprite = definition.Sprite;
+            if (definition.VisualAnimator != null && visualAnimator == null)
+                visualAnimator = gameObject.AddComponent<Animator>();
+            if (visualAnimator != null)
+            {
+                visualAnimator.runtimeAnimatorController = definition.VisualAnimator;
+                visualAnimator.enabled = definition.VisualAnimator != null;
+            }
             IsInitialized = true;
             claimed = false;
         }

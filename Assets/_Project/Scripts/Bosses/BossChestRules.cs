@@ -107,5 +107,32 @@ namespace SoulShift.Bosses
         /// 보류 상태로 둬서 E로 다시 열 수 있게 한다(§18.2).
         /// </summary>
         public static bool ShouldLockSelection(bool hasSelectionListener) => hasSelectionListener;
+
+        /// <summary>
+        /// 상자에서 줄 환경 공격 종류 id(#690, AD-Q44 TBD 임시 정책). None이거나 종류 수가 0 이하면 NoEnvironmentAttack.
+        /// CycleBySpawnIndex는 spawnIndex % kindCount, Fixed는 fixedId(범위 밖이면 NoEnvironmentAttack).
+        /// </summary>
+        public static int PickEnvironmentAttackId(BossChestEnvironmentPolicy policy, int spawnIndex, int fixedId, int kindCount)
+        {
+            if (kindCount <= 0) return BossChestRewardContext.NoEnvironmentAttack;
+            switch (policy)
+            {
+                case BossChestEnvironmentPolicy.CycleBySpawnIndex:
+                    return ((spawnIndex % kindCount) + kindCount) % kindCount;
+                case BossChestEnvironmentPolicy.Fixed:
+                    return fixedId >= 0 && fixedId < kindCount ? fixedId : BossChestRewardContext.NoEnvironmentAttack;
+                default:
+                    return BossChestRewardContext.NoEnvironmentAttack;
+            }
+        }
+
+        /// <summary>아직 지급할 보상만 화면에 넘긴다.</summary>
+        public static BossChestRewardContext BuildRewardContext(BossChestOpenInfo info, int environmentAttackId)
+        {
+            var coinsGiven = Mathf.Clamp(info.Progress?.CoinsSpawned ?? 0, 0, Mathf.Max(0, info.Tier.coinCount));
+            var coins = new BossChestTier(info.SpawnIndex, info.Tier.coinCount - coinsGiven, info.Tier.coinValue, 0).TotalCoins;
+            var heal = info.Progress?.PotionSpawned == true ? 0 : Mathf.Max(0, info.Tier.potionHeal);
+            return new BossChestRewardContext(info.SpawnIndex, info.Position, coins, heal, environmentAttackId);
+        }
     }
 }

@@ -5,7 +5,10 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using SoulShift.Combat;
+using SoulShift.MapEffects;
+using SoulShift.Skills;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -18,7 +21,7 @@ namespace SoulShift.ShopShield.Tests
     /// 상점 쉴드 확장(#556) 통합 인수 시험. 스텁 대신 실제 Player 프리팹(PlayerStateController)·실제 <see cref="ShopShieldEffect"/>·
     /// 실제 용암 맵(#548)·실제 입력 반전 상태(#555)를 한 흐름으로 묶어, 쉴드가 용암 피해와 입력 반전을 함께 막고
     /// 쉴드가 끝나면(사용 종료·시간 만료) 둘 다 정상으로 돌아오는지 확인한다.
-    /// 공포 둔화(#550)·마력 폭발(#551)·발판(#549)은 해당 PR이 병합된 뒤 같은 방식으로 이어서 추가한다.
+    /// Main에서는 상점 슬롯을 통해 공포 둔화(#550)·마력 폭발(#551)·발판(#549)과 방어막 표시를 확인한다.
     /// Player·Core 코드는 Assembly-CSharp에 있어 리플렉션으로 접근한다(WardenLava 시험과 같은 방식).
     /// </summary>
     public sealed class ShopShieldEnvironmentAcceptancePlayModeTests
@@ -58,11 +61,6 @@ namespace SoulShift.ShopShield.Tests
         {
             Time.timeScale = 1f;
             PlayerInputReversal.ResetAllForTests();
-            SetupLavaMapWithMage();
-
-            var go = new GameObject("ShopShieldAcceptance");
-            owned.Add(go);
-            shield = go.AddComponent<ShopShieldEffect>(); // 호스트는 Use에서 씬의 PlayerStateController를 찾는다(IPlayerShieldHost).
         }
 
         [TearDown]
@@ -130,6 +128,11 @@ namespace SoulShift.ShopShield.Tests
             Assert.That(Hp, Is.EqualTo(BodyHp));
 
             player.transform.position = HotPoint();
+
+            var go = new GameObject("ShopShieldAcceptance");
+            owned.Add(go);
+            shield = go.AddComponent<ShopShieldEffect>();
+            shield.Bind((IPlayerShieldHost)player);
         }
 
         private Component Make(string name, string type)
@@ -158,6 +161,7 @@ namespace SoulShift.ShopShield.Tests
         [Test]
         public void Lava_ShieldBlocksDamage_AndItReturnsAfterTheShieldEnds()
         {
+            SetupLavaMapWithMage();
             Assert.That(shield.Use(), Is.True);
             Assert.That(PlayerShielded, Is.True, "실제 플레이어가 쉴드 상태다");
 
@@ -175,6 +179,7 @@ namespace SoulShift.ShopShield.Tests
         [Test]
         public void InputReversal_ShieldUseClearsIt_BlocksNewOnes_AndTheyReturnAfterEnd()
         {
+            SetupLavaMapWithMage();
             Assert.That(PlayerInputReversal.TryApply(PlayerInputReversal.DefaultDurationSeconds), Is.True);
             Assert.That(PlayerInputReversal.Apply(new Vector2(1f, 0f)), Is.EqualTo(new Vector2(-1f, 0f)), "반전 중이면 입력이 뒤집힌다");
 
@@ -192,6 +197,7 @@ namespace SoulShift.ShopShield.Tests
         [Test]
         public void LavaAndReversalTogether_ShieldHandlesBoth_ThenBothReturn()
         {
+            SetupLavaMapWithMage();
             PlayerInputReversal.TryApply(PlayerInputReversal.DefaultDurationSeconds);
 
             shield.Use();
@@ -210,6 +216,7 @@ namespace SoulShift.ShopShield.Tests
         [Test]
         public void ShieldReuseWhileActive_KeepsTheItemAndDoesNotExtendProtection()
         {
+            SetupLavaMapWithMage();
             Assert.That(shield.Use(0.5f), Is.True);
             Assert.That(shield.Use(60f), Is.False, "지속 중 다시 쓸 수 없다(아이템 유지)");
             Assert.That(shield.Duration, Is.EqualTo(0.5f).Within(0.0001f), "지속 시간이 늘어나지 않는다");
@@ -218,7 +225,7 @@ namespace SoulShift.ShopShield.Tests
         [UnityTest, Timeout(20000)]
         public IEnumerator Expiry_ByDuration_RestoresLavaDamageAndReversal()
         {
-            // UnityTest는 프레임이 흘러 용암 맵이 스스로 Update로 첫 피해를 줄 수 있으므로, 쉴드를 쓴 시점의 HP를 기준으로 비교한다.
+            SetupLavaMapWithMage();
             Assert.That(shield.Use(0.3f), Is.True);
             var hpAtUse = Hp;
             AdvanceLava(0f);
@@ -238,6 +245,136 @@ namespace SoulShift.ShopShield.Tests
 
             AdvanceLava(1f);
             Assert.That(Hp, Is.LessThan(hpAtUse), "만료 뒤 용암 피해가 다시 들어간다");
+        }
+
+        [UnityTest]
+        public IEnumerator Fear_ShieldRemovesTheSlow_AndItReturnsAfterTheShieldEnds()
+        {
+            yield return PrepareMain("Mage");
+            Call(FindMain("HunterCemetery.HunterCemeteryMap"), "Activate");
+            var status = player.GetComponent(Find("Player.PlayerStatusEffects"));
+            var manager = MainMapEffects();
+
+            manager.Tick(.02f);
+            Assert.That(Get<float>(status, "EffectiveSlowMultiplier"), Is.EqualTo(.7f).Within(.0001f));
+
+            var visual = UseMainShopShield();
+            manager.Tick(.02f);
+            Assert.That(Get<float>(status, "EffectiveSlowMultiplier"), Is.EqualTo(1f));
+            Assert.That(visual.IsShown, Is.True);
+            var barrier = player.transform.Find(ShopShieldPlaceholderVisual.VisualName);
+            Assert.That(barrier, Is.Not.Null);
+            Assert.That(Resources.LoadAll<Sprite>(ShopShieldPlaceholderVisual.BarrierSheet),
+                Does.Contain(barrier.GetComponent<SpriteRenderer>().sprite));
+
+            shield.End();
+            manager.Tick(.02f);
+            Assert.That(Get<float>(status, "EffectiveSlowMultiplier"), Is.EqualTo(.7f).Within(.0001f));
+            Assert.That(visual.IsShown, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ManaBlast_ShieldBlocksDamage_AndTheNextBlastHitsAfterItEnds()
+        {
+            yield return PrepareMain("Warrior");
+            var ruins = FindMain("HunterRuins.HunterRuinsMap");
+            Call(ruins, "SetRandomForTesting", new System.Random(556));
+            Call(ruins, "Activate");
+            var manager = MainMapEffects();
+            var effect = Get<IMapEffect>(ruins, "Effect");
+            var hpBefore = Hp;
+            UseMainShopShield();
+
+            manager.Tick(3.01f);
+            player.transform.position = Get<IReadOnlyList<Vector2>>(effect, "LastRoundCenters")[0];
+            manager.Tick(1.01f);
+            Assert.That(Get<int>(effect, "RoundsDetonated"), Is.EqualTo(1));
+            Assert.That(Hp, Is.EqualTo(hpBefore));
+
+            shield.End();
+            manager.Tick(2.01f);
+            player.transform.position = Get<IReadOnlyList<Vector2>>(effect, "LastRoundCenters")[0];
+            manager.Tick(1.01f);
+            Assert.That(Get<int>(effect, "RoundsDetonated"), Is.EqualTo(2));
+            Assert.That(hpBefore - Hp, Is.EqualTo(20f).Within(.0001f));
+        }
+
+        [UnityTest]
+        public IEnumerator Platform_ShieldDoesNotStopThePlateFromTriggeringABoost()
+        {
+            yield return PrepareMain("Warrior");
+            var platform = FindMain("InspectorMap.InspectorObservationMap");
+            Call(platform, "Activate");
+            var plate = Get<Vector2[]>(platform, "PlatePositions")[0];
+            UseMainShopShield();
+
+            player.transform.position = plate;
+            Call(platform, "Advance", .1f);
+            Assert.That(PlayerShielded, Is.True);
+            Assert.That(Get<int>(platform, "TriggerCount"), Is.EqualTo(1));
+            Assert.That(Get<float>(platform, "SpeedMultiplier"), Is.EqualTo(3f));
+            Assert.That(Get<Vector2[]>(platform, "PlatePositions")[0], Is.Not.EqualTo(plate));
+        }
+
+        private IEnumerator PrepareMain(string bodyName)
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            flow = FindMain("Core.GameFlow");
+            player = FindMain("Player.PlayerStateController");
+            Call(flow, "StartGame");
+            var story = FindMain("UI.Story.StoryGameplayController");
+            if (Get<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            ((Behaviour)FindMain("Core.SpawnDirector")).enabled = false;
+            ((Behaviour)FindMain("Player.CollapseSystem")).enabled = false;
+            ((Behaviour)FindMain("Bosses.BossArrivalSequence")).enabled = false;
+            ((Behaviour)FindMain("HunterMapChange.HunterMapChangeController")).enabled = false;
+
+            var bounds = FindMain("Core.MapBounds");
+            var center = Get<Rect>(bounds, "ExplorationPlayableArea").center;
+            var arena = new Rect(center - new Vector2(20f, 14f), new Vector2(40f, 28f));
+            var encounter = new GameObject("ShieldAcceptanceEncounter");
+            owned.Add(encounter);
+            Call(bounds, "SetEncounterArea", encounter, new Rect(arena.min - Vector2.one * 3f, arena.size + Vector2.one * 6f), arena);
+            var body = AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/Enemies/Body_" + bodyName + ".asset");
+            Assert.That(Call(player, "EnterBody", body), Is.True);
+            player.transform.position = center;
+            yield return null;
+        }
+
+        private static Component FindMain(string name)
+        {
+            var result = (Component)Object.FindFirstObjectByType(Find(name), FindObjectsInactive.Include);
+            Assert.That(result, Is.Not.Null, name);
+            return result;
+        }
+
+        private static MapEffectManager MainMapEffects() =>
+            Get<MapEffectManager>(FindMain("MapEffectsIntegration.MapEffectHost"), "Manager");
+
+        private ShopShieldPlaceholderVisual UseMainShopShield()
+        {
+            var wiring = Object.FindFirstObjectByType<ShopShieldWiring>();
+            Assert.That(wiring, Is.Not.Null);
+            var shop = wiring.RegisteredInventory;
+            Assert.That(shop, Is.Not.Null);
+            Assert.That(shop.TryGrant(ShopProductIds.Shield), Is.True);
+            var slot = 0;
+            while (slot < ShopInventory.SlotCount && shop.GetSlot(slot).ProductId != ShopProductIds.Shield) slot++;
+            Assert.That(shop.TryUseSlot(slot), Is.EqualTo(ShopUseResult.Used));
+            Assert.That(PlayerShielded, Is.True);
+            shield = wiring.Effect;
+            Assert.That(shield, Is.Not.Null);
+            var visual = shield.GetComponent<ShopShieldPlaceholderVisual>();
+            Assert.That(visual, Is.Not.Null);
+            return visual;
+        }
+
+        [UnityTearDown]
+        public IEnumerator UnloadMain()
+        {
+            yield return IsolatePreviousMain();
         }
     }
 }

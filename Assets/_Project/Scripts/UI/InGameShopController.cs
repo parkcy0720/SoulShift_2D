@@ -95,7 +95,7 @@ namespace SoulShift.UI
 
             pausedByShop = true;
             panel.SetVisible(true);
-            Select(closeButton != null ? closeButton.gameObject : null);
+            Select(GetComponent<QuickBuyShopView>() != null || closeButton == null ? null : closeButton.gameObject);
             RefreshButton();
             return true;
         }
