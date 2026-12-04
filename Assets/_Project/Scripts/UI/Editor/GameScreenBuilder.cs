@@ -28,7 +28,8 @@ namespace SoulShift.UI.EditorTools
 
         // Pause 화면(#369): HUD v2의 위(프로필·보스 체력판, y 85까지)와 아래(하단 판, y 286부터) 사이에 둔다.
         // 일시정지 중에도 HUD는 뒤에 보이게 두므로 로고·메뉴가 HUD를 덮지 않게 한다. 위에서부터의 거리(px).
-        private const int PauseTitleY = 92;
+        // 제목 v3(#694)은 72px라서 메뉴 판(160) 위에 딱 붙도록 4px 올렸다(88+72=160). HUD 아래(85)는 넘지 않는다.
+        private const int PauseTitleY = 88;
         private const int PausePanelY = 160;
         private static readonly Vector2 PausePanelSize = new Vector2(240f, 120f);
         private static readonly int[] PauseButtonY = { 170, 205, 240 };
@@ -38,7 +39,11 @@ namespace SoulShift.UI.EditorTools
         public const int SettingsButtonY = 224;
         public const int QuitButtonY = 264;
         private static readonly Vector2 LogoSize = new Vector2(336f, 112f); // 원본 2172x724와 같은 3:1
-        private static readonly Vector2 ResultTitleSize = new Vector2(320f, 64f); // v2 원본 1배(정수 배율 유지)
+        private static readonly Vector2 ResultTitleSize = new Vector2(320f, 64f); // v2 원본 1배(정수 배율 유지). 지금은 SHOP만 쓴다.
+        // PAUSE·GAME OVER·CLEAR 제목 v3(#694): 글자가 눌려 보여 세로로 키운 288x72 원본 1배. 결과 화면 판(y 86) 위에 들어간다(12+72=84).
+        private static readonly Vector2 TitleV3Size = new Vector2(288f, 72f);
+        private const string PauseTitleSprite = "SoulUI_Title_Pause_v3";
+        private static string ResultTitleSprite(string suffix) => $"SoulUI_Title_{suffix}_v3";
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color ClearLabel = new Color(1f, 0.85f, 0.45f, 1f);
 
@@ -381,8 +386,8 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel("PausePanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
 
-            var title = CreateImage("Title", root, ArtSprite("SoulUI_Title_Pause_v2"));
-            PlaceTop(title, 0, PauseTitleY, ResultTitleSize);
+            var title = CreateImage("Title", root, ArtSprite(PauseTitleSprite));
+            PlaceTop(title, 0, PauseTitleY, TitleV3Size);
 
             var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
             PlaceTop(panel, 0, PausePanelY, PausePanelSize);
@@ -406,7 +411,7 @@ namespace SoulShift.UI.EditorTools
             using (var scope = new PrefabUtility.EditPrefabContentsScope(UiPrefabRoot + "/PausePanel.prefab"))
             {
                 var root = scope.prefabContentsRoot.transform;
-                PlaceTop(Child(root, "Title"), 0, PauseTitleY, ResultTitleSize);
+                PlaceTop(Child(root, "Title"), 0, PauseTitleY, TitleV3Size);
                 PlaceTop(Child(root, "MenuPanel"), 0, PausePanelY, PausePanelSize);
                 PlaceTop(Child(root, "ResumeButton"), 0, PauseButtonY[0], MenuButtonSize);
                 PlaceTop(Child(root, "SettingsButton"), 0, PauseButtonY[1], MenuButtonSize);
@@ -417,6 +422,32 @@ namespace SoulShift.UI.EditorTools
         }
 
         private const string UiPrefabRoot = "Assets/_Project/Prefabs/UI";
+
+        /// <summary>
+        /// 이미 있는 PausePanel·GameOverPanel·ClearPanel Prefab의 제목만 v3 그림(#694)으로 바꾸고 크기·위치를 맞춘다.
+        /// 다시 만들지 않아 Scene이 가리키는 내부 ID가 유지된다. 여러 번 실행해도 같다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Title Art v3 (existing prefabs)", priority = 7)]
+        public static void ApplyTitleArtV3()
+        {
+            ApplyTitle("PausePanel", PauseTitleSprite, PauseTitleY);
+            ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), 12);
+            ApplyTitle("ClearPanel", ResultTitleSprite("Clear"), 12);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꿨습니다.");
+        }
+
+        private static void ApplyTitle(string prefab, string sprite, int y)
+        {
+            using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/{prefab}.prefab"))
+            {
+                var title = Child(scope.prefabContentsRoot.transform, "Title");
+                var image = title.GetComponent<Image>();
+                if (image == null) throw new System.InvalidOperationException($"{prefab}/Title에 Image가 없습니다.");
+                image.sprite = ArtSprite(sprite);
+                PlaceTop(title, 0, y, TitleV3Size);
+            }
+        }
 
         private static RectTransform Child(Transform root, string name)
         {
@@ -566,8 +597,8 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel(isClear ? "ClearPanel" : "GameOverPanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite($"SoulUI_ScreenDim_{suffix}_v1");
 
-            var title = CreateImage("Title", root, ArtSprite($"SoulUI_Title_{suffix}_v2"));
-            PlaceTop(title, 0, 12, ResultTitleSize);
+            var title = CreateImage("Title", root, ArtSprite(ResultTitleSprite(suffix)));
+            PlaceTop(title, 0, 12, TitleV3Size);
 
             if (isClear)
             {
