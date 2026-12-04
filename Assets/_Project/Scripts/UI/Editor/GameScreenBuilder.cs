@@ -40,8 +40,9 @@ namespace SoulShift.UI.EditorTools
         public const int QuitButtonY = 264;
         private static readonly Vector2 LogoSize = new Vector2(336f, 112f); // 원본 2172x724와 같은 3:1
         private static readonly Vector2 ResultTitleSize = new Vector2(320f, 64f); // v2 원본 1배(정수 배율 유지). 지금은 SHOP만 쓴다.
-        // PAUSE·GAME OVER·CLEAR 제목 v3(#694): 글자가 눌려 보여 세로로 키운 288x72 원본 1배. 결과 화면 판(y 86) 위에 들어간다(12+72=84).
-        private static readonly Vector2 TitleV3Size = new Vector2(288f, 72f);
+        // PAUSE·GAME OVER·CLEAR 제목 v3(#694): 글자가 눌려 보여 세로로 키운 그림. 높이 72로 맞추고 폭은 그림 비율을 따른다.
+        // 결과 화면 판(y 86) 위에 들어간다(12+72=84). 원본은 화면 크기의 3배 해상도라 로고처럼 부드럽게 줄여 그린다(밉맵·3선형 필터).
+        private const float TitleV3Height = 72f;
         private const string PauseTitleSprite = "SoulUI_Title_Pause_v3";
         private static string ResultTitleSprite(string suffix) => $"SoulUI_Title_{suffix}_v3";
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
@@ -386,8 +387,9 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel("PausePanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
 
-            var title = CreateImage("Title", root, ArtSprite(PauseTitleSprite));
-            PlaceTop(title, 0, PauseTitleY, TitleV3Size);
+            var titleSprite = ArtSprite(PauseTitleSprite);
+            var title = CreateImage("Title", root, titleSprite);
+            PlaceTop(title, 0, PauseTitleY, TitleV3Size(titleSprite));
 
             var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
             PlaceTop(panel, 0, PausePanelY, PausePanelSize);
@@ -411,7 +413,7 @@ namespace SoulShift.UI.EditorTools
             using (var scope = new PrefabUtility.EditPrefabContentsScope(UiPrefabRoot + "/PausePanel.prefab"))
             {
                 var root = scope.prefabContentsRoot.transform;
-                PlaceTop(Child(root, "Title"), 0, PauseTitleY, TitleV3Size);
+                PlaceTop(Child(root, "Title"), 0, PauseTitleY, TitleV3Size(ArtSprite(PauseTitleSprite)));
                 PlaceTop(Child(root, "MenuPanel"), 0, PausePanelY, PausePanelSize);
                 PlaceTop(Child(root, "ResumeButton"), 0, PauseButtonY[0], MenuButtonSize);
                 PlaceTop(Child(root, "SettingsButton"), 0, PauseButtonY[1], MenuButtonSize);
@@ -430,12 +432,19 @@ namespace SoulShift.UI.EditorTools
         [MenuItem("Tools/SoulShift/UI/Apply Title Art v3 (existing prefabs)", priority = 7)]
         public static void ApplyTitleArtV3()
         {
+            // 가져오기 규칙(GameScreenAssetImporter)의 고해상도 설정(밉맵·Trilinear)이 확실히 적용되게 다시 가져온다.
+            foreach (var sprite in new[] { PauseTitleSprite, ResultTitleSprite("GameOver"), ResultTitleSprite("Clear") })
+                AssetDatabase.ImportAsset($"{Art}/{sprite}.png", ImportAssetOptions.ForceUpdate);
             ApplyTitle("PausePanel", PauseTitleSprite, PauseTitleY);
             ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), 12);
             ApplyTitle("ClearPanel", ResultTitleSprite("Clear"), 12);
             AssetDatabase.SaveAssets();
             Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꿨습니다.");
         }
+
+        /// <summary>제목 v3의 화면 크기: 높이 72, 폭은 그림 비율대로(정수 픽셀로 반올림).</summary>
+        private static Vector2 TitleV3Size(Sprite sprite) =>
+            new Vector2(Mathf.Round(TitleV3Height * sprite.rect.width / sprite.rect.height), TitleV3Height);
 
         private static void ApplyTitle(string prefab, string sprite, int y)
         {
@@ -445,7 +454,7 @@ namespace SoulShift.UI.EditorTools
                 var image = title.GetComponent<Image>();
                 if (image == null) throw new System.InvalidOperationException($"{prefab}/Title에 Image가 없습니다.");
                 image.sprite = ArtSprite(sprite);
-                PlaceTop(title, 0, y, TitleV3Size);
+                PlaceTop(title, 0, y, TitleV3Size(image.sprite));
             }
         }
 
@@ -597,8 +606,9 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel(isClear ? "ClearPanel" : "GameOverPanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite($"SoulUI_ScreenDim_{suffix}_v1");
 
-            var title = CreateImage("Title", root, ArtSprite(ResultTitleSprite(suffix)));
-            PlaceTop(title, 0, 12, TitleV3Size);
+            var titleSprite = ArtSprite(ResultTitleSprite(suffix));
+            var title = CreateImage("Title", root, titleSprite);
+            PlaceTop(title, 0, 12, TitleV3Size(titleSprite));
 
             if (isClear)
             {
