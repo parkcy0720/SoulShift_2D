@@ -33,6 +33,7 @@ namespace SoulShift.UI.Story
         private bool bypassTransition, ownsPause, pointerAdvance, pointerSkip, pendingClear;
         private Action completed;
         private Func<bool> escapeOwner;
+        private int escapeConsumedFrame = -1;
         public bool IsShowing { get; private set; }
 
         /// <summary>설정 화면의 스토리 켜기/끄기(#518, GameSettings.StoryEnabled). 꺼져 있으면 도입·진행·보스·엔딩 스토리를 모두 건너뛴다.</summary>
@@ -70,7 +71,8 @@ namespace SoulShift.UI.Story
             screen.Skip = () => pointerSkip = true;
             flow = owner;
             // 스토리가 열려 있는 동안 ESC는 스킵에만 쓰고 일시정지 메뉴는 열지 않는다(#699).
-            escapeOwner = () => IsShowing;
+            // ESC로 컷을 닫은 프레임에는 닫은 뒤에도 소유권을 유지한다. 실행 순서와 무관하게 같은 프레임의 GameFlow.Update가 눌린 ESC로 메뉴를 열지 않게 한다.
+            escapeOwner = () => IsShowing || escapeConsumedFrame == Time.frameCount;
             flow.AddEscapeOwner(escapeOwner);
             if (possessionArt == null) possessionArt = Resources.Load<FirstPossessionCutsceneArt>("FirstPossessionCutsceneArt");
             possession = InScene<PossessionSystem>();
@@ -142,6 +144,7 @@ namespace SoulShift.UI.Story
             elapsed += Time.unscaledDeltaTime;
             reveal = Mathf.Min(screen.Current.lines[line].text.Length, reveal + Time.unscaledDeltaTime * 25f);
             var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) escapeConsumedFrame = Time.frameCount;
             if (pointerSkip || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)) SkipCurrentStory();
             else if (pointerAdvance || (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))) Advance();
             pointerSkip = pointerAdvance = false;
