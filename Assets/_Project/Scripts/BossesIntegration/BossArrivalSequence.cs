@@ -121,6 +121,11 @@ namespace SoulShift.Bosses
         public int EncounterBossIndex => bossIndex;
         /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
         public bool IsEncounterActive => phase != Phase.Idle;
+        /// <summary>
+        /// 보스 대사 구간인지: 등장 연출(경고·등장 대사)이거나, 처치 대사가 아직 끝나지 않았을 때(처치 슬로우·쓰러짐 대기 포함).
+        /// 플레이어가 이 동안 빙의·이탈을 하지 못하게 PossessionSystem이 읽는다.
+        /// </summary>
+        public bool IsBossDialogueActive => IsCinematic || defeatLineBoss >= 0;
         /// <summary>처치 제한 시간이 흐르는 중인지. 등장 연출 중과 시간 종료 연출이 시작된 뒤에는 false. 최종 보스도 5분 제한이 있다(#684).</summary>
         public bool HasTimeLimit => limited;
 
