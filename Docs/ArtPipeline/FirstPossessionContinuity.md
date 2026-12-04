@@ -29,3 +29,11 @@
 8. Resources/FirstPossessionCutsceneArt를 선택하면 몸별 첫 빙의·발각·저지 그림과 화자를 Inspector에서 교체할 수 있다.
 
 첨부 스크린샷에는 최신 develop에서 이미 없앤 장면 제목·ENTER 안내가 보인다. 기존 실행 파일을 다시 실행하는 것과 소스 변경 반영은 별개다. 수정 브랜치에서 재생성한 실행 파일 또는 해당 프로젝트의 Editor Play로 확인한다.
+
+## 검증 결과 (2026-12-05)
+- Unity 6000.0.82f1, 전용 복사본, Direct3D 11 / Intel Arc 130V GPU.
+- StoryGameplayTests PlayMode: 39개 중 38개 통과, 1개 실패, 건너뜀 0개. 4종 × 3컷 연속 선택, 재시작, 누락 대체, 제목 비표시, GPU 픽셀 격자 검사는 모두 통과했다.
+- 실패: TitleCancelsPendingStoryWithoutRestartingRun — Start를 기대하지만 Play. 수정 전 develop d869dad53에서도 같은 검사를 단독 실행해 동일 실패를 확인했다. 이번 PR에서 타이틀 흐름은 변경하지 않는다.
+- 12장 그림의 GUID 참조·16:9 비율·Point/32 PPU/무압축/Mipmap Off·한글 글꼴 검사 통과. Scene/Prefab 변경 없음.
+- Main 씬에서 직접 플레이 조작: NOT_RUN. PlayMode 구성요소 자동 검사와 구분한다.
+- 사례별 결과와 기존 실패 재현 정보: FirstPossessionContinuity_validation.json.
