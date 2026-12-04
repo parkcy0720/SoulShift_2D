@@ -134,6 +134,7 @@ namespace SoulShift.UI
             for (var index = 0; index < cards.Length; index++) FillCard(index);
             SetText(hintText, chooseHint);
             SetText(keyGuideText, keyGuide);
+            SetConfirmLabel("선택");
             SetButtonEnabled(confirmButton, false);
             SetButtonEnabled(closeButton, true);
             panel.SetVisible(true);
@@ -155,6 +156,7 @@ namespace SoulShift.UI
             ShowRewardCard(2, "체력 물약", reward.HealAmount > 0 ? $"+{reward.HealAmount:N0} HP" : "수령 완료", "현재 육체를 회복", potionIcon);
             SetText(hintText, "확인을 누르면 상자 보상을 받습니다.");
             SetText(keyGuideText, "Enter · Space 확인  /  Esc 닫기");
+            SetConfirmLabel("확인");
             SetButtonEnabled(confirmButton, true);
             return true;
         }
@@ -367,6 +369,11 @@ namespace SoulShift.UI
             if (card?.frame == null) return;
             var sprite = isChosen ? cardChosen : cardNormal;
             if (sprite != null) card.frame.sprite = sprite;
+        }
+
+        private void SetConfirmLabel(string text)
+        {
+            if (confirmButton != null) SetText(confirmButton.GetComponentInChildren<Text>(true), text);
         }
 
         private void SetButtonEnabled(Button button, bool enabled)

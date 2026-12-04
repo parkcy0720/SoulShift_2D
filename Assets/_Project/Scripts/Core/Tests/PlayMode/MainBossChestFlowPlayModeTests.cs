@@ -60,7 +60,9 @@ namespace SoulShift.Core.Tests
 
                 Assert.That(Get(wallet, "Balance"), Is.EqualTo(before), "확인 전에는 코인을 지급하지 않는다.");
                 Assert.That(Get(controller, "ChosenIndex"), Is.EqualTo(-1));
-                Call(controller, "Confirm");
+                var confirm = (Button)controller.GetType().GetField("confirmButton", Flags).GetValue(controller);
+                Assert.That(confirm.GetComponentInChildren<Text>(true).text, Is.EqualTo("확인"));
+                confirm.onClick.Invoke();
                 var after = (int)Get(wallet, "Balance");
                 Assert.That(after, Is.GreaterThan(before));
                 Call(controller, "Confirm");
