@@ -57,6 +57,12 @@ namespace SoulShift.Player.DeveloperMode
         public Button mouseAimButton;
         public Text mouseAimButtonText;
         public Text mouseAimStatusText;
+
+        [Header("붕괴 디버그(#688)")]
+        public Button[] collapseAddButtons = Array.Empty<Button>();
+        public Button collapseFreezeButton;
+        public Text collapseFreezeButtonText;
+        public Text collapseDebugStatusText;
     }
 }
 #endif

@@ -26,6 +26,12 @@ namespace SoulShift.Player
         {
             return IsAvailable && keyboard != null && keyboard.dKey.wasPressedThisFrame && AreModifiersHeld(keyboard);
         }
+
+        /// <summary>이번 프레임에 F8을 눌렀는지(Ctrl+Shift+K는 다른 프로그램·에디터 단축키와 겹쳐 F8로 바꿨다). 살아 있는 보스를 모두 처치하는 QA 명령이다.</summary>
+        public static bool KillBossWasPressedThisFrame(Keyboard keyboard)
+        {
+            return IsAvailable && keyboard != null && keyboard.f8Key.wasPressedThisFrame;
+        }
     }
 }
 #endif

@@ -34,6 +34,21 @@ namespace SoulShift.Player.DeveloperMode
             return null;
         }
 
+        public const string TimeOverNoBossReason = "시간 종료 테스트는 필드에 살아 있는 보스에게만 쓸 수 있어요.";
+        public const string TimeOverRunningReason = "시간 종료 연출이 이미 진행 중이에요.";
+
+        /// <summary>
+        /// 시간 종료 테스트(#686) 버튼을 막는 이유. 보스가 필드에 살아 있고 등장 연출이 끝났으며 점프 연출이 돌지 않을 때만 허용(null)한다.
+        /// </summary>
+        public static string GetTimeOverTestBlockReason(bool hasRun, bool bossAlive, bool entrancePlaying, bool strikeRunning)
+        {
+            if (!hasRun) return MissingRunReason;
+            if (strikeRunning) return TimeOverRunningReason;
+            if (!bossAlive) return TimeOverNoBossReason;
+            if (entrancePlaying) return EntranceReason;
+            return null;
+        }
+
         /// <summary>스킬 레벨을 기존 데이터 범위(1~SkillDefinition.MaxLevel)로 자른다.</summary>
         public static int ClampSkillLevel(int level)
         {

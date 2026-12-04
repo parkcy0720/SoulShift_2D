@@ -96,6 +96,28 @@ namespace SoulShift.Bosses
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>
+        /// QA용(F8): 살아 있는 보스를 모두 즉시 처치한다. 등장 연출 무적도 풀고 일반 피해 경로(TryTakeDamage)로 죽여
+        /// 사망 연출·보상·클리어(최종 보스)가 실제 처치와 똑같이 진행된다. 처치한 수를 돌려준다. 릴리스 빌드에는 없다.
+        /// </summary>
+        public int KillAllBossesForTesting()
+        {
+            var killed = 0;
+            // 사망 처리(HandleDied)가 entries를 바꾸므로 복사본을 돈다.
+            foreach (var entry in entries.ToArray())
+            {
+                var health = entry.Health;
+                if (entry.Instance == null || health == null || !health.IsAlive) continue;
+
+                health.IsInvulnerable = false;
+                if (health.TryTakeDamage(new SoulShift.Combat.DamageInfo(health.MaxHealth + 1f))) killed++;
+            }
+
+            return killed;
+        }
+#endif
+
         /// <summary>이번 런에서 이 인덱스의 보스를 이미 생성했는지.</summary>
         public bool HasSpawned(int index) => spawnedIndices.Contains(index);
 

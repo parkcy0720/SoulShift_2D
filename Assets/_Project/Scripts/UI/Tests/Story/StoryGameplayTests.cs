@@ -16,6 +16,7 @@ namespace SoulShift.UI.Tests
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private GameObject root;
         private Component flow, story;
+        private readonly List<Object> temporaryArt = new List<Object>();
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Call(object target, string method, params object[] args) => target.GetType().GetMethods(Flags)
             .First(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
@@ -39,7 +40,7 @@ namespace SoulShift.UI.Tests
             story = root.AddComponent(Find("UI.Story.StoryGameplayController"));
             Call(story, "Bind", flow);
         }
-        [TearDown] public void TearDown() { Object.DestroyImmediate(root); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); StoryEnabledSetting.SetValue(null, previousEnabled); }
+        [TearDown] public void TearDown() { Object.DestroyImmediate(root); foreach (var item in temporaryArt) Object.DestroyImmediate(item); temporaryArt.Clear(); Time.timeScale = 1; SuppressStory.SetValue(null, previousSuppress); StoryEnabledSetting.SetValue(null, previousEnabled); }
 
         [Test] public void StoryDisabledInSettings_StartsAndClearsWithoutStory()
         {
@@ -53,8 +54,8 @@ namespace SoulShift.UI.Tests
                 Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Play"), "도입 스토리 없이 바로 시작한다");
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-                Call(story, "OnBossTimeReached", 2);
-                Assert.That(Get<bool>(story, "IsShowing"), Is.False, "보스 등장 스토리도 건너뛴다");
+                Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
+                Assert.That(Get<bool>(story, "IsShowing"), Is.False, "첫 빙의 스토리도 건너뛴다");
                 Assert.That(Call(flow, "Clear"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Clear"), "엔딩 없이 결과 화면으로 간다");
             }
@@ -104,6 +105,117 @@ namespace SoulShift.UI.Tests
                 Call(view, "Show", index);
                 for (var line = 0; line < cut.lines.Length; line++) Call(view, "Draw", 999f, line, 999f);
             }
+        }
+
+        private object Field(object target, string name) => target.GetType().GetField(name, Flags).GetValue(target);
+        private void SetField(object target, string name, object value) => target.GetType().GetField(name, Flags).SetValue(target, value);
+        private Component View => (Component)Field(story, "screen");
+        private UnityEngine.UI.Image Illustration => (UnityEngine.UI.Image)Field(View, "illustration");
+
+        private ScriptableObject Body(string id)
+        {
+            var body = ScriptableObject.CreateInstance(Find("Player.BodyDefinition"));
+            SetField(body, "id", id); temporaryArt.Add(body); return body;
+        }
+
+        private Dictionary<string, Sprite> InstallDistinctArt()
+        {
+            var art = Object.Instantiate(Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt"));
+            temporaryArt.Add(art);
+            var sprites = new Dictionary<string, Sprite>();
+            foreach (var entry in (Array)Field(art, "bodies"))
+            {
+                var texture = new Texture2D(2, 2);
+                texture.SetPixels(Enumerable.Repeat(Color.red, 4).ToArray()); texture.Apply();
+                var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f);
+                temporaryArt.Add(sprite); temporaryArt.Add(texture);
+                sprites.Add((string)Field(entry, "bodyId"), sprite);
+                SetField(entry, "illustration", sprite);
+            }
+            SetField(story, "possessionArt", art);
+            return sprites;
+        }
+
+        [TestCase("knight")] [TestCase("mage")] [TestCase("assassin")] [TestCase("golem")]
+        public void FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(string id)
+        {
+            var sprites = InstallDistinctArt();
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            var selection = Enum.Parse(Find("Core.PauseReason"), "Selection");
+            var fromSoul = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            var fromBody = Enum.Parse(Find("Player.PossessionKind"), "FromBody");
+            Call(flow, "Pause", selection);
+            Call(story, "OnPossessed", Body(id), fromSoul);
+            Call(story, "OnPossessed", Body(id == "mage" ? "golem" : "mage"), fromBody);
+            Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False, "선택창 종료를 기다린다");
+            Call(flow, "Resume", selection); Call(story, "LateUpdate");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.enabled, Is.True);
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]), "후속 빙의가 최초 몸 정보를 덮어쓰면 안 된다");
+            var pixels = ((Texture2D)Field(View, "texture")).GetPixels32();
+            Assert.That(pixels[(179 - 80) * 320 + 160].a, Is.EqualTo(0), "Sprite 배경을 가리지 않는다");
+            Assert.That(pixels[(179 - 140) * 320 + 160].a, Is.EqualTo(255), "대사창은 불투명하게 유지한다");
+            for (var i = 0; i < 12 && Get<int>(story, "CurrentCut") == 6; i++) Call(story, "Advance");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(7));
+            Assert.That(Illustration.enabled, Is.False, "발각·저지는 기존 그림을 유지한다");
+            Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", Body(id), fromBody); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False, "같은 런에서는 한 번만 표시한다");
+        }
+
+        [TestCase("knight")] [TestCase("mage")] [TestCase("assassin")] [TestCase("golem")]
+        public void RestartForgetsFirstBodyAndSelectsNewFirstPossession(string id)
+        {
+            var sprites = InstallDistinctArt();
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", Body(id == "mage" ? "golem" : "mage"), kind);
+            Call(story, "LateUpdate"); Call(story, "SkipCurrentStory");
+            Call(flow, "GameOver"); Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            Assert.That(Field(story, "firstPossessedBody"), Is.Null, "새 런 요청이 몸 정보도 초기화한다");
+            Call(story, "OnPossessed", Body(id), kind); Call(story, "LateUpdate");
+            Assert.That(Get<bool>(story, "IsShowing"), Is.True);
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]));
+        }
+
+        [TestCase(null)] [TestCase("unknown")] [TestCase("mage")]
+        public void MissingIllustrationUsesExistingPossessionFrame(string id)
+        {
+            // 실제 아트 등록 여부와 독립적으로 누락 상태를 재현한다.
+            var missingArt = Object.Instantiate(Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt"));
+            temporaryArt.Add(missingArt);
+            foreach (var entry in (Array)Field(missingArt, "bodies")) SetField(entry, "illustration", null);
+            SetField(story, "possessionArt", missingArt);
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(story, "OnPossessed", id == null ? null : Body(id), kind); Call(story, "LateUpdate");
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
+            Assert.That(Illustration.enabled, Is.False);
+            var actual = ((Texture2D)Field(View, "texture")).GetPixels32();
+            Call(View, "Show", 6); Call(View, "Draw", 0f, 0, 0f);
+            CollectionAssert.AreEqual(actual, ((Texture2D)Field(View, "texture")).GetPixels32());
+        }
+
+        [Test] public void DefaultArtContainsFourDistinctIllustrationsAndFallbackFrames()
+        {
+            var art = Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt");
+            Assert.That(art, Is.Not.Null);
+            var entries = (Array)Field(art, "bodies");
+            Assert.That(entries.Length, Is.EqualTo(4));
+            var illustrations = new HashSet<Sprite>();
+            foreach (var id in new[] { "knight", "mage", "assassin", "golem" })
+            {
+                var entry = Call(art, "Find", Body(id));
+                Assert.That(entry, Is.Not.Null, id);
+                var sprite = Field(entry, "illustration") as Sprite;
+                Assert.That(sprite, Is.Not.Null, id + " 컷씬 일러스트 누락");
+                Assert.That(illustrations.Add(sprite), Is.True, id + " 일러스트가 다른 몸과 중복됨");
+                Assert.That(Field(entry, "placeholder"), Is.SameAs(Resources.Load<TextAsset>("StoryCutscenes/possession")));
+            }
+            Assert.That(Call(art, "Find", Body("unknown")), Is.Null);
+            Assert.That(Call(art, "Find", new object[] { null }), Is.Null);
         }
 
         [Test] public void FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming()
@@ -217,7 +329,7 @@ namespace SoulShift.UI.Tests
         [Test] public void SkipOnlyReleasesStoryPause()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
             var reason = Enum.Parse(Find("Core.PauseReason"), "Selection");
             Call(flow, "Pause", reason);
             Call(story, "SkipCurrentStory");
@@ -227,40 +339,33 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void FinalBossShowsItsCutOnlyOnce()
+        // 2026-12-04 결정: 보스 등장 전체 화면 컷(10~12번)은 더 이상 띄우지 않는다. 시각 구독 자체가 없어야 한다.
+        [Test] public void NoBossArrivalFullScreenCutIsEverShown()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-        }
-
-        [TestCase(0)] [TestCase(1)]
-        public void MidBossesShowNoFullScreenCut(int boss)
-        {
-            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", boss);
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Assert.That(story.GetType().GetMethod("OnBossTimeReached", all), Is.Null);
+            Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void RestartResetsBossStoryHistory()
+        [Test] public void RestartResetsFirstPossessionStoryHistory()
         {
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2); Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate"); Call(story, "SkipCurrentStory");
             Call(flow, "GameOver"); Call(flow, "StartGame");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
             Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
         }
 
         [Test] public void TitleCancelsPendingStoryWithoutRestartingRun()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             Call(flow, "BackToStart"); Call(story, "SkipCurrentStory");
             Assert.That(State, Is.EqualTo("Start"));
         }
@@ -279,32 +384,21 @@ namespace SoulShift.UI.Tests
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
 
-        [Test] public void CollapseOnlyWarnsAtThresholdAndOncePerRun()
+        // 2026-12-04 결정: 몸 붕괴 경고 컷씬(9번)은 띄우지 않는다. 붕괴 값 구독 자체가 없어야 한다.
+        [Test] public void CollapseDoesNotOpenAnyStory()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 26f, 100f); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Call(story, "OnCollapseChanged", 25f, 100f); Call(story, "LateUpdate");
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(9));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 10f, 100f); Call(story, "LateUpdate");
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Assert.That(story.GetType().GetMethod("OnCollapseChanged", all), Is.Null);
+            Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
 
         // #673 리뷰: 사망 대기 중에 컷이 열리면 정지가 슬로우를 끊고, 결과 화면이 컷 입력을 기다린다.
-        [Test] public void NoBossCutOpensWhileDefeatIsPending()
-        {
-            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Assert.That(Call(flow, "RequestDefeat"), Is.True);
-            Call(story, "OnBossTimeReached", 2); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Assert.That(State, Is.EqualTo("Play"));
-        }
-
         [Test] public void QueuedStoryDoesNotStartWhileDefeatIsPending()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 25f, 100f);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
@@ -315,7 +409,7 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             ((Behaviour)story).enabled = false;
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
             Assert.That(State, Is.EqualTo("Play"));
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }

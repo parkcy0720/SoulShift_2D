@@ -26,7 +26,7 @@ namespace SoulShift.Player
         /// <summary>죽은 대상이 일반 적이면 연출을 재생하고 true. 보스·플레이어·한 프레임 상한 초과·에셋 없음이면 false.</summary>
         public static bool TryPlay(GameObject target, SpriteRenderer source, Vector2 center)
         {
-            if (target == null || IsBossOrPlayer(target)) return false;
+            if (target == null || IsBossOrPlayer(target) || SoulShift.Mobs.MobElite.IsEliteObject(target)) return false;
             if (countedFrame != Time.frameCount) { countedFrame = Time.frameCount; killsThisFrame = 0; }
             if (killsThisFrame >= MaxKillsPerFrame) return false;
 
