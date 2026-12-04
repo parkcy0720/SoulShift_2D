@@ -284,6 +284,56 @@ namespace SoulShift.Player.Tests
             Assert.That(shop.ResurrectionTickets, Is.Zero);
         }
 
+        // ── 시간 종료 사망(#685, AD-Q53) ──
+        private static object TimeOverKill(string reason) =>
+            GameType("SoulShift.Player.PlayerTimeOverDeath").GetMethod("Kill").Invoke(null, new object[] { reason });
+
+        [UnityTest]
+        public IEnumerator TimeOverKillsBodyThroughShieldAndInvincibilityWithoutSpendingTicket()
+        {
+            SpawnPlayer();
+            BuyTickets(2);
+            yield return null;
+            Assert.That(Call(State, "EnterBody", Body("Warrior")), Is.True);
+            Call(State, "SetShielded", true);
+            Call(State, "GrantInvincibility", 10f);
+            Assert.That((bool)Property(State, "IsInvincible"), Is.True);
+
+            Assert.That(TimeOverKill("시간 종료(테스트)"), Is.EqualTo(true));
+            Assert.That((float)Property(State, "CurrentHp"), Is.Zero, "육체 HP는 0이다.");
+            Assert.That((bool)Property(State, "IsShielded"), Is.False, "쉴드는 정리된다.");
+            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.True);
+            Assert.That(TimeOverKill("두 번째"), Is.EqualTo(false), "게임 오버 요청은 한 번만.");
+            yield return WaitUntilGameOver();
+            Assert.That(FlowState, Is.EqualTo("GameOver"));
+            Assert.That(shop.ResurrectionTickets, Is.EqualTo(2), "부활권은 소비하지 않는다(정책 임시값).");
+        }
+
+        [UnityTest]
+        public IEnumerator TimeOverKillsSoulDespiteTicketsAndRestartClearsEverything()
+        {
+            SpawnPlayer();
+            BuyTickets(1);
+            yield return null;
+            Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
+            Assert.That((bool)Property(State, "IsInvincible"), Is.True, "영혼은 무적이다.");
+
+            Assert.That(TimeOverKill("시간 종료(영혼)"), Is.EqualTo(true));
+            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.True);
+            Assert.That(Call(State, "EnterBody", Body("Warrior")), Is.False, "사망 뒤에는 빙의할 수 없다.");
+            yield return WaitUntilGameOver();
+            Assert.That(FlowState, Is.EqualTo("GameOver"));
+            Assert.That(shop.ResurrectionTickets, Is.EqualTo(1));
+
+            var death = player.GetComponent(GameType("SoulShift.Player.PlayerTimeOverDeath"));
+            Assert.That((bool)Property(death, "IsKilledByTimeOver"), Is.True);
+            Call(State, "ResetForNewRun");
+            Assert.That((bool)Property(death, "IsKilledByTimeOver"), Is.False, "재시작 뒤 표시가 남지 않는다.");
+            Assert.That(Property(death, "LastReason"), Is.Null);
+            Assert.That((bool)Property(State, "IsGameOverRequested"), Is.False);
+            Assert.That(Call(State, "EnterBody", Body("Warrior")), Is.True, "재시작 뒤에는 다시 빙의할 수 있다.");
+        }
+
         // 사망 순간 슬로우(#625) 뒤에 게임 오버가 된다.
         private IEnumerator WaitUntilGameOver()
         {

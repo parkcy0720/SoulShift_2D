@@ -1,0 +1,400 @@
+fileFormatVersion: 2
+guid: 5d89e065ede9d694cbc827922760a9bb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3770637162778946795
+    second: EliteVanish_0
+  - first:
+      213: -92494898059340908
+    second: EliteVanish_1
+  - first:
+      213: -1019888759205291577
+    second: EliteVanish_2
+  - first:
+      213: 7187393235888275559
+    second: EliteVanish_3
+  - first:
+      213: -9122752858570276096
+    second: EliteVanish_4
+  - first:
+      213: 1484845779579327645
+    second: EliteVanish_5
+  - first:
+      213: 4558472613761654624
+    second: EliteVanish_6
+  - first:
+      213: -6887708784240411100
+    second: EliteVanish_7
+  - first:
+      213: -3915637723761129635
+    second: EliteVanish_8
+  - first:
+      213: 3753350874867399254
+    second: EliteVanish_9
+  - first:
+      213: -992550569077955897
+    second: EliteVanish_10
+  - first:
+      213: -5133042857988010109
+    second: EliteVanish_11
+  - first:
+      213: 6127749868484149034
+    second: EliteVanish_12
+  - first:
+      213: 3092428195587574302
+    second: EliteVanish_13
+  - first:
+      213: 2198756539244836312
+    second: EliteVanish_14
+  - first:
+      213: -6976364956360606984
+    second: EliteVanish_15
+  - first:
+      213: -1043688394364222761
+    second: EliteVanish_16
+  - first:
+      213: 5757516468020926489
+    second: EliteVanish_17
+  - first:
+      213: -7178156670160112994
+    second: EliteVanish_18
+  - first:
+      213: 9194404160155609013
+    second: EliteVanish_19
+  - first:
+      213: -6833024984666088416
+    second: EliteVanish_20
+  - first:
+      213: -6439976840714937370
+    second: EliteVanish_21
+  - first:
+      213: 4446723312279229874
+    second: EliteVanish_22
+  - first:
+      213: -61154375033183229
+    second: EliteVanish_23
+  - first:
+      213: -2295866478690046187
+    second: EliteVanish_24
+  - first:
+      213: 4048563777132999843
+    second: EliteVanish_25
+  - first:
+      213: 5436849021583274735
+    second: EliteVanish_26
+  - first:
+      213: -3333829658984933304
+    second: EliteVanish_27
+  - first:
+      213: -988320706120251013
+    second: EliteVanish_28
+  - first:
+      213: -5612141511911208673
+    second: EliteVanish_29
+  - first:
+      213: 4420445045511572089
+    second: EliteVanish_30
+  - first:
+      213: 112594942441617565
+    second: EliteVanish_31
+  - first:
+      213: -6366319969363486848
+    second: EliteVanish_32
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: EliteVanish_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5139ca76a710cabc0800000000000000
+      internalID: -3770637162778946795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49313a9516467bef0800000000000000
+      internalID: -92494898059340908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c9972db390a8d1f0800000000000000
+      internalID: -1019888759205291577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7608a2e4110ceb360800000000000000
+      internalID: 7187393235888275559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0034d3b0c98756180800000000000000
+      internalID: -9122752858570276096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9450169e5b3b9410800000000000000
+      internalID: 1484845779579327645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_06
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06f1c9db0b2f24f30800000000000000
+      internalID: 4558472613761654624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EliteVanish_07
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42e33077a51f960a0800000000000000
+      internalID: -6887708784240411100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a2008bb6f0b5a0d4b836a97423f12ace
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      EliteVanish_00: -3770637162778946795
+      EliteVanish_01: -92494898059340908
+      EliteVanish_02: -1019888759205291577
+      EliteVanish_03: 7187393235888275559
+      EliteVanish_04: -9122752858570276096
+      EliteVanish_05: 1484845779579327645
+      EliteVanish_06: 4558472613761654624
+      EliteVanish_07: -6887708784240411100
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
