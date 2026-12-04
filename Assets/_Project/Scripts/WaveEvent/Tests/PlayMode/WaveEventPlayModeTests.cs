@@ -402,9 +402,219 @@ namespace SoulShift.WaveEvent.Tests
             Assert.AreEqual(60, Count(), "남은 몫이 다음 프레임으로 이어져 계획 수량을 채운다");
         }
 
+        // ---- 보스 처치 웨이브 지연(#738) ----
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_NoWaveBeforeDelay_ThenExactlyOneWaveStarted()
+        {
+            Build(0f, 0.3f);
+            Play();
+            var started = CountWaveStarted();
+            var cues = new List<string>();
+            using (SubscribeCues(cues))
+            {
+                KillBoss(0, false);
+                yield return Frames(2);
+
+                Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"), "처치 직후에는 예약만 된다");
+                Assert.IsFalse((bool)Get(controller, "IsActive"), "지연 전에는 웨이브가 시작되지 않는다");
+                Assert.AreEqual(0, started.Value, "지연 전에는 WaveStarted가 없다");
+                Assert.AreEqual(0, Count());
+                Assert.AreEqual(0, WaveEnemies().Length, "지연 전에는 웨이브 적이 없다");
+                CollectionAssert.IsEmpty(cues, "지연 전에는 웨이브 경고·사이렌 신호가 없다");
+
+                yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 5f);
+                Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+                yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            }
+
+            Assert.AreEqual(1, started.Value, "지연 뒤 WaveStarted는 정확히 한 번");
+            Assert.AreEqual(10, Count(), "지연 뒤 웨이브가 계획 수량을 만든다");
+            CollectionAssert.AreEqual(new[] { "Wave" }, cues);
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_SecondBoss_StartsWithElite_AfterDelay()
+        {
+            Build(1f, 0.2f);
+            Play();
+            Call(controller, "SetEliteHooks", (Func<GameObject, bool>)(go => true), null);
+
+            KillBoss(1, false);
+            yield return Frames(2);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsEliteActive"), "예약 중에는 엘리트도 켜지지 않는다");
+            Assert.AreEqual(0, (int)Get(controller, "EliteCount"));
+
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 5f);
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "두 번째 보스: 지연 뒤 웨이브 + 엘리트");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(6, (int)Get(controller, "EliteCount"));
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_FinalBoss_SchedulesNothing()
+        {
+            Build(0f, 0.1f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(2, true);
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "최종 보스는 예약하지 않는다");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.AreEqual(0, started.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_SameBossEventTwice_OneReservationOneWave()
+        {
+            Build(0f, 0.2f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            KillBoss(0, false);
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 5f);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            Assert.AreEqual(1, started.Value, "같은 보스 이벤트가 두 번 와도 웨이브는 한 번");
+            Assert.AreEqual(10, Count());
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_UserPause_FreezesDelay_ResumeContinues_NoDoubleStart()
+        {
+            Build(0f, 0.3f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            Call(gameFlow, "Pause"); // 메뉴 정지
+            var frozen = (float)Get(controller, "ScheduledWaveRemaining");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"), "사용자 일시정지 중에는 지연이 흐르지 않아 아직 예약 상태");
+            Assert.AreEqual(frozen, (float)Get(controller, "ScheduledWaveRemaining"), 1e-6f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+
+            Call(gameFlow, "Resume");
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 5f);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(1, started.Value, "재개 뒤에도 웨이브는 한 번만 시작한다");
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_FlowsDuringBossDefeatPause_ButNotWhenMenuIsAlsoOpen()
+        {
+            Build(0f, 0.3f);
+            Play();
+            var reasonType = CoreType("SoulShift.Core.PauseReason");
+            var defeat = Enum.Parse(reasonType, "BossDefeat");
+            var holder = new object();
+
+            KillBoss(0, false);
+            Assert.IsTrue((bool)gameFlow.GetType().GetMethod("Hold", new[] { reasonType, typeof(object) }).Invoke(gameFlow, new[] { defeat, holder }),
+                "처치 대사 정지(BossDefeat)를 건다");
+
+            // 메뉴가 겹치면 멈춘다.
+            Call(gameFlow, "Pause");
+            var frozen = (float)Get(controller, "ScheduledWaveRemaining");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(frozen, (float)Get(controller, "ScheduledWaveRemaining"), 1e-6f, "BossDefeat + 메뉴 정지에서는 지연이 멈춘다");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Call(gameFlow, "Resume");
+
+            // BossDefeat만 남으면(게임은 정지) 지연은 흐른다 → 대사가 끝나기 전에도 시간이 줄어, 대사 구간이 지연에 포함된다.
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 5f);
+            Assert.IsFalse((bool)Get(gameFlow, "IsPlaying"), "대사 정지 중에도 지연이 끝나 웨이브가 시작된다(실제 시간 기준)");
+            Assert.AreEqual(0, Count(), "그러나 게임이 정지한 동안은 적을 만들지 않는다");
+
+            gameFlow.GetType().GetMethod("Release", new[] { reasonType, typeof(object) }).Invoke(gameFlow, new[] { defeat, holder });
+            yield return WaitUntil(() => Count() > 0, 3f);
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_GameOver_CancelsReservation_NoWaveAfterRestart()
+        {
+            Build(0f, 0.3f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Call(gameFlow, "GameOver");
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "게임 오버에서 예약이 취소된다");
+
+            Call(gameFlow, "StartGame"); // 새 런
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "재시작 뒤 이전 런의 웨이브가 남지 않는다");
+            Assert.AreEqual(0, started.Value);
+            Assert.AreEqual(0, WaveEnemies().Length);
+
+            // 새 런의 첫 보스는 다시 정상 예약된다.
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_BackToTitle_AndImmediateRestart_CancelReservation()
+        {
+            Build(0f, 0.3f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            Call(gameFlow, "Pause");
+            Call(gameFlow, "BackToStart"); // 일시정지 → 타이틀
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "타이틀 복귀에서 예약이 취소된다");
+
+            Play();
+            KillBoss(0, false); // 같은 번호 보스: 새 런이라 다시 예약된다
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame"); // 지연 중 바로 재시작
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(0, started.Value, "지연 중 재시작하면 웨이브가 남지 않는다");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+        }
+
+        [UnityTest]
+        public IEnumerator PostKillDelay_WaveAlreadyActive_NoSecondStart_OnlyEliteTurnsOn()
+        {
+            Build(1f, 0.1f);
+            Play();
+            Assert.IsTrue(StartWave(false)); // 이미 진행 중인 웨이브(주기 웨이브 등)
+            var started = CountWaveStarted();
+
+            KillBoss(1, false);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsWaveScheduled"), 5f);
+
+            Assert.AreEqual(0, started.Value, "진행 중이면 새 웨이브를 시작하지 않는다(한 번에 최대 1개)");
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "엘리트만 켠다");
+        }
+
+        [Test]
+        public void PostKillDelay_DefaultIs7Seconds()
+        {
+            var host = Inactive("WaveEventDefault"); // 비활성이라 Awake가 돌지 않는다
+            var fresh = host.AddComponent(CoreType("SoulShift.Core.WaveEventController"));
+            Assert.AreEqual(7f, (float)Get(fresh, "PostBossKillWaveDelay"), 1e-6f);
+        }
+
+        private sealed class Counter { public int Value; }
+
+        private Counter CountWaveStarted()
+        {
+            var counter = new Counter();
+            controller.GetType().GetEvent("WaveStarted").AddEventHandler(controller, (Action)(() => counter.Value++));
+            return counter;
+        }
+
         // ---- 구성 ----
 
-        private void Build(float eliteChance = 0f)
+        // killDelay: 보스 처치 뒤 웨이브 시작 지연(#738). 기존 시험은 웨이브 자체를 보므로 0(즉시)으로 두고, 지연 시험만 값을 준다.
+        private void Build(float eliteChance = 0f, float killDelay = 0f)
         {
             prefabA = Template("WaveA");
             prefabB = Template("WaveB");
@@ -473,6 +683,7 @@ namespace SoulShift.WaveEvent.Tests
             Set(controller, "settings", waveSettings);
             Set(controller, "spawnerBehaviour", adapter);
             Set(controller, "bossDirector", bossDirector);
+            Set(controller, "postBossKillWaveDelay", killDelay);
             host.SetActive(true);
         }
 
