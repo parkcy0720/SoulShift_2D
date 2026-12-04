@@ -97,6 +97,14 @@ namespace SoulShift.Bosses
         private PlayerStateController drainOwner;
         private bool previousAttackSuspension;
         private bool previousSoulTimerSuspension;
+        // 중간 보스 처치 대사(#693). 값이 0 이상이면 그 보스의 처치 대사를 가운데 대사 화면에 보여 주는 중이다.
+        // 죽을 때 슬로우(#725)와 겹쳐도 길이가 늘지 않도록 실제 시간(unscaled)으로 센다. 일시정지 중에는 Update가 멈춰 같이 멈춘다.
+        private int defeatLineBoss = -1;
+        private float defeatLineElapsed;
+        private bool defeatLineStarted;
+        private BossDeathSequence defeatLineDeath;
+        private float defeatLineWait;
+        private const float MaxDefeatWaitSeconds = 6f;
 
         /// <summary>#624: 가운데 경고를 별도 혼잣말 UI로 전달한다. 컷신과 시간에는 영향이 없다.</summary>
         public event Action<string> WarningRequested;
@@ -143,6 +151,8 @@ namespace SoulShift.Bosses
             if (!bound || !isActiveAndEnabled || !flow.IsPlaying || phase != Phase.Idle || spawnBoss == null)
                 return false;
 
+            // 이전 보스의 처치 대사가 남아 있어도 새 등장 연출이 우선한다(#693).
+            ClearDefeatLines();
             phase = Phase.Warning;
             WarningRequested?.Invoke(WarningLine());
             fleeSoundPlayed = false;
@@ -177,6 +187,8 @@ namespace SoulShift.Bosses
                 UpdateFlash();
             }
 
+            // 처치 대사는 자기가 건 정지 동안에도 시간이 흘러야 하므로 PLAY 검사보다 먼저 처리한다(#693).
+            if (bound && defeatLineBoss >= 0) TickDefeatLines();
             if (!bound || !flow.IsPlaying) return;
             if (IsCinematic) ProtectPlayer();
             if (phase == Phase.Warning)
@@ -429,7 +441,70 @@ namespace SoulShift.Bosses
 
         private void OnBossDefeated(int index, int coins, int hp)
         {
-            if (index == bossIndex) ResetSequence();
+            if (index != bossIndex) return;
+            // ResetSequence가 activeBoss를 지우므로 사망 연출을 기다릴 본체를 먼저 잡아 둔다.
+            var body = activeBoss;
+            ResetSequence();
+            BeginDefeatLines(index, body);
+        }
+
+        // 처치 대사(#693): 보스 등장 때와 같은 가운데 대사 화면을 쓴다. 대사가 나오는 동안 PauseReason.BossDefeat로
+        // 플레이어·적·잡몹·붕괴·타이머를 모두 멈추고, 끝나면 이 사유만 풀어 인게임으로 돌아간다.
+        // 스토리 끄기(#518)면 건너뛰고, 최종 보스는 대사가 없다(컷씬이 대신한다).
+        private void BeginDefeatLines(int index, GameObject body)
+        {
+            if (dialogue == null || !GameSettings.StoryPlaybackAllowed || BossArrivalDialogue.DefeatTotalSeconds(index) <= 0f) return;
+            // 보스가 쓰러져 눕는 순간(사망 클립이 끝난 때) 대사를 띄운다. 맵 복귀(바닥 확장)는 BossMapThemeController가 같은 시점까지 미룬다.
+            // 처치 슬로우(#725)도 끝난 뒤여야 한다. 정지가 슬로우를 끊지 않게 TickDefeatLines가 기다렸다가 건다.
+            defeatLineBoss = index;
+            defeatLineElapsed = 0f;
+            defeatLineStarted = false;
+            defeatLineDeath = body != null ? body.GetComponent<BossDeathSequence>() : null;
+            defeatLineWait = 0f;
+        }
+
+        private void TickDefeatLines()
+        {
+            if (!defeatLineStarted)
+            {
+                if (!flow.IsPlaying || flow.IsSlowMotionActive) return;
+                // 사망 연출이 있으면 다 눕기 전에는 기다린다. 본체가 이미 정리돼 참조가 사라졌으면 기다리지 않는다.
+                // 연출이 시작되지 않는 예외에 대비해 실제 시간으로 상한을 둔다.
+                if (defeatLineDeath != null && !defeatLineDeath.IsLyingDown && !defeatLineDeath.IsCompleted
+                    && (defeatLineWait += Time.unscaledDeltaTime) < MaxDefeatWaitSeconds) return;
+                // 플레이어가 죽는 중이거나 정지를 걸 수 없으면 대사를 건너뛴다.
+                if (!flow.Hold(PauseReason.BossDefeat, this)) { ClearDefeatLines(); return; }
+                defeatLineStarted = true;
+                RefreshUi();
+                return;
+            }
+
+            // 새 런 등으로 정지가 밖에서 풀렸으면 대사도 끝낸다.
+            if (!flow.IsPausedFor(PauseReason.BossDefeat)) { ClearDefeatLines(); RefreshUi(); return; }
+            // ESC 메뉴·개발자 창 같은 다른 정지가 겹친 동안에는 대사 시간도 멈춘다.
+            if (HasOtherPauseReason()) return;
+
+            defeatLineElapsed += Time.unscaledDeltaTime;
+            if (defeatLineElapsed >= BossArrivalDialogue.DefeatTotalSeconds(defeatLineBoss)) ClearDefeatLines();
+            RefreshUi();
+        }
+
+        private bool HasOtherPauseReason()
+        {
+            foreach (PauseReason reason in Enum.GetValues(typeof(PauseReason)))
+                if (reason != PauseReason.BossDefeat && flow.IsPausedFor(reason)) return true;
+            return false;
+        }
+
+        private void ClearDefeatLines()
+        {
+            var wasStarted = defeatLineStarted;
+            defeatLineBoss = -1;
+            defeatLineElapsed = 0f;
+            defeatLineStarted = false;
+            defeatLineDeath = null;
+            defeatLineWait = 0f;
+            if (wasStarted && flow != null) flow.Release(PauseReason.BossDefeat, this);
         }
 
         private void OnStateChanged(GameState previous, GameState next)
@@ -438,6 +513,7 @@ namespace SoulShift.Bosses
             {
                 // Keep the timeout flash alive over the result screen.
                 EndEncounter();
+                ClearDefeatLines();
             }
             RefreshUi();
         }
@@ -445,6 +521,7 @@ namespace SoulShift.Bosses
         private void ResetSequence()
         {
             EndEncounter();
+            ClearDefeatLines();
             flashRemaining = 0f;
             UpdateFlash();
             RefreshUi();
@@ -580,6 +657,7 @@ namespace SoulShift.Bosses
                         && entrance.RemainingPresentationSeconds <= 0f
                     ? BossArrivalDialogue.LineAt(bossIndex, cutsceneElapsed)
                     : null;
+                if (bound && defeatLineStarted) cutsceneLine = BossArrivalDialogue.DefeatLineAt(defeatLineBoss, defeatLineElapsed);
                 // 경고는 WarningRequested로 오른쪽 위 UI가 표시한다(#624).
                 // 시간 종료 대사(#686)는 일시정지 중에도 보여야 하므로 우선한다.
                 if (!string.IsNullOrEmpty(overrideLine)) cutsceneLine = overrideLine;
