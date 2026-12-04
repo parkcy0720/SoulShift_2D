@@ -15,7 +15,7 @@ namespace SoulShift.WaveEvent.Tests
 {
     /// <summary>
     /// 감찰관 발판 웨이브(#683)를 실제 Main 씬(감찰관 맵·SpawnDirector·정규 웨이브)으로 확인한다.
-    /// Main에는 아직 PlateWaveController가 없으므로(씬 적용은 Tools/SoulShift/Main/Apply Plate Wave To Main) 시험이 SpawnDirector 오브젝트에 직접 붙인다.
+    /// Main에는 PlateWaveController가 구워져 있다(#720, Tools/SoulShift/Main/Apply Plate Wave To Main). 시험은 그 컨트롤러를 그대로 쓰고 설정 값만 줄인다.
     /// 웨이브 길이·수량은 시험용으로 줄여 쓴다(기본값 5초·15마리는 EditMode에서 확인).
     /// </summary>
     public sealed class PlateWavePlayModeTests
@@ -59,7 +59,7 @@ namespace SoulShift.WaveEvent.Tests
             Advance(.01f);
         }
 
-        private IEnumerator Prepare(float cooldownSeconds = 0.5f)
+        private IEnumerator Prepare(float cooldownSeconds = 0.5f, bool baked = false)
         {
             cooldown = cooldownSeconds;
             plateStarted = plateEnded = regularStarted = 0;
@@ -81,19 +81,19 @@ namespace SoulShift.WaveEvent.Tests
             var body = UnityEditor.AssetDatabase.LoadMainAssetAtPath("Assets/_Project/Data/Enemies/Body_Warrior.asset");
             Assert.That(Call(player, "EnterBody", body), Is.EqualTo(true));
 
-            baseSettings = WaveEventSettings.Create(Total / Duration, Duration, 12f, 14f, 8, 22.5f);
-            plateSettings = PlateWaveSettings.Create(baseSettings, Duration, 1f, cooldown);
             var adapter = Object.FindFirstObjectByType(TypeOf("Core.SpawnDirectorWaveSpawner"));
             Assert.That(adapter, Is.Not.Null, "Main must contain the wave spawner adapter.");
-            var host = ((Component)adapter).gameObject;
-            host.SetActive(false);
-            plate = host.AddComponent(TypeOf("Core.PlateWaveController"));
-            SetField(plate, "gameFlow", flow);
-            SetField(plate, "settings", plateSettings);
-            SetField(plate, "spawnerBehaviour", adapter);
-            SetField(plate, "plateMap", runtime);
-            SetField(plate, "regularWave", regular);
-            host.SetActive(true);
+            plate = Find("Core.PlateWaveController");
+            Assert.That(plate, Is.Not.Null, "Main must contain the baked PlateWaveController (#720).");
+            Assert.That(Object.FindObjectsByType(TypeOf("Core.PlateWaveController"), FindObjectsSortMode.None).Length, Is.EqualTo(1));
+            if (!baked)
+            {
+                // 시험용으로 웨이브 길이·수량만 줄인 설정으로 바꾼다(연결은 씬에 구운 그대로).
+                baseSettings = WaveEventSettings.Create(Total / Duration, Duration, 12f, 14f, 8, 22.5f);
+                plateSettings = PlateWaveSettings.Create(baseSettings, Duration, 1f, cooldown);
+                SetField(plate, "settings", plateSettings);
+            }
+
             Subscribe(plate, "PlateWaveStarted", () => plateStarted++);
             Subscribe(plate, "PlateWaveEnded", () => plateEnded++);
             Subscribe(regular, "WaveStarted", () => regularStarted++);
@@ -137,6 +137,24 @@ namespace SoulShift.WaveEvent.Tests
             Assert.That(WaveEnemies(), Is.EqualTo(Total), "웨이브 적에는 표식이 붙는다");
             Assert.That(regularStarted, Is.Zero, "정규 WaveStarted(#714 경고)는 불리지 않는다");
             Assert.That(Read<bool>(regular, "IsActive"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator BakedMain_PlateWaveController_Wired_StepStartsWave_NoRegularWaveStarted()
+        {
+            yield return Prepare(baked: true);
+            foreach (var field in new[] { "gameFlow", "settings", "center", "spawnerBehaviour", "plateMap", "regularWave" })
+                Assert.That(plate.GetType().GetField(field, Any).GetValue(plate), Is.Not.Null, field + " 연결(Main 직렬화)");
+            Assert.That(plate.gameObject, Is.SameAs(((Component)Object.FindFirstObjectByType(TypeOf("Core.SpawnDirectorWaveSpawner"))).gameObject));
+
+            Step(0);
+            Assert.That(PlateActive, Is.True, "일반 Main에서 발판을 밟으면 웨이브가 발동한다");
+            Assert.That(plateStarted, Is.EqualTo(1));
+            Assert.That(regularStarted, Is.Zero, "정규 WaveStarted(#714 경고)는 불리지 않는다");
+            Assert.That(Read<bool>(regular, "IsActive"), Is.False);
+            yield return WaitUntil(() => WaveEnemies() >= 1, 3f);
+            Assert.That(WaveEnemies(), Is.GreaterThanOrEqualTo(1));
+            Assert.That(regularStarted, Is.Zero);
         }
 
         [UnityTest]
