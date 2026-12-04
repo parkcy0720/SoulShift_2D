@@ -62,7 +62,7 @@ namespace SoulShift.Player
         private void LateUpdate()
         {
             if (player.Form != PlayerForm.Body || player.IsGameOverRequested) return;
-            if (PlayerPauseRule.IsGamePaused()) return;
+            if (PlayerPauseRule.IsPlayerControlLocked()) return;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (frozenForTesting) return; // 개발자 창 "붕괴 고정"(#688). 0이 되지 않으므로 이탈도 없다.

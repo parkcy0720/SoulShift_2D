@@ -10,10 +10,10 @@ namespace SoulShift.Player
     /// </summary>
     public static class BossKillSlow
     {
-        public const float DefaultScale = 0.3f;
+        public const float DefaultScale = GameFlow.DefaultSlowMotionScale;
         public const float DefaultSeconds = 2f;
 
-        /// <summary>기본값(0.3배·2초)으로 슬로우와 화면 효과를 시작한다. PLAY가 아니거나 GameFlow가 없으면 false.</summary>
+        /// <summary>기본값(0.15배·2초)으로 슬로우와 화면 효과를 시작한다. PLAY가 아니거나 GameFlow가 없으면 false.</summary>
         public static bool Play() => Play(DefaultScale, DefaultSeconds);
 
         public static bool Play(float scale, float seconds)

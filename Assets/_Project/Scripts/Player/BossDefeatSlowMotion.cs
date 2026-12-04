@@ -16,10 +16,10 @@ namespace SoulShift.Player
         [Tooltip("끄면 보스를 처치해도 느려지지 않는다(설정 화면 연결용).")]
         [SerializeField] private bool slowEnabled = true;
 
-        [Tooltip("느려지는 배율(0.1~1). 0.3이면 평소의 30% 속도.")]
-        [SerializeField, Range(GameFlow.MinSlowMotionScale, 1f)] private float slowScale = 0.3f;
+        [Tooltip("느려지는 배율(0.1~1). 0.15이면 평소의 15% 속도.")]
+        [SerializeField, Range(GameFlow.MinSlowMotionScale, 1f)] private float slowScale = GameFlow.DefaultSlowMotionScale;
 
-        [Tooltip("느려지는 시간(실제 초). 끝 30% 구간에서 부드럽게 1배속으로 돌아온다.")]
+        [Tooltip("느려지는 시간(실제 초). 마지막 0.3초에서 부드럽게 1배속으로 돌아온다.")]
         [SerializeField, Range(0.1f, GameFlow.MaxSlowMotionSeconds)] private float slowSeconds = 2f;
 
         private BossDirector director;

@@ -113,6 +113,19 @@ namespace SoulShift.Core.Tests
             Assert.That(Time.timeScale, Is.GreaterThan(0.2f).And.LessThan(1f), "끝 30% 구간에서는 부드럽게 1로 돌아오는 중");
         }
 
+        [UnityTest, Timeout(15000)]
+        public IEnumerator TwoSecondSlow_HoldsUntilLastPointThreeSeconds()
+        {
+            Call("RequestSlowMotion", 0.15f, 2f);
+            FlowType.GetField("slowStart", Any).SetValue(flow, Time.unscaledTime - 1.5f);
+            FlowType.GetField("slowUntil", Any).SetValue(flow, Time.unscaledTime + 0.5f);
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(0.15f).Within(0.001f));
+            FlowType.GetField("slowUntil", Any).SetValue(flow, Time.unscaledTime + 0.15f);
+            yield return null;
+            Assert.That(Time.timeScale, Is.GreaterThan(0.15f).And.LessThan(1f));
+        }
+
         [Test]
         public void SecondRequest_DoesNotShortenTheFirst()
         {
