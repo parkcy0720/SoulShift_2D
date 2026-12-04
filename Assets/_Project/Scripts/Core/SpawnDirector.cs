@@ -39,8 +39,19 @@ namespace SoulShift.Core
         private float timer;
         private int phaseIndex = -1;
 
+        // 몸 적 비율 섞기(#631): 지금 쓰는 몫과 그 몫을 뽑은 구간·주기. 구간이나 주기가 바뀌면 다시 뽑는다.
+        private float[] mixShares;
+        private int mixPhase = -1;
+        private int mixPeriod = -1;
+
         /// <summary>현재 구간 번호(0부터). 아직 시작 전이면 -1.</summary>
         public int PhaseIndex => phaseIndex;
+
+        /// <summary>지금 쓰는 몸 적 몫(SpawnSettings 구간의 enemies와 같은 순서, 섞는 항목 합 1). 섞지 않으면 null. 확인·디버그용.</summary>
+        public IReadOnlyList<float> MixShares => mixShares;
+
+        /// <summary>몸 적 몫을 새로 나눈 뒤 호출된다(구간 번호, 주기 번호). 확인·디버그용.</summary>
+        public event Action<int, int> MixRolled;
 
         /// <summary>적을 하나 생성한 뒤 호출된다. 확인·디버그용.</summary>
         public event Action<GameObject> EnemySpawned;
@@ -154,7 +165,18 @@ namespace SoulShift.Core
                 return;
             }
 
-            TrySpawn(phase);
+            TrySpawn(phaseIndex, phase);
+        }
+
+        // 구간이나 섞기 주기가 바뀌었으면 몸 적 몫을 다시 나눈다(#631). 일반 생성과 웨이브 생성이 같은 몫을 쓴다.
+        private void EnsureMix(int index, SpawnSettings.Phase phase)
+        {
+            var period = settings.GetShufflePeriod(runClock.Elapsed);
+            if (index == mixPhase && period == mixPeriod) return;
+            mixPhase = index;
+            mixPeriod = period;
+            mixShares = period < 0 ? null : SpawnSettings.RollShares(phase, () => UnityEngine.Random.value, settings.MinShuffleShare);
+            MixRolled?.Invoke(index, period);
         }
 
         /// <summary>살아 있는 적 수. 시체(사망한 적)는 세지 않는다.</summary>
@@ -182,9 +204,10 @@ namespace SoulShift.Core
             return alive;
         }
 
-        private bool TrySpawn(SpawnSettings.Phase phase)
+        private bool TrySpawn(int index, SpawnSettings.Phase phase)
         {
-            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value);
+            EnsureMix(index, phase);
+            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value, mixShares);
             if (prefab == null)
             {
                 return false;
@@ -219,7 +242,8 @@ namespace SoulShift.Core
             }
 
             var phase = settings.GetPhase(index);
-            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value);
+            EnsureMix(index, phase);
+            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value, mixShares);
             return prefab == null ? null : CreateEnemy(prefab, position, phase);
         }
 
@@ -375,6 +399,9 @@ namespace SoulShift.Core
         {
             timer = 0f;
             phaseIndex = -1;
+            mixShares = null;
+            mixPhase = -1;
+            mixPeriod = -1;
 
             if (!clearOnRunReset)
             {

@@ -21,7 +21,36 @@ namespace SoulShift.Bosses
             new[] { "죽음을 미루려고 남의 몸을 전전했구나.", "어떤 육체에 숨든, 내가 거둘 것은 네 영혼이다." },
         };
 
+        // 처치 대사(#693, AD4-11·AD-Q53, 2026-12-04 A 확정·시험값). 중간 보스 2명만 있고 최종 보스(2번)는 컷씬이 나오므로 새로 만들지 않는다.
+        private static readonly string[][] DefeatLines =
+        {
+            new[] { "사슬이...끊어지다니...", "어리석은 자여...무엇을 위해 그리 발악하는가..." },
+            new[] { "육체는 바꿔도...네 영혼의 흔적까지는 지울 수 없다...", "사냥꾼은 이미 널 찾았다..." },
+        };
+
         private static readonly string[] NoLines = new string[0];
+
+        /// <summary>그 보스의 처치 대사. 최종 보스와 정의되지 않은 번호는 빈 목록이다.</summary>
+        public static IReadOnlyList<string> DefeatLinesFor(int bossIndex)
+        {
+            return bossIndex >= 0 && bossIndex < DefeatLines.Length ? DefeatLines[bossIndex] : NoLines;
+        }
+
+        /// <summary>처치 대사 전체 길이(초). 대사가 없으면 0이다.</summary>
+        public static float DefeatTotalSeconds(int bossIndex)
+        {
+            return DefeatLinesFor(bossIndex).Count * SecondsPerLine;
+        }
+
+        /// <summary>처치 후 seconds초에 보여 줄 대사. 범위 밖(음수·끝난 뒤)이면 null.</summary>
+        public static string DefeatLineAt(int bossIndex, float seconds)
+        {
+            var lines = DefeatLinesFor(bossIndex);
+            if (seconds < 0f || lines.Count == 0) return null;
+
+            var index = (int)(seconds / SecondsPerLine);
+            return index < lines.Count ? lines[index] : null;
+        }
 
         /// <summary>그 보스의 등장 대사. 정의되지 않은 번호는 빈 목록이다.</summary>
         public static IReadOnlyList<string> LinesFor(int bossIndex)

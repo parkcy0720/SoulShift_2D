@@ -2660,6 +2660,13 @@
 - **시험:** EditMode `EliteEnemyRulesTests` 24개. PlayMode `EliteSkillPlayModeTests` 31개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 사망 이벤트 1회·위치·종류, 구독자 없음·예외, 새 런 뒤 초기화). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
 - **미확인(NOT_RUN):** Main 장면에서 실제 웨이브 엘리트가 스킬을 쓰는 모습의 육안 확인. A(#677)의 쿨타임 수치와 일치 여부. 스킬 피해·발동 거리(기사 7·마법사 6·암살자 6·골렘 7)가 엘리트에게도 적절한지는 밸런스 확인 전이다.
 
+## 플레이어 환경 공격 그림·예고 프리팹 연결 (2026-12-04, #696)
+- **폭발 그림:** `Player/PlayerEnvironmentAttackFeedback.cs`(신규)가 `PlayerEnvironmentAttack.Detonated`를 받아 보스 환경 공격과 같은 `BossHazardVfxLibrary`(Resources) 그림을 폭발 범위마다 한 번 재생한다. `PlayerEnvironmentAttack`이 켜질 때 `Enabled` 알림으로 자동 부착된다(`PlayerEnvironmentAttackRunResetBinding`과 같은 방식). 소리는 #637 `SoulSfxBindings`가 이미 내므로 추가하지 않았다. 남은 그림은 `BossVfxLifetime`(새 런·게임 오버·타이틀)과 컴포넌트 비활성이 지운다. 라이브러리가 없거나 비어 있으면 아무것도 만들지 않는다. 보스 쪽 `BossHazardFeedback`은 수정하지 않았다.
+- **예고 프리팹:** 런타임 생성이라 Inspector 주입이 안 되므로 `EnvironmentAttacks/EnvironmentAttackTelegraphPrefabs.cs`와 `Resources/EnvironmentAttackTelegraphPrefabs.asset`(신규)이 기존 `Telegraph_Area`·`Telegraph_Charge` 프리팹을 GUID로 가리킨다. `ShopSlotWiring.Resolve`가 실행기를 새로 만들 때만 `SetTelegraphPrefabs`로 넣는다. 프리팹 이동·복제 없음, Main.unity 수정 없음. 씬에 이미 있던 실행기는 기존처럼 자리 표시 도형이다. 대안으로 `ShopSlotWiring` 프리팹 필드는 Main.unity 수정이 필요해 제외했다.
+- **임시 결정(TBD):** 플레이어 버전도 보스와 같은 그림을 쓴다(아트 담당 A 확인 대기).
+- **시험:** `PlayerEnvironmentAttackFeedbackPlayModeTests`(6), `ShopSlotWiringTelegraphPlayModeTests`(3). 회귀 PlayMode 104/104 통과.
+- **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
+
 ## 보스 상자 보상 연동 — 이벤트 계약 (#690, #627, 상위 #676 결정 §3)
 
 회의 결정: 상자를 열면 **환경 공격 / 코인 / 체력 물약 3종을 함께 보여 주고 아래 확인 버튼만** 둔다. 고르지 않고 **모두 받는다**. B가 `BossChestSpawner`·`BossChest`와 이 계약을, C(#691)가 지급을, D(#692)가 화면을 맡는다. 수치·정책은 시험값(TBD)이다. 타입은 `Assets/_Project/Scripts/Bosses/BossChestRewardContract.cs`에 있다.
@@ -2679,11 +2686,11 @@
 - **시험(2026-12-03):** 신규 `BossChestRewardFlowPlayModeTests` 12개, `BossChestRulesTests`에 정책·명세·세션 4개 추가. 회귀: `BossChest*`·`ChestSelection*`·`MainBossChest*`·`BossDirectorPlayModeTests` PlayMode 69/69, EditMode(`BossChestRulesTests`·`ChestSelectionWiring*`·`CoinWalletTests`) 40/40.
 ## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
 
-- **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 붕괴 경고 1컷, 최종 보스 1컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.
+- **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.
 - **ESC:** 스토리가 열려 있는 동안 `GameFlow.AddEscapeOwner`로 ESC 처리를 넘겨받아 일시정지 메뉴가 같이 열리지 않는다. 스토리가 닫히면 ESC는 이전처럼 일시정지 메뉴를 연다.
 - **마우스:** 스토리 컷의 마우스 차단(#670)은 유지한다. 왼쪽 버튼으로 스킵 버튼 사각형을 누를 때만 스킵하고, 그 밖의 클릭과 오른쪽 클릭은 버린다.
 - **삼각형:** 대사창 오른쪽의 "ENTER" 글자를 지우고 5x9 픽셀 삼각형(▶)으로 바꿨다(글꼴에 ▶ 글리프가 없어 픽셀 도형). "space로 넘기기" 문구는 코드에 없었고 화면에 있던 건 "ENTER"였다.
 - **사망 대기(#673):** 변경 없음. 사망 대기 중에는 컷을 열지 않으므로 스킵과 겹치지 않는다.
-- **스킵이 안 되는 종류:** 없음(전체 화면 컷 4종류 모두 같은 경로). 중간 보스 등장 대사(`BossArrival` 대사 상자)는 스토리 컷이 아니라 이 스킵 대상이 아니다.
-- **시험:** `StorySkipPlayModeTests`(ESC 스킵 도입·빙의·엔딩·최종 보스, 일시정지 메뉴 비개방, 버튼 클릭과 버튼 밖 클릭 차단, 삼각형 표시와 ENTER 글자 없음).
+- **적용 범위:** 도입·첫 빙의·엔딩 전체 화면 스토리. 최신 develop에서 몸 붕괴 경고와 보스 등장 전체 화면 컷은 제거됐다. `BossArrival` 대사는 기존 전투 연출 흐름을 따른다.
+- **시험:** `StorySkipPlayModeTests`(ESC 스킵 도입·빙의·엔딩, 일시정지 메뉴 비개방, 버튼 클릭과 버튼 밖 클릭 차단, 삼각형 표시와 ENTER 글자 없음).
 - **확인 필요(사람 눈):** 실제 화면에서 버튼 위치·크기, 삼각형 모양, ESC 체감. 버튼 위치와 문구는 임시값이다.

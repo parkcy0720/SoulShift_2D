@@ -300,6 +300,57 @@ namespace SoulShift.UI.Tests
             Assert.That(inventory.PendingReplacement, Is.Null);
         }
 
+        // 2026-12-04: 가득 찬 채 빙의하면 선택창 전에 "버리시겠습니까?"를 먼저 묻는다. 버리면 선택창, 취소하면 선택 없이 인게임.
+        [UnityTest]
+        public IEnumerator FullInventoryPossessionAsksToDiscardFirst_DiscardOpensSelection()
+        {
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 1, out _);
+            var fresh = Skill("replacement");
+            session.TryBegin("knight", Catalog(new[] { fresh }), true);
+            yield return null;
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Assert.That(Open, Is.True);
+            Assert.That(panel.transform.Find("Frame/ReplaceGroup").gameObject.activeSelf, Is.True);
+            Assert.That(panel.transform.Find("Frame/ChooseGroup").gameObject.activeSelf, Is.False);
+            Assert.That(Field<Text>(controller, "replaceFullText").text, Does.Contain("버리시겠습니까"));
+            Assert.That(Field<Button>(controller, "replaceCancelButton").GetComponentInChildren<Text>(true).text, Is.EqualTo("취소"));
+            var discard = Field<Button>(controller, "replaceConfirmButton");
+            Assert.That(discard.interactable, Is.False, "버릴 스킬을 고르기 전에는 버리기가 눌리지 않는다.");
+
+            var slots = Field<Array>(controller, "slots");
+            Field<Button>(slots.GetValue(3), "button").onClick.Invoke();
+            Assert.That(discard.interactable, Is.True);
+            var dropped = inventory.Slots[3].Definition;
+            discard.onClick.Invoke();
+            yield return null;
+            Assert.That(inventory.Count, Is.EqualTo(SkillInventory.Capacity - 1));
+            Assert.That(inventory.FindSlotIndex(dropped.Id), Is.EqualTo(-1));
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(Open, Is.True, "버리면 스킬 선택창으로 넘어간다.");
+            Assert.That(panel.transform.Find("Frame/ChooseGroup").gameObject.activeSelf, Is.True);
+            Assert.That(panel.transform.Find("Frame/ReplaceGroup").gameObject.activeSelf, Is.False);
+            Button(Cards[0]).onClick.Invoke();
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Completed));
+            Assert.That(inventory.Slots[3].Definition, Is.SameAs(fresh), "비운 칸에 새 스킬이 들어간다.");
+            Assert.That(Open, Is.False);
+            Assert.That(Paused("Selection"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator FullInventoryPossessionDiscardPromptCancelReturnsToGameWithoutSelection()
+        {
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 1, out _);
+            session.TryBegin("knight", Catalog(new[] { Skill("replacement") }), true);
+            yield return null;
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Field<Button>(controller, "replaceCancelButton").onClick.Invoke();
+            yield return null;
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(Open, Is.False, "취소하면 스킬 선택창 없이 인게임으로 돌아간다.");
+            Assert.That(Paused("Selection"), Is.False);
+            Assert.That(inventory.Count, Is.EqualTo(SkillInventory.Capacity));
+        }
+
         // 이미 가진 스킬은 칸이 가득 차도 레벨만 오르므로 버리기를 묻지 않는다.
         [UnityTest]
         public IEnumerator LevelUpWhenFullDoesNotAskToDiscard()

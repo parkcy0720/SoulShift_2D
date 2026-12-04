@@ -5,7 +5,9 @@
     "SoulShift.Combat",
     "SoulShift.Skills",
     "SoulShift.Skills.Automatic",
-    "SoulShift.Enemies"
+    "SoulShift.Enemies",
+    "SoulShift.Bosses",
+    "SoulShift.EnvironmentAttacks"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

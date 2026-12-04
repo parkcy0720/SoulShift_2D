@@ -138,18 +138,6 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Clear"));
         }
 
-        [UnityTest] public IEnumerator EscapeSkipsFinalBossCutAndResumes()
-        {
-            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            yield return null;
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
-            yield return Press(Key.Escape);
-            Assert.That(Showing, Is.False);
-            Assert.That(State, Is.EqualTo("Play"));
-            Assert.That(Time.timeScale, Is.EqualTo(1f));
-        }
-
         [UnityTest] public IEnumerator SkipButtonClickSkipsButOtherClicksDoNot()
         {
             Call(flow, "StartGame");
@@ -184,9 +172,10 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             yield return null;
-            Call(story, "OnCollapseChanged", 25f, 100f);
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
+            Call(story, "OnPossessed", null, kind);
             yield return null;
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(9));
+            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
             Assert.That(State, Is.EqualTo("Pause"));
             Call(view, "OnPointerClick", ClickAtPixel(Const("SkipX") + 10, Const("SkipY") + 6));
             yield return null;

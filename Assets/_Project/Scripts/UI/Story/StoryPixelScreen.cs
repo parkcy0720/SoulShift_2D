@@ -93,7 +93,6 @@ namespace SoulShift.UI.Story
             var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
             Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
             if (!illustration.enabled) motion?.Apply(indices, time);
-            Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
             Text(line.speaker, 18, 136, 20, 210); Triangle();
@@ -101,9 +100,9 @@ namespace SoulShift.UI.Story
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++)
             {
-                // 배경은 Sprite가 담당하고 기존 픽셀 라벨·대사창만 그 위에 합성한다.
+                // 배경은 Sprite가 담당하고 대사창·스킵 버튼만 그 위에 합성한다.
                 // 우상단 SKIP 버튼(#718, x252..312·y7..22)도 보존한다. #718 병합 후에는 SkipX·SkipY·SkipW·SkipH 상수로 바꿔도 된다.
-                var isUi = (x >= 8 && x < 192 && y >= 7 && y < 20) || (x >= 252 && x < 312 && y >= 7 && y < 22)
+                var isUi = (x >= 252 && x < 312 && y >= 7 && y < 22)
                     || (x >= 8 && x < 312 && y >= 131 && y < 178);
                 pixels[(H - 1 - y) * W + x] = illustration.enabled && !isUi ? new Color32(0, 0, 0, 0) : palette[indices[y * W + x]];
             }
