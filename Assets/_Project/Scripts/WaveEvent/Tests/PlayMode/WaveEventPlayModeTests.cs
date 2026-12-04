@@ -594,12 +594,106 @@ namespace SoulShift.WaveEvent.Tests
             Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "엘리트만 켠다");
         }
 
+        // ---- 처치 대사 종료 신호(#738): BossArrivalSequence.KillDialogueFinished로 대기 중인 웨이브를 푼다 ----
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_ReleasesPendingWaveOnce_DuplicateSignalIgnored()
+        {
+            Build(0f, 60f); // 안전 상한을 매우 길게 둬 신호만으로 시작함을 확인한다
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            yield return Frames(3);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Assert.AreEqual(0, started.Value, "신호 전에는 WaveStarted가 없다");
+
+            RaiseKillDialogueFinished(0);
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "신호로 예약이 풀린다");
+            Assert.AreEqual(1, started.Value, "신호 직후 WaveStarted 한 번");
+            RaiseKillDialogueFinished(0);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(1, started.Value, "같은 신호가 두 번 와도 웨이브는 한 번");
+            Assert.AreEqual(10, Count());
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_BeforeKill_StartsImmediately_WhenKillArrives()
+        {
+            Build(0f, 60f);
+            Play();
+            var started = CountWaveStarted();
+
+            RaiseKillDialogueFinished(0); // 스토리 끄기: 대사를 건너뛴다는 신호가 처치 이벤트보다 먼저 온다
+            Assert.AreEqual(0, started.Value, "처치 전에는 웨이브가 없다");
+            KillBoss(0, false);
+            Assert.AreEqual(1, started.Value, "처치와 같은 프레임에 지연 없이 시작");
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(1, started.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_OtherBossIndex_DoesNotRelease()
+        {
+            Build(0f, 60f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            RaiseKillDialogueFinished(1); // 다른 보스의 신호
+            yield return Frames(3);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Assert.AreEqual(0, started.Value);
+
+            RaiseKillDialogueFinished(0);
+            Assert.AreEqual(1, started.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_FinalBossSignalBeforeKill_StartsNothing()
+        {
+            Build(0f, 60f);
+            Play();
+            var started = CountWaveStarted();
+
+            RaiseKillDialogueFinished(2);
+            KillBoss(2, true);
+            yield return Frames(3);
+            Assert.AreEqual(0, started.Value, "최종 보스는 신호와 관계없이 웨이브가 없다");
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_GameOverClearsStaleSignalAndReservation()
+        {
+            Build(0f, 60f);
+            Play();
+            var started = CountWaveStarted();
+
+            RaiseKillDialogueFinished(0); // 처치 전에 온 신호가 새 런에 남으면 안 된다
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            KillBoss(0, false);
+            yield return Frames(3);
+            Assert.AreEqual(0, started.Value, "이전 런의 신호로 새 런의 웨이브가 바로 시작되지 않는다");
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+
+            Call(gameFlow, "GameOver"); // 대사 도중 게임 오버: 신호 없이 취소
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+            RaiseKillDialogueFinished(0);
+            Call(gameFlow, "StartGame");
+            yield return Frames(3);
+            Assert.AreEqual(0, started.Value);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+        }
+
         [Test]
-        public void PostKillDelay_DefaultIs7Seconds()
+        public void PostKillDelay_DefaultIs20SecondsFallback()
         {
             var host = Inactive("WaveEventDefault"); // 비활성이라 Awake가 돌지 않는다
             var fresh = host.AddComponent(CoreType("SoulShift.Core.WaveEventController"));
-            Assert.AreEqual(7f, (float)Get(fresh, "PostBossKillWaveDelay"), 1e-6f);
+            Assert.AreEqual(20f, (float)Get(fresh, "PostBossKillWaveDelay"), 1e-6f, "신호가 안 올 때의 안전 상한");
         }
 
         private sealed class Counter { public int Value; }
@@ -781,6 +875,14 @@ namespace SoulShift.WaveEvent.Tests
         }
 
         private int Count() => (int)Get(controller, "SpawnedCount");
+
+        private static void RaiseKillDialogueFinished(int bossIndex)
+        {
+            var type = CoreType("SoulShift.Bosses.BossArrivalSequence");
+            var field = type.GetField("KillDialogueFinished", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert.IsNotNull(field, "BossArrivalSequence.KillDialogueFinished");
+            ((Delegate)field.GetValue(null))?.DynamicInvoke(bossIndex);
+        }
 
         private void KillBoss(int index, bool isFinal)
         {

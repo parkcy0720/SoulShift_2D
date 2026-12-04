@@ -2668,13 +2668,14 @@
 - **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
 
 ## 보스 처치 웨이브를 처치 대사가 끝난 뒤 시작 (2026-12-04, #738)
-- **결정(TBD):** 1차는 고정 지연이다. `WaveEventController.postBossKillWaveDelay`(Inspector, 기본 **7.0초** = 처치 슬로우 2초 + 처치 대사 4.4초(2줄 × 2.2초) + 여유 0.6초)를 처치 시점부터 센 뒤 기존 `StartWave` 경로로 시작한다. 0이면 예전처럼 처치 즉시 시작한다. A의 대사 종료 이벤트는 요구하지 않았다.
-- **시계 규칙:** 실제 시간(`Time.unscaledDeltaTime`)으로 센다. 처치 슬로우(timeScale 0.3)와 `PauseReason.BossDefeat` 정지에서는 흐르고, 메뉴·상점·선택·개발자 창 같은 다른 정지가 하나라도 겹치면 멈추며 재개하면 남은 시간부터 이어 간다. 플레이어가 죽는 중(`IsDefeatPending`)에도 멈춘다. 기존 `GameFlow` API(`IsPlaying`·`IsPausedFor`·`IsDefeatPending`)만 쓰고 새 시계는 만들지 않았다. 이유: 게임 시간으로 세면 대사 4.4초 동안 지연이 안 흘러 웨이브가 늦고, 정지와 무관하게 세면 일시정지 메뉴 중에도 흐른다.
-- **취소·중복:** 새 런·게임 오버·타이틀 복귀·클리어에서 예약을 취소한다. 예약은 하나이며 같은 보스 이벤트가 또 와도(`handledBosses`) 합쳐진다. 지연이 끝났을 때 웨이브가 이미 진행 중이면 `StartWave`가 새로 시작하지 않고 엘리트만 켠다. 최종 보스는 예약하지 않는다. `WaveStarted` 시그니처는 그대로다.
-- **신호 방식으로 바꾸는 법:** 예약·취소·실행은 `Rules/PostBossWaveScheduler.cs`와 컨트롤러의 `ScheduleWave`/`CancelScheduledWave`/`FireScheduledWave`에 모았다. 대사 종료 신호가 생기면 그 신호에서 `PostBossWaveScheduler.Release`(또는 `FireScheduledWave`)를 부르고 시간 계산(`LateUpdate`)을 빼면 된다.
-- **#719(주기 웨이브)와의 관계:** 지연 시계는 `LateUpdate`에서 따로 돌려 #719가 고친 `Update`와 겹치지 않는다. `merge-tree` 결과 코드 파일은 자동 병합되고 이 문서 파일 끝만 충돌한다(둘 다 끝에 덧붙임). #719 규칙상 진행 중인 웨이브가 있으면 주기 웨이브는 건너뛰므로, 예약 중에 주기 웨이브가 시작되면 처치 웨이브는 새로 시작하지 않고 엘리트만 켠다(코드로 확인, 병합 후 시험은 NOT_RUN).
-- **시험:** EditMode `PostBossWaveSchedulerTests`(13) 포함 `SoulShift.WaveEvent.Tests` 51/51. PlayMode `WaveEventPlayModeTests`(신규 `PostKillDelay_*` 10 포함 26), `BossDirectorPlayModeTests`, `BossArrival*`, `SpawnMinuteScalingPlayModeTests`, `MobElitePlayModeTests` 합 64/64 통과. 기존 시험은 `Build(killDelay: 0)`이 기본이라 단언을 바꾸지 않았다.
-- **NOT_RUN:** 실제 처치 대사 4.4초와 지연 7초가 맞는지 육안 확인(보스가 눕는 시간이 지연에 더해지는지 포함), #719와 병합한 뒤의 시험, Main 씬에서 중간 보스 2명을 실제로 처치해 경고·사이렌 순서 확인.
+- **결정(TBD):** 처치 대사 종료 신호로 해제한다(PR #746 리뷰 [P2] 반영). 고정 7초는 처치 시점부터 재서 대사 전에 웨이브가 나오거나, 보스가 쓰러질 때까지 최대 6초 기다리는 대사 시작과 어긋났다. 이제 `WaveEventController`는 처치 시 웨이브를 예약만 하고 `BossArrivalSequence.KillDialogueFinished(int bossIndex)`가 오면 시작한다. `postBossKillWaveDelay`(Inspector, 기본 **20초**)는 신호가 끝내 안 올 때의 안전 상한(fallback)이다(슬로우 2초 + 쓰러짐 대기 최대 6초 + 대사 4.4초보다 길게). 0이면 신호를 기다리지 않고 처치 즉시 시작한다.
+- **신호 계약(한 문장):** `BossArrivalSequence.KillDialogueFinished(bossIndex)`는 보스마다 한 번, (a) 대사가 끝나 `BossDefeat` 정지를 푼 직후, (b) 스토리 끄기·대사 없음(최종 보스)·이 시퀀스가 맡지 않은 보스·정지를 걸 수 없음으로 대사를 건너뛰기로 정한 시점, (c) 새 보스 등장이 남은 대사를 끊을 때 발행하고, 게임 오버·새 런·타이틀 복귀로 중단될 때는 발행하지 않는다(받는 쪽이 예약을 취소). 건너뛰는 경우는 같은 처치의 `BossKilled`보다 먼저 오므로 컨트롤러가 먼저 온 신호를 기억했다가 처치가 오면 지연 없이 시작한다. 기억한 신호는 새 런·게임 오버·타이틀 복귀·클리어에서 지운다.
+- **A 확인 필요:** `BossesIntegration/BossArrivalSequence.cs`에 정적 이벤트 한 개와 발행 6줄을 추가했다(#738에서 A가 허용). 기존 동작은 바꾸지 않았다.
+- **시계 규칙(fallback):** 실제 시간(`Time.unscaledDeltaTime`)으로 센다. 처치 슬로우와 `PauseReason.BossDefeat` 정지에서는 흐르고, 다른 정지(메뉴·상점·선택·개발자 창)가 겹치거나 플레이어가 죽는 중(`IsDefeatPending`)이면 멈춘다.
+- **취소·중복:** 새 런·게임 오버·타이틀 복귀·클리어에서 예약을 취소한다. 예약은 하나이며 같은 보스 이벤트·같은 신호가 또 와도 웨이브는 한 번이다. 다른 보스 번호의 신호는 해제하지 않는다. 해제 때 웨이브가 이미 진행 중이면 `StartWave`가 새로 시작하지 않고 엘리트만 켠다. 최종 보스는 예약하지 않는다. `WaveStarted` 시그니처는 그대로다.
+- **#719(주기 웨이브)와의 관계:** 지연 시계는 `LateUpdate`, 신호 처리는 새 메서드로 두어 #719가 고친 `Update`와 겹치지 않는다. 진행 중인 웨이브가 있으면 주기 웨이브는 건너뛰므로, 예약 중에 주기 웨이브가 시작되면 처치 웨이브는 엘리트만 켠다(코드로 확인).
+- **시험:** EditMode `SoulShift.WaveEvent.Tests`(`PostBossWaveSchedulerTests` 포함). PlayMode `WaveEventPlayModeTests`(신호 해제·중복·처치 전 신호·다른 번호·최종 보스·게임 오버 5개 + 안전 상한 `PostKillDelay_*`), `BossArrivalSequencePlayModeTests`의 실제 호출 경로 시험(사망 연출 3.5초로 유지: 대사 시작 전과 대사 중 `WaveStarted` 0회, 대사 종료 뒤 1회 / 스토리 끄기는 처치와 같은 프레임에 1회 / 대사 도중 타이틀 복귀 후 재시작은 0회). 고정 7초를 검증하던 기본값 시험은 20초 안전 상한 시험으로 바꿨다.
+- **NOT_RUN:** 실제 화면에서 처치 대사 뒤 경고·사이렌 순서 육안 확인, #719와 병합한 뒤의 시험.
 
 ## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
 

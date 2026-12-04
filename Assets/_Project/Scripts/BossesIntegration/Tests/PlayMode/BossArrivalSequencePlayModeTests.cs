@@ -6,6 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 using SoulShift.Combat;
 using SoulShift.Enemies;
+using SoulShift.WaveEvent;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -342,6 +343,175 @@ namespace SoulShift.Bosses.Tests
             }
             finally { signal.RemoveEventHandler(arrival, listener); }
         }
+        // ---- #738: 보스 처치 웨이브는 처치 대사 종료 신호로 시작한다(실제 BossDirector → BossArrivalSequence → WaveEventController 경로) ----
+
+        private sealed class NullWaveSpawner : IWaveEnemySpawner
+        {
+            public GameObject SpawnEnemyAt(Vector2 position) => null;
+        }
+
+        private sealed class Count { public int Value; }
+
+        private Component AddWaveController(float fallbackSeconds, Count started)
+        {
+            var type = Type.GetType("SoulShift.Core.WaveEventController, Assembly-CSharp");
+            Assert.That(type, Is.Not.Null, "WaveEventController");
+            var host = new GameObject("WaveEventController (test)");
+            host.SetActive(false);
+            SceneManager.MoveGameObjectToScene(host, scene);
+            var controller = (Component)host.AddComponent(type);
+            var settings = WaveEventSettings.Create(10f, 1f, 12f, 14f, 8, 22.5f);
+            type.GetField("gameFlow", Fields).SetValue(controller, flow);
+            type.GetField("settings", Fields).SetValue(controller, settings);
+            type.GetField("bossDirector", Fields).SetValue(controller, arrival.GetComponent("BossDirector"));
+            type.GetField("postBossKillWaveDelay", Fields).SetValue(controller, fallbackSeconds);
+            type.GetMethod("SetSpawner").Invoke(controller, new object[] { new NullWaveSpawner() });
+            host.SetActive(true);
+            type.GetEvent("WaveStarted").AddEventHandler(controller, (Action)(() => started.Value++));
+            return controller;
+        }
+
+        private bool PausedForBossDefeat()
+        {
+            var reason = Enum.Parse(Type.GetType("SoulShift.Core.PauseReason, Assembly-CSharp"), "BossDefeat");
+            return (bool)flow.GetType().GetMethod("IsPausedFor").Invoke(flow, new[] { reason });
+        }
+
+        private IEnumerator StartFightAndGetBoss(Action<EnemyLifecycle2D> result)
+        {
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            var boss = Object.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)
+                .First(actor => actor.gameObject.scene == scene &&
+                    actor.GetComponents<Component>().Any(c => c != null && c.GetType().Name == "BossEntrance"));
+            result(boss);
+        }
+
+        [UnityTest]
+        public IEnumerator KillWave_WaitsForLongDeathAndKillDialogue_ThenStartsExactlyOnce()
+        {
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", true);
+            try
+            {
+                yield return Load(fightSeconds: 30f);
+                var started = new Count();
+                var wave = AddWaveController(fallbackSeconds: 60f, started: started); // 안전 상한을 길게 둬 신호만으로 시작함을 확인한다
+                EnemyLifecycle2D boss = null;
+                yield return StartFightAndGetBoss(b => boss = b);
+                // 사망 연출을 길게 유지한다: 쓰러지는 데 걸리는 시간을 3.5초로 늘려 대사 시작 대기가 길어지게 한다.
+                var death = boss.GetComponent("BossDeathSequence");
+                Assert.That(death, Is.Not.Null);
+                death.GetType().GetField("clipSeconds", Fields).SetValue(death, 3.5f);
+
+                var killedAt = Time.realtimeSinceStartup;
+                Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+                Assert.That(Property<bool>(wave, "IsWaveScheduled"), Is.True, "처치하면 웨이브는 예약만 된다");
+                Assert.That(started.Value, Is.Zero, "처치 직후에는 WaveStarted가 없다");
+
+                // 대사가 시작되기 전(슬로우 + 쓰러짐 대기)에는 WaveStarted가 0회여야 한다.
+                var deadline = Time.realtimeSinceStartup + 25f;
+                while (!PausedForBossDefeat() && Time.realtimeSinceStartup < deadline)
+                {
+                    Assert.That(started.Value, Is.Zero, "처치 대사 시작 전에 웨이브가 시작되면 안 된다");
+                    yield return null;
+                }
+
+                Assert.That(PausedForBossDefeat(), Is.True, "처치 대사가 시작돼야 한다");
+                Assert.That(Time.realtimeSinceStartup - killedAt, Is.GreaterThan(3f), "사망 연출이 길어 대사가 늦게 시작됐다");
+                Assert.That(started.Value, Is.Zero);
+
+                // 대사가 진행되는 동안에도 0회.
+                while (PausedForBossDefeat() && Time.realtimeSinceStartup < deadline)
+                {
+                    Assert.That(started.Value, Is.Zero, "처치 대사가 끝나기 전에 웨이브가 시작되면 안 된다");
+                    yield return null;
+                }
+
+                Assert.That(PausedForBossDefeat(), Is.False, "처치 대사가 끝나야 한다");
+                Assert.That(started.Value, Is.EqualTo(1), "대사가 끝난 뒤 WaveStarted는 정확히 한 번");
+                Assert.That(Property<bool>(wave, "IsWaveScheduled"), Is.False);
+                for (var i = 0; i < 10; i++) yield return null;
+                Assert.That(started.Value, Is.EqualTo(1), "이후 추가로 시작하지 않는다");
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator KillWave_StoryOff_StartsAtKillWithoutDelay()
+        {
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", false);
+            try
+            {
+                yield return Load(fightSeconds: 30f);
+                var started = new Count();
+                AddWaveController(fallbackSeconds: 60f, started: started);
+                EnemyLifecycle2D boss = null;
+                yield return StartFightAndGetBoss(b => boss = b);
+
+                Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+                Assert.That(started.Value, Is.EqualTo(1), "처치 대사를 건너뛰면 처치와 같은 프레임에 지연 없이 시작한다");
+                for (var i = 0; i < 10; i++)
+                {
+                    Assert.That(PausedForBossDefeat(), Is.False, "스토리를 끄면 처치 대사 정지가 없다");
+                    yield return null;
+                }
+
+                Assert.That(started.Value, Is.EqualTo(1));
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator KillWave_BackToTitleDuringKillDialogue_NeverStartsWave()
+        {
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", true);
+            try
+            {
+                yield return Load(fightSeconds: 30f);
+                var started = new Count();
+                var wave = AddWaveController(fallbackSeconds: 60f, started: started);
+                EnemyLifecycle2D boss = null;
+                yield return StartFightAndGetBoss(b => boss = b);
+
+                Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+                yield return WaitFor(PausedForBossDefeat);
+                Assert.That(started.Value, Is.Zero);
+
+                // 대사 도중(게임은 Pause 상태라 GameOver 전이는 없다) 타이틀로 나간다.
+                Assert.That(flow.GetType().GetMethod("BackToStart").Invoke(flow, null), Is.True);
+                Assert.That(Property<bool>(wave, "IsWaveScheduled"), Is.False, "타이틀 복귀에서 예약이 취소된다");
+                var until = Time.realtimeSinceStartup + 1f;
+                while (Time.realtimeSinceStartup < until) yield return null;
+                Assert.That(started.Value, Is.Zero, "대사가 중단되면 종료 신호 없이 웨이브도 시작되지 않는다");
+
+                Assert.That(flow.GetType().GetMethod("StartGame").Invoke(flow, null), Is.True); // 재시작
+                for (var i = 0; i < 10; i++) yield return null;
+                Assert.That(started.Value, Is.Zero, "재시작 뒤에도 이전 런의 웨이브가 남지 않는다");
+                Assert.That(Property<bool>(wave, "IsWaveScheduled"), Is.False);
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false, float? finalFightSeconds = null)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,

@@ -6,10 +6,12 @@ namespace SoulShift.WaveEvent.Tests
     public sealed class PostBossWaveSchedulerTests
     {
         [Test]
-        public void DefaultDelay_Is7Seconds_SlowPlusLinesPlusMargin()
+        public void DefaultDelay_IsFallbackCeiling_AboveWorstCaseDialogueTiming()
         {
-            Assert.AreEqual(7f, PostBossWaveScheduler.DefaultDelaySeconds, 1e-6f);
-            Assert.AreEqual(2f + 2f * 2.2f + 0.6f, PostBossWaveScheduler.DefaultDelaySeconds, 1e-5f, "슬로우 2초 + 대사 2줄×2.2초 + 여유 0.6초");
+            // #738: 고정 지연(7초)은 처치 대사 종료 신호로 대체됐고 기본값은 신호가 안 올 때의 안전 상한(20초)이다.
+            Assert.AreEqual(20f, PostBossWaveScheduler.DefaultDelaySeconds, 1e-6f);
+            Assert.Greater(PostBossWaveScheduler.DefaultDelaySeconds, 2f + 6f + 2f * 2.2f,
+                "슬로우 2초 + 쓰러짐 대기 최대 6초 + 대사 2줄×2.2초보다 길어야 정상 대사가 상한에 먼저 잘리지 않는다");
         }
 
         [Test]
