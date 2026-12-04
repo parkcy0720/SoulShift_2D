@@ -28,9 +28,12 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.1f)] private float jumpSeconds = .44f;
         [SerializeField, Min(.2f)] private float glanceSeconds = 1.18f;
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
+        [Tooltip("중간 보스 처치 제한 시간(초). 필드 확장이 끝난 뒤부터 센다.")]
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
-        [Tooltip("켜면 120초 만료 때 바로 게임 오버 대신 시간 종료 보스 점프 일격(#686)을 시작한다. 기본은 끔(기존 동작 유지, B와 협의 후 전환).")]
-        [SerializeField] private bool useJumpStrikeOnTimeout;
+        [Tooltip("최종 보스(영혼 사냥꾼) 처치 제한 시간(초). 5분(#684, AD4-07). 필드 확장이 끝난 뒤부터 센다.")]
+        [SerializeField, Min(.1f)] private float finalFightSeconds = 300f;
+        [Tooltip("켜면 제한 시간 만료 때 바로 게임 오버 대신 시간 종료 보스 점프 일격(#686)을 시작한다. 3보스 모두 점프 일격으로 정해져(AD-Q53) 기본은 켬. 시작하지 못하면 기존대로 게임 오버.")]
+        [SerializeField] private bool useJumpStrikeOnTimeout = true;
         [Tooltip("보스가 나타나면 카메라가 보스 중앙으로 이동하는 시간(초). 임시값.")]
         [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
         [Tooltip("카메라가 먼저 이동한 뒤 보스 몸체·포탈을 보여 주기까지의 시간(초, 시험값).")]
@@ -118,7 +121,7 @@ namespace SoulShift.Bosses
         public int EncounterBossIndex => bossIndex;
         /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
         public bool IsEncounterActive => phase != Phase.Idle;
-        /// <summary>처치 제한 시간이 흐르는 중인지. 최종 보스 전투와 등장 연출 중에는 false(#315).</summary>
+        /// <summary>처치 제한 시간이 흐르는 중인지. 등장 연출 중과 시간 종료 연출이 시작된 뒤에는 false. 최종 보스도 5분 제한이 있다(#684).</summary>
         public bool HasTimeLimit => limited;
 
         private void OnEnable()
@@ -212,11 +215,13 @@ namespace SoulShift.Bosses
                 // 2026-11-12 개정(01 §17): 생성·붕괴와 화면 밖 적은 등장 연출(컷씬·필드 확장) 동안만 멈춘다.
                 // 필드 확장이 끝나 전투가 시작되면 보스전 중에도 다시 돌아간다.
                 ReleaseEncounterHolds();
-                remaining = Mathf.Max(.1f, fightSeconds);
-                // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
-                limited = !director.IsFinalBoss(bossIndex);
+                // 3보스 모두 처치 제한 시간이 있다: 중간 보스 120초, 영혼 사냥꾼 5분(#684, AD4-07이 #315의 '최종 보스 무제한'을 대체).
+                // 판별은 BossDefinition.IsFinal 기준이다. 맵 변경 연출·일시정지 등 PAUSE 동안에는 줄지 않는다(LateUpdate).
+                var isFinal = director.IsFinalBoss(bossIndex);
+                remaining = Mathf.Max(.1f, isFinal ? finalFightSeconds : fightSeconds);
+                limited = true;
                 // 최종 보스전 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다(#553, AD-MP07). 전투가 끝나거나 새 런이면 EndEncounter가 원복한다.
-                if (!limited) SetFinalBossDrain(true);
+                if (isFinal) SetFinalBossDrain(true);
                 phase = Phase.Fight;
                 RefreshUi();
             }
