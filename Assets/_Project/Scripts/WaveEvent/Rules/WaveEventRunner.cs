@@ -16,6 +16,8 @@ namespace SoulShift.WaveEvent
         private readonly Func<float> random01;
 
         private float elapsed;
+        private float activeDuration;
+        private float activeRate;
         private int attempted;
         private int sectorCursor;
 
@@ -47,7 +49,13 @@ namespace SoulShift.WaveEvent
         public event Action<GameObject, Vector2> EnemySpawned;
 
         /// <summary>이미 진행 중이거나 설정·스포너가 없으면 false.</summary>
-        public bool Start()
+        public bool Start() => Start(null, 1f);
+
+        /// <summary>
+        /// 주기 웨이브용(#680): durationOverride가 있으면 설정의 지속 시간 대신 쓰고, countMultiplier는 초당 마릿수에 곱한다.
+        /// 수량·방향·위치 규칙은 보스 처치 웨이브와 같다.
+        /// </summary>
+        public bool Start(float? durationOverride, float countMultiplier)
         {
             if (IsActive || settings() == null || spawner() == null)
             {
@@ -55,8 +63,27 @@ namespace SoulShift.WaveEvent
             }
 
             ClearState();
+            var current = settings();
+            activeDuration = durationOverride ?? current.DurationSeconds;
+            activeRate = current.SpawnsPerSecond * Mathf.Max(0f, countMultiplier);
             IsActive = true;
             WaveStarted?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// 진행 중인 웨이브를 지금 끝낸다(남은 생성은 취소). WaveEnded를 한 번 발행한다. 진행 중이 아니면 false.
+        /// 주기 웨이브 도중 보스 처치 웨이브가 우선할 때 쓴다(#719).
+        /// </summary>
+        public bool End()
+        {
+            if (!IsActive)
+            {
+                return false;
+            }
+
+            IsActive = false;
+            WaveEnded?.Invoke();
             return true;
         }
 
@@ -81,8 +108,8 @@ namespace SoulShift.WaveEvent
             }
 
             elapsed += deltaTime;
-            var effective = Mathf.Min(elapsed, s.DurationSeconds);
-            var target = Mathf.FloorToInt(s.SpawnsPerSecond * effective + 1e-4f);
+            var effective = Mathf.Min(elapsed, activeDuration);
+            var target = Mathf.FloorToInt(activeRate * effective + 1e-4f);
             // 한 프레임에 만드는 수는 상한까지만. 못 만든 몫(attempted < target)은 다음 Tick에서 이어 처리한다.
             for (var budget = s.MaxSpawnPerFrame; attempted < target && budget > 0; budget--)
             {
@@ -91,7 +118,7 @@ namespace SoulShift.WaveEvent
             }
 
             // 시간이 다 됐어도 계획 몫이 남았으면 끝내지 않고 몫을 마저 만든 뒤 끝낸다(몫을 버리지도, 한꺼번에 만들지도 않는다).
-            if (elapsed >= s.DurationSeconds && attempted >= target)
+            if (elapsed >= activeDuration && attempted >= target)
             {
                 IsActive = false;
                 WaveEnded?.Invoke();
@@ -200,6 +227,8 @@ namespace SoulShift.WaveEvent
         private void ClearState()
         {
             elapsed = 0f;
+            activeDuration = 0f;
+            activeRate = 0f;
             attempted = 0;
             sectorCursor = 0;
             SpawnedCount = 0;

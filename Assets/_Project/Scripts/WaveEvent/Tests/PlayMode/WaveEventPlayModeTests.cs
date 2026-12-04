@@ -705,6 +705,324 @@ namespace SoulShift.WaveEvent.Tests
             return counter;
         }
 
+        // ---- #680 주기 웨이브(60초마다 20초): 시험에서는 간격·지속을 초 단위로 줄여 실제 시계로 확인한다 ----
+
+        private void SetPeriodic(float interval, float duration, float multiplier = 1f)
+        {
+            Set(waveSettings, "periodicEnabled", true);
+            Set(waveSettings, "periodicInterval", interval);
+            Set(waveSettings, "periodicDuration", duration);
+            Set(waveSettings, "periodicCountMultiplier", multiplier);
+        }
+
+        private void DisablePeriodic() => Set(waveSettings, "periodicEnabled", false);
+
+        private int CountStarted(Action onEnded = null)
+        {
+            var box = new int[1];
+            Action onStarted = () => box[0]++;
+            controller.GetType().GetEvent("WaveStarted").AddEventHandler(controller, onStarted);
+            if (onEnded != null) controller.GetType().GetEvent("WaveEnded").AddEventHandler(controller, onEnded);
+            startedBox = box;
+            return 0;
+        }
+
+        private int[] startedBox;
+
+        [UnityTest]
+        public IEnumerator Periodic_StartsAfterInterval_EndsAfterDuration_WaveStartedOnce()
+        {
+            Build();
+            SetPeriodic(0.6f, 0.4f);
+            Play();
+            var ended = 0;
+            Action onEnded = () => { ended++; DisablePeriodic(); };
+            CountStarted(onEnded);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "간격 전에는 시작하지 않는다");
+            Assert.AreEqual(0, startedBox[0]);
+
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+            yield return WaitUntil(() => ended == 1, 5f);
+
+            Assert.AreEqual(1, startedBox[0], "WaveStarted는 주기 웨이브당 정확히 한 번");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(4, Count(), "초당 10마리 × 0.4초 × 배율 1");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_CountMultiplier_ScalesSpawnTotal()
+        {
+            Build();
+            SetPeriodic(0.3f, 0.5f, 2f);
+            Play();
+            var ended = 0;
+            CountStarted(() => { ended++; DisablePeriodic(); });
+            yield return WaitUntil(() => ended == 1, 5f);
+            Assert.AreEqual(10, Count(), "10/초 × 0.5초 × 2배");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_PauseHoldsTimer_ResumeContinues()
+        {
+            Build();
+            SetPeriodic(0.5f, 0.2f);
+            Play();
+            Call(gameFlow, "Pause");
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "정지 중에는 주기 시각이 지나도 시작하지 않는다");
+            Assert.AreEqual(0f, (float)Get(controller, "PeriodicElapsed"), 1e-4f);
+
+            Call(gameFlow, "Resume");
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_HoldsWhileSpawnerDisabled_LikeBossArrival()
+        {
+            Build();
+            SetPeriodic(0.5f, 0.2f);
+            Play();
+            ((Behaviour)spawnDirector).enabled = false; // 보스 등장 연출·보스전이 SpawnDirector를 꺼 둔 상태
+            yield return new WaitForSecondsRealtime(0.9f);
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.AreEqual(0f, (float)Get(controller, "PeriodicElapsed"), 1e-4f, "연출 중에는 주기 타이머가 흐르지 않는다");
+
+            ((Behaviour)spawnDirector).enabled = true;
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_SkippedWhileBossWaveActive_NoDoubleStart()
+        {
+            Build();
+            Set(waveSettings, "durationSeconds", 1f);
+            SetPeriodic(0.4f, 0.2f);
+            Play();
+            var ended = 0;
+            CountStarted(() => { ended++; DisablePeriodic(); });
+
+            KillBoss(0, false); // 보스 처치 웨이브(1초) 시작 → 0.4초 시각에 겹침
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            yield return WaitUntil(() => ended == 1, 5f);
+
+            Assert.AreEqual(1, startedBox[0], "겹친 주기 회차는 건너뛰어 WaveStarted가 한 번뿐");
+            Assert.AreEqual(10, Count(), "보스 처치 웨이브 수량 그대로(10/초 × 1초)");
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_NewRun_ResetsTimerAndWave()
+        {
+            Build();
+            SetPeriodic(5f, 0.3f);
+            Play();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.Greater((float)Get(controller, "PeriodicElapsed"), 0.1f);
+
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.Less((float)Get(controller, "PeriodicElapsed"), 0.1f, "새 런에서 주기 타이머가 처음부터");
+
+            // 진행 중이던 주기 웨이브도 새 런에서 끊긴다.
+            SetPeriodic(0.2f, 3f);
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(0, Count());
+        }
+
+        [UnityTest]
+        public IEnumerator Periodic_WaveEnemiesNotCounted_RegularSpawnContinuesDuringWave()
+        {
+            Build();
+            SetPhaseSpawn(0.05f, 3);
+            Set(waveSettings, "maxSpawnPerFrame", 100);
+            SetPeriodic(0.3f, 1.5f, 6f); // 10/초 × 1.5 × 6 = 90마리
+            Play();
+            yield return WaitUntil(() => (bool)Get(controller, "IsActive"), 3f);
+            DisablePeriodic();
+            yield return WaitUntil(() => WaveEnemies().Length >= 20 && RegularEnemies().Length >= 3, 5f);
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "웨이브 중에도 일반 생성이 구간 최대까지 이어진다");
+            Assert.AreEqual(3, RegularEnemies().Length);
+            Assert.AreEqual(3, (int)Call(spawnDirector, "CountAlive"), "CountAlive는 웨이브 적을 세지 않는다");
+        }
+
+        // ---- #719 주기 웨이브 도중 보스 처치: 보스 처치 웨이브가 우선(주기 웨이브를 끝내고 처치 웨이브를 시작) ----
+
+        [UnityTest]
+        public IEnumerator PeriodicPreempt_FirstBossAtWaveStart_BossWaveStartsWithSignal()
+        {
+            Build();
+            Set(waveSettings, "durationSeconds", 0.5f);
+            SetPeriodic(30f, 3f);
+            Play();
+            var ended = 0;
+            CountStarted(() => ended++);
+
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(1, startedBox[0]);
+
+            KillBoss(0, false); // 주기 웨이브 시작 직후 첫 보스 처치
+            Assert.AreEqual(2, startedBox[0], "처치 웨이브의 WaveStarted가 보존된다(주기 1 + 처치 1)");
+            Assert.AreEqual(1, ended, "주기 웨이브는 즉시 끝난다");
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "처치 웨이브가 진행 중(동시에 최대 1개)");
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.IsFalse((bool)Get(controller, "IsEliteActive"), "첫 보스는 엘리트 없음");
+
+            yield return WaitUntil(() => ended == 2, 5f);
+            Assert.AreEqual(2, startedBox[0]);
+            Assert.AreEqual(5, Count(), "처치 웨이브 수량 10/초 × 0.5초(주기 웨이브 몫은 취소)");
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicPreempt_SecondBossNearWaveEnd_EliteWaveKept()
+        {
+            Build(1f);
+            Set(waveSettings, "durationSeconds", 0.5f);
+            SetPeriodic(30f, 1f);
+            Play();
+            var ended = 0;
+            CountStarted(() => ended++);
+
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"));
+            yield return new WaitForSecondsRealtime(0.8f); // 주기 웨이브 종료 직전(남은 생성 몫이 거의 없다)
+
+            KillBoss(1, false);
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "두 번째 보스의 처치 웨이브가 시작된다");
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "엘리트 규칙이 보존된다");
+            Assert.AreEqual(2, startedBox[0]);
+
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(2, startedBox[0]);
+            Assert.Greater((int)Get(controller, "EliteCount"), 0, "엘리트가 실제로 생성된다(확률 1)");
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicPreempt_NewRun_ClearsState_FinalBossNoWave()
+        {
+            Build();
+            SetPeriodic(30f, 3f);
+            Play();
+            Call(controller, "StartPeriodicWave");
+            KillBoss(2, true); // 최종 보스: 웨이브 없음 → 주기 웨이브는 그대로
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+
+            KillBoss(0, false);
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "새 런에서 같은 번호의 보스가 다시 발동한다");
+            DisablePeriodic();
+        }
+
+        // ---- #738 예약 경로 × #719 주기 웨이브 정합: 신호로 풀린 처치 웨이브가 StartWave를 거쳐 같은 우선 규칙을 따른다 ----
+
+        [UnityTest]
+        public IEnumerator ScheduledKillWave_SignalWhilePeriodicActive_PreemptsOnce_EliteKept()
+        {
+            Build(1f, 60f); // 안전 상한을 길게 둬 신호만으로 시작함을 확인한다
+            Set(waveSettings, "durationSeconds", 0.5f);
+            SetPeriodic(30f, 3f);
+            Play();
+            var ended = 0;
+            CountStarted(() => ended++);
+
+            KillBoss(1, false); // 두 번째 보스 처치 → 대사 도중이라 예약만
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Assert.AreEqual(0, startedBox[0]);
+
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"), "예약 중이어도 주기 웨이브 시작은 막지 않는다(현재 동작)");
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"), "주기 웨이브가 예약을 지우지 않는다");
+            Assert.AreEqual(1, startedBox[0]);
+
+            RaiseKillDialogueFinished(1);
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+            Assert.AreEqual(2, startedBox[0], "처치 웨이브 WaveStarted가 정확히 1회(주기 1 + 처치 1)");
+            Assert.AreEqual(1, ended, "주기 웨이브는 즉시 끝난다");
+            Assert.IsTrue((bool)Get(controller, "IsActive"), "처치 웨이브가 진행 중(동시에 최대 1개)");
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "엘리트 규칙 보존");
+
+            RaiseKillDialogueFinished(1); // 같은 신호 중복
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+            Assert.AreEqual(2, startedBox[0], "중복 신호·종료 뒤에도 WaveStarted는 2회 그대로");
+            Assert.Greater((int)Get(controller, "EliteCount"), 0, "엘리트가 실제로 생성된다(확률 1)");
+            DisablePeriodic();
+        }
+
+        [UnityTest]
+        public IEnumerator ScheduledKillWave_StartedBeforePeriodicTime_PeriodicSkipped()
+        {
+            Build(0f, 60f);
+            Set(waveSettings, "durationSeconds", 1f);
+            SetPeriodic(0.4f, 0.2f);
+            Play();
+            var ended = 0;
+            CountStarted(() => { ended++; DisablePeriodic(); });
+
+            KillBoss(0, false);
+            RaiseKillDialogueFinished(0); // 신호로 처치 웨이브(1초) 시작 → 0.4초 시각에 주기 회차가 겹침
+            Assert.AreEqual(1, startedBox[0]);
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            yield return WaitUntil(() => ended == 1, 5f);
+
+            Assert.AreEqual(1, startedBox[0], "겹친 주기 회차는 건너뛰어 WaveStarted가 한 번뿐");
+            Assert.AreEqual(10, Count(), "처치 웨이브 수량 그대로");
+        }
+
+        [UnityTest]
+        public IEnumerator ScheduledKillWave_NewRun_ClearsReservationRememberedSignalAndPeriodic()
+        {
+            Build(0f, 60f);
+            SetPeriodic(30f, 3f);
+            Play();
+            CountStarted();
+
+            Call(controller, "StartPeriodicWave");
+            KillBoss(0, false);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            var before = startedBox[0];
+
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "새 런에서 예약이 지워진다");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.Less((float)Get(controller, "PeriodicElapsed"), 0.1f, "주기 타이머도 처음부터");
+            RaiseKillDialogueFinished(0);
+            Assert.AreEqual(before, startedBox[0], "지워진 예약은 이전 런의 신호로 되살아나지 않는다");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+
+            // 처치 전에 기억해 둔 신호도 새 런에서 지워져 다음 런의 처치가 즉시 시작되지 않는다.
+            RaiseKillDialogueFinished(1);
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            KillBoss(1, false);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"), "기억한 신호가 지워져 예약만 된다");
+            Assert.IsFalse((bool)Get(controller, "IsActive"));
+            DisablePeriodic();
+        }
+
         // ---- 구성 ----
 
         // killDelay: 보스 처치 뒤 웨이브 시작 지연(#738). 기존 시험은 웨이브 자체를 보므로 0(즉시)으로 두고, 지연 시험만 값을 준다.

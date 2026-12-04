@@ -4,6 +4,7 @@ using SoulShift.Core;
 using SoulShift.Skills;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -19,6 +20,7 @@ namespace SoulShift.UI
     }
 
     /// <summary>상단 버튼 아래 빠른 구매 표시. 구매/슬롯 정책과 정지 관리는 기존 시스템에 위임한다.</summary>
+    [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     public sealed class QuickBuyShopView : MonoBehaviour
     {
@@ -51,7 +53,9 @@ namespace SoulShift.UI
         public event Action<string> Purchased;
         private bool CanPurchase => controller != null && controller.IsOpen && gameFlow != null
             && gameFlow.IsPausedFor(PauseReason.Shop) && !gameFlow.IsPausedFor(PauseReason.Menu)
-            && !gameFlow.IsPausedFor(PauseReason.Selection);
+            && !gameFlow.IsPausedFor(PauseReason.Selection) && !gameFlow.IsPausedFor(PauseReason.DeveloperTool)
+            && !gameFlow.IsPausedFor(PauseReason.Story) && !gameFlow.IsPausedFor(PauseReason.MapChange)
+            && !gameFlow.IsPausedFor(PauseReason.TimeOver);
 
         private void OnEnable()
         {
@@ -115,6 +119,11 @@ namespace SoulShift.UI
             if (openHandle != null && (controller == null || controller.OpenButton != openHandle))
                 openHandle.interactable = controller != null && (isOpen || controller.CanOpenNow);
             if (!isOpen) return;
+            if (CanPurchase)
+            {
+                ClearShopFocus();
+                ReadShopKeys();
+            }
             if (hoveredAreas.Count == 0 && Time.unscaledTime >= closeAt) { controller.Close(); return; }
             if (flyout != null)
             {
@@ -124,6 +133,48 @@ namespace SoulShift.UI
                 flyout.anchoredPosition = restingPosition + new Vector2(0, Mathf.Lerp(-4, 0, t));
             }
         }
+        private void ReadShopKeys()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            var previous = keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame
+                || keyboard.upArrowKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame;
+            var next = keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame
+                || keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame;
+            var direction = (next ? 1 : 0) - (previous ? 1 : 0);
+            if (!previous && !next && !keyboard.spaceKey.wasPressedThisFrame) return;
+
+            closeAt = float.PositiveInfinity;
+            if (direction != 0) MoveSelection(direction);
+            else if (!previous && !next) PurchaseSelected();
+        }
+
+        private void MoveSelection(int direction)
+        {
+            if (inventory == null) return;
+            var selected = Array.FindIndex(products, tile => tile != null && tile.productId == selectedId);
+            var start = selected < 0 && direction < 0 ? products.Length : selected;
+            for (var i = start + direction; i >= 0 && i < products.Length; i += direction)
+            {
+                var tile = products[i];
+                if (tile == null || tile.button == null || !tile.button.gameObject.activeInHierarchy
+                    || inventory.FindProduct(tile.productId) == null) continue;
+                HoverProduct(tile.productId);
+                return;
+            }
+        }
+
+        private void ClearShopFocus()
+        {
+            // Prevent uGUI Submit from acting on a button focused with the mouse.
+            var system = EventSystem.current;
+            var selected = system != null ? system.currentSelectedGameObject : null;
+            if (selected != null && (selected.transform.IsChildOf(transform)
+                || (flyout != null && selected.transform.IsChildOf(flyout))))
+                system.SetSelectedGameObject(null);
+        }
+
         private void ResetForNewRun()
         {
             ResetHover();

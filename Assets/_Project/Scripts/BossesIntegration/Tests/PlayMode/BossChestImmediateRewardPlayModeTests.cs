@@ -139,6 +139,23 @@ namespace SoulShift.Bosses.Tests
         private static int WorldPickups() => Object.FindObjectsByType<DropItem>(FindObjectsSortMode.None).Count(i => i.IsInitialized);
 
         [UnityTest]
+        public IEnumerator ChestReward_HealsWhileSelectionIsPaused_OnlyOnce()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var selection = Enum.Parse(CoreType("SoulShift.Core.PauseReason"), "Selection");
+            Assert.IsTrue((bool)Call(flow, "Pause", selection));
+
+            var rewards = NewAdapter();
+            var offer = new BossChestOpenInfo(0, Vector2.zero, Tier1, new BossChestRewardProgress());
+            Assert.IsTrue(rewards.SpawnRewards(offer));
+            Assert.IsTrue(rewards.SpawnRewards(offer));
+            Assert.That(wallet.Balance, Is.EqualTo(Tier1.TotalCoins));
+            Assert.That(Hp, Is.EqualTo(before + Tier1.potionHeal).Within(Epsilon));
+            Assert.That(Time.timeScale, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Open_GrantsCoinsAndHealsImmediately()
         {
             yield return BuildWorld(50f);
@@ -263,6 +280,65 @@ namespace SoulShift.Bosses.Tests
 
             Assert.AreEqual(0, wallet.Balance);
             Assert.AreEqual(before, Hp, Epsilon);
+        }
+
+        private sealed class SessionCatcher
+        {
+            public BossChestRewardSession Session;
+            public void On(object chest, BossChestRewardSession session) => Session = session;
+        }
+
+        private static SessionCatcher Catch(Component chest)
+        {
+            var catcher = new SessionCatcher();
+            var ev = chest.GetType().GetEvent("RewardOffered");
+            ev.AddEventHandler(chest, Delegate.CreateDelegate(ev.EventHandlerType, catcher, typeof(SessionCatcher).GetMethod("On")));
+            return catcher;
+        }
+
+        private object SelectionReason() => Enum.Parse(CoreType("SoulShift.Core.PauseReason"), "Selection");
+
+        [UnityTest]
+        public IEnumerator ConfirmDuringSelectionPause_GrantsHpAndCoinsOnFirstConfirm()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+            Assert.IsNotNull(catcher.Session);
+
+            Assert.IsTrue((bool)Call(flow, "Pause", SelectionReason()));
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+            Assert.AreEqual(100, wallet.Balance);
+            Assert.AreEqual(BossChestConfirmResult.AlreadyClaimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+            Assert.AreEqual(100, wallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator ConfirmWhilePlaying_HealApplied_AndMatchesRecord()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+        }
+
+        [UnityTest]
+        public IEnumerator AdapterAtFullHp_RecordsPotionDone_NotRetried()
+        {
+            yield return BuildWorld(0f);
+            var adapter = NewAdapter();
+            var progress = new BossChestRewardProgress();
+
+            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, Tier1, progress)), "최대 HP라 회복할 게 없어도 완료");
+            Assert.IsTrue(progress.PotionSpawned);
         }
     }
 }

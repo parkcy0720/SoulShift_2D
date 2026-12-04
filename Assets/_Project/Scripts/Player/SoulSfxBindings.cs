@@ -228,7 +228,16 @@ namespace SoulShift.Player
         {
             var current = flow != null ? flow : GameFlow.Instance;
             var active = current != null && current.IsSlowMotionActive;
-            if (SoulSfxExtraIds.SlowMotionStarted(slowMotionWasActive, active)) SoulSfx.Play(SoulSfxExtraIds.DeathSlow, .6f, true);
+            if (SoulSfxExtraIds.SlowMotionStarted(slowMotionWasActive, active))
+            {
+                var id = current.ActiveSlowMotionCue switch
+                {
+                    GameFlow.SlowMotionCue.PlayerDeath => "death.slow_player",
+                    GameFlow.SlowMotionCue.BossKill => "death.slow_boss",
+                    _ => SoulSfxExtraIds.DeathSlow
+                };
+                SoulSfx.Play(id, .6f, true);
+            }
             slowMotionWasActive = active;
         }
         // 상점 순간이동(#415): 기존 효과음 중 그림자 질주를 재사용한다. 새 음원은 만들지 않는다(#431).

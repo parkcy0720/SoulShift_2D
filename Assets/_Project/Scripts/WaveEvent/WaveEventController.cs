@@ -15,6 +15,7 @@ namespace SoulShift.Core
     /// 주의: 웨이브 적에는 WaveSpawnedEnemy 표식이 붙어 SpawnDirector.CountAlive()가 세지 않으므로, 웨이브 중에도 일반 생성은 구간 최대(15·25·35)까지 이어진다.
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
     /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 처치 대사 종료 신호(BossArrivalSequence.KillDialogueFinished, #738)를 받으면 시작해 처치 대사가 끝난 다음에 나온다. 신호가 끝내 안 오면 postBossKillWaveDelay(안전 상한, 기본 20초) 뒤에 시작한다.
+    /// 주기 웨이브(#680) 도중 보스 처치 웨이브가 시작되면(예약이 풀려 StartWave가 불릴 때 포함) 주기 웨이브를 끝내고 처치 웨이브가 우선한다(#719).
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -34,6 +35,7 @@ namespace SoulShift.Core
         [SerializeField, Min(0f)] private float postBossKillWaveDelay = PostBossWaveScheduler.DefaultDelaySeconds;
 
         private WaveEventRunner runner;
+        private readonly PeriodicWaveTimer periodicTimer = new PeriodicWaveTimer();
         private BossDirector subscribedBoss;
         private readonly HashSet<int> handledBosses = new HashSet<int>();
         private bool eliteActive;
@@ -57,6 +59,12 @@ namespace SoulShift.Core
         public float PostBossKillWaveDelay { get => postBossKillWaveDelay; set => postBossKillWaveDelay = Mathf.Max(0f, value); }
 
         public bool IsActive => runner != null && runner.IsActive;
+        /// <summary>주기 웨이브(#680) 타이머의 현재 경과(시험·진단용).</summary>
+        public float PeriodicElapsed => periodicTimer.Elapsed;
+
+        /// <summary>진행 중인 웨이브가 주기 웨이브인지.</summary>
+        public bool IsPeriodicWave { get; private set; }
+
         public int SpawnedCount => runner != null ? runner.SpawnedCount : 0;
 
         /// <summary>웨이브가 시작될 때(영혼 혼잣말 등 #650이 구독).</summary>
@@ -99,6 +107,7 @@ namespace SoulShift.Core
             runner.WaveEnded += () =>
             {
                 eliteActive = false;
+                IsPeriodicWave = false;
                 WaveEnded?.Invoke();
             };
             runner.EnemySpawned += OnWaveEnemySpawned;
@@ -273,8 +282,15 @@ namespace SoulShift.Core
         {
             if (runner.IsActive)
             {
-                eliteActive |= withElite;
-                return false;
+                if (!IsPeriodicWave)
+                {
+                    eliteActive |= withElite;
+                    return false;
+                }
+
+                // 보스 처치 웨이브 우선(#719): 주기 웨이브는 남은 생성을 취소하고 끝낸 뒤, 처치 웨이브가 새로 시작해
+                // WaveStarted 1회와 엘리트 규칙(첫 보스 웨이브만, 두 번째 보스 웨이브+엘리트)이 그대로 지켜진다.
+                runner.End();
             }
 
             eliteCount = 0;
@@ -296,13 +312,44 @@ namespace SoulShift.Core
 
         // SpawnDirector와 같은 기준: PLAY일 때만 시간이 흐르고, Pause(메뉴·상점·상자 선택 등)에서는 멈춘다.
         // 보스 등장 연출 등으로 스포너가 꺼져 있는 동안도 같은 경로로 시간과 생성 기회를 함께 멈추고, 끝나면 남은 시간으로 이어 간다.
-        private void Update() => runner.Tick(Time.deltaTime, gameFlow != null && gameFlow.IsPlaying && IsSpawnerAvailable());
+        private void Update()
+        {
+            var canRun = gameFlow != null && gameFlow.IsPlaying && IsSpawnerAvailable();
+            runner.Tick(Time.deltaTime, canRun);
+
+            // 주기 웨이브(#680): 웨이브와 같은 게이트(PLAY·스포너 사용 가능)에서만 타이머가 흐른다.
+            // 겹침: 진행 중인 웨이브(보스 처치 웨이브 포함)가 있으면 이번 회차는 건너뛴다.
+            var s = settings;
+            if (s != null && periodicTimer.Tick(Time.deltaTime, canRun, s.PeriodicEnabled, s.PeriodicInterval, runner.IsActive))
+            {
+                StartPeriodicWave();
+            }
+        }
+
+        /// <summary>주기 웨이브를 시작한다(경고·사이렌은 보스 처치 웨이브와 같은 WaveStarted를 쓴다). 진행 중이거나 설정·스포너가 없으면 false.</summary>
+        public bool StartPeriodicWave()
+        {
+            var s = settings;
+            if (s == null || runner.IsActive) return false;
+
+            eliteCount = 0;
+            eliteActive = false;
+            if (runner.Start(s.PeriodicDuration, s.PeriodicCountMultiplier))
+            {
+                IsPeriodicWave = true;
+                return true;
+            }
+
+            return false;
+        }
 
         private bool IsSpawnerAvailable() => !(Spawner is IWaveSpawnAvailability gate) || gate.IsSpawnAvailable;
 
         private void OnRunResetRequested()
         {
             runner.Reset();
+            periodicTimer.Reset();
+            IsPeriodicWave = false;
             handledBosses.Clear();
             eliteActive = false;
             eliteCount = 0;

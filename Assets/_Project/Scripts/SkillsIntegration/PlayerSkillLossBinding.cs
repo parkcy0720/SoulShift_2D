@@ -15,6 +15,8 @@ namespace SoulShift.SkillsIntegration
     {
         private PlayerStateController player;
         private SkillInventory inventory;
+
+        /// <summary>Raised after the slot is cleared. Supplies the former slot index and contents.</summary>
         public event Action<int, SkillSlot> SkillLost;
 
         private void Awake()
