@@ -35,6 +35,12 @@ namespace SoulShift.Bosses
         public float TotalSeconds => BossLifeMotion.DeathPresentationDuration(clipSeconds, holdSeconds);
         public float ElapsedSeconds => elapsed;
 
+        /// <summary>사망 클립(쓰러지는 동작) 길이. 이 시간이 지나면 보스가 완전히 누운 자세를 유지한다(#693 처치 대사 시점).</summary>
+        public float ClipSeconds => clipSeconds;
+
+        /// <summary>쓰러지는 동작이 끝나 보스가 누운 상태인지. 클립이 없으면 처음부터 true다.</summary>
+        public bool IsLyingDown => elapsed + 1e-5f >= clipSeconds;
+
         /// <summary>연출이 끝나 본체를 정리하기 직전에 한 번 호출된다. 즉시 정리(DestroyNow)에서는 호출되지 않는다.</summary>
         public event Action<BossDeathSequence> Completed;
 
