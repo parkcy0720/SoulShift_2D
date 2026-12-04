@@ -24,10 +24,12 @@ namespace SoulShift.UI.Story
         private Texture2D texture;
         private RectTransform frame;
         private Image illustration;
+        private Material illustrationMaterial;
         private Canvas canvas;
         private byte[] frames;
         private StoryPixelMotion motion;
         private int cutIndex = -1;
+        private FirstPossessionCutsceneArt.BodyArt bodyArt;
         public Action Advance, Skip;
         // #699: 화면 오른쪽 위의 스킵 버튼(320x180 픽셀 좌표, 위가 y=0)과 대사창의 "다음" 삼각형(▶).
         public const int SkipX = 252, SkipY = 7, SkipW = 60, SkipH = 15;
@@ -64,14 +66,35 @@ namespace SoulShift.UI.Story
 
         public void Show(int index) => Show(index, null, null);
 
+        public void Show(int index, FirstPossessionCutsceneArt.BodyArt art)
+        {
+            var id = catalogue.cuts[index].id;
+            Show(index, art?.IllustrationFor(id), id == "possession" ? art?.placeholder : null);
+            bodyArt = art;
+        }
+
+        public string GetSpeaker(int lineIndex)
+        {
+            var speaker = bodyArt?.SpeakerFor(Current.id);
+            return string.IsNullOrEmpty(speaker) ? Current.lines[lineIndex].speaker : speaker;
+        }
+
         /// <summary>별도 Image로 그려 읽기 불가/아틀라스 Sprite도 지원한다. 누락 시 기존 프레임.</summary>
         public void Show(int index, Sprite sprite, TextAsset placeholder)
         {
-            cutIndex = index;
-            // 외부 호출에서도 첫 빙의 컷 이외의 그림은 교체하지 않는다.
+            cutIndex = index; bodyArt = null;
+            // 외부 호출에서도 최초 빙의 묶음 외의 그림은 교체하지 않는다.
             var isPossession = Current.id == "possession";
-            illustration.sprite = isPossession ? sprite : null;
+            var isBodyCut = isPossession || Current.id == "discovery" || Current.id == "interception";
+            illustration.sprite = isBodyCut ? sprite : null;
             illustration.enabled = illustration.sprite != null;
+            if (illustration.enabled)
+            {
+                if (illustrationMaterial == null)
+                    illustrationMaterial = new Material(Resources.Load<Shader>("StoryIllustrationPixel"));
+                illustrationMaterial.SetVector("_ArtUvRect", UnityEngine.Sprites.DataUtility.GetOuterUV(illustration.sprite));
+                illustration.material = illustrationMaterial;
+            }
             var packed = isPossession && placeholder != null ? placeholder : Resources.Load<TextAsset>("StoryCutscenes/" + Current.id);
             using (var input = new MemoryStream(packed.bytes))
             using (var gzip = new GZipStream(input, CompressionMode.Decompress))
@@ -93,9 +116,10 @@ namespace SoulShift.UI.Story
             var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
             Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
             if (!illustration.enabled) motion?.Apply(indices, time);
+            // Current.label은 편집용 메타데이터다. 장면 번호·영문 제목을 화면에 그리지 않는다.
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
-            Text(line.speaker, 18, 136, 20, 210); Triangle();
+            Text(GetSpeaker(lineIndex), 18, 136, 20, 210); Triangle();
             DrawSkipButton();
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
             for (var y = 0; y < H; y++) for (var x = 0; x < W; x++)
@@ -166,6 +190,6 @@ namespace SoulShift.UI.Story
                 Dot(cx+2*dx,cy,10); Dot(cx+dx,cy+dy,10); Dot(cx,cy+2*dy,10); Dot(cx+2*dx,cy+2*dy,5);
             }
         }
-        private void OnDestroy() { if (texture != null) Destroy(texture); }
+        private void OnDestroy() { if (texture != null) Destroy(texture); if (illustrationMaterial != null) Destroy(illustrationMaterial); }
     }
 }

@@ -125,12 +125,15 @@ namespace SoulShift.UI.Tests
             var sprites = new Dictionary<string, Sprite>();
             foreach (var entry in (Array)Field(art, "bodies"))
             {
-                var texture = new Texture2D(2, 2);
-                texture.SetPixels(Enumerable.Repeat(Color.red, 4).ToArray()); texture.Apply();
-                var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f);
-                temporaryArt.Add(sprite); temporaryArt.Add(texture);
-                sprites.Add((string)Field(entry, "bodyId"), sprite);
-                SetField(entry, "illustration", sprite);
+                foreach (var pair in new[] { new[] { "possession", "illustration" }, new[] { "discovery", "discoveryIllustration" }, new[] { "interception", "interceptionIllustration" } })
+                {
+                    var texture = new Texture2D(2, 2);
+                    texture.SetPixels(Enumerable.Repeat(Color.red, 4).ToArray()); texture.Apply();
+                    var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f);
+                    temporaryArt.Add(sprite); temporaryArt.Add(texture);
+                    sprites.Add((string)Field(entry, "bodyId") + ":" + pair[0], sprite);
+                    SetField(entry, pair[1], sprite);
+                }
             }
             SetField(story, "possessionArt", art);
             return sprites;
@@ -152,13 +155,11 @@ namespace SoulShift.UI.Tests
             Call(flow, "Resume", selection); Call(story, "LateUpdate");
             Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
             Assert.That(Illustration.enabled, Is.True);
-            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]), "후속 빙의가 최초 몸 정보를 덮어쓰면 안 된다");
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id + ":possession"]), "후속 빙의가 최초 몸 정보를 덮어쓰면 안 된다");
             var pixels = ((Texture2D)Field(View, "texture")).GetPixels32();
             Assert.That(pixels[(179 - 80) * 320 + 160].a, Is.EqualTo(0), "Sprite 배경을 가리지 않는다");
             Assert.That(pixels[(179 - 140) * 320 + 160].a, Is.EqualTo(255), "대사창은 불투명하게 유지한다");
-            for (var i = 0; i < 12 && Get<int>(story, "CurrentCut") == 6; i++) Call(story, "Advance");
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(7));
-            Assert.That(Illustration.enabled, Is.False, "발각·저지는 기존 그림을 유지한다");
+            AssertBodySequence(id, sprites);
             Call(story, "SkipCurrentStory");
             Call(story, "OnPossessed", Body(id), fromBody); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False, "같은 런에서는 한 번만 표시한다");
@@ -177,9 +178,105 @@ namespace SoulShift.UI.Tests
             Call(story, "OnPossessed", Body(id), kind); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
             Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
-            Assert.That(Illustration.sprite, Is.SameAs(sprites[id]));
+            Assert.That(Illustration.sprite, Is.SameAs(sprites[id + ":possession"]));
+            AssertBodySequence(id, sprites);
         }
 
+        private void AssertBodySequence(string id, Dictionary<string, Sprite> sprites)
+        {
+            foreach (var cut in new[] { "possession", "discovery", "interception" })
+            {
+                Assert.That((string)Field(Get<object>(View, "Current"), "id"), Is.EqualTo(cut));
+                Assert.That(Illustration.sprite, Is.SameAs(sprites[id + ":" + cut]), id + ":" + cut);
+                Assert.That(Illustration.material.shader.name, Is.EqualTo("SoulShift/UI/StoryIllustrationPixel"));
+                var pixels = ((Texture2D)Field(View, "texture")).GetPixels32();
+                Assert.That(pixels[(179 - 9) * 320 + 12].a, Is.Zero, "장면 라벨이 배경을 가리지 않는다");
+                Assert.That(pixels[(179 - 10) * 320 + 260].a, Is.EqualTo(255), "SKIP 버튼 유지");
+                if (cut != "possession")
+                {
+                    var bodyNames = new Dictionary<string, string> { { "knight", "기사" }, { "mage", "마법사" }, { "assassin", "암살자" }, { "golem", "골렘" } };
+                    Assert.That(Call(View, "GetSpeaker", 0), Is.Not.EqualTo(bodyNames[id]), "빙의한 몸이 자기 자신을 추궁하지 않는다");
+                }
+                var index = Get<int>(story, "CurrentCut");
+                for (var i = 0; i < 12 && Get<int>(story, "CurrentCut") == index && Get<bool>(story, "IsShowing"); i++) Call(story, "Advance");
+            }
+            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
+        }
+
+        [TestCase("knight")] [TestCase("mage")] [TestCase("assassin")] [TestCase("golem")]
+        public void MissingFollowupArtKeepsSameBodyAndDoesNotLeakIntoOtherCuts(string id)
+        {
+            var art = Object.Instantiate(Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt"));
+            temporaryArt.Add(art);
+            var entry = Call(art, "Find", Body(id));
+            SetField(entry, "discoveryIllustration", null); SetField(entry, "interceptionIllustration", null);
+            foreach (var cut in new[] { "discovery", "interception" })
+                Assert.That(Call(entry, "IllustrationFor", cut), Is.SameAs(Field(entry, "illustration")));
+            Assert.That(Call(entry, "IllustrationFor", "awakening"), Is.Null);
+            Assert.That(Call(entry, "IllustrationFor", "hunter"), Is.Null);
+            foreach (var index in new[] { 7, 8 })
+            {
+                Call(View, "Show", index, entry); Call(View, "Draw", 0f, 0, 0f);
+                Assert.That(Illustration.sprite, Is.SameAs(Field(entry, "illustration")));
+            }
+            Call(View, "Show", 0, entry);
+            Assert.That(Illustration.enabled, Is.False);
+        }
+
+        [Test] public void IllustrationShaderUsesNativeStoryPixels()
+        {
+            var shader = Resources.Load<Shader>("StoryIllustrationPixel");
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(UnityEditor.ShaderUtil.ShaderHasError(shader), Is.False);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("GPU 픽셀 검사는 그래픽 장치가 있는 Editor에서 실행한다.");
+            var source = new Texture2D(640, 360, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            var readback = new Texture2D(640, 360, TextureFormat.RGBA32, false);
+            var material = new Material(shader);
+            var target = RenderTexture.GetTemporary(640, 360, 0, RenderTextureFormat.ARGB32);
+            var previous = RenderTexture.active;
+            try
+            {
+                var colors = new Color32[640 * 360];
+                for (var y = 0; y < 360; y++) for (var x = 0; x < 640; x++)
+                    colors[y * 640 + x] = new Color32((byte)(32 + x % 4 * 64), (byte)(32 + y % 4 * 64), 100, 255);
+                source.SetPixels32(colors); source.Apply();
+                Graphics.Blit(source, target, material);
+                RenderTexture.active = target;
+                readback.ReadPixels(new Rect(0, 0, 640, 360), 0, 0); readback.Apply();
+                var pixels = readback.GetPixels32();
+                for (var y = 0; y < 360; y += 2) for (var x = 0; x < 640; x += 2)
+                {
+                    var p = pixels[y * 640 + x];
+                    Assert.That(pixels[y * 640 + x + 1], Is.EqualTo(p));
+                    Assert.That(pixels[(y + 1) * 640 + x], Is.EqualTo(p));
+                    Assert.That(pixels[(y + 1) * 640 + x + 1], Is.EqualTo(p));
+                }
+                Assert.That(pixels[0], Is.Not.EqualTo(pixels[2]), "단색 출력으로 검사를 통과하면 안 된다");
+            }
+            finally
+            {
+                RenderTexture.active = previous; RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(source); Object.DestroyImmediate(readback); Object.DestroyImmediate(material);
+            }
+        }
+        [Test] public void SceneLabelsAreMetadataAndNeverRendered()
+        {
+            for (var index = 0; index < Get<int>(View, "CutCount"); index++)
+            {
+                Call(View, "Show", index); Call(View, "Draw", 0f, 0, 0f);
+                var before = ((Texture2D)Field(View, "texture")).GetPixels32();
+                var cut = Get<object>(View, "Current");
+                var label = Field(cut, "label");
+                try
+                {
+                    SetField(cut, "label", "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ");
+                    Call(View, "Draw", 0f, 0, 0f);
+                    CollectionAssert.AreEqual(before, ((Texture2D)Field(View, "texture")).GetPixels32(), "라벨 출력 금지: " + index);
+                }
+                finally { SetField(cut, "label", label); }
+            }
+        }
         [TestCase(null)] [TestCase("unknown")] [TestCase("mage")]
         public void MissingIllustrationUsesExistingPossessionFrame(string id)
         {
@@ -209,9 +306,12 @@ namespace SoulShift.UI.Tests
             {
                 var entry = Call(art, "Find", Body(id));
                 Assert.That(entry, Is.Not.Null, id);
-                var sprite = Field(entry, "illustration") as Sprite;
-                Assert.That(sprite, Is.Not.Null, id + " 컷씬 일러스트 누락");
-                Assert.That(illustrations.Add(sprite), Is.True, id + " 일러스트가 다른 몸과 중복됨");
+                foreach (var cut in new[] { "possession", "discovery", "interception" })
+                {
+                    var sprite = Call(entry, "IllustrationFor", cut) as Sprite;
+                    Assert.That(sprite, Is.Not.Null, id + ":" + cut + " 일러스트 누락");
+                    Assert.That(illustrations.Add(sprite), Is.True, id + ":" + cut + " 그림 중복");
+                }
                 Assert.That(Field(entry, "placeholder"), Is.SameAs(Resources.Load<TextAsset>("StoryCutscenes/possession")));
             }
             Assert.That(Call(art, "Find", Body("unknown")), Is.Null);
