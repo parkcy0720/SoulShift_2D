@@ -2841,5 +2841,37 @@
     "peak_dbfs": -9.0,
     "energy_above_4khz": 2.921e-05,
     "sha256": "1a12d6cbd75a4ccb618997f7fd32b0184369912b90e0f425dc126185dfc9457a"
+  },
+  {
+    "id": "boss.timeover_jump",
+    "label": "시간 종료 보스 도약",
+    "family": "timeover_presentation",
+    "seconds": 0.9,
+    "pitch": 0,
+    "stages": 3,
+    "status": "#685 기존 훅 자동 연결; 직접 청취·게임 확인 대기",
+    "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.timeover_jump.wav",
+    "source": "SOUL SHIFT 자체 제작 — 박채연/Codex 절차 합성; 외부 샘플·녹음·생성형 오디오 미사용",
+    "timbre_revision": "timeover-jump-slam-v1",
+    "rms_dbfs": -22.82,
+    "peak_dbfs": -8.87,
+    "energy_above_4khz": 1e-08,
+    "sha256": "db0b1bcd399d57b6d4519e56af8f0c615ee015af982386a9c90a544c403e873a"
+  },
+  {
+    "id": "boss.timeover_slam",
+    "label": "시간 종료 보스 착지 충격",
+    "family": "timeover_presentation",
+    "seconds": 1.25,
+    "pitch": 0,
+    "stages": 2,
+    "status": "#685 기존 훅 자동 연결; 직접 청취·게임 확인 대기",
+    "path": "Assets/_Project/Audio/Resources/SoulSfx/boss.timeover_slam.wav",
+    "source": "SOUL SHIFT 자체 제작 — 박채연/Codex 절차 합성; 외부 샘플·녹음·생성형 오디오 미사용",
+    "timbre_revision": "timeover-jump-slam-v1",
+    "rms_dbfs": -24.73,
+    "peak_dbfs": -7.54,
+    "energy_above_4khz": 2e-08,
+    "sha256": "4cd9efa8f09a05317891d532eec0ec29f4e6009ed6a58ec49f6c87c664f8e1d2"
   }
 ]
