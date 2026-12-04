@@ -35,7 +35,7 @@ namespace SoulShift.UI.Tests
         private static bool MonologueControllerOn => (bool)Find("Player.SoulMonologueController").GetProperty("MonologueOn", Flags).GetValue(null);
         private static void ReloadSettings()
         {
-            ReloadSettings();
+            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
             Find("Player.SoulMonologueSettings").GetMethod("Reload").Invoke(null, null);
         }
 
