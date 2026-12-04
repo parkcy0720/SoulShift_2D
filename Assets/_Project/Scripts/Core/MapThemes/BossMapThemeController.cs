@@ -301,7 +301,15 @@ namespace SoulShift.Core
             var deathPoint = bossCenters.TryGetValue(index, out var point) ? point : (Vector2)mapBounds.WorldArea.center;
             policy.Defeat(index);
             bossObjects.Remove(index);
-            ChangeToLivingBoss(deathPoint, fieldStartDelay);
+            // 처치 대사(#693)가 있는 보스는 쓰러져 눕는 순간 대사가 먼저 뜨므로, 바닥 확장은 그 뒤에 시작한다.
+            // 지연은 게임 시간이라 대사 동안의 정지(BossDefeat)에서는 흐르지 않고, 대사가 끝나면 이어서 흐른다.
+            var delay = fieldStartDelay;
+            if (body != null && GameSettings.StoryPlaybackAllowed && BossArrivalDialogue.DefeatTotalSeconds(index) > 0f)
+            {
+                var death = body.GetComponent<BossDeathSequence>();
+                if (death != null) delay += Mathf.Max(0f, death.ClipSeconds - death.ElapsedSeconds);
+            }
+            ChangeToLivingBoss(deathPoint, delay);
         }
 
         private void ChangeToLivingBoss(Vector2 fallbackOrigin, float delay)

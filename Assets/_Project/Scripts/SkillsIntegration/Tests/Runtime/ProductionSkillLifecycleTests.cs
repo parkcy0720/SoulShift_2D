@@ -134,6 +134,33 @@ namespace SoulShift.SkillsIntegration.Tests
         }
 
         [Test]
+        public void FullInventoryRerollPromptsForDiscardWhenNewCardNeedsSlot()
+        {
+            catalog.GetCandidates("golem", out var pool);
+            for (var i = 0; i < 3; i++) Assert.That(inventory.TryStore(pool[i], 1, out _), Is.True);
+            var all = AllDefinitions();
+            for (var i = 0; i < 7; i++) Assert.That(inventory.TryStore(all[i], 1, out _), Is.True);
+
+            // Find an initial offer consisting entirely of the three owned, upgradeable skills.
+            for (var seed = 0; seed < 100; seed++)
+            {
+                UnityEngine.Random.InitState(seed);
+                Assert.That(Session.TryBegin("golem", catalog, promptDiscardWhenFull: true), Is.True);
+                if (Session.State == SkillSelectionState.Choosing) break;
+            }
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(wallet.TryAdd(SkillSelectionSession.RerollCoinCost), Is.True);
+
+            var oldId = Session.SessionId;
+            Assert.That(Session.TryReroll(oldId, wallet), Is.True);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Assert.That(Session.TrySelect(oldId, 0, out _, out _), Is.False);
+            Assert.That(Session.TryDiscardForSelection(Session.SessionId, 0, out _), Is.True);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+        }
+
+        [Test]
         public void ConfirmedSkillLossNotifiesAfterRemovalAndOnlyOnce()
         {
             var lossBinding = owner.GetComponent(GameType("SoulShift.SkillsIntegration.PlayerSkillLossBinding"));
@@ -208,41 +235,47 @@ namespace SoulShift.SkillsIntegration.Tests
         {
             var all = AllDefinitions();
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
+            // 2026-12-04: 가득 찬 채 빙의하면 선택창 전에 "버리시겠습니까?"를 먼저 묻는다.
             Possess("Golem");
-            Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out _), Is.True);
-            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.ReplacementRequired));
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
             var stale = Session.SessionId;
-            Assert.That(Session.TryCancelReplacement(stale), Is.True);
+            // 취소하면 스킬을 버리지도 받지도 않고 선택 없이 끝난다.
+            Assert.That(Session.TryCancelDiscardPrompt(stale), Is.True);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Cancelled));
             Assert.That(inventory.Count, Is.EqualTo(10));
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(all[0]));
             Assert.That(player.GetType().GetProperty("CurrentBody").GetValue(player), Is.Not.Null);
             Possess("Golem");
-            var replacement = Session.Candidates[0];
-            Assert.That(Session.TryConfirmReplacement(stale, 0, out _), Is.False);
-            Assert.That(Session.TrySelect(Session.SessionId, 0, out _, out _), Is.True);
-            Assert.That(Session.TryConfirmReplacement(Session.SessionId, 0, out var removed), Is.True);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Assert.That(Session.TryDiscardForSelection(stale, 0, out _), Is.False, "이전 세션 ID는 거부된다.");
+            // 버리면 한 칸이 비고 선택창(Choosing)으로 넘어가며, 고른 스킬은 바로 비운 칸에 들어간다.
+            Assert.That(Session.TryDiscardForSelection(Session.SessionId, 0, out var removed), Is.True);
             Assert.That(removed.Definition, Is.SameAs(all[0]));
+            Assert.That(inventory.Count, Is.EqualTo(9));
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            var replacement = Session.Candidates[0];
+            Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, replacement), out var result, out _), Is.True);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(replacement));
             Assert.That(inventory.Slots[0].Level, Is.EqualTo(1));
             Assert.That(inventory.Count, Is.EqualTo(10));
         }
 
         [Test]
-        public void NewRunWhileReplacementIsPendingClearsOfferAndRejectsStaleConfirmation()
+        public void NewRunWhileDiscardPromptIsOpenResetsSessionAndRejectsStaleCommands()
         {
             var all = AllDefinitions();
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             Possess("Golem");
-            var replacement = Session.Candidates[0];
-            Assert.That(Session.TrySelect(Session.SessionId, 0, out _, out _), Is.True);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
             var oldId = Session.SessionId;
-            Assert.That(inventory.PendingReplacement, Is.SameAs(replacement));
             Assert.That((bool)Call(flow, "GameOver"), Is.True);
             Assert.That((bool)Call(flow, "StartGame"), Is.True);
             Assert.That(inventory.Count, Is.Zero);
             Assert.That(inventory.PendingReplacement, Is.Null);
             Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
-            Assert.That(Session.TryConfirmReplacement(oldId, 0, out _), Is.False);
+            Assert.That(Session.TryDiscardForSelection(oldId, 0, out _), Is.False);
+            Assert.That(Session.TryCancelDiscardPrompt(oldId), Is.False);
         }
 
         [TestCase("knight", "Warrior")]

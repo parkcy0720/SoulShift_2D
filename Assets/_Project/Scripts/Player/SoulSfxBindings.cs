@@ -47,6 +47,9 @@ namespace SoulShift.Player
         private InspectorObservationMap plateMap;
         private readonly HashSet<PlayerEnvironmentAttack> environmentAttacks = new HashSet<PlayerEnvironmentAttack>();
         private bool slowMotionWasActive;
+        // #682: D 경고 화면은 수정하지 않고 Shown만 구독한다.
+        private WaveWarningView waveWarning;
+        [SerializeField, Range(0f, 1f)] private float waveSirenGain = .65f;
         private float nextScan, nextStep;
         private Vector3 lastPosition;
 
@@ -148,9 +151,27 @@ namespace SoulShift.Player
         {
             foreach (var health in FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None))
                 if (health.GetComponent<SoulEnemySfx>() == null) health.gameObject.AddComponent<SoulEnemySfx>();
-            BindShop(); BindLava(); BindPlates();
+            BindShop(); BindLava(); BindPlates(); BindWaveWarning();
             environmentAttacks.RemoveWhere(attack => attack == null); // 파괴된 컴포넌트가 쌓이지 않게 정리
             foreach (var attack in FindObjectsByType<PlayerEnvironmentAttack>(FindObjectsSortMode.None)) BindEnvironmentAttack(attack);
+        }
+
+        private void BindWaveWarning()
+        {
+            if (waveWarning != null) return;
+            foreach (var view in FindObjectsByType<WaveWarningView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (view.gameObject.scene != gameObject.scene) continue;
+                waveWarning = view;
+                waveWarning.Shown += WaveWarningShown;
+                break;
+            }
+        }
+
+        private void WaveWarningShown()
+        {
+            // 일반 Play: 정지 중에는 거부하고 Pause/결과/재시작 때 기존 정리 경로로 끈다.
+            if (isActiveAndEnabled) SoulSfx.Play(SoulSfxExtraIds.WaveSiren, waveSirenGain);
         }
 
         // ── #637 추가 소리 ────────────────────────────────────────────────
@@ -337,6 +358,7 @@ namespace SoulShift.Player
             if (bosses != null) { bosses.BossSpawned -= BossSpawned; bosses.BossDefeated -= BossDefeated; }
             if (flow != null) flow.RunResetRequested -= ResetRun;
             if (wallet != null) wallet.Changed -= CoinsChanged;
+            if (waveWarning != null) waveWarning.Shown -= WaveWarningShown;
             AutoSkillBehaviour.SoundRequested -= SkillSound;
             DropCollectionFeedback.SoundRequested -= DropSound;
             PlayerEnvironmentAttack.Enabled -= BindEnvironmentAttack;
