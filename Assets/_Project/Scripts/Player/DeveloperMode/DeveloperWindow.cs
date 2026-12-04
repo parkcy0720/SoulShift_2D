@@ -168,6 +168,8 @@ namespace SoulShift.Player.DeveloperMode
             {
                 bossDirector = FindFirstObjectByType<BossDirector>();
                 bossArrival = bossDirector != null ? bossDirector.GetComponent<BossArrivalSequence>() : null;
+                // 창을 열기 전에 나온 보스도 놓치지 않도록 찾는 즉시 등장 이벤트를 구독한다(#686).
+                TrackBossSpawns();
             }
 
             if (player == null)
