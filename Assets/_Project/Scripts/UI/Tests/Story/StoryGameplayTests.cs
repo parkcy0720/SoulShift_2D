@@ -391,15 +391,13 @@ namespace SoulShift.UI.Tests
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
 
-        [Test] public void CollapseOnlyWarnsAtThresholdAndOncePerRun()
+        // 2026-12-04 결정: 몸 붕괴 경고 컷씬(9번)은 띄우지 않는다. 붕괴 값 구독 자체가 없어야 한다.
+        [Test] public void CollapseDoesNotOpenAnyStory()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 26f, 100f); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Call(story, "OnCollapseChanged", 25f, 100f); Call(story, "LateUpdate");
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(9));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 10f, 100f); Call(story, "LateUpdate");
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Assert.That(story.GetType().GetMethod("OnCollapseChanged", all), Is.Null);
+            Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
 
@@ -416,7 +414,7 @@ namespace SoulShift.UI.Tests
         [Test] public void QueuedStoryDoesNotStartWhileDefeatIsPending()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnCollapseChanged", 25f, 100f);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);

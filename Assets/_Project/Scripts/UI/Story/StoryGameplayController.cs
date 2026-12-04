@@ -15,8 +15,8 @@ namespace SoulShift.UI.Story
     {
         private const int IntroFirst = 0, IntroLast = 5;
         private const int PossessionFirst = 6, PossessionLast = 8;
-        private const int CollapseCut = 9, BossFirst = 10, EndingFirst = 13;
-        [SerializeField, Range(.01f, .99f)] private float collapseWarningRemaining = .25f;
+        // 9번 컷(붕괴 경고)은 2026-12-04 결정으로 더 이상 띄우지 않는다. 컷 데이터는 StoryPixelScreen에 남겨 번호를 유지한다.
+        private const int BossFirst = 10, EndingFirst = 13;
         [Tooltip("첫 빙의 4종 이미지. 비어 있으면 Resources의 기본 매핑을 사용한다.")]
         [SerializeField] private FirstPossessionCutsceneArt possessionArt;
         private BodyDefinition firstPossessedBody;
@@ -24,7 +24,6 @@ namespace SoulShift.UI.Story
         private RunClock clock;
         private PossessionSystem possession;
         private PossessionEffect possessionEffect;
-        private CollapseSystem collapse;
         private BossArrivalSequence arrival;
         private BgmDirector bgm;
         private StoryPixelScreen screen;
@@ -71,7 +70,7 @@ namespace SoulShift.UI.Story
             screen.Skip = () => pointerSkip = true;
             flow = owner;
             if (possessionArt == null) possessionArt = Resources.Load<FirstPossessionCutsceneArt>("FirstPossessionCutsceneArt");
-            clock = InScene<RunClock>(); possession = InScene<PossessionSystem>(); collapse = InScene<CollapseSystem>();
+            clock = InScene<RunClock>(); possession = InScene<PossessionSystem>();
             possessionEffect = possession != null ? possession.GetComponent<PossessionEffect>() : null;
             arrival = InScene<BossArrivalSequence>(); bgm = InScene<BgmDirector>();
             flow.TransitionDeferralRequested += DeferTransition;
@@ -79,7 +78,6 @@ namespace SoulShift.UI.Story
             flow.StateChanged += OnStateChanged;
             if (clock != null) clock.BossTimeReached += OnBossTimeReached;
             if (possession != null) possession.Possessed += OnPossessed;
-            if (collapse != null) collapse.Changed += OnCollapseChanged;
         }
 
         private T InScene<T>() where T : Component
@@ -120,10 +118,6 @@ namespace SoulShift.UI.Story
             if (shown.Contains(PossessionFirst)) return;
             firstPossessedBody = body;
             QueueOnce(PossessionFirst);
-        }
-        private void OnCollapseChanged(float value, float max)
-        {
-            if (value > 0 && max > 0 && value / max <= collapseWarningRemaining && flow.IsPlaying) QueueOnce(CollapseCut);
         }
         private void QueueOnce(int cut) { if (isActiveAndEnabled && StoryOn && shown.Add(cut)) pending.Enqueue(cut); }
 
@@ -219,7 +213,6 @@ namespace SoulShift.UI.Story
             }
             if (clock != null) clock.BossTimeReached -= OnBossTimeReached;
             if (possession != null) possession.Possessed -= OnPossessed;
-            if (collapse != null) collapse.Changed -= OnCollapseChanged;
             if (screen != null) Destroy(screen.gameObject);
         }
     }

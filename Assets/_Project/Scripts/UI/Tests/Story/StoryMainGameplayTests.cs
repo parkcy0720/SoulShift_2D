@@ -119,10 +119,9 @@ namespace SoulShift.UI.Tests
             var collapse = player.GetComponent(T("Player.CollapseSystem"));
             Assert.That(Call(collapse, "TrySetValueForTesting", 25f), Is.EqualTo(true));
             yield return null; yield return null;
-            Assert.That(Showing(story), Is.True);
-            Assert.That(Cut(story), Is.EqualTo(9));
-            Call(story, "SkipCurrentStory");
-            checks.Add("PASS: Actual collapse threshold opens warning once and skip resumes play");
+            // 2026-12-04 결정: 붕괴 경고 컷씬(9번)은 없다. 붕괴가 기준 이하로 내려가도 스토리가 열리지 않는다.
+            Assert.That(Showing(story), Is.False);
+            checks.Add("PASS: Collapse threshold no longer opens any story cut");
 
             var director = Find("Bosses.BossDirector");
             var arrival = director.GetComponent(T("Bosses.BossArrivalSequence"));
