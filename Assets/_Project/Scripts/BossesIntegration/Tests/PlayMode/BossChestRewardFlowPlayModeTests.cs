@@ -69,7 +69,7 @@ namespace SoulShift.Bosses.Tests
             return type;
         }
 
-        private Component MakeChest(RewardSpy rewards, EnvSpy env, int envId, bool autoClaim)
+        private Component MakeChest(IBossChestRewardSpawner rewards, EnvSpy env, int envId, bool autoClaim)
         {
             var go = new GameObject("RewardFlowChest");
             created.Add(go);
@@ -338,6 +338,61 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(BossChestConfirmResult.NotActive, offers.Sessions[0].Confirm());
             Assert.AreEqual(0, rewards.Calls);
             Assert.AreEqual(0, env.Attempts);
+        }
+
+        [Test]
+        public void NoScreen_AutoClaimFails_UnlocksChest_AndSecondTryGrantsOnce()
+        {
+            var rewards = new RewardSpy { FailFirst = 2 }; var env = new EnvSpy();
+            var chest = MakeChest(rewards, env, 1, true);
+
+            Assert.IsFalse(Open(chest), "무화면 자동 수령 실패는 개봉 실패");
+            Assert.IsFalse(Bool(chest, "IsSelectionActive"), "실패 뒤 선택 잠금이 남지 않는다");
+            Assert.IsTrue(Bool(chest, "CanOpen"), "재개봉 가능");
+            Assert.IsFalse(Bool(chest, "RewardsClaimed"));
+            Assert.AreEqual(0, env.Attempts, "코인·HP 실패 시 환경 공격은 시도하지 않는다");
+
+            Assert.IsFalse(Open(chest), "연속 실패도 매번 잠금 없이 한 번씩만 시도한다");
+            Assert.IsTrue(Bool(chest, "CanOpen"));
+            Assert.AreEqual(2, rewards.Calls, "E 한 번에 지급 시도 한 번(루프 없음)");
+
+            Assert.IsTrue(Open(chest), "세 번째 시도 성공");
+            Assert.AreEqual(1, rewards.CoinGrants);
+            Assert.AreEqual(1, rewards.HealGrants);
+            Assert.AreEqual(1, env.Granted);
+            Assert.IsTrue(Bool(chest, "RewardsClaimed"));
+            Assert.IsTrue(Bool(chest, "IsConsumed"));
+        }
+
+        [Test]
+        public void NoScreen_AutoClaimFailsAfterPartialGrant_RetryDoesNotDuplicate()
+        {
+            var rewards = new PartialSpy(); var env = new EnvSpy();
+            var chest = MakeChest(rewards, env, -1, true);
+
+            Assert.IsFalse(Open(chest), "코인만 들어가고 HP 실패");
+            Assert.IsTrue(Bool(chest, "CanOpen"));
+            Assert.AreEqual(1, rewards.CoinGrants);
+
+            Assert.IsTrue(Open(chest));
+            Assert.AreEqual(1, rewards.CoinGrants, "이미 넣은 코인은 건너뛴다");
+            Assert.AreEqual(1, rewards.HealGrants);
+        }
+
+        private sealed class PartialSpy : IBossChestRewardSpawner
+        {
+            public int CoinGrants;
+            public int HealGrants;
+            private bool healFailed;
+
+            public bool SpawnRewards(BossChestOpenInfo info)
+            {
+                var progress = info.Progress ?? new BossChestRewardProgress();
+                if (progress.CoinsSpawned < info.Tier.coinCount) { progress.CoinsSpawned = info.Tier.coinCount; CoinGrants++; }
+                if (!healFailed) { healFailed = true; return false; }
+                if (!progress.PotionSpawned) { progress.PotionSpawned = true; HealGrants++; }
+                return true;
+            }
         }
     }
 }

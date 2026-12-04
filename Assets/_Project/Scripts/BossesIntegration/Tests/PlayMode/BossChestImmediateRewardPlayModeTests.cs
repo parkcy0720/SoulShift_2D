@@ -281,6 +281,65 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(0, wallet.Balance);
             Assert.AreEqual(before, Hp, Epsilon);
         }
+
+        private sealed class SessionCatcher
+        {
+            public BossChestRewardSession Session;
+            public void On(object chest, BossChestRewardSession session) => Session = session;
+        }
+
+        private static SessionCatcher Catch(Component chest)
+        {
+            var catcher = new SessionCatcher();
+            var ev = chest.GetType().GetEvent("RewardOffered");
+            ev.AddEventHandler(chest, Delegate.CreateDelegate(ev.EventHandlerType, catcher, typeof(SessionCatcher).GetMethod("On")));
+            return catcher;
+        }
+
+        private object SelectionReason() => Enum.Parse(CoreType("SoulShift.Core.PauseReason"), "Selection");
+
+        [UnityTest]
+        public IEnumerator ConfirmDuringSelectionPause_GrantsHpAndCoinsOnFirstConfirm()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+            Assert.IsNotNull(catcher.Session);
+
+            Assert.IsTrue((bool)Call(flow, "Pause", SelectionReason()));
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+            Assert.AreEqual(100, wallet.Balance);
+            Assert.AreEqual(BossChestConfirmResult.AlreadyClaimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+            Assert.AreEqual(100, wallet.Balance);
+        }
+
+        [UnityTest]
+        public IEnumerator ConfirmWhilePlaying_HealApplied_AndMatchesRecord()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+        }
+
+        [UnityTest]
+        public IEnumerator AdapterAtFullHp_RecordsPotionDone_NotRetried()
+        {
+            yield return BuildWorld(0f);
+            var adapter = NewAdapter();
+            var progress = new BossChestRewardProgress();
+
+            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, Tier1, progress)), "최대 HP라 회복할 게 없어도 완료");
+            Assert.IsTrue(progress.PotionSpawned);
+        }
     }
 }
 #endif
