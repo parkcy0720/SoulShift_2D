@@ -1,5 +1,6 @@
 using System;
 using SoulShift.Skills;
+using SoulShift.Core;
 using UnityEngine;
 
 namespace SoulShift.Player
@@ -28,10 +29,10 @@ namespace SoulShift.Player
     [RequireComponent(typeof(PlayerStateController))]
     public sealed class PlayerTimeOverDeath : MonoBehaviour
     {
-        /// <summary>점프 시작 소리 ID(AD-Q59). 클립은 Audio/Resources/SoulSfx/boss.timeover_jump 로 넣으면 된다(미제작, 없으면 무음).</summary>
+        /// <summary>점프 시작 소리 ID(AD-Q59). 클립은 Audio/Resources/SoulSfx/boss.timeover_jump 로 넣으면 된다(없으면 무음).</summary>
         public const string JumpSfxId = "boss.timeover_jump";
 
-        /// <summary>착지 타격 소리 ID(AD-Q59). 클립은 Audio/Resources/SoulSfx/boss.timeover_slam (미제작).</summary>
+        /// <summary>착지 타격 소리 ID(AD-Q59). 클립은 Audio/Resources/SoulSfx/boss.timeover_slam.</summary>
         public const string SlamSfxId = "boss.timeover_slam";
 
         [Header("사운드 슬롯")]
@@ -45,7 +46,7 @@ namespace SoulShift.Player
 
         private PlayerStateController player;
 
-        /// <summary>시간 종료 일격이 확정된 순간 한 번 호출된다(사유, 플레이어 위치). 착지 충격 이펙트 연결용 훅(이펙트 그림은 이번 범위 밖).</summary>
+        /// <summary>시간 종료 일격이 확정된 순간 한 번 호출된다(사유, 플레이어 위치). 착지 충격 이펙트 연결용 훅. PlayerTimeOverImpactFx가 구독한다.</summary>
         public event Action<string, Vector3> Struck;
 
         /// <summary>이 판에서 시간 종료 사망이 확정됐는지. 재시작하면 false로 돌아온다.</summary>
@@ -77,6 +78,7 @@ namespace SoulShift.Player
         {
             player = GetComponent<PlayerStateController>();
             Instance = this;
+            if (!TryGetComponent<PlayerTimeOverImpactFx>(out _)) gameObject.AddComponent<PlayerTimeOverImpactFx>();
         }
 
         private void OnEnable()
@@ -122,7 +124,8 @@ namespace SoulShift.Player
 
         private void PlaySfx(string id)
         {
-            if (!string.IsNullOrEmpty(id)) SoulSfx.Play(id, sfxGain, true);
+            if (PlayerTimeOverImpactFx.CanPresent(GameFlow.Instance) && !string.IsNullOrEmpty(id))
+                SoulSfx.Play(id, sfxGain, true);
         }
     }
 }

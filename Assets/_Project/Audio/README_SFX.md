@@ -199,3 +199,15 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - 정지: 일반 Play이므로 `!IsPlaying`에서 거부한다. 3초 도중 Pause/게임 오버가 오면 기존 SoulSfx.StateChanged에서 **즉시 Stop**하며, 재개 때 남은 꼬리나 처음부터 다시 울리지 않는다. 재시작은 RunResetRequested/StopAll로 정리한다. 무정지 1회 재생만 3초이며, 중단되면 짧아진다.
 - D 확인 요청: 화면 기본 길이는 2.5초로, 사운드는 화면이 사라진 뒤 0.5초 더 이어진다(AD-Q59의 사운드 3초 유지). 시작은 Shown과 같은 프레임이다. 현재 Pause 시 소리가 끊기고 재개하지 않는 동작과 최종 믹스를 확인한다.
 - 실제 청취·사람이 조작하는 Main 확인·전체 회귀 실행 결과는 PR 본문을 따른다. 자동 시험 통과와 청취 승인을 구분한다.
+
+### 2026-12-05 #685 시간 종료 점프·착지 (timeover-jump-slam-v1)
+
+- 사용자 선택: 절차 합성. 두 음원 모두 SOUL SHIFT 자체 제작(박채연/Codex); 외부 녹음·샘플·다운로드·생성형 오디오 모델 미사용. 소스/라이선스는 자체 제작 기준이며 외부 저작물로 표기하지 않는다.
+- 재현: Python 3.13.2 + NumPy 2.4.2, python Tools/Audio/build_timeover_sfx.py. 검증만: 같은 명령에 --verify-only. 고정 PCG64 시드 68501~68503, 대역 제한 잡음·상승 chirp·저음 공명·감쇠 잔향, DC 제거·8ms 시작/80ms 끝 페이드·RMS/Peak 제한 후 PCM16 양자화. 기존 WAV 190개의 SHA-256은 보존했다.
+- boss.timeover_jump: 0.900초, Peak -8.87dBFS(0.36), RMS -22.82dBFS. 0.62초 상승 + 0.08초 정점 + 0.14초 급강하에 맞춘 도약·공기 소리.
+- boss.timeover_slam: 1.250초, Peak -7.54dBFS(0.42), RMS -24.73dBFS. 저음 중심 돌/지면 타격과 짧은 잔향. 사망 슬로우와 함께 재생하며 기존 SoulSfx의 음높이 정책은 변경하지 않는다.
+- 측정: 양자화된 PCM16을 32768로 나눈 표본에서 max(abs(x))와 sqrt(mean(x*x)), dBFS=20log10(value). 4kHz 초과 FFT 전력 비율은 두 클립 모두 0.00000002 이하. 44.1kHz·모노·PCM16·끝점 0, 해시/출처/측정은 manifest CSV/JSON에 기록했다.
+- 기존 Rise의 PlayJumpSound와 KillNow의 착지 훅을 유지한다. TimeOver 단독 정지 중 점프음은 허용하고 메뉴·선택 등 다른 정지가 겹치면 즉시 중단/재생 거절한다. 재시작·결과 화면에 두 소리가 남지 않는다.
+- 착지 효과: PlayerTimeOverImpactFx가 Struck 위치에 먼지 10·충격파 링 1·작은 파편 8을 한 번 재생한다. 실제 시간 0.65초(TBD), 반경 2.2유닛(TBD), 32 PPU·Point·RGBA32(압축 없음)·Mipmap Off·Clamp 런타임 텍스처. 하나의 미리 만든 풀을 재사용하며 Scene·Prefab·B의 점프 코드는 수정하지 않는다.
+- Inspector TBD: 효과 길이 0.65(상한 1)·반경 2.2(상한 4)·먼지 10(상한 12)·파편 8(상한 8)·먼지 불투명도 0.45(상한 0.65)·색/정렬. 직접 청취·게임 내 최종 믹스 승인은 별도 확인한다.
+- 직접 확인: 개발자 창 DeveloperWindow.TimeOver → 도약음 → 착지음·먼지/링/파편 → 사망 슬로우 → 게임 오버 → 재시작 후 잔류 없음. #685 닫기는 사용자 게임 안 확인 후 진행한다.
