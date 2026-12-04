@@ -581,7 +581,7 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         // 실제 등장 흐름: 최종 보스 시각으로 건너뛰어 BossDirector·등장 연출·필드 확장을 그대로 돌린다.
-        private IEnumerator SpawnHunterForReal(int pick)
+        private IEnumerator SpawnHunterForReal(int pick, System.Random rng = null)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -595,7 +595,7 @@ namespace SoulShift.HunterMapChange.Tests
             Write(player, "IsDamageBlockedForTesting", true); Write(player, "IsSoulTimerSuspended", true);
             Enter("Mage");
             manager = Read<MapEffectManager>(Find("MapEffectsIntegration.MapEffectHost"), "Manager");
-            Call(controller, "SetRandomForTesting", new FixedPick(pick));
+            Call(controller, "SetRandomForTesting", rng ?? new FixedPick(pick));
             var theme = Find("Core.BossMapThemeController");
             for (var i = 0; i < 10; i++) yield return null;
             var clock = Find("Core.RunClock");
@@ -678,6 +678,176 @@ namespace SoulShift.HunterMapChange.Tests
             AssertFaces(Ghost(), Read<Vector2>(theme, "FrontOrigin"), Read<float>(theme, "FrontRadius"), false, "retiring " + last);
             yield return Until(() => Ghost() == null, "nothing of the map is left afterwards");
             Assert.That(FrontExists(), Is.False);
+        }
+
+        // ---- #742: 공포 묘지 회색 필터는 필드 확장·맵 확산이 끝난 뒤(짧은 페이드 인)에 적용된다 ----
+        private const string FearGrayShader = "SoulShift/2D/FearGrayscaleSprite";
+
+        // 공포 묘지가 뽑히게 하는 난수: 첫 맵 선택과 다음 맵 선택 모두 목록에서 공포 묘지의 번호를 돌려준다.
+        private sealed class WantCemetery : System.Random
+        {
+            private readonly Func<IReadOnlyList<MapEffectMap>> pool;
+            private readonly Func<MapEffectMap> current;
+            public WantCemetery(Func<IReadOnlyList<MapEffectMap>> poolSource, Func<MapEffectMap> currentSource) { pool = poolSource; current = currentSource; }
+            public override int Next(int maxValue)
+            {
+                var all = pool();
+                var list = maxValue == all.Count ? all.ToList() : all.Where(m => m != current()).ToList();
+                var index = list.IndexOf(MapEffectMap.FearGraveyard);
+                return index < 0 ? 0 : index;
+            }
+        }
+
+        private WantCemetery CemeteryPick() => new WantCemetery(() => Read<IReadOnlyList<MapEffectMap>>(controller, "Pool"), () => Current);
+        private Component Cemetery() => Find("HunterCemetery.HunterCemeteryMap");
+        private bool Revealing => Read<bool>(controller, "IsRevealing");
+        private bool IsGray(SpriteRenderer renderer) => renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name == FearGrayShader;
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator FearFirstMap_StaysInOriginalColorUntilTheFieldExpansionEnds_ThenFadesToGray()
+        {
+            yield return SpawnHunterForReal(0, CemeteryPick());
+            Assert.That(Current, Is.EqualTo(MapEffectMap.FearGraveyard));
+            var cemetery = Cemetery();
+            var visual = player.GetComponent<SpriteRenderer>();
+            var theme = Find("Core.BossMapThemeController");
+            Assert.That(Revealing, Is.True, "the field expansion is still running");
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.True);
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null, "no gray before the field expands");
+            Assert.That(IsGray(visual), Is.False);
+
+            yield return Until(() => Read<float>(theme, "FrontRadius") > 9f, "the front reaches the screen");
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null, "still original color while the front is moving");
+            Assert.That(IsGray(visual), Is.False);
+            Call(cemetery, "Activate");   // 중복 호출은 대기·적용 상태를 바꾸지 않는다.
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.True);
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+
+            yield return Until(() => !Revealing, "the field expansion ends");
+            yield return null; yield return null;
+            var filter = Read<Component>(cemetery, "Grayscale");
+            Assert.That(filter, Is.Not.Null, "gray turns on once the expansion is over");
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.False);
+            Assert.That(IsGray(visual), Is.True);
+            Assert.That(cemetery.GetComponents(filter.GetType()).Length, Is.EqualTo(1), "one filter only");
+            yield return Until(() => !Read<bool>(filter, "IsFading"), "the fade-in completes");
+            Assert.That(Read<float>(filter, "CurrentStrength"), Is.EqualTo(Read<float>(filter, "Strength")).Within(1e-4f));
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator FearFirstMap_RestartDuringTheExpansion_CancelsTheGrayAndLeavesOriginalColor()
+        {
+            yield return SpawnHunterForReal(0, CemeteryPick());
+            var cemetery = Cemetery();
+            var visual = player.GetComponent<SpriteRenderer>();
+            var original = visual.sharedMaterial;
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.True);
+            Call(flow, "GameOver");
+            yield return null;
+            Call(flow, "StartGame");
+            for (var i = 0; i < 20; i++) yield return null;
+            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.False, "the scheduled gray is cancelled");
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+            Assert.That(IsGray(visual), Is.False);
+            Assert.That(visual.sharedMaterial, Is.SameAs(original), "no gray is left after the restart");
+        }
+
+        [UnityTest, Timeout(90000)]
+        public IEnumerator FearFirstMap_MapDeactivatedDuringTheExpansion_NeverTurnsGrayAfterwards()
+        {
+            yield return SpawnHunterForReal(0, CemeteryPick());
+            var cemetery = Cemetery();
+            var visual = player.GetComponent<SpriteRenderer>();
+            Call(cemetery, "Deactivate");
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.False);
+            var theme = Find("Core.BossMapThemeController");
+            yield return Until(() => !Read<bool>(theme, "IsTransitioning"), "the field expansion ends");
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+            Assert.That(IsGray(visual), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator FearMap_WithoutAnyExpansion_TurnsGrayAtOnceLikeBefore()
+        {
+            yield return Prepare();
+            Call(controller, "SetRandomForTesting", CemeteryPick());
+            Call(controller, "BeginEncounter", new object[] { null });   // 보스가 없어 확장 연출이 없다.
+            Assert.That(Current, Is.EqualTo(MapEffectMap.FearGraveyard));
+            Assert.That(Revealing, Is.False);
+            var cemetery = Cemetery();
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.False);
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Not.Null, "applied in the same call, no delay");
+            var filter = Read<Component>(cemetery, "Grayscale");
+            Assert.That(Read<bool>(filter, "IsFading"), Is.False, "no fade without an expansion");
+            yield return null; yield return null;
+            Assert.That(IsGray(player.GetComponent<SpriteRenderer>()), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FearMapChange_BecomesGrayOnlyAfterTheSpreadEnds_AndRestoresWhenLeft()
+        {
+            yield return Prepare();
+            var cemetery = Cemetery();
+            var visual = player.GetComponent<SpriteRenderer>();
+            var original = visual.sharedMaterial;
+            Call(controller, "SetRandomForTesting", new System.Random(552));
+            Call(controller, "BeginEncounter", new object[] { null });
+            var wanted = CemeteryPick();
+            Call(controller, "SetRandomForTesting", wanted);
+            // 공포 묘지로 바뀌는 변경이 올 때까지 주기를 넘긴다(첫 맵이 공포 묘지면 한 번 다른 맵으로 보냈다가 온다).
+            for (var i = 0; i < 6 && Target != MapEffectMap.FearGraveyard; i++)
+            {
+                if (Phase != "None") Advance(10f);
+                Advance(30f);
+                if (Target != MapEffectMap.FearGraveyard) Advance(10f);
+            }
+            Assert.That(Target, Is.EqualTo(MapEffectMap.FearGraveyard), "a change to the graveyard is under way");
+            Advance(1.2f);   // Spread 단계에서 새 맵이 켜진다.
+            Assert.That(Phase, Is.EqualTo("Spread"));
+            Assert.That(Current, Is.EqualTo(MapEffectMap.FearGraveyard));
+            Assert.That(Revealing, Is.True);
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.True, "gray waits for the spread");
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+            yield return null;
+            Assert.That(IsGray(visual), Is.False);
+
+            Advance(10f);   // 확산이 끝나 전투가 재개된다.
+            Assert.That(Revealing, Is.False);
+            yield return null; yield return null;
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Not.Null, "gray applies after the spread");
+            Assert.That(IsGray(visual), Is.True);
+
+            Call(controller, "EndEncounter");   // 맵을 나가면 기존 Restore가 원래 색으로 돌린다.
+            yield return null;
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+            Assert.That(visual.sharedMaterial, Is.SameAs(original));
+        }
+
+        [UnityTest]
+        public IEnumerator FearMapChange_EndedDuringTheSpread_CancelsTheScheduledGray()
+        {
+            yield return Prepare();
+            var cemetery = Cemetery();
+            var visual = player.GetComponent<SpriteRenderer>();
+            var original = visual.sharedMaterial;
+            Call(controller, "SetRandomForTesting", new System.Random(552));
+            Call(controller, "BeginEncounter", new object[] { null });
+            Call(controller, "SetRandomForTesting", CemeteryPick());
+            for (var i = 0; i < 6 && Target != MapEffectMap.FearGraveyard; i++)
+            {
+                if (Phase != "None") Advance(10f);
+                Advance(30f);
+                if (Target != MapEffectMap.FearGraveyard) Advance(10f);
+            }
+            Advance(1.2f);
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.True);
+            Call(controller, "EndEncounter");
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.That(Read<bool>(cemetery, "IsGrayscalePending"), Is.False);
+            Assert.That(Read<Component>(cemetery, "Grayscale"), Is.Null);
+            Assert.That(visual.sharedMaterial, Is.SameAs(original));
         }
 
         [UnityTest]

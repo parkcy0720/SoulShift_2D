@@ -2666,3 +2666,14 @@
 - **임시 결정(TBD):** 플레이어 버전도 보스와 같은 그림을 쓴다(아트 담당 A 확인 대기).
 - **시험:** `PlayerEnvironmentAttackFeedbackPlayModeTests`(6), `ShopSlotWiringTelegraphPlayModeTests`(3). 회귀 PlayMode 104/104 통과.
 - **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
+
+## 공포 묘지 회색 필터를 필드 확장이 끝난 뒤에 적용 (2026-12-04, #742)
+- **증상·원인:** 최종 보스 첫 맵이 공포 묘지면 필드가 확장되기 전에 플레이어·적이 이미 회색이었다. `HunterCemeteryMap.Activate()`가 켜지는 즉시 `FearGrayscaleFilter`를 켰고, 맵 화면은 `HunterMapSpread`가 확장 경계에 맞춰 드러내는데 필터는 그 진행과 무관했다.
+- **결정(B, TBD):** 확장이 끝나면 회색을 0에서 전체 세기까지 짧게 페이드 인한다. `HunterCemeteryMap.fadeInSeconds` Inspector 값 기본 0.4초(실시간 기준). 확정 전 임시값이다.
+- **확장 완료 신호를 얻은 방법:** `HunterMapChangeController`는 필드 확장·맵 확산 동안 `spread`를 갖고 끝나면 `EndSpread()`로 비운다(첫 맵은 확장이 끝나거나 다른 전환으로 바뀔 때, 맵 변경은 `FinishTransition`). 그 상태를 읽기 전용 `public bool IsRevealing => spread != null;` 한 줄로만 노출했고, 공포 묘지가 `Update`에서 이 값이 false가 되면 필터를 건다. D의 확장 코드(`BossMapThemeController`)에는 의존하지 않는다. `Activate` 시점에 `spread`는 이미 만들어져 있다(`Switch`·`SwapMaps` 모두 `Activate` 전에 만든다).
+- **적용 규칙:** 확장·확산 중이면 원래 색으로 두고(`IsGrayscalePending`), 끝나면 0.4초 페이드 인. 연출이 없으면(일반 활성화, 보스 없는 첫 맵, 컨트롤러 없음) 기존처럼 지연·페이드 없이 즉시 전체 세기. 사냥꾼 맵 변경(#552)으로 공포 묘지가 되는 경우도 같은 규칙이라 확산(Spread 단계)이 끝난 뒤에 페이드 인한다.
+- **취소 규칙:** `Cleanup`(= `Deactivate`, 다른 맵으로 변경, 보스 처치, 게임 오버·재시작·타이틀로 인한 `EndEncounter`)이 대기를 취소하고 기존 `Restore`가 원래 색으로 돌린다. 이미 켜져 있거나 대기 중에 `Activate`가 다시 불려도 `visuals != null` 가드로 이중 적용·이중 페이드가 없다.
+- **바꾼 파일:** `Core/HunterCemetery/HunterCemeteryMap.cs`, `Core/HunterCemetery/FearGrayscaleFilter.cs`(`BeginFadeIn`, `CurrentStrength`, `IsFading`), `Core/HunterMapChange/HunterMapChangeController.cs`(`IsRevealing` 한 줄).
+- **D 확인 필요:** `HunterMapChangeController.cs`의 `IsRevealing` 한 줄 추가(D 담당 영역). 맵 변경(#552)에서는 확산 연출 내내 새 맵이 원래 색이다가 끝난 뒤 회색이 된다는 점이 의도와 맞는지.
+- **시험:** `HunterMapChangePlayModeTests`에 확장 전 원래 색→확장 후 회색, 확장 중 재시작·`Deactivate` 취소, 확장 없는 즉시 적용, 맵 변경 후 적용·종료 시 복원, `HunterCemeteryPlayModeTests`에 페이드 인 시작·완료를 추가했다. 기존 단언은 바꾸지 않았다.
+- **NOT_RUN:** 실제 화면에서 확장 연출과 페이드 타이밍의 육안 확인, 전체 EditMode·PlayMode.
