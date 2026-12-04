@@ -101,6 +101,86 @@ namespace SoulShift.Skills.Tests
             Assert.That(session.TryCancelReplacement(id), Is.False);
         }
 
+        // 2026-12-04: 가득 찬 채 빙의하면 선택창 전에 버릴지 먼저 묻는다(빙의 경로가 promptDiscardWhenFull을 켠다).
+        [Test]
+        public void FullInventory_WithPromptOption_StartsWithDiscardPrompt_OtherwiseChoosing()
+        {
+            Fill();
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") })), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing), "옵션이 꺼져 있으면 기존 흐름이다.");
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+        }
+
+        [Test]
+        public void NotFullOrOnlyOwnedCandidates_SkipDiscardPrompt()
+        {
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing), "빈 칸이 있으면 묻지 않는다.");
+            var owned = Fill();
+            Assert.That(session.TryBegin("knight", Catalog(new[] { owned }), true), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing), "이미 가진 스킬만 후보면 칸이 필요 없어 묻지 않는다.");
+        }
+
+        [Test]
+        public void DiscardPrompt_Discard_FreesSlot_ThenChoosingAcquiresIntoIt()
+        {
+            Fill();
+            var offered = Skill("new");
+            Assert.That(session.TryBegin("knight", Catalog(new[] { offered }), true), Is.True);
+            var id = session.SessionId;
+            Assert.That(session.TrySelect(id, 0, out _, out _), Is.False, "확인 전에는 선택할 수 없다.");
+            Assert.That(session.TryDiscardForSelection(id, 4, out var removed), Is.True);
+            Assert.That(removed.Definition.Id, Is.EqualTo("owned4"));
+            Assert.That(inventory.Count, Is.EqualTo(9));
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(session.SessionId, Is.EqualTo(id));
+            Assert.That(session.TrySelect(id, 0, out var result, out var slot), Is.True);
+            Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
+            Assert.That(slot, Is.EqualTo(4));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(session.TryDiscardForSelection(id, 3, out _), Is.False, "한 번 넘어가면 다시 버릴 수 없다.");
+        }
+
+        [Test]
+        public void DiscardPrompt_Cancel_KeepsAllSlots_AndEndsSelection()
+        {
+            Fill();
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            var id = session.SessionId;
+            Assert.That(session.TryCancelDiscardPrompt(id), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Cancelled));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            for (int i = 0; i < 10; i++) Assert.That(inventory.Slots[i].Definition.Id, Is.EqualTo("owned" + i));
+            Assert.That(session.TrySelect(id, 0, out _, out _), Is.False);
+            Assert.That(session.TryCancelDiscardPrompt(id), Is.False);
+        }
+
+        [TestCase(-1)]
+        [TestCase(10)]
+        public void DiscardPrompt_InvalidSlot_CanRetry(int slot)
+        {
+            Fill();
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            Assert.That(session.TryDiscardForSelection(session.SessionId, slot, out _), Is.False);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Assert.That(inventory.Count, Is.EqualTo(10));
+            Assert.That(session.TryDiscardForSelection(session.SessionId, 0, out _), Is.True);
+        }
+
+        [Test]
+        public void DiscardPrompt_StaleId_IsRejected_AndExternalInventoryChangeInvalidates()
+        {
+            Fill();
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            var stale = session.SessionId;
+            Assert.That(session.TryBegin("knight", Catalog(new[] { Skill("new") }), true), Is.True);
+            Assert.That(session.TryDiscardForSelection(stale, 0, out _), Is.False);
+            Assert.That(session.TryCancelDiscardPrompt(stale), Is.False);
+            Assert.That(inventory.TryLoseRandomSkill(out _, out _), Is.True);
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Invalidated));
+        }
+
         [TestCase(-1)]
         [TestCase(10)]
         public void InvalidReplacementSlot_CanRetry(int slot)

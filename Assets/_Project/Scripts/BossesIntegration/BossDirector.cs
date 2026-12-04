@@ -98,7 +98,7 @@ namespace SoulShift.Bosses
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
-        /// QA용(Ctrl + Shift + K): 살아 있는 보스를 모두 즉시 처치한다. 등장 연출 무적도 풀고 일반 피해 경로(TryTakeDamage)로 죽여
+        /// QA용(F8): 살아 있는 보스를 모두 즉시 처치한다. 등장 연출 무적도 풀고 일반 피해 경로(TryTakeDamage)로 죽여
         /// 사망 연출·보상·클리어(최종 보스)가 실제 처치와 똑같이 진행된다. 처치한 수를 돌려준다. 릴리스 빌드에는 없다.
         /// </summary>
         public int KillAllBossesForTesting()

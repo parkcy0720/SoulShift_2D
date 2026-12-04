@@ -181,7 +181,7 @@ namespace SoulShift.Player
             return corpse != null && PossessCorpse(corpse);
         }
 
-        private bool InteractionBlocked() => PlayerPauseRule.IsGamePaused() || player.IsGameOverRequested
+        private bool InteractionBlocked() => PlayerPauseRule.IsPlayerControlLocked() || player.IsGameOverRequested
             || (effect != null && effect.IsPlaying);
 
         private bool PossessCorpse(IPossessableCorpse corpse)

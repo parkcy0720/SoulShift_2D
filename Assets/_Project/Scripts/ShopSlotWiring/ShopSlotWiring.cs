@@ -238,7 +238,13 @@ namespace SoulShift.ShopSlotWiring
             if (cached != null) return cached;
 
             cached = FindFirstObjectByType<T>();
-            if (cached == null && createMissingExecutors) cached = gameObject.AddComponent<T>();
+            if (cached == null && createMissingExecutors)
+            {
+                cached = gameObject.AddComponent<T>();
+                // 런타임에 만든 환경 공격 실행기는 Inspector로 예고 프리팹을 못 받으므로 Resources 목록에서 넣는다(#696). 목록이 없으면 자리 표시자 도형 그대로.
+                if (cached is PlayerEnvironmentAttack created) EnvironmentAttackTelegraphPrefabs.TryApply(created);
+            }
+
             return cached;
         }
     }

@@ -21,7 +21,7 @@ namespace SoulShift.UI.EditorTools
 
         // 각 판의 크기(1배)와 화면 기준 위치. 원점은 판의 왼쪽 위다.
         public static readonly Vector2 ProfileSize = new Vector2(184f, 30f);
-        public static readonly Vector2 ProfileOffset = new Vector2(8f, -20f);       // 왼쪽 위 기준
+        public static readonly Vector2 ProfileOffset = new Vector2(8f, -8f);        // 왼쪽 위 기준. 오른쪽 코인·처치 판(-8)과 윗줄을 맞춘다(#695)
         public static readonly Vector2 CountersSize = new Vector2(127f, 22f);
         public static readonly Vector2 CountersOffset = new Vector2(-58f, -8f);    // 상점 버튼이 바로 오른쪽에 온다
         public static readonly Vector2 BottomSize = new Vector2(320f, 70f);

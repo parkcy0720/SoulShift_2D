@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8388768757395418704
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 645916083223693222}
+  - component: {fileID: 4949114039881350740}
+  m_Layer: 0
+  m_Name: WaveWarning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &645916083223693222
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8388768757395418704}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4949114039881350740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8388768757395418704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f8b28892b063a14b8740d94949c101b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  titleFont: {fileID: 12800000, guid: 461f583f3d63247448ff9bc84dd5a424, type: 3}
+  lineFont: {fileID: 12800000, guid: 461f583f3d63247448ff9bc84dd5a424, type: 3}
+  title: WARNING
+  line: "\uC601\uD63C\uB4E4\uC774 \uBAB0\uB824\uC628\uB2E4!"
+  durationSeconds: 2.5
+  fadeInSeconds: 0.15
+  fadeOutSeconds: 0.4
+  blinkPeriod: 0.5
+  blinkDimAlpha: 0.35
+  bandColor: {r: 0.55, g: 0.03, b: 0.05, a: 0.6}
+  bandHeight: 56
+  titleColor: {r: 1, g: 0.82, b: 0.78, a: 1}
+  lineColor: {r: 1, g: 1, b: 1, a: 1}
+  titleFontSize: 24
+  lineFontSize: 12
