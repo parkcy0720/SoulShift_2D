@@ -1,4 +1,5 @@
 using System;
+using SoulShift.Bosses;
 using SoulShift.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -66,6 +67,7 @@ namespace SoulShift.UI
 
         private Func<int, ChestChoiceOutcome> choose;
         private Action deferred;
+        private BossChestRewardSession rewardSession;
         private int chosen = -1;
         private bool pausedBySelf;
         private float keyboardReadyAt;
@@ -141,10 +143,46 @@ namespace SoulShift.UI
             return true;
         }
 
+        public bool OpenReward(BossChestRewardSession session, Sprite potionIcon)
+        {
+            if (session == null || !Open(_ => ChestChoiceOutcome.Granted, session.Dismiss)) return false;
+            rewardSession = session;
+            var reward = session.Context;
+            var hasOption = reward.EnvironmentAttackId >= 0 && reward.EnvironmentAttackId < options.Length;
+            var attack = hasOption ? options[reward.EnvironmentAttackId] : default;
+            ShowRewardCard(0, "환경 공격", hasOption ? attack.displayName : "없음", attack.description, attack.icon);
+            ShowRewardCard(1, "코인", $"+{reward.Coins:N0}", "보유 코인에 추가", null);
+            ShowRewardCard(2, "체력 물약", $"+{reward.HealAmount:N0} HP", "현재 육체를 회복", potionIcon);
+            SetText(hintText, "확인을 누르면 상자 보상을 받습니다.");
+            SetText(keyGuideText, "Enter · Space 확인  /  Esc 닫기");
+            SetButtonEnabled(confirmButton, true);
+            return true;
+        }
+
+        private void ShowRewardCard(int index, string title, string amount, string description, Sprite icon)
+        {
+            if (index >= cards.Length || cards[index] == null) return;
+            var card = cards[index];
+            if (card.button != null)
+            {
+                card.button.gameObject.SetActive(true);
+                card.button.enabled = false;
+            }
+            SetText(card.nameText, title);
+            SetText(card.levelText, amount);
+            SetText(card.descriptionText, description);
+            if (card.icon != null)
+            {
+                card.icon.sprite = icon;
+                card.icon.enabled = icon != null;
+            }
+            SetCardChosen(index, false);
+        }
+
         /// <summary>카드를 고른다(마우스·키보드). 받기는 Confirm에서 한다.</summary>
         public void Choose(int index)
         {
-            if (!IsOpen || index < 0 || index >= VisibleCount) return;
+            if (!IsOpen || rewardSession != null || index < 0 || index >= VisibleCount) return;
             if (chosen != index) PlayUi("ui.move");
             chosen = index;
             for (var card = 0; card < cards.Length; card++) SetCardChosen(card, card == chosen);
@@ -156,7 +194,13 @@ namespace SoulShift.UI
         /// <summary>고른 카드로 받는다. 받았으면 닫고, 슬롯·보유 한도에 걸리면 안내만 바꾸고 열어 둔다.</summary>
         public void Confirm()
         {
-            if (!IsOpen || chosen < 0 || choose == null) return;
+            if (!IsOpen) return;
+            if (rewardSession != null)
+            {
+                ConfirmReward();
+                return;
+            }
+            if (chosen < 0 || choose == null) return;
 
             ChestChoiceOutcome outcome;
             try { outcome = choose(chosen); }
@@ -181,6 +225,33 @@ namespace SoulShift.UI
                 default:
                     PlayUi("ui.cancel");
                     SetText(hintText, kindFullHint);
+                    break;
+            }
+        }
+
+        private void ConfirmReward()
+        {
+            if ((confirmButton != null && !confirmButton.interactable)
+                || !gameFlow.IsOnlyPausedFor(PauseReason.Selection) || !gameFlow.IsLatestHolder(PauseReason.Selection, this))
+                return;
+
+            switch (rewardSession.Confirm())
+            {
+                case BossChestConfirmResult.Claimed:
+                    PlayUi("ui.chest_claim");
+                    Close(notifyDeferred: false);
+                    break;
+                case BossChestConfirmResult.RewardFailed:
+                    PlayUi("ui.cancel");
+                    SetText(hintText, "보상을 지급하지 못했습니다. 다시 확인해 주세요.");
+                    break;
+                case BossChestConfirmResult.EnvironmentBlocked:
+                    PlayUi("ui.cancel");
+                    SetText(hintText, "코인과 회복 보상을 받았습니다. 슬롯을 비운 뒤 상자를 다시 여세요.");
+                    SetButtonEnabled(confirmButton, false);
+                    break;
+                default:
+                    Close(notifyDeferred: false);
                     break;
             }
         }
@@ -241,6 +312,8 @@ namespace SoulShift.UI
             // 보통은 GameFlow가 PAUSE를 벗어나며 보유자를 이미 지웠다(그러면 Release는 아무것도 안 한다).
             // 그래도 자기 몫이 남아 있을 수 있는 경로에 대비해 놓는다.
             var release = pausedBySelf;
+            rewardSession?.Dismiss();
+            rewardSession = null;
             choose = null;
             deferred = null;
             pausedBySelf = false;
@@ -251,6 +324,7 @@ namespace SoulShift.UI
         private void Hide()
         {
             var resume = pausedBySelf;
+            rewardSession = null;
             choose = null;
             deferred = null;
             pausedBySelf = false;
@@ -265,7 +339,11 @@ namespace SoulShift.UI
             var card = cards[index];
             if (card == null) return;
             var visible = index < options.Length;
-            if (card.button != null) card.button.gameObject.SetActive(visible);
+            if (card.button != null)
+            {
+                card.button.enabled = true;
+                card.button.gameObject.SetActive(visible);
+            }
             if (!visible) return;
 
             var option = options[index];

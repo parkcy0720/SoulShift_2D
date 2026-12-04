@@ -22,6 +22,7 @@ namespace SoulShift.Bosses
         private bool autoClaimWithoutScreen;
         private bool environmentGranted;
         private bool rewardsClaimed;
+        private bool confirming;
         private BossChestRewardSession currentSession;
 
         public int SpawnIndex { get; private set; }
@@ -56,6 +57,7 @@ namespace SoulShift.Bosses
 
         /// <summary>이 상자가 줄 환경 공격 종류 id(없으면 -1).</summary>
         public int EnvironmentAttackId => environmentAttackId;
+        public bool HasRewardOffer { get; private set; }
 
         /// <summary>새 흐름으로 3종 지급을 마쳤는지.</summary>
         public bool RewardsClaimed => rewardsClaimed;
@@ -72,6 +74,7 @@ namespace SoulShift.Bosses
         /// <summary>#690: 환경 공격 지급 접점, 줄 환경 공격 id, 화면이 없을 때 자동 수령할지를 정한다. BossChestSpawner가 부른다.</summary>
         public void ConfigureRewardFlow(IBossChestEnvironmentGrant grant, int environmentAttackIdToGrant, bool autoClaimWhenNoScreen)
         {
+            HasRewardOffer = true;
             environmentGrant = grant;
             environmentAttackId = environmentAttackIdToGrant;
             autoClaimWithoutScreen = autoClaimWhenNoScreen;
@@ -111,14 +114,30 @@ namespace SoulShift.Bosses
             var info = new BossChestOpenInfo(SpawnIndex, Position, Tier, rewardProgress);
             var context = BossChestRules.BuildRewardContext(info, environmentAttackId);
             BossChestRewardSession session = null;
-            session = new BossChestRewardSession(context, () => ConfirmOffered(session, info, context), () => DismissOffered(session));
+            session = new BossChestRewardSession(context, () => ConfirmOnce(session, info, context), () => DismissOffered(session));
             currentSession = session;
             selectionActive = true;
             selectionDeferred = false;
 
-            if (RewardOffered != null) RewardOffered.Invoke(this, session);
-            else ConfirmOffered(session, info, context); // 화면 없음: 자동 수령(막히면 보류되어 E로 다시 시도)
-            return true;
+            if (RewardOffered != null)
+            {
+                RewardOffered.Invoke(this, session);
+                return true;
+            }
+
+            var result = session.Confirm();
+            if (result != BossChestConfirmResult.RewardFailed) return true;
+            session.Dismiss();
+            return false;
+        }
+
+        private BossChestConfirmResult ConfirmOnce(BossChestRewardSession session, BossChestOpenInfo info,
+            BossChestRewardContext context)
+        {
+            if (confirming) return BossChestConfirmResult.NotActive;
+            confirming = true;
+            try { return ConfirmOffered(session, info, context); }
+            finally { confirming = false; }
         }
 
         private BossChestConfirmResult ConfirmOffered(BossChestRewardSession session, BossChestOpenInfo info, BossChestRewardContext context)

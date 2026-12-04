@@ -27,7 +27,7 @@ namespace SoulShift.Core.Tests
             target.GetType().GetMethods(Flags).First(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
 
         [UnityTest]
-        public IEnumerator Main_MidBossChestOpensSelection_GrantsEnvironmentAttackToSlotWithIcon()
+        public IEnumerator Main_MidBossChestConfirm_GrantsCoinsAndEnvironmentAttackToSlotWithIcon()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
@@ -51,14 +51,20 @@ namespace SoulShift.Core.Tests
                 Assert.That(wiring, Is.Not.Null, "연결이 Main에 자동 설치된다.");
                 Assert.That((int)Get(wiring, "SubscribedCount"), Is.GreaterThanOrEqualTo(1), "새 상자를 구독했다.");
 
+                var wallet = Object.FindFirstObjectByType(Find("SoulShift.Skills.CoinWallet", "SoulShift.Skills"));
+                var before = (int)Get(wallet, "Balance");
                 Assert.That(Call(chest, "TryOpen"), Is.EqualTo(true), "상자를 연다.");
                 var controller = (Component)Object.FindFirstObjectByType(Find("SoulShift.UI.ChestSelectionController"));
                 Assert.That(Get(controller, "IsOpen"), Is.EqualTo(true), "연결(#500)이 Main의 선택창(#496)을 연다.");
                 Assert.That(Get(flow, "State").ToString(), Is.EqualTo("Pause"));
 
-                // 화로 불꽃(0)을 골라 받는다.
-                Call(controller, "Choose", 0);
+                Assert.That(Get(wallet, "Balance"), Is.EqualTo(before), "확인 전에는 코인을 지급하지 않는다.");
+                Assert.That(Get(controller, "ChosenIndex"), Is.EqualTo(-1));
                 Call(controller, "Confirm");
+                var after = (int)Get(wallet, "Balance");
+                Assert.That(after, Is.GreaterThan(before));
+                Call(controller, "Confirm");
+                Assert.That(Get(wallet, "Balance"), Is.EqualTo(after), "확인을 반복해도 코인을 중복 지급하지 않는다.");
                 Assert.That(Get(controller, "IsOpen"), Is.EqualTo(false), "받으면 닫힌다.");
                 Assert.That(Get(flow, "State").ToString(), Is.EqualTo("Play"));
                 Assert.That(Get(chest, "IsConsumed"), Is.EqualTo(true), "상자는 다시 열리지 않는다.");

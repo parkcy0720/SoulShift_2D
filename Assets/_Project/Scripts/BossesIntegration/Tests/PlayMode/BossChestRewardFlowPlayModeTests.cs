@@ -218,6 +218,22 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
+        public void AutomaticClaimFailure_UnlocksChestAndAllowsRetry()
+        {
+            var rewards = new RewardSpy { FailFirst = 1 };
+            var env = new EnvSpy();
+            var chest = MakeChest(rewards, env, 0, true);
+
+            Assert.IsFalse(Open(chest));
+            Assert.IsTrue(Bool(chest, "CanOpen"));
+            Assert.IsTrue(Open(chest));
+            Assert.IsTrue(Bool(chest, "RewardsClaimed"));
+            Assert.AreEqual(1, rewards.CoinGrants);
+            Assert.AreEqual(1, rewards.HealGrants);
+            Assert.AreEqual(1, env.Granted);
+        }
+
+        [Test]
         public void NoEnvironmentAttack_StillClaimsCoinsAndHp()
         {
             var rewards = new RewardSpy(); var env = new EnvSpy();
