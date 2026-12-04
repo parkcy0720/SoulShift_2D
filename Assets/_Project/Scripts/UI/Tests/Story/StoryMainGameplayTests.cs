@@ -129,22 +129,12 @@ namespace SoulShift.UI.Tests
             {
                 var bossTime = (float)Call(clock, "GetBossTime", index);
                 Call(clock, "JumpTo", bossTime);
-                // 리뷰(#670): 중간 보스(인덱스 0·1)는 전체 화면 컷 없이 등장·전투가 진행되고, 컷은 최종 보스(인덱스 2)에만 나온다.
-                var hasCut = index == 2;
-                if (hasCut)
-                {
-                    deadline = Time.realtimeSinceStartup + 3;
-                    while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
-                    Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
-                    Assert.That(Cut(story), Is.EqualTo(10 + index));
-                    Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
-                    Capture(story, "Main_Boss_" + index);
-                    Call(story, "SkipCurrentStory");
-                }
+                // 2026-12-04 결정: 최종 보스 등장 전체 화면 컷도 없앴다. 세 보스 모두 컷 없이 등장·전투가 진행된다.
+                var hasCut = false;
                 deadline = Time.realtimeSinceStartup + 35;
                 while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline)
                 {
-                    if (!hasCut) Assert.That(Showing(story), Is.False, "Mid boss must not open a full-screen cut: " + index);
+                    Assert.That(Showing(story), Is.False, "No boss may open a full-screen arrival cut: " + index);
                     yield return null;
                 }
                 Assert.That(Call(director, "HasSpawned", index), Is.EqualTo(true));

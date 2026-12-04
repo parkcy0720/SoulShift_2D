@@ -272,7 +272,9 @@ namespace SoulShift.Core.Tests
                 var story = flowObject.AddComponent(GameType("SoulShift.UI.Story.StoryGameplayController"));
                 Call(story, "Bind", flow);
                 Assert.That(Call(flow, "RequestDefeat"), Is.True);
-                story.GetType().GetMethod("OnBossTimeReached", Any).Invoke(story, new object[] { 2 });
+                // 최종 보스 등장 컷은 없어졌으므로(2026-12-04) 대기 중인 스토리를 만드는 첫 빙의로 같은 규칙을 확인한다.
+                var kind = System.Enum.Parse(GameType("SoulShift.Player.PossessionKind"), "FromSoul");
+                story.GetType().GetMethod("OnPossessed", Any).Invoke(story, new object[] { null, kind });
 
                 Assert.That(Property(story, "IsShowing"), Is.False);
                 yield return Until(() => FlowState == "GameOver", 4f);

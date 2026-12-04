@@ -54,8 +54,8 @@ namespace SoulShift.UI.Tests
                 Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Play"), "도입 스토리 없이 바로 시작한다");
                 Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-                Call(story, "OnBossTimeReached", 2);
-                Assert.That(Get<bool>(story, "IsShowing"), Is.False, "보스 등장 스토리도 건너뛴다");
+                Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
+                Assert.That(Get<bool>(story, "IsShowing"), Is.False, "첫 빙의 스토리도 건너뛴다");
                 Assert.That(Call(flow, "Clear"), Is.EqualTo(true));
                 Assert.That(State, Is.EqualTo("Clear"), "엔딩 없이 결과 화면으로 간다");
             }
@@ -329,7 +329,7 @@ namespace SoulShift.UI.Tests
         [Test] public void SkipOnlyReleasesStoryPause()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
             var reason = Enum.Parse(Find("Core.PauseReason"), "Selection");
             Call(flow, "Pause", reason);
             Call(story, "SkipCurrentStory");
@@ -339,40 +339,33 @@ namespace SoulShift.UI.Tests
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void FinalBossShowsItsCutOnlyOnce()
+        // 2026-12-04 결정: 보스 등장 전체 화면 컷(10~12번)은 더 이상 띄우지 않는다. 시각 구독 자체가 없어야 한다.
+        [Test] public void NoBossArrivalFullScreenCutIsEverShown()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(12));
-            Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-        }
-
-        [TestCase(0)] [TestCase(1)]
-        public void MidBossesShowNoFullScreenCut(int boss)
-        {
-            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", boss);
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            Assert.That(story.GetType().GetMethod("OnBossTimeReached", all), Is.Null);
+            Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
             Assert.That(State, Is.EqualTo("Play"));
         }
 
-        [Test] public void RestartResetsBossStoryHistory()
+        [Test] public void RestartResetsFirstPossessionStoryHistory()
         {
+            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2); Call(story, "SkipCurrentStory");
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate"); Call(story, "SkipCurrentStory");
             Call(flow, "GameOver"); Call(flow, "StartGame");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
             Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, kind); Call(story, "LateUpdate");
             Assert.That(Get<bool>(story, "IsShowing"), Is.True);
         }
 
         [Test] public void TitleCancelsPendingStoryWithoutRestartingRun()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             Call(flow, "BackToStart"); Call(story, "SkipCurrentStory");
             Assert.That(State, Is.EqualTo("Start"));
         }
@@ -402,15 +395,6 @@ namespace SoulShift.UI.Tests
         }
 
         // #673 리뷰: 사망 대기 중에 컷이 열리면 정지가 슬로우를 끊고, 결과 화면이 컷 입력을 기다린다.
-        [Test] public void NoBossCutOpensWhileDefeatIsPending()
-        {
-            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
-            Assert.That(Call(flow, "RequestDefeat"), Is.True);
-            Call(story, "OnBossTimeReached", 2); Call(story, "LateUpdate");
-            Assert.That(Get<bool>(story, "IsShowing"), Is.False);
-            Assert.That(State, Is.EqualTo("Play"));
-        }
-
         [Test] public void QueuedStoryDoesNotStartWhileDefeatIsPending()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
@@ -425,7 +409,7 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             ((Behaviour)story).enabled = false;
-            Call(story, "OnBossTimeReached", 2);
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul")); Call(story, "LateUpdate");
             Assert.That(State, Is.EqualTo("Play"));
             Assert.That(Get<bool>(story, "IsShowing"), Is.False);
         }
