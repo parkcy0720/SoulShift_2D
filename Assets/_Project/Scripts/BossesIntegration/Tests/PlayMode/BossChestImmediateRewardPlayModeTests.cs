@@ -264,6 +264,71 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(0, wallet.Balance);
             Assert.AreEqual(before, Hp, Epsilon);
         }
+
+        private sealed class SessionCatcher
+        {
+            public BossChestRewardSession Session;
+            public void On(object chest, BossChestRewardSession session) => Session = session;
+        }
+
+        private static SessionCatcher Catch(Component chest)
+        {
+            var catcher = new SessionCatcher();
+            var ev = chest.GetType().GetEvent("RewardOffered");
+            ev.AddEventHandler(chest, Delegate.CreateDelegate(ev.EventHandlerType, catcher, typeof(SessionCatcher).GetMethod("On")));
+            return catcher;
+        }
+
+        private object SelectionReason() => Enum.Parse(CoreType("SoulShift.Core.PauseReason"), "Selection");
+
+        // #717 리뷰: 선택 정지(Pause(Selection)) 중 Confirm에서 Heal이 정지로 거부돼도 PotionSpawned가 true로 남아 HP가 사라지던 경로.
+        // 실제 어댑터와 HP 부족 육체로 확인한다. 정지 중에는 회복이 거부되므로 미완료(RewardFailed)로 돌려 정지가 풀린 뒤 다시 지급한다.
+        [UnityTest]
+        public IEnumerator ConfirmDuringSelectionPause_HealRefused_NotRecordedAsDone_ThenHealsAfterResume()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+            Assert.IsNotNull(catcher.Session);
+
+            Assert.IsTrue((bool)Call(flow, "Pause", SelectionReason()));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("정지 중이라 상자 HP 회복이 거부"));
+            Assert.AreEqual(BossChestConfirmResult.RewardFailed, catcher.Session.Confirm(), "회복이 거부되면 지급 완료로 처리하지 않는다");
+            Assert.AreEqual(before, Hp, Epsilon, "정지 중에는 실제로 회복되지 않았다");
+            Assert.AreEqual(100, wallet.Balance, "코인은 지급됐다");
+            Assert.IsFalse((bool)chest.GetType().GetProperty("RewardsClaimed").GetValue(chest));
+
+            Assert.IsTrue((bool)Call(flow, "Resume", SelectionReason()));
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm(), "정지가 풀린 뒤 다시 확인하면 지급된다");
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon, "HP가 실제로 늘었다");
+            Assert.AreEqual(100, wallet.Balance, "코인은 중복 지급되지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator ConfirmWhilePlaying_HealApplied_AndMatchesRecord()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var chest = MakeChest(NewAdapter());
+            var catcher = Catch(chest);
+            Assert.IsTrue(Open(chest));
+
+            Assert.AreEqual(BossChestConfirmResult.Claimed, catcher.Session.Confirm());
+            Assert.AreEqual(before + Tier1.potionHeal, Hp, Epsilon);
+        }
+
+        [UnityTest]
+        public IEnumerator AdapterAtFullHp_RecordsPotionDone_NotRetried()
+        {
+            yield return BuildWorld(0f);
+            var adapter = NewAdapter();
+            var progress = new BossChestRewardProgress();
+
+            Assert.IsTrue(adapter.SpawnRewards(new BossChestOpenInfo(0, Vector2.zero, Tier1, progress)), "최대 HP라 회복할 게 없어도 완료");
+            Assert.IsTrue(progress.PotionSpawned);
+        }
     }
 }
 #endif
