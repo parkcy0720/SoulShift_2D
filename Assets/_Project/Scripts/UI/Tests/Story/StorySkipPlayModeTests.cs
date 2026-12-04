@@ -126,6 +126,38 @@ namespace SoulShift.UI.Tests
             Assert.That(PausedFor("Menu"), Is.True);
         }
 
+        // GameFlow만 꺼서 자동 Update를 막고(스토리를 끄면 열린 컷이 닫힌다) 한 프레임 안에서 호출 순서를 직접 정한다(실제 순서는 GameFlow.Update → 스토리 LateUpdate지만 명시된 보장이 아니다).
+        private IEnumerator EscapeFrameWithOrder(bool storyFirst)
+        {
+            Call(flow, "StartGame");
+            yield return null;
+            Assert.That(Showing, Is.True);
+            ((Behaviour)flow).enabled = false;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            yield return null;
+            Assert.That(keyboard.escapeKey.wasPressedThisFrame, Is.True, "이 프레임에 ESC가 눌려 있다");
+            if (storyFirst) { Call(story, "LateUpdate"); Call(flow, "Update"); }
+            else { Call(flow, "Update"); Call(story, "LateUpdate"); }
+            Assert.That(Showing, Is.False, "ESC가 도입 스토리를 닫는다");
+            Assert.That(PausedFor("Menu"), Is.False, "닫은 같은 프레임에 일시정지 메뉴가 열리지 않는다");
+            Assert.That(State, Is.EqualTo("Play"), "스킵으로 게임이 시작되고 일시정지되지 않는다");
+        }
+
+        [UnityTest] public IEnumerator EscapeClosingStoryBeforeGameFlowUpdateKeepsMenuClosedThatFrame() { yield return EscapeFrameWithOrder(true); }
+
+        [UnityTest] public IEnumerator EscapeClosingStoryAfterGameFlowUpdateKeepsMenuClosedThatFrame() { yield return EscapeFrameWithOrder(false); }
+
+        [UnityTest] public IEnumerator EscapeOnFrameAfterStoryConsumedItOpensPauseMenu()
+        {
+            yield return EscapeFrameWithOrder(true);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            ((Behaviour)flow).enabled = true;
+            yield return Press(Key.Escape);
+            Assert.That(State, Is.EqualTo("Pause"));
+            Assert.That(PausedFor("Menu"), Is.True, "다음 프레임의 ESC는 평소처럼 메뉴를 연다");
+        }
+
         [UnityTest] public IEnumerator EscapeSkipsEndingAndReachesResults()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
@@ -136,6 +168,20 @@ namespace SoulShift.UI.Tests
             yield return Press(Key.Escape);
             Assert.That(Showing, Is.False);
             Assert.That(State, Is.EqualTo("Clear"));
+        }
+
+        // 2026-12-04: 보스 등장 컷(12번)은 develop에서 제거돼, 같은 검증(ESC로 닫고 PLAY·시간 복구)을 몸 이탈 뒤 재빙의(FromBody) 컷으로 옮겼다.
+        [UnityTest] public IEnumerator EscapeSkipsFromBodyPossessionCutAndResumes()
+        {
+            Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
+            yield return null;
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromBody"));
+            yield return null;
+            Assert.That(Showing, Is.True);
+            yield return Press(Key.Escape);
+            Assert.That(Showing, Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         [UnityTest] public IEnumerator SkipButtonClickSkipsButOtherClicksDoNot()
@@ -172,8 +218,8 @@ namespace SoulShift.UI.Tests
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
             yield return null;
-            var kind = Enum.Parse(Find("Player.PossessionKind"), "FromSoul");
-            Call(story, "OnPossessed", null, kind);
+            // 2026-12-04: 몸 붕괴 경고 컷(9번)은 develop에서 제거돼 첫 빙의 컷(6번)으로 옮겼다. 검증 내용(버튼으로 닫고 PLAY·시간 복구)은 같다.
+            Call(story, "OnPossessed", null, Enum.Parse(Find("Player.PossessionKind"), "FromSoul"));
             yield return null;
             Assert.That(Get<int>(story, "CurrentCut"), Is.EqualTo(6));
             Assert.That(State, Is.EqualTo("Pause"));

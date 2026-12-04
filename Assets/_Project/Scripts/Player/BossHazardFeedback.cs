@@ -33,7 +33,7 @@ namespace SoulShift.Player
             source.HazardsCleared += Clear;
         }
 
-        private static bool CanPlay => !PlayerPauseRule.IsGamePaused() && (GameFlow.Instance == null || GameFlow.Instance.State == GameState.Play);
+        private static bool CanPlay => !PlayerPauseRule.IsPresentationPaused() && (GameFlow.Instance == null || GameFlow.Instance.State == GameState.Play);
         private static string Key(BossHazardKind kind) => kind == BossHazardKind.Circle ? "furnace" : kind == BossHazardKind.Band ? "watch_beam" : "soul_rift";
 
         private void OnTelegraphed(int index, BossHazardShape shape)

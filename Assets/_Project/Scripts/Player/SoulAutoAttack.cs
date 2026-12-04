@@ -72,7 +72,7 @@ namespace SoulShift.Player
         public bool TryAttack()
         {
             if (player.Form != PlayerForm.Soul || player.IsGameOverRequested || player.IsAttackSuspended ||
-                PlayerPauseRule.IsGamePaused()) return false;
+                PlayerPauseRule.IsPlayerControlLocked()) return false;
             if (Time.time < nextAttackAt) return false;
 
             // 마우스 조준 모드: 왼쪽 버튼을 누르는 동안만 커서 방향으로 공격한다(자동 공격 없음).
