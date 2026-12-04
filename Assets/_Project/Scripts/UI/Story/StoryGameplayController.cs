@@ -178,7 +178,12 @@ namespace SoulShift.UI.Story
         }
 
         /// <summary>현재 도입/진행/보스/엔딩 묶음만 끝낸다. 다음 묶음의 표시 이력은 바꾸지 않는다.</summary>
-        public void SkipCurrentStory() { if (IsShowing) Finish(true); }
+        public void SkipCurrentStory()
+        {
+            if (!IsShowing) return;
+            SoulShift.Player.SoulSfx.Play("ui.story_skip", .6f, true);
+            Finish(true);
+        }
 
         private void Finish(bool continueFlow)
         {

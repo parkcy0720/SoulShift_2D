@@ -22,6 +22,7 @@ namespace SoulShift.Bosses
         private bool autoClaimWithoutScreen;
         private bool environmentGranted;
         private bool rewardsClaimed;
+        private bool confirming;
         private BossChestRewardSession currentSession;
 
         public int SpawnIndex { get; private set; }
@@ -56,6 +57,7 @@ namespace SoulShift.Bosses
 
         /// <summary>이 상자가 줄 환경 공격 종류 id(없으면 -1).</summary>
         public int EnvironmentAttackId => environmentAttackId;
+        public bool HasRewardOffer { get; private set; }
 
         /// <summary>새 흐름으로 3종 지급을 마쳤는지.</summary>
         public bool RewardsClaimed => rewardsClaimed;
@@ -72,6 +74,7 @@ namespace SoulShift.Bosses
         /// <summary>#690: 환경 공격 지급 접점, 줄 환경 공격 id, 화면이 없을 때 자동 수령할지를 정한다. BossChestSpawner가 부른다.</summary>
         public void ConfigureRewardFlow(IBossChestEnvironmentGrant grant, int environmentAttackIdToGrant, bool autoClaimWhenNoScreen)
         {
+            HasRewardOffer = true;
             environmentGrant = grant;
             environmentAttackId = environmentAttackIdToGrant;
             autoClaimWithoutScreen = autoClaimWhenNoScreen;
@@ -111,7 +114,7 @@ namespace SoulShift.Bosses
             var info = new BossChestOpenInfo(SpawnIndex, Position, Tier, rewardProgress);
             var context = BossChestRules.BuildRewardContext(info, environmentAttackId);
             BossChestRewardSession session = null;
-            session = new BossChestRewardSession(context, () => ConfirmOffered(session, info, context), () => DismissOffered(session));
+            session = new BossChestRewardSession(context, () => ConfirmOnce(session, info, context), () => DismissOffered(session));
             currentSession = session;
             selectionActive = true;
             selectionDeferred = false;
@@ -122,20 +125,19 @@ namespace SoulShift.Bosses
                 return true;
             }
 
-            // 화면 없음: 자동 수령. 코인·HP 지급이 실패하면 상자를 잠근 채로 두지 않는다(세션이 밖에 없어 다시 열 수 없기 때문).
-            // 잠금(selectionActive)을 풀고 세션을 버려 E로 다시 열 수 있게 한다. IsOpened가 false라 CanOpen이 true로 돌아가고,
-            // 이미 넣은 코인·HP는 rewardProgress에 남아 있어 재시도에서 어댑터가 건너뛴다(중복 지급 없음).
-            // 재시도는 E 입력 한 번에 한 번뿐이라 반복·로그 폭주가 없다. 환경 공격만 막힌 경우(EnvironmentBlocked)는 ConfirmOffered가 이미 보류 처리했다.
-            var result = ConfirmOffered(session, info, context);
-            if (result == BossChestConfirmResult.RewardFailed)
-            {
-                currentSession = null;
-                selectionActive = false;
-                selectionDeferred = false;
-                return false;
-            }
+            var result = session.Confirm();
+            if (result != BossChestConfirmResult.RewardFailed) return true;
+            session.Dismiss();
+            return false;
+        }
 
-            return true;
+        private BossChestConfirmResult ConfirmOnce(BossChestRewardSession session, BossChestOpenInfo info,
+            BossChestRewardContext context)
+        {
+            if (confirming) return BossChestConfirmResult.NotActive;
+            confirming = true;
+            try { return ConfirmOffered(session, info, context); }
+            finally { confirming = false; }
         }
 
         private BossChestConfirmResult ConfirmOffered(BossChestRewardSession session, BossChestOpenInfo info, BossChestRewardContext context)

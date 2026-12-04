@@ -19,7 +19,7 @@ namespace SoulShift.Player
         public static bool Play(float scale, float seconds)
         {
             var flow = GameFlow.Instance;
-            if (flow == null || !flow.RequestSlowMotion(scale, seconds)) return false;
+            if (flow == null || !flow.RequestBossKillSlowMotion(scale, seconds)) return false;
             var fx = SlowMotionFx.Current;
             if (fx != null) fx.Begin(SlowMotionFx.Kind.Kill);
             return true;

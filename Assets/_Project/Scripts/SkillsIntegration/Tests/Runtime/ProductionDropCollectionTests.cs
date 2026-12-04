@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using SoulShift.Combat;
 using SoulShift.Skills;
 using UnityEditor;
 using UnityEngine;
@@ -83,6 +84,54 @@ namespace SoulShift.SkillsIntegration.Tests
                 if (objects[i] != null) Object.DestroyImmediate(objects[i]);
             objects.Clear();
             Time.timeScale = previousScale;
+        }
+
+        private static readonly string[] ElitePrefabs = { "Mob_ShadowA", "Enemy_Warrior" };
+
+        [UnityTest]
+        public IEnumerator EliteDeathDropsOnePouchAtDeathPositionAndExistingCollectorPaysIt(
+            [ValueSource(nameof(ElitePrefabs))] string enemyName)
+        {
+            var prefab = Load<GameObject>($"Assets/_Project/Prefabs/Enemies/{enemyName}.prefab");
+            var position = source.Position + Vector3.right;
+            var normal = Object.Instantiate(prefab, position, Quaternion.identity);
+            var elite = Object.Instantiate(prefab, position, Quaternion.identity);
+            objects.Add(normal);
+            objects.Add(elite);
+            var healthType = Type.GetType("SoulShift.Enemies.EnemyHealth, SoulShift.Enemies", true);
+            var normalHealth = (IDamageable)normal.GetComponent(healthType);
+            var eliteHealth = (IDamageable)elite.GetComponent(healthType);
+            yield return null;
+
+            var eliteType = GameType("SoulShift.Mobs.MobElite");
+            Assert.That(eliteType.GetMethod("MakeElite").Invoke(null, new object[] { elite }), Is.True);
+            var pouch = Resources.Load<DropDefinition>("Drop_EliteCoinPouch");
+            Assert.That(pouch.Sprite, Is.Not.Null);
+            Assert.That(pouch.Sprite.name, Does.StartWith("EliteCoinBag_"));
+            Assert.That(pouch.VisualAnimator.animationClips[0].name, Is.EqualTo("EliteCoinBag_Sparkle"));
+
+            Assert.That(normalHealth.TryTakeDamage(new DamageInfo(10000f)), Is.True);
+            var deathPosition = elite.transform.position;
+            Assert.That(eliteHealth.TryTakeDamage(new DamageInfo(10000f)), Is.True);
+            Assert.That(eliteHealth.TryTakeDamage(new DamageInfo(10000f)), Is.False);
+
+            var pouchCount = 0;
+            foreach (var drop in drops.GetComponentsInChildren<DropItem>())
+            {
+                if (drop.GetComponent<SpriteRenderer>().sprite != pouch.Sprite) continue;
+                pouchCount++;
+                Assert.That(drop.Amount, Is.EqualTo(pouch.Amount));
+                Assert.That(drop.transform.position, Is.EqualTo(deathPosition));
+                Assert.That(drop.GetComponent<Animator>().runtimeAnimatorController, Is.SameAs(pouch.VisualAnimator));
+            }
+            Assert.That(pouchCount, Is.EqualTo(1));
+            collector.ProcessDrops(10f);
+            var regularCoins = enemyName == "Mob_ShadowA" ? 2 * coin.Amount : 0;
+            Assert.That(wallet.Balance, Is.EqualTo(regularCoins + pouch.Amount));
+            var reused = Spawn(coin, position);
+            Assert.That(reused.GetComponent<SpriteRenderer>().sprite, Is.SameAs(coin.Sprite));
+            if (enemyName == "Enemy_Warrior")
+                Assert.That(reused.GetComponent<Animator>().enabled, Is.False, "A reused pouch stops animating as a regular coin.");
         }
 
         [Test]

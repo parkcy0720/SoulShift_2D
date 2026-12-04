@@ -4,6 +4,7 @@
   "references": [
     "SoulShift.Skills",
     "SoulShift.Combat",
+    "SoulShift.MapEffects",
     "SoulShift.ShopShield"
   ],
   "optionalUnityReferences": [

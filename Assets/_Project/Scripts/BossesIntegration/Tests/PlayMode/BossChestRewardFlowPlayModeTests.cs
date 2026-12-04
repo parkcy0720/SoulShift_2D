@@ -193,6 +193,8 @@ namespace SoulShift.Bosses.Tests
 
             env.Allow = true;
             Assert.IsTrue(Open(chest));
+            Assert.AreEqual(0, offers.Sessions[1].Context.Coins, "이미 준 코인은 재개봉 화면에 다시 표시하지 않는다");
+            Assert.AreEqual(0, offers.Sessions[1].Context.HealAmount);
             Assert.AreEqual(BossChestConfirmResult.Claimed, offers.Sessions[1].Confirm());
             Assert.AreEqual(1, rewards.CoinGrants, "코인·HP는 중복 지급하지 않는다");
             Assert.AreEqual(1, rewards.HealGrants);
@@ -214,6 +216,22 @@ namespace SoulShift.Bosses.Tests
 
             Assert.AreEqual(BossChestConfirmResult.Claimed, offers.Sessions[0].Confirm());
             Assert.AreEqual(1, rewards.CoinGrants);
+            Assert.AreEqual(1, env.Granted);
+        }
+
+        [Test]
+        public void AutomaticClaimFailure_UnlocksChestAndAllowsRetry()
+        {
+            var rewards = new RewardSpy { FailFirst = 1 };
+            var env = new EnvSpy();
+            var chest = MakeChest(rewards, env, 0, true);
+
+            Assert.IsFalse(Open(chest));
+            Assert.IsTrue(Bool(chest, "CanOpen"));
+            Assert.IsTrue(Open(chest));
+            Assert.IsTrue(Bool(chest, "RewardsClaimed"));
+            Assert.AreEqual(1, rewards.CoinGrants);
+            Assert.AreEqual(1, rewards.HealGrants);
             Assert.AreEqual(1, env.Granted);
         }
 

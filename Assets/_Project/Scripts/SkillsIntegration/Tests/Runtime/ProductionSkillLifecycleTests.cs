@@ -77,27 +77,115 @@ namespace SoulShift.SkillsIntegration.Tests
         [TestCase("golem", "Golem")]
         public void RealPossessionOpensCorrectPoolAndUpgradeStaysInSameSlot(string bodyId, string bodyName)
         {
+            catalog.GetCandidates(bodyId, out var pool);
+            Assert.That(pool.Count, Is.EqualTo(5));
             Possess(bodyName);
             Assert.That(Session.BodyId, Is.EqualTo(bodyId));
-            catalog.GetCandidates(bodyId, out var pool);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(5), "#294 heal veil, #297 shadow dash, #299 rampage, #298 thorn armor + #292 indomitable will, #293 battle roar, #296 dead footsteps, #295 mind control");
-            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            CollectionAssert.AllItemsAreUnique(Session.Candidates);
+            CollectionAssert.IsSubsetOf(Session.Candidates, pool);
+
+            // Leave three upgradeable skills so the chosen skill appears on each subsequent offer.
+            Assert.That(inventory.TryStore(pool[3], SkillDefinition.MaxLevel, out _), Is.True);
+            Assert.That(inventory.TryStore(pool[4], SkillDefinition.MaxLevel, out _), Is.True);
+            Possess(bodyName);
             var chosen = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, 0, out var result, out var slot), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
             for (var level = 2; level <= SkillDefinition.MaxLevel; level++)
             {
                 Possess(bodyName);
-                Assert.That(inventory.Count, Is.EqualTo(1), "Direct possession must preserve the owned slot.");
-                Assert.That(Session.TrySelect(Session.SessionId, 0, out result, out var upgraded), Is.True);
+                Assert.That(inventory.Count, Is.EqualTo(3), "Direct possession must preserve the owned slots.");
+                Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, chosen), out result, out var upgraded), Is.True);
                 Assert.That(result, Is.EqualTo(SkillAcquisitionResult.LeveledUp));
                 Assert.That(upgraded, Is.EqualTo(slot));
                 Assert.That(inventory.Slots[slot].Level, Is.EqualTo(level));
             }
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(pool.Count - 1));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(2));
             CollectionAssert.DoesNotContain(Session.Candidates, chosen);
             Assert.That(Session.HasCoinReward, Is.False);
+        }
+
+        [Test]
+        public void RerollChangesCardsOnlyAfterPayingAndRejectsPreviousOfferInput()
+        {
+            Possess("Warrior");
+            var before = Session.Candidates;
+            var oldId = Session.SessionId;
+            Assert.That(wallet.TryAdd(9), Is.True);
+            Assert.That((bool)Call(binding, "CanReroll", oldId), Is.False);
+            Assert.That((bool)Call(binding, "TryReroll", oldId), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(9));
+            Assert.That(Session.Candidates, Is.SameAs(before));
+
+            Assert.That(wallet.TryAdd(11), Is.True);
+            Assert.That((bool)Call(binding, "CanReroll", oldId), Is.True);
+            Assert.That((bool)Call(binding, "TryReroll", oldId), Is.True);
+            Assert.That(wallet.Balance, Is.EqualTo(10));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
+            CollectionAssert.AllItemsAreUnique(Session.Candidates);
+            CollectionAssert.AreNotEquivalent(before, Session.Candidates);
+            Assert.That((bool)Call(binding, "TryReroll", oldId), Is.False);
+            Assert.That(Session.TrySelect(oldId, 0, out _, out _), Is.False);
+            Assert.That((bool)Call(binding, "TryReroll", Session.SessionId), Is.True);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(inventory.Count, Is.Zero);
+        }
+
+        [Test]
+        public void FullInventoryRerollPromptsForDiscardWhenNewCardNeedsSlot()
+        {
+            catalog.GetCandidates("golem", out var pool);
+            for (var i = 0; i < 3; i++) Assert.That(inventory.TryStore(pool[i], 1, out _), Is.True);
+            var all = AllDefinitions();
+            for (var i = 0; i < 7; i++) Assert.That(inventory.TryStore(all[i], 1, out _), Is.True);
+
+            // Find an initial offer consisting entirely of the three owned, upgradeable skills.
+            for (var seed = 0; seed < 100; seed++)
+            {
+                UnityEngine.Random.InitState(seed);
+                Assert.That(Session.TryBegin("golem", catalog, promptDiscardWhenFull: true), Is.True);
+                if (Session.State == SkillSelectionState.Choosing) break;
+            }
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            Assert.That(wallet.TryAdd(SkillSelectionSession.RerollCoinCost), Is.True);
+
+            var oldId = Session.SessionId;
+            Assert.That(Session.TryReroll(oldId, wallet), Is.True);
+            Assert.That(wallet.Balance, Is.Zero);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.DiscardPromptRequired));
+            Assert.That(Session.TrySelect(oldId, 0, out _, out _), Is.False);
+            Assert.That(Session.TryDiscardForSelection(Session.SessionId, 0, out _), Is.True);
+            Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+        }
+
+        [Test]
+        public void ConfirmedSkillLossNotifiesAfterRemovalAndOnlyOnce()
+        {
+            var lossBinding = owner.GetComponent(GameType("SoulShift.SkillsIntegration.PlayerSkillLossBinding"));
+            var lostEvent = lossBinding.GetType().GetEvent("SkillLost");
+            var definition = AllDefinitions()[0];
+            Assert.That(inventory.TryStore(definition, 2, out var expectedIndex), Is.True);
+            var notifications = 0;
+            Action<int, SkillSlot> listener = (index, slot) =>
+            {
+                notifications++;
+                Assert.That(index, Is.EqualTo(expectedIndex));
+                Assert.That(slot.Definition, Is.SameAs(definition));
+                Assert.That(slot.Level, Is.EqualTo(2));
+                Assert.That(inventory.Slots[index].IsEmpty, Is.True);
+            };
+            lostEvent.AddEventHandler(lossBinding, listener);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "EnterBody", Body("Mage")), Is.True);
+            Assert.That(notifications, Is.Zero);
+            var reason = Enum.Parse(GameType("SoulShift.Player.BodyLeaveReason"), "Voluntary");
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.False);
+            Assert.That((bool)Call(player, "EnterBody", Body("Warrior")), Is.True);
+            Assert.That((bool)Call(player, "LeaveBody", reason), Is.True);
+            Assert.That(notifications, Is.EqualTo(1));
         }
 
         [Test]
@@ -146,8 +234,6 @@ namespace SoulShift.SkillsIntegration.Tests
         public void FullInventoryReplacementCancelAndConfirmUseProductionSkills()
         {
             var all = AllDefinitions();
-            catalog.GetCandidates("golem", out var golemCandidates);
-            var replacement = golemCandidates[0];
             for (var i = 0; i < 10; i++) Assert.That(inventory.TryStore(all[i], 3, out _), Is.True);
             // 2026-12-04: 가득 찬 채 빙의하면 선택창 전에 "버리시겠습니까?"를 먼저 묻는다.
             Possess("Golem");
@@ -167,6 +253,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(removed.Definition, Is.SameAs(all[0]));
             Assert.That(inventory.Count, Is.EqualTo(9));
             Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Choosing));
+            var replacement = Session.Candidates[0];
             Assert.That(Session.TrySelect(Session.SessionId, IndexOf(Session.Candidates, replacement), out var result, out _), Is.True);
             Assert.That(result, Is.EqualTo(SkillAcquisitionResult.Acquired));
             Assert.That(inventory.Slots[0].Definition, Is.SameAs(replacement));
@@ -213,7 +300,7 @@ namespace SoulShift.SkillsIntegration.Tests
             Assert.That(Session.State, Is.EqualTo(SkillSelectionState.Idle));
             Assert.That(Session.TrySelectCoinReward(oldId, wallet), Is.False);
             Possess(bodyName);
-            Assert.That(Session.Candidates.Count, Is.EqualTo(candidates.Count));
+            Assert.That(Session.Candidates.Count, Is.EqualTo(3));
         }
 
         [TestCase("Knight", 0)] [TestCase("Knight", 1)] [TestCase("Knight", 2)] [TestCase("Knight", 4)] // Knight 3 = 불굴의 의지(피격 반응형, interval 없음)라 쿨다운 시험 대상이 아니다
