@@ -15,6 +15,7 @@ namespace SoulShift.Core
     /// 주의: 웨이브 적에는 WaveSpawnedEnemy 표식이 붙어 SpawnDirector.CountAlive()가 세지 않으므로, 웨이브 중에도 일반 생성은 구간 최대(15·25·35)까지 이어진다.
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
     /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음.
+    /// 주기 웨이브(#680) 도중 보스 처치 웨이브가 시작되면 주기 웨이브를 끝내고 처치 웨이브가 우선한다(#719).
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -166,8 +167,15 @@ namespace SoulShift.Core
         {
             if (runner.IsActive)
             {
-                eliteActive |= withElite;
-                return false;
+                if (!IsPeriodicWave)
+                {
+                    eliteActive |= withElite;
+                    return false;
+                }
+
+                // 보스 처치 웨이브 우선(#719): 주기 웨이브는 남은 생성을 취소하고 끝낸 뒤, 처치 웨이브가 새로 시작해
+                // WaveStarted 1회와 엘리트 규칙(첫 보스 웨이브만, 두 번째 보스 웨이브+엘리트)이 그대로 지켜진다.
+                runner.End();
             }
 
             eliteCount = 0;

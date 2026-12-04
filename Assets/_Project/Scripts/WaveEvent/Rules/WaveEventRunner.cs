@@ -71,6 +71,22 @@ namespace SoulShift.WaveEvent
             return true;
         }
 
+        /// <summary>
+        /// 진행 중인 웨이브를 지금 끝낸다(남은 생성은 취소). WaveEnded를 한 번 발행한다. 진행 중이 아니면 false.
+        /// 주기 웨이브 도중 보스 처치 웨이브가 우선할 때 쓴다(#719).
+        /// </summary>
+        public bool End()
+        {
+            if (!IsActive)
+            {
+                return false;
+            }
+
+            IsActive = false;
+            WaveEnded?.Invoke();
+            return true;
+        }
+
         /// <summary>재시작: 진행 상태를 지운다. 이벤트는 호출하지 않는다.</summary>
         public void Reset()
         {
