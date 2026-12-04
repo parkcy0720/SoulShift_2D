@@ -89,6 +89,35 @@ namespace SoulShift.UI.Tests
             Assert.That(Field<Transform>(slotsHud, "slotsRoot").Find("Item_1/Count").GetComponent<Text>().text, Is.EqualTo("1"));
             yield return null;
         }
+        [UnityTest] public IEnumerator MovementKeysThenSpace_PurchasesOnceThroughMainShop()
+        {
+            var tiles = Field<Array>(view, "products");
+            var first = tiles.GetValue(0);
+            var second = tiles.GetValue(1);
+            string ProductId(object tile) => (string)tile.GetType().GetField("productId").GetValue(tile);
+            Call(view, "SelectProduct", ProductId(first));
+            var product = inventory.FindProduct(ProductId(second));
+            var before = wallet.Balance;
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            try
+            {
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.D));
+                yield return null;
+                Assert.That(Field<string>(view, "selectedId"), Is.EqualTo(product.Id));
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Space));
+                yield return null;
+                Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
+                Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
+                yield return null;
+                Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+            }
+        }
         [UnityTest] public IEnumerator WalletChange_EnablesPurchaseWithoutReselecting()
         {
             Call(view, "SelectProduct", ShopProductIds.HealthPotion);

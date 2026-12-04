@@ -1,4 +1,4 @@
-using SoulShift.Enemies;
+using UnityEngine.SceneManagement;
 using SoulShift.Mobs;
 using SoulShift.Skills;
 using UnityEngine;
@@ -14,23 +14,19 @@ namespace SoulShift.SkillsIntegration
         private static void Subscribe()
         {
             pouch = null;
-            // This single source covers both elite implementations and retains the enemy's scene.
-            EnemyDeathEvents.Died -= OnDeath;
-            EnemyDeathEvents.Died += OnDeath;
+            MobElite.EliteDied -= OnDeath;
+            MobElite.EliteDied += OnDeath;
         }
 
-        private static void OnDeath(EnemyDeathInfo death)
+        private static void OnDeath(string enemyId, Vector3 position)
         {
-            var enemy = death.EnemyObject;
-            if (enemy == null || !enemy.TryGetComponent<MobElite>(out var elite) || !elite.IsElite)
-                return;
-
             if (pouch == null) pouch = Resources.Load<DropDefinition>("Drop_EliteCoinPouch");
             if (pouch == null || pouch.Kind != DropKind.Coin) return;
 
+            var scene = SceneManager.GetActiveScene();
             foreach (var system in Object.FindObjectsByType<DropSystem>(FindObjectsSortMode.None))
             {
-                if (system.gameObject.scene == enemy.scene && system.TrySpawn(pouch, death.Position, out _))
+                if (system.gameObject.scene == scene && system.TrySpawn(pouch, position, out _))
                     return;
             }
         }

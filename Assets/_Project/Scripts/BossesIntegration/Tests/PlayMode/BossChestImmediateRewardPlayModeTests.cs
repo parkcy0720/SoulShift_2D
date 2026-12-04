@@ -139,6 +139,23 @@ namespace SoulShift.Bosses.Tests
         private static int WorldPickups() => Object.FindObjectsByType<DropItem>(FindObjectsSortMode.None).Count(i => i.IsInitialized);
 
         [UnityTest]
+        public IEnumerator ChestReward_HealsWhileSelectionIsPaused_OnlyOnce()
+        {
+            yield return BuildWorld(50f);
+            var before = Hp;
+            var selection = Enum.Parse(CoreType("SoulShift.Core.PauseReason"), "Selection");
+            Assert.IsTrue((bool)Call(flow, "Pause", selection));
+
+            var rewards = NewAdapter();
+            var offer = new BossChestOpenInfo(0, Vector2.zero, Tier1, new BossChestRewardProgress());
+            Assert.IsTrue(rewards.SpawnRewards(offer));
+            Assert.IsTrue(rewards.SpawnRewards(offer));
+            Assert.That(wallet.Balance, Is.EqualTo(Tier1.TotalCoins));
+            Assert.That(Hp, Is.EqualTo(before + Tier1.potionHeal).Within(Epsilon));
+            Assert.That(Time.timeScale, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator Open_GrantsCoinsAndHealsImmediately()
         {
             yield return BuildWorld(50f);

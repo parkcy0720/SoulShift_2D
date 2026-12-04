@@ -27,6 +27,7 @@ namespace SoulShift.ShopShield
         private ShopShieldEffect effect;
         private GameObject visual;
         private SpriteRenderer spriteRenderer;
+        private SpriteRenderer sparks;
         private Sprite sprite;
         private Texture2D texture;
         private Sprite[] barrier;
@@ -71,6 +72,11 @@ namespace SoulShift.ShopShield
             var color = barrier != null ? Color.white : tint;
             if (blink) color.a *= 0.4f;
             spriteRenderer.color = color;
+            if (sparks != null)
+            {
+                var pulse = .65f + .35f * Mathf.Sin((Time.time - shownAt) * 6f);
+                sparks.color = new Color(1f, 1f, 1f, color.a * pulse);
+            }
         }
 
         private void Show()
@@ -122,6 +128,16 @@ namespace SoulShift.ShopShield
                 spriteRenderer = visual.AddComponent<SpriteRenderer>();
                 spriteRenderer.sprite = barrier[0];
                 spriteRenderer.sortingOrder = sortingOrder;
+                var sparkSprite = Resources.Load<Sprite>("shop_shield_sparks");
+                if (sparkSprite != null)
+                {
+                    var overlay = new GameObject("ShieldSparks");
+                    overlay.transform.SetParent(visual.transform, false);
+                    overlay.transform.localScale = Vector3.one * (barrier[0].bounds.size.x / sparkSprite.bounds.size.x);
+                    sparks = overlay.AddComponent<SpriteRenderer>();
+                    sparks.sprite = sparkSprite;
+                    sparks.sortingOrder = sortingOrder + 1;
+                }
                 return;
             }
 

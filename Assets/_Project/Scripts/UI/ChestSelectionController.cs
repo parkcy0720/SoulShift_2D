@@ -171,7 +171,7 @@ namespace SoulShift.UI
             switch (outcome)
             {
                 case ChestChoiceOutcome.Granted:
-                    PlayUi("ui.confirm");
+                    PlayUi("ui.chest_claim");
                     Close(notifyDeferred: false);
                     break;
                 case ChestChoiceOutcome.SlotsFull:

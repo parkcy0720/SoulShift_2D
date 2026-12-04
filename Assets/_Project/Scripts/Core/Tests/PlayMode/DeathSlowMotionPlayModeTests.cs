@@ -294,7 +294,7 @@ namespace SoulShift.Core.Tests
             var ignored = LogAssert.ignoreFailingMessages;
             LogAssert.ignoreFailingMessages = true;
             var sounds = new System.Collections.Generic.List<string>();
-            Action<string> record = id => { if (id == "death.slow") sounds.Add(id); };
+            Action<string> record = id => { if (id == "death.slow_boss") sounds.Add(id); };
             var accepted = GameType("SoulShift.Player.SoulSfx").GetEvent("Accepted");
             try
             {

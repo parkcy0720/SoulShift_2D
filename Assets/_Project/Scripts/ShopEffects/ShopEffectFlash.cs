@@ -47,16 +47,22 @@ namespace SoulShift.ShopEffects
         /// <summary>지름 startDiameter에서 endDiameter(월드 유닛)로 duration초 동안 변하며 사라지는 원을 만든다.</summary>
         internal static ShopEffectFlash Spawn(Vector2 position, Color color, float startDiameter, float endDiameter, float duration, int sortingOrder)
         {
+            return SpawnExpanding(position, CircleSprite, color, startDiameter, endDiameter, duration, sortingOrder);
+        }
+
+        internal static ShopEffectFlash SpawnExpanding(Vector2 position, Sprite art, Color color, float startDiameter,
+            float endDiameter, float duration, int sortingOrder)
+        {
             var go = new GameObject("ShopEffectFlash");
             go.transform.position = position;
             var flash = go.AddComponent<ShopEffectFlash>();
             flash.sprite = go.AddComponent<SpriteRenderer>();
-            flash.sprite.sprite = CircleSprite;
+            flash.sprite.sprite = art;
             flash.sprite.sortingOrder = sortingOrder;
             flash.color = color;
             flash.duration = Mathf.Max(0.01f, duration);
-            flash.startScale = startDiameter;
-            flash.endScale = endDiameter;
+            flash.startScale = startDiameter / art.bounds.size.x;
+            flash.endScale = endDiameter / art.bounds.size.x;
             flash.Apply(0f);
             return flash;
         }

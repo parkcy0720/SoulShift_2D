@@ -367,11 +367,18 @@ namespace SoulShift.Player
         /// 영혼 상태, 일시정지 중, 게임 오버 요청 뒤, HP 0 이하, 이미 최대 HP, 0 이하 값(또는 NaN)이면 HP를 바꾸지 않고 false를 반환한다.
         /// 최대 HP에서 물약을 소비하지 않는 정책(2026-11-03 제안)은 이 false로 표현한다.
         /// </summary>
-        public bool Heal(float amount)
+        public bool Heal(float amount) => HealBody(amount, allowRewardSelection: false);
+
+        /// <summary>상자 수령 화면의 선택 정지 중에도 보상 HP를 적용한다.</summary>
+        public bool HealFromChestReward(float amount) => HealBody(amount, allowRewardSelection: true);
+
+        private bool HealBody(float amount, bool allowRewardSelection)
         {
             if (!(amount > 0f) || float.IsInfinity(amount)) return false;
             if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
-            if (PlayerPauseRule.IsGamePaused()) return false;
+            if (PlayerPauseRule.IsGamePaused()
+                && (!allowRewardSelection || GameFlow.Instance == null || !GameFlow.Instance.IsOnlyPausedFor(PauseReason.Selection)))
+                return false;
 
             var max = MaxHp;
             if (CurrentHp >= max) return false;
