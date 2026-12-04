@@ -91,9 +91,9 @@ namespace SoulShift.Player
         public void SetShielded(bool on) => shielded = on;
 
         /// <summary>
-        /// 육체 붕괴와 영혼 제한 시간이 줄어드는 속도 배율(#553, AD-MP07). 평소 1이고 최종 보스전 동안 1.1이다.
-        /// 보스전을 시작·종료하는 쪽(BossArrivalSequence)이 정하고, 새 런(ResetForNewRun)에서 1로 돌아온다.
-        /// 정지 중(deltaTime 0)에는 배율과 무관하게 줄지 않는다. 음수는 0으로 처리한다.
+        /// 영혼 사냥꾼(최종 보스) 전투 표지. 평소 1이고 전투 동안 보스 쪽(BossArrivalSequence)이 1보다 크게 정하며, 새 런에서 1로 돌아온다.
+        /// 2026-12-03(AD-Q52, #687)부터 값 자체는 소모 속도에 쓰지 않는다. 1보다 크면 IsHunterFight이고,
+        /// 붕괴는 사냥꾼 전투용 시간(30초)으로 줄며 영혼 제한 시간(30초)은 그대로다. 음수는 0으로 처리한다.
         /// </summary>
         public float DrainSpeedMultiplier
         {
@@ -102,6 +102,9 @@ namespace SoulShift.Player
         }
 
         private float drainSpeedMultiplier = PlayerDrainRules.NormalMultiplier;
+
+        /// <summary>영혼 사냥꾼 전투 중인가(AD-Q52). BossArrivalSequence가 DrainSpeedMultiplier로 알리는 기존 신호를 읽는다.</summary>
+        public bool IsHunterFight => PlayerDrainRules.IsHunterFight(drainSpeedMultiplier);
 
         /// <summary>영혼 상태의 남은 시간(초). 육체 상태에서는 의미 없다.</summary>
         public float SoulTimeRemaining => soulTimeRemaining;
@@ -169,8 +172,8 @@ namespace SoulShift.Player
 
             if (Form != PlayerForm.Soul || soulTimeExpired || IsSoulTimerSuspended) return;
 
-            // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다. 배율(최종 보스전 1.1배, #553)만큼 빨리 줄어든다.
-            soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - PlayerDrainRules.Drain(Time.deltaTime, DrainSpeedMultiplier));
+            // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 줄지 않는다. 사냥꾼 전투에서도 속도는 그대로다(#687, #553 1.1배 폐기).
+            soulTimeRemaining = Mathf.Max(0f, soulTimeRemaining - Time.deltaTime);
 
             if (soulTimeRemaining <= 0f)
             {
