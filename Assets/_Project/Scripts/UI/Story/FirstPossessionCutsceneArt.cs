@@ -4,19 +4,48 @@ using UnityEngine;
 
 namespace SoulShift.UI.Story
 {
-    /// <summary>#700: 기존 BodyDefinition.Id로 첫 빙의 일러스트를 선택한다.</summary>
+    /// <summary>#700: 최초 빙의 몸으로 빙의·발각·저지 세 장면을 선택한다.</summary>
     [CreateAssetMenu(menuName = "SoulShift/Story/First Possession Cutscene Art")]
     public sealed class FirstPossessionCutsceneArt : ScriptableObject
     {
         [Serializable]
         public sealed class BodyArt
         {
-            [Tooltip("BodyDefinition.Id와 같은 값: knight, mage, assassin, golem")]
+            [Tooltip("BodyDefinition.Id: knight, mage, assassin, golem")]
             public string bodyId;
-            [Tooltip("새 컷씬 일러스트. 비어 있으면 기존 압축 컷씬을 표시한다. 전체 320×180 구도 기준.")]
+            [Tooltip("첫 빙의 그림. 전체 320×180 구도 기준.")]
             public Sprite illustration;
-            [Tooltip("일러스트 제작 전 임시 이미지. 기존 possession.bytes를 연결한다.")]
+            [Tooltip("발각 그림. 누락 시 같은 몸의 첫 빙의 그림으로 대체한다.")]
+            public Sprite discoveryIllustration;
+            [Tooltip("저지 그림. 누락 시 같은 몸의 첫 빙의 그림으로 대체한다.")]
+            public Sprite interceptionIllustration;
+            [Tooltip("발각 대사의 화자. 비어 있으면 카탈로그 화자를 사용한다.")]
+            public string discoverySpeaker;
+            [Tooltip("저지 대사의 화자. 비어 있으면 카탈로그 화자를 사용한다.")]
+            public string interceptionSpeaker;
+            [Tooltip("첫 빙의 그림도 없을 때 사용할 기존 possession.bytes.")]
             public TextAsset placeholder;
+
+            public Sprite IllustrationFor(string cutId)
+            {
+                switch (cutId)
+                {
+                    case "possession": return illustration;
+                    case "discovery": return discoveryIllustration != null ? discoveryIllustration : illustration;
+                    case "interception": return interceptionIllustration != null ? interceptionIllustration : illustration;
+                    default: return null;
+                }
+            }
+
+            public string SpeakerFor(string cutId)
+            {
+                switch (cutId)
+                {
+                    case "discovery": return discoverySpeaker;
+                    case "interception": return interceptionSpeaker;
+                    default: return null;
+                }
+            }
         }
 
         [SerializeField] private BodyArt[] bodies = new BodyArt[0];
@@ -37,7 +66,7 @@ namespace SoulShift.UI.Story
             }
         }
 
-        /// <summary>알 수 없는 몸·누락 슬롯은 null: 화면이 기존 possession 컷으로 대체한다.</summary>
+        /// <summary>알 수 없는 몸은 null: 화면이 해당 장면의 기존 압축 프레임으로 대체한다.</summary>
         public BodyArt Find(BodyDefinition body)
         {
             if (body == null || string.IsNullOrEmpty(body.Id) || bodies == null) return null;
