@@ -310,7 +310,7 @@ namespace SoulShift.Core.EditorTools
             var results = UnityEngine.Object.FindObjectsByType<ResultScreenView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (results.Length == 0) throw new InvalidOperationException("Main.unity에 결과 화면(ResultScreenView)이 없습니다.");
             foreach (var result in results) RequireSceneReferences(scene, result, "killCounter");
-            RequireSceneReferences(scene, vision, "gameFlow", "player", "collapse", "viewCamera", "maskImage");
+            RequireSceneReferences(scene, vision, "gameFlow", "player", "viewCamera", "maskImage");
             if (vision.transform.GetSiblingIndex() != 0)
                 throw new InvalidOperationException("VisionMask가 Canvas 첫 자식이 아니라 HUD·화면 패널을 덮습니다.");
             RequireSceneReferences(scene, screens, "gameFlow", "startPanel", "pausePanel", "gameOverPanel",
@@ -1477,7 +1477,6 @@ namespace SoulShift.Core.EditorTools
             var vision = Instantiate(UiRoot + "/VisionMask.prefab", canvas.transform).GetComponent<CollapseVisionMask>();
             SetSerialized(vision, "gameFlow", flow);
             SetSerialized(vision, "player", player);
-            SetSerialized(vision, "collapse", player.GetComponent<CollapseSystem>());
             SetSerialized(vision, "viewCamera", camera);
             var hud = Instantiate(UiRoot + "/HUD.prefab", canvas.transform);
             var hudController = hud.GetComponent<HUDController>();
