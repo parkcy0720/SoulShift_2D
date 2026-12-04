@@ -141,5 +141,29 @@ namespace SoulShift.WaveEvent.Tests
             Assert.IsTrue(s.Tick(1000f, true, out _));
             Assert.IsFalse(s.Tick(1000f, true, out _));
         }
+
+        [Test]
+        public void Retime_ReplacesRemaining_KeepsElite_AndFiresOnceAfterNewTime()
+        {
+            var s = new PostBossWaveScheduler();
+            s.Schedule(20f, true);
+            s.Tick(5f, true, out _);
+            Assert.IsTrue(s.Retime(10f));
+            Assert.AreEqual(10f, s.Remaining, 1e-6f, "남은 시간이 새 값으로 바뀐다(줄거나 늘 수 있다)");
+            Assert.IsTrue(s.PendingElite);
+            Assert.IsFalse(s.Tick(9.9f, true, out _));
+            Assert.IsFalse(s.Tick(5f, false, out _), "일시정지 중에는 흐르지 않는다");
+            Assert.IsTrue(s.Tick(0.1f, true, out var elite));
+            Assert.IsTrue(elite);
+            Assert.IsFalse(s.IsPending);
+        }
+
+        [Test]
+        public void Retime_WithoutPending_DoesNothing()
+        {
+            var s = new PostBossWaveScheduler();
+            Assert.IsFalse(s.Retime(10f));
+            Assert.IsFalse(s.IsPending);
+        }
     }
 }

@@ -694,6 +694,58 @@ namespace SoulShift.WaveEvent.Tests
             var host = Inactive("WaveEventDefault"); // 비활성이라 Awake가 돌지 않는다
             var fresh = host.AddComponent(CoreType("SoulShift.Core.WaveEventController"));
             Assert.AreEqual(20f, (float)Get(fresh, "PostBossKillWaveDelay"), 1e-6f, "신호가 안 올 때의 안전 상한");
+            Assert.AreEqual(10f, (float)Get(fresh, "PostDialogueWaveGap"), 1e-6f, "처치 대사가 끝난 뒤 웨이브까지의 텀");
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_StartsTheGapInsteadOfTheWave_ThenWaveAfterGap()
+        {
+            Build(0f, 60f, 1.5f); // 시험용으로 텀을 1.5초로 줄였다(기본 10초)
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            yield return Frames(3);
+            RaiseKillDialogueFinished(0);
+            Assert.AreEqual(0, started.Value, "대사가 끝나도 텀 동안은 시작하지 않는다");
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"), "텀 동안 예약이 남는다");
+            Assert.That((float)Get(controller, "ScheduledWaveRemaining"), Is.InRange(1.0f, 1.5f), "남은 시간이 텀으로 다시 정해진다");
+
+            RaiseKillDialogueFinished(0); // 같은 신호가 또 와도 텀이 다시 시작되지 않는다
+            yield return WaitUntil(() => started.Value > 0, 5f);
+            Assert.AreEqual(1, started.Value, "텀이 끝나면 정확히 한 번 시작");
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"));
+        }
+
+        [UnityTest]
+        public IEnumerator KillDialogueSignal_BeforeKill_WaitsTheGapAfterKill()
+        {
+            Build(0f, 60f, 1.5f);
+            Play();
+            var started = CountWaveStarted();
+
+            RaiseKillDialogueFinished(0); // 스토리 끄기: 대사를 건너뛴다는 신호가 처치보다 먼저 온다
+            KillBoss(0, false);
+            Assert.AreEqual(0, started.Value, "대사를 건너뛴 처치도 텀을 둔다");
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            yield return WaitUntil(() => started.Value > 0, 5f);
+            Assert.AreEqual(1, started.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator Gap_IsCancelledByGameOver_NeverStartsTheWave()
+        {
+            Build(0f, 60f, 3f);
+            Play();
+            var started = CountWaveStarted();
+
+            KillBoss(0, false);
+            RaiseKillDialogueFinished(0);
+            Assert.IsTrue((bool)Get(controller, "IsWaveScheduled"));
+            Call(gameFlow, "GameOver");
+            Assert.IsFalse((bool)Get(controller, "IsWaveScheduled"), "게임 오버에서 텀 예약도 취소된다");
+            yield return Frames(5);
+            Assert.AreEqual(0, started.Value);
         }
 
         private sealed class Counter { public int Value; }
@@ -1026,7 +1078,8 @@ namespace SoulShift.WaveEvent.Tests
         // ---- 구성 ----
 
         // killDelay: 보스 처치 뒤 웨이브 시작 지연(#738). 기존 시험은 웨이브 자체를 보므로 0(즉시)으로 두고, 지연 시험만 값을 준다.
-        private void Build(float eliteChance = 0f, float killDelay = 0f)
+        // dialogueGap: 처치 대사가 끝난 뒤 웨이브까지의 텀(#738). 기존 시험은 신호 직후 시작을 보므로 0, 텀 시험만 값을 준다.
+        private void Build(float eliteChance = 0f, float killDelay = 0f, float dialogueGap = 0f)
         {
             prefabA = Template("WaveA");
             prefabB = Template("WaveB");
@@ -1096,6 +1149,7 @@ namespace SoulShift.WaveEvent.Tests
             Set(controller, "spawnerBehaviour", adapter);
             Set(controller, "bossDirector", bossDirector);
             Set(controller, "postBossKillWaveDelay", killDelay);
+            Set(controller, "postDialogueWaveGap", dialogueGap);
             host.SetActive(true);
         }
 

@@ -64,6 +64,21 @@ namespace SoulShift.WaveEvent
             return remaining > 0f ? false : Release(out withElite);
         }
 
+        /// <summary>
+        /// 남은 시간을 seconds로 다시 정한다(처치 대사가 끝난 뒤 웨이브까지의 텀). 예약이 없으면 false.
+        /// seconds가 0 이하면 다음 Tick에서 시작한다. 엘리트 여부는 그대로 둔다.
+        /// </summary>
+        public bool Retime(float seconds)
+        {
+            if (!IsPending)
+            {
+                return false;
+            }
+
+            remaining = seconds > 0f ? seconds : 0f;
+            return true;
+        }
+
         /// <summary>남은 시간과 관계없이 지금 실행한다(처치 대사 종료 신호의 진입점). 예약이 없으면 false.</summary>
         public bool Release(out bool withElite)
         {

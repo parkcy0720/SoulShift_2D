@@ -365,6 +365,7 @@ namespace SoulShift.Bosses.Tests
             type.GetField("settings", Fields).SetValue(controller, settings);
             type.GetField("bossDirector", Fields).SetValue(controller, arrival.GetComponent("BossDirector"));
             type.GetField("postBossKillWaveDelay", Fields).SetValue(controller, fallbackSeconds);
+            type.GetField("postDialogueWaveGap", Fields).SetValue(controller, 0f); // 이 시험은 대사 종료 신호 직후 시작을 본다. 텀은 WaveEventPlayModeTests가 시험한다.
             type.GetMethod("SetSpawner").Invoke(controller, new object[] { new NullWaveSpawner() });
             host.SetActive(true);
             type.GetEvent("WaveStarted").AddEventHandler(controller, (Action)(() => started.Value++));

@@ -14,7 +14,7 @@ namespace SoulShift.Core
     /// 실제 생성은 IWaveEnemySpawner(SpawnDirectorWaveSpawner)로 한다.
     /// 주의: 웨이브 적에는 WaveSpawnedEnemy 표식이 붙어 SpawnDirector.CountAlive()가 세지 않으므로, 웨이브 중에도 일반 생성은 구간 최대(15·25·35)까지 이어진다.
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
-    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 처치 대사 종료 신호(BossArrivalSequence.KillDialogueFinished, #738)를 받으면 시작해 처치 대사가 끝난 다음에 나온다. 신호가 끝내 안 오면 postBossKillWaveDelay(안전 상한, 기본 20초) 뒤에 시작한다.
+    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 처치 대사 종료 신호(BossArrivalSequence.KillDialogueFinished, #738)를 받은 뒤 postDialogueWaveGap(기본 10초) 텀을 두고 시작한다. 신호가 끝내 안 오면 postBossKillWaveDelay(안전 상한, 기본 20초) 뒤에 시작한다.
     /// 주기 웨이브(#680) 도중 보스 처치 웨이브가 시작되면(예약이 풀려 StartWave가 불릴 때 포함) 주기 웨이브를 끝내고 처치 웨이브가 우선한다(#719).
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
@@ -33,6 +33,12 @@ namespace SoulShift.Core
 
         [Tooltip("안전 상한(fallback, 초, 실제 시간, #738). 평소에는 처치 대사 종료 신호로 웨이브가 시작되고, 이 시간이 지나도 신호가 없을 때만 시작한다. 슬로우·처치 대사 구간은 흐르고 사용자 일시정지(메뉴·상점·선택)에서만 멈춘다. 0이면 신호를 기다리지 않고 처치 즉시 시작. 기본 20초 = 슬로우 2초 + 쓰러짐 대기 최대 6초 + 처치 대사 4.4초 + 여유. 임시값(TBD).")]
         [SerializeField, Min(0f)] private float postBossKillWaveDelay = PostBossWaveScheduler.DefaultDelaySeconds;
+
+        [Tooltip("처치 대사가 끝난 뒤(대사를 건너뛰면 처치 뒤) 웨이브가 시작되기까지의 텀(초, 실제 시간, #738). 기본 10초(사용자 요청, 임시값 TBD). 0이면 대사가 끝나는 즉시 시작. 사용자 일시정지에서는 멈추고 새 런·게임 오버·타이틀 복귀에서 취소된다. 위 안전 상한이 0이면 이 값도 쓰지 않고 처치 즉시 시작한다.")]
+        [SerializeField, Min(0f)] private float postDialogueWaveGap = DefaultPostDialogueWaveGap;
+
+        /// <summary>처치 대사가 끝난 뒤 웨이브까지의 기본 텀(초). 임시값(TBD).</summary>
+        public const float DefaultPostDialogueWaveGap = 10f;
 
         private WaveEventRunner runner;
         private readonly PeriodicWaveTimer periodicTimer = new PeriodicWaveTimer();
@@ -57,6 +63,9 @@ namespace SoulShift.Core
 
         /// <summary>보스 처치 뒤 웨이브 시작 지연(초). 시험·진단용.</summary>
         public float PostBossKillWaveDelay { get => postBossKillWaveDelay; set => postBossKillWaveDelay = Mathf.Max(0f, value); }
+
+        /// <summary>처치 대사가 끝난 뒤 웨이브까지의 텀(초). 시험·진단용.</summary>
+        public float PostDialogueWaveGap { get => postDialogueWaveGap; set => postDialogueWaveGap = Mathf.Max(0f, value); }
 
         public bool IsActive => runner != null && runner.IsActive;
         /// <summary>주기 웨이브(#680) 타이머의 현재 경과(시험·진단용).</summary>
@@ -167,10 +176,12 @@ namespace SoulShift.Core
         {
             if (postBossScheduler.IsPending)
             {
-                if (pendingDialogueBosses.Contains(bossIndex) && postBossScheduler.Release(out var withElite))
+                if (pendingDialogueBosses.Contains(bossIndex))
                 {
                     pendingDialogueBosses.Clear();
-                    FireScheduledWave(withElite);
+                    // 대사가 끝난 뒤 텀을 두고 시작한다(#738). 텀이 0이면 예전처럼 바로 시작한다.
+                    if (postDialogueWaveGap > 0f) postBossScheduler.Retime(postDialogueWaveGap);
+                    else if (postBossScheduler.Release(out var withElite)) FireScheduledWave(withElite);
                 }
 
                 return;
@@ -188,9 +199,16 @@ namespace SoulShift.Core
         /// </summary>
         private void ScheduleWave(int bossIndex, bool withElite, bool dialogueAlreadyFinished)
         {
-            if (dialogueAlreadyFinished || postBossKillWaveDelay <= 0f)
+            if (postBossKillWaveDelay <= 0f || (dialogueAlreadyFinished && postDialogueWaveGap <= 0f))
             {
                 StartWave(withElite);
+                return;
+            }
+
+            if (dialogueAlreadyFinished)
+            {
+                // 대사를 건너뛴 처치(스토리 끄기 등): 신호를 기다릴 필요 없이 텀만 둔다.
+                postBossScheduler.Schedule(postDialogueWaveGap, withElite);
                 return;
             }
 
