@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Core.Tests
 {
     /// <summary>
-    /// #625 사망 순간 슬로우(0.3배속, 실제 1초). 육체 HP 0은 슬로우 뒤 영혼으로 계속하고(#620), 영혼 시간이 끝나면 슬로우 뒤 게임 오버가 된다.
+    /// #625 사망 순간 슬로우(0.3배속, 실제 2초, #705). 육체 HP 0은 슬로우 뒤 영혼으로 계속하고(#620), 영혼 시간이 끝나면 슬로우 뒤 게임 오버가 된다.
     /// 플레이어 프리팹과 실제 GameFlow로 확인한다.
     /// </summary>
     public sealed class DeathSlowMotionPlayModeTests
@@ -77,7 +77,7 @@ namespace SoulShift.Core.Tests
         private Component AddBodyDeathSlow() => player.AddComponent(GameType("SoulShift.Core.BodyDeathSlowMotion"));
 
         [UnityTest, Timeout(15000)]
-        public IEnumerator BodyDeath_SlowsForOneSecond_ThenContinuesAsSoul()
+        public IEnumerator BodyDeath_SlowsForTwoSeconds_ThenContinuesAsSoul()
         {
             SpawnPlayer();
             AddBodyDeathSlow();
@@ -86,9 +86,9 @@ namespace SoulShift.Core.Tests
             Assert.That(Property(State, "Form").ToString(), Is.EqualTo("Soul"));
             Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
             Assert.That(Pending, Is.False, "게임 오버가 아니다");
-            yield return new WaitForSecondsRealtime(0.7f);
-            Assert.That(Time.timeScale, Is.LessThan(1f), "1초가 지나기 전에는 느리다");
-            yield return Until(() => Time.timeScale >= 1f, 3f);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.That(Time.timeScale, Is.LessThan(1f), "2초가 지나기 전에는 느리다");
+            yield return Until(() => Time.timeScale >= 1f, 4f);
 
             Assert.That(Time.timeScale, Is.EqualTo(1f));
             Assert.That(FlowState, Is.EqualTo("Play"));
@@ -137,7 +137,7 @@ namespace SoulShift.Core.Tests
         }
 
         [UnityTest, Timeout(15000)]
-        public IEnumerator SoulTimeExpiry_SlowsForOneRealSecond_ThenGameOver()
+        public IEnumerator SoulTimeExpiry_SlowsForTwoRealSeconds_ThenGameOver()
         {
             SpawnPlayer();
             yield return ExpireSoul();
@@ -147,12 +147,12 @@ namespace SoulShift.Core.Tests
             Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
 
             var diedAt = Time.unscaledTime;
-            yield return new WaitForSecondsRealtime(0.7f);
-            Assert.That(FlowState, Is.EqualTo("Play"), "1초가 지나기 전에는 끝나지 않는다");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.That(FlowState, Is.EqualTo("Play"), "2초가 지나기 전에는 끝나지 않는다");
             yield return Until(() => FlowState == "GameOver", 3f);
 
             Assert.That(FlowState, Is.EqualTo("GameOver"));
-            Assert.That(Time.unscaledTime - diedAt, Is.InRange(0.9f, 1.8f));
+            Assert.That(Time.unscaledTime - diedAt, Is.InRange(1.9f, 2.8f));
             Assert.That(Time.timeScale, Is.Zero);
             Assert.That(Pending, Is.False);
         }
@@ -178,7 +178,7 @@ namespace SoulShift.Core.Tests
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             Assert.That(Call(flow, "Pause"), Is.True);
             Assert.That(Time.timeScale, Is.Zero);
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSecondsRealtime(2.3f);
             Assert.That(FlowState, Is.EqualTo("Pause"), "정지 중에는 게임 오버로 넘어가지 않는다");
 
             Assert.That(Call(flow, "Resume"), Is.True);
@@ -197,7 +197,7 @@ namespace SoulShift.Core.Tests
             Assert.That(Pending, Is.False);
             Assert.That(Call(flow, "StartGame"), Is.True);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSecondsRealtime(2.3f);
             Assert.That(FlowState, Is.EqualTo("Play"), "이전 판의 사망이 새 판을 끝내지 않는다");
         }
 
@@ -209,11 +209,11 @@ namespace SoulShift.Core.Tests
             flow.GetType().GetEvent("DefeatStarted").AddEventHandler(flow, count);
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             var diedAt = Time.unscaledTime;
-            yield return new WaitForSecondsRealtime(0.6f);
+            yield return new WaitForSecondsRealtime(1.0f);
             Assert.That(Call(flow, "RequestDefeat"), Is.True);
             yield return Until(() => FlowState == "GameOver", 3f);
 
-            Assert.That(Time.unscaledTime - diedAt, Is.LessThan(1.5f));
+            Assert.That(Time.unscaledTime - diedAt, Is.LessThan(2.6f));
             Assert.That(started, Is.EqualTo(1), "사운드 연결 지점은 한 번만 알린다");
         }
 
@@ -333,7 +333,7 @@ namespace SoulShift.Core.Tests
 
                 yield return Until(() => FlowState == "Clear", 10f);
                 Assert.That(FlowState, Is.EqualTo("Clear"));
-                Assert.That(Time.unscaledTime - killedAt, Is.GreaterThanOrEqualTo(1f), "1초 슬로우가 끝난 뒤에 클리어한다");
+                Assert.That(Time.unscaledTime - killedAt, Is.GreaterThanOrEqualTo(2f), "2초 슬로우가 끝난 뒤에 클리어한다");
                 Assert.That(sounds.Count, Is.EqualTo(1));
             }
             finally
@@ -353,13 +353,116 @@ namespace SoulShift.Core.Tests
         private static Component Find(string typeName) => (Component)Object.FindFirstObjectByType(GameType(typeName));
 
         [Test]
-        public void BossKillSlow_UsesTheSameSpeedAndOneSecond()
+        public void BossKillSlow_UsesTheSameSpeedAndTwoSeconds()
         {
             player = new GameObject("BossKillSlowDefaults");
             player.SetActive(false);
             var slow = player.AddComponent(GameType("SoulShift.Player.BossDefeatSlowMotion"));
             Assert.That(slow.GetType().GetField("slowScale", Any).GetValue(slow), Is.EqualTo(0.3f));
-            Assert.That(slow.GetType().GetField("slowSeconds", Any).GetValue(slow), Is.EqualTo(1f));
+            Assert.That(slow.GetType().GetField("slowSeconds", Any).GetValue(slow), Is.EqualTo(2f));
+        }
+
+        // ---- #705 슬로우 2초 + 화면 효과 ----
+        private Component Fx => player.GetComponent(GameType("SoulShift.Player.SlowMotionFx"));
+        private float VignetteAlpha => (float)Property(Fx, "CurrentVignetteAlpha");
+
+        private Component AddFx() => player.AddComponent(GameType("SoulShift.Player.SlowMotionFx"));
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BodyDeath_ShowsScreenFx_ForTheSlow_ThenClears()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            AddFx();
+            yield return KillBody();
+            yield return Until(() => VignetteAlpha > 0.05f, 1f);
+            Assert.That(VignetteAlpha, Is.GreaterThan(0.05f), "슬로우 동안 화면 효과가 보인다");
+            Assert.That((int)Property(Fx, "PlayCount"), Is.EqualTo(1));
+
+            yield return Until(() => Time.timeScale >= 1f, 4f);
+            yield return null;
+            yield return null;
+            Assert.That(VignetteAlpha, Is.Zero, "슬로우가 끝나면 효과도 없다");
+            Assert.That((bool)Property(Fx, "IsPlaying"), Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator PauseDuringTheSlow_ClearsFx_AndResumeKeepsNormalSpeed()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            AddFx();
+            yield return KillBody();
+            yield return Until(() => VignetteAlpha > 0.05f, 1f);
+
+            Assert.That(Call(flow, "Pause"), Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(VignetteAlpha, Is.Zero, "일시정지 중에는 효과가 남지 않는다");
+
+            Assert.That(Call(flow, "Resume"), Is.True);
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "재개하면 슬로우가 이어지지 않고 정상 속도다");
+            Assert.That((bool)Property(Fx, "IsPlaying"), Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator RestartDuringTheSlow_LeavesNoFxOrSlow()
+        {
+            SpawnPlayer();
+            AddBodyDeathSlow();
+            AddFx();
+            yield return KillBody();
+            yield return Until(() => VignetteAlpha > 0.05f, 1f);
+
+            Call(flow, "Pause");
+            Assert.That(Call(flow, "BackToStart"), Is.True);
+            Assert.That(Call(flow, "StartGame"), Is.True);
+            yield return null;
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(VignetteAlpha, Is.Zero);
+            Assert.That((bool)Property(flow, "IsSlowMotionActive"), Is.False);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator SoulTimeExpiry_ShowsDeathFx()
+        {
+            SpawnPlayer();
+            AddFx();
+            yield return ExpireSoul();
+            yield return Until(() => VignetteAlpha > 0.05f, 1f);
+            Assert.That(VignetteAlpha, Is.GreaterThan(0.05f));
+            yield return Until(() => FlowState == "GameOver", 4f);
+            yield return null;
+            Assert.That(VignetteAlpha, Is.Zero, "결과 화면에는 효과가 남지 않는다");
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BossKillPlay_SlowsForTwoSeconds_WithFx_AndCanBeCalledTwice()
+        {
+            SpawnPlayer();
+            AddFx();
+            var play = GameType("SoulShift.Player.BossKillSlow").GetMethod("Play", Type.EmptyTypes);
+            var startedAt = Time.unscaledTime;
+            Assert.That(play.Invoke(null, null), Is.True);
+            Assert.That(Time.timeScale, Is.EqualTo(0.3f).Within(1e-4f));
+            Assert.That(play.Invoke(null, null), Is.True, "겹쳐 불러도 슬로우는 늘어나지 않는다");
+            yield return Until(() => VignetteAlpha > 0.05f, 1f);
+            Assert.That(VignetteAlpha, Is.GreaterThan(0.05f));
+            Assert.That((int)Property(Fx, "PlayCount"), Is.EqualTo(1));
+
+            yield return Until(() => !(bool)Property(flow, "IsSlowMotionActive"), 4f);
+            Assert.That(Time.unscaledTime - startedAt, Is.InRange(1.9f, 2.8f));
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void BossKillPlay_OutsidePlay_IsRejected()
+        {
+            Call(flow, "Pause");
+            var play = GameType("SoulShift.Player.BossKillSlow").GetMethod("Play", Type.EmptyTypes);
+            Assert.That(play.Invoke(null, null), Is.False);
         }
 
         private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
