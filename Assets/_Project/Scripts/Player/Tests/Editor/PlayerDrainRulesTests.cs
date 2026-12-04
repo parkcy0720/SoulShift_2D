@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace SoulShift.Player.Tests
 {
     /// <summary>
-    /// 최종 보스전 붕괴·영혼 시간 소모 배율 규칙(#553, AD-MP07). Player 코드는 기본 어셈블리라 리플렉션으로 부른다.
+    /// 사냥꾼 전투 붕괴 시간 규칙(#687, AD-Q52). #553의 1.1배 소모는 폐기됐다. Player 코드는 기본 어셈블리라 리플렉션으로 부른다.
     /// </summary>
     public sealed class PlayerDrainRulesTests
     {
@@ -14,19 +14,22 @@ namespace SoulShift.Player.Tests
         private static float Const(string name) => (float)Rules.GetField(name).GetValue(null);
 
         [Test]
-        public void FinalBossMultiplierIs1_1AndNormalIs1()
+        public void FinalBossSignalIsAboveNormalSoItCountsAsHunterFight()
         {
-            Assert.AreEqual(1.1f, Const("FinalBossFightMultiplier"));
             Assert.AreEqual(1f, Const("NormalMultiplier"));
+            Assert.IsTrue((bool)Call("IsHunterFight", Const("FinalBossFightMultiplier")), "B가 넣는 기존 신호 값은 사냥꾼 전투다.");
+            Assert.IsFalse((bool)Call("IsHunterFight", 1f), "평소는 사냥꾼 전투가 아니다.");
+            Assert.IsFalse((bool)Call("IsHunterFight", float.NaN));
         }
 
         [Test]
-        public void Soul30SecondsEmptiesInAbout27_3SecondsNot27()
+        public void HunterFightCollapseTakes30SecondsAndOtherPartsKeepNormal()
         {
-            var seconds = (float)Call("SecondsUntilEmpty", 30f, Const("FinalBossFightMultiplier"));
-            Assert.AreEqual(27.273f, seconds, 0.01f);
-            Assert.Greater(seconds, 27.1f, "10% 차감한 27초 고정이 아니다.");
-            Assert.AreEqual(30f, (float)Call("SecondsUntilEmpty", 30f, 1f), 1e-4f, "평소에는 30초.");
+            var hunter = Const("DefaultHunterFightCollapseSeconds");
+            Assert.AreEqual(30f, hunter);
+            Assert.AreEqual(30f, (float)Call("CollapseSeconds", 60f, hunter, true), "사냥꾼 전투에서 붕괴 100→0은 30초.");
+            Assert.AreEqual(60f, (float)Call("CollapseSeconds", 60f, hunter, false), "다른 구간은 평소 값 그대로.");
+            Assert.AreEqual(1f, (float)Call("CollapseSeconds", 60f, 0f, true), "1초 미만은 1초로 자른다.");
         }
 
         [Test]
