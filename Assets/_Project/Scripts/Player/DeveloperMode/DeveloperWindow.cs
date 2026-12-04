@@ -241,7 +241,7 @@ namespace SoulShift.Player.DeveloperMode
             }
         }
 
-        // ---------------------------------------------------------------- 보스 처치 (Ctrl + Shift + K)
+        // ---------------------------------------------------------------- 보스 처치 (F8)
 
         /// <summary>살아 있는 보스를 모두 처치한다. PLAY 상태가 아니거나 보스가 없으면 0. 처치한 수를 돌려준다.</summary>
         public int KillAllBosses()
@@ -250,7 +250,7 @@ namespace SoulShift.Player.DeveloperMode
             if (flow == null || !flow.IsPlaying || bossDirector == null) return 0;
 
             var killed = bossDirector.KillAllBossesForTesting();
-            Debug.Log($"[DeveloperWindow] Ctrl+Shift+K: 보스 {killed}마리 처치");
+            Debug.Log($"[DeveloperWindow] F8: 보스 {killed}마리 처치");
             return killed;
         }
 
