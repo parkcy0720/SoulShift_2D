@@ -55,8 +55,17 @@ namespace SoulShift.Bosses
                 }
                 else
                 {
-                    player.Heal(tier.potionHeal);
-                    progress.PotionSpawned = true;
+                    // Heal의 반환값을 반영한다. 영혼 상태·이미 최대 HP는 회복할 게 없는 것이라 시도 끝으로 기록하지만,
+                    // 정지(선택 화면 등) 때문에 거부된 것은 지급이 안 된 것이므로 기록하지 않고 미완료로 돌려 정지가 풀린 뒤 다시 지급한다.
+                    var healed = player.Heal(tier.potionHeal);
+                    var refusedByPause = !healed && PlayerPauseRule.IsGamePaused()
+                        && player.Form == PlayerForm.Body && player.CurrentHp > 0f && player.CurrentHp < player.MaxHp;
+                    if (refusedByPause)
+                    {
+                        Debug.LogWarning("[BossChest] 정지 중이라 상자 HP 회복이 거부됐습니다. 정지가 풀린 뒤 다시 지급합니다.");
+                        complete = false;
+                    }
+                    else progress.PotionSpawned = true;
                 }
             }
 

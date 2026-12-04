@@ -116,8 +116,25 @@ namespace SoulShift.Bosses
             selectionActive = true;
             selectionDeferred = false;
 
-            if (RewardOffered != null) RewardOffered.Invoke(this, session);
-            else ConfirmOffered(session, info, context); // 화면 없음: 자동 수령(막히면 보류되어 E로 다시 시도)
+            if (RewardOffered != null)
+            {
+                RewardOffered.Invoke(this, session);
+                return true;
+            }
+
+            // 화면 없음: 자동 수령. 코인·HP 지급이 실패하면 상자를 잠근 채로 두지 않는다(세션이 밖에 없어 다시 열 수 없기 때문).
+            // 잠금(selectionActive)을 풀고 세션을 버려 E로 다시 열 수 있게 한다. IsOpened가 false라 CanOpen이 true로 돌아가고,
+            // 이미 넣은 코인·HP는 rewardProgress에 남아 있어 재시도에서 어댑터가 건너뛴다(중복 지급 없음).
+            // 재시도는 E 입력 한 번에 한 번뿐이라 반복·로그 폭주가 없다. 환경 공격만 막힌 경우(EnvironmentBlocked)는 ConfirmOffered가 이미 보류 처리했다.
+            var result = ConfirmOffered(session, info, context);
+            if (result == BossChestConfirmResult.RewardFailed)
+            {
+                currentSession = null;
+                selectionActive = false;
+                selectionDeferred = false;
+                return false;
+            }
+
             return true;
         }
 
