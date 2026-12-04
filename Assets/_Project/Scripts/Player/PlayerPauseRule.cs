@@ -9,7 +9,14 @@ namespace SoulShift.Player
     /// </summary>
     internal static class PlayerPauseRule
     {
-        public static bool IsGamePaused()
+        /// <summary>슬로우 동안 플레이어 조작·게이지만 잠근다. 사망 모션·파편 등 시각 연출은 IsPresentationPaused를 쓴다.</summary>
+        public static bool IsPlayerControlLocked() => IsPresentationPaused()
+            || (GameFlow.Instance != null && GameFlow.Instance.IsSlowMotionActive);
+
+        // 실제 정지(일시정지·결과 화면·timeScale 0)만 본다. 보스·적은 사망 슬로우 중에도 계속 움직이므로 슬로우는 포함하지 않는다.
+        public static bool IsGamePaused() => IsPresentationPaused();
+
+        public static bool IsPresentationPaused()
         {
             var flow = GameFlow.Instance;
             if (flow != null && !flow.IsPlaying) return true;

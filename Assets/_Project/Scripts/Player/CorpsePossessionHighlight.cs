@@ -38,7 +38,7 @@ namespace SoulShift.Player
         private void LateUpdate()
         {
             if (possession == null || !possession.enabled || player == null
-                || player.IsGameOverRequested || PlayerPauseRule.IsGamePaused()
+                || player.IsGameOverRequested || PlayerPauseRule.IsPlayerControlLocked()
                 || outlineMaterial == null || outlinePixels <= 0f)
             {
                 Hide();

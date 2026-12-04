@@ -9,15 +9,15 @@ using UnityEngine;
 namespace SoulShift.Integration
 {
     /// <summary>
-    /// 엘리트 적의 스킬 사용과 사망 알림(#678, 회의 2026-12-03 §1). 적 프리팹(Enemy_Warrior 및 변형)에 한 번 붙이고,
-    /// 이 적이 엘리트(<see cref="MobElite.IsElite"/>)가 되는 순간을 지켜보다가 다음 두 가지를 한다. MobElite와 엘리트 수치 코드는 건드리지 않는다.
-    /// 1) 종류별 스킬 1종을 <see cref="EnemySkillSetInstaller.InstallExtraSkill"/>로 설치한다.
+    /// 엘리트 적의 스킬 사용(#678, 회의 2026-12-03 §1). 적 프리팹(Enemy_Warrior 및 변형)에 한 번 붙이고,
+    /// 이 적이 엘리트(<see cref="MobElite.IsElite"/>)가 되는 순간을 지켜보다가 종류별 스킬을 설치한다. MobElite와 엘리트 수치 코드는 건드리지 않는다.
+    ///    엘리트 사망 이벤트는 A(#677)의 <c>MobElite.EliteDied</c>(#724)를 쓰며 이 컴포넌트는 발행하지 않는다.
+    ///    종류별 스킬 1종을 <see cref="EnemySkillSetInstaller.InstallExtraSkill"/>로 설치한다.
     ///    기사 검기 파동, 마법사 떠도는 불씨, 암살자 사방 비수, 골렘 거석 투척(<see cref="EliteEnemyRules"/>). 새 스킬 클래스는 없고
     ///    C가 만든 종류별 스킬 세트와 적 스킬 소스(발동 거리·상태이상 정책·아군 전환 정책)를 그대로 쓴다.
     ///    쿨타임은 스킬 에셋이 아니라 이 개체가 쓰는 런타임 사본의 interval 값만 <see cref="EliteSkillDefinitions"/>으로 바꾼다(에셋은 그대로).
     ///    허용 목록이 비어 기본 공격만 쓰는 일반 적(AD-Q09)은 이 컴포넌트가 있어도 아무 변화가 없다.
     ///    엘리트가 아닌 개체, 그리고 네 종류 밖의 엘리트(일반 잡몹 Mob_ShadowA)는 스킬이 없다.
-    /// 2) 엘리트가 죽으면 <see cref="EliteEnemyEvents.Died"/>를 정확히 한 번 발행한다(위치·종류·엘리트 여부). 구독자가 없어도 오류가 없다.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(EnemyLifecycle2D))]
@@ -27,12 +27,10 @@ namespace SoulShift.Integration
         private float eliteSkillCooldown = EliteEnemyRules.DefaultSkillCooldown;
 
         private EnemyLifecycle2D lifecycle;
-        private EnemyHealth subscribedHealth;
         private MobElite elite;
         private AutoSkillBehaviour skill;
         private SkillDefinition runtimeDefinition;
         private bool skillResolved;
-        private bool deathReported;
 
         public float EliteSkillCooldown
         {
@@ -48,22 +46,6 @@ namespace SoulShift.Integration
 
         private void Awake() => lifecycle = GetComponent<EnemyLifecycle2D>();
 
-        private void OnEnable()
-        {
-            if (lifecycle == null) lifecycle = GetComponent<EnemyLifecycle2D>();
-            deathReported = false;
-            Subscribe();
-        }
-
-        private void OnDisable()
-        {
-            if (subscribedHealth != null)
-            {
-                subscribedHealth.Died -= OnDied;
-                subscribedHealth = null;
-            }
-        }
-
         private void OnDestroy()
         {
             if (runtimeDefinition != null) Destroy(runtimeDefinition);
@@ -71,8 +53,6 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            // 새 생명(재사용 등)으로 다시 살아나면 사망 알림 기록을 초기화한다.
-            if (deathReported && subscribedHealth != null && subscribedHealth.IsAlive) deathReported = false;
             if (!skillResolved) TryApplySkill();
         }
 
@@ -85,13 +65,12 @@ namespace SoulShift.Integration
             if (skillResolved) return true;
             if (elite == null) elite = GetComponent<MobElite>();
             if (elite == null || !elite.IsElite) return false;
-            Subscribe();
 
             skillResolved = true;
             var skillId = EliteEnemyRules.SkillIdOf(Kind);
             var installer = GetComponent<EnemySkillSetInstaller>();
             var source = GetComponent<EnemyStatusAwareSkillSource>();
-            if (skillId == null || installer == null || source == null || (subscribedHealth != null && !subscribedHealth.IsAlive)) return true;
+            if (skillId == null || installer == null || source == null) return true;
 
             var installed = installer.InstallExtraSkill(skillId);
             if (installed == null) return true;
@@ -104,28 +83,6 @@ namespace SoulShift.Integration
 
             skill = installed;
             return true;
-        }
-
-        private void Subscribe()
-        {
-            if (lifecycle == null) lifecycle = GetComponent<EnemyLifecycle2D>();
-            var health = lifecycle != null ? lifecycle.Health : null;
-            if (health == null) health = GetComponent<EnemyHealth>();
-            if (health == null || subscribedHealth == health || !isActiveAndEnabled) return;
-
-            if (subscribedHealth != null) subscribedHealth.Died -= OnDied;
-            subscribedHealth = health;
-            subscribedHealth.Died += OnDied;
-        }
-
-        private void OnDied(EnemyDeathInfo info)
-        {
-            if (deathReported) return;
-            if (elite == null) elite = GetComponent<MobElite>();
-            if (elite == null || !elite.IsElite) return;
-
-            deathReported = true;
-            EliteEnemyEvents.RaiseDied(new EliteEnemyDeathInfo(info.Position, EliteEnemyRules.KindOf(info.EnemyId), info.EnemyId, true));
         }
     }
 
