@@ -13,7 +13,9 @@ namespace SoulShift.Skills
         LookupFailed,
         EmptyCandidatesPolicyRequired,
         MaxLevelPolicyRequired,
-        Invalidated
+        Invalidated,
+        /// <summary>스킬이 가득 찬 채 빙의했을 때, 선택창 전에 "버리시겠습니까?"를 묻는 상태. 버리면 Choosing, 취소하면 Cancelled.</summary>
+        DiscardPromptRequired
     }
 
     /// <summary>
@@ -56,8 +58,12 @@ namespace SoulShift.Skills
             inventory.Changed += OnInventoryChanged;
         }
 
-        /// <summary>A new confirmed possession supersedes the old offer, never the owned skills.</summary>
-        public bool TryBegin(string bodyId, BodySkillCandidateCatalog catalog)
+        /// <summary>
+        /// A new confirmed possession supersedes the old offer, never the owned skills.
+        /// <paramref name="promptDiscardWhenFull"/>이 true이고 스킬이 가득 찬 채 새 칸이 필요한 후보가 있으면,
+        /// 선택창 전에 버릴지 먼저 묻는 DiscardPromptRequired로 시작한다(빙의 직후 경로 전용, 2026-12-04 결정).
+        /// </summary>
+        public bool TryBegin(string bodyId, BodySkillCandidateCatalog catalog, bool promptDiscardWhenFull = false)
         {
             if (disposed || executing || HasForeignReplacement()) return false;
             ClearOwnedReplacement();
@@ -78,7 +84,45 @@ namespace SoulShift.Skills
             }
             State = LookupResult != SkillCandidateLookupResult.Success ? SkillSelectionState.LookupFailed
                 : Candidates.Count == 0 ? SkillSelectionState.EmptyCandidatesPolicyRequired
+                // 가득 찬 채 새 칸이 필요한 후보가 있으면 선택창 전에 버릴지 먼저 묻는다(2026-12-04 결정).
+                : promptDiscardWhenFull && inventory.IsFull && AnyCandidateNeedsNewSlot() ? SkillSelectionState.DiscardPromptRequired
                 : SkillSelectionState.Choosing;
+            Changed?.Invoke();
+            return true;
+        }
+
+        // 이미 가진 스킬은 칸 없이 레벨만 오르므로, 모두 가진 스킬이면 버릴 필요가 없다.
+        private bool AnyCandidateNeedsNewSlot()
+        {
+            foreach (var definition in Candidates)
+                if (inventory.FindSlotIndex(definition.Id) < 0) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// 가득 참 확인에서 버릴 스킬 한 칸을 비우고 선택창(Choosing)으로 넘어간다. 후보는 그대로다.
+        /// DiscardPromptRequired가 아니거나 빈 칸이면 false.
+        /// </summary>
+        public bool TryDiscardForSelection(long sessionId, int slotIndex, out SkillSlot discarded)
+        {
+            discarded = default;
+            if (!CanCommand(sessionId) || State != SkillSelectionState.DiscardPromptRequired) return false;
+            executing = true;
+            try
+            {
+                if (!inventory.TryDiscardAt(slotIndex, out discarded)) return false;
+                State = SkillSelectionState.Choosing;
+            }
+            finally { executing = false; }
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>가득 참 확인에서 취소한다. 스킬을 버리지도 새로 받지도 않고, 같은 빙의에서는 선택창이 다시 열리지 않는다.</summary>
+        public bool TryCancelDiscardPrompt(long sessionId)
+        {
+            if (!CanCommand(sessionId) || State != SkillSelectionState.DiscardPromptRequired) return false;
+            State = SkillSelectionState.Cancelled;
             Changed?.Invoke();
             return true;
         }
@@ -265,7 +309,8 @@ namespace SoulShift.Skills
             if (executing || disposed) return;
             if (State == SkillSelectionState.Choosing || State == SkillSelectionState.Replacing
                 || State == SkillSelectionState.MaxLevelPolicyRequired
-                || State == SkillSelectionState.EmptyCandidatesPolicyRequired) Invalidate();
+                || State == SkillSelectionState.EmptyCandidatesPolicyRequired
+                || State == SkillSelectionState.DiscardPromptRequired) Invalidate();
         }
 
         private void Invalidate()

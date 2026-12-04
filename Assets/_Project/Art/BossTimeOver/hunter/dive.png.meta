@@ -1,0 +1,665 @@
+fileFormatVersion: 2
+guid: a67b721f677f9ed42b6ffa95ef7a650e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4875944416441513860
+    second: dive_0
+  - first:
+      213: -5093265566720378165
+    second: dive_1
+  - first:
+      213: -1042825976965976508
+    second: dive_2
+  - first:
+      213: -967305659695503671
+    second: dive_3
+  - first:
+      213: -7693375175228619922
+    second: dive_4
+  - first:
+      213: -3389249225255209869
+    second: dive_5
+  - first:
+      213: 1465068068899174041
+    second: dive_6
+  - first:
+      213: 1501588559561044705
+    second: dive_7
+  - first:
+      213: 7673959638853453468
+    second: dive_8
+  - first:
+      213: -3680180221676759586
+    second: dive_9
+  - first:
+      213: -2966466950289740229
+    second: dive_10
+  - first:
+      213: 191484991168938609
+    second: dive_11
+  - first:
+      213: 5077475628673676129
+    second: dive_12
+  - first:
+      213: -3948613221237300309
+    second: dive_13
+  - first:
+      213: -7936507400056371133
+    second: dive_14
+  - first:
+      213: -5859545621708987690
+    second: dive_15
+  - first:
+      213: -878078378915273573
+    second: dive_16
+  - first:
+      213: 3953866698673141376
+    second: dive_17
+  - first:
+      213: -7226691099346784445
+    second: dive_18
+  - first:
+      213: 7122124648091306543
+    second: dive_19
+  - first:
+      213: -7452455399164306059
+    second: dive_20
+  - first:
+      213: 8181749529609620908
+    second: dive_21
+  - first:
+      213: 5922631505301337963
+    second: dive_22
+  - first:
+      213: 1017572413436486431
+    second: dive_23
+  - first:
+      213: -919317504762891216
+    second: dive_24
+  - first:
+      213: -7203618070493852010
+    second: dive_25
+  - first:
+      213: 5586520416029759933
+    second: dive_26
+  - first:
+      213: 6600018667815923672
+    second: dive_27
+  - first:
+      213: 5801902711406977409
+    second: dive_28
+  - first:
+      213: -6694814685945391758
+    second: dive_29
+  - first:
+      213: -4025973564269744545
+    second: dive_30
+  - first:
+      213: -658445005671688106
+    second: dive_31
+  - first:
+      213: 5357740634459806814
+    second: dive_32
+  - first:
+      213: 1054064496427616595
+    second: dive_33
+  - first:
+      213: -2653385972267346724
+    second: dive_34
+  - first:
+      213: -113467748398368175
+    second: dive_35
+  - first:
+      213: 3173253921124631016
+    second: dive_36
+  - first:
+      213: -2762926973781308615
+    second: dive_37
+  - first:
+      213: -5475809896991035624
+    second: dive_38
+  - first:
+      213: 1928331669605756817
+    second: dive_39
+  - first:
+      213: 8551495326903089003
+    second: dive_40
+  - first:
+      213: -3403202384230618476
+    second: dive_41
+  - first:
+      213: 7533612885724455417
+    second: dive_42
+  - first:
+      213: -8274736675822047764
+    second: dive_43
+  - first:
+      213: -6022860579880370223
+    second: dive_44
+  - first:
+      213: -2354796350355300408
+    second: dive_45
+  - first:
+      213: -8151664989469705272
+    second: dive_46
+  - first:
+      213: 6554478440695343926
+    second: dive_47
+  - first:
+      213: -7571626008544270111
+    second: dive_48
+  - first:
+      213: 1204524751154546398
+    second: dive_49
+  - first:
+      213: 1891967712615881044
+    second: dive_50
+  - first:
+      213: 2005604895422287600
+    second: dive_51
+  - first:
+      213: 65726520745665988
+    second: dive_52
+  - first:
+      213: 8976496589534638848
+    second: dive_53
+  - first:
+      213: -6567154694525287366
+    second: dive_54
+  - first:
+      213: -8936818217600102587
+    second: dive_55
+  - first:
+      213: -6253078004548091925
+    second: dive_56
+  - first:
+      213: 3644567511741039098
+    second: dive_57
+  - first:
+      213: 7772455898232536673
+    second: dive_58
+  - first:
+      213: -3274142868729027485
+    second: dive_59
+  - first:
+      213: -7802040221579694708
+    second: dive_60
+  - first:
+      213: -8333269924069235125
+    second: dive_61
+  - first:
+      213: -807327504579743267
+    second: dive_62
+  - first:
+      213: -2393965190932634179
+    second: dive_63
+  - first:
+      213: 7401205175831838128
+    second: dive_64
+  - first:
+      213: -8171235719249224891
+    second: dive_65
+  - first:
+      213: 92698113831578601
+    second: dive_66
+  - first:
+      213: -5912452689298186308
+    second: dive_67
+  - first:
+      213: 1745086650763608855
+    second: dive_68
+  - first:
+      213: 3414079534253345454
+    second: dive_69
+  - first:
+      213: 6617237660637904527
+    second: dive_70
+  - first:
+      213: 5570987081610576027
+    second: dive_71
+  - first:
+      213: 567603182391773302
+    second: dive_72
+  - first:
+      213: -3708982362591967758
+    second: dive_73
+  - first:
+      213: -7710346985705152421
+    second: dive_74
+  - first:
+      213: 6077528075161687144
+    second: dive_75
+  - first:
+      213: 3705712759917862108
+    second: dive_76
+  - first:
+      213: -2006312354719832470
+    second: dive_77
+  - first:
+      213: -2305719664006154308
+    second: dive_78
+  - first:
+      213: -5435423606279536645
+    second: dive_79
+  - first:
+      213: 6498219781497785484
+    second: dive_80
+  - first:
+      213: -5677017000173168578
+    second: dive_81
+  - first:
+      213: 5355275213410209043
+    second: dive_82
+  - first:
+      213: 5592382525193537788
+    second: dive_83
+  - first:
+      213: 8048181624318854540
+    second: dive_84
+  - first:
+      213: 7144877493356924813
+    second: hunter_dive_S
+  - first:
+      213: -2196165186396257344
+    second: hunter_dive_SW
+  - first:
+      213: -8171117787211747162
+    second: hunter_dive_W
+  - first:
+      213: 5440758848905491914
+    second: hunter_dive_NW
+  - first:
+      213: -4627040601814945032
+    second: hunter_dive_N
+  - first:
+      213: -7586190437514352716
+    second: hunter_dive_NE
+  - first:
+      213: 8645073285538880968
+    second: hunter_dive_E
+  - first:
+      213: 5033076601748216255
+    second: hunter_dive_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hunter_dive_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.490991, y: 0.06531531}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8f093b9934b72360800000000000000
+      internalID: 7144877493356924813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.49774265, y: 0.06531531}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c385c41667a581e0800000000000000
+      internalID: -2196165186396257344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.4774775, y: 0.06531531}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a03e5b3aab5a9e80800000000000000
+      internalID: -8171117787211747162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.53047407, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac53391c855718b40800000000000000
+      internalID: 5440758848905491914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.48873875, y: 0.20993228}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f2b287761379cfb0800000000000000
+      internalID: -4627040601814945032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.47065464, y: 0.16252822}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b7ed7d8dff68b690800000000000000
+      internalID: -7586190437514352716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.49774775, y: 0.101580136}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cd93c1895879f770800000000000000
+      internalID: 8645073285538880968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hunter_dive_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.47404063, y: 0.06320542}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb9588eb08419d540800000000000000
+      internalID: 5033076601748216255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      dive_0: 4875944416441513860
+      dive_1: -5093265566720378165
+      dive_10: -2966466950289740229
+      dive_11: 191484991168938609
+      dive_12: 5077475628673676129
+      dive_13: -3948613221237300309
+      dive_14: -7936507400056371133
+      dive_15: -5859545621708987690
+      dive_16: -878078378915273573
+      dive_17: 3953866698673141376
+      dive_18: -7226691099346784445
+      dive_19: 7122124648091306543
+      dive_2: -1042825976965976508
+      dive_20: -7452455399164306059
+      dive_21: 8181749529609620908
+      dive_22: 5922631505301337963
+      dive_23: 1017572413436486431
+      dive_24: -919317504762891216
+      dive_25: -7203618070493852010
+      dive_26: 5586520416029759933
+      dive_27: 6600018667815923672
+      dive_28: 5801902711406977409
+      dive_29: -6694814685945391758
+      dive_3: -967305659695503671
+      dive_30: -4025973564269744545
+      dive_31: -658445005671688106
+      dive_32: 5357740634459806814
+      dive_33: 1054064496427616595
+      dive_34: -2653385972267346724
+      dive_35: -113467748398368175
+      dive_36: 3173253921124631016
+      dive_37: -2762926973781308615
+      dive_38: -5475809896991035624
+      dive_39: 1928331669605756817
+      dive_4: -7693375175228619922
+      dive_40: 8551495326903089003
+      dive_41: -3403202384230618476
+      dive_42: 7533612885724455417
+      dive_43: -8274736675822047764
+      dive_44: -6022860579880370223
+      dive_45: -2354796350355300408
+      dive_46: -8151664989469705272
+      dive_47: 6554478440695343926
+      dive_48: -7571626008544270111
+      dive_49: 1204524751154546398
+      dive_5: -3389249225255209869
+      dive_50: 1891967712615881044
+      dive_51: 2005604895422287600
+      dive_52: 65726520745665988
+      dive_53: 8976496589534638848
+      dive_54: -6567154694525287366
+      dive_55: -8936818217600102587
+      dive_56: -6253078004548091925
+      dive_57: 3644567511741039098
+      dive_58: 7772455898232536673
+      dive_59: -3274142868729027485
+      dive_6: 1465068068899174041
+      dive_60: -7802040221579694708
+      dive_61: -8333269924069235125
+      dive_62: -807327504579743267
+      dive_63: -2393965190932634179
+      dive_64: 7401205175831838128
+      dive_65: -8171235719249224891
+      dive_66: 92698113831578601
+      dive_67: -5912452689298186308
+      dive_68: 1745086650763608855
+      dive_69: 3414079534253345454
+      dive_7: 1501588559561044705
+      dive_70: 6617237660637904527
+      dive_71: 5570987081610576027
+      dive_72: 567603182391773302
+      dive_73: -3708982362591967758
+      dive_74: -7710346985705152421
+      dive_75: 6077528075161687144
+      dive_76: 3705712759917862108
+      dive_77: -2006312354719832470
+      dive_78: -2305719664006154308
+      dive_79: -5435423606279536645
+      dive_8: 7673959638853453468
+      dive_80: 6498219781497785484
+      dive_81: -5677017000173168578
+      dive_82: 5355275213410209043
+      dive_83: 5592382525193537788
+      dive_84: 8048181624318854540
+      dive_9: -3680180221676759586
+      hunter_dive_E: 8645073285538880968
+      hunter_dive_N: -4627040601814945032
+      hunter_dive_NE: -7586190437514352716
+      hunter_dive_NW: 5440758848905491914
+      hunter_dive_S: 7144877493356924813
+      hunter_dive_SE: 5033076601748216255
+      hunter_dive_SW: -2196165186396257344
+      hunter_dive_W: -8171117787211747162
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

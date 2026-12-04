@@ -42,6 +42,37 @@ namespace SoulShift.Bosses.Tests
             Assert.AreEqual(4.4f, BossArrivalDialogue.TotalSeconds(boss), .001f);
         }
 
+        [TestCase(0, "사슬이...끊어지다니...", "어리석은 자여...무엇을 위해 그리 발악하는가...")]
+        [TestCase(1, "육체는 바꿔도...네 영혼의 흔적까지는 지울 수 없다...", "사냥꾼은 이미 널 찾았다...")]
+        public void MidBoss_HasTwoApprovedDefeatLines(int boss, string first, string second)
+        {
+            var lines = BossArrivalDialogue.DefeatLinesFor(boss);
+            Assert.AreEqual(2, lines.Count);
+            Assert.AreEqual(first, lines[0]);
+            Assert.AreEqual(second, lines[1]);
+            Assert.AreEqual(2 * BossArrivalDialogue.SecondsPerLine, BossArrivalDialogue.DefeatTotalSeconds(boss), 1e-5f);
+        }
+
+        [TestCase(2)]
+        [TestCase(-1)]
+        [TestCase(3)]
+        public void FinalOrUnknownBoss_HasNoDefeatLines(int boss)
+        {
+            Assert.AreEqual(0, BossArrivalDialogue.DefeatLinesFor(boss).Count);
+            Assert.AreEqual(0f, BossArrivalDialogue.DefeatTotalSeconds(boss));
+            Assert.IsNull(BossArrivalDialogue.DefeatLineAt(boss, 0f));
+        }
+
+        [Test]
+        public void DefeatLineAt_FollowsTimeAndEndsAfterLastLine()
+        {
+            var per = BossArrivalDialogue.SecondsPerLine;
+            Assert.AreEqual(BossArrivalDialogue.DefeatLinesFor(0)[0], BossArrivalDialogue.DefeatLineAt(0, 0f));
+            Assert.AreEqual(BossArrivalDialogue.DefeatLinesFor(0)[1], BossArrivalDialogue.DefeatLineAt(0, per));
+            Assert.IsNull(BossArrivalDialogue.DefeatLineAt(0, per * 2f));
+            Assert.IsNull(BossArrivalDialogue.DefeatLineAt(0, -0.1f));
+        }
+
         [TestCase(-1)]
         [TestCase(3)]
         [TestCase(99)]

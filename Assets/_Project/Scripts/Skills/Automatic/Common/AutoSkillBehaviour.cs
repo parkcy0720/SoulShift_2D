@@ -111,6 +111,7 @@ namespace SoulShift.Skills.Automatic
                 interval = 0f;
                 return false;
             }
+            interval = ApplyEnemyCooldownOverride(interval);
             interval *= cooldownLatched ? cooldownMultiplier : ReadCooldownMultiplier();
             remaining = Mathf.Clamp(interval - elapsed, 0f, interval);
             return true;
@@ -122,6 +123,14 @@ namespace SoulShift.Skills.Automatic
             if (source == null || definition == null || source.IsEnemyCaster) return 1f;
             var multiplier = source.GetSkillCooldownMultiplier(definition);
             return Finite(multiplier) && multiplier > 0f ? multiplier : 1f;
+        }
+
+        // 적 시전자가 쿨타임 고정값을 가지면(엘리트, #677) 정의의 interval 대신 쓴다.
+        private float ApplyEnemyCooldownOverride(float interval)
+        {
+            if (source == null || !source.IsEnemyCaster) return interval;
+            var fixedSeconds = source.EnemyCooldownSecondsOverride;
+            return Finite(fixedSeconds) && fixedSeconds > 0f ? fixedSeconds : interval;
         }
 
         private void LatchCooldown()
@@ -202,6 +211,7 @@ namespace SoulShift.Skills.Automatic
                 if (!IsRuntimeCurrent(version)) return;
                 if (source.CanMaintainWarning) AdvanceWarnings(deltaTime);
                 if (!IsRuntimeCurrent(version) || !source.CanStartNewCast) return;
+                interval = ApplyEnemyCooldownOverride(interval);
                 if (!cooldownLatched) LatchCooldown();
                 elapsed += deltaTime;
                 if (elapsed < interval * cooldownMultiplier) return;

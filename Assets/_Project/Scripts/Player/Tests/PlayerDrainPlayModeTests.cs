@@ -10,8 +10,8 @@ using Object = UnityEngine.Object;
 namespace SoulShift.Player.Tests
 {
     /// <summary>
-    /// 최종 보스전 소모 배율(#553): 실제 Player 프리팹에서 영혼 시간과 육체 붕괴가 배율만큼 빨리 줄고, 새 런에서 1배로 돌아오는지 본다.
-    /// 27.3초를 그대로 기다리지 않고 같은 길이 구간의 감소 속도(초당 감소량)로 1.0배와 1.1배를 비교한다.
+    /// 사냥꾼 전투 붕괴(#687, AD-Q52)와 디버그 붕괴 기능(#688): 실제 Player 프리팹에서 영혼 시간은 그대로이고 붕괴만 30초에 끝나는지,
+    /// 새 런에서 평소로 돌아오는지 본다. 같은 길이 구간의 감소 속도(초당 감소량)로 비교한다.
     /// </summary>
     public sealed class PlayerDrainPlayModeTests
     {
@@ -39,28 +39,31 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
-        public IEnumerator SoulTimeDrains1_1TimesFasterOnlyWhileMultiplierIsSet()
+        public IEnumerator SoulTimeKeepsNormalSpeedEvenInHunterFight()
         {
             var state = player.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
             Assert.That(Property(state, "DrainSpeedMultiplier"), Is.EqualTo(1f));
+            Assert.That(Property(state, "IsHunterFight"), Is.False);
             yield return null;
 
             var normal = new RateProbe(state, "SoulTimeRemaining");
             yield return normal;
 
             SetProperty(state, "DrainSpeedMultiplier", 1.1f);
+            Assert.That(Property(state, "IsHunterFight"), Is.True);
             var boss = new RateProbe(state, "SoulTimeRemaining");
             yield return boss;
 
             Assert.That(normal.Rate, Is.EqualTo(1f).Within(0.05f), "평소 영혼 시간은 초당 1씩 준다.");
-            Assert.That(boss.Rate, Is.EqualTo(1.1f).Within(0.06f), "최종 보스전에는 초당 1.1씩 준다.");
+            Assert.That(boss.Rate, Is.EqualTo(1f).Within(0.05f), "사냥꾼 전투에서도 영혼 30초는 그대로다(#687).");
 
             Call(state, "ResetForNewRun");
             Assert.That(Property(state, "DrainSpeedMultiplier"), Is.EqualTo(1f), "새 런이면 1배로 돌아온다.");
+            Assert.That(Property(state, "IsHunterFight"), Is.False);
         }
 
         [UnityTest]
-        public IEnumerator PausedTimeDrainsNothingEvenWithTheMultiplier()
+        public IEnumerator PausedTimeDrainsNothingInHunterFight()
         {
             var state = player.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
             SetProperty(state, "DrainSpeedMultiplier", 1.1f);
@@ -73,7 +76,7 @@ namespace SoulShift.Player.Tests
         }
 
         [UnityTest]
-        public IEnumerator CollapseDrains1_1TimesFasterOnlyWhileMultiplierIsSet()
+        public IEnumerator CollapseTakes30SecondsOnlyInHunterFight()
         {
             var state = player.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
             var collapse = player.GetComponent(GameType("SoulShift.Player.CollapseSystem"));
@@ -85,11 +88,40 @@ namespace SoulShift.Player.Tests
             yield return normal;
 
             SetProperty(state, "DrainSpeedMultiplier", 1.1f);
+            Assert.That(Property(collapse, "CurrentDurationSeconds"), Is.EqualTo(30f).Within(1e-4f));
             var boss = new RateProbe(collapse, "Value");
             yield return boss;
 
-            Assert.That(normal.Rate, Is.GreaterThan(0f));
-            Assert.That(boss.Rate / normal.Rate, Is.EqualTo(1.1f).Within(0.08f), "붕괴도 최종 보스전에는 1.1배 빨리 준다.");
+            Assert.That(normal.Rate, Is.EqualTo(100f / 60f).Within(0.15f), "평소 붕괴는 60초에 100→0.");
+            Assert.That(boss.Rate, Is.EqualTo(100f / 30f).Within(0.3f), "사냥꾼 전투 붕괴는 30초에 100→0.");
+
+            Call(state, "ResetForNewRun");
+            Assert.That(Property(collapse, "CurrentDurationSeconds"), Is.EqualTo(60f).Within(1e-4f), "새 런이면 평소로 돌아온다.");
+        }
+
+        [UnityTest]
+        public IEnumerator DebugFreezeStopsCollapseAndAddRaisesItAndNewRunClearsFreeze()
+        {
+            var state = player.GetComponent(GameType("SoulShift.Player.PlayerStateController"));
+            var collapse = player.GetComponent(GameType("SoulShift.Player.CollapseSystem"));
+            var body = AssetDatabase.LoadAssetAtPath<Object>("Assets/_Project/Data/Enemies/Body_Mage.asset");
+            Assert.That(Call(state, "EnterBody", body), Is.True);
+            yield return null;
+
+            Assert.That(Call(collapse, "TrySetValueForTesting", 50f), Is.True);
+            Assert.That(Call(collapse, "TryAddValueForTesting", 10f), Is.True);
+            Assert.That((float)Property(collapse, "Value"), Is.EqualTo(60f).Within(0.5f), "+10으로 붕괴가 늘어난다.");
+            Assert.That(Call(collapse, "TryAddValueForTesting", 500f), Is.True);
+            Assert.That((float)Property(collapse, "Value"), Is.EqualTo(100f), "100을 넘지 않는다.");
+
+            SetProperty(collapse, "IsFrozenForTesting", true);
+            Call(collapse, "TrySetValueForTesting", 50f);
+            var frozen = new RateProbe(collapse, "Value");
+            yield return frozen;
+            Assert.That(frozen.Rate, Is.EqualTo(0f).Within(0.01f), "고정 중에는 줄지 않는다.");
+
+            Call(collapse, "ResetForNewRun");
+            Assert.That(Property(collapse, "IsFrozenForTesting"), Is.False, "새 런에서 고정이 꺼진다.");
         }
 
         // 0.6초 동안 값이 초당 얼마나 줄었는지 측정한다. yield return으로 기다리면 끝났을 때 Rate에 속도가 들어 있다.

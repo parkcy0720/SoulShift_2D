@@ -97,6 +97,8 @@ namespace SoulShift.UI.Tests
             Call(corpse.GetComponent(T("Player.PlayerTestCorpse")), "SetBody", body);
             Physics2D.SyncTransforms();
             Assert.That(Call(possession, "TryPossess"), Is.EqualTo(true));
+            Assert.That(story.GetType().GetField("firstPossessedBody", Flags).GetValue(story), Is.SameAs(body),
+                "실제 Possessed 이벤트로 빙의한 몸이 스토리에 전달된다");
             var deadline = Time.realtimeSinceStartup + 8;
             while (Get<bool>(effect, "IsPlaying") && Time.realtimeSinceStartup < deadline)
             {
@@ -117,10 +119,9 @@ namespace SoulShift.UI.Tests
             var collapse = player.GetComponent(T("Player.CollapseSystem"));
             Assert.That(Call(collapse, "TrySetValueForTesting", 25f), Is.EqualTo(true));
             yield return null; yield return null;
-            Assert.That(Showing(story), Is.True);
-            Assert.That(Cut(story), Is.EqualTo(9));
-            Call(story, "SkipCurrentStory");
-            checks.Add("PASS: Actual collapse threshold opens warning once and skip resumes play");
+            // 2026-12-04 결정: 붕괴 경고 컷씬(9번)은 없다. 붕괴가 기준 이하로 내려가도 스토리가 열리지 않는다.
+            Assert.That(Showing(story), Is.False);
+            checks.Add("PASS: Collapse threshold no longer opens any story cut");
 
             var director = Find("Bosses.BossDirector");
             var arrival = director.GetComponent(T("Bosses.BossArrivalSequence"));
@@ -128,22 +129,12 @@ namespace SoulShift.UI.Tests
             {
                 var bossTime = (float)Call(clock, "GetBossTime", index);
                 Call(clock, "JumpTo", bossTime);
-                // 리뷰(#670): 중간 보스(인덱스 0·1)는 전체 화면 컷 없이 등장·전투가 진행되고, 컷은 최종 보스(인덱스 2)에만 나온다.
-                var hasCut = index == 2;
-                if (hasCut)
-                {
-                    deadline = Time.realtimeSinceStartup + 3;
-                    while (!Showing(story) && Time.realtimeSinceStartup < deadline) yield return null;
-                    Assert.That(Showing(story), Is.True, "Scheduled story missing: " + index);
-                    Assert.That(Cut(story), Is.EqualTo(10 + index));
-                    Assert.That(Get<float>(clock, "Elapsed"), Is.InRange(bossTime, bossTime + .5f));
-                    Capture(story, "Main_Boss_" + index);
-                    Call(story, "SkipCurrentStory");
-                }
+                // 2026-12-04 결정: 최종 보스 등장 전체 화면 컷도 없앴다. 세 보스 모두 컷 없이 등장·전투가 진행된다.
+                var hasCut = false;
                 deadline = Time.realtimeSinceStartup + 35;
                 while ((!((bool)Call(director, "HasSpawned", index)) || Get<bool>(arrival, "IsCinematic")) && Time.realtimeSinceStartup < deadline)
                 {
-                    if (!hasCut) Assert.That(Showing(story), Is.False, "Mid boss must not open a full-screen cut: " + index);
+                    Assert.That(Showing(story), Is.False, "No boss may open a full-screen arrival cut: " + index);
                     yield return null;
                 }
                 Assert.That(Call(director, "HasSpawned", index), Is.EqualTo(true));
