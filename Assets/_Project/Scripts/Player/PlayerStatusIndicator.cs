@@ -102,7 +102,7 @@ namespace SoulShift.Player
             // 결과 화면(GameOver·Clear)에서 숨기는 것은 새로 추가한 공포·용암 표시에만 적용한다.
             bool allowed = state.Form == PlayerForm.Body && !state.IsGameOverRequested;
             bool mapEffectsAllowed = allowed && !runEnded;
-            bool paused = PlayerPauseRule.IsGamePaused();
+            bool paused = PlayerPauseRule.IsPresentationPaused();
             var center = transform.position;
 
             Refresh(stun, stunPrefab, "StatusStun", allowed && effects.IsStunned, center + Vector3.up * stunHeight, 0f, paused);

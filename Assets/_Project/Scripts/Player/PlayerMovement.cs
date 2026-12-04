@@ -55,7 +55,7 @@ namespace SoulShift.Player
         public float MoveSpeed => moveSpeed;
 
         /// <summary>입력 이동에 상태이상(기절·둔화)을 곱하고 밀쳐내기 속도를 더한, 이번 물리 프레임에 적용할 속도.</summary>
-        public Vector2 DesiredVelocity => IsMovementLocked
+        public Vector2 DesiredVelocity => PlayerPauseRule.IsPlayerControlLocked() || IsMovementLocked
             ? Vector2.zero : IsPulled ? pullVelocity : BaseVelocity * statusSpeedMultiplier + statusVelocity;
 
         // 빙의 연출 중이거나 죽은 뒤(사망 슬로우 #625)에는 입력·밀림·끌림 모두 움직이지 않는다.
@@ -110,9 +110,10 @@ namespace SoulShift.Player
             TrackShortcutD(keyboard);
 
             // timeScale이 0이어도 Update는 계속 돌기 때문에, 정지 중에는 입력을 비우고 방향은 그대로 둔다.
-            if (PlayerPauseRule.IsGamePaused() || IsMovementLocked)
+            if (PlayerPauseRule.IsPlayerControlLocked() || IsMovementLocked)
             {
                 moveInput = Vector2.zero;
+                body.linearVelocity = Vector2.zero;
                 return;
             }
 
@@ -186,7 +187,7 @@ namespace SoulShift.Player
         // 정지 중에는 제자리에 멈추고 시간도 세지 않는다. 도착·만료되면 같은 프레임부터 일반 이동으로 돌아간다.
         private void TickPull(float deltaTime)
         {
-            if (PlayerPauseRule.IsGamePaused())
+            if (PlayerPauseRule.IsPlayerControlLocked())
             {
                 pullVelocity = Vector2.zero;
                 return;
@@ -283,7 +284,7 @@ namespace SoulShift.Player
             if (!isActiveAndEnabled) return false; // 보스 등장 연출 등으로 이동 컴포넌트가 꺼져 있으면 쓰지 않는다.
             if (body == null || !(maxDistance > 0f) || float.IsInfinity(maxDistance)) return false;
             if (player == null || player.IsPossessionAnimating) return false;
-            if (PlayerPauseRule.IsGamePaused() || IsPulled) return false;
+            if (PlayerPauseRule.IsPlayerControlLocked() || IsPulled) return false;
 
             var origin = body.position;
             var direction = DirectionFromIndex(PlayerSpriteAnimator.DirectionIndex(FacingDirection));

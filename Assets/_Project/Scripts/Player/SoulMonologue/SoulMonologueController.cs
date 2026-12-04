@@ -250,7 +250,7 @@ namespace SoulShift.Player
             ObserveSoul();
             ObserveEnvironment();
             if (!MonologueOn) queue.Flush(); // 설정에서 끄면 표시 중·대기 중 대사를 바로 지운다.
-            queue.Tick(PlayerPauseRule.IsGamePaused() ? 0f : Time.unscaledDeltaTime, view.DisplaySeconds, maximumQueuedSeconds);
+            queue.Tick(PlayerPauseRule.IsPlayerControlLocked() ? 0f : Time.unscaledDeltaTime, view.DisplaySeconds, maximumQueuedSeconds);
             if (queue.CurrentText == null) view.Hide();
             else if (!view.IsVisible || view.DisplayedText != queue.CurrentText) view.Show(queue.CurrentText);
         }
@@ -259,7 +259,7 @@ namespace SoulShift.Player
             if (!firstPossessionPending) return;
             if (player.Form != PlayerForm.Body) { firstPossessionPending = false; return; }
             // 빙의 연출 끝 직후 선택창이 열릴 수 있어, PLAY 재개 뒤에도 몇 프레임 안정화를 기다린다.
-            if (player.IsPossessionAnimating || PlayerPauseRule.IsGamePaused())
+            if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
             {
                 possessionSettleFrames = SelectionSettleFrames;
                 return;
