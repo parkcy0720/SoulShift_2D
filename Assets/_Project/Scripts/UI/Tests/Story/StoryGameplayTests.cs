@@ -453,7 +453,7 @@ namespace SoulShift.UI.Tests
                 button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
             };
             var cut = Get<int>(story, "CurrentCut");
-            // 예전 스킵 버튼 위치와 화면 아무 곳이든 클릭해도 대사가 넘어가거나 스토리가 끝나지 않는다. 키보드(Enter·Space)만 받는다.
+            // 스킵 버튼(#699, 오른쪽 위) 밖은 어디를 클릭해도 대사가 넘어가거나 스토리가 끝나지 않는다. 진행은 키보드(Enter·Space)만 받는다.
             Call(view, "OnPointerClick", input); Call(story, "LateUpdate");
             input.position = new Vector2(Screen.width * .5f, Screen.height * .5f);
             Call(view, "OnPointerClick", input); Call(story, "LateUpdate");

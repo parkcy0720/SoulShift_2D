@@ -34,6 +34,7 @@ namespace SoulShift.UI.Story
         private float elapsed, reveal;
         private bool bypassTransition, ownsPause, pointerAdvance, pointerSkip, pendingClear;
         private Action completed;
+        private Func<bool> escapeOwner;
         public bool IsShowing { get; private set; }
 
         /// <summary>설정 화면의 스토리 켜기/끄기(#518, GameSettings.StoryEnabled). 꺼져 있으면 도입·진행·보스·엔딩 스토리를 모두 건너뛴다.</summary>
@@ -71,6 +72,9 @@ namespace SoulShift.UI.Story
             screen.Skip = () => pointerSkip = true;
             flow = owner;
             if (possessionArt == null) possessionArt = Resources.Load<FirstPossessionCutsceneArt>("FirstPossessionCutsceneArt");
+            // 스토리가 열려 있는 동안 ESC는 스킵에만 쓰고 일시정지 메뉴는 열지 않는다(#699).
+            escapeOwner = () => IsShowing;
+            flow.AddEscapeOwner(escapeOwner);
             clock = InScene<RunClock>(); possession = InScene<PossessionSystem>(); collapse = InScene<CollapseSystem>();
             possessionEffect = possession != null ? possession.GetComponent<PossessionEffect>() : null;
             arrival = InScene<BossArrivalSequence>(); bgm = InScene<BgmDirector>();
@@ -156,7 +160,7 @@ namespace SoulShift.UI.Story
             elapsed += Time.unscaledDeltaTime;
             reveal = Mathf.Min(screen.Current.lines[line].text.Length, reveal + Time.unscaledDeltaTime * 25f);
             var keyboard = Keyboard.current;
-            if (pointerSkip) SkipCurrentStory();
+            if (pointerSkip || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)) SkipCurrentStory();
             else if (pointerAdvance || (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))) Advance();
             pointerSkip = pointerAdvance = false;
             if (IsShowing) screen.Draw(elapsed, line, reveal);
@@ -221,6 +225,7 @@ namespace SoulShift.UI.Story
                 flow.TransitionDeferralRequested -= DeferTransition;
                 flow.RunResetRequested -= ResetRun;
                 flow.StateChanged -= OnStateChanged;
+                if (escapeOwner != null) flow.RemoveEscapeOwner(escapeOwner);
             }
             if (clock != null) clock.BossTimeReached -= OnBossTimeReached;
             if (possession != null) possession.Possessed -= OnPossessed;
