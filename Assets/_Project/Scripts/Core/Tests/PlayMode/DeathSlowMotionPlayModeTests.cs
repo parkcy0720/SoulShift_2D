@@ -619,6 +619,19 @@ namespace SoulShift.Core.Tests
         }
 
         [UnityTest, Timeout(15000)]
+        public IEnumerator DeathSlow_LocksOnlyThePlayer_BossAndEnemyChecksKeepRunning()
+        {
+            var rule = GameType("SoulShift.Player.PlayerPauseRule");
+            Call(flow, "RequestSlowMotion", 0.15f, 2f);
+            yield return new WaitForSecondsRealtime(0.1f);
+            // BossPatternController·BossHomingProjectile·BossEnvironmentHazardDirector는 IsGamePaused로 진행량을 0으로 만든다.
+            Assert.That((bool)rule.GetMethod("IsGamePaused").Invoke(null, null), Is.False, "슬로우 중 보스·투사체는 멈추면 안 된다");
+            Assert.That((bool)rule.GetMethod("IsPlayerControlLocked").Invoke(null, null), Is.True);
+            Call(flow, "Pause");
+            Assert.That((bool)rule.GetMethod("IsGamePaused").Invoke(null, null), Is.True, "실제 일시정지는 계속 멈춘다");
+        }
+
+        [UnityTest, Timeout(15000)]
         public IEnumerator SoulExpiry_ScattersWithoutShrinking_AndClearsOnRestart()
         {
             SpawnPlayer();

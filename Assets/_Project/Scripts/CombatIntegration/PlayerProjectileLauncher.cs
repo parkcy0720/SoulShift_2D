@@ -136,7 +136,7 @@ namespace SoulShift.Integration
 
         private void Update()
         {
-            if (active.Count == 0 || (player != null && player.IsAttackSuspended) || PlayerPauseRule.IsGamePaused())
+            if (active.Count == 0 || (player != null && player.IsAttackSuspended) || PlayerPauseRule.IsPlayerControlLocked())
             {
                 return;
             }

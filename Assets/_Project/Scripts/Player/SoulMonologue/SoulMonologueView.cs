@@ -94,7 +94,7 @@ namespace SoulShift.Player
         private void Update()
         {
             if (layoutDirty) { layoutDirty = false; ApplyAppearance(); }
-            if (Managed || !Application.IsPlaying(gameObject) || !IsVisible || PlayerPauseRule.IsGamePaused()) return;
+            if (Managed || !Application.IsPlaying(gameObject) || !IsVisible || PlayerPauseRule.IsPlayerControlLocked()) return;
             remaining = Mathf.Max(0f, remaining - Time.unscaledDeltaTime);
             if (remaining <= 0f) Hide();
         }
