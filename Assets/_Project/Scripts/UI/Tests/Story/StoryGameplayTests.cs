@@ -218,6 +218,20 @@ namespace SoulShift.UI.Tests
             Assert.That(Call(art, "Find", new object[] { null }), Is.Null);
         }
 
+        [Test] public void FirstPossessionFirstLineMatchesBodyAndUsesOnlyFontGlyphs()
+        {
+            var catalogue = JsonUtility.FromJson<CutList>(Resources.Load<TextAsset>("StoryCutscenes/Catalogue").text);
+            var glyphs = catalogue.glyphs.ToDictionary(g => g.character[0]);
+            var firstLine = Find("UI.Story.FirstPossessionCutsceneArt").GetMethod("FirstLine");
+            var lines = new[] { "knight", "mage", "assassin", "golem", "unknown" }
+                .Select(id => (string)firstLine.Invoke(null, new object[] { id == "unknown" ? null : Body(id) })).ToArray();
+            Assert.That(lines[0], Does.Contain("갑옷"));
+            Assert.That(lines.Skip(1).Any(l => l.Contains("갑옷")), Is.False, "기사 이외의 몸은 갑옷 대사가 나오면 안 된다");
+            Assert.That(lines.Distinct().Count(), Is.EqualTo(lines.Length));
+            foreach (var line in lines)
+                foreach (var ch in line) Assert.That(glyphs.ContainsKey(ch), Is.True, line + " missing glyph: " + ch);
+        }
+
         [Test] public void FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");

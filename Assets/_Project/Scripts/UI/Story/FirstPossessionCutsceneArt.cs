@@ -21,6 +21,22 @@ namespace SoulShift.UI.Story
 
         [SerializeField] private BodyArt[] bodies = new BodyArt[0];
 
+        /// <summary>
+        /// 첫 빙의 컷의 첫 대사를 처음 빙의한 몸에 맞춘다. 컷씬 비트맵 글꼴에 있는 글자만 쓴다(없는 글자는 ?로 나온다).
+        /// 알 수 없는 몸·null은 몸 이름 없는 공통 대사.
+        /// </summary>
+        public static string FirstLine(BodyDefinition body)
+        {
+            switch (body != null ? body.Id : null)
+            {
+                case "knight": return "저 갑옷 속이라면… 다시 움직일 수 있을까.";
+                case "mage": return "저 마법사의 몸이라면… 다시 움직일 수 있을까.";
+                case "assassin": return "저 빠른 몸이라면… 다시 움직일 수 있을까.";
+                case "golem": return "저 돌 몸이라면… 다시 움직일 수 있을까.";
+                default: return "저 몸이라면… 다시 움직일 수 있을까.";
+            }
+        }
+
         /// <summary>알 수 없는 몸·누락 슬롯은 null: 화면이 기존 possession 컷으로 대체한다.</summary>
         public BodyArt Find(BodyDefinition body)
         {
