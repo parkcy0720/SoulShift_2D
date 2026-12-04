@@ -30,7 +30,6 @@ namespace SoulShift.Enemies.Tests
 
         private readonly List<Object> created = new List<Object>();
         private readonly List<string> castIds = new List<string>();
-        private readonly List<EliteEnemyDeathInfo> deaths = new List<EliteEnemyDeathInfo>();
         private Component flow;
         private GameObject player;
         private Component playerState;
@@ -59,9 +58,7 @@ namespace SoulShift.Enemies.Tests
         {
             Time.timeScale = 1f;
             castIds.Clear();
-            deaths.Clear();
             AutoSkillBehaviour.SoundRequested += OnSound;
-            EliteEnemyEvents.Died += OnEliteDied;
 
             var flowObject = Track(new GameObject("EliteFlow"));
             flow = flowObject.AddComponent(CoreType("SoulShift.Core.GameFlow"));
@@ -87,13 +84,11 @@ namespace SoulShift.Enemies.Tests
         {
             Time.timeScale = 1f;
             AutoSkillBehaviour.SoundRequested -= OnSound;
-            EliteEnemyEvents.Died -= OnEliteDied;
             foreach (var instance in created.Where(o => o != null)) Object.DestroyImmediate(instance);
             created.Clear();
         }
 
         private void OnSound(string id, Vector3 position, bool impact) => castIds.Add(id);
-        private void OnEliteDied(EliteEnemyDeathInfo info) => deaths.Add(info);
 
         private T Track<T>(T instance) where T : Object
         {
@@ -242,99 +237,6 @@ namespace SoulShift.Enemies.Tests
 
             Assert.That(enemy.GetComponentsInChildren<AutoSkillBehaviour>(true).Length, Is.EqualTo(1));
             Assert.That(enemy.transform.Cast<Transform>().Count(t => t.name == "Skills"), Is.EqualTo(1));
-        }
-
-        // ---- 사망 이벤트 ----
-
-        [UnityTest]
-        public IEnumerator EliteDeath_RaisesOnce_WithPositionAndKind([ValueSource(nameof(Kinds))] string kind)
-        {
-            var enemy = Spawn(kind, new Vector2(7.25f, -3.5f), true);
-            yield return null;
-
-            Assert.That(enemy.ApplyDamage(1e9f), Is.True);
-            enemy.ApplyDamage(1e9f); // 이미 죽은 적에게 다시 피해: 이벤트가 또 나오지 않는다.
-            yield return null;
-            yield return null;
-
-            Assert.That(deaths.Count, Is.EqualTo(1));
-            Assert.That(deaths[0].Kind, Is.EqualTo(ExpectedKind[kind]));
-            Assert.That(deaths[0].IsElite, Is.True);
-            Assert.That(deaths[0].Position.x, Is.EqualTo(7.25f).Within(0.01f));
-            Assert.That(deaths[0].Position.y, Is.EqualTo(-3.5f).Within(0.01f));
-            Assert.That(deaths[0].EnemyId, Is.EqualTo(enemy.Definition.Id));
-        }
-
-        [UnityTest]
-        public IEnumerator EliteDeath_GenericMob_IsOtherKind()
-        {
-            var enemy = Spawn("Mob_ShadowA", new Vector2(2f, 2f), true);
-            yield return null;
-
-            enemy.ApplyDamage(1e9f);
-
-            Assert.That(deaths.Count, Is.EqualTo(1));
-            Assert.That(deaths[0].Kind, Is.EqualTo(EliteEnemyKind.Other));
-        }
-
-        [UnityTest]
-        public IEnumerator NonEliteDeath_RaisesNothing([ValueSource(nameof(Kinds))] string kind)
-        {
-            var enemy = Spawn(kind, Vector2.zero, false);
-            yield return null;
-
-            enemy.ApplyDamage(1e9f);
-            yield return null;
-
-            Assert.That(deaths, Is.Empty);
-        }
-
-        [UnityTest]
-        public IEnumerator EliteDeath_WithoutSubscribers_DoesNotThrow()
-        {
-            EliteEnemyEvents.Died -= OnEliteDied;
-            var enemy = Spawn("Enemy_Mage", Vector2.zero, true);
-            yield return null;
-
-            Assert.DoesNotThrow(() => enemy.ApplyDamage(1e9f));
-        }
-
-        [UnityTest]
-        public IEnumerator EliteDeath_ThrowingSubscriberDoesNotBlockOthers()
-        {
-            Action<EliteEnemyDeathInfo> bad = _ => throw new InvalidOperationException("구독자 오류(시험용)");
-            EliteEnemyEvents.Died += bad;
-            var enemy = Spawn("Enemy_Warrior", Vector2.zero, true);
-            yield return null;
-
-            LogAssert.Expect(LogType.Exception, "InvalidOperationException: 구독자 오류(시험용)");
-            enemy.ApplyDamage(1e9f);
-            EliteEnemyEvents.Died -= bad;
-
-            Assert.That(deaths.Count, Is.EqualTo(1));
-        }
-
-        [UnityTest]
-        public IEnumerator Restart_NewEliteReportsItsOwnDeath_AndOldOneDoesNot()
-        {
-            var first = Spawn("Enemy_Golem", Vector2.zero, true);
-            yield return null;
-            first.ApplyDamage(1e9f);
-            Assert.That(deaths.Count, Is.EqualTo(1));
-
-            // 새 런: 게임 오버 → 시작. 이전 적 정리 후 새 엘리트가 자기 죽음을 한 번 보고한다.
-            Object.DestroyImmediate(first.gameObject);
-            var flowType = flow.GetType();
-            flowType.GetMethod("GameOver", Any, null, Type.EmptyTypes, null).Invoke(flow, null);
-            Assert.That(flowType.GetMethod("StartGame", Any, null, Type.EmptyTypes, null).Invoke(flow, null), Is.EqualTo(true));
-            var second = Spawn("Enemy_Assassin", new Vector2(-4f, 1f), true);
-            yield return null;
-            second.ApplyDamage(1e9f);
-            second.ApplyDamage(1e9f);
-
-            Assert.That(deaths.Count, Is.EqualTo(2));
-            Assert.That(deaths[1].Kind, Is.EqualTo(EliteEnemyKind.Assassin));
-            Assert.That(deaths[1].Position.x, Is.EqualTo(-4f).Within(0.01f));
         }
 
         private static Type CoreType(string name)

@@ -2651,13 +2651,13 @@
 - **Main 확인(#667 리뷰 질문):** 최종 보스를 처치하면 슬로우 동안 PLAY를 유지하고 `death.slow`가 한 번 난 뒤, 1초 이상 지나 클리어한다(`MainScene_FinalBossKill_KeepsPlayDuringTheSlow_SoundsOnce_ThenClears`). 스토리를 끈 상태의 시험이다.
 - **NOT_RUN:** 직접 조작 플레이, Windows 빌드.
 
-## 엘리트 적 스킬 사용과 사망 이벤트 (2026-12-03, #678)
+## 엘리트 적 스킬 사용 (2026-12-03, #678)
 
 - **변경:** 엘리트가 된 적(`MobElite.IsElite`)에 종류별 스킬 1종을 설치한다. 기사 검기 파동(`knight.sword_wave`), 마법사 떠도는 불씨(`mage.wandering_embers`), 암살자 사방 비수(`assassin.fan_daggers`), 골렘 거석 투척(`golem.boulder_throw`). 새 스킬 클래스는 없고 C의 종류별 스킬 세트와 적 스킬 소스(발동 거리·기절/밀쳐내기/얼림/아군 정책)를 그대로 쓴다. `EliteSkillUser`(Enemy_Warrior 프리팹에 추가, 변형 4종이 상속)가 엘리트가 되는 순간을 보고 `EnemySkillSetInstaller.InstallExtraSkill`로 설치한다. `MobElite`와 엘리트 수치 코드는 바꾸지 않았다.
-- **쿨타임:** Inspector `eliteSkillCooldown` = 2.5초(`EliteEnemyRules.DefaultSkillCooldown`). A(#677)의 수치와 같아야 하는 **임시값(TBD)**이다. 스킬 에셋은 그대로 두고 그 개체가 쓰는 런타임 사본의 `interval`만 바꾼다(레벨 1~3 모두). 첫 시전은 한 주기 뒤다.
+- **쿨타임:** Inspector `eliteSkillCooldown` = 2.5초(`EliteEnemyRules.DefaultSkillCooldown`). A(#677)의 수치와 같아야 하는 **임시값(TBD)**이다. 스킬 에셋은 그대로 두고 그 개체가 쓰는 런타임 사본의 `interval`만 바꾼다(레벨 1~3 모두). 첫 시전은 한 주기 뒤다. 쿨타임 2.5초는 임시값이며 #724 병합 후 `EnemyCooldownSecondsOverride`로 합칠 수 있다(값이 같아 지금도 충돌하지 않는다).
 - **일반 적:** 기본값은 허용 목록이 비어 스킬 없이 기본 공격만 쓰므로(AD-Q09) 엘리트가 아닌 적은 달라지지 않는다. 그래서 마법사도 "이미 쓰는 스킬"이 없어 중복 부착 문제가 없다. 일반 잡몹 `Mob_ShadowA`의 엘리트는 네 종류 밖이라 스킬이 없다(TBD: 잡몹 엘리트의 스킬을 정할지).
-- **사망 이벤트:** `SoulShift.Enemies.EliteEnemyEvents.Died`(`Action<EliteEnemyDeathInfo>`, 어셈블리 `SoulShift.Enemies`). 값은 `Position`(Vector2, 사망 위치)·`Kind`(`EliteEnemyKind`: Other/Knight/Mage/Assassin/Golem)·`EnemyId`(정의 ID)·`IsElite`(항상 true). 엘리트가 죽을 때 한 번만 발행하고, 구독자가 없어도 오류가 없으며 한 구독자의 예외가 다른 구독자를 막지 않는다(로그만 남긴다). 일반 적의 사망은 발행하지 않는다.
-- **시험:** EditMode `EliteEnemyRulesTests` 24개. PlayMode `EliteSkillPlayModeTests` 31개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 사망 이벤트 1회·위치·종류, 구독자 없음·예외, 새 런 뒤 초기화). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
+- **사망 이벤트:** 엘리트 사망 이벤트는 A의 `MobElite.EliteDied`(#724)를 쓴다. 이 작업은 사망 이벤트를 발행하지 않는다(`EliteEnemyEvents.Died`는 제거).
+- **시험:** EditMode `EliteEnemyRulesTests` 15개. PlayMode `EliteSkillPlayModeTests` 19개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 중복 설치 한 번). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
 - **미확인(NOT_RUN):** Main 장면에서 실제 웨이브 엘리트가 스킬을 쓰는 모습의 육안 확인. A(#677)의 쿨타임 수치와 일치 여부. 스킬 피해·발동 거리(기사 7·마법사 6·암살자 6·골렘 7)가 엘리트에게도 적절한지는 밸런스 확인 전이다.
 
 ## 플레이어 환경 공격 그림·예고 프리팹 연결 (2026-12-04, #696)
