@@ -90,7 +90,7 @@ namespace SoulShift.Integration
         {
             LastHitCount = 0;
             if (player == null || player.Form != PlayerForm.Body || player.IsGameOverRequested || player.IsAttackSuspended || player.IsPossessionAnimating
-                || PlayerPauseRule.IsGamePaused())
+                || PlayerPauseRule.IsPlayerControlLocked())
             {
                 return false;
             }

@@ -26,17 +26,30 @@ namespace SoulShift.HunterCemetery
         private PlayerStateController player;
         private Material gray;
         private float nextScan;
+        private float fadeSeconds, fadeElapsed;
 
         public float Strength => strength;
         public int TrackedCount => originals.Count;
+        /// <summary>지금 실제로 거는 세기(0~strength). 페이드 인 중에는 0에서 strength로 오른다.</summary>
+        public float CurrentStrength => fadeSeconds > 0f ? strength * Mathf.Clamp01(fadeElapsed / fadeSeconds) : strength;
+        public bool IsFading => fadeSeconds > 0f && fadeElapsed < fadeSeconds;
         public bool IsGrayed(SpriteRenderer renderer) => renderer != null && gray != null && renderer.sharedMaterial == gray;
 
         public void Configure(PlayerStateController target, float grayStrength)
         {
             player = target;
             strength = Mathf.Clamp01(grayStrength);
+            fadeSeconds = fadeElapsed = 0f;
             if (gray != null) gray.SetFloat(GrayId, strength);
             nextScan = 0f;
+        }
+
+        /// <summary>#742: 세기를 0에서 strength까지 seconds(실시간) 동안 올린다. 0 이하면 바로 전체 세기. 켠 직후(<see cref="Configure"/> 뒤)에 부른다.</summary>
+        public void BeginFadeIn(float seconds)
+        {
+            fadeSeconds = Mathf.Max(0f, seconds);
+            fadeElapsed = 0f;
+            if (gray != null) gray.SetFloat(GrayId, CurrentStrength);
         }
 
         private void OnEnable() => nextScan = 0f;
@@ -46,6 +59,11 @@ namespace SoulShift.HunterCemetery
         private void LateUpdate()
         {
             if (!EnsureMaterial()) return;
+            if (IsFading)
+            {
+                fadeElapsed += Time.unscaledDeltaTime;
+                gray.SetFloat(GrayId, CurrentStrength);
+            }
             if (Time.unscaledTime >= nextScan)
             {
                 nextScan = Time.unscaledTime + scanInterval;
@@ -60,7 +78,7 @@ namespace SoulShift.HunterCemetery
             var shader = Resources.Load<Shader>(ShaderResource);
             if (shader == null || !shader.isSupported) return false;
             gray = new Material(shader) { name = "FearGrayscale (instance)", hideFlags = HideFlags.HideAndDontSave };
-            gray.SetFloat(GrayId, strength);
+            gray.SetFloat(GrayId, CurrentStrength);
             return true;
         }
 

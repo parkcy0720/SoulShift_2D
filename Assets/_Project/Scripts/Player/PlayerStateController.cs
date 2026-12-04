@@ -155,6 +155,7 @@ namespace SoulShift.Player
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            if (!TryGetComponent<SoulDeathScatter>(out _)) gameObject.AddComponent<SoulDeathScatter>();
             // 상점 연결(최대 체력 증가·체력 포션)은 코드로 붙인다. Player 프리팹과 Main은 수정하지 않는다(#419·#415).
             if (!TryGetComponent<PlayerShopLink>(out _)) gameObject.AddComponent<PlayerShopLink>();
             // 시간 종료 사망 API(#685)도 같은 방식으로 코드에서 붙인다.
@@ -166,6 +167,7 @@ namespace SoulShift.Player
         private void Update()
         {
             RetryPendingGameOver();
+            if (PlayerPauseRule.IsPlayerControlLocked()) return;
 
             // Time.deltaTime은 timeScale이 0이면 0이므로 일시정지 중에는 무적 시간도 줄지 않는다.
             if (invincibleRemaining > 0f) invincibleRemaining = Mathf.Max(0f, invincibleRemaining - Time.deltaTime);
@@ -283,7 +285,7 @@ namespace SoulShift.Player
             if (IsDamageBlockedForTesting) return false;
 
             // 정지 중에는 전투가 멈춰야 하므로 피해도 받지 않는다.
-            if (PlayerPauseRule.IsGamePaused()) return false;
+            if (PlayerPauseRule.IsPlayerControlLocked()) return false;
 
             float applied = ResolveDamageFilters(amount, source);
             if (!(applied > 0f))
@@ -376,9 +378,12 @@ namespace SoulShift.Player
         {
             if (!(amount > 0f) || float.IsInfinity(amount)) return false;
             if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
-            if (PlayerPauseRule.IsGamePaused()
-                && (!allowRewardSelection || GameFlow.Instance == null || !GameFlow.Instance.IsOnlyPausedFor(PauseReason.Selection)))
-                return false;
+            var controlLocked = allowRewardSelection
+                ? PlayerPauseRule.IsGamePaused()
+                : PlayerPauseRule.IsPlayerControlLocked();
+            var chestSelection = allowRewardSelection && GameFlow.Instance != null
+                && GameFlow.Instance.IsOnlyPausedFor(PauseReason.Selection);
+            if (controlLocked && !chestSelection) return false;
 
             var max = MaxHp;
             if (CurrentHp >= max) return false;
@@ -396,7 +401,7 @@ namespace SoulShift.Player
         public bool LeaveBody(BodyLeaveReason reason)
         {
             if (Form != PlayerForm.Body || gameOverRequested || CurrentHp <= 0f) return false;
-            if (PlayerPauseRule.IsGamePaused()) return false;
+            if (PlayerPauseRule.IsPlayerControlLocked()) return false;
 
             DissolveBody(reason);
             return true;

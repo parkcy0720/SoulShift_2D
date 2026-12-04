@@ -74,7 +74,7 @@ namespace SoulShift.Player
 
         private void Update()
         {
-            if (PlayerPauseRule.IsGamePaused()) return;
+            if (PlayerPauseRule.IsPlayerControlLocked()) return;
             Tick(Time.deltaTime);
         }
 
