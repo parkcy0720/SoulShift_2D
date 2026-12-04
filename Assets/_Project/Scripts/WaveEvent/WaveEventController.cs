@@ -14,7 +14,7 @@ namespace SoulShift.Core
     /// 실제 생성은 IWaveEnemySpawner(SpawnDirectorWaveSpawner)로 한다.
     /// 주의: 웨이브 적에는 WaveSpawnedEnemy 표식이 붙어 SpawnDirector.CountAlive()가 세지 않으므로, 웨이브 중에도 일반 생성은 구간 최대(15·25·35)까지 이어진다.
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
-    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음.
+    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 postBossKillWaveDelay(기본 7초, #738) 뒤에 시작해 처치 대사가 끝난 다음에 나온다.
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -30,6 +30,9 @@ namespace SoulShift.Core
         [Tooltip("보스 처치 이벤트를 주는 BossDirector. 비우면 Scene에서 찾는다.")]
         [SerializeField] private BossDirector bossDirector;
 
+        [Tooltip("보스 처치 뒤 웨이브가 시작되기까지의 지연(초, 실제 시간, #738). 슬로우·처치 대사 구간은 흐르고 사용자 일시정지(메뉴·상점·선택)에서만 멈춘다. 0이면 처치 즉시 시작. 기본 7초 = 슬로우 2초 + 처치 대사 4.4초 + 여유 0.6초. 임시값(TBD).")]
+        [SerializeField, Min(0f)] private float postBossKillWaveDelay = PostBossWaveScheduler.DefaultDelaySeconds;
+
         private WaveEventRunner runner;
         private BossDirector subscribedBoss;
         private readonly HashSet<int> handledBosses = new HashSet<int>();
@@ -39,6 +42,16 @@ namespace SoulShift.Core
         private System.Func<float> eliteRoll = DefaultRoll;
         private IWaveEnemySpawner injectedSpawner;
         private bool subscribed;
+        private readonly PostBossWaveScheduler postBossScheduler = new PostBossWaveScheduler();
+
+        /// <summary>보스 처치로 예약된 웨이브가 아직 시작되지 않았는지(#738).</summary>
+        public bool IsWaveScheduled => postBossScheduler.IsPending;
+
+        /// <summary>예약된 웨이브가 시작될 때까지 남은 시간(초, #738). 예약이 없으면 0.</summary>
+        public float ScheduledWaveRemaining => postBossScheduler.Remaining;
+
+        /// <summary>보스 처치 뒤 웨이브 시작 지연(초). 시험·진단용.</summary>
+        public float PostBossKillWaveDelay { get => postBossKillWaveDelay; set => postBossKillWaveDelay = Mathf.Max(0f, value); }
 
         public bool IsActive => runner != null && runner.IsActive;
         public int SpawnedCount => runner != null ? runner.SpawnedCount : 0;
@@ -90,6 +103,8 @@ namespace SoulShift.Core
             if (gameFlow != null)
             {
                 gameFlow.RunResetRequested += OnRunResetRequested;
+                gameFlow.RunResetRequested += CancelScheduledWave;
+                gameFlow.StateChanged += OnGameStateChanged;
                 subscribed = true;
             }
         }
@@ -120,7 +135,63 @@ namespace SoulShift.Core
             var trigger = WaveEventRules.GetTrigger(spawnIndex, isFinal);
             if (!trigger.StartsWave || !handledBosses.Add(spawnIndex)) return;
 
-            StartWave(trigger.WithElite);
+            ScheduleWave(trigger.WithElite);
+        }
+
+        // ---- 보스 처치 웨이브 시작 예약(#738): 예약·취소·실행을 이 함수군에 모아 둔다 ----
+        // 나중에 고정 지연 대신 처치 대사 종료 신호로 바꿀 때는 그 신호에서 FireScheduledWave()를 부르면 된다.
+
+        /// <summary>
+        /// 보스 처치 웨이브를 예약한다. 지연이 0 이하면 바로 시작한다(예전 동작). 이미 예약이 있으면 하나로 합친다(엘리트만 더한다).
+        /// 예약 중에는 WaveStarted·적 생성·엘리트 생성이 일어나지 않는다.
+        /// </summary>
+        private void ScheduleWave(bool withElite)
+        {
+            if (postBossKillWaveDelay <= 0f)
+            {
+                StartWave(withElite);
+                return;
+            }
+
+            postBossScheduler.Schedule(postBossKillWaveDelay, withElite);
+        }
+
+        /// <summary>예약을 취소한다(새 런·게임 오버·타이틀 복귀·클리어).</summary>
+        private void CancelScheduledWave() => postBossScheduler.Cancel();
+
+        // 예약한 웨이브를 기존과 같은 경로(StartWave)로 시작한다. 이미 웨이브가 진행 중이면 StartWave가 엘리트만 켜고 새로 시작하지 않는다(웨이브는 한 번에 최대 1개).
+        private void FireScheduledWave(bool withElite) => StartWave(withElite);
+
+        private void OnGameStateChanged(GameState previous, GameState next)
+        {
+            if (next == GameState.GameOver || next == GameState.Start || next == GameState.Clear) CancelScheduledWave();
+        }
+
+        // 지연 시계: 실제 시간(unscaled)으로 잰다. 처치 슬로우(timeScale 0.3)와 처치 대사 정지(BossDefeat)에서도 흘러
+        // 의도한 실제 초와 어긋나지 않고, 사용자 일시정지(메뉴·상점·선택·개발자 창)에서는 멈춘다. 플레이어가 죽는 중이면 멈춘다(곧 게임 오버).
+        // 주기 웨이브(#680)가 Update에서 Time.deltaTime으로 Tick하는 것과 겹치지 않게 별도 LateUpdate에서 돌린다.
+        private void LateUpdate()
+        {
+            if (!postBossScheduler.IsPending) return;
+            if (postBossScheduler.Tick(Time.unscaledDeltaTime, IsScheduleClockRunning(), out var withElite))
+            {
+                FireScheduledWave(withElite);
+            }
+        }
+
+        private bool IsScheduleClockRunning()
+        {
+            if (gameFlow == null || gameFlow.IsDefeatPending) return false;
+            if (gameFlow.IsPlaying) return true;
+            if (gameFlow.State != GameState.Pause || !gameFlow.IsPausedFor(PauseReason.BossDefeat)) return false;
+
+            // 처치 대사 정지(BossDefeat)만 걸려 있을 때는 흐른다. 다른 사유가 겹치면(ESC 메뉴 등) 멈춘다.
+            foreach (PauseReason reason in Enum.GetValues(typeof(PauseReason)))
+            {
+                if (reason != PauseReason.BossDefeat && gameFlow.IsPausedFor(reason)) return false;
+            }
+
+            return true;
         }
 
         private void OnWaveEnemySpawned(GameObject enemy, Vector2 position)
@@ -147,6 +218,8 @@ namespace SoulShift.Core
             if (subscribed && gameFlow != null)
             {
                 gameFlow.RunResetRequested -= OnRunResetRequested;
+                gameFlow.RunResetRequested -= CancelScheduledWave;
+                gameFlow.StateChanged -= OnGameStateChanged;
             }
         }
 
