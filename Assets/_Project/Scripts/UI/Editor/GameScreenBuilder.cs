@@ -45,6 +45,14 @@ namespace SoulShift.UI.EditorTools
         private const float TitleV3Height = 72f;
         private const string PauseTitleSprite = "SoulUI_Title_Pause_v3";
         private static string ResultTitleSprite(string suffix) => $"SoulUI_Title_{suffix}_v3";
+
+        // 게임 오버 멘트(#694, AD-Q69 A 확정 문구). 제목(12~84) 바로 아래에 두고, 결과 판은 그만큼 내려 버튼(248) 위에서 끝나게 한다.
+        public const string GameOverLineText = "영혼이 어둠 속으로 끌려갔다...";
+        private const int GameOverLineY = 86;
+        private static readonly Vector2 GameOverLineSize = new Vector2(320f, 14f);
+        private static readonly Color GameOverLineColor = new Color(0.86f, 0.72f, 0.78f, 1f);
+        // 결과 판 위쪽(ResultScreenView.panelTop). 두 줄 카드일 때 102+126=228로 RESTART(248) 위에서 끝난다. 클리어는 86 그대로다.
+        private const int GameOverPanelTop = 102;
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color ClearLabel = new Color(1f, 0.85f, 0.45f, 1f);
 
@@ -429,17 +437,50 @@ namespace SoulShift.UI.EditorTools
         /// 이미 있는 PausePanel·GameOverPanel·ClearPanel Prefab의 제목만 v3 그림(#694)으로 바꾸고 크기·위치를 맞춘다.
         /// 다시 만들지 않아 Scene이 가리키는 내부 ID가 유지된다. 여러 번 실행해도 같다.
         /// </summary>
-        [MenuItem("Tools/SoulShift/UI/Apply Title Art v3 (existing prefabs)", priority = 7)]
+        [MenuItem("Tools/SoulShift/UI/Apply Title Art v3 + GameOver Line (existing prefabs)", priority = 7)]
         public static void ApplyTitleArtV3()
         {
+            LoadFonts();
             // 가져오기 규칙(GameScreenAssetImporter)의 고해상도 설정(밉맵·Trilinear)이 확실히 적용되게 다시 가져온다.
             foreach (var sprite in new[] { PauseTitleSprite, ResultTitleSprite("GameOver"), ResultTitleSprite("Clear") })
                 AssetDatabase.ImportAsset($"{Art}/{sprite}.png", ImportAssetOptions.ForceUpdate);
             ApplyTitle("PausePanel", PauseTitleSprite, PauseTitleY);
             ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), 12);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/GameOverPanel.prefab"))
+                EnsureGameOverLine(scope.prefabContentsRoot.transform);
             ApplyTitle("ClearPanel", ResultTitleSprite("Clear"), 12);
             AssetDatabase.SaveAssets();
-            Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꿨습니다.");
+            Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꾸고 게임 오버 멘트를 넣었습니다.");
+        }
+
+        /// <summary>
+        /// 게임 오버 멘트(Line)를 제목 아래에 두고 결과 판을 그만큼 내린다. 이미 있으면 문구·위치만 맞춘다(여러 번 실행해도 같다).
+        /// </summary>
+        private static void EnsureGameOverLine(Transform root)
+        {
+            var line = root.Find("Line") as RectTransform;
+            Text text;
+            if (line == null)
+            {
+                text = CreateShadowText("Line", root, GameOverLineText, menuFont, MenuFontSize, TextAnchor.MiddleCenter, GameOverLineColor);
+                line = text.rectTransform;
+                // 제목 바로 뒤(결과 판·카드보다 앞) 순서에 둔다.
+                line.SetSiblingIndex(Child(root, "Title").GetSiblingIndex() + 1);
+            }
+            else
+            {
+                text = line.GetComponent<Text>();
+                text.text = GameOverLineText;
+                text.color = GameOverLineColor;
+            }
+
+            PlaceTop(line, 0, GameOverLineY, GameOverLineSize);
+            var view = root.GetComponent<ResultScreenView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("panelTop").intValue = GameOverPanelTop;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var statPanel = Child(root, "StatPanel");
+            statPanel.anchoredPosition = new Vector2(0f, -GameOverPanelTop);
         }
 
         /// <summary>제목 v3의 화면 크기: 높이 72, 폭은 그림 비율대로(정수 픽셀로 반올림).</summary>
@@ -682,6 +723,7 @@ namespace SoulShift.UI.EditorTools
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
+            if (!isClear) EnsureGameOverLine(root);
 
             // 같은 Canvas 안에서도 다른 패널 위에 그려지게 마지막 자식으로 둔다.
             root.SetAsLastSibling();
