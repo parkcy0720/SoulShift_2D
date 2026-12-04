@@ -50,6 +50,7 @@ namespace SoulShift.ShopEffects
 
         private Sprite[] fallFrames;
         private Sprite[] impactFrames;
+        private Sprite shockwave;
         private bool framesLoaded;
 
         private sealed class Meteor
@@ -215,6 +216,10 @@ namespace SoulShift.ShopEffects
                 flashes.Add(ShopEffectFlash.Spawn(center, blastColor, blastRadius * 0.4f, blastRadius * 2f, blastFlashSeconds, sortingOrder));
             }
 
+            if (shockwave != null)
+                flashes.Add(ShopEffectFlash.SpawnExpanding(center, shockwave, Color.white, blastRadius * .65f,
+                    blastRadius * 2.25f, blastFlashSeconds, sortingOrder + 1));
+
             var hits = ApplyBlast(center);
             Exploded?.Invoke(center, hits);
         }
@@ -303,6 +308,7 @@ namespace SoulShift.ShopEffects
             framesLoaded = true;
             fallFrames = LoadSheet(FallSheet);
             impactFrames = LoadSheet(ImpactSheet);
+            shockwave = Resources.Load<Sprite>("shop_meteor_shockwave");
         }
 
         private static Sprite[] LoadSheet(string sheetName)

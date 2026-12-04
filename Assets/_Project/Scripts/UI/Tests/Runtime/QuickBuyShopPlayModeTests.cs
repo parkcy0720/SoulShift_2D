@@ -89,6 +89,40 @@ namespace SoulShift.UI.Tests
             Assert.That(Field<Transform>(slotsHud, "slotsRoot").Find("Item_1/Count").GetComponent<Text>().text, Is.EqualTo("1"));
             yield return null;
         }
+        [UnityTest] public IEnumerator MovementKeysThenSpace_PurchasesOnceThroughMainShop()
+        {
+            var tiles = Field<Array>(view, "products");
+            var first = tiles.GetValue(0);
+            var second = tiles.GetValue(1);
+            string ProductId(object tile) => (string)tile.GetType().GetField("productId").GetValue(tile);
+            Call(view, "SelectProduct", ProductId(first));
+            var product = inventory.FindProduct(ProductId(second));
+            var before = wallet.Balance;
+            yield return PressKeys(UnityEngine.InputSystem.Key.D);
+            Assert.That(Field<string>(view, "selectedId"), Is.EqualTo(product.Id));
+            yield return PressKeys(UnityEngine.InputSystem.Key.Space);
+            Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
+            Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
+        }
+        [UnityTest] public IEnumerator DeveloperWindowCoinButton_UsesTheMainShopWallet()
+        {
+            Call(controller, "Close");
+            var bootstrap = Find("Player.DeveloperMode.DeveloperWindowBootstrap");
+            var window = (Component)bootstrap.GetMethod("TrySpawn").Invoke(null, null);
+            Assert.That(window, Is.Not.Null);
+            Assert.That(Call(window, "Open"), Is.True);
+            Call(window, "ShowTab", 2);
+            var grant = window.GetComponentsInChildren<Button>().Single(button => button.name == "GrantCoins");
+            var before = wallet.Balance;
+
+            grant.onClick.Invoke();
+            Assert.That(wallet.Balance, Is.EqualTo(before + 100));
+            Assert.That(Time.timeScale, Is.Zero);
+            Call(window, "Close");
+            Assert.That(Call(window, "TryGrantCoins", 100), Is.False);
+            Assert.That(wallet.Balance, Is.EqualTo(before + 100));
+            yield return null;
+        }
         [UnityTest] public IEnumerator WalletChange_EnablesPurchaseWithoutReselecting()
         {
             Call(view, "SelectProduct", ShopProductIds.HealthPotion);

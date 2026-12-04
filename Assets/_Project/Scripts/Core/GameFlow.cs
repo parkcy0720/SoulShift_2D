@@ -143,6 +143,8 @@ namespace SoulShift.Core
         /// <summary>그 사유로 정지 중인지. PAUSE 메뉴 표시처럼 사유별로 다르게 보여줄 때 쓴다.</summary>
         public bool IsPausedFor(PauseReason reason) => pauseReasons.Contains(reason);
 
+        public bool IsOnlyPausedFor(PauseReason reason) => pauseReasons.Count == 1 && IsPausedFor(reason);
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -392,13 +394,20 @@ namespace SoulShift.Core
 
         /// <summary>슬로모션 중인지(보스 처치 연출 등).</summary>
         public bool IsSlowMotionActive => slowUntil >= 0f;
+        public enum SlowMotionCue { Generic, PlayerDeath, BossKill }
+
+        public SlowMotionCue ActiveSlowMotionCue { get; private set; }
 
         /// <summary>
         /// PLAY 중에 게임 시간을 seconds(실제 시간) 동안 scale배로 느리게 한다(보스 처치 연출용). 상태는 PLAY 그대로다.
         /// 마지막 실제 0.3초에 배율이 부드럽게 1로 돌아온다. 히트스톱(0)이 우선하고, ESC·결과 화면 같은 상태 전환이 오면 그 자리에서 끝난다.
         /// 이미 슬로모션 중이면 더 늦게 끝나는 쪽을 따른다. PLAY가 아니거나 값이 잘못됐으면 false.
         /// </summary>
-        public bool RequestSlowMotion(float scale, float seconds)
+        public bool RequestSlowMotion(float scale, float seconds) => StartSlowMotion(scale, seconds, SlowMotionCue.Generic);
+
+        public bool RequestBossKillSlowMotion(float scale, float seconds) => StartSlowMotion(scale, seconds, SlowMotionCue.BossKill);
+
+        private bool StartSlowMotion(float scale, float seconds, SlowMotionCue cue)
         {
             if (!IsPlaying || float.IsNaN(scale) || float.IsNaN(seconds) || seconds <= 0f)
             {
@@ -410,6 +419,7 @@ namespace SoulShift.Core
             {
                 slowStart = Time.unscaledTime;
                 slowUntil = until;
+                ActiveSlowMotionCue = cue;
                 slowScale = Mathf.Clamp(scale, MinSlowMotionScale, 1f);
             }
 
@@ -434,7 +444,7 @@ namespace SoulShift.Core
             }
 
             // 시간이 0이면 느리게 하지 않고 바로 끝낸다.
-            if (!RequestSlowMotion(defeatSlowScale, defeatSlowSeconds))
+            if (!RequestDeathSlowMotion())
             {
                 return GameOver();
             }
@@ -448,7 +458,7 @@ namespace SoulShift.Core
         /// 기존 호출자 호환용 슬로우 요청. 육체→영혼 전환에서는 호출하지 않는다(2026-12-04 A 결정).
         /// PLAY가 아니거나 시간이 0이면 false.
         /// </summary>
-        public bool RequestDeathSlowMotion() => RequestSlowMotion(defeatSlowScale, defeatSlowSeconds);
+        public bool RequestDeathSlowMotion() => StartSlowMotion(defeatSlowScale, defeatSlowSeconds, SlowMotionCue.PlayerDeath);
 
         // 슬로모션 배율. 마지막 실제 0.3초에 선형으로 1까지 돌아온다.
         private float SlowFactor()

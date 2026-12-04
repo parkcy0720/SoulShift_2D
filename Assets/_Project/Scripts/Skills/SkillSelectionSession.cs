@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Random = UnityEngine.Random;
 
 namespace SoulShift.Skills
 {
@@ -28,13 +29,17 @@ namespace SoulShift.Skills
         private static readonly IReadOnlyList<SkillDefinition> Empty =
             Array.AsReadOnly(Array.Empty<SkillDefinition>());
         private readonly SkillInventory inventory;
+        private readonly int visibleCandidateCount;
         private IReadOnlyList<SkillDefinition> sourceCandidates = Empty;
+        private readonly List<SkillDefinition> eligibleCandidates = new List<SkillDefinition>();
         private long replacementRequestVersion;
+        private bool promptDiscardWhenFull;
         private bool executing;
         private bool disposed;
 
         /// <summary>AD-SK01(#428): 모든 후보가 만렙일 때 코인 지급액. 100에서 10으로 줄였다(시험값).</summary>
         public const int DefaultCoinReward = 10;
+        public const int RerollCoinCost = 10;
 
         public long SessionId { get; private set; }
         public string BodyId { get; private set; }
@@ -49,11 +54,17 @@ namespace SoulShift.Skills
         public event Action Changed;
 
         public SkillSelectionSession(SkillInventory inventory, int emptyCandidateCoinReward = DefaultCoinReward)
+            : this(inventory, emptyCandidateCoinReward, int.MaxValue) { }
+
+        public SkillSelectionSession(SkillInventory inventory, int emptyCandidateCoinReward, int visibleCandidateCount)
         {
             if (inventory == null) throw new ArgumentNullException(nameof(inventory));
             if (emptyCandidateCoinReward <= 0)
                 throw new ArgumentOutOfRangeException(nameof(emptyCandidateCoinReward));
+            if (visibleCandidateCount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(visibleCandidateCount));
             this.inventory = inventory;
+            this.visibleCandidateCount = visibleCandidateCount;
             EmptyCandidateCoinReward = emptyCandidateCoinReward;
             inventory.Changed += OnInventoryChanged;
         }
@@ -69,27 +80,99 @@ namespace SoulShift.Skills
             ClearOwnedReplacement();
             SessionId++;
             BodyId = bodyId;
+            this.promptDiscardWhenFull = promptDiscardWhenFull;
             Candidates = Empty;
             sourceCandidates = Empty;
+            eligibleCandidates.Clear();
             IReadOnlyList<SkillDefinition> snapshot = Empty;
             LookupResult = catalog == null ? SkillCandidateLookupResult.InvalidConfiguration
                 : catalog.GetCandidates(bodyId, out snapshot);
             sourceCandidates = snapshot;
             if (LookupResult == SkillCandidateLookupResult.Success)
             {
-                var eligible = new List<SkillDefinition>();
                 foreach (var definition in snapshot)
-                    if (!IsAtMaxLevel(definition)) eligible.Add(definition);
-                Candidates = eligible.AsReadOnly();
+                    if (!IsAtMaxLevel(definition)) eligibleCandidates.Add(definition);
+                Candidates = DrawCandidates();
             }
             State = LookupResult != SkillCandidateLookupResult.Success ? SkillSelectionState.LookupFailed
                 : Candidates.Count == 0 ? SkillSelectionState.EmptyCandidatesPolicyRequired
                 // 가득 찬 채 새 칸이 필요한 후보가 있으면 선택창 전에 버릴지 먼저 묻는다(2026-12-04 결정).
-                : promptDiscardWhenFull && inventory.IsFull && AnyCandidateNeedsNewSlot() ? SkillSelectionState.DiscardPromptRequired
+                : RequiresDiscardPrompt() ? SkillSelectionState.DiscardPromptRequired
                 : SkillSelectionState.Choosing;
             Changed?.Invoke();
             return true;
         }
+
+        public bool HasRerollChoices => State == SkillSelectionState.Choosing
+            && eligibleCandidates.Count > visibleCandidateCount;
+
+        public bool CanReroll(long sessionId, CoinWallet wallet) =>
+            CanCommand(sessionId) && HasRerollChoices && !HasForeignReplacement()
+            && wallet != null && wallet.Balance >= RerollCoinCost;
+
+        /// <summary>Draws a fresh offer and invalidates clicks captured for the previous cards.</summary>
+        public bool TryReroll(long sessionId, CoinWallet wallet)
+        {
+            if (!CanReroll(sessionId, wallet)) return false;
+
+            executing = true;
+            var paid = true;
+            try
+            {
+                paid = wallet.TrySpend(RerollCoinCost);
+                return paid;
+            }
+            finally
+            {
+                try
+                {
+                    if (paid)
+                    {
+                        // Wallet listeners run synchronously and may change the inventory.
+                        eligibleCandidates.RemoveAll(IsAtMaxLevel);
+                        Candidates = DrawCandidates(excludeCurrentOffer: true);
+                        SessionId++;
+                        if (Candidates.Count == 0)
+                            State = SkillSelectionState.EmptyCandidatesPolicyRequired;
+                        else if (RequiresDiscardPrompt())
+                            State = SkillSelectionState.DiscardPromptRequired;
+                    }
+                }
+                finally { executing = false; }
+                if (paid) Changed?.Invoke();
+            }
+        }
+
+        private IReadOnlyList<SkillDefinition> DrawCandidates(bool excludeCurrentOffer = false)
+        {
+            var pool = eligibleCandidates.ToArray();
+            if (pool.Length <= visibleCandidateCount) return Array.AsReadOnly(pool);
+
+            // Partial Fisher–Yates samples without replacement. Retry the previous set
+            // during a reroll so a paid roll visibly changes at least one card.
+            SkillDefinition[] offer;
+            do
+            {
+                for (var i = 0; i < visibleCandidateCount; i++)
+                {
+                    var next = Random.Range(i, pool.Length);
+                    (pool[i], pool[next]) = (pool[next], pool[i]);
+                }
+                offer = new SkillDefinition[visibleCandidateCount];
+                Array.Copy(pool, offer, offer.Length);
+            } while (excludeCurrentOffer && HasSameCards(offer));
+            return Array.AsReadOnly(offer);
+        }
+
+        private bool HasSameCards(SkillDefinition[] offer)
+        {
+            if (offer.Length != Candidates.Count) return false;
+            foreach (var candidate in Candidates)
+                if (Array.IndexOf(offer, candidate) < 0) return false;
+            return true;
+        }
+
+        private bool RequiresDiscardPrompt() => promptDiscardWhenFull && inventory.IsFull && AnyCandidateNeedsNewSlot();
 
         // 이미 가진 스킬은 칸 없이 레벨만 오르므로, 모두 가진 스킬이면 버릴 필요가 없다.
         private bool AnyCandidateNeedsNewSlot()
@@ -271,6 +354,7 @@ namespace SoulShift.Skills
                 BodyId = null;
                 Candidates = Empty;
                 sourceCandidates = Empty;
+                eligibleCandidates.Clear();
                 LookupResult = default;
                 State = SkillSelectionState.Idle;
                 inventory.ResetInventory();
