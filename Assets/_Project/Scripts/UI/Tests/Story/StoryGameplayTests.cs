@@ -332,6 +332,25 @@ namespace SoulShift.UI.Tests
                 foreach (var ch in line) Assert.That(glyphs.ContainsKey(ch), Is.True, line + " missing glyph: " + ch);
         }
 
+        // 리뷰(#753): 화자 이름의 글자도 컷씬 비트맵 글꼴에 있어야 한다(없으면 ?로 표시된다).
+        [Test] public void FirstPossessionSpeakerNamesUseOnlyFontGlyphs()
+        {
+            var catalogue = JsonUtility.FromJson<CutList>(Resources.Load<TextAsset>("StoryCutscenes/Catalogue").text);
+            var glyphs = catalogue.glyphs.ToDictionary(g => g.character[0]);
+            var art = Resources.Load<ScriptableObject>("FirstPossessionCutsceneArt");
+            var bodies = (System.Collections.IEnumerable)art.GetType().GetField("bodies", Flags).GetValue(art);
+            var checkedNames = 0;
+            foreach (var entry in bodies)
+                foreach (var field in new[] { "discoverySpeaker", "interceptionSpeaker" })
+                {
+                    var name = (string)entry.GetType().GetField(field).GetValue(entry);
+                    if (string.IsNullOrEmpty(name)) continue;
+                    checkedNames++;
+                    foreach (var ch in name) Assert.That(glyphs.ContainsKey(ch), Is.True, field + " '" + name + "' missing glyph: " + ch);
+                }
+            Assert.That(checkedNames, Is.GreaterThan(0), "화자 설정이 하나도 없으면 이 시험이 아무것도 보지 않는다");
+        }
+
         [Test] public void FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
