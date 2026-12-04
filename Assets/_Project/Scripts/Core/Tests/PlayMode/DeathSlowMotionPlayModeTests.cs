@@ -618,6 +618,46 @@ namespace SoulShift.Core.Tests
             }
         }
 
+        [UnityTest, Timeout(15000)]
+        public IEnumerator SoulExpiry_ScattersWithoutShrinking_AndClearsOnRestart()
+        {
+            SpawnPlayer();
+            AddFx();
+            var scatter = player.GetComponent(GameType("SoulShift.Player.SoulDeathScatter"));
+            scatter.GetType().GetField("grid", Any).SetValue(scatter, 100);
+            yield return ExpireSoul();
+            var pieces = (SpriteRenderer[])scatter.GetType().GetField("pieces", Any).GetValue(scatter);
+            Assert.That(pieces.Length, Is.EqualTo(64), "조각 수는 최대 8×8");
+            var fragment = pieces[27];
+            var position = fragment.transform.position;
+            var scale = fragment.transform.localScale;
+            Assert.That(player.GetComponent<SpriteRenderer>().forceRenderingOff, Is.True);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(Vector3.Distance(fragment.transform.position, position), Is.GreaterThan(0.05f));
+            Assert.That(fragment.transform.localScale, Is.EqualTo(scale), "소멸 동안 크기를 줄이지 않는다");
+            Assert.That(fragment.color.a, Is.GreaterThan(0f).And.LessThan(1f));
+            Call(flow, "Pause");
+            Assert.That(player.GetComponent<SpriteRenderer>().forceRenderingOff, Is.False);
+            Assert.That(scatter.GetType().GetField("root", Any).GetValue(scatter), Is.Null);
+            Call(flow, "BackToStart");
+            Call(flow, "StartGame");
+            yield return null;
+            Assert.That(player.GetComponent<SpriteRenderer>().forceRenderingOff, Is.False);
+            Assert.That(scatter.GetType().GetField("root", Any).GetValue(scatter), Is.Null);
+        }
+
+        [UnityTest, Timeout(15000)]
+        public IEnumerator BossKill_DoesNotScatterTheLivingSoul()
+        {
+            SpawnPlayer();
+            AddFx();
+            GameType("SoulShift.Player.BossKillSlow").GetMethod("Play", Type.EmptyTypes).Invoke(null, null);
+            yield return new WaitForSecondsRealtime(0.3f);
+            var scatter = player.GetComponent(GameType("SoulShift.Player.SoulDeathScatter"));
+            Assert.That(scatter.GetType().GetField("root", Any).GetValue(scatter), Is.Null);
+            Assert.That(player.GetComponent<SpriteRenderer>().forceRenderingOff, Is.False);
+        }
+
         private static Type GameType(string name) => Type.GetType(name + ", Assembly-CSharp", true);
         private static object Property(object owner, string name) => owner.GetType().GetProperty(name).GetValue(owner);
 

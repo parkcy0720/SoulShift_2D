@@ -155,6 +155,7 @@ namespace SoulShift.Player
         private void Awake()
         {
             movement = GetComponent<PlayerMovement>();
+            if (!TryGetComponent<SoulDeathScatter>(out _)) gameObject.AddComponent<SoulDeathScatter>();
             // 상점 연결(최대 체력 증가·체력 포션)은 코드로 붙인다. Player 프리팹과 Main은 수정하지 않는다(#419·#415).
             if (!TryGetComponent<PlayerShopLink>(out _)) gameObject.AddComponent<PlayerShopLink>();
             // 시간 종료 사망 API(#685)도 같은 방식으로 코드에서 붙인다.
