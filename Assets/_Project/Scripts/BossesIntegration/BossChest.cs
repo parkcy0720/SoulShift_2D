@@ -17,6 +17,12 @@ namespace SoulShift.Bosses
         private bool selectionActive;
         private bool selectionDeferred;
         private readonly BossChestRewardProgress rewardProgress = new BossChestRewardProgress();
+        private IBossChestEnvironmentGrant environmentGrant;
+        private int environmentAttackId = BossChestRewardContext.NoEnvironmentAttack;
+        private bool autoClaimWithoutScreen;
+        private bool environmentGranted;
+        private bool rewardsClaimed;
+        private BossChestRewardSession currentSession;
 
         public int SpawnIndex { get; private set; }
         public BossChestTier Tier { get; private set; }
@@ -42,6 +48,18 @@ namespace SoulShift.Bosses
         /// <summary>개봉(최초·재개봉)마다 발행된다. D의 선택창이 구독한다.</summary>
         public event Action<BossChest> SelectionRequested;
 
+        /// <summary>
+        /// #690 새 흐름. 구독자가 있으면 개봉 때 코인·HP·환경 공격을 바로 주지 않고 세션을 발행한다. 화면이 세션의 Confirm()을 부르면
+        /// 3종을 한 번만 지급한다(확인 전 상자 잠김). 이 이벤트에 구독자가 있으면 SelectionRequested(기존 선택 흐름)는 발행하지 않는다.
+        /// </summary>
+        public event Action<BossChest, BossChestRewardSession> RewardOffered;
+
+        /// <summary>이 상자가 줄 환경 공격 종류 id(없으면 -1).</summary>
+        public int EnvironmentAttackId => environmentAttackId;
+
+        /// <summary>새 흐름으로 3종 지급을 마쳤는지.</summary>
+        public bool RewardsClaimed => rewardsClaimed;
+
         private void Reset() => GetComponent<Collider2D>().isTrigger = true;
 
         public void Initialize(int spawnIndex, BossChestTier tier, IBossChestRewardSpawner spawner)
@@ -51,9 +69,20 @@ namespace SoulShift.Bosses
             rewardSpawner = spawner;
         }
 
+        /// <summary>#690: 환경 공격 지급 접점, 줄 환경 공격 id, 화면이 없을 때 자동 수령할지를 정한다. BossChestSpawner가 부른다.</summary>
+        public void ConfigureRewardFlow(IBossChestEnvironmentGrant grant, int environmentAttackIdToGrant, bool autoClaimWhenNoScreen)
+        {
+            environmentGrant = grant;
+            environmentAttackId = environmentAttackIdToGrant;
+            autoClaimWithoutScreen = autoClaimWhenNoScreen;
+        }
+
         public bool TryOpen()
         {
             if (!CanOpen) return false;
+
+            // 새 흐름: 확인 화면이 구독했거나, 화면(새·기존)이 하나도 없고 자동 수령이 켜져 있을 때.
+            if (RewardOffered != null || (autoClaimWithoutScreen && SelectionRequested == null)) return OpenOffered();
 
             if (BossChestRules.ShouldGenerateDrops(IsOpened))
             {
@@ -75,6 +104,71 @@ namespace SoulShift.Bosses
 
             SelectionRequested?.Invoke(this);
             return true;
+        }
+
+        private bool OpenOffered()
+        {
+            var info = new BossChestOpenInfo(SpawnIndex, Position, Tier, rewardProgress);
+            var context = BossChestRules.BuildRewardContext(info, environmentAttackId);
+            BossChestRewardSession session = null;
+            session = new BossChestRewardSession(context, () => ConfirmOffered(session, info, context), () => DismissOffered(session));
+            currentSession = session;
+            selectionActive = true;
+            selectionDeferred = false;
+
+            if (RewardOffered != null) RewardOffered.Invoke(this, session);
+            else ConfirmOffered(session, info, context); // 화면 없음: 자동 수령(막히면 보류되어 E로 다시 시도)
+            return true;
+        }
+
+        private BossChestConfirmResult ConfirmOffered(BossChestRewardSession session, BossChestOpenInfo info, BossChestRewardContext context)
+        {
+            if (this == null) return BossChestConfirmResult.NotActive; // 새 판 등으로 상자가 지워진 뒤 늦은 확인
+            if (rewardsClaimed) return BossChestConfirmResult.AlreadyClaimed;
+            if (IsConsumed || session != currentSession || !selectionActive) return BossChestConfirmResult.NotActive;
+
+            if (!IsOpened)
+            {
+                // 코인·HP. 일부만 성공하면 진행 기록으로 이미 넣은 만큼 건너뛰고 다시 Confirm할 수 있다.
+                var completed = true;
+                try { completed = rewardSpawner == null || rewardSpawner.SpawnRewards(info); }
+                catch (Exception exception) { completed = false; Debug.LogException(exception, this); }
+                if (!BossChestRules.IsRewardDelivered(completed)) return BossChestConfirmResult.RewardFailed;
+
+                IsOpened = true;
+                Opened?.Invoke(this, info);
+            }
+
+            if (context.HasEnvironmentAttack && !environmentGranted)
+            {
+                var granted = false;
+                try { granted = environmentGrant != null && environmentGrant.TryGrant(context.EnvironmentAttackId); }
+                catch (Exception exception) { Debug.LogException(exception, this); }
+
+                if (!granted)
+                {
+                    // 환경 공격만 못 넣었다. 코인·HP는 이미 지급됐으므로 보류해 두고 E로 다시 열면 환경 공격만 다시 시도한다.
+                    selectionActive = false;
+                    selectionDeferred = true;
+                    currentSession = null;
+                    return BossChestConfirmResult.EnvironmentBlocked;
+                }
+
+                environmentGranted = true;
+            }
+
+            rewardsClaimed = true;
+            currentSession = null;
+            CompleteSelection();
+            return BossChestConfirmResult.Claimed;
+        }
+
+        private void DismissOffered(BossChestRewardSession session)
+        {
+            if (session != currentSession || !selectionActive || rewardsClaimed) return;
+            currentSession = null;
+            selectionActive = false;
+            selectionDeferred = true;
         }
 
         /// <summary>선택이 끝났다(슬롯을 채웠거나 포기). 이 상자는 다시 열리지 않는다.</summary>

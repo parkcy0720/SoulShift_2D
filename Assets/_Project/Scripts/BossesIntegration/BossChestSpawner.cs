@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using SoulShift.ChestWiring;
 using SoulShift.Core;
+using SoulShift.EnvironmentAttacks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +11,9 @@ namespace SoulShift.Bosses
     /// 중간 보스(Boss_Mid1·Mid2) 처치 위치에 상자를 하나 만든다(#421). 최종 보스는 만들지 않는다.
     /// BossDirector.BossKilled(번호, 위치, 최종 여부)를 구독하고, 같은 런에서 같은 번호의 상자는 한 번만 만든다.
     /// 상자는 열 때까지(다음 보스 등장 뒤에도) 남고, GameFlow.RunResetRequested(새 판)에서 모두 지운다.
-    /// 보상은 상자를 열 때 코인·HP를 플레이어에게 바로 넣는다(#627, ImmediateBossChestRewardSpawner). 바닥에는 아무것도 떨어뜨리지 않는다.
+    /// 보상은 코인·HP를 플레이어에게 바로 넣는다(#627, ImmediateBossChestRewardSpawner). 바닥에는 아무것도 떨어뜨리지 않는다.
+    /// #690: 환경 공격·코인·체력 물약 3종을 확인 한 번으로 모두 지급한다. 화면(D)이 BossChest.RewardOffered를 구독하면 확인(Confirm) 때 지급하고,
+    /// 화면이 하나도 없으면 열자마자 자동 수령한다(BossChestSettings.AutoClaimWithoutScreen). 기존 선택 화면(SelectionRequested 구독)이 있으면 D 화면이 올라올 때까지 그 흐름을 그대로 둔다.
     /// 처치 즉시 지급(구 BossRewardGranter)은 폐지된 상태 그대로다. 씬 수정 없이 BossDirector마다 자동으로 하나 만들어진다.
     /// 처치 위치 상자의 시각은 임시(단색 사각형)이며 아트는 별도 이슈 몫이다.
     /// </summary>
@@ -27,6 +31,8 @@ namespace SoulShift.Bosses
         private GameFlow subscribedFlow;
         private IBossChestRewardSpawner rewardSpawner;
         private IBossChestRewardSpawner explicitRewardSpawner;
+        private IBossChestEnvironmentGrant explicitEnvironmentGrant;
+        private IBossChestEnvironmentGrant environmentGrant;
         private Sprite placeholderSprite;
 
         /// <summary>지금 남아 있는(안 지워진) 상자.</summary>
@@ -46,6 +52,13 @@ namespace SoulShift.Bosses
             explicitRewardSpawner = spawner;
             rewardSpawner = null;
             if (isActiveAndEnabled) Subscribe();
+        }
+
+        /// <summary>환경 공격 지급 접점을 바꾼다(C #691). 이후 만들어지는 상자부터 쓴다. null이면 기본 구현(ShopBossChestEnvironmentGrant).</summary>
+        public void SetEnvironmentGrant(IBossChestEnvironmentGrant grant)
+        {
+            explicitEnvironmentGrant = grant;
+            environmentGrant = null;
         }
 
         private void OnEnable() => Subscribe();
@@ -139,6 +152,10 @@ namespace SoulShift.Bosses
 
             var chest = go.AddComponent<BossChest>();
             chest.Initialize(spawnIndex, tier, rewardSpawner);
+            environmentGrant = explicitEnvironmentGrant ?? environmentGrant ?? new ShopBossChestEnvironmentGrant();
+            var environmentId = BossChestRules.PickEnvironmentAttackId(settings.EnvironmentPolicy, spawnIndex, settings.FixedEnvironmentAttack,
+                System.Enum.GetValues(typeof(EnvironmentAttackKind)).Length);
+            chest.ConfigureRewardFlow(environmentGrant, environmentId, settings.AutoClaimWithoutScreen);
             // 눈에 띄도록 열 수 있는 동안만 금빛 빛무리를 켠다. 그림(ChestVisual) 뒤에 만들어져 외곽선 대상은 항상 그림이다.
             go.AddComponent<BossChestGlow>();
             chest.Opened += (c, info) =>

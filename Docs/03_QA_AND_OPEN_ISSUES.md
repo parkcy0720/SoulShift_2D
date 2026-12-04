@@ -2659,3 +2659,21 @@
 - **사망 이벤트:** `SoulShift.Enemies.EliteEnemyEvents.Died`(`Action<EliteEnemyDeathInfo>`, 어셈블리 `SoulShift.Enemies`). 값은 `Position`(Vector2, 사망 위치)·`Kind`(`EliteEnemyKind`: Other/Knight/Mage/Assassin/Golem)·`EnemyId`(정의 ID)·`IsElite`(항상 true). 엘리트가 죽을 때 한 번만 발행하고, 구독자가 없어도 오류가 없으며 한 구독자의 예외가 다른 구독자를 막지 않는다(로그만 남긴다). 일반 적의 사망은 발행하지 않는다.
 - **시험:** EditMode `EliteEnemyRulesTests` 24개. PlayMode `EliteSkillPlayModeTests` 31개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 사망 이벤트 1회·위치·종류, 구독자 없음·예외, 새 런 뒤 초기화). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
 - **미확인(NOT_RUN):** Main 장면에서 실제 웨이브 엘리트가 스킬을 쓰는 모습의 육안 확인. A(#677)의 쿨타임 수치와 일치 여부. 스킬 피해·발동 거리(기사 7·마법사 6·암살자 6·골렘 7)가 엘리트에게도 적절한지는 밸런스 확인 전이다.
+
+## 보스 상자 보상 연동 — 이벤트 계약 (#690, #627, 상위 #676 결정 §3)
+
+회의 결정: 상자를 열면 **환경 공격 / 코인 / 체력 물약 3종을 함께 보여 주고 아래 확인 버튼만** 둔다. 고르지 않고 **모두 받는다**. B가 `BossChestSpawner`·`BossChest`와 이 계약을, C(#691)가 지급을, D(#692)가 화면을 맡는다. 수치·정책은 시험값(TBD)이다. 타입은 `Assets/_Project/Scripts/Bosses/BossChestRewardContract.cs`에 있다.
+
+### 계약 전문
+1. **개봉 이벤트(화면이 받는 것):** `BossChest.RewardOffered(BossChest chest, BossChestRewardSession session)`. 개봉(최초·재개봉)마다 한 번 발행한다. `session.Context`(`BossChestRewardContext`)에 `SpawnIndex`, `Position`(상자 위치), `Coins`(합계), `HealAmount`(체력 물약 회복량), `EnvironmentAttackId`((int)`EnvironmentAttackKind`, 없으면 -1)가 있다. 화면(D)은 `BossChestSpawner.ChestCreated`로 받은 상자마다 `RewardOffered`를 구독한다.
+2. **확인(화면이 B에게 알리는 것):** `session.Confirm()` → `BossChestConfirmResult`(`Claimed` / `RewardFailed` / `EnvironmentBlocked` / `AlreadyClaimed` / `NotActive`). 화면을 지우거나 닫을 때는 `session.Dismiss()`(아무것도 지급하지 않고 상자를 보류, E로 다시 열 수 있음).
+3. **지급 책임:** 코인·HP 지급은 #657의 `ImmediateBossChestRewardSpawner`(`CoinWallet.TryAdd`, `PlayerStateController.Heal`)를 그대로 쓴다. 환경 공격은 C의 접점 `IBossChestEnvironmentGrant.TryGrant(id)`가 넣는다(기본 구현은 `ShopSlotWiring.TryGrantEnvironmentAttack`). B는 `Confirm()` 때 한 번 호출하는 시점만 정한다.
+4. **중복 방지:** `RewardOffered`가 발행된 뒤 확인·Dismiss 전까지 상자는 잠겨 다시 열리지 않고(`CanOpen == false`), 지급은 `Confirm` 성공 한 번뿐이다. 이미 지급한 세션에서 `Confirm`을 또 부르면 `AlreadyClaimed`이며 지급하지 않는다. 지급 일부가 실패하면 이미 넣은 것은 진행 기록으로 건너뛴다. 바닥 드랍은 없다.
+5. **화면이 없을 때(폴백):** 아래 구현 절 참고.
+6. **환경 공격 종류 정책(AD-Q44 TBD):** 기본 `CycleBySpawnIndex`(보스 번호 % 종류 수). 정하는 로직은 `BossChestRules.PickEnvironmentAttackId`(순수 함수)로 분리했고 `BossChestSettings`(Inspector)에서 `CycleBySpawnIndex`/`Fixed`/`None`을 고른다.
+
+### 구현 (B, #690)
+- **개봉 흐름:** `BossChest.TryOpen`은 ① `RewardOffered` 구독자가 있으면 새 흐름(세션 발행, 확인 때 3종 지급), ② 없고 기존 선택 화면(`SelectionRequested` 구독, `ChestSelectionWiring`)이 있으면 기존 흐름(코인·HP 즉시 + 환경 공격 선택, D 화면이 올라올 때까지 유지), ③ 둘 다 없고 `BossChestSettings.AutoClaimWithoutScreen`(기본 켬)이면 열자마자 3종 자동 수령, ④ 자동 수령을 끄면 기존처럼 보류한다.
+- **폴백:** 화면이 하나도 없어도 게임이 막히지 않는다. 환경 공격만 못 넣으면(5개·슬롯 가득) 상자는 보류되고 코인·HP는 이미 지급된 채 E로 다시 열면 환경 공격만 다시 시도한다. D 화면이 올라오면 `ChestSelectionWiring`의 구독을 빼는 정리는 D/조율 담당 몫이다(그 전까지 Main에서는 ②가 쓰인다).
+- **환경 공격 임시 정책(TBD, AD-Q44):** `CycleBySpawnIndex`(보스 번호 % 종류 수; 1차 중간 화로 불꽃, 2차 중간 감시 광선). 이유: 해금 개념이 없고 결정적이라 시험·재현이 쉽다. `Fixed`·`None`도 Inspector에서 고른다.
+- **시험(2026-12-03):** 신규 `BossChestRewardFlowPlayModeTests` 12개, `BossChestRulesTests`에 정책·명세·세션 4개 추가. 회귀: `BossChest*`·`ChestSelection*`·`MainBossChest*`·`BossDirectorPlayModeTests` PlayMode 69/69, EditMode(`BossChestRulesTests`·`ChestSelectionWiring*`·`CoinWalletTests`) 40/40.
