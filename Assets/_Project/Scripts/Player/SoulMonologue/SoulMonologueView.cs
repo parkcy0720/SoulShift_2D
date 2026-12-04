@@ -30,7 +30,7 @@ namespace SoulShift.Player
         [SerializeField, Min(.1f)] private float framePixelScale = 6.25f;
         // 배경 알파는 공통 HUD 설정을 그대로 읽는다. 별도 저장값을 만들지 않는다.
         [Header("표시 시간")]
-        [SerializeField, Min(.1f)] private float displaySeconds = 3f;
+        [SerializeField, Min(.1f)] private float displaySeconds = 5f;
         [Header("대사 목록 (문구 수정 가능)")]
         [SerializeField] private Line[] lines = DefaultLines();
         [Header("UI 참조")]
@@ -78,7 +78,16 @@ namespace SoulShift.Player
             panel.gameObject.SetActive(!string.IsNullOrEmpty(text));
         }
         public void Hide() { remaining = 0f; if (panel != null) panel.gameObject.SetActive(false); }
-        private void OnValidate() => layoutDirty = true;
+        private void OnValidate() { layoutDirty = true; AppendMissingLines(); }
+        // 새 대사가 추가된 뒤에도 Inspector 목록에서 바로 고칠 수 있게, 목록에 없는 대사를 기본 문구로 채운다. 기존 문구는 바꾸지 않는다.
+        private void AppendMissingLines()
+        {
+            if (lines == null) return;
+            var list = new System.Collections.Generic.List<Line>(lines);
+            foreach (var cue in (SoulMonologueCue[])Enum.GetValues(typeof(SoulMonologueCue)))
+                if (!list.Exists(l => l != null && l.id == cue.ToString())) list.Add(new Line(cue.ToString(), SoulMonologueCatalog.Text(cue)));
+            if (list.Count != lines.Length) lines = list.ToArray();
+        }
         private void OnEnable() { GameSettings.Changed += ApplyAppearance; ApplyAppearance(); }
         private void OnRectTransformDimensionsChange() => layoutDirty = true;
         private void OnDisable() { GameSettings.Changed -= ApplyAppearance; Hide(); }
