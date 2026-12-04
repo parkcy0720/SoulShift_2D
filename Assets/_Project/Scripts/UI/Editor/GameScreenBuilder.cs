@@ -28,7 +28,8 @@ namespace SoulShift.UI.EditorTools
 
         // Pause 화면(#369): HUD v2의 위(프로필·보스 체력판, y 85까지)와 아래(하단 판, y 286부터) 사이에 둔다.
         // 일시정지 중에도 HUD는 뒤에 보이게 두므로 로고·메뉴가 HUD를 덮지 않게 한다. 위에서부터의 거리(px).
-        private const int PauseTitleY = 92;
+        // 제목 v3(#694)은 72px라서 메뉴 판(160) 위에 딱 붙도록 4px 올렸다(88+72=160). HUD 아래(85)는 넘지 않는다.
+        private const int PauseTitleY = 88;
         private const int PausePanelY = 160;
         private static readonly Vector2 PausePanelSize = new Vector2(240f, 120f);
         private static readonly int[] PauseButtonY = { 170, 205, 240 };
@@ -38,7 +39,20 @@ namespace SoulShift.UI.EditorTools
         public const int SettingsButtonY = 224;
         public const int QuitButtonY = 264;
         private static readonly Vector2 LogoSize = new Vector2(336f, 112f); // 원본 2172x724와 같은 3:1
-        private static readonly Vector2 ResultTitleSize = new Vector2(320f, 64f); // v2 원본 1배(정수 배율 유지)
+        private static readonly Vector2 ResultTitleSize = new Vector2(320f, 64f); // v2 원본 1배(정수 배율 유지). 지금은 SHOP만 쓴다.
+        // PAUSE·GAME OVER·CLEAR 제목 v3(#694): 글자가 눌려 보여 세로로 키운 그림. 높이 72로 맞추고 폭은 그림 비율을 따른다.
+        // 결과 화면 판(y 86) 위에 들어간다(12+72=84). 원본은 화면 크기의 3배 해상도라 로고처럼 부드럽게 줄여 그린다(밉맵·3선형 필터).
+        private const float TitleV3Height = 72f;
+        private const string PauseTitleSprite = "SoulUI_Title_Pause_v3";
+        private static string ResultTitleSprite(string suffix) => $"SoulUI_Title_{suffix}_v3";
+
+        // 게임 오버 멘트(#694, AD-Q69 A 확정 문구). 제목(12~84) 바로 아래에 두고, 결과 판은 그만큼 내려 버튼(248) 위에서 끝나게 한다.
+        public const string GameOverLineText = "영혼이 어둠 속으로 끌려갔다...";
+        private const int GameOverLineY = 86;
+        private static readonly Vector2 GameOverLineSize = new Vector2(320f, 14f);
+        private static readonly Color GameOverLineColor = new Color(0.86f, 0.72f, 0.78f, 1f);
+        // 결과 판 위쪽(ResultScreenView.panelTop). 두 줄 카드일 때 102+126=228로 RESTART(248) 위에서 끝난다. 클리어는 86 그대로다.
+        private const int GameOverPanelTop = 102;
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color ClearLabel = new Color(1f, 0.85f, 0.45f, 1f);
 
@@ -381,8 +395,9 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel("PausePanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite("SoulUI_ScreenDim_Pause_v1");
 
-            var title = CreateImage("Title", root, ArtSprite("SoulUI_Title_Pause_v2"));
-            PlaceTop(title, 0, PauseTitleY, ResultTitleSize);
+            var titleSprite = ArtSprite(PauseTitleSprite);
+            var title = CreateImage("Title", root, titleSprite);
+            PlaceTop(title, 0, PauseTitleY, TitleV3Size(titleSprite));
 
             var panel = CreateSliced("MenuPanel", root, ArtSprite("SoulUI_ResultPanel_Neutral_9Slice_v1"));
             PlaceTop(panel, 0, PausePanelY, PausePanelSize);
@@ -406,7 +421,7 @@ namespace SoulShift.UI.EditorTools
             using (var scope = new PrefabUtility.EditPrefabContentsScope(UiPrefabRoot + "/PausePanel.prefab"))
             {
                 var root = scope.prefabContentsRoot.transform;
-                PlaceTop(Child(root, "Title"), 0, PauseTitleY, ResultTitleSize);
+                PlaceTop(Child(root, "Title"), 0, PauseTitleY, TitleV3Size(ArtSprite(PauseTitleSprite)));
                 PlaceTop(Child(root, "MenuPanel"), 0, PausePanelY, PausePanelSize);
                 PlaceTop(Child(root, "ResumeButton"), 0, PauseButtonY[0], MenuButtonSize);
                 PlaceTop(Child(root, "SettingsButton"), 0, PauseButtonY[1], MenuButtonSize);
@@ -417,6 +432,72 @@ namespace SoulShift.UI.EditorTools
         }
 
         private const string UiPrefabRoot = "Assets/_Project/Prefabs/UI";
+
+        /// <summary>
+        /// 이미 있는 PausePanel·GameOverPanel·ClearPanel Prefab의 제목만 v3 그림(#694)으로 바꾸고 크기·위치를 맞춘다.
+        /// 다시 만들지 않아 Scene이 가리키는 내부 ID가 유지된다. 여러 번 실행해도 같다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Title Art v3 + GameOver Line (existing prefabs)", priority = 7)]
+        public static void ApplyTitleArtV3()
+        {
+            LoadFonts();
+            // 가져오기 규칙(GameScreenAssetImporter)의 고해상도 설정(밉맵·Trilinear)이 확실히 적용되게 다시 가져온다.
+            foreach (var sprite in new[] { PauseTitleSprite, ResultTitleSprite("GameOver"), ResultTitleSprite("Clear") })
+                AssetDatabase.ImportAsset($"{Art}/{sprite}.png", ImportAssetOptions.ForceUpdate);
+            ApplyTitle("PausePanel", PauseTitleSprite, PauseTitleY);
+            ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), 12);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/GameOverPanel.prefab"))
+                EnsureGameOverLine(scope.prefabContentsRoot.transform);
+            ApplyTitle("ClearPanel", ResultTitleSprite("Clear"), 12);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꾸고 게임 오버 멘트를 넣었습니다.");
+        }
+
+        /// <summary>
+        /// 게임 오버 멘트(Line)를 제목 아래에 두고 결과 판을 그만큼 내린다. 이미 있으면 문구·위치만 맞춘다(여러 번 실행해도 같다).
+        /// </summary>
+        private static void EnsureGameOverLine(Transform root)
+        {
+            var line = root.Find("Line") as RectTransform;
+            Text text;
+            if (line == null)
+            {
+                text = CreateShadowText("Line", root, GameOverLineText, menuFont, MenuFontSize, TextAnchor.MiddleCenter, GameOverLineColor);
+                line = text.rectTransform;
+                // 제목 바로 뒤(결과 판·카드보다 앞) 순서에 둔다.
+                line.SetSiblingIndex(Child(root, "Title").GetSiblingIndex() + 1);
+            }
+            else
+            {
+                text = line.GetComponent<Text>();
+                text.text = GameOverLineText;
+                text.color = GameOverLineColor;
+            }
+
+            PlaceTop(line, 0, GameOverLineY, GameOverLineSize);
+            var view = root.GetComponent<ResultScreenView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("panelTop").intValue = GameOverPanelTop;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var statPanel = Child(root, "StatPanel");
+            statPanel.anchoredPosition = new Vector2(0f, -GameOverPanelTop);
+        }
+
+        /// <summary>제목 v3의 화면 크기: 높이 72, 폭은 그림 비율대로(정수 픽셀로 반올림).</summary>
+        private static Vector2 TitleV3Size(Sprite sprite) =>
+            new Vector2(Mathf.Round(TitleV3Height * sprite.rect.width / sprite.rect.height), TitleV3Height);
+
+        private static void ApplyTitle(string prefab, string sprite, int y)
+        {
+            using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/{prefab}.prefab"))
+            {
+                var title = Child(scope.prefabContentsRoot.transform, "Title");
+                var image = title.GetComponent<Image>();
+                if (image == null) throw new System.InvalidOperationException($"{prefab}/Title에 Image가 없습니다.");
+                image.sprite = ArtSprite(sprite);
+                PlaceTop(title, 0, y, TitleV3Size(image.sprite));
+            }
+        }
 
         private static RectTransform Child(Transform root, string name)
         {
@@ -566,8 +647,9 @@ namespace SoulShift.UI.EditorTools
             var root = CreateScreenPanel(isClear ? "ClearPanel" : "GameOverPanel", parent, Color.white, 100);
             root.GetComponent<Image>().sprite = ArtSprite($"SoulUI_ScreenDim_{suffix}_v1");
 
-            var title = CreateImage("Title", root, ArtSprite($"SoulUI_Title_{suffix}_v2"));
-            PlaceTop(title, 0, 12, ResultTitleSize);
+            var titleSprite = ArtSprite(ResultTitleSprite(suffix));
+            var title = CreateImage("Title", root, titleSprite);
+            PlaceTop(title, 0, 12, TitleV3Size(titleSprite));
 
             if (isClear)
             {
@@ -641,6 +723,7 @@ namespace SoulShift.UI.EditorTools
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
+            if (!isClear) EnsureGameOverLine(root);
 
             // 같은 Canvas 안에서도 다른 패널 위에 그려지게 마지막 자식으로 둔다.
             root.SetAsLastSibling();

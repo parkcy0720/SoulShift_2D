@@ -20,7 +20,7 @@ namespace SoulShift.UI.EditorTools
             if (assetImporter is not TextureImporter importer) return;
 
             var file = System.IO.Path.GetFileName(assetPath);
-            var isLogo = file == LogoFile;
+            var smooth = IsHighResolution(file);
 
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -33,10 +33,10 @@ namespace SoulShift.UI.EditorTools
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.isReadable = false;
 
-            // 로고만 2172x724 고해상도 원본을 300x100으로 줄여 쓰므로 Point로 두면 계단이 깨진다.
-            // 그 한 장만 밉맵과 Trilinear로 줄이고, 나머지 픽셀 아트는 Point로 1배 표시한다.
-            importer.filterMode = isLogo ? FilterMode.Trilinear : FilterMode.Point;
-            importer.mipmapEnabled = isLogo;
+            // 로고와 제목 v3는 고해상도 원본을 줄여 쓰므로 Point로 두면 계단이 깨진다.
+            // 그 그림들만 밉맵과 Trilinear로 줄이고, 나머지 픽셀 아트는 Point로 1배 표시한다.
+            importer.filterMode = smooth ? FilterMode.Trilinear : FilterMode.Point;
+            importer.mipmapEnabled = smooth;
 
             var textureSettings = new TextureImporterSettings();
             importer.ReadTextureSettings(textureSettings);
@@ -45,6 +45,12 @@ namespace SoulShift.UI.EditorTools
 
             importer.spriteBorder = BorderFor(file);
         }
+
+        /// <summary>
+        /// 화면보다 큰 해상도로 그려 줄여 쓰는 그림인지. 로고(2172x724)와 PAUSE·GAME OVER·CLEAR 제목 v3(#694, 높이 216을 72로 표시)다.
+        /// </summary>
+        public static bool IsHighResolution(string file) =>
+            file == LogoFile || (file.StartsWith("SoulUI_Title_", StringComparison.Ordinal) && file.EndsWith("_v3.png", StringComparison.Ordinal));
 
         /// <summary>원본 픽셀 기준 9-slice 테두리(왼쪽, 아래, 오른쪽, 위).</summary>
         public static Vector4 BorderFor(string file)
