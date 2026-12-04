@@ -22,7 +22,7 @@ namespace SoulShift.UI.Tests
     public sealed class SettingsScreenPlayModeTests
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency" };
+        private static readonly string[] PrefKeys = { "settings.bgmVolume", "settings.sfxVolume", "settings.storyEnabled", "settings.inputOverrides", "settings.inputBindingsVersion", "settings.hudBackgroundTransparency", "settings.monologueEnabled" };
 
         private static Type Find(string name) => Type.GetType("SoulShift." + name + ", Assembly-CSharp", true);
         private static object Get(object target, string property) => target.GetType().GetProperty(property, Flags).GetValue(target);
@@ -30,6 +30,14 @@ namespace SoulShift.UI.Tests
         private static object Call(object target, string method, params object[] args) =>
             target.GetType().GetMethods(Flags).First(m => m.Name == method && m.GetParameters().Length == args.Length).Invoke(target, args);
         private static object Settings(string property) => Find("Core.GameSettings").GetProperty(property, Flags).GetValue(null);
+        // 혼잣말 켜기/끄기는 대사 시스템이 읽는 SoulMonologueSettings 하나에 저장한다(#712 리뷰).
+        private static bool MonologueSetting => (bool)Find("Player.SoulMonologueSettings").GetProperty("Enabled", Flags).GetValue(null);
+        private static bool MonologueControllerOn => (bool)Find("Player.SoulMonologueController").GetProperty("MonologueOn", Flags).GetValue(null);
+        private static void ReloadSettings()
+        {
+            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            Find("Player.SoulMonologueSettings").GetMethod("Reload").Invoke(null, null);
+        }
 
         private Keyboard keyboard;
         private InputSettings.EditorInputBehaviorInPlayMode oldEditorInput;
@@ -42,11 +50,11 @@ namespace SoulShift.UI.Tests
         public IEnumerator SetUp()
         {
             savedPrefs = PrefKeys.Select(key => PlayerPrefs.HasKey(key)
-                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
+                ? (key == "settings.inputOverrides" ? (object)PlayerPrefs.GetString(key) : key == "settings.storyEnabled" || key == "settings.monologueEnabled" || key == "settings.inputBindingsVersion" ? PlayerPrefs.GetInt(key) : (object)PlayerPrefs.GetFloat(key))
                 : null).ToArray();
             foreach (var key in PrefKeys) PlayerPrefs.DeleteKey(key);
             oldListenerVolume = AudioListener.volume;
-            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            ReloadSettings();
 
             oldEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
             oldBackground = InputSystem.settings.backgroundBehavior;
@@ -83,7 +91,7 @@ namespace SoulShift.UI.Tests
             }
 
             PlayerPrefs.Save();
-            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            ReloadSettings();
             AudioListener.volume = oldListenerVolume;
             Time.timeScale = 1f;
             yield return null;
@@ -189,7 +197,7 @@ namespace SoulShift.UI.Tests
             Assert.That(PlayerPrefs.GetFloat("settings.hudBackgroundTransparency"), Is.EqualTo(0.6f).Within(1e-4f));
             Assert.That(Field<Text>(view, "hudOpacityValueText").text, Is.EqualTo("60%"));
 
-            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            ReloadSettings();
             Assert.That((float)Settings("HudBackgroundTransparency"), Is.EqualTo(0.6f).Within(1e-4f), "저장 후 다시 읽어도 유지");
         }
 
@@ -257,7 +265,7 @@ namespace SoulShift.UI.Tests
             var actions = Field<InputActionAsset>(view, "inputActions");
             PlayerPrefs.SetString("settings.inputOverrides", actions.SaveBindingOverridesAsJson());
             PlayerPrefs.SetInt("settings.inputBindingsVersion", 0);
-            Find("Core.GameSettings").GetMethod("Reload").Invoke(null, null);
+            ReloadSettings();
             Find("UI.SettingsView").GetMethod("MigrateSavedBindings").Invoke(null, new object[] { actions });
             Assert.That(Settings("InputBindingsVersion"), Is.EqualTo(1), "버전이 갱신된다");
         }
@@ -316,6 +324,36 @@ namespace SoulShift.UI.Tests
             Assert.That((bool)Settings("StoryEnabled"), Is.False);
             Assert.That(PlayerPrefs.GetInt("settings.storyEnabled"), Is.EqualTo(0));
             Assert.That(Field<Text>(view, "storyToggleText").text, Is.EqualTo("꺼짐"));
+            yield return null;
+        }
+
+        // #703: 스토리 분류의 스토리 줄 아래에 혼잣말 켜짐/꺼짐 줄이 있고, 누르면 저장된다. 스토리 설정은 그대로다.
+        [UnityTest]
+        public IEnumerator Monologue_ToggleIsBelowStoryAndSaved()
+        {
+            StartSettingsButton.onClick.Invoke();
+            var story = Field<Button>(view, "storyToggleButton");
+            var monologue = Field<Button>(view, "monologueToggleButton");
+            Assert.That(monologue, Is.Not.Null, "혼잣말 줄이 만들어진다");
+            Assert.That(monologue, Is.Not.SameAs(story));
+            Assert.That(monologue.transform.parent, Is.SameAs(story.transform.parent), "스토리 분류 안에 있다");
+            Assert.That(((RectTransform)monologue.transform).anchoredPosition.y,
+                Is.LessThan(((RectTransform)story.transform).anchoredPosition.y), "스토리 줄 아래에 있다");
+
+            Assert.That(MonologueSetting, Is.True, "기본 켜짐");
+            Assert.That(MonologueControllerOn, Is.True, "대사 시스템도 켜짐으로 읽는다");
+            Assert.That(Field<Text>(view, "monologueToggleText").text, Is.EqualTo("켜짐"));
+            monologue.onClick.Invoke();
+            Assert.That(MonologueSetting, Is.False);
+            Assert.That(MonologueControllerOn, Is.False, "설정 화면에서 끈 값을 대사 시스템이 바로 읽는다(#712 리뷰)");
+            Assert.That(PlayerPrefs.GetInt("settings.monologueEnabled"), Is.EqualTo(0));
+            Assert.That(Field<Text>(view, "monologueToggleText").text, Is.EqualTo("꺼짐"));
+            Assert.That(Field<Text>(view, "storyToggleText").text, Is.EqualTo("켜짐"), "스토리 줄 글자는 바뀌지 않는다");
+            Assert.That((bool)Settings("StoryEnabled"), Is.True, "스토리 설정은 그대로다");
+
+            monologue.onClick.Invoke();
+            Assert.That(MonologueSetting, Is.True, "다시 누르면 켜진다");
+            Assert.That(MonologueControllerOn, Is.True, "대사 시스템도 다시 켜짐으로 읽는다");
             yield return null;
         }
 

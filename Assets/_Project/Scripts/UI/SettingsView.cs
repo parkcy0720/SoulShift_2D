@@ -60,6 +60,10 @@ namespace SoulShift.UI
         [SerializeField] private Button storyToggleButton;
         [SerializeField] private Text storyToggleText;
 
+        [Header("혼잣말 (비우면 스토리 줄을 복제해 Awake에서 만든다, #703)")]
+        [SerializeField] private Button monologueToggleButton;
+        [SerializeField] private Text monologueToggleText;
+
         [Header("화면 (비우면 BGM 줄을 복제해 Awake에서 만든다, #558)")]
         [SerializeField] private Slider hudOpacitySlider;
         [SerializeField] private Text hudOpacityValueText;
@@ -93,6 +97,7 @@ namespace SoulShift.UI
         {
             escapeOwner = () => IsOpen;
             EnsureDisplayTab();
+            EnsureMonologueRow();
             keyRowSprites = new Sprite[keyRows.Length];
             for (var i = 0; i < keyRows.Length; i++)
                 keyRowSprites[i] = keyRows[i].button != null && keyRows[i].button.targetGraphic is Image image ? image.sprite : null;
@@ -126,6 +131,7 @@ namespace SoulShift.UI
 
             Listen(resetKeysButton, ResetKeys);
             Listen(storyToggleButton, ToggleStory);
+            Listen(monologueToggleButton, ToggleMonologue);
             if (gameFlow != null)
             {
                 gameFlow.StateChanged += OnStateChanged;
@@ -315,6 +321,46 @@ namespace SoulShift.UI
         {
             GameSettings.StoryEnabled = !GameSettings.StoryEnabled;
             RefreshStory();
+        }
+
+        // ---------------------------------------------------------------- 혼잣말(#703)
+
+        /// <summary>스토리 분류에서 스토리 줄 아래 한 줄 간격.</summary>
+        private const float MonologueRowStep = 28f;
+
+        // 혼잣말 대사 시스템(SoulMonologueController)이 읽는 값과 같은 것을 읽고 쓴다(#712 리뷰).
+        // 끄면 컨트롤러가 다음 프레임에 표시 중·대기 중 대사를 지우고, 켜면 이후 대사부터 다시 나온다.
+        public void ToggleMonologue()
+        {
+            Player.SoulMonologueSettings.Enabled = !Player.SoulMonologueSettings.Enabled;
+            RefreshMonologue();
+        }
+
+        // Prefab에 혼잣말 줄이 없으면 스토리 줄(이름표·켜짐 버튼)을 복제해 바로 아래에 만들고, 안내 글은 한 줄 내린다.
+        // Prefab을 다시 만들지 않아도 되고, 이미 연결된 Prefab이면 아무것도 하지 않는다.
+        private void EnsureMonologueRow()
+        {
+            if (monologueToggleButton != null || storyToggleButton == null) return;
+            var page = storyToggleButton.transform.parent;
+
+            var label = page.Find("StoryLabel");
+            if (label != null)
+            {
+                var copy = Instantiate(label.gameObject, page, false);
+                copy.name = "MonologueLabel";
+                ((RectTransform)copy.transform).anchoredPosition += Vector2.down * MonologueRowStep;
+                var text = copy.GetComponent<Text>();
+                if (text != null) text.text = "혼잣말 말풍선";
+            }
+
+            var button = Instantiate(storyToggleButton.gameObject, page, false);
+            button.name = "MonologueToggleButton";
+            ((RectTransform)button.transform).anchoredPosition += Vector2.down * MonologueRowStep;
+            monologueToggleButton = button.GetComponent<Button>();
+            monologueToggleText = button.GetComponentInChildren<Text>(true);
+
+            var note = page.Find("StoryNote");
+            if (note != null) ((RectTransform)note).anchoredPosition += Vector2.down * MonologueRowStep;
         }
 
         // ---------------------------------------------------------------- 키 설정
@@ -533,6 +579,7 @@ namespace SoulShift.UI
             SetText(keyHintText, keyHint);
             RefreshKeys();
             RefreshStory();
+            RefreshMonologue();
         }
 
         private void RefreshKeys()
@@ -548,6 +595,8 @@ namespace SoulShift.UI
         }
 
         private void RefreshStory() => SetText(storyToggleText, GameSettings.StoryEnabled ? "켜짐" : "꺼짐");
+
+        private void RefreshMonologue() => SetText(monologueToggleText, Player.SoulMonologueSettings.Enabled ? "켜짐" : "꺼짐");
 
         /// <summary>키 경로를 화면 글자로(예: "&lt;Keyboard&gt;/w" → "W").</summary>
         public static string KeyName(string path)
