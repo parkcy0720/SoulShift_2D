@@ -37,7 +37,7 @@ namespace SoulShift.Core
         private float hitStopUntil = -1f;
 
         /// <summary>슬로모션 한 번의 최대 길이(실제 초). 실수로 긴 값이 들어와도 게임이 오래 느려지지 않게 한다.</summary>
-        public const float MaxSlowMotionSeconds = 1.5f;
+        public const float MaxSlowMotionSeconds = 2f;
 
         /// <summary>슬로모션 배율의 하한. 0에 가까우면 정지처럼 보이므로 막는다.</summary>
         public const float MinSlowMotionScale = 0.1f;
@@ -51,7 +51,7 @@ namespace SoulShift.Core
         [SerializeField, Range(MinSlowMotionScale, 1f)] private float defeatSlowScale = 0.3f;
 
         [Tooltip("사망 슬로우 시간(실제 초, #625). 영혼 시간이 끝나 죽으면 이 시간 뒤 게임 오버가 된다. 끝 30% 구간은 1배속으로 돌아온다. 0이면 느려지지 않는다.")]
-        [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 1f;
+        [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 2f;
 
         // 플레이어가 죽어 슬로우 뒤의 게임 오버를 기다리는 중인지. 게임 오버가 되거나 타이틀로 나가면 지운다.
         private bool defeatPending;

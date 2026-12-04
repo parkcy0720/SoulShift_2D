@@ -85,6 +85,12 @@ namespace SoulShift.Skills.Automatic
         public virtual float GetSkillCooldownMultiplier(SkillDefinition definition) => 1f;
 
         /// <summary>
+        /// 적 시전자의 스킬 쿨타임을 정의 값 대신 이 초로 고정한다(#677 엘리트 2.5초). 0 이하면 정의 값을 그대로 쓴다.
+        /// 플레이어 소스는 읽지 않는다. 기본값 0.
+        /// </summary>
+        public virtual float EnemyCooldownSecondsOverride => 0f;
+
+        /// <summary>
         /// #297 그림자 질주: owner(스킬)가 이동 속도 배율과 적 통과를 요청한다. 이동·충돌 처리는 소유자(A)의 시스템이 맡는다.
         /// 기본값은 이동 가능한 소유자가 없음(적·테스트)이다. 같은 owner가 다시 호출하면 배율만 갱신한다.
         /// </summary>

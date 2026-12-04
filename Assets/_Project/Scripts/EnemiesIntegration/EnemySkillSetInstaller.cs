@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using SoulShift.Enemies;
 using SoulShift.Skills.Automatic;
 using UnityEngine;
@@ -63,7 +63,50 @@ namespace SoulShift.Integration
                 return;
             }
 
-            // 비활성 보관소 아래에서 만들어 허용되지 않은 스킬을 활성화 전에 제거한다(Awake가 돌지 않는다).
+            if (!InstallSkills(entry, entry.allowedSkillIds))
+            {
+                source.enabled = false;
+            }
+        }
+
+        /// <summary>
+        /// 엘리트(#678)처럼 허용 목록이 비어 있는 종류에 스킬 하나를 나중에 설치한다. 이미 설치돼 있으면 그 스킬을 돌려주고,
+        /// 이 종류의 항목이 없거나 스킬 세트에 그 ID가 없으면 null이다. 설치하면 Awake에서 꺼 둔 소스를 다시 켠다.
+        /// 허용 목록을 쓰는 기존 경로(Awake)의 동작은 바뀌지 않는다.
+        /// </summary>
+        public AutoSkillBehaviour InstallExtraSkill(string skillId)
+        {
+            if (string.IsNullOrEmpty(skillId))
+            {
+                return null;
+            }
+
+            source = source != null ? source : GetComponent<EnemyStatusAwareSkillSource>();
+            if (installed == null)
+            {
+                var entry = Find(GetComponent<EnemyLifecycle2D>().Definition);
+                if (entry == null || entry.skillSet == null || !InstallSkills(entry, new[] { skillId }))
+                {
+                    return null;
+                }
+
+                source.enabled = true;
+            }
+
+            foreach (var skill in installed.GetComponentsInChildren<AutoSkillBehaviour>(true))
+            {
+                if (skill.ConfiguredDefinition != null && skill.ConfiguredDefinition.Id == skillId)
+                {
+                    return skill;
+                }
+            }
+
+            return null;
+        }
+
+        // 비활성 보관소 아래에서 만들어 허용되지 않은 스킬을 활성화 전에 제거한다(Awake가 돌지 않는다).
+        private bool InstallSkills(Entry entry, string[] allowedIds)
+        {
             var holder = new GameObject("SkillInstallHolder");
             holder.SetActive(false);
             var root = Instantiate(entry.skillSet, holder.transform);
@@ -71,7 +114,7 @@ namespace SoulShift.Integration
             foreach (var skill in root.GetComponentsInChildren<AutoSkillBehaviour>(true))
             {
                 var id = skill.ConfiguredDefinition != null ? skill.ConfiguredDefinition.Id : null;
-                if (id != null && Array.IndexOf(entry.allowedSkillIds, id) >= 0)
+                if (id != null && Array.IndexOf(allowedIds, id) >= 0)
                 {
                     kept++;
                 }
@@ -84,8 +127,7 @@ namespace SoulShift.Integration
             if (kept == 0)
             {
                 Destroy(holder);
-                source.enabled = false;
-                return;
+                return false;
             }
 
             installed = root;
@@ -98,6 +140,8 @@ namespace SoulShift.Integration
                 skill.Configure(null, source, skill.ConfiguredDefinition);
                 skill.SetTargetLayers(targetLayers);
             }
+
+            return true;
         }
 
         private Entry Find(EnemyDefinition definition)

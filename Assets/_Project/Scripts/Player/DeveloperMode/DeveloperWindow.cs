@@ -67,6 +67,7 @@ namespace SoulShift.Player.DeveloperMode
             WireBossButtons();
             WireSkillButtons();
             WirePlayerButtons();
+            WireCollapseDebugButtons();
         }
 
         private void Start() => ResolveReferences();
@@ -168,6 +169,8 @@ namespace SoulShift.Player.DeveloperMode
             {
                 bossDirector = FindFirstObjectByType<BossDirector>();
                 bossArrival = bossDirector != null ? bossDirector.GetComponent<BossArrivalSequence>() : null;
+                // 창을 열기 전에 나온 보스도 놓치지 않도록 찾는 즉시 등장 이벤트를 구독한다(#686).
+                TrackBossSpawns();
             }
 
             if (player == null)
@@ -208,6 +211,7 @@ namespace SoulShift.Player.DeveloperMode
             RefreshBossPage();
             RefreshSkills();
             RefreshPlayerPage();
+            RefreshCollapseDebugPage();
         }
 
         // ---------------------------------------------------------------- 공통 화면
@@ -237,7 +241,7 @@ namespace SoulShift.Player.DeveloperMode
             }
         }
 
-        // ---------------------------------------------------------------- 보스 처치 (Ctrl + Shift + K)
+        // ---------------------------------------------------------------- 보스 처치 (F8)
 
         /// <summary>살아 있는 보스를 모두 처치한다. PLAY 상태가 아니거나 보스가 없으면 0. 처치한 수를 돌려준다.</summary>
         public int KillAllBosses()
@@ -246,7 +250,7 @@ namespace SoulShift.Player.DeveloperMode
             if (flow == null || !flow.IsPlaying || bossDirector == null) return 0;
 
             var killed = bossDirector.KillAllBossesForTesting();
-            Debug.Log($"[DeveloperWindow] Ctrl+Shift+K: 보스 {killed}마리 처치");
+            Debug.Log($"[DeveloperWindow] F8: 보스 {killed}마리 처치");
             return killed;
         }
 
@@ -259,6 +263,8 @@ namespace SoulShift.Player.DeveloperMode
                 var index = i;
                 if (view.bossButtons[i] != null) view.bossButtons[i].onClick.AddListener(() => JumpToBoss(index));
             }
+
+            WireTimeOverButtons();
         }
 
         private bool HasRunAndBosses(int index)
@@ -323,6 +329,7 @@ namespace SoulShift.Player.DeveloperMode
                     view.bossStateTexts[i].text = !exists ? "-" : spawned ? "등장함" : clock.NextBossIndex > i ? "건너뜀" : "대기";
             }
 
+            RefreshTimeOverButtons();
             if (view.bossReasonText == null) return;
             // 모든 버튼에 해당하는 이유를 먼저 보여 주고, 없으면 이미 등장한 보스 안내나 사용법을 보여 준다.
             var shared = DeveloperWindowRules.GetBossJumpBlockReason(clock != null && bossDirector != null,

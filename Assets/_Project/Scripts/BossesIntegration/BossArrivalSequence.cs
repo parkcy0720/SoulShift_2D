@@ -28,7 +28,12 @@ namespace SoulShift.Bosses
         [SerializeField, Min(.1f)] private float jumpSeconds = .44f;
         [SerializeField, Min(.2f)] private float glanceSeconds = 1.18f;
         [SerializeField, Min(.1f)] private float fleeSeconds = .72f;
+        [Tooltip("중간 보스 처치 제한 시간(초). 필드 확장이 끝난 뒤부터 센다.")]
         [SerializeField, Min(.1f)] private float fightSeconds = 120f;
+        [Tooltip("최종 보스(영혼 사냥꾼) 처치 제한 시간(초). 5분(#684, AD4-07). 필드 확장이 끝난 뒤부터 센다.")]
+        [SerializeField, Min(.1f)] private float finalFightSeconds = 300f;
+        [Tooltip("켜면 제한 시간 만료 때 바로 게임 오버 대신 시간 종료 보스 점프 일격(#686)을 시작한다. 3보스 모두 점프 일격으로 정해져(AD-Q53) 기본은 켬. 시작하지 못하면 기존대로 게임 오버.")]
+        [SerializeField] private bool useJumpStrikeOnTimeout = true;
         [Tooltip("보스가 나타나면 카메라가 보스 중앙으로 이동하는 시간(초). 임시값.")]
         [SerializeField, Min(0f)] private float cameraFocusSeconds = .6f;
         [Tooltip("카메라가 먼저 이동한 뒤 보스 몸체·포탈을 보여 주기까지의 시간(초, 시험값).")]
@@ -82,6 +87,9 @@ namespace SoulShift.Bosses
         // 설정 화면의 스토리 끄기(#518)면 컷씬 대사를 건너뛴다. 등장마다 시작 때 한 번 정해 중간에 바뀌어도 어긋나지 않는다.
         private bool cutsceneEnabled;
         private UnityEngine.UI.Text dialogueText;
+        private GameObject activeBoss;
+        // 시간 종료 점프 일격(#686)의 대사. 값이 있으면 RefreshUi가 가운데 대사 화면을 이 문구로 유지한다.
+        private string overrideLine;
         private string warningLine;
         private float remaining;
         private bool limited;
@@ -92,6 +100,14 @@ namespace SoulShift.Bosses
         private PlayerStateController drainOwner;
         private bool previousAttackSuspension;
         private bool previousSoulTimerSuspension;
+        // 중간 보스 처치 대사(#693). 값이 0 이상이면 그 보스의 처치 대사를 가운데 대사 화면에 보여 주는 중이다.
+        // 죽을 때 슬로우(#725)와 겹쳐도 길이가 늘지 않도록 실제 시간(unscaled)으로 센다. 일시정지 중에는 Update가 멈춰 같이 멈춘다.
+        private int defeatLineBoss = -1;
+        private float defeatLineElapsed;
+        private bool defeatLineStarted;
+        private BossDeathSequence defeatLineDeath;
+        private float defeatLineWait;
+        private const float MaxDefeatWaitSeconds = 6f;
 
         /// <summary>#624: 가운데 경고를 별도 혼잣말 UI로 전달한다. 컷신과 시간에는 영향이 없다.</summary>
         public event Action<string> WarningRequested;
@@ -105,7 +121,7 @@ namespace SoulShift.Bosses
         public int EncounterBossIndex => bossIndex;
         /// <summary>보스 등장 연출이나 전투가 진행 중인지(HUD가 '다음 보스' 대신 제한 시간을 보여 줄 때 쓴다).</summary>
         public bool IsEncounterActive => phase != Phase.Idle;
-        /// <summary>처치 제한 시간이 흐르는 중인지. 최종 보스 전투와 등장 연출 중에는 false(#315).</summary>
+        /// <summary>처치 제한 시간이 흐르는 중인지. 등장 연출 중과 시간 종료 연출이 시작된 뒤에는 false. 최종 보스도 5분 제한이 있다(#684).</summary>
         public bool HasTimeLimit => limited;
 
         private void OnEnable()
@@ -138,6 +154,8 @@ namespace SoulShift.Bosses
             if (!bound || !isActiveAndEnabled || !flow.IsPlaying || phase != Phase.Idle || spawnBoss == null)
                 return false;
 
+            // 이전 보스의 처치 대사가 남아 있어도 새 등장 연출이 우선한다(#693).
+            ClearDefeatLines();
             phase = Phase.Warning;
             WarningRequested?.Invoke(WarningLine());
             fleeSoundPlayed = false;
@@ -172,6 +190,8 @@ namespace SoulShift.Bosses
                 UpdateFlash();
             }
 
+            // 처치 대사는 자기가 건 정지 동안에도 시간이 흘러야 하므로 PLAY 검사보다 먼저 처리한다(#693).
+            if (bound && defeatLineBoss >= 0) TickDefeatLines();
             if (!bound || !flow.IsPlaying) return;
             if (IsCinematic) ProtectPlayer();
             if (phase == Phase.Warning)
@@ -195,11 +215,13 @@ namespace SoulShift.Bosses
                 // 2026-11-12 개정(01 §17): 생성·붕괴와 화면 밖 적은 등장 연출(컷씬·필드 확장) 동안만 멈춘다.
                 // 필드 확장이 끝나 전투가 시작되면 보스전 중에도 다시 돌아간다.
                 ReleaseEncounterHolds();
-                remaining = Mathf.Max(.1f, fightSeconds);
-                // 최종 보스는 처치 제한 시간이 없다(#315). 판별은 BossDefinition.IsFinal 기준이다.
-                limited = !director.IsFinalBoss(bossIndex);
+                // 3보스 모두 처치 제한 시간이 있다: 중간 보스 120초, 영혼 사냥꾼 5분(#684, AD4-07이 #315의 '최종 보스 무제한'을 대체).
+                // 판별은 BossDefinition.IsFinal 기준이다. 맵 변경 연출·일시정지 등 PAUSE 동안에는 줄지 않는다(LateUpdate).
+                var isFinal = director.IsFinalBoss(bossIndex);
+                remaining = Mathf.Max(.1f, isFinal ? finalFightSeconds : fightSeconds);
+                limited = true;
                 // 최종 보스전 내내 육체 붕괴와 영혼 제한 시간이 1.1배 빨리 줄어든다(#553, AD-MP07). 전투가 끝나거나 새 런이면 EndEncounter가 원복한다.
-                if (!limited) SetFinalBossDrain(true);
+                if (isFinal) SetFinalBossDrain(true);
                 phase = Phase.Fight;
                 RefreshUi();
             }
@@ -212,9 +234,37 @@ namespace SoulShift.Bosses
             remaining = Mathf.Max(0f, remaining - Time.deltaTime);
             RefreshUi();
             if (remaining > 0f) return;
+            // #686: 켜져 있으면 점프 일격이 대신 처리한다(시작하지 못하면 기존대로 게임 오버). 한 번만 시작하도록 제한은 해제한다.
+            if (useJumpStrikeOnTimeout && TryBeginJumpStrike())
+            {
+                limited = false;
+                return;
+            }
+
             flashRemaining = .28f;
             UpdateFlash();
             flow.GameOver();
+        }
+
+        private bool TryBeginJumpStrike()
+        {
+            if (activeBoss == null) return false;
+            var strike = GetComponent<SoulShift.Player.BossTimeOverJumpStrike>();
+            if (strike == null) strike = gameObject.AddComponent<SoulShift.Player.BossTimeOverJumpStrike>();
+            return strike.Begin(activeBoss, bossIndex);
+        }
+
+        /// <summary>시간 종료 대사(#686)를 가운데 대사 화면에 표시한다. HideOverrideLine 전까지 RefreshUi가 지우지 않는다.</summary>
+        public void ShowOverrideLine(string line)
+        {
+            overrideLine = line;
+            RefreshUi();
+        }
+
+        public void HideOverrideLine()
+        {
+            overrideLine = null;
+            RefreshUi();
         }
 
         private void CaptureActors()
@@ -362,6 +412,7 @@ namespace SoulShift.Bosses
         {
             if (phase != Phase.Entrance) return;
             bossIndex = index;
+            activeBoss = boss;
             entrance = boss.GetComponent<BossEntrance>();
             if (entrance == null) return;
             // 보스가 나타나는 순간 흔들고, 카메라를 보스 중앙으로 옮긴다. 영역 전개가 끝나면 ReleaseCameraFocus가 되돌린다.
@@ -395,7 +446,70 @@ namespace SoulShift.Bosses
 
         private void OnBossDefeated(int index, int coins, int hp)
         {
-            if (index == bossIndex) ResetSequence();
+            if (index != bossIndex) return;
+            // ResetSequence가 activeBoss를 지우므로 사망 연출을 기다릴 본체를 먼저 잡아 둔다.
+            var body = activeBoss;
+            ResetSequence();
+            BeginDefeatLines(index, body);
+        }
+
+        // 처치 대사(#693): 보스 등장 때와 같은 가운데 대사 화면을 쓴다. 대사가 나오는 동안 PauseReason.BossDefeat로
+        // 플레이어·적·잡몹·붕괴·타이머를 모두 멈추고, 끝나면 이 사유만 풀어 인게임으로 돌아간다.
+        // 스토리 끄기(#518)면 건너뛰고, 최종 보스는 대사가 없다(컷씬이 대신한다).
+        private void BeginDefeatLines(int index, GameObject body)
+        {
+            if (dialogue == null || !GameSettings.StoryPlaybackAllowed || BossArrivalDialogue.DefeatTotalSeconds(index) <= 0f) return;
+            // 보스가 쓰러져 눕는 순간(사망 클립이 끝난 때) 대사를 띄운다. 맵 복귀(바닥 확장)는 BossMapThemeController가 같은 시점까지 미룬다.
+            // 처치 슬로우(#725)도 끝난 뒤여야 한다. 정지가 슬로우를 끊지 않게 TickDefeatLines가 기다렸다가 건다.
+            defeatLineBoss = index;
+            defeatLineElapsed = 0f;
+            defeatLineStarted = false;
+            defeatLineDeath = body != null ? body.GetComponent<BossDeathSequence>() : null;
+            defeatLineWait = 0f;
+        }
+
+        private void TickDefeatLines()
+        {
+            if (!defeatLineStarted)
+            {
+                if (!flow.IsPlaying || flow.IsSlowMotionActive) return;
+                // 사망 연출이 있으면 다 눕기 전에는 기다린다. 본체가 이미 정리돼 참조가 사라졌으면 기다리지 않는다.
+                // 연출이 시작되지 않는 예외에 대비해 실제 시간으로 상한을 둔다.
+                if (defeatLineDeath != null && !defeatLineDeath.IsLyingDown && !defeatLineDeath.IsCompleted
+                    && (defeatLineWait += Time.unscaledDeltaTime) < MaxDefeatWaitSeconds) return;
+                // 플레이어가 죽는 중이거나 정지를 걸 수 없으면 대사를 건너뛴다.
+                if (!flow.Hold(PauseReason.BossDefeat, this)) { ClearDefeatLines(); return; }
+                defeatLineStarted = true;
+                RefreshUi();
+                return;
+            }
+
+            // 새 런 등으로 정지가 밖에서 풀렸으면 대사도 끝낸다.
+            if (!flow.IsPausedFor(PauseReason.BossDefeat)) { ClearDefeatLines(); RefreshUi(); return; }
+            // ESC 메뉴·개발자 창 같은 다른 정지가 겹친 동안에는 대사 시간도 멈춘다.
+            if (HasOtherPauseReason()) return;
+
+            defeatLineElapsed += Time.unscaledDeltaTime;
+            if (defeatLineElapsed >= BossArrivalDialogue.DefeatTotalSeconds(defeatLineBoss)) ClearDefeatLines();
+            RefreshUi();
+        }
+
+        private bool HasOtherPauseReason()
+        {
+            foreach (PauseReason reason in Enum.GetValues(typeof(PauseReason)))
+                if (reason != PauseReason.BossDefeat && flow.IsPausedFor(reason)) return true;
+            return false;
+        }
+
+        private void ClearDefeatLines()
+        {
+            var wasStarted = defeatLineStarted;
+            defeatLineBoss = -1;
+            defeatLineElapsed = 0f;
+            defeatLineStarted = false;
+            defeatLineDeath = null;
+            defeatLineWait = 0f;
+            if (wasStarted && flow != null) flow.Release(PauseReason.BossDefeat, this);
         }
 
         private void OnStateChanged(GameState previous, GameState next)
@@ -404,6 +518,7 @@ namespace SoulShift.Bosses
             {
                 // Keep the timeout flash alive over the result screen.
                 EndEncounter();
+                ClearDefeatLines();
             }
             RefreshUi();
         }
@@ -411,6 +526,7 @@ namespace SoulShift.Bosses
         private void ResetSequence()
         {
             EndEncounter();
+            ClearDefeatLines();
             flashRemaining = 0f;
             UpdateFlash();
             RefreshUi();
@@ -434,6 +550,8 @@ namespace SoulShift.Bosses
             bossIndex = -1;
             remaining = 0f;
             limited = false;
+            activeBoss = null;
+            overrideLine = null;
         }
 
         // 최종 보스전 붕괴·영혼 시간 소모 배율(#553). 켠 쪽 플레이어를 기억해 두었다가 끌 때 그대로 되돌린다(여러 번 불러도 안전).
@@ -544,7 +662,10 @@ namespace SoulShift.Bosses
                         && entrance.RemainingPresentationSeconds <= 0f
                     ? BossArrivalDialogue.LineAt(bossIndex, cutsceneElapsed)
                     : null;
+                if (bound && defeatLineStarted) cutsceneLine = BossArrivalDialogue.DefeatLineAt(defeatLineBoss, defeatLineElapsed);
                 // 경고는 WarningRequested로 오른쪽 위 UI가 표시한다(#624).
+                // 시간 종료 대사(#686)는 일시정지 중에도 보여야 하므로 우선한다.
+                if (!string.IsNullOrEmpty(overrideLine)) cutsceneLine = overrideLine;
                 SetDialogueText(cutsceneLine);
                 dialogue.SetActive(cutsceneLine != null);
             }

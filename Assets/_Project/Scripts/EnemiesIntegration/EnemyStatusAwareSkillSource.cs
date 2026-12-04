@@ -39,6 +39,11 @@ namespace SoulShift.Integration
         private EnemyHealth subscribedHealth;
         private bool wasAlly;
 
+        /// <summary>엘리트(#677)처럼 스킬 쿨타임을 고정할 때 MobElite가 설정한다. 0이면 정의 값을 쓴다.</summary>
+        public float CooldownSecondsOverride { get; set; }
+
+        public override float EnemyCooldownSecondsOverride => CooldownSecondsOverride;
+
         public float ActivationDistance
         {
             get => activationDistance;

@@ -21,14 +21,19 @@ MonoBehaviour:
     enemies:
     - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
       weight: 6
+      shuffleShare: 0
   - startTime: 300
     spawnInterval: 1.5
     maxAlive: 25
@@ -37,14 +42,19 @@ MonoBehaviour:
     enemies:
     - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
       weight: 6
+      shuffleShare: 0
   - startTime: 600
     spawnInterval: 1
     maxAlive: 35
@@ -53,14 +63,19 @@ MonoBehaviour:
     enemies:
     - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
       weight: 1
+      shuffleShare: 1
     - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
       weight: 6
+      shuffleShare: 0
   minuteScalingEnabled: 1
   baselineMinute: 7
   healthStepPerMinute: 0.05
@@ -73,3 +88,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   maxPositionAttempts: 12
+  shareShuffleEnabled: 1
+  shareShuffleSeconds: 30
+  minShuffleShare: 0.05

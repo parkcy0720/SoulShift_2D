@@ -6,11 +6,13 @@ using UnityEngine.UI;
 namespace SoulShift.UI
 {
     /// <summary>
-    /// 붕괴 수치에 따라 플레이어 둘레 원형 시야 밖을 어둡게 덮는다. (FR-D03~D05)
-    /// 붕괴 값은 A의 CollapseSystem에서 읽기만 한다. 이동·공격 등 다른 수치는 건드리지 않는다. (FR-D06)
+    /// 영혼 붕괴(남은 영혼 시간)에 따라 플레이어 둘레 원형 시야 밖을 어둡게 덮는다. (FR-D03~D05)
+    /// 2026-12-03 회의(#707): 영혼 붕괴와 육체 붕괴의 효과를 맞바꿨다. 영혼은 시야 축소, 육체는 HUD 흔들림(CollapseHudShake)이다.
+    /// 남은 영혼 시간 비율(0~100)을 예전 붕괴 값 자리에 그대로 넣어 같은 구간·반경 곡선을 쓴다.
+    /// 플레이어 값은 읽기만 한다. 이동·공격 등 다른 수치는 건드리지 않는다. (FR-D06)
     /// 중심은 카메라 중앙이 아니라 플레이어의 화면 좌표라 맵 끝에서 카메라가 멈춰도 플레이어를 따라간다. (FR-D04)
     /// </summary>
-    // 카메라(CameraFollow2D)와 붕괴 감소(CollapseSystem, 10000)가 끝난 뒤 그 프레임의 최종 위치·값을 쓴다.
+    // 카메라(CameraFollow2D)와 영혼 시간 감소(PlayerStateController.Update)가 끝난 뒤 그 프레임의 최종 위치·값을 쓴다.
     [DefaultExecutionOrder(10010)]
     [DisallowMultipleComponent]
     public sealed class CollapseVisionMask : MonoBehaviour
@@ -22,9 +24,6 @@ namespace SoulShift.UI
 
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private PlayerStateController player;
-
-        [Tooltip("비워 두면 player와 같은 오브젝트에서 찾는다.")]
-        [SerializeField] private CollapseSystem collapse;
 
         [Tooltip("플레이어 위치를 화면 좌표로 바꿀 카메라. 비워 두면 Camera.main.")]
         [SerializeField] private Camera viewCamera;
@@ -55,49 +54,48 @@ namespace SoulShift.UI
         private bool subscribed;
         private bool snapPending = true;
         private float radiusVelocity;
-        // 같은 육체에서 붕괴 100의 전체 화면 반경이 커지지 않게 지금까지의 가장 작은 값을 기억한다.
+        // 같은 영혼 상태에서 100%의 전체 화면 반경이 커지지 않게 지금까지의 가장 작은 값을 기억한다.
         private float fullScreenRadiusLimit = float.MaxValue;
-        private float lastCollapseValue;
+        private float lastSoulPercent;
         private bool fadeActive;
         private float fadeElapsed;
         private float shownFadeElapsed;
         private bool arrivalSearched;
 
-        /// <summary>지금 적용 중인 FR-D05 단계(0~4). 영혼 상태나 런 밖이면 -1.</summary>
+        /// <summary>지금 적용 중인 FR-D05 단계(0~4). 육체 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
 
         /// <summary>보간 중인 현재 반지름(월드 유닛).</summary>
         public float CurrentRadius { get; private set; }
 
-        /// <summary>현재 암전 정도. 몸은 항상 1, 영혼과 런 밖은 0.</summary>
+        /// <summary>현재 암전 정도. 영혼은 항상 1, 육체와 런 밖은 0.</summary>
         public float CurrentDarkness { get; private set; }
 
         /// <summary>몸 전환 페이드의 현재 어둡기(0~1). 페이드 중이 아니면 0.</summary>
         public float TransitionFade { get; private set; }
 
         /// <summary>
-        /// FR-D05 구간 판정. 02 문서 합의대로 Normalized가 아니라 Value(0~100)를 쓴다.
+        /// FR-D05 구간 판정. 남은 영혼 시간 비율(0~100)을 넣는다.
         /// 51 이상 → 0, 31~50 → 1, 11~30 → 2, 0 초과~10 → 3, 0 → 4. 소수는 위 구간에 붙인다(50.5는 0단계).
         /// </summary>
-        public static int StageIndex(float collapseValue)
+        public static int StageIndex(float percent)
         {
-            if (collapseValue > 50f) return 0;
-            if (collapseValue > 30f) return 1;
-            if (collapseValue > 10f) return 2;
-            if (collapseValue > 0f) return 3;
+            if (percent > 50f) return 0;
+            if (percent > 30f) return 1;
+            if (percent > 10f) return 2;
+            if (percent > 0f) return 3;
             return 4;
         }
 
+        /// <summary>남은 영혼 시간 비율(0~100). 제한 시간이 없으면 100.</summary>
+        public static float SoulPercent(float remaining, float limit) =>
+            limit > 0f ? Mathf.Clamp(remaining / limit * 100f, 0f, 100f) : 100f;
+
         private void Awake()
         {
-            if (collapse == null && player != null)
+            if (maskImage == null || player == null)
             {
-                collapse = player.GetComponent<CollapseSystem>();
-            }
-
-            if (maskImage == null || player == null || collapse == null)
-            {
-                Debug.LogError("[CollapseVisionMask] Inspector 참조가 없습니다: maskImage, player, collapse 중 비어 있음", this);
+                Debug.LogError("[CollapseVisionMask] Inspector 참조가 없습니다: maskImage, player 중 비어 있음", this);
                 enabled = false;
                 return;
             }
@@ -151,17 +149,16 @@ namespace SoulShift.UI
         {
             if (form != PlayerForm.Body) return;
             if (player.IsPossessionAnimating) fadeActive = false;
-            else BeginFade(false);
+            else BeginFade();
         }
 
-        // 붕괴 0은 화면이 이미 검어서 밝아지기만 하고, 자발 이탈은 어두워졌다가 밝아진다.
-        private void OnBodyDissolved(BodyDefinition body, BodyLeaveReason reason) =>
-            BeginFade(reason == BodyLeaveReason.Collapse);
+        // 육체는 시야가 좁아지지 않으므로(#707) 붕괴 0이든 자발 이탈이든 어두워졌다가 밝아진다.
+        private void OnBodyDissolved(BodyDefinition body, BodyLeaveReason reason) => BeginFade();
 
-        private void BeginFade(bool startBlack)
+        private void BeginFade()
         {
             fadeActive = true;
-            fadeElapsed = startBlack ? fadeRiseSeconds : 0f;
+            fadeElapsed = 0f;
         }
 
         private void UpdateFade()
@@ -212,7 +209,7 @@ namespace SoulShift.UI
             var screenHeight = cam.orthographicSize * 2f;
             Vector2 center = cam.WorldToViewportPoint(player.transform.position);
 
-            if (player.Form != PlayerForm.Body)
+            if (player.Form != PlayerForm.Soul)
             {
                 CurrentStage = -1;
                 CurrentDarkness = 0f;
@@ -224,33 +221,34 @@ namespace SoulShift.UI
                     return;
                 }
 
-                // 어두워지는 동안은 좁아진 시야를 유지하고, 다 어두워진 뒤에는 원을 없애 페이드만 남긴다.
+                // 빙의하며 어두워지는 동안은 영혼 때의 좁은 시야를 유지하고, 다 어두워진 뒤에는 원을 없애 페이드만 남긴다.
                 var pastPeak = CollapseVisionProfile.IsPastFadePeak(shownFadeElapsed, fadeRiseSeconds);
-                var soulRadius = pastPeak
+                var bodyRadius = pastPeak
                     ? CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness)
                     : CurrentRadius;
-                Apply(cam, center, screenHeight, soulRadius);
+                Apply(cam, center, screenHeight, bodyRadius);
                 return;
             }
 
-            // 새 육체·새 런(붕괴가 다시 차오름)이나 마스크가 꺼졌다 켜졌을 때만 기준을 다시 잡는다.
-            if (snapPending || collapse.Value > lastCollapseValue)
+            var percent = SoulPercent(player.SoulTimeRemaining, player.SoulTimeLimit);
+            // 새 영혼·새 런·영혼 시간 연장(부활권)이나 마스크가 꺼졌다 켜졌을 때만 기준을 다시 잡는다.
+            if (snapPending || percent > lastSoulPercent)
             {
                 fullScreenRadiusLimit = float.MaxValue;
             }
 
-            lastCollapseValue = collapse.Value;
+            lastSoulPercent = percent;
             var fullScreenRadius = CollapseVisionProfile.LimitFullScreenRadius(
                 CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
                 ref fullScreenRadiusLimit);
-            var targetRadius = CollapseVisionProfile.EvaluateRadius(collapse.Value, fullScreenRadius, edgeSoftness);
-            // 보스 등장 연출(컷씬·필드 확장) 동안은 붕괴와 상관없이 화면 전체를 보여 준다(PR #335 리뷰 P2).
-            // 붕괴는 연출 동안 멈춰 있고, 전투가 시작되면 원래 반경으로 부드럽게 돌아간다.
+            var targetRadius = CollapseVisionProfile.EvaluateRadius(percent, fullScreenRadius, edgeSoftness);
+            // 보스 등장 연출(컷씬·필드 확장) 동안은 영혼 시간과 상관없이 화면 전체를 보여 준다(PR #335 리뷰 P2).
+            // 전투가 시작되면 원래 반경으로 부드럽게 돌아간다.
             if (IsBossCinematic())
             {
                 targetRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
             }
-            var stage = StageIndex(collapse.Value);
+            var stage = StageIndex(percent);
             CurrentStage = stage;
             CurrentDarkness = 1f;
 
