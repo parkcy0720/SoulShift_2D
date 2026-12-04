@@ -126,6 +126,38 @@ namespace SoulShift.UI.Tests
             Assert.That(PausedFor("Menu"), Is.True);
         }
 
+        // GameFlow만 꺼서 자동 Update를 막고(스토리를 끄면 열린 컷이 닫힌다) 한 프레임 안에서 호출 순서를 직접 정한다(실제 순서는 GameFlow.Update → 스토리 LateUpdate지만 명시된 보장이 아니다).
+        private IEnumerator EscapeFrameWithOrder(bool storyFirst)
+        {
+            Call(flow, "StartGame");
+            yield return null;
+            Assert.That(Showing, Is.True);
+            ((Behaviour)flow).enabled = false;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
+            yield return null;
+            Assert.That(keyboard.escapeKey.wasPressedThisFrame, Is.True, "이 프레임에 ESC가 눌려 있다");
+            if (storyFirst) { Call(story, "LateUpdate"); Call(flow, "Update"); }
+            else { Call(flow, "Update"); Call(story, "LateUpdate"); }
+            Assert.That(Showing, Is.False, "ESC가 도입 스토리를 닫는다");
+            Assert.That(PausedFor("Menu"), Is.False, "닫은 같은 프레임에 일시정지 메뉴가 열리지 않는다");
+            Assert.That(State, Is.EqualTo("Play"), "스킵으로 게임이 시작되고 일시정지되지 않는다");
+        }
+
+        [UnityTest] public IEnumerator EscapeClosingStoryBeforeGameFlowUpdateKeepsMenuClosedThatFrame() { yield return EscapeFrameWithOrder(true); }
+
+        [UnityTest] public IEnumerator EscapeClosingStoryAfterGameFlowUpdateKeepsMenuClosedThatFrame() { yield return EscapeFrameWithOrder(false); }
+
+        [UnityTest] public IEnumerator EscapeOnFrameAfterStoryConsumedItOpensPauseMenu()
+        {
+            yield return EscapeFrameWithOrder(true);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            ((Behaviour)flow).enabled = true;
+            yield return Press(Key.Escape);
+            Assert.That(State, Is.EqualTo("Pause"));
+            Assert.That(PausedFor("Menu"), Is.True, "다음 프레임의 ESC는 평소처럼 메뉴를 연다");
+        }
+
         [UnityTest] public IEnumerator EscapeSkipsEndingAndReachesResults()
         {
             Call(flow, "StartGame"); Call(story, "SkipCurrentStory");
