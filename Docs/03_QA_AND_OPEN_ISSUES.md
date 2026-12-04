@@ -2659,3 +2659,10 @@
 - **사망 이벤트:** `SoulShift.Enemies.EliteEnemyEvents.Died`(`Action<EliteEnemyDeathInfo>`, 어셈블리 `SoulShift.Enemies`). 값은 `Position`(Vector2, 사망 위치)·`Kind`(`EliteEnemyKind`: Other/Knight/Mage/Assassin/Golem)·`EnemyId`(정의 ID)·`IsElite`(항상 true). 엘리트가 죽을 때 한 번만 발행하고, 구독자가 없어도 오류가 없으며 한 구독자의 예외가 다른 구독자를 막지 않는다(로그만 남긴다). 일반 적의 사망은 발행하지 않는다.
 - **시험:** EditMode `EliteEnemyRulesTests` 24개. PlayMode `EliteSkillPlayModeTests` 31개(4종이 각자 스킬 발동·쿨타임 2.5초·다른 스킬 없음·플레이어 피해, 일반 몹 변화 없음, 잡몹 엘리트 스킬 없음, 사망 이벤트 1회·위치·종류, 구독자 없음·예외, 새 런 뒤 초기화). 회귀는 적 스킬·엘리트·웨이브 이벤트 PlayMode 클래스로 확인했다(결과는 PR 본문).
 - **미확인(NOT_RUN):** Main 장면에서 실제 웨이브 엘리트가 스킬을 쓰는 모습의 육안 확인. A(#677)의 쿨타임 수치와 일치 여부. 스킬 피해·발동 거리(기사 7·마법사 6·암살자 6·골렘 7)가 엘리트에게도 적절한지는 밸런스 확인 전이다.
+
+## 플레이어 환경 공격 그림·예고 프리팹 연결 (2026-12-04, #696)
+- **폭발 그림:** `Player/PlayerEnvironmentAttackFeedback.cs`(신규)가 `PlayerEnvironmentAttack.Detonated`를 받아 보스 환경 공격과 같은 `BossHazardVfxLibrary`(Resources) 그림을 폭발 범위마다 한 번 재생한다. `PlayerEnvironmentAttack`이 켜질 때 `Enabled` 알림으로 자동 부착된다(`PlayerEnvironmentAttackRunResetBinding`과 같은 방식). 소리는 #637 `SoulSfxBindings`가 이미 내므로 추가하지 않았다. 남은 그림은 `BossVfxLifetime`(새 런·게임 오버·타이틀)과 컴포넌트 비활성이 지운다. 라이브러리가 없거나 비어 있으면 아무것도 만들지 않는다. 보스 쪽 `BossHazardFeedback`은 수정하지 않았다.
+- **예고 프리팹:** 런타임 생성이라 Inspector 주입이 안 되므로 `EnvironmentAttacks/EnvironmentAttackTelegraphPrefabs.cs`와 `Resources/EnvironmentAttackTelegraphPrefabs.asset`(신규)이 기존 `Telegraph_Area`·`Telegraph_Charge` 프리팹을 GUID로 가리킨다. `ShopSlotWiring.Resolve`가 실행기를 새로 만들 때만 `SetTelegraphPrefabs`로 넣는다. 프리팹 이동·복제 없음, Main.unity 수정 없음. 씬에 이미 있던 실행기는 기존처럼 자리 표시 도형이다. 대안으로 `ShopSlotWiring` 프리팹 필드는 Main.unity 수정이 필요해 제외했다.
+- **임시 결정(TBD):** 플레이어 버전도 보스와 같은 그림을 쓴다(아트 담당 A 확인 대기).
+- **시험:** `PlayerEnvironmentAttackFeedbackPlayModeTests`(6), `ShopSlotWiringTelegraphPlayModeTests`(3). 회귀 PlayMode 104/104 통과.
+- **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
