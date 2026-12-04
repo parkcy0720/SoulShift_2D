@@ -126,8 +126,13 @@ namespace SoulShift.Bosses
             }
         }
 
-        /// <summary>상자 사양과 환경 공격 id로 화면에 넘길 보상 명세를 만든다.</summary>
-        public static BossChestRewardContext BuildRewardContext(BossChestOpenInfo info, int environmentAttackId) =>
-            new BossChestRewardContext(info.SpawnIndex, info.Position, info.Tier.TotalCoins, Mathf.Max(0, info.Tier.potionHeal), environmentAttackId);
+        /// <summary>아직 지급할 보상만 화면에 넘긴다.</summary>
+        public static BossChestRewardContext BuildRewardContext(BossChestOpenInfo info, int environmentAttackId)
+        {
+            var coinsGiven = Mathf.Clamp(info.Progress?.CoinsSpawned ?? 0, 0, Mathf.Max(0, info.Tier.coinCount));
+            var coins = new BossChestTier(info.SpawnIndex, info.Tier.coinCount - coinsGiven, info.Tier.coinValue, 0).TotalCoins;
+            var heal = info.Progress?.PotionSpawned == true ? 0 : Mathf.Max(0, info.Tier.potionHeal);
+            return new BossChestRewardContext(info.SpawnIndex, info.Position, coins, heal, environmentAttackId);
+        }
     }
 }
