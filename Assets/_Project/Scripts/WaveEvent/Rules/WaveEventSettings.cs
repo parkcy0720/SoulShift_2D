@@ -42,6 +42,24 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 웨이브에서 만들 엘리트 최대 마릿수. 0이면 제한 없음. 임시값(TBD).")]
         [SerializeField, Min(0)] private int maxElites = 6;
 
+        [Header("주기 웨이브 (#680, 60초마다 20초)")]
+        [Tooltip("true면 런 시작 후 게임 시간 periodicInterval초마다 웨이브를 시작한다(보스 처치 웨이브와 별개로 추가). 경고 화면·사이렌은 WaveStarted를 그대로 쓴다.")]
+        [SerializeField] private bool periodicEnabled = true;
+
+        [Tooltip("주기 웨이브 간격(초, 게임 시간). 회의 확정값 60.")]
+        [SerializeField, Min(1f)] private float periodicInterval = 60f;
+
+        [Tooltip("주기 웨이브 지속 시간(초). 20은 임시값(TBD).")]
+        [SerializeField, Min(0.1f)] private float periodicDuration = 20f;
+
+        [Tooltip("주기 웨이브 수량 배율(초당 마릿수 × 이 값). 1은 임시값(TBD).")]
+        [SerializeField, Min(0f)] private float periodicCountMultiplier = 1f;
+
+        public bool PeriodicEnabled => periodicEnabled;
+        public float PeriodicInterval => Mathf.Max(1f, periodicInterval);
+        public float PeriodicDuration => Mathf.Max(0.1f, periodicDuration);
+        public float PeriodicCountMultiplier => Mathf.Max(0f, periodicCountMultiplier);
+
         public float EliteChance => eliteChance;
         public int MaxElites => maxElites;
         public int MaxSpawnPerFrame => Mathf.Max(1, maxSpawnPerFrame);
@@ -59,7 +77,8 @@ namespace SoulShift.WaveEvent
 
         /// <summary>코드·시험에서 값을 직접 정해 만든다(에셋 없이).</summary>
         public static WaveEventSettings Create(float spawnsPerSecond, float durationSeconds, float minRadius, float maxRadius,
-            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f, int maxSpawnPerFrame = 5)
+            int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f, int maxSpawnPerFrame = 5,
+            bool periodicEnabled = true, float periodicInterval = 60f, float periodicDuration = 20f, float periodicCountMultiplier = 1f)
         {
             var s = CreateInstance<WaveEventSettings>();
             s.spawnsPerSecond = spawnsPerSecond;
@@ -71,6 +90,10 @@ namespace SoulShift.WaveEvent
             s.maxPositionAttempts = maxPositionAttempts;
             s.outsideBandWidth = outsideBandWidth;
             s.maxSpawnPerFrame = maxSpawnPerFrame;
+            s.periodicEnabled = periodicEnabled;
+            s.periodicInterval = periodicInterval;
+            s.periodicDuration = periodicDuration;
+            s.periodicCountMultiplier = periodicCountMultiplier;
             return s;
         }
     }

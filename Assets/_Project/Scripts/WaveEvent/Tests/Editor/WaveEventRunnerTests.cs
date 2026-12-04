@@ -111,6 +111,27 @@ namespace SoulShift.WaveEvent.Tests
         }
 
         [Test]
+        public void End_StopsActiveWaveAndRaisesEndedOnce_NoMoreSpawns()
+        {
+            var runner = NewRunner();
+            var ended = 0;
+            runner.WaveEnded += () => ended++;
+            Assert.IsFalse(runner.End(), "진행 중이 아니면 아무 일도 하지 않는다");
+            runner.Start();
+            Run(runner, 1f);
+            var spawned = runner.SpawnedCount;
+
+            Assert.IsTrue(runner.End());
+            Assert.IsFalse(runner.IsActive);
+            Assert.AreEqual(1, ended);
+            Run(runner, 5f);
+            Assert.AreEqual(spawned, runner.SpawnedCount, "끝낸 뒤에는 남은 생성 몫이 취소된다");
+            Assert.IsFalse(runner.End());
+            Assert.AreEqual(1, ended);
+            Assert.IsTrue(runner.Start(), "끝낸 뒤 새 웨이브를 시작할 수 있다");
+        }
+
+        [Test]
         public void SpawnRateIsSpreadOverTime()
         {
             var runner = NewRunner();
