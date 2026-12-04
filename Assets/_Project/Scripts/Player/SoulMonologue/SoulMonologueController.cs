@@ -26,6 +26,8 @@ namespace SoulShift.Player
         [Tooltip("영혼 남은 시간이 이 비율 이하로 줄면 경고한다(2026-11-29 신규, 50%).")]
         [SerializeField, Range(0f, 1f)] private float lowSoulThreshold = .5f;
         [SerializeField, Min(0f)] private float repeatInterval = 12f;
+        [Tooltip("스킬 상실·보스전 맞는 몸 빙의·감찰관 발판 대사의 상황별 쿨다운(AD-Q61, 30초). 표시 중에 온 이 대사들은 무시한다.")]
+        [SerializeField, Min(0f)] private float situationCooldown = 30f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
         [Header("같은 씬에서 자동 연결; 필요하면 Inspector에서 지정")]
@@ -43,6 +45,7 @@ namespace SoulShift.Player
         private InspectorObservationMap plates;
         private HunterCemeteryMap cemetery;
         private HunterRuinsMap ruins;
+        private SoulShift.SkillsIntegration.PlayerSkillLossBinding skillLoss;
         private HunterManaRuinsEffect observedMana;
         private readonly SoulMonologueQueue queue = new SoulMonologueQueue();
         private readonly Dictionary<string, int> skillLevels = new Dictionary<string, int>();
@@ -55,6 +58,7 @@ namespace SoulShift.Player
         private int plateTriggers;
         private float manaDamage;
         public SoulMonologueQueue Queue => queue;
+        private static bool MonologueOn => SoulMonologueSettings.Enabled;
         private bool AcceptsEvents => flow != null && (flow.State == GameState.Play || flow.State == GameState.Pause);
         public void Configure(SoulMonologueView target) => view = target;
         private void OnEnable() { SoulMonologueSignals.CueRaised += OnSignal; }
@@ -87,6 +91,8 @@ namespace SoulShift.Player
             if (stacks != null) stacks.TierPresented += OnStackTier;
             if (wallet != null) wallet.Changed += OnCoins;
             if (inventory != null) inventory.Changed += OnSkills;
+            skillLoss = player.GetComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
+            if (skillLoss != null) skillLoss.SkillLost += OnSkillLost;
             if (arrival != null) arrival.WarningRequested += OnBossWarning;
             bound = true;
             view.Managed = true;
@@ -104,6 +110,8 @@ namespace SoulShift.Player
                 if (stacks != null) stacks.TierPresented -= OnStackTier;
                 if (wallet != null) wallet.Changed -= OnCoins;
                 if (inventory != null) inventory.Changed -= OnSkills;
+                if (skillLoss != null) skillLoss.SkillLost -= OnSkillLost;
+                skillLoss = null;
                 if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
                 lava = null; // 구독을 풀었으니 참조도 비운다. 같은 맵으로 다시 켜질 때 BindLava가 재연결한다(#669 리뷰)
                 if (arrival != null) arrival.WarningRequested -= OnBossWarning;
@@ -129,14 +137,33 @@ namespace SoulShift.Player
         }
         private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
         {
-            if (!AcceptsEvents || view == null) return;
-            queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue), repeatInterval, once);
+            if (!AcceptsEvents || view == null || !MonologueOn) return;
+            // AD-Q61: 상황 대사는 표시 중이면 무시(쿨다운도 쓰지 않는다)하고, 같은 상황은 30초 쿨다운을 둔다.
+            var situation = SoulMonologueCatalog.UsesSituationPolicy(cue);
+            if (situation && queue.IsShowing) return;
+            queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue),
+                situation ? situationCooldown : repeatInterval, once);
         }
+        private void OnSkillLost(int slotIndex, SkillSlot lost) => Say(SoulMonologueCue.SkillLost);
+        // 보스전 맵의 효과를 받지 않는 몸에 빙의했을 때(MapImmunity가 면역 표의 단일 지점). 처음 빙의 대사와는 별개로 판정한다.
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
+            SayImmuneBody(body);
             if (!AcceptsEvents || firstPossessionSeen) return;
             firstPossessionSeen = firstPossessionPending = true;
             possessionSettleFrames = SelectionSettleFrames;
+        }
+        private void SayImmuneBody(BodyDefinition body)
+        {
+            if (body == null || currentMap == MapEffectMap.None) return;
+            if (!MapImmunity.IsImmune(currentMap, MapImmunity.BodyFromId(body.Id, false))) return;
+            switch (currentMap)
+            {
+                case MapEffectMap.Lava: Say(SoulMonologueCue.BossBodyLava); break;
+                case MapEffectMap.Platform: Say(SoulMonologueCue.BossBodyPlatform); break;
+                case MapEffectMap.FearGraveyard: Say(SoulMonologueCue.BossBodyFear); break;
+                case MapEffectMap.ManaRuins: Say(SoulMonologueCue.BossBodyRuins); break;
+            }
         }
         private void OnFormChanged(PlayerForm form)
         {
@@ -222,7 +249,8 @@ namespace SoulShift.Player
             ObserveBody();
             ObserveSoul();
             ObserveEnvironment();
-            queue.Tick(PlayerPauseRule.IsGamePaused() ? 0f : Time.unscaledDeltaTime, view.DisplaySeconds, maximumQueuedSeconds);
+            if (!MonologueOn) queue.Flush(); // 설정에서 끄면 표시 중·대기 중 대사를 바로 지운다.
+            queue.Tick(PlayerPauseRule.IsPlayerControlLocked() ? 0f : Time.unscaledDeltaTime, view.DisplaySeconds, maximumQueuedSeconds);
             if (queue.CurrentText == null) view.Hide();
             else if (!view.IsVisible || view.DisplayedText != queue.CurrentText) view.Show(queue.CurrentText);
         }
@@ -231,7 +259,7 @@ namespace SoulShift.Player
             if (!firstPossessionPending) return;
             if (player.Form != PlayerForm.Body) { firstPossessionPending = false; return; }
             // 빙의 연출 끝 직후 선택창이 열릴 수 있어, PLAY 재개 뒤에도 몇 프레임 안정화를 기다린다.
-            if (player.IsPossessionAnimating || PlayerPauseRule.IsGamePaused())
+            if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
             {
                 possessionSettleFrames = SelectionSettleFrames;
                 return;

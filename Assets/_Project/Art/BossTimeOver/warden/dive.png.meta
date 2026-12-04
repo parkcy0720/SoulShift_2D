@@ -1,0 +1,401 @@
+fileFormatVersion: 2
+guid: ab634c5696f1f1845ad39caf60490772
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4875944416441513860
+    second: dive_0
+  - first:
+      213: -5093265566720378165
+    second: dive_1
+  - first:
+      213: -1042825976965976508
+    second: dive_2
+  - first:
+      213: -967305659695503671
+    second: dive_3
+  - first:
+      213: -7693375175228619922
+    second: dive_4
+  - first:
+      213: -3389249225255209869
+    second: dive_5
+  - first:
+      213: 1465068068899174041
+    second: dive_6
+  - first:
+      213: 1501588559561044705
+    second: dive_7
+  - first:
+      213: 7673959638853453468
+    second: dive_8
+  - first:
+      213: -3680180221676759586
+    second: dive_9
+  - first:
+      213: -2966466950289740229
+    second: dive_10
+  - first:
+      213: 191484991168938609
+    second: dive_11
+  - first:
+      213: 5077475628673676129
+    second: dive_12
+  - first:
+      213: -3948613221237300309
+    second: dive_13
+  - first:
+      213: -7936507400056371133
+    second: dive_14
+  - first:
+      213: -5859545621708987690
+    second: dive_15
+  - first:
+      213: -878078378915273573
+    second: dive_16
+  - first:
+      213: 3953866698673141376
+    second: dive_17
+  - first:
+      213: -7226691099346784445
+    second: dive_18
+  - first:
+      213: -2180648816235118878
+    second: warden_dive_S
+  - first:
+      213: 4274091615486325506
+    second: warden_dive_SW
+  - first:
+      213: -3943948724019122426
+    second: warden_dive_W
+  - first:
+      213: -1165782459577821224
+    second: warden_dive_NW
+  - first:
+      213: -9166105743405776578
+    second: warden_dive_N
+  - first:
+      213: 785520190756722414
+    second: warden_dive_NE
+  - first:
+      213: 6620223063217754344
+    second: warden_dive_E
+  - first:
+      213: 8068108961116681096
+    second: warden_dive_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warden_dive_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.4921171, y: 0.09234234}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eefd688477ccb1e0800000000000000
+      internalID: -2180648816235118878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.48871332, y: 0.09234234}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 203b98eddaf905b30800000000000000
+      internalID: 4274091615486325506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.509009, y: 0.09234234}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60f2c7c08874449c0800000000000000
+      internalID: -3943948724019122426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.49097064, y: 0.08783784}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d79b73970f42dfe0800000000000000
+      internalID: -1165782459577821224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5371622, y: 0.14221218}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3181a6f3637bc080800000000000000
+      internalID: -9166105743405776578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.50564337, y: 0.11512415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee693fd937ab6ea00800000000000000
+      internalID: 785520190756722414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5033784, y: 0.11512415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e051f0fcc1cfdb50800000000000000
+      internalID: 6620223063217754344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_dive_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5011287, y: 0.13318284}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 883718c7a5ea7ff60800000000000000
+      internalID: 8068108961116681096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      dive_0: 4875944416441513860
+      dive_1: -5093265566720378165
+      dive_10: -2966466950289740229
+      dive_11: 191484991168938609
+      dive_12: 5077475628673676129
+      dive_13: -3948613221237300309
+      dive_14: -7936507400056371133
+      dive_15: -5859545621708987690
+      dive_16: -878078378915273573
+      dive_17: 3953866698673141376
+      dive_18: -7226691099346784445
+      dive_2: -1042825976965976508
+      dive_3: -967305659695503671
+      dive_4: -7693375175228619922
+      dive_5: -3389249225255209869
+      dive_6: 1465068068899174041
+      dive_7: 1501588559561044705
+      dive_8: 7673959638853453468
+      dive_9: -3680180221676759586
+      warden_dive_E: 6620223063217754344
+      warden_dive_N: -9166105743405776578
+      warden_dive_NE: 785520190756722414
+      warden_dive_NW: -1165782459577821224
+      warden_dive_S: -2180648816235118878
+      warden_dive_SE: 8068108961116681096
+      warden_dive_SW: 4274091615486325506
+      warden_dive_W: -3943948724019122426
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

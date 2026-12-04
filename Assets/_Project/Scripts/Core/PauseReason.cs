@@ -21,6 +21,12 @@ namespace SoulShift.Core
         Story,
 
         /// <summary>영혼 사냥꾼의 맵 변경 연출(#552). 연출 동안 전투·타이머를 멈추고, 끝나면 이 사유만 해제한다.</summary>
-        MapChange
+        MapChange,
+
+        /// <summary>시간 종료 보스 점프 일격 연출(#686). 대사부터 착지까지 화면 전체를 멈추고, 착지 직전에 이 사유만 해제한 뒤 사망 처리한다.</summary>
+        TimeOver,
+
+        /// <summary>중간 보스 처치 대사(#693). 대사가 나오는 동안 플레이어·적·잡몹·붕괴·타이머를 모두 멈추고, 대사가 끝나면 이 사유만 푼다.</summary>
+        BossDefeat
     }
 }

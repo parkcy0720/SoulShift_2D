@@ -32,6 +32,7 @@ namespace SoulShift.Player.EditorTools
         // 화면(GameScreenBuilder)과 같은 1:1 9-slice 배율. 스프라이트 1px = Canvas 1단위.
         private const float OneToOneSliceMultiplier = 100f / 32f;
         private const int CanvasSortingOrder = 900;
+        private const float TabWidth = 102f; // 탭 4개가 424 폭 안에 들어가게(간격 5).
 
         private static readonly Color Dim = new Color(0.01f, 0.02f, 0.05f, 0.55f);
         private static readonly Color Label = new Color(0.92f, 0.97f, 1f, 1f);
@@ -157,13 +158,13 @@ namespace SoulShift.Player.EditorTools
             view.closeButton = MenuButton("CloseButton", panel, "X", name, NameFontSize);
             Place((RectTransform)view.closeButton.transform, new Vector2(1f, 1f), new Vector2(-10f, -6f), new Vector2(20f, 18f));
 
-            string[] tabs = { "보스 시점 이동", "스킬 관리", "플레이어 테스트" };
+            string[] tabs = { "보스 시점 이동", "스킬 관리", "플레이어 테스트", "붕괴 디버그" };
             view.tabButtons = new Button[tabs.Length];
             view.pages = new GameObject[tabs.Length];
             for (var i = 0; i < tabs.Length; i++)
             {
                 var tab = MenuButton($"Tab_{i}", panel, tabs[i], name, NameFontSize);
-                Place((RectTransform)tab.transform, new Vector2(0f, 1f), new Vector2(12f + i * 143f, -28f), new Vector2(138f, 18f));
+                Place((RectTransform)tab.transform, new Vector2(0f, 1f), new Vector2(12f + i * (TabWidth + 5f), -28f), new Vector2(TabWidth, 18f));
                 view.tabButtons[i] = tab;
             }
             view.tabNormalSprite = buttonNormal;
@@ -175,6 +176,7 @@ namespace SoulShift.Player.EditorTools
             view.pages[0] = BuildBossPage(Page("BossPage", panel), view);
             view.pages[1] = BuildSkillPage(Page("SkillPage", panel), view);
             view.pages[2] = BuildPlayerPage(Page("PlayerPage", panel), view);
+            view.pages[3] = BuildCollapseDebugPage(Page("CollapseDebugPage", panel), view);
             for (var i = 1; i < view.pages.Length; i++) view.pages[i].SetActive(false);
             window.gameObject.SetActive(false);
         }
@@ -376,6 +378,22 @@ namespace SoulShift.Player.EditorTools
             Place((RectTransform)view.mouseAimButton.transform, new Vector2(0f, 1f), new Vector2(0f, -252f), new Vector2(124f, 20f));
             view.mouseAimButtonText = view.mouseAimButton.transform.Find("Label").GetComponent<Text>();
             view.mouseAimStatusText = Text("MouseAimStatus", page, string.Empty, small, SmallFontSize, TextAnchor.MiddleLeft, Muted, 132, -257, 292, 10);
+            return page.gameObject;
+        }
+
+        // ---------------------------------------------------------------- 붕괴 디버그(#688)
+
+        private static GameObject BuildCollapseDebugPage(RectTransform page, DeveloperWindowView view)
+        {
+            Section(page, "붕괴 늘리기", 0);
+            string[] labels = { "+10", "+30", "가득(+100)" };
+            view.collapseAddButtons = Row(page, "CollapseAdd", labels, -16);
+            Section(page, "붕괴 고정", -50);
+            view.collapseFreezeButton = MenuButton("CollapseFreeze", page, "붕괴 고정 OFF", name, NameFontSize);
+            Place((RectTransform)view.collapseFreezeButton.transform, new Vector2(0f, 1f), new Vector2(0f, -66f), new Vector2(124f, 20f));
+            view.collapseFreezeButtonText = view.collapseFreezeButton.transform.Find("Label").GetComponent<Text>();
+            view.collapseDebugStatusText = Text("CollapseDebugStatus", page, string.Empty, small, SmallFontSize,
+                TextAnchor.MiddleLeft, Muted, 0, -96, 424, 10);
             return page.gameObject;
         }
 

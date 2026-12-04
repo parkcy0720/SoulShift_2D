@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf9e979007384e078d2e9ee05505ca6f, type: 3}
+  m_Name: FirstPossessionCutsceneArt
+  m_EditorClassIdentifier:
+  bodies:
+  - bodyId: knight
+    illustration: {fileID: 21300000, guid: c729e26266374caf827aab6bfb6ee6a5, type: 3}
+    placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
+  - bodyId: mage
+    illustration: {fileID: 21300000, guid: 5845a39113d046d695cee26bb535ab63, type: 3}
+    placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
+  - bodyId: assassin
+    illustration: {fileID: 21300000, guid: b21a358337de41acab99a026fe9a703e, type: 3}
+    placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}
+  - bodyId: golem
+    illustration: {fileID: 21300000, guid: 975b53988e2c4d77a4fbb9bd5eabfb50, type: 3}
+    placeholder: {fileID: 4900000, guid: d520e160e1f60134c834e7211916d70e, type: 3}

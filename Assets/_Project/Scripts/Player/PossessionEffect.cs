@@ -326,7 +326,7 @@ namespace SoulShift.Player
         {
             if (!IsPlaying) return;
             if (player.IsGameOverRequested) { Cancel(); return; }
-            if (beganFrame == Time.frameCount || PlayerPauseRule.IsGamePaused()) return;
+            if (beganFrame == Time.frameCount || PlayerPauseRule.IsPresentationPaused()) return;
 
             elapsed += Time.deltaTime;
             if (!reachedBody && elapsed >= approachDuration) Arrive();

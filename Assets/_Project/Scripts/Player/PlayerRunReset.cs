@@ -55,6 +55,7 @@ namespace SoulShift.Player
             player.ResetForNewRun();
             if (TryGetComponent<PossessionStacks>(out var stacks)) stacks.ResetForNewRun(); // 4종 빙의 스택 초기화(#424)
             if (TryGetComponent<PossessionSkinSweep>(out var sweep)) sweep.Cancel(); // 스킨 전환 연출 중 새 판이면 ghost를 바로 지운다(Reset 구독이 없을 때의 안전망)
+            if (TryGetComponent<CollapseSystem>(out var collapse)) collapse.ResetForNewRun(); // 시험용 붕괴 고정 해제(#688)
             movement.ResetForNewRun();
             if (TryGetComponent<GolemRampageVisual>(out var rampage)) rampage.ResetForNewRun(); // 구르기 연출·먼지 즉시 정리(#299)
             if (collision != null) collision.ClearSkillPass();

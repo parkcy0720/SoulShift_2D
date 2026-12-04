@@ -223,24 +223,37 @@ namespace SoulShift.Bosses.Tests
         }
 
         [UnityTest]
-        public IEnumerator FinalBossHasNoLimitNoCountdownAndNeverTimesOut()
+        public IEnumerator FinalBossHasFiveMinuteLimitWithCountdown()
         {
-            yield return Load(fightSeconds: .4f, firstBossIsFinal: true);
-            var hud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
-                .First(component => component != null && component.GetType().Name == "HUDController");
+            // #684(AD4-07): 영혼 사냥꾼도 필드 확장 뒤 5분 제한이 흐르고 HUD에 카운트다운이 보인다(#315의 '무제한'을 대체).
+            yield return Load(fightSeconds: .4f, firstBossIsFinal: true, finalFightSeconds: null);
             var bossHud = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
                 .First(component => component != null && component.GetType().Name == "BossHealthHUD");
             var timerText = Get<UnityEngine.UI.Text>(bossHud, "countdownText");
             yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
             yield return null;
-            Assert.That(Property<bool>(arrival, "IsEncounterActive"), Is.True);
-            Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.False);
-            var before = Property<float>(arrival, "RemainingSeconds");
-            var until = Time.realtimeSinceStartup + 1.2f;
+            Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.True);
+            var remaining = Property<float>(arrival, "RemainingSeconds");
+            Assert.That(remaining, Is.GreaterThan(298f).And.LessThanOrEqualTo(300f), "중간 보스 값(0.4초)이 아니라 5분을 쓴다.");
+            Assert.That(timerText.text, Does.Match(@"^남은 시간 0?(5:00|4:5\d)$"));
+            var until = Time.realtimeSinceStartup + .6f;
             while (Time.realtimeSinceStartup < until) yield return null;
             Assert.That(flow.GetType().GetProperty("State").GetValue(flow).ToString(), Is.EqualTo("Play"));
-            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.EqualTo(before));
-            Assert.That(timerText.text, Is.Empty, "최종 보스에는 카운트다운이 없다.");
+            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.LessThan(remaining), "제한 시간이 줄어든다.");
+        }
+
+        [UnityTest]
+        public IEnumerator FinalBossTimeoutStartsJumpStrikeThenGameOver()
+        {
+            // 시간이 끝나면 바로 게임 오버하지 않고 시간 종료 점프 일격(#686, AD-Q53)을 시작하고, 그 일격으로 게임 오버가 된다.
+            yield return Load(fightSeconds: 30f, firstBossIsFinal: true, finalFightSeconds: .4f);
+            yield return WaitFor(() => Property<float>(arrival, "RemainingSeconds") > 0f);
+            Component strike = null;
+            yield return WaitFor(() => (strike = arrival.GetComponent("BossTimeOverJumpStrike")) != null &&
+                Property<bool>(strike, "IsRunning"));
+            Assert.That(Property<bool>(arrival, "HasTimeLimit"), Is.False, "일격이 시작되면 제한 시간은 다시 끝나지 않는다.");
+            Assert.That(flow.GetType().GetProperty("State").GetValue(flow).ToString(), Is.Not.EqualTo("GameOver"), "대사·점프 동안은 아직 게임 오버가 아니다.");
+            yield return WaitFor(() => flow.GetType().GetProperty("State").GetValue(flow).ToString() == "GameOver");
         }
 
         [UnityTest]
@@ -329,7 +342,7 @@ namespace SoulShift.Bosses.Tests
             }
             finally { signal.RemoveEventHandler(arrival, listener); }
         }
-        private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false)
+        private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false, float? finalFightSeconds = null)
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Additive));
@@ -354,6 +367,8 @@ namespace SoulShift.Bosses.Tests
                 forcedFinal.GetType().GetField("isFinal", Fields).SetValue(forcedFinal, true);
             }
             arrival.GetType().GetField("fightSeconds", Fields).SetValue(arrival, fightSeconds);
+            if (finalFightSeconds.HasValue)
+                arrival.GetType().GetField("finalFightSeconds", Fields).SetValue(arrival, finalFightSeconds.Value);
             Assert.That(flow.GetType().GetMethod("StartGame").Invoke(flow, null), Is.True);
         }
 

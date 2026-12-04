@@ -95,7 +95,7 @@ namespace SoulShift.Player
             soul.enabled = visible && state.Form == PlayerForm.Body && soulFrames.Length > 0
                 && (effect == null || !effect.IsPlaying || effect.MarkerOpacity > 0f);
             if (!soul.enabled) { elapsed = 0f; return; }
-            if (!PlayerPauseRule.IsGamePaused()) elapsed += Time.deltaTime;
+            if (!PlayerPauseRule.IsPresentationPaused()) elapsed += Time.deltaTime;
             soul.color = new Color(1f, 1f, 1f, effect != null && effect.IsPlaying ? effect.MarkerOpacity : 1f);
             soul.sprite = soulFrames[Mathf.FloorToInt(elapsed * soulFps) % soulFrames.Length];
             soul.sortingLayerID = source.sortingLayerID;

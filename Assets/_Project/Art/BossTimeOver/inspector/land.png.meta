@@ -1,0 +1,445 @@
+fileFormatVersion: 2
+guid: 8fac6cc2fd4e4834987de6cf4f8a8af8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2083201322625240679
+    second: land_0
+  - first:
+      213: 5882408185683326576
+    second: land_1
+  - first:
+      213: 124331726193865204
+    second: land_2
+  - first:
+      213: 7243304705480085642
+    second: land_3
+  - first:
+      213: -8470126411702252832
+    second: land_4
+  - first:
+      213: -5004380301703674066
+    second: land_5
+  - first:
+      213: -29158278245733969
+    second: land_6
+  - first:
+      213: 7833319157763913776
+    second: land_7
+  - first:
+      213: 9128699062895045166
+    second: land_8
+  - first:
+      213: -1289491739526602436
+    second: land_9
+  - first:
+      213: 8597396582744781357
+    second: land_10
+  - first:
+      213: -8661861305312510561
+    second: land_11
+  - first:
+      213: -7974898768021659811
+    second: land_12
+  - first:
+      213: 2266589808601075956
+    second: land_13
+  - first:
+      213: 4357322973637126840
+    second: land_14
+  - first:
+      213: -2166470307948916407
+    second: land_15
+  - first:
+      213: 9106571448469011451
+    second: land_16
+  - first:
+      213: 4802226788698951556
+    second: land_17
+  - first:
+      213: -1687977278839720329
+    second: land_18
+  - first:
+      213: 3620527946777131515
+    second: land_19
+  - first:
+      213: -2107955834846327374
+    second: land_20
+  - first:
+      213: -5023257353908796357
+    second: land_21
+  - first:
+      213: 5995037793355272831
+    second: land_22
+  - first:
+      213: -5991181189207417973
+    second: land_23
+  - first:
+      213: 6892132154258291160
+    second: land_24
+  - first:
+      213: 6514397522294380945
+    second: land_25
+  - first:
+      213: -7656089883285519422
+    second: land_26
+  - first:
+      213: -1629701373340171850
+    second: land_27
+  - first:
+      213: 2853948129991499661
+    second: land_28
+  - first:
+      213: 1301121387719302791
+    second: land_29
+  - first:
+      213: 8603398818878884
+    second: inspector_land_S
+  - first:
+      213: 930596874634728573
+    second: inspector_land_SW
+  - first:
+      213: -8163270897722610957
+    second: inspector_land_W
+  - first:
+      213: -8942392549628771633
+    second: inspector_land_NW
+  - first:
+      213: 629906933600350115
+    second: inspector_land_N
+  - first:
+      213: 4680874931619892701
+    second: inspector_land_NE
+  - first:
+      213: -6559762096097103983
+    second: inspector_land_E
+  - first:
+      213: 1939694269234058683
+    second: inspector_land_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: inspector_land_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10585585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a5d572eeb09e1000800000000000000
+      internalID: 8603398818878884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5045147, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7411bd4de42aec00800000000000000
+      internalID: 930596874634728573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5382883, y: 0.09684685}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3faa5ff8e5c36be80800000000000000
+      internalID: -8163270897722610957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.51580137, y: 0.10810811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc2074dda5d36e380800000000000000
+      internalID: -8942392549628771633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.49887386, y: 0.11738149}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3afedcac401edb800800000000000000
+      internalID: 629906933600350115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.49435666, y: 0.11060948}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddd0c3133fec5f040800000000000000
+      internalID: 4680874931619892701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.4662162, y: 0.103837475}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19f6f03f02b07f4a0800000000000000
+      internalID: -6559762096097103983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: inspector_land_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.51693004, y: 0.103837475}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb59e8239ad2bea10800000000000000
+      internalID: 1939694269234058683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      inspector_land_E: -6559762096097103983
+      inspector_land_N: 629906933600350115
+      inspector_land_NE: 4680874931619892701
+      inspector_land_NW: -8942392549628771633
+      inspector_land_S: 8603398818878884
+      inspector_land_SE: 1939694269234058683
+      inspector_land_SW: 930596874634728573
+      inspector_land_W: -8163270897722610957
+      land_0: -2083201322625240679
+      land_1: 5882408185683326576
+      land_10: 8597396582744781357
+      land_11: -8661861305312510561
+      land_12: -7974898768021659811
+      land_13: 2266589808601075956
+      land_14: 4357322973637126840
+      land_15: -2166470307948916407
+      land_16: 9106571448469011451
+      land_17: 4802226788698951556
+      land_18: -1687977278839720329
+      land_19: 3620527946777131515
+      land_2: 124331726193865204
+      land_20: -2107955834846327374
+      land_21: -5023257353908796357
+      land_22: 5995037793355272831
+      land_23: -5991181189207417973
+      land_24: 6892132154258291160
+      land_25: 6514397522294380945
+      land_26: -7656089883285519422
+      land_27: -1629701373340171850
+      land_28: 2853948129991499661
+      land_29: 1301121387719302791
+      land_3: 7243304705480085642
+      land_4: -8470126411702252832
+      land_5: -5004380301703674066
+      land_6: -29158278245733969
+      land_7: 7833319157763913776
+      land_8: 9128699062895045166
+      land_9: -1289491739526602436
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

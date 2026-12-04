@@ -123,6 +123,12 @@ namespace SoulShift.UI
         [Tooltip("{0}=버릴 스킬 이름과 레벨")]
         [SerializeField] private string replaceChosenMessage = "{0}을(를) 버리고 새 스킬을 Lv.1로 받습니다.";
 
+        [Header("가득 찬 채 빙의했을 때 먼저 묻는 문구 (선택창 전)")]
+        [SerializeField] private string discardFullMessage = "스킬 칸이 가득 찼습니다. 스킬을 버리시겠습니까?";
+        [SerializeField] private string discardPickMessage = "버릴 스킬을 고른 뒤 버리기를 누르면 새 스킬을 고를 수 있습니다. 취소하면 스킬 선택 없이 게임으로 돌아갑니다.";
+        [Tooltip("{0}=버릴 스킬 이름과 레벨")]
+        [SerializeField] private string discardChosenMessage = "{0}을(를) 버리고 새 스킬을 고릅니다.";
+
         private SkillSelectionSession session;
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
         private View view = View.None;
@@ -399,6 +405,7 @@ namespace SoulShift.UI
                     return;
 
                 case SkillSelectionState.Replacing:
+                case SkillSelectionState.DiscardPromptRequired:
                     if (!CanShow())
                     {
                         Close();
@@ -591,10 +598,16 @@ namespace SoulShift.UI
             chooseGroup.SetActive(false);
             replaceGroup.SetActive(true);
 
-            var pending = inventory != null ? inventory.PendingReplacement : null;
+            // 가득 찬 채 빙의한 직후(선택창 전)에는 받을 새 스킬이 아직 없으므로 새 스킬 카드를 숨긴다.
+            var discardFirst = IsDiscardPrompt;
+            var pending = discardFirst || inventory == null ? null : inventory.PendingReplacement;
             FillCard(newSkillCard, new SkillOffer(-1, pending, 0));
-            SetCardChosen(newSkillCard, true);
-            if (newSkillCard.button != null) newSkillCard.button.interactable = false;
+            SetCardChosen(newSkillCard, !discardFirst);
+            if (newSkillCard.button != null)
+            {
+                newSkillCard.button.interactable = false;
+                newSkillCard.button.gameObject.SetActive(!discardFirst);
+            }
 
             for (var index = 0; index < slots.Length; index++)
             {
@@ -628,8 +641,11 @@ namespace SoulShift.UI
         private void RefreshReplaceInfo()
         {
             var hasSlot = chosenSlot >= 0 && !string.IsNullOrEmpty(SlotName(chosenSlot));
-            SetText(replaceFullText, replaceFullMessage);
-            SetText(replaceInfoText, hasSlot ? string.Format(replaceChosenMessage, SlotName(chosenSlot)) : replacePickMessage);
+            var discardFirst = IsDiscardPrompt;
+            SetText(replaceFullText, discardFirst ? discardFullMessage : replaceFullMessage);
+            var chosenMessage = discardFirst ? discardChosenMessage : replaceChosenMessage;
+            var pickMessage = discardFirst ? discardPickMessage : replacePickMessage;
+            SetText(replaceInfoText, hasSlot ? string.Format(chosenMessage, SlotName(chosenSlot)) : pickMessage);
 
             SetButtonEnabled(replaceConfirmButton, hasSlot);
             SetButtonEnabled(replaceCancelButton, true);
@@ -649,7 +665,11 @@ namespace SoulShift.UI
                 return;
             }
 
-            if (!session.TryConfirmReplacement(openedSessionId, chosenSlot, out _))
+            // 선택창 전 가득 참 확인이면 칸만 비우고 선택창으로 넘어간다(세션이 Choosing으로 바꿔 Refresh가 선택창을 연다).
+            var accepted = IsDiscardPrompt
+                ? session.TryDiscardForSelection(openedSessionId, chosenSlot, out _)
+                : session.TryConfirmReplacement(openedSessionId, chosenSlot, out _);
+            if (!accepted)
             {
                 Debug.LogWarning($"[SkillSelection] 교체가 거부되었습니다(상태 {session.State}).", this);
                 Refresh();
@@ -664,11 +684,17 @@ namespace SoulShift.UI
                 return;
             }
 
-            if (!session.TryCancelReplacement(openedSessionId))
+            // 선택창 전 가득 참 확인의 취소는 스킬 선택 없이 인게임으로 돌아간다(세션이 Cancelled가 되어 닫는다).
+            var accepted = IsDiscardPrompt
+                ? session.TryCancelDiscardPrompt(openedSessionId)
+                : session.TryCancelReplacement(openedSessionId);
+            if (!accepted)
             {
                 Refresh();
             }
         }
+
+        private bool IsDiscardPrompt => session != null && session.State == SkillSelectionState.DiscardPromptRequired;
 
         // ---------------------------------------------------------------- 공통
 

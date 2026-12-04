@@ -23,11 +23,16 @@ namespace SoulShift.UI.Story
         private Catalogue catalogue;
         private Texture2D texture;
         private RectTransform frame;
+        private Image illustration;
         private Canvas canvas;
         private byte[] frames;
         private StoryPixelMotion motion;
         private int cutIndex = -1;
         public Action Advance, Skip;
+        // #699: 화면 오른쪽 위의 스킵 버튼(320x180 픽셀 좌표, 위가 y=0)과 대사창의 "다음" 삼각형(▶).
+        public const int SkipX = 252, SkipY = 7, SkipW = 60, SkipH = 15;
+        public const int TriangleX = 298, TriangleY = 137, TriangleRows = 9;
+        public const byte TriangleColor = 13;
         public Cut Current => catalogue.cuts[cutIndex];
         public int CutCount => catalogue.cuts.Length;
 
@@ -43,19 +48,31 @@ namespace SoulShift.UI.Story
             backdrop.transform.SetParent(transform, false);
             var full = (RectTransform)backdrop.transform; full.anchorMin = Vector2.zero; full.anchorMax = Vector2.one; full.sizeDelta = Vector2.zero;
             backdrop.GetComponent<Image>().color = Color.black;
-            var picture = new GameObject("Native320", typeof(RectTransform), typeof(RawImage));
+            var picture = new GameObject("Native320", typeof(RectTransform), typeof(Image));
             picture.transform.SetParent(transform, false); frame = (RectTransform)picture.transform;
             frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(.5f, .5f);
             texture = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            picture.GetComponent<RawImage>().texture = texture;
+            illustration = picture.GetComponent<Image>(); illustration.raycastTarget = false; illustration.enabled = false;
+            var overlay = new GameObject("DialoguePixels", typeof(RectTransform), typeof(RawImage));
+            overlay.transform.SetParent(picture.transform, false);
+            var overlayRect = (RectTransform)overlay.transform;
+            overlayRect.anchorMin = Vector2.zero; overlayRect.anchorMax = Vector2.one; overlayRect.sizeDelta = Vector2.zero;
+            overlay.GetComponent<RawImage>().texture = texture;
             // Pointer events bubble from the RawImage to this single handler, including the pixel skip rectangle.
             gameObject.SetActive(false);
         }
 
-        public void Show(int index)
+        public void Show(int index) => Show(index, null, null);
+
+        /// <summary>별도 Image로 그려 읽기 불가/아틀라스 Sprite도 지원한다. 누락 시 기존 프레임.</summary>
+        public void Show(int index, Sprite sprite, TextAsset placeholder)
         {
             cutIndex = index;
-            var packed = Resources.Load<TextAsset>("StoryCutscenes/" + Current.id);
+            // 외부 호출에서도 첫 빙의 컷 이외의 그림은 교체하지 않는다.
+            var isPossession = Current.id == "possession";
+            illustration.sprite = isPossession ? sprite : null;
+            illustration.enabled = illustration.sprite != null;
+            var packed = isPossession && placeholder != null ? placeholder : Resources.Load<TextAsset>("StoryCutscenes/" + Current.id);
             using (var input = new MemoryStream(packed.bytes))
             using (var gzip = new GZipStream(input, CompressionMode.Decompress))
             using (var output = new MemoryStream()) { gzip.CopyTo(output); frames = output.ToArray(); }
@@ -75,19 +92,52 @@ namespace SoulShift.UI.Story
             var count = frames.Length / (W * H);
             var at = Mathf.Clamp(Mathf.FloorToInt(seconds * 10), 0, count - 1) * W * H;
             Buffer.BlockCopy(frames, at, indices, 0, indices.Length);
-            motion?.Apply(indices, time);
-            Rect(8, 7, 184, 13, 1); Text(Current.label, 12, 9, 10, 180);
+            if (!illustration.enabled) motion?.Apply(indices, time);
             Panel(8, 131, 304, 47);
             var line = Current.lines[lineIndex];
-            Text(line.speaker, 18, 136, 20, 210); Text("ENTER", 262, 136, 8, 44);
+            Text(line.speaker, 18, 136, 20, 210); Triangle();
+            DrawSkipButton();
             Text(line.text.Substring(0, Mathf.Min(line.text.Length, Mathf.FloorToInt(reveal))), 18, 150, 13, 279, 2);
-            for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) pixels[(H - 1 - y) * W + x] = palette[indices[y * W + x]];
+            for (var y = 0; y < H; y++) for (var x = 0; x < W; x++)
+            {
+                // 배경은 Sprite가 담당하고 대사창·스킵 버튼만 그 위에 합성한다.
+                // 우상단 SKIP 버튼(#718, x252..312·y7..22)도 보존한다. #718 병합 후에는 SkipX·SkipY·SkipW·SkipH 상수로 바꿔도 된다.
+                var isUi = (x >= 252 && x < 312 && y >= 7 && y < 22)
+                    || (x >= 8 && x < 312 && y >= 131 && y < 178);
+                pixels[(H - 1 - y) * W + x] = illustration.enabled && !isUi ? new Color32(0, 0, 0, 0) : palette[indices[y * W + x]];
+            }
             texture.SetPixels32(pixels); texture.Apply(false, false);
         }
 
-        // 대사가 나오는 동안 마우스 입력은 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
-        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 클릭은 여기서 버린다.
-        public void OnPointerClick(PointerEventData e) { }
+        // 대사가 나오는 동안 마우스 입력은 스킵 버튼 외에는 받지 않는다(실수 클릭으로 대사가 넘어가는 것을 막는다). 키보드 Enter·Space만 진행한다.
+        // 이 화면이 마우스를 가로채는 InputShield라 뒤쪽 게임 화면 클릭도 막힌다. 버튼 밖 클릭은 여기서 버린다(#670 유지, #699).
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e == null || e.button != PointerEventData.InputButton.Left || frame == null) return;
+            if (IsSkipButtonAt(e.position)) Skip?.Invoke();
+        }
+
+        /// <summary>화면 좌표(픽셀)가 스킵 버튼 위인지. 320x180 프레임 안의 위치로 환산해 비교한다.</summary>
+        public bool IsSkipButtonAt(Vector2 screenPosition)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, screenPosition, null, out var local)) return false;
+            var rect = frame.rect;
+            if (rect.width <= 0f || rect.height <= 0f) return false;
+            var x = (local.x - rect.xMin) / rect.width * W;
+            var y = (rect.yMax - local.y) / rect.height * H;
+            return x >= SkipX && x < SkipX + SkipW && y >= SkipY && y < SkipY + SkipH;
+        }
+
+        private void Triangle()
+        {
+            for (var r = 0; r < TriangleRows; r++) Rect(TriangleX, TriangleY + r, 5 - Mathf.Abs(r - TriangleRows / 2), 1, TriangleColor);
+        }
+
+        private void DrawSkipButton()
+        {
+            Panel(SkipX, SkipY, SkipW, SkipH);
+            Text("SKIP", SkipX + 7, SkipY + 2, 13, 26); Text("ESC", SkipX + 33, SkipY + 2, 10, 24);
+        }
 
         private void Dot(int x, int y, byte c) { if (x >= 0 && x < W && y >= 0 && y < H) indices[y * W + x] = c; }
         private void Rect(int x, int y, int w, int h, byte c) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) Dot(xx, yy, c); }

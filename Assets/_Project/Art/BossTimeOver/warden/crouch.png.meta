@@ -1,0 +1,485 @@
+fileFormatVersion: 2
+guid: d892aeba2c27efa419183feb0645442f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4129041442308449352
+    second: crouch_0
+  - first:
+      213: -8114376900488553988
+    second: crouch_1
+  - first:
+      213: 2425269050296839991
+    second: crouch_2
+  - first:
+      213: -5477599203237680634
+    second: crouch_3
+  - first:
+      213: -3648381914085300139
+    second: crouch_4
+  - first:
+      213: 4860617331175594499
+    second: crouch_5
+  - first:
+      213: 3392361475008298594
+    second: crouch_6
+  - first:
+      213: 4417882536770566306
+    second: crouch_7
+  - first:
+      213: -7605760291873318086
+    second: crouch_8
+  - first:
+      213: 4785730289167440077
+    second: crouch_9
+  - first:
+      213: 5165823191069340943
+    second: crouch_10
+  - first:
+      213: 3868061093431347045
+    second: crouch_11
+  - first:
+      213: -3385643667242561945
+    second: crouch_12
+  - first:
+      213: 8721056886239616327
+    second: crouch_13
+  - first:
+      213: -1470606946203038035
+    second: crouch_14
+  - first:
+      213: -9192111829132422544
+    second: crouch_15
+  - first:
+      213: -584446004567249735
+    second: crouch_16
+  - first:
+      213: 8894099938810486365
+    second: crouch_17
+  - first:
+      213: -8588359506958924094
+    second: crouch_18
+  - first:
+      213: 4931081664078142714
+    second: crouch_19
+  - first:
+      213: 2438798242284169644
+    second: crouch_20
+  - first:
+      213: -1840258478429422318
+    second: crouch_21
+  - first:
+      213: 761370297227350814
+    second: crouch_22
+  - first:
+      213: 6047455917945032861
+    second: crouch_23
+  - first:
+      213: -1909962916437941555
+    second: crouch_24
+  - first:
+      213: -2023080997454508165
+    second: crouch_25
+  - first:
+      213: -4967665487925382688
+    second: crouch_26
+  - first:
+      213: -9176620233090398179
+    second: crouch_27
+  - first:
+      213: -753736412215786876
+    second: crouch_28
+  - first:
+      213: -6943144523115829141
+    second: crouch_29
+  - first:
+      213: -7066822126423014507
+    second: crouch_30
+  - first:
+      213: -1794660855638537596
+    second: crouch_31
+  - first:
+      213: 2909493238065128942
+    second: crouch_32
+  - first:
+      213: -3111780422760800616
+    second: crouch_33
+  - first:
+      213: -6655214817140016021
+    second: crouch_34
+  - first:
+      213: 1893136170354275995
+    second: crouch_35
+  - first:
+      213: -7782082414004140398
+    second: crouch_36
+  - first:
+      213: 2447580288339726727
+    second: crouch_37
+  - first:
+      213: -5941579816995005848
+    second: crouch_38
+  - first:
+      213: -6105067939353268062
+    second: crouch_39
+  - first:
+      213: 5538270774945703598
+    second: warden_crouch_S
+  - first:
+      213: 4590855343722856565
+    second: warden_crouch_SW
+  - first:
+      213: -7642683045069755483
+    second: warden_crouch_W
+  - first:
+      213: 8897984726858622404
+    second: warden_crouch_NW
+  - first:
+      213: -8274652335813372004
+    second: warden_crouch_N
+  - first:
+      213: 68272075016844471
+    second: warden_crouch_NE
+  - first:
+      213: -9176580954528887234
+    second: warden_crouch_E
+  - first:
+      213: -3004972438563377733
+    second: warden_crouch_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warden_crouch_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.518018, y: 0.17567568}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea6e0924de3ebdc40800000000000000
+      internalID: 5538270774945703598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.4819413, y: 0.16891892}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5700ec99c9ef5bf30800000000000000
+      internalID: 4590855343722856565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5315315, y: 0.15765765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ab67bf534cbfe590800000000000000
+      internalID: -7642683045069755483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.47629797, y: 0.17117117}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c5624d27fdfb7b70800000000000000
+      internalID: 8897984726858622404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5146396, y: 0.1918736}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c97dcf3aa878a2d80800000000000000
+      internalID: -8274652335813372004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5180587, y: 0.18961625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b4357b271d82f000800000000000000
+      internalID: 68272075016844471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.46396396, y: 0.17155756}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3ec0b0dd3c36a080800000000000000
+      internalID: -9176580954528887234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_crouch_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5248307, y: 0.18735892}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbd2797fc713c46d0800000000000000
+      internalID: -3004972438563377733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      crouch_0: -4129041442308449352
+      crouch_1: -8114376900488553988
+      crouch_10: 5165823191069340943
+      crouch_11: 3868061093431347045
+      crouch_12: -3385643667242561945
+      crouch_13: 8721056886239616327
+      crouch_14: -1470606946203038035
+      crouch_15: -9192111829132422544
+      crouch_16: -584446004567249735
+      crouch_17: 8894099938810486365
+      crouch_18: -8588359506958924094
+      crouch_19: 4931081664078142714
+      crouch_2: 2425269050296839991
+      crouch_20: 2438798242284169644
+      crouch_21: -1840258478429422318
+      crouch_22: 761370297227350814
+      crouch_23: 6047455917945032861
+      crouch_24: -1909962916437941555
+      crouch_25: -2023080997454508165
+      crouch_26: -4967665487925382688
+      crouch_27: -9176620233090398179
+      crouch_28: -753736412215786876
+      crouch_29: -6943144523115829141
+      crouch_3: -5477599203237680634
+      crouch_30: -7066822126423014507
+      crouch_31: -1794660855638537596
+      crouch_32: 2909493238065128942
+      crouch_33: -3111780422760800616
+      crouch_34: -6655214817140016021
+      crouch_35: 1893136170354275995
+      crouch_36: -7782082414004140398
+      crouch_37: 2447580288339726727
+      crouch_38: -5941579816995005848
+      crouch_39: -6105067939353268062
+      crouch_4: -3648381914085300139
+      crouch_5: 4860617331175594499
+      crouch_6: 3392361475008298594
+      crouch_7: 4417882536770566306
+      crouch_8: -7605760291873318086
+      crouch_9: 4785730289167440077
+      warden_crouch_E: -9176580954528887234
+      warden_crouch_N: -8274652335813372004
+      warden_crouch_NE: 68272075016844471
+      warden_crouch_NW: 8897984726858622404
+      warden_crouch_S: 5538270774945703598
+      warden_crouch_SE: -3004972438563377733
+      warden_crouch_SW: 4590855343722856565
+      warden_crouch_W: -7642683045069755483
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

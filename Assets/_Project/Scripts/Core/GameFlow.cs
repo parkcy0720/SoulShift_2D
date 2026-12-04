@@ -37,21 +37,22 @@ namespace SoulShift.Core
         private float hitStopUntil = -1f;
 
         /// <summary>슬로모션 한 번의 최대 길이(실제 초). 실수로 긴 값이 들어와도 게임이 오래 느려지지 않게 한다.</summary>
-        public const float MaxSlowMotionSeconds = 1.5f;
+        public const float MaxSlowMotionSeconds = 2f;
 
         /// <summary>슬로모션 배율의 하한. 0에 가까우면 정지처럼 보이므로 막는다.</summary>
         public const float MinSlowMotionScale = 0.1f;
+        public const float DefaultSlowMotionScale = 0.15f;
 
         // 슬로모션이 시작·끝나는 시각(Time.unscaledTime)과 배율. 슬로모션 중이 아니면 끝 시각이 음수다.
         private float slowStart = -1f;
         private float slowUntil = -1f;
         private float slowScale = 1f;
 
-        [Tooltip("플레이어가 죽는 순간의 게임 속도(#625). 0.3이면 평소의 30%.")]
-        [SerializeField, Range(MinSlowMotionScale, 1f)] private float defeatSlowScale = 0.3f;
+        [Tooltip("플레이어가 죽는 순간의 게임 속도(#625). 0.15이면 평소의 15%.")]
+        [SerializeField, Range(MinSlowMotionScale, 1f)] private float defeatSlowScale = DefaultSlowMotionScale;
 
-        [Tooltip("사망 슬로우 시간(실제 초, #625). 영혼 시간이 끝나 죽으면 이 시간 뒤 게임 오버가 된다. 끝 30% 구간은 1배속으로 돌아온다. 0이면 느려지지 않는다.")]
-        [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 1f;
+        [Tooltip("사망 슬로우 시간(실제 초, #625). 영혼 시간이 끝나 죽으면 이 시간 뒤 게임 오버가 된다. 마지막 0.3초에 1배속으로 돌아온다. 0이면 느려지지 않는다.")]
+        [SerializeField, Range(0f, MaxSlowMotionSeconds)] private float defeatSlowSeconds = 2f;
 
         // 플레이어가 죽어 슬로우 뒤의 게임 오버를 기다리는 중인지. 게임 오버가 되거나 타이틀로 나가면 지운다.
         private bool defeatPending;
@@ -394,7 +395,7 @@ namespace SoulShift.Core
 
         /// <summary>
         /// PLAY 중에 게임 시간을 seconds(실제 시간) 동안 scale배로 느리게 한다(보스 처치 연출용). 상태는 PLAY 그대로다.
-        /// 끝나기 전 30% 구간에서 배율이 부드럽게 1로 돌아온다. 히트스톱(0)이 우선하고, ESC·결과 화면 같은 상태 전환이 오면 그 자리에서 끝난다.
+        /// 마지막 실제 0.3초에 배율이 부드럽게 1로 돌아온다. 히트스톱(0)이 우선하고, ESC·결과 화면 같은 상태 전환이 오면 그 자리에서 끝난다.
         /// 이미 슬로모션 중이면 더 늦게 끝나는 쪽을 따른다. PLAY가 아니거나 값이 잘못됐으면 false.
         /// </summary>
         public bool RequestSlowMotion(float scale, float seconds)
@@ -444,19 +445,20 @@ namespace SoulShift.Core
         }
 
         /// <summary>
-        /// 육체가 죽고 영혼으로 계속할 때(#620)의 슬로우. 게임 상태는 바꾸지 않으며 값은 사망 슬로우와 같다(#625).
+        /// 기존 호출자 호환용 슬로우 요청. 육체→영혼 전환에서는 호출하지 않는다(2026-12-04 A 결정).
         /// PLAY가 아니거나 시간이 0이면 false.
         /// </summary>
         public bool RequestDeathSlowMotion() => RequestSlowMotion(defeatSlowScale, defeatSlowSeconds);
 
-        // 슬로모션 배율. 앞 70%는 일정하고, 끝 30%에서 선형으로 1까지 돌아온다.
+        // 슬로모션 배율. 마지막 실제 0.3초에 선형으로 1까지 돌아온다.
         private float SlowFactor()
         {
             if (slowUntil < 0f) return 1f;
             var length = slowUntil - slowStart;
             if (length <= 0f) return 1f;
-            var t = Mathf.Clamp01((Time.unscaledTime - slowStart) / length);
-            return t < 0.7f ? slowScale : Mathf.Lerp(slowScale, 1f, (t - 0.7f) / 0.3f);
+            var recovery = Mathf.Min(0.3f, length);
+            var t = Mathf.Clamp01((Time.unscaledTime - (slowUntil - recovery)) / recovery);
+            return Mathf.Lerp(slowScale, 1f, t);
         }
 
         /// <summary>허용된 전이일 때만 상태를 바꾸고 true를 반환한다.</summary>
