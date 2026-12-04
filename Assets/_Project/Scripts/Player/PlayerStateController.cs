@@ -154,6 +154,8 @@ namespace SoulShift.Player
             movement = GetComponent<PlayerMovement>();
             // 상점 연결(최대 체력 증가·체력 포션)은 코드로 붙인다. Player 프리팹과 Main은 수정하지 않는다(#419·#415).
             if (!TryGetComponent<PlayerShopLink>(out _)) gameObject.AddComponent<PlayerShopLink>();
+            // 시간 종료 사망 API(#685)도 같은 방식으로 코드에서 붙인다.
+            if (!TryGetComponent<PlayerTimeOverDeath>(out _)) gameObject.AddComponent<PlayerTimeOverDeath>();
             // 다른 컴포넌트가 Start에서 Form을 읽어도 올바른 시작 상태가 보이도록 Awake에서 정한다.
             ResetForNewRun();
         }
@@ -298,6 +300,27 @@ namespace SoulShift.Player
 
             // HP 반영과 사망 처리를 끝낸 뒤 알린다. 구독자 예외가 피해 처리를 되돌리지 않는다.
             Damaged?.Invoke(new PlayerDamageResult(amount, applied, source));
+            return true;
+        }
+
+        /// <summary>
+        /// 시간 종료 사망(#685, AD-Q53). 육체·영혼(무적) 어느 상태든, 쉴드·무적·피해 필터·부활권 가로채기와 상관없이 즉시 사망으로 확정하고
+        /// 기존 게임 오버 흐름(<see cref="RequestGameOver"/>)으로 보낸다. 이미 게임 오버 요청이 있으면 false(한 번만).
+        /// 육체는 HP를 0으로 만들되 영혼으로 돌아가지 않고(스킬 상실·<see cref="BodyDied"/> 슬로우 중복 없음) 영혼 시간 만료 이벤트도 내지 않는다.
+        /// 일시정지 중이면 GameFlow가 요청을 거부하고 재개 뒤 보류분이 다시 전달된다. 보스 쪽은 <see cref="PlayerTimeOverDeath"/>를 부른다.
+        /// </summary>
+        internal bool KillByTimeOver(string reason)
+        {
+            if (gameOverRequested) return false;
+
+            invincibleRemaining = 0f;
+            if (Form == PlayerForm.Body && CurrentHp > 0f)
+            {
+                CurrentHp = 0f;
+                HpChanged?.Invoke(CurrentHp, MaxHp);
+            }
+
+            RequestGameOver(string.IsNullOrEmpty(reason) ? "시간 종료 사망" : reason);
             return true;
         }
 
