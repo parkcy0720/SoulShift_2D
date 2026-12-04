@@ -110,7 +110,7 @@ namespace SoulShift.Player
             if (!skinPending.Contains(body.Id)) return;
 
             // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
-            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsGamePaused())
+            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsPlayerControlLocked())
             {
                 skinSettleFramesLeft = SettleFrames;
                 return;
@@ -130,7 +130,7 @@ namespace SoulShift.Player
             if (pendingBody == null) return;
 
             // 빙의 연출 중이거나 정지(능력 선택·메뉴·상점 등) 중이면 계속 기다린다.
-            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsGamePaused())
+            if ((possessionEffect != null && possessionEffect.IsPlaying) || PlayerPauseRule.IsPlayerControlLocked())
             {
                 settleFramesLeft = SettleFrames;
                 return;

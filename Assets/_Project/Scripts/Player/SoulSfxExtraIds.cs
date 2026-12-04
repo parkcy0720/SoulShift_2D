@@ -8,6 +8,9 @@ namespace SoulShift.Player
     /// </summary>
     public static class SoulSfxExtraIds
     {
+        /// <summary>#682: 사용자가 선택한 Pixabay Alarm을 3초로 편집한 웨이브 경고음.</summary>
+        public const string WaveSiren = "wave.siren";
+
         public const string ShopOpen = "shop.open";
         public const string ShopHover = "shop.hover";
         public const string ShopPurchase = "shop.purchase";

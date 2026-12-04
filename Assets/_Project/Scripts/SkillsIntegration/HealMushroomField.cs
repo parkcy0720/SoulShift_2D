@@ -136,7 +136,7 @@ namespace SoulShift.SkillsIntegration
         {
             Bind();
             return subscribedFlow != null && subscribedFlow.isActiveAndEnabled && subscribedFlow.IsPlaying
-                && Time.timeScale > 0f && !PlayerPauseRule.IsGamePaused();
+                && Time.timeScale > 0f && !PlayerPauseRule.IsPlayerControlLocked();
         }
 
         // 놓여야 하는데 아직 없는 만큼 놓는다. 자리를 못 찾으면 잠시 뒤 다시 시도하도록 되돌린다.

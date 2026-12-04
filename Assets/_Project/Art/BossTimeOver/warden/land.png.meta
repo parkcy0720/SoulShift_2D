@@ -1,0 +1,445 @@
+fileFormatVersion: 2
+guid: 01d09e1239c200748b2e9b70a5962214
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2083201322625240679
+    second: land_0
+  - first:
+      213: 5882408185683326576
+    second: land_1
+  - first:
+      213: 124331726193865204
+    second: land_2
+  - first:
+      213: 7243304705480085642
+    second: land_3
+  - first:
+      213: -8470126411702252832
+    second: land_4
+  - first:
+      213: -5004380301703674066
+    second: land_5
+  - first:
+      213: -29158278245733969
+    second: land_6
+  - first:
+      213: 7833319157763913776
+    second: land_7
+  - first:
+      213: 9128699062895045166
+    second: land_8
+  - first:
+      213: -1289491739526602436
+    second: land_9
+  - first:
+      213: 8597396582744781357
+    second: land_10
+  - first:
+      213: -8661861305312510561
+    second: land_11
+  - first:
+      213: -7974898768021659811
+    second: land_12
+  - first:
+      213: 2266589808601075956
+    second: land_13
+  - first:
+      213: 4357322973637126840
+    second: land_14
+  - first:
+      213: -2166470307948916407
+    second: land_15
+  - first:
+      213: 9106571448469011451
+    second: land_16
+  - first:
+      213: 4802226788698951556
+    second: land_17
+  - first:
+      213: -1687977278839720329
+    second: land_18
+  - first:
+      213: 3620527946777131515
+    second: land_19
+  - first:
+      213: -2107955834846327374
+    second: land_20
+  - first:
+      213: -5023257353908796357
+    second: land_21
+  - first:
+      213: 5995037793355272831
+    second: land_22
+  - first:
+      213: -5991181189207417973
+    second: land_23
+  - first:
+      213: 6892132154258291160
+    second: land_24
+  - first:
+      213: 6514397522294380945
+    second: land_25
+  - first:
+      213: -7656089883285519422
+    second: land_26
+  - first:
+      213: -1629701373340171850
+    second: land_27
+  - first:
+      213: 2853948129991499661
+    second: land_28
+  - first:
+      213: 1301121387719302791
+    second: land_29
+  - first:
+      213: 5707017598170586589
+    second: warden_land_S
+  - first:
+      213: -2935100013572835679
+    second: warden_land_SW
+  - first:
+      213: -3016786569830198322
+    second: warden_land_W
+  - first:
+      213: 1616959512720937902
+    second: warden_land_NW
+  - first:
+      213: 8376841589782808398
+    second: warden_land_N
+  - first:
+      213: 7249601563109110515
+    second: warden_land_NE
+  - first:
+      213: -3494520190861223653
+    second: warden_land_E
+  - first:
+      213: -772271431533244954
+    second: warden_land_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warden_land_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.509009, y: 0.14864865}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddd5cd9b446633f40800000000000000
+      internalID: 5707017598170586589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.4853273, y: 0.13513513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a63fb6a61e6447d0800000000000000
+      internalID: -2935100013572835679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5067568, y: 0.13513513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec31a1e29983226d0800000000000000
+      internalID: -3016786569830198322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.49209931, y: 0.13513513}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea39beb1c18907610800000000000000
+      internalID: 1616959512720937902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5112613, y: 0.17832957}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4709b22b05804470800000000000000
+      internalID: 8376841589782808398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.510158, y: 0.1670429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f23c3c2632cb9460800000000000000
+      internalID: 7249601563109110515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.46846846, y: 0.1670429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b195943b668f08fc0800000000000000
+      internalID: -3494520190861223653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_land_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.50564337, y: 0.15801354}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ed474589375845f0800000000000000
+      internalID: -772271431533244954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      land_0: -2083201322625240679
+      land_1: 5882408185683326576
+      land_10: 8597396582744781357
+      land_11: -8661861305312510561
+      land_12: -7974898768021659811
+      land_13: 2266589808601075956
+      land_14: 4357322973637126840
+      land_15: -2166470307948916407
+      land_16: 9106571448469011451
+      land_17: 4802226788698951556
+      land_18: -1687977278839720329
+      land_19: 3620527946777131515
+      land_2: 124331726193865204
+      land_20: -2107955834846327374
+      land_21: -5023257353908796357
+      land_22: 5995037793355272831
+      land_23: -5991181189207417973
+      land_24: 6892132154258291160
+      land_25: 6514397522294380945
+      land_26: -7656089883285519422
+      land_27: -1629701373340171850
+      land_28: 2853948129991499661
+      land_29: 1301121387719302791
+      land_3: 7243304705480085642
+      land_4: -8470126411702252832
+      land_5: -5004380301703674066
+      land_6: -29158278245733969
+      land_7: 7833319157763913776
+      land_8: 9128699062895045166
+      land_9: -1289491739526602436
+      warden_land_E: -3494520190861223653
+      warden_land_N: 8376841589782808398
+      warden_land_NE: 7249601563109110515
+      warden_land_NW: 1616959512720937902
+      warden_land_S: 5707017598170586589
+      warden_land_SE: -772271431533244954
+      warden_land_SW: -2935100013572835679
+      warden_land_W: -3016786569830198322
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

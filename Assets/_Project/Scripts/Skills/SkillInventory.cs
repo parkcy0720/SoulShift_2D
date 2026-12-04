@@ -207,6 +207,22 @@ namespace SoulShift.Skills
         }
 
         /// <summary>
+        /// 스킬이 가득 찬 상태로 빙의했을 때 플레이어가 버리기로 고른 한 칸을 비운다(가득 참 확인 화면, 모든 빌드).
+        /// 빈 칸이거나 범위 밖이면 false이고 아무것도 바꾸지 않는다. 세션이 호출하며 인벤토리 변경 알림은 평소대로 나간다.
+        /// </summary>
+        public bool TryDiscardAt(int slotIndex, out SkillSlot discarded)
+        {
+            discarded = default;
+            if (slotIndex < 0 || slotIndex >= Capacity || slots[slotIndex].IsEmpty) return false;
+
+            discarded = slots[slotIndex];
+            slots[slotIndex] = default;
+            Count--;
+            NotifyInventoryChanged();
+            return true;
+        }
+
+        /// <summary>
         /// Removes the skill in one occupied slot and returns the removed snapshot. Other slots keep
         /// their indices. Used by the QA developer window (#393); gameplay skill loss uses TryLoseRandomSkill.
         /// Active effects stop through the normal Changed path. Editor/development builds only.

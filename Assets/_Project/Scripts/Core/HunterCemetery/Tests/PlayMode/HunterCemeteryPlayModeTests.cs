@@ -330,6 +330,36 @@ namespace SoulShift.HunterCemetery.Tests
             Object.Destroy(special);
         }
 
+        // #742: 확장 연출이 없는 일반 활성화는 기존처럼 즉시 전체 세기, 페이드 인을 요청하면 0에서 시작해 전체 세기에 도달한다.
+        [UnityTest]
+        public IEnumerator Grayscale_ActivatedWithoutExpansion_IsFullStrengthAtOnce_FadeInStartsFromZero()
+        {
+            yield return Prepare(false);
+            Call(runtime, "Activate");
+            Assert.That(Read<bool>(runtime, "IsGrayscalePending"), Is.False, "연출이 없으면 대기하지 않는다.");
+            var filter = Read<Component>(runtime, "Grayscale");
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(Read<bool>(filter, "IsFading"), Is.False);
+            Assert.That(Read<float>(filter, "CurrentStrength"), Is.EqualTo(Read<float>(filter, "Strength")));
+            yield return null; yield return null;
+            Assert.That(player.GetComponent<SpriteRenderer>().sharedMaterial.shader.name, Is.EqualTo(GrayShader));
+            Call(runtime, "Deactivate");
+
+            // 페이드 인: 0에서 시작해 실시간으로 올라 전체 세기에서 멈춘다.
+            var visual = player.GetComponent<SpriteRenderer>();
+            var host = new GameObject("FadeHost");
+            var fade = host.AddComponent(filter.GetType());
+            Call(fade, "Configure", player, 1f);
+            Call(fade, "BeginFadeIn", .4f);
+            Assert.That(Read<float>(fade, "CurrentStrength"), Is.EqualTo(0f));
+            Assert.That(Read<bool>(fade, "IsFading"), Is.True);
+            var deadline = Time.realtimeSinceStartup + 10f;
+            while (Read<bool>(fade, "IsFading") && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Read<bool>(fade, "IsFading"), Is.False);
+            Assert.That(Read<float>(fade, "CurrentStrength"), Is.EqualTo(1f).Within(1e-4f));
+            Object.Destroy(host);
+        }
+
         [UnityTest]
         public IEnumerator Grayscale_StrengthIsAnInspectorValue_ZeroTurnsItOff()
         {
