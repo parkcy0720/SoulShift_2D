@@ -67,7 +67,7 @@ namespace SoulShift.Player
             return target != null && target.KillNow(reason);
         }
 
-        /// <summary>점프 시작 순간 B가 부르는 소리 재생 지점. 일시정지 중에는 SoulSfx가 무시한다.</summary>
+        /// <summary>점프 시작 순간 B가 부르는 소리 재생 지점. 시간 종료 정지(PauseReason.TimeOver) 중에도 들리도록 연출용 경로(presentation)로 재생한다.</summary>
         public static void PlayJumpSound()
         {
             if (Instance != null) Instance.PlaySfx(Instance.jumpSfxId);
@@ -122,7 +122,7 @@ namespace SoulShift.Player
 
         private void PlaySfx(string id)
         {
-            if (!string.IsNullOrEmpty(id)) SoulSfx.Play(id, sfxGain);
+            if (!string.IsNullOrEmpty(id)) SoulSfx.Play(id, sfxGain, true);
         }
     }
 }
