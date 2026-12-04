@@ -3,14 +3,14 @@ namespace SoulShift.WaveEvent
     /// <summary>
     /// 보스 처치 웨이브의 시작 예약(#738). 보스를 처치하면 웨이브를 바로 시작하지 않고 지연 시간 뒤에 시작해,
     /// 처치 슬로우(#725)와 처치 대사(#693)가 끝난 다음에 웨이브 경고·사이렌·적 생성이 나오게 한다.
-    /// 예약·취소·실행을 이 클래스 한 곳에 모았다. 나중에 고정 지연 대신 "대사 종료 신호"로 바꿀 때는
-    /// Tick의 시간 계산 대신 신호를 받는 곳에서 <see cref="Release"/>를 부르면 된다.
+    /// 예약·취소·실행을 이 클래스 한 곳에 모았다. 평소에는 처치 대사 종료 신호를 받는 곳이
+    /// <see cref="Release"/>를 불러 해제하고, Tick의 시간은 신호가 오지 않을 때의 안전 상한이다.
     /// 시간은 호출하는 쪽이 정한 시계(실제 시간)로 흘려 보낸다. 이 클래스는 Unity 객체를 쓰지 않는다.
     /// </summary>
     public sealed class PostBossWaveScheduler
     {
-        /// <summary>기본 지연(초). 슬로우 2초 + 처치 대사 4.4초(2줄 × 2.2초) + 여유 0.6초. 임시값(TBD).</summary>
-        public const float DefaultDelaySeconds = 7f;
+        /// <summary>기본 안전 상한(초, #738). 평소에는 처치 대사 종료 신호가 먼저 해제한다. 슬로우 2초 + 쓰러짐 대기 최대 6초 + 처치 대사 4.4초 + 여유. 임시값(TBD).</summary>
+        public const float DefaultDelaySeconds = 20f;
 
         private float remaining;
 
@@ -64,7 +64,7 @@ namespace SoulShift.WaveEvent
             return remaining > 0f ? false : Release(out withElite);
         }
 
-        /// <summary>남은 시간과 관계없이 지금 실행한다(신호 방식으로 바꿀 때의 진입점). 예약이 없으면 false.</summary>
+        /// <summary>남은 시간과 관계없이 지금 실행한다(처치 대사 종료 신호의 진입점). 예약이 없으면 false.</summary>
         public bool Release(out bool withElite)
         {
             withElite = PendingElite;

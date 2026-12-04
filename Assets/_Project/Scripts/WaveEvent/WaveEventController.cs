@@ -14,7 +14,7 @@ namespace SoulShift.Core
     /// 실제 생성은 IWaveEnemySpawner(SpawnDirectorWaveSpawner)로 한다.
     /// 주의: 웨이브 적에는 WaveSpawnedEnemy 표식이 붙어 SpawnDirector.CountAlive()가 세지 않으므로, 웨이브 중에도 일반 생성은 구간 최대(15·25·35)까지 이어진다.
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
-    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 postBossKillWaveDelay(기본 7초, #738) 뒤에 시작해 처치 대사가 끝난 다음에 나온다.
+    /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 처치 대사 종료 신호(BossArrivalSequence.KillDialogueFinished, #738)를 받으면 시작해 처치 대사가 끝난 다음에 나온다. 신호가 끝내 안 오면 postBossKillWaveDelay(안전 상한, 기본 20초) 뒤에 시작한다.
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -30,7 +30,7 @@ namespace SoulShift.Core
         [Tooltip("보스 처치 이벤트를 주는 BossDirector. 비우면 Scene에서 찾는다.")]
         [SerializeField] private BossDirector bossDirector;
 
-        [Tooltip("보스 처치 뒤 웨이브가 시작되기까지의 지연(초, 실제 시간, #738). 슬로우·처치 대사 구간은 흐르고 사용자 일시정지(메뉴·상점·선택)에서만 멈춘다. 0이면 처치 즉시 시작. 기본 7초 = 슬로우 2초 + 처치 대사 4.4초 + 여유 0.6초. 임시값(TBD).")]
+        [Tooltip("안전 상한(fallback, 초, 실제 시간, #738). 평소에는 처치 대사 종료 신호로 웨이브가 시작되고, 이 시간이 지나도 신호가 없을 때만 시작한다. 슬로우·처치 대사 구간은 흐르고 사용자 일시정지(메뉴·상점·선택)에서만 멈춘다. 0이면 신호를 기다리지 않고 처치 즉시 시작. 기본 20초 = 슬로우 2초 + 쓰러짐 대기 최대 6초 + 처치 대사 4.4초 + 여유. 임시값(TBD).")]
         [SerializeField, Min(0f)] private float postBossKillWaveDelay = PostBossWaveScheduler.DefaultDelaySeconds;
 
         private WaveEventRunner runner;
@@ -42,6 +42,9 @@ namespace SoulShift.Core
         private System.Func<float> eliteRoll = DefaultRoll;
         private IWaveEnemySpawner injectedSpawner;
         private bool subscribed;
+        // 처치 대사 종료 신호(#738): 처치(BossKilled)보다 먼저 온 신호는 여기에 모아 두고, 예약 중인 보스 번호는 따로 적는다.
+        private readonly HashSet<int> finishedKillDialogues = new HashSet<int>();
+        private readonly HashSet<int> pendingDialogueBosses = new HashSet<int>();
         private readonly PostBossWaveScheduler postBossScheduler = new PostBossWaveScheduler();
 
         /// <summary>보스 처치로 예약된 웨이브가 아직 시작되지 않았는지(#738).</summary>
@@ -109,9 +112,19 @@ namespace SoulShift.Core
             }
         }
 
-        private void OnEnable() => SubscribeBoss();
+        private void OnEnable()
+        {
+            SubscribeBoss();
+            BossArrivalSequence.KillDialogueFinished += OnKillDialogueFinished;
+        }
+
         private void Start() => SubscribeBoss(); // BossDirector가 더 늦게 만들어지는 Scene 대응
-        private void OnDisable() => UnsubscribeBoss();
+
+        private void OnDisable()
+        {
+            UnsubscribeBoss();
+            BossArrivalSequence.KillDialogueFinished -= OnKillDialogueFinished;
+        }
 
         private void SubscribeBoss()
         {
@@ -132,35 +145,64 @@ namespace SoulShift.Core
         // 같은 런에서 같은 번호의 보스는 한 번만 발동한다. 최종 보스는 발동하지 않는다.
         private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
         {
+            // 처치 대사를 건너뛰는 처치(스토리 끄기 등)는 BossKilled보다 먼저 종료 신호가 와 있다(#738).
+            var dialogueAlreadyFinished = finishedKillDialogues.Remove(spawnIndex);
             var trigger = WaveEventRules.GetTrigger(spawnIndex, isFinal);
             if (!trigger.StartsWave || !handledBosses.Add(spawnIndex)) return;
 
-            ScheduleWave(trigger.WithElite);
+            ScheduleWave(spawnIndex, trigger.WithElite, dialogueAlreadyFinished);
+        }
+
+        // 처치 대사 종료 신호: 예약 중인 보스의 신호면 웨이브를 풀고, 아직 처치 전이면 기억해 둔다. 같은 신호가 또 와도 웨이브는 한 번이다.
+        private void OnKillDialogueFinished(int bossIndex)
+        {
+            if (postBossScheduler.IsPending)
+            {
+                if (pendingDialogueBosses.Contains(bossIndex) && postBossScheduler.Release(out var withElite))
+                {
+                    pendingDialogueBosses.Clear();
+                    FireScheduledWave(withElite);
+                }
+
+                return;
+            }
+
+            finishedKillDialogues.Add(bossIndex);
         }
 
         // ---- 보스 처치 웨이브 시작 예약(#738): 예약·취소·실행을 이 함수군에 모아 둔다 ----
-        // 나중에 고정 지연 대신 처치 대사 종료 신호로 바꿀 때는 그 신호에서 FireScheduledWave()를 부르면 된다.
+        // 평소에는 OnKillDialogueFinished가 해제하고, 신호가 없을 때만 LateUpdate의 안전 상한(postBossKillWaveDelay)이 해제한다.
 
         /// <summary>
-        /// 보스 처치 웨이브를 예약한다. 지연이 0 이하면 바로 시작한다(예전 동작). 이미 예약이 있으면 하나로 합친다(엘리트만 더한다).
-        /// 예약 중에는 WaveStarted·적 생성·엘리트 생성이 일어나지 않는다.
+        /// 보스 처치 웨이브를 예약한다. 처치 대사가 이미 끝났거나 안전 상한이 0 이하면 바로 시작한다. 그렇지 않으면 종료 신호를 기다린다.
+        /// 이미 예약이 있으면 하나로 합친다(엘리트만 더한다). 예약 중에는 WaveStarted·적 생성·엘리트 생성이 일어나지 않는다.
         /// </summary>
-        private void ScheduleWave(bool withElite)
+        private void ScheduleWave(int bossIndex, bool withElite, bool dialogueAlreadyFinished)
         {
-            if (postBossKillWaveDelay <= 0f)
+            if (dialogueAlreadyFinished || postBossKillWaveDelay <= 0f)
             {
                 StartWave(withElite);
                 return;
             }
 
+            pendingDialogueBosses.Add(bossIndex);
             postBossScheduler.Schedule(postBossKillWaveDelay, withElite);
         }
 
-        /// <summary>예약을 취소한다(새 런·게임 오버·타이틀 복귀·클리어).</summary>
-        private void CancelScheduledWave() => postBossScheduler.Cancel();
+        /// <summary>예약과 기억해 둔 종료 신호를 지운다(새 런·게임 오버·타이틀 복귀·클리어).</summary>
+        private void CancelScheduledWave()
+        {
+            postBossScheduler.Cancel();
+            pendingDialogueBosses.Clear();
+            finishedKillDialogues.Clear();
+        }
 
         // 예약한 웨이브를 기존과 같은 경로(StartWave)로 시작한다. 이미 웨이브가 진행 중이면 StartWave가 엘리트만 켜고 새로 시작하지 않는다(웨이브는 한 번에 최대 1개).
-        private void FireScheduledWave(bool withElite) => StartWave(withElite);
+        private void FireScheduledWave(bool withElite)
+        {
+            pendingDialogueBosses.Clear();
+            StartWave(withElite);
+        }
 
         private void OnGameStateChanged(GameState previous, GameState next)
         {
