@@ -2750,5 +2750,21 @@
     "peak_dbfs": -7.96,
     "energy_above_4khz": 7.53e-06,
     "sha256": "89771c106d9d2a571e89b3f77798e1bda7f90b111d7d36a2028d9fbd05c9fed4"
+  },
+  {
+    "id": "wave.siren",
+    "label": "웨이브 경고 사이렌",
+    "family": "external_alarm",
+    "seconds": 3.0,
+    "pitch": 0,
+    "stages": 1,
+    "status": "현재 기능에 연결",
+    "path": "Assets/_Project/Audio/Resources/SoulSfx/wave.siren.wav",
+    "source": "Alarm — 8footdino_on_scratch / Pixabay Content License; https://pixabay.com/sound-effects/film-special-effects-alarm-301729/ license: https://pixabay.com/service/license-summary/ original SHA-256: 55fea092422ce8967f74f0cbb0252a080ccb694139cf03a8ecdb1562dc797f5e",
+    "timbre_revision": "pixabay-301729-trim-v1",
+    "rms_dbfs": -20.92,
+    "peak_dbfs": -9.0,
+    "energy_above_4khz": 2.921e-05,
+    "sha256": "1a12d6cbd75a4ccb618997f7fd32b0184369912b90e0f425dc126185dfc9457a"
   }
 ]

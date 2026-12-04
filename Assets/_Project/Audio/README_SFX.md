@@ -4,9 +4,9 @@
 
 ## 출처
 
-**전체 158종(매니페스트 기준): SOUL SHIFT 프로젝트 자체 제작. 박채연의 요청으로 Codex가 작성한 `Tools/Audio/build_sfx.py`의 절차적 합성 결과다.**
+**외부 음원 `wave.siren`을 제외한 기존 효과음은 SOUL SHIFT 프로젝트 자체 제작. 박채연의 요청으로 Codex가 작성한 `Tools/Audio/build_sfx.py`의 절차적 합성 결과다.**
 
-- 다운로드 음원, 외부 녹음, 상업용 샘플팩, 음원 생성 AI 모델을 사용하지 않았다.
+- 기존 자체 합성 효과음에는 다운로드 음원, 외부 녹음, 상업용 샘플팩, 음원 생성 AI 모델을 사용하지 않았다. 외부 음원 `wave.siren`은 아래 #682 절의 별도 출처·라이선스를 따른다.
 - NumPy로 사인파·비정수배 공명·대역 제한 잡음·짧은 잔향을 합성했다. NumPy는 계산 도구이며 음원 제공자가 아니다.
 - 외부 샘플에 대한 저작자 표시 의무나 별도 샘플 라이선스는 없다. 외부 제작자의 녹음처럼 표기하지 않는다.
 - 크레딧 예시: `효과음: SOUL SHIFT 자체 제작 (박채연 / Codex 절차적 합성)`.
@@ -181,3 +181,21 @@ Play를 정지한 상태에서 설정하고 다시 Play하면 적용된다.
 - **규격:** 44.1kHz·모노·PCM16, 시작·끝 샘플 0, Peak ≤ 0.42, 4kHz 초과 에너지 < 15%. 측정값과 SHA-256은 `sfx_manifest.csv/json`(`timbre_revision` = `issue637-v1`).
 - **재생성:** `python Tools/Audio/build_issue637_sfx.py [--only ID ...]`. 같은 ID는 같은 시드로 같은 파일이 나온다. 자기 WAV·`.meta`·매니페스트 행만 갱신한다.
 - 전체 목록·볼륨 점검·후속 연결은 `Docs/SOUND_REVIEW_637.md`. 실제 청취·최종 믹스는 NOT_RUN이다.
+
+## #682 웨이브 경고 사이렌 — Pixabay 외부 음원 (2026-12-04)
+
+- 사용자가 직접 선택·제공한 **Alarm — 8footdino_on_scratch / Pixabay**를 사용한다. 이번 음원은 자체 합성이 아니다. 앞선 합성 v1~v5는 프로젝트 밖 청취용 미리보기이며 게임에는 넣지 않는다.
+- 원본: https://pixabay.com/sound-effects/film-special-effects-alarm-301729/
+- 제작자: https://pixabay.com/ko/users/8footdino_on_scratch-48867414/
+- 라이선스: Pixabay Content License, https://pixabay.com/service/license-summary/ (전체 약관: https://pixabay.com/service/terms/). 무료 사용·편집 및 출처 표기 비필수 조건을 확인했다. 음원 자체의 독립 판매·배포는 허용하지 않는다. 원본 MP3는 저장소에 넣지 않고 사용자 로컬 파일로 보관한다.
+- 제공받은 출처 문구: `Sound Effect by 8footdino_on_scratch from Pixabay`.
+- 원본 SHA-256: `55fea092422ce8967f74f0cbb0252a080ccb694139cf03a8ecdb1562dc797f5e`.
+- 편집: 원본 앞 0~3초 → 44,100Hz·모노 PCM16. DC 제거, 시작 15ms·끝 80ms 페이드, RMS 목표 0.09 / Peak 상한 0.42. 음높이를 바꾸거나 루프를 추가하지 않는다.
+- 파일: `Resources/SoulSfx/wave.siren.wav`, 길이 **3.000초(132,300샘플)**.
+- WAV SHA-256: `1a12d6cbd75a4ccb618997f7fd32b0184369912b90e0f425dc126185dfc9457a`. RMS **-20.92 dBFS**, Peak **-9.0 dBFS**. 파일별 값은 CSV/JSON에도 기록한다.
+- 재현: `python Tools/Audio/import_wave_siren.py --source "원본 MP3 경로"` (NumPy, FFmpeg 필요). 입력 해시가 다른 파일은 거부하고, 이 ID만 생성하며 다른 WAV의 전후 SHA-256을 확인한다. FFmpeg 버전/디코더에 따라 PCM 바이트가 달라질 수 있으므로 재생성 후 기록된 해시와 비교한다.
+- 일반 `build_sfx.py`의 `--only` 목록에는 넣지 않는다. 외부 음원을 합성으로 잘못 재생성하지 않으며, 기존 생성기의 매니페스트 병합은 이 행을 보존한다.
+- 연동: A의 `SoulSfxBindings`가 같은 Scene의 D `WaveWarningView.Shown`을 한 번 구독하여 `SoulSfx.Play("wave.siren", waveSirenGain)`을 호출한다. gain 기본 0.65는 Inspector에서 조정 가능한 청취용 값이다. D의 경고 코드·공용 Scene/Prefab·B 웨이브 규칙은 수정하지 않는다.
+- 정지: 일반 Play이므로 `!IsPlaying`에서 거부한다. 3초 도중 Pause/게임 오버가 오면 기존 SoulSfx.StateChanged에서 **즉시 Stop**하며, 재개 때 남은 꼬리나 처음부터 다시 울리지 않는다. 재시작은 RunResetRequested/StopAll로 정리한다. 무정지 1회 재생만 3초이며, 중단되면 짧아진다.
+- D 확인 요청: 화면 기본 길이는 2.5초로, 사운드는 화면이 사라진 뒤 0.5초 더 이어진다(AD-Q59의 사운드 3초 유지). 시작은 Shown과 같은 프레임이다. 현재 Pause 시 소리가 끊기고 재개하지 않는 동작과 최종 믹스를 확인한다.
+- 실제 청취·사람이 조작하는 Main 확인·전체 회귀 실행 결과는 PR 본문을 따른다. 자동 시험 통과와 청취 승인을 구분한다.
