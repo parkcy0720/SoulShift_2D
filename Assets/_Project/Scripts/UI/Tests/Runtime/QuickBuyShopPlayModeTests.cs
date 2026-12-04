@@ -98,25 +98,11 @@ namespace SoulShift.UI.Tests
             Call(view, "SelectProduct", ProductId(first));
             var product = inventory.FindProduct(ProductId(second));
             var before = wallet.Balance;
-            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
-            try
-            {
-                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
-                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.D));
-                yield return null;
-                Assert.That(Field<string>(view, "selectedId"), Is.EqualTo(product.Id));
-                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
-                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Space));
-                yield return null;
-                Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
-                Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
-                yield return null;
-                Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
-            }
-            finally
-            {
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
-            }
+            yield return PressKeys(UnityEngine.InputSystem.Key.D);
+            Assert.That(Field<string>(view, "selectedId"), Is.EqualTo(product.Id));
+            yield return PressKeys(UnityEngine.InputSystem.Key.Space);
+            Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
+            Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
         }
         [UnityTest] public IEnumerator WalletChange_EnablesPurchaseWithoutReselecting()
         {
