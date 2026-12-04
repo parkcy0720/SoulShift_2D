@@ -28,7 +28,7 @@ namespace SoulShift.ChestWiring
         [SerializeField, Tooltip("비우면 씬에서 찾는다.")] private ShopInventory inventory;
 
         private readonly HashSet<BossChest> subscribed = new HashSet<BossChest>();
-        private readonly List<BossChest> scratch = new List<BossChest>();
+        private readonly HashSet<BossChestSpawner> spawners = new HashSet<BossChestSpawner>();
         private float nextSearchTime;
         private bool warnedMissingSelection;
 
@@ -70,10 +70,15 @@ namespace SoulShift.ChestWiring
         {
             foreach (var chest in subscribed)
             {
-                if (chest != null) chest.SelectionRequested -= OnSelectionRequested;
+                if (chest == null) continue;
+                chest.SelectionRequested -= OnSelectionRequested;
+                chest.RewardOffered -= OnRewardOffered;
             }
 
             subscribed.Clear();
+            foreach (var spawner in spawners)
+                if (spawner != null) spawner.ChestCreated -= SubscribeChest;
+            spawners.Clear();
         }
 
         private void Update()
@@ -87,10 +92,36 @@ namespace SoulShift.ChestWiring
         public void Discover()
         {
             subscribed.RemoveWhere(chest => chest == null);
+            spawners.RemoveWhere(spawner => spawner == null);
+            foreach (var spawner in FindObjectsByType<BossChestSpawner>(FindObjectsSortMode.None))
+                if (spawners.Add(spawner)) spawner.ChestCreated += SubscribeChest;
+
             foreach (var chest in FindObjectsByType<BossChest>(FindObjectsSortMode.None))
+                SubscribeChest(chest);
+        }
+
+        private void SubscribeChest(BossChest chest)
+        {
+            if (chest == null || subscribed.Contains(chest)) return;
+            if (chest.HasRewardOffer)
             {
-                if (subscribed.Add(chest)) chest.SelectionRequested += OnSelectionRequested;
+                if (selection == null) selection = FindFirstObjectByType<ChestSelectionController>();
+                if (selection == null) return;
+                chest.RewardOffered += OnRewardOffered;
             }
+            else
+            {
+                chest.SelectionRequested += OnSelectionRequested;
+            }
+            subscribed.Add(chest);
+        }
+
+        private void OnRewardOffered(BossChest chest, BossChestRewardSession session)
+        {
+            var shop = inventory != null ? inventory : FindFirstObjectByType<ShopInventory>();
+            var potionIcon = shop != null ? shop.FindProduct(ShopProductIds.HealthPotion)?.Icon : null;
+            if (selection == null || !selection.OpenReward(session, potionIcon))
+                session.Dismiss();
         }
 
         private void OnSelectionRequested(BossChest chest)

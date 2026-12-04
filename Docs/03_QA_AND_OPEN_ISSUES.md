@@ -2667,6 +2667,23 @@
 - **시험:** `PlayerEnvironmentAttackFeedbackPlayModeTests`(6), `ShopSlotWiringTelegraphPlayModeTests`(3). 회귀 PlayMode 104/104 통과.
 - **NOT_RUN:** Main에서 상점으로 환경 공격을 써서 그림을 눈으로 확인.
 
+## 보스 상자 보상 연동 — 이벤트 계약 (#690, #627, 상위 #676 결정 §3)
+
+회의 결정: 상자를 열면 **환경 공격 / 코인 / 체력 물약 3종을 함께 보여 주고 아래 확인 버튼만** 둔다. 고르지 않고 **모두 받는다**. B가 `BossChestSpawner`·`BossChest`와 이 계약을, C(#691)가 지급을, D(#692)가 화면을 맡는다. 수치·정책은 시험값(TBD)이다. 타입은 `Assets/_Project/Scripts/Bosses/BossChestRewardContract.cs`에 있다.
+
+### 계약 전문
+1. **개봉 이벤트(화면이 받는 것):** `BossChest.RewardOffered(BossChest chest, BossChestRewardSession session)`. 개봉(최초·재개봉)마다 한 번 발행한다. `session.Context`(`BossChestRewardContext`)에 `SpawnIndex`, `Position`(상자 위치), `Coins`(합계), `HealAmount`(체력 물약 회복량), `EnvironmentAttackId`((int)`EnvironmentAttackKind`, 없으면 -1)가 있다. 화면(D)은 `BossChestSpawner.ChestCreated`로 받은 상자마다 `RewardOffered`를 구독한다.
+2. **확인(화면이 B에게 알리는 것):** `session.Confirm()` → `BossChestConfirmResult`(`Claimed` / `RewardFailed` / `EnvironmentBlocked` / `AlreadyClaimed` / `NotActive`). 화면을 지우거나 닫을 때는 `session.Dismiss()`(아무것도 지급하지 않고 상자를 보류, E로 다시 열 수 있음).
+3. **지급 책임:** 코인·HP 지급은 #657의 `ImmediateBossChestRewardSpawner`(`CoinWallet.TryAdd`, `PlayerStateController.HealFromChestReward`)를 그대로 쓴다. 환경 공격은 C의 접점 `IBossChestEnvironmentGrant.TryGrant(id)`가 넣는다(기본 구현은 `ShopSlotWiring.TryGrantEnvironmentAttack`). B는 `Confirm()` 때 한 번 호출하는 시점만 정한다.
+4. **중복 방지:** `RewardOffered`가 발행된 뒤 확인·Dismiss 전까지 상자는 잠겨 다시 열리지 않고(`CanOpen == false`), 지급은 `Confirm` 성공 한 번뿐이다. 이미 지급한 세션에서 `Confirm`을 또 부르면 `AlreadyClaimed`이며 지급하지 않는다. 지급 일부가 실패하면 이미 넣은 것은 진행 기록으로 건너뛴다. 바닥 드랍은 없다.
+5. **화면이 없을 때(폴백):** 아래 구현 절 참고.
+6. **환경 공격 종류 정책(AD-Q44 TBD):** 기본 `CycleBySpawnIndex`(보스 번호 % 종류 수). 정하는 로직은 `BossChestRules.PickEnvironmentAttackId`(순수 함수)로 분리했고 `BossChestSettings`(Inspector)에서 `CycleBySpawnIndex`/`Fixed`/`None`을 고른다.
+
+### 구현 (B, #690)
+- **개봉 흐름:** `BossChest.TryOpen`은 ① `RewardOffered` 구독자가 있으면 새 흐름(세션 발행, 확인 때 3종 지급), ② 없고 기존 `SelectionRequested` 구독자가 있으면 이전 선택 흐름(코인·HP 즉시 지급 후 환경 공격 선택), ③ 둘 다 없고 `BossChestSettings.AutoClaimWithoutScreen`(기본 켬)이면 열자마자 3종 자동 수령, ④ 자동 수령을 끄면 기존처럼 보류한다.
+- **폴백:** 화면이 하나도 없어도 게임이 막히지 않는다. 환경 공격만 못 넣으면(5개·슬롯 가득) 상자는 보류되고 코인·HP는 이미 지급된 채 E로 다시 열면 환경 공격만 다시 시도한다. Main의 `ChestSelectionWiring`은 `RewardOffered`를 구독하고 확인 버튼으로 보상을 지급한다. 재개봉 시 아직 받지 않은 보상만 표시한다.
+- **환경 공격 임시 정책(TBD, AD-Q44):** `CycleBySpawnIndex`(보스 번호 % 종류 수; 1차 중간 화로 불꽃, 2차 중간 감시 광선). 이유: 해금 개념이 없고 결정적이라 시험·재현이 쉽다. `Fixed`·`None`도 Inspector에서 고른다.
+- **시험(2026-12-03):** 신규 `BossChestRewardFlowPlayModeTests` 12개, `BossChestRulesTests`에 정책·명세·세션 4개 추가. 회귀: `BossChest*`·`ChestSelection*`·`MainBossChest*`·`BossDirectorPlayModeTests` PlayMode 69/69, EditMode(`BossChestRulesTests`·`ChestSelectionWiring*`·`CoinWalletTests`) 40/40.
 ## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
 
 - **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.

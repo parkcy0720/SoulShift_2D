@@ -82,6 +82,46 @@ namespace SoulShift.Bosses.Tests
         }
 
         [Test]
+        public void EnvironmentPolicy_Cycle_IsDeterministicBySpawnIndex()
+        {
+            Assert.AreEqual(0, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.CycleBySpawnIndex, 0, 0, 3));
+            Assert.AreEqual(1, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.CycleBySpawnIndex, 1, 0, 3));
+            Assert.AreEqual(0, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.CycleBySpawnIndex, 3, 0, 3));
+            Assert.AreEqual(2, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.CycleBySpawnIndex, -1, 0, 3));
+        }
+
+        [Test]
+        public void EnvironmentPolicy_Fixed_NoneAndInvalid()
+        {
+            Assert.AreEqual(2, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.Fixed, 0, 2, 3));
+            Assert.AreEqual(BossChestRewardContext.NoEnvironmentAttack, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.Fixed, 0, 3, 3), "범위 밖");
+            Assert.AreEqual(BossChestRewardContext.NoEnvironmentAttack, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.None, 0, 1, 3));
+            Assert.AreEqual(BossChestRewardContext.NoEnvironmentAttack, BossChestRules.PickEnvironmentAttackId(BossChestEnvironmentPolicy.CycleBySpawnIndex, 0, 0, 0), "종류 없음");
+        }
+
+        [Test]
+        public void RewardContext_CarriesTierAmounts_AndPosition()
+        {
+            var tier = new BossChestTier(1, 50, 10, 50);
+            var context = BossChestRules.BuildRewardContext(new BossChestOpenInfo(1, new Vector2(3f, 4f), tier), 1);
+            Assert.AreEqual(1, context.SpawnIndex);
+            Assert.AreEqual(new Vector2(3f, 4f), context.Position);
+            Assert.AreEqual(500, context.Coins);
+            Assert.AreEqual(50, context.HealAmount);
+            Assert.AreEqual(1, context.EnvironmentAttackId);
+            Assert.IsTrue(context.HasEnvironmentAttack);
+            Assert.IsFalse(BossChestRules.BuildRewardContext(new BossChestOpenInfo(0, Vector2.zero, tier), BossChestRewardContext.NoEnvironmentAttack).HasEnvironmentAttack);
+        }
+
+        [Test]
+        public void Session_WithoutCallbacks_IsNotActive()
+        {
+            var session = new BossChestRewardSession(default, null, null);
+            Assert.AreEqual(BossChestConfirmResult.NotActive, session.Confirm());
+            Assert.DoesNotThrow(() => session.Dismiss());
+        }
+
+        [Test]
         public void OpenInfo_CarriesProgress_DefaultNull()
         {
             var tier = new BossChestTier(0, 10, 10, 30);
