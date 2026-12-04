@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SoulShift.Core
 {
     /// <summary>
-    /// 사용자 설정(#518): 배경음·효과음 크기, 스토리 켜기/끄기, 혼잣말 켜기/끄기(#703), 키 배치. PlayerPrefs에 저장해 다음 실행에도 유지한다.
+    /// 사용자 설정(#518): 배경음·효과음 크기, 스토리 켜기/끄기, 키 배치. PlayerPrefs에 저장해 다음 실행에도 유지한다.
     /// 소리는 믹서 없이 나눈다: BGM(BgmDirector)만 AudioSource.ignoreListenerVolume으로 전체 볼륨을 무시하고 배경음 크기를 곱하며,
     /// 나머지 소리(효과음·환경음·UI)는 AudioListener.volume = 효과음 크기를 따른다. 그래서 다른 담당의 소리 코드를 고치지 않는다.
     /// </summary>
@@ -16,7 +16,6 @@ namespace SoulShift.Core
         public const string InputOverridesKey = "settings.inputOverrides";
         public const string InputBindingsVersionKey = "settings.inputBindingsVersion";
         public const string HudBackgroundTransparencyKey = "settings.hudBackgroundTransparency";
-        public const string MonologueEnabledKey = "settings.monologueEnabled";
 
         /// <summary>처음 실행할 때의 크기(시험값). 0~1.</summary>
         public const float DefaultVolume = 1f;
@@ -28,7 +27,6 @@ namespace SoulShift.Core
         private static float bgmVolume = DefaultVolume;
         private static float sfxVolume = DefaultVolume;
         private static bool storyEnabled = true;
-        private static bool monologueEnabled = true;
         private static float hudBackgroundTransparency = DefaultHudBackgroundTransparency;
 
         /// <summary>값이 하나라도 바뀌면 한 번 부른다(저장·적용 뒤).</summary>
@@ -95,23 +93,6 @@ namespace SoulShift.Core
                 if (storyEnabled == value) return;
                 storyEnabled = value;
                 PlayerPrefs.SetInt(StoryEnabledKey, value ? 1 : 0);
-                Save();
-            }
-        }
-
-        /// <summary>
-        /// 영혼 혼잣말 말풍선을 보여 줄지(기본 켜짐, #703). 끄면 보스 등장 경고를 포함해 모든 혼잣말을 끄고 떠 있는 말풍선도 숨긴다(2026-12-03 결정).
-        /// 이 값을 읽어 실제로 말풍선을 끄는 연결은 혼잣말 담당(A, SoulMonologueController)이 한다. 바뀌면 <see cref="Changed"/>가 불린다.
-        /// </summary>
-        public static bool MonologueEnabled
-        {
-            get { EnsureLoaded(); return monologueEnabled; }
-            set
-            {
-                EnsureLoaded();
-                if (monologueEnabled == value) return;
-                monologueEnabled = value;
-                PlayerPrefs.SetInt(MonologueEnabledKey, value ? 1 : 0);
                 Save();
             }
         }
@@ -191,7 +172,6 @@ namespace SoulShift.Core
             bgmVolume = ClampVolume(PlayerPrefs.GetFloat(BgmVolumeKey, DefaultVolume));
             sfxVolume = ClampVolume(PlayerPrefs.GetFloat(SfxVolumeKey, DefaultVolume));
             storyEnabled = PlayerPrefs.GetInt(StoryEnabledKey, 1) != 0;
-            monologueEnabled = PlayerPrefs.GetInt(MonologueEnabledKey, 1) != 0;
             hudBackgroundTransparency = ClampTransparency(PlayerPrefs.GetFloat(HudBackgroundTransparencyKey, DefaultHudBackgroundTransparency));
             AudioListener.volume = sfxVolume;
         }

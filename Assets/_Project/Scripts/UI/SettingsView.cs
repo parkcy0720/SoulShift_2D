@@ -328,9 +328,11 @@ namespace SoulShift.UI
         /// <summary>스토리 분류에서 스토리 줄 아래 한 줄 간격.</summary>
         private const float MonologueRowStep = 28f;
 
+        // 혼잣말 대사 시스템(SoulMonologueController)이 읽는 값과 같은 것을 읽고 쓴다(#712 리뷰).
+        // 끄면 컨트롤러가 다음 프레임에 표시 중·대기 중 대사를 지우고, 켜면 이후 대사부터 다시 나온다.
         public void ToggleMonologue()
         {
-            GameSettings.MonologueEnabled = !GameSettings.MonologueEnabled;
+            Player.SoulMonologueSettings.Enabled = !Player.SoulMonologueSettings.Enabled;
             RefreshMonologue();
         }
 
@@ -594,7 +596,7 @@ namespace SoulShift.UI
 
         private void RefreshStory() => SetText(storyToggleText, GameSettings.StoryEnabled ? "켜짐" : "꺼짐");
 
-        private void RefreshMonologue() => SetText(monologueToggleText, GameSettings.MonologueEnabled ? "켜짐" : "꺼짐");
+        private void RefreshMonologue() => SetText(monologueToggleText, Player.SoulMonologueSettings.Enabled ? "켜짐" : "꺼짐");
 
         /// <summary>키 경로를 화면 글자로(예: "&lt;Keyboard&gt;/w" → "W").</summary>
         public static string KeyName(string path)
