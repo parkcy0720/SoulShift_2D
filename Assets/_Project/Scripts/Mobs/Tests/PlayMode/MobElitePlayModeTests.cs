@@ -21,6 +21,8 @@ namespace SoulShift.Mobs.Tests
         public void TearDown()
         {
             if (mob != null) Object.DestroyImmediate(mob);
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == "EliteVanishFx") Object.DestroyImmediate(t.gameObject);
         }
 
         private GameObject Spawn()
@@ -161,14 +163,114 @@ namespace SoulShift.Mobs.Tests
             Assert.AreEqual(0f, (float)Prop(source, "EnemyCooldownSecondsOverride"), "일반 적은 고정 쿨타임이 없다");
             var renderer = mob.GetComponentInChildren<SpriteRenderer>(true);
             var baseColor = renderer.color;
+            var baseMaterial = renderer.sharedMaterial;
 
             Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
             Assert.AreEqual(2.5f, (float)Prop(source, "EnemyCooldownSecondsOverride"), 0.001f);
-            Assert.AreNotEqual(baseColor, renderer.color, "임시 빨간 틴트가 켜진다");
+            Assert.AreEqual(baseColor, renderer.color, "원래 몸 색은 유지");
+            Assert.AreEqual("SoulShift/2D/EliteOutline", renderer.sharedMaterial.shader.name);
 
             var elite = mob.GetComponent(EliteType);
             EliteType.GetMethod("SetOutline").Invoke(elite, new object[] { false });
             Assert.AreEqual(baseColor, renderer.color, "외곽선을 끄면 원래 색");
+            Assert.AreEqual(baseMaterial, renderer.sharedMaterial, "원래 머티리얼 복원");
+        }
+
+        [UnityTest]
+        public IEnumerator FourBodies_OutlinePreservesSpritesSortingAndRestoresMaterial()
+        {
+            foreach (var kind in new[] { "Warrior", "Mage", "Assassin", "Golem" })
+            {
+                mob = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/_Project/Prefabs/Enemies/Enemy_" + kind + ".prefab"));
+                yield return null;
+                var renderer = mob.GetComponentInChildren<SpriteRenderer>();
+                var material = renderer.sharedMaterial;
+                var layer = renderer.sortingLayerID;
+                var order = renderer.sortingOrder;
+                Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }), kind);
+                var elite = mob.GetComponent(EliteType);
+                var animator = renderer.GetComponent<Animator>();
+                foreach (var direction in new[] { "S", "SW", "W", "NW", "N", "NE", "E", "SE" })
+                {
+                    animator.Play("Walk_" + direction, 0, 0.5f);
+                    animator.Update(0f);
+                    var sprite = renderer.sprite;
+                    elite.SendMessage("LateUpdate");
+                    Assert.IsNotNull(sprite, kind + direction);
+                    Assert.AreEqual(sprite, renderer.sprite);
+                    Assert.AreEqual(layer, renderer.sortingLayerID);
+                    Assert.AreEqual(order, renderer.sortingOrder);
+                    Assert.AreEqual("SoulShift/2D/EliteOutline", renderer.sharedMaterial.shader.name);
+                    var props = new MaterialPropertyBlock();
+                    renderer.GetPropertyBlock(props);
+                    var uv = props.GetVector("_EliteUVRect");
+                    Assert.Greater(uv.z, uv.x);
+                    Assert.Greater(uv.w, uv.y);
+                }
+                EliteType.GetMethod("SetOutline").Invoke(elite, new object[] { false });
+                Assert.AreEqual(material, renderer.sharedMaterial, kind);
+                Object.DestroyImmediate(mob);
+                mob = null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EliteVanish_PlaysOncePausesAndExpires()
+        {
+            mob = SpawnWarrior();
+            yield return null;
+            Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+            Kill(mob);
+            yield return null;
+            var fx = GameObject.Find("EliteVanishFx");
+            Assert.IsNotNull(fx);
+            Assert.AreEqual(1, Array.FindAll(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None), t => t.name == "EliteVanishFx").Length);
+            var renderer = fx.GetComponent<SpriteRenderer>();
+            var frame = renderer.sprite;
+            var oldTimeScale = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0f;
+                yield return new WaitForSecondsRealtime(0.15f);
+                Assert.IsTrue(fx != null);
+                Assert.AreEqual(frame, renderer.sprite, "일시정지 중 프레임 유지");
+                Time.timeScale = 1f;
+                yield return new WaitForSeconds(0.5f);
+                Assert.IsTrue(fx == null, "0.4초 뒤 자동 삭제");
+            }
+            finally
+            {
+                Time.timeScale = oldTimeScale;
+                if (fx != null) Object.DestroyImmediate(fx);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EliteVanish_RestartRemovesEffectWhilePaused()
+        {
+            var flowType = Type.GetType("SoulShift.Core.GameFlow, Assembly-CSharp", true);
+            var flowGo = new GameObject("EliteFxTestFlow");
+            var oldTimeScale = Time.timeScale;
+            try
+            {
+                var flow = flowGo.AddComponent(flowType);
+                mob = SpawnWarrior();
+                yield return null;
+                Assert.IsTrue((bool)EliteType.GetMethod("MakeElite").Invoke(null, new object[] { mob }));
+                Kill(mob);
+                var fx = GameObject.Find("EliteVanishFx");
+                Assert.IsNotNull(fx);
+                Time.timeScale = 0f;
+                Assert.IsTrue((bool)flowType.GetMethod("StartGame").Invoke(flow, null));
+                yield return null;
+                Assert.IsTrue(fx == null, "새 런 초기화 시 정지 중이던 소멸 FX도 삭제");
+            }
+            finally
+            {
+                Object.DestroyImmediate(flowGo);
+                Time.timeScale = oldTimeScale;
+            }
         }
     }
 }
