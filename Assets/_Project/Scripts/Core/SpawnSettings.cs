@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulShift.Core
@@ -18,6 +19,9 @@ namespace SoulShift.Core
 
             [Tooltip("같은 구간 안에서 뽑힐 상대 비율. 0이면 뽑지 않는다.")]
             [Min(0f)] public float weight = 1f;
+
+            [Tooltip("켜면 이 적의 비율을 주기마다 랜덤으로 다시 나눈다(#631). 켠 항목들의 weight 합(몸 적 4종 40%)은 그대로 두고 그 안의 몫만 바뀐다.")]
+            public bool shuffleShare;
         }
 
         [Serializable]
@@ -81,11 +85,28 @@ namespace SoulShift.Core
         [Tooltip("한 번 생성할 때 유효 위치를 찾는 최대 시도 횟수. 모두 실패하면 그 회차는 건너뛴다.")]
         [SerializeField, Min(1)] private int maxPositionAttempts = 12;
 
+        [Header("몸 적 비율 섞기 (#631, 시험값)")]
+        [Tooltip("켜면 shuffleShare를 켠 적(몸 적 4종)의 몫을 주기마다 랜덤으로 다시 나눈다. 잡몹 비율(60%)은 그대로다.")]
+        [SerializeField] private bool shareShuffleEnabled = true;
+
+        [Tooltip("몫을 다시 나누는 주기(초, 진행 시간 기준). 구간이 바뀔 때도 다시 나눈다.")]
+        [SerializeField, Min(1f)] private float shareShuffleSeconds = 30f;
+
+        [Tooltip("섞는 적 하나가 받는 최소 몫(섞는 몫 전체 대비). 0.05면 몸 적 40% 중 2%로, 한 종류가 아예 안 나오지 않게 한다.")]
+        [SerializeField, Range(0f, 0.25f)] private float minShuffleShare = 0.05f;
+
         public float OffscreenMargin => offscreenMargin;
         public float SpawnBandWidth => spawnBandWidth;
         public float ClearanceRadius => clearanceRadius;
         public int MaxPositionAttempts => maxPositionAttempts;
         public int PhaseCount => phases.Length;
+        public bool ShareShuffleEnabled => shareShuffleEnabled;
+        public float ShareShuffleSeconds => shareShuffleSeconds;
+        public float MinShuffleShare => minShuffleShare;
+
+        /// <summary>진행 시간이 몇 번째 섞기 주기인지(0부터). 섞기가 꺼져 있으면 -1.</summary>
+        public int GetShufflePeriod(float elapsed) =>
+            shareShuffleEnabled ? Mathf.FloorToInt(Mathf.Max(0f, elapsed) / Mathf.Max(1f, shareShuffleSeconds)) : -1;
 
         public LayerMask BlockingLayers =>
             blockingLayers.value != 0 ? blockingLayers : LayerMask.GetMask("Obstacle", "MapBoundary");
@@ -138,13 +159,17 @@ namespace SoulShift.Core
                 : 1f);
 
         /// <summary>가중치에 따라 적 Prefab 하나를 고른다. 고를 수 있는 적이 없으면 null.</summary>
-        public static GameObject PickEnemy(Phase phase, float random01)
+        public static GameObject PickEnemy(Phase phase, float random01) => PickEnemy(phase, random01, null);
+
+        /// <summary>
+        /// 섞은 몫(<see cref="RollShares(Phase, Func{float}, float)"/>, phase.enemies와 같은 순서)을 반영해 적 Prefab 하나를 고른다.
+        /// shares가 null이거나 길이가 다르면 원래 weight 그대로 고른다. 고를 수 있는 적이 없으면 null.
+        /// </summary>
+        public static GameObject PickEnemy(Phase phase, float random01, float[] shares)
         {
+            var count = phase.enemies.Length;
             var total = 0f;
-            foreach (var entry in phase.enemies)
-            {
-                if (entry.prefab != null && entry.weight > 0f) total += entry.weight;
-            }
+            for (var i = 0; i < count; i++) total += EffectiveWeight(phase, i, shares);
 
             if (total <= 0f)
             {
@@ -152,21 +177,94 @@ namespace SoulShift.Core
             }
 
             var pick = random01 * total;
-            foreach (var entry in phase.enemies)
+            for (var i = 0; i < count; i++)
             {
-                if (entry.prefab == null || entry.weight <= 0f) continue;
-                pick -= entry.weight;
-                if (pick < 0f) return entry.prefab;
+                var weight = EffectiveWeight(phase, i, shares);
+                if (weight <= 0f) continue;
+                pick -= weight;
+                if (pick < 0f) return phase.enemies[i].prefab;
             }
 
             // 부동소수 오차로 끝까지 온 경우 마지막 유효 항목.
-            for (var i = phase.enemies.Length - 1; i >= 0; i--)
+            for (var i = count - 1; i >= 0; i--)
             {
-                var entry = phase.enemies[i];
-                if (entry.prefab != null && entry.weight > 0f) return entry.prefab;
+                if (EffectiveWeight(phase, i, shares) > 0f) return phase.enemies[i].prefab;
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// 항목 index가 실제로 뽑힐 가중치. 섞는 항목은 섞는 항목들의 weight 합(몸 적 40%)을 shares 비율로 나눈 값이고,
+        /// 나머지(잡몹)는 weight 그대로다.
+        /// </summary>
+        public static float EffectiveWeight(Phase phase, int index, float[] shares)
+        {
+            var entry = phase.enemies[index];
+            if (entry == null || entry.prefab == null || entry.weight <= 0f) return 0f;
+            if (!entry.shuffleShare || shares == null || shares.Length != phase.enemies.Length) return entry.weight;
+            return ShufflePool(phase) * Mathf.Max(0f, shares[index]);
+        }
+
+        /// <summary>섞는 항목들의 weight 합. 이 합은 섞어도 바뀌지 않는다.</summary>
+        public static float ShufflePool(Phase phase)
+        {
+            var pool = 0f;
+            foreach (var entry in phase.enemies)
+            {
+                if (entry != null && entry.prefab != null && entry.weight > 0f && entry.shuffleShare) pool += entry.weight;
+            }
+
+            return pool;
+        }
+
+        /// <summary>
+        /// 섞는 항목(몸 적)의 몫을 랜덤으로 나눈다(#631). 결과는 phase.enemies와 같은 순서이고 섞는 항목만 값이 있으며 합은 1이다.
+        /// 각 항목은 minShare 이상을 받는다. 섞는 항목이 2개 미만이면 null(원래 weight 그대로).
+        /// </summary>
+        public static float[] RollShares(Phase phase, Func<float> random01, float minShare)
+        {
+            var count = phase.enemies.Length;
+            var picked = new List<int>(count);
+            for (var i = 0; i < count; i++)
+            {
+                var entry = phase.enemies[i];
+                if (entry != null && entry.prefab != null && entry.weight > 0f && entry.shuffleShare) picked.Add(i);
+            }
+
+            if (picked.Count < 2)
+            {
+                return null;
+            }
+
+            var fractions = RandomFractions(picked.Count, random01, minShare);
+            var shares = new float[count];
+            for (var k = 0; k < picked.Count; k++) shares[picked[k]] = fractions[k];
+            return shares;
+        }
+
+        /// <summary>
+        /// 합이 1인 count개의 랜덤 몫. 각 몫은 minShare 이상이다(minShare는 1/count를 넘지 않게 줄인다).
+        /// 남는 몫은 지수 분포로 나눠 모든 나눔이 고르게 나온다.
+        /// </summary>
+        public static float[] RandomFractions(int count, Func<float> random01, float minShare)
+        {
+            var result = new float[count];
+            if (count <= 0) return result;
+            var floor = Mathf.Clamp(minShare, 0f, 1f / count);
+            var free = 1f - floor * count;
+            var draws = new float[count];
+            var sum = 0f;
+            for (var i = 0; i < count; i++)
+            {
+                // -ln(1-u), u∈[0,1). 0이 나오면 다른 항목 몫이 모두 가져가므로 아주 작은 값으로 막는다.
+                var u = Mathf.Clamp(random01(), 0f, 0.999999f);
+                draws[i] = Mathf.Max(1e-6f, -Mathf.Log(1f - u));
+                sum += draws[i];
+            }
+
+            for (var i = 0; i < count; i++) result[i] = floor + free * draws[i] / sum;
+            return result;
         }
 
         // 구간 순서가 뒤섞이면 앞 구간이 뒤 구간을 가리므로 Inspector에서 바로 알린다.
