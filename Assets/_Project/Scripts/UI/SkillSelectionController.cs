@@ -223,8 +223,28 @@ namespace SoulShift.UI
             for (var index = 0; index < cards.Length; index++)
             {
                 var captured = index;
+                var button = cards[index].button;
+                if (button == null) continue;
+
+                long? pressedOffer = null;
+                var trigger = button.GetComponent<EventTrigger>() ?? button.gameObject.AddComponent<EventTrigger>();
+                var captureOffer = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
+                captureOffer.callback.AddListener(data =>
+                {
+                    if (data is PointerEventData { button: PointerEventData.InputButton.Left })
+                        pressedOffer = openedSessionId;
+                });
+                trigger.triggers.Add(captureOffer);
+
                 // #634: 칸을 클릭하면 고르는 즉시 획득한다. 선택 확정 버튼은 없다.
-                cards[index].button?.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) PickCard(captured); });
+                button.onClick.AddListener(() =>
+                {
+                    var stalePress = pressedOffer.HasValue && pressedOffer.Value != openedSessionId;
+                    pressedOffer = null;
+                    var keyboardSubmit = IsKeyboardSubmit();
+                    if (keyboardSubmit ? Time.unscaledTime >= keyboardReadyAt : !stalePress)
+                        PickCard(captured);
+                });
             }
 
             for (var index = 0; index < slots.Length; index++)
@@ -343,9 +363,10 @@ namespace SoulShift.UI
         /// 지금 들어온 버튼 클릭이 잠금 시간 안의 키보드 Submit인지. 이번 프레임에 Enter·Space가 눌렸고
         /// 마우스 왼쪽 버튼 입력은 없으면 키보드에서 온 클릭으로 본다.
         /// </summary>
-        private bool IsLockedKeyboardSubmit()
+        private bool IsLockedKeyboardSubmit() => Time.unscaledTime < keyboardReadyAt && IsKeyboardSubmit();
+
+        private static bool IsKeyboardSubmit()
         {
-            if (Time.unscaledTime >= keyboardReadyAt) return false;
             var keyboard = Keyboard.current;
             if (keyboard == null) return false;
             var submit = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame

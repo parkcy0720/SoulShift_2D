@@ -14,6 +14,7 @@ namespace SoulShift.SkillsIntegration
         private static void Subscribe()
         {
             pouch = null;
+            // This single source covers both elite implementations and retains the enemy's scene.
             EnemyDeathEvents.Died -= OnDeath;
             EnemyDeathEvents.Died += OnDeath;
         }

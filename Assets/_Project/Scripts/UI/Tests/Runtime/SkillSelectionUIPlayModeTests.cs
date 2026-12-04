@@ -10,6 +10,7 @@ using NUnit.Framework;
 using SoulShift.Skills;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -449,6 +450,30 @@ namespace SoulShift.UI.Tests
             Assert.That(wallet.Balance, Is.Zero);
             Assert.That(reroll.interactable, Is.False);
             Assert.That(inventory.Count, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator CardPointerPressFromPreviousOfferCannotAcquireRerolledCard()
+        {
+            Set(controller, "inputIgnoreSeconds", 0f);
+            wallet.TryAdd(10);
+            session.TryBegin("knight", Catalog(Pool(5)));
+            yield return null;
+
+            var card = Button(Cards[0]);
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            Press(Key.R);
+            var newCard = session.Candidates[0];
+
+            ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.That(inventory.Count, Is.Zero);
+            Assert.That(Open, Is.True);
+
+            ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.That(inventory.Slots[0].Definition, Is.SameAs(newCard));
+            Assert.That(Open, Is.False);
         }
 
         [UnityTest]
