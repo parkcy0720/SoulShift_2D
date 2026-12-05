@@ -69,6 +69,9 @@ namespace SoulShift.Core.Tests
                 Assert.That(Get(controller, "ChosenIndex"), Is.EqualTo(-1));
                 var confirm = (Button)controller.GetType().GetField("confirmButton", Flags).GetValue(controller);
                 Assert.That(confirm.GetComponentInChildren<Text>(true).text, Is.EqualTo("확인"));
+                // 열린 직후 0.5초는 확인을 막는다(#692). 실제 시간으로 기다린다.
+                yield return new WaitForSecondsRealtime(0.55f);
+                yield return null;
                 confirm.onClick.Invoke();
                 var after = (int)Get(wallet, "Balance");
                 Assert.That(after, Is.GreaterThan(before));
