@@ -16,13 +16,13 @@ namespace SoulShift.Core
 
         public GameObject SpawnEnemyAt(Vector2 position) => Spawn(position, false);
 
-        /// <summary>살아 있는 웨이브 4종이 maxAliveBodies 이상이면 잡몹만 만든다(2026-12-05). 잡몹은 세지 않는다.</summary>
+        /// <summary>살아 있는 웨이브 4종이 maxAliveBodies 이상일 때 4종이 뽑히면 건너뛴다(2026-12-05). 잡몹은 세지도 막지도 않는다.</summary>
         public GameObject SpawnEnemyAt(Vector2 position, int maxAliveBodies) => Spawn(position, maxAliveBodies > 0 && CountAliveWaveBodies() >= maxAliveBodies);
 
-        private GameObject Spawn(Vector2 position, bool mobsOnly)
+        private GameObject Spawn(Vector2 position, bool skipBodies)
         {
             var pickedBody = false;
-            var enemy = director != null ? director.SpawnEnemyAt(position, mobsOnly, out pickedBody) : null;
+            var enemy = director != null ? director.SpawnEnemyAt(position, skipBodies, out pickedBody) : null;
             if (enemy == null) return null;
 
             // 표식을 붙여 SpawnDirector.CountAlive가 세지 않게 한다(웨이브 적 때문에 일반 생성이 멈추지 않도록).

@@ -35,7 +35,7 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 프레임에 만드는 최대 마릿수(방향 대체 재시도는 한 마리 안의 시도라 세지 않는다). 프레임이 크게 튀어도 한꺼번에 몰아 만들지 않고 남은 몫은 다음 프레임으로 넘긴다. 임시값(TBD).")]
         [SerializeField, Min(1)] private int maxSpawnPerFrame = 5;
 
-        [Tooltip("웨이브로 나온 몸 적 4종(기사·마법사·암살자·골렘)이 동시에 살아 있을 수 있는 최대 수. 잡몹은 세지 않는다. 가득 차면 그 기회에는 4종 대신 잡몹이 나온다. 0이면 제한 없음. 15는 임시값(TBD).")]
+        [Tooltip("웨이브로 나온 몸 적 4종(기사·마법사·암살자·골렘)이 동시에 살아 있을 수 있는 최대 수. 잡몹은 세지도 막지도 않는다. 가득 차면 4종이 뽑힌 기회는 건너뛴다(잡몹으로 바꿔 내지 않는다). 0이면 제한 없음. 15는 임시값(TBD).")]
         [SerializeField, Min(0)] private int maxAliveWaveBodies = 15;
 
         [Header("엘리트 (두 번째 보스 처치 웨이브)")]

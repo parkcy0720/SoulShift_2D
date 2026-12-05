@@ -230,10 +230,10 @@ namespace SoulShift.Core
         public GameObject SpawnEnemyAt(Vector2 position) => SpawnEnemyAt(position, false, out _);
 
         /// <summary>
-        /// SpawnEnemyAt과 같되, mobsOnly가 true면 몸 적 4종(shuffleShare 항목)을 빼고 잡몹만 뽑는다. pickedBody는 뽑힌 적이 4종인지(웨이브 4종 상한용).
-        /// 고를 잡몹이 없으면 null.
+        /// SpawnEnemyAt과 같되, skipBodies가 true면 뽑힌 적이 몸 적 4종(shuffleShare 항목)일 때 만들지 않고 null을 돌려준다(잡몹으로 바꿔 만들지 않는다).
+        /// pickedBody는 뽑힌 적이 4종인지(웨이브 4종 상한용, 만들지 않았어도 값이 채워진다).
         /// </summary>
-        public GameObject SpawnEnemyAt(Vector2 position, bool mobsOnly, out bool pickedBody)
+        public GameObject SpawnEnemyAt(Vector2 position, bool skipBodies, out bool pickedBody)
         {
             pickedBody = false;
             // 보스 등장 연출이 이 컴포넌트를 꺼 둔 동안은 만들지 않는다(연출이 기존 적을 정리한 뒤 적이 생기지 않게).
@@ -250,13 +250,18 @@ namespace SoulShift.Core
 
             var phase = settings.GetPhase(index);
             EnsureMix(index, phase);
-            var picked = SpawnSettings.PickEnemyIndex(phase, UnityEngine.Random.value, mixShares, mobsOnly);
+            var picked = SpawnSettings.PickEnemyIndex(phase, UnityEngine.Random.value, mixShares);
             if (picked < 0 || phase.enemies[picked].prefab == null)
             {
                 return null;
             }
 
             pickedBody = phase.enemies[picked].shuffleShare;
+            if (pickedBody && skipBodies)
+            {
+                return null;
+            }
+
             return CreateEnemy(phase.enemies[picked].prefab, position, phase);
         }
 
