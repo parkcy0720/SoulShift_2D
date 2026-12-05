@@ -10,7 +10,8 @@ namespace SoulShift.Skills.Automatic
             && p.y >= area.yMin && p.y <= area.yMax;
         internal static bool Positive(float value) => value > 0f && !float.IsNaN(value) && !float.IsInfinity(value);
         internal static bool Count(float value) => Positive(value) && value <= 64f && value == Mathf.Floor(value);
-        internal static GameObject Visual(string name, Sprite sprite, Vector2 p, float diameter, Color color, Transform owner)
+        // sortingOrder: 캐릭터(0)보다 낮으면 몸 뒤(바닥)에, 높으면 몸 위에 그려진다. 기본 10은 몸 위.
+        internal static GameObject Visual(string name, Sprite sprite, Vector2 p, float diameter, Color color, Transform owner, int sortingOrder = 10)
         {
             if (sprite == null) return null;
             var obj = new GameObject(name);
@@ -19,7 +20,7 @@ namespace SoulShift.Skills.Automatic
             var renderer = obj.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.color = color;
-            renderer.sortingOrder = 10;
+            renderer.sortingOrder = sortingOrder;
             var size = sprite.bounds.size;
             obj.transform.localScale = new Vector3(size.x > 0f ? diameter / size.x : 1f,
                 size.y > 0f ? diameter / size.y : 1f, 1f);

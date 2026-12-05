@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SoulShift.Bosses;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,6 +36,8 @@ namespace SoulShift.Player
         private PossessionEffect effect;
         private PossessionStacks stacks;
         private bool blockedLastFrame;
+        private BossArrivalSequence bossArrival;
+        private float nextArrivalSearch;
 
         /// <summary>육체 종류별 빙의 스택(#424). HUD·이펙트가 이 값을 읽고 이벤트를 구독한다.</summary>
         public PossessionStacks Stacks => stacks;
@@ -182,7 +185,20 @@ namespace SoulShift.Player
         }
 
         private bool InteractionBlocked() => PlayerPauseRule.IsPlayerControlLocked() || player.IsGameOverRequested
-            || (effect != null && effect.IsPlaying);
+            || (effect != null && effect.IsPlaying) || IsBossDialogueActive();
+
+        // 보스 등장·처치 대사가 나오는 동안은 빙의·자발 이탈·상자 열기를 모두 막는다. 보스 쪽 컴포넌트는 한 번 찾아 두고,
+        // 없는 Scene에서는 1초에 한 번만 다시 찾는다(매 프레임 검색 방지).
+        private bool IsBossDialogueActive()
+        {
+            if (bossArrival == null && Time.unscaledTime >= nextArrivalSearch)
+            {
+                nextArrivalSearch = Time.unscaledTime + 1f;
+                bossArrival = FindFirstObjectByType<BossArrivalSequence>();
+            }
+
+            return bossArrival != null && bossArrival.isActiveAndEnabled && bossArrival.IsBossDialogueActive;
+        }
 
         private bool PossessCorpse(IPossessableCorpse corpse)
         {

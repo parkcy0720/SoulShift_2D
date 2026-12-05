@@ -356,6 +356,7 @@ namespace SoulShift.UI.EditorTools
             so.FindProperty("keyGuideText").objectReferenceValue = guide;
             so.FindProperty("cardNormal").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Normal_9Slice_v1");
             so.FindProperty("cardChosen").objectReferenceValue = ArtSprite("SoulUI_CandidateCard_Hover_9Slice_v1");
+            so.FindProperty("coinIcon").objectReferenceValue = ArtSprite("SoulUI_Coin100_v1");
             var options = so.FindProperty("options");
             options.arraySize = ChestOptions.Length;
             for (var index = 0; index < ChestOptions.Length; index++)

@@ -25,6 +25,11 @@ namespace SoulShift.WardenLava
         private readonly HashSet<int> living = new HashSet<int>();
         private bool started, bound;
         private float actorCheck;
+        // 처치 대사가 있는 보스는 쓰러져 눕는 순간 대사가 먼저 떠야 하므로 경계(벽·바위)를 대사 뒤에 푼다(#693).
+        // 게임 시간으로 재서 대사 정지(BossDefeat)에서는 흐르지 않는다. 임시값 0.15초는 BossMapThemeController.fieldStartDelay와 같다.
+        private const float ExitAfterLyingSeconds = 0.15f;
+        private readonly Dictionary<int, GameObject> bossBodies = new Dictionary<int, GameObject>();
+        private float pendingExit = -1f;
         public bool IsActive { get; private set; }
         public Rect Area { get; private set; }
 
@@ -49,7 +54,8 @@ namespace SoulShift.WardenLava
         }
         private void Spawned(int index, GameObject boss)
         {
-            living.Add(index);
+            living.Add(index); bossBodies[index] = boss;
+            pendingExit = -1f; // 새 보스가 오면 대기 중이던 경계 해제는 취소한다.
             // A late Inspector arrival also contracts an already-active earlier encounter.
             if (IsActive && index == 1 && Area.size != inspectorArenaSize) Exit();
             if (!IsActive) EnterSized(player != null ? (Vector2)player.transform.position : mapBounds.ExplorationPlayableArea.center,
@@ -59,13 +65,24 @@ namespace SoulShift.WardenLava
         private void Defeated(int index, int coin, int hp)
         {
             living.Remove(index);
-            if (director != null ? director.AliveCount == 0 : living.Count == 0) Exit();
+            bossBodies.TryGetValue(index, out var body); bossBodies.Remove(index);
+            if (!(director != null ? director.AliveCount == 0 : living.Count == 0)) return;
+            var delay = ExitDelayFor(index, body);
+            if (delay > 0f && IsActive) pendingExit = delay; else Exit();
+        }
+
+        // 처치 대사가 나올 보스면 눕는 순간까지 남은 사망 클립 시간 + 여유(게임 시간), 아니면 0(즉시).
+        private static float ExitDelayFor(int index, GameObject body)
+        {
+            if (body == null || !GameSettings.StoryPlaybackAllowed || BossArrivalDialogue.DefeatTotalSeconds(index) <= 0f) return 0f;
+            var death = body.GetComponent<BossDeathSequence>();
+            return death == null ? 0f : Mathf.Max(0f, death.ClipSeconds - death.ElapsedSeconds) + ExitAfterLyingSeconds;
         }
         private void StateChanged(GameState from, GameState to)
         {
             if (to == GameState.Start || to == GameState.GameOver || to == GameState.Clear) ResetRun();
         }
-        private void ResetRun() { living.Clear(); Exit(); Area = default; }
+        private void ResetRun() { living.Clear(); bossBodies.Clear(); pendingExit = -1f; Exit(); Area = default; }
 
         /// <summary>보스 영역이 아직 확정되지 않았다면 지금 확정한다. 이벤트 구독 순서와 무관하게 용암 등이 확정된 영역을 읽게 한다.</summary>
         public void EnsureEncounter()
@@ -97,6 +114,7 @@ namespace SoulShift.WardenLava
 
         public void Exit()
         {
+            pendingExit = -1f;
             if (mapBounds != null) mapBounds.ClearEncounterArea(this);
             foreach (var wall in walls) if (wall != null) wall.enabled = false;
             if (boundaryRoot != null) boundaryRoot.SetActive(false);
@@ -149,6 +167,15 @@ namespace SoulShift.WardenLava
         private void LateUpdate()
         {
             if (!IsActive || flow != null && !flow.IsPlaying || Time.timeScale <= 0) return;
+            if (pendingExit >= 0f)
+            {
+                pendingExit -= Time.deltaTime;
+                if (pendingExit < 0f)
+                {
+                    pendingExit = -1f;
+                    if (director == null || director.AliveCount == 0) { Exit(); return; }
+                }
+            }
             if (player != null) KeepInside(player.transform, .4f);
             actorCheck -= Time.deltaTime; if (actorCheck > 0) return; actorCheck = .25f;
             // Existing off-screen enemies rejoin at the inner edge instead of getting stranded beyond the new walls.

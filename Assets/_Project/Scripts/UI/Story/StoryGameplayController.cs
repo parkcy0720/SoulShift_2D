@@ -162,9 +162,12 @@ namespace SoulShift.UI.Story
         private void ShowCut(int cut)
         {
             CurrentCut = cut; line = 0; elapsed = reveal = 0; pointerAdvance = pointerSkip = false;
-            // #565의 대사·후속 컷(발각/저지)·보스 화면에는 적용하지 않는다.
-            var art = cut == PossessionFirst && possessionArt != null ? possessionArt.Find(firstPossessedBody) : null;
-            screen.Show(cut, art?.illustration, art?.placeholder); screen.Draw(0, 0, 0);
+            // 최초 몸을 빙의·발각·저지에 유지한다. 도입·보스·엔딩에는 적용하지 않는다.
+            var art = cut >= PossessionFirst && cut <= PossessionLast && possessionArt != null ? possessionArt.Find(firstPossessedBody) : null;
+            screen.Show(cut, art);
+            // #750: 새 런에서 이전 몸의 첫 대사가 남지 않도록 매번 갱신한다.
+            if (cut == PossessionFirst) screen.Current.lines[0].text = FirstPossessionCutsceneArt.FirstLine(firstPossessedBody);
+            screen.Draw(0, 0, 0);
         }
 
         public void Advance()

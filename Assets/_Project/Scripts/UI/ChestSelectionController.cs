@@ -49,6 +49,8 @@ namespace SoulShift.UI
         [SerializeField] private Text keyGuideText;
         [SerializeField] private Sprite cardNormal;
         [SerializeField] private Sprite cardChosen;
+        [Tooltip("보스 상자 보상 화면의 코인 카드 아이콘(#754). 스킬 선택창과 같은 코인 그림을 쓴다.")]
+        [SerializeField] private Sprite coinIcon;
         [SerializeField] private Color enabledLabelColor = Color.white;
         [SerializeField] private Color disabledLabelColor = new Color(0.45f, 0.5f, 0.55f, 1f);
 
@@ -65,12 +67,17 @@ namespace SoulShift.UI
         [Tooltip("열린 뒤 이 시간(초) 동안 키보드 입력을 무시한다. 상자를 연 E 입력이 넘어오지 않게 한다. 실제 시간 기준.")]
         [SerializeField, Min(0f)] private float inputIgnoreSeconds = 0.3f;
 
+        [Header("보스 상자 보상 화면 (#692)")]
+        [Tooltip("보상 화면이 열린 뒤 이 시간(초) 동안 확인(마우스 버튼·Enter·Space)을 막는다. 전투 중 누르던 입력이 바로 확인되지 않게 한다. 실제 시간 기준.")]
+        [SerializeField, Min(0f)] private float rewardInputIgnoreSeconds = 0.5f;
+
         private Func<int, ChestChoiceOutcome> choose;
         private Action deferred;
         private BossChestRewardSession rewardSession;
         private int chosen = -1;
         private bool pausedBySelf;
         private float keyboardReadyAt;
+        private bool rewardConfirmPending;
         // 사운드(#637, C): 메뉴와 같은 UI 소리·음량(MenuCursor 0.18 × 뱅크 배수)을 쓰며, 새 음원은 없다. 정지(Selection) 중이라 표시용으로 재생한다.
         private const float UiSoundGain = 0.18f * SoulShift.Player.SoulSfx.LegacyVolumeToBankGain;
         private static void PlayUi(string id) => SoulShift.Player.SoulSfx.Play(id, UiSoundGain, true);
@@ -137,6 +144,8 @@ namespace SoulShift.UI
             SetConfirmLabel("선택");
             SetButtonEnabled(confirmButton, false);
             SetButtonEnabled(closeButton, true);
+            SetCloseButtonVisible(true);
+            rewardConfirmPending = false;
             panel.SetVisible(true);
             keyboardReadyAt = Time.unscaledTime + inputIgnoreSeconds;
             Select(null);
@@ -152,12 +161,17 @@ namespace SoulShift.UI
             var hasOption = reward.EnvironmentAttackId >= 0 && reward.EnvironmentAttackId < options.Length;
             var attack = hasOption ? options[reward.EnvironmentAttackId] : default;
             ShowRewardCard(0, "환경 공격", hasOption ? attack.displayName : "없음", attack.description, attack.icon);
-            ShowRewardCard(1, "코인", reward.Coins > 0 ? $"+{reward.Coins:N0}" : "수령 완료", "보유 코인에 추가", null);
+            ShowRewardCard(1, "코인", reward.Coins > 0 ? $"+{reward.Coins:N0}" : "수령 완료", "보유 코인에 추가", coinIcon);
             ShowRewardCard(2, "체력 물약", reward.HealAmount > 0 ? $"+{reward.HealAmount:N0} HP" : "수령 완료", "현재 육체를 회복", potionIcon);
             SetText(hintText, "확인을 누르면 상자 보상을 받습니다.");
             SetText(keyGuideText, "Enter · Space 확인  /  Esc 닫기");
             SetConfirmLabel("확인");
-            SetButtonEnabled(confirmButton, true);
+            // #692: 확인 버튼만 둔다(Esc 닫기는 남김). 열린 직후 0.5초는 마우스·키보드 확인을 모두 막고, 지나면 버튼을 켠다.
+            SetCloseButtonVisible(false);
+            keyboardReadyAt = Time.unscaledTime + rewardInputIgnoreSeconds;
+            rewardConfirmPending = true;
+            SetButtonEnabled(confirmButton, false);
+            UnlockRewardConfirmIfReady();
             return true;
         }
 
@@ -233,7 +247,8 @@ namespace SoulShift.UI
 
         private void ConfirmReward()
         {
-            if ((confirmButton != null && !confirmButton.interactable)
+            if (rewardConfirmPending || Time.unscaledTime < keyboardReadyAt
+                || (confirmButton != null && !confirmButton.interactable)
                 || !gameFlow.IsOnlyPausedFor(PauseReason.Selection) || !gameFlow.IsLatestHolder(PauseReason.Selection, this))
                 return;
 
@@ -267,6 +282,15 @@ namespace SoulShift.UI
         }
 
         // Esc로 닫으면 그 자리에서 PLAY가 되므로, 모든 Update(GameFlow의 ESC 처리 포함)가 끝난 뒤에 본다.
+        private void Update() => UnlockRewardConfirmIfReady();
+
+        private void UnlockRewardConfirmIfReady()
+        {
+            if (!rewardConfirmPending || !IsOpen || Time.unscaledTime < keyboardReadyAt) return;
+            rewardConfirmPending = false;
+            SetButtonEnabled(confirmButton, true);
+        }
+
         private void LateUpdate()
         {
             if (!IsOpen || gameFlow == null || gameFlow.IsPausedFor(PauseReason.Menu)) return;
@@ -316,6 +340,7 @@ namespace SoulShift.UI
             var release = pausedBySelf;
             rewardSession?.Dismiss();
             rewardSession = null;
+            rewardConfirmPending = false;
             choose = null;
             deferred = null;
             pausedBySelf = false;
@@ -327,6 +352,7 @@ namespace SoulShift.UI
         {
             var resume = pausedBySelf;
             rewardSession = null;
+            rewardConfirmPending = false;
             choose = null;
             deferred = null;
             pausedBySelf = false;
@@ -369,6 +395,11 @@ namespace SoulShift.UI
             if (card?.frame == null) return;
             var sprite = isChosen ? cardChosen : cardNormal;
             if (sprite != null) card.frame.sprite = sprite;
+        }
+
+        private void SetCloseButtonVisible(bool visible)
+        {
+            if (closeButton != null) closeButton.gameObject.SetActive(visible);
         }
 
         private void SetConfirmLabel(string text)
