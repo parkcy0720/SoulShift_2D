@@ -41,6 +41,19 @@ namespace SoulShift.UI
         }
 
         /// <summary>
+        /// 영혼 남은 시간을 <see cref="EvaluateRadius"/>에 넣을 시야 값(0~100)으로 바꾼다(#757).
+        /// 남은 시간이 shrinkStartSeconds(초 기준, 기본 20초) 이상이면 100(전체 화면)이고, 그 아래에서 0초까지 100→0으로 줄어든다.
+        /// 그래서 지금 곡선 모양이 마지막 shrinkStartSeconds 안에 그대로 들어간다(20초 기준 10초에 반경 7, 6초에 5, 2초에 3.5, 0.2초에 암전).
+        /// 제한 시간이 shrinkStartSeconds보다 짧으면 제한 시간 전체에 걸쳐 줄어든다. 제한 시간이 없으면 100이다.
+        /// </summary>
+        public static float SoulVisionValue(float remainingSeconds, float limitSeconds, float shrinkStartSeconds)
+        {
+            if (limitSeconds <= 0f) return 100f;
+            var start = Mathf.Min(Mathf.Max(shrinkStartSeconds, 0.01f), limitSeconds);
+            return Mathf.Clamp(remainingSeconds / start * 100f, 0f, 100f);
+        }
+
+        /// <summary>
         /// 몸 전환 페이드의 어둡기(0~1). riseSeconds 동안 어두워졌다가 fallSeconds 동안 밝아진다.
         /// </summary>
         public static float TransitionFade(float elapsed, float riseSeconds, float fallSeconds)
