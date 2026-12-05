@@ -379,6 +379,8 @@ namespace SoulShift.Bosses.Tests
             type.GetMethod("SetSpawner").Invoke(controller, new object[] { new NullWaveSpawner() });
             host.SetActive(true);
             type.GetEvent("WaveStarted").AddEventHandler(controller, (Action)(() => started.Value++));
+            // 주기 웨이브는 중간 보스 처치 웨이브가 시작된 뒤에만 도는 규칙(2026-12-05)이라, 주기 시험은 타이머를 미리 켠다.
+            if (periodicInterval > 0f) type.GetMethod("ArmPeriodicWaves").Invoke(controller, null);
             return controller;
         }
 

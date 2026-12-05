@@ -1561,21 +1561,25 @@ namespace SoulShift.WaveEvent.Tests
             DisablePeriodic();
         }
 
-        // 이미 진행 중인 주기 웨이브는 보스가 나타나도 바뀌지 않고 끝까지 간다(시작만 막는다).
+        // 보스가 나타나면 진행 중인 주기 웨이브를 즉시 끝낸다(2026-12-05 정책: 보스와 웨이브가 겹치지 않게). #772는 "끝까지 간다"였으나 새 정책으로 바뀌었다.
         [UnityTest]
-        public IEnumerator PeriodicWaveInProgress_BossAppears_WaveContinuesToEnd()
+        public IEnumerator PeriodicWaveInProgress_BossAppears_WaveEndsAtOnce_NoNewStartDuringFight()
         {
             Build(0f, 0f);
-            SetPeriodic(100f, 0.2f); // 타이머로는 시작하지 않고 직접 시작한 주기 웨이브만 쓴다
+            SetPeriodic(100f, 5f); // 타이머로는 시작하지 않고 직접 시작한 긴 주기 웨이브만 쓴다(끝까지 가면 5초)
             Play();
             var ended = 0;
             CountStarted(() => ended++);
             Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
             SpawnBoss(0, false);
-            Assert.IsTrue((bool)Get(controller, "IsActive"));
-            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"), "보스가 나타나도 진행 중인 주기 웨이브는 그대로");
-            yield return WaitUntil(() => ended == 1, 5f);
-            Assert.AreEqual(1, startedBox[0]);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "보스가 나타나면 진행 중인 주기 웨이브가 바로 끝난다");
+            Assert.IsFalse((bool)Get(controller, "IsPeriodicWave"));
+            Assert.AreEqual(1, ended, "끝남 알림은 한 번(경고 화면이 숨겨진다)");
+            yield return Realtime(0.5f);
+            Assert.AreEqual(1, startedBox[0], "보스전 중에는 새 웨이브가 시작되지 않는다");
+            Assert.AreEqual(1, ended);
+            DisablePeriodic();
         }
 
         // 보스가 없으면 기존대로 주기 웨이브가 시작한다(회귀).
