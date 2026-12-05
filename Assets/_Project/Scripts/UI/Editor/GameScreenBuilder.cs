@@ -52,12 +52,14 @@ namespace SoulShift.UI.EditorTools
         // 제목 24~96 → 멘트 102~116 → 결과 판 124~250(두 줄) → RESTART 258~288 → TITLE 296~326. 위 여백 24, 아래 34.
         private const int GameOverTitleY = 24;
         private const int GameOverLineY = 102;
-        private const int GameOverRestartY = 258;
-        private const int GameOverTitleButtonY = 296;
+        // #765 후속: 결과 판 안쪽 여백을 16→10으로 줄여 판이 12px 짧아진 만큼 두 버튼을 올린다.
+        private const int GameOverRestartY = 246;
+        private const int GameOverTitleButtonY = 284;
         private static readonly Vector2 GameOverLineSize = new Vector2(320f, 14f);
         private static readonly Color GameOverLineColor = new Color(0.86f, 0.72f, 0.78f, 1f);
         // 결과 판 위쪽(ResultScreenView.panelTop). 두 줄 카드일 때 124+126=250으로 RESTART(258) 위에서 끝난다. 클리어는 86 그대로다.
         private const int GameOverPanelTop = 124;
+        private const int GameOverPanelPadding = 10;
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color ClearLabel = new Color(1f, 0.85f, 0.45f, 1f);
 
@@ -475,7 +477,7 @@ namespace SoulShift.UI.EditorTools
                 MoveTop(root, "TitleButton", GameOverTitleButtonY);
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("[GameScreen] 게임 오버 화면 배치(#765)를 적용했습니다: 제목 24, 멘트 102, 판 124, RESTART 258, TITLE 296.");
+            Debug.Log("[GameScreen] 게임 오버 화면 배치(#765)를 적용했습니다: 제목 24, 멘트 102, 판 124(안쪽 여백 10), RESTART 246, TITLE 284.");
         }
 
         /// <summary>
@@ -503,6 +505,7 @@ namespace SoulShift.UI.EditorTools
             var view = root.GetComponent<ResultScreenView>();
             var so = new SerializedObject(view);
             so.FindProperty("panelTop").intValue = GameOverPanelTop;
+            so.FindProperty("panelPadding").intValue = GameOverPanelPadding;
             so.ApplyModifiedPropertiesWithoutUndo();
             var statPanel = Child(root, "StatPanel");
             statPanel.anchoredPosition = new Vector2(0f, -GameOverPanelTop);
