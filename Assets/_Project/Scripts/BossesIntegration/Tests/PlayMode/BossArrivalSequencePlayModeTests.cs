@@ -352,7 +352,7 @@ namespace SoulShift.Bosses.Tests
 
         private sealed class Count { public int Value; }
 
-        private Component AddWaveController(float fallbackSeconds, Count started)
+        private Component AddWaveController(float fallbackSeconds, Count started, float periodicInterval = 0f)
         {
             var type = Type.GetType("SoulShift.Core.WaveEventController, Assembly-CSharp");
             Assert.That(type, Is.Not.Null, "WaveEventController");
@@ -361,6 +361,16 @@ namespace SoulShift.Bosses.Tests
             SceneManager.MoveGameObjectToScene(host, scene);
             var controller = (Component)host.AddComponent(type);
             var settings = WaveEventSettings.Create(10f, 1f, 12f, 14f, 8, 22.5f);
+            if (periodicInterval > 0f)
+            {
+                // #756: 주기 웨이브를 짧은 간격으로 켠다(시험용 값). 보스 등장 연출~전투~사망 연출 동안 시작하지 않아야 한다.
+                var settingsType = settings.GetType();
+                settingsType.GetField("periodicEnabled", Fields).SetValue(settings, true);
+                settingsType.GetField("periodicInterval", Fields).SetValue(settings, periodicInterval);
+                settingsType.GetField("periodicDuration", Fields).SetValue(settings, 0.2f);
+                settingsType.GetField("periodicCountMultiplier", Fields).SetValue(settings, 1f);
+            }
+
             type.GetField("gameFlow", Fields).SetValue(controller, flow);
             type.GetField("settings", Fields).SetValue(controller, settings);
             type.GetField("bossDirector", Fields).SetValue(controller, arrival.GetComponent("BossDirector"));
@@ -511,6 +521,104 @@ namespace SoulShift.Bosses.Tests
                 StorySetting("StoryEnabled", previousStory);
                 StorySetting("SuppressStoryForTests", previousSuppress);
             }
+        }
+
+        // ---- #756: 보스가 살아 있는 동안(등장 연출~전투~사망 연출·처치 대사) 주기 웨이브를 시작하지 않는다 ----
+
+        private static int SkippedPeriodic(Component wave)
+        {
+            var timer = wave.GetType().GetField("periodicTimer", Fields).GetValue(wave);
+            return (int)timer.GetType().GetProperty("SkippedCount").GetValue(timer);
+        }
+
+        private IEnumerator AssertNoWaveUntilFightStarts(Count started)
+        {
+            var sawCinematic = false;
+            var deadline = Time.realtimeSinceStartup + 25f;
+            while (Property<float>(arrival, "RemainingSeconds") <= 0f && Time.realtimeSinceStartup < deadline)
+            {
+                sawCinematic |= Property<bool>(arrival, "IsCinematic");
+                Assert.That(started.Value, Is.Zero, "보스 등장 연출 중에는 주기 웨이브가 시작되면 안 된다");
+                yield return null;
+            }
+
+            Assert.That(sawCinematic, Is.True, "등장 연출 구간을 지나왔다");
+            Assert.That(Property<float>(arrival, "RemainingSeconds"), Is.GreaterThan(0f), "전투가 시작됐다");
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicWave_NotStartedThroughArrivalFightAndDeathDialogue_KillWaveOnce_ThenPeriodicResumes()
+        {
+            var previousSuppress = StorySetting("SuppressStoryForTests");
+            var previousStory = StorySetting("StoryEnabled");
+            StorySetting("SuppressStoryForTests", false);
+            StorySetting("StoryEnabled", true);
+            try
+            {
+                yield return Load(fightSeconds: 60f);
+                var started = new Count();
+                var wave = AddWaveController(fallbackSeconds: 60f, started: started, periodicInterval: 0.5f);
+                var startTimes = new System.Collections.Generic.List<float>();
+                wave.GetType().GetEvent("WaveStarted").AddEventHandler(wave, (Action)(() => startTimes.Add(Time.realtimeSinceStartup)));
+
+                yield return AssertNoWaveUntilFightStarts(started); // 경고·등장 연출 구간
+                Assert.That(Property<bool>(wave, "IsBossAlive"), Is.True);
+                EnemyLifecycle2D boss = null;
+                yield return StartFightAndGetBoss(b => boss = b);
+                var until = Time.realtimeSinceStartup + 1.7f; // 전투 중 주기 시각이 세 번 지나간다
+                while (Time.realtimeSinceStartup < until)
+                {
+                    Assert.That(started.Value, Is.Zero, "전투 중에는 주기 웨이브가 시작되면 안 된다");
+                    yield return null;
+                }
+
+                Assert.That(SkippedPeriodic(wave), Is.GreaterThanOrEqualTo(3), "주기 시각은 실제로 도달해 건너뜀으로 소모됐다");
+                Assert.That(Property<float>(wave, "PeriodicElapsed"), Is.LessThan(1f), "건너뛴 회차는 쌓이지 않는다(주기 설정 최소값 1초)");
+
+                var death = boss.GetComponent("BossDeathSequence");
+                death.GetType().GetField("clipSeconds", Fields).SetValue(death, 3.5f);
+                Assert.That(boss.Health.TryTakeDamage(new DamageInfo(boss.Health.MaxHealth + 1f)), Is.True);
+
+                var deadline = Time.realtimeSinceStartup + 30f;
+                while (started.Value == 0 && Time.realtimeSinceStartup < deadline) yield return null; // 사망 연출·대사 동안 0회
+                Assert.That(started.Value, Is.EqualTo(1), "처치 대사가 끝난 뒤 처치 웨이브 1회");
+                Assert.That(Property<bool>(wave, "IsPeriodicWave"), Is.False, "처치 웨이브이지 주기 웨이브가 아니다");
+                Assert.That(PausedForBossDefeat(), Is.False);
+                for (var i = 0; i < 5; i++) yield return null;
+                Assert.That(started.Value, Is.EqualTo(1), "건너뛴 회차가 곧바로 터지지 않는다");
+
+                startTimes.Clear();
+                yield return WaitFor(() => startTimes.Count >= 1 && Property<bool>(wave, "IsPeriodicWave"));
+                var until2 = Time.realtimeSinceStartup + 1.2f;
+                while (Time.realtimeSinceStartup < until2) yield return null;
+                Assert.That(startTimes.Count, Is.InRange(1, 4), "주기 웨이브는 정상 회차로 재개되고 몰려 나오지 않는다");
+                for (var i = 1; i < startTimes.Count; i++)
+                    Assert.That(startTimes[i] - startTimes[i - 1], Is.GreaterThanOrEqualTo(0.9f), "주기 간격(최소 1초)을 지킨다");
+            }
+            finally
+            {
+                StorySetting("StoryEnabled", previousStory);
+                StorySetting("SuppressStoryForTests", previousSuppress);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PeriodicWave_FinalBossFight_NeverStarts()
+        {
+            yield return Load(fightSeconds: 60f, firstBossIsFinal: true, finalFightSeconds: 60f);
+            var started = new Count();
+            var wave = AddWaveController(fallbackSeconds: 60f, started: started, periodicInterval: 0.5f);
+
+            yield return AssertNoWaveUntilFightStarts(started);
+            var until = Time.realtimeSinceStartup + 1.7f;
+            while (Time.realtimeSinceStartup < until)
+            {
+                Assert.That(started.Value, Is.Zero, "최종 보스 전투 중에도 주기 웨이브 0회");
+                yield return null;
+            }
+
+            Assert.That(SkippedPeriodic(wave), Is.GreaterThanOrEqualTo(3));
+            Assert.That(Property<bool>(wave, "IsBossAlive"), Is.True);
         }
 
         private IEnumerator Load(float fightSeconds, bool firstBossIsFinal = false, float? finalFightSeconds = null)
