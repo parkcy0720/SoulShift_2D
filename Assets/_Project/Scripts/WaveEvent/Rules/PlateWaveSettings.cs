@@ -4,7 +4,7 @@ namespace SoulShift.WaveEvent
 {
     /// <summary>
     /// 영혼 감찰관 발판 웨이브 수치(#683). 모두 Inspector 값이며 기본값은 임시(TBD)다.
-    /// 적 종류·방향 분포·화면 밖 위치 규칙은 정규 웨이브 설정(WaveEventSettings)을 그대로 재사용한다.
+    /// 방향 분포·화면 밖 위치 규칙은 정규 웨이브 설정(WaveEventSettings)을 그대로 재사용한다. 적은 잡몹만 나온다(몸 적 4종은 정규 생성 비율 그대로, 2026-12-05).
     /// </summary>
     [CreateAssetMenu(menuName = "SoulShift/Plate Wave Settings", fileName = "PlateWaveSettings")]
     public sealed class PlateWaveSettings : ScriptableObject
@@ -36,7 +36,7 @@ namespace SoulShift.WaveEvent
             var source = baseSettings != null ? baseSettings : WaveEventSettings.Create(3f, 20f, 14f, 18f, 8, 22.5f);
             var duration = PlateWaveDuration;
             return WaveEventSettings.Create(PlannedTotal(source) / duration, duration, source.MinRadius, source.MaxRadius,
-                source.DirectionSectors, source.AngleJitterDegrees, source.MaxPositionAttempts, source.OutsideBandWidth, source.MaxSpawnPerFrame);
+                source.DirectionSectors, source.AngleJitterDegrees, source.MaxPositionAttempts, source.OutsideBandWidth, source.MaxSpawnPerFrame, spawnMobsOnly: true);
         }
 
         /// <summary>코드·시험에서 값을 직접 정해 만든다(에셋 없이).</summary>

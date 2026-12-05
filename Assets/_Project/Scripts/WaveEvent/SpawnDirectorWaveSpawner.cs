@@ -8,7 +8,7 @@ namespace SoulShift.Core
     /// 웨이브 이벤트(#629)가 SpawnDirector로 적을 만들게 해 주는 어댑터. 적 선택·난이도 배율·새 런 정리는 SpawnDirector가 한다.
     /// 위치 검증(카메라 밖·맵 경계 안·장애물과 안 겹침)도 SpawnDirector의 규칙을 그대로 쓴다.
     /// </summary>
-    public sealed class SpawnDirectorWaveSpawner : MonoBehaviour, IWaveEnemySpawner, IWaveBodyCapSpawner, IWaveSpawnPositionValidator, IWaveSpawnViewProvider, IWaveSpawnAvailability
+    public sealed class SpawnDirectorWaveSpawner : MonoBehaviour, IWaveEnemySpawner, IWaveBodyCapSpawner, IWaveMobSpawner, IWaveSpawnPositionValidator, IWaveSpawnViewProvider, IWaveSpawnAvailability
     {
         [SerializeField] private SpawnDirector director;
         [SerializeField] private MapBounds mapBounds;
@@ -18,6 +18,18 @@ namespace SoulShift.Core
 
         /// <summary>살아 있는 웨이브 4종이 maxAliveBodies 이상일 때 4종이 뽑히면 건너뛴다(2026-12-05). 잡몹은 세지도 막지도 않는다.</summary>
         public GameObject SpawnEnemyAt(Vector2 position, int maxAliveBodies) => Spawn(position, maxAliveBodies > 0 && CountAliveWaveBodies() >= maxAliveBodies);
+
+        /// <summary>잡몹만 만든다(발판 웨이브). 4종 상한과 무관하다.</summary>
+        public GameObject SpawnMobAt(Vector2 position)
+        {
+            var enemy = director != null ? director.SpawnMobAt(position) : null;
+            if (enemy == null) return null;
+
+            var marker = enemy.GetComponent<WaveSpawnedEnemy>();
+            if (marker == null) marker = enemy.AddComponent<WaveSpawnedEnemy>();
+            marker.IsBody = false;
+            return enemy;
+        }
 
         private GameObject Spawn(Vector2 position, bool skipBodies)
         {

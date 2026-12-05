@@ -38,6 +38,9 @@ namespace SoulShift.WaveEvent
         [Tooltip("웨이브로 나온 몸 적 4종(기사·마법사·암살자·골렘)이 동시에 살아 있을 수 있는 최대 수. 잡몹은 세지도 막지도 않는다. 가득 차면 4종이 뽑힌 기회는 건너뛴다(잡몹으로 바꿔 내지 않는다). 0이면 제한 없음. 15는 임시값(TBD).")]
         [SerializeField, Min(0)] private int maxAliveWaveBodies = 15;
 
+        [Tooltip("켜면 웨이브가 잡몹만 만든다(몸 적 4종은 뽑지 않음). 발판 웨이브가 런타임 설정에 켜서 쓰며, 정규 웨이브는 끈 채로 둔다.")]
+        [SerializeField] private bool spawnMobsOnly;
+
         [Header("엘리트 (두 번째 보스 처치 웨이브)")]
         [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(TBD).")]
         [SerializeField, Range(0f, 1f)] private float eliteChance = 0.1f;
@@ -67,6 +70,7 @@ namespace SoulShift.WaveEvent
         public float PeriodicDuration => Mathf.Max(0.1f, periodicDuration);
         public float PeriodicCountMultiplier => Mathf.Max(0f, periodicCountMultiplier);
 
+        public bool SpawnMobsOnly => spawnMobsOnly;
         public int MaxAliveWaveBodies => Mathf.Max(0, maxAliveWaveBodies);
         public float EliteChance => eliteChance;
         public int MaxElites => maxElites;
@@ -87,7 +91,7 @@ namespace SoulShift.WaveEvent
         public static WaveEventSettings Create(float spawnsPerSecond, float durationSeconds, float minRadius, float maxRadius,
             int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f, int maxSpawnPerFrame = 5,
             bool periodicEnabled = true, float periodicInterval = 60f, float periodicDuration = 20f, float periodicCountMultiplier = 1f,
-            float periodicBossBlackoutSeconds = 30f, int maxAliveWaveBodies = 0)
+            float periodicBossBlackoutSeconds = 30f, int maxAliveWaveBodies = 0, bool spawnMobsOnly = false)
         {
             var s = CreateInstance<WaveEventSettings>();
             s.spawnsPerSecond = spawnsPerSecond;
@@ -105,6 +109,7 @@ namespace SoulShift.WaveEvent
             s.periodicCountMultiplier = periodicCountMultiplier;
             s.periodicBossBlackoutSeconds = periodicBossBlackoutSeconds;
             s.maxAliveWaveBodies = maxAliveWaveBodies;
+            s.spawnMobsOnly = spawnMobsOnly;
             return s;
         }
     }

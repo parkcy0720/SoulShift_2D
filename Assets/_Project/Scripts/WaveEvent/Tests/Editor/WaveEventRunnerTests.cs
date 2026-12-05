@@ -596,5 +596,56 @@ namespace SoulShift.WaveEvent.Tests
                 Object.DestroyImmediate(limited);
             }
         }
+        private sealed class MobSpawner : IWaveEnemySpawner, IWaveBodyCapSpawner, IWaveMobSpawner
+        {
+            public readonly List<GameObject> Made = new List<GameObject>();
+            public int PlainCalls, CapCalls, MobCalls;
+
+            private GameObject Make(string name) { var go = new GameObject(name); Made.Add(go); return go; }
+            public GameObject SpawnEnemyAt(Vector2 position) { PlainCalls++; return Make("Plain"); }
+            public GameObject SpawnEnemyAt(Vector2 position, int maxAliveBodies) { CapCalls++; return Make("Capped"); }
+            public GameObject SpawnMobAt(Vector2 position) { MobCalls++; return Make("Mob"); }
+        }
+
+        [Test]
+        public void MobsOnly_UsesMobSpawner_EvenWhenBodyCapIsSet_AndDefaultIsOff()
+        {
+            var mobs = new MobSpawner();
+            var mobsOnly = WaveEventSettings.Create(3f, 2f, 14f, 18f, 8, 22.5f, maxAliveWaveBodies: 15, spawnMobsOnly: true);
+            var fresh = ScriptableObject.CreateInstance<WaveEventSettings>();
+            try
+            {
+                var runner = new WaveEventRunner(() => mobsOnly, () => center, () => mobs, NextRandom);
+                Assert.IsTrue(runner.Start());
+                Run(runner, 3f);
+
+                Assert.AreEqual(6, mobs.MobCalls, "잡몹만 만든다");
+                Assert.AreEqual(0, mobs.PlainCalls + mobs.CapCalls, "4종을 만드는 경로는 쓰지 않는다");
+                Assert.IsFalse(fresh.SpawnMobsOnly, "정규 웨이브 기본값은 꺼짐");
+            }
+            finally
+            {
+                foreach (var go in mobs.Made) Object.DestroyImmediate(go);
+                Object.DestroyImmediate(mobsOnly);
+                Object.DestroyImmediate(fresh);
+            }
+        }
+
+        [Test]
+        public void MobsOnly_SpawnerWithoutMobSupport_FallsBackToPlainSpawn()
+        {
+            var mobsOnly = WaveEventSettings.Create(3f, 2f, 14f, 18f, 8, 22.5f, spawnMobsOnly: true);
+            try
+            {
+                var runner = new WaveEventRunner(() => mobsOnly, () => center, () => spawner, NextRandom);
+                Assert.IsTrue(runner.Start());
+                Run(runner, 3f);
+                Assert.AreEqual(6, spawner.Made.Count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(mobsOnly);
+            }
+        }
     }
 }
