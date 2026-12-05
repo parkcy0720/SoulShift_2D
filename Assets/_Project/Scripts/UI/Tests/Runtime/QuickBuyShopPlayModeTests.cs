@@ -104,6 +104,22 @@ namespace SoulShift.UI.Tests
             Assert.That(wallet.Balance, Is.EqualTo(before - product.Price));
             Assert.That(Prop<bool>(controller, "IsOpen"), Is.True);
         }
+        [UnityTest] public IEnumerator MovementKeysThenEnter_PurchasesOnceThroughMainShop([Values(UnityEngine.InputSystem.Key.Enter, UnityEngine.InputSystem.Key.NumpadEnter)] UnityEngine.InputSystem.Key confirm)
+        {
+            // #775: Space뿐 아니라 Enter(본체·숫자패드)로도 고른 상품을 한 번 산다.
+            var tiles = Field<Array>(view, "products");
+            var first = tiles.GetValue(0);
+            var second = tiles.GetValue(1);
+            string ProductId(object tile) => (string)tile.GetType().GetField("productId").GetValue(tile);
+            Call(view, "SelectProduct", ProductId(first));
+            var product = inventory.FindProduct(ProductId(second));
+            var before = wallet.Balance;
+            yield return PressKeys(UnityEngine.InputSystem.Key.D);
+            Assert.That(Field<string>(view, "selectedId"), Is.EqualTo(product.Id));
+            yield return PressKeys(confirm);
+            Assert.That(wallet.Balance, Is.EqualTo(before - product.Price), $"{confirm}로 한 번 구매한다.");
+            Assert.That(Prop<bool>(controller, "IsOpen"), Is.True, "구매해도 상점은 열린 채로 있다.");
+        }
         [UnityTest] public IEnumerator DeveloperWindowCoinButton_UsesTheMainShopWallet()
         {
             Call(controller, "Close");
