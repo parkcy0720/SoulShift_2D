@@ -29,9 +29,10 @@ namespace SoulShift.InspectorMap
         private SpriteRenderer flash;
         private float flashRemaining;
 
-        /// <summary>밟은 자리 표시 전체 시간(초). 앞쪽 PressingSeconds는 '눌리는 중', 나머지는 '눌림' 그림이다(#770).</summary>
-        public const float FlashSeconds = .18f;
-        public const float PressingSeconds = .06f;
+        /// <summary>밟은 자리 표시 전체 시간(초). 앞쪽 PressingSeconds는 '눌리는 중', 나머지는 '눌림' 그림이다(#770).
+        /// 0.18초(0.06+0.12)는 너무 빨라 잘 안 보여서 2배로 늘렸다(0.12+0.24, D 2026-12-05).</summary>
+        public const float FlashSeconds = .36f;
+        public const float PressingSeconds = .12f;
         private InspectorPlateStepFx step;
 
         /// <summary>발판이 작동한 순간. 값은 밟은 자리(#636).</summary>

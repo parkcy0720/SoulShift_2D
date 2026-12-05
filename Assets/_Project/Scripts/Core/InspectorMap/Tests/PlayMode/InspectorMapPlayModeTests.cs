@@ -199,10 +199,14 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That(Flash(), Is.SameAs(pressing), "밟은 직후에는 눌리는 중(주황) 그림이다.");
             Enter("Assassin"); // 옮긴 발판이 다시 작동하지 않게 면역 육체로 바꾼다.
             player.transform.position = Read<Rect>(map, "PlayableArea").center + Vector2.right * 3f;
+            Advance(.06f);
+            Assert.That(Flash(), Is.SameAs(pressing), "0.12초까지는 눌리는 중 그림이 이어진다(잘 보이게 늘림).");
             Advance(.08f);
-            Assert.That(Flash(), Is.SameAs(active), "0.06초 뒤에는 눌림(금색) 그림이다.");
-            Advance(.2f);
-            Assert.That(Flash(), Is.Null, "0.18초가 지나면 사라진다.");
+            Assert.That(Flash(), Is.SameAs(active), "0.12초 뒤에는 눌림(금색) 그림이다.");
+            Advance(.18f);
+            Assert.That(Flash(), Is.SameAs(active), "0.36초 전까지 눌림 그림이 남아 있다.");
+            Advance(.06f);
+            Assert.That(Flash(), Is.Null, "0.36초가 지나면 사라진다.");
         }
 
         [UnityTest]
