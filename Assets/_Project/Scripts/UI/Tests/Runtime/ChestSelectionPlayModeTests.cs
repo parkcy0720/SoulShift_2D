@@ -177,6 +177,79 @@ namespace SoulShift.UI.Tests
             yield return null;
         }
 
+        // ── #692 보스 상자 보상 화면: 확인 버튼만, 열린 직후 0.5초는 마우스·키보드 확인을 막는다 ──
+        private int rewardConfirmCount, rewardDismissCount;
+
+        private T OnRewardConfirm<T>()
+        {
+            rewardConfirmCount++;
+            return (T)Enum.Parse(typeof(T), "Claimed");
+        }
+
+        private bool OpenReward()
+        {
+            rewardConfirmCount = rewardDismissCount = 0;
+            var contextType = Type.GetType("SoulShift.Bosses.BossChestRewardContext, SoulShift.Bosses", true);
+            var resultType = Type.GetType("SoulShift.Bosses.BossChestConfirmResult, SoulShift.Bosses", true);
+            var sessionType = Type.GetType("SoulShift.Bosses.BossChestRewardSession, SoulShift.Bosses", true);
+            var context = Activator.CreateInstance(contextType, 0, Vector2.zero, 30, 20, 0);
+            var confirm = Delegate.CreateDelegate(typeof(Func<>).MakeGenericType(resultType), this,
+                GetType().GetMethod(nameof(OnRewardConfirm), BindingFlags.Instance | BindingFlags.NonPublic).MakeGenericMethod(resultType));
+            Action dismiss = () => rewardDismissCount++;
+            var session = Activator.CreateInstance(sessionType, context, confirm, dismiss);
+            return (bool)Call(controller, "OpenReward", session, null);
+        }
+
+        private Button ConfirmButton => Field<Button>(controller, "confirmButton");
+        private Button CloseButton => Field<Button>(controller, "closeButton");
+
+        [UnityTest]
+        public IEnumerator RewardScreenHidesCloseButtonAndBlocksMouseAndKeysForHalfSecond()
+        {
+            Assert.That(OpenReward(), Is.True);
+            Assert.That(CloseButton.gameObject.activeSelf, Is.False, "보상 화면은 확인 버튼만 둔다(#692).");
+            Assert.That(ConfirmButton.interactable, Is.False, "열린 직후에는 확인 버튼이 꺼져 있다.");
+
+            ConfirmButton.onClick.Invoke();
+            yield return Press(Key.Enter);
+            yield return Press(Key.Space);
+            Assert.That(rewardConfirmCount, Is.EqualTo(0), "0.5초 안의 마우스·Enter·Space 확인은 무시한다.");
+            Assert.That(IsOpen, Is.True);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.That(ConfirmButton.interactable, Is.False, "스킬 선택창의 0.3초가 아니라 0.5초를 쓴다.");
+            yield return Press(Key.Enter);
+            Assert.That(rewardConfirmCount, Is.EqualTo(0));
+
+            yield return new WaitForSecondsRealtime(0.25f);
+            yield return null;
+            Assert.That(ConfirmButton.interactable, Is.True, "0.5초가 지나면 확인 버튼이 켜진다.");
+            ConfirmButton.onClick.Invoke();
+            Assert.That(rewardConfirmCount, Is.EqualTo(1), "마우스로 확인하면 한 번 받는다.");
+            Assert.That(IsOpen, Is.False);
+            Assert.That(State, Is.EqualTo("Play"));
+        }
+
+        [UnityTest]
+        public IEnumerator RewardScreenSpaceConfirmsAfterDelayAndEscapeStillCloses()
+        {
+            Assert.That(OpenReward(), Is.True);
+            yield return new WaitForSecondsRealtime(0.55f);
+            yield return Press(Key.Space);
+            Assert.That(rewardConfirmCount, Is.EqualTo(1), "Space로도 받는다.");
+            Assert.That(IsOpen, Is.False);
+
+            Assert.That(OpenReward(), Is.True);
+            yield return new WaitForSecondsRealtime(0.55f);
+            yield return Press(Key.Escape);
+            Assert.That(IsOpen, Is.False, "닫기 버튼은 감추지만 Esc 닫기는 남긴다.");
+            Assert.That(rewardDismissCount, Is.EqualTo(1));
+            Assert.That(rewardConfirmCount, Is.EqualTo(0));
+
+            Assert.That(Open(), Is.True);
+            Assert.That(CloseButton.gameObject.activeSelf, Is.True, "일반 선택창은 닫기 버튼을 다시 보인다.");
+        }
+
         [UnityTest]
         public IEnumerator KeyboardIgnoresOpeningInputThenMovesConfirmsAndEscapeDefers()
         {
