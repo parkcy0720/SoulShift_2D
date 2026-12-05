@@ -2753,3 +2753,16 @@
 - **임시값(TBD, `WaveEventSettings` Inspector):** `periodicInterval` 60초(회의 확정), `periodicDuration` 20초, `periodicCountMultiplier` 1, `periodicEnabled` true.
 - **NOT_RUN:** Main에서 실제로 60초를 기다려 웨이브·경고·사이렌이 오는 육안 확인, 성능 측정.
 - **우선순위(#719 리뷰 반영):** 주기 웨이브 진행 중 보스를 처치하면 보스 처치 웨이브가 우선한다. 주기 웨이브를 즉시 끝내고(`WaveEnded` 1회, 남은 생성 취소) 처치 웨이브를 새로 시작해 `WaveStarted` 1회와 엘리트 규칙(첫 보스 웨이브만, 두 번째 보스 웨이브+엘리트)이 보존된다. 처치 신호가 대기열 없이 사라지는 경로는 없고, 웨이브는 한 번에 최대 1개다. #738의 처치 후 지연(예약)은 예약이 끝나 `StartWave`가 불릴 때 같은 규칙을 탄다.
+
+## 보스가 살아 있는 동안 주기 웨이브를 시작하지 않는다 (2026-12-05, #756, 관련 #680·#738)
+
+- **문제:** 개발자 창으로 첫 중간 보스로 이동해 싸우는 도중(일반 플레이도 첫 보스 3분 전투 중) 주기 웨이브 경고·사이렌·적 생성이 나왔다. 주기 시작 조건에 보스 생존이 없었고, 주기 타이머는 `RunClock`이 아니라 자체 `Time.deltaTime`을 쌓아 개발자 창 이동(`RunClock.JumpTo`)에도 초기화되지 않는다.
+- **결정(B, 이슈 #756 댓글):** 회차 건너뛰기. 타이머는 멈추지 않고, 보스가 살아 있는 동안 도달한 주기 시각은 그 회차를 소모한다(#738의 `PeriodicWaveTimer` 건너뜀과 같은 경로). 건너뛴 회차는 쌓이지 않고 다음 회차는 정상 간격(60초 고정 시각)이라, 보스전이 끝난 직후 곧바로 터지지 않는다.
+- **구간 정의(`BossDirector.IsBossEncounterActive`, 읽기 전용):** (1) 보스 등장 연출 중(`BossArrivalSequence.IsCinematic`: 경고·등장), (2) 살아 있는 보스가 있는 동안(`AliveCount > 0`, 전투), (3) 사망 연출이 재생 중인 동안(`BossDeathSequence.IsPlaying`). 처치 순간 `BossDirector.HandleDied`가 같은 호출 안에서 `BossKilled`를 보내 `WaveEventController`가 처치 웨이브를 예약하므로(#738) 앞구간(등장~사망)과 뒷구간(처치 후 슬로우·대사·텀) 사이에 틈이 없다. 최종 보스도 같은 규칙이다(처치 웨이브는 없고 사망 연출·클리어까지 막는다).
+- **차단 위치:** `WaveEventController.Update`의 주기 타이머 겹침 판정 `runner.IsActive || postBossScheduler.IsPending || IsBossAlive`, `StartPeriodicWave()` 직접 호출에도 같은 보호. 상태를 따로 저장하지 않고 매번 실제 보스·연출을 읽는다.
+- **보스가 처치 없이 사라지는 경로:** 상태를 저장하지 않으므로 "살아 있음"이 남지 않는다. 새 런·타이틀 복귀는 `BossDirector.OnRunResetRequested`가 보스 목록과 사망 연출을 비운다. 시간 종료 일격(`BossTimeOverJumpStrike`, #686/#731)은 플레이어를 죽여 게임 오버로 가므로 같은 경로(새 런에서 정리)다. 본체가 제거되면(개발자 창·`Destroy`) `AliveCount`에서 빠진다. 등장 연출 중 중단되면 `EndEncounter`가 단계를 `Idle`로 돌린다.
+- **진행 중인 주기 웨이브는 끝까지 간다:** 이슈 요구는 "시작하지 않는다"뿐이라 바꾸지 않았다. 주기 웨이브 도중 보스가 나타나면 웨이브는 그대로 끝나고, 등장 연출 중 경고가 남을 수 있다(경고는 자체 시간으로 사라진다). 처치 시점 종료(#738)는 그대로다.
+- **개발자 창 보스 이동(`JumpTo`):** 주기 타이머는 초기화하지 않는다. 건너뛰기 규칙만으로 이동 직후·전투 중 `WaveStarted` 0회, 처치 뒤 바로 터지지 않음이 지켜지고(시험으로 확인), 타이머를 초기화하면 이동 전후 60초 격자가 어긋나 일반 플레이와 동작이 달라진다.
+- **우선순위·기존 규칙:** 보스 처치 웨이브 우선(#719)과 처치 후 규칙(#738)은 그대로.
+- **시험:** PlayMode `WaveEventPlayModeTests`(전투 중 0회·처치 웨이브 1회·재개 몰림 없음, 최종 보스 0회, 개발자 창 이동, 처치 없이 사라짐, 게임 오버·타이틀 복귀 뒤 새 런, 진행 중 주기 웨이브 유지, 보스 없음 회귀), `BossArrivalSequencePlayModeTests`(실제 등장 연출·전투·사망 연출·처치 대사 경로, 최종 보스), `WaveWarningPlayModeTests`(Main의 컨트롤러·경고 화면).
+- **NOT_RUN:** 실제 화면에서 보스전 중 경고·사이렌이 없는 것의 육안 확인.
