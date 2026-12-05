@@ -55,7 +55,7 @@ namespace SoulShift.UI.Tests
             Assert.That(restart.top, Is.GreaterThanOrEqualTo(panelBottom), "결과 판이 RESTART 버튼 위에서 끝난다.");
         }
 
-        // #765: 위로 쏠리지 않게 내린 배치. 제목 24 → 멘트 102 → 판 124(두 줄 250) → RESTART 258 → TITLE 296(아래 여백 34).
+        // #765: 위로 쏠리지 않게 내린 배치. 제목 24 → 멘트 102 → 판 124(안쪽 여백 10, 두 줄 238) → RESTART 246 → TITLE 284(아래 여백 46).
         [Test]
         public void GameOverLayout_IsLoweredWithGapsAndBalancedMargins()
         {
@@ -77,15 +77,16 @@ namespace SoulShift.UI.Tests
             Assert.That(title.top, Is.EqualTo(24f), "제목 위 여백 24");
             Assert.That(line.top, Is.EqualTo(102f));
             Assert.That(panelTop, Is.EqualTo(124));
-            Assert.That(restart.top, Is.EqualTo(258f));
-            Assert.That(titleButton.top, Is.EqualTo(296f));
+            Assert.That(padding, Is.EqualTo(10), "판 안쪽 여백을 줄여 버튼을 올린다.");
+            Assert.That(restart.top, Is.EqualTo(246f));
+            Assert.That(titleButton.top, Is.EqualTo(284f));
 
             Assert.That(line.top - title.bottom, Is.GreaterThanOrEqualTo(6f), "제목과 멘트 사이 간격");
             Assert.That(panelTop - line.bottom, Is.GreaterThanOrEqualTo(8f), "멘트와 결과 판 사이 간격");
             Assert.That(restart.top - twoRowBottom, Is.GreaterThanOrEqualTo(8f), "두 줄 결과 판과 RESTART 사이 간격");
             Assert.That(restart.top, Is.GreaterThan(oneRowBottom), "한 줄 결과 판과도 겹치지 않는다.");
             Assert.That(titleButton.top, Is.GreaterThanOrEqualTo(restart.bottom), "RESTART와 TITLE이 겹치지 않는다.");
-            Assert.That(360f - titleButton.bottom, Is.InRange(24f, 40f), "아래 여백이 위 여백과 크게 다르지 않다.");
+            Assert.That(360f - titleButton.bottom, Is.InRange(40f, 50f), "버튼을 올려 아래 여백을 넉넉히 둔다.");
         }
 
         // 눈으로 볼 캡처(선택). 환경 변수 SOULSHIFT_UI_PREVIEW에 파일 경로를 주면 같은 폴더에 gameover_layout.png를 쓴다.
