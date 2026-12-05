@@ -46,9 +46,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mapBounds: {fileID: 0}
-  arenaSize: {x: 50, y: 34}
-  boundaryRock: {fileID: 21300000, guid: 72b132509ae04666a796e6b8eea818d2, type: 3}
-  boundaryPillar: {fileID: 21300000, guid: ea3c26f0f4f140b89d9ca5f12aae5275, type: 3}
 --- !u!114 &7217711839383001987
 MonoBehaviour:
   m_ObjectHideFlags: 0

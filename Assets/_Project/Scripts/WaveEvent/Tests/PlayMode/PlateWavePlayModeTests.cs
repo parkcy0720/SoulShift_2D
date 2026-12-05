@@ -103,7 +103,7 @@ namespace SoulShift.WaveEvent.Tests
             Call(boss.GetComponent(TypeOf("Integration.BossEntrance")), "Skip");
             Call(theme, "ShowTheme", 1, (Vector2)boss.transform.position, true);
             Advance(.001f);
-            Assert.That(Positions.Length, Is.EqualTo(28));
+            Assert.That(Positions.Length, Is.EqualTo(80));
         }
 
         private static IEnumerator WaitUntil(Func<bool> condition, float timeout)
@@ -165,7 +165,7 @@ namespace SoulShift.WaveEvent.Tests
             Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(5f));
             Assert.That(Read<float>(runtime, "SpeedMultiplier"), Is.EqualTo(3f));
             Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(3f));
-            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(28), "밟은 발판은 다른 자리에서 다시 생긴다");
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(80), "밟은 발판은 다른 자리에서 다시 생긴다");
         }
 
         [UnityTest]

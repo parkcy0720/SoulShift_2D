@@ -5,7 +5,8 @@ namespace SoulShift.MapEffects
     /// <summary>#549: elapsed combat time only; no attack/animation time scale.</summary>
     public sealed class InspectorPlateBoost
     {
-        public const int PlateCount = 28;
+        // #779: 보스전 맵이 기존 맵(70×46)으로 넓어져, 예전 감찰관 전투(40×28에 28개)와 같은 밀도가 되도록 80개.
+        public const int PlateCount = 80;
         public const float Duration = 5f;
         public const float SpeedMultiplier = 3f;
         public const float Radius = .6f;

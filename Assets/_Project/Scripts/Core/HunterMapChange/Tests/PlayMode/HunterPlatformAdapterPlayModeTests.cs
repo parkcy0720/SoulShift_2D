@@ -107,7 +107,7 @@ namespace SoulShift.HunterMapChange.Tests
             yield return Prepare();
             Call(platform, "Activate");
             Assert.That(Active, Is.True);
-            Assert.That(Plates, Is.EqualTo(28));
+            Assert.That(Plates, Is.EqualTo(80));
             Assert.That(Exists("InspectorObservationVisuals"), Is.True);
             Assert.That(Exists("InspectorSensorPlates"), Is.True);
             var area = Read<Rect>(map, "PlayableArea");
@@ -136,7 +136,7 @@ namespace SoulShift.HunterMapChange.Tests
             Assert.That(Read<float>(platform, "BoostRemaining"), Is.GreaterThan(4f));
             Assert.That(Read<float>(platform, "SpeedMultiplier"), Is.EqualTo(3f));
             Assert.That(Positions[0], Is.Not.EqualTo(first), "the consumed sensor moves to a new spot");
-            Assert.That(Plates, Is.EqualTo(28));
+            Assert.That(Plates, Is.EqualTo(80));
         }
 
         [UnityTest]

@@ -342,10 +342,9 @@ namespace SoulShift.HunterMapChange.Tests
         public IEnumerator Spread_RevealsTheNewMapBehindAGrowingFront_WhileTheOldMapStaysAhead()
         {
             yield return Prepare();
-            // 실제 보스전처럼 전투 영역 벽이 먼저 서 있는 상태에서 맵을 바꾼다.
+            // 실제 보스전처럼 전투 영역이 먼저 확정된 상태에서 맵을 바꾼다. #779부터 영역은 기존 맵 전체이고 벽은 없다.
             Call(map, "ClearEncounterArea", encounterOwner);
             Call(Find("WardenLava.BossCombatArena"), "EnsureEncounter");
-            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(s => s.name == ArenaWall), Is.GreaterThan(0));
             Call(controller, "BeginEncounter", new object[] { null });
             var covered = new HashSet<MapEffectMap>();
             for (var round = 0; round < 8; round++)

@@ -17,7 +17,7 @@ namespace SoulShift.InspectorMap.Tests
         public void ApprovedArt_HasConnectedGroundAndHardAlphaProps_At32PPU()
         {
             var files = Directory.GetFiles(Root, "*.png", SearchOption.AllDirectories);
-            Assert.That(files.Length, Is.EqualTo(272));
+            Assert.That(files.Length, Is.EqualTo(275)); // #770 발판 click 3장 포함
             foreach (var path in files)
             {
                 var normalized = path.Replace('\\', '/');
