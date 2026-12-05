@@ -143,7 +143,10 @@ namespace SoulShift.UI
             var next = keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame
                 || keyboard.downArrowKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame;
             var direction = (next ? 1 : 0) - (previous ? 1 : 0);
-            if (!previous && !next && !keyboard.spaceKey.wasPressedThisFrame) return;
+            // 구매 확정은 Space와 Enter(본체·숫자패드) 모두 받는다(#775). 스킬 선택·상자 보상 화면처럼 Enter로도 산다.
+            var purchase = keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame
+                || keyboard.numpadEnterKey.wasPressedThisFrame;
+            if (!previous && !next && !purchase) return;
 
             closeAt = float.PositiveInfinity;
             if (direction != 0) MoveSelection(direction);
