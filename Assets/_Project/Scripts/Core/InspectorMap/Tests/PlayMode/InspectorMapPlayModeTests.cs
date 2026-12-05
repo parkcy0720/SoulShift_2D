@@ -173,6 +173,38 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That(stepped.Count, Is.GreaterThanOrEqualTo(1));
         }
 
+        // #770: 발판은 click 3단계 그림을 쓴다. 평소 그림으로 깔리고, 밟은 자리에는 눌리는 중 → 눌림 그림이 차례로 보인 뒤 사라진다.
+        [UnityTest]
+        public IEnumerator SteppingOnAPlate_ShowsPressingThenActiveClickFrames()
+        {
+            yield return Prepare();
+            // 이 테스트 어셈블리는 Assembly-CSharp를 참조하지 않아 이름으로 읽는다.
+            var effect = runtime.GetType().GetField("effect", Any).GetValue(runtime);
+            Assert.That(effect, Is.Not.Null);
+            Sprite Flash() => (Sprite)effect.GetType().GetProperty("FlashShown").GetValue(effect);
+            var art = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/ScriptableObjects/Map/InspectorObservationArt.asset");
+            Sprite ArtSprite(string field) => (Sprite)art.GetType().GetField(field).GetValue(art);
+            var dormant = ArtSprite("plateDormant"); var pressing = ArtSprite("platePressing"); var active = ArtSprite("plateActive");
+            Assert.That(dormant.name, Is.EqualTo("Inspector_plate_dormant_click_v1"));
+            Assert.That(pressing.name, Is.EqualTo("Inspector_plate_pressing_click_v1"));
+            Assert.That(active.name, Is.EqualTo("Inspector_plate_active_click_v1"));
+            var sensors = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(r => r.name.StartsWith("Sensor_", StringComparison.Ordinal)).ToArray();
+            Assert.That(sensors.Length, Is.EqualTo(28));
+            Assert.That(sensors.All(r => r.sprite == dormant), Is.True, "발판 28개는 평소(보라) 그림이다.");
+            Assert.That(sensors[0].bounds.size.x, Is.EqualTo(1.2f).Within(.01f), "발판 크기(지름 1.2칸)는 그대로다.");
+
+            player.transform.position = Positions[0];
+            Advance(.01f);
+            Assert.That(Flash(), Is.SameAs(pressing), "밟은 직후에는 눌리는 중(주황) 그림이다.");
+            Enter("Assassin"); // 옮긴 발판이 다시 작동하지 않게 면역 육체로 바꾼다.
+            player.transform.position = Read<Rect>(map, "PlayableArea").center + Vector2.right * 3f;
+            Advance(.08f);
+            Assert.That(Flash(), Is.SameAs(active), "0.06초 뒤에는 눌림(금색) 그림이다.");
+            Advance(.2f);
+            Assert.That(Flash(), Is.Null, "0.18초가 지나면 사라진다.");
+        }
+
         [UnityTest]
         public IEnumerator ImmuneBody_GetsNoStepEffect()
         {
