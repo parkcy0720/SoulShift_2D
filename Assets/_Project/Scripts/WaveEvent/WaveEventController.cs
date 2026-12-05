@@ -16,6 +16,8 @@ namespace SoulShift.Core
     /// 화면 제외 영역 바깥 0~OutsideBandWidth(기본 4, 임시값 TBD) 거리에 만들고, 보스 등장 연출로 SpawnDirector가 꺼져 있는 동안은 웨이브 시간·생성이 멈췄다 이어진다.
     /// 보스 처치(BossDirector.BossKilled)로 시작한다: 첫 번째 보스 → 웨이브, 두 번째 → 웨이브 + 엘리트, 최종 보스 → 없음. 처치 즉시가 아니라 처치 대사 종료 신호(BossArrivalSequence.KillDialogueFinished, #738)를 받은 뒤 postDialogueWaveGap(기본 10초) 텀을 두고 시작한다. 신호가 끝내 안 오면 postBossKillWaveDelay(안전 상한, 기본 20초) 뒤에 시작한다.
     /// 주기 웨이브(#680) 도중 보스를 처치하면 그 시점에 주기 웨이브를 끝내고(경고가 대사 위에 남지 않게) 처치 웨이브가 우선한다(#719). 처치 웨이브 예약 중(슬로우·대사·텀)에는 주기 웨이브를 시작하지 않고 그 회차를 건너뛴다(#738). 그 앞 구간인 보스전 중(등장 연출~전투~사망 연출)에도 같다(#756). 이미 진행 중인 주기 웨이브는 보스가 나타나도 끝까지 간다.
+    /// 웨이브 주기(2026-12-05 요청): 중간 보스를 처치하면 대사 뒤 30초에 첫 웨이브(20초)가 나오고, 그 시작 시점부터 60초마다 20초씩 나온다.
+    /// 첫 중간 보스를 처치하기 전에는 주기 웨이브가 없다. 다음 보스 등장 30초 전부터와 보스 전투 중에는 웨이브를 시작하지 않고, 보스가 등장하면 진행 중인 주기 웨이브를 끝낸다. 보스를 처치하면 다시 처치 웨이브부터 시작한다.
     /// </summary>
     public sealed class WaveEventController : MonoBehaviour
     {
@@ -34,11 +36,11 @@ namespace SoulShift.Core
         [Tooltip("안전 상한(fallback, 초, 실제 시간, #738). 평소에는 처치 대사 종료 신호로 웨이브가 시작되고, 이 시간이 지나도 신호가 없을 때만 시작한다. 슬로우·처치 대사 구간은 흐르고 사용자 일시정지(메뉴·상점·선택)에서만 멈춘다. 0이면 신호를 기다리지 않고 처치 즉시 시작. 기본 20초 = 슬로우 2초 + 쓰러짐 대기 최대 6초 + 처치 대사 4.4초 + 여유. 임시값(TBD).")]
         [SerializeField, Min(0f)] private float postBossKillWaveDelay = PostBossWaveScheduler.DefaultDelaySeconds;
 
-        [Tooltip("처치 대사가 끝난 뒤(대사를 건너뛰면 처치 뒤) 웨이브가 시작되기까지의 텀(초, 실제 시간, #738). 기본 10초(사용자 요청, 임시값 TBD). 0이면 대사가 끝나는 즉시 시작. 사용자 일시정지에서는 멈추고 새 런·게임 오버·타이틀 복귀에서 취소된다. 위 안전 상한이 0이면 이 값도 쓰지 않고 처치 즉시 시작한다.")]
+        [Tooltip("처치 대사가 끝난 뒤(대사를 건너뛰면 처치 뒤) 웨이브가 시작되기까지의 텀(초, 실제 시간, #738). 기본 30초(사용자 요청 2026-12-05, 임시값 TBD). 0이면 대사가 끝나는 즉시 시작. 사용자 일시정지에서는 멈추고 새 런·게임 오버·타이틀 복귀에서 취소된다. 위 안전 상한이 0이면 이 값도 쓰지 않고 처치 즉시 시작한다.")]
         [SerializeField, Min(0f)] private float postDialogueWaveGap = DefaultPostDialogueWaveGap;
 
         /// <summary>처치 대사가 끝난 뒤 웨이브까지의 기본 텀(초). 임시값(TBD).</summary>
-        public const float DefaultPostDialogueWaveGap = 10f;
+        public const float DefaultPostDialogueWaveGap = 30f;
 
         private WaveEventRunner runner;
         private readonly PeriodicWaveTimer periodicTimer = new PeriodicWaveTimer();
@@ -50,6 +52,10 @@ namespace SoulShift.Core
         private System.Func<float> eliteRoll = DefaultRoll;
         private IWaveEnemySpawner injectedSpawner;
         private bool subscribed;
+        // 주기 웨이브는 중간 보스 처치 웨이브가 시작된 뒤에만 돈다(armed). 보스가 등장하면 멈추고, 전투가 끝나야(처치) 웨이브를 다시 시작할 수 있다.
+        private bool periodicArmed;
+        private RunClock runClock;
+        private System.Func<float> nextBossRemaining;
         // 처치 대사 종료 신호(#738): 처치(BossKilled)보다 먼저 온 신호는 여기에 모아 두고, 예약 중인 보스 번호는 따로 적는다.
         private readonly HashSet<int> finishedKillDialogues = new HashSet<int>();
         private readonly HashSet<int> pendingDialogueBosses = new HashSet<int>();
@@ -71,6 +77,19 @@ namespace SoulShift.Core
         public float PostDialogueWaveGap { get => postDialogueWaveGap; set => postDialogueWaveGap = Mathf.Max(0f, value); }
 
         public bool IsActive => runner != null && runner.IsActive;
+
+        /// <summary>주기 웨이브 타이머가 돌고 있는지(중간 보스 처치 웨이브 시작 뒤 ~ 다음 보스 등장 전).</summary>
+        public bool IsPeriodicArmed => periodicArmed;
+
+        /// <summary>주기 웨이브 타이머를 처음부터 돌리기 시작한다(60초 뒤 첫 주기 웨이브). 중간 보스 처치 웨이브가 시작될 때 불린다.</summary>
+        public void ArmPeriodicWaves()
+        {
+            periodicTimer.Reset();
+            periodicArmed = true;
+        }
+
+        /// <summary>시험용: 다음 보스 등장까지 남은 시간(초)을 주는 함수를 바꾼다. 다음 보스가 없으면 무한대. null이면 RunClock을 쓴다.</summary>
+        public void SetNextBossSource(System.Func<float> remainingSeconds) => nextBossRemaining = remainingSeconds;
         /// <summary>주기 웨이브(#680) 타이머의 현재 경과(시험·진단용).</summary>
         public float PeriodicElapsed => periodicTimer.Elapsed;
 
@@ -155,13 +174,21 @@ namespace SoulShift.Core
             UnsubscribeBoss();
             subscribedBoss = bossDirector;
             subscribedBoss.BossKilled += OnBossKilled;
+            subscribedBoss.BossSpawned += OnBossSpawned;
         }
 
         private void UnsubscribeBoss()
         {
-            if (subscribedBoss != null) subscribedBoss.BossKilled -= OnBossKilled;
+            if (subscribedBoss != null)
+            {
+                subscribedBoss.BossKilled -= OnBossKilled;
+                subscribedBoss.BossSpawned -= OnBossSpawned;
+            }
             subscribedBoss = null;
         }
+
+        // 보스가 등장하면 진행 중인 주기 웨이브를 끝낸다(보스와 웨이브가 겹치지 않게). 보스전 중 새 주기 웨이브는 IsBossAlive(실제 보스 상태, #756)가 막는다.
+        private void OnBossSpawned(int spawnIndex, GameObject boss) => EndPeriodicWaveForKill();
 
         // 같은 런에서 같은 번호의 보스는 한 번만 발동한다. 최종 보스는 발동하지 않는다.
         private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
@@ -204,7 +231,7 @@ namespace SoulShift.Core
         {
             if (postBossKillWaveDelay <= 0f || (dialogueAlreadyFinished && postDialogueWaveGap <= 0f))
             {
-                StartWave(withElite);
+                StartPostBossWave(withElite);
                 return;
             }
 
@@ -239,7 +266,30 @@ namespace SoulShift.Core
         private void FireScheduledWave(bool withElite)
         {
             pendingDialogueBosses.Clear();
+            StartPostBossWave(withElite);
+        }
+
+        // 중간 보스 처치 웨이브를 시작하고 주기 웨이브 타이머를 켠다(이 시작 시점부터 60초마다). 다음 보스 등장 30초 전 구간이나 보스 전투 중이면 이번 웨이브는 건너뛴다.
+        private void StartPostBossWave(bool withElite)
+        {
+            if (IsBossBlackout()) return;
+
+            ArmPeriodicWaves();
             StartWave(withElite);
+        }
+
+        private float NextBossRemaining()
+        {
+            if (nextBossRemaining != null) return nextBossRemaining();
+            if (runClock == null) runClock = FindFirstObjectByType<RunClock>();
+            return runClock != null && runClock.HasNextBoss ? runClock.TimeUntilNextBoss : float.PositiveInfinity;
+        }
+
+        // 다음 보스 등장 직전(periodicBossBlackoutSeconds 이내) 구간인지. 보스전 중은 IsBossAlive(#756)가 따로 막는다(처치 순간에는 사망 연출이 아직 재생 중이라 처치 웨이브 판정에는 쓰지 않는다).
+        private bool IsBossBlackout()
+        {
+            var blackout = settings != null ? settings.PeriodicBossBlackoutSeconds : 0f;
+            return WaveEventRules.IsBossBlackout(false, NextBossRemaining(), blackout);
         }
 
         private void OnGameStateChanged(GameState previous, GameState next)
@@ -278,6 +328,9 @@ namespace SoulShift.Core
         {
             var s = settings;
             if (s == null || enemy == null) return;
+            // 엘리트는 몸 적 4종만 된다. 잡몹(표식이 IsBody=false)은 엘리트가 되지 않는다(2026-12-05). 표식이 없는 적(시험용 스포너)은 그대로 허용한다.
+            var marker = enemy.GetComponent<WaveSpawnedEnemy>();
+            if (marker != null && !marker.IsBody) return;
             if (!WaveEventRules.ShouldBeElite(eliteActive, s.EliteChance, eliteRoll(), eliteCount, s.MaxElites)) return;
             if (!eliteMaker(enemy)) return;
 
@@ -351,7 +404,9 @@ namespace SoulShift.Core
             // 보스전 중(등장 연출~전투~사망 연출, #756)에도 같다. 보스가 풀리면 다음 정상 회차부터 이어진다.
             // 건너뛴 회차는 쌓이지 않고 타이머가 다음 회차를 정상 간격으로 센다(PeriodicWaveTimer).
             var s = settings;
-            if (s != null && periodicTimer.Tick(Time.deltaTime, canRun, s.PeriodicEnabled, s.PeriodicInterval, runner.IsActive || postBossScheduler.IsPending || IsBossAlive))
+            // 중간 보스 처치 웨이브가 시작된 뒤에만(armed) 타이머가 흐르고, 다음 보스 등장 30초 전부터는 그 회차를 건너뛴다.
+            if (s != null && periodicTimer.Tick(Time.deltaTime, canRun && periodicArmed, s.PeriodicEnabled, s.PeriodicInterval,
+                    runner.IsActive || postBossScheduler.IsPending || IsBossAlive || (periodicArmed && IsBossBlackout())))
             {
                 StartPeriodicWave();
             }
@@ -362,6 +417,7 @@ namespace SoulShift.Core
         {
             var s = settings;
             if (s == null || runner.IsActive || postBossScheduler.IsPending || IsBossAlive) return false; // 처치 웨이브 예약 중(#738)·보스전 중(#756)에는 주기 웨이브를 시작하지 않는다
+            if (IsBossBlackout()) return false; // 다음 보스 등장 직전에는 시작하지 않는다
 
             eliteCount = 0;
             eliteActive = false;
@@ -380,6 +436,7 @@ namespace SoulShift.Core
         {
             runner.Reset();
             periodicTimer.Reset();
+            periodicArmed = false;
             IsPeriodicWave = false;
             handledBosses.Clear();
             eliteActive = false;

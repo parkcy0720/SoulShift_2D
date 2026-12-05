@@ -8,5 +8,7 @@ namespace SoulShift.Core
     /// </summary>
     public sealed class WaveSpawnedEnemy : MonoBehaviour
     {
+        /// <summary>몸 적 4종(잡몹이 아님)인지. 웨이브 4종 동시 마릿수 상한(WaveEventSettings.MaxAliveWaveBodies)이 센다.</summary>
+        public bool IsBody;
     }
 }

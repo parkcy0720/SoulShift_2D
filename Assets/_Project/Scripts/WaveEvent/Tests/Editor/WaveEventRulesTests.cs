@@ -67,5 +67,28 @@ namespace SoulShift.WaveEvent.Tests
 
             Assert.AreEqual(100, count);
         }
+
+        [Test]
+        public void BossBlackout_FightActive_AlwaysBlocks()
+        {
+            Assert.IsTrue(WaveEventRules.IsBossBlackout(true, 999f, 30f));
+            Assert.IsTrue(WaveEventRules.IsBossBlackout(true, float.PositiveInfinity, 0f), "블랙아웃 시간이 0이어도 보스 전투 중에는 막는다");
+        }
+
+        [Test]
+        public void BossBlackout_BlocksOnlyInsideTheLast30SecondsBeforeNextBoss()
+        {
+            Assert.IsFalse(WaveEventRules.IsBossBlackout(false, 120f, 30f), "다음 보스까지 충분히 남으면 허용");
+            Assert.IsFalse(WaveEventRules.IsBossBlackout(false, 30f, 30f), "정확히 30초 남았을 때는 아직 허용(30초 미만부터 막는다)");
+            Assert.IsTrue(WaveEventRules.IsBossBlackout(false, 29.9f, 30f));
+            Assert.IsTrue(WaveEventRules.IsBossBlackout(false, 0f, 30f));
+        }
+
+        [Test]
+        public void BossBlackout_NoNextBoss_Allows_AndZeroSecondsDisablesPreBossBlock()
+        {
+            Assert.IsFalse(WaveEventRules.IsBossBlackout(false, float.PositiveInfinity, 30f), "다음 보스가 없으면(무한대) 막지 않는다");
+            Assert.IsFalse(WaveEventRules.IsBossBlackout(false, 1f, 0f), "0이면 등장 전 구간은 막지 않는다");
+        }
     }
 }
