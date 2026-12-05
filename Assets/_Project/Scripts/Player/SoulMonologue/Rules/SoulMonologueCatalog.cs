@@ -47,7 +47,7 @@ namespace SoulShift.Player.Monologue
             }
         }
 
-        /// <summary>AD-Q61: 상황별 쿨다운을 쓰고, 다른 대사가 표시 중이면 무시하는 대사. 감찰관 발판(PlatformTriggered)도 포함한다.</summary>
+        /// <summary>AD-Q61: 상황별 쿨다운을 쓰는 대사. 다른 대사가 표시 중이면 버리지 않고 짧게 기다렸다가 나온다(묻힘 방지). 감찰관 발판(PlatformTriggered)도 포함한다.</summary>
         public static bool UsesSituationPolicy(SoulMonologueCue cue)
         {
             switch (cue)
@@ -72,7 +72,31 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.LowHp:
                 case SoulMonologueCue.LowCollapse:
                 case SoulMonologueCue.SoulLow: return 80;
-                default: return 20;
+                default: return IsHint(cue) ? HintPriority : 20;
+            }
+        }
+
+        /// <summary>상황 힌트 대사의 우선순위. 웨이브·상점·맵 진입 같은 일반 대사(20)보다 먼저 나오고, 위험 경고(80)처럼 표시 중인 대사를 끊지는 않는다.</summary>
+        public const int HintPriority = 50;
+
+        /// <summary>어떻게 대처할지 알려 주는 힌트 대사(맵 효과·맞는 몸 빙의·스킬 상실). 일반 대사에 묻히지 않게 우선한다.</summary>
+        public static bool IsHint(SoulMonologueCue cue)
+        {
+            switch (cue)
+            {
+                case SoulMonologueCue.LavaEnter:
+                case SoulMonologueCue.LavaHurt:
+                case SoulMonologueCue.PlatformEnter:
+                case SoulMonologueCue.PlatformTriggered:
+                case SoulMonologueCue.FearSlow:
+                case SoulMonologueCue.RuinsEnter:
+                case SoulMonologueCue.RuinsHurt:
+                case SoulMonologueCue.SkillLost:
+                case SoulMonologueCue.BossBodyLava:
+                case SoulMonologueCue.BossBodyPlatform:
+                case SoulMonologueCue.BossBodyFear:
+                case SoulMonologueCue.BossBodyRuins: return true;
+                default: return false;
             }
         }
     }
@@ -86,6 +110,9 @@ namespace SoulShift.Player.Monologue
             public int Priority;
             public float Age;
             public bool Persistent;
+            public float MaxWait;          // 0이면 Tick의 기본 대기 상한을 쓴다.
+            public bool HadPrevious;       // 요청 직전의 쿨다운 기록. 한 번도 못 보여주고 사라지면 되돌린다.
+            public float PreviousLast;
         }
         private readonly List<Entry> pending = new List<Entry>();
         private readonly HashSet<string> once = new HashSet<string>();
@@ -110,7 +137,8 @@ namespace SoulShift.Player.Monologue
             return active && !previous;
         }
 
-        public bool Request(string key, string text, int priority, float gap, bool oncePerRun = false)
+        /// <param name="maxWait">대기열에서 기다릴 최대 초. 0이면 Tick의 기본 상한. 넘기면 못 보여준 채 사라지고 쿨다운은 되돌린다.</param>
+        public bool Request(string key, string text, int priority, float gap, bool oncePerRun = false, float maxWait = 0f)
         {
             if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(text) || once.Contains(key)) return false;
             if (current?.Key == key || pending.Exists(e => e.Key == key)) return false;
@@ -122,11 +150,23 @@ namespace SoulShift.Player.Monologue
                 return false;
             }
             if (pending.Count >= 12) return false;
+            var hadPrevious = last.TryGetValue(key, out var before);
             last[key] = time;
             if (oncePerRun) once.Add(key);
             if (priority >= 80 && current != null && priority > current.Priority) { current = null; Remaining = 0f; }
-            pending.Add(new Entry { Key = key, Text = text, Priority = priority, Persistent = oncePerRun });
+            pending.Add(new Entry
+            {
+                Key = key, Text = text, Priority = priority, Persistent = oncePerRun,
+                MaxWait = Math.Max(0f, maxWait), HadPrevious = hadPrevious, PreviousLast = before
+            });
             return true;
+        }
+
+        // 한 번도 화면에 나오지 못하고 사라진 대사는 쿨다운을 쓰지 않은 것으로 되돌린다(다음 기회에 다시 말할 수 있게).
+        private void RestoreCooldown(Entry e)
+        {
+            if (e.Persistent) return;
+            if (e.HadPrevious) last[e.Key] = e.PreviousLast; else last.Remove(e.Key);
         }
 
         public void Tick(float seconds, float duration, float maxQueuedAge)
@@ -134,7 +174,13 @@ namespace SoulShift.Player.Monologue
             seconds = Math.Max(0f, seconds);
             time += seconds;
             foreach (var item in pending) item.Age += seconds;
-            pending.RemoveAll(e => !e.Persistent && e.Age > Math.Max(duration, maxQueuedAge));
+            var defaultWait = Math.Max(duration, maxQueuedAge);
+            pending.RemoveAll(e =>
+            {
+                if (e.Persistent || e.Age <= (e.MaxWait > 0f ? e.MaxWait : defaultWait)) return false;
+                RestoreCooldown(e);
+                return true;
+            });
             if (current != null)
             {
                 Remaining = Math.Max(0f, Remaining - seconds);
@@ -150,7 +196,12 @@ namespace SoulShift.Player.Monologue
 
         public void Cancel(string key)
         {
-            pending.RemoveAll(e => e.Key == key);
+            pending.RemoveAll(e =>
+            {
+                if (e.Key != key) return false;
+                RestoreCooldown(e);
+                return true;
+            });
             if (current?.Key == key) { current = null; Remaining = 0f; }
         }
         /// <summary>대사 기능을 끌 때: 표시 중·대기 중 대사만 비운다(쿨다운·한 번만 기록은 유지).</summary>

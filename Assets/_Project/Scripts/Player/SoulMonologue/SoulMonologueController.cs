@@ -26,8 +26,10 @@ namespace SoulShift.Player
         [Tooltip("영혼 남은 시간이 이 비율 이하로 줄면 경고한다(2026-11-29 신규, 50%).")]
         [SerializeField, Range(0f, 1f)] private float lowSoulThreshold = .5f;
         [SerializeField, Min(0f)] private float repeatInterval = 12f;
-        [Tooltip("스킬 상실·보스전 맞는 몸 빙의·감찰관 발판 대사의 상황별 쿨다운(AD-Q61, 30초). 표시 중에 온 이 대사들은 무시한다.")]
+        [Tooltip("스킬 상실·보스전 맞는 몸 빙의·감찰관 발판 대사의 상황별 쿨다운(AD-Q61, 30초). 표시 중에 온 이 대사들은 버리지 않고 situationMaxWait 동안 기다린다.")]
         [SerializeField, Min(0f)] private float situationCooldown = 30f;
+        [Tooltip("상황 대사가 다른 대사 뒤에서 기다리는 최대 초(임시값). 넘기면 못 보여준 채 사라지고 쿨다운은 되돌린다. 표시 시간(5초)보다 길어야 한 줄 뒤에 나올 수 있다.")]
+        [SerializeField, Min(1f)] private float situationMaxWait = 6f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
         [Header("같은 씬에서 자동 연결; 필요하면 Inspector에서 지정")]
@@ -138,11 +140,11 @@ namespace SoulShift.Player
         private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
         {
             if (!AcceptsEvents || view == null || !MonologueOn) return;
-            // AD-Q61: 상황 대사는 표시 중이면 무시(쿨다운도 쓰지 않는다)하고, 같은 상황은 30초 쿨다운을 둔다.
+            // AD-Q61: 같은 상황은 30초 쿨다운을 둔다. 표시 중에 온 상황 대사는 버리지 않고 짧게 기다렸다가 나온다(묻힘 방지).
+            // 기다리다 사라지면 쿨다운은 되돌려, 다음 기회에 다시 말한다.
             var situation = SoulMonologueCatalog.UsesSituationPolicy(cue);
-            if (situation && queue.IsShowing) return;
             queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue),
-                situation ? situationCooldown : repeatInterval, once);
+                situation ? situationCooldown : repeatInterval, once, situation ? situationMaxWait : 0f);
         }
         private void OnSkillLost(int slotIndex, SkillSlot lost) => Say(SoulMonologueCue.SkillLost);
         // 보스전 맵의 효과를 받지 않는 몸에 빙의했을 때(MapImmunity가 면역 표의 단일 지점). 처음 빙의 대사와는 별개로 판정한다.
