@@ -31,11 +31,27 @@ namespace SoulShift.UI.EditorTools
         private const string Art = SkillSelectionAssetImporter.ArtRoot;
 
         // 패널 크기와 배치(640x360 기준, 모두 정수). 원본 에셋은 2배라 9-slice도 절반으로 그린다.
-        private static readonly Vector2 PanelSize = new Vector2(620f, 284f);
-        private static readonly Vector2 CardSize = new Vector2(110f, 180f);
-        private static readonly Vector2 ReplaceCardSize = new Vector2(110f, 180f);
+        // #752: 후보가 3장(C PlayerSkillSelectionBinding.VisibleSkillCandidates)이라 패널을 3장에 맞게 줄였다.
+        // 안쪽 테두리 선은 패널 가장자리에서 24px 안쪽이다. 카드·안내·버튼·조작 안내는 모두 그 안에 둔다.
+        private static readonly Vector2 PanelSize = new Vector2(440f, 284f);
+        private static readonly Vector2 CardSize = new Vector2(110f, 180f); // 보스 상자 선택창 카드(#461). 스킬 선택 카드와 따로 둔다.
+        // 높이 168: 가장 긴 스킬 설명(골렘 바위 돌진 Lv1, 4줄+줄바꿈 1줄 = 64px)이 설명 칸(높이-104)에 들어간다. 시험(EveryRealSkillDescriptionFitsInsideCard)이 지킨다.
+        private static readonly Vector2 ChooseCardSize = new Vector2(120f, 168f);
+        private static readonly Vector2 ReplaceCardSize = ChooseCardSize;
+        private static readonly Vector2 ReplaceGroupSize = new Vector2(420f, 284f);
         private static readonly Vector2 ButtonSize = new Vector2(70f, 18f);
-        private const int ChooseCancelX = 275; // 선택 화면 아래 가운데. 선택 확정 버튼이 없어져(#634) 그 자리를 쓴다.
+        private const int ChooseCardCount = 3;
+        private const int CardGap = 8;
+        private const int ContentWidth = ChooseCardCount * 120 + (ChooseCardCount - 1) * CardGap; // 376
+        private const int ContentX = (440 - ContentWidth) / 2; // 32
+        private const int CardsY = 44; // 제목(24~40) 바로 아래
+        private const int HintY = CardsY + 168 + 4; // 216
+        private const int ButtonY = HintY + 12; // 228
+        private const int KeyGuideY = ButtonY + 20; // 248. 아래 끝 258 ≤ 안쪽 테두리 260.
+        private const int ChooseCancelX = (440 - 70) / 2; // 185. 선택 화면 아래 가운데. 리롤 버튼이 보이면 컨트롤러가 둘을 함께 가운데로 맞춘다.
+        private const int ReplaceCardX = 23;
+        private const int ReplaceButtonX = 130;
+        private const int ReplaceCancelX = 220;
         private const int FullMessageX = 174; // 교체 화면 위쪽 "가득 찼습니다" 메시지(#634). 보유 스킬 라벨 바로 위.
         private const int FullMessageY = 44;
         private const float SlotSize = 32f;
@@ -257,8 +273,67 @@ namespace SoulShift.UI.EditorTools
             var guide = frame.Find("KeyGuide") is RectTransform existing ? existing.GetComponent<Text>()
                 : CreateShadowText("KeyGuide", frame, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, KeyGuideColor);
             guide.color = KeyGuideColor;
-            PlaceTopLeft(guide.rectTransform, 24, 266, 572, 10);
+            PlaceTopLeft(guide.rectTransform, ContentX, KeyGuideY, ContentWidth, 10);
             so.FindProperty("keyGuideText").objectReferenceValue = guide;
+        }
+
+        /// <summary>
+        /// #752: 기존 SkillSelectionPanel.prefab을 카드 3장 배치로 바꾼다. 참조·오브젝트는 그대로 두고 크기와 위치만 바꾸며 여러 번 실행해도 같다.
+        /// 패널 620×284 → 440×284, 카드 110×180 → 120×168, 안내·버튼·조작 안내를 안쪽 테두리 안으로 올린다.
+        /// 4·5번째 카드 오브젝트는 지우지 않고 표시 최대 수(maxCandidates)를 3으로 둔다.
+        /// Main의 패널은 Prefab 인스턴스라 다시 배치하지 않아도 함께 바뀐다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply Skill Selection Three-Card Layout (#752)", priority = 5)]
+        public static void ApplyThreeCardLayout()
+        {
+            smallFont = LoadPixelFont(SmallFontPath);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope(PrefabPath))
+            {
+                var root = scope.prefabContentsRoot;
+                var so = new SerializedObject(root.GetComponent<SkillSelectionController>());
+                var frame = (RectTransform)root.transform.Find("Frame");
+                frame.sizeDelta = PanelSize;
+
+                var choose = (RectTransform)frame.Find("ChooseGroup");
+                var row = (RectTransform)choose.Find("Cards");
+                PlaceTopLeft(row, ContentX, CardsY, ContentWidth, (int)ChooseCardSize.y);
+                row.GetComponent<HorizontalLayoutGroup>().spacing = CardGap;
+                foreach (RectTransform card in row) RelayoutCard(card, ChooseCardSize);
+                PlaceTopLeft((RectTransform)choose.Find("Hint"), ContentX, HintY, ContentWidth, 10);
+                PlaceTopLeft((RectTransform)choose.Find("CancelButton"), ChooseCancelX, ButtonY, (int)ButtonSize.x, (int)ButtonSize.y);
+
+                var replace = (RectTransform)frame.Find("ReplaceGroup");
+                Place(replace, new Vector2(0.5f, 0.5f), Vector2.zero, ReplaceGroupSize);
+                var newCard = (RectTransform)replace.Find("NewSkillCard");
+                PlaceTopLeft(newCard, ReplaceCardX, CardsY, (int)ReplaceCardSize.x, (int)ReplaceCardSize.y);
+                RelayoutCard(newCard, ReplaceCardSize);
+                PlaceTopLeft((RectTransform)replace.Find("ReplaceButton"), ReplaceButtonX, ButtonY, (int)ButtonSize.x, (int)ButtonSize.y);
+                PlaceTopLeft((RectTransform)replace.Find("CancelButton"), ReplaceCancelX, ButtonY, (int)ButtonSize.x, (int)ButtonSize.y);
+
+                EnsureKeyGuide(frame, so);
+                so.FindProperty("maxCandidates").intValue = ChooseCardCount;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SkillSelection] Applied three-card layout (#752): panel 440x284, cards 120x168.");
+        }
+
+        // CreateCard와 같은 규칙으로 카드 안 요소를 새 크기에 맞춘다(위쪽 왼쪽 기준이라 폭이 바뀌면 가운데 요소를 다시 놓는다).
+        private static void RelayoutCard(RectTransform card, Vector2 size)
+        {
+            card.sizeDelta = size;
+            var width = (int)size.x;
+            if (card.Find("Icon") is RectTransform icon) PlaceTopLeft(icon, (width - 32) / 2, 18, 32, 32);
+            if (card.Find("Name") is RectTransform name) PlaceTopLeft(name, 6, 54, width - 12, 12);
+            if (card.Find("Level") is RectTransform level) PlaceTopLeft(level, 6, 68, width - 12, 10);
+            var pipStart = (width - (SkillDefinition.MaxLevel * 7 - 2)) / 2;
+            for (var index = 0; index < SkillDefinition.MaxLevel; index++)
+            {
+                if (card.Find($"Pip_{index + 1}") is RectTransform pip) PlaceTopLeft(pip, pipStart + index * 7, 82, 5, 5);
+            }
+            if (card.Find("Description") is RectTransform description)
+                PlaceTopLeft(description, 16, 94, width - 32, (int)size.y - 104);
         }
 
         private static void UpgradePips(RectTransform card, SerializedProperty property)
@@ -398,34 +473,34 @@ namespace SoulShift.UI.EditorTools
                 };
             }
 
-            // 선택 화면: 기존 크기 카드 최대 5장 + 안내 + 선택 버튼
+            // 선택 화면: 카드 3장 + 안내 + 취소(리롤) 버튼(#752)
             var choose = CreateRect("ChooseGroup", frame);
             Stretch(choose);
-            // 110px 카드 5장 + 8px 간격 4개. 1~4장 및 코인 1장도 가운데 정렬한다.
+            // 120px 카드 3장 + 8px 간격 2개. 1~2장 및 코인 1장도 가운데 정렬한다.
             var cardRow = CreateRect("Cards", choose);
-            PlaceTopLeft(cardRow, 19, 44, 582, (int)CardSize.y);
+            PlaceTopLeft(cardRow, ContentX, CardsY, ContentWidth, (int)ChooseCardSize.y);
             var layout = cardRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 8f;
+            layout.spacing = CardGap;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            var cards = new SkillCardView[5];
+            var cards = new SkillCardView[ChooseCardCount];
             for (var index = 0; index < cards.Length; index++)
             {
-                cards[index] = CreateCard($"Card_{index}", cardRow, 0, 0, CardSize, true);
+                cards[index] = CreateCard($"Card_{index}", cardRow, 0, 0, ChooseCardSize, true);
             }
 
             var hint = CreateShadowText("Hint", choose, string.Empty, smallFont, SmallFontSize, TextAnchor.MiddleCenter, HintColor);
-            PlaceTopLeft(hint.rectTransform, 24, 230, 572, 10);
-            var chooseCancel = CreateButton("CancelButton", choose, "취소", ChooseCancelX, 246); // AD-SK02(#428)
+            PlaceTopLeft(hint.rectTransform, ContentX, HintY, ContentWidth, 10);
+            var chooseCancel = CreateButton("CancelButton", choose, "취소", ChooseCancelX, ButtonY); // AD-SK02(#428)
 
             // 교체 화면: 새 스킬 카드 + 보유 10칸 + 안내 + 교체·취소
             var replace = CreateRect("ReplaceGroup", frame);
-            Place(replace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(420f, 284f));
-            var newCard = CreateCard("NewSkillCard", replace, 33, 44, ReplaceCardSize, false);
+            Place(replace, new Vector2(0.5f, 0.5f), Vector2.zero, ReplaceGroupSize);
+            var newCard = CreateCard("NewSkillCard", replace, ReplaceCardX, CardsY, ReplaceCardSize, false);
 
             var owned = CreateShadowText("OwnedLabel", replace, "보유 스킬", smallFont, SmallFontSize, TextAnchor.MiddleLeft, HintColor);
             PlaceTopLeft(owned.rectTransform, 174, 58, 208, 10);
@@ -443,14 +518,14 @@ namespace SoulShift.UI.EditorTools
             var info = CreateShadowText("Info", replace, string.Empty, smallFont, SmallFontSize, TextAnchor.UpperCenter, HintColor);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;
             PlaceTopLeft(info.rectTransform, 160, 164, 236, 40);
-            var replaceConfirm = CreateButton("ReplaceButton", replace, "버리기", 130, 246);
-            var replaceCancel = CreateButton("CancelButton", replace, "취소", 220, 246);
+            var replaceConfirm = CreateButton("ReplaceButton", replace, "버리기", ReplaceButtonX, ButtonY);
+            var replaceCancel = CreateButton("CancelButton", replace, "취소", ReplaceCancelX, ButtonY);
 
             choose.gameObject.SetActive(false);
             replace.gameObject.SetActive(false);
 
             var so = new SerializedObject(controller);
-            so.FindProperty("maxCandidates").intValue = 5;
+            so.FindProperty("maxCandidates").intValue = ChooseCardCount;
             so.FindProperty("panel").objectReferenceValue = root.GetComponent<UIPanel>();
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("crestImage").objectReferenceValue = crest.GetComponent<Image>();

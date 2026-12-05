@@ -843,6 +843,144 @@ namespace SoulShift.UI.Tests
             }
         }
 
+        // ── #752: 카드 3장에 맞춘 패널. 모든 요소가 안쪽 테두리(가장자리에서 24px) 안에 들어가고 여백이 크지 않다 ──
+        private const float InnerBorder = 24f;
+
+        private RectTransform Frame => (RectTransform)panel.transform.Find("Frame");
+
+        // 프레임 로컬 좌표(왼쪽 아래 기준)의 사각형.
+        private Rect InFrame(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            var min = (Vector2)Frame.InverseTransformPoint(corners[0]) - Frame.rect.min;
+            var max = (Vector2)Frame.InverseTransformPoint(corners[2]) - Frame.rect.min;
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        private void AssertInsideInnerBorder(Component element, string label)
+        {
+            var rect = InFrame((RectTransform)element.transform);
+            var size = Frame.rect.size;
+            const float tolerance = 0.5f;
+            Assert.That(rect.xMin, Is.GreaterThanOrEqualTo(InnerBorder - tolerance), label + " 왼쪽이 안쪽 테두리 안에 있다.");
+            Assert.That(rect.xMax, Is.LessThanOrEqualTo(size.x - InnerBorder + tolerance), label + " 오른쪽이 안쪽 테두리 안에 있다.");
+            Assert.That(rect.yMin, Is.GreaterThanOrEqualTo(InnerBorder - tolerance), label + " 아래가 안쪽 테두리 안에 있다.");
+            Assert.That(rect.yMax, Is.LessThanOrEqualTo(size.y - InnerBorder + tolerance), label + " 위가 안쪽 테두리 안에 있다.");
+        }
+
+        [UnityTest]
+        public IEnumerator ThreeCardLayoutFitsInsideInnerBorderWithSmallSideMargins()
+        {
+            Assert.That(session.TryBegin("knight", Catalog(Pool(5))), Is.True);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.That(Frame.rect.width, Is.LessThanOrEqualTo(460f), "패널은 카드 3장 폭에 맞춘다(전 620).");
+            CapturePreview("layout752_choose");
+
+            var cards = Cards.Take(3).Select(c => (RectTransform)Button(c).transform).ToArray();
+            foreach (var card in cards) AssertInsideInnerBorder(card, card.name);
+            var left = InFrame(cards[0]).xMin - InnerBorder;
+            var right = Frame.rect.width - InnerBorder - InFrame(cards[2]).xMax;
+            Assert.That(left, Is.LessThanOrEqualTo(12f), "카드 왼쪽 빈 공간이 작다.");
+            Assert.That(right, Is.EqualTo(left).Within(1f), "카드 줄은 가운데에 있다.");
+
+            AssertInsideInnerBorder(Field<Text>(controller, "chooseHintText"), "안내 문구");
+            AssertInsideInnerBorder(Field<Text>(controller, "keyGuideText"), "조작 안내");
+            AssertInsideInnerBorder(CancelButton, "취소 버튼");
+            var reroll = panel.transform.Find("Frame/ChooseGroup/RerollButton");
+            Assert.That(reroll != null && reroll.gameObject.activeInHierarchy, Is.True, "후보가 3장보다 많으면 리롤 버튼이 보인다.");
+            AssertInsideInnerBorder(reroll, "리롤 버튼");
+            var pairCenter = (InFrame((RectTransform)reroll).xMin + InFrame((RectTransform)CancelButton.transform).xMax) / 2f;
+            Assert.That(pairCenter, Is.EqualTo(Frame.rect.width / 2f).Within(1f), "리롤·취소 버튼 한 쌍이 가운데에 있다.");
+            Assert.That(InFrame((RectTransform)reroll).xMax, Is.LessThan(InFrame((RectTransform)CancelButton.transform).xMin), "두 버튼이 겹치지 않는다.");
+            Assert.That(InFrame((RectTransform)CancelButton.transform).yMax, Is.LessThan(InFrame(Field<Text>(controller, "chooseHintText").rectTransform).yMin), "버튼은 안내 문구 아래에 있다.");
+            Assert.That(InFrame(Field<Text>(controller, "keyGuideText").rectTransform).yMax, Is.LessThanOrEqualTo(InFrame((RectTransform)CancelButton.transform).yMin), "조작 안내는 버튼 아래에 있다.");
+        }
+
+        [UnityTest]
+        public IEnumerator EveryRealSkillDescriptionFitsInsideCard()
+        {
+            Assert.That(session.TryBegin("knight", Catalog(Pool(3))), Is.True);
+            yield return null;
+            var description = Field<Text>(Cards[0], "descriptionText");
+            var newCardDescription = Field<Text>(Field<object>(controller, "newSkillCard"), "descriptionText");
+            var checkedCount = 0;
+            var tallest = 0f;
+            var tallestName = string.Empty;
+            foreach (var guid in AssetDatabase.FindAssets("t:SkillDefinition"))
+            {
+                var skill = AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (skill == null) continue;
+                for (var level = 1; level <= SkillDefinition.MaxLevel; level++)
+                {
+                    // 카드는 SkillSelectionRules.Description(= 레벨 데이터의 Description)을 그대로 보여 준다.
+                    var text = skill.TryGetLevelData(level, out var data) ? data.Description : null;
+                    if (string.IsNullOrEmpty(text)) continue;
+                    foreach (var target in new[] { description, newCardDescription })
+                    {
+                        target.text = text;
+                        if (target.preferredHeight > tallest) { tallest = target.preferredHeight; tallestName = $"{skill.name} Lv{level}"; }
+                    }
+                    checkedCount++;
+                }
+            }
+            Assert.That(checkedCount, Is.GreaterThan(0));
+            Assert.That(tallest, Is.LessThanOrEqualTo(description.rectTransform.rect.height + 0.5f), $"가장 긴 설명({tallestName})이 카드 밖으로 넘친다.");
+            Assert.That(tallest, Is.LessThanOrEqualTo(newCardDescription.rectTransform.rect.height + 0.5f), $"가장 긴 설명({tallestName})이 교체 화면 카드 밖으로 넘친다.");
+        }
+
+        [UnityTest]
+        public IEnumerator OneTwoCardAndCoinScreensStayCenteredInsideBorder()
+        {
+            for (var count = 1; count <= 2; count++)
+            {
+                Assert.That(session.TryBegin("knight", Catalog(Pool(count))), Is.True);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var first = InFrame((RectTransform)Button(Cards[0]).transform);
+                var last = InFrame((RectTransform)Button(Cards[count - 1]).transform);
+                Assert.That((first.xMin + last.xMax) / 2f, Is.EqualTo(Frame.rect.width / 2f).Within(1f), $"{count}장도 가운데에 있다.");
+                AssertInsideInnerBorder(CancelButton, $"{count}장 취소 버튼");
+                Assert.That(panel.transform.Find("Frame/ChooseGroup/RerollButton")?.gameObject.activeInHierarchy ?? false, Is.False);
+                Assert.That(InFrame((RectTransform)CancelButton.transform).center.x, Is.EqualTo(Frame.rect.width / 2f).Within(1f), "리롤이 없으면 취소 버튼 하나가 가운데에 있다.");
+                CancelButton.onClick.Invoke();
+                yield return null;
+            }
+
+            var pool = Pool(3);
+            foreach (var skill in pool) inventory.TryStore(skill, SkillDefinition.MaxLevel, out _);
+            Assert.That(session.TryBegin("knight", Catalog(pool)), Is.True);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.That(session.HasCoinReward, Is.True);
+            var coin = InFrame((RectTransform)Button(Cards[0]).transform);
+            CapturePreview("layout752_coin");
+            Assert.That(coin.center.x, Is.EqualTo(Frame.rect.width / 2f).Within(1f), "코인 카드 한 장도 가운데에 있다.");
+            AssertInsideInnerBorder(Button(Cards[0]), "코인 카드");
+            AssertInsideInnerBorder(Field<Text>(controller, "keyGuideText"), "코인 화면 조작 안내");
+        }
+
+        [UnityTest]
+        public IEnumerator ReplaceScreenFitsInsideInnerBorder()
+        {
+            foreach (var skill in Pool(10)) inventory.TryStore(skill, 10, out _);
+            session.TryBegin("knight", Catalog(new[] { Skill("replacement") }));
+            yield return null;
+            Button(Cards[0]).onClick.Invoke();
+            yield return null;
+            Assert.That(session.State, Is.EqualTo(SkillSelectionState.Replacing));
+            Canvas.ForceUpdateCanvases();
+            CapturePreview("layout752_replace");
+            AssertInsideInnerBorder(Field<Image>(Field<object>(controller, "newSkillCard"), "frame"), "새 스킬 카드");
+            var slots = Field<Array>(controller, "slots").Cast<object>().ToArray();
+            foreach (var slot in slots) AssertInsideInnerBorder(Field<Button>(slot, "button"), "보유 스킬 칸");
+            AssertInsideInnerBorder(Field<Button>(controller, "replaceConfirmButton"), "버리기 버튼");
+            AssertInsideInnerBorder(Field<Button>(controller, "replaceCancelButton"), "교체 취소 버튼");
+            AssertInsideInnerBorder(Field<Text>(controller, "replaceInfoText"), "교체 안내");
+            AssertInsideInnerBorder(Field<Text>(controller, "keyGuideText"), "교체 화면 조작 안내");
+        }
+
         private int ChosenCard => Field<int>(controller, "chosenCard");
         private int ChosenSlot => Field<int>(controller, "chosenSlot");
 
