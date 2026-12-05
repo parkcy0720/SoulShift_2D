@@ -301,15 +301,14 @@ namespace SoulShift.Player.Tests
             yield return null;
         }
         [UnityTest]
-        public IEnumerator NewSituationLineIsIgnoredWhileAnotherLineIsShowing()
+        public IEnumerator NewSituationLineWaitsBehindShowingLineInsteadOfBeingDropped()
         {
             wallet.TryAdd(100); yield return null;
             Assert.AreEqual("Shop", queue.CurrentKey);
             Call(controller, "OnSkillLost", 0, default(SkillSlot));
-            Assert.AreEqual(0, queue.PendingCount, "표시 중에 온 새 대사는 무시한다.");
-            queue.Tick(6f, 5, 12);
-            Call(controller, "OnSkillLost", 0, default(SkillSlot)); queue.Tick(0, 5, 12);
-            Assert.AreEqual("SkillLost", queue.CurrentKey, "무시된 대사는 쿨다운을 쓰지 않았으므로 표시가 끝난 뒤에는 나온다.");
+            Assert.AreEqual(1, queue.PendingCount, "표시 중에 온 상황 대사는 버리지 않고 기다린다(묻힘 방지).");
+            queue.Tick(5.1f, 5, 12);
+            Assert.AreEqual("SkillLost", queue.CurrentKey, "앞 대사가 끝나면 이어서 나온다.");
         }
         [TestCase("Golem", MapEffectMap.Lava, "BossBodyLava")]
         [TestCase("Assassin", MapEffectMap.Platform, "BossBodyPlatform")]
@@ -329,6 +328,22 @@ namespace SoulShift.Player.Tests
         {
             SetMap(map); Possess(bodyId); queue.Tick(0, 5, 12);
             Assert.IsFalse(queue.CurrentKey != null && queue.CurrentKey.StartsWith("BossBody"));
+        }
+        [UnityTest]
+        public IEnumerator WaitingImmuneHintIsCancelledWhenBodyOrMapChanges()
+        {
+            wallet.TryAdd(100); yield return null;
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            SetMap(MapEffectMap.Lava); Possess("Golem");
+            Assert.IsTrue(queue.Contains("BossBodyLava"), "표시 중이라 면역 힌트가 대기열에서 기다린다.");
+            Possess("Mage"); // 용암 피해를 받는 몸으로 바꿈
+            Assert.IsFalse(queue.Contains("BossBodyLava"), "몸이 바뀌면 이전 몸의 면역 힌트는 취소된다.");
+            Assert.AreEqual(0, queue.PendingCount);
+
+            Possess("Golem");
+            Assert.IsTrue(queue.Contains("BossBodyLava"));
+            SetMap(MapEffectMap.None); Call(controller, "CancelImmuneHints");
+            Assert.IsFalse(queue.Contains("BossBodyLava"), "맵이 바뀌어도 대기 중 면역 힌트는 취소된다.");
         }
         [UnityTest]
         public IEnumerator DisabledSettingShowsNothingAndClearsCurrentLine()

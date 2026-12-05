@@ -100,6 +100,41 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse(q.Request("a", "a2", 20, 30), "쿨다운은 유지");
         }
         [Test]
+        public void HintOutranksOrdinaryPendingLineButDoesNotInterruptCurrent()
+        {
+            var hint = SoulMonologueCatalog.Priority(SoulMonologueCue.LavaHurt);
+            Assert.AreEqual(SoulMonologueCatalog.HintPriority, hint);
+            Assert.Greater(hint, SoulMonologueCatalog.Priority(SoulMonologueCue.Wave));
+            Assert.Less(hint, SoulMonologueCatalog.Priority(SoulMonologueCue.LowHp), "위험 경고보다는 낮다");
+            var q = new SoulMonologueQueue(); q.Request("boss", "boss", 20, 0); q.Tick(0, 5, 12);
+            q.Request("wave", "wave", SoulMonologueCatalog.Priority(SoulMonologueCue.Wave), 0);
+            q.Request("lava", "lava", hint, 0);
+            Assert.AreEqual("boss", q.CurrentKey, "표시 중인 대사는 끊지 않는다");
+            q.Tick(5.1f, 5, 12); Assert.AreEqual("lava", q.CurrentKey, "먼저 들어온 일반 대사보다 힌트가 먼저");
+        }
+        [Test]
+        public void HintWaitsBehindCurrentLineWithinMaxWait()
+        {
+            var q = new SoulMonologueQueue(); q.Request("a", "a", 20, 0); q.Tick(0, 5, 12);
+            Assert.IsTrue(q.Request("hint", "hint", 50, 30, false, 6f));
+            q.Tick(5.1f, 5, 12); Assert.AreEqual("hint", q.CurrentKey);
+        }
+        [Test]
+        public void HintThatExpiresUnseenGivesBackItsCooldown()
+        {
+            var q = new SoulMonologueQueue(); q.Request("a", "a", 20, 0); q.Tick(0, 30, 12);
+            Assert.IsTrue(q.Request("hint", "hint", 50, 30, false, 6f));
+            q.Tick(7f, 30, 12);
+            Assert.AreEqual(0, q.PendingCount, "대기 상한을 넘기면 사라진다");
+            Assert.IsTrue(q.Request("hint", "hint", 50, 30, false, 6f), "못 보여준 대사는 쿨다운을 쓰지 않은 것으로 돌아간다");
+        }
+        [Test]
+        public void ShownHintStillKeepsItsCooldown()
+        {
+            var q = new SoulMonologueQueue(); q.Request("hint", "hint", 50, 30, false, 6f); q.Tick(0, 5, 12); q.Tick(5.1f, 5, 12);
+            Assert.IsFalse(q.Request("hint", "hint", 50, 30, false, 6f), "한 번 보여준 대사는 30초 쿨다운");
+        }
+        [Test]
         public void SituationCuesHaveTextAndUsePolicy()
         {
             Assert.AreEqual("이 몸이라면 뜨겁지않아!",SoulMonologueCatalog.Text(SoulMonologueCue.BossBodyLava));
