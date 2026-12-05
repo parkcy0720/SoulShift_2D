@@ -8,7 +8,8 @@ namespace SoulShift.UI
     /// <summary>
     /// 영혼 붕괴(남은 영혼 시간)에 따라 플레이어 둘레 원형 시야 밖을 어둡게 덮는다. (FR-D03~D05)
     /// 2026-12-03 회의(#707): 영혼 붕괴와 육체 붕괴의 효과를 맞바꿨다. 영혼은 시야 축소, 육체는 HUD 흔들림(CollapseHudShake)이다.
-    /// 남은 영혼 시간 비율(0~100)을 예전 붕괴 값 자리에 그대로 넣어 같은 구간·반경 곡선을 쓴다.
+    /// 남은 영혼 시간을 시야 값(0~100)으로 바꿔 예전 붕괴 값 자리에 넣어 같은 구간·반경 곡선을 쓴다.
+    /// #757: 남은 시간이 shrinkStartSeconds(20초) 이상이면 전체 화면이고, 그때부터 0초까지 줄어 암전된다(초 기준).
     /// 플레이어 값은 읽기만 한다. 이동·공격 등 다른 수치는 건드리지 않는다. (FR-D06)
     /// 중심은 카메라 중앙이 아니라 플레이어의 화면 좌표라 맵 끝에서 카메라가 멈춰도 플레이어를 따라간다. (FR-D04)
     /// </summary>
@@ -35,6 +36,9 @@ namespace SoulShift.UI
 
         [Tooltip("밝음에서 완전한 어둠까지 그라데이션 전체 폭(월드 유닛). 시야 반경 앞뒤로 절반씩 걸친다. 임시값(TBD-08).")]
         [SerializeField, Min(0f)] private float edgeSoftness = 4.5f;
+
+        [Tooltip("영혼 남은 시간이 이 값(초) 아래로 내려가면 시야가 줄기 시작해 0초에 암전된다. 제한 시간과 상관없이 초 기준이다(#757). 임시값.")]
+        [SerializeField, Min(0.1f)] private float shrinkStartSeconds = 20f;
 
         [Tooltip("연속적으로 변하는 시야 반경을 따라가는 시간(초). 0이면 바로 바뀐다. 일시정지 중에는 멈춘다.")]
         [SerializeField, Min(0f)] private float transitionSeconds = 0.35f;
@@ -241,14 +245,15 @@ namespace SoulShift.UI
             var fullScreenRadius = CollapseVisionProfile.LimitFullScreenRadius(
                 CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
                 ref fullScreenRadiusLimit);
-            var targetRadius = CollapseVisionProfile.EvaluateRadius(percent, fullScreenRadius, edgeSoftness);
+            var visionValue = CollapseVisionProfile.SoulVisionValue(player.SoulTimeRemaining, player.SoulTimeLimit, shrinkStartSeconds);
+            var targetRadius = CollapseVisionProfile.EvaluateRadius(visionValue, fullScreenRadius, edgeSoftness);
             // 보스 등장 연출(컷씬·필드 확장) 동안은 영혼 시간과 상관없이 화면 전체를 보여 준다(PR #335 리뷰 P2).
             // 전투가 시작되면 원래 반경으로 부드럽게 돌아간다.
             if (IsBossCinematic())
             {
                 targetRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
             }
-            var stage = StageIndex(percent);
+            var stage = StageIndex(visionValue);
             CurrentStage = stage;
             CurrentDarkness = 1f;
 

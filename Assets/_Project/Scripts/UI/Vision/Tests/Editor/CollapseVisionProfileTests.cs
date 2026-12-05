@@ -115,6 +115,42 @@ namespace SoulShift.UI.Tests
             }
         }
 
+        // #757: 영혼 30초 중 처음 10초(남은 30~20초)는 전체 화면, 남은 20초부터 줄어 0초에 암전.
+        [TestCase(30f, 100f)]
+        [TestCase(25f, 100f)]
+        [TestCase(20f, 100f)]
+        [TestCase(10f, 50f)]
+        [TestCase(6f, 30f)]
+        [TestCase(2f, 10f)]
+        [TestCase(0f, 0f)]
+        public void SoulVisionValue_ShrinksOnlyInLastTwentySeconds(float remaining, float expected)
+        {
+            Assert.That(CollapseVisionProfile.SoulVisionValue(remaining, 30f, 20f), Is.EqualTo(expected).Within(0.0001f));
+        }
+
+        [Test]
+        public void SoulVision_FirstTenSecondsFullScreen_ThenRadiusAnchorsAtTenSixTwoSeconds()
+        {
+            float Radius(float remaining) =>
+                CollapseVisionProfile.EvaluateRadius(CollapseVisionProfile.SoulVisionValue(remaining, 30f, 20f), FullScreen, Softness);
+            Assert.That(Radius(29f), Is.EqualTo(FullScreen).Within(0.0001f));
+            Assert.That(Radius(20f), Is.EqualTo(FullScreen).Within(0.0001f));
+            Assert.That(Radius(19f), Is.LessThan(FullScreen), "20초 아래로 내려가면 줄기 시작한다.");
+            Assert.That(Radius(10f), Is.EqualTo(7f).Within(0.0001f));
+            Assert.That(Radius(6f), Is.EqualTo(5f).Within(0.0001f));
+            Assert.That(Radius(2f), Is.EqualTo(3.5f).Within(0.0001f));
+            Assert.That(Radius(0.2f), Is.EqualTo(Blackout).Within(0.0001f), "0.2초에 암전된다.");
+        }
+
+        [Test]
+        public void SoulVisionValue_UsesSecondsNotRatio_WhenLimitChanges()
+        {
+            Assert.That(CollapseVisionProfile.SoulVisionValue(25f, 40f, 20f), Is.EqualTo(100f), "제한 40초여도 20초 남기 전에는 줄지 않는다.");
+            Assert.That(CollapseVisionProfile.SoulVisionValue(10f, 40f, 20f), Is.EqualTo(50f).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.SoulVisionValue(5f, 10f, 20f), Is.EqualTo(50f).Within(0.0001f), "제한이 20초보다 짧으면 전체 시간에 걸쳐 준다.");
+            Assert.That(CollapseVisionProfile.SoulVisionValue(5f, 0f, 20f), Is.EqualTo(100f), "제한 시간이 없으면 전체 화면.");
+        }
+
         [Test]
         public void EvaluateRadius_FullScreenSmallerThanNextAnchor_NeverGrows()
         {
