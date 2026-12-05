@@ -2695,6 +2695,20 @@
 - **폴백:** 화면이 하나도 없어도 게임이 막히지 않는다. 환경 공격만 못 넣으면(5개·슬롯 가득) 상자는 보류되고 코인·HP는 이미 지급된 채 E로 다시 열면 환경 공격만 다시 시도한다. Main의 `ChestSelectionWiring`은 `RewardOffered`를 구독하고 확인 버튼으로 보상을 지급한다. 재개봉 시 아직 받지 않은 보상만 표시한다.
 - **환경 공격 임시 정책(TBD, AD-Q44):** `CycleBySpawnIndex`(보스 번호 % 종류 수; 1차 중간 화로 불꽃, 2차 중간 감시 광선). 이유: 해금 개념이 없고 결정적이라 시험·재현이 쉽다. `Fixed`·`None`도 Inspector에서 고른다.
 - **시험(2026-12-03):** 신규 `BossChestRewardFlowPlayModeTests` 12개, `BossChestRulesTests`에 정책·명세·세션 4개 추가. 회귀: `BossChest*`·`ChestSelection*`·`MainBossChest*`·`BossDirectorPlayModeTests` PlayMode 69/69, EditMode(`BossChestRulesTests`·`ChestSelectionWiring*`·`CoinWalletTests`) 40/40.
+
+## 보스 처치 웨이브를 처치 대사가 끝난 뒤 시작 (2026-12-04, #738)
+- **결정(TBD):** 처치 대사 종료 신호로 해제한다(PR #746 리뷰 [P2] 반영). 고정 7초는 처치 시점부터 재서 대사 전에 웨이브가 나오거나, 보스가 쓰러질 때까지 최대 6초 기다리는 대사 시작과 어긋났다. 이제 `WaveEventController`는 처치 시 웨이브를 예약만 하고 `BossArrivalSequence.KillDialogueFinished(int bossIndex)`가 오면 시작한다. `postBossKillWaveDelay`(Inspector, 기본 **20초**)는 신호가 끝내 안 올 때의 안전 상한(fallback)이다(슬로우 2초 + 쓰러짐 대기 최대 6초 + 대사 4.4초보다 길게). 0이면 신호를 기다리지 않고 처치 즉시 시작한다.
+- **신호 계약(한 문장):** `BossArrivalSequence.KillDialogueFinished(bossIndex)`는 보스마다 한 번, (a) 대사가 끝나 `BossDefeat` 정지를 푼 직후, (b) 스토리 끄기·대사 없음(최종 보스)·이 시퀀스가 맡지 않은 보스·정지를 걸 수 없음으로 대사를 건너뛰기로 정한 시점, (c) 새 보스 등장이 남은 대사를 끊을 때 발행하고, 게임 오버·새 런·타이틀 복귀로 중단될 때는 발행하지 않는다(받는 쪽이 예약을 취소). 건너뛰는 경우는 같은 처치의 `BossKilled`보다 먼저 오므로 컨트롤러가 먼저 온 신호를 기억했다가 처치가 오면 지연 없이 시작한다. 기억한 신호는 새 런·게임 오버·타이틀 복귀·클리어에서 지운다.
+- **A 확인 필요:** `BossesIntegration/BossArrivalSequence.cs`에 정적 이벤트 한 개와 발행 6줄을 추가했다(#738에서 A가 허용). 기존 동작은 바꾸지 않았다.
+- **시계 규칙(fallback):** 실제 시간(`Time.unscaledDeltaTime`)으로 센다. 처치 슬로우와 `PauseReason.BossDefeat` 정지에서는 흐르고, 다른 정지(메뉴·상점·선택·개발자 창)가 겹치거나 플레이어가 죽는 중(`IsDefeatPending`)이면 멈춘다.
+- **취소·중복:** 새 런·게임 오버·타이틀 복귀·클리어에서 예약을 취소한다. 예약은 하나이며 같은 보스 이벤트·같은 신호가 또 와도 웨이브는 한 번이다. 다른 보스 번호의 신호는 해제하지 않는다. 해제 때 웨이브가 이미 진행 중이면 `StartWave`가 새로 시작하지 않고 엘리트만 켠다. 최종 보스는 예약하지 않는다. `WaveStarted` 시그니처는 그대로다.
+- **#719(주기 웨이브)와의 관계:** 지연 시계는 `LateUpdate`, 신호 처리는 새 메서드로 두어 #719가 고친 `Update`와 겹치지 않는다. 진행 중인 웨이브가 있으면 주기 웨이브는 건너뛰므로, 예약 중에 주기 웨이브가 시작되면 처치 웨이브는 엘리트만 켠다(코드로 확인).
+- **시험:** EditMode `SoulShift.WaveEvent.Tests`(`PostBossWaveSchedulerTests` 포함). PlayMode `WaveEventPlayModeTests`(신호 해제·중복·처치 전 신호·다른 번호·최종 보스·게임 오버 5개 + 안전 상한 `PostKillDelay_*`), `BossArrivalSequencePlayModeTests`의 실제 호출 경로 시험(사망 연출 3.5초로 유지: 대사 시작 전과 대사 중 `WaveStarted` 0회, 대사 종료 뒤 1회 / 스토리 끄기는 처치와 같은 프레임에 1회 / 대사 도중 타이틀 복귀 후 재시작은 0회). 고정 7초를 검증하던 기본값 시험은 20초 안전 상한 시험으로 바꿨다.
+- **예약 중 주기 웨이브 차단(PR #746 리뷰 반영):** 처치 웨이브 예약 중(처치 슬로우·쓰러짐 대기·처치 대사·대사 뒤 텀)에는 주기 웨이브를 시작하지 않는다. `Update`의 주기 타이머 겹침 판정을 `runner.IsActive || postBossScheduler.IsPending`으로 바꿨고 `StartPeriodicWave()`(직접 호출 포함)도 예약 중이면 false다. 건너뛴 회차는 쌓이지 않고(`PeriodicWaveTimer`가 건너뜀으로 센다) 다음 회차를 정상 간격으로 세므로, 예약이 풀린 직후 주기 웨이브가 곧바로 터지지 않는다.
+- **진행 중인 주기 웨이브는 처치 시점에 종료:** 주기 웨이브가 진행 중일 때 보스를 처치하면 `ScheduleWave`가 그 시점에 `runner.End()`로 주기 웨이브를 끝낸다(#719 정책을 예약 시점으로 앞당김). 그대로 두면 경고·적이 처치 대사 위에 남는다. `WaveWarningView`는 `WaveEnded`에서 경고를 지우도록 한 줄 구독을 추가했다(**D 확인 필요**: `UI/WaveWarning/WaveWarningView.cs` `Bind`). 발판 웨이브는 기존 규칙(정규 웨이브 시작 시 끊김) 그대로다.
+- **대사 종료 뒤 텀(`postDialogueWaveGap`, 기본 10초, 임시값 TBD):** 대사가 끝나자마자 웨이브가 뜨면 이어져 정신이 없어 A의 확인 요청으로 종료 신호 뒤 텀을 둔다. Inspector 값이며 0이면 신호 직후 시작한다. 사용자 일시정지에서 멈추고 새 런·게임 오버·타이틀 복귀에서 취소된다. 스토리를 건너뛴 처치도 처치 뒤 텀을 둔다.
+- **NOT_RUN:** 실제 화면에서 처치 대사 뒤 경고·사이렌 순서와 10초 텀 체감 육안 확인.
+
 ## 스토리 스킵 버튼·ESC 스킵·다음 삼각형 (2026-12-03, #699, 상위 #676)
 
 - **동작:** 스토리 컷 화면 오른쪽 위에 SKIP/ESC 버튼을 그렸다(코드로 그린 픽셀 패널, 320x180 프레임 안 좌표 252,7 크기 60x15). 버튼 클릭이나 ESC 키를 누르면 **지금 열린 스토리 묶음 전체**(도입 6컷, 첫 빙의 3컷, 엔딩 6컷)를 건너뛰고 그 뒤 정상 흐름으로 이어간다(도입은 게임 시작, 엔딩은 결과 화면, 나머지는 `PauseReason.Story` 해제 후 진행). 컷 하나만 넘기는 Enter·Space는 그대로다. 묶음 전체 스킵은 기존 `SkipCurrentStory`가 이미 하던 동작이다.

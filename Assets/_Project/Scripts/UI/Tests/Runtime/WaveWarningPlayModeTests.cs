@@ -127,6 +127,44 @@ namespace SoulShift.UI.Tests
             shownEvent.RemoveEventHandler(view, count);
         }
 
+        // #738: 웨이브가 끝나면(주기 웨이브를 보스 처치 시점에 끊는 경우 포함) 떠 있던 경고도 지운다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator WaveEnded_HidesWarning()
+        {
+            Call(view, "Bind", wave);
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            yield return null;
+            RaiseWaveStarted();
+            Assert.That(Visible, Is.True);
+            ((Action)wave.GetType().GetField("WaveEnded", Any).GetValue(wave))?.Invoke();
+            Assert.That(Visible, Is.False, "WaveEnded에 경고가 지워진다");
+        }
+
+        // #738 실제 경로(Main의 컨트롤러·경고 화면): 주기 웨이브 경고가 떠 있을 때 보스를 처치하면 대사 구간 동안 경고가 보이지 않는다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator PeriodicWarningShowing_BossKilled_HidesWarning_NotShownAgainWhileReserved()
+        {
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            var until = Time.realtimeSinceStartup + 0.7f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            var real = (Component)Object.FindFirstObjectByType(Find("Core.WaveEventController"));
+            var bossType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("SoulShift.Bosses.BossDirector")).First(t => t != null);
+            var boss = Object.FindFirstObjectByType(bossType);
+            Assert.That(real, Is.Not.Null, "Main의 웨이브 컨트롤러");
+            Assert.That(boss, Is.Not.Null, "Main의 BossDirector");
+            Assert.That(Call(real, "StartPeriodicWave"), Is.EqualTo(true), "주기 웨이브 시작");
+            yield return null;
+            Assert.That(Visible, Is.True, "주기 웨이브 경고가 떠 있다");
+
+            var killed = (Delegate)boss.GetType().GetField("BossKilled", Any).GetValue(boss);
+            killed.DynamicInvoke(0, Vector2.zero, false); // 처치 시점 = 처치 대사 시작 전
+            Assert.That(Prop(real, "IsWaveScheduled"), Is.EqualTo(true), "처치 웨이브 예약");
+            Assert.That(Visible, Is.False, "처치 시점에 주기 웨이브 경고가 지워진다");
+            Assert.That(Call(real, "StartPeriodicWave"), Is.EqualTo(false), "예약 중에는 주기 웨이브가 시작되지 않는다");
+            yield return null;
+            Assert.That(Visible, Is.False, "예약 중에는 경고가 다시 뜨지 않는다");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Pause_FreezesWarning_AndLeavingTheRunClearsIt()
         {

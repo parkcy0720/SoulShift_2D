@@ -112,6 +112,14 @@ namespace SoulShift.Bosses
         /// <summary>#624: 가운데 경고를 별도 혼잣말 UI로 전달한다. 컷신과 시간에는 영향이 없다.</summary>
         public event Action<string> WarningRequested;
 
+        /// <summary>
+        /// #738: 중간 보스 처치 대사가 끝났거나, 처치 대사 없이 건너뛰기로 정해졌을 때 보스마다 한 번 알린다(인자: 보스 등장 인덱스).
+        /// 발행 시점은 (a) 대사가 끝나 BossDefeat 정지를 푼 직후 (b) 스토리 끄기·대사 없음·정지를 걸 수 없음으로 건너뛰기로 정한 시점
+        /// (c) 새 보스 등장이 남은 대사를 끊을 때다. 게임 오버·새 런·타이틀 복귀로 중단될 때는 발행하지 않는다(받는 쪽이 자기 취소 규칙으로 정리한다).
+        /// 건너뛰는 경우는 같은 처치의 BossDirector.BossKilled보다 먼저 발행된다(BossDefeated가 BossKilled 직전에 불리므로).
+        /// </summary>
+        public static event Action<int> KillDialogueFinished;
+
         public bool IsCinematic => phase == Phase.Warning || phase == Phase.Entrance;
         /// <summary>카메라 선이동부터 필드 확장 완료까지. 적 경고·도주 단계는 포함하지 않는다.</summary>
         public bool IsEntrancePresentation => phase == Phase.Entrance;
@@ -159,8 +167,8 @@ namespace SoulShift.Bosses
             if (!bound || !isActiveAndEnabled || !flow.IsPlaying || phase != Phase.Idle || spawnBoss == null)
                 return false;
 
-            // 이전 보스의 처치 대사가 남아 있어도 새 등장 연출이 우선한다(#693).
-            ClearDefeatLines();
+            // 이전 보스의 처치 대사가 남아 있어도 새 등장 연출이 우선한다(#693). 끊긴 대사도 종료로 알려 대기 중인 웨이브를 푼다(#738).
+            FinishDefeatLines();
             phase = Phase.Warning;
             WarningRequested?.Invoke(WarningLine());
             fleeSoundPlayed = false;
@@ -451,11 +459,24 @@ namespace SoulShift.Bosses
 
         private void OnBossDefeated(int index, int coins, int hp)
         {
-            if (index != bossIndex) return;
+            if (index != bossIndex)
+            {
+                // 이 시퀀스가 맡은 보스가 아니면 처치 대사도 없다(#738).
+                KillDialogueFinished?.Invoke(index);
+                return;
+            }
             // ResetSequence가 activeBoss를 지우므로 사망 연출을 기다릴 본체를 먼저 잡아 둔다.
             var body = activeBoss;
             ResetSequence();
             BeginDefeatLines(index, body);
+        }
+
+        // 처치 대사를 끝낸다: 정지를 풀고 나서 종료 신호를 보낸다(#738). 중단 경로는 ClearDefeatLines만 쓴다.
+        private void FinishDefeatLines()
+        {
+            var boss = defeatLineBoss;
+            ClearDefeatLines();
+            if (boss >= 0) KillDialogueFinished?.Invoke(boss);
         }
 
         // 처치 대사(#693): 보스 등장 때와 같은 가운데 대사 화면을 쓴다. 대사가 나오는 동안 PauseReason.BossDefeat로
@@ -463,7 +484,11 @@ namespace SoulShift.Bosses
         // 스토리 끄기(#518)면 건너뛰고, 최종 보스는 대사가 없다(컷씬이 대신한다).
         private void BeginDefeatLines(int index, GameObject body)
         {
-            if (dialogue == null || !GameSettings.StoryPlaybackAllowed || BossArrivalDialogue.DefeatTotalSeconds(index) <= 0f) return;
+            if (dialogue == null || !GameSettings.StoryPlaybackAllowed || BossArrivalDialogue.DefeatTotalSeconds(index) <= 0f)
+            {
+                KillDialogueFinished?.Invoke(index); // 대사를 건너뛰기로 정한 시점(#738)
+                return;
+            }
             // 보스가 쓰러져 눕는 순간(사망 클립이 끝난 때) 대사를 띄운다. 맵 복귀(바닥 확장)는 BossMapThemeController가 같은 시점까지 미룬다.
             // 처치 슬로우(#725)도 끝난 뒤여야 한다. 정지가 슬로우를 끊지 않게 TickDefeatLines가 기다렸다가 건다.
             defeatLineBoss = index;
@@ -483,7 +508,12 @@ namespace SoulShift.Bosses
                 if (defeatLineDeath != null && !defeatLineDeath.IsLyingDown && !defeatLineDeath.IsCompleted
                     && (defeatLineWait += Time.unscaledDeltaTime) < MaxDefeatWaitSeconds) return;
                 // 플레이어가 죽는 중이거나 정지를 걸 수 없으면 대사를 건너뛴다.
-                if (!flow.Hold(PauseReason.BossDefeat, this)) { ClearDefeatLines(); return; }
+                if (!flow.Hold(PauseReason.BossDefeat, this))
+                {
+                    // 플레이어가 죽는 중이면 곧 게임 오버로 예약이 취소되므로 신호를 보내지 않는다(#738).
+                    if (flow.IsDefeatPending) ClearDefeatLines(); else FinishDefeatLines();
+                    return;
+                }
                 defeatLineStarted = true;
                 RefreshUi();
                 return;
@@ -495,7 +525,7 @@ namespace SoulShift.Bosses
             if (HasOtherPauseReason()) return;
 
             defeatLineElapsed += Time.unscaledDeltaTime;
-            if (defeatLineElapsed >= BossArrivalDialogue.DefeatTotalSeconds(defeatLineBoss)) ClearDefeatLines();
+            if (defeatLineElapsed >= BossArrivalDialogue.DefeatTotalSeconds(defeatLineBoss)) FinishDefeatLines();
             RefreshUi();
         }
 

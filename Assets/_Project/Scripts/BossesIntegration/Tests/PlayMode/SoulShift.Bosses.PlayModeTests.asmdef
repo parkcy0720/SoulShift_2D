@@ -6,7 +6,8 @@
     "SoulShift.Skills",
     "SoulShift.Skills.Automatic",
     "SoulShift.Enemies",
-    "SoulShift.Bosses"
+    "SoulShift.Bosses",
+    "SoulShift.WaveEvent"
   ],
   "optionalUnityReferences": [
     "TestAssemblies"

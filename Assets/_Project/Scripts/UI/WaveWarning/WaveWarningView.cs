@@ -87,9 +87,9 @@ namespace SoulShift.UI
         public void Bind(WaveEventController target)
         {
             if (wave == target) return;
-            if (wave != null) wave.WaveStarted -= OnWaveStarted;
+            if (wave != null) { wave.WaveStarted -= OnWaveStarted; wave.WaveEnded -= Hide; }
             wave = target;
-            if (wave != null) wave.WaveStarted += OnWaveStarted;
+            if (wave != null) { wave.WaveStarted += OnWaveStarted; wave.WaveEnded += Hide; } // 웨이브가 끝나면(주기 웨이브를 처치 시점에 끊는 경우 #738) 경고도 지운다
         }
 
         private void BindFlow(GameFlow target)
