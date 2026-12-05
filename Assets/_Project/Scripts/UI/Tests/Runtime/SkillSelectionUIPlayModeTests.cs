@@ -891,6 +891,13 @@ namespace SoulShift.UI.Tests
             var reroll = panel.transform.Find("Frame/ChooseGroup/RerollButton");
             Assert.That(reroll != null && reroll.gameObject.activeInHierarchy, Is.True, "후보가 3장보다 많으면 리롤 버튼이 보인다.");
             AssertInsideInnerBorder(reroll, "리롤 버튼");
+            // #766: 버튼에는 비용, 조작 안내에는 R 키. 글씨는 버튼·안내 줄 폭 안에 모두 들어간다.
+            var rerollLabel = reroll.GetComponentInChildren<Text>(true);
+            Assert.That(rerollLabel.text, Is.EqualTo("리롤(10코인)"));
+            Assert.That(rerollLabel.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)reroll).rect.width), "리롤 글씨가 버튼 안에 다 들어간다.");
+            var keyGuide = Field<Text>(controller, "keyGuideText");
+            Assert.That(keyGuide.text, Does.Contain("R 리롤"), "리롤이 보이면 조작 안내에 R 키를 적는다.");
+            Assert.That(keyGuide.preferredWidth, Is.LessThanOrEqualTo(keyGuide.rectTransform.rect.width), "조작 안내 글씨가 줄 폭 안에 다 들어간다.");
             var pairCenter = (InFrame((RectTransform)reroll).xMin + InFrame((RectTransform)CancelButton.transform).xMax) / 2f;
             Assert.That(pairCenter, Is.EqualTo(Frame.rect.width / 2f).Within(1f), "리롤·취소 버튼 한 쌍이 가운데에 있다.");
             Assert.That(InFrame((RectTransform)reroll).xMax, Is.LessThan(InFrame((RectTransform)CancelButton.transform).xMin), "두 버튼이 겹치지 않는다.");
@@ -944,6 +951,7 @@ namespace SoulShift.UI.Tests
                 AssertInsideInnerBorder(CancelButton, $"{count}장 취소 버튼");
                 Assert.That(panel.transform.Find("Frame/ChooseGroup/RerollButton")?.gameObject.activeInHierarchy ?? false, Is.False);
                 Assert.That(InFrame((RectTransform)CancelButton.transform).center.x, Is.EqualTo(Frame.rect.width / 2f).Within(1f), "리롤이 없으면 취소 버튼 하나가 가운데에 있다.");
+                Assert.That(Field<Text>(controller, "keyGuideText").text, Does.Not.Contain("R 리롤"), "리롤이 없으면 조작 안내에 R 키를 적지 않는다(#766).");
                 CancelButton.onClick.Invoke();
                 yield return null;
             }

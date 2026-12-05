@@ -112,6 +112,8 @@ namespace SoulShift.UI
         [SerializeField] private Text keyGuideText;
         [Tooltip("일반 선택 화면. 칸을 클릭하면 바로 획득한다(#634). 취소 버튼·Esc(#428)가 있다.")]
         [SerializeField] private string chooseKeyGuide = "클릭 또는 방향키 이동 · Enter 선택 · Esc 취소";
+        [Tooltip("리롤 버튼이 보이는 일반 선택 화면(#766). 버튼에는 비용만 쓰고 R 키는 이 줄에서 알려 준다.")]
+        [SerializeField] private string chooseRerollKeyGuide = "클릭 또는 방향키 이동 · Enter 선택 · R 리롤 · Esc 취소";
         [SerializeField] private string coinKeyGuide = "클릭 또는 Enter 받기";
         [SerializeField] private string replaceKeyGuide = "클릭 또는 방향키 이동 · Enter 버리기 · Esc 취소";
 
@@ -134,6 +136,7 @@ namespace SoulShift.UI
         // #752: 프리팹에 놓인 취소 버튼 자리(선택 화면 아래 가운데). 리롤 버튼이 보이면 두 버튼을 이 자리 기준으로 함께 가운데에 둔다.
         private Vector2 chooseCancelHome;
         private const float ChooseButtonGap = 10f;
+        private const float RerollLabelPadding = 4f; // 리롤 버튼 글씨 좌우 여백(#766)
         private readonly List<SkillOffer> offers = new List<SkillOffer>();
         private View view = View.None;
         private long openedSessionId = -1;
@@ -223,7 +226,8 @@ namespace SoulShift.UI
                 rerollButton.name = "RerollButton";
                 var rect = (RectTransform)rerollButton.transform;
                 rect.anchoredPosition += Vector2.left * (rect.rect.width + ChooseButtonGap);
-                SetText(rerollButton.GetComponentInChildren<Text>(true), $"리롤 {SkillSelectionSession.RerollCoinCost} (R)");
+                SetText(rerollButton.GetComponentInChildren<Text>(true), $"리롤({SkillSelectionSession.RerollCoinCost}코인)");
+                FitRerollButtonToLabel(rect);
                 rerollButton.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
                 rerollButton.onClick.AddListener(() => { if (!IsLockedKeyboardSubmit()) Reroll(); });
             }
@@ -569,17 +573,38 @@ namespace SoulShift.UI
             var visible = view == View.Choose && session.HasRerollChoices;
             rerollButton.gameObject.SetActive(visible);
             if (visible) SetButtonEnabled(rerollButton, selection.CanReroll(openedSessionId));
+            if (view == View.Choose) SetText(keyGuideText, visible ? chooseRerollKeyGuide : chooseKeyGuide);
             PlaceChooseButtons(visible);
         }
 
-        // 리롤이 있으면 [리롤][취소] 한 쌍을, 없으면 취소 하나를 패널 가운데에 둔다(#752).
+        // 리롤 버튼은 취소 버튼을 복사해 만들어 폭이 '취소'에 맞춰져 있다. 글씨가 버튼 밖으로 넘치지 않게 글씨 폭에 맞춰 넓힌다(#766).
+        private static void FitRerollButtonToLabel(RectTransform rect)
+        {
+            var label = rect.GetComponentInChildren<Text>(true);
+            if (label == null) return;
+            var needed = Mathf.Ceil(label.preferredWidth) + RerollLabelPadding * 2f;
+            if (needed > rect.rect.width) rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, needed);
+        }
+
+        // 리롤이 있으면 [리롤][취소] 한 쌍을, 없으면 취소 하나를 패널 가운데에 둔다(#752). 두 버튼의 폭이 달라도(#766) 쌍 전체가 가운데에 온다.
         private void PlaceChooseButtons(bool rerollVisible)
         {
             if (chooseCancelButton == null) return;
             var cancelRect = (RectTransform)chooseCancelButton.transform;
-            var half = (cancelRect.rect.width + ChooseButtonGap) * 0.5f;
-            cancelRect.anchoredPosition = chooseCancelHome + (rerollVisible ? Vector2.right * half : Vector2.zero);
-            if (rerollButton != null) ((RectTransform)rerollButton.transform).anchoredPosition = chooseCancelHome + Vector2.left * half;
+            var cancelWidth = cancelRect.rect.width;
+            if (!rerollVisible || rerollButton == null)
+            {
+                cancelRect.anchoredPosition = chooseCancelHome;
+                return;
+            }
+
+            // 취소 버튼의 원래 자리(가운데) 중심을 기준으로, 쌍의 왼쪽 끝 = 중심 - 전체 폭/2.
+            var rerollRect = (RectTransform)rerollButton.transform;
+            var rerollWidth = rerollRect.rect.width;
+            var homeCenter = chooseCancelHome.x + (0.5f - cancelRect.pivot.x) * cancelWidth;
+            var pairLeft = homeCenter - (rerollWidth + ChooseButtonGap + cancelWidth) * 0.5f;
+            rerollRect.anchoredPosition = new Vector2(pairLeft + rerollRect.pivot.x * rerollWidth, chooseCancelHome.y);
+            cancelRect.anchoredPosition = new Vector2(pairLeft + rerollWidth + ChooseButtonGap + cancelRect.pivot.x * cancelWidth, chooseCancelHome.y);
         }
 
         private void ChooseCard(int index)

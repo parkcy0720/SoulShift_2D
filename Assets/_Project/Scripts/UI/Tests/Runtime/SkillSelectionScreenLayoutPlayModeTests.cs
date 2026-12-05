@@ -78,7 +78,9 @@ namespace SoulShift.UI.Tests
             Assert.That(session.TryBegin("knight", catalog), Is.True);
             yield return null;
             Assert.That(HudVisible(), Is.False, "선택 화면이 열린 동안 HUD를 숨긴다.");
-            Assert.That(guide.text, Is.EqualTo(Field<string>(controller, "chooseKeyGuide")));
+            var rerollButton = Field<Button>(controller, "rerollButton");
+            var rerollShown = rerollButton != null && rerollButton.gameObject.activeInHierarchy;
+            Assert.That(guide.text, Is.EqualTo(Field<string>(controller, rerollShown ? "chooseRerollKeyGuide" : "chooseKeyGuide"))); // 리롤 버튼이 보이면 R 키 안내(#766)
             Assert.That(guide.text, Does.Contain("Enter"));
 
             // 고르면 닫히고 HUD가 다시 보인다.
