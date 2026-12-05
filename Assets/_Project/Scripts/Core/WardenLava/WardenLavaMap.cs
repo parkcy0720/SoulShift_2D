@@ -179,7 +179,8 @@ namespace SoulShift.WardenLava
         }
         private void OnStateChanged(GameState from, GameState to)
         {
-            if (to == GameState.Start || to == GameState.GameOver || to == GameState.Clear) { ResetMap(); LastSeed = 0; }
+            // #781: 게임 오버·클리어 때는 맵을 그대로 두고 그 위에 창만 띄운다. 초기화는 다시 시작(RunResetRequested)과 타이틀(Start)에서 한다.
+            if (to == GameState.Start) { ResetMap(); LastSeed = 0; }
         }
 
         public void Apply(int seed)

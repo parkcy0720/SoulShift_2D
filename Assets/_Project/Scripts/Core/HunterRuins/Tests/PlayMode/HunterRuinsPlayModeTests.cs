@@ -328,9 +328,10 @@ namespace SoulShift.HunterRuins.Tests
 
             Call(runtime, "Activate"); yield return null; Tick(3.01f);
             Call(flow, "GameOver"); yield return null;
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.True, "#781: 게임 오버 창 뒤에 폐허 맵이 그대로 남는다.");
+            Call(flow, "StartGame"); yield return null;
             Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
             Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(r => r.name == "RuinsGlyph"), Is.False);
-            Call(flow, "StartGame"); yield return null;
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
         }
 

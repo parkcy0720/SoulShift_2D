@@ -10,7 +10,7 @@ namespace SoulShift.MapEffectsIntegration
     /// - 플레이어 FormChanged → 현재 몸(BodyDefinition.Id, 영혼)을 관리자에 전달. 면역 판정은 MapImmunity 한 곳이다.
     /// - GameFlow가 PLAY가 아니거나 timeScale 0이면 정지 사유 "일시정지"를 건다(PlayerPauseRule과 같은 기준).
     /// - 맵 전환 연출은 D가 <see cref="HoldTransition"/>/<see cref="ReleaseTransition"/>으로 건다.
-    /// - 새 판(RunResetRequested)·게임 오버·클리어·타이틀로 가면 효과를 모두 제거하고 초기화한다.
+    /// - 새 판(RunResetRequested)·타이틀로 가면 효과를 모두 제거하고 초기화한다. 게임 오버·클리어 때는 그대로 둔다(#781).
     /// 씬 배치 없이 <see cref="Instance"/>로 쓰면 자동 생성된다. 맵 4종의 실제 효과는 #548~#551이 Manager.Register로 등록한다.
     ///
     /// 사용 예(다른 담당자):
@@ -144,10 +144,11 @@ namespace SoulShift.MapEffectsIntegration
             Manager.SetBody(MapImmunity.BodyFromId(id, isSoul));
         }
 
-        // 게임 오버(사망)·클리어·타이틀이면 남은 효과를 즉시 지운다. 일시정지(Pause)는 지우지 않고 Update가 정지만 건다.
+        // 타이틀로 가면 남은 효과를 즉시 지운다. 일시정지(Pause)는 지우지 않고 Update가 정지만 건다.
+        // #781: 게임 오버·클리어 때는 맵 효과를 그대로 두고(멈춘 채) 그 위에 창만 띄운다. 다시 시작하면 RunResetRequested가 지운다.
         private void OnStateChanged(GameState from, GameState to)
         {
-            if (to == GameState.GameOver || to == GameState.Clear || to == GameState.Start) ResetRun();
+            if (to == GameState.Start) ResetRun();
         }
 
         private void ResetRun()

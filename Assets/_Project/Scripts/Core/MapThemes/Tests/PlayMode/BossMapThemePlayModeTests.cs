@@ -248,12 +248,12 @@ namespace SoulShift.Core.Tests
                 Assert.That(Active(controller), Is.EqualTo(0), "뒤 보스 처치 후 살아 있는 앞 보스 테마로 복귀한다.");
                 Call(controller, "AdvanceTransition", 10f);
                 Call(flow, "GameOver");
-                Assert.That(Active(controller), Is.EqualTo(-1));
-                Assert.That(ground.GetColor(cell), Is.EqualTo(originalColor));
-                Assert.That(ground.GetTileFlags(cell), Is.EqualTo(originalFlags));
+                Assert.That(Active(controller), Is.EqualTo(0), "#781: 게임 오버 창 뒤에 보스 맵이 그대로 남는다.");
                 Call(flow, "StartGame");
                 yield return null;
                 Assert.That(Active(controller), Is.EqualTo(-1));
+                Assert.That(ground.GetColor(cell), Is.EqualTo(originalColor));
+                Assert.That(ground.GetTileFlags(cell), Is.EqualTo(originalFlags));
                 Assert.That(map.GetComponentsInChildren<Collider2D>(true).Length, Is.EqualTo(originalColliders));
             }
             finally

@@ -184,11 +184,12 @@ namespace SoulShift.HunterMapChange.Tests
             Call(lava, "Activate");
             Call(flow, "GameOver");
             yield return null;
-            Assert.That(Active, Is.False);
-            Assert.That(Damage, Is.False);
+            Assert.That(Active, Is.True, "#781: 게임 오버 창 뒤에 용암 맵이 그대로 남는다.");
+            Assert.That(VisualsExist, Is.True);
             Call(flow, "StartGame");
             yield return null;
             Assert.That(Active, Is.False);
+            Assert.That(Damage, Is.False);
             Assert.That(VisualsExist, Is.False);
         }
 
