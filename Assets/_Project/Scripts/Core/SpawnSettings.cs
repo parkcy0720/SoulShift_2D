@@ -167,31 +167,47 @@ namespace SoulShift.Core
         /// </summary>
         public static GameObject PickEnemy(Phase phase, float random01, float[] shares)
         {
+            var index = PickEnemyIndex(phase, random01, shares, false);
+            return index < 0 ? null : phase.enemies[index].prefab;
+        }
+
+        /// <summary>
+        /// PickEnemy와 같은 규칙으로 고른 항목의 번호(phase.enemies 기준). 고를 수 있는 적이 없으면 -1.
+        /// mobsOnly가 true면 몸 적 4종(shuffleShare가 켜진 항목)은 제외하고 잡몹만 고른다(웨이브 4종 상한, 2026-12-05).
+        /// </summary>
+        public static int PickEnemyIndex(Phase phase, float random01, float[] shares, bool mobsOnly)
+        {
             var count = phase.enemies.Length;
             var total = 0f;
-            for (var i = 0; i < count; i++) total += EffectiveWeight(phase, i, shares);
+            for (var i = 0; i < count; i++) total += PickWeight(phase, i, shares, mobsOnly);
 
             if (total <= 0f)
             {
-                return null;
+                return -1;
             }
 
             var pick = random01 * total;
             for (var i = 0; i < count; i++)
             {
-                var weight = EffectiveWeight(phase, i, shares);
+                var weight = PickWeight(phase, i, shares, mobsOnly);
                 if (weight <= 0f) continue;
                 pick -= weight;
-                if (pick < 0f) return phase.enemies[i].prefab;
+                if (pick < 0f) return i;
             }
 
             // 부동소수 오차로 끝까지 온 경우 마지막 유효 항목.
             for (var i = count - 1; i >= 0; i--)
             {
-                if (EffectiveWeight(phase, i, shares) > 0f) return phase.enemies[i].prefab;
+                if (PickWeight(phase, i, shares, mobsOnly) > 0f) return i;
             }
 
-            return null;
+            return -1;
+        }
+
+        private static float PickWeight(Phase phase, int index, float[] shares, bool mobsOnly)
+        {
+            if (mobsOnly && phase.enemies[index] != null && phase.enemies[index].shuffleShare) return 0f;
+            return EffectiveWeight(phase, index, shares);
         }
 
         /// <summary>

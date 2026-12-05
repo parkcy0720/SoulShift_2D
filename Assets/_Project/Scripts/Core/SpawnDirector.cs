@@ -227,8 +227,15 @@ namespace SoulShift.Core
         /// 프리팹 선택·난이도 배율·새 런 정리 대상 등록은 일반 생성과 같다. 위치 검사는 호출한 쪽이 한다(IsValidSpawnPosition).
         /// 아직 구간이 없거나 준비가 안 됐으면 null.
         /// </summary>
-        public GameObject SpawnEnemyAt(Vector2 position)
+        public GameObject SpawnEnemyAt(Vector2 position) => SpawnEnemyAt(position, false, out _);
+
+        /// <summary>
+        /// SpawnEnemyAt과 같되, mobsOnly가 true면 몸 적 4종(shuffleShare 항목)을 빼고 잡몹만 뽑는다. pickedBody는 뽑힌 적이 4종인지(웨이브 4종 상한용).
+        /// 고를 잡몹이 없으면 null.
+        /// </summary>
+        public GameObject SpawnEnemyAt(Vector2 position, bool mobsOnly, out bool pickedBody)
         {
+            pickedBody = false;
             // 보스 등장 연출이 이 컴포넌트를 꺼 둔 동안은 만들지 않는다(연출이 기존 적을 정리한 뒤 적이 생기지 않게).
             if (!isActiveAndEnabled || !ready || !TryResolveCamera())
             {
@@ -243,8 +250,14 @@ namespace SoulShift.Core
 
             var phase = settings.GetPhase(index);
             EnsureMix(index, phase);
-            var prefab = SpawnSettings.PickEnemy(phase, UnityEngine.Random.value, mixShares);
-            return prefab == null ? null : CreateEnemy(prefab, position, phase);
+            var picked = SpawnSettings.PickEnemyIndex(phase, UnityEngine.Random.value, mixShares, mobsOnly);
+            if (picked < 0 || phase.enemies[picked].prefab == null)
+            {
+                return null;
+            }
+
+            pickedBody = phase.enemies[picked].shuffleShare;
+            return CreateEnemy(phase.enemies[picked].prefab, position, phase);
         }
 
         // 일반 생성(TrySpawn)과 SpawnEnemyAt이 같이 쓰는 생성 부분.

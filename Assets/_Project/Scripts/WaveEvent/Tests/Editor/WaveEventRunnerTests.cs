@@ -511,5 +511,90 @@ namespace SoulShift.WaveEvent.Tests
 
             Assert.AreEqual(8, seen.Count);
         }
+        private sealed class CappedSpawner : IWaveEnemySpawner, IWaveBodyCapSpawner
+        {
+            public readonly List<GameObject> Made = new List<GameObject>();
+            public int PlainCalls;
+            public readonly List<int> CapCalls = new List<int>();
+
+            public GameObject SpawnEnemyAt(Vector2 position)
+            {
+                PlainCalls++;
+                var go = new GameObject("PlainEnemy");
+                Made.Add(go);
+                return go;
+            }
+
+            public GameObject SpawnEnemyAt(Vector2 position, int maxAliveBodies)
+            {
+                CapCalls.Add(maxAliveBodies);
+                var go = new GameObject("CappedEnemy");
+                Made.Add(go);
+                return go;
+            }
+        }
+
+        [Test]
+        public void BodyCap_PositiveLimit_UsesCapAwareSpawnerWithThatLimit()
+        {
+            var capped = new CappedSpawner();
+            var limited = WaveEventSettings.Create(3f, 2f, 14f, 18f, 8, 22.5f, maxAliveWaveBodies: 15);
+            try
+            {
+                var runner = new WaveEventRunner(() => limited, () => center, () => capped, NextRandom);
+                Assert.IsTrue(runner.Start());
+                Run(runner, 3f);
+
+                Assert.AreEqual(6, capped.CapCalls.Count, "3/초 × 2초");
+                Assert.IsTrue(capped.CapCalls.TrueForAll(c => c == 15), "설정 상한이 그대로 전달된다");
+                Assert.AreEqual(0, capped.PlainCalls);
+            }
+            finally
+            {
+                foreach (var go in capped.Made) Object.DestroyImmediate(go);
+                Object.DestroyImmediate(limited);
+            }
+        }
+
+        [Test]
+        public void BodyCap_ZeroLimit_UsesPlainSpawner_AndSettingsDefaultIs15()
+        {
+            var capped = new CappedSpawner();
+            var unlimited = WaveEventSettings.Create(3f, 2f, 14f, 18f, 8, 22.5f, maxAliveWaveBodies: 0);
+            var fresh = ScriptableObject.CreateInstance<WaveEventSettings>();
+            try
+            {
+                var runner = new WaveEventRunner(() => unlimited, () => center, () => capped, NextRandom);
+                Assert.IsTrue(runner.Start());
+                Run(runner, 3f);
+
+                Assert.AreEqual(6, capped.PlainCalls, "상한 0은 제한 없음");
+                Assert.AreEqual(0, capped.CapCalls.Count);
+                Assert.AreEqual(15, fresh.MaxAliveWaveBodies, "에셋 기본값(임시)");
+            }
+            finally
+            {
+                foreach (var go in capped.Made) Object.DestroyImmediate(go);
+                Object.DestroyImmediate(unlimited);
+                Object.DestroyImmediate(fresh);
+            }
+        }
+
+        [Test]
+        public void BodyCap_SpawnerWithoutCapSupport_FallsBackToPlainSpawn()
+        {
+            var limited = WaveEventSettings.Create(3f, 2f, 14f, 18f, 8, 22.5f, maxAliveWaveBodies: 15);
+            try
+            {
+                var runner = new WaveEventRunner(() => limited, () => center, () => spawner, NextRandom);
+                Assert.IsTrue(runner.Start());
+                Run(runner, 3f);
+                Assert.AreEqual(6, spawner.Made.Count, "상한을 모르는 스포너도 그대로 동작한다");
+            }
+            finally
+            {
+                Object.DestroyImmediate(limited);
+            }
+        }
     }
 }

@@ -207,7 +207,10 @@ namespace SoulShift.WaveEvent
                         continue;
                     }
 
-                    var enemy = target.SpawnEnemyAt(position);
+                    // 4종 상한이 켜져 있고 스포너가 지원하면 상한을 지키는 창구로 만든다(2026-12-05).
+                    var enemy = s.MaxAliveWaveBodies > 0 && target is IWaveBodyCapSpawner capped
+                        ? capped.SpawnEnemyAt(position, s.MaxAliveWaveBodies)
+                        : target.SpawnEnemyAt(position);
                     if (enemy == null)
                     {
                         // 스포너가 거절(준비 안 됨·구간 없음)한 것이라 다른 방향도 같다.

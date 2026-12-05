@@ -35,6 +35,9 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 프레임에 만드는 최대 마릿수(방향 대체 재시도는 한 마리 안의 시도라 세지 않는다). 프레임이 크게 튀어도 한꺼번에 몰아 만들지 않고 남은 몫은 다음 프레임으로 넘긴다. 임시값(TBD).")]
         [SerializeField, Min(1)] private int maxSpawnPerFrame = 5;
 
+        [Tooltip("웨이브로 나온 몸 적 4종(기사·마법사·암살자·골렘)이 동시에 살아 있을 수 있는 최대 수. 잡몹은 세지 않는다. 가득 차면 그 기회에는 4종 대신 잡몹이 나온다. 0이면 제한 없음. 15는 임시값(TBD).")]
+        [SerializeField, Min(0)] private int maxAliveWaveBodies = 15;
+
         [Header("엘리트 (두 번째 보스 처치 웨이브)")]
         [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(TBD).")]
         [SerializeField, Range(0f, 1f)] private float eliteChance = 0.1f;
@@ -42,7 +45,7 @@ namespace SoulShift.WaveEvent
         [Tooltip("한 웨이브에서 만들 엘리트 최대 마릿수. 0이면 제한 없음. 임시값(TBD).")]
         [SerializeField, Min(0)] private int maxElites = 6;
 
-        [Header("주기 웨이브 (#680, 60초마다 20초)")]
+        [Header("주기 웨이브 (#680, 60초마다 20초: 중간 보스 처치 웨이브 뒤에만, 다음 보스 30초 전부터는 쉼)")]
         [Tooltip("true면 런 시작 후 게임 시간 periodicInterval초마다 웨이브를 시작한다(보스 처치 웨이브와 별개로 추가). 경고 화면·사이렌은 WaveStarted를 그대로 쓴다.")]
         [SerializeField] private bool periodicEnabled = true;
 
@@ -55,11 +58,16 @@ namespace SoulShift.WaveEvent
         [Tooltip("주기 웨이브 수량 배율(초당 마릿수 × 이 값). 1은 임시값(TBD).")]
         [SerializeField, Min(0f)] private float periodicCountMultiplier = 1f;
 
+        [Tooltip("다음 보스 등장 몇 초 전부터 웨이브를 시작하지 않는다(초, 게임 시간). 보스 전투 중에도 웨이브는 나오지 않는다. 30은 요청값(2026-12-05, TBD).")]
+        [SerializeField, Min(0f)] private float periodicBossBlackoutSeconds = 30f;
+
         public bool PeriodicEnabled => periodicEnabled;
+        public float PeriodicBossBlackoutSeconds => Mathf.Max(0f, periodicBossBlackoutSeconds);
         public float PeriodicInterval => Mathf.Max(1f, periodicInterval);
         public float PeriodicDuration => Mathf.Max(0.1f, periodicDuration);
         public float PeriodicCountMultiplier => Mathf.Max(0f, periodicCountMultiplier);
 
+        public int MaxAliveWaveBodies => Mathf.Max(0, maxAliveWaveBodies);
         public float EliteChance => eliteChance;
         public int MaxElites => maxElites;
         public int MaxSpawnPerFrame => Mathf.Max(1, maxSpawnPerFrame);
@@ -78,7 +86,8 @@ namespace SoulShift.WaveEvent
         /// <summary>코드·시험에서 값을 직접 정해 만든다(에셋 없이).</summary>
         public static WaveEventSettings Create(float spawnsPerSecond, float durationSeconds, float minRadius, float maxRadius,
             int directionSectors, float angleJitterDegrees, int maxPositionAttempts = 12, float outsideBandWidth = 4f, int maxSpawnPerFrame = 5,
-            bool periodicEnabled = true, float periodicInterval = 60f, float periodicDuration = 20f, float periodicCountMultiplier = 1f)
+            bool periodicEnabled = true, float periodicInterval = 60f, float periodicDuration = 20f, float periodicCountMultiplier = 1f,
+            float periodicBossBlackoutSeconds = 30f, int maxAliveWaveBodies = 0)
         {
             var s = CreateInstance<WaveEventSettings>();
             s.spawnsPerSecond = spawnsPerSecond;
@@ -94,6 +103,8 @@ namespace SoulShift.WaveEvent
             s.periodicInterval = periodicInterval;
             s.periodicDuration = periodicDuration;
             s.periodicCountMultiplier = periodicCountMultiplier;
+            s.periodicBossBlackoutSeconds = periodicBossBlackoutSeconds;
+            s.maxAliveWaveBodies = maxAliveWaveBodies;
             return s;
         }
     }

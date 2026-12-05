@@ -40,5 +40,15 @@ namespace SoulShift.WaveEvent
             if (maxElites > 0 && eliteSoFar >= maxElites) return false;
             return roll01 < chance;
         }
+
+        /// <summary>
+        /// 웨이브를 시작하면 안 되는 보스 구간인지 정한다. 보스가 전투 중이거나, 다음 보스 등장까지 blackoutSeconds보다 적게 남았으면 true.
+        /// nextBossRemaining은 다음 보스가 없으면 무한대로 넘긴다. blackoutSeconds가 0 이하면 등장 전 구간은 막지 않는다(전투 중만 막는다).
+        /// </summary>
+        public static bool IsBossBlackout(bool bossFightActive, float nextBossRemaining, float blackoutSeconds)
+        {
+            if (bossFightActive) return true;
+            return blackoutSeconds > 0f && nextBossRemaining < blackoutSeconds;
+        }
     }
 }
