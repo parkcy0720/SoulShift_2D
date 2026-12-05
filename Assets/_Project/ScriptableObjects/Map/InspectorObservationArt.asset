@@ -283,7 +283,8 @@ MonoBehaviour:
   root: {fileID: 21300000, guid: 208ae2f000070334f89eb5e7770b7097, type: 3}
   column: {fileID: 21300000, guid: 27183ac432befe2419d89ff26a7ffbc1, type: 3}
   moss: {fileID: 21300000, guid: f50b9f847ddd6a841979221ceac09080, type: 3}
-  plateDormant: {fileID: 21300000, guid: 507b0d14e8fad744493d9cf9450db3ed, type: 3}
-  plateActive: {fileID: 21300000, guid: f847e48bbc2798845aef16b6bd79472e, type: 3}
+  plateDormant: {fileID: 21300000, guid: 8375ad421fe748289f619a75ddbe511f, type: 3}
+  plateActive: {fileID: 21300000, guid: 00cdb01b40924487a3497b464bb073bb, type: 3}
   trackThree: {fileID: 21300000, guid: 0a26bff77819c7f4894090fe2d597c2d, type: 3}
+  platePressing: {fileID: 21300000, guid: dbdb1df9416f4d87ab2238f9e3c74b81, type: 3}
   stepAlert: {fileID: 21300000, guid: 50f201d643a146fb99a1d2b397732d34, type: 3}

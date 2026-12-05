@@ -62,6 +62,7 @@ namespace SoulShift.Bosses
 
         private bool subscribed;
         private bool clearRequested;
+        private BossArrivalSequence arrivalSequence;
 
         /// <summary>보스를 하나 생성한 뒤 호출된다. (등장 인덱스, 인스턴스)</summary>
         public event Action<int, GameObject> BossSpawned;
@@ -93,6 +94,30 @@ namespace SoulShift.Bosses
                 }
 
                 return alive;
+            }
+        }
+
+        /// <summary>
+        /// 보스전 중인지(#756): 보스 등장 연출(경고·등장)이 진행 중이거나, 살아 있는 보스가 있거나, 사망 연출이 재생 중이면 true.
+        /// 주기 웨이브(WaveEventController)가 읽어 이 동안 시작하지 않는다. 상태를 저장하지 않고 매번 실제 보스·연출을 읽으므로
+        /// 보스가 처치 없이 사라져도(새 런 정리·게임 오버·본체 제거·시간 종료 일격 뒤) 남지 않는다.
+        /// 처치 순간에는 같은 호출 안에서 BossKilled가 처치 웨이브를 예약하므로 이 값과 예약 중(#738) 사이에 틈이 없다.
+        /// </summary>
+        public bool IsBossEncounterActive
+        {
+            get
+            {
+                if (AliveCount > 0) return true;
+
+                if (arrivalSequence == null) arrivalSequence = GetComponent<BossArrivalSequence>();
+                if (arrivalSequence != null && arrivalSequence.IsCinematic) return true;
+
+                foreach (var dying in dyingBosses)
+                {
+                    if (dying != null && dying.IsPlaying) return true;
+                }
+
+                return false;
             }
         }
 

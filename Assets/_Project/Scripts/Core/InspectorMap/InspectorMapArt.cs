@@ -12,6 +12,8 @@ namespace SoulShift.InspectorMap
         public Sprite treeA, treeB, crescentArch, eyeShrine;
         public Sprite stump, eyeStone, fern, rubble, leaves, pavingArc, root, column, moss;
         public Sprite plateDormant, plateActive, trackThree;
+        [Tooltip("발판을 밟는 순간 눌림(plateActive) 전에 잠깐 보이는 '눌리는 중' 그림(#770). 비우면 바로 눌림 그림을 보인다.")]
+        public Sprite platePressing;
         [Tooltip("Optional Hunter-only sensor visuals. Original Inspector art leaves this empty.")]
         public GameObject sensorPrefab;
         public Material spriteMaterial;

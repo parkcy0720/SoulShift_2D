@@ -165,6 +165,36 @@ namespace SoulShift.UI.Tests
             Assert.That(Visible, Is.False, "예약 중에는 경고가 다시 뜨지 않는다");
         }
 
+        // #756 실제 경로(Main의 컨트롤러·BossDirector·경고 화면): 보스가 살아 있는 동안에는 주기 웨이브 경고가 뜨지 않고, 처치 없이 사라지면 다시 시작할 수 있다.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BossAlive_PeriodicWaveBlocked_NoWarning_ResumesWhenBossGone()
+        {
+            Assert.That(Call(flow, "StartGame"), Is.EqualTo(true));
+            var until = Time.realtimeSinceStartup + 0.7f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            var real = (Component)Object.FindFirstObjectByType(Find("Core.WaveEventController"));
+            Type AnyType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
+            var director = (Component)Object.FindFirstObjectByType(AnyType("SoulShift.Bosses.BossDirector"));
+            Assert.That(real, Is.Not.Null, "Main의 웨이브 컨트롤러");
+            Assert.That(director, Is.Not.Null, "Main의 BossDirector");
+            Assert.That(Prop(real, "IsBossAlive"), Is.EqualTo(false), "보스가 없으면 보스전이 아니다");
+
+            var definitions = (Array)director.GetType().GetField("bosses", Any).GetValue(director);
+            Call(director, "Spawn", definitions.GetValue(0)); // 첫 번째 중간 보스를 실제 프리팹으로 생성
+            Assert.That(Prop(real, "IsBossAlive"), Is.EqualTo(true), "보스가 생성되면 보스전");
+            Assert.That(Call(real, "StartPeriodicWave"), Is.EqualTo(false), "보스전 중에는 주기 웨이브가 시작되지 않는다");
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.That(Visible, Is.False, "보스전 중에는 주기 웨이브 경고가 뜨지 않는다");
+
+            // 처치 없이 본체가 사라지면(개발자 창 제거 등) 보스전이 풀리고 주기 웨이브를 다시 시작할 수 있다.
+            foreach (var entrance in Object.FindObjectsByType(AnyType("SoulShift.Integration.BossEntrance"), FindObjectsSortMode.None).Cast<Component>().ToArray())
+                Object.DestroyImmediate(entrance.gameObject);
+            Assert.That(Prop(real, "IsBossAlive"), Is.EqualTo(false));
+            Assert.That(Call(real, "StartPeriodicWave"), Is.EqualTo(true), "보스가 풀리면 주기 웨이브가 정상 시작된다");
+            yield return null;
+            Assert.That(Visible, Is.True, "경고가 다시 뜬다");
+        }
+
         [UnityTest, Timeout(30000)]
         public IEnumerator Pause_FreezesWarning_AndLeavingTheRunClearsIt()
         {

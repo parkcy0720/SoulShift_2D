@@ -28,6 +28,10 @@ namespace SoulShift.InspectorMap
         private float originalMultiplier = 1f, appliedMultiplier = 1f;
         private SpriteRenderer flash;
         private float flashRemaining;
+
+        /// <summary>밟은 자리 표시 전체 시간(초). 앞쪽 PressingSeconds는 '눌리는 중', 나머지는 '눌림' 그림이다(#770).</summary>
+        public const float FlashSeconds = .18f;
+        public const float PressingSeconds = .06f;
         private InspectorPlateStepFx step;
 
         /// <summary>발판이 작동한 순간. 값은 밟은 자리(#636).</summary>
@@ -90,7 +94,11 @@ namespace SoulShift.InspectorMap
             boost.Advance(seconds);
             step?.Tick(seconds);
             if (flash != null && flashRemaining > 0f)
-            { flashRemaining = Mathf.Max(0f, flashRemaining - seconds); flash.enabled = flashRemaining > 0f; }
+            {
+                flashRemaining = Mathf.Max(0f, flashRemaining - seconds);
+                flash.enabled = flashRemaining > 0f;
+                flash.sprite = FlashSprite(flashRemaining);
+            }
             if (player != null && !context.IsImmune)
             {
                 var point = (Vector2)player.transform.position;
@@ -101,7 +109,11 @@ namespace SoulShift.InspectorMap
                     var consumed = positions[i];
                     positions[i] = FindSpawn(i);
                     plates[i].transform.position = positions[i];
-                    if (flash != null) { flash.transform.position = consumed; flashRemaining = .18f; flash.enabled = true; }
+                    if (flash != null)
+                    {
+                        flash.transform.position = consumed; flashRemaining = FlashSeconds; flash.enabled = true;
+                        flash.sprite = FlashSprite(flashRemaining);
+                    }
                     TriggerCount++;
                     step?.Play(consumed);
                     Stepped?.Invoke(consumed);
@@ -111,6 +123,13 @@ namespace SoulShift.InspectorMap
             }
             ApplyMultiplier();
         }
+
+        // 밟은 직후 PressingSeconds 동안은 '눌리는 중', 그 뒤로는 '눌림' 그림. 눌리는 중 그림이 없으면 눌림만 보인다.
+        private Sprite FlashSprite(float remaining) =>
+            art.platePressing != null && FlashSeconds - remaining < PressingSeconds ? art.platePressing : art.plateActive;
+
+        /// <summary>밟은 자리 표시가 지금 보이는 그림. 보이지 않으면 null. 시험용.</summary>
+        public Sprite FlashShown => flash != null && flash.enabled ? flash.sprite : null;
 
         private void ApplyMultiplier()
         {

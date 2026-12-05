@@ -31,7 +31,9 @@ namespace SoulShift.InspectorMap.Editor
             art.treeA = Load("tree_a"); art.treeB = Load("tree_b"); art.crescentArch = Load("crescent_arch"); art.eyeShrine = Load("eye_shrine");
             art.stump = Load("stump"); art.eyeStone = Load("eye_stone"); art.fern = Load("fern"); art.rubble = Load("rubble");
             art.leaves = Load("leaves"); art.pavingArc = Load("paving_arc"); art.root = Load("root"); art.column = Load("column"); art.moss = Load("moss");
-            art.plateDormant = Load("plate_dormant"); art.plateActive = Load("plate_active"); art.trackThree = Load("track_three");
+            // #770: 발판은 윗판이 눌려 내려가는 click 3단계 그림을 쓴다(평소·눌리는 중·눌림).
+            art.plateDormant = Load("plate_dormant_click_v1"); art.platePressing = Load("plate_pressing_click_v1");
+            art.plateActive = Load("plate_active_click_v1"); art.trackThree = Load("track_three");
             if (!art.Validate(out var error)) throw new InvalidOperationException(error);
             EditorUtility.SetDirty(art);
             TryApplyTheme(AssetDatabase.LoadAssetAtPath<BossMapTheme>("Assets/_Project/ScriptableObjects/Map/BossThemes/Inspector.asset"));

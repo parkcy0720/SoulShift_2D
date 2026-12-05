@@ -256,6 +256,30 @@ namespace SoulShift.UI.Tests
             Assert.That(CardIcon(1).enabled && CardIcon(1).sprite != null, Is.True, "수령 완료 상태에서도 아이콘이 남는다.");
         }
 
+        private static float CenterX(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            return (corners[0].x + corners[2].x) * 0.5f;
+        }
+
+        [UnityTest]
+        public IEnumerator RewardScreenCentersConfirmButtonAndNormalScreenRestoresIt()
+        {
+            var frame = (RectTransform)ConfirmButton.transform.parent;
+            var normalConfirm = ((RectTransform)ConfirmButton.transform).anchoredPosition;
+            Assert.That(OpenReward(), Is.True);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(CenterX((RectTransform)ConfirmButton.transform), Is.EqualTo(CenterX(frame)).Within(1f), "보상 화면의 확인 버튼은 패널 가운데에 있다(#692).");
+            yield return new WaitForSecondsRealtime(0.55f);
+            yield return Press(Key.Escape);
+            Assert.That(IsOpen, Is.False);
+
+            Assert.That(Open(), Is.True);
+            Assert.That(((RectTransform)ConfirmButton.transform).anchoredPosition, Is.EqualTo(normalConfirm), "일반 선택창은 확인 버튼을 원래 자리로 돌린다.");
+            Assert.That(CloseButton.gameObject.activeSelf, Is.True);
+        }
+
         [UnityTest]
         public IEnumerator RewardScreenSpaceConfirmsAfterDelayAndEscapeStillCloses()
         {
