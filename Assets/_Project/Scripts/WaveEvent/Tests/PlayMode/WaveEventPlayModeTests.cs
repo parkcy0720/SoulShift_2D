@@ -1002,6 +1002,37 @@ namespace SoulShift.WaveEvent.Tests
         }
 
         [UnityTest]
+        public IEnumerator EliteUnlock_AfterSecondBoss_LaterPeriodicWavesHaveElites_NewRunResets()
+        {
+            Build(1f);
+            Set(waveSettings, "durationSeconds", 0.5f);
+            SetPeriodic(30f, 1f);
+            Play();
+            Call(controller, "SetEliteHooks", (Func<GameObject, bool>)(go => true), null);
+
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"));
+            Assert.IsFalse((bool)Get(controller, "IsEliteActive"), "두 번째 보스 전에는 주기 웨이브에 엘리트가 없다");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            KillBoss(1, false); // 두 번째 보스 처치: 처치 웨이브 + 엘리트 해금
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"), "처치 웨이브가 끝난 뒤의 주기 웨이브");
+            Assert.IsTrue((bool)Get(controller, "IsPeriodicWave"));
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"), "두 번째 보스 이후에는 주기 웨이브에서도 엘리트가 켜진다");
+            yield return WaitUntil(() => (int)Get(controller, "EliteCount") > 0, 3f);
+            Assert.Greater((int)Get(controller, "EliteCount"), 0, "주기 웨이브에서도 엘리트가 실제로 생성된다(확률 1)");
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 5f);
+
+            Call(gameFlow, "GameOver");
+            Call(gameFlow, "StartGame");
+            yield return null;
+            Assert.IsTrue((bool)Call(controller, "StartPeriodicWave"));
+            Assert.IsFalse((bool)Get(controller, "IsEliteActive"), "새 런에서는 엘리트 해금이 풀린다");
+            DisablePeriodic();
+        }
+
+        [UnityTest]
         public IEnumerator PeriodicPreempt_NewRun_ClearsState_FinalBossNoWave()
         {
             Build();

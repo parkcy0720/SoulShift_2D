@@ -48,6 +48,8 @@ namespace SoulShift.Core
         private readonly HashSet<int> handledBosses = new HashSet<int>();
         private bool eliteActive;
         private int eliteCount;
+        // 두 번째 보스를 처치한 뒤에는 이후 모든 웨이브(주기 웨이브 포함)에서 확률로 엘리트가 나온다. 새 런에서만 꺼진다.
+        private bool eliteUnlocked;
         private System.Func<GameObject, bool> eliteMaker = MobElite.MakeElite;
         private System.Func<float> eliteRoll = DefaultRoll;
         private IWaveEnemySpawner injectedSpawner;
@@ -197,6 +199,8 @@ namespace SoulShift.Core
             var dialogueAlreadyFinished = finishedKillDialogues.Remove(spawnIndex);
             var trigger = WaveEventRules.GetTrigger(spawnIndex, isFinal);
             if (!trigger.StartsWave || !handledBosses.Add(spawnIndex)) return;
+
+            if (trigger.WithElite) eliteUnlocked = true;
 
             ScheduleWave(spawnIndex, trigger.WithElite, dialogueAlreadyFinished);
         }
@@ -376,7 +380,7 @@ namespace SoulShift.Core
             }
 
             eliteCount = 0;
-            eliteActive = withElite;
+            eliteActive = withElite || eliteUnlocked;
             if (runner.Start())
             {
                 return true;
@@ -420,7 +424,7 @@ namespace SoulShift.Core
             if (IsBossBlackout()) return false; // 다음 보스 등장 직전에는 시작하지 않는다
 
             eliteCount = 0;
-            eliteActive = false;
+            eliteActive = eliteUnlocked;
             if (runner.Start(s.PeriodicDuration, s.PeriodicCountMultiplier))
             {
                 IsPeriodicWave = true;
@@ -439,6 +443,7 @@ namespace SoulShift.Core
             periodicArmed = false;
             IsPeriodicWave = false;
             handledBosses.Clear();
+            eliteUnlocked = false;
             eliteActive = false;
             eliteCount = 0;
         }
