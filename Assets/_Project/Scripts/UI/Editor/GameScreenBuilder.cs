@@ -48,11 +48,16 @@ namespace SoulShift.UI.EditorTools
 
         // 게임 오버 멘트(#694, AD-Q69 A 확정 문구). 제목(12~84) 바로 아래에 두고, 결과 판은 그만큼 내려 버튼(248) 위에서 끝나게 한다.
         public const string GameOverLineText = "영혼이 어둠 속으로 끌려갔다...";
-        private const int GameOverLineY = 86;
+        // #765: 게임 오버 화면이 위로 쏠려(위 여백 12, 아래 42) 전체를 내리고 간격을 넓혔다.
+        // 제목 24~96 → 멘트 102~116 → 결과 판 124~250(두 줄) → RESTART 258~288 → TITLE 296~326. 위 여백 24, 아래 34.
+        private const int GameOverTitleY = 24;
+        private const int GameOverLineY = 102;
+        private const int GameOverRestartY = 258;
+        private const int GameOverTitleButtonY = 296;
         private static readonly Vector2 GameOverLineSize = new Vector2(320f, 14f);
         private static readonly Color GameOverLineColor = new Color(0.86f, 0.72f, 0.78f, 1f);
-        // 결과 판 위쪽(ResultScreenView.panelTop). 두 줄 카드일 때 102+126=228로 RESTART(248) 위에서 끝난다. 클리어는 86 그대로다.
-        private const int GameOverPanelTop = 102;
+        // 결과 판 위쪽(ResultScreenView.panelTop). 두 줄 카드일 때 124+126=250으로 RESTART(258) 위에서 끝난다. 클리어는 86 그대로다.
+        private const int GameOverPanelTop = 124;
         private static readonly Color GameOverLabel = new Color(1f, 0.55f, 0.55f, 1f);
         private static readonly Color ClearLabel = new Color(1f, 0.85f, 0.45f, 1f);
 
@@ -445,12 +450,32 @@ namespace SoulShift.UI.EditorTools
             foreach (var sprite in new[] { PauseTitleSprite, ResultTitleSprite("GameOver"), ResultTitleSprite("Clear") })
                 AssetDatabase.ImportAsset($"{Art}/{sprite}.png", ImportAssetOptions.ForceUpdate);
             ApplyTitle("PausePanel", PauseTitleSprite, PauseTitleY);
-            ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), 12);
+            ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), GameOverTitleY);
             using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/GameOverPanel.prefab"))
                 EnsureGameOverLine(scope.prefabContentsRoot.transform);
             ApplyTitle("ClearPanel", ResultTitleSprite("Clear"), 12);
             AssetDatabase.SaveAssets();
             Debug.Log("[GameScreen] PAUSE·GAME OVER·CLEAR 제목을 v3로 바꾸고 게임 오버 멘트를 넣었습니다.");
+        }
+
+        /// <summary>
+        /// #765: 이미 있는 GameOverPanel Prefab의 제목·멘트·결과 판·RESTART·TITLE을 새 세로 배치로 옮긴다.
+        /// 크기·그림·참조는 그대로 두고 위치만 바꾼다. 여러 번 실행해도 같다. Main은 Prefab 인스턴스라 함께 바뀐다.
+        /// </summary>
+        [MenuItem("Tools/SoulShift/UI/Apply GameOver Layout (#765)", priority = 7)]
+        public static void ApplyGameOverLayout()
+        {
+            LoadFonts();
+            ApplyTitle("GameOverPanel", ResultTitleSprite("GameOver"), GameOverTitleY);
+            using (var scope = new PrefabUtility.EditPrefabContentsScope($"{UiPrefabRoot}/GameOverPanel.prefab"))
+            {
+                var root = scope.prefabContentsRoot.transform;
+                EnsureGameOverLine(root);
+                MoveTop(root, "RestartButton", GameOverRestartY);
+                MoveTop(root, "TitleButton", GameOverTitleButtonY);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[GameScreen] 게임 오버 화면 배치(#765)를 적용했습니다: 제목 24, 멘트 102, 판 124, RESTART 258, TITLE 296.");
         }
 
         /// <summary>
@@ -649,7 +674,7 @@ namespace SoulShift.UI.EditorTools
 
             var titleSprite = ArtSprite(ResultTitleSprite(suffix));
             var title = CreateImage("Title", root, titleSprite);
-            PlaceTop(title, 0, 12, TitleV3Size(titleSprite));
+            PlaceTop(title, 0, isClear ? 12 : GameOverTitleY, TitleV3Size(titleSprite));
 
             if (isClear)
             {
@@ -688,8 +713,8 @@ namespace SoulShift.UI.EditorTools
             {
                 buttons = new[]
                 {
-                    CreateMenuButton("RestartButton", root, "RESTART", 248),
-                    CreateMenuButton("TitleButton", root, "TITLE", 288)
+                    CreateMenuButton("RestartButton", root, "RESTART", GameOverRestartY),
+                    CreateMenuButton("TitleButton", root, "TITLE", GameOverTitleButtonY)
                 };
                 AddMenuCursor(root, (buttons[0], MenuSound.Confirm), (buttons[1], MenuSound.Cancel));
             }
