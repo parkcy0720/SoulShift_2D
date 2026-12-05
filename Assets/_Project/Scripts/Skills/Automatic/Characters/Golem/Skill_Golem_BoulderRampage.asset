@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   id: golem.boulder_rampage
   displayName: 거석 폭주
-  icon: {fileID: 21300000, guid: 73e040af5f365aa42b713b40743a5e6f, type: 3}
+  icon: {fileID: 21300000, guid: 7abd00eefbc94fa28287e6bd97ebbd23, type: 3}
   levels:
   - description: "30초마다 3초 동안 구르기\n이동 속도 x1.5\n접촉 피해 10(같은 적 0.5초 간격)\nWASD로 조종"
     effects:
