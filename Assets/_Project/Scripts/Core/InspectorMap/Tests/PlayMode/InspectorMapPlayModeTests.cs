@@ -78,8 +78,8 @@ namespace SoulShift.InspectorMap.Tests
         {
             yield return Prepare();
             var area = Read<Rect>(map, "PlayableArea");
-            Assert.That(area.size, Is.EqualTo(new Vector2(40, 28)), "Inspector uses a more compact encounter, preserving exploration bounds.");
-            Assert.That(Positions.Length, Is.EqualTo(28));
+            Assert.That(area, Is.EqualTo(Read<Rect>(map, "ExplorationPlayableArea")), "#779: 보스전 맵은 기존 맵과 같은 크기다.");
+            Assert.That(Positions.Length, Is.EqualTo(80));
             for (var i = 0; i < Positions.Length; i++)
             {
                 var p = Positions[i]; Assert.That(area.Contains(p), Is.True);
@@ -92,9 +92,9 @@ namespace SoulShift.InspectorMap.Tests
             var before = Positions;
             player.transform.position = before[0]; Advance(.01f);
             var after = Positions;
-            Assert.That(after.Length, Is.EqualTo(28)); Assert.That(after[0], Is.Not.EqualTo(before[0]));
+            Assert.That(after.Length, Is.EqualTo(80)); Assert.That(after[0], Is.Not.EqualTo(before[0]));
             Assert.That(Vector2.Distance(after[0], player.transform.position), Is.GreaterThanOrEqualTo(2f));
-            for (var i = 1; i < 28; i++) Assert.That(after[i], Is.EqualTo(before[i]), "Only consumed plate relocates.");
+            for (var i = 1; i < 80; i++) Assert.That(after[i], Is.EqualTo(before[i]), "Only consumed plate relocates.");
         }
 
         [UnityTest]
@@ -190,8 +190,8 @@ namespace SoulShift.InspectorMap.Tests
             Assert.That(active.name, Is.EqualTo("Inspector_plate_active_click_v1"));
             var sensors = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(r => r.name.StartsWith("Sensor_", StringComparison.Ordinal)).ToArray();
-            Assert.That(sensors.Length, Is.EqualTo(28));
-            Assert.That(sensors.All(r => r.sprite == dormant), Is.True, "발판 28개는 평소(보라) 그림이다.");
+            Assert.That(sensors.Length, Is.EqualTo(80));
+            Assert.That(sensors.All(r => r.sprite == dormant), Is.True, "발판은 모두 평소(보라) 그림이다.");
             Assert.That(sensors[0].bounds.size.x, Is.EqualTo(1.2f).Within(.01f), "발판 크기(지름 1.2칸)는 그대로다.");
 
             player.transform.position = Positions[0];
@@ -269,7 +269,7 @@ namespace SoulShift.InspectorMap.Tests
             yield return null;
             Assert.That(Read<int>(runtime, "PlateCount"), Is.Zero);
             manager.SetMap(MapEffectMap.Platform);
-            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(28), "The registered factory must survive a previous effect's removal.");
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(80), "The registered factory must survive a previous effect's removal.");
             manager.SetMap(MapEffectMap.ManaRuins); yield return null;
             Call(runtime, "ResetMap");
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.ManaRuins), "An inactive map must not clear another owner's effect.");
@@ -327,7 +327,7 @@ namespace SoulShift.InspectorMap.Tests
                 var i = n % before.Length;
                 player.transform.position = before[i]; Advance(.01f);
                 var after = Positions;
-                Assert.That(after.Length, Is.EqualTo(28));
+                Assert.That(after.Length, Is.EqualTo(80));
                 Assert.That(Vector2.Distance(after[i], before[i]), Is.GreaterThanOrEqualTo(2f));
                 Assert.That(area.Contains(after[i]), Is.True);
                 for (var j = 0; j < after.Length; j++)
@@ -336,7 +336,7 @@ namespace SoulShift.InspectorMap.Tests
         }
 
         [UnityTest]
-        public IEnumerator ArenaReenable_PreservesCompactInspectorBounds()
+        public IEnumerator ArenaReenable_PreservesFullMapBounds()
         {
             yield return Prepare();
             var arena = (Behaviour)Find("WardenLava.BossCombatArena");
@@ -345,7 +345,7 @@ namespace SoulShift.InspectorMap.Tests
             arena.enabled = false; yield return null;
             arena.enabled = true; yield return null;
             Assert.That(Read<Rect>(map, "PlayableArea"), Is.EqualTo(before));
-            Assert.That(before.size, Is.EqualTo(new Vector2(40, 28)));
+            Assert.That(before, Is.EqualTo(Read<Rect>(map, "ExplorationPlayableArea")));
         }
 
         [UnityTest]

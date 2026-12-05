@@ -43,11 +43,8 @@ namespace SoulShift.WardenLava.Editor
             var root = new GameObject("WardenLavaMap");
             try
             {
-                var arena = root.AddComponent<BossCombatArena>();
-                var arenaData = new SerializedObject(arena);
-                arenaData.FindProperty("boundaryRock").objectReferenceValue = Prop("Rock_Dark");
-                arenaData.FindProperty("boundaryPillar").objectReferenceValue = Prop("Pillar_ChainAnchor");
-                arenaData.ApplyModifiedPropertiesWithoutUndo();
+                // #779: 보스전 영역은 기존 맵 전체라 경계 바위·기둥을 세우지 않는다.
+                root.AddComponent<BossCombatArena>();
                 var runtime = root.AddComponent<WardenLavaMap>();
                 var serialized = new SerializedObject(runtime);
                 serialized.FindProperty("art").objectReferenceValue = art; serialized.ApplyModifiedPropertiesWithoutUndo();

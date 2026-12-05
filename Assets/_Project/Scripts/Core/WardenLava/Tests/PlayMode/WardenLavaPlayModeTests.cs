@@ -28,24 +28,26 @@ namespace SoulShift.WardenLava.Tests
         private static void Set(object o, string name, object value) => o.GetType().GetField(name, Any).SetValue(o, value);
 
         [Test]
-        public void Arena_OverridesBoundsAndPhysicalWalls_ThenRestoresExploration()
+        public void Arena_KeepsExplorationMapSize_AndAddsNoWalls()
         {
             var type = Type.GetType("SoulShift.WardenLava.BossCombatArena, Assembly-CSharp", false);
-            Assert.That(type, Is.Not.Null, "Boss encounters need explicit temporary bounds and physical walls.");
+            Assert.That(type, Is.Not.Null);
             var bounds = Make("ArenaBounds", "Core.MapBounds");
             var original = Get<Rect>(bounds, "PlayableArea");
+            var originalWorld = Get<Rect>(bounds, "WorldArea");
             var go = new GameObject("ArenaTest"); owned.Add(go); var arena = go.AddComponent(type);
             Set(arena, "mapBounds", bounds);
             Call(arena, "Enter", new Vector2(8, 8));
-            var area = Get<Rect>(bounds, "PlayableArea");
-            Assert.That(area.size, Is.EqualTo(new Vector2(50, 34)));
-            Assert.That(area.Contains(new Vector2(8, 8)), Is.True, "Contraction must contain the player's current position.");
-            Assert.That(original.Contains(area.min) && area.xMax <= original.xMax && area.yMax <= original.yMax, Is.True);
-            var walls = go.GetComponentsInChildren<BoxCollider2D>();
-            Assert.That(walls.Length, Is.EqualTo(4)); foreach (var wall in walls) Assert.That(wall.enabled && !wall.isTrigger, Is.True);
-            Call(arena, "Exit");
+            // #779: 보스전 맵 크기는 기존 맵과 완전히 같다(이동 범위·카메라 범위 모두).
+            Assert.That(Get<bool>(arena, "IsActive"), Is.True);
             Assert.That(Get<Rect>(bounds, "PlayableArea"), Is.EqualTo(original));
-            foreach (var wall in walls) Assert.That(wall.enabled, Is.False);
+            Assert.That(Get<Rect>(bounds, "WorldArea"), Is.EqualTo(originalWorld));
+            Assert.That(Get<Rect>(arena, "Area"), Is.EqualTo(original));
+            Assert.That(go.GetComponentsInChildren<Collider2D>(true), Is.Empty, "기존 맵 경계가 막으므로 보스전용 벽은 없다.");
+            Assert.That(go.GetComponentsInChildren<SpriteRenderer>(true), Is.Empty, "보스전용 경계 바위도 없다.");
+            Call(arena, "Exit");
+            Assert.That(Get<bool>(arena, "IsActive"), Is.False);
+            Assert.That(Get<Rect>(bounds, "PlayableArea"), Is.EqualTo(original));
             Call(arena, "Enter", original.center); go.SetActive(false);
             Assert.That(Get<Rect>(bounds, "PlayableArea"), Is.EqualTo(original));
         }
@@ -236,10 +238,10 @@ namespace SoulShift.WardenLava.Tests
             Assert.That(Get<bool>(theme, "IsTransitioning"), Is.False);
             Assert.That(Get<bool>(arrival, "IsCinematic"), Is.False);
             var layout = Get<object>(controller, "Layout");
-            Assert.That(Get<int>(layout, "Width"), Is.EqualTo(50)); Assert.That(Get<int>(layout, "Height"), Is.EqualTo(34));
+            Assert.That(Get<int>(layout, "Width"), Is.EqualTo(70)); Assert.That(Get<int>(layout, "Height"), Is.EqualTo(46));
             Assert.That(Get<bool>(layout, "IsCoverageWithinTolerance"), Is.True, "#628 cellular lava stays near the 50% target fill.");
-            var compact = Get<Rect>(bounds, "PlayableArea");
-            Assert.That(compact.size, Is.EqualTo(new Vector2(50, 34)));
+            var full = Get<Rect>(bounds, "PlayableArea");
+            Assert.That(full, Is.EqualTo(Get<Rect>(bounds, "ExplorationPlayableArea")), "#779: 보스전 맵은 기존 맵과 같은 크기다.");
             var arena = Object.FindFirstObjectByType(Find("WardenLava.BossCombatArena"));
             Assert.That(Get<bool>(arena, "IsActive"), Is.True);
             if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
@@ -301,9 +303,9 @@ namespace SoulShift.WardenLava.Tests
             var layout = Get<object>(lava, "Layout");
             Assert.That(layout, Is.Not.Null, "The first boss must create the lava layout.");
             var area = Get<Rect>(arena, "Area");
-            Assert.That(area.size, Is.EqualTo(new Vector2(50, 34)));
-            Assert.That(Get<int>(layout, "Width"), Is.EqualTo(50), "Layout width must equal the boss arena width even after re-enabling the arena.");
-            Assert.That(Get<int>(layout, "Height"), Is.EqualTo(34));
+            Assert.That(area.size, Is.EqualTo(new Vector2(70, 46)));
+            Assert.That(Get<int>(layout, "Width"), Is.EqualTo(70), "Layout width must equal the boss arena width even after re-enabling the arena.");
+            Assert.That(Get<int>(layout, "Height"), Is.EqualTo(46));
         }
 
         private void Capture(string name, Vector3 position, float size, int width, int height)

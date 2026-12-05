@@ -61,7 +61,7 @@ namespace SoulShift.InspectorMap.Editor
             }
             else if (instances.Length != 1) throw new InvalidOperationException("Main contains duplicate inspector map instances.");
             AssetDatabase.SaveAssets();
-            Debug.Log("[Inspector549] Approved art imported, platform map installed once in Main. 28 plates, movement x3 for 5s.");
+            Debug.Log("[Inspector549] Approved art imported, platform map installed once in Main. " + SoulShift.MapEffects.InspectorPlateBoost.PlateCount + " plates, movement x3 for 5s.");
         }
 
         private static void Import(string path)
