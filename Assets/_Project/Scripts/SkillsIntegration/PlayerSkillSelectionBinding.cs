@@ -87,8 +87,8 @@ namespace SoulShift.SkillsIntegration
 
         private void BeginSelection(string bodyId)
         {
-            // 스킬이 가득 찬 채 빙의하면 선택창 전에 "버리시겠습니까?"를 먼저 묻는다(취소하면 선택 없이 인게임 복귀).
-            if (!Session.TryBegin(bodyId, catalog, promptDiscardWhenFull: true))
+            // 스킬이 가득 차도 먼저 스킬을 고른다. 새 스킬을 고르면 그때 버릴 스킬을 고르는 교체 창이 열리고, 이미 가진 스킬은 칸 없이 레벨업한다(2026-12-05: 가득 참 확인창 제거).
+            if (!Session.TryBegin(bodyId, catalog))
                 Debug.LogWarning($"{name}: 기존 스킬 교체 처리와 충돌하여 선택 세션을 시작하지 못했습니다.", this);
         }
 
