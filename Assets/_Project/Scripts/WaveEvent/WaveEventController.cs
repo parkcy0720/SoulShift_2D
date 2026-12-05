@@ -334,6 +334,9 @@ namespace SoulShift.Core
         {
             var s = settings;
             if (s == null || enemy == null) return;
+            // 엘리트는 몸 적 4종만 된다. 잡몹(표식이 IsBody=false)은 엘리트가 되지 않는다(2026-12-05). 표식이 없는 적(시험용 스포너)은 그대로 허용한다.
+            var marker = enemy.GetComponent<WaveSpawnedEnemy>();
+            if (marker != null && !marker.IsBody) return;
             if (!WaveEventRules.ShouldBeElite(eliteActive, s.EliteChance, eliteRoll(), eliteCount, s.MaxElites)) return;
             if (!eliteMaker(enemy)) return;
 

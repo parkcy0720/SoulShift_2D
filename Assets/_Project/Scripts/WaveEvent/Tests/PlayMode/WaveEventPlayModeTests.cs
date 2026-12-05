@@ -754,6 +754,35 @@ namespace SoulShift.WaveEvent.Tests
             Assert.AreEqual(0, started.Value);
         }
 
+        [UnityTest]
+        public IEnumerator Elite_OnlyBodiesBecomeElite_MobsNever()
+        {
+            Build(1f);
+            Play();
+            var made = new List<GameObject>();
+            controller.GetType().GetMethod("SetEliteHooks").Invoke(controller, new object[] { (Func<GameObject, bool>)(go => { made.Add(go); return true; }), (Func<float>)(() => 0f) });
+            StartWave(true); // 엘리트가 켜진다. 생성은 다음 프레임부터라 아래 두 호출이 먼저다.
+
+            GameObject Marked(string name, bool body)
+            {
+                var go = new GameObject(name);
+                created.Add(go);
+                var marker = go.AddComponent(MarkerType());
+                MarkerType().GetField("IsBody").SetValue(marker, body);
+                return go;
+            }
+
+            var mob = Marked("MobLike", false);
+            var bodyEnemy = Marked("BodyLike", true);
+            Call(controller, "OnWaveEnemySpawned", mob, Vector2.zero);
+            Call(controller, "OnWaveEnemySpawned", bodyEnemy, Vector2.zero);
+
+            Assert.IsFalse(made.Contains(mob), "잡몹은 엘리트가 되지 않는다");
+            Assert.IsTrue(made.Contains(bodyEnemy), "몸 적 4종은 엘리트가 될 수 있다");
+            Assert.AreEqual(1, (int)Get(controller, "EliteCount"));
+            yield return null;
+        }
+
         private sealed class Counter { public int Value; }
 
         private Counter CountWaveStarted()
@@ -1444,6 +1473,7 @@ namespace SoulShift.WaveEvent.Tests
         {
             var weight = Activator.CreateInstance(weightType);
             weightType.GetField("prefab").SetValue(weight, prefab);
+            weightType.GetField("shuffleShare").SetValue(weight, true); // 시험 적은 몸 적 4종처럼 취급한다(잡몹은 엘리트가 되지 않음)
             var weights = Array.CreateInstance(weightType, 1);
             weights.SetValue(weight, 0);
             var phase = Activator.CreateInstance(phaseType);
