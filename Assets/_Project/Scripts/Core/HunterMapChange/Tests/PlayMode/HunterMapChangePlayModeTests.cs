@@ -878,8 +878,8 @@ namespace SoulShift.HunterMapChange.Tests
             Call(controller, "BeginEncounter", new object[] { null });
             Advance(29f);   // 전투 중 사망(전환 연출 중에는 전투가 멈춰 있어 사망할 수 없다)
             Call(flow, "GameOver"); yield return null;
-            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
-            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+            Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.True, "#781: 게임 오버 창 뒤에 사냥꾼 맵이 그대로 남는다.");
+            Assert.That(manager.Map, Is.Not.EqualTo(MapEffectMap.None));
             Call(flow, "StartGame"); yield return null;
             Assert.That(Read<bool>(controller, "IsEncounterActive"), Is.False);
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));

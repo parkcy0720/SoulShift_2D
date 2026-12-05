@@ -391,7 +391,10 @@ namespace SoulShift.Core
 
         private void Update()
         {
-            if (!Application.isPlaying || gameFlow == null || !gameFlow.IsPlaying) return;
+            if (!Application.isPlaying || gameFlow == null) return;
+            // #781: 최종 보스 처치 뒤 숲으로 접히는 연출이 클리어 창 뒤에서 반쯤 멈춘 채 남지 않게, 클리어 중에는 실제 시간으로 끝까지 진행한다.
+            if (gameFlow.State == GameState.Clear) { if (transitioning) AdvanceTransition(Time.unscaledDeltaTime); return; }
+            if (!gameFlow.IsPlaying) return;
             if (transitioning) AdvanceTransition(Time.deltaTime);
             TickSparkles(Time.deltaTime);
         }
@@ -674,7 +677,8 @@ namespace SoulShift.Core
 
         private void OnStateChanged(GameState before, GameState after)
         {
-            if (after == GameState.Start || after == GameState.GameOver || after == GameState.Clear) ResetMap();
+            // #781: 게임 오버·클리어 때는 맵을 그대로 두고 그 위에 창만 띄운다. 초기화는 다시 시작(RunResetRequested)과 타이틀(Start)에서 한다.
+            if (after == GameState.Start) ResetMap();
         }
 
         public void ResetMap()

@@ -206,7 +206,8 @@ namespace SoulShift.HunterMapChange
 
         private void OnStateChanged(GameState from, GameState to)
         {
-            if (to == GameState.Start || to == GameState.GameOver || to == GameState.Clear) EndEncounter();
+            // #781: 게임 오버·클리어 때는 맵을 그대로 두고 그 위에 창만 띄운다. 초기화는 다시 시작(RunResetRequested)과 타이틀(Start)에서 한다.
+            if (to == GameState.Start) EndEncounter();
         }
 
         /// <summary>사냥꾼 전투를 시작한다: 쓸 수 있는 맵을 찾아 첫 맵을 무작위로 켠다. 이미 진행 중이면 처음부터 다시 시작한다.</summary>

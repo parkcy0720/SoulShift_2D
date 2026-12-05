@@ -208,9 +208,9 @@ namespace SoulShift.HunterCemetery.Tests
 
             Call(runtime, "Activate"); yield return null; Tick();
             Call(flow, "GameOver"); yield return null;
-            Assert.That(Effective, Is.EqualTo(1f), "Death or game over removes the slow.");
-            Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
+            Assert.That(Read<bool>(runtime, "IsActive"), Is.True, "#781: 게임 오버 창 뒤에 묘지 맵이 그대로 남는다.");
             Call(flow, "StartGame"); yield return null;
+            Assert.That(Effective, Is.EqualTo(1f), "다시 시작하면 둔화가 사라진다.");
             Assert.That(Read<bool>(runtime, "IsActive"), Is.False);
             Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
         }
