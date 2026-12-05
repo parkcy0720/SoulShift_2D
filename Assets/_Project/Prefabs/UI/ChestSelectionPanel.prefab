@@ -4565,6 +4565,7 @@ MonoBehaviour:
   keyGuideText: {fileID: 5256452706815887907}
   cardNormal: {fileID: 21300000, guid: 4c4ccc4c6f4b56f4fbe330b9f2be77d3, type: 3}
   cardChosen: {fileID: 21300000, guid: da6b1e38b7a503d469313f168165c4b6, type: 3}
+  coinIcon: {fileID: 21300000, guid: 459e084fbcb0af247bbe55964379ef47, type: 3}
   enabledLabelColor: {r: 1, g: 1, b: 1, a: 1}
   disabledLabelColor: {r: 0.45, g: 0.5, b: 0.55, a: 1}
   options:

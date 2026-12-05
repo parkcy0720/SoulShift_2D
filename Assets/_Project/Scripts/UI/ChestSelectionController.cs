@@ -49,6 +49,8 @@ namespace SoulShift.UI
         [SerializeField] private Text keyGuideText;
         [SerializeField] private Sprite cardNormal;
         [SerializeField] private Sprite cardChosen;
+        [Tooltip("보스 상자 보상 화면의 코인 카드 아이콘(#754). 스킬 선택창과 같은 코인 그림을 쓴다.")]
+        [SerializeField] private Sprite coinIcon;
         [SerializeField] private Color enabledLabelColor = Color.white;
         [SerializeField] private Color disabledLabelColor = new Color(0.45f, 0.5f, 0.55f, 1f);
 
@@ -159,7 +161,7 @@ namespace SoulShift.UI
             var hasOption = reward.EnvironmentAttackId >= 0 && reward.EnvironmentAttackId < options.Length;
             var attack = hasOption ? options[reward.EnvironmentAttackId] : default;
             ShowRewardCard(0, "환경 공격", hasOption ? attack.displayName : "없음", attack.description, attack.icon);
-            ShowRewardCard(1, "코인", reward.Coins > 0 ? $"+{reward.Coins:N0}" : "수령 완료", "보유 코인에 추가", null);
+            ShowRewardCard(1, "코인", reward.Coins > 0 ? $"+{reward.Coins:N0}" : "수령 완료", "보유 코인에 추가", coinIcon);
             ShowRewardCard(2, "체력 물약", reward.HealAmount > 0 ? $"+{reward.HealAmount:N0} HP" : "수령 완료", "현재 육체를 회복", potionIcon);
             SetText(hintText, "확인을 누르면 상자 보상을 받습니다.");
             SetText(keyGuideText, "Enter · Space 확인  /  Esc 닫기");
