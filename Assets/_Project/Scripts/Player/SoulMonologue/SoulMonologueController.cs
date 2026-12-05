@@ -150,10 +150,17 @@ namespace SoulShift.Player
         // 보스전 맵의 효과를 받지 않는 몸에 빙의했을 때(MapImmunity가 면역 표의 단일 지점). 처음 빙의 대사와는 별개로 판정한다.
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
+            CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
             SayImmuneBody(body);
             if (!AcceptsEvents || firstPossessionSeen) return;
             firstPossessionSeen = firstPossessionPending = true;
             possessionSettleFrames = SelectionSettleFrames;
+        }
+        // 면역 힌트는 "지금 이 육체·이 맵"에서만 맞다. 대기열에서 기다리는 동안 육체나 맵이 바뀌면 틀린 안내가 되므로 취소한다.
+        private void CancelImmuneHints()
+        {
+            queue.Cancel(SoulMonologueCue.BossBodyLava.ToString()); queue.Cancel(SoulMonologueCue.BossBodyPlatform.ToString());
+            queue.Cancel(SoulMonologueCue.BossBodyFear.ToString()); queue.Cancel(SoulMonologueCue.BossBodyRuins.ToString());
         }
         private void SayImmuneBody(BodyDefinition body)
         {
@@ -171,6 +178,7 @@ namespace SoulShift.Player
         {
             queue.Cancel(SoulMonologueCue.LowHp.ToString()); queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
             queue.Cancel(SoulMonologueCue.FearSlow.ToString());
+            CancelImmuneHints();
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
             queue.Rising("soul", false); queue.Cancel(SoulMonologueCue.SoulLow.ToString());
             collapseWarningPending = false;
@@ -318,6 +326,7 @@ namespace SoulShift.Player
             if (next == currentMap) return;
             queue.Cancel(SoulMonologueCue.LavaEnter.ToString()); queue.Cancel(SoulMonologueCue.PlatformEnter.ToString());
             queue.Cancel(SoulMonologueCue.RuinsEnter.ToString()); queue.Cancel(SoulMonologueCue.FearSlow.ToString());
+            CancelImmuneHints();
             currentMap = next;
             if (next == MapEffectMap.Lava) Say(SoulMonologueCue.LavaEnter);
             else if (next == MapEffectMap.Platform) Say(SoulMonologueCue.PlatformEnter);

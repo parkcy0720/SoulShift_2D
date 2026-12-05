@@ -330,6 +330,22 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse(queue.CurrentKey != null && queue.CurrentKey.StartsWith("BossBody"));
         }
         [UnityTest]
+        public IEnumerator WaitingImmuneHintIsCancelledWhenBodyOrMapChanges()
+        {
+            wallet.TryAdd(100); yield return null;
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            SetMap(MapEffectMap.Lava); Possess("Golem");
+            Assert.IsTrue(queue.Contains("BossBodyLava"), "표시 중이라 면역 힌트가 대기열에서 기다린다.");
+            Possess("Mage"); // 용암 피해를 받는 몸으로 바꿈
+            Assert.IsFalse(queue.Contains("BossBodyLava"), "몸이 바뀌면 이전 몸의 면역 힌트는 취소된다.");
+            Assert.AreEqual(0, queue.PendingCount);
+
+            Possess("Golem");
+            Assert.IsTrue(queue.Contains("BossBodyLava"));
+            SetMap(MapEffectMap.None); Call(controller, "CancelImmuneHints");
+            Assert.IsFalse(queue.Contains("BossBodyLava"), "맵이 바뀌어도 대기 중 면역 힌트는 취소된다.");
+        }
+        [UnityTest]
         public IEnumerator DisabledSettingShowsNothingAndClearsCurrentLine()
         {
             var before = MonologueEnabled;
