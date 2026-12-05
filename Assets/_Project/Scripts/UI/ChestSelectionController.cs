@@ -78,6 +78,9 @@ namespace SoulShift.UI
         private bool pausedBySelf;
         private float keyboardReadyAt;
         private bool rewardConfirmPending;
+        // 프리팹에 놓인 확인 버튼 자리. 닫기 버튼을 감추는 보상 화면에서는 두 버튼 자리의 가운데로 옮긴다(#692).
+        private Vector2 confirmHome;
+        private bool confirmHomeCaptured;
         // 사운드(#637, C): 메뉴와 같은 UI 소리·음량(MenuCursor 0.18 × 뱅크 배수)을 쓰며, 새 음원은 없다. 정지(Selection) 중이라 표시용으로 재생한다.
         private const float UiSoundGain = 0.18f * SoulShift.Player.SoulSfx.LegacyVolumeToBankGain;
         private static void PlayUi(string id) => SoulShift.Player.SoulSfx.Play(id, UiSoundGain, true);
@@ -400,6 +403,19 @@ namespace SoulShift.UI
         private void SetCloseButtonVisible(bool visible)
         {
             if (closeButton != null) closeButton.gameObject.SetActive(visible);
+            if (confirmButton == null) return;
+            var confirmRect = (RectTransform)confirmButton.transform;
+            if (!confirmHomeCaptured)
+            {
+                confirmHome = confirmRect.anchoredPosition;
+                confirmHomeCaptured = true;
+            }
+
+            // 확인 버튼만 남으면 [확인][닫기] 한 쌍이 차지하던 자리의 가운데에 둔다.
+            var position = confirmHome;
+            if (!visible && closeButton != null)
+                position.x = (confirmHome.x + ((RectTransform)closeButton.transform).anchoredPosition.x) * 0.5f;
+            confirmRect.anchoredPosition = position;
         }
 
         private void SetConfirmLabel(string text)
