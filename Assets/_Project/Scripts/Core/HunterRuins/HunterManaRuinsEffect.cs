@@ -18,8 +18,8 @@ namespace SoulShift.HunterRuins
         public const float BurstSeconds = .4f;
         /// <summary>예고가 시작할 때의 진하기. 폭발 직전에 완전히 진해진다.</summary>
         public const float TelegraphStartAlpha = .45f;
-        /// <summary>#792: 회색 바닥과 구분되는 마력 보라.</summary>
-        public static readonly Color DefaultGlyphColor = new Color(200f / 255f, 110f / 255f, 1f, 1f);
+        /// <summary>#792: v2 그림의 원래 흰색을 그대로 쓴다.</summary>
+        public static readonly Color DefaultGlyphColor = Color.white;
 
         private sealed class Round
         {

@@ -28,7 +28,7 @@ namespace SoulShift.HunterRuins
         [Tooltip("한 회차에 동시에 만드는 원 개수.")]
         [SerializeField, Min(1)] private int glyphsPerRound = HunterRuinsGlyphRules.GlyphsPerRound;
         [Tooltip("예고 원과 폭발에 입히는 색.")]
-        [SerializeField] private Color glyphColor = new Color(200f / 255f, 110f / 255f, 1f, 1f);
+        [SerializeField] private Color glyphColor = Color.white;
 
         private MapEffectHost host;
         private HunterRuinsVisuals visuals;
