@@ -28,7 +28,7 @@ namespace SoulShift.Player
         [SerializeField, Min(0f)] private float repeatInterval = 12f;
         [Tooltip("스킬 상실·보스전 맞는 몸 빙의·감찰관 발판 대사의 상황별 쿨다운(AD-Q61, 30초). 표시 중에 온 이 대사들은 버리지 않고 situationMaxWait 동안 기다린다.")]
         [SerializeField, Min(0f)] private float situationCooldown = 30f;
-        [Tooltip("상황 대사가 다른 대사 뒤에서 기다리는 최대 초(임시값). 넘기면 못 보여준 채 사라지고 쿨다운은 되돌린다. 표시 시간(5초)보다 길어야 한 줄 뒤에 나올 수 있다.")]
+        [Tooltip("상황 대사가 다른 대사 뒤에서 기다리는 최대 초(임시값). 넘기면 못 보여준 채 사라지고 쿨다운은 되돌린다. 표시 시간(3초)보다 길어야 한 줄 뒤에 나올 수 있다.")]
         [SerializeField, Min(1f)] private float situationMaxWait = 6f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
@@ -55,6 +55,8 @@ namespace SoulShift.Player
         private bool firstPossessionSeen, firstPossessionPending;
         private bool collapseWarningPending; // HP 경고에 밀린 붕괴 경고를 HP 경고가 끝난 뒤 한 번 내보낸다.
         private int possessionSettleFrames;
+        private BodyDefinition immuneHintBody; // 스킬 선택이 끝난 뒤 면역 힌트를 말할 육체.
+        private int immuneSettleFrames;
         private const int SelectionSettleFrames = 3;
         private MapEffectMap currentMap;
         private int plateTriggers;
@@ -98,6 +100,7 @@ namespace SoulShift.Player
             if (arrival != null) arrival.WarningRequested += OnBossWarning;
             bound = true;
             view.Managed = true;
+            view.SetFollowTarget(player.transform);
             ResetRun();
             CaptureSkillLevels();
         }
@@ -126,6 +129,7 @@ namespace SoulShift.Player
         {
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
+            immuneHintBody = null; immuneSettleFrames = 0;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
             manaDamage = observedMana != null ? observedMana.DamageDealt : 0f;
@@ -136,6 +140,7 @@ namespace SoulShift.Player
             if (after != GameState.Play && after != GameState.Pause) ResetRun();
             if (after != GameState.Play && view != null) view.Hide();
             if (after == GameState.Pause && firstPossessionPending) possessionSettleFrames = SelectionSettleFrames;
+            if (after == GameState.Pause && immuneHintBody != null) immuneSettleFrames = SelectionSettleFrames;
         }
         private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
         {
@@ -144,14 +149,15 @@ namespace SoulShift.Player
             // 기다리다 사라지면 쿨다운은 되돌려, 다음 기회에 다시 말한다.
             var situation = SoulMonologueCatalog.UsesSituationPolicy(cue);
             queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue),
-                situation ? situationCooldown : repeatInterval, once, situation ? situationMaxWait : 0f);
+                situation ? situationCooldown : repeatInterval, once, situation ? situationMaxWait : 0f,
+                SoulMonologueCatalog.IsBossMapLine(cue));
         }
         private void OnSkillLost(int slotIndex, SkillSlot lost) => Say(SoulMonologueCue.SkillLost);
         // 보스전 맵의 효과를 받지 않는 몸에 빙의했을 때(MapImmunity가 면역 표의 단일 지점). 처음 빙의 대사와는 별개로 판정한다.
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
             CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
-            SayImmuneBody(body);
+            immuneHintBody = body; immuneSettleFrames = SelectionSettleFrames; // 스킬 선택 뒤에 말한다(2026-12-10).
             if (!AcceptsEvents || firstPossessionSeen) return;
             firstPossessionSeen = firstPossessionPending = true;
             possessionSettleFrames = SelectionSettleFrames;
@@ -189,6 +195,7 @@ namespace SoulShift.Player
             else
             {
                 firstPossessionPending = false;
+                immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
                 // #620 병합 전에는 실제 제한(60초)을 안내한다. 30초 적용 후에는 승인 문구 그대로다.
@@ -255,6 +262,7 @@ namespace SoulShift.Player
             }
             BindLava();
             PresentFirstPossession();
+            PresentImmuneHint();
             ObserveMap();
             ObserveBody();
             ObserveSoul();
@@ -277,6 +285,20 @@ namespace SoulShift.Player
             if (--possessionSettleFrames > 0) return;
             firstPossessionPending = false;
             Say(SoulMonologueCue.FirstPossession, once: true);
+        }
+        // 면역 힌트도 빙의 연출·스킬 선택이 끝난 뒤에 말한다. 맵은 말하는 시점의 것으로 판정한다.
+        private void PresentImmuneHint()
+        {
+            if (immuneHintBody == null) return;
+            if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
+            {
+                immuneSettleFrames = SelectionSettleFrames;
+                return;
+            }
+            if (--immuneSettleFrames > 0) return;
+            var body = immuneHintBody;
+            immuneHintBody = null;
+            SayImmuneBody(body);
         }
         // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
         private void ObserveSoul()

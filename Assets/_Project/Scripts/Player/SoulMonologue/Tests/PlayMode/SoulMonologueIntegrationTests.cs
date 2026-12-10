@@ -20,6 +20,7 @@ namespace SoulShift.Player.Tests
         private Scene scene, previous;
         private Component flow, player, controller;
         private GameObject body;
+        private Camera bubbleCamera;
         private InputAction moveAction;
         private InputActionAsset moveAsset;
         private InputActionReference moveReference;
@@ -34,6 +35,9 @@ namespace SoulShift.Player.Tests
         {
             previous = SceneManager.GetActiveScene();
             scene = SceneManager.CreateScene("SoulMonologueIntegration"); SceneManager.SetActiveScene(scene);
+            bubbleCamera = new GameObject("BubbleCamera").AddComponent<Camera>();
+            bubbleCamera.tag = "MainCamera"; bubbleCamera.orthographic = true;
+            bubbleCamera.orthographicSize = 6f; bubbleCamera.transform.position = new Vector3(0f, 0f, -10f);
             flow = new GameObject("Flow").AddComponent(Runtime("Core.GameFlow"));
             body = new GameObject("Player"); body.SetActive(false);
             var movement = body.AddComponent(Runtime("Player.PlayerMovement"));
@@ -63,6 +67,104 @@ namespace SoulShift.Player.Tests
             if (moveReference != null) Object.DestroyImmediate(moveReference);
             if (moveAsset != null) Object.DestroyImmediate(moveAsset);
             Time.timeScale = 1f;
+        }
+        private Component PrepareBubble()
+        {
+            ((Behaviour)controller).enabled = false;
+            var view = controller.GetComponent(Runtime("Player.SoulMonologueView"));
+            view.GetType().GetProperty("Managed").SetValue(view, true);
+            Call(view, "SetFollowTarget", body.transform);
+            Call(view, "Show", "머리 위에서 따라가는 말풍선 시험");
+            Canvas.ForceUpdateCanvases();
+            return view;
+        }
+        private RectTransform BubblePanel => (RectTransform)controller.transform.Find("MonologuePanel");
+        private Vector2 PlayerOnCanvas()
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)controller.transform,
+                bubbleCamera.WorldToScreenPoint(body.transform.position), null, out var point);
+            return point;
+        }
+        [UnityTest]
+        public IEnumerator BubbleTracksSoulAndBodyAndCameraWithoutFrameLag()
+        {
+            PrepareBubble();
+            foreach (var bodyForm in new[] { false, true })
+            {
+                if (bodyForm) EnterBody();
+                body.transform.position = new Vector3(-1f, -.5f);
+                Canvas.ForceUpdateCanvases();
+                var before = BubblePanel.localPosition;
+                body.transform.position += Vector3.right;
+                bubbleCamera.transform.position += new Vector3(.25f, .25f);
+                Canvas.ForceUpdateCanvases();
+                Assert.Greater(BubblePanel.localPosition.x, before.x);
+                var expected = PlayerOnCanvas();
+                Assert.AreEqual(expected.x, BubblePanel.localPosition.x, .01f, "현재 카메라 좌표로 같은 프레임에 추적");
+                Assert.AreEqual(expected.y + 30f, BubblePanel.localPosition.y, .01f, "UI 높이 24 + 꼬리 6");
+                Assert.AreEqual(new Vector2(.5f, .5f), BubblePanel.anchorMax, "오른쪽 위 고정 제거");
+            }
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator BubbleAndTailStayInsideEveryScreenCorner()
+        {
+            var view = PrepareBubble();
+            foreach (var x in new[] { 0f, 1f }) foreach (var y in new[] { 0f, 1f })
+            {
+                body.transform.position = bubbleCamera.ViewportToWorldPoint(new Vector3(x, y, 10f));
+                Call(view, "Show", SoulMonologueCatalog.Text(SoulMonologueCue.FearSlow));
+                Canvas.ForceUpdateCanvases();
+                var canvasRect = (RectTransform)controller.transform;
+                foreach (var rect in new[] { BubblePanel, (RectTransform)BubblePanel.Find("BubbleShape") })
+                {
+                    var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+                    foreach (var corner in corners)
+                    {
+                        var local = canvasRect.InverseTransformPoint(corner);
+                        Assert.GreaterOrEqual(local.x, canvasRect.rect.xMin + 7.9f);
+                        Assert.LessOrEqual(local.x, canvasRect.rect.xMax - 7.9f);
+                        Assert.GreaterOrEqual(local.y, canvasRect.rect.yMin + 7.9f);
+                        Assert.LessOrEqual(local.y, canvasRect.rect.yMax - 7.9f);
+                    }
+                }
+            }
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator BubbleFollowsDuringHitStopAndClearsWhenTargetIsDisabled()
+        {
+            var view = PrepareBubble();
+            var before = BubblePanel.localPosition;
+            Time.timeScale = 0f;
+            body.transform.position += Vector3.right;
+            Canvas.ForceUpdateCanvases();
+            Assert.Greater(BubblePanel.localPosition.x, before.x, "timeScale에 의존하지 않는다");
+            var stopped = BubblePanel.localPosition;
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.Less(Vector3.Distance(stopped, BubblePanel.localPosition), .01f);
+            body.SetActive(false); Canvas.ForceUpdateCanvases();
+            Assert.IsFalse(BubblePanel.gameObject.activeSelf, "대상이 사라지면 잔상을 남기지 않는다");
+        }
+        [UnityTest]
+        public IEnumerator PauseAndRunResetHideBubbleAndResumeUsesCurrentPosition()
+        {
+            queue.Request("bubble", "pause tracking", 100, 0);
+            yield return null; Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(BubblePanel.gameObject.activeSelf);
+            var reasonType = Runtime("Core.PauseReason");
+            var reason = Enum.Parse(reasonType, "Menu");
+            flow.GetType().GetMethod("Pause", new[] { reasonType }).Invoke(flow, new[] { reason });
+            yield return null;
+            Assert.IsFalse(BubblePanel.gameObject.activeSelf);
+            body.transform.position += Vector3.right;
+            flow.GetType().GetMethod("Resume", new[] { reasonType }).Invoke(flow, new[] { reason });
+            yield return null; Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(BubblePanel.gameObject.activeSelf);
+            Assert.AreEqual(PlayerOnCanvas().x, BubblePanel.localPosition.x, .01f);
+            Call(controller, "ResetRun");
+            Assert.IsFalse(BubblePanel.gameObject.activeSelf);
         }
         private void EnterBody()
         {
@@ -284,7 +386,26 @@ namespace SoulShift.Player.Tests
         }
         private ScriptableObject LoadBody(string id) => AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/_Project/Data/Enemies/Body_" + id + ".asset");
         private void SetMap(MapEffectMap map) => controller.GetType().GetField("currentMap", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(controller, map);
-        private void Possess(string id) => Call(controller, "OnPossessed", LoadBody(id), Enum.Parse(Runtime("Player.PossessionKind"), "FromBody"));
+        private void BeginPossess(string id) => Call(controller, "OnPossessed", LoadBody(id), Enum.Parse(Runtime("Player.PossessionKind"), "FromBody"));
+        // 면역 힌트는 선택창이 끝난 뒤 몇 프레임 지나 나온다. 그 프레임을 바로 진행시킨다.
+        private void Possess(string id)
+        {
+            BeginPossess(id);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentImmuneHint");
+        }
+        [UnityTest]
+        public IEnumerator ImmuneHintWaitsUntilSkillSelectionCloses()
+        {
+            SetMap(MapEffectMap.Lava);
+            Time.timeScale = 0f; // 선택창이 열린 상태
+            BeginPossess("Golem");
+            for (var i = 0; i < 10; i++) Call(controller, "PresentImmuneHint");
+            Assert.IsFalse(queue.Contains("BossBodyLava"), "선택 중에는 말하지 않는다.");
+            Time.timeScale = 1f;
+            for (var i = 0; i < 3; i++) Call(controller, "PresentImmuneHint");
+            Assert.IsTrue(queue.Contains("BossBodyLava"), "선택이 끝나면 말한다.");
+            yield return null;
+        }
         [UnityTest]
         public IEnumerator SkillLostSignalShowsFiveSecondLineThenCooldownBlocksSameSituation()
         {
@@ -330,20 +451,14 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse(queue.CurrentKey != null && queue.CurrentKey.StartsWith("BossBody"));
         }
         [UnityTest]
-        public IEnumerator WaitingImmuneHintIsCancelledWhenBodyOrMapChanges()
+        public IEnumerator ImmuneHintInterruptsShowingLineAndIsCancelledWhenBodyChanges()
         {
             wallet.TryAdd(100); yield return null;
             Assert.AreEqual("Shop", queue.CurrentKey);
-            SetMap(MapEffectMap.Lava); Possess("Golem");
-            Assert.IsTrue(queue.Contains("BossBodyLava"), "표시 중이라 면역 힌트가 대기열에서 기다린다.");
+            SetMap(MapEffectMap.Lava); Possess("Golem"); queue.Tick(0, 5, 12);
+            Assert.AreEqual("BossBodyLava", queue.CurrentKey, "보스 맵 대사는 앞 대사를 끊고 바로 나온다.");
             Possess("Mage"); // 용암 피해를 받는 몸으로 바꿈
             Assert.IsFalse(queue.Contains("BossBodyLava"), "몸이 바뀌면 이전 몸의 면역 힌트는 취소된다.");
-            Assert.AreEqual(0, queue.PendingCount);
-
-            Possess("Golem");
-            Assert.IsTrue(queue.Contains("BossBodyLava"));
-            SetMap(MapEffectMap.None); Call(controller, "CancelImmuneHints");
-            Assert.IsFalse(queue.Contains("BossBodyLava"), "맵이 바뀌어도 대기 중 면역 힌트는 취소된다.");
         }
         [UnityTest]
         public IEnumerator DisabledSettingShowsNothingAndClearsCurrentLine()

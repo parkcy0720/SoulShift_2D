@@ -62,6 +62,26 @@ namespace SoulShift.Player.Monologue
             }
         }
 
+        /// <summary>보스 맵에서 지금 벌어지는 일을 알리는 대사. 표시 중인 대사가 있어도 끊고 바로 나온다(2026-12-10).</summary>
+        public static bool IsBossMapLine(SoulMonologueCue cue)
+        {
+            switch (cue)
+            {
+                case SoulMonologueCue.LavaEnter:
+                case SoulMonologueCue.LavaHurt:
+                case SoulMonologueCue.PlatformEnter:
+                case SoulMonologueCue.PlatformTriggered:
+                case SoulMonologueCue.FearSlow:
+                case SoulMonologueCue.RuinsEnter:
+                case SoulMonologueCue.RuinsHurt:
+                case SoulMonologueCue.BossBodyLava:
+                case SoulMonologueCue.BossBodyPlatform:
+                case SoulMonologueCue.BossBodyFear:
+                case SoulMonologueCue.BossBodyRuins: return true;
+                default: return false;
+            }
+        }
+
         public static int Priority(SoulMonologueCue cue)
         {
             switch (cue)
@@ -110,6 +130,7 @@ namespace SoulShift.Player.Monologue
             public int Priority;
             public float Age;
             public bool Persistent;
+            public bool Interrupt;
             public float MaxWait;          // 0이면 Tick의 기본 대기 상한을 쓴다.
             public bool HadPrevious;       // 요청 직전의 쿨다운 기록. 한 번도 못 보여주고 사라지면 되돌린다.
             public float PreviousLast;
@@ -138,7 +159,7 @@ namespace SoulShift.Player.Monologue
         }
 
         /// <param name="maxWait">대기열에서 기다릴 최대 초. 0이면 Tick의 기본 상한. 넘기면 못 보여준 채 사라지고 쿨다운은 되돌린다.</param>
-        public bool Request(string key, string text, int priority, float gap, bool oncePerRun = false, float maxWait = 0f)
+        public bool Request(string key, string text, int priority, float gap, bool oncePerRun = false, float maxWait = 0f, bool interrupt = false)
         {
             if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(text) || once.Contains(key)) return false;
             if (current?.Key == key || pending.Exists(e => e.Key == key)) return false;
@@ -153,10 +174,10 @@ namespace SoulShift.Player.Monologue
             var hadPrevious = last.TryGetValue(key, out var before);
             last[key] = time;
             if (oncePerRun) once.Add(key);
-            if (priority >= 80 && current != null && priority > current.Priority) { current = null; Remaining = 0f; }
+            if (current != null && (interrupt || (priority >= 80 && priority > current.Priority))) { current = null; Remaining = 0f; }
             pending.Add(new Entry
             {
-                Key = key, Text = text, Priority = priority, Persistent = oncePerRun,
+                Key = key, Text = text, Priority = priority, Persistent = oncePerRun, Interrupt = interrupt,
                 MaxWait = Math.Max(0f, maxWait), HadPrevious = hadPrevious, PreviousLast = before
             });
             return true;
@@ -188,7 +209,12 @@ namespace SoulShift.Player.Monologue
             }
             if (current != null || pending.Count == 0) return;
             var best = 0;
-            for (var i = 1; i < pending.Count; i++) if (pending[i].Priority > pending[best].Priority) best = i;
+            for (var i = 1; i < pending.Count; i++)
+            {
+                // 끊고 들어온 대사가 먼저이고, 여럿이면 가장 최근 것이 지금 상황에 맞는다.
+                var item = pending[i];
+                if (item.Interrupt || (!pending[best].Interrupt && item.Priority > pending[best].Priority)) best = i;
+            }
             current = pending[best];
             pending.RemoveAt(best);
             Remaining = Math.Max(.1f, duration);
