@@ -499,6 +499,147 @@ namespace SoulShift.Player.Tests
             yield return new WaitForSecondsRealtime(.2f);
             Assert.AreEqual(before, queue.Remaining, .001f, "일시정지 중에는 5초 타이머가 멈춘다.");
         }
+        // ---- #790 상황별 대사 추가: 보스 처치·상자 개봉·스킬 레벨업·다시 빙의 ----
+        private Component director, spawner;
+        // 컨트롤러는 Start에서 한 번 연결되므로, 보스 감독·상자 생성기를 만든 뒤 껐다 켜서 실제 연결 경로(Bind)를 다시 지나게 한다.
+        private IEnumerator RewireWithBossObjects()
+        {
+            ((Behaviour)controller).enabled = false;
+            // 참조 없는 감독은 Awake에서 오류를 남긴다(구독 없이 이벤트만 쓰는 시험이라 의도된 로그).
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[BossDirector\] Inspector"));
+            director = new GameObject("BossDirector").AddComponent(Runtime("Bosses.BossDirector"));
+            spawner = new GameObject("BossChestSpawner").AddComponent(Runtime("Bosses.BossChestSpawner"));
+            ((Behaviour)controller).enabled = true;
+            yield return null;
+            queue.Reset();
+        }
+        private static void Raise(object target, string eventName, params object[] args) =>
+            ((Delegate)target.GetType().GetField(eventName, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(target)).DynamicInvoke(args);
+        private Component NewChest()
+        {
+            var go = new GameObject("TestChest"); go.AddComponent<BoxCollider2D>();
+            var chest = go.AddComponent(Runtime("Bosses.BossChest"));
+            Call(chest, "Initialize", 0, Activator.CreateInstance(chest.GetType().GetProperty("Tier").PropertyType), null);
+            return chest;
+        }
+        [UnityTest]
+        public IEnumerator BossKilledShowsLineForMidBossOnlyAndKeepsThirtySecondCooldown()
+        {
+            yield return RewireWithBossObjects();
+            Raise(director, "BossKilled", 0, Vector2.zero, true);
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "최종 보스는 처치 뒤 컷씬이 이어지므로 말하지 않는다.");
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            queue.Tick(0, 3, 12);
+            Assert.AreEqual("BossDefeated", queue.CurrentKey);
+            Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.BossDefeated), queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); Assert.IsNull(queue.CurrentKey, "표시 시간 3초");
+            queue.Tick(20f, 3, 12);
+            Raise(director, "BossKilled", 1, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Assert.IsNull(queue.CurrentKey, "30초 쿨다운 안에는 다시 말하지 않는다.");
+            queue.Tick(10f, 3, 12);
+            Raise(director, "BossKilled", 1, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Assert.AreEqual("BossDefeated", queue.CurrentKey, "30초 뒤에는 다시 말한다.");
+        }
+        [UnityTest]
+        public IEnumerator BossDefeatedWaitsBehindShowingLineAndNewRunResetsCooldown()
+        {
+            yield return RewireWithBossObjects();
+            wallet.TryAdd(100); yield return null;
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Assert.AreEqual("Shop", queue.CurrentKey, "표시 중인 대사를 끊지 않는다.");
+            Assert.AreEqual(1, queue.PendingCount);
+            queue.Tick(3.1f, 3, 12); Assert.AreEqual("BossDefeated", queue.CurrentKey, "앞 대사가 끝나면 이어서 나온다.");
+            queue.Tick(3.1f, 3, 12);
+            Call(controller, "ResetRun");
+            Raise(director, "BossKilled", 0, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Assert.AreEqual("BossDefeated", queue.CurrentKey, "새 런에서는 쿨다운이 초기화된다.");
+        }
+        [UnityTest]
+        public IEnumerator ChestOpenedShowsLineOnlyOnFirstRealOpenOfChestFromSpawner()
+        {
+            yield return RewireWithBossObjects();
+            var chest = NewChest();
+            Raise(spawner, "ChestCreated", chest);
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "상자가 생겼을 뿐 열기 전에는 말하지 않는다.");
+            Assert.AreEqual(true, Call(chest, "TryOpen"));
+            queue.Tick(0, 3, 12);
+            Assert.AreEqual("ChestOpened", queue.CurrentKey);
+            Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.ChestOpened), queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); queue.Tick(31f, 3, 12);
+            Call(chest, "TryOpen"); queue.Tick(0, 3, 12);
+            Assert.IsNull(queue.CurrentKey, "재개봉은 최초 개봉이 아니므로 말하지 않는다.");
+            ((Behaviour)controller).enabled = false;
+            Assert.AreEqual(0, queue.PendingCount); Assert.IsNull(queue.CurrentKey);
+            var opened = (Delegate)chest.GetType().GetField("Opened", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(chest);
+            Assert.IsTrue(opened == null || Array.TrueForAll(opened.GetInvocationList(), d => d.Target != controller), "끄면 상자 구독도 푼다.");
+            var created = (Delegate)spawner.GetType().GetField("ChestCreated", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(spawner);
+            Assert.IsTrue(created == null || Array.TrueForAll(created.GetInvocationList(), d => d.Target != controller), "끄면 생성기 구독도 푼다.");
+        }
+        [UnityTest]
+        public IEnumerator SkillLevelUpBelowMaxShowsLineButNewSkillAndLevelDownDoNot()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/_Project/Scripts/Skills/Automatic/Characters/Mage/Skill_MageFrostField.asset");
+            Assert.IsTrue(skills.TryStore(definition, 3, out var index));
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey); Assert.AreEqual(0, queue.PendingCount, "새 스킬 획득은 레벨업이 아니다.");
+            Assert.IsTrue(skills.TrySetLevel(index, 2)); queue.Tick(0, 3, 12);
+            Assert.IsNull(queue.CurrentKey, "레벨이 내려가는 경우는 말하지 않는다.");
+            Assert.IsTrue(skills.TrySetLevel(index, 4)); queue.Tick(0, 3, 12);
+            Assert.AreEqual("SkillLevelUp", queue.CurrentKey);
+            queue.Tick(3.1f, 3, 12);
+            Assert.IsTrue(skills.TrySetLevel(index, 5)); queue.Tick(0, 3, 12);
+            Assert.IsNull(queue.CurrentKey, "30초 쿨다운 안의 레벨업은 다시 말하지 않는다.");
+            queue.Tick(30f, 3, 12);
+            Assert.IsTrue(skills.TrySetLevel(index, SkillDefinition.MaxLevel)); queue.Tick(0, 3, 12);
+            Assert.AreEqual("skill:" + definition.Id, queue.CurrentKey, "최고 레벨은 기존 SkillMax 대사가 말한다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator RepossessionFromSoulSpeaksOncePerRunAfterSelectionAndNotForBodySwap()
+        {
+            EnterBody();
+            BeginPossess("Golem"); // 첫 빙의
+            for (var i = 0; i < 3; i++) Call(controller, "PresentFirstPossession");
+            queue.Tick(0, 3, 12); Assert.AreEqual("FirstPossession", queue.CurrentKey);
+            queue.Tick(3.1f, 3, 12);
+            var fromBody = Enum.Parse(Runtime("Player.PossessionKind"), "FromBody");
+            var fromSoul = Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul");
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromBody);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "몸에서 몸으로 갈아탄 경우는 말하지 않는다.");
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            Time.timeScale = 0f; // 선택창이 열린 상태
+            for (var i = 0; i < 10; i++) Call(controller, "PresentRepossession");
+            Assert.IsFalse(queue.Contains("Repossession"), "스킬 선택 중에는 말하지 않는다.");
+            Time.timeScale = 1f;
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            queue.Tick(0, 3, 12);
+            Assert.AreEqual("Repossession", queue.CurrentKey);
+            Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.Repossession), queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); queue.Tick(40f, 3, 12);
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "한 런에 한 번만 말한다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator PendingRepossessionIsDroppedWhenBodyLeavesOrRunResets()
+        {
+            EnterBody();
+            BeginPossess("Golem");
+            for (var i = 0; i < 3; i++) Call(controller, "PresentFirstPossession");
+            queue.Tick(0, 3, 12); queue.Tick(3.1f, 3, 12);
+            var fromSoul = Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul");
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul"));
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            Assert.IsFalse(queue.Contains("Repossession"), "영혼으로 돌아가면 대기 중이던 대사는 버린다.");
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            Call(controller, "ResetRun");
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            Assert.IsFalse(queue.Contains("Repossession"), "새 런에서는 이전 런의 대기를 버린다.");
+            yield return null;
+        }
         [UnityTest]
         public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()
         {

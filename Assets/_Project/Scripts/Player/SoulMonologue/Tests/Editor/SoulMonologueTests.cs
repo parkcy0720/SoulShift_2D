@@ -154,6 +154,29 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.LowHp));
         }
         [Test]
+        public void Issue790CuesNeverInterruptAndSitBetweenExistingPriorities()
+        {
+            var added = new[] { SoulMonologueCue.BossDefeated, SoulMonologueCue.ChestOpened, SoulMonologueCue.SkillLevelUp, SoulMonologueCue.Repossession };
+            foreach (var cue in added)
+            {
+                Assert.IsFalse(SoulMonologueCatalog.IsBossMapLine(cue), cue + ": 표시 중인 대사를 끊지 않는다.");
+                Assert.IsFalse(SoulMonologueCatalog.IsHint(cue), cue.ToString());
+                Assert.Greater(SoulMonologueCatalog.Priority(cue), SoulMonologueCatalog.Priority(SoulMonologueCue.Wave), cue.ToString());
+                Assert.Less(SoulMonologueCatalog.Priority(cue), SoulMonologueCatalog.Priority(SoulMonologueCue.LowHp), cue + ": 위험 경고(80) 미만이면 끊지 않는다.");
+                Assert.Less(SoulMonologueCatalog.Priority(cue), SoulMonologueCatalog.Priority(SoulMonologueCue.BossWarning), cue.ToString());
+            }
+            Assert.Greater(SoulMonologueCatalog.Priority(SoulMonologueCue.BossDefeated), SoulMonologueCatalog.HintPriority);
+            foreach (var cue in new[] { SoulMonologueCue.BossDefeated, SoulMonologueCue.ChestOpened, SoulMonologueCue.SkillLevelUp })
+                Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(cue), cue + ": 30초 쿨다운");
+            Assert.IsFalse(SoulMonologueCatalog.UsesSituationPolicy(SoulMonologueCue.Repossession), "다시 빙의는 한 런에 한 번(once)이다.");
+            var texts = new System.Collections.Generic.HashSet<string>();
+            foreach (SoulMonologueCue cue in Enum.GetValues(typeof(SoulMonologueCue))) Assert.IsTrue(texts.Add(SoulMonologueCatalog.Text(cue)) || cue == SoulMonologueCue.SkillMax, "문구 중복: " + cue);
+            // 같은 큐 안에서 표시 중 대사를 끊지 않는다.
+            var q = new SoulMonologueQueue(); q.Request("shop", "shop", 20, 0); q.Tick(0, 3, 12);
+            q.Request("BossDefeated", SoulMonologueCatalog.Text(SoulMonologueCue.BossDefeated), SoulMonologueCatalog.Priority(SoulMonologueCue.BossDefeated), 30, false, 6f, false);
+            Assert.AreEqual("shop", q.CurrentKey); q.Tick(3.1f, 3, 12); Assert.AreEqual("BossDefeated", q.CurrentKey);
+        }
+        [Test]
         public void SettingDefaultsOnAndPersistsInOneKey()
         {
             var type = Type.GetType("SoulShift.Player.SoulMonologueSettings, Assembly-CSharp", true);
