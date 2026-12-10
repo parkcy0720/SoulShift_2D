@@ -184,11 +184,16 @@ namespace SoulShift.Player.Tests
             Assert.AreEqual("힘이 한층 더 강해졌어!", SoulMonologueCatalog.Text(SoulMonologueCue.SkillLevelUp));
             // 새 큐는 enum 맨 뒤에 붙는다(기존 순서 유지).
             var values = (SoulMonologueCue[])Enum.GetValues(typeof(SoulMonologueCue));
-            Assert.AreEqual(SoulMonologueCue.Repossession, values[values.Length - 4]);
-            Assert.AreEqual(SoulMonologueCue.Surrounded, values[values.Length - 3]);
-            Assert.AreEqual(SoulMonologueCue.RangedThreat, values[values.Length - 2]);
-            Assert.AreEqual(SoulMonologueCue.MeleeApproach, values[values.Length - 1]);
-            foreach (var cue in new[] { SoulMonologueCue.Surrounded, SoulMonologueCue.RangedThreat, SoulMonologueCue.MeleeApproach })
+            Assert.AreEqual(SoulMonologueCue.Repossession, values[values.Length - 5]);
+            Assert.AreEqual(SoulMonologueCue.Surrounded, values[values.Length - 4]);
+            Assert.AreEqual(SoulMonologueCue.RangedThreat, values[values.Length - 3]);
+            Assert.AreEqual(SoulMonologueCue.MeleeApproach, values[values.Length - 2]);
+            // A 요청(#800): 근접 접근 문구 수정 + 골렘 대사(포위 + 저체력)를 맨 뒤에 추가.
+            Assert.AreEqual("저것들이 다가오고 있어… 닿기 전에 멀리서 처치할 수 있는 몸이라면.", SoulMonologueCatalog.Text(SoulMonologueCue.MeleeApproach));
+            Assert.AreEqual("이대로는 오래 못 버텨… 공격을 견딜 단단한 몸이 있다면.", SoulMonologueCatalog.Text(SoulMonologueCue.SurroundedLowHp));
+            Assert.AreEqual(SoulMonologueCue.SurroundedLowHp, values[values.Length - 1]);
+            Assert.AreEqual(SoulMonologueCue.MeleeApproach, values[values.Length - 2]);
+            foreach (var cue in new[] { SoulMonologueCue.Surrounded, SoulMonologueCue.RangedThreat, SoulMonologueCue.MeleeApproach, SoulMonologueCue.SurroundedLowHp })
             {
                 Assert.AreEqual(30, SoulMonologueCatalog.Priority(cue), cue.ToString());
                 Assert.IsFalse(SoulMonologueCatalog.IsBossMapLine(cue), cue + ": 끊지 않는다.");
@@ -246,6 +251,18 @@ namespace SoulShift.Player.Tests
         [TestCase(0f, -1f, 6)] [TestCase(1f, -.1f, 7)] [TestCase(0f, 0f, 0)]
         public void SectorsAreEightWayFortyFiveDegreeWedges(float dx, float dy, int expected) =>
             Assert.AreEqual(expected, SoulMonologueSituationMath.SectorIndex(dx, dy));
+        [TestCase(50f, 100f, true)] [TestCase(49f, 100f, true)] [TestCase(51f, 100f, false)] [TestCase(100f, 100f, false)] [TestCase(0f, 100f, true)]
+        public void LowHpSurroundLineUsesLessOrEqualBoundary(float hp, float max, bool expected) =>
+            Assert.AreEqual(expected, SoulMonologueSituationMath.UseLowHpSurroundLine(hp, max, .5f, true, false));
+        [Test]
+        public void LowHpSurroundLineNeedsKnownNonGolemBodyAndMaxHp()
+        {
+            Assert.IsFalse(SoulMonologueSituationMath.UseLowHpSurroundLine(10f, 100f, .5f, true, true), "골렘 몸이면 포위 대사.");
+            Assert.IsTrue(SoulMonologueSituationMath.UseLowHpSurroundLine(10f, 100f, .5f, true, false), "골렘이 아니면 골렘 대사.");
+            Assert.IsFalse(SoulMonologueSituationMath.UseLowHpSurroundLine(10f, 100f, .5f, false, false), "몸을 모르면 포위 대사.");
+            Assert.IsFalse(SoulMonologueSituationMath.UseLowHpSurroundLine(0f, 0f, .5f, true, false), "최대 HP 0이면 포위 대사.");
+            Assert.IsFalse(SoulMonologueSituationMath.UseLowHpSurroundLine(0f, -1f, .5f, true, false));
+        }
         [Test]
         public void SurroundNeedsBothEnoughEnemiesAndEnoughSectors()
         {

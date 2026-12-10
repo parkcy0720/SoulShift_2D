@@ -991,6 +991,65 @@ namespace SoulShift.Player.Tests
             queue.Tick(8f, 3, 12); yield return Frames(30);
             Assert.IsTrue(queue.Contains("Surrounded"), "60초 뒤에는 상황이 이어지면 다시 말한다.");
         }
+        private void EnterBodyOf(string id) { var d = LoadBody(id); Assert.IsNotNull(d); Assert.AreEqual(true, Call(player, "EnterBody", d)); queue.Reset(); }
+        private void SetHpRatio(float ratio) =>
+            player.GetType().GetProperty("CurrentHp").SetValue(player, (float)player.GetType().GetProperty("MaxHp").GetValue(player) * ratio);
+        private const string GolemLineText = "이대로는 오래 못 버텨… 공격을 견딜 단단한 몸이 있다면.";
+        [UnityTest] public IEnumerator SurroundKnightAtExactlyHalfHpGivesGolemLineOnly() => SurroundCase("Warrior", .5f, true); // 기사(포위 대사가 생략되는 몸)여도 골렘 대사
+        [UnityTest] public IEnumerator SurroundMageAtLowHpGivesGolemLine() => SurroundCase("Mage", .4f, true);
+        [UnityTest] public IEnumerator SurroundGolemBodyAtLowHpGivesNormalSurroundLine() => SurroundCase("Golem", .4f, false);
+        [UnityTest] public IEnumerator SurroundMageAboveHalfHpGivesNormalSurroundLine() => SurroundCase("Mage", .51f, false);
+        [UnityTest] public IEnumerator SurroundKnightAboveHalfHpGivesNothing() => SurroundCase("Warrior", .51f, false);
+        private IEnumerator SurroundCase(string body, float ratio, bool golem)
+        {
+            EnterBodyOf(body); SetHpRatio(ratio); FastSituations(); SurroundWithSix();
+            yield return Frames(30);
+            var knightFull = body == "Warrior" && ratio > .5f;
+            if (knightFull) { Assert.IsNull(queue.CurrentKey); yield break; }
+            Assert.AreEqual("Surrounded", queue.CurrentKey, "두 변형은 한 슬롯(같은 키)이다.");
+            Assert.AreEqual(golem ? GolemLineText : SoulMonologueCatalog.Text(SoulMonologueCue.Surrounded), queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); yield return Frames(10);
+            Assert.IsFalse(queue.Contains("Surrounded"), "한 번에 하나만 나온다(둘 다 나오지 않는다).");
+        }
+        [UnityTest]
+        public IEnumerator SurroundVariantsShareSixtySecondCooldownEvenWhenHpChanges()
+        {
+            EnterBodyOf("Mage"); SetHpRatio(.4f); FastSituations(); SurroundWithSix();
+            yield return Frames(30);
+            Assert.AreEqual(GolemLineText, queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); SetHpRatio(1f); yield return Frames(30);
+            Assert.IsFalse(queue.Contains("Surrounded"), "HP가 회복돼도 60초 안에는 포위 대사를 다시 내지 않는다.");
+            queue.Tick(50f, 3, 12); SetHpRatio(.4f); yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "60초 전에는 골렘 대사도 다시 내지 않는다.");
+            queue.Tick(8f, 3, 12); SetHpRatio(1f); yield return Frames(30);
+            Assert.AreEqual("Surrounded", queue.CurrentKey); Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.Surrounded), queue.CurrentText, "60초 뒤에는 현재 HP에 맞는 변형이 나온다.");
+        }
+        [UnityTest]
+        public IEnumerator GolemLineWaitsDuringBossDialogueCancelsOnSoulAndClearsOnNewRun()
+        {
+            yield return RewireWithBossObjects();
+            EnterBodyOf("Mage"); SetHpRatio(.4f); FastSituations(); SurroundWithSix();
+            SetDefeatDialogue(0); yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "대사 화면 중에는 대기.");
+            SetDefeatDialogue(-1); Time.timeScale = 0f; yield return new WaitForSecondsRealtime(.1f);
+            Assert.IsFalse(queue.Contains("Surrounded"), "입력 잠금 중에는 대기.");
+            Time.timeScale = 1f; yield return Frames(30);
+            Assert.AreEqual(GolemLineText, queue.CurrentText);
+            // 대기열에 들어간 새 큐는 영혼 전환 때 취소된다.
+            queue.Request("Surrounded", GolemLineText, 30, 60f, false, 6f, false);
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul"));
+            Assert.IsFalse(queue.Contains("Surrounded"), "영혼 전환 때 포위 슬롯(골렘 변형 포함) 취소.");
+            // 새 런에서 초기화되어 쿨다운도 사라진다.
+            Call(controller, "ResetRun"); Assert.IsFalse(queue.Contains("Surrounded"));
+            Assert.IsTrue(queue.Request("Surrounded", GolemLineText, 30, 60f, false, 6f, false), "새 런에서는 쿨다운이 초기화된다.");
+        }
+        [UnityTest]
+        public IEnumerator MeleeApproachShowsNewWordingThroughController()
+        {
+            Assert.AreEqual("저것들이 다가오고 있어… 닿기 전에 멀리서 처치할 수 있는 몸이라면.", view_TextForMelee());
+            yield return null;
+        }
+        private string view_TextForMelee() => (string)Call(controller.GetType().GetField("view", NonPublicField).GetValue(controller), "TextFor", SoulMonologueCue.MeleeApproach);
         [UnityTest]
         public IEnumerator SituationsAreNotJudgedForSoulOrWhenCurrentBodyAlreadyFits()
         {
