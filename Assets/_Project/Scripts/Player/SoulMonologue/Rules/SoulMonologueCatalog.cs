@@ -9,7 +9,9 @@ namespace SoulShift.Player.Monologue
         PlatformTriggered, FearSlow, RuinsEnter, RuinsHurt, Wave, Elite, SoulEnter,
         SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop, SoulLow,
         // AD4-19(#701): 상황별 30초 쿨다운·표시 중 새 대사 무시 정책을 쓰는 대사
-        SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins
+        SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins,
+        // #790: 상황별 대사 추가(보스 처치·상자 개봉·스킬 레벨업·다시 빙의). 모두 표시 중인 대사를 끊지 않는다.
+        BossDefeated, ChestOpened, SkillLevelUp, Repossession
     }
 
     public static class SoulMonologueCatalog
@@ -42,6 +44,10 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.BossBodyPlatform: return "이 몸이라면 발판도 나를 눈치채지 못할 거야…";
                 case SoulMonologueCue.BossBodyFear: return "이 몸이라면...두렵지않아!";
                 case SoulMonologueCue.BossBodyRuins: return "이 몸이라면 문양의 마력도 버틸 수 있어…";
+                case SoulMonologueCue.BossDefeated: return "해냈어…! 하지만 아직 끝이 아닐 거야.";
+                case SoulMonologueCue.ChestOpened: return "상자가 열렸어! 쓸 만한 게 들어 있으면 좋겠는데…";
+                case SoulMonologueCue.SkillLevelUp: return "힘이 한층 더 단단해졌어!";
+                case SoulMonologueCue.Repossession: return "또 하나의 몸을 얻었어. 이번엔 더 오래 버텨 보자.";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
@@ -54,6 +60,9 @@ namespace SoulShift.Player.Monologue
             {
                 case SoulMonologueCue.SkillLost:
                 case SoulMonologueCue.PlatformTriggered:
+                case SoulMonologueCue.BossDefeated:
+                case SoulMonologueCue.ChestOpened:
+                case SoulMonologueCue.SkillLevelUp:
                 case SoulMonologueCue.BossBodyLava:
                 case SoulMonologueCue.BossBodyPlatform:
                 case SoulMonologueCue.BossBodyFear:
@@ -87,6 +96,11 @@ namespace SoulShift.Player.Monologue
             switch (cue)
             {
                 case SoulMonologueCue.BossWarning: return 120;
+                // #790: 힌트(50)보다 낮고 일반 대사(20)보다 높다. 보스 처치는 그중 가장 먼저 나온다. 80 미만이라 표시 중인 대사를 끊지 않는다.
+                case SoulMonologueCue.BossDefeated: return 60;
+                case SoulMonologueCue.ChestOpened:
+                case SoulMonologueCue.SkillLevelUp:
+                case SoulMonologueCue.Repossession: return 30;
                 case SoulMonologueCue.SoulEnter:
                 case SoulMonologueCue.SoulFinal: return 100;
                 case SoulMonologueCue.LowHp:

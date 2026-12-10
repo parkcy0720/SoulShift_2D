@@ -47,6 +47,9 @@ namespace SoulShift.Player
         private InspectorObservationMap plates;
         private HunterCemeteryMap cemetery;
         private HunterRuinsMap ruins;
+        private BossDirector bossDirector;     // #790: 중간 보스 처치 대사
+        private BossChestSpawner chestSpawner; // #790: 상자 개봉 대사(상자는 처치 뒤 생기므로 생성 신호로 따라간다)
+        private readonly List<BossChest> watchedChests = new List<BossChest>();
         private SoulShift.SkillsIntegration.PlayerSkillLossBinding skillLoss;
         private HunterManaRuinsEffect observedMana;
         private readonly SoulMonologueQueue queue = new SoulMonologueQueue();
@@ -55,6 +58,8 @@ namespace SoulShift.Player
         private bool firstPossessionSeen, firstPossessionPending;
         private bool collapseWarningPending; // HP 경고에 밀린 붕괴 경고를 HP 경고가 끝난 뒤 한 번 내보낸다.
         private int possessionSettleFrames;
+        private bool repossessionPending; // 첫 빙의 이후 영혼에서 다시 빙의했을 때, 스킬 선택이 끝난 뒤 한 번 말한다(#790).
+        private int repossessionSettleFrames;
         private BodyDefinition immuneHintBody; // 스킬 선택이 끝난 뒤 면역 힌트를 말할 육체.
         private int immuneSettleFrames;
         private const int SelectionSettleFrames = 3;
@@ -88,6 +93,7 @@ namespace SoulShift.Player
             arrival = Local<BossArrivalSequence>(); theme = Local<BossMapThemeController>();
             hunter = Local<HunterMapChangeController>(); BindLava();
             plates = Local<InspectorObservationMap>(); cemetery = Local<HunterCemeteryMap>(); ruins = Local<HunterRuinsMap>();
+            bossDirector = Local<BossDirector>(); chestSpawner = Local<BossChestSpawner>();
             flow.RunResetRequested += ResetRun;
             flow.StateChanged += OnStateChanged;
             player.FormChanged += OnFormChanged;
@@ -98,6 +104,8 @@ namespace SoulShift.Player
             skillLoss = player.GetComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
             if (skillLoss != null) skillLoss.SkillLost += OnSkillLost;
             if (arrival != null) arrival.WarningRequested += OnBossWarning;
+            if (bossDirector != null) bossDirector.BossKilled += OnBossKilled;
+            if (chestSpawner != null) chestSpawner.ChestCreated += OnChestCreated;
             bound = true;
             view.Managed = true;
             view.SetFollowTarget(player.transform);
@@ -120,6 +128,10 @@ namespace SoulShift.Player
                 if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
                 lava = null; // 구독을 풀었으니 참조도 비운다. 같은 맵으로 다시 켜질 때 BindLava가 재연결한다(#669 리뷰)
                 if (arrival != null) arrival.WarningRequested -= OnBossWarning;
+                if (bossDirector != null) bossDirector.BossKilled -= OnBossKilled;
+                if (chestSpawner != null) chestSpawner.ChestCreated -= OnChestCreated;
+                foreach (var chest in watchedChests) if (chest != null) chest.Opened -= OnChestOpened;
+                watchedChests.Clear();
             }
             bound = false;
             queue.Reset();
@@ -129,6 +141,7 @@ namespace SoulShift.Player
         {
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
+            repossessionPending = false; repossessionSettleFrames = 0;
             immuneHintBody = null; immuneSettleFrames = 0;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
@@ -158,6 +171,10 @@ namespace SoulShift.Player
         {
             CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
             immuneHintBody = body; immuneSettleFrames = SelectionSettleFrames; // 스킬 선택 뒤에 말한다(2026-12-10).
+            if (AcceptsEvents && firstPossessionSeen && kind == PossessionKind.FromSoul)
+            {
+                repossessionPending = true; repossessionSettleFrames = SelectionSettleFrames;
+            }
             if (!AcceptsEvents || firstPossessionSeen) return;
             firstPossessionSeen = firstPossessionPending = true;
             possessionSettleFrames = SelectionSettleFrames;
@@ -195,6 +212,7 @@ namespace SoulShift.Player
             else
             {
                 firstPossessionPending = false;
+                repossessionPending = false;
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
@@ -229,6 +247,7 @@ namespace SoulShift.Player
                 skillLevels.TryGetValue(slot.Definition.Id, out var previous);
                 if (slot.Level >= SkillDefinition.MaxLevel && previous < SkillDefinition.MaxLevel)
                     Say(SoulMonologueCue.SkillMax, "skill:" + slot.Definition.Id, true);
+                else if (previous > 0 && slot.Level > previous) Say(SoulMonologueCue.SkillLevelUp); // #790: 최고 레벨 전의 레벨업
             }
             CaptureSkillLevels();
         }
@@ -247,6 +266,18 @@ namespace SoulShift.Player
             if (target == player && player.Form == PlayerForm.Body) Say(SoulMonologueCue.LavaHurt);
         }
         private void OnBossWarning(string text) => Say(SoulMonologueCue.BossWarning, text: text);
+        // #790: 최종 보스는 처치 뒤 컷씬이 이어지므로 중간 보스만 말한다. 처치 대사 화면이 끝날 때까지 대기열 시간이 멈춰 있어, 대사가 끝난 뒤 나온다.
+        private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
+        {
+            if (!isFinal) Say(SoulMonologueCue.BossDefeated);
+        }
+        private void OnChestCreated(BossChest chest)
+        {
+            if (chest == null || watchedChests.Contains(chest)) return;
+            watchedChests.Add(chest); chest.Opened += OnChestOpened;
+        }
+        // Opened는 보상 지급이 끝난 최초 개봉에서 한 번만 발행된다(보상 생성 실패·재개봉은 제외).
+        private void OnChestOpened(BossChest chest, BossChestOpenInfo info) => Say(SoulMonologueCue.ChestOpened);
         private void OnSignal(SoulMonologueCue cue) => Say(cue);
 
         private void LateUpdate()
@@ -263,6 +294,7 @@ namespace SoulShift.Player
             BindLava();
             PresentFirstPossession();
             PresentImmuneHint();
+            PresentRepossession();
             ObserveMap();
             ObserveBody();
             ObserveSoul();
@@ -299,6 +331,20 @@ namespace SoulShift.Player
             var body = immuneHintBody;
             immuneHintBody = null;
             SayImmuneBody(body);
+        }
+        // 다시 빙의한 대사도 빙의 연출·스킬 선택이 끝난 뒤에 말한다. 런마다 한 번만 말한다(반복되면 거슬리므로, TBD).
+        private void PresentRepossession()
+        {
+            if (!repossessionPending) return;
+            if (player.Form != PlayerForm.Body) { repossessionPending = false; return; }
+            if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
+            {
+                repossessionSettleFrames = SelectionSettleFrames;
+                return;
+            }
+            if (--repossessionSettleFrames > 0) return;
+            repossessionPending = false;
+            Say(SoulMonologueCue.Repossession, once: true);
         }
         // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
         private void ObserveSoul()
