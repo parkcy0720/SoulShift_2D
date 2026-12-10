@@ -29,8 +29,6 @@ namespace SoulShift.HunterRuins
         [SerializeField, Min(1)] private int glyphsPerRound = HunterRuinsGlyphRules.GlyphsPerRound;
         [Tooltip("예고 원과 폭발에 입히는 색.")]
         [SerializeField] private Color glyphColor = new Color(200f / 255f, 110f / 255f, 1f, 1f);
-        [Tooltip("예고 원 안쪽을 채우는 진하기. 0이면 채우지 않는다.")]
-        [SerializeField, Range(0f, 1f)] private float glyphFillAlpha = .32f;
 
         private MapEffectHost host;
         private HunterRuinsVisuals visuals;
@@ -93,7 +91,7 @@ namespace SoulShift.HunterRuins
             if (visuals == null || player == null) return null;
             var rng = randomOverride ?? new System.Random(unchecked(Environment.TickCount * 397 ^ GetInstanceID()));
             effect = new HunterManaRuinsEffect(transform, player, art, sorting, VisibleRect, () => mapBounds.PlayableArea, rng,
-                glyphsPerRound, glyphColor, glyphFillAlpha);
+                glyphsPerRound, glyphColor);
             return effect;
         }
 

@@ -8,7 +8,7 @@ namespace SoulShift.HunterRuins
 {
     /// <summary>
     /// 마력 유적 맵 효과(#551): 전투 시간 3초마다 새 회차를 만든다. 회차마다 생성 순간의 카메라 화면 ∩ 전투 영역 안에서
-    /// 무작위 위치 여러 곳(#792: 기본 12곳)에 문양을 동시에 만들고 월드 좌표로 고정한다. 1초 예고(telegraph 프레임) 뒤 반경 1.5유닛으로 폭발(burst 프레임)하며
+    /// 무작위 위치 여러 곳(#792: 기본 12곳)에 문양을 동시에 만들고 월드 좌표로 고정한다. 1초 예고(telegraph 프레임, 서서히 진해짐) 뒤 보이는 타원 범위로 폭발(burst 프레임)하며
     /// 고정 피해 20을 회차당 한 번만 준다(마법사·영혼 면역, 쉴드는 TakeDamage가 막는다).
     /// 시간은 관리자가 부르는 Tick(dt)으로만 흐르므로 일시정지·맵 전환 연출 중에는 주기·예고·폭발이 모두 멈춘다.
     /// Remove는 남은 예고·폭발·예약된 회차를 모두 지운다.
@@ -16,6 +16,8 @@ namespace SoulShift.HunterRuins
     public sealed class HunterManaRuinsEffect : IMapEffect
     {
         public const float BurstSeconds = .4f;
+        /// <summary>예고가 시작할 때의 진하기. 폭발 직전에 완전히 진해진다.</summary>
+        public const float TelegraphStartAlpha = .45f;
         /// <summary>#792: 회색 바닥과 구분되는 마력 보라.</summary>
         public static readonly Color DefaultGlyphColor = new Color(200f / 255f, 110f / 255f, 1f, 1f);
 
@@ -38,18 +40,15 @@ namespace SoulShift.HunterRuins
         private readonly List<Vector2> lastRoundCenters = new List<Vector2>();
         private readonly int glyphsPerRound;
         private readonly Color glyphColor;
-        private readonly float fillAlpha;
         private IMapEffectContext context;
         private GameObject root;
-        private Texture2D fillTexture;
-        private Sprite fillSprite;
         private float untilNextRound;
 
         public HunterManaRuinsEffect(Transform parent, PlayerStateController target, HunterRuinsArt sprites, HunterRuinsSorting order,
             Func<Rect> visibleCameraRect, Func<Rect> battleArea, System.Random rng,
-            int count = HunterRuinsGlyphRules.GlyphsPerRound, Color? color = null, float fill = .32f)
+            int count = HunterRuinsGlyphRules.GlyphsPerRound, Color? color = null)
         {
-            glyphsPerRound = Mathf.Max(1, count); glyphColor = color ?? DefaultGlyphColor; fillAlpha = Mathf.Clamp01(fill);
+            glyphsPerRound = Mathf.Max(1, count); glyphColor = color ?? DefaultGlyphColor;
             owner = parent; player = target; art = sprites; sorting = order;
             cameraView = visibleCameraRect; playable = battleArea; random = rng ?? new System.Random();
         }
@@ -89,7 +88,6 @@ namespace SoulShift.HunterRuins
             context = value;
             root = new GameObject("HunterManaGlyphs");
             root.transform.SetParent(owner, false);
-            BuildFillSprite();
             untilNextRound = HunterRuinsGlyphRules.IntervalSeconds;
         }
 
@@ -126,35 +124,6 @@ namespace SoulShift.HunterRuins
                 if (Application.isPlaying) UnityEngine.Object.Destroy(root); else UnityEngine.Object.DestroyImmediate(root);
                 root = null;
             }
-
-            Discard(fillSprite); Discard(fillTexture);
-            fillSprite = null; fillTexture = null;
-        }
-
-        // 예고 원 밑에 까는 반투명 원판(테두리는 진하게). 보이는 원과 폭발 반경이 같아 위험 범위가 그대로 보인다.
-        private void BuildFillSprite()
-        {
-            var radius = HunterRuinsGlyphRules.VisibleRingRadiusPixels;
-            var size = Mathf.CeilToInt(radius * 2f) + 2;
-            var pixels = new Color32[size * size];
-            for (var y = 0; y < size; y++)
-                for (var x = 0; x < size; x++)
-                {
-                    var distance = new Vector2(x + .5f - size * .5f, y + .5f - size * .5f).magnitude;
-                    var alpha = distance > radius ? 0f : distance > radius - 2f ? .85f : fillAlpha;
-                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-
-            fillTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            fillTexture.SetPixels32(pixels);
-            fillTexture.Apply();
-            fillSprite = Sprite.Create(fillTexture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), HunterRuinsGlyphRules.PixelsPerUnit);
-        }
-
-        private static void Discard(UnityEngine.Object target)
-        {
-            if (target == null) return;
-            if (Application.isPlaying) UnityEngine.Object.Destroy(target); else UnityEngine.Object.DestroyImmediate(target);
         }
 
         private void SpawnRound()
@@ -176,13 +145,8 @@ namespace SoulShift.HunterRuins
                 var sprite = go.AddComponent<SpriteRenderer>();
                 sprite.sprite = art.telegraph[0]; sprite.sharedMaterial = sorting.Material;
                 sprite.sortingLayerID = sorting.LayerId; sprite.sortingOrder = sorting.GlyphOrder;
-                sprite.color = glyphColor;
-                var disc = new GameObject("RuinsGlyphFill");
-                disc.transform.SetParent(go.transform, false);
-                disc.transform.localPosition = HunterRuinsGlyphRules.RingCenterOffset / HunterRuinsGlyphRules.SpriteScale;
-                var fill = disc.AddComponent<SpriteRenderer>();
-                fill.sprite = fillSprite; fill.color = glyphColor; fill.sharedMaterial = sorting.Material;
-                fill.sortingLayerID = sorting.LayerId; fill.sortingOrder = sorting.GlyphOrder - 1;
+                var tint = glyphColor; tint.a *= TelegraphStartAlpha;
+                sprite.color = tint;
                 round.Views.Add(sprite);
             }
 
@@ -200,7 +164,11 @@ namespace SoulShift.HunterRuins
                 if (!round.Detonated)
                 {
                     if (round.Age >= HunterRuinsGlyphRules.TelegraphSeconds) Detonate(round);
-                    else ShowFrame(round, art.telegraph, round.Age / HunterRuinsGlyphRules.TelegraphSeconds);
+                    else
+                    {
+                        ShowFrame(round, art.telegraph, round.Age / HunterRuinsGlyphRules.TelegraphSeconds);
+                        SetAlpha(round, Mathf.Lerp(TelegraphStartAlpha, 1f, round.Age / HunterRuinsGlyphRules.TelegraphSeconds));
+                    }
                 }
 
                 if (round.Detonated)
@@ -216,7 +184,7 @@ namespace SoulShift.HunterRuins
         {
             round.Detonated = true;
             RoundsDetonated++;
-            ShowBurstLayout(round);
+            SetAlpha(round, 1f);
             ShowFrame(round, art.burst, 0f);
             // 면역은 폭발 순간의 몸으로 판정한다. 회차당 피해는 한 번이라 겹쳐 맞아도 최대 20이다.
             var target = player != null ? (Vector2)player.transform.position : default;
@@ -229,16 +197,10 @@ namespace SoulShift.HunterRuins
             DamageDealt += LastRoundDamage;
         }
 
-        // 폭발 그림은 캔버스와 원 중심이 예고 그림과 달라 위치를 다시 맞추고, 예고 원판은 감춘다.
-        private static void ShowBurstLayout(Round round)
+        private void SetAlpha(Round round, float alpha)
         {
-            for (var i = 0; i < round.Views.Count; i++)
-            {
-                var view = round.Views[i];
-                if (view == null) continue;
-                view.transform.position = round.Centers[i] - HunterRuinsGlyphRules.BurstRingCenterOffset;
-                foreach (Transform child in view.transform) child.gameObject.SetActive(false);
-            }
+            var color = glyphColor; color.a *= Mathf.Clamp01(alpha);
+            foreach (var view in round.Views) if (view != null) view.color = color;
         }
 
         private static void ShowFrame(Round round, Sprite[] frames, float progress)

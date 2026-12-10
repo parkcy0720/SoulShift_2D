@@ -94,9 +94,11 @@ namespace SoulShift.HunterRuins.Editor
             art.flagstonePatch = Load("Sprites", "flagstone_patch");
             art.conduitStraight = Load("Sprites", "conduit_straight"); art.conduitCorner = Load("Sprites", "conduit_corner");
             art.conduitJunction = Load("Sprites", "conduit_junction");
-            art.telegraph = new[] { Load("FX", "telegraph_00"), Load("FX", "telegraph_01"), Load("FX", "telegraph_02"), Load("FX", "telegraph_03") };
+            // #792: 예고는 v2 첫 프레임(바닥 원과 섬광)을 들고 있고 진하기만 올린다.
+            var ring = AssetDatabase.LoadAssetAtPath<Sprite>($"{BurstRoot}/HunterRuins_burst_v2_00.png");
+            art.telegraph = new[] { ring, ring, ring, ring };
             art.burst = new Sprite[4];
-            for (var i = 0; i < 4; i++) art.burst[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{BurstRoot}/HunterRuins_burst_v2_{i:00}.png");
+            for (var i = 0; i < 4; i++) art.burst[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{BurstRoot}/HunterRuins_burst_v2_{Mathf.Max(1, i):00}.png");
         }
 
         /// <summary>32 PPU·Point·무압축·Mipmap 끔·NPOT 유지를 검사한다. 어긋나면 예외(임포트 설정은 고치지 않는다).</summary>

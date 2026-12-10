@@ -244,9 +244,9 @@ namespace SoulShift.HunterRuins.Tests
             Tick(2.05f);
             var next = Centers[0];
             hp = Hp;
-            player.transform.position = next + Vector2.up * 1.45f;
+            player.transform.position = next + Vector2.up * .75f;
             Tick(1f);
-            Assert.That(hp - Hp, Is.EqualTo(20f).Within(1e-3f), "1.45 units away is inside the visible circle");
+            Assert.That(hp - Hp, Is.EqualTo(20f).Within(1e-3f), "0.75 units above is inside the flat ring");
         }
 
         [UnityTest]
