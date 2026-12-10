@@ -52,7 +52,7 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.Repossession: return "또 하나의 몸을 얻었어. 이번엔 더 오래 버텨 보자.";
                 case SoulMonologueCue.Surrounded: return "사방이 적이야… 한꺼번에 쓸어낼 수 있는 몸이 있으면 좋을 텐데.";
                 case SoulMonologueCue.RangedThreat: return "저 뒤에서 쏘는 놈이 거슬려… 빠르게 돌아 들어갈 수 있는 몸이라면.";
-                case SoulMonologueCue.MeleeApproach: return "저것들이 다가오고 있어… 닿기 전에 줄일 수 있는 몸이 필요해.";
+                case SoulMonologueCue.MeleeApproach: return "저것들이 다가오고 있어… 닿기 전에 멀리서 처치할 수 있는 몸이라면.";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
