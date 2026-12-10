@@ -103,6 +103,18 @@ namespace SoulShift.Player.Tests.Debuff
         }
 
         [UnityTest]
+        public IEnumerator ScreenFireIsRepaintedAtAFixedIntervalNotEveryFrame()
+        {
+            Damage();
+            var painted = Read<int>(tint, "FirePaintCount");
+            Assert.That(painted, Is.GreaterThan(0), "불길이 켜지는 순간 바로 그린다.");
+            var frames = 0;
+            var started = Time.time;
+            while (Time.time - started < .2f) { frames++; yield return null; }
+            Assert.That(Read<int>(tint, "FirePaintCount") - painted, Is.LessThanOrEqualTo(Mathf.Min(frames, 5)));
+        }
+
+        [UnityTest]
         public IEnumerator ImmuneSoulGolemShieldAndRejectedDamageNeverTint()
         {
             SetProperty(state, "IsDamageBlockedForTesting", false);

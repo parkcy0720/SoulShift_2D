@@ -33,6 +33,8 @@ namespace SoulShift.Player
         [SerializeField, Range(0f, 1f)] private float fireOpacity = .85f;
         [Tooltip("피해 주기(1초)에 가깝게 두면 용암에 서 있는 동안 계속 타오르는 것처럼 보인다.")]
         [SerializeField, Range(.1f, 1.5f)] private float fireSeconds = .9f;
+        [Tooltip("불길 그림을 초당 몇 번 다시 그릴지. 낮을수록 가볍고 픽셀 애니메이션처럼 끊겨 보인다.")]
+        [SerializeField, Range(8f, 60f)] private float fireFramesPerSecond = 15f;
 
         private PlayerStateController state;
         private SpriteRenderer source;
@@ -46,6 +48,7 @@ namespace SoulShift.Player
         private RawImage fireImage;
         private Texture2D fireTexture;
         private Color32[] firePixels;
+        private float nextFirePaintTime;
 
         public bool IsTintShown => overlay != null && overlay.enabled;
         public float CurrentOpacity => IsTintShown ? overlay.color.a : 0f;
@@ -53,6 +56,7 @@ namespace SoulShift.Player
         public bool IsScreenFilterShown => screenCanvas != null && screenCanvas.enabled;
         public float ScreenOpacity => IsScreenFilterShown ? screenImage.color.a : 0f;
         public bool IsScreenFireShown => IsScreenFilterShown && fireImage.enabled;
+        public int FirePaintCount { get; private set; }
 
         private void Awake()
         {
@@ -122,10 +126,16 @@ namespace SoulShift.Player
             screenImage.color = color;
             screenCanvas.enabled = true;
             fireImage.enabled = burning;
-            if (!burning) return;
-            LavaScreenFire.Paint(firePixels, Time.time);
-            fireTexture.SetPixels32(firePixels);
-            fireTexture.Apply(false);
+            if (!burning) { nextFirePaintTime = 0f; return; }
+            // 160×90 노이즈 계산과 텍스처 업로드는 정해진 간격으로만 한다. 투명도는 매 프레임 갱신한다.
+            if (Time.time >= nextFirePaintTime)
+            {
+                nextFirePaintTime = Time.time + 1f / Mathf.Max(1f, fireFramesPerSecond);
+                LavaScreenFire.Paint(firePixels, Time.time);
+                fireTexture.SetPixels32(firePixels);
+                fireTexture.Apply(false);
+                FirePaintCount++;
+            }
             // 앞 절반은 진하게 타오르고 뒤 절반에서 사그라든다.
             fireImage.color = new Color(1f, 1f, 1f,
                 fireOpacity * Mathf.Clamp01(fireRemaining / Mathf.Max(fireSeconds * .5f, .001f)));
@@ -192,6 +202,7 @@ namespace SoulShift.Player
         private void ClearTint()
         {
             remaining = screenRemaining = fireRemaining = 0f;
+            nextFirePaintTime = 0f;
             if (overlay != null) overlay.enabled = false;
             if (screenCanvas != null) screenCanvas.enabled = false;
         }
