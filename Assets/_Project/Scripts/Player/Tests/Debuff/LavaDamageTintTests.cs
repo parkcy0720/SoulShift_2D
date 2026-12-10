@@ -82,6 +82,27 @@ namespace SoulShift.Player.Tests.Debuff
         }
 
         [UnityTest]
+        public IEnumerator LavaDamageShowsScreenFilterThatSurvivesHitStopAndFades()
+        {
+            Assert.That(Read<bool>(tint, "IsScreenFilterShown"), Is.False);
+            Damage();
+            Assert.That(Read<bool>(tint, "IsScreenFilterShown"), Is.True);
+            Assert.That(Read<float>(tint, "ScreenOpacity"), Is.InRange(.1f, .35f));
+            Assert.That(Read<bool>(tint, "IsScreenFireShown"), Is.True);
+            var pixels = new Color32[160 * 90];
+            TypeOf("Player.LavaScreenFire").GetMethod("Paint").Invoke(null, new object[] { pixels, 1.3f });
+            Assert.That(pixels[80].a, Is.GreaterThan(0), "아래 가장자리는 탄다.");
+            Assert.That(pixels[45 * 160 + 80].a, Is.Zero, "화면 가운데는 비워 둔다.");
+            var gameFlow = flow.GetComponent(TypeOf("Core.GameFlow"));
+            Assert.That((bool)Call(gameFlow, "RequestHitStop", .06f), Is.True);
+            yield return null;
+            Assert.That(Read<bool>(tint, "IsScreenFilterShown"), Is.True, "히트스톱은 필터를 지우지 않는다.");
+            float waited = 0f;
+            while (Read<bool>(tint, "IsScreenFilterShown") && waited < 1.5f) { waited += Time.unscaledDeltaTime; yield return null; }
+            Assert.That(Read<bool>(tint, "IsScreenFilterShown"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator ImmuneSoulGolemShieldAndRejectedDamageNeverTint()
         {
             SetProperty(state, "IsDamageBlockedForTesting", false);
@@ -111,6 +132,7 @@ namespace SoulShift.Player.Tests.Debuff
             Assert.That(Read<bool>(tint, "IsTintShown"), Is.True);
             Time.timeScale = 0f; yield return null; yield return null;
             Assert.That(Read<bool>(tint, "IsTintShown"), Is.False);
+            Assert.That(Read<bool>(tint, "IsScreenFilterShown"), Is.False);
         }
 
         [UnityTest]
