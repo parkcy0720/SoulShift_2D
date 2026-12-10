@@ -220,6 +220,36 @@ namespace SoulShift.InspectorMap.Tests
         }
 
         [UnityTest]
+        public IEnumerator SteppingOnAPlate_ShakesTheHud_ThenSettles_ButNotForTheAssassin()
+        {
+            yield return Prepare();
+            // 시험은 보스 등장 연출을 꺼 두므로, 연출이 가린 HUD가 있으면 다시 켠다.
+            var hud = (Component)Object.FindFirstObjectByType(TypeOf("UI.HUDController"), FindObjectsInactive.Include);
+            Assert.That(hud, Is.Not.Null);
+            for (var node = hud.transform; node != null; node = node.parent) node.gameObject.SetActive(true);
+            yield return null;
+            var shake = hud.GetComponent(TypeOf("UI.PlateStepHudShake"));
+            Assert.That(shake, Is.Not.Null);
+
+            // 프레임을 넘기는 동안 뜬 이야기가 게임을 멈추면 발판이 작동하지 않으므로 넘기고 시작한다.
+            var story = Find("UI.Story.StoryGameplayController");
+            for (var i = 0; i < 5 && story != null && Read<bool>(story, "IsShowing"); i++) { Call(story, "SkipCurrentStory"); yield return null; }
+            Assert.That(Read<object>(flow, "State").ToString(), Is.EqualTo("Play"));
+
+            Enter("Assassin");
+            player.transform.position = Positions[0]; Advance(.1f);
+            Assert.That(Read<bool>(shake, "IsShaking"), Is.False, "암살자는 발판 디버프가 없어 흔들리지 않는다");
+
+            Enter("Mage"); player.transform.position = Positions[0]; Advance(.01f);
+            Assert.That(Read<int>(runtime, "TriggerCount"), Is.EqualTo(1));
+            Assert.That(Read<bool>(shake, "IsShaking"), Is.True);
+            Enter("Assassin"); // 옮긴 발판이 다시 작동하지 않게 한다.
+            var until = Time.realtimeSinceStartup + 5f;
+            while (Read<bool>(shake, "IsShaking") && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(Read<bool>(shake, "IsShaking"), Is.False, "곧 제자리로 돌아온다");
+        }
+
+        [UnityTest]
         public IEnumerator AssassinAndSoul_LeaveSensorAndTimerUntouched_ChangingBodyRechecksImmunity()
         {
             yield return Prepare();

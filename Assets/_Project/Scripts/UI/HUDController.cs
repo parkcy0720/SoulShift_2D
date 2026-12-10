@@ -109,6 +109,12 @@ namespace SoulShift.UI
         [Tooltip("붕괴가 0에 가까울 때의 흔들림 크기(640x360 기준 px). 임계값에서는 1px.")]
         [SerializeField, Min(0f)] private float bodyShakeMaxPixels = 4f;
 
+        [Header("발판 밟기 HUD 흔들림 (#793, 임시값)")]
+        [Tooltip("발판을 밟았을 때 HUD가 흔들리는 시간(초). 0이면 끈다.")]
+        [SerializeField, Min(0f)] private float plateShakeSeconds = .5f;
+        [Tooltip("흔들림 시작 크기(640x360 기준 px). 점점 약해진다.")]
+        [SerializeField, Min(0f)] private float plateShakeMaxPixels = 6f;
+
         [Header("재화·스킬 (선택)")]
         [SerializeField] private CoinWallet coinWallet;
         [SerializeField] private Text coinText;
@@ -160,6 +166,7 @@ namespace SoulShift.UI
         {
             HudBackgroundOpacity.Attach(gameObject);
             BodyCollapseHudShake.Attach(gameObject, player, gameFlow, bodyShakeThresholdPercent, bodyShakeMaxPixels);
+            PlateStepHudShake.Attach(gameObject, gameFlow, plateShakeSeconds, plateShakeMaxPixels);
         }
 
         private void OnEnable()
