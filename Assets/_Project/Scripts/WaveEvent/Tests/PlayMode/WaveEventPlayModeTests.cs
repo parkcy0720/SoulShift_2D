@@ -1001,6 +1001,30 @@ namespace SoulShift.WaveEvent.Tests
             DisablePeriodic();
         }
 
+        // #788: 상한 10(저장 값과 같은 값)으로, 한 웨이브가 상한보다 많이 만들어도(30마리) 엘리트는 10마리를 넘지 않는다.
+        // 첫 번째 보스 웨이브·최종 보스는 확률 1이어도 엘리트가 0마리다. 기존 시험의 6 기대값(Build 기본 상한 6)은 그대로 둔다.
+        [UnityTest]
+        public IEnumerator Elite788_SecondBossWave_CappedAtTen_FirstAndFinalBossHaveNone()
+        {
+            Build(1f, 0f, 0f, 10);
+            Set(waveSettings, "durationSeconds", 3f); // 30마리 > 상한 10
+            Play();
+            Call(controller, "SetEliteHooks", (Func<GameObject, bool>)(go => true), null);
+
+            KillBoss(0, false);
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 8f);
+            Assert.AreEqual(0, (int)Get(controller, "EliteCount"), "첫 번째 보스 웨이브에는 엘리트가 없다");
+
+            KillBoss(1, false);
+            Assert.IsTrue((bool)Get(controller, "IsEliteActive"));
+            yield return WaitUntil(() => !(bool)Get(controller, "IsActive"), 8f);
+            Assert.AreEqual(10, (int)Get(controller, "EliteCount"), "확률 1이면 상한 10마리까지만");
+
+            KillBoss(2, true);
+            Assert.IsFalse((bool)Get(controller, "IsActive"), "최종 보스 처치에는 웨이브도 엘리트도 없다");
+            Assert.AreEqual(10, (int)Get(controller, "EliteCount"), "최종 보스로 엘리트가 늘지 않는다");
+        }
+
         [UnityTest]
         public IEnumerator EliteUnlock_AfterSecondBoss_LaterPeriodicWavesHaveElites_NewRunResets()
         {
@@ -1631,7 +1655,7 @@ namespace SoulShift.WaveEvent.Tests
 
         // killDelay: 보스 처치 뒤 웨이브 시작 지연(#738). 기존 시험은 웨이브 자체를 보므로 0(즉시)으로 두고, 지연 시험만 값을 준다.
         // dialogueGap: 처치 대사가 끝난 뒤 웨이브까지의 텀(#738). 기존 시험은 신호 직후 시작을 보므로 0, 텀 시험만 값을 준다.
-        private void Build(float eliteChance = 0f, float killDelay = 0f, float dialogueGap = 0f)
+        private void Build(float eliteChance = 0f, float killDelay = 0f, float dialogueGap = 0f, int maxElites = 6)
         {
             prefabA = Template("WaveA");
             prefabB = Template("WaveB");
@@ -1688,7 +1712,7 @@ namespace SoulShift.WaveEvent.Tests
             waveSettings = WaveEventSettings.Create(Rate, Duration, 12f, 14f, 8, 22.5f);
             created.Add(waveSettings);
             Set(waveSettings, "eliteChance", eliteChance);
-            Set(waveSettings, "maxElites", 6);
+            Set(waveSettings, "maxElites", maxElites);
 
             var host = Inactive("WaveEvent");
             var adapter = host.AddComponent(CoreType("SoulShift.Core.SpawnDirectorWaveSpawner"));

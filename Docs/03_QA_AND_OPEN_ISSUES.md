@@ -2766,3 +2766,12 @@
 - **우선순위·기존 규칙:** 보스 처치 웨이브 우선(#719)과 처치 후 규칙(#738)은 그대로.
 - **시험:** PlayMode `WaveEventPlayModeTests`(전투 중 0회·처치 웨이브 1회·재개 몰림 없음, 최종 보스 0회, 개발자 창 이동, 처치 없이 사라짐, 게임 오버·타이틀 복귀 뒤 새 런, 진행 중 주기 웨이브 유지, 보스 없음 회귀), `BossArrivalSequencePlayModeTests`(실제 등장 연출·전투·사망 연출·처치 대사 경로, 최종 보스), `WaveWarningPlayModeTests`(Main의 컨트롤러·경고 화면).
 - **NOT_RUN:** 실제 화면에서 보스전 중 경고·사이렌이 없는 것의 육안 확인.
+
+## #788 엘리트 적 등장 확률·최대 수 상향 (임시값, TBD)
+
+- **변경:** `WaveEventSettings.eliteChance` 0.1 → **0.25**, `maxElites` 6 → **10**. 두 값 모두 플레이테스트 뒤 조정할 임시값(TBD)이며 툴팁에도 적었다.
+- **함께 올린 이유:** 확률만 올리면 한 웨이브의 엘리트 수가 `maxElites` 상한에 막혀 체감이 달라지지 않는다. 그래서 상한도 같이 올렸다. 엘리트는 웨이브가 만든 몸 적 4종만 되므로(잡몹 제외) 실제 기대 마릿수는 "몸 적 수 × 확률"이다(웨이브 전체 마릿수×확률이 아님).
+- **저장 값 위치:** Main 씬(`Assets/Scenes/Main.unity`)의 `WaveEventController.settings`는 설정 에셋(`Assets/_Project/ScriptableObjects/Spawn/WaveEventSettings.asset`)을 참조하고 씬에는 엘리트 값이 따로 없다. 그래서 코드 기본값과 에셋 값(22·23줄) 두 곳만 바꿨다. 발판 웨이브(`PlateWaveSettings`)는 이 에셋을 빌려 쓰지만 잡몹만 만들어 엘리트와 무관하다.
+- **바꾸지 않은 것:** 엘리트가 나오는 웨이브(두 번째 보스 처치 웨이브, 그 뒤 주기 웨이브), 총 마릿수, 엘리트 배율·스킬.
+- **시험:** EditMode `EliteChanceSettingsTests`(저장 값 0.25·10, Main이 그 에셋을 덮어쓰지 않고 참조, 상한 10), PlayMode `Elite788_SecondBossWave_CappedAtTen_FirstAndFinalBossHaveNone`(30마리 웨이브에서 엘리트 정확히 10, 첫·최종 보스 0). 기존 시험은 상한 6을 직접 지정하므로 그대로다.
+- **NOT_RUN:** 실제 플레이에서 엘리트가 더 자주 보이는지 체감, 엘리트 10마리 동시 성능.

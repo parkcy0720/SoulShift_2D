@@ -19,5 +19,5 @@ MonoBehaviour:
   directionSectors: 8
   angleJitterDegrees: 22.5
   maxPositionAttempts: 12
-  eliteChance: 0.1
-  maxElites: 6
+  eliteChance: 0.25
+  maxElites: 10
