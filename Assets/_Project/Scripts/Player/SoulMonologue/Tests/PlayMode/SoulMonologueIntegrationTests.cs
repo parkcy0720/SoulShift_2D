@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 using NUnit.Framework;
+using SoulShift.Enemies;
 using SoulShift.Player.Monologue;
 using SoulShift.Skills;
 using SoulShift.MapEffects;
@@ -500,7 +501,10 @@ namespace SoulShift.Player.Tests
             Assert.AreEqual(before, queue.Remaining, .001f, "일시정지 중에는 5초 타이머가 멈춘다.");
         }
         // ---- #790 상황별 대사 추가: 보스 처치·상자 개봉·스킬 레벨업·다시 빙의 ----
-        private Component director, spawner;
+        private Component director, spawner, arrivalSequence;
+        // 처치 대사 뒤 대기(#800 리뷰 P1): 실제 연결 경로(BossKilled → 대기 → LateUpdate의 PresentBossDefeated)를 프레임 없이 진행시킨다.
+        private void SettleBossDefeated(int frames = 3) { for (var i = 0; i < frames; i++) Call(controller, "PresentBossDefeated"); }
+        private void SetDefeatDialogue(int boss) => arrivalSequence.GetType().GetField("defeatLineBoss", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(arrivalSequence, boss);
         // 컨트롤러는 Start에서 한 번 연결되므로, 보스 감독·상자 생성기를 만든 뒤 껐다 켜서 실제 연결 경로(Bind)를 다시 지나게 한다.
         private IEnumerator RewireWithBossObjects()
         {
@@ -509,6 +513,7 @@ namespace SoulShift.Player.Tests
             LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[BossDirector\] Inspector"));
             director = new GameObject("BossDirector").AddComponent(Runtime("Bosses.BossDirector"));
             spawner = new GameObject("BossChestSpawner").AddComponent(Runtime("Bosses.BossChestSpawner"));
+            arrivalSequence = director.gameObject.AddComponent(Runtime("Bosses.BossArrivalSequence")); // 참조가 없어 OnEnable에서 바로 반환한다. 처치 대사 중 여부(IsBossDialogueActive)만 시험에서 쓴다.
             ((Behaviour)controller).enabled = true;
             yield return null;
             queue.Reset();
@@ -527,17 +532,17 @@ namespace SoulShift.Player.Tests
         {
             yield return RewireWithBossObjects();
             Raise(director, "BossKilled", 0, Vector2.zero, true);
-            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "최종 보스는 처치 뒤 컷씬이 이어지므로 말하지 않는다.");
+            SettleBossDefeated(); queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "최종 보스는 처치 뒤 컷씬이 이어지므로 말하지 않는다.");
             Raise(director, "BossKilled", 0, Vector2.zero, false);
-            queue.Tick(0, 3, 12);
+            SettleBossDefeated(); queue.Tick(0, 3, 12); // 리뷰 반영: 처치 순간이 아니라 안정화 프레임 뒤에 말한다.
             Assert.AreEqual("BossDefeated", queue.CurrentKey);
             Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.BossDefeated), queue.CurrentText);
             queue.Tick(3.1f, 3, 12); Assert.IsNull(queue.CurrentKey, "표시 시간 3초");
             queue.Tick(20f, 3, 12);
-            Raise(director, "BossKilled", 1, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Raise(director, "BossKilled", 1, Vector2.zero, false); SettleBossDefeated(); queue.Tick(0, 3, 12);
             Assert.IsNull(queue.CurrentKey, "30초 쿨다운 안에는 다시 말하지 않는다.");
             queue.Tick(10f, 3, 12);
-            Raise(director, "BossKilled", 1, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Raise(director, "BossKilled", 1, Vector2.zero, false); SettleBossDefeated(); queue.Tick(0, 3, 12);
             Assert.AreEqual("BossDefeated", queue.CurrentKey, "30초 뒤에는 다시 말한다.");
         }
         [UnityTest]
@@ -546,13 +551,13 @@ namespace SoulShift.Player.Tests
             yield return RewireWithBossObjects();
             wallet.TryAdd(100); yield return null;
             Assert.AreEqual("Shop", queue.CurrentKey);
-            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Raise(director, "BossKilled", 0, Vector2.zero, false); SettleBossDefeated();
             Assert.AreEqual("Shop", queue.CurrentKey, "표시 중인 대사를 끊지 않는다.");
             Assert.AreEqual(1, queue.PendingCount);
             queue.Tick(3.1f, 3, 12); Assert.AreEqual("BossDefeated", queue.CurrentKey, "앞 대사가 끝나면 이어서 나온다.");
             queue.Tick(3.1f, 3, 12);
             Call(controller, "ResetRun");
-            Raise(director, "BossKilled", 0, Vector2.zero, false); queue.Tick(0, 3, 12);
+            Raise(director, "BossKilled", 0, Vector2.zero, false); SettleBossDefeated(); queue.Tick(0, 3, 12);
             Assert.AreEqual("BossDefeated", queue.CurrentKey, "새 런에서는 쿨다운이 초기화된다.");
         }
         [UnityTest]
@@ -639,6 +644,377 @@ namespace SoulShift.Player.Tests
             for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
             Assert.IsFalse(queue.Contains("Repossession"), "새 런에서는 이전 런의 대기를 버린다.");
             yield return null;
+        }
+
+        // ---- #800 리뷰 반영: P1 보스 처치 대사 시점, P2 영혼 전환, 일시정지 재충전 ----
+        [UnityTest]
+        public IEnumerator BossDefeatedIsNotRequestedAtKillMomentAndWaitsForDefeatDialogueThenInputLock()
+        {
+            yield return RewireWithBossObjects();
+            SetDefeatDialogue(0); // BossKilled가 불릴 때 처치 대사 화면이 이미 시작된 상태(실제 BossDefeated가 BossKilled 직전에 부른다)
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            queue.Tick(0, 3, 12);
+            Assert.IsNull(queue.CurrentKey, "(a) 처치 순간에는 요청되지 않는다.");
+            Assert.AreEqual(0, queue.PendingCount);
+            SettleBossDefeated(30); queue.Tick(0, 3, 12);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "(c) 처치 대사 화면 동안 계속 기다린다.");
+            SetDefeatDialogue(-1); Time.timeScale = 0f; // 대사가 끝났지만 정지·슬로우 같은 입력 잠금이 남아 있다.
+            SettleBossDefeated(30);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "입력 잠금이 풀릴 때까지 기다린다.");
+            Time.timeScale = 1f;
+            SettleBossDefeated(2); Assert.IsFalse(queue.Contains("BossDefeated"), "풀린 직후에는 안정화 프레임을 기다린다.");
+            SettleBossDefeated(1); queue.Tick(0, 3, 12);
+            Assert.AreEqual("BossDefeated", queue.CurrentKey, "(b) 대사가 끝나고 입력 잠금이 풀린 뒤에 나온다.");
+            Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.BossDefeated), queue.CurrentText);
+        }
+        [UnityTest]
+        public IEnumerator PendingBossDefeatedIsCancelledByRunResetSoulAndFinalBoss()
+        {
+            yield return RewireWithBossObjects();
+            SetDefeatDialogue(0);
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Call(controller, "ResetRun"); SetDefeatDialogue(-1); SettleBossDefeated(10);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "(d) 대기 중 새 런이면 나오지 않는다.");
+            EnterBody();
+            SetDefeatDialogue(0);
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul"));
+            queue.Reset(); SetDefeatDialogue(-1); SettleBossDefeated(10);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "영혼으로 돌아가면 처치 대사를 말하지 않는다.");
+            SetDefeatDialogue(0);
+            Raise(director, "BossKilled", 0, Vector2.zero, true);
+            SetDefeatDialogue(-1); SettleBossDefeated(10);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "최종 보스는 대기도 하지 않는다.");
+        }
+        [UnityTest]
+        public IEnumerator PauseRefillsSettleFramesOfRepossessionAndBossDefeated()
+        {
+            yield return RewireWithBossObjects();
+            EnterBody();
+            BeginPossess("Golem");
+            for (var i = 0; i < 3; i++) Call(controller, "PresentFirstPossession");
+            queue.Tick(0, 3, 12); queue.Tick(3.1f, 3, 12);
+            var fromSoul = Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul");
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Call(controller, "PresentRepossession"); Call(controller, "PresentRepossession"); SettleBossDefeated(2); // 안정화 프레임이 1만 남았다.
+            var stateType = Runtime("Core.GameState");
+            Call(controller, "OnStateChanged", Enum.Parse(stateType, "Play"), Enum.Parse(stateType, "Pause"));
+            Call(controller, "OnStateChanged", Enum.Parse(stateType, "Pause"), Enum.Parse(stateType, "Play"));
+            Call(controller, "PresentRepossession"); Call(controller, "PresentRepossession"); SettleBossDefeated(2);
+            Assert.IsFalse(queue.Contains("Repossession"), "일시정지에서 돌아온 뒤 안정화 프레임을 새로 센다.");
+            Assert.IsFalse(queue.Contains("BossDefeated"));
+            Call(controller, "PresentRepossession"); SettleBossDefeated(1);
+            Assert.IsTrue(queue.Contains("Repossession")); Assert.IsTrue(queue.Contains("BossDefeated"));
+        }
+        [UnityTest]
+        public IEnumerator QueuedRepossessionIsCancelledWhenBodyIsLostBeforeItIsShown()
+        {
+            EnterBody();
+            BeginPossess("Golem");
+            for (var i = 0; i < 3; i++) Call(controller, "PresentFirstPossession");
+            queue.Tick(0, 3, 12); queue.Tick(3.1f, 3, 12);
+            wallet.TryAdd(100); yield return null; // 다른 대사가 표시 중이라 다시 빙의 대사는 대기열에 머문다.
+            Assert.AreEqual("Shop", queue.CurrentKey);
+            Call(controller, "OnPossessed", LoadBody("Mage"), Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul"));
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            Assert.IsTrue(queue.Contains("Repossession"), "대기열에 들어가 있다.");
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul")); // E로 이탈
+            Assert.IsFalse(queue.Contains("Repossession"), "영혼 전환 때 취소한다.");
+            for (var i = 0; i < 4; i++) { queue.Tick(3.1f, 3, 12); Assert.AreNotEqual("Repossession", queue.CurrentKey, "영혼 진입 대사 뒤에도 나오지 않는다."); }
+        }
+
+        // ---- #800 후속: 포위·원거리 위협·근접 적 접근 상황 판정 ----
+        private readonly System.Collections.Generic.List<Object> spawnedAssets = new System.Collections.Generic.List<Object>();
+        private static readonly BindingFlags NonPublicField = BindingFlags.Instance | BindingFlags.NonPublic;
+        private static Type ScannerType => Runtime("Player.SoulMonologueSituationScanner");
+        private static void SetField(object target, string name, object value) =>
+            target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).SetValue(target, value);
+        private object NewSettings(Action<object> tweak = null)
+        {
+            var settings = Activator.CreateInstance(Runtime("Player.SoulMonologueSituationSettings"));
+            tweak?.Invoke(settings);
+            return settings;
+        }
+        private object NewScanner(Action<object> tweak = null) => Activator.CreateInstance(ScannerType, NewSettings(tweak));
+        // 한 번 진행한다. 같은 호출 경로(TryUpdate)로 시험한다.
+        private static bool Step(object scanner, float seconds, Vector2 playerAt, SoulMonologueSituationMask mask, out SoulMonologueCue cue)
+        {
+            Physics2D.SyncTransforms();
+            var args = new object[] { seconds, playerAt, mask, null };
+            var fired = (bool)scanner.GetType().GetMethod("TryUpdate").Invoke(scanner, args);
+            cue = fired ? (SoulMonologueCue)args[3] : default;
+            return fired;
+        }
+        private static int Stat(object scanner, string property) => (int)scanner.GetType().GetProperty(property).GetValue(scanner);
+        private GameObject NewEnemy(string id, Vector2 at, bool ranged = false, bool elite = false, float attackRange = 1.25f, int colliders = 1)
+        {
+            var go = new GameObject(id + "@" + at); go.SetActive(false); go.transform.position = at;
+            for (var i = 0; i < colliders; i++)
+            {
+                var host = i == 0 ? go : new GameObject("Hit" + i);
+                if (i > 0) { host.transform.SetParent(go.transform, false); }
+                host.AddComponent<BoxCollider2D>().size = Vector2.one * .4f;
+            }
+            var life = go.AddComponent<EnemyLifecycle2D>();
+            go.GetComponent<Rigidbody2D>().gravityScale = 0f;
+            var definition = ScriptableObject.CreateInstance<EnemyDefinition>(); spawnedAssets.Add(definition);
+            typeof(EnemyDefinition).GetField("id", NonPublicField).SetValue(definition, id);
+            typeof(EnemyDefinition).GetField("attackRange", NonPublicField).SetValue(definition, attackRange);
+            Assert.IsTrue(life.Configure(definition, null), "적 정의가 유효해야 한다.");
+            go.GetComponent<EnemyBrain2D>().enabled = false; // 시험이 위치를 정한다.
+            if (ranged) go.AddComponent(Runtime("Integration.EnemyRangedAttackAdapter"));
+            if (elite)
+            {
+                var mark = go.AddComponent(Runtime("Mobs.MobElite"));
+                mark.GetType().GetProperty("IsElite").SetValue(mark, true);
+            }
+            go.SetActive(true);
+            return go;
+        }
+        private static Vector2 Around(float degrees, float radius) =>
+            new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * radius;
+        private void SurroundWithSix(float radius = 3f)
+        {
+            for (var i = 0; i < 6; i++) NewEnemy("enemy.melee", Around(i * 60f + 10f, radius));
+        }
+        private static bool Run(object scanner, int scans, SoulMonologueSituationMask mask, out SoulMonologueCue cue, Vector2? at = null)
+        {
+            cue = default;
+            for (var i = 0; i < scans; i++) if (Step(scanner, .25f, at ?? Vector2.zero, mask, out cue)) return true;
+            return false;
+        }
+        [UnityTearDown]
+        public IEnumerator DestroySpawnedAssets()
+        {
+            foreach (var asset in spawnedAssets) if (asset != null) Object.DestroyImmediate(asset);
+            spawnedAssets.Clear();
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SurroundNeedsSustainedEnemiesInEnoughSectorsAndCountsEachEnemyOnce()
+        {
+            SurroundWithSix();
+            var scanner = NewScanner();
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _), "0.25초: 유지 시간 전");
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _), "0.5초: 유지 시간 전");
+            Assert.AreEqual(6, Stat(scanner, "LastSurroundEnemies")); Assert.AreEqual(6, Stat(scanner, "LastSurroundSectors"));
+            Assert.IsTrue(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out var cue), "0.75초 유지되면 말한다.");
+            Assert.AreEqual(SoulMonologueCue.Surrounded, cue);
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _), "말한 뒤에는 유지 시간을 다시 센다(반복 방지).");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator EnemiesPackedOnOneSideAreNotSurroundedEvenWhenManyAndMultiColliderEnemyCountsOnce()
+        {
+            for (var i = 0; i < 9; i++) NewEnemy("enemy.melee", Around(i * 8f, 3f)); // 0~64도: 구역 2~3개에만 몰려 있다.
+            var scanner = NewScanner();
+            Assert.IsFalse(Run(scanner, 8, SoulMonologueSituationMask.All, out _), "한쪽에 몰린 적은 포위가 아니다.");
+            Assert.AreEqual(9, Stat(scanner, "LastSurroundEnemies")); Assert.LessOrEqual(Stat(scanner, "LastSurroundSectors"), 3);
+            foreach (var go in GameObject.FindObjectsByType<EnemyLifecycle2D>(FindObjectsSortMode.None)) Object.DestroyImmediate(go.gameObject);
+            for (var i = 0; i < 5; i++) NewEnemy("enemy.melee", Around(i * 72f + 10f, 3f), colliders: 3); // 충돌체 15개, 적 5마리, 5구역
+            var second = NewScanner();
+            Assert.IsFalse(Run(second, 8, SoulMonologueSituationMask.All, out _), "충돌체가 많아도 적 단위로 5마리뿐이라 6마리 기준에 못 미친다.");
+            Assert.AreEqual(5, Stat(second, "LastSurroundEnemies"), "여러 충돌체를 가진 같은 적은 한 번만 센다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator SurroundIgnoresFarEnemiesDeadEnemiesAndBosses()
+        {
+            for (var i = 0; i < 3; i++) NewEnemy("enemy.melee", Around(i * 120f, 3f));
+            for (var i = 0; i < 3; i++) NewEnemy("enemy.melee", Around(i * 120f + 60f, 8f)); // 반경 6 밖
+            var boss = NewEnemy("boss.mid", Around(30f, 3f)); var dead = NewEnemy("enemy.melee", Around(150f, 3f));
+            dead.GetComponent<EnemyHealth>().TryTakeDamage(new SoulShift.Combat.DamageInfo(99999f, null));
+            var scanner = NewScanner();
+            Assert.IsFalse(Run(scanner, 8, SoulMonologueSituationMask.All, out _));
+            Assert.AreEqual(3, Stat(scanner, "LastSurroundEnemies"), "반경 안의 살아 있는 일반 적만 센다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator RangedThreatNeedsAliveRangedRoleNormalEnemyWithOthersNearby()
+        {
+            NewEnemy("enemy.mage", Around(20f, 5f), ranged: true);
+            var scanner = NewScanner();
+            Assert.IsFalse(Run(scanner, 8, SoulMonologueSituationMask.All, out _), "주변에 다른 적이 없으면 말하지 않는다.");
+            NewEnemy("enemy.melee", Around(200f, 4f));
+            for (var i = 0; i < 3; i++) Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _));
+            Assert.IsTrue(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out var cue), "1초 유지되면 말한다.");
+            Assert.AreEqual(SoulMonologueCue.RangedThreat, cue);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator RangedThreatIgnoresEliteBossAndEnemiesWithoutRangedRoleInfo()
+        {
+            NewEnemy("enemy.melee", Around(200f, 4f));
+            NewEnemy("enemy.mage", Around(20f, 5f), ranged: true, elite: true); // 엘리트 제외
+            NewEnemy("boss.ranged", Around(40f, 5f), ranged: true);             // 보스 제외
+            NewEnemy("enemy.mage", Around(60f, 5f));                            // 이름이 mage여도 원거리 역할 정보(어댑터)가 없으면 무시
+            var scanner = NewScanner();
+            Assert.IsFalse(Run(scanner, 12, SoulMonologueSituationMask.All, out _));
+            Assert.AreEqual(0, Stat(scanner, "LastRangedThreats"));
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator RangedThreatIgnoresRangedEnemyBeyondScreenDistance()
+        {
+            NewEnemy("enemy.melee", Around(200f, 4f));
+            NewEnemy("enemy.mage", Around(20f, 12f), ranged: true);
+            Assert.IsFalse(Run(NewScanner(), 12, SoulMonologueSituationMask.All, out _));
+            yield return null;
+        }
+        // 근접 적 두 마리가 한 간격(0.5초)마다 step만큼 플레이어 쪽으로 움직인다. 첫 간격은 비교할 이전 위치가 없다.
+        private bool RunApproach(object scanner, GameObject[] enemies, float stepTowardPlayer, int intervals, Vector2 player, Vector2 playerStepPerInterval, out SoulMonologueCue cue)
+        {
+            cue = default;
+            for (var interval = 0; interval < intervals; interval++)
+            {
+                if (interval > 0)
+                {
+                    foreach (var enemy in enemies)
+                    {
+                        var toPlayer = (player - (Vector2)enemy.transform.position).normalized;
+                        enemy.transform.position += (Vector3)(toPlayer * stepTowardPlayer);
+                    }
+                    player += playerStepPerInterval;
+                }
+                Physics2D.SyncTransforms();
+                for (var half = 0; half < 2; half++) if (Step(scanner, .25f, player, SoulMonologueSituationMask.MeleeApproach, out cue)) return true;
+            }
+            return false;
+        }
+        [UnityTest]
+        public IEnumerator MeleeApproachNeedsMeleeEnemiesClosingOutsideAttackRangeForOneSecond()
+        {
+            var enemies = new[] { NewEnemy("enemy.melee", new Vector2(6f, 0f)), NewEnemy("enemy.melee", new Vector2(-6f, 1f)) };
+            var early = NewScanner();
+            // 간격 1: 이전 기록 없음, 간격 2: 0.5초 유지 → 1초 전이라 말하지 않는다.
+            Assert.IsFalse(RunApproach(early, enemies, .5f, 2, Vector2.zero, Vector2.zero, out _), "1초가 되기 전에는 말하지 않는다.");
+            Assert.AreEqual(2, Stat(early, "LastMeleeApproachers"));
+            enemies[0].transform.position = new Vector2(6f, 0f); enemies[1].transform.position = new Vector2(-6f, 1f);
+            var scanner = NewScanner();
+            // 간격 3에서 1.0초 유지 → 말한다.
+            Assert.IsTrue(RunApproach(scanner, enemies, .5f, 3, Vector2.zero, Vector2.zero, out var cue)); Assert.AreEqual(SoulMonologueCue.MeleeApproach, cue);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator MeleeApproachIgnoresEnemiesInsideAttackRangeGrowingDistanceAndPlayerOnlyMovement()
+        {
+            // (1) 공격 사거리(1.25) 안에서 다가오는 적은 제외
+            var close = new[] { NewEnemy("enemy.melee", new Vector2(1.2f, 0f)), NewEnemy("enemy.melee", new Vector2(-1.2f, .1f)) };
+            Assert.IsFalse(RunApproach(NewScanner(), close, .4f, 6, Vector2.zero, Vector2.zero, out _), "사거리 안은 제외");
+            foreach (var go in close) Object.DestroyImmediate(go);
+            // (2) 거리가 늘어나는 적은 제외
+            var away = new[] { NewEnemy("enemy.melee", new Vector2(3f, 0f)), NewEnemy("enemy.melee", new Vector2(-3f, .1f)) };
+            Assert.IsFalse(RunApproach(NewScanner(), away, -.5f, 6, Vector2.zero, Vector2.zero, out _), "멀어지면 제외");
+            foreach (var go in away) Object.DestroyImmediate(go);
+            // (3) 적은 제자리이고 플레이어만 다가가는 경우는 제외(플레이어 이동량을 뺀 적의 이동만 본다)
+            var still = new[] { NewEnemy("enemy.melee", new Vector2(9f, 0f)), NewEnemy("enemy.melee", new Vector2(9f, 1f)) };
+            var scanner = NewScanner(settings => SetField(settings, "meleeRadius", 12f));
+            Assert.IsFalse(RunApproach(scanner, still, 0f, 8, Vector2.zero, new Vector2(.6f, 0f), out _), "플레이어만 움직인 접근은 제외");
+            Assert.AreEqual(0, Stat(scanner, "LastMeleeApproachers"));
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator MeleeApproachIgnoresRangedRoleEnemies()
+        {
+            var enemies = new[] { NewEnemy("enemy.mage", new Vector2(6f, 0f), ranged: true), NewEnemy("enemy.mage", new Vector2(-6f, 1f), ranged: true) };
+            Assert.IsFalse(RunApproach(NewScanner(), enemies, .5f, 6, Vector2.zero, Vector2.zero, out _));
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator WhenSeveralSituationsHoldOnlyOneIsQueuedBySurroundRangedMeleePriority()
+        {
+            // 세 상황이 같은 검색에서 모두 유지 시간을 채우도록 맞춘다(포위·원거리 0.75초, 근접 0.5초, 근접 비교 간격 0.25초).
+            void Quick(object settings)
+            {
+                SetField(settings, "surroundSustain", .75f); SetField(settings, "rangedSustain", .75f);
+                SetField(settings, "meleeSustain", .5f); SetField(settings, "meleeSampleInterval", .25f);
+            }
+            var melee = new GameObject[5];
+            for (var i = 0; i < 5; i++) melee[i] = NewEnemy("enemy.melee", Around(i * 72f + 10f, 3f));
+            NewEnemy("enemy.mage", Around(40f, 4f), ranged: true);
+            var expected = new[] { SoulMonologueCue.Surrounded, SoulMonologueCue.RangedThreat, SoulMonologueCue.MeleeApproach };
+            var masks = new[]
+            {
+                SoulMonologueSituationMask.All,
+                SoulMonologueSituationMask.RangedThreat | SoulMonologueSituationMask.MeleeApproach,
+                SoulMonologueSituationMask.MeleeApproach
+            };
+            for (var m = 0; m < masks.Length; m++)
+            {
+                for (var i = 0; i < 5; i++) melee[i].transform.position = Around(i * 72f + 10f, 3f);
+                var scanner = NewScanner(Quick);
+                SoulMonologueCue cue = default; var fired = false; var firedAt = 0;
+                for (var scan = 0; scan < 3 && !fired; scan++)
+                {
+                    if (scan > 0) foreach (var enemy in melee) enemy.transform.position -= enemy.transform.position.normalized * .3f; // 적이 플레이어 쪽으로 다가온다.
+                    fired = Step(scanner, .25f, Vector2.zero, masks[m], out cue); firedAt = scan + 1;
+                }
+                Assert.IsTrue(fired, "마스크 " + m); Assert.AreEqual(3, firedAt, "세 상황이 모두 3번째 검색에서 채워진다.");
+                Assert.AreEqual(expected[m], cue, "동시에 참이면 포위 > 원거리 > 근접 순서로 하나만 낸다.");
+            }
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator ScannerResetClearsHeldTimeAndRearmsFullSustain()
+        {
+            SurroundWithSix();
+            var scanner = NewScanner();
+            Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _); Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _);
+            scanner.GetType().GetMethod("Reset").Invoke(scanner, null);
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _), "초기화 뒤에는 유지 시간을 처음부터 센다.");
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _));
+            Assert.IsTrue(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out _));
+            yield return null;
+        }
+
+        // 실제 연결 경로: 컨트롤러 LateUpdate → 판정 → 큐. 유지 시간·주기는 짧게 줄여 프레임 수를 줄인다(판정 규칙 자체는 위의 판정기 시험이 정확한 값으로 본다).
+        private object SituationSettings => controller.GetType().GetField("situation", NonPublicField).GetValue(controller);
+        private void FastSituations()
+        {
+            var settings = SituationSettings;
+            SetField(settings, "scanInterval", 0f); SetField(settings, "surroundSustain", 0f); // scanInterval 0: 프레임이 매우 짧은 배치 실행에서도 프레임마다 검색한다.
+            SetField(settings, "rangedSustain", 0f); SetField(settings, "meleeSustain", 0f);
+        }
+        private IEnumerator Frames(int count) { for (var i = 0; i < count; i++) yield return null; }
+        [UnityTest]
+        public IEnumerator SurroundedLineComesThroughControllerWithSixtySecondCooldown()
+        {
+            EnterBody(); FastSituations(); SurroundWithSix();
+            yield return Frames(30);
+            Assert.AreEqual("Surrounded", queue.CurrentKey);
+            Assert.AreEqual(SoulMonologueCatalog.Text(SoulMonologueCue.Surrounded), queue.CurrentText);
+            queue.Tick(3.1f, 3, 12); yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "같은 상황이 지속되는 동안 쿨다운(60초) 안에는 다시 말하지 않는다.");
+            queue.Tick(50f, 3, 12); yield return Frames(10);
+            Assert.IsFalse(queue.Contains("Surrounded"), "처음 말한 뒤 60초가 되기 전(약 53초)");
+            queue.Tick(8f, 3, 12); yield return Frames(30);
+            Assert.IsTrue(queue.Contains("Surrounded"), "60초 뒤에는 상황이 이어지면 다시 말한다.");
+        }
+        [UnityTest]
+        public IEnumerator SituationsAreNotJudgedForSoulOrWhenCurrentBodyAlreadyFits()
+        {
+            FastSituations(); SurroundWithSix();
+            yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "영혼 상태에서는 판정하지 않는다.");
+            var knight = LoadBody("Warrior"); Assert.IsNotNull(knight);
+            Assert.AreEqual(true, Call(player, "EnterBody", knight)); queue.Reset();
+            yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "이미 범위 공격 몸(기사)이면 포위 추천 문구를 내지 않는다.");
+        }
+        [UnityTest]
+        public IEnumerator SituationsWaitDuringBossDialogueAndRunResetClearsScanner()
+        {
+            yield return RewireWithBossObjects();
+            EnterBody(); FastSituations(); SurroundWithSix();
+            SetDefeatDialogue(0);
+            yield return Frames(20);
+            Assert.IsFalse(queue.Contains("Surrounded"), "처치 대사 화면 중에는 판정하지 않는다.");
+            SetDefeatDialogue(-1);
+            Time.timeScale = 0f; yield return new WaitForSecondsRealtime(.1f);
+            Assert.IsFalse(queue.Contains("Surrounded"), "입력 잠금 중에는 판정하지 않는다.");
+            Time.timeScale = 1f; yield return Frames(30);
+            Assert.IsTrue(queue.Contains("Surrounded"), "풀리면 판정한다.");
         }
         [UnityTest]
         public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()

@@ -1,1 +1,1 @@
-{"name":"SoulShift.SoulMonologue.PlayModeTests","references":["SoulShift.SoulMonologue.Rules","SoulShift.Skills","SoulShift.MapEffects","Unity.ugui","Unity.InputSystem"],"optionalUnityReferences":["TestAssemblies"]}
+{"name":"SoulShift.SoulMonologue.PlayModeTests","references":["SoulShift.SoulMonologue.Rules","SoulShift.Skills","SoulShift.MapEffects","SoulShift.Enemies","SoulShift.Combat","Unity.ugui","Unity.InputSystem"],"optionalUnityReferences":["TestAssemblies"]}

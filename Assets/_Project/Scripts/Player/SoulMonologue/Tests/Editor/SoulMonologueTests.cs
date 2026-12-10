@@ -177,6 +177,26 @@ namespace SoulShift.Player.Tests
             Assert.AreEqual("shop", q.CurrentKey); q.Tick(3.1f, 3, 12); Assert.AreEqual("BossDefeated", q.CurrentKey);
         }
         [Test]
+        public void ReviewWordingAndSituationGuideCuesAreFixed()
+        {
+            // #800 리뷰 반영: 상자 대사는 지급 뒤 문구, 레벨업은 "강해졌어".
+            Assert.AreEqual("상자 안의 것을 챙겼어. 이걸로 조금은 더 버틸 수 있겠지.", SoulMonologueCatalog.Text(SoulMonologueCue.ChestOpened));
+            Assert.AreEqual("힘이 한층 더 강해졌어!", SoulMonologueCatalog.Text(SoulMonologueCue.SkillLevelUp));
+            // 새 큐는 enum 맨 뒤에 붙는다(기존 순서 유지).
+            var values = (SoulMonologueCue[])Enum.GetValues(typeof(SoulMonologueCue));
+            Assert.AreEqual(SoulMonologueCue.Repossession, values[values.Length - 4]);
+            Assert.AreEqual(SoulMonologueCue.Surrounded, values[values.Length - 3]);
+            Assert.AreEqual(SoulMonologueCue.RangedThreat, values[values.Length - 2]);
+            Assert.AreEqual(SoulMonologueCue.MeleeApproach, values[values.Length - 1]);
+            foreach (var cue in new[] { SoulMonologueCue.Surrounded, SoulMonologueCue.RangedThreat, SoulMonologueCue.MeleeApproach })
+            {
+                Assert.AreEqual(30, SoulMonologueCatalog.Priority(cue), cue.ToString());
+                Assert.IsFalse(SoulMonologueCatalog.IsBossMapLine(cue), cue + ": 끊지 않는다.");
+                Assert.IsTrue(SoulMonologueCatalog.UsesSituationPolicy(cue), cue.ToString());
+                Assert.IsFalse(SoulMonologueCatalog.IsHint(cue), cue.ToString());
+            }
+        }
+        [Test]
         public void SettingDefaultsOnAndPersistsInOneKey()
         {
             var type = Type.GetType("SoulShift.Player.SoulMonologueSettings, Assembly-CSharp", true);
@@ -217,6 +237,32 @@ namespace SoulShift.Player.Tests
                 var text = SoulMonologueCatalog.Text(cue); Assert.IsNotEmpty(text);
                 foreach (var body in new[] { "골렘", "암살자", "기사", "마법사" }) Assert.IsFalse(text.Contains(body), cue.ToString());
             }
+        }
+    }
+
+    public sealed class SoulMonologueSituationMathTests
+    {
+        [TestCase(1f, 0f, 0)] [TestCase(1f, .9f, 0)] [TestCase(1f, 1.1f, 1)] [TestCase(0f, 1f, 2)] [TestCase(-1f, 0f, 4)]
+        [TestCase(0f, -1f, 6)] [TestCase(1f, -.1f, 7)] [TestCase(0f, 0f, 0)]
+        public void SectorsAreEightWayFortyFiveDegreeWedges(float dx, float dy, int expected) =>
+            Assert.AreEqual(expected, SoulMonologueSituationMath.SectorIndex(dx, dy));
+        [Test]
+        public void SurroundNeedsBothEnoughEnemiesAndEnoughSectors()
+        {
+            Assert.IsTrue(SoulMonologueSituationMath.IsSurrounded(6, 0b00011111, 6, 5));
+            Assert.IsFalse(SoulMonologueSituationMath.IsSurrounded(20, 0b00000111, 6, 5), "한쪽에 몰린 적은 수가 많아도 포위가 아니다.");
+            Assert.IsFalse(SoulMonologueSituationMath.IsSurrounded(5, 0b11111111, 6, 5), "사방에 있어도 수가 모자라면 아니다.");
+            Assert.AreEqual(5, SoulMonologueSituationMath.BitCount(0b10101011));
+        }
+        [Test]
+        public void EnemyApproachIgnoresPlayerOwnMovement()
+        {
+            // 적은 제자리, 플레이어만 5유닛 다가갔다: 적 이동량은 0.
+            Assert.AreEqual(0f, SoulMonologueSituationMath.EnemyApproach(10f, 0f, 10f, 0f, 5f, 0f), 1e-5f);
+            // 적이 1유닛 다가왔다.
+            Assert.AreEqual(1f, SoulMonologueSituationMath.EnemyApproach(10f, 0f, 9f, 0f, 0f, 0f), 1e-5f);
+            // 적이 멀어졌다.
+            Assert.Less(SoulMonologueSituationMath.EnemyApproach(9f, 0f, 10f, 0f, 0f, 0f), 0f);
         }
     }
 
