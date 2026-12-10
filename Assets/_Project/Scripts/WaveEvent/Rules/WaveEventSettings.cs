@@ -42,11 +42,11 @@ namespace SoulShift.WaveEvent
         [SerializeField] private bool spawnMobsOnly;
 
         [Header("엘리트 (두 번째 보스 처치 웨이브)")]
-        [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(TBD).")]
-        [SerializeField, Range(0f, 1f)] private float eliteChance = 0.1f;
+        [Tooltip("웨이브로 만든 적 한 마리가 엘리트가 될 확률(0~1). 회의에서 비율을 정하지 않아 임시값이다(#788: 0.1 → 0.25, 플레이테스트 뒤 조정, TBD).")]
+        [SerializeField, Range(0f, 1f)] private float eliteChance = 0.25f;
 
-        [Tooltip("한 웨이브에서 만들 엘리트 최대 마릿수. 0이면 제한 없음. 임시값(TBD).")]
-        [SerializeField, Min(0)] private int maxElites = 6;
+        [Tooltip("한 웨이브에서 만들 엘리트 최대 마릿수. 0이면 제한 없음. 확률만 올리면 상한에 막혀 체감이 안 바뀌어 함께 올렸다(#788: 6 → 10). 임시값(TBD).")]
+        [SerializeField, Min(0)] private int maxElites = 10;
 
         [Header("주기 웨이브 (#680, 60초마다 20초: 중간 보스 처치 웨이브 뒤에만, 다음 보스 30초 전부터는 쉼)")]
         [Tooltip("true면 런 시작 후 게임 시간 periodicInterval초마다 웨이브를 시작한다(보스 처치 웨이브와 별개로 추가). 경고 화면·사이렌은 WaveStarted를 그대로 쓴다.")]

@@ -2787,3 +2787,12 @@
 - **제외한 후보:** 웨이브 시작·엘리트 등장(이미 #650 대사 있음), 상점 임계(Shop 있음), 스킬 최대 레벨(SkillMax 있음), 새 스킬 획득(첫 빙의 직후 스킬 선택과 겹쳐 반복), 최종 보스 처치(컷씬), 몸 → 몸 갈아타기(빈번).
 - **A에게 물을 것:** 문구·정책 동의 여부, 빼고 싶은 상황, 다시 빙의를 런당 한 번이 아니라 쿨다운으로 할지, 새 큐를 enum 맨 뒤에 붙인 순서.
 - **프리팹:** `SoulMonologue.prefab`의 `lines`는 이전부터 일부 큐만 직렬화돼 있다(저장 시 `OnValidate`가 빠진 큐를 채움). 새 큐도 `TextFor`가 카탈로그로 대체하므로 프리팹은 고치지 않았다. Inspector에서 문구를 고치려면 프리팹을 한 번 선택·저장하면 새 항목이 채워진다.
+
+## #788 엘리트 적 등장 확률·최대 수 상향 (임시값, TBD)
+
+- **변경:** `WaveEventSettings.eliteChance` 0.1 → **0.25**, `maxElites` 6 → **10**. 두 값 모두 플레이테스트 뒤 조정할 임시값(TBD)이며 툴팁에도 적었다.
+- **함께 올린 이유:** 확률만 올리면 한 웨이브의 엘리트 수가 `maxElites` 상한에 막혀 체감이 달라지지 않는다. 그래서 상한도 같이 올렸다. 엘리트는 웨이브가 만든 몸 적 4종만 되므로(잡몹 제외) 실제 기대 마릿수는 "몸 적 수 × 확률"이다(웨이브 전체 마릿수×확률이 아님).
+- **저장 값 위치:** Main 씬(`Assets/Scenes/Main.unity`)의 `WaveEventController.settings`는 설정 에셋(`Assets/_Project/ScriptableObjects/Spawn/WaveEventSettings.asset`)을 참조하고 씬에는 엘리트 값이 따로 없다. 그래서 코드 기본값과 에셋 값(22·23줄) 두 곳만 바꿨다. 발판 웨이브(`PlateWaveSettings`)는 이 에셋을 빌려 쓰지만 잡몹만 만들어 엘리트와 무관하다.
+- **바꾸지 않은 것:** 엘리트가 나오는 웨이브(두 번째 보스 처치 웨이브, 그 뒤 주기 웨이브), 총 마릿수, 엘리트 배율·스킬.
+- **시험:** EditMode `EliteChanceSettingsTests`(저장 값 0.25·10, Main이 그 에셋을 덮어쓰지 않고 참조, 상한 10), PlayMode `Elite788_SecondBossWave_CappedAtTen_FirstAndFinalBossHaveNone`(30마리 웨이브에서 엘리트 정확히 10, 첫·최종 보스 0). 기존 시험은 상한 6을 직접 지정하므로 그대로다.
+- **NOT_RUN:** 실제 플레이에서 엘리트가 더 자주 보이는지 체감, 엘리트 10마리 동시 성능.
