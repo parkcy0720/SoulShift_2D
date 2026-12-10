@@ -98,10 +98,10 @@ namespace SoulShift.HunterRuins.Tests
         // ---- 문양 규칙 ---------------------------------------------------------------------------------------------
 
         [Test]
-        public void SpecConstants_ThreeSecondRounds_FiveGlyphs_OneSecondTelegraph_RadiusOnePointFive_DamageTwenty()
+        public void SpecConstants_ThreeSecondRounds_TwelveGlyphs_OneSecondTelegraph_RadiusOnePointFive_DamageTwenty()
         {
             Assert.That(Const<float>("IntervalSeconds"), Is.EqualTo(3f));
-            Assert.That(Const<int>("GlyphsPerRound"), Is.EqualTo(5));
+            Assert.That(Const<int>("GlyphsPerRound"), Is.EqualTo(12));
             Assert.That(Const<float>("TelegraphSeconds"), Is.EqualTo(1f));
             Assert.That(Const<float>("BlastRadius"), Is.EqualTo(1.5f));
             Assert.That(Const<float>("Damage"), Is.EqualTo(20f));
@@ -115,7 +115,7 @@ namespace SoulShift.HunterRuins.Tests
             Assert.That(ringPixels / 32f * scale, Is.EqualTo(1.5f).Within(1e-4f), "visible ring radius after scaling == blast radius");
             Assert.That(160f / 2f / 32f * scale, Is.GreaterThan(2f), "the 160px canvas (radius 2.5) must not be used as the blast radius");
             // PNG를 직접 측정: 문양 프레임의 보이는 고리 바깥 반지름이 상수보다 크지 않고 4px 안쪽이어야 한다.
-            foreach (var name in new[] { "telegraph_01", "telegraph_02", "telegraph_03", "burst_00" })
+            foreach (var name in new[] { "telegraph_01", "telegraph_02", "telegraph_03" })
             {
                 var path = "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_" + name + ".png";
                 var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);

@@ -15,6 +15,7 @@ namespace SoulShift.HunterRuins.Editor
     public static class HunterRuinsInstaller
     {
         public const string ArtRoot = "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1";
+        public const string BurstRoot = "Assets/_Project/Art/Map/HunterRuins_Burst_v2";
         public const string ArtAssetPath = "Assets/_Project/ScriptableObjects/Map/HunterRuinsArt.asset";
         public const string PrefabPath = "Assets/_Project/Prefabs/Map/HunterRuinsMap.prefab";
         private const string MainScene = "Assets/Scenes/Main.unity";
@@ -94,7 +95,8 @@ namespace SoulShift.HunterRuins.Editor
             art.conduitStraight = Load("Sprites", "conduit_straight"); art.conduitCorner = Load("Sprites", "conduit_corner");
             art.conduitJunction = Load("Sprites", "conduit_junction");
             art.telegraph = new[] { Load("FX", "telegraph_00"), Load("FX", "telegraph_01"), Load("FX", "telegraph_02"), Load("FX", "telegraph_03") };
-            art.burst = new[] { Load("FX", "burst_00"), Load("FX", "burst_01"), Load("FX", "burst_02"), Load("FX", "burst_03") };
+            art.burst = new Sprite[4];
+            for (var i = 0; i < 4; i++) art.burst[i] = AssetDatabase.LoadAssetAtPath<Sprite>($"{BurstRoot}/HunterRuins_burst_v2_{i:00}.png");
         }
 
         /// <summary>32 PPU·Point·무압축·Mipmap 끔·NPOT 유지를 검사한다. 어긋나면 예외(임포트 설정은 고치지 않는다).</summary>

@@ -6,19 +6,19 @@ namespace SoulShift.HunterRuins
 {
     /// <summary>
     /// 마력 유적 문양 규칙(#551, 기획서 §19.2·명세서 AD-MP05). 시간·위치·피해 판정만 다루는 순수 규칙이라 Unity 장면 없이 시험한다.
-    /// - 3초마다 새 회차, 회차마다 정확히 5개를 같은 순간에 만든다.
+    /// - 3초마다 새 회차, 회차마다 정확히 GlyphsPerRound개(#792: 5 → 12, Inspector에서 조정)를 같은 순간에 만든다.
     /// - 위치는 생성 순간 카메라 화면과 실제 전투 영역의 교집합 안에서 무작위로 고르고, 문양 전체가 보이도록 반경 여백을 둔다(불가능하면 줄인다).
     /// - 1초 예고 뒤 반경 1.5유닛 폭발, 고정 피해 20. 같은 회차에서 여러 문양에 맞아도 회차당 최대 20.
     /// </summary>
     public static class HunterRuinsGlyphRules
     {
         public const float IntervalSeconds = 3f;
-        public const int GlyphsPerRound = 5;
+        public const int GlyphsPerRound = 12;
         public const float TelegraphSeconds = 1f;
         public const float BlastRadius = 1.5f;
         public const float Damage = 20f;
         /// <summary>같은 회차의 문양 중심끼리 이 거리 이상 떨어뜨린다(시험값). 겹쳐도 피해는 회차당 한 번이라 안전상 제한은 아니다.</summary>
-        public const float MinSeparation = 1.0f;
+        public const float MinSeparation = 2.2f;
 
         // 문양 PNG(160×160, 5×5 유닛)의 보이는 원: 프레임 측정 결과 반경 약 48px(핵심 고리 44.9px~바깥 가장자리 51px)이고
         // 중심은 캔버스 중심에서 (-1.5, -6.5)px 아래·왼쪽이다. 캔버스 전체(반경 2.5)가 아니라 이 원을 피해 반경(1.5)에 맞춘다.
@@ -31,6 +31,12 @@ namespace SoulShift.HunterRuins
 
         /// <summary>스프라이트 중심에서 보이는 원 중심까지의 월드 오프셋(배율 적용). 스프라이트를 문양 중심 − 이 값에 놓는다.</summary>
         public static Vector2 RingCenterOffset => RingCenterOffsetPixels / PixelsPerUnit * SpriteScale;
+
+        // #792 폭발 그림 v2(256×256)의 바닥 원: 반경 약 49.5px로 예고 원과 같고, 중심은 캔버스 중심에서 (-0.5, -4.5)px이다.
+        public static readonly Vector2 BurstRingCenterOffsetPixels = new Vector2(-.5f, -4.5f);
+
+        /// <summary>폭발 스프라이트를 문양 중심 − 이 값에 놓으면 바닥 원이 문양 중심에 온다.</summary>
+        public static Vector2 BurstRingCenterOffset => BurstRingCenterOffsetPixels / PixelsPerUnit * SpriteScale;
 
         /// <summary>카메라 화면(월드 사각형)과 전투 영역의 교집합. 겹치지 않으면 빈 사각형(너비 0).</summary>
         public static Rect Intersect(Rect a, Rect b)

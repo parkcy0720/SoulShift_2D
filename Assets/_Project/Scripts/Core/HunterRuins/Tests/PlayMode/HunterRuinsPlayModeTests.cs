@@ -141,7 +141,7 @@ namespace SoulShift.HunterRuins.Tests
         }
 
         [UnityTest]
-        public IEnumerator Rounds_EveryThreeSeconds_ExactlyFiveGlyphsAtOnce_InsideCameraAndBattleArea_FixedInWorld()
+        public IEnumerator Rounds_EveryThreeSeconds_ExactlyTwelveGlyphsAtOnce_InsideCameraAndBattleArea_FixedInWorld()
         {
             yield return Prepare();
             player.transform.position = Playable.center;
@@ -149,8 +149,8 @@ namespace SoulShift.HunterRuins.Tests
             Tick(2.99f);
             Assert.That(Spawned, Is.Zero, "no round before 3 seconds");
             Tick(0.02f);
-            Assert.That(Spawned, Is.EqualTo(1)); Assert.That(Active, Is.EqualTo(5), "five glyphs in the same round at the same moment");
-            var first = Centers; Assert.That(first.Count, Is.EqualTo(5));
+            Assert.That(Spawned, Is.EqualTo(1)); Assert.That(Active, Is.EqualTo(12), "twelve glyphs in the same round at the same moment");
+            var first = Centers; Assert.That(first.Count, Is.EqualTo(12));
             var view = View(camera); var area = Playable;
             foreach (var center in first)
             {
@@ -161,20 +161,20 @@ namespace SoulShift.HunterRuins.Tests
 
             // 위치 고정: 플레이어와 카메라가 움직여도 문양의 월드 좌표는 그대로다.
             var glyphs = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Where(r => r.name == "RuinsGlyph").Select(r => r.transform).ToArray();
-            Assert.That(glyphs.Length, Is.EqualTo(5));
+            Assert.That(glyphs.Length, Is.EqualTo(12));
             var before = glyphs.Select(g => g.position).ToArray();
             player.transform.position += new Vector3(6f, 3f, 0f); camera.transform.position += new Vector3(4f, -2f, 0f);
             yield return null; Tick(0.3f);
             for (var i = 0; i < glyphs.Length; i++) Assert.That(glyphs[i].position, Is.EqualTo(before[i]), "glyph " + i + " must not follow the player or the camera");
             Assert.That(glyphs.All(g => g.parent != player.transform && g.parent != camera.transform));
 
-            // 다음 회차는 3초 뒤이고 위치는 새로 뽑는다(이전 회차 반복 아님). 한 회차는 늘 5개.
+            // 다음 회차는 3초 뒤이고 위치는 새로 뽑는다(이전 회차 반복 아님). 한 회차는 늘 12개.
             Tick(2.4f);
             Assert.That(Spawned, Is.EqualTo(1), "still the first cycle at 2.99s");
             Tick(0.31f);
             Assert.That(Spawned, Is.EqualTo(2));
             Assert.That(Centers, Is.Not.EqualTo(first), "positions are re-rolled every round");
-            Assert.That(Centers.Count, Is.EqualTo(5));
+            Assert.That(Centers.Count, Is.EqualTo(12));
             Tick(3f); Tick(3f);
             Assert.That(Spawned, Is.EqualTo(4), "three seconds per round of combat time");
         }
@@ -203,7 +203,7 @@ namespace SoulShift.HunterRuins.Tests
         public IEnumerator Blast_AfterOneSecondTelegraph_RadiusOnePointFive_DamageTwentyOncePerRound_EvenWithOverlaps()
         {
             yield return Prepare(damageEnabled: true);
-            // 문양 5개가 거의 한 점에 겹치게 아주 좁은 전투 영역을 만든다.
+            // 문양들이 거의 한 점에 겹치게 아주 좁은 전투 영역을 만든다.
             SetBattleArea(new Vector2(3.2f, 3.2f));
             Call(runtime, "Deactivate"); Call(runtime, "SetRandomForTesting", new System.Random(7)); Call(runtime, "Activate");
             camera.transform.position = new Vector3(Playable.center.x, Playable.center.y, camera.transform.position.z);
@@ -230,6 +230,10 @@ namespace SoulShift.HunterRuins.Tests
         public IEnumerator Blast_OutsideRadius_DoesNothing_AndEdgeOfTheVisibleCircleHits()
         {
             yield return Prepare(damageEnabled: true);
+            // 반경 경계만 재려고 원을 하나로 줄인다(원이 여러 개면 옆 원에 맞을 수 있다).
+            Call(runtime, "Deactivate");
+            runtime.GetType().GetField("glyphsPerRound", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(runtime, 1);
+            Call(runtime, "Activate");
             player.transform.position = Playable.center; yield return null;
             Tick(3.01f);
             var center = Centers[0];
@@ -311,7 +315,7 @@ namespace SoulShift.HunterRuins.Tests
             yield return Prepare(damageEnabled: true);
             player.transform.position = Playable.center; yield return null;
             Tick(3.01f);
-            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "RuinsGlyph"), Is.EqualTo(5));
+            Assert.That(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "RuinsGlyph"), Is.EqualTo(12));
             var effect = Effect; var root = Read<GameObject>(Read<object>(runtime, "Visuals"), "Root");
             manager.SetMap(MapEffectMap.Lava); yield return null;
             Assert.That(Read<bool>(runtime, "IsActive"), Is.False); Assert.That(root == null, Is.True);
