@@ -33,6 +33,9 @@ namespace SoulShift.MapEffectsIntegration
 
         public MapEffectManager Manager { get; } = new MapEffectManager();
 
+        /// <summary>현재 활성 호스트. 조회만 필요한 곳에서 새 오브젝트를 만들지 않고 쓴다.</summary>
+        public static MapEffectHost Current => instance != null && instance.isActiveAndEnabled ? instance : null;
+
         /// <summary>씬에 있으면 그것을, 없으면 새로 만든다.</summary>
         public static MapEffectHost Instance
         {
