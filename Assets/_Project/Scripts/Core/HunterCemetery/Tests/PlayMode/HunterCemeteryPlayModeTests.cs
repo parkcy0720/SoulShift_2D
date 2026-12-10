@@ -149,6 +149,59 @@ namespace SoulShift.HunterCemetery.Tests
         }
 
         [UnityTest]
+        public IEnumerator FearVision_NarrowsOnMapEntry_WidensAfterKnightPossession_AndClearsOnExitAndRestart()
+        {
+            yield return Prepare(activate: false);
+            var mask = Find("UI.CollapseVisionMask");
+            var image = (Behaviour)mask.GetType().GetField("maskImage", Any).GetValue(mask);
+            var material = (Material)mask.GetType().GetField("runtimeMaterial", Any).GetValue(mask);
+            var fearRadius = (float)mask.GetType().GetField("fearRadius", Any).GetValue(mask);
+            var transition = (float)mask.GetType().GetField("fearTransitionSeconds", Any).GetValue(mask);
+            float Radius() => material.GetFloat("_Radius") * Camera.main.orthographicSize * 2f;
+
+            Enter("Mage");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Call(runtime, "Activate");
+            yield return new WaitForSeconds(transition * 0.5f);
+            Assert.That(image.enabled, Is.True);
+            Assert.That(Radius(), Is.GreaterThan(fearRadius), "맵 진입과 동시에 최소 반경으로 줄어들지 않는다.");
+            yield return new WaitForSeconds(transition);
+            Assert.That(Radius(), Is.EqualTo(fearRadius).Within(0.01f));
+
+            Write(player, "IsPossessionAnimating", true);
+            Enter("Warrior");
+            yield return new WaitForSeconds(transition);
+            Assert.That(image.enabled, Is.True, "빙의 연출 중에도 공포 시야 마스크를 유지한다.");
+            Assert.That(Radius(), Is.EqualTo(fearRadius).Within(0.01f), "빙의 연출이 끝나기 전에는 시야가 넓어지지 않는다.");
+            Assert.That(material.GetFloat("_Fade"), Is.Zero, "공포 시야에 별도 암전을 얹지 않는다.");
+            Write(player, "IsPossessionAnimating", false);
+            yield return new WaitForSeconds(transition * 0.5f);
+            Assert.That(image.enabled, Is.True);
+            Assert.That(Radius(), Is.GreaterThan(fearRadius));
+            yield return new WaitForSeconds(transition);
+            Assert.That(image.enabled, Is.False, "기사의 시야가 완전히 열린다.");
+
+            Enter("Mage");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(image.enabled, Is.True, "면역이 아닌 육체로 바꾸면 다시 좁아진다.");
+            manager.SetMap(MapEffectMap.Lava);
+            yield return null;
+            Assert.That(image.enabled, Is.False, "다른 맵에는 공포 시야가 남지 않는다.");
+
+            Call(runtime, "Activate");
+            yield return new WaitForSeconds(transition);
+            Assert.That(image.enabled, Is.True);
+            Assert.That(Call(flow, "GameOver"), Is.True);
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.FearGraveyard), "결과 화면에 들어갈 때 맵은 유지된다.");
+            Assert.That(Call(flow, "StartGame"), Is.True);
+            var story = Find("UI.Story.StoryGameplayController");
+            if (story != null && Read<bool>(story, "IsShowing")) Call(story, "SkipCurrentStory");
+            yield return null;
+            Assert.That(manager.Map, Is.EqualTo(MapEffectMap.None));
+            Assert.That(Radius(), Is.GreaterThan(fearRadius), "새 런의 영혼 시야에는 공포 제한이 남지 않는다.");
+        }
+
+        [UnityTest]
         public IEnumerator FearEffect_AppliesEverywhere_NotOnlyOnSpecificGravesOrTiles()
         {
             yield return Prepare();

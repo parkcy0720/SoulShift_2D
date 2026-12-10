@@ -1,6 +1,9 @@
 using SoulShift.Core;
+using SoulShift.MapEffects;
+using SoulShift.MapEffectsIntegration;
 using SoulShift.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace SoulShift.UI
@@ -49,6 +52,13 @@ namespace SoulShift.UI
         [Tooltip("몸 전환 때 다시 밝아지는 시간(초). 일시정지 중에도 진행한다. 임시값(TBD-08).")]
         [SerializeField, Min(0f)] private float fadeFallSeconds = 0.3f;
 
+        [Tooltip("공포 맵에서 면역이 아닌 육체의 시야 반경(월드 유닛).")]
+        [SerializeField, Min(0f)] private float fearRadius = 6f;
+
+        [Tooltip("공포 맵에서 시야가 줄어들거나 넓어지는 데 걸리는 시간(초).")]
+        [FormerlySerializedAs("fearRecoverySeconds")]
+        [SerializeField, Min(0f)] private float fearTransitionSeconds = 0.6f;
+
         private static readonly int CenterId = Shader.PropertyToID("_Center");
         private static readonly int RadiusId = Shader.PropertyToID("_Radius");
         private static readonly int SoftnessId = Shader.PropertyToID("_Softness");
@@ -65,6 +75,7 @@ namespace SoulShift.UI
         private float fadeElapsed;
         private float shownFadeElapsed;
         private bool arrivalSearched;
+        private float fearAmount;
 
         /// <summary>지금 적용 중인 FR-D05 단계(0~4). 육체 상태나 런 밖이면 -1.</summary>
         public int CurrentStage { get; private set; } = -1;
@@ -146,6 +157,7 @@ namespace SoulShift.UI
         {
             snapPending = true;
             fadeActive = false;
+            fearAmount = 0f;
         }
 
         // 영혼→육체, 육체→육체 빙의. 새 런의 영혼 시작은 Body가 아니라서 페이드하지 않는다.
@@ -193,25 +205,34 @@ namespace SoulShift.UI
                 CurrentDarkness = 0f;
                 TransitionFade = 0f;
                 fadeActive = false;
+                fearAmount = 0f;
                 maskImage.enabled = false;
                 snapPending = true;
                 return;
             }
 
-            if (player.IsPossessionAnimating)
-            {
-                // 빙의 전용 조명과 붕괴 마스크가 겹쳐서 화면을 이중으로 어둡게 하지 않는다.
-                TransitionFade = 0f;
-                maskImage.enabled = false;
-                snapPending = true;
-                return;
-            }
-
-            UpdateFade();
+            var bossCinematic = IsBossCinematic();
+            UpdateFear(bossCinematic);
 
             // 월드 길이 → 화면 높이 비율. 정사영 카메라의 화면 높이는 orthographicSize * 2.
             var screenHeight = cam.orthographicSize * 2f;
             Vector2 center = cam.WorldToViewportPoint(player.transform.position);
+            var screenRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
+            var fearLimit = fearAmount > 0f
+                ? Mathf.Lerp(screenRadius, Mathf.Min(screenRadius, fearRadius), fearAmount)
+                : float.PositiveInfinity;
+
+            if (player.IsPossessionAnimating)
+            {
+                // 빙의 전용 조명 위로 공포 시야만 유지한다.
+                TransitionFade = 0f;
+                snapPending = true;
+                if (fearAmount > 0f) Apply(cam, center, screenHeight, fearLimit);
+                else maskImage.enabled = false;
+                return;
+            }
+
+            UpdateFade();
 
             if (player.Form != PlayerForm.Soul)
             {
@@ -219,7 +240,7 @@ namespace SoulShift.UI
                 CurrentDarkness = 0f;
                 snapPending = true;
                 // 페이드 첫 프레임은 어둡기가 0이어도 좁아진 시야를 유지해야 화면이 번쩍이지 않는다.
-                if (!fadeActive && TransitionFade <= 0f)
+                if (!fadeActive && TransitionFade <= 0f && fearAmount <= 0f)
                 {
                     maskImage.enabled = false;
                     return;
@@ -227,10 +248,8 @@ namespace SoulShift.UI
 
                 // 빙의하며 어두워지는 동안은 영혼 때의 좁은 시야를 유지하고, 다 어두워진 뒤에는 원을 없애 페이드만 남긴다.
                 var pastPeak = CollapseVisionProfile.IsPastFadePeak(shownFadeElapsed, fadeRiseSeconds);
-                var bodyRadius = pastPeak
-                    ? CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness)
-                    : CurrentRadius;
-                Apply(cam, center, screenHeight, bodyRadius);
+                var bodyRadius = (fadeActive || TransitionFade > 0f) && !pastPeak ? CurrentRadius : screenRadius;
+                Apply(cam, center, screenHeight, Mathf.Min(bodyRadius, fearLimit));
                 return;
             }
 
@@ -243,15 +262,15 @@ namespace SoulShift.UI
 
             lastSoulPercent = percent;
             var fullScreenRadius = CollapseVisionProfile.LimitFullScreenRadius(
-                CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness),
+                screenRadius,
                 ref fullScreenRadiusLimit);
             var visionValue = CollapseVisionProfile.SoulVisionValue(player.SoulTimeRemaining, player.SoulTimeLimit, shrinkStartSeconds);
             var targetRadius = CollapseVisionProfile.EvaluateRadius(visionValue, fullScreenRadius, edgeSoftness);
             // 보스 등장 연출(컷씬·필드 확장) 동안은 영혼 시간과 상관없이 화면 전체를 보여 준다(PR #335 리뷰 P2).
             // 전투가 시작되면 원래 반경으로 부드럽게 돌아간다.
-            if (IsBossCinematic())
+            if (bossCinematic)
             {
-                targetRadius = CollapseVisionProfile.FullScreenRadius(center, cam.aspect, screenHeight, edgeSoftness);
+                targetRadius = screenRadius;
             }
             var stage = StageIndex(visionValue);
             CurrentStage = stage;
@@ -268,7 +287,29 @@ namespace SoulShift.UI
                 CurrentRadius = Mathf.SmoothDamp(CurrentRadius, targetRadius, ref radiusVelocity, transitionSeconds);
             }
 
-            Apply(cam, center, screenHeight, CurrentRadius);
+            Apply(cam, center, screenHeight, Mathf.Min(CurrentRadius, fearLimit));
+        }
+
+        private void UpdateFear(bool bossCinematic)
+        {
+            var host = MapEffectHost.Current;
+            if (host == null || host.Manager.Map != MapEffectMap.FearGraveyard || bossCinematic)
+            {
+                fearAmount = 0f;
+                return;
+            }
+
+            // 빙의 연출이 끝난 첫 프레임부터 면역 해제가 보이도록 연출 중에는 반경을 유지한다.
+            if (player.IsPossessionAnimating) return;
+
+            var immune = host.Manager.IsImmune;
+            // 즉시 빙의 경로에서도 몸 전환 암전이 시야 확장을 덮지 않게 한다.
+            if (immune && fearAmount > 0f && player.Form == PlayerForm.Body) fadeActive = false;
+
+            var targetAmount = immune ? 0f : 1f;
+            fearAmount = fearTransitionSeconds > 0f
+                ? Mathf.MoveTowards(fearAmount, targetAmount, Time.deltaTime / fearTransitionSeconds)
+                : targetAmount;
         }
 
         private bool IsBossCinematic()
