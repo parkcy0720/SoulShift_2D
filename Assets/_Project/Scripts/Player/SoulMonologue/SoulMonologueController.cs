@@ -180,6 +180,7 @@ namespace SoulShift.Player
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
             CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
+            CancelSituationLines(); // 이전 몸에서 판정한 상황 대사도 새 몸에는 맞지 않을 수 있다(#800 3차 리뷰).
             immuneHintBody = body; immuneSettleFrames = SelectionSettleFrames; // 스킬 선택 뒤에 말한다(2026-12-10).
             if (AcceptsEvents && firstPossessionSeen && kind == PossessionKind.FromSoul)
             {
@@ -194,6 +195,14 @@ namespace SoulShift.Player
         {
             queue.Cancel(SoulMonologueCue.BossBodyLava.ToString()); queue.Cancel(SoulMonologueCue.BossBodyPlatform.ToString());
             queue.Cancel(SoulMonologueCue.BossBodyFear.ToString()); queue.Cancel(SoulMonologueCue.BossBodyRuins.ToString());
+        }
+        // 상황 판정 대사(포위·골렘 변형·원거리 위협·근접 접근)는 "지금 이 몸·이 상황"에서만 맞다. 폼 전환·빙의 때 대기 중인 것을 모두 취소하고 판정기를 비운다.
+        // 골렘 변형(SurroundedLowHp)은 포위 키를 공유하지만, 변형 키로 요청된 항목이 따로 있어도 지우도록 둘 다 취소한다.
+        private void CancelSituationLines()
+        {
+            queue.Cancel(SoulMonologueCue.Surrounded.ToString()); queue.Cancel(SoulMonologueCue.SurroundedLowHp.ToString());
+            queue.Cancel(SoulMonologueCue.RangedThreat.ToString()); queue.Cancel(SoulMonologueCue.MeleeApproach.ToString());
+            situationScanner?.Reset();
         }
         private void SayImmuneBody(BodyDefinition body)
         {
@@ -212,10 +221,10 @@ namespace SoulShift.Player
             queue.Cancel(SoulMonologueCue.LowHp.ToString()); queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
             queue.Cancel(SoulMonologueCue.FearSlow.ToString());
             CancelImmuneHints();
+            CancelSituationLines(); // 영혼·몸 어느 쪽으로 바뀌어도 지난 상황의 대사는 버린다(판정기 Reset 포함).
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
             queue.Rising("soul", false); queue.Cancel(SoulMonologueCue.SoulLow.ToString());
             collapseWarningPending = false;
-            situationScanner?.Reset();
             if (form == PlayerForm.Body)
             {
                 queue.Cancel(SoulMonologueCue.SoulEnter.ToString()); queue.Cancel(SoulMonologueCue.SoulFinal.ToString());
@@ -227,7 +236,6 @@ namespace SoulShift.Player
                 bossDefeatedPending = false; // 영혼이 되면 처치 대사를 말할 상황이 아니다.
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
-                queue.Cancel(SoulMonologueCue.Surrounded.ToString()); queue.Cancel(SoulMonologueCue.SurroundedLowHp.ToString()); // 포위 슬롯(골렘 변형 포함)
                 queue.Cancel(SoulMonologueCue.Repossession.ToString()); // 대기열에 들어가 있던 "또 하나의 몸을 얻었어"가 영혼 진입 대사 뒤에 나오지 않게 한다(#800 리뷰 P2).
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
                 // #620 병합 전에는 실제 제한(60초)을 안내한다. 30초 적용 후에는 승인 문구 그대로다.
