@@ -28,6 +28,9 @@ namespace SoulShift.Player
         [Tooltip("임시값. 조건이 이 시간(초) 이상 이어져야 한다.")]
         [Min(0f)] public float surroundSustain = .75f;
 
+        [Tooltip("임시값. 포위 상황에서 HP 비율이 이 값 이하(같으면 포함)이고 현재 몸이 골렘이 아니면 포위 대사 대신 골렘 몸을 찾는 대사를 낸다.")]
+        [Range(0f, 1f)] public float lowHpRatio = .5f;
+
         [Header("원거리 위협 (임시값)")]
         [Tooltip("임시값. 플레이어에서 이 거리(유닛, 화면 안) 안의 원거리 역할 일반 적(보스·엘리트 제외)을 본다. 적이 플레이어를 겨냥하는지는 공개 정보가 없어 쓰지 않는다.")]
         [Min(1f)] public float rangedRadius = 9f;

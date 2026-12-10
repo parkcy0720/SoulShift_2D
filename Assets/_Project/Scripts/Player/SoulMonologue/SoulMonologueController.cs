@@ -227,6 +227,7 @@ namespace SoulShift.Player
                 bossDefeatedPending = false; // 영혼이 되면 처치 대사를 말할 상황이 아니다.
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
+                queue.Cancel(SoulMonologueCue.Surrounded.ToString()); queue.Cancel(SoulMonologueCue.SurroundedLowHp.ToString()); // 포위 슬롯(골렘 변형 포함)
                 queue.Cancel(SoulMonologueCue.Repossession.ToString()); // 대기열에 들어가 있던 "또 하나의 몸을 얻었어"가 영혼 진입 대사 뒤에 나오지 않게 한다(#800 리뷰 P2).
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
                 // #620 병합 전에는 실제 제한(60초)을 안내한다. 30초 적용 후에는 승인 문구 그대로다.
@@ -383,14 +384,24 @@ namespace SoulShift.Player
                 && !bossDefeatedPending && !IsBossPresentationBusy && !IsMapRevealing;
             if (!eligible) { situationScanner.Reset(); return; }
             var allowed = SoulMonologueSituationMask.All;
-            switch (MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, false))
+            var currentBody = MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, false);
+            // 포위 조건(적 수·구역·유지)은 몸과 무관하게 계산한다. 최종 큐만 몸·HP로 고른다(저체력 + 골렘 아님 → 골렘 대사, 그 외 → 포위 대사).
+            var golemLine = SoulMonologueSituationMath.UseLowHpSurroundLine(player.CurrentHp, player.MaxHp, situation.lowHpRatio,
+                currentBody != MapEffectBody.Unknown, currentBody == MapEffectBody.Golem);
+            switch (currentBody)
             {
-                case MapEffectBody.Knight: allowed &= ~SoulMonologueSituationMask.Surrounded; break;
+                case MapEffectBody.Knight: if (!golemLine) allowed &= ~SoulMonologueSituationMask.Surrounded; break;
                 case MapEffectBody.Assassin: allowed &= ~SoulMonologueSituationMask.RangedThreat; break;
                 case MapEffectBody.Mage: allowed &= ~SoulMonologueSituationMask.MeleeApproach; break;
             }
-            if (situationScanner.TryUpdate(Time.deltaTime, player.transform.position, allowed, out var cue))
-                Say(cue, gap: situation.cooldown);
+            if (!situationScanner.TryUpdate(Time.deltaTime, player.transform.position, allowed, out var cue)) return;
+            // 두 포위 변형은 한 슬롯이다: 키(쿨다운)는 Surrounded로 공유하고 문구만 골렘 대사로 바꾼다.
+            if (cue == SoulMonologueCue.Surrounded)
+            {
+                if (golemLine) Say(SoulMonologueCue.SurroundedLowHp, key: SoulMonologueCue.Surrounded.ToString(), gap: situation.cooldown);
+                else if (currentBody != MapEffectBody.Knight) Say(cue, gap: situation.cooldown);
+            }
+            else Say(cue, gap: situation.cooldown);
         }
         // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
         private void ObserveSoul()

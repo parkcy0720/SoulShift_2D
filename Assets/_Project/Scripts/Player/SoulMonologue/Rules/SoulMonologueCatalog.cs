@@ -13,7 +13,9 @@ namespace SoulShift.Player.Monologue
         // #790: 상황별 대사 추가(보스 처치·상자 개봉·스킬 레벨업·다시 빙의). 모두 표시 중인 대사를 끊지 않는다.
         BossDefeated, ChestOpened, SkillLevelUp, Repossession,
         // #790 후속: 어떤 상황에서 어떤 몸이 유리한지 알려 주는 상황 판정 대사(포위·원거리 위협·근접 적 접근). 판정은 SoulMonologueSituationScanner.
-        Surrounded, RangedThreat, MeleeApproach
+        Surrounded, RangedThreat, MeleeApproach,
+        // 포위 + 체력 50% 이하 + 현재 몸이 골렘이 아닐 때 포위 대사 대신 나오는 대사(쿨다운은 포위와 같은 슬롯을 쓴다).
+        SurroundedLowHp
     }
 
     public static class SoulMonologueCatalog
@@ -53,6 +55,7 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.Surrounded: return "사방이 적이야… 한꺼번에 쓸어낼 수 있는 몸이 있으면 좋을 텐데.";
                 case SoulMonologueCue.RangedThreat: return "저 뒤에서 쏘는 놈이 거슬려… 빠르게 돌아 들어갈 수 있는 몸이라면.";
                 case SoulMonologueCue.MeleeApproach: return "저것들이 다가오고 있어… 닿기 전에 멀리서 처치할 수 있는 몸이라면.";
+                case SoulMonologueCue.SurroundedLowHp: return "이대로는 오래 못 버텨… 공격을 견딜 단단한 몸이 있다면.";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
@@ -69,6 +72,7 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.ChestOpened:
                 case SoulMonologueCue.SkillLevelUp:
                 case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.SurroundedLowHp:
                 case SoulMonologueCue.RangedThreat:
                 case SoulMonologueCue.MeleeApproach:
                 case SoulMonologueCue.BossBodyLava:
@@ -110,6 +114,7 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.SkillLevelUp:
                 case SoulMonologueCue.Repossession:
                 case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.SurroundedLowHp:
                 case SoulMonologueCue.RangedThreat:
                 case SoulMonologueCue.MeleeApproach: return 30;
                 case SoulMonologueCue.SoulEnter:

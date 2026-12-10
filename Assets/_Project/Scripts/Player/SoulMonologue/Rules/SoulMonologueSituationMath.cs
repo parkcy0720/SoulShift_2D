@@ -44,6 +44,13 @@ namespace SoulShift.Player.Monologue
             return before - after;
         }
 
+        /// <summary>
+        /// 포위가 발동했을 때 골렘 대사(체력 낮음)로 바꿀지 정한다: 최대 HP를 알고, 현재 몸을 알고, 골렘이 아니며, HP 비율이 임계 이하(경계 포함)일 때만 참.
+        /// 하나라도 모르면 거짓이라 기존 포위 대사를 그대로 낸다.
+        /// </summary>
+        public static bool UseLowHpSurroundLine(float hp, float maxHp, float lowHpRatio, bool bodyKnown, bool bodyIsGolem) =>
+            maxHp > 0f && bodyKnown && !bodyIsGolem && hp / maxHp <= lowHpRatio;
+
         public static float Distance(float dx, float dy) => (float)Math.Sqrt(dx * dx + dy * dy);
     }
 
