@@ -113,6 +113,17 @@ namespace SoulShift.Player.Tests
             q.Tick(5.1f, 5, 12); Assert.AreEqual("lava", q.CurrentKey, "먼저 들어온 일반 대사보다 힌트가 먼저");
         }
         [Test]
+        public void BossMapLineInterruptsShowingLineAtOnce()
+        {
+            Assert.IsTrue(SoulMonologueCatalog.IsBossMapLine(SoulMonologueCue.LavaHurt));
+            Assert.IsTrue(SoulMonologueCatalog.IsBossMapLine(SoulMonologueCue.PlatformTriggered));
+            Assert.IsFalse(SoulMonologueCatalog.IsBossMapLine(SoulMonologueCue.Shop));
+            var q = new SoulMonologueQueue(); q.Request("soul", "soul", 100, 0); q.Tick(0, 5, 12);
+            q.Request("wait", "wait", 100, 0);
+            q.Request("lava", "lava", SoulMonologueCatalog.HintPriority, 0, false, 0f, true); q.Tick(0, 5, 12);
+            Assert.AreEqual("lava", q.CurrentKey, "표시 중·대기 중 대사보다 먼저");
+        }
+        [Test]
         public void HintWaitsBehindCurrentLineWithinMaxWait()
         {
             var q = new SoulMonologueQueue(); q.Request("a", "a", 20, 0); q.Tick(0, 5, 12);
@@ -168,7 +179,7 @@ namespace SoulShift.Player.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Scripts/Player/SoulMonologue/Resources/SoulMonologue/SoulMonologue.prefab");
             var view = prefab.GetComponent(Type.GetType("SoulShift.Player.SoulMonologueView, Assembly-CSharp", true));
-            Assert.AreEqual(5f, (float)view.GetType().GetProperty("DisplaySeconds").GetValue(view));
+            Assert.AreEqual(3f, (float)view.GetType().GetProperty("DisplaySeconds").GetValue(view));
         }
         [TestCase(SoulMonologueCue.ForestEnter, "여기서 멈출 수는 없어...몸이 필요해...!")]
         [TestCase(SoulMonologueCue.FirstPossession, "살았다!! 그런데...점점 무너지는 것 같아...")]
@@ -224,8 +235,8 @@ namespace SoulShift.Player.Tests
                 Assert.IsFalse(label.raycastTarget);
             }
             var image = instance.GetComponentInChildren<UnityEngine.UI.Image>(true);
-            Assert.IsFalse(image.raycastTarget); Assert.IsNotNull(image.sprite);
-            Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced, image.type);
+            Assert.IsFalse(image.raycastTarget); Assert.IsFalse(image.enabled, "기존 사각 패널은 그리지 않는다");
+            Assert.IsNotNull(instance.transform.Find("MonologuePanel/BubbleShape"));
         }
         [Test]
         public void CommonHudOpacityChangesOnlyPanelAndNeverAccumulates()
@@ -239,12 +250,57 @@ namespace SoulShift.Player.Tests
                 var image = instance.GetComponentInChildren<UnityEngine.UI.Image>(true);
                 var label = instance.GetComponentInChildren<UnityEngine.UI.Text>(true);
                 var textAlpha = label.color.a;
-                transparency.SetValue(null, .2f); Assert.AreEqual(.8f, image.color.a, .001f);
-                transparency.SetValue(null, .8f); Assert.AreEqual(.2f, image.color.a, .001f);
+                var tail = instance.transform.Find("MonologuePanel/BubbleShape").GetComponent<UnityEngine.UI.Graphic>();
+                transparency.SetValue(null, .2f); Assert.AreEqual(.8f, image.color.a, .001f); Assert.AreEqual(.8f, tail.color.a, .001f);
+                transparency.SetValue(null, .8f); Assert.AreEqual(.2f, image.color.a, .001f); Assert.AreEqual(.2f, tail.color.a, .001f);
                 transparency.SetValue(null, .2f); Assert.AreEqual(.8f, image.color.a, .001f);
                 Assert.AreEqual(textAlpha, label.color.a);
             }
             finally { transparency.SetValue(null, original); }
+        }
+        [Test]
+        public void BubbleUsesBottomPivotAndTailSharesOpacityWithoutBlockingClicks()
+        {
+            Show("말풍선");
+            var panel = instance.transform.Find("MonologuePanel") as RectTransform;
+            Assert.AreEqual(new Vector2(.5f, 0f), panel.pivot);
+            Assert.AreEqual(new Vector2(.5f, .5f), panel.anchorMax);
+            var tail = panel.Find("BubbleShape").GetComponent<UnityEngine.UI.Graphic>();
+            Assert.IsFalse(tail.raycastTarget);
+            Assert.AreEqual(instance.GetComponentInChildren<UnityEngine.UI.Image>(true).color.a, tail.color.a);
+            var settings = new SerializedObject(view);
+            Assert.IsNotNull(settings.FindProperty("headOffset"));
+            Assert.IsNotNull(settings.FindProperty("maximumWidth"));
+            Assert.IsNull(settings.FindProperty("topRightMargin"));
+        }
+        [Test]
+        public void RoundedOutlineJoinsTailWithoutAHorizontalBorderAcrossItsBase()
+        {
+            Show("둥근 말풍선");
+            var shape = instance.transform.Find("MonologuePanel/BubbleShape").GetComponent<UnityEngine.UI.Graphic>();
+            Assert.IsNotNull(shape.GetComponent<CanvasRenderer>(), "메시가 있어도 CanvasRenderer가 없으면 화면에 그려지지 않는다");
+            var method = shape.GetType().GetMethod("OnPopulateMesh", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            using (var vertices = new UnityEngine.UI.VertexHelper())
+            {
+                method.Invoke(shape, new object[] { vertices });
+                var bodyBottom = shape.rectTransform.rect.yMin + 6f;
+                var triangles = new System.Collections.Generic.List<UnityEngine.UIVertex>();
+                vertices.GetUIVertexStream(triangles);
+                foreach (var point in new[] { new Vector2(.37f, bodyBottom - .4f), new Vector2(.37f, bodyBottom + .4f) })
+                {
+                    var found = false;
+                    for (var i = 0; i < triangles.Count; i += 3)
+                    {
+                        var a = (Vector2)triangles[i].position; var b = (Vector2)triangles[i + 1].position; var c = (Vector2)triangles[i + 2].position;
+                        float Cross(Vector2 u, Vector2 v) => u.x * v.y - u.y * v.x;
+                        var ab = Cross(b - a, point - a); var bc = Cross(c - b, point - b); var ca = Cross(a - c, point - c);
+                        if (!((ab >= 0f && bc >= 0f && ca >= 0f) || (ab <= 0f && bc <= 0f && ca <= 0f))) continue;
+                        Assert.AreEqual((Color32)shape.color, triangles[i].color, "접합부에 외곽선이 가로질러서는 안 된다");
+                        found = true;
+                    }
+                    Assert.IsTrue(found, "본체와 꼬리 사이에 빈틈이 없어야 한다");
+                }
+            }
         }
         [Test]
         public void RuntimePrefabIncludesControllerAndStartsHidden()

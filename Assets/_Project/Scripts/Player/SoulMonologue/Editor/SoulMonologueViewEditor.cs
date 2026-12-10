@@ -14,7 +14,7 @@ namespace SoulShift.Player.EditorTools
             DrawDefaultInspector();
             var view = (SoulMonologueView)target;
             EditorGUILayout.Space();
-            EditorGUILayout.HelpBox("대사별 버튼으로 문구와 자동 크기를 확인합니다. 편집 중에는 표시를 유지합니다. 게임 중 표시 조건은 전용 SoulMonologueController가 관리합니다. Play 중 변경은 종료하면 원복됩니다.", MessageType.Info);
+            EditorGUILayout.HelpBox("대사별 버튼으로 문구와 자동 크기를 확인합니다. 편집 중에는 표시를 유지합니다. 육체·영혼 모두 머리 위를 따라갑니다. Head Offset과 Maximum Width는 640×360 UI 단위입니다. 게임 중 표시 조건은 전용 SoulMonologueController가 관리합니다. Play 중 변경은 종료하면 원복됩니다.", MessageType.Info);
             if (view.Lines != null)
             {
                 for (var i = 0; i < view.Lines.Length; i++)
@@ -139,7 +139,7 @@ namespace SoulShift.Player.EditorTools
                 Undo.RegisterFullObjectHierarchyUndo(preview.gameObject, "Apply Approved Monologue Theme");
                 preview.ResetDialogueDraft(); preview.SetPanelSprite(sprite);
                 var settings = new SerializedObject(preview);
-                settings.FindProperty("textColor").colorValue = new Color(.92f, .93f, .94f, 1f);
+                settings.FindProperty("textColor").colorValue = new Color(.96f, .94f, .86f, 1f);
                 settings.FindProperty("textPadding").vector2Value = new Vector2(8f, 6f);
                 settings.ApplyModifiedPropertiesWithoutUndo();
                 preview.Preview(0);
@@ -160,7 +160,7 @@ namespace SoulShift.Player.EditorTools
             {
                 var target = scope.prefabContentsRoot.GetComponent<SoulMonologueView>();
                 var from = new SerializedObject(preview); var to = new SerializedObject(target);
-                foreach (var name in new[] { "topRightMargin", "maximumWidth", "textPadding", "font", "fontSize", "textColor", "panelSprite", "framePixelScale", "displaySeconds", "lines" })
+                foreach (var name in new[] { "headOffset", "screenMargin", "tailSize", "panelTint", "outlineColor", "cornerRadius", "outlineWidth", "maximumWidth", "textPadding", "font", "fontSize", "textColor", "panelSprite", "framePixelScale", "displaySeconds", "lines" })
                     to.CopyFromSerializedProperty(from.FindProperty(name));
                 to.ApplyModifiedPropertiesWithoutUndo(); target.Hide();
             }
