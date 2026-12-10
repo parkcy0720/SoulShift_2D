@@ -140,6 +140,35 @@ namespace SoulShift.HunterMapChange.Tests
         }
 
         [UnityTest]
+        public IEnumerator HunterPlatform_StepOnASensor_ShakesTheHud_AndHoldsStillWhilePaused()
+        {
+            yield return Prepare();
+            var hud = Find("UI.HUDController");
+            var shake = hud.GetComponent(TypeOf("UI.PlateStepHudShake"));
+            var rect = (RectTransform)hud.transform;
+            yield return null;
+            var home = rect.anchoredPosition;
+            Call(platform, "Activate");
+            player.transform.position = Positions[0];
+            Call(platform, "Advance", .1f);
+            Assert.That(Read<bool>(shake, "IsShaking"), Is.True);
+
+            Call(flow, "Pause");
+            for (var i = 0; i < 5; i++)
+            {
+                yield return null;
+                Assert.That(rect.anchoredPosition, Is.EqualTo(home), "일시정지 중에는 흔들리지 않는다");
+            }
+            Call(flow, "Resume");
+            Call(platform, "Deactivate");
+            var until = Time.realtimeSinceStartup + 5f;
+            while (Read<bool>(shake, "IsShaking") && Time.realtimeSinceStartup < until) yield return null;
+            yield return null;
+            Assert.That(Read<bool>(shake, "IsShaking"), Is.False);
+            Assert.That(rect.anchoredPosition, Is.EqualTo(home), "끝나면 원래 자리");
+        }
+
+        [UnityTest]
         public IEnumerator HunterPlatform_NoBoostWhilePaused_AndNotAfterDeactivate()
         {
             yield return Prepare();
