@@ -20,8 +20,8 @@ namespace SoulShift.Core
         /// <summary>처음 실행할 때의 크기(시험값). 0~1.</summary>
         public const float DefaultVolume = 1f;
 
-        /// <summary>HUD 배경 투명도 기본값 70%(불투명도 30%). #633 결정(2026-11-28, 이전 30%). 글자·아이콘·게이지에는 적용하지 않는다.</summary>
-        public const float DefaultHudBackgroundTransparency = 0.7f;
+        /// <summary>HUD 배경 투명도 기본값 30%(불투명도 70%). 2026-12-10 변경(#633의 70%에서 되돌림). 글자·아이콘·게이지에는 적용하지 않는다.</summary>
+        public const float DefaultHudBackgroundTransparency = 0.3f;
 
         private static bool loaded;
         private static float bgmVolume = DefaultVolume;

@@ -176,21 +176,21 @@ namespace SoulShift.UI.Tests
         }
 
         [UnityTest]
-        public IEnumerator HudBackgroundTransparency_DefaultsToSeventyPercent_AppliesToPlatesOnly_AndIsSaved()
+        public IEnumerator HudBackgroundTransparency_DefaultsToThirtyPercent_AppliesToPlatesOnly_AndIsSaved()
         {
-            Assert.That((float)Settings("HudBackgroundTransparency"), Is.EqualTo(0.7f).Within(1e-4f), "기본 70%(#633)");
+            Assert.That((float)Settings("HudBackgroundTransparency"), Is.EqualTo(0.3f).Within(1e-4f), "기본 30%");
             var hud = (Component)Object.FindFirstObjectByType(Find("UI.HUDController"), FindObjectsInactive.Include);
             Assert.That(hud, Is.Not.Null);
             var plate = hud.GetComponentsInChildren<Image>(true).First(i => i.name == "BottomPanel");
             var gauge = hud.GetComponentsInChildren<Image>(true).First(i => i.name == "Fill");
             var gaugeAlpha = gauge.color.a;
             yield return null;
-            Assert.That(plate.color.a, Is.EqualTo(0.3f).Within(1e-3f), "기본 불투명도 30%");
+            Assert.That(plate.color.a, Is.EqualTo(0.7f).Within(1e-3f), "기본 불투명도 70%");
 
             StartSettingsButton.onClick.Invoke();
             Call(view, "SelectTab", Enum.Parse(Find("UI.SettingsView+Tab"), "Display"));
             var slider = Field<Slider>(view, "hudOpacitySlider");
-            Assert.That(slider.value, Is.EqualTo(0.7f).Within(1e-4f), "슬라이더 기본값 70%");
+            Assert.That(slider.value, Is.EqualTo(0.3f).Within(1e-4f), "슬라이더 기본값 30%");
             slider.value = 0.6f;
             Assert.That(plate.color.a, Is.EqualTo(0.4f).Within(1e-3f), "배경 판만 바로 반영");
             Assert.That(gauge.color.a, Is.EqualTo(gaugeAlpha).Within(1e-6f), "게이지는 그대로");
