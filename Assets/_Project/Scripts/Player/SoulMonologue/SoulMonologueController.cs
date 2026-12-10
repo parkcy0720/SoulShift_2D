@@ -63,6 +63,9 @@ namespace SoulShift.Player
         private int possessionSettleFrames;
         private bool repossessionPending; // 첫 빙의 이후 영혼에서 다시 빙의했을 때, 스킬 선택이 끝난 뒤 한 번 말한다(#790).
         private int repossessionSettleFrames;
+        // 상황 대사(포위·골렘 변형·원거리 위협·근접 접근)는 한 번에 하나만 낸다. 마지막 상황 대사가 표시된 시각(queue.Now 기준)을 기록한다.
+        // 새 런에서만 초기화한다: 영혼 전환·빙의 직후에 상황 대사가 바로 다시 튀어나오지 않게 하려고 일부러 폼 전환·빙의에서는 지우지 않는다.
+        private float lastSituationShownAt = float.NegativeInfinity;
         private bool repossessionShown; // "런당 1회"는 요청이 아니라 실제로 화면에 표시됐을 때 기록한다(#800 3차 리뷰). 대기 중 취소되면 다음 빙의에서 다시 말한다.
         private bool bossDefeatedPending; // 중간 보스 처치 대사는 처치 대사 화면·사망 연출·입력 잠금이 끝난 뒤에 말한다(#800 리뷰 P1).
         private int bossDefeatedSettleFrames;
@@ -149,6 +152,7 @@ namespace SoulShift.Player
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
             repossessionPending = false; repossessionSettleFrames = 0; repossessionShown = false;
+            lastSituationShownAt = float.NegativeInfinity;
             bossDefeatedPending = false; bossDefeatedSettleFrames = 0;
             situationScanner?.Reset();
             immuneHintBody = null; immuneSettleFrames = 0;
@@ -390,7 +394,16 @@ namespace SoulShift.Player
         private void OnLineShown(string key)
         {
             if (key == SoulMonologueCue.Repossession.ToString()) { repossessionShown = true; repossessionPending = false; }
+            if (IsSituationKey(key)) lastSituationShownAt = queue.Now;
         }
+        private static bool IsSituationKey(string key) =>
+            key == SoulMonologueCue.Surrounded.ToString() || key == SoulMonologueCue.SurroundedLowHp.ToString()
+            || key == SoulMonologueCue.RangedThreat.ToString() || key == SoulMonologueCue.MeleeApproach.ToString();
+        // 상황 대사가 표시·대기 중이거나 공유 간격 안이면 새 상황을 판정하지 않는다(유지 시간도 쌓지 않아, 대사가 끝난 직후 다른 상황이 바로 나오지 않게 한다).
+        private bool SituationLineBusy =>
+            queue.Contains(SoulMonologueCue.Surrounded.ToString()) || queue.Contains(SoulMonologueCue.SurroundedLowHp.ToString())
+            || queue.Contains(SoulMonologueCue.RangedThreat.ToString()) || queue.Contains(SoulMonologueCue.MeleeApproach.ToString())
+            || queue.Now - lastSituationShownAt < situation.sharedGap;
         // 포위·원거리 위협·근접 적 접근(#790 후속). 육체 상태에서, 보스전·대사 화면·입력 잠금 중이 아닐 때만 판정한다.
         // 지금 몸이 이미 그 상황에 맞는 몸이면 추천 문구가 어긋나므로 그 상황은 판정하지 않는다(기사=포위, 암살자=원거리, 마법사=근접 접근).
         private void ObserveSituation()
@@ -398,7 +411,7 @@ namespace SoulShift.Player
             if (situationScanner == null) situationScanner = new SoulMonologueSituationScanner(situation);
             var eligible = player.Form == PlayerForm.Body && player.CurrentHp > 0f && !player.IsGameOverRequested
                 && !bossDefeatedPending && !IsBossPresentationBusy && !IsMapRevealing;
-            if (!eligible) { situationScanner.Reset(); return; }
+            if (!eligible || SituationLineBusy) { situationScanner.Reset(); return; }
             var allowed = SoulMonologueSituationMask.All;
             var currentBody = MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, false);
             // 포위 조건(적 수·구역·유지)은 몸과 무관하게 계산한다. 최종 큐만 몸·HP로 고른다(저체력 + 골렘 아님 → 골렘 대사, 그 외 → 포위 대사).

@@ -176,6 +176,9 @@ namespace SoulShift.Player.Monologue
         public float Remaining { get; private set; }
         public int PendingCount => pending.Count;
 
+        /// <summary>큐가 센 누적 시간(초, Tick 합. 입력 잠금 중에는 흐르지 않고 Reset에서 0). 다른 규칙이 "마지막 표시 시각"을 같은 시계로 비교하는 데 쓴다.</summary>
+        public float Now => time;
+
         /// <summary>지금 화면에 대사가 표시 중인지.</summary>
         public bool IsShowing => current != null;
 

@@ -15,6 +15,8 @@ namespace SoulShift.Player
         [Min(0.05f)] public float scanInterval = .25f;
         [Tooltip("임시값. 같은 상황 대사를 다시 말하기까지의 대기(초). 새 런·영혼 상태에서는 초기화된다.")]
         [Min(30f)] public float cooldown = 60f;
+        [Tooltip("임시값. 마지막 상황 대사가 '표시된' 뒤 이 시간(초) 안에는 다른 상황 대사도 판정하지 않는다(포위→원거리→근접이 연달아 나오는 것을 막는다). 같은 상황의 반복은 위 쿨다운이 막는다. 새 런에서만 초기화된다.")]
+        [Min(0f)] public float sharedGap = 20f;
         [Tooltip("임시값. 검색에 쓰는 충돌체 버퍼 크기. 가득 차면 가까운 순이 아니라 검색된 순서로 잘리므로 크게 둔다.")]
         [Range(16, 256)] public int colliderBuffer = 128;
 
