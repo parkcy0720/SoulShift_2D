@@ -63,6 +63,7 @@ namespace SoulShift.Player
         private int possessionSettleFrames;
         private bool repossessionPending; // 첫 빙의 이후 영혼에서 다시 빙의했을 때, 스킬 선택이 끝난 뒤 한 번 말한다(#790).
         private int repossessionSettleFrames;
+        private bool repossessionShown; // "런당 1회"는 요청이 아니라 실제로 화면에 표시됐을 때 기록한다(#800 3차 리뷰). 대기 중 취소되면 다음 빙의에서 다시 말한다.
         private bool bossDefeatedPending; // 중간 보스 처치 대사는 처치 대사 화면·사망 연출·입력 잠금이 끝난 뒤에 말한다(#800 리뷰 P1).
         private int bossDefeatedSettleFrames;
         private BodyDefinition immuneHintBody; // 스킬 선택이 끝난 뒤 면역 힌트를 말할 육체.
@@ -75,7 +76,7 @@ namespace SoulShift.Player
         private static bool MonologueOn => SoulMonologueSettings.Enabled;
         private bool AcceptsEvents => flow != null && (flow.State == GameState.Play || flow.State == GameState.Pause);
         public void Configure(SoulMonologueView target) => view = target;
-        private void OnEnable() { SoulMonologueSignals.CueRaised += OnSignal; }
+        private void OnEnable() { SoulMonologueSignals.CueRaised += OnSignal; queue.Shown += OnLineShown; }
         public void BindToScene() => Bind();
         private void Start() => Bind();
         private T Local<T>() where T : Component
@@ -120,6 +121,7 @@ namespace SoulShift.Player
         private void OnDisable()
         {
             SoulMonologueSignals.CueRaised -= OnSignal;
+            queue.Shown -= OnLineShown;
             if (bound)
             {
                 if (flow != null) { flow.RunResetRequested -= ResetRun; flow.StateChanged -= OnStateChanged; }
@@ -146,7 +148,7 @@ namespace SoulShift.Player
         {
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
-            repossessionPending = false; repossessionSettleFrames = 0;
+            repossessionPending = false; repossessionSettleFrames = 0; repossessionShown = false;
             bossDefeatedPending = false; bossDefeatedSettleFrames = 0;
             situationScanner?.Reset();
             immuneHintBody = null; immuneSettleFrames = 0;
@@ -182,7 +184,7 @@ namespace SoulShift.Player
             CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
             CancelSituationLines(); // 이전 몸에서 판정한 상황 대사도 새 몸에는 맞지 않을 수 있다(#800 3차 리뷰).
             immuneHintBody = body; immuneSettleFrames = SelectionSettleFrames; // 스킬 선택 뒤에 말한다(2026-12-10).
-            if (AcceptsEvents && firstPossessionSeen && kind == PossessionKind.FromSoul)
+            if (AcceptsEvents && firstPossessionSeen && !repossessionShown && kind == PossessionKind.FromSoul)
             {
                 repossessionPending = true; repossessionSettleFrames = SelectionSettleFrames;
             }
@@ -369,11 +371,11 @@ namespace SoulShift.Player
             immuneHintBody = null;
             SayImmuneBody(body);
         }
-        // 다시 빙의한 대사도 빙의 연출·스킬 선택이 끝난 뒤에 말한다. 런마다 한 번만 말한다(반복되면 거슬리므로, TBD).
+        // 다시 빙의한 대사도 빙의 연출·스킬 선택이 끝난 뒤에 말한다. 런마다 한 번만, 실제로 표시됐을 때 기록한다(반복되면 거슬리므로, TBD).
         private void PresentRepossession()
         {
             if (!repossessionPending) return;
-            if (player.Form != PlayerForm.Body) { repossessionPending = false; return; }
+            if (repossessionShown || player.Form != PlayerForm.Body) { repossessionPending = false; return; }
             if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
             {
                 repossessionSettleFrames = SelectionSettleFrames;
@@ -381,7 +383,11 @@ namespace SoulShift.Player
             }
             if (--repossessionSettleFrames > 0) return;
             repossessionPending = false;
-            Say(SoulMonologueCue.Repossession, once: true);
+            Say(SoulMonologueCue.Repossession); // once를 쓰지 않는다: 표시된 시점에 OnLineShown이 기록한다.
+        }
+        private void OnLineShown(string key)
+        {
+            if (key == SoulMonologueCue.Repossession.ToString()) { repossessionShown = true; repossessionPending = false; }
         }
         // 포위·원거리 위협·근접 적 접근(#790 후속). 육체 상태에서, 보스전·대사 화면·입력 잠금 중이 아닐 때만 판정한다.
         // 지금 몸이 이미 그 상황에 맞는 몸이면 추천 문구가 어긋나므로 그 상황은 판정하지 않는다(기사=포위, 암살자=원거리, 마법사=근접 접근).

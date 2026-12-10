@@ -181,6 +181,9 @@ namespace SoulShift.Player.Monologue
 
         public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
 
+        /// <summary>대사가 대기열에서 나와 실제로 화면에 올라가는 순간(요청 시점이 아니라 표시 시점)에 불린다. 인자는 대사 키.</summary>
+        public event Action<string> Shown;
+
         /// <summary>지금 이 키를 요청해도 거절되는지: 이미 표시·대기 중이거나, 마지막 요청 뒤 gap초가 지나지 않았다(Request의 앞 두 검사와 같은 기준).</summary>
         public bool IsBlocked(string key, float gap) =>
             Contains(key) || (last.TryGetValue(key, out var previous) && time - previous < Math.Max(0f, gap));
@@ -252,6 +255,7 @@ namespace SoulShift.Player.Monologue
             current = pending[best];
             pending.RemoveAt(best);
             Remaining = Math.Max(.1f, duration);
+            Shown?.Invoke(current.Key);
         }
 
         public void Cancel(string key)
