@@ -49,3 +49,5 @@ MonoBehaviour:
   player: {fileID: 0}
   bossDirector: {fileID: 0}
   viewCamera: {fileID: 0}
+  glyphsPerRound: 12
+  glyphColor: {r: 1, g: 1, b: 1, a: 1}

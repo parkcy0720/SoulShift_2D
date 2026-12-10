@@ -98,10 +98,10 @@ namespace SoulShift.HunterRuins.Tests
         // ---- 문양 규칙 ---------------------------------------------------------------------------------------------
 
         [Test]
-        public void SpecConstants_ThreeSecondRounds_FiveGlyphs_OneSecondTelegraph_RadiusOnePointFive_DamageTwenty()
+        public void SpecConstants_ThreeSecondRounds_TwelveGlyphs_OneSecondTelegraph_RadiusOnePointFive_DamageTwenty()
         {
             Assert.That(Const<float>("IntervalSeconds"), Is.EqualTo(3f));
-            Assert.That(Const<int>("GlyphsPerRound"), Is.EqualTo(5));
+            Assert.That(Const<int>("GlyphsPerRound"), Is.EqualTo(12));
             Assert.That(Const<float>("TelegraphSeconds"), Is.EqualTo(1f));
             Assert.That(Const<float>("BlastRadius"), Is.EqualTo(1.5f));
             Assert.That(Const<float>("Damage"), Is.EqualTo(20f));
@@ -113,17 +113,17 @@ namespace SoulShift.HunterRuins.Tests
             var scale = (float)Rules.GetProperty("SpriteScale").GetValue(null);
             var ringPixels = Const<float>("VisibleRingRadiusPixels");
             Assert.That(ringPixels / 32f * scale, Is.EqualTo(1.5f).Within(1e-4f), "visible ring radius after scaling == blast radius");
-            Assert.That(160f / 2f / 32f * scale, Is.GreaterThan(2f), "the 160px canvas (radius 2.5) must not be used as the blast radius");
+            Assert.That(256f / 2f / 32f * scale, Is.GreaterThan(2f), "the 256px canvas (radius 4) must not be used as the blast radius");
             // PNG를 직접 측정: 문양 프레임의 보이는 고리 바깥 반지름이 상수보다 크지 않고 4px 안쪽이어야 한다.
-            foreach (var name in new[] { "telegraph_01", "telegraph_02", "telegraph_03", "burst_00" })
+            foreach (var name in new[] { "00" })
             {
-                var path = "Assets/_Project/Art/Map/Hunter_Final_Ruins_v1/FX/HunterRuins_" + name + ".png";
+                var path = "Assets/_Project/Art/Map/HunterRuins_Burst_v2/HunterRuins_burst_v2_" + name + ".png";
                 var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 try
                 {
                     Assert.That(ImageConversion.LoadImage(texture, File.ReadAllBytes(path)), Is.True);
                     int min = int.MaxValue, max = int.MinValue;
-                    for (var rowFromTop = 60; rowFromTop <= 110; rowFromTop++)
+                    for (var rowFromTop = 110; rowFromTop <= 158; rowFromTop++)
                         for (var x = 0; x < texture.width; x++)
                             if (texture.GetPixel(x, texture.height - 1 - rowFromTop).a * 255f > 40f) { min = Mathf.Min(min, x); max = Mathf.Max(max, x); }
                     var outerRadius = (max - min + 1) / 2f;
@@ -193,6 +193,9 @@ namespace SoulShift.HunterRuins.Tests
             var single = new List<Vector2> { Vector2.zero };
             Assert.That(Call<float>("RoundDamage", single, new Vector2(1.5f, 0f), false), Is.EqualTo(20f), "the edge is inside");
             Assert.That(Call<float>("RoundDamage", single, new Vector2(1.51f, 0f), false), Is.Zero, "just outside 1.5");
+            // #792: 보이는 원이 납작한 타원이라 세로 범위는 더 좁다.
+            Assert.That(Call<float>("RoundDamage", single, new Vector2(0f, .8f), false), Is.EqualTo(20f), "inside the flat ring");
+            Assert.That(Call<float>("RoundDamage", single, new Vector2(0f, .83f), false), Is.Zero, "above the flat ring");
         }
 
         [Test]

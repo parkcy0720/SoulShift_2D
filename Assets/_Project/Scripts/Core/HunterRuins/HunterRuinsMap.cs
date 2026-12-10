@@ -11,7 +11,7 @@ namespace SoulShift.HunterRuins
 {
     /// <summary>
     /// 영혼 사냥꾼 마력 유적 맵 어댑터(#551). 켜면 현재 전투 영역(MapBounds.PlayableArea/WorldArea)에 유적 화면과 충돌체를 만들고
-    /// 공통 맵 효과 관리자(#547)에 마력 유적 효과(3초마다 문양 5개)를 등록·적용한다. 효과의 수명은 관리자가 맡는다:
+    /// 공통 맵 효과 관리자(#547)에 마력 유적 효과(3초마다 문양 여러 개)를 등록·적용한다. 효과의 수명은 관리자가 맡는다:
     /// 다른 맵으로 바뀌거나 새 판·게임 오버·클리어·타이틀로 가면 효과가 제거되고 이 어댑터가 화면·충돌체·남은 문양을 모두 지운다.
     /// 사냥꾼의 맵 선택·30초 전환(#552)은 이 어댑터를 켜고 끄기만 하면 된다. 이 어댑터는 맵을 스스로 고르지 않는다.
     /// </summary>
@@ -24,6 +24,11 @@ namespace SoulShift.HunterRuins
         [SerializeField] private BossDirector bossDirector;
         [Tooltip("비우면 Camera.main. 문양 위치를 뽑을 화면 범위에 쓴다.")]
         [SerializeField] private Camera viewCamera;
+        [Header("문양 (#792, 플레이테스트로 조정)")]
+        [Tooltip("한 회차에 동시에 만드는 원 개수.")]
+        [SerializeField, Min(1)] private int glyphsPerRound = HunterRuinsGlyphRules.GlyphsPerRound;
+        [Tooltip("예고 원과 폭발에 입히는 색.")]
+        [SerializeField] private Color glyphColor = Color.white;
 
         private MapEffectHost host;
         private HunterRuinsVisuals visuals;
@@ -85,7 +90,8 @@ namespace SoulShift.HunterRuins
         {
             if (visuals == null || player == null) return null;
             var rng = randomOverride ?? new System.Random(unchecked(Environment.TickCount * 397 ^ GetInstanceID()));
-            effect = new HunterManaRuinsEffect(transform, player, art, sorting, VisibleRect, () => mapBounds.PlayableArea, rng);
+            effect = new HunterManaRuinsEffect(transform, player, art, sorting, VisibleRect, () => mapBounds.PlayableArea, rng,
+                glyphsPerRound, glyphColor);
             return effect;
         }
 

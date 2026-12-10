@@ -6,25 +6,29 @@ namespace SoulShift.HunterRuins
 {
     /// <summary>
     /// 마력 유적 문양 규칙(#551, 기획서 §19.2·명세서 AD-MP05). 시간·위치·피해 판정만 다루는 순수 규칙이라 Unity 장면 없이 시험한다.
-    /// - 3초마다 새 회차, 회차마다 정확히 5개를 같은 순간에 만든다.
+    /// - 3초마다 새 회차, 회차마다 정확히 GlyphsPerRound개(#792: 5 → 12, Inspector에서 조정)를 같은 순간에 만든다.
     /// - 위치는 생성 순간 카메라 화면과 실제 전투 영역의 교집합 안에서 무작위로 고르고, 문양 전체가 보이도록 반경 여백을 둔다(불가능하면 줄인다).
-    /// - 1초 예고 뒤 반경 1.5유닛 폭발, 고정 피해 20. 같은 회차에서 여러 문양에 맞아도 회차당 최대 20.
+    /// - 1초 예고 뒤 가로 1.5·세로 0.81유닛 타원 폭발(#792), 고정 피해 20. 같은 회차에서 여러 문양에 맞아도 회차당 최대 20.
     /// </summary>
     public static class HunterRuinsGlyphRules
     {
         public const float IntervalSeconds = 3f;
-        public const int GlyphsPerRound = 5;
+        public const int GlyphsPerRound = 12;
         public const float TelegraphSeconds = 1f;
         public const float BlastRadius = 1.5f;
         public const float Damage = 20f;
         /// <summary>같은 회차의 문양 중심끼리 이 거리 이상 떨어뜨린다(시험값). 겹쳐도 피해는 회차당 한 번이라 안전상 제한은 아니다.</summary>
-        public const float MinSeparation = 1.0f;
+        public const float MinSeparation = 2.2f;
 
-        // 문양 PNG(160×160, 5×5 유닛)의 보이는 원: 프레임 측정 결과 반경 약 48px(핵심 고리 44.9px~바깥 가장자리 51px)이고
-        // 중심은 캔버스 중심에서 (-1.5, -6.5)px 아래·왼쪽이다. 캔버스 전체(반경 2.5)가 아니라 이 원을 피해 반경(1.5)에 맞춘다.
+        // 문양 PNG(HunterRuins_Burst_v2, 256×256, #792)의 보이는 바닥 원은 타원이다: 가로 반지름 약 48px(바깥 50px), 세로 반지름 약 26px,
+        // 중심은 캔버스 중심에서 6px 아래다. 예고와 폭발이 같은 그림 묶음을 쓰며, 피해 범위는 이 타원과 같다.
         public const float PixelsPerUnit = 32f;
         public const float VisibleRingRadiusPixels = 48f;
-        public static readonly Vector2 RingCenterOffsetPixels = new Vector2(-1.5f, -6.5f);
+        public const float VisibleRingHalfHeightPixels = 26f;
+        public static readonly Vector2 RingCenterOffsetPixels = new Vector2(0f, -6f);
+
+        /// <summary>피해 타원의 세로 반지름(유닛). 가로 반지름은 BlastRadius다.</summary>
+        public const float BlastHalfHeight = BlastRadius * VisibleRingHalfHeightPixels / VisibleRingRadiusPixels;
 
         /// <summary>보이는 원 반지름이 폭발 반경(1.5)과 같아지는 스프라이트 배율. 측정값 그대로면 1.0이다.</summary>
         public static float SpriteScale => BlastRadius * PixelsPerUnit / VisibleRingRadiusPixels;
@@ -89,9 +93,13 @@ namespace SoulShift.HunterRuins
             return result;
         }
 
-        /// <summary>폭발 반경 안인지(보이는 원과 같은 반경). 경계는 포함한다.</summary>
-        public static bool IsInsideBlast(Vector2 glyphCenter, Vector2 target) =>
-            (target - glyphCenter).sqrMagnitude <= BlastRadius * BlastRadius;
+        /// <summary>폭발 범위(보이는 바닥 타원: 가로 BlastRadius, 세로 BlastHalfHeight) 안인지. 경계는 포함한다.</summary>
+        public static bool IsInsideBlast(Vector2 glyphCenter, Vector2 target)
+        {
+            var offset = target - glyphCenter;
+            var x = offset.x / BlastRadius; var y = offset.y / BlastHalfHeight;
+            return x * x + y * y <= 1f;
+        }
 
         /// <summary>
         /// 한 회차의 피해: 어느 문양이든 폭발 반경 안이면 Damage 한 번, 아니면 0. 여러 문양에 겹쳐 맞아도 회차당 최대 Damage다.
