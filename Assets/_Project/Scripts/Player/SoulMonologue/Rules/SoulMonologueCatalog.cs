@@ -11,7 +11,9 @@ namespace SoulShift.Player.Monologue
         // AD4-19(#701): 상황별 30초 쿨다운·표시 중 새 대사 무시 정책을 쓰는 대사
         SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins,
         // #790: 상황별 대사 추가(보스 처치·상자 개봉·스킬 레벨업·다시 빙의). 모두 표시 중인 대사를 끊지 않는다.
-        BossDefeated, ChestOpened, SkillLevelUp, Repossession
+        BossDefeated, ChestOpened, SkillLevelUp, Repossession,
+        // #790 후속: 어떤 상황에서 어떤 몸이 유리한지 알려 주는 상황 판정 대사(포위·원거리 위협·근접 적 접근). 판정은 SoulMonologueSituationScanner.
+        Surrounded, RangedThreat, MeleeApproach
     }
 
     public static class SoulMonologueCatalog
@@ -45,9 +47,12 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.BossBodyFear: return "이 몸이라면...두렵지않아!";
                 case SoulMonologueCue.BossBodyRuins: return "이 몸이라면 문양의 마력도 버틸 수 있어…";
                 case SoulMonologueCue.BossDefeated: return "해냈어…! 하지만 아직 끝이 아닐 거야.";
-                case SoulMonologueCue.ChestOpened: return "상자가 열렸어! 쓸 만한 게 들어 있으면 좋겠는데…";
-                case SoulMonologueCue.SkillLevelUp: return "힘이 한층 더 단단해졌어!";
+                case SoulMonologueCue.ChestOpened: return "상자 안의 것을 챙겼어. 이걸로 조금은 더 버틸 수 있겠지.";
+                case SoulMonologueCue.SkillLevelUp: return "힘이 한층 더 강해졌어!";
                 case SoulMonologueCue.Repossession: return "또 하나의 몸을 얻었어. 이번엔 더 오래 버텨 보자.";
+                case SoulMonologueCue.Surrounded: return "사방이 적이야… 한꺼번에 쓸어낼 수 있는 몸이 있으면 좋을 텐데.";
+                case SoulMonologueCue.RangedThreat: return "저 뒤에서 쏘는 놈이 거슬려… 빠르게 돌아 들어갈 수 있는 몸이라면.";
+                case SoulMonologueCue.MeleeApproach: return "저것들이 다가오고 있어… 닿기 전에 줄일 수 있는 몸이 필요해.";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
@@ -63,6 +68,9 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.BossDefeated:
                 case SoulMonologueCue.ChestOpened:
                 case SoulMonologueCue.SkillLevelUp:
+                case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.RangedThreat:
+                case SoulMonologueCue.MeleeApproach:
                 case SoulMonologueCue.BossBodyLava:
                 case SoulMonologueCue.BossBodyPlatform:
                 case SoulMonologueCue.BossBodyFear:
@@ -100,7 +108,10 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.BossDefeated: return 60;
                 case SoulMonologueCue.ChestOpened:
                 case SoulMonologueCue.SkillLevelUp:
-                case SoulMonologueCue.Repossession: return 30;
+                case SoulMonologueCue.Repossession:
+                case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.RangedThreat:
+                case SoulMonologueCue.MeleeApproach: return 30;
                 case SoulMonologueCue.SoulEnter:
                 case SoulMonologueCue.SoulFinal: return 100;
                 case SoulMonologueCue.LowHp:

@@ -32,6 +32,8 @@ namespace SoulShift.Player
         [SerializeField, Min(1f)] private float situationMaxWait = 6f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
+        [Header("상황 판정 대사 (포위·원거리 위협·근접 접근, 모든 값 임시값)")]
+        [SerializeField] private SoulMonologueSituationSettings situation = new SoulMonologueSituationSettings();
         [Header("같은 씬에서 자동 연결; 필요하면 Inspector에서 지정")]
         [SerializeField] private PlayerStateController player;
         [SerializeField] private GameFlow flow;
@@ -53,6 +55,7 @@ namespace SoulShift.Player
         private SoulShift.SkillsIntegration.PlayerSkillLossBinding skillLoss;
         private HunterManaRuinsEffect observedMana;
         private readonly SoulMonologueQueue queue = new SoulMonologueQueue();
+        private SoulMonologueSituationScanner situationScanner;
         private readonly Dictionary<string, int> skillLevels = new Dictionary<string, int>();
         private bool bound, startedRun;
         private bool firstPossessionSeen, firstPossessionPending;
@@ -145,6 +148,7 @@ namespace SoulShift.Player
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
             repossessionPending = false; repossessionSettleFrames = 0;
             bossDefeatedPending = false; bossDefeatedSettleFrames = 0;
+            situationScanner?.Reset();
             immuneHintBody = null; immuneSettleFrames = 0;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
@@ -155,19 +159,20 @@ namespace SoulShift.Player
         {
             if (after != GameState.Play && after != GameState.Pause) ResetRun();
             if (after != GameState.Play && view != null) view.Hide();
+            situationScanner?.Reset(); // 일시정지에서 돌아오면 유지 시간·이전 거리 기록을 새로 센다.
             if (after == GameState.Pause && firstPossessionPending) possessionSettleFrames = SelectionSettleFrames;
             if (after == GameState.Pause && immuneHintBody != null) immuneSettleFrames = SelectionSettleFrames;
             if (after == GameState.Pause && repossessionPending) repossessionSettleFrames = SelectionSettleFrames;
             if (after == GameState.Pause && bossDefeatedPending) bossDefeatedSettleFrames = SelectionSettleFrames;
         }
-        private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
+        private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null, float? gap = null)
         {
             if (!AcceptsEvents || view == null || !MonologueOn) return;
             // AD-Q61: 같은 상황은 30초 쿨다운을 둔다. 표시 중에 온 상황 대사는 버리지 않고 짧게 기다렸다가 나온다(묻힘 방지).
             // 기다리다 사라지면 쿨다운은 되돌려, 다음 기회에 다시 말한다.
-            var situation = SoulMonologueCatalog.UsesSituationPolicy(cue);
+            var usesPolicy = SoulMonologueCatalog.UsesSituationPolicy(cue);
             queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue),
-                situation ? situationCooldown : repeatInterval, once, situation ? situationMaxWait : 0f,
+                gap ?? (usesPolicy ? situationCooldown : repeatInterval), once, usesPolicy ? situationMaxWait : 0f,
                 SoulMonologueCatalog.IsBossMapLine(cue));
         }
         private void OnSkillLost(int slotIndex, SkillSlot lost) => Say(SoulMonologueCue.SkillLost);
@@ -210,6 +215,7 @@ namespace SoulShift.Player
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
             queue.Rising("soul", false); queue.Cancel(SoulMonologueCue.SoulLow.ToString());
             collapseWarningPending = false;
+            situationScanner?.Reset();
             if (form == PlayerForm.Body)
             {
                 queue.Cancel(SoulMonologueCue.SoulEnter.ToString()); queue.Cancel(SoulMonologueCue.SoulFinal.ToString());
@@ -316,6 +322,7 @@ namespace SoulShift.Player
             PresentImmuneHint();
             PresentRepossession();
             PresentBossDefeated();
+            ObserveSituation();
             ObserveMap();
             ObserveBody();
             ObserveSoul();
@@ -366,6 +373,24 @@ namespace SoulShift.Player
             if (--repossessionSettleFrames > 0) return;
             repossessionPending = false;
             Say(SoulMonologueCue.Repossession, once: true);
+        }
+        // 포위·원거리 위협·근접 적 접근(#790 후속). 육체 상태에서, 보스전·대사 화면·입력 잠금 중이 아닐 때만 판정한다.
+        // 지금 몸이 이미 그 상황에 맞는 몸이면 추천 문구가 어긋나므로 그 상황은 판정하지 않는다(기사=포위, 암살자=원거리, 마법사=근접 접근).
+        private void ObserveSituation()
+        {
+            if (situationScanner == null) situationScanner = new SoulMonologueSituationScanner(situation);
+            var eligible = player.Form == PlayerForm.Body && player.CurrentHp > 0f && !player.IsGameOverRequested
+                && !bossDefeatedPending && !IsBossPresentationBusy && !IsMapRevealing;
+            if (!eligible) { situationScanner.Reset(); return; }
+            var allowed = SoulMonologueSituationMask.All;
+            switch (MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, false))
+            {
+                case MapEffectBody.Knight: allowed &= ~SoulMonologueSituationMask.Surrounded; break;
+                case MapEffectBody.Assassin: allowed &= ~SoulMonologueSituationMask.RangedThreat; break;
+                case MapEffectBody.Mage: allowed &= ~SoulMonologueSituationMask.MeleeApproach; break;
+            }
+            if (situationScanner.TryUpdate(Time.deltaTime, player.transform.position, allowed, out var cue))
+                Say(cue, gap: situation.cooldown);
         }
         // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
         private void ObserveSoul()
