@@ -179,6 +179,14 @@ namespace SoulShift.Player.Tests
             CollectionAssert.AreEqual(new[] { "a", "b" }, shown, "취소된 대사는 표시되지 않는다.");
         }
         [Test]
+        public void NowCountsTickedSecondsAndResetsToZero()
+        {
+            var q = new SoulMonologueQueue(); Assert.AreEqual(0f, q.Now, .0001f);
+            q.Tick(1.5f, 3, 12); q.Tick(2f, 3, 12); Assert.AreEqual(3.5f, q.Now, .0001f, "컨트롤러가 공유 간격을 재는 시계(표시 시각과 같은 시계).");
+            q.Tick(0f, 3, 12); Assert.AreEqual(3.5f, q.Now, .0001f, "입력 잠금 중(0초 Tick)에는 흐르지 않는다.");
+            q.Reset(); Assert.AreEqual(0f, q.Now, .0001f, "새 런에서 0으로 돌아간다.");
+        }
+        [Test]
         public void SituationCuesHaveTextAndUsePolicy()
         {
             Assert.AreEqual("이 몸이라면 뜨겁지않아!",SoulMonologueCatalog.Text(SoulMonologueCue.BossBodyLava));

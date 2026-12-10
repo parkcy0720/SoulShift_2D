@@ -978,6 +978,7 @@ namespace SoulShift.Player.Tests
             var settings = SituationSettings;
             SetField(settings, "scanInterval", 0f); SetField(settings, "surroundSustain", 0f); // scanInterval 0: 프레임이 매우 짧은 배치 실행에서도 프레임마다 검색한다.
             SetField(settings, "rangedSustain", 0f); SetField(settings, "meleeSustain", 0f);
+            SetField(settings, "sharedGap", 0f); // #800 4차 리뷰: 공유 간격 20초가 기존 시험(상황 하나씩)을 가리지 않게 끈다. 공유 간격 시험은 값을 따로 정한다.
         }
         private IEnumerator Frames(int count) { for (var i = 0; i < count; i++) yield return null; }
         [UnityTest]
@@ -1107,6 +1108,9 @@ namespace SoulShift.Player.Tests
             yield return Frames(5);
             Assert.AreEqual("Surrounded", queue.CurrentKey, "먼저 포위가 나온다.");
             Assert.IsFalse(queue.Contains("RangedThreat"));
+            // #800 4차 리뷰: 상황 대사가 표시 중이면 다른 상황은 판정하지 않는다(한 번에 하나). 단언은 그대로이고, 포위 대사가 끝나고
+            // (queue.Tick 3.1초) 공유 간격이 지난 뒤(FastSituations가 시험 설정으로 0초) 원거리 위협이 나오는 것으로 범위를 갱신했다.
+            queue.Tick(3.1f, 3, 12);
             yield return new WaitForSecondsRealtime(1.2f); yield return Frames(5);
             Assert.IsTrue(queue.Contains("RangedThreat"), "포위가 쿨다운 중이어도 조건이 계속 참인 동안 원거리 위협이 유지 시간을 채워 나온다.");
         }
@@ -1182,6 +1186,68 @@ namespace SoulShift.Player.Tests
             controller.GetType().GetField("bossDefeatedPending", NonPublicField).SetValue(controller, true);
             SettleBossDefeated(10); queue.Tick(0, 3, 12);
             Assert.IsFalse(queue.Contains("BossDefeated")); Assert.IsFalse(BossDefeatedPendingFlag);
+        }
+        // ---- #800 4차 리뷰 반영 ----
+        // 영혼 전환 때 대기열의 보스 처치 대사 취소
+        [UnityTest]
+        public IEnumerator BossDefeatedWaitingBehindOtherLineIsCancelledWhenBodyCollapsesToSoul()
+        {
+            yield return RewireWithBossObjects();
+            EnterBody(); queue.Reset();
+            queue.Request("hold", "hold", 20, 0); queue.Tick(0, 3, 12); // 다른 대사가 표시 중이라 처치 대사는 대기열에서 기다린다.
+            Raise(director, "BossKilled", 0, Vector2.zero, false); SettleBossDefeated();
+            Assert.IsTrue(queue.Contains("BossDefeated"), "처치 대사가 대기열에서 기다리는 중");
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul"));
+            Assert.IsFalse(queue.Contains("BossDefeated"), "영혼 전환 때 대기 중인 처치 대사를 취소한다.");
+            for (var i = 0; i < 4; i++) { queue.Tick(3.1f, 3, 12); Assert.AreNotEqual("BossDefeated", queue.CurrentKey, "영혼 진입 대사 뒤에도 처치 대사는 나오지 않는다."); }
+        }
+        // 상황 대사는 한 번에 하나만: 공유 간격
+        private void SetSharedGap(float seconds) => SetField(SituationSettings, "sharedGap", seconds);
+        [UnityTest]
+        public IEnumerator OnlyFirstSituationComesWhileConditionsStayTrueUntilSharedGapPasses()
+        {
+            EnterBodyOf("Mage"); FastSituations(); SetSharedGap(10f); // 마법사: 포위·원거리 위협이 허용된다(근접 접근은 몸에 맞아 판정하지 않는다).
+            SurroundWithSix(); NewEnemy("enemy.mage", Around(40f, 4f), ranged: true);
+            yield return Frames(10);
+            Assert.AreEqual("Surrounded", queue.CurrentKey, "우선순위가 가장 높은 포위가 먼저 나온다.");
+            queue.Tick(3.1f, 3, 12); yield return Frames(30);
+            Assert.IsFalse(queue.Contains("RangedThreat"), "공유 간격(10초) 안에는 조건이 계속 참이어도 다른 상황이 나오지 않는다.");
+            queue.Tick(5f, 3, 12); yield return Frames(30);
+            Assert.IsFalse(queue.Contains("RangedThreat"), "표시 뒤 약 8초: 아직 공유 간격 안");
+            queue.Tick(2.5f, 3, 12); yield return Frames(30);
+            Assert.IsTrue(queue.Contains("RangedThreat"), "공유 간격이 지나면 다음 우선순위 상황(원거리 위협)이 나온다. 포위는 60초 쿨다운이라 다시 나오지 않는다.");
+            Assert.IsFalse(queue.Contains("Surrounded"));
+        }
+        [UnityTest]
+        public IEnumerator SituationLineInQueueStopsSustainFromAccumulating()
+        {
+            EnterBodyOf("Mage"); FastSituations(); SetField(SituationSettings, "surroundSustain", .5f);
+            queue.Request("hold", "hold", 20, 0); queue.Tick(0, 3, 12);                                             // 다른 대사가 표시 중
+            Assert.IsTrue(queue.Request("RangedThreat", SoulMonologueCatalog.Text(SoulMonologueCue.RangedThreat), 30, 60f, false, 6f, false)); // 상황 대사가 대기열에 있다.
+            SurroundWithSix();
+            yield return new WaitForSecondsRealtime(.8f); yield return Frames(3);                                   // 유지 시간(.5초)보다 오래 조건이 참이었다.
+            Assert.IsFalse(queue.Contains("Surrounded"), "상황 대사가 대기열에 있는 동안에는 다른 상황이 유지 시간을 쌓지 않는다.");
+            queue.Cancel("RangedThreat"); queue.Tick(3.1f, 3, 12);                                                  // 대사가 끝난 직후
+            yield return Frames(2);
+            Assert.IsFalse(queue.Contains("Surrounded"), "끝난 직후 곧바로 튀어나오지 않고 유지 시간을 처음부터 센다.");
+            yield return new WaitForSecondsRealtime(.8f); yield return Frames(3);
+            Assert.IsTrue(queue.Contains("Surrounded"), "유지 시간을 다시 채우면 나온다.");
+        }
+        [UnityTest]
+        public IEnumerator SharedGapSurvivesFormChangeButNewRunClearsIt()
+        {
+            EnterBodyOf("Mage"); FastSituations(); SetSharedGap(100f);
+            SurroundWithSix(); NewEnemy("enemy.mage", Around(40f, 4f), ranged: true);
+            yield return Frames(10);
+            Assert.AreEqual("Surrounded", queue.CurrentKey);
+            queue.Tick(3.1f, 3, 12);
+            // 영혼 전환·몸 복귀(빙의)로는 기록을 지우지 않는다: 직후에 다른 상황 대사가 바로 나오지 않는다.
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul"));
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Body"));
+            yield return Frames(30);
+            Assert.IsFalse(queue.Contains("RangedThreat"), "폼 전환 뒤에도 공유 간격이 이어진다.");
+            Call(controller, "ResetRun"); yield return Frames(30);
+            Assert.IsTrue(queue.Contains("Surrounded") || queue.Contains("RangedThreat"), "새 런에서는 공유 간격 기록이 초기화돼 상황 대사가 다시 나온다.");
         }
         [UnityTest]
         public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()
