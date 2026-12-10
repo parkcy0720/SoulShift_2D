@@ -294,7 +294,7 @@ namespace SoulShift.Player
         // BossKilled는 BossDefeat 정지 전에 불려 즉시 Say하면 사망 연출 중에 뜬다. 대기 플래그만 세우고 PresentBossDefeated가 처치 대사 뒤에 말한다.
         private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
         {
-            if (isFinal || !AcceptsEvents) return;
+            if (isFinal || !AcceptsEvents || player.Form != PlayerForm.Body) return; // 영혼 상태에서는 처치 대사를 내지 않는다(#800 3차 리뷰, 결정 B).
             bossDefeatedPending = true; bossDefeatedSettleFrames = SelectionSettleFrames;
         }
         // 처치 대사 화면(arrival)·보스 사망 연출·입력 잠금(슬로우 포함) 중에는 계속 기다린다. 풀린 뒤 몇 프레임 안정화하고 말한다.
@@ -303,6 +303,7 @@ namespace SoulShift.Player
         private void PresentBossDefeated()
         {
             if (!bossDefeatedPending) return;
+            if (player.Form != PlayerForm.Body) { bossDefeatedPending = false; return; } // 대기 중 영혼이 됐으면 취소(표시 직전 확인).
             if (IsBossPresentationBusy) { bossDefeatedSettleFrames = SelectionSettleFrames; return; }
             if (--bossDefeatedSettleFrames > 0) return;
             bossDefeatedPending = false;
