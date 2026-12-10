@@ -60,6 +60,8 @@ namespace SoulShift.Player
         private int possessionSettleFrames;
         private bool repossessionPending; // 첫 빙의 이후 영혼에서 다시 빙의했을 때, 스킬 선택이 끝난 뒤 한 번 말한다(#790).
         private int repossessionSettleFrames;
+        private bool bossDefeatedPending; // 중간 보스 처치 대사는 처치 대사 화면·사망 연출·입력 잠금이 끝난 뒤에 말한다(#800 리뷰 P1).
+        private int bossDefeatedSettleFrames;
         private BodyDefinition immuneHintBody; // 스킬 선택이 끝난 뒤 면역 힌트를 말할 육체.
         private int immuneSettleFrames;
         private const int SelectionSettleFrames = 3;
@@ -142,6 +144,7 @@ namespace SoulShift.Player
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
             repossessionPending = false; repossessionSettleFrames = 0;
+            bossDefeatedPending = false; bossDefeatedSettleFrames = 0;
             immuneHintBody = null; immuneSettleFrames = 0;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
@@ -154,6 +157,7 @@ namespace SoulShift.Player
             if (after != GameState.Play && view != null) view.Hide();
             if (after == GameState.Pause && firstPossessionPending) possessionSettleFrames = SelectionSettleFrames;
             if (after == GameState.Pause && immuneHintBody != null) immuneSettleFrames = SelectionSettleFrames;
+            if (after == GameState.Pause && bossDefeatedPending) bossDefeatedSettleFrames = SelectionSettleFrames;
         }
         private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
         {
@@ -213,6 +217,7 @@ namespace SoulShift.Player
             {
                 firstPossessionPending = false;
                 repossessionPending = false;
+                bossDefeatedPending = false; // 영혼이 되면 처치 대사를 말할 상황이 아니다.
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
@@ -266,10 +271,23 @@ namespace SoulShift.Player
             if (target == player && player.Form == PlayerForm.Body) Say(SoulMonologueCue.LavaHurt);
         }
         private void OnBossWarning(string text) => Say(SoulMonologueCue.BossWarning, text: text);
-        // #790: 최종 보스는 처치 뒤 컷씬이 이어지므로 중간 보스만 말한다. 처치 대사 화면이 끝날 때까지 대기열 시간이 멈춰 있어, 대사가 끝난 뒤 나온다.
+        // #790: 최종 보스는 처치 뒤 컷씬이 이어지므로 중간 보스만 말한다.
+        // BossKilled는 BossDefeat 정지 전에 불려 즉시 Say하면 사망 연출 중에 뜬다. 대기 플래그만 세우고 PresentBossDefeated가 처치 대사 뒤에 말한다.
         private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
         {
-            if (!isFinal) Say(SoulMonologueCue.BossDefeated);
+            if (isFinal || !AcceptsEvents) return;
+            bossDefeatedPending = true; bossDefeatedSettleFrames = SelectionSettleFrames;
+        }
+        // 처치 대사 화면(arrival)·보스 사망 연출·입력 잠금(슬로우 포함) 중에는 계속 기다린다. 풀린 뒤 몇 프레임 안정화하고 말한다.
+        private bool IsBossPresentationBusy => (arrival != null && arrival.IsBossDialogueActive)
+            || (bossDirector != null && bossDirector.IsBossEncounterActive) || PlayerPauseRule.IsPlayerControlLocked();
+        private void PresentBossDefeated()
+        {
+            if (!bossDefeatedPending) return;
+            if (IsBossPresentationBusy) { bossDefeatedSettleFrames = SelectionSettleFrames; return; }
+            if (--bossDefeatedSettleFrames > 0) return;
+            bossDefeatedPending = false;
+            Say(SoulMonologueCue.BossDefeated);
         }
         private void OnChestCreated(BossChest chest)
         {
@@ -295,6 +313,7 @@ namespace SoulShift.Player
             PresentFirstPossession();
             PresentImmuneHint();
             PresentRepossession();
+            PresentBossDefeated();
             ObserveMap();
             ObserveBody();
             ObserveSoul();
