@@ -238,6 +238,7 @@ namespace SoulShift.Player
                 bossDefeatedPending = false; // 영혼이 되면 처치 대사를 말할 상황이 아니다.
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
+                queue.Cancel(SoulMonologueCue.BossDefeated.ToString()); // 처치 대사가 다른 대사 뒤에서 기다리던 중 몸이 무너지면 영혼 진입 대사 뒤에 "해냈어…!"가 나오지 않게 한다(#800 4차 리뷰).
                 queue.Cancel(SoulMonologueCue.Repossession.ToString()); // 대기열에 들어가 있던 "또 하나의 몸을 얻었어"가 영혼 진입 대사 뒤에 나오지 않게 한다(#800 리뷰 P2).
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
                 // #620 병합 전에는 실제 제한(60초)을 안내한다. 30초 적용 후에는 승인 문구 그대로다.
