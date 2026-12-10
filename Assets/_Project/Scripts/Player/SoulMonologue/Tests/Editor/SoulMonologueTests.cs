@@ -145,6 +145,39 @@ namespace SoulShift.Player.Tests
             var q = new SoulMonologueQueue(); q.Request("hint", "hint", 50, 30, false, 6f); q.Tick(0, 5, 12); q.Tick(5.1f, 5, 12);
             Assert.IsFalse(q.Request("hint", "hint", 50, 30, false, 6f), "한 번 보여준 대사는 30초 쿨다운");
         }
+        // #800 3차 리뷰: 컨트롤러가 쿨다운 중인 상황을 판정에서 빼려고 읽는 대기열 API와 표시 시점 이벤트.
+        [Test]
+        public void IsBlockedIsTrueWhilePendingOrShowingOrInsideCooldownAndFalseAfter()
+        {
+            var q = new SoulMonologueQueue();
+            Assert.IsFalse(q.IsBlocked("s", 60f), "요청 전에는 막히지 않는다.");
+            q.Request("hold", "hold", 20, 0); q.Tick(0, 3, 12);      // 다른 대사가 표시 중이라
+            Assert.IsTrue(q.Request("s", "s", 30, 60f, false, 6f));   // s는 대기열에 머문다.
+            Assert.IsTrue(q.IsBlocked("s", 60f), "대기 중이면 막힌다.");
+            q.Tick(3.1f, 3, 12); Assert.AreEqual("s", q.CurrentKey);
+            Assert.IsTrue(q.IsBlocked("s", 60f), "표시 중이면 막힌다.");
+            q.Tick(3.1f, 3, 12); Assert.IsTrue(q.IsBlocked("s", 60f), "표시가 끝나도 쿨다운 안이면 막힌다.");
+            q.Tick(50f, 3, 12); Assert.IsTrue(q.IsBlocked("s", 60f), "약 53초: 아직 쿨다운");
+            q.Tick(8f, 3, 12); Assert.IsFalse(q.IsBlocked("s", 60f), "60초가 지나면 풀린다.");
+            Assert.IsFalse(q.IsBlocked("s", 0f), "간격 0이면 쿨다운이 없다.");
+        }
+        [Test]
+        public void IsBlockedIsFalseAgainWhenPendingLineIsCancelledUnseen()
+        {
+            var q = new SoulMonologueQueue(); q.Request("hold", "hold", 20, 0); q.Tick(0, 3, 12);
+            q.Request("s", "s", 30, 60f, false, 6f); Assert.IsTrue(q.IsBlocked("s", 60f));
+            q.Cancel("s"); Assert.IsFalse(q.IsBlocked("s", 60f), "못 보여주고 취소되면 쿨다운도 되돌아간다.");
+        }
+        [Test]
+        public void ShownFiresWhenLineReachesScreenNotWhenRequested()
+        {
+            var q = new SoulMonologueQueue(); var shown = new System.Collections.Generic.List<string>(); q.Shown += shown.Add;
+            q.Request("a", "a", 20, 0); Assert.AreEqual(0, shown.Count, "요청만으로는 표시 이벤트가 없다.");
+            q.Tick(0, 3, 12); CollectionAssert.AreEqual(new[] { "a" }, shown);
+            q.Request("b", "b", 20, 0); q.Tick(1f, 3, 12); Assert.AreEqual(1, shown.Count, "앞 대사가 표시 중이면 b는 아직이다.");
+            q.Request("c", "c", 20, 0); q.Cancel("c"); q.Tick(3f, 3, 12);
+            CollectionAssert.AreEqual(new[] { "a", "b" }, shown, "취소된 대사는 표시되지 않는다.");
+        }
         [Test]
         public void SituationCuesHaveTextAndUsePolicy()
         {

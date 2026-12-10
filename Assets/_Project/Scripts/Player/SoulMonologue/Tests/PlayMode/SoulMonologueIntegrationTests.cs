@@ -531,6 +531,7 @@ namespace SoulShift.Player.Tests
         public IEnumerator BossKilledShowsLineForMidBossOnlyAndKeepsThirtySecondCooldown()
         {
             yield return RewireWithBossObjects();
+            EnterBody(); queue.Reset(); // #800 3차 리뷰: 영혼 상태에서는 처치 대사가 없으므로 이 시험은 몸 상태에서 시작한다(의미 변경 없음, 상태만 명시).
             Raise(director, "BossKilled", 0, Vector2.zero, true);
             SettleBossDefeated(); queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "최종 보스는 처치 뒤 컷씬이 이어지므로 말하지 않는다.");
             Raise(director, "BossKilled", 0, Vector2.zero, false);
@@ -549,6 +550,7 @@ namespace SoulShift.Player.Tests
         public IEnumerator BossDefeatedWaitsBehindShowingLineAndNewRunResetsCooldown()
         {
             yield return RewireWithBossObjects();
+            EnterBody(); queue.Reset(); // #800 3차 리뷰: 영혼 상태에서는 처치 대사가 없으므로 이 시험은 몸 상태에서 시작한다(의미 변경 없음, 상태만 명시).
             wallet.TryAdd(100); yield return null;
             Assert.AreEqual("Shop", queue.CurrentKey);
             Raise(director, "BossKilled", 0, Vector2.zero, false); SettleBossDefeated();
@@ -651,6 +653,7 @@ namespace SoulShift.Player.Tests
         public IEnumerator BossDefeatedIsNotRequestedAtKillMomentAndWaitsForDefeatDialogueThenInputLock()
         {
             yield return RewireWithBossObjects();
+            EnterBody(); queue.Reset(); // #800 3차 리뷰: 영혼 상태에서는 처치 대사가 없으므로 이 시험은 몸 상태에서 시작한다(의미 변경 없음, 상태만 명시).
             SetDefeatDialogue(0); // BossKilled가 불릴 때 처치 대사 화면이 이미 시작된 상태(실제 BossDefeated가 BossKilled 직전에 부른다)
             Raise(director, "BossKilled", 0, Vector2.zero, false);
             queue.Tick(0, 3, 12);
@@ -1074,6 +1077,111 @@ namespace SoulShift.Player.Tests
             Assert.IsFalse(queue.Contains("Surrounded"), "입력 잠금 중에는 판정하지 않는다.");
             Time.timeScale = 1f; yield return Frames(30);
             Assert.IsTrue(queue.Contains("Surrounded"), "풀리면 판정한다.");
+        }
+
+        // ---- #800 3차 리뷰 반영 ----
+        // 1) 쿨다운 인식 판정 + 선택된 상황의 유지 시간만 지움
+        [UnityTest]
+        public IEnumerator ScannerKeepsOtherSituationsHeldTimeWhenOneIsSelected()
+        {
+            void Quick(object settings) { SetField(settings, "surroundSustain", .75f); SetField(settings, "rangedSustain", .75f); }
+            for (var i = 0; i < 5; i++) NewEnemy("enemy.melee", Around(i * 72f + 10f, 3f));
+            NewEnemy("enemy.mage", Around(40f, 4f), ranged: true);
+            var scanner = NewScanner(Quick);
+            SoulMonologueCue cue = default; var fired = false;
+            for (var scan = 0; scan < 3 && !fired; scan++) fired = Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.All, out cue);
+            Assert.IsTrue(fired); Assert.AreEqual(SoulMonologueCue.Surrounded, cue, "셋 다 허용이면 기존대로 포위 하나만 낸다.");
+            // 포위가 쿨다운이라 허용에서 빠진 상태: 원거리의 유지 시간은 지워지지 않았으므로 다음 검색에서 바로 낸다.
+            Assert.IsTrue(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.RangedThreat | SoulMonologueSituationMask.MeleeApproach, out cue),
+                "선택되지 않은 원거리 위협의 유지 시간이 보존돼 다시 처음부터 세지 않는다.");
+            Assert.AreEqual(SoulMonologueCue.RangedThreat, cue);
+            Assert.IsFalse(Step(scanner, .25f, Vector2.zero, SoulMonologueSituationMask.RangedThreat | SoulMonologueSituationMask.MeleeApproach, out _), "선택된 상황의 유지 시간은 지워진다.");
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator RangedThreatComesThroughControllerWhileSurroundIsCoolingDownAndStillTrue()
+        {
+            EnterBodyOf("Mage"); FastSituations();
+            SetField(SituationSettings, "rangedSustain", .3f); // 원거리는 실제로 시간을 채워야 한다(포위는 바로 선택돼 쿨다운에 들어간다).
+            SurroundWithSix(); NewEnemy("enemy.mage", Around(40f, 4f), ranged: true);
+            yield return Frames(5);
+            Assert.AreEqual("Surrounded", queue.CurrentKey, "먼저 포위가 나온다.");
+            Assert.IsFalse(queue.Contains("RangedThreat"));
+            yield return new WaitForSecondsRealtime(1.2f); yield return Frames(5);
+            Assert.IsTrue(queue.Contains("RangedThreat"), "포위가 쿨다운 중이어도 조건이 계속 참인 동안 원거리 위협이 유지 시간을 채워 나온다.");
+        }
+        // 2) 폼 전환·빙의 때 모든 상황 대사를 취소
+        private static readonly SoulMonologueCue[] SituationCues = { SoulMonologueCue.Surrounded, SoulMonologueCue.SurroundedLowHp, SoulMonologueCue.RangedThreat, SoulMonologueCue.MeleeApproach };
+        // 큐 키는 Surrounded/SurroundedLowHp/RangedThreat/MeleeApproach 각각. 같은 문구를 두 키로 넣으면 대기열이 합치므로 키마다 다른 문구를 쓴다.
+        private void RequestPendingSituation(SoulMonologueCue cue) =>
+            Assert.IsTrue(queue.Request(cue.ToString(), SoulMonologueCatalog.Text(cue), 30, 60f, false, 6f, false), cue + " 대기");
+        [Test]
+        public void EverySituationKeyIsCancelledWhenFormChangesAndStaysHidden([ValueSource(nameof(SituationCues))] SoulMonologueCue cue, [Values("Soul", "Body")] string form)
+        {
+            queue.Request("hold", "hold", 20, 0); queue.Tick(0, 3, 12); // 다른 대사가 표시 중이라 상황 대사는 대기열에 머문다.
+            RequestPendingSituation(cue); Assert.IsTrue(queue.Contains(cue.ToString()));
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), form));
+            Assert.IsFalse(queue.Contains(cue.ToString()), "폼 전환(" + form + ") 때 " + cue + " 취소");
+            for (var i = 0; i < 4; i++) { queue.Tick(3.1f, 3, 12); Assert.AreNotEqual(cue.ToString(), queue.CurrentKey, "이후에도 표시되지 않는다."); }
+        }
+        [Test]
+        public void EverySituationKeyIsCancelledWhenPossessingAnotherBodyAndStaysHidden([ValueSource(nameof(SituationCues))] SoulMonologueCue cue, [Values("FromSoul", "FromBody")] string kind)
+        {
+            queue.Request("hold", "hold", 20, 0); queue.Tick(0, 3, 12);
+            RequestPendingSituation(cue);
+            Call(controller, "OnPossessed", LoadBody("Mage"), Enum.Parse(Runtime("Player.PossessionKind"), kind));
+            Assert.IsFalse(queue.Contains(cue.ToString()), "빙의(" + kind + ") 때 " + cue + " 취소");
+            for (var i = 0; i < 4; i++) { queue.Tick(3.1f, 3, 12); Assert.AreNotEqual(cue.ToString(), queue.CurrentKey, "이후에도 표시되지 않는다."); }
+        }
+        // 4) 다시 빙의 "런당 1회"는 표시된 시점에 기록
+        [UnityTest]
+        public IEnumerator RepossessionCancelledWhileWaitingIsSpokenOnNextPossessionThenOnlyOnceAfterShown()
+        {
+            EnterBody(); BeginPossess("Golem");
+            for (var i = 0; i < 3; i++) Call(controller, "PresentFirstPossession");
+            queue.Tick(0, 3, 12); queue.Tick(3.1f, 3, 12);
+            var fromSoul = Enum.Parse(Runtime("Player.PossessionKind"), "FromSoul");
+            wallet.TryAdd(100); yield return null; Assert.AreEqual("Shop", queue.CurrentKey); // 다시 빙의 대사는 대기열에 머문다.
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            Assert.IsTrue(queue.Contains("Repossession"), "요청되어 대기 중");
+            Call(controller, "OnFormChanged", Enum.Parse(Runtime("Player.PlayerForm"), "Soul")); // 표시되기 전에 취소
+            Assert.IsFalse(queue.Contains("Repossession"));
+            queue.Reset(); EnterBody();
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            queue.Tick(0, 3, 12);
+            Assert.AreEqual("Repossession", queue.CurrentKey, "표시된 적이 없으므로 다음 빙의에서 다시 나온다.");
+            queue.Tick(3.1f, 3, 12); queue.Tick(40f, 3, 12);
+            Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            for (var i = 0; i < 3; i++) Call(controller, "PresentRepossession");
+            queue.Tick(0, 3, 12); Assert.IsNull(queue.CurrentKey, "한 번 표시된 뒤에는 그 런에서 다시 나오지 않는다.");
+            Call(controller, "ResetRun"); Call(controller, "OnPossessed", LoadBody("Mage"), fromSoul);
+            yield return null;
+        }
+        // 5) 영혼 상태에서는 보스 처치 대사를 내지 않는다
+        private bool BossDefeatedPendingFlag => (bool)controller.GetType().GetField("bossDefeatedPending", NonPublicField).GetValue(controller);
+        [UnityTest]
+        public IEnumerator BossKilledWhileSoulSpeaksNothingButBodyStillDoes()
+        {
+            yield return RewireWithBossObjects();
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Assert.IsFalse(BossDefeatedPendingFlag, "영혼 상태에서는 대기를 세우지 않는다.");
+            SettleBossDefeated(10); queue.Tick(0, 3, 12);
+            Assert.IsFalse(queue.Contains("BossDefeated"), "영혼 상태에서 처치 → 대사 없음");
+            EnterBody();
+            Raise(director, "BossKilled", 0, Vector2.zero, false);
+            Assert.IsTrue(BossDefeatedPendingFlag); SettleBossDefeated(); queue.Tick(0, 3, 12);
+            Assert.AreEqual("BossDefeated", queue.CurrentKey, "몸 상태에서는 기존대로 나온다.");
+        }
+        [UnityTest]
+        public IEnumerator PendingBossDefeatedIsDroppedAtPresentTimeWhenPlayerIsSoul()
+        {
+            yield return RewireWithBossObjects();
+            // 폼 전환 이벤트 없이 대기만 남은 상태(표시 직전 확인): 영혼이면 표시하지 않고 대기를 버린다.
+            controller.GetType().GetField("bossDefeatedPending", NonPublicField).SetValue(controller, true);
+            SettleBossDefeated(10); queue.Tick(0, 3, 12);
+            Assert.IsFalse(queue.Contains("BossDefeated")); Assert.IsFalse(BossDefeatedPendingFlag);
         }
         [UnityTest]
         public IEnumerator PauseHidesPanelWithoutConsumingMessageTime()
