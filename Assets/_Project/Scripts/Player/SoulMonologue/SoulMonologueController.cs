@@ -394,6 +394,11 @@ namespace SoulShift.Player
                 case MapEffectBody.Assassin: allowed &= ~SoulMonologueSituationMask.RangedThreat; break;
                 case MapEffectBody.Mage: allowed &= ~SoulMonologueSituationMask.MeleeApproach; break;
             }
+            // 쿨다운 중이거나 이미 대기열에 있는 상황은 판정하지 않는다: 그 상황이 계속 선택돼도 다른 상황의 유지 시간이 막히지 않는다(#800 3차 리뷰).
+            // 포위와 골렘 변형은 같은 키(Surrounded)라 같은 쿨다운이다.
+            if (queue.IsBlocked(SoulMonologueCue.Surrounded.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.Surrounded;
+            if (queue.IsBlocked(SoulMonologueCue.RangedThreat.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.RangedThreat;
+            if (queue.IsBlocked(SoulMonologueCue.MeleeApproach.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.MeleeApproach;
             if (!situationScanner.TryUpdate(Time.deltaTime, player.transform.position, allowed, out var cue)) return;
             // 두 포위 변형은 한 슬롯이다: 키(쿨다운)는 Surrounded로 공유하고 문구만 골렘 대사로 바꾼다.
             if (cue == SoulMonologueCue.Surrounded)

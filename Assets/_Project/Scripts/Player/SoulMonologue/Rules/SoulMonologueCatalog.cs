@@ -181,6 +181,10 @@ namespace SoulShift.Player.Monologue
 
         public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
 
+        /// <summary>지금 이 키를 요청해도 거절되는지: 이미 표시·대기 중이거나, 마지막 요청 뒤 gap초가 지나지 않았다(Request의 앞 두 검사와 같은 기준).</summary>
+        public bool IsBlocked(string key, float gap) =>
+            Contains(key) || (last.TryGetValue(key, out var previous) && time - previous < Math.Max(0f, gap));
+
         public bool Rising(string key, bool active)
         {
             conditions.TryGetValue(key, out var previous);

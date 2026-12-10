@@ -12,7 +12,7 @@ namespace SoulShift.Player
     /// 적의 상태·AI·전투 코드는 읽기만 하고 바꾸지 않는다. 적 역할은 이미 공개된 정보만 쓴다:
     /// 원거리 = EnemyRangedAttackAdapter(적의 공격 요청을 투사체로 바꾸는 컴포넌트)를 가진 적, 근접 = 그 외 EnemyLifecycle2D 적.
     /// 표시 이름·외형·id로 판정하지 않는다(보스 제외만 기존 MobHealthBar.IsBossId를 쓴다).
-    /// 한 번에 하나만 낸다: 포위 &gt; 원거리 위협 &gt; 근접 접근. 낸 뒤에는 모든 유지 시간을 다시 센다.
+    /// 한 번에 하나만 낸다: 포위 &gt; 원거리 위협 &gt; 근접 접근. 낸 상황의 유지 시간만 다시 센다(나머지는 유지).
     /// </summary>
     public sealed class SoulMonologueSituationScanner
     {
@@ -57,11 +57,11 @@ namespace SoulShift.Player
             if (scanTimer < settings.scanInterval) return false;
             var elapsed = scanTimer; scanTimer = 0f;
             Scan(elapsed, player, allowed);
-            if ((allowed & SoulMonologueSituationMask.Surrounded) != 0 && surroundHeld >= settings.surroundSustain && surroundHeld > 0f) cue = SoulMonologueCue.Surrounded;
-            else if ((allowed & SoulMonologueSituationMask.RangedThreat) != 0 && rangedHeld >= settings.rangedSustain && rangedHeld > 0f) cue = SoulMonologueCue.RangedThreat;
-            else if ((allowed & SoulMonologueSituationMask.MeleeApproach) != 0 && meleeHeld >= settings.meleeSustain && meleeHeld > 0f) cue = SoulMonologueCue.MeleeApproach;
+            // 선택된 상황의 유지 시간만 지운다. 다른 상황이 쌓아 둔 유지 시간은 남겨, 쿨다운 등으로 선택이 반복돼도 굶지 않게 한다(#800 3차 리뷰).
+            if ((allowed & SoulMonologueSituationMask.Surrounded) != 0 && surroundHeld >= settings.surroundSustain && surroundHeld > 0f) { cue = SoulMonologueCue.Surrounded; surroundHeld = 0f; }
+            else if ((allowed & SoulMonologueSituationMask.RangedThreat) != 0 && rangedHeld >= settings.rangedSustain && rangedHeld > 0f) { cue = SoulMonologueCue.RangedThreat; rangedHeld = 0f; }
+            else if ((allowed & SoulMonologueSituationMask.MeleeApproach) != 0 && meleeHeld >= settings.meleeSustain && meleeHeld > 0f) { cue = SoulMonologueCue.MeleeApproach; meleeHeld = 0f; }
             else return false;
-            surroundHeld = rangedHeld = meleeHeld = 0f;
             return true;
         }
 
