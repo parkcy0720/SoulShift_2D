@@ -48,6 +48,7 @@ namespace SoulShift.Player
         [SerializeField] private UnityEngine.UI.Text label;
         private float remaining;
         private bool layoutDirty;
+        private bool hadFollowTarget;
         private SoulMonologueBubble bubble;
         public void SetFollowTarget(Transform target) { followTarget = target; UpdatePosition(); }
         public Line[] Lines => lines;
@@ -179,7 +180,9 @@ namespace SoulShift.Player
             var canvas = GetComponentInParent<Canvas>();
             if (parent == null || canvas == null) return;
             var point = parent.rect.center;
-            if (Application.IsPlaying(gameObject) || followTarget != null)
+            if (followTarget != null) hadFollowTarget = true;
+            // 대상을 연결하기 전의 Show는 현재 위치에 그대로 둔다. 따라가던 대상이 사라지면 숨긴다.
+            if (hadFollowTarget)
             {
                 if (followTarget == null || !followTarget.gameObject.activeInHierarchy) { Hide(); return; }
                 if (worldCamera == null || !worldCamera.isActiveAndEnabled)
