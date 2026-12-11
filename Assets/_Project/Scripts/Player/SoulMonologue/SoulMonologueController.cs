@@ -32,6 +32,8 @@ namespace SoulShift.Player
         [SerializeField, Min(1f)] private float situationMaxWait = 6f;
         [SerializeField, Min(3f)] private float maximumQueuedSeconds = 12f;
         [SerializeField, Min(1)] private int shopCoinThreshold = 100;
+        [Header("상황 판정 대사 (포위·원거리 위협·근접 접근, 모든 값 임시값)")]
+        [SerializeField] private SoulMonologueSituationSettings situation = new SoulMonologueSituationSettings();
         [Header("같은 씬에서 자동 연결; 필요하면 Inspector에서 지정")]
         [SerializeField] private PlayerStateController player;
         [SerializeField] private GameFlow flow;
@@ -47,14 +49,26 @@ namespace SoulShift.Player
         private InspectorObservationMap plates;
         private HunterCemeteryMap cemetery;
         private HunterRuinsMap ruins;
+        private BossDirector bossDirector;     // #790: 중간 보스 처치 대사
+        private BossChestSpawner chestSpawner; // #790: 상자 개봉 대사(상자는 처치 뒤 생기므로 생성 신호로 따라간다)
+        private readonly List<BossChest> watchedChests = new List<BossChest>();
         private SoulShift.SkillsIntegration.PlayerSkillLossBinding skillLoss;
         private HunterManaRuinsEffect observedMana;
         private readonly SoulMonologueQueue queue = new SoulMonologueQueue();
+        private SoulMonologueSituationScanner situationScanner;
         private readonly Dictionary<string, int> skillLevels = new Dictionary<string, int>();
         private bool bound, startedRun;
         private bool firstPossessionSeen, firstPossessionPending;
         private bool collapseWarningPending; // HP 경고에 밀린 붕괴 경고를 HP 경고가 끝난 뒤 한 번 내보낸다.
         private int possessionSettleFrames;
+        private bool repossessionPending; // 첫 빙의 이후 영혼에서 다시 빙의했을 때, 스킬 선택이 끝난 뒤 한 번 말한다(#790).
+        private int repossessionSettleFrames;
+        // 상황 대사(포위·골렘 변형·원거리 위협·근접 접근)는 한 번에 하나만 낸다. 마지막 상황 대사가 표시된 시각(queue.Now 기준)을 기록한다.
+        // 새 런에서만 초기화한다: 영혼 전환·빙의 직후에 상황 대사가 바로 다시 튀어나오지 않게 하려고 일부러 폼 전환·빙의에서는 지우지 않는다.
+        private float lastSituationShownAt = float.NegativeInfinity;
+        private bool repossessionShown; // "런당 1회"는 요청이 아니라 실제로 화면에 표시됐을 때 기록한다(#800 3차 리뷰). 대기 중 취소되면 다음 빙의에서 다시 말한다.
+        private bool bossDefeatedPending; // 중간 보스 처치 대사는 처치 대사 화면·사망 연출·입력 잠금이 끝난 뒤에 말한다(#800 리뷰 P1).
+        private int bossDefeatedSettleFrames;
         private BodyDefinition immuneHintBody; // 스킬 선택이 끝난 뒤 면역 힌트를 말할 육체.
         private int immuneSettleFrames;
         private const int SelectionSettleFrames = 3;
@@ -65,7 +79,7 @@ namespace SoulShift.Player
         private static bool MonologueOn => SoulMonologueSettings.Enabled;
         private bool AcceptsEvents => flow != null && (flow.State == GameState.Play || flow.State == GameState.Pause);
         public void Configure(SoulMonologueView target) => view = target;
-        private void OnEnable() { SoulMonologueSignals.CueRaised += OnSignal; }
+        private void OnEnable() { SoulMonologueSignals.CueRaised += OnSignal; queue.Shown += OnLineShown; }
         public void BindToScene() => Bind();
         private void Start() => Bind();
         private T Local<T>() where T : Component
@@ -88,6 +102,7 @@ namespace SoulShift.Player
             arrival = Local<BossArrivalSequence>(); theme = Local<BossMapThemeController>();
             hunter = Local<HunterMapChangeController>(); BindLava();
             plates = Local<InspectorObservationMap>(); cemetery = Local<HunterCemeteryMap>(); ruins = Local<HunterRuinsMap>();
+            bossDirector = Local<BossDirector>(); chestSpawner = Local<BossChestSpawner>();
             flow.RunResetRequested += ResetRun;
             flow.StateChanged += OnStateChanged;
             player.FormChanged += OnFormChanged;
@@ -98,6 +113,8 @@ namespace SoulShift.Player
             skillLoss = player.GetComponent<SoulShift.SkillsIntegration.PlayerSkillLossBinding>();
             if (skillLoss != null) skillLoss.SkillLost += OnSkillLost;
             if (arrival != null) arrival.WarningRequested += OnBossWarning;
+            if (bossDirector != null) bossDirector.BossKilled += OnBossKilled;
+            if (chestSpawner != null) chestSpawner.ChestCreated += OnChestCreated;
             bound = true;
             view.Managed = true;
             view.SetFollowTarget(player.transform);
@@ -107,6 +124,7 @@ namespace SoulShift.Player
         private void OnDisable()
         {
             SoulMonologueSignals.CueRaised -= OnSignal;
+            queue.Shown -= OnLineShown;
             if (bound)
             {
                 if (flow != null) { flow.RunResetRequested -= ResetRun; flow.StateChanged -= OnStateChanged; }
@@ -120,6 +138,10 @@ namespace SoulShift.Player
                 if (lava != null) lava.PlayerDamagedByLava -= OnLavaDamage;
                 lava = null; // 구독을 풀었으니 참조도 비운다. 같은 맵으로 다시 켜질 때 BindLava가 재연결한다(#669 리뷰)
                 if (arrival != null) arrival.WarningRequested -= OnBossWarning;
+                if (bossDirector != null) bossDirector.BossKilled -= OnBossKilled;
+                if (chestSpawner != null) chestSpawner.ChestCreated -= OnChestCreated;
+                foreach (var chest in watchedChests) if (chest != null) chest.Opened -= OnChestOpened;
+                watchedChests.Clear();
             }
             bound = false;
             queue.Reset();
@@ -129,6 +151,10 @@ namespace SoulShift.Player
         {
             queue.Reset(); startedRun = false; currentMap = MapEffectMap.None;
             firstPossessionSeen = firstPossessionPending = false; possessionSettleFrames = 0; collapseWarningPending = false;
+            repossessionPending = false; repossessionSettleFrames = 0; repossessionShown = false;
+            lastSituationShownAt = float.NegativeInfinity;
+            bossDefeatedPending = false; bossDefeatedSettleFrames = 0;
+            situationScanner?.Reset();
             immuneHintBody = null; immuneSettleFrames = 0;
             skillLevels.Clear(); plateTriggers = plates != null ? plates.TriggerCount : 0;
             observedMana = ruins != null ? ruins.Effect : null;
@@ -139,17 +165,20 @@ namespace SoulShift.Player
         {
             if (after != GameState.Play && after != GameState.Pause) ResetRun();
             if (after != GameState.Play && view != null) view.Hide();
+            situationScanner?.Reset(); // 일시정지에서 돌아오면 유지 시간·이전 거리 기록을 새로 센다.
             if (after == GameState.Pause && firstPossessionPending) possessionSettleFrames = SelectionSettleFrames;
             if (after == GameState.Pause && immuneHintBody != null) immuneSettleFrames = SelectionSettleFrames;
+            if (after == GameState.Pause && repossessionPending) repossessionSettleFrames = SelectionSettleFrames;
+            if (after == GameState.Pause && bossDefeatedPending) bossDefeatedSettleFrames = SelectionSettleFrames;
         }
-        private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null)
+        private void Say(SoulMonologueCue cue, string key = null, bool once = false, string text = null, float? gap = null)
         {
             if (!AcceptsEvents || view == null || !MonologueOn) return;
             // AD-Q61: 같은 상황은 30초 쿨다운을 둔다. 표시 중에 온 상황 대사는 버리지 않고 짧게 기다렸다가 나온다(묻힘 방지).
             // 기다리다 사라지면 쿨다운은 되돌려, 다음 기회에 다시 말한다.
-            var situation = SoulMonologueCatalog.UsesSituationPolicy(cue);
+            var usesPolicy = SoulMonologueCatalog.UsesSituationPolicy(cue);
             queue.Request(key ?? cue.ToString(), text ?? view.TextFor(cue), SoulMonologueCatalog.Priority(cue),
-                situation ? situationCooldown : repeatInterval, once, situation ? situationMaxWait : 0f,
+                gap ?? (usesPolicy ? situationCooldown : repeatInterval), once, usesPolicy ? situationMaxWait : 0f,
                 SoulMonologueCatalog.IsBossMapLine(cue));
         }
         private void OnSkillLost(int slotIndex, SkillSlot lost) => Say(SoulMonologueCue.SkillLost);
@@ -157,7 +186,12 @@ namespace SoulShift.Player
         private void OnPossessed(BodyDefinition body, PossessionKind kind)
         {
             CancelImmuneHints(); // 대기 중이던 이전 육체의 면역 힌트는 새 육체에 맞지 않을 수 있다(#785 리뷰).
+            CancelSituationLines(); // 이전 몸에서 판정한 상황 대사도 새 몸에는 맞지 않을 수 있다(#800 3차 리뷰).
             immuneHintBody = body; immuneSettleFrames = SelectionSettleFrames; // 스킬 선택 뒤에 말한다(2026-12-10).
+            if (AcceptsEvents && firstPossessionSeen && !repossessionShown && kind == PossessionKind.FromSoul)
+            {
+                repossessionPending = true; repossessionSettleFrames = SelectionSettleFrames;
+            }
             if (!AcceptsEvents || firstPossessionSeen) return;
             firstPossessionSeen = firstPossessionPending = true;
             possessionSettleFrames = SelectionSettleFrames;
@@ -167,6 +201,14 @@ namespace SoulShift.Player
         {
             queue.Cancel(SoulMonologueCue.BossBodyLava.ToString()); queue.Cancel(SoulMonologueCue.BossBodyPlatform.ToString());
             queue.Cancel(SoulMonologueCue.BossBodyFear.ToString()); queue.Cancel(SoulMonologueCue.BossBodyRuins.ToString());
+        }
+        // 상황 판정 대사(포위·골렘 변형·원거리 위협·근접 접근)는 "지금 이 몸·이 상황"에서만 맞다. 폼 전환·빙의 때 대기 중인 것을 모두 취소하고 판정기를 비운다.
+        // 골렘 변형(SurroundedLowHp)은 포위 키를 공유하지만, 변형 키로 요청된 항목이 따로 있어도 지우도록 둘 다 취소한다.
+        private void CancelSituationLines()
+        {
+            queue.Cancel(SoulMonologueCue.Surrounded.ToString()); queue.Cancel(SoulMonologueCue.SurroundedLowHp.ToString());
+            queue.Cancel(SoulMonologueCue.RangedThreat.ToString()); queue.Cancel(SoulMonologueCue.MeleeApproach.ToString());
+            situationScanner?.Reset();
         }
         private void SayImmuneBody(BodyDefinition body)
         {
@@ -185,6 +227,7 @@ namespace SoulShift.Player
             queue.Cancel(SoulMonologueCue.LowHp.ToString()); queue.Cancel(SoulMonologueCue.LowCollapse.ToString());
             queue.Cancel(SoulMonologueCue.FearSlow.ToString());
             CancelImmuneHints();
+            CancelSituationLines(); // 영혼·몸 어느 쪽으로 바뀌어도 지난 상황의 대사는 버린다(판정기 Reset 포함).
             queue.Rising("hp", false); queue.Rising("collapse", false); queue.Rising("fear", false);
             queue.Rising("soul", false); queue.Cancel(SoulMonologueCue.SoulLow.ToString());
             collapseWarningPending = false;
@@ -195,8 +238,12 @@ namespace SoulShift.Player
             else
             {
                 firstPossessionPending = false;
+                repossessionPending = false;
+                bossDefeatedPending = false; // 영혼이 되면 처치 대사를 말할 상황이 아니다.
                 immuneHintBody = null;
                 queue.Cancel(SoulMonologueCue.FirstPossession.ToString());
+                queue.Cancel(SoulMonologueCue.BossDefeated.ToString()); // 처치 대사가 다른 대사 뒤에서 기다리던 중 몸이 무너지면 영혼 진입 대사 뒤에 "해냈어…!"가 나오지 않게 한다(#800 4차 리뷰).
+                queue.Cancel(SoulMonologueCue.Repossession.ToString()); // 대기열에 들어가 있던 "또 하나의 몸을 얻었어"가 영혼 진입 대사 뒤에 나오지 않게 한다(#800 리뷰 P2).
                 var cue = player.DrainSpeedMultiplier > 1f ? SoulMonologueCue.SoulFinal : SoulMonologueCue.SoulEnter;
                 // #620 병합 전에는 실제 제한(60초)을 안내한다. 30초 적용 후에는 승인 문구 그대로다.
                 var text = view.TextFor(cue);
@@ -229,6 +276,7 @@ namespace SoulShift.Player
                 skillLevels.TryGetValue(slot.Definition.Id, out var previous);
                 if (slot.Level >= SkillDefinition.MaxLevel && previous < SkillDefinition.MaxLevel)
                     Say(SoulMonologueCue.SkillMax, "skill:" + slot.Definition.Id, true);
+                else if (previous > 0 && slot.Level > previous) Say(SoulMonologueCue.SkillLevelUp); // #790: 최고 레벨 전의 레벨업
             }
             CaptureSkillLevels();
         }
@@ -247,6 +295,32 @@ namespace SoulShift.Player
             if (target == player && player.Form == PlayerForm.Body) Say(SoulMonologueCue.LavaHurt);
         }
         private void OnBossWarning(string text) => Say(SoulMonologueCue.BossWarning, text: text);
+        // #790: 최종 보스는 처치 뒤 컷씬이 이어지므로 중간 보스만 말한다.
+        // BossKilled는 BossDefeat 정지 전에 불려 즉시 Say하면 사망 연출 중에 뜬다. 대기 플래그만 세우고 PresentBossDefeated가 처치 대사 뒤에 말한다.
+        private void OnBossKilled(int spawnIndex, Vector2 position, bool isFinal)
+        {
+            if (isFinal || !AcceptsEvents || player.Form != PlayerForm.Body) return; // 영혼 상태에서는 처치 대사를 내지 않는다(#800 3차 리뷰, 결정 B).
+            bossDefeatedPending = true; bossDefeatedSettleFrames = SelectionSettleFrames;
+        }
+        // 처치 대사 화면(arrival)·보스 사망 연출·입력 잠금(슬로우 포함) 중에는 계속 기다린다. 풀린 뒤 몇 프레임 안정화하고 말한다.
+        private bool IsBossPresentationBusy => (arrival != null && arrival.IsBossDialogueActive)
+            || (bossDirector != null && bossDirector.IsBossEncounterActive) || PlayerPauseRule.IsPlayerControlLocked();
+        private void PresentBossDefeated()
+        {
+            if (!bossDefeatedPending) return;
+            if (player.Form != PlayerForm.Body) { bossDefeatedPending = false; return; } // 대기 중 영혼이 됐으면 취소(표시 직전 확인).
+            if (IsBossPresentationBusy) { bossDefeatedSettleFrames = SelectionSettleFrames; return; }
+            if (--bossDefeatedSettleFrames > 0) return;
+            bossDefeatedPending = false;
+            Say(SoulMonologueCue.BossDefeated);
+        }
+        private void OnChestCreated(BossChest chest)
+        {
+            if (chest == null || watchedChests.Contains(chest)) return;
+            watchedChests.Add(chest); chest.Opened += OnChestOpened;
+        }
+        // Opened는 보상 지급이 끝난 최초 개봉에서 한 번만 발행된다(보상 생성 실패·재개봉은 제외).
+        private void OnChestOpened(BossChest chest, BossChestOpenInfo info) => Say(SoulMonologueCue.ChestOpened);
         private void OnSignal(SoulMonologueCue cue) => Say(cue);
 
         private void LateUpdate()
@@ -263,6 +337,9 @@ namespace SoulShift.Player
             BindLava();
             PresentFirstPossession();
             PresentImmuneHint();
+            PresentRepossession();
+            PresentBossDefeated();
+            ObserveSituation();
             ObserveMap();
             ObserveBody();
             ObserveSoul();
@@ -299,6 +376,66 @@ namespace SoulShift.Player
             var body = immuneHintBody;
             immuneHintBody = null;
             SayImmuneBody(body);
+        }
+        // 다시 빙의한 대사도 빙의 연출·스킬 선택이 끝난 뒤에 말한다. 런마다 한 번만, 실제로 표시됐을 때 기록한다(반복되면 거슬리므로, TBD).
+        private void PresentRepossession()
+        {
+            if (!repossessionPending) return;
+            if (repossessionShown || player.Form != PlayerForm.Body) { repossessionPending = false; return; }
+            if (player.IsPossessionAnimating || PlayerPauseRule.IsPlayerControlLocked())
+            {
+                repossessionSettleFrames = SelectionSettleFrames;
+                return;
+            }
+            if (--repossessionSettleFrames > 0) return;
+            repossessionPending = false;
+            Say(SoulMonologueCue.Repossession); // once를 쓰지 않는다: 표시된 시점에 OnLineShown이 기록한다.
+        }
+        private void OnLineShown(string key)
+        {
+            if (key == SoulMonologueCue.Repossession.ToString()) { repossessionShown = true; repossessionPending = false; }
+            if (IsSituationKey(key)) lastSituationShownAt = queue.Now;
+        }
+        private static bool IsSituationKey(string key) =>
+            key == SoulMonologueCue.Surrounded.ToString() || key == SoulMonologueCue.SurroundedLowHp.ToString()
+            || key == SoulMonologueCue.RangedThreat.ToString() || key == SoulMonologueCue.MeleeApproach.ToString();
+        // 상황 대사가 표시·대기 중이거나 공유 간격 안이면 새 상황을 판정하지 않는다(유지 시간도 쌓지 않아, 대사가 끝난 직후 다른 상황이 바로 나오지 않게 한다).
+        private bool SituationLineBusy =>
+            queue.Contains(SoulMonologueCue.Surrounded.ToString()) || queue.Contains(SoulMonologueCue.SurroundedLowHp.ToString())
+            || queue.Contains(SoulMonologueCue.RangedThreat.ToString()) || queue.Contains(SoulMonologueCue.MeleeApproach.ToString())
+            || queue.Now - lastSituationShownAt < situation.sharedGap;
+        // 포위·원거리 위협·근접 적 접근(#790 후속). 육체 상태에서, 보스전·대사 화면·입력 잠금 중이 아닐 때만 판정한다.
+        // 지금 몸이 이미 그 상황에 맞는 몸이면 추천 문구가 어긋나므로 그 상황은 판정하지 않는다(기사=포위, 암살자=원거리, 마법사=근접 접근).
+        private void ObserveSituation()
+        {
+            if (situationScanner == null) situationScanner = new SoulMonologueSituationScanner(situation);
+            var eligible = player.Form == PlayerForm.Body && player.CurrentHp > 0f && !player.IsGameOverRequested
+                && !bossDefeatedPending && !IsBossPresentationBusy && !IsMapRevealing;
+            if (!eligible || SituationLineBusy) { situationScanner.Reset(); return; }
+            var allowed = SoulMonologueSituationMask.All;
+            var currentBody = MapImmunity.BodyFromId(player.CurrentBody != null ? player.CurrentBody.Id : null, false);
+            // 포위 조건(적 수·구역·유지)은 몸과 무관하게 계산한다. 최종 큐만 몸·HP로 고른다(저체력 + 골렘 아님 → 골렘 대사, 그 외 → 포위 대사).
+            var golemLine = SoulMonologueSituationMath.UseLowHpSurroundLine(player.CurrentHp, player.MaxHp, situation.lowHpRatio,
+                currentBody != MapEffectBody.Unknown, currentBody == MapEffectBody.Golem);
+            switch (currentBody)
+            {
+                case MapEffectBody.Knight: if (!golemLine) allowed &= ~SoulMonologueSituationMask.Surrounded; break;
+                case MapEffectBody.Assassin: allowed &= ~SoulMonologueSituationMask.RangedThreat; break;
+                case MapEffectBody.Mage: allowed &= ~SoulMonologueSituationMask.MeleeApproach; break;
+            }
+            // 쿨다운 중이거나 이미 대기열에 있는 상황은 판정하지 않는다: 그 상황이 계속 선택돼도 다른 상황의 유지 시간이 막히지 않는다(#800 3차 리뷰).
+            // 포위와 골렘 변형은 같은 키(Surrounded)라 같은 쿨다운이다.
+            if (queue.IsBlocked(SoulMonologueCue.Surrounded.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.Surrounded;
+            if (queue.IsBlocked(SoulMonologueCue.RangedThreat.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.RangedThreat;
+            if (queue.IsBlocked(SoulMonologueCue.MeleeApproach.ToString(), situation.cooldown)) allowed &= ~SoulMonologueSituationMask.MeleeApproach;
+            if (!situationScanner.TryUpdate(Time.deltaTime, player.transform.position, allowed, out var cue)) return;
+            // 두 포위 변형은 한 슬롯이다: 키(쿨다운)는 Surrounded로 공유하고 문구만 골렘 대사로 바꾼다.
+            if (cue == SoulMonologueCue.Surrounded)
+            {
+                if (golemLine) Say(SoulMonologueCue.SurroundedLowHp, key: SoulMonologueCue.Surrounded.ToString(), gap: situation.cooldown);
+                else if (currentBody != MapEffectBody.Knight) Say(cue, gap: situation.cooldown);
+            }
+            else Say(cue, gap: situation.cooldown);
         }
         // 영혼 남은 시간이 절반 이하로 줄어드는 순간 한 번 말한다. 영혼이 끝나면(육체 복귀·만료) 다음 영혼 때 다시 말한다.
         private void ObserveSoul()

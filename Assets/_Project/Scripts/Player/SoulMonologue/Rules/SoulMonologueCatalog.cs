@@ -9,7 +9,13 @@ namespace SoulShift.Player.Monologue
         PlatformTriggered, FearSlow, RuinsEnter, RuinsHurt, Wave, Elite, SoulEnter,
         SoulFinal, LowHp, LowCollapse, StackMilestone, SkillMax, Shop, SoulLow,
         // AD4-19(#701): 상황별 30초 쿨다운·표시 중 새 대사 무시 정책을 쓰는 대사
-        SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins
+        SkillLost, BossBodyLava, BossBodyPlatform, BossBodyFear, BossBodyRuins,
+        // #790: 상황별 대사 추가(보스 처치·상자 개봉·스킬 레벨업·다시 빙의). 모두 표시 중인 대사를 끊지 않는다.
+        BossDefeated, ChestOpened, SkillLevelUp, Repossession,
+        // #790 후속: 어떤 상황에서 어떤 몸이 유리한지 알려 주는 상황 판정 대사(포위·원거리 위협·근접 적 접근). 판정은 SoulMonologueSituationScanner.
+        Surrounded, RangedThreat, MeleeApproach,
+        // 포위 + 체력 50% 이하 + 현재 몸이 골렘이 아닐 때 포위 대사 대신 나오는 대사(쿨다운은 포위와 같은 슬롯을 쓴다).
+        SurroundedLowHp
     }
 
     public static class SoulMonologueCatalog
@@ -42,6 +48,14 @@ namespace SoulShift.Player.Monologue
                 case SoulMonologueCue.BossBodyPlatform: return "이 몸이라면 발판도 나를 눈치채지 못할 거야…";
                 case SoulMonologueCue.BossBodyFear: return "이 몸이라면...두렵지않아!";
                 case SoulMonologueCue.BossBodyRuins: return "이 몸이라면 문양의 마력도 버틸 수 있어…";
+                case SoulMonologueCue.BossDefeated: return "해냈어…! 하지만 아직 끝이 아닐 거야.";
+                case SoulMonologueCue.ChestOpened: return "상자 안의 것을 챙겼어. 이걸로 조금은 더 버틸 수 있겠지.";
+                case SoulMonologueCue.SkillLevelUp: return "힘이 한층 더 강해졌어!";
+                case SoulMonologueCue.Repossession: return "또 하나의 몸을 얻었어. 이번엔 더 오래 버텨 보자.";
+                case SoulMonologueCue.Surrounded: return "사방이 적이야… 한꺼번에 쓸어낼 수 있는 몸이 있으면 좋을 텐데.";
+                case SoulMonologueCue.RangedThreat: return "저 뒤에서 쏘는 놈이 거슬려… 빠르게 돌아 들어갈 수 있는 몸이라면.";
+                case SoulMonologueCue.MeleeApproach: return "저것들이 다가오고 있어… 닿기 전에 멀리서 처치할 수 있는 몸이라면.";
+                case SoulMonologueCue.SurroundedLowHp: return "이대로는 오래 못 버텨… 공격을 견딜 단단한 몸이 있다면.";
                 case SoulMonologueCue.Shop: return "어느새 돈이 많이 모였네! 상점에서 쓸 만한 걸 찾아볼까?";
                 default: throw new ArgumentOutOfRangeException(nameof(cue));
             }
@@ -54,6 +68,13 @@ namespace SoulShift.Player.Monologue
             {
                 case SoulMonologueCue.SkillLost:
                 case SoulMonologueCue.PlatformTriggered:
+                case SoulMonologueCue.BossDefeated:
+                case SoulMonologueCue.ChestOpened:
+                case SoulMonologueCue.SkillLevelUp:
+                case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.SurroundedLowHp:
+                case SoulMonologueCue.RangedThreat:
+                case SoulMonologueCue.MeleeApproach:
                 case SoulMonologueCue.BossBodyLava:
                 case SoulMonologueCue.BossBodyPlatform:
                 case SoulMonologueCue.BossBodyFear:
@@ -87,6 +108,15 @@ namespace SoulShift.Player.Monologue
             switch (cue)
             {
                 case SoulMonologueCue.BossWarning: return 120;
+                // #790: 힌트(50)보다 낮고 일반 대사(20)보다 높다. 보스 처치는 그중 가장 먼저 나온다. 80 미만이라 표시 중인 대사를 끊지 않는다.
+                case SoulMonologueCue.BossDefeated: return 60;
+                case SoulMonologueCue.ChestOpened:
+                case SoulMonologueCue.SkillLevelUp:
+                case SoulMonologueCue.Repossession:
+                case SoulMonologueCue.Surrounded:
+                case SoulMonologueCue.SurroundedLowHp:
+                case SoulMonologueCue.RangedThreat:
+                case SoulMonologueCue.MeleeApproach: return 30;
                 case SoulMonologueCue.SoulEnter:
                 case SoulMonologueCue.SoulFinal: return 100;
                 case SoulMonologueCue.LowHp:
@@ -146,10 +176,20 @@ namespace SoulShift.Player.Monologue
         public float Remaining { get; private set; }
         public int PendingCount => pending.Count;
 
+        /// <summary>큐가 센 누적 시간(초, Tick 합. 입력 잠금 중에는 흐르지 않고 Reset에서 0). 다른 규칙이 "마지막 표시 시각"을 같은 시계로 비교하는 데 쓴다.</summary>
+        public float Now => time;
+
         /// <summary>지금 화면에 대사가 표시 중인지.</summary>
         public bool IsShowing => current != null;
 
         public bool Contains(string key) => current?.Key == key || pending.Exists(e => e.Key == key);
+
+        /// <summary>대사가 대기열에서 나와 실제로 화면에 올라가는 순간(요청 시점이 아니라 표시 시점)에 불린다. 인자는 대사 키.</summary>
+        public event Action<string> Shown;
+
+        /// <summary>지금 이 키를 요청해도 거절되는지: 이미 표시·대기 중이거나, 마지막 요청 뒤 gap초가 지나지 않았다(Request의 앞 두 검사와 같은 기준).</summary>
+        public bool IsBlocked(string key, float gap) =>
+            Contains(key) || (last.TryGetValue(key, out var previous) && time - previous < Math.Max(0f, gap));
 
         public bool Rising(string key, bool active)
         {
@@ -218,6 +258,7 @@ namespace SoulShift.Player.Monologue
             current = pending[best];
             pending.RemoveAt(best);
             Remaining = Math.Max(.1f, duration);
+            Shown?.Invoke(current.Key);
         }
 
         public void Cancel(string key)
