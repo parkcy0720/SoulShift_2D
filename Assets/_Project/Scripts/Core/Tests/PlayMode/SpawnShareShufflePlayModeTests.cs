@@ -31,6 +31,14 @@ namespace SoulShift.Core.Tests
             return asset;
         }
 
+        // 에셋은 섞기가 꺼져 있다(2026-12-12). #631 동작 시험은 섞기를 켠 복제본으로 한다.
+        private static object LoadShuffleOnSettings()
+        {
+            var clone = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ScriptableObject>(SettingsPath));
+            Settings.GetField("shareShuffleEnabled", Flags).SetValue(clone, true);
+            return clone;
+        }
+
         private static object[] Phases(object settings)
         {
             var count = (int)Settings.GetProperty("PhaseCount").GetValue(settings);
@@ -65,7 +73,7 @@ namespace SoulShift.Core.Tests
         [Test]
         public void Asset_ShufflesOnlyBodyEnemiesAndKeepsMobAtSixtyPercent()
         {
-            var settings = LoadSettings();
+            var settings = LoadShuffleOnSettings();
             Assert.That((bool)Settings.GetProperty("ShareShuffleEnabled").GetValue(settings), Is.True);
             Assert.That((float)Settings.GetProperty("ShareShuffleSeconds").GetValue(settings), Is.EqualTo(30f));
             var rng = new System.Random(7);
@@ -102,7 +110,7 @@ namespace SoulShift.Core.Tests
         [Test]
         public void ShufflePeriod_ChangesEveryThirtySeconds()
         {
-            var settings = LoadSettings();
+            var settings = LoadShuffleOnSettings();
             var period = Static("GetShufflePeriod", 1);
             int At(float t) => (int)period.Invoke(settings, new object[] { t });
             Assert.That(At(0f), Is.EqualTo(0));
@@ -114,7 +122,7 @@ namespace SoulShift.Core.Tests
         [Test]
         public void PickEnemy_FollowsShuffledShares()
         {
-            var phase = Phases(LoadSettings())[0];
+            var phase = Phases(LoadShuffleOnSettings())[0];
             var enemies = Enemies(phase);
             var bodies = Enumerable.Range(0, enemies.Length)
                 .Where(i => (bool)enemies.GetValue(i).GetType().GetField("shuffleShare").GetValue(enemies.GetValue(i))).ToArray();
@@ -135,6 +143,39 @@ namespace SoulShift.Core.Tests
 
             Assert.That(counts[bodies[0]] / (float)samples, Is.EqualTo(0.34f).Within(0.01f), "40%×0.85=34%");
             foreach (var i in bodies.Skip(1)) Assert.That(counts[i] / (float)samples, Is.EqualTo(0.02f).Within(0.01f));
+        }
+
+        [Test]
+        public void Asset_ShuffleIsOffByDefault()
+        {
+            var settings = LoadSettings();
+            Assert.That((bool)Settings.GetProperty("ShareShuffleEnabled").GetValue(settings), Is.False, "Main이 쓰는 에셋은 섞기가 꺼져 있다.");
+            Assert.That((int)Static("GetShufflePeriod", 1).Invoke(settings, new object[] { 95f }), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void ShuffleOff_BodyEnemiesFollowBaseWeightsOverManyPicks()
+        {
+            var phase = Phases(LoadSettings())[0];
+            var enemies = Enemies(phase);
+            object Field(int i, string n) => enemies.GetValue(i).GetType().GetField(n).GetValue(enemies.GetValue(i));
+            var weights = Enumerable.Range(0, enemies.Length).Select(i => (float)Field(i, "weight")).ToArray();
+            var total = weights.Sum();
+            var counts = new int[enemies.Length];
+            var rng = new System.Random(631);
+            const int samples = 4000;
+            var pick = Static("PickEnemy", 3);
+            for (var s = 0; s < samples; s++)
+            {
+                var prefab = (GameObject)pick.Invoke(null, new object[] { phase, (float)rng.NextDouble(), null });
+                counts[Enumerable.Range(0, enemies.Length).First(i => (Object)Field(i, "prefab") == prefab)]++;
+            }
+
+            for (var i = 0; i < enemies.Length; i++)
+                Assert.That(counts[i] / (float)samples, Is.EqualTo(weights[i] / total).Within(0.04f), $"{((GameObject)Field(i, "prefab")).name}: weight 비율");
+            var bodies = Enumerable.Range(0, enemies.Length).Where(i => (bool)Field(i, "shuffleShare")).ToArray();
+            Assert.That(bodies.Length, Is.EqualTo(4));
+            Assert.That(bodies.Select(i => weights[i]).Distinct().Count(), Is.EqualTo(1), "몸 적 4종 weight가 같다.");
         }
     }
 }
