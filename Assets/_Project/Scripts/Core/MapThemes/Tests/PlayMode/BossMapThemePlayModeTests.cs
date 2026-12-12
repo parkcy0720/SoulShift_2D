@@ -153,13 +153,13 @@ namespace SoulShift.Core.Tests
                 Call(flow, "StartGame");
                 yield return null;
                 Assert.That(player.GetType().GetProperty("Form").GetValue(player).ToString(), Is.EqualTo("Soul"));
-                // 영혼 6%: 시야가 3.5유닛보다 좁아 4유닛 거리의 보스는 평소라면 어둠 속이다. 테스트 동안 시간이 줄지 않게 멈춘다.
+                // 영혼 6%: 시야가 5.25유닛보다 좁아 4유닛 거리의 보스는 평소라면 어둠 속이다. 테스트 동안 시간이 줄지 않게 멈춘다.
                 player.GetType().GetProperty("IsSoulTimerSuspended").SetValue(player, true);
                 var limit = (float)player.GetType().GetProperty("SoulTimeLimit").GetValue(player);
                 player.GetType().GetField("soulTimeRemaining", Instance).SetValue(player, limit * 0.06f);
                 var settle = Time.realtimeSinceStartup + 1f;
                 while (Time.realtimeSinceStartup < settle) yield return null;
-                Assert.That(Radius(), Is.LessThan(3.5f), "영혼 시간이 적어 시야가 좁다.");
+                Assert.That(Radius(), Is.LessThan(5.25f), "영혼 시간이 적어 시야가 좁다.");
 
                 Call(director, "OnBossTimeReached", 0);
                 yield return null;
@@ -192,7 +192,7 @@ namespace SoulShift.Core.Tests
                 while (Time.realtimeSinceStartup < deadline && Get("IsCinematic")) yield return null;
                 settle = Time.realtimeSinceStartup + 1.2f;
                 while (Time.realtimeSinceStartup < settle) yield return null;
-                Assert.That(Radius(), Is.LessThan(3.5f), "전투가 시작되면 영혼 시간 시야로 돌아간다.");
+                Assert.That(Radius(), Is.LessThan(5.25f), "전투가 시작되면 영혼 시간 시야로 돌아간다.");
             }
             finally
             {

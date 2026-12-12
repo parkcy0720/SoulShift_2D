@@ -5,12 +5,15 @@ namespace SoulShift.UI
     /// <summary>
     /// 붕괴 수치에 따라 연속적인 시야 반경을 계산한다.
     /// 반경은 그라데이션의 절반 어두운 지점이다. 그 앞뒤로 경계 폭의 절반씩 걸쳐 어두워진다.
-    /// 붕괴 50·30·10의 반경과 완전 암전 시작 값은 임시값이다(TBD-08).
+    /// 붕괴 50·30·10의 반경은 10.5·7.5·5.25이다(#376, 2026-12-12). 카메라 1.5배(#632) 전 값 7·5·3.5의 1.5배라 1080p에서 변경 전과 같은 화면 비율이 된다. 완전 암전 시작 값은 임시값이다(TBD-08).
     /// </summary>
     public static class CollapseVisionProfile
     {
         /// <summary>이 값 이하에서는 화면 전체가 검다. 반경 추종 지연을 넘겨 붕괴 0 전에 암전이 끝나도록 0보다 크게 둔다.</summary>
         public const float BlackoutCollapseValue = 1f;
+
+        /// <summary>시야 값 50·30·10의 반경(월드 유닛). 카메라 1.5배(#632) 전 값 7·5·3.5의 1.5배다(#376).</summary>
+        public const float Radius50 = 10.5f, Radius30 = 7.5f, Radius10 = 5.25f;
 
         /// <param name="fullScreenRadius">붕괴 100의 반경. <see cref="FullScreenRadius"/>로 구한다.</param>
         /// <param name="edgeSoftness">그라데이션 전체 폭(월드 유닛). 완전 암전 반경을 구하는 데 쓴다.</param>
@@ -21,22 +24,22 @@ namespace SoulShift.UI
             if (value > 50f)
             {
                 // 화면이 아주 작아도 시야가 붕괴에 따라 넓어지는 일이 없게 다음 구간 값을 하한으로 둔다.
-                return Mathf.Lerp(7f, Mathf.Max(fullScreenRadius, 7f), (value - 50f) / 50f);
+                return Mathf.Lerp(Radius50, Mathf.Max(fullScreenRadius, Radius50), (value - 50f) / 50f);
             }
 
             if (value > 30f)
             {
-                return Mathf.Lerp(5f, 7f, (value - 30f) / 20f);
+                return Mathf.Lerp(Radius30, Radius50, (value - 30f) / 20f);
             }
 
             if (value > 10f)
             {
-                return Mathf.Lerp(3.5f, 5f, (value - 10f) / 20f);
+                return Mathf.Lerp(Radius10, Radius30, (value - 10f) / 20f);
             }
 
             // 그라데이션 바깥 끝이 플레이어 위치(거리 0)까지 들어오면 화면 전체가 검다.
             var blackoutRadius = -edgeSoftness * 0.5f;
-            return Mathf.Lerp(blackoutRadius, 3.5f,
+            return Mathf.Lerp(blackoutRadius, Radius10,
                 Mathf.InverseLerp(BlackoutCollapseValue, 10f, value));
         }
 
