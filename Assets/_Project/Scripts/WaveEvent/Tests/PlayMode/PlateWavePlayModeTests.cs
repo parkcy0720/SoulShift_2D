@@ -23,6 +23,8 @@ namespace SoulShift.WaveEvent.Tests
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const float Duration = 0.6f;
         private const int Total = 6; // 6마리 / 0.6초
+        // 발판 개수의 단일 출처는 InspectorPlateBoost.PlateCount(#789). 이 시험 어셈블리는 MapEffects를 참조하지 않아 반영으로 읽는다.
+        private static readonly int PlateCount = (int)Type.GetType("SoulShift.MapEffects.InspectorPlateBoost, SoulShift.MapEffects", true).GetField("PlateCount").GetRawConstantValue();
 
         private Component flow, player, bounds, theme, runtime, director, plate, regular;
         private EnemyLifecycle2D boss;
@@ -103,7 +105,7 @@ namespace SoulShift.WaveEvent.Tests
             Call(boss.GetComponent(TypeOf("Integration.BossEntrance")), "Skip");
             Call(theme, "ShowTheme", 1, (Vector2)boss.transform.position, true);
             Advance(.001f);
-            Assert.That(Positions.Length, Is.EqualTo(80));
+            Assert.That(Positions.Length, Is.EqualTo(PlateCount));
         }
 
         private static IEnumerator WaitUntil(Func<bool> condition, float timeout)
@@ -165,7 +167,7 @@ namespace SoulShift.WaveEvent.Tests
             Assert.That(Read<float>(runtime, "BoostRemaining"), Is.EqualTo(5f));
             Assert.That(Read<float>(runtime, "SpeedMultiplier"), Is.EqualTo(3f));
             Assert.That(boss.Brain.MapMoveSpeedMultiplier, Is.EqualTo(3f));
-            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(80), "밟은 발판은 다른 자리에서 다시 생긴다");
+            Assert.That(Read<int>(runtime, "PlateCount"), Is.EqualTo(PlateCount), "밟은 발판은 다른 자리에서 다시 생긴다");
         }
 
         [UnityTest]
