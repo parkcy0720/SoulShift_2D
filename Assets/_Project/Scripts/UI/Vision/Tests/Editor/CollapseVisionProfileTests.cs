@@ -10,9 +10,9 @@ namespace SoulShift.UI.Tests
         private const float Blackout = -2.25f;
 
         [TestCase(100f, FullScreen)]
-        [TestCase(50f, 7f)]
-        [TestCase(30f, 5f)]
-        [TestCase(10f, 3.5f)]
+        [TestCase(50f, 10.5f)]
+        [TestCase(30f, 7.5f)]
+        [TestCase(10f, 5.25f)]
         [TestCase(1f, Blackout)]
         [TestCase(0f, Blackout)]
         public void EvaluateRadius_AtAnchor_ReturnsConfiguredRadius(float collapse, float expected)
@@ -20,10 +20,10 @@ namespace SoulShift.UI.Tests
             Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness), Is.EqualTo(expected).Within(0.0001f));
         }
 
-        [TestCase(75f, 10f)]
-        [TestCase(40f, 6f)]
-        [TestCase(20f, 4.25f)]
-        [TestCase(5.5f, 0.625f)]
+        [TestCase(75f, 11.75f)]
+        [TestCase(40f, 9f)]
+        [TestCase(20f, 6.375f)]
+        [TestCase(5.5f, 1.5f)]
         public void EvaluateRadius_BetweenAnchors_InterpolatesContinuously(float collapse, float expected)
         {
             Assert.That(CollapseVisionProfile.EvaluateRadius(collapse, FullScreen, Softness), Is.EqualTo(expected).Within(0.0001f));
@@ -136,9 +136,9 @@ namespace SoulShift.UI.Tests
             Assert.That(Radius(29f), Is.EqualTo(FullScreen).Within(0.0001f));
             Assert.That(Radius(20f), Is.EqualTo(FullScreen).Within(0.0001f));
             Assert.That(Radius(19f), Is.LessThan(FullScreen), "20초 아래로 내려가면 줄기 시작한다.");
-            Assert.That(Radius(10f), Is.EqualTo(7f).Within(0.0001f));
-            Assert.That(Radius(6f), Is.EqualTo(5f).Within(0.0001f));
-            Assert.That(Radius(2f), Is.EqualTo(3.5f).Within(0.0001f));
+            Assert.That(Radius(10f), Is.EqualTo(10.5f).Within(0.0001f));
+            Assert.That(Radius(6f), Is.EqualTo(7.5f).Within(0.0001f));
+            Assert.That(Radius(2f), Is.EqualTo(5.25f).Within(0.0001f));
             Assert.That(Radius(0.2f), Is.EqualTo(Blackout).Within(0.0001f), "0.2초에 암전된다.");
         }
 
@@ -154,7 +154,7 @@ namespace SoulShift.UI.Tests
         [Test]
         public void EvaluateRadius_FullScreenSmallerThanNextAnchor_NeverGrows()
         {
-            Assert.That(CollapseVisionProfile.EvaluateRadius(100f, 3f, Softness), Is.EqualTo(7f).Within(0.0001f));
+            Assert.That(CollapseVisionProfile.EvaluateRadius(100f, 3f, Softness), Is.EqualTo(10.5f).Within(0.0001f));
         }
 
         [Test]

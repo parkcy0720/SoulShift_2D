@@ -57,10 +57,10 @@ namespace SoulShift.Core.Tests
                 Assert.That(Radius() - softness * 0.5f, Is.GreaterThanOrEqualTo(corner - 0.01f), "남은 21초(영혼 처음 10초 안)에는 화면 전체가 보인다.");
 
                 yield return SetRemaining(10f);
-                Assert.That(Radius(), Is.EqualTo(7f).Within(0.05f), "남은 10초에 반경 7이다.");
+                Assert.That(Radius(), Is.EqualTo(10.5f).Within(0.05f), "남은 10초에 반경 10.5다.");
 
                 yield return SetRemaining(2f);
-                Assert.That(Radius(), Is.EqualTo(3.5f).Within(0.05f), "남은 2초에 반경 3.5다.");
+                Assert.That(Radius(), Is.EqualTo(5.25f).Within(0.05f), "남은 2초에 반경 5.25다.");
 
                 yield return SetRemaining(30f);
                 Assert.That(Radius() - softness * 0.5f, Is.GreaterThanOrEqualTo(corner - 0.01f), "영혼 시간이 다시 채워지면 화면 전체로 돌아온다.");
