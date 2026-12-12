@@ -85,9 +85,10 @@ namespace SoulShift.Core
         [Tooltip("한 번 생성할 때 유효 위치를 찾는 최대 시도 횟수. 모두 실패하면 그 회차는 건너뛴다.")]
         [SerializeField, Min(1)] private int maxPositionAttempts = 12;
 
-        [Header("몸 적 비율 섞기 (#631, 시험값)")]
-        [Tooltip("켜면 shuffleShare를 켠 적(몸 적 4종)의 몫을 주기마다 랜덤으로 다시 나눈다. 잡몹 비율(60%)은 그대로다.")]
-        [SerializeField] private bool shareShuffleEnabled = true;
+        // 기본 꺼짐: 보스 2분 제한 안에 필요한 몸이 안 나오는 문제로 끔(2026-12-12, A 플레이테스트). 켜면 #631 동작.
+        [Header("몸 적 비율 섞기 (#631, 기본 꺼짐)")]
+        [Tooltip("기본 꺼짐: 보스 2분 제한 안에 필요한 몸이 안 나오는 문제로 끔(2026-12-12, A 플레이테스트), 켜면 #631 동작. 켜면 shuffleShare를 켠 적(몸 적 4종)의 몫을 주기마다 랜덤으로 다시 나눈다(잡몹 60%는 그대로). 꺼져 있으면 각 항목의 weight 그대로 뽑는다.")]
+        [SerializeField] private bool shareShuffleEnabled = false;
 
         [Tooltip("몫을 다시 나누는 주기(초, 진행 시간 기준). 구간이 바뀔 때도 다시 나눈다.")]
         [SerializeField, Min(1f)] private float shareShuffleSeconds = 30f;

@@ -2833,3 +2833,18 @@
 - 배치: 발판 1개당 무작위 256회 + 20×20 격자 폴백, 실패하면 `InvalidOperationException`(한도·간격·금지 조건은 바꾸지 않음). 실제 Main 맵에서 시드 20개로 120개가 모두 배치되는지 PlayMode 시험(`ActualMain_PlatesAreAllPlaced_ForManySeeds_AndAfterReactivation`)으로 확인한다.
 - 시험 기대값 80은 `InspectorPlateBoost.PlateCount` 참조로 바꿨다(단언 약화 없음; 사냥꾼 발판 어댑터 시험의 80도 같이).
 - NOT_RUN: 실제 화면 밀도(겹쳐 보임·시야 방해)와 프레임 성능 실측.
+
+## 몸 적 비율 섞기(#631) 끔 (2026-12-12, A 박채연 플레이테스트)
+
+- 이유: 30초마다 몸 적 4종의 몫을 무작위로 다시 나누다 보니 한 종류에 가중치가 몰려, 보스 2분 제한시간 안에 상황에 맞는 몸이 아예 안 나오는 경우가 있었다.
+- 동작: 잡몹 60%는 그대로 두고, 몸 적 40%는 섞기 없이 생성할 때마다 기사·골렘·마법사·암살자 중 1/4씩 무작위로 뽑는다(각 항목 weight 그대로).
+- 끈 위치: `Assets/_Project/ScriptableObjects/Spawn/SpawnSettings.asset`의 `shareShuffleEnabled: 0`(Main이 쓰는 에셋). 코드 기본값도 `SpawnSettings.cs`의 `shareShuffleEnabled = false`(Core, D 담당 파일). 섞기 코드는 지우지 않았다.
+- 다시 켜는 방법: 에셋 Inspector의 "몸 적 비율 섞기" 체크를 켠다(주기 `shareShuffleSeconds` 30초, 최소 몫 `minShuffleShare` 0.05). 켜면 #631 동작으로 돌아간다.
+- 구간별 weight(구간 시작 0초·300초·600초 모두 같다):
+
+| 적 | weight | shuffleShare | 비율 |
+|---|---|---|---|
+| 몸 적 4종(기사·골렘·마법사·암살자) | 각 1 | 켬 | 각 10% (합 40%) |
+| 잡몹 | 6 | 끔 | 60% |
+
+- 시험: `SpawnShareShufflePlayModeTests`의 #631 동작 시험은 섞기를 켠 에셋 복제본으로 준비를 바꿨고 단언은 그대로다. 새 시험으로 에셋의 섞기 꺼짐과 4000회 뽑기의 weight 비율을 확인한다.
