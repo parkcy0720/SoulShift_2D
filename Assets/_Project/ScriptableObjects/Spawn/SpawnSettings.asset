@@ -88,6 +88,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   maxPositionAttempts: 12
-  shareShuffleEnabled: 1
+  shareShuffleEnabled: 0
   shareShuffleSeconds: 30
   minShuffleShare: 0.05
