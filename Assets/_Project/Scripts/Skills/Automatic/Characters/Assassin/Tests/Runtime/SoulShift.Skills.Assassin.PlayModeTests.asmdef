@@ -1,0 +1,12 @@
+{
+  "name": "SoulShift.Skills.Assassin.PlayModeTests",
+  "rootNamespace": "SoulShift.Skills.Automatic.AssassinTests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills",
+    "SoulShift.Combat"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

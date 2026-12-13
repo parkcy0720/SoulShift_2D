@@ -1,0 +1,106 @@
+{
+  "canvas": [
+    320,
+    180
+  ],
+  "fps": 10,
+  "cuts": [
+    {
+      "id": "lost_path",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1645477
+    },
+    {
+      "id": "same_tree",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1372337
+    },
+    {
+      "id": "passing_nights",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1042338
+    },
+    {
+      "id": "last_sleep",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1364930
+    },
+    {
+      "id": "awakening",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1474566
+    },
+    {
+      "id": "refusal",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1373305
+    },
+    {
+      "id": "possession",
+      "frames": 110,
+      "rawBytes": 6336000,
+      "compressedBytes": 1388346
+    },
+    {
+      "id": "collapse",
+      "frames": 70,
+      "rawBytes": 4032000,
+      "compressedBytes": 769706
+    },
+    {
+      "id": "warden",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1481380
+    },
+    {
+      "id": "inspector",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1533267
+    },
+    {
+      "id": "hunter",
+      "frames": 100,
+      "rawBytes": 5760000,
+      "compressedBytes": 1565936
+    },
+    {
+      "id": "hunter_defeated",
+      "frames": 110,
+      "rawBytes": 6336000,
+      "compressedBytes": 1585069
+    },
+    {
+      "id": "no_collector",
+      "frames": 110,
+      "rawBytes": 6336000,
+      "compressedBytes": 1463789
+    },
+    {
+      "id": "afterlife_escape",
+      "frames": 120,
+      "rawBytes": 6912000,
+      "compressedBytes": 1238656
+    },
+    {
+      "id": "victims_return",
+      "frames": 120,
+      "rawBytes": 6912000,
+      "compressedBytes": 1235349
+    },
+    {
+      "id": "soul_retribution",
+      "frames": 130,
+      "rawBytes": 7488000,
+      "compressedBytes": 1807452
+    }
+  ],
+  "glyphs": 244
+}

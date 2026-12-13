@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),E=require('./engine.js');
+const unitOutput=require('node:child_process').execFileSync(process.execPath,['--test',path.join(__dirname,'engine.test.cjs')],{encoding:'utf8'});
+const OUT=path.dirname(__dirname),revision='native320-open-pursuit-ending-v4';
+const data={revision,stage:{width:320,height:180},pixelScale:1,sceneCount:E.SCENES.length,dialogueLines:E.SCENES.reduce((n,c)=>n+c.lines.length,0),palette:E.PALETTE,ending:'last_keeper_killed_then_victims_return_and_pursuit_remains_unresolved',scenes:E.SCENES};
+fs.writeFileSync(path.join(OUT,'StoryScenes.json'),JSON.stringify(data,null,2));
+let script='# SOUL SHIFT · 전체 스토리 16컷\n\n2026-11-27: 마지막 관리자 사망 → 숲의 정적 → 희생자들의 귀환 → 끝나지 않은 추격.\n';
+for(let i=0;i<E.SCENES.length;i++){const c=E.SCENES[i];script+=`\n## ${String(i+1).padStart(2,'0')} ${c.title}\n\n${c.chapter} · ${c.id} · ${c.trigger}\n`;for(const [who,text] of c.lines)script+=`\n- ${who}: ${text}\n`;}
+fs.writeFileSync(path.join(OUT,'StoryScript_KO.md'),script);
+const readme=`# SOUL SHIFT · 끝나지 않은 추격 · 열린 엔딩 · 2026-11-27\n\nStoryPreview.html을 열고 12번부터 새 엔딩을 확인한다. Enter/화면 클릭으로 대사를 완성한 뒤 다음 대사로 넘긴다.\n\n최종 보스를 죽임 → 마지막 관리자가 사라지고 숲이 조용해짐 → 죽은 영혼들이 나무 사이에 나타남 → 희생자들과 대면 → 도입의 갈림길로 도망치는 주인공과 뒤따르는 기척. 추격의 결과는 보여주지 않는다.\n\n플레이어는 자신의 생존을 위해 다른 이들을 죽였던 가해자다. 마지막 사냥꾼의 경고를 무시한 대가가 돌아온다. 갑작스러운 문과 포위·타격 장면을 없앴다. 마지막은 도입의 숲길을 다시 보여주며 열린 결말로 끝낸다. 앞 01~11컷은 유지한다.\n\n| 컷 | 장면 |\n| --- | --- |\n${E.SCENES.slice(11).map((c,i)=>`| ${i+12} | ${c.title} |`).join('\n')}\n\n- Preview_StoryEnding_Revised_320/Ending_5_Cuts.png: 엔딩 모아보기\n- 같은 폴더: 원본 PNG, 4배 PNG, 모션 GIF\n- Ending_Revised_320.zip: 새 엔딩 이미지와 대사\n- SoulShift_CompleteStory_320.zip: 전체 재생 HTML과 소스\n- StoryScript_KO.md: 전체 대사\n- ENDING_REVISION_PLAN.md: 컷별 설정\n- Legacy_Ending_v3/: 이전 직접 보복 엔딩 대사와 설정\n\n320×180, 공유 64색, 도트 글꼴, 정수 확대를 유지한다. 붉은 영혼은 기존 영혼 스프라이트의 팔레트를 바꿔 합성했다. 검증 상세는 Verification.json과 RenderVerification_320.json 참고. 이번 개정의 브라우저 실조작 및 Unity 실플레이 검증은 실행하지 않았다. 과거 PlayMode 보고서는 이번 개정의 검증 증거로 사용하지 않는다.\n`;
+for(const name of ['README_KO.md','README_StoryComplete.md'])fs.writeFileSync(path.join(OUT,name),readme);
+fs.copyFileSync(path.join(__dirname,'preview.html'),path.join(OUT,'preview.template.html'));
+const manifest=JSON.parse(fs.readFileSync(path.join(OUT,'NativeAssetsManifest.json')));manifest.revision=revision;manifest.mode='Existing native backgrounds and game sprites; victims use red palette in renderer';fs.writeFileSync(path.join(OUT,'NativeAssetsManifest.json'),JSON.stringify(manifest,null,2));
+fs.writeFileSync(path.join(OUT,'Verification.json'),JSON.stringify({revision,sceneCount:E.SCENES.length,endingCuts:5,dialogueLines:data.dialogueLines,render:JSON.parse(fs.readFileSync(path.join(OUT,'RenderVerification_320.json'))),unitTests:{command:'node --test native/engine.test.cjs',status:'PASS',output:unitOutput},browser:'NOT_RUN_FOR_REVISION',unity:'Runtime assets exported; live gameplay NOT_RUN_FOR_REVISION'},null,2));
+console.log(JSON.stringify({revision,sceneCount:data.sceneCount,dialogueLines:data.dialogueLines}));

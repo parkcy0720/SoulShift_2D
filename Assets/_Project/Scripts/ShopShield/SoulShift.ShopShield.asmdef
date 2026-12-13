@@ -1,0 +1,8 @@
+{
+  "name": "SoulShift.ShopShield",
+  "rootNamespace": "SoulShift.ShopShield",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.Combat"
+  ]
+}

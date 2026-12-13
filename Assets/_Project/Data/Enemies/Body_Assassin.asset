@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b86e35ca3c77fc468bb52306d52cbcf, type: 3}
+  m_Name: Body_Assassin
+  m_EditorClassIdentifier: 
+  id: assassin
+  displayName: "\uC554\uC0B4\uC790"
+  maxHp: 120
+  moveSpeed: 6
+  basicAttackKind: 3
+  attackDamage: 10
+  attackSpeed: 10
+  attackIntervalBase: 10
+  attackRange: 5
+  attackArcDegrees: 30

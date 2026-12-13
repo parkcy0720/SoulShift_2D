@@ -1,0 +1,3088 @@
+{
+  "warden": {
+    "fps": 12,
+    "durationSeconds": 0.6666666666666666,
+    "contactFrame": 4,
+    "directions": [
+      {
+        "direction": "S",
+        "idleAlignment": {
+          "upperY": 0,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 79,
+              "y": 134,
+              "w": 103,
+              "h": 88,
+              "right": 182,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              169,
+              166
+            ],
+            "chainAnchor": [
+              169,
+              166
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 82,
+              "y": 132,
+              "w": 113,
+              "h": 90,
+              "right": 195,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              169,
+              155
+            ],
+            "chainAnchor": [
+              169,
+              155
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 84,
+              "y": 131,
+              "w": 120,
+              "h": 91,
+              "right": 204,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              140.21954313830656,
+              188.5290781308452
+            ],
+            "chainAnchor": [
+              140.21954313830656,
+              188.5290781308452
+            ],
+            "chainRotation": -22,
+            "fxAnchor": [
+              128,
+              226
+            ],
+            "bounds": {
+              "x": 77,
+              "y": 135,
+              "w": 98,
+              "h": 94,
+              "right": 175,
+              "bottom": 229
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              128,
+              195.76
+            ],
+            "chainAnchor": [
+              128,
+              195.76
+            ],
+            "chainRotation": 0,
+            "fxAnchor": [
+              128,
+              226
+            ],
+            "bounds": {
+              "x": 74,
+              "y": 139,
+              "w": 94,
+              "h": 99,
+              "right": 168,
+              "bottom": 238
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              133.3426891341682,
+              197.58369514743413
+            ],
+            "chainAnchor": [
+              133.3426891341682,
+              197.58369514743413
+            ],
+            "chainRotation": 20,
+            "fxAnchor": [
+              128,
+              226
+            ],
+            "bounds": {
+              "x": 75,
+              "y": 137,
+              "w": 94,
+              "h": 102,
+              "right": 169,
+              "bottom": 239
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              158.75,
+              181.69
+            ],
+            "chainAnchor": [
+              158.75,
+              181.69
+            ],
+            "chainRotation": 0,
+            "bounds": {
+              "x": 78,
+              "y": 135,
+              "w": 92,
+              "h": 89,
+              "right": 170,
+              "bottom": 224
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 79,
+              "y": 134,
+              "w": 103,
+              "h": 88,
+              "right": 182,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "SW",
+        "idleAlignment": {
+          "upperY": 0,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 134,
+              "w": 90,
+              "h": 88,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              164.535,
+              168.465
+            ],
+            "chainAnchor": [
+              164.535,
+              168.465
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 87,
+              "y": 132,
+              "w": 103,
+              "h": 90,
+              "right": 190,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              168.07,
+              158.93
+            ],
+            "chainAnchor": [
+              168.07,
+              158.93
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 88,
+              "y": 132,
+              "w": 115,
+              "h": 90,
+              "right": 203,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              130.6838401290336,
+              181.677263277379
+            ],
+            "chainAnchor": [
+              130.6838401290336,
+              181.677263277379
+            ],
+            "chainRotation": 23,
+            "fxAnchor": [
+              94.064,
+              212.522
+            ],
+            "bounds": {
+              "x": 83,
+              "y": 135,
+              "w": 84,
+              "h": 87,
+              "right": 167,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              115.4469090630812,
+              191.1390909369188
+            ],
+            "chainAnchor": [
+              115.4469090630812,
+              191.1390909369188
+            ],
+            "chainRotation": 45,
+            "fxAnchor": [
+              94.064,
+              212.522
+            ],
+            "bounds": {
+              "x": 81,
+              "y": 138,
+              "w": 84,
+              "h": 88,
+              "right": 165,
+              "bottom": 226
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              117.9357474799883,
+              197.62102376496122
+            ],
+            "chainAnchor": [
+              117.9357474799883,
+              197.62102376496122
+            ],
+            "chainRotation": 65,
+            "fxAnchor": [
+              94.064,
+              212.522
+            ],
+            "bounds": {
+              "x": 78,
+              "y": 136,
+              "w": 88,
+              "h": 88,
+              "right": 166,
+              "bottom": 224
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              145.74088283444192,
+              179.21576328015158
+            ],
+            "chainAnchor": [
+              145.74088283444192,
+              179.21576328015158
+            ],
+            "chainRotation": 11.25,
+            "bounds": {
+              "x": 84,
+              "y": 135,
+              "w": 83,
+              "h": 87,
+              "right": 167,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 134,
+              "w": 90,
+              "h": 88,
+              "right": 174,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "W",
+        "idleAlignment": {
+          "upperY": -1,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 98,
+              "y": 133,
+              "w": 70,
+              "h": 89,
+              "right": 168,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              148,
+              172
+            ],
+            "chainAnchor": [
+              148,
+              172
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 101,
+              "y": 130,
+              "w": 73,
+              "h": 92,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              153,
+              166
+            ],
+            "chainAnchor": [
+              153,
+              166
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 102,
+              "y": 128,
+              "w": 86,
+              "h": 94,
+              "right": 188,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              123.77092186915482,
+              172.31954313830656
+            ],
+            "chainAnchor": [
+              123.77092186915482,
+              172.31954313830656
+            ],
+            "chainRotation": 68,
+            "fxAnchor": [
+              80,
+              180
+            ],
+            "bounds": {
+              "x": 83,
+              "y": 133,
+              "w": 78,
+              "h": 89,
+              "right": 161,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              110.24,
+              179
+            ],
+            "chainAnchor": [
+              110.24,
+              179
+            ],
+            "chainRotation": 90,
+            "fxAnchor": [
+              80,
+              180
+            ],
+            "bounds": {
+              "x": 68,
+              "y": 134,
+              "w": 90,
+              "h": 88,
+              "right": 158,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              108.41630485256587,
+              186.3426891341682
+            ],
+            "chainAnchor": [
+              108.41630485256587,
+              186.3426891341682
+            ],
+            "chainRotation": 110,
+            "fxAnchor": [
+              80,
+              180
+            ],
+            "bounds": {
+              "x": 68,
+              "y": 134,
+              "w": 92,
+              "h": 88,
+              "right": 160,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              130.14308674868008,
+              171.26547073421466
+            ],
+            "chainAnchor": [
+              130.14308674868008,
+              171.26547073421466
+            ],
+            "chainRotation": 22.5,
+            "bounds": {
+              "x": 98,
+              "y": 133,
+              "w": 63,
+              "h": 89,
+              "right": 161,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 98,
+              "y": 133,
+              "w": 70,
+              "h": 89,
+              "right": 168,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "NW",
+        "idleAlignment": {
+          "upperY": 0,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 134,
+              "w": 85,
+              "h": 88,
+              "right": 168,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              97.535,
+              174.535
+            ],
+            "chainAnchor": [
+              97.535,
+              174.535
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 91,
+              "y": 134,
+              "w": 77,
+              "h": 88,
+              "right": 168,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              101.07,
+              172.07
+            ],
+            "chainAnchor": [
+              101.07,
+              172.07
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 94,
+              "y": 134,
+              "w": 75,
+              "h": 88,
+              "right": 169,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              109.34503672262099,
+              167.2615401290336
+            ],
+            "chainAnchor": [
+              109.34503672262099,
+              167.2615401290336
+            ],
+            "chainRotation": 113,
+            "fxAnchor": [
+              94.064,
+              147.478
+            ],
+            "bounds": {
+              "x": 69,
+              "y": 133,
+              "w": 98,
+              "h": 89,
+              "right": 167,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              115.4469090630812,
+              168.8609090630812
+            ],
+            "chainAnchor": [
+              115.4469090630812,
+              168.8609090630812
+            ],
+            "chainRotation": 135,
+            "fxAnchor": [
+              94.064,
+              147.478
+            ],
+            "bounds": {
+              "x": 81,
+              "y": 132,
+              "w": 84,
+              "h": 90,
+              "right": 165,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              110.37897623503875,
+              172.7637474799883
+            ],
+            "chainAnchor": [
+              110.37897623503875,
+              172.7637474799883
+            ],
+            "chainRotation": 155,
+            "fxAnchor": [
+              94.064,
+              147.478
+            ],
+            "bounds": {
+              "x": 77,
+              "y": 132,
+              "w": 89,
+              "h": 90,
+              "right": 166,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              98.21611096162819,
+              163.33358973099277
+            ],
+            "chainAnchor": [
+              98.21611096162819,
+              163.33358973099277
+            ],
+            "chainRotation": 33.75,
+            "bounds": {
+              "x": 68,
+              "y": 133,
+              "w": 99,
+              "h": 89,
+              "right": 167,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 134,
+              "w": 85,
+              "h": 88,
+              "right": 168,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "N",
+        "idleAlignment": {
+          "upperY": 4,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 76,
+              "y": 138,
+              "w": 103,
+              "h": 84,
+              "right": 179,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              94,
+              179
+            ],
+            "chainAnchor": [
+              94,
+              179
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 72,
+              "y": 138,
+              "w": 110,
+              "h": 84,
+              "right": 182,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              94,
+              178
+            ],
+            "chainAnchor": [
+              94,
+              178
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 85,
+              "y": 139,
+              "w": 99,
+              "h": 83,
+              "right": 184,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              118.93045686169346,
+              172.3209218691548
+            ],
+            "chainAnchor": [
+              118.93045686169346,
+              172.3209218691548
+            ],
+            "chainRotation": -202,
+            "fxAnchor": [
+              128,
+              134
+            ],
+            "bounds": {
+              "x": 85,
+              "y": 131,
+              "w": 92,
+              "h": 91,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              128,
+              168.24
+            ],
+            "chainAnchor": [
+              128,
+              168.24
+            ],
+            "chainRotation": -180,
+            "fxAnchor": [
+              128,
+              134
+            ],
+            "bounds": {
+              "x": 85,
+              "y": 126,
+              "w": 89,
+              "h": 96,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              122.65731086583178,
+              166.41630485256587
+            ],
+            "chainAnchor": [
+              122.65731086583178,
+              166.41630485256587
+            ],
+            "chainRotation": -160,
+            "fxAnchor": [
+              128,
+              134
+            ],
+            "bounds": {
+              "x": 85,
+              "y": 125,
+              "w": 90,
+              "h": 97,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              96.60071412646869,
+              164.1718963014038
+            ],
+            "chainAnchor": [
+              96.60071412646869,
+              164.1718963014038
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 71,
+              "y": 137,
+              "w": 107,
+              "h": 85,
+              "right": 178,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 76,
+              "y": 138,
+              "w": 103,
+              "h": 84,
+              "right": 179,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "NE",
+        "idleAlignment": {
+          "upperY": 4,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 80,
+              "y": 138,
+              "w": 92,
+              "h": 84,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              99.465,
+              177.535
+            ],
+            "chainAnchor": [
+              99.465,
+              177.535
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 81,
+              "y": 138,
+              "w": 94,
+              "h": 84,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              95.93,
+              175.07
+            ],
+            "chainAnchor": [
+              95.93,
+              175.07
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 87,
+              "y": 138,
+              "w": 90,
+              "h": 84,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              128.9161598709664,
+              179.622736722621
+            ],
+            "chainAnchor": [
+              128.9161598709664,
+              179.622736722621
+            ],
+            "chainRotation": -157,
+            "fxAnchor": [
+              161.936,
+              147.478
+            ],
+            "bounds": {
+              "x": 92,
+              "y": 137,
+              "w": 80,
+              "h": 85,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              140.5530909369188,
+              172.8609090630812
+            ],
+            "chainAnchor": [
+              140.5530909369188,
+              172.8609090630812
+            ],
+            "chainRotation": -135,
+            "fxAnchor": [
+              161.936,
+              147.478
+            ],
+            "bounds": {
+              "x": 99,
+              "y": 136,
+              "w": 76,
+              "h": 86,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              138.0642525200117,
+              166.37897623503878
+            ],
+            "chainAnchor": [
+              138.0642525200117,
+              166.37897623503878
+            ],
+            "chainRotation": -115,
+            "fxAnchor": [
+              161.936,
+              147.478
+            ],
+            "bounds": {
+              "x": 98,
+              "y": 138,
+              "w": 80,
+              "h": 84,
+              "right": 178,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              113.53388903837181,
+              166.58358973099277
+            ],
+            "chainAnchor": [
+              113.53388903837181,
+              166.58358973099277
+            ],
+            "chainRotation": -33.75,
+            "bounds": {
+              "x": 86,
+              "y": 137,
+              "w": 86,
+              "h": 85,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 80,
+              "y": 138,
+              "w": 92,
+              "h": 84,
+              "right": 172,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "E",
+        "idleAlignment": {
+          "upperY": 3,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 95,
+              "y": 137,
+              "w": 57,
+              "h": 85,
+              "right": 152,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              117,
+              174
+            ],
+            "chainAnchor": [
+              117,
+              174
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 94,
+              "y": 136,
+              "w": 57,
+              "h": 86,
+              "right": 151,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              112,
+              168
+            ],
+            "chainAnchor": [
+              112,
+              168
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 93,
+              "y": 136,
+              "w": 57,
+              "h": 86,
+              "right": 150,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              136.2790781308452,
+              187.88045686169346
+            ],
+            "chainAnchor": [
+              136.2790781308452,
+              187.88045686169346
+            ],
+            "chainRotation": -112,
+            "fxAnchor": [
+              176,
+              180
+            ],
+            "bounds": {
+              "x": 96,
+              "y": 137,
+              "w": 81,
+              "h": 85,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              145.76,
+              183
+            ],
+            "chainAnchor": [
+              145.76,
+              183
+            ],
+            "chainRotation": -90,
+            "fxAnchor": [
+              176,
+              180
+            ],
+            "bounds": {
+              "x": 99,
+              "y": 138,
+              "w": 89,
+              "h": 84,
+              "right": 188,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              147.58369514743413,
+              175.6573108658318
+            ],
+            "chainAnchor": [
+              147.58369514743413,
+              175.6573108658318
+            ],
+            "chainRotation": -70,
+            "fxAnchor": [
+              176,
+              180
+            ],
+            "bounds": {
+              "x": 97,
+              "y": 138,
+              "w": 91,
+              "h": 84,
+              "right": 188,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              132.60691325131992,
+              173.76547073421466
+            ],
+            "chainAnchor": [
+              132.60691325131992,
+              173.76547073421466
+            ],
+            "chainRotation": -22.5,
+            "bounds": {
+              "x": 96,
+              "y": 137,
+              "w": 62,
+              "h": 85,
+              "right": 158,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 95,
+              "y": 137,
+              "w": 57,
+              "h": 85,
+              "right": 152,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "SE",
+        "idleAlignment": {
+          "upperY": 1,
+          "x": -4
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 135,
+              "w": 89,
+              "h": 87,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "carryingHand": [
+              159.465,
+              169.465
+            ],
+            "chainAnchor": [
+              159.465,
+              169.465
+            ],
+            "chainRotation": -25,
+            "bounds": {
+              "x": 87,
+              "y": 133,
+              "w": 95,
+              "h": 89,
+              "right": 182,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "carryingHand": [
+              155.93,
+              159.93
+            ],
+            "chainAnchor": [
+              155.93,
+              159.93
+            ],
+            "chainRotation": -45,
+            "bounds": {
+              "x": 87,
+              "y": 133,
+              "w": 100,
+              "h": 89,
+              "right": 187,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "carryingHand": [
+              147.10496327737903,
+              191.48845987096638
+            ],
+            "chainAnchor": [
+              147.10496327737903,
+              191.48845987096638
+            ],
+            "chainRotation": -67,
+            "fxAnchor": [
+              161.936,
+              212.522
+            ],
+            "bounds": {
+              "x": 81,
+              "y": 136,
+              "w": 103,
+              "h": 86,
+              "right": 184,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "carryingHand": [
+              140.5530909369188,
+              192.1390909369188
+            ],
+            "chainAnchor": [
+              140.5530909369188,
+              192.1390909369188
+            ],
+            "chainRotation": -45,
+            "fxAnchor": [
+              161.936,
+              212.522
+            ],
+            "bounds": {
+              "x": 77,
+              "y": 139,
+              "w": 94,
+              "h": 88,
+              "right": 171,
+              "bottom": 227
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "carryingHand": [
+              145.62102376496125,
+              188.2362525200117
+            ],
+            "chainAnchor": [
+              145.62102376496125,
+              188.2362525200117
+            ],
+            "chainRotation": -25,
+            "fxAnchor": [
+              161.936,
+              212.522
+            ],
+            "bounds": {
+              "x": 79,
+              "y": 137,
+              "w": 93,
+              "h": 91,
+              "right": 172,
+              "bottom": 228
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "carryingHand": [
+              161.25911716555808,
+              180.21576328015158
+            ],
+            "chainAnchor": [
+              161.25911716555808,
+              180.21576328015158
+            ],
+            "chainRotation": -11.25,
+            "bounds": {
+              "x": 82,
+              "y": 136,
+              "w": 94,
+              "h": 86,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 135,
+              "w": 89,
+              "h": 87,
+              "right": 172,
+              "bottom": 222
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "inspector": {
+    "fps": 16,
+    "durationSeconds": 0.5,
+    "contactFrame": 4,
+    "directions": [
+      {
+        "direction": "S",
+        "idleAlignment": {
+          "upperY": 3,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 81,
+              "y": 130,
+              "w": 95,
+              "h": 92,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              104.12642190272,
+              165.5892999909746
+            ],
+            "rightBlade": [
+              104.12642190272,
+              165.5892999909746
+            ],
+            "leftHand": [
+              152.0835944648672,
+              165.7035568311801
+            ],
+            "leftBlade": [
+              152.0835944648672,
+              165.7035568311801
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 128,
+              "w": 92,
+              "h": 94,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              108.33049428524245,
+              162.30936975055295
+            ],
+            "rightBlade": [
+              108.33049428524245,
+              162.30936975055295
+            ],
+            "leftHand": [
+              147.84843717977918,
+              162.4679415986643
+            ],
+            "leftBlade": [
+              147.84843717977918,
+              162.4679415986643
+            ],
+            "bounds": {
+              "x": 85,
+              "y": 127,
+              "w": 86,
+              "h": 95,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              98.72960778290239,
+              172.5216264738824
+            ],
+            "rightBlade": [
+              98.72960778290239,
+              172.5216264738824
+            ],
+            "leftHand": [
+              157.50463733539843,
+              172.5694879901611
+            ],
+            "leftBlade": [
+              157.50463733539843,
+              172.5694879901611
+            ],
+            "fxAnchor": [
+              128,
+              222
+            ],
+            "bounds": {
+              "x": 86,
+              "y": 131,
+              "w": 85,
+              "h": 91,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              91.02113831853184,
+              176.28481334562625
+            ],
+            "rightBlade": [
+              91.02113831853184,
+              176.28481334562625
+            ],
+            "leftHand": [
+              165.20694080176673,
+              176.21310968412917
+            ],
+            "leftBlade": [
+              165.20694080176673,
+              176.21310968412917
+            ],
+            "fxAnchor": [
+              128,
+              222
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 135,
+              "w": 93,
+              "h": 87,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              88.93391648694862,
+              169.39181416969876
+            ],
+            "rightBlade": [
+              88.93391648694862,
+              169.39181416969876
+            ],
+            "leftHand": [
+              167.2762904738982,
+              169.27790835860998
+            ],
+            "leftBlade": [
+              167.2762904738982,
+              169.27790835860998
+            ],
+            "fxAnchor": [
+              128,
+              222
+            ],
+            "bounds": {
+              "x": 79,
+              "y": 133,
+              "w": 99,
+              "h": 89,
+              "right": 178,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              94.40833558393015,
+              170.3016946036658
+            ],
+            "rightBlade": [
+              94.40833558393015,
+              170.3016946036658
+            ],
+            "leftHand": [
+              161.83031529745915,
+              170.28729818048618
+            ],
+            "leftBlade": [
+              161.83031529745915,
+              170.28729818048618
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 131,
+              "w": 93,
+              "h": 91,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 81,
+              "y": 130,
+              "w": 95,
+              "h": 92,
+              "right": 176,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "SW",
+        "idleAlignment": {
+          "upperY": 1,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 128,
+              "w": 88,
+              "h": 94,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              109.04219608658316,
+              162.39139741195538
+            ],
+            "rightBlade": [
+              109.04219608658316,
+              162.39139741195538
+            ],
+            "leftHand": [
+              148.2715325384556,
+              166.59010892815166
+            ],
+            "leftBlade": [
+              148.2715325384556,
+              166.59010892815166
+            ],
+            "bounds": {
+              "x": 86,
+              "y": 126,
+              "w": 86,
+              "h": 96,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              114.15985907204092,
+              159.95749478052304
+            ],
+            "rightBlade": [
+              114.15985907204092,
+              159.95749478052304
+            ],
+            "leftHand": [
+              144.58017729191462,
+              164.13475962623676
+            ],
+            "leftBlade": [
+              144.58017729191462,
+              164.13475962623676
+            ],
+            "bounds": {
+              "x": 90,
+              "y": 126,
+              "w": 83,
+              "h": 96,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              102.15771814415675,
+              167.97042519908896
+            ],
+            "rightBlade": [
+              102.15771814415675,
+              167.97042519908896
+            ],
+            "leftHand": [
+              152.31973553527635,
+              172.20034472898135
+            ],
+            "leftBlade": [
+              152.31973553527635,
+              172.20034472898135
+            ],
+            "fxAnchor": [
+              91.236,
+              209.694
+            ],
+            "bounds": {
+              "x": 84,
+              "y": 129,
+              "w": 87,
+              "h": 93,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              92.72124162319872,
+              169.6094236599236
+            ],
+            "rightBlade": [
+              92.72124162319872,
+              169.6094236599236
+            ],
+            "leftHand": [
+              157.52196489757068,
+              173.89348214314916
+            ],
+            "leftBlade": [
+              157.52196489757068,
+              173.89348214314916
+            ],
+            "fxAnchor": [
+              91.236,
+              209.694
+            ],
+            "bounds": {
+              "x": 79,
+              "y": 132,
+              "w": 90,
+              "h": 90,
+              "right": 169,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              92.35241257816284,
+              162.90596389877751
+            ],
+            "rightBlade": [
+              92.35241257816284,
+              162.90596389877751
+            ],
+            "leftHand": [
+              160.7286709396415,
+              167.2084819517188
+            ],
+            "leftBlade": [
+              160.7286709396415,
+              167.2084819517188
+            ],
+            "fxAnchor": [
+              91.236,
+              209.694
+            ],
+            "bounds": {
+              "x": 81,
+              "y": 130,
+              "w": 92,
+              "h": 92,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              97.96068163598811,
+              165.08123211909052
+            ],
+            "rightBlade": [
+              97.96068163598811,
+              165.08123211909052
+            ],
+            "leftHand": [
+              156.51734401389,
+              169.3396571360584
+            ],
+            "leftBlade": [
+              156.51734401389,
+              169.3396571360584
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 129,
+              "w": 89,
+              "h": 93,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 128,
+              "w": 88,
+              "h": 94,
+              "right": 172,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "W",
+        "idleAlignment": {
+          "upperY": 0,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 104,
+              "y": 127,
+              "w": 71,
+              "h": 95,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              128.5168277604923,
+              159.93027498982252
+            ],
+            "rightBlade": [
+              128.5168277604923,
+              159.93027498982252
+            ],
+            "leftHand": [
+              129.7252893709012,
+              166.12579530266828
+            ],
+            "leftBlade": [
+              129.7252893709012,
+              166.12579530266828
+            ],
+            "bounds": {
+              "x": 107,
+              "y": 126,
+              "w": 69,
+              "h": 96,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              133.56264569732446,
+              157.57941330815737
+            ],
+            "rightBlade": [
+              133.56264569732446,
+              157.57941330815737
+            ],
+            "leftHand": [
+              126.62928348715674,
+              163.82438695203342
+            ],
+            "leftBlade": [
+              126.62928348715674,
+              163.82438695203342
+            ],
+            "bounds": {
+              "x": 109,
+              "y": 126,
+              "w": 68,
+              "h": 96,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              121.2956350244876,
+              165.00554135715277
+            ],
+            "rightBlade": [
+              121.2956350244876,
+              165.00554135715277
+            ],
+            "leftHand": [
+              132.99306734693874,
+              171.12173016376644
+            ],
+            "leftBlade": [
+              132.99306734693874,
+              171.12173016376644
+            ],
+            "fxAnchor": [
+              76,
+              180
+            ],
+            "bounds": {
+              "x": 98,
+              "y": 127,
+              "w": 76,
+              "h": 95,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              110.7663999282565,
+              166.10785058401515
+            ],
+            "rightBlade": [
+              110.7663999282565,
+              166.10785058401515
+            ],
+            "leftHand": [
+              137.54243430650212,
+              172.06950591697307
+            ],
+            "leftBlade": [
+              137.54243430650212,
+              172.06950591697307
+            ],
+            "fxAnchor": [
+              76,
+              180
+            ],
+            "bounds": {
+              "x": 88,
+              "y": 128,
+              "w": 83,
+              "h": 94,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              110.69925162859639,
+              161.3603053314876
+            ],
+            "rightBlade": [
+              110.69925162859639,
+              161.3603053314876
+            ],
+            "leftHand": [
+              141.5965919440256,
+              167.2637368139067
+            ],
+            "leftBlade": [
+              141.5965919440256,
+              167.2637368139067
+            ],
+            "fxAnchor": [
+              76,
+              180
+            ],
+            "bounds": {
+              "x": 90,
+              "y": 128,
+              "w": 83,
+              "h": 94,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              117.08864857206406,
+              162.94969329102233
+            ],
+            "rightBlade": [
+              117.08864857206406,
+              162.94969329102233
+            ],
+            "leftHand": [
+              137.2202883805869,
+              168.98720138796477
+            ],
+            "leftBlade": [
+              137.2202883805869,
+              168.98720138796477
+            ],
+            "bounds": {
+              "x": 98,
+              "y": 127,
+              "w": 76,
+              "h": 95,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 104,
+              "y": 127,
+              "w": 71,
+              "h": 95,
+              "right": 175,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "NW",
+        "idleAlignment": {
+          "upperY": 1,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 128,
+              "w": 90,
+              "h": 94,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              160.95221805467793,
+              156.00503942753647
+            ],
+            "rightBlade": [
+              160.95221805467793,
+              156.00503942753647
+            ],
+            "leftHand": [
+              96.91812797651905,
+              160.46387877638045
+            ],
+            "leftBlade": [
+              96.91812797651905,
+              160.46387877638045
+            ],
+            "bounds": {
+              "x": 83,
+              "y": 128,
+              "w": 92,
+              "h": 94,
+              "right": 175,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              163.81826854029634,
+              150.82370348253184
+            ],
+            "rightBlade": [
+              163.81826854029634,
+              150.82370348253184
+            ],
+            "leftHand": [
+              95.40560313153985,
+              155.37964077377632
+            ],
+            "leftBlade": [
+              95.40560313153985,
+              155.37964077377632
+            ],
+            "bounds": {
+              "x": 84,
+              "y": 128,
+              "w": 93,
+              "h": 94,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              155.50117972231376,
+              164.7654147943887
+            ],
+            "rightBlade": [
+              155.50117972231376,
+              164.7654147943887
+            ],
+            "leftHand": [
+              99.58462384775729,
+              169.08135662788362
+            ],
+            "leftBlade": [
+              99.58462384775729,
+              169.08135662788362
+            ],
+            "fxAnchor": [
+              91.236,
+              150.306
+            ],
+            "bounds": {
+              "x": 70,
+              "y": 127,
+              "w": 99,
+              "h": 95,
+              "right": 169,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              144.32240132506055,
+              172.48141554496104
+            ],
+            "rightBlade": [
+              144.32240132506055,
+              172.48141554496104
+            ],
+            "leftHand": [
+              106.49458443923913,
+              176.5457769507138
+            ],
+            "leftBlade": [
+              106.49458443923913,
+              176.5457769507138
+            ],
+            "fxAnchor": [
+              91.236,
+              150.306
+            ],
+            "bounds": {
+              "x": 88,
+              "y": 126,
+              "w": 79,
+              "h": 96,
+              "right": 167,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              141.97581681468637,
+              172.08974784869227
+            ],
+            "rightBlade": [
+              141.97581681468637,
+              172.08974784869227
+            ],
+            "leftHand": [
+              111.62658382722562,
+              176.06712303723634
+            ],
+            "leftBlade": [
+              111.62658382722562,
+              176.06712303723634
+            ],
+            "fxAnchor": [
+              91.236,
+              150.306
+            ],
+            "bounds": {
+              "x": 89,
+              "y": 128,
+              "w": 79,
+              "h": 94,
+              "right": 168,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              151.0582167181287,
+              167.3262397173355
+            ],
+            "rightBlade": [
+              151.0582167181287,
+              167.3262397173355
+            ],
+            "leftHand": [
+              104.02969401301266,
+              171.5103033612068
+            ],
+            "leftBlade": [
+              104.02969401301266,
+              171.5103033612068
+            ],
+            "bounds": {
+              "x": 75,
+              "y": 127,
+              "w": 94,
+              "h": 95,
+              "right": 169,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 83,
+              "y": 128,
+              "w": 90,
+              "h": 94,
+              "right": 173,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "N",
+        "idleAlignment": {
+          "upperY": 3,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 85,
+              "y": 130,
+              "w": 87,
+              "h": 92,
+              "right": 172,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              162.9471244702527,
+              161.42960427354228
+            ],
+            "rightBlade": [
+              162.9471244702527,
+              161.42960427354228
+            ],
+            "leftHand": [
+              92.75799125948316,
+              161.45795522539188
+            ],
+            "leftBlade": [
+              92.75799125948316,
+              161.45795522539188
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 130,
+              "w": 92,
+              "h": 92,
+              "right": 174,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              165.43697303048776,
+              157.42351607530549
+            ],
+            "rightBlade": [
+              165.43697303048776,
+              157.42351607530549
+            ],
+            "leftHand": [
+              90.26932298748063,
+              157.38480586659057
+            ],
+            "leftBlade": [
+              90.26932298748063,
+              157.38480586659057
+            ],
+            "bounds": {
+              "x": 79,
+              "y": 131,
+              "w": 99,
+              "h": 91,
+              "right": 178,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              158.79102736050044,
+              168.37949082942947
+            ],
+            "rightBlade": [
+              158.79102736050044,
+              168.37949082942947
+            ],
+            "leftHand": [
+              96.93526242551005,
+              168.49281879631238
+            ],
+            "leftBlade": [
+              96.93526242551005,
+              168.49281879631238
+            ],
+            "fxAnchor": [
+              128,
+              138
+            ],
+            "bounds": {
+              "x": 87,
+              "y": 129,
+              "w": 98,
+              "h": 93,
+              "right": 185,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              150.35806095975818,
+              173.22837078116166
+            ],
+            "rightBlade": [
+              150.35806095975818,
+              173.22837078116166
+            ],
+            "leftHand": [
+              105.45748918162903,
+              173.46018699926927
+            ],
+            "leftBlade": [
+              105.45748918162903,
+              173.46018699926927
+            ],
+            "fxAnchor": [
+              128,
+              138
+            ],
+            "bounds": {
+              "x": 87,
+              "y": 127,
+              "w": 83,
+              "h": 95,
+              "right": 170,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              147.08252706725426,
+              172.78934934194223
+            ],
+            "rightBlade": [
+              147.08252706725426,
+              172.78934934194223
+            ],
+            "leftHand": [
+              108.78064455723747,
+              173.05210113541995
+            ],
+            "leftBlade": [
+              108.78064455723747,
+              173.05210113541995
+            ],
+            "fxAnchor": [
+              128,
+              138
+            ],
+            "bounds": {
+              "x": 87,
+              "y": 129,
+              "w": 83,
+              "h": 93,
+              "right": 170,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              154.54504941019624,
+              169.87191364913414
+            ],
+            "rightBlade": [
+              154.54504941019624,
+              169.87191364913414
+            ],
+            "leftHand": [
+              101.21989826136426,
+              170.05222147540675
+            ],
+            "leftBlade": [
+              101.21989826136426,
+              170.05222147540675
+            ],
+            "bounds": {
+              "x": 87,
+              "y": 129,
+              "w": 96,
+              "h": 93,
+              "right": 183,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 85,
+              "y": 130,
+              "w": 87,
+              "h": 92,
+              "right": 172,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "NE",
+        "idleAlignment": {
+          "upperY": 2,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 129,
+              "w": 93,
+              "h": 93,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              159.83599871775021,
+              160.9892261539139
+            ],
+            "rightBlade": [
+              159.83599871775021,
+              160.9892261539139
+            ],
+            "leftHand": [
+              95.06764225761515,
+              156.8319397196164
+            ],
+            "leftBlade": [
+              95.06764225761515,
+              156.8319397196164
+            ],
+            "bounds": {
+              "x": 83,
+              "y": 129,
+              "w": 93,
+              "h": 93,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              161.2224217365407,
+              155.74751187228838
+            ],
+            "rightBlade": [
+              161.2224217365407,
+              155.74751187228838
+            ],
+            "leftHand": [
+              92.24002171528254,
+              151.65950790710133
+            ],
+            "leftBlade": [
+              92.24002171528254,
+              151.65950790710133
+            ],
+            "bounds": {
+              "x": 80,
+              "y": 129,
+              "w": 96,
+              "h": 93,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              157.27532609295278,
+              169.84792937476897
+            ],
+            "rightBlade": [
+              157.27532609295278,
+              169.84792937476897
+            ],
+            "leftHand": [
+              100.46720333209544,
+              165.59407212708746
+            ],
+            "leftBlade": [
+              100.46720333209544,
+              165.59407212708746
+            ],
+            "fxAnchor": [
+              164.764,
+              150.306
+            ],
+            "bounds": {
+              "x": 89,
+              "y": 128,
+              "w": 98,
+              "h": 94,
+              "right": 187,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              150.3707125039969,
+              177.7585288791428
+            ],
+            "rightBlade": [
+              150.3707125039969,
+              177.7585288791428
+            ],
+            "leftHand": [
+              111.56687729777983,
+              173.34688407085073
+            ],
+            "leftBlade": [
+              111.56687729777983,
+              173.34688407085073
+            ],
+            "fxAnchor": [
+              164.764,
+              150.306
+            ],
+            "bounds": {
+              "x": 103,
+              "y": 127,
+              "w": 77,
+              "h": 95,
+              "right": 180,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              145.18222019228108,
+              177.44107255395443
+            ],
+            "rightBlade": [
+              145.18222019228108,
+              177.44107255395443
+            ],
+            "leftHand": [
+              113.88982625628354,
+              172.97881473141888
+            ],
+            "leftBlade": [
+              113.88982625628354,
+              172.97881473141888
+            ],
+            "fxAnchor": [
+              164.764,
+              150.306
+            ],
+            "bounds": {
+              "x": 107,
+              "y": 129,
+              "w": 72,
+              "h": 93,
+              "right": 179,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              152.86136926278698,
+              172.5074013713542
+            ],
+            "rightBlade": [
+              152.86136926278698,
+              172.5074013713542
+            ],
+            "leftHand": [
+              104.86689691204053,
+              168.16891847751089
+            ],
+            "leftBlade": [
+              104.86689691204053,
+              168.16891847751089
+            ],
+            "bounds": {
+              "x": 93,
+              "y": 128,
+              "w": 89,
+              "h": 94,
+              "right": 182,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 84,
+              "y": 129,
+              "w": 93,
+              "h": 93,
+              "right": 177,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "E",
+        "idleAlignment": {
+          "upperY": 2,
+          "x": 0
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 81,
+              "y": 129,
+              "w": 71,
+              "h": 93,
+              "right": 152,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              126.33297197752638,
+              168.13180508701066
+            ],
+            "rightBlade": [
+              126.33297197752638,
+              168.13180508701066
+            ],
+            "leftHand": [
+              127.84759518485698,
+              162.05472547177186
+            ],
+            "leftBlade": [
+              127.84759518485698,
+              162.05472547177186
+            ],
+            "bounds": {
+              "x": 80,
+              "y": 128,
+              "w": 70,
+              "h": 94,
+              "right": 150,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              129.42883653400932,
+              165.81713675423617
+            ],
+            "rightBlade": [
+              129.42883653400932,
+              165.81713675423617
+            ],
+            "leftHand": [
+              122.76444184441661,
+              159.78265145810036
+            ],
+            "leftBlade": [
+              122.76444184441661,
+              159.78265145810036
+            ],
+            "bounds": {
+              "x": 79,
+              "y": 128,
+              "w": 69,
+              "h": 94,
+              "right": 148,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              123.06089116675817,
+              173.1445113188746
+            ],
+            "rightBlade": [
+              123.06089116675817,
+              173.1445113188746
+            ],
+            "leftHand": [
+              135.08925017089302,
+              167.01800698715098
+            ],
+            "leftBlade": [
+              135.08925017089302,
+              167.01800698715098
+            ],
+            "fxAnchor": [
+              180,
+              180
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 129,
+              "w": 76,
+              "h": 93,
+              "right": 158,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              118.4937143497884,
+              174.11559037071652
+            ],
+            "rightBlade": [
+              118.4937143497884,
+              174.11559037071652
+            ],
+            "leftHand": [
+              145.57627170595518,
+              167.93215722426257
+            ],
+            "leftBlade": [
+              145.57627170595518,
+              167.93215722426257
+            ],
+            "fxAnchor": [
+              180,
+              180
+            ],
+            "bounds": {
+              "x": 85,
+              "y": 130,
+              "w": 84,
+              "h": 92,
+              "right": 169,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              114.43009923131302,
+              169.31587205522658
+            ],
+            "rightBlade": [
+              114.43009923131302,
+              169.31587205522658
+            ],
+            "leftHand": [
+              145.6036002890735,
+              163.12245512333527
+            ],
+            "leftBlade": [
+              145.6036002890735,
+              163.12245512333527
+            ],
+            "fxAnchor": [
+              180,
+              180
+            ],
+            "bounds": {
+              "x": 83,
+              "y": 130,
+              "w": 83,
+              "h": 92,
+              "right": 166,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              118.8259353445297,
+              171.02317178502665
+            ],
+            "rightBlade": [
+              118.8259353445297,
+              171.02317178502665
+            ],
+            "leftHand": [
+              139.28634832076318,
+              164.86211854623605
+            ],
+            "leftBlade": [
+              139.28634832076318,
+              164.86211854623605
+            ],
+            "bounds": {
+              "x": 82,
+              "y": 129,
+              "w": 76,
+              "h": 93,
+              "right": 158,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 81,
+              "y": 129,
+              "w": 71,
+              "h": 93,
+              "right": 152,
+              "bottom": 222
+            }
+          }
+        ]
+      },
+      {
+        "direction": "SE",
+        "idleAlignment": {
+          "upperY": 2,
+          "x": 2
+        },
+        "frames": [
+          {
+            "frame": 0,
+            "phase": "idle",
+            "bounds": {
+              "x": 86,
+              "y": 129,
+              "w": 87,
+              "h": 93,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 1,
+            "phase": "windup",
+            "rightHand": [
+              110.24214465947436,
+              167.6915847427547
+            ],
+            "rightBlade": [
+              110.24214465947436,
+              167.6915847427547
+            ],
+            "leftHand": [
+              148.3004138586562,
+              163.31993583497166
+            ],
+            "leftBlade": [
+              148.3004138586562,
+              163.31993583497166
+            ],
+            "bounds": {
+              "x": 88,
+              "y": 127,
+              "w": 83,
+              "h": 95,
+              "right": 171,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 2,
+            "phase": "ready",
+            "rightHand": [
+              113.94316148419647,
+              165.11808239501886
+            ],
+            "rightBlade": [
+              113.94316148419647,
+              165.11808239501886
+            ],
+            "leftHand": [
+              143.21567509480036,
+              160.7399841731942
+            ],
+            "leftBlade": [
+              143.21567509480036,
+              160.7399841731942
+            ],
+            "bounds": {
+              "x": 89,
+              "y": 127,
+              "w": 79,
+              "h": 95,
+              "right": 168,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 3,
+            "phase": "swing",
+            "rightHand": [
+              106.14182775523025,
+              173.44757121113744
+            ],
+            "rightBlade": [
+              106.14182775523025,
+              173.44757121113744
+            ],
+            "leftHand": [
+              155.19272327686795,
+              169.09428840412895
+            ],
+            "leftBlade": [
+              155.19272327686795,
+              169.09428840412895
+            ],
+            "fxAnchor": [
+              164.764,
+              209.694
+            ],
+            "bounds": {
+              "x": 94,
+              "y": 130,
+              "w": 79,
+              "h": 92,
+              "right": 173,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 4,
+            "phase": "contact",
+            "rightHand": [
+              100.76186967546955,
+              175.33348162015977
+            ],
+            "rightBlade": [
+              100.76186967546955,
+              175.33348162015977
+            ],
+            "leftHand": [
+              164.77069171608596,
+              171.0326691080418
+            ],
+            "leftBlade": [
+              164.77069171608596,
+              171.0326691080418
+            ],
+            "fxAnchor": [
+              164.764,
+              209.694
+            ],
+            "bounds": {
+              "x": 90,
+              "y": 133,
+              "w": 88,
+              "h": 89,
+              "right": 178,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 5,
+            "phase": "followthrough",
+            "rightHand": [
+              97.46599293468249,
+              168.69455558879008
+            ],
+            "rightBlade": [
+              97.46599293468249,
+              168.69455558879008
+            ],
+            "leftHand": [
+              165.2296144154286,
+              164.41837682503623
+            ],
+            "leftBlade": [
+              165.2296144154286,
+              164.41837682503623
+            ],
+            "fxAnchor": [
+              164.764,
+              209.694
+            ],
+            "bounds": {
+              "x": 87,
+              "y": 131,
+              "w": 90,
+              "h": 91,
+              "right": 177,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 6,
+            "phase": "recover",
+            "rightHand": [
+              101.86450496684158,
+              170.69792095021887
+            ],
+            "rightBlade": [
+              101.86450496684158,
+              170.69792095021887
+            ],
+            "leftHand": [
+              159.44395111334381,
+              166.36899291891416
+            ],
+            "leftBlade": [
+              159.44395111334381,
+              166.36899291891416
+            ],
+            "bounds": {
+              "x": 92,
+              "y": 130,
+              "w": 84,
+              "h": 92,
+              "right": 176,
+              "bottom": 222
+            }
+          },
+          {
+            "frame": 7,
+            "phase": "idle",
+            "bounds": {
+              "x": 86,
+              "y": 129,
+              "w": 87,
+              "h": 93,
+              "right": 173,
+              "bottom": 222
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

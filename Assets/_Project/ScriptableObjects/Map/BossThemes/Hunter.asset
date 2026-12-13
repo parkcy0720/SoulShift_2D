@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 107a7d5ca6757bd449abf2939fcd61a2, type: 3}
+  m_Name: Hunter
+  m_EditorClassIdentifier: 
+  bossIndex: 2
+  displayName: "\uC601\uD63C \uC0AC\uB0E5\uAFBC \u2014 \uC601\uD63C\uC758 \uC131\uC18C"
+  bossEnemy: {fileID: 11400000, guid: ae956aa0704604446b7233cfd5476b04, type: 2}
+  groundTint: {r: 0.62, g: 0.72, b: 0.75, a: 1}
+  rimColor: {r: 0.45, g: 0.95, b: 0.9, a: 1}
+  showFieldRim: 0
+  fieldColor: {r: 0.02, g: 0.03, b: 0.06, a: 0.55}
+  replacements:
+  - sourceName: forest_tree
+    sprite: {fileID: 21300000, guid: 4abef493d47694b419792865cefbaa9d, type: 3}
+  - sourceName: tree_stump
+    sprite: {fileID: 21300000, guid: 2c3171c5512fcb241a190976711d4293, type: 3}
+  - sourceName: fallen_log
+    sprite: {fileID: 21300000, guid: 2c3171c5512fcb241a190976711d4293, type: 3}
+  - sourceName: forest_shrub
+    sprite: {fileID: 21300000, guid: 7582a586bae33d046b79fe21eadff631, type: 3}
+  - sourceName: flower_grass
+    sprite: {fileID: 21300000, guid: 7582a586bae33d046b79fe21eadff631, type: 3}
+  - sourceName: wooden_fence
+    sprite: {fileID: 21300000, guid: 7582a586bae33d046b79fe21eadff631, type: 3}
+  - sourceName: mossy_pillar
+    sprite: {fileID: 21300000, guid: 20836d9beea3736478f5b981582db1fd, type: 3}
+  - sourceName: mossy_rock
+    sprite: {fileID: 21300000, guid: 49d26304c9cbc8d44aa576f823031b19, type: 3}
+  - sourceName: orange_mushrooms
+    sprite: {fileID: 21300000, guid: edf6b6c454e1b9b47ab3c1c6c3edc3d1, type: 3}
+  - sourceName: lantern_post
+    sprite: {fileID: 21300000, guid: edf6b6c454e1b9b47ab3c1c6c3edc3d1, type: 3}
+  - sourceName: ruined_arch_torch
+    sprite: {fileID: 21300000, guid: bf9a6deec9585574687d1b749df69bc8, type: 3}
+  - sourceName: stone_steps
+    sprite: {fileID: 21300000, guid: b340128a19aed45489f039341b0c7f6f, type: 3}
+  groundDetails:
+  - {fileID: 21300000, guid: 2efd4a24ca106d64397b33f5563f5b03, type: 3}
+  - {fileID: 21300000, guid: ecc81bc83d2b07147b95028211422192, type: 3}
+  - {fileID: 21300000, guid: 6f1a2a2345974674e97d465a835551bd, type: 3}
+  - {fileID: 21300000, guid: b340128a19aed45489f039341b0c7f6f, type: 3}
+  - {fileID: 21300000, guid: d6d16e9bfe4c25c409c2022e993b5a92, type: 3}
+  - {fileID: 21300000, guid: 2dc33f351efb85747aa7f2a8c94390ec, type: 3}
+  - {fileID: 21300000, guid: cf9039f5b9f19a9429ca27ebf2f4ea0a, type: 3}
+  - {fileID: 21300000, guid: d7f77470e76d6dc4db7702a7a4353d83, type: 3}
+  detailOpacity: 0.55
+  detailWidth: 2.5

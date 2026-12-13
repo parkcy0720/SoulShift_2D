@@ -1,0 +1,15 @@
+{
+  "name": "SoulShift.Skills.Knight.EditorTests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills",
+    "SoulShift.Combat",
+    "SoulShift.Skills.Automatic.EditorTests"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

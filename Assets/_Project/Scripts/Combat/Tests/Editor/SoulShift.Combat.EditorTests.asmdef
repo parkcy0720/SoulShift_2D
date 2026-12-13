@@ -1,0 +1,13 @@
+{
+  "name": "SoulShift.Combat.EditorTests",
+  "rootNamespace": "SoulShift.Combat.Tests",
+  "references": [
+    "SoulShift.Combat"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

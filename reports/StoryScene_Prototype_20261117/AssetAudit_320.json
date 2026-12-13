@@ -1,0 +1,362 @@
+[
+  {
+    "key": "mid1",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "mid2",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "mid3",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "mid4",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midLost",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midTree",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midNights",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midSleep",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midRefusal",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midInspector",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midHunter",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midDefeat",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midCaptives",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midRelease",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "midAltar",
+    "frames": 1,
+    "width": 332,
+    "height": 196,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "knight",
+    "frames": 2,
+    "width": 43,
+    "height": 52,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "knightSmall",
+    "frames": 2,
+    "width": 27,
+    "height": 32,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "mageSmall",
+    "frames": 1,
+    "width": 32,
+    "height": 34,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "golemSmall",
+    "frames": 1,
+    "width": 50,
+    "height": 40,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "assassinSmall",
+    "frames": 1,
+    "width": 33,
+    "height": 32,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "soul",
+    "frames": 2,
+    "width": 15,
+    "height": 23,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "soulClose",
+    "frames": 2,
+    "width": 21,
+    "height": 32,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "warden",
+    "frames": 2,
+    "width": 97,
+    "height": 84,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "inspector",
+    "frames": 2,
+    "width": 78,
+    "height": 76,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "hunter",
+    "frames": 2,
+    "width": 88,
+    "height": 92,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "boy",
+    "frames": 1,
+    "width": 72,
+    "height": 37,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "boyStanding",
+    "frames": 2,
+    "width": 30,
+    "height": 43,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "boySmall",
+    "frames": 2,
+    "width": 21,
+    "height": 31,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "armor",
+    "frames": 1,
+    "width": 47,
+    "height": 28,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  },
+  {
+    "key": "hunterDefeated",
+    "frames": 1,
+    "width": 74,
+    "height": 58,
+    "alpha": [
+      0,
+      255
+    ],
+    "palette": "shared64",
+    "runtimeScale": 1
+  }
+]

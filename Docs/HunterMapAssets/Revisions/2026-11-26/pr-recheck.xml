@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.4213802">
+  <test-suite type="TestSuite" id="3136" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1732" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.421380" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="2368" name="SoulShift.HunterMapChange.PlayModeTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.HunterMapChange.PlayModeTests.dll" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.363141" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26912" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="2369" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.360852" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2370" name="HunterMapChange" fullname="SoulShift.HunterMapChange" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.359060" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2371" name="Tests" fullname="SoulShift.HunterMapChange.Tests" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.356669" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="2343" name="HunterLavaAdapterPlayModeTests" fullname="SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests" classname="SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.352882" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2344" name="HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask" fullname="SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests.HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask" methodname="HunterLava_UsesDedicatedArtAndTheSameReducedDamageMask" classname="SoulShift.HunterMapChange.Tests.HunterLavaAdapterPlayModeTests" runstate="Runnable" seed="1748673984" result="Passed" start-time="2026-11-26 08:21:02Z" end-time="2026-11-26 08:21:12Z" duration="10.322037" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[GameFlow] 런 초기화 요청
+[GameFlow] Start → Play
+[SpawnDirector] 구간 0 시작 (0:00): 간격 2초, 최대 15마리
+Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

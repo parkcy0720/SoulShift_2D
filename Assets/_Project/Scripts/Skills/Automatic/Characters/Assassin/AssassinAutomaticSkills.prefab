@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6540796300030909852
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4083848178890207604}
+  - component: {fileID: 7300081832054262903}
+  - component: {fileID: 8314552135443811796}
+  - component: {fileID: 9081335998762113658}
+  m_Layer: 0
+  m_Name: AssassinAutomaticSkills
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4083848178890207604
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6540796300030909852}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7300081832054262903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6540796300030909852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e05b7aea1a247bcad1ff2241d7c9c57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: a6329fd20c104a808b4d1d394351eb66, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  projectileSpeed: 8
+  orientationDegrees: 0
+  projectileSprite: {fileID: 21300000, guid: b51c3d63443148348b225d593d688d7f, type: 3}
+  projectileColor: {r: 1, g: 1, b: 1, a: 1}
+  sortingOrder: 10
+  projectileVisualSize: 0.9
+--- !u!114 &8314552135443811796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6540796300030909852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7af5d3b48c0048c39d6f741e77ae4043, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: 4efc4d7a17a2471aa0d74c065ae09590, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  targetBudget: 2
+  strikeInterval: 0.15
+  cloneSprite: {fileID: 21300000, guid: 6dcd9ee5d33eb6742b5b098373e47e88, type: 3}
+  cloneColor: {r: 1, g: 1, b: 1, a: 0.9}
+  sortingOrder: 10
+  cloneVisualSize: 3.2
+--- !u!114 &9081335998762113658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6540796300030909852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ab0bbab6d944969ca41283a890b7f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  source: {fileID: 0}
+  definition: {fileID: 11400000, guid: afe03c3e9d8f496e9918d9d660317cb0, type: 2}
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  refreshPolicy: 1
+  searchRadius: 4
+  shardSpeed: 8
+  shardWidth: 0.2
+  orientationDegrees: 0
+  shardSprite: {fileID: 21300000, guid: 849e3ca6320baec4b92addbe5e8bed29, type: 3}
+  shardColor: {r: 1, g: 1, b: 1, a: 1}
+  sortingOrder: 10
+  shardVisualSize: 0.6

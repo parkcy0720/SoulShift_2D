@@ -1,0 +1,1365 @@
+fileFormatVersion: 2
+guid: fae99041f8bfe534496c12d136f62798
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -378244317709374134
+    second: mage_possession_8dir_0
+  - first:
+      213: 2192467829765843498
+    second: mage_possession_8dir_1
+  - first:
+      213: 1662734069894299320
+    second: mage_possession_8dir_2
+  - first:
+      213: -4578220237952860829
+    second: mage_possession_8dir_3
+  - first:
+      213: 6627131452788832945
+    second: mage_possession_8dir_4
+  - first:
+      213: 9183712644388536268
+    second: mage_possession_8dir_5
+  - first:
+      213: -99882900958177538
+    second: mage_possession_8dir_6
+  - first:
+      213: 840564402672516455
+    second: mage_possession_8dir_7
+  - first:
+      213: -64092907820615176
+    second: mage_possession_8dir_8
+  - first:
+      213: 1755736186768574443
+    second: mage_possession_8dir_9
+  - first:
+      213: -709299462461462657
+    second: mage_possession_8dir_10
+  - first:
+      213: -4648599989704998569
+    second: mage_possession_8dir_11
+  - first:
+      213: 174112917880157469
+    second: mage_possession_8dir_12
+  - first:
+      213: 865771717235566728
+    second: mage_possession_8dir_13
+  - first:
+      213: -1272282804892705031
+    second: mage_possession_8dir_14
+  - first:
+      213: 371496029154583835
+    second: mage_possession_8dir_15
+  - first:
+      213: 4212635487837512315
+    second: mage_possession_8dir_16
+  - first:
+      213: -3339973298014751214
+    second: mage_possession_8dir_17
+  - first:
+      213: -5005356045152984980
+    second: mage_possession_8dir_18
+  - first:
+      213: 6108537571458740062
+    second: mage_possession_8dir_19
+  - first:
+      213: -7452069140405295490
+    second: mage_possession_8dir_20
+  - first:
+      213: 7138064440560420192
+    second: mage_possession_8dir_21
+  - first:
+      213: 2484449559440959326
+    second: mage_possession_8dir_22
+  - first:
+      213: 3907905147946269002
+    second: mage_possession_8dir_23
+  - first:
+      213: 8090370371893317584
+    second: mage_possession_8dir_24
+  - first:
+      213: 4563042971740292172
+    second: mage_possession_8dir_25
+  - first:
+      213: -773151530637584993
+    second: mage_possession_8dir_26
+  - first:
+      213: -3382274121584814966
+    second: mage_possession_8dir_27
+  - first:
+      213: -7864737055785164705
+    second: mage_possession_8dir_28
+  - first:
+      213: 8379343114422522538
+    second: mage_possession_8dir_29
+  - first:
+      213: 2898302039034072474
+    second: mage_possession_8dir_30
+  - first:
+      213: -7198603927728224268
+    second: mage_possession_8dir_31
+  - first:
+      213: -2762489674109830041
+    second: mage_possession_8dir_32
+  - first:
+      213: 3290534863957840061
+    second: mage_possession_8dir_33
+  - first:
+      213: -3907592197745412142
+    second: mage_possession_8dir_34
+  - first:
+      213: 6750786133719937062
+    second: mage_possession_8dir_35
+  - first:
+      213: 497883761407984199
+    second: mage_possession_8dir_36
+  - first:
+      213: -2670810366055823091
+    second: mage_possession_8dir_37
+  - first:
+      213: 2179934001172708153
+    second: mage_possession_8dir_38
+  - first:
+      213: -8798830097513516339
+    second: mage_possession_8dir_39
+  - first:
+      213: 8744009822548226546
+    second: mage_possession_8dir_40
+  - first:
+      213: 191736150503501569
+    second: mage_possession_8dir_41
+  - first:
+      213: 6478970463562930198
+    second: mage_possession_8dir_42
+  - first:
+      213: 5207503306058269653
+    second: mage_possession_8dir_43
+  - first:
+      213: 853513819270949097
+    second: mage_possession_8dir_44
+  - first:
+      213: 7411869098471656057
+    second: mage_possession_8dir_45
+  - first:
+      213: -1241298779886928379
+    second: mage_possession_8dir_46
+  - first:
+      213: -2755764963830193145
+    second: mage_possession_8dir_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: mage_possession_8dir_0
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 927
+        width: 67
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d6f9c0cc430caf0800000000000000
+      internalID: -378244317709374134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_1
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 927
+        width: 57
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2a2aaeffd53d6e10800000000000000
+      internalID: 2192467829765843498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 927
+        width: 51
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8be3df7b3d7331710800000000000000
+      internalID: 1662734069894299320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 927
+        width: 45
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36db05533f4e670c0800000000000000
+      internalID: -4578220237952860829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_4
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 927
+        width: 46
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bafb4bb1fc48fb50800000000000000
+      internalID: 6627131452788832945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_5
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 927
+        width: 51
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccfba002ef9137f70800000000000000
+      internalID: 9183712644388536268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_6
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 799
+        width: 70
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef69041e7052d9ef0800000000000000
+      internalID: -99882900958177538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_7
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 799
+        width: 61
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76d3228eed84aab00800000000000000
+      internalID: 840564402672516455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_8
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 799
+        width: 58
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f9fab407db4c1ff0800000000000000
+      internalID: -64092907820615176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_9
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 799
+        width: 51
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7c3a372c0ad5810800000000000000
+      internalID: 1755736186768574443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_10
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 799
+        width: 47
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77eb9c95ef0826f0800000000000000
+      internalID: -709299462461462657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_11
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 799
+        width: 44
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 751cfbe40fadc7fb0800000000000000
+      internalID: -4648599989704998569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_12
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 671
+        width: 71
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d15bd0db6c29a6200800000000000000
+      internalID: 174112917880157469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_13
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 671
+        width: 61
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 888e76e2ac6d30c00800000000000000
+      internalID: 865771717235566728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_14
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 671
+        width: 55
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fe5880a781f75ee0800000000000000
+      internalID: -1272282804892705031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_15
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 671
+        width: 50
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b152a359ba1d72500800000000000000
+      internalID: 371496029154583835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_16
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 671
+        width: 47
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7262cc18a9467a30800000000000000
+      internalID: 4212635487837512315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_17
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 671
+        width: 50
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2167a8c3bf706a1d0800000000000000
+      internalID: -3339973298014751214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_18
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 543
+        width: 68
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c606d4a4237698ab0800000000000000
+      internalID: -5005356045152984980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_19
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 543
+        width: 64
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5feceb8e82e5c450800000000000000
+      internalID: 6108537571458740062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_20
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 543
+        width: 56
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e76ed7c799ee49890800000000000000
+      internalID: -7452069140405295490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_21
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 543
+        width: 44
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06583732acf7f0360800000000000000
+      internalID: 7138064440560420192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_22
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 543
+        width: 50
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e57aadc06b98a7220800000000000000
+      internalID: 2484449559440959326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_23
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 543
+        width: 53
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a49f14fe60bab3630800000000000000
+      internalID: 3907905147946269002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_24
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 415
+        width: 75
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dfcb061df4c64070800000000000000
+      internalID: 8090370371893317584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_25
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 415
+        width: 54
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c444c61286f235f30800000000000000
+      internalID: 4563042971740292172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_26
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 415
+        width: 49
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f951cca77c63545f0800000000000000
+      internalID: -773151530637584993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_27
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 415
+        width: 48
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a84d0f14b9fbf01d0800000000000000
+      internalID: -3382274121584814966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_28
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 415
+        width: 48
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f50e2122157dad290800000000000000
+      internalID: -7864737055785164705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_29
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 415
+        width: 50
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa2154aba28694470800000000000000
+      internalID: 8379343114422522538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_30
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 287
+        width: 74
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9d8a604956d83820800000000000000
+      internalID: 2898302039034072474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_31
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 287
+        width: 61
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f707091edb691c90800000000000000
+      internalID: -7198603927728224268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_32
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 287
+        width: 55
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76cbff6174aa9a9d0800000000000000
+      internalID: -2762489674109830041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_33
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 287
+        width: 51
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db0de3756045aad20800000000000000
+      internalID: 3290534863957840061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_34
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 287
+        width: 51
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d7fb46799175c9c0800000000000000
+      internalID: -3907592197745412142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_35
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 287
+        width: 52
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 620720fa83c9fad50800000000000000
+      internalID: 6750786133719937062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_36
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 159
+        width: 74
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7428822a4a6d8e600800000000000000
+      internalID: 497883761407984199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_37
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 159
+        width: 60
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09cfc46f106fead0800000000000000
+      internalID: -2670810366055823091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_38
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 159
+        width: 54
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93bf1bd9c6ea04e10800000000000000
+      internalID: 2179934001172708153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_39
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 159
+        width: 53
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc2f0bef4a644e580800000000000000
+      internalID: -8798830097513516339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_40
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 159
+        width: 54
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f173891b96f85970800000000000000
+      internalID: 8744009822548226546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_41
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 159
+        width: 52
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10fac55530f29a200800000000000000
+      internalID: 191736150503501569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_42
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 31
+        width: 76
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6189aee3f4de9e950800000000000000
+      internalID: 6478970463562930198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_43
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 31
+        width: 57
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d386449aa4c44840800000000000000
+      internalID: 5207503306058269653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_44
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 31
+        width: 55
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e82888eb4a48db00800000000000000
+      internalID: 853513819270949097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_45
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 31
+        width: 52
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97a0910ecaf3cd660800000000000000
+      internalID: 7411869098471656057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_46
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 31
+        width: 55
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50eb6bc165506cee0800000000000000
+      internalID: -1241298779886928379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mage_possession_8dir_47
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 31
+        width: 55
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7042f66bd5e81c9d0800000000000000
+      internalID: -2755764963830193145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      mage_possession_8dir_0: -378244317709374134
+      mage_possession_8dir_1: 2192467829765843498
+      mage_possession_8dir_10: -709299462461462657
+      mage_possession_8dir_11: -4648599989704998569
+      mage_possession_8dir_12: 174112917880157469
+      mage_possession_8dir_13: 865771717235566728
+      mage_possession_8dir_14: -1272282804892705031
+      mage_possession_8dir_15: 371496029154583835
+      mage_possession_8dir_16: 4212635487837512315
+      mage_possession_8dir_17: -3339973298014751214
+      mage_possession_8dir_18: -5005356045152984980
+      mage_possession_8dir_19: 6108537571458740062
+      mage_possession_8dir_2: 1662734069894299320
+      mage_possession_8dir_20: -7452069140405295490
+      mage_possession_8dir_21: 7138064440560420192
+      mage_possession_8dir_22: 2484449559440959326
+      mage_possession_8dir_23: 3907905147946269002
+      mage_possession_8dir_24: 8090370371893317584
+      mage_possession_8dir_25: 4563042971740292172
+      mage_possession_8dir_26: -773151530637584993
+      mage_possession_8dir_27: -3382274121584814966
+      mage_possession_8dir_28: -7864737055785164705
+      mage_possession_8dir_29: 8379343114422522538
+      mage_possession_8dir_3: -4578220237952860829
+      mage_possession_8dir_30: 2898302039034072474
+      mage_possession_8dir_31: -7198603927728224268
+      mage_possession_8dir_32: -2762489674109830041
+      mage_possession_8dir_33: 3290534863957840061
+      mage_possession_8dir_34: -3907592197745412142
+      mage_possession_8dir_35: 6750786133719937062
+      mage_possession_8dir_36: 497883761407984199
+      mage_possession_8dir_37: -2670810366055823091
+      mage_possession_8dir_38: 2179934001172708153
+      mage_possession_8dir_39: -8798830097513516339
+      mage_possession_8dir_4: 6627131452788832945
+      mage_possession_8dir_40: 8744009822548226546
+      mage_possession_8dir_41: 191736150503501569
+      mage_possession_8dir_42: 6478970463562930198
+      mage_possession_8dir_43: 5207503306058269653
+      mage_possession_8dir_44: 853513819270949097
+      mage_possession_8dir_45: 7411869098471656057
+      mage_possession_8dir_46: -1241298779886928379
+      mage_possession_8dir_47: -2755764963830193145
+      mage_possession_8dir_5: 9183712644388536268
+      mage_possession_8dir_6: -99882900958177538
+      mage_possession_8dir_7: 840564402672516455
+      mage_possession_8dir_8: -64092907820615176
+      mage_possession_8dir_9: 1755736186768574443
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

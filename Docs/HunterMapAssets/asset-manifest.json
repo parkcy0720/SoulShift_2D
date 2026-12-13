@@ -1,0 +1,509 @@
+{
+  "ppu": 32,
+  "filter": "Point",
+  "tool": "built-in image_gen",
+  "maps": [
+    {
+      "kind": "Lava",
+      "root": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1",
+      "props": [
+        {
+          "name": "furnace",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_furnace.png",
+          "pixels": [
+            80,
+            102
+          ],
+          "pivot": "bottom",
+          "source_cell": 0
+        },
+        {
+          "name": "cage",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_cage.png",
+          "pixels": [
+            96,
+            77
+          ],
+          "pivot": "bottom",
+          "source_cell": 1
+        },
+        {
+          "name": "scythe_pillar",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_scythe_pillar.png",
+          "pixels": [
+            48,
+            76
+          ],
+          "pivot": "bottom",
+          "source_cell": 2
+        },
+        {
+          "name": "boundary_rock_a",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_boundary_rock_a.png",
+          "pixels": [
+            40,
+            19
+          ],
+          "pivot": "bottom",
+          "source_cell": 3
+        },
+        {
+          "name": "boundary_rock_b",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_boundary_rock_b.png",
+          "pixels": [
+            40,
+            18
+          ],
+          "pivot": "bottom",
+          "source_cell": 4
+        },
+        {
+          "name": "slag_boulder",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_slag_boulder.png",
+          "pixels": [
+            64,
+            45
+          ],
+          "pivot": "bottom",
+          "source_cell": 5
+        },
+        {
+          "name": "slag_stone",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_slag_stone.png",
+          "pixels": [
+            32,
+            25
+          ],
+          "pivot": "bottom",
+          "source_cell": 6
+        },
+        {
+          "name": "chain",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_chain.png",
+          "pixels": [
+            48,
+            27
+          ],
+          "pivot": "center",
+          "source_cell": 7
+        },
+        {
+          "name": "charred_stump",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_charred_stump.png",
+          "pixels": [
+            48,
+            42
+          ],
+          "pivot": "bottom",
+          "source_cell": 8
+        },
+        {
+          "name": "charred_log",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_charred_log.png",
+          "pixels": [
+            64,
+            40
+          ],
+          "pivot": "bottom",
+          "source_cell": 9
+        },
+        {
+          "name": "dry_shrub",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_dry_shrub.png",
+          "pixels": [
+            40,
+            35
+          ],
+          "pivot": "bottom",
+          "source_cell": 10
+        },
+        {
+          "name": "brazier",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_brazier.png",
+          "pixels": [
+            48,
+            37
+          ],
+          "pivot": "bottom",
+          "source_cell": 11
+        },
+        {
+          "name": "coal",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_coal.png",
+          "pixels": [
+            40,
+            36
+          ],
+          "pivot": "center",
+          "source_cell": 12
+        },
+        {
+          "name": "slate_a",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_slate_a.png",
+          "pixels": [
+            64,
+            42
+          ],
+          "pivot": "center",
+          "source_cell": 13
+        },
+        {
+          "name": "slate_b",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_slate_b.png",
+          "pixels": [
+            64,
+            41
+          ],
+          "pivot": "center",
+          "source_cell": 14
+        },
+        {
+          "name": "roots",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Lava_v1/Sprites/HunterLava_roots.png",
+          "pixels": [
+            56,
+            23
+          ],
+          "pivot": "bottom",
+          "source_cell": 15
+        }
+      ],
+      "ground": {
+        "tile_count": 256,
+        "grid": [
+          16,
+          16
+        ],
+        "reconstruction_exact": true,
+        "wrap_edges_exact": true,
+        "palette_count": 32
+      },
+      "molten": {
+        "tile_count": 64,
+        "grid": [
+          8,
+          8
+        ],
+        "reconstruction_exact": true,
+        "wrap_edges_exact": true,
+        "palette_count": 16
+      },
+      "exported_png_count": 386
+    },
+    {
+      "kind": "Platform",
+      "root": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1",
+      "props": [
+        {
+          "name": "tree_a",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_tree_a.png",
+          "pixels": [
+            160,
+            164
+          ],
+          "pivot": "bottom",
+          "source_cell": 0
+        },
+        {
+          "name": "tree_b",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_tree_b.png",
+          "pixels": [
+            160,
+            150
+          ],
+          "pivot": "bottom",
+          "source_cell": 1
+        },
+        {
+          "name": "crescent_arch",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_crescent_arch.png",
+          "pixels": [
+            128,
+            117
+          ],
+          "pivot": "bottom",
+          "source_cell": 2
+        },
+        {
+          "name": "eye_shrine",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_eye_shrine.png",
+          "pixels": [
+            144,
+            83
+          ],
+          "pivot": "bottom",
+          "source_cell": 3
+        },
+        {
+          "name": "stump",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_stump.png",
+          "pixels": [
+            48,
+            34
+          ],
+          "pivot": "bottom",
+          "source_cell": 4
+        },
+        {
+          "name": "eye_stone",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_eye_stone.png",
+          "pixels": [
+            40,
+            33
+          ],
+          "pivot": "bottom",
+          "source_cell": 5
+        },
+        {
+          "name": "fern",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_fern.png",
+          "pixels": [
+            40,
+            26
+          ],
+          "pivot": "bottom",
+          "source_cell": 6
+        },
+        {
+          "name": "rubble",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_rubble.png",
+          "pixels": [
+            48,
+            25
+          ],
+          "pivot": "bottom",
+          "source_cell": 7
+        },
+        {
+          "name": "leaves",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_leaves.png",
+          "pixels": [
+            40,
+            26
+          ],
+          "pivot": "center",
+          "source_cell": 8
+        },
+        {
+          "name": "paving_arc",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_paving_arc.png",
+          "pixels": [
+            96,
+            52
+          ],
+          "pivot": "center",
+          "source_cell": 9
+        },
+        {
+          "name": "root",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_root.png",
+          "pixels": [
+            64,
+            27
+          ],
+          "pivot": "bottom",
+          "source_cell": 10
+        },
+        {
+          "name": "column",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_column.png",
+          "pixels": [
+            40,
+            46
+          ],
+          "pivot": "bottom",
+          "source_cell": 11
+        },
+        {
+          "name": "plate_dormant",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_plate_dormant.png",
+          "pixels": [
+            40,
+            19
+          ],
+          "pivot": "center",
+          "source_cell": 12
+        },
+        {
+          "name": "plate_active",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_plate_active.png",
+          "pixels": [
+            40,
+            19
+          ],
+          "pivot": "center",
+          "source_cell": 13
+        },
+        {
+          "name": "track_three",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_track_three.png",
+          "pixels": [
+            112,
+            25
+          ],
+          "pivot": "center",
+          "source_cell": 14
+        },
+        {
+          "name": "moss",
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/Sprites/HunterPlatform_moss.png",
+          "pixels": [
+            40,
+            21
+          ],
+          "pivot": "center",
+          "source_cell": 15
+        }
+      ],
+      "ground": {
+        "tile_count": 256,
+        "grid": [
+          16,
+          16
+        ],
+        "reconstruction_exact": true,
+        "wrap_edges_exact": true,
+        "palette_count": 32
+      },
+      "fx": [
+        {
+          "name": "halo",
+          "frame": 0,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_halo_00.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            98,
+            208,
+            349,
+            280
+          ]
+        },
+        {
+          "name": "halo",
+          "frame": 1,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_halo_01.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            98,
+            208,
+            349,
+            280
+          ]
+        },
+        {
+          "name": "halo",
+          "frame": 2,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_halo_02.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            98,
+            208,
+            349,
+            280
+          ]
+        },
+        {
+          "name": "halo",
+          "frame": 3,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_halo_03.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "center",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            98,
+            208,
+            349,
+            280
+          ]
+        },
+        {
+          "name": "wisp",
+          "frame": 0,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_wisp_00.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "bottom",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            152,
+            89,
+            294,
+            365
+          ]
+        },
+        {
+          "name": "wisp",
+          "frame": 1,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_wisp_01.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "bottom",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            152,
+            89,
+            294,
+            365
+          ]
+        },
+        {
+          "name": "wisp",
+          "frame": 2,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_wisp_02.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "bottom",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            152,
+            89,
+            294,
+            365
+          ]
+        },
+        {
+          "name": "wisp",
+          "frame": 3,
+          "path": "Assets/_Project/Art/Map/Hunter_Final_Platform_v1/FX/HunterPlatform_wisp_03.png",
+          "pixels": [
+            64,
+            64
+          ],
+          "pivot": "bottom",
+          "alpha": "source soft alpha preserved",
+          "shared_crop": [
+            152,
+            89,
+            294,
+            365
+          ]
+        }
+      ],
+      "exported_png_count": 280
+    }
+  ]
+}

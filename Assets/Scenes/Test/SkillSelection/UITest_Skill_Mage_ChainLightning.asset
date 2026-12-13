@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: UITest_Skill_Mage_ChainLightning
+  m_EditorClassIdentifier: 
+  id: mage_chain_lightning
+  displayName: "\uC5F0\uC1C4 \uBC88\uAC1C"
+  icon: {fileID: 21300000, guid: 3b17c1228f57a764592c03bc23e77fa7, type: 3}
+  levels:
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 16\n\uCD94\uAC00 \uC804\uC774
+      2\uD68C\n\uC804\uC774 \uAC70\uB9AC 2.5"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 17.07\n\uCD94\uAC00 \uC804\uC774
+      2\uD68C\n\uC804\uC774 \uAC70\uB9AC 2.611"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 18.13\n\uCD94\uAC00 \uC804\uC774
+      2\uD68C\n\uC804\uC774 \uAC70\uB9AC 2.722"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 19.2\n\uCD94\uAC00 \uC804\uC774
+      3\uD68C\n\uC804\uC774 \uAC70\uB9AC 2.833"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 20.27\n\uCD94\uAC00 \uC804\uC774
+      3\uD68C\n\uC804\uC774 \uAC70\uB9AC 2.944"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 21.33\n\uCD94\uAC00 \uC804\uC774
+      4\uD68C\n\uC804\uC774 \uAC70\uB9AC 3.056"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 22.4\n\uCD94\uAC00 \uC804\uC774
+      4\uD68C\n\uC804\uC774 \uAC70\uB9AC 3.167"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 23.47\n\uCD94\uAC00 \uC804\uC774
+      5\uD68C\n\uC804\uC774 \uAC70\uB9AC 3.278"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 24.53\n\uCD94\uAC00 \uC804\uC774
+      5\uD68C\n\uC804\uC774 \uAC70\uB9AC 3.389"
+    effects: []
+  - description: "3.75\uCD08\uB9C8\uB2E4 \uD53C\uD574 25.6\n\uCD94\uAC00 \uC804\uC774
+      6\uD68C\n\uC804\uC774 \uAC70\uB9AC 3.5"
+    effects: []
+  enemyLevels: []

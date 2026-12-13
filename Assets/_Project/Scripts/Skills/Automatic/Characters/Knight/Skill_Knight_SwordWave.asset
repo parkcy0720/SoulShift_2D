@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_Knight_SwordWave
+  m_EditorClassIdentifier:
+  id: knight.sword_wave
+  displayName: "검기 파동"
+  icon: {fileID: 21300000, guid: b9eb8d42603926b4388d21783ebaf114, type: 3}
+  levels:
+  - description: "3.75초마다 검기 1발\n피해 24\n검기 폭 0.6"
+    effects:
+    - effectId: damage
+      value: 24
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.6
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 25.6\n검기 폭 0.644"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.644
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 27.2\n검기 폭 0.689"
+    effects:
+    - effectId: damage
+      value: 27.2
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.689
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 28.8\n검기 폭 0.733"
+    effects:
+    - effectId: damage
+      value: 28.8
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.733
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 1발\n피해 30.4\n검기 폭 0.778"
+    effects:
+    - effectId: damage
+      value: 30.4
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.778
+    - effectId: count
+      value: 1
+  - description: "3.75초마다 검기 2발\n피해 32\n검기 폭 0.822"
+    effects:
+    - effectId: damage
+      value: 32
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.822
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 33.6\n검기 폭 0.867"
+    effects:
+    - effectId: damage
+      value: 33.6
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.867
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 35.2\n검기 폭 0.911"
+    effects:
+    - effectId: damage
+      value: 35.2
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.911
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 2발\n피해 36.8\n검기 폭 0.956"
+    effects:
+    - effectId: damage
+      value: 36.8
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.956
+    - effectId: count
+      value: 2
+  - description: "3.75초마다 검기 3발\n피해 38.4\n검기 폭 1"
+    effects:
+    - effectId: damage
+      value: 38.4
+    - effectId: interval
+      value: 3.75
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 1
+    - effectId: count
+      value: 3
+  enemyLevels:
+  - description: "3초마다 적을 꿰뚫는 검기 1발을 쏜다"
+    effects:
+    - effectId: damage
+      value: 30
+    - effectId: enemy_damage
+      value: 15
+    - effectId: interval
+      value: 3
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.6
+    - effectId: count
+      value: 1
+  - description: "검기 피해와 폭이 늘어난다"
+    effects:
+    - effectId: damage
+      value: 34.5
+    - effectId: enemy_damage
+      value: 20
+    - effectId: interval
+      value: 3
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.7
+    - effectId: count
+      value: 1
+  - description: "검기가 2발로 늘고 피해와 폭이 늘어난다"
+    effects:
+    - effectId: damage
+      value: 39
+    - effectId: enemy_damage
+      value: 25
+    - effectId: interval
+      value: 3
+    - effectId: range
+      value: 6
+    - effectId: width
+      value: 0.8
+    - effectId: count
+      value: 2

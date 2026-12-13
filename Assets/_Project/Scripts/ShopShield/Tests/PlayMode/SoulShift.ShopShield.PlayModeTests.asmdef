@@ -1,0 +1,13 @@
+{
+  "name": "SoulShift.ShopShield.PlayModeTests",
+  "rootNamespace": "SoulShift.ShopShield.Tests",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.Combat",
+    "SoulShift.MapEffects",
+    "SoulShift.ShopShield"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

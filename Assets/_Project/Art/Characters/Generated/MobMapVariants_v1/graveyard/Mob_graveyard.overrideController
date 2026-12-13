@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mob_graveyard
+  m_Controller: {fileID: 9100000, guid: c7e8ba3814d977b42b15cb2e22d2ee7f, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 6c66618ec3ca42bcab279e1e4f66ef86, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 9189d4126e038ed4ab214a137422d237, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 6cc15158228d462ea83133d48d5710bf, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: be5cb729d1eb0dc458bdd967c93d10db, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 9797f43975644ef8ac35438d5f1a9dfe, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 32a979fba221aa24f8a6ecf8d5b7fab9, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 0f88d7a74f4a4606b2811cff23458e92, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 85617279598c8c34cbe8e52783a94eef, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 74708cd89bbb48ad95e614de25f12466, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1597270e8933763448fc72987bb7f4d7, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 4275b555035448cc8f16f364dedf8d37, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bd69718f941819341981d8ce894aa94d, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 7ce105dfbc1c45f191d4077924a6e52e, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ce281a4e60b32814d8b80fc573e8282a, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 55da8c62c5924a9eba78ea43650fdcac, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 35e38ba13e2f6bc43867a524f176a0b7, type: 2}

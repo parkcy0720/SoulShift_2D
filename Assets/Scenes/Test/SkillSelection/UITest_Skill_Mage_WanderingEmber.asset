@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: UITest_Skill_Mage_WanderingEmber
+  m_EditorClassIdentifier: 
+  id: mage_wandering_ember
+  displayName: "\uB5A0\uB3C4\uB294 \uBD88\uC528"
+  icon: {fileID: 21300000, guid: feb6ad84a81c8ba49b587aa318c6324e, type: 3}
+  levels:
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      24\n\uD3ED\uBC1C \uBC18\uACBD 1"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      25.6\n\uD3ED\uBC1C \uBC18\uACBD 1.067"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      27.2\n\uD3ED\uBC1C \uBC18\uACBD 1.133"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      28.8\n\uD3ED\uBC1C \uBC18\uACBD 1.2"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 1\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      30.4\n\uD3ED\uBC1C \uBC18\uACBD 1.267"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      32\n\uD3ED\uBC1C \uBC18\uACBD 1.333"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      33.6\n\uD3ED\uBC1C \uBC18\uACBD 1.4"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      35.2\n\uD3ED\uBC1C \uBC18\uACBD 1.467"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 2\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      36.8\n\uD3ED\uBC1C \uBC18\uACBD 1.533"
+    effects: []
+  - description: "6.25\uCD08\uB9C8\uB2E4 \uBD88\uC528 3\uAC1C\n\uD3ED\uBC1C \uD53C\uD574
+      38.4\n\uD3ED\uBC1C \uBC18\uACBD 1.6"
+    effects: []
+  enemyLevels: []

@@ -1,0 +1,16 @@
+{
+  "name": "SoulShift.Skills.Assassin.EditorTests",
+  "rootNamespace": "SoulShift.Skills.Automatic.AssassinTests",
+  "references": [
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Skills",
+    "SoulShift.Combat",
+    "SoulShift.Skills.Automatic.EditorTests"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

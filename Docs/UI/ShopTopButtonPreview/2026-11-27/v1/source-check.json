@@ -1,0 +1,27 @@
+{
+  "scope": "Preview only; no production asset extraction, issue creation or implementation before approval",
+  "reference": "reports/QuickBuy_Implementation/quickbuy_open.png",
+  "baseline_sha256": {
+    "Assets/_Project/Prefabs/UI/HUD.prefab": "174b68e2d39295e47a2193cd94a98e14b597a6b355f3e418030978b5d6dfb9b7",
+    "Assets/_Project/Prefabs/UI/InGameShopPanel.prefab": "954b3cbcbabe83fd6c977ed9a0d3f2aeec5a6e4b1a779caa0edd2a3804e999a1",
+    "Assets/_Project/Scripts/UI/QuickBuyShopView.cs": "90f7da3e0f9f699cdca5f3e0486fe65adfb9b5d86fcaadb75a8b2a492e9efd2a",
+    "Assets/Scenes/Main.unity": "6e8f2126e15e8294d6b9f25405100b3cfd15d6fdb214604b151a5958109049fb"
+  },
+  "proposal": {
+    "location": "Upper right, below coin counters",
+    "logical_button_size": [
+      40,
+      18
+    ],
+    "screen_reference": [
+      640,
+      360
+    ],
+    "right_margin": 8,
+    "top_position": 36,
+    "style": "Existing black/silver pixel UI, silver pouch and 상점 label",
+    "bottom_change": "Remove QuickBuyHandle 구매 ▴ only; keep six inventory slots",
+    "popup_change": "Anchor current shop popup below the upper-right button; keep actual product Buy button",
+    "implementation_status": "Not started; awaiting user design approval"
+  }
+}

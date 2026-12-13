@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.6258468">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1836" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.625847" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1923" name="SoulShift.HunterMapChange.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.HunterMapChange.EditorTests.dll" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.586715" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="32664" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1924" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.583815" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1925" name="HunterMapChange" fullname="SoulShift.HunterMapChange" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.581919" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1926" name="Tests" fullname="SoulShift.HunterMapChange.Tests" runstate="Runnable" testcasecount="22" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.579966" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1919" name="HunterRuntimeArtTests" fullname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests" classname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.575672" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1922" name="HunterLava_UsesReducedCoverage_WhileWardenKeepsThirtyPercent" fullname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.HunterLava_UsesReducedCoverage_WhileWardenKeepsThirtyPercent" methodname="HunterLava_UsesReducedCoverage_WhileWardenKeepsThirtyPercent" classname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests" runstate="Runnable" seed="379756407" result="Failed" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:13Z" duration="0.047130" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Visual and damage masks must share the reduced Hunter coverage.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.HunterLava_UsesReducedCoverage_WhileWardenKeepsThirtyPercent () [0x00017] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\HunterMapChange\Tests\Editor\HunterRuntimeArtTests.cs:49
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1920" name="LavaPrefab_ConnectsHunterCatalog_WithoutReplacingWardenArt" fullname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.LavaPrefab_ConnectsHunterCatalog_WithoutReplacingWardenArt" methodname="LavaPrefab_ConnectsHunterCatalog_WithoutReplacingWardenArt" classname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests" runstate="Runnable" seed="1686870607" result="Failed" start-time="2026-11-26 07:42:13Z" end-time="2026-11-26 07:42:14Z" duration="0.235167" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Hunter mode needs its own serialized art reference.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.HunterArt (System.String path, System.String type) [0x0002b] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\HunterMapChange\Tests\Editor\HunterRuntimeArtTests.cs:16
+at SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.LavaPrefab_ConnectsHunterCatalog_WithoutReplacingWardenArt () [0x00000] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\HunterMapChange\Tests\Editor\HunterRuntimeArtTests.cs:24
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1921" name="PlatformPrefab_ConnectsHunterSprites_WithoutReplacingInspectorArt" fullname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.PlatformPrefab_ConnectsHunterSprites_WithoutReplacingInspectorArt" methodname="PlatformPrefab_ConnectsHunterSprites_WithoutReplacingInspectorArt" classname="SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests" runstate="Runnable" seed="592426630" result="Failed" start-time="2026-11-26 07:42:14Z" end-time="2026-11-26 07:42:14Z" duration="0.239309" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Hunter mode needs its own serialized art reference.
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.HunterArt (System.String path, System.String type) [0x0002b] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\HunterMapChange\Tests\Editor\HunterRuntimeArtTests.cs:16
+at SoulShift.HunterMapChange.Tests.HunterRuntimeArtTests.PlatformPrefab_ConnectsHunterSprites_WithoutReplacingInspectorArt () [0x00000] in C:\Users\user\AppData\Local\Temp\SoulShiftInspectorRefinementQA\Assets\_Project\Scripts\Core\HunterMapChange\Tests\Editor\HunterRuntimeArtTests.cs:33
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

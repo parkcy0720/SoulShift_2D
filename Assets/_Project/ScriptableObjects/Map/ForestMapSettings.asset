@@ -1,0 +1,228 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad91c9a2bfa690b47ba1d56ee171ed0b, type: 3}
+  m_Name: ForestMapSettings
+  m_EditorClassIdentifier: 
+  artVersion: 3
+  kitRoot: Docs/Images/SOUL_SHIFT_Forest_Kit_Final_v6/SOUL_SHIFT_Forest_Kit_Final_v6/Assets/SoulShiftForest
+  width: 80
+  height: 56
+  forestBorder: 5
+  seed: 1006
+  openClearing: 1
+  clearingGroupCount: 30
+  clearingGroupSpacing: 7
+  spawnClearRadius: 7
+  dirtNoiseScale: 4.5
+  dirtThreshold: 0.74
+  dirtEdgeMargin: 2
+  dirtPaths:
+  - points:
+    - {x: 0.14, y: 0.8}
+    - {x: 0.3, y: 0.66}
+    - {x: 0.5, y: 0.52}
+    - {x: 0.7, y: 0.62}
+    - {x: 0.85, y: 0.72}
+  - points:
+    - {x: 0.5, y: 0.52}
+    - {x: 0.34, y: 0.38}
+    - {x: 0.17, y: 0.28}
+  - points:
+    - {x: 0.5, y: 0.52}
+    - {x: 0.64, y: 0.32}
+    - {x: 0.86, y: 0.16}
+  pathWidth: 1.8
+  pathWobble: 1.2
+  pathMeander: 1.5
+  decorClusterScale: 7
+  decorEdgeBand: 5
+  borderTreeRadius: 1
+  borderTreeAttemptsPerTile: 8
+  borderTreeScale: {x: 0.85, y: 1.25}
+  borderRaggedness: 1.5
+  borderOuterTint: {r: 0.4, g: 0.47, b: 0.52, a: 1}
+  borderFloorShade: 2.4
+  shadowDirection: {x: 0.18, y: -0.06}
+  globalLightColor: {r: 0.94, g: 1, b: 0.96, a: 1}
+  globalLightIntensity: 0.85
+  props:
+  - id: forest_tree
+    radius: 1.8
+    tilesPerProp: 380
+    colliders:
+    - offset: {x: 0, y: 0.25}
+      size: {x: 1, y: 0.5}
+    shadow: 2
+    shadowScale: {x: 1.3, y: 1.25}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: mossy_rock
+    radius: 0.8
+    tilesPerProp: 160
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 1.1, y: 1}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: tree_stump
+    radius: 1
+    tilesPerProp: 600
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 1.4, y: 1.2}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: fallen_log
+    radius: 1.4
+    tilesPerProp: 800
+    colliders:
+    - offset: {x: 0, y: 0.2}
+      size: {x: 2.1, y: 0.45}
+    shadow: 1
+    shadowScale: {x: 1.6, y: 1.1}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: mossy_pillar
+    radius: 1.2
+    tilesPerProp: 900
+    colliders:
+    - offset: {x: 0, y: 0.25}
+      size: {x: 1.2, y: 0.5}
+    shadow: 1
+    shadowScale: {x: 2.2, y: 1.3}
+    shadowExtraOffset: {x: 0.45, y: -0.05}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: forest_shrub
+    radius: 0.9
+    tilesPerProp: 110
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 1.2, y: 1.1}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: flower_grass
+    radius: 0.5
+    tilesPerProp: 55
+    colliders: []
+    shadow: 0
+    shadowScale: {x: 1, y: 1}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: ruined_arch_torch
+    radius: 2.8
+    tilesPerProp: 0
+    colliders: []
+    shadow: 2
+    shadowScale: {x: 1.9, y: 1.3}
+    shadowExtraOffset: {x: 0.4, y: -0.05}
+    hasLight: 1
+    lightOffset: {x: 1.51, y: 2.07}
+    lightColor: {r: 1, g: 0.55, b: 0.22, a: 1}
+    lightRadius: 6.5
+    lightIntensity: 2.55
+  - id: lantern_post
+    radius: 1
+    tilesPerProp: 1200
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 1.8, y: 1.1}
+    shadowExtraOffset: {x: 0.35, y: 0}
+    hasLight: 1
+    lightOffset: {x: 0.4, y: 1.52}
+    lightColor: {r: 1, g: 0.6, b: 0.28, a: 1}
+    lightRadius: 5
+    lightIntensity: 2.1
+  - id: wooden_fence
+    radius: 1.4
+    tilesPerProp: 0
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 1.8, y: 1}
+    shadowExtraOffset: {x: 0, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  - id: stone_steps
+    radius: 1.8
+    tilesPerProp: 0
+    colliders: []
+    shadow: 1
+    shadowScale: {x: 2.2, y: 1.6}
+    shadowExtraOffset: {x: 0.2, y: 0}
+    hasLight: 0
+    lightOffset: {x: 0, y: 0}
+    lightColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+    lightRadius: 3
+    lightIntensity: 1.2
+  landmarks:
+  - propId: ruined_arch_torch
+    normalizedPosition: {x: 0.12, y: 0.86}
+  - propId: wooden_fence
+    normalizedPosition: {x: 0.24, y: 0.84}
+  - propId: stone_steps
+    normalizedPosition: {x: 0.13, y: 0.66}
+  - propId: lantern_post
+    normalizedPosition: {x: 0.86, y: 0.78}
+  - propId: wooden_fence
+    normalizedPosition: {x: 0.84, y: 0.62}
+  - propId: mossy_pillar
+    normalizedPosition: {x: 0.85, y: 0.1}
+  - propId: mossy_pillar
+    normalizedPosition: {x: 0.92, y: 0.1}
+  - propId: fallen_log
+    normalizedPosition: {x: 0.08, y: 0.44}
+  modules:
+  - prefix: depth_pond
+    columns: 5
+    rows: 4
+    normalizedPosition: {x: 0.04, y: 0.3}
+    blocking: 1
+  - prefix: depth_ledge
+    columns: 4
+    rows: 3
+    normalizedPosition: {x: 0.7, y: 0.92}
+    blocking: 0
+  - prefix: depth_wall
+    columns: 3
+    rows: 1
+    normalizedPosition: {x: 0.4, y: 0.2}
+    blocking: 0

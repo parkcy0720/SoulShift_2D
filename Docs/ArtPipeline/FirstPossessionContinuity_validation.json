@@ -1,0 +1,175 @@
+{
+  "unityVersion": "6000.0.82f1",
+  "platform": "PlayMode",
+  "renderer": "Direct3D 11 / Intel Arc 130V",
+  "testedCodeCommit": "64749cb46",
+  "baselineCommit": "d869dad53",
+  "total": 39,
+  "passed": 38,
+  "failed": 1,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.ApprovedFramesAndEveryDialogueGlyphAreComplete",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.CaptureNativeFontAndMotionForVisualReview",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.ClearWaitsForEntireEndingAndSkipReachesResults",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.CollapseDoesNotOpenAnyStory",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.DefaultArtContainsFourDistinctIllustrationsAndFallbackFrames",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.DisabledControllerNeverTakesStoryPause",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.EndingCompletionSurvivesAnotherPauseOwner",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.EndingShowsStillRunningBeforeClearResults",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.EnterAdvanceCompletesAllIntroDialogueBeforeStarting",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.EverySceneAnimatesWhileDialoguePixelsStayStill",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionFirstLineMatchesBodyAndUsesOnlyFontGlyphs",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(\"knight\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(\"mage\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(\"assassin\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionSelectsActualBodyAndKeepsItWhileQueued(\"golem\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionShowsDiscoveryAndInterceptionBeforeResuming",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.FirstPossessionWaitsForSelectionAndOnlyShowsOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.IllustrationShaderUsesNativeStoryPixels",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingFollowupArtKeepsSameBodyAndDoesNotLeakIntoOtherCuts(\"knight\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingFollowupArtKeepsSameBodyAndDoesNotLeakIntoOtherCuts(\"mage\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingFollowupArtKeepsSameBodyAndDoesNotLeakIntoOtherCuts(\"assassin\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingFollowupArtKeepsSameBodyAndDoesNotLeakIntoOtherCuts(\"golem\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingIllustrationUsesExistingPossessionFrame(null)",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingIllustrationUsesExistingPossessionFrame(\"unknown\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MissingIllustrationUsesExistingPossessionFrame(\"mage\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.MouseClicksNeverAdvanceOrSkipStory",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.NoBossArrivalFullScreenCutIsEverShown",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.QueuedStoryDoesNotStartWhileDefeatIsPending",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.RestartForgetsFirstBodyAndSelectsNewFirstPossession(\"knight\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.RestartForgetsFirstBodyAndSelectsNewFirstPossession(\"mage\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.RestartForgetsFirstBodyAndSelectsNewFirstPossession(\"assassin\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.RestartForgetsFirstBodyAndSelectsNewFirstPossession(\"golem\")",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.RestartResetsFirstPossessionStoryHistory",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.SceneLabelsAreMetadataAndNeverRendered",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.SkipOnlyReleasesStoryPause",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.StartWaitsForIntroAndSkipStartsClockState",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.StoryDisabledInSettings_StartsAndClearsWithoutStory",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.StoryResourcesContainOnlyCatalogueCuts",
+      "result": "Passed"
+    },
+    {
+      "name": "SoulShift.UI.Tests.StoryGameplayTests.TitleCancelsPendingStoryWithoutRestartingRun",
+      "result": "Failed"
+    }
+  ],
+  "baselineFailure": {
+    "name": "TitleCancelsPendingStoryWithoutRestartingRun",
+    "result": "Failed(Child)",
+    "message": "  Expected string length 5 but was 4. Strings differ at index 0.\n  Expected: \"Start\"\n  But was:  \"Play\"\n  -----------^\n"
+  },
+  "manualMainScene": "NOT_RUN"
+}

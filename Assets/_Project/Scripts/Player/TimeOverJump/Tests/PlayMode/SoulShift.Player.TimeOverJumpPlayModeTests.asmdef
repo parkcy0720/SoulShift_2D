@@ -1,0 +1,7 @@
+{
+    "name": "SoulShift.Player.TimeOverJumpPlayModeTests",
+    "references": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

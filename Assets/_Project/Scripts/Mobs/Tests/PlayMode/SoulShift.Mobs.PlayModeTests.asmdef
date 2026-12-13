@@ -1,0 +1,9 @@
+{
+    "name": "SoulShift.Mobs.PlayModeTests",
+    "references": [
+        "SoulShift.MapEffects"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

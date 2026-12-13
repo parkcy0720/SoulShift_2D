@@ -1,0 +1,10 @@
+{
+  "name": "SoulShift.ShopEffects.Editor",
+  "rootNamespace": "SoulShift.ShopEffects.EditorTools",
+  "references": [
+    "SoulShift.ShopEffects"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

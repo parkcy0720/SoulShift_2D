@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 317fdf7b99df15541aa4bbb0e3e43556, type: 3}
+  m_Name: SpawnSettings
+  m_EditorClassIdentifier: 
+  phases:
+  - startTime: 0
+    spawnInterval: 2
+    maxAlive: 15
+    healthMultiplier: 1
+    damageMultiplier: 1
+    enemies:
+    - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
+      weight: 6
+      shuffleShare: 0
+  - startTime: 300
+    spawnInterval: 1.5
+    maxAlive: 25
+    healthMultiplier: 1
+    damageMultiplier: 1
+    enemies:
+    - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
+      weight: 6
+      shuffleShare: 0
+  - startTime: 600
+    spawnInterval: 1
+    maxAlive: 35
+    healthMultiplier: 1
+    damageMultiplier: 1
+    enemies:
+    - prefab: {fileID: 5466062025146563424, guid: 3afb3055418909e44b942d187c397fd3, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 8420688738259969954, guid: fe1f7750c7def5044ab9074ce74964d5, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 9018037156299539798, guid: e3be6507427c0c8488aa19300af39214, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 5479289372121481157, guid: 96d819c3da9e4024b962a60f1c705a8c, type: 3}
+      weight: 1
+      shuffleShare: 1
+    - prefab: {fileID: 3131255260558406861, guid: 7ce06d3d5bb60dc448df7ff4a8bfa8cf, type: 3}
+      weight: 6
+      shuffleShare: 0
+  minuteScalingEnabled: 1
+  baselineMinute: 7
+  healthStepPerMinute: 0.05
+  damageStepPerMinute: 0.05
+  minimumMinuteScale: 0.1
+  offscreenMargin: 2
+  spawnBandWidth: 4
+  clearanceRadius: 0.5
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  maxPositionAttempts: 12
+  shareShuffleEnabled: 0
+  shareShuffleSeconds: 30
+  minShuffleShare: 0.05

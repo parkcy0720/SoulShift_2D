@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eea1e3c45e3c42aba3baa9bfa8255f4c, type: 3}
+  m_Name: Skill_Knight_OrbitingSwords
+  m_EditorClassIdentifier:
+  id: knight.orbiting_swords
+  displayName: "유령 검진"
+  icon: {fileID: 21300000, guid: b4c1c07623737434eb72bf65c277e913, type: 3}
+  levels:
+  - description: "피해 16 · 검 1개\n공전 반경 1.5\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 16
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 1.5
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 1
+  - description: "피해 17.07 · 검 1개\n공전 반경 1.611\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 17.07
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 1.611
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 1
+  - description: "피해 18.13 · 검 1개\n공전 반경 1.722\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 18.13
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 1.722
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 1
+  - description: "피해 19.2 · 검 2개\n공전 반경 1.833\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 19.2
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 1.833
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 2
+  - description: "피해 20.27 · 검 2개\n공전 반경 1.944\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 20.27
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 1.944
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 2
+  - description: "피해 21.33 · 검 3개\n공전 반경 2.056\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 21.33
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 2.056
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 3
+  - description: "피해 22.4 · 검 3개\n공전 반경 2.167\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 22.4
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 2.167
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 3
+  - description: "피해 23.47 · 검 4개\n공전 반경 2.278\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 23.47
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 2.278
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 4
+  - description: "피해 24.53 · 검 4개\n공전 반경 2.389\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 24.53
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 2.389
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 4
+  - description: "피해 25.6 · 검 5개\n공전 반경 2.5\n재타격 1초"
+    effects:
+    - effectId: damage
+      value: 25.6
+    - effectId: interval
+      value: 1
+    - effectId: rehit_interval
+      value: 1
+    - effectId: radius
+      value: 2.5
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 5
+  enemyLevels:
+  - description: "유령 검 1자루가 주위를 돌며 적을 벤다"
+    effects:
+    - effectId: damage
+      value: 20
+    - effectId: enemy_damage
+      value: 10
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 1.5
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 1
+  - description: "검이 2자루로 늘고 공전 반경과 피해가 늘어난다"
+    effects:
+    - effectId: damage
+      value: 23
+    - effectId: enemy_damage
+      value: 15
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 1.75
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 2
+  - description: "검이 3자루로 늘고 공전 반경과 피해가 늘어난다"
+    effects:
+    - effectId: damage
+      value: 26
+    - effectId: enemy_damage
+      value: 20
+    - effectId: interval
+      value: 0.8
+    - effectId: rehit_interval
+      value: 0.8
+    - effectId: radius
+      value: 2
+    - effectId: angular_speed
+      value: 180
+    - effectId: count
+      value: 3

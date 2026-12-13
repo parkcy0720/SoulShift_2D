@@ -1,0 +1,549 @@
+fileFormatVersion: 2
+guid: 730790c1e8ca47d4ebaade752a8e170c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4311277859609562655
+    second: air_0
+  - first:
+      213: 6403592337670178971
+    second: air_1
+  - first:
+      213: -4606872072941646565
+    second: air_2
+  - first:
+      213: -6837955035588109368
+    second: air_3
+  - first:
+      213: -1411782067228042872
+    second: air_4
+  - first:
+      213: -7425689309447845066
+    second: air_5
+  - first:
+      213: 3023399741096692107
+    second: air_6
+  - first:
+      213: -1994431922616391695
+    second: air_7
+  - first:
+      213: 8797266707537059335
+    second: air_8
+  - first:
+      213: 7066559134676945615
+    second: air_9
+  - first:
+      213: 9058510046348756429
+    second: air_10
+  - first:
+      213: -1122702258783376439
+    second: air_11
+  - first:
+      213: 3618787912381360704
+    second: air_12
+  - first:
+      213: 309216779095335086
+    second: air_13
+  - first:
+      213: -505546023213154278
+    second: air_14
+  - first:
+      213: 3659587379818638905
+    second: air_15
+  - first:
+      213: -586848343588448725
+    second: air_16
+  - first:
+      213: -8153146602162370507
+    second: air_17
+  - first:
+      213: -7672301230262863066
+    second: air_18
+  - first:
+      213: -4792094210333143005
+    second: air_19
+  - first:
+      213: 7395855929506036468
+    second: air_20
+  - first:
+      213: -8492354648048042958
+    second: air_21
+  - first:
+      213: -6958688020742865907
+    second: air_22
+  - first:
+      213: -8023575079310044731
+    second: air_23
+  - first:
+      213: -731680725110714208
+    second: air_24
+  - first:
+      213: 6071446708947043399
+    second: air_25
+  - first:
+      213: 3975170915095647249
+    second: air_26
+  - first:
+      213: 3678959726557430586
+    second: air_27
+  - first:
+      213: 7290059563758872400
+    second: air_28
+  - first:
+      213: 3420248642916069856
+    second: air_29
+  - first:
+      213: 1504812755356086993
+    second: air_30
+  - first:
+      213: 3034131461532093111
+    second: air_31
+  - first:
+      213: 104652764669740536
+    second: air_32
+  - first:
+      213: 4909124141284849329
+    second: air_33
+  - first:
+      213: -1575464365659373179
+    second: air_34
+  - first:
+      213: -9100004049131286823
+    second: air_35
+  - first:
+      213: 905012061428089290
+    second: air_36
+  - first:
+      213: -8493646274364049569
+    second: air_37
+  - first:
+      213: -3408151321613737364
+    second: air_38
+  - first:
+      213: -1492654525985976195
+    second: air_39
+  - first:
+      213: 8099311562819466545
+    second: air_40
+  - first:
+      213: 3781119861795414451
+    second: air_41
+  - first:
+      213: 698417469876355546
+    second: air_42
+  - first:
+      213: -1531158530818254337
+    second: air_43
+  - first:
+      213: 3720076323580486634
+    second: air_44
+  - first:
+      213: -2189195860420342657
+    second: air_45
+  - first:
+      213: -1286973511964965826
+    second: air_46
+  - first:
+      213: -4439642636182501111
+    second: air_47
+  - first:
+      213: 8814166808447763563
+    second: air_48
+  - first:
+      213: -3664506322206485617
+    second: air_49
+  - first:
+      213: -4686082424853027013
+    second: air_50
+  - first:
+      213: -399463443668180814
+    second: air_51
+  - first:
+      213: -1608972953533303727
+    second: air_52
+  - first:
+      213: -3733181531735862404
+    second: air_53
+  - first:
+      213: 5778723176172829567
+    second: air_54
+  - first:
+      213: 3703309567720347936
+    second: air_55
+  - first:
+      213: 2918565609353192089
+    second: warden_air_S
+  - first:
+      213: 8121489065262681784
+    second: warden_air_SW
+  - first:
+      213: -2375778541790629233
+    second: warden_air_W
+  - first:
+      213: 4320633663347043702
+    second: warden_air_NW
+  - first:
+      213: 5753970006732424719
+    second: warden_air_N
+  - first:
+      213: 5187917046239950520
+    second: warden_air_NE
+  - first:
+      213: 8708950669348873666
+    second: warden_air_E
+  - first:
+      213: 713323748467233434
+    second: warden_air_SE
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warden_air_S
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5146396, y: 0.1891892}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9922b2f55f3d08820800000000000000
+      internalID: 2918565609353192089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_SW
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.50225735, y: 0.16216215}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8be833e764355b070800000000000000
+      internalID: 8121489065262681784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_W
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.4864865, y: 0.14864865}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f82f29fe00a870fd0800000000000000
+      internalID: -2375778541790629233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_NW
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 443
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.48419866, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67d2564dc69f5fb30800000000000000
+      internalID: 4320633663347043702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_N
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5, y: 0.20316027}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f06c98b3c353adf40800000000000000
+      internalID: 5753970006732424719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_NE
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.496614, y: 0.2054176}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b67359111f2ff740800000000000000
+      internalID: 5187917046239950520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_E
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5101351, y: 0.20767495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c5a0f4ed786cd870800000000000000
+      internalID: 8708950669348873666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warden_air_SE
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.49774265, y: 0.21444695}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a925d3d7b2c36e900800000000000000
+      internalID: 713323748467233434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      air_0: 4311277859609562655
+      air_1: 6403592337670178971
+      air_10: 9058510046348756429
+      air_11: -1122702258783376439
+      air_12: 3618787912381360704
+      air_13: 309216779095335086
+      air_14: -505546023213154278
+      air_15: 3659587379818638905
+      air_16: -586848343588448725
+      air_17: -8153146602162370507
+      air_18: -7672301230262863066
+      air_19: -4792094210333143005
+      air_2: -4606872072941646565
+      air_20: 7395855929506036468
+      air_21: -8492354648048042958
+      air_22: -6958688020742865907
+      air_23: -8023575079310044731
+      air_24: -731680725110714208
+      air_25: 6071446708947043399
+      air_26: 3975170915095647249
+      air_27: 3678959726557430586
+      air_28: 7290059563758872400
+      air_29: 3420248642916069856
+      air_3: -6837955035588109368
+      air_30: 1504812755356086993
+      air_31: 3034131461532093111
+      air_32: 104652764669740536
+      air_33: 4909124141284849329
+      air_34: -1575464365659373179
+      air_35: -9100004049131286823
+      air_36: 905012061428089290
+      air_37: -8493646274364049569
+      air_38: -3408151321613737364
+      air_39: -1492654525985976195
+      air_4: -1411782067228042872
+      air_40: 8099311562819466545
+      air_41: 3781119861795414451
+      air_42: 698417469876355546
+      air_43: -1531158530818254337
+      air_44: 3720076323580486634
+      air_45: -2189195860420342657
+      air_46: -1286973511964965826
+      air_47: -4439642636182501111
+      air_48: 8814166808447763563
+      air_49: -3664506322206485617
+      air_5: -7425689309447845066
+      air_50: -4686082424853027013
+      air_51: -399463443668180814
+      air_52: -1608972953533303727
+      air_53: -3733181531735862404
+      air_54: 5778723176172829567
+      air_55: 3703309567720347936
+      air_6: 3023399741096692107
+      air_7: -1994431922616391695
+      air_8: 8797266707537059335
+      air_9: 7066559134676945615
+      warden_air_E: 8708950669348873666
+      warden_air_N: 5753970006732424719
+      warden_air_NE: 5187917046239950520
+      warden_air_NW: 4320633663347043702
+      warden_air_S: 2918565609353192089
+      warden_air_SE: 713323748467233434
+      warden_air_SW: 8121489065262681784
+      warden_air_W: -2375778541790629233
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

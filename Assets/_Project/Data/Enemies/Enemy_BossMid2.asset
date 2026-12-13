@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ef1b46ae8f635b4da792c77f3f050d0, type: 3}
+  m_Name: Enemy_BossMid2
+  m_EditorClassIdentifier: 
+  id: boss.mid2
+  displayName: Mid Boss 2
+  maxHealth: 2000
+  moveSpeed: 1.8
+  detectionRange: 10
+  alwaysChase: 1
+  attackRange: 2.65
+  attackDamage: 35
+  attackInterval: 1.2
+  leavesPossessableCorpse: 0
+  corpseLifetime: 10

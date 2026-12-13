@@ -1,0 +1,15 @@
+{
+  "name": "SoulShift.EnemiesIntegration.PlayModeTests",
+  "rootNamespace": "SoulShift.Enemies.Tests",
+  "references": [
+    "SoulShift.Combat",
+    "SoulShift.Skills",
+    "SoulShift.Skills.Automatic",
+    "SoulShift.Enemies",
+    "SoulShift.Bosses",
+    "SoulShift.EnvironmentAttacks"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

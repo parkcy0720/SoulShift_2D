@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 107a7d5ca6757bd449abf2939fcd61a2, type: 3}
+  m_Name: Inspector
+  m_EditorClassIdentifier: 
+  bossIndex: 1
+  displayName: "\uC601\uD63C \uAC10\uCC30\uAD00 \u2014 \uAC10\uC2DC\uC758 \uC232
+    \xB7 \uCD08\uC2B9\uB2EC \uAD00\uCE21 \uC720\uC801"
+  bossEnemy: {fileID: 11400000, guid: 5e87ba60be1a1b842be6493f16b93dd3, type: 2}
+  groundTint: {r: 1, g: 1, b: 1, a: 1}
+  rimColor: {r: 0.72, g: 0.4, b: 0.88, a: 1}
+  fieldColor: {r: 0, g: 0, b: 0, a: 0}
+  replacements:
+  - sourceName: forest_tree
+    sprite: {fileID: 21300000, guid: 2580531f0421f0944b65b3c4c2cff6fe, type: 3}
+  - sourceName: tree_stump
+    sprite: {fileID: 21300000, guid: 87c0a5faa49600949b0c01aa409a6c4b, type: 3}
+  - sourceName: fallen_log
+    sprite: {fileID: 21300000, guid: 208ae2f000070334f89eb5e7770b7097, type: 3}
+  - sourceName: forest_shrub
+    sprite: {fileID: 21300000, guid: f9117e9cba391784bab03789316f9da0, type: 3}
+  - sourceName: flower_grass
+    sprite: {fileID: 21300000, guid: f9117e9cba391784bab03789316f9da0, type: 3}
+  - sourceName: wooden_fence
+    sprite: {fileID: 21300000, guid: f9117e9cba391784bab03789316f9da0, type: 3}
+  - sourceName: mossy_pillar
+    sprite: {fileID: 21300000, guid: 27183ac432befe2419d89ff26a7ffbc1, type: 3}
+  - sourceName: mossy_rock
+    sprite: {fileID: 21300000, guid: 7c83e6458e3a57843924af7f7914f175, type: 3}
+  - sourceName: orange_mushrooms
+    sprite: {fileID: 21300000, guid: f50b9f847ddd6a841979221ceac09080, type: 3}
+  - sourceName: lantern_post
+    sprite: {fileID: 21300000, guid: 7c83e6458e3a57843924af7f7914f175, type: 3}
+  - sourceName: ruined_arch_torch
+    sprite: {fileID: 21300000, guid: 781a3ce2fa4e26e468e20ba3872a70fd, type: 3}
+  - sourceName: stone_steps
+    sprite: {fileID: 21300000, guid: 220810d7d087de9449370a8781de18a6, type: 3}
+  groundDetails: []
+  detailOpacity: 0.55
+  detailWidth: 2.5

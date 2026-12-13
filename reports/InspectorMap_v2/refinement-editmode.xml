@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="68" result="Passed" total="68" passed="68" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:35Z" duration="5.3048542">
+  <test-suite type="TestSuite" id="1000" name="SoulShift_2D" fullname="SoulShift_2D" runstate="Runnable" testcasecount="1713" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:35Z" duration="5.304854" total="68" passed="68" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1543" name="SoulShift.Bosses.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.Bosses.EditorTests.dll" runstate="Runnable" testcasecount="466" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.358377" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1320" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1544" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="466" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.325656" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1545" name="Bosses" fullname="SoulShift.Bosses" runstate="Runnable" testcasecount="466" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.293296" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1546" name="Tests" fullname="SoulShift.Bosses.Tests" runstate="Runnable" testcasecount="466" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.264002" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1166" name="BossDefinitionTests" fullname="SoulShift.Bosses.Tests.BossDefinitionTests" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.223124" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1172" name="Assets_DoNotChangeWarriorDefinition" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_DoNotChangeWarriorDefinition" methodname="Assets_DoNotChangeWarriorDefinition" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="469540223" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.018242" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1170" name="Assets_HaveTemporaryValues" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_HaveTemporaryValues" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.071487" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1167" name="Assets_HaveTemporaryValues(&quot;Boss_Mid1&quot;,0,False,1000.0f,20.0f,1.5f,2.55f,1.5f,50,30,2.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_HaveTemporaryValues(&quot;Boss_Mid1&quot;,0,False,1000.0f,20.0f,1.5f,2.55f,1.5f,50,30,2.0f)" methodname="Assets_HaveTemporaryValues" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1271587198" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.047825" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1168" name="Assets_HaveTemporaryValues(&quot;Boss_Mid2&quot;,1,False,2000.0f,35.0f,1.8f,2.65f,1.2f,100,50,2.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_HaveTemporaryValues(&quot;Boss_Mid2&quot;,1,False,2000.0f,35.0f,1.8f,2.65f,1.2f,100,50,2.0f)" methodname="Assets_HaveTemporaryValues" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1454615677" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.009386" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1169" name="Assets_HaveTemporaryValues(&quot;Boss_Final&quot;,2,True,3000.0f,60.0f,2.0f,3.55f,1.0f,0,0,3.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_HaveTemporaryValues(&quot;Boss_Final&quot;,2,True,3000.0f,60.0f,2.0f,3.55f,1.0f,0,0,3.0f)" methodname="Assets_HaveTemporaryValues" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1774410828" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.009806" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1171" name="Assets_HaveUniqueIndexesAndOneFinal" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Assets_HaveUniqueIndexesAndOneFinal" methodname="Assets_HaveUniqueIndexesAndOneFinal" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="702614988" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.001182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1178" name="IsValid_RejectsMissingEnemyAndPossessableCorpse" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.IsValid_RejectsMissingEnemyAndPossessableCorpse" methodname="IsValid_RejectsMissingEnemyAndPossessableCorpse" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="832522152" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.005346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1176" name="Prefabs_AreWarriorVariantsScaledByDefinition" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Prefabs_AreWarriorVariantsScaledByDefinition" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.009292" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1173" name="Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Mid1&quot;,2.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Mid1&quot;,2.0f)" methodname="Prefabs_AreWarriorVariantsScaledByDefinition" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1871734942" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.006445" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1174" name="Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Mid2&quot;,2.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Mid2&quot;,2.0f)" methodname="Prefabs_AreWarriorVariantsScaledByDefinition" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1066726724" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.000235" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1175" name="Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Final&quot;,3.0f)" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Prefabs_AreWarriorVariantsScaledByDefinition(&quot;Boss_Final&quot;,3.0f)" methodname="Prefabs_AreWarriorVariantsScaledByDefinition" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="1178435827" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.000166" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1177" name="Prefabs_ConfiguredAsBoss_DoNotActivateCorpse" fullname="SoulShift.Bosses.Tests.BossDefinitionTests.Prefabs_ConfiguredAsBoss_DoNotActivateCorpse" methodname="Prefabs_ConfiguredAsBoss_DoNotActivateCorpse" classname="SoulShift.Bosses.Tests.BossDefinitionTests" runstate="Runnable" seed="903754224" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:30Z" duration="0.097783" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1832" name="SoulShift.InspectorMap.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.InspectorMap.EditorTests.dll" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:32Z" duration="1.395835" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1320" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1833" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:32Z" duration="1.394821" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1834" name="InspectorMap" fullname="SoulShift.InspectorMap" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:32Z" duration="1.394337" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1835" name="Tests" fullname="SoulShift.InspectorMap.Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:32Z" duration="1.393891" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1828" name="InspectorMapAssetTests" fullname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests" classname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:32Z" duration="1.393364" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1829" name="ApprovedArt_HasConnectedGroundAndHardAlphaProps_At32PPU" fullname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests.ApprovedArt_HasConnectedGroundAndHardAlphaProps_At32PPU" methodname="ApprovedArt_HasConnectedGroundAndHardAlphaProps_At32PPU" classname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests" runstate="Runnable" seed="466481976" result="Passed" start-time="2026-11-22 08:29:30Z" end-time="2026-11-22 08:29:31Z" duration="0.142081" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1830" name="InspectorMovementOnlyMultiplier_DoesNotReuseActionTimeScale" fullname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests.InspectorMovementOnlyMultiplier_DoesNotReuseActionTimeScale" methodname="InspectorMovementOnlyMultiplier_DoesNotReuseActionTimeScale" classname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests" runstate="Runnable" seed="1139020898" result="Passed" start-time="2026-11-22 08:29:31Z" end-time="2026-11-22 08:29:31Z" duration="0.000292" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1831" name="Main_HasExactlyOneConfiguredInspectorMap" fullname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests.Main_HasExactlyOneConfiguredInspectorMap" methodname="Main_HasExactlyOneConfiguredInspectorMap" classname="SoulShift.InspectorMap.Tests.InspectorMapAssetTests" runstate="Runnable" seed="1492304079" result="Passed" start-time="2026-11-22 08:29:31Z" end-time="2026-11-22 08:29:32Z" duration="1.249323" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1860" name="SoulShift.MapEffects.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.MapEffects.EditorTests.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.104876" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1320" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1861" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.033879" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1862" name="MapEffects" fullname="SoulShift.MapEffects" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.033138" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1863" name="Tests" fullname="SoulShift.MapEffects.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.032513" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1836" name="InspectorPlateRulesTests" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.014543" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1843" name="ImmuneBodies_DoNotTriggerOrRefresh" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.006820" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1841" name="ImmuneBodies_DoNotTriggerOrRefresh(Assassin)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh(Assassin)" methodname="ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="307026769" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.004578" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1842" name="ImmuneBodies_DoNotTriggerOrRefresh(Soul)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.ImmuneBodies_DoNotTriggerOrRefresh(Soul)" methodname="ImmuneBodies_DoNotTriggerOrRefresh" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1188168398" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000435" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1845" name="Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" methodname="Reset_ClearsMovementBoost_AndNegativeDeltaCannotExtendIt" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="121899230" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000690" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1844" name="Retrigger_RefreshesFiveSeconds_WithoutStacking" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.Retrigger_RefreshesFiveSeconds_WithoutStacking" methodname="Retrigger_RefreshesFiveSeconds_WithoutStacking" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="649234237" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000401" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1840" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.002071" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1837" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Knight)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Knight)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="590692467" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000524" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1838" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Mage)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Mage)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1310813403" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000345" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1839" name="VulnerableBodies_TriggerTwoTimesForFiveSeconds(Golem)" fullname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests.VulnerableBodies_TriggerTwoTimesForFiveSeconds(Golem)" methodname="VulnerableBodies_TriggerTwoTimesForFiveSeconds" classname="SoulShift.MapEffects.Tests.InspectorPlateRulesTests" runstate="Runnable" seed="1304634253" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000319" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1846" name="MapEffectManagerTests" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.017070" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1859" name="BodyChanged_EventFiresOnlyOnChange" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.BodyChanged_EventFiresOnlyOnChange" methodname="BodyChanged_EventFiresOnlyOnChange" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1603499682" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.003573" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1849" name="BodyFromId_MapsIdsAndSoul" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.BodyFromId_MapsIdsAndSoul" methodname="BodyFromId_MapsIdsAndSoul" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="243336072" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000574" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1853" name="ClearMap_RemovesEffect" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.ClearMap_RemovesEffect" methodname="ClearMap_RemovesEffect" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1834505390" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.001624" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1850" name="Context_ReflectsCurrentBodyImmunity_OnlyForThatMap" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.Context_ReflectsCurrentBodyImmunity_OnlyForThatMap" methodname="Context_ReflectsCurrentBodyImmunity_OnlyForThatMap" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="503967627" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000374" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1848" name="Immunity_NoneMapAndUnknownBody_NeverImmune" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.Immunity_NoneMapAndUnknownBody_NeverImmune" methodname="Immunity_NoneMapAndUnknownBody_NeverImmune" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1327619477" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000299" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1847" name="ImmunityTable_AllBodiesAndMaps" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.ImmunityTable_AllBodiesAndMaps" methodname="ImmunityTable_AllBodiesAndMaps" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1388208065" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.002282" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1856" name="MapChangedWhilePaused_NewEffectStartsPaused" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.MapChangedWhilePaused_NewEffectStartsPaused" methodname="MapChangedWhilePaused_NewEffectStartsPaused" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1155917412" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.001120" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1855" name="Pause_MultipleReasons_ResumeOnlyWhenAllReleased" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.Pause_MultipleReasons_ResumeOnlyWhenAllReleased" methodname="Pause_MultipleReasons_ResumeOnlyWhenAllReleased" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1880091712" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000482" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1854" name="Pause_StopsTick_ResumeContinues" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.Pause_StopsTick_ResumeContinues" methodname="Pause_StopsTick_ResumeContinues" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="203157479" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000583" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1857" name="ResetRun_RemovesEffect_ClearsMapPauseAndBody" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.ResetRun_RemovesEffect_ClearsMapPauseAndBody" methodname="ResetRun_RemovesEffect_ClearsMapPauseAndBody" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1036249617" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000588" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1851" name="SetMap_RemovesPreviousEffect_NothingLeft" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.SetMap_RemovesPreviousEffect_NothingLeft" methodname="SetMap_RemovesPreviousEffect_NothingLeft" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="499325372" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000821" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1852" name="SetMap_SameMapTwice_AppliesOnce" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.SetMap_SameMapTwice_AppliesOnce" methodname="SetMap_SameMapTwice_AppliesOnce" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="1811813930" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000275" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1858" name="UnregisteredMap_RemovesOldEffect_NoCrash" fullname="SoulShift.MapEffects.Tests.MapEffectManagerTests.UnregisteredMap_RemovesOldEffect_NoCrash" methodname="UnregisteredMap_RemovesOldEffect_NoCrash" classname="SoulShift.MapEffects.Tests.MapEffectManagerTests" runstate="Runnable" seed="2102155776" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000397" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1877" name="SoulShift.MapThemes.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.MapThemes.EditorTests.dll" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.172013" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1320" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1878" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.170125" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1879" name="Core" fullname="SoulShift.Core" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.168005" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1880" name="Tests" fullname="SoulShift.Core.Tests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.166406" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1864" name="BossMapThemeTests" fullname="SoulShift.Core.Tests.BossMapThemeTests" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.164677" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1872" name="CenterPivotReplacement_MatchesOriginalBottomEvenWithFlipsAndScale" fullname="SoulShift.Core.Tests.BossMapThemeTests.CenterPivotReplacement_MatchesOriginalBottomEvenWithFlipsAndScale" methodname="CenterPivotReplacement_MatchesOriginalBottomEvenWithFlipsAndScale" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1168060849" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.037015" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1867" name="FieldFront_WaitsThenAcceleratesWithStableJaggedEdgeAndFinishesBright" fullname="SoulShift.Core.Tests.BossMapThemeTests.FieldFront_WaitsThenAcceleratesWithStableJaggedEdgeAndFinishesBright" methodname="FieldFront_WaitsThenAcceleratesWithStableJaggedEdgeAndFinishesBright" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1296188800" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.006658" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1866" name="OverlappingBosses_UseHighestIndexAndReturnToPreviousLivingBoss" fullname="SoulShift.Core.Tests.BossMapThemeTests.OverlappingBosses_UseHighestIndexAndReturnToPreviousLivingBoss" methodname="OverlappingBosses_UseHighestIndexAndReturnToPreviousLivingBoss" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="217007292" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.002509" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1876" name="ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders" fullname="SoulShift.Core.Tests.BossMapThemeTests.ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.020736" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1874" name="ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders(False)" fullname="SoulShift.Core.Tests.BossMapThemeTests.ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders(False)" methodname="ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="323898618" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.014161" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1875" name="ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders(True)" fullname="SoulShift.Core.Tests.BossMapThemeTests.ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders(True)" methodname="ResetAndDisable_RestoreTileFlagsRenderersAndKeepLightAndColliders" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1309433872" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.003095" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1871" name="ThemeAssets_HaveAllSourcesAndCorrectBossIndex" fullname="SoulShift.Core.Tests.BossMapThemeTests.ThemeAssets_HaveAllSourcesAndCorrectBossIndex" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.069035" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1868" name="ThemeAssets_HaveAllSourcesAndCorrectBossIndex(0,&quot;Warden&quot;)" fullname="SoulShift.Core.Tests.BossMapThemeTests.ThemeAssets_HaveAllSourcesAndCorrectBossIndex(0,&quot;Warden&quot;)" methodname="ThemeAssets_HaveAllSourcesAndCorrectBossIndex" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1653615426" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.030652" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1869" name="ThemeAssets_HaveAllSourcesAndCorrectBossIndex(1,&quot;Inspector&quot;)" fullname="SoulShift.Core.Tests.BossMapThemeTests.ThemeAssets_HaveAllSourcesAndCorrectBossIndex(1,&quot;Inspector&quot;)" methodname="ThemeAssets_HaveAllSourcesAndCorrectBossIndex" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="851362072" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.030196" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1870" name="ThemeAssets_HaveAllSourcesAndCorrectBossIndex(2,&quot;Hunter&quot;)" fullname="SoulShift.Core.Tests.BossMapThemeTests.ThemeAssets_HaveAllSourcesAndCorrectBossIndex(2,&quot;Hunter&quot;)" methodname="ThemeAssets_HaveAllSourcesAndCorrectBossIndex" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="789058012" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.005739" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1865" name="ThemeController_IsAvailableWithoutChangingTheSharedScene" fullname="SoulShift.Core.Tests.BossMapThemeTests.ThemeController_IsAvailableWithoutChangingTheSharedScene" methodname="ThemeController_IsAvailableWithoutChangingTheSharedScene" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1486246117" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000365" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1873" name="Transition_SpreadsFromTheBossAndBackFromTheDeathPoint" fullname="SoulShift.Core.Tests.BossMapThemeTests.Transition_SpreadsFromTheBossAndBackFromTheDeathPoint" methodname="Transition_SpreadsFromTheBossAndBackFromTheDeathPoint" classname="SoulShift.Core.Tests.BossMapThemeTests" runstate="Runnable" seed="1648429538" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.022237" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="3080" name="SoulShift.WardenLava.EditorTests.dll" fullname="C:/Users/user/AppData/Local/Temp/SoulShiftInspectorRefinementQA/Library/ScriptAssemblies/SoulShift.WardenLava.EditorTests.dll" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:35Z" duration="3.070681" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1320" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="3081" name="SoulShift" fullname="SoulShift" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:35Z" duration="3.068414" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="3082" name="WardenLava" fullname="SoulShift.WardenLava" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:35Z" duration="3.066916" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="3083" name="Tests" fullname="SoulShift.WardenLava.Tests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:35Z" duration="3.065514" total="25" passed="25" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="3050" name="LavaRulesTests" fullname="SoulShift.WardenLava.Tests.LavaRulesTests" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:35Z" duration="2.686498" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3064" name="ExistingBlockingProps_AreExcludedWithoutLosingCoverage" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.ExistingBlockingProps_AreExcludedWithoutLosingCoverage" methodname="ExistingBlockingProps_AreExcludedWithoutLosingCoverage" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1484768537" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.029875" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3073" name="Exposure_ImmediateThenEverySecond_WithOnePlayerWideReentryGate" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.Exposure_ImmediateThenEverySecond_WithOnePlayerWideReentryGate" methodname="Exposure_ImmediateThenEverySecond_WithOnePlayerWideReentryGate" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1675683119" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000862" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3074" name="Exposure_PauseFreezesCooldown_AndResetRestoresImmediateDamage" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.Exposure_PauseFreezesCooldown_AndResetRestoresImmediateDamage" methodname="Exposure_PauseFreezesCooldown_AndResetRestoresImmediateDamage" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1233510870" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000477" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3072" name="LavaImmunity_IsOnlySoulOrGolem" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.003685" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3066" name="LavaImmunity_IsOnlySoulOrGolem(True,&quot;knight&quot;,True)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(True,&quot;knight&quot;,True)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1929755195" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000505" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3067" name="LavaImmunity_IsOnlySoulOrGolem(True,null,True)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(True,null,True)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1473754548" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000116" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3068" name="LavaImmunity_IsOnlySoulOrGolem(False,&quot;golem&quot;,True)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(False,&quot;golem&quot;,True)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1055123430" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000109" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3069" name="LavaImmunity_IsOnlySoulOrGolem(False,&quot;knight&quot;,False)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(False,&quot;knight&quot;,False)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1525452417" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000093" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3070" name="LavaImmunity_IsOnlySoulOrGolem(False,&quot;mage&quot;,False)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(False,&quot;mage&quot;,False)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1794879085" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000090" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3071" name="LavaImmunity_IsOnlySoulOrGolem(False,&quot;assassin&quot;,False)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.LavaImmunity_IsOnlySoulOrGolem(False,&quot;assassin&quot;,False)" methodname="LavaImmunity_IsOnlySoulOrGolem" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="2001041445" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:32Z" duration="0.000088" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3056" name="OrganicRifts_AreStable_ButNotQuantizedToTwoUnitSquares" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_AreStable_ButNotQuantizedToTwoUnitSquares" methodname="OrganicRifts_AreStable_ButNotQuantizedToTwoUnitSquares" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="627396713" result="Passed" start-time="2026-11-22 08:29:32Z" end-time="2026-11-22 08:29:33Z" duration="0.602790" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3057" name="OrganicRifts_ExcludeOriginalProps_AndMatchHotSignedField" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_ExcludeOriginalProps_AndMatchHotSignedField" methodname="OrganicRifts_ExcludeOriginalProps_AndMatchHotSignedField" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1063806802" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:33Z" duration="0.207017" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3055" name="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:33Z" duration="0.480684" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3052" name="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(1)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(1)" methodname="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1471377080" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:33Z" duration="0.139132" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3053" name="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(548)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(548)" methodname="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1846293563" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:33Z" duration="0.152093" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3054" name="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(99999)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes(99999)" methodname="OrganicRifts_KeepThirtyPercent_AndConnectedTwoUnitSafeRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1877605252" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:33Z" duration="0.187535" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3051" name="OrganicRifts_SubpixelMovementWithinOnePaintedPixelNeverChangesDamage" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.OrganicRifts_SubpixelMovementWithinOnePaintedPixelNeverChangesDamage" methodname="OrganicRifts_SubpixelMovementWithinOnePaintedPixelNeverChangesDamage" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="341830484" result="Passed" start-time="2026-11-22 08:29:33Z" end-time="2026-11-22 08:29:34Z" duration="0.998061" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="3062" name="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:29:34Z" end-time="2026-11-22 08:29:35Z" duration="0.207487" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="3058" name="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(1)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(1)" methodname="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1619792886" result="Passed" start-time="2026-11-22 08:29:34Z" end-time="2026-11-22 08:29:34Z" duration="0.047988" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3059" name="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(548)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(548)" methodname="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="661181327" result="Passed" start-time="2026-11-22 08:29:34Z" end-time="2026-11-22 08:29:34Z" duration="0.042783" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3060" name="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(20261121)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(20261121)" methodname="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="36254370" result="Passed" start-time="2026-11-22 08:29:34Z" end-time="2026-11-22 08:29:35Z" duration="0.063829" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="3061" name="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(99999)" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes(99999)" methodname="RandomPools_CoverThirtyPercentOfMoltenPixels_AndLeaveTwoUnitConnectedRoutes" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1281193958" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.050076" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="3063" name="SameSeed_IsStable_DifferentSeedChangesPools_AndQueriesDoNotMutate" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.SameSeed_IsStable_DifferentSeedChangesPools_AndQueriesDoNotMutate" methodname="SameSeed_IsStable_DifferentSeedChangesPools_AndQueriesDoNotMutate" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="2120560415" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.148507" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3065" name="ShoreMask_UsesWorldNorth_AndOnlyMoltenInteriorDamages" fullname="SoulShift.WardenLava.Tests.LavaRulesTests.ShoreMask_UsesWorldNorth_AndOnlyMoltenInteriorDamages" methodname="ShoreMask_UsesWorldNorth_AndOnlyMoltenInteriorDamages" classname="SoulShift.WardenLava.Tests.LavaRulesTests" runstate="Runnable" seed="1305286565" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.001681" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="3075" name="WardenLavaAssetTests" fullname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" classname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.377161" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="3077" name="ImportedArt_Is173PointFilteredUncompressedSpritesAt32Ppu" fullname="SoulShift.WardenLava.Tests.WardenLavaAssetTests.ImportedArt_Is173PointFilteredUncompressedSpritesAt32Ppu" methodname="ImportedArt_Is173PointFilteredUncompressedSpritesAt32Ppu" classname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" runstate="Runnable" seed="1298432638" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.035912" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3076" name="OrganicMaterials_AndBakedAtlas_KeepColdBanksOutsideDamageMask" fullname="SoulShift.WardenLava.Tests.WardenLavaAssetTests.OrganicMaterials_AndBakedAtlas_KeepColdBanksOutsideDamageMask" methodname="OrganicMaterials_AndBakedAtlas_KeepColdBanksOutsideDamageMask" classname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" runstate="Runnable" seed="249440686" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.220685" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3078" name="RuntimeShoreGeometry_MatchesActualPngAlphaForAll47Tiles" fullname="SoulShift.WardenLava.Tests.WardenLavaAssetTests.RuntimeShoreGeometry_MatchesActualPngAlphaForAll47Tiles" methodname="RuntimeShoreGeometry_MatchesActualPngAlphaForAll47Tiles" classname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" runstate="Runnable" seed="1321817217" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.116288" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="3079" name="StandaloneMapPrefab_IsConfigured_AndAddsNoColliders" fullname="SoulShift.WardenLava.Tests.WardenLavaAssetTests.StandaloneMapPrefab_IsConfigured_AndAddsNoColliders" methodname="StandaloneMapPrefab_IsConfigured_AndAddsNoColliders" classname="SoulShift.WardenLava.Tests.WardenLavaAssetTests" runstate="Runnable" seed="1815945688" result="Passed" start-time="2026-11-22 08:29:35Z" end-time="2026-11-22 08:29:35Z" duration="0.001275" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/SoulShift_2D\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "scope": "mid-boss basic attack assets only; no gameplay code or animator changes",
+  "cellSize": 256,
+  "ppu": 32,
+  "pivot": [
+    0.5,
+    0.1328125
+  ],
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "bodyFramesPerDirection": 8,
+  "contactFrame": 4,
+  "firstLastFrames": "exact current idle frame 0",
+  "assets": [
+    {
+      "name": "warden",
+      "file": "warden_attack_8dir.png",
+      "kind": "attack",
+      "columns": 8,
+      "rows": 8,
+      "width": 2048,
+      "height": 2048,
+      "fps": 12,
+      "loop": false,
+      "contactFrame": 4
+    },
+    {
+      "name": "warden",
+      "file": "warden_attack_fx_8dir.png",
+      "kind": "attack_fx",
+      "columns": 8,
+      "rows": 8,
+      "width": 2048,
+      "height": 2048,
+      "fps": 12,
+      "loop": false,
+      "contactFrame": 4
+    },
+    {
+      "name": "inspector",
+      "file": "inspector_attack_8dir.png",
+      "kind": "attack",
+      "columns": 8,
+      "rows": 8,
+      "width": 2048,
+      "height": 2048,
+      "fps": 16,
+      "loop": false,
+      "contactFrame": 4
+    },
+    {
+      "name": "inspector",
+      "file": "inspector_attack_fx_8dir.png",
+      "kind": "attack_fx",
+      "columns": 8,
+      "rows": 8,
+      "width": 2048,
+      "height": 2048,
+      "fps": 16,
+      "loop": false,
+      "contactFrame": 4
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "scope": "final boss art only",
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "unityDirections": [
+    [
+      0,
+      -1
+    ],
+    [
+      -0.707,
+      -0.707
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      -0.707,
+      0.707
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0.707,
+      0.707
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0.707,
+      -0.707
+    ]
+  ],
+  "ppu": 32,
+  "bodyCell": 256,
+  "bodyPivot": [
+    0.5,
+    0.1328125
+  ],
+  "assets": [
+    {
+      "file": "hunter_charge_8dir.png",
+      "columns": 8,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 2048,
+      "frames": 64,
+      "kind": "body",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstLast": "exact current idle frame 0"
+    },
+    {
+      "file": "hunter_radial_8dir.png",
+      "columns": 8,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 2048,
+      "frames": 64,
+      "kind": "body",
+      "fps": 16,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstLast": "exact current idle frame 0"
+    },
+    {
+      "file": "hunter_shockwave_8dir.png",
+      "columns": 8,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 2048,
+      "frames": 64,
+      "kind": "body",
+      "fps": 16,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstLast": "exact current idle frame 0"
+    },
+    {
+      "file": "hunter_charge_warning_8dir.png",
+      "columns": 4,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 1024,
+      "height": 2048,
+      "frames": 32,
+      "kind": "telegraph",
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "nativeVisibleSizeS": [
+        56,
+        192
+      ],
+      "fitTo": "chargeTelegraphWidth × MoveSpeed*chargeSpeedMultiplier*chargeSeconds; use visible art bounds"
+    },
+    {
+      "file": "hunter_charge_trail_8dir.png",
+      "columns": 4,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 1024,
+      "height": 2048,
+      "frames": 32,
+      "kind": "trail",
+      "fps": 12,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.1328125
+      ]
+    },
+    {
+      "file": "hunter_projectile_8dir.png",
+      "columns": 4,
+      "rows": 8,
+      "cellSize": 64,
+      "width": 256,
+      "height": 512,
+      "frames": 32,
+      "kind": "projectile",
+      "fps": 12,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "collisionCoreHintPx": 13,
+      "doNotUseWholeTrailAsCollider": true
+    },
+    {
+      "file": "hunter_radial_cast_fx.png",
+      "columns": 8,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 256,
+      "frames": 8,
+      "kind": "cast",
+      "fps": 20,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "activeEntry": 2
+    },
+    {
+      "file": "hunter_projectile_hit_fx.png",
+      "columns": 6,
+      "rows": 1,
+      "cellSize": 128,
+      "width": 768,
+      "height": 128,
+      "frames": 6,
+      "kind": "impact",
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "hunter_shockwave_warning.png",
+      "columns": 4,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 1024,
+      "height": 256,
+      "frames": 4,
+      "kind": "telegraph",
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "nativeVisibleDiameter": 224,
+      "fitTo": "2*shockwaveRadius using visible art bounds",
+      "danger": "entire disc"
+    },
+    {
+      "file": "hunter_shockwave_fx.png",
+      "columns": 8,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 256,
+      "frames": 8,
+      "kind": "impact",
+      "fps": 20,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "activeEntry": 0,
+      "damage": "instant full-disc; expanding fringe is visual only"
+    }
+  ],
+  "codeReference": {
+    "chargeTelegraphSeconds": 1,
+    "chargeActiveSeconds": 1,
+    "radialCount": 8,
+    "radialTelegraphSeconds": 0,
+    "projectileSpeed": 8,
+    "projectileLifetime": 2,
+    "projectileHitRadius": 0.2,
+    "shockwaveTelegraphSeconds": 1,
+    "shockwaveRadius": 4,
+    "shockwaveDamage": "single instant full-disc hit"
+  },
+  "stages": {
+    "charge": {
+      "windup": [
+        1,
+        2
+      ],
+      "activeEntry": 3,
+      "dashLoop": [
+        4,
+        5
+      ],
+      "recovery": [
+        6,
+        7
+      ]
+    },
+    "radial": {
+      "optionalGather": [
+        1,
+        2
+      ],
+      "activeEntry": 3,
+      "castFxEntry": 2,
+      "releaseFrame": 3,
+      "noRequiredTelegraph": true
+    },
+    "shockwave": {
+      "windup": [
+        1,
+        2,
+        3
+      ],
+      "impactFrame": 4,
+      "activeFxEntry": 0,
+      "recovery": [
+        5,
+        6,
+        7
+      ]
+    }
+  }
+}

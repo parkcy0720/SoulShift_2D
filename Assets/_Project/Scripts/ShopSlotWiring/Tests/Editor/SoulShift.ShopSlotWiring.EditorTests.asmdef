@@ -1,0 +1,17 @@
+{
+  "name": "SoulShift.ShopSlotWiring.EditorTests",
+  "rootNamespace": "SoulShift.ShopSlotWiring.Tests",
+  "references": [
+    "SoulShift.Skills",
+    "SoulShift.ShopEffects",
+    "SoulShift.ShopFreeze",
+    "SoulShift.EnvironmentAttacks",
+    "SoulShift.ShopSlotWiring"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

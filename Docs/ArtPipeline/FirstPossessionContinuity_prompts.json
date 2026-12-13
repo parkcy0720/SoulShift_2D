@@ -1,0 +1,85 @@
+{
+  "generator": "built-in image_gen",
+  "assets": [
+    {
+      "scene": "discovery",
+      "body": "knight",
+      "prompt": "discovery: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 knight, 오른쪽에는 mage, assassin, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/discovery-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_knight.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/discovery_knight.png"
+    },
+    {
+      "scene": "discovery",
+      "body": "mage",
+      "prompt": "discovery: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 mage, 오른쪽에는 knight, assassin, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/discovery-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_mage.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/discovery_mage.png"
+    },
+    {
+      "scene": "discovery",
+      "body": "assassin",
+      "prompt": "discovery: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 assassin, 오른쪽에는 knight, mage, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/discovery-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_assassin.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/discovery_assassin.png"
+    },
+    {
+      "scene": "discovery",
+      "body": "golem",
+      "prompt": "discovery: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 golem, 오른쪽에는 knight, mage, assassin 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/discovery-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_golem.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/discovery_golem.png"
+    },
+    {
+      "scene": "interception",
+      "body": "knight",
+      "prompt": "interception: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 knight, 오른쪽에는 mage, assassin, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/interception-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_knight.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/interception_knight.png"
+    },
+    {
+      "scene": "interception",
+      "body": "mage",
+      "prompt": "interception: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 mage, 오른쪽에는 knight, assassin, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/interception-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_mage.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/interception_mage.png"
+    },
+    {
+      "scene": "interception",
+      "body": "assassin",
+      "prompt": "interception: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 assassin, 오른쪽에는 knight, mage, golem 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/interception-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_assassin.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/interception_assassin.png"
+    },
+    {
+      "scene": "interception",
+      "body": "golem",
+      "prompt": "interception: 어두운 숲의 16:9 픽셀 아트. 왼쪽에는 청록 영혼광을 두른 golem, 오른쪽에는 knight, mage, assassin 세 종류만 배치. 원본 장면의 구도와 해당 몸의 첫 빙의 그림 디자인 유지. discovery는 발각 후 대치, interception은 왼쪽으로 도주하고 나머지 적이 추격. 하단 27% 대사창 여백. 제목·문자·숫자·UI·워터마크 금지. 캐릭터 중복 금지.",
+      "references": [
+        "Temp/CutsceneContinuity/interception-original.png",
+        "Assets/_Project/Art/FirstPossessionCutscenes_v1/first_possession_golem.png"
+      ],
+      "output": "Assets/_Project/Art/FirstPossessionCutscenes_v1/interception_golem.png"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "version": 2,
+  "wardenEntranceRevision": "shadow portal + grounded heavy step; no drop",
+  "scope": "boss entrance + hunter normal attack + shared status + locomotion support art only",
+  "ppu": 32,
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "bodyPivot": [
+    0.5,
+    0.1328125
+  ],
+  "assets": [
+    {
+      "file": "warden_entrance_8dir.png",
+      "columns": 12,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 2048,
+      "frames": 96,
+      "kind": "entrance",
+      "boss": "warden",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstVisibleFrame": 2,
+      "idleEntryFrame": 10
+    },
+    {
+      "file": "inspector_entrance_8dir.png",
+      "columns": 12,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 2048,
+      "frames": 96,
+      "kind": "entrance",
+      "boss": "inspector",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstVisibleFrame": 2,
+      "idleEntryFrame": 10
+    },
+    {
+      "file": "hunter_entrance_8dir.png",
+      "columns": 12,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 2048,
+      "frames": 96,
+      "kind": "entrance",
+      "boss": "hunter",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "firstVisibleFrame": 2,
+      "idleEntryFrame": 10
+    },
+    {
+      "file": "hunter_attack_8dir.png",
+      "columns": 8,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 2048,
+      "frames": 64,
+      "kind": "attack",
+      "boss": "hunter",
+      "fps": 16,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "contactFrame": 4
+    },
+    {
+      "file": "hunter_attack_fx_8dir.png",
+      "columns": 8,
+      "rows": 8,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 2048,
+      "frames": 64,
+      "kind": "attack_fx",
+      "fps": 16,
+      "pivot": [
+        0.5,
+        0.1328125
+      ],
+      "loop": false,
+      "contactFrame": 4
+    },
+    {
+      "file": "warden_entrance_fx.png",
+      "columns": 12,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 256,
+      "frames": 12,
+      "kind": "entrance_fx",
+      "boss": "warden",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    },
+    {
+      "file": "inspector_entrance_fx.png",
+      "columns": 12,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 256,
+      "frames": 12,
+      "kind": "entrance_fx",
+      "boss": "inspector",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    },
+    {
+      "file": "hunter_entrance_fx.png",
+      "columns": 12,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 3072,
+      "height": 256,
+      "frames": 12,
+      "kind": "entrance_fx",
+      "boss": "hunter",
+      "fps": 12,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    },
+    {
+      "file": "status_slow_loop.png",
+      "columns": 6,
+      "rows": 1,
+      "cellSize": 128,
+      "width": 768,
+      "height": 128,
+      "frames": 6,
+      "kind": "status",
+      "status": "slow",
+      "fps": 8,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": true,
+      "anchor": "feet"
+    },
+    {
+      "file": "status_stun_loop.png",
+      "columns": 6,
+      "rows": 1,
+      "cellSize": 64,
+      "width": 384,
+      "height": 64,
+      "frames": 6,
+      "kind": "status",
+      "status": "stun",
+      "fps": 10,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": true,
+      "anchor": "above head",
+      "bossImmune": true
+    },
+    {
+      "file": "status_knockback_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 128,
+      "width": 768,
+      "height": 1024,
+      "frames": 48,
+      "kind": "status",
+      "status": "knockback",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet",
+      "bossImmune": true
+    },
+    {
+      "file": "dash_launch_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 128,
+      "width": 768,
+      "height": 1024,
+      "frames": 48,
+      "kind": "support",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    },
+    {
+      "file": "dash_brake_8dir.png",
+      "columns": 6,
+      "rows": 8,
+      "cellSize": 128,
+      "width": 768,
+      "height": 1024,
+      "frames": 48,
+      "kind": "support",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    },
+    {
+      "file": "footstep_dust.png",
+      "columns": 6,
+      "rows": 1,
+      "cellSize": 64,
+      "width": 384,
+      "height": 64,
+      "frames": 6,
+      "kind": "support",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "actual planted foot"
+    },
+    {
+      "file": "heavy_footstep_dust.png",
+      "columns": 6,
+      "rows": 1,
+      "cellSize": 64,
+      "width": 384,
+      "height": 64,
+      "frames": 6,
+      "kind": "support",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "actual planted foot"
+    },
+    {
+      "file": "landing_dust.png",
+      "columns": 8,
+      "rows": 1,
+      "cellSize": 256,
+      "width": 2048,
+      "height": 256,
+      "frames": 8,
+      "kind": "support",
+      "fps": 18,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "loop": false,
+      "anchor": "feet"
+    }
+  ],
+  "timing": {
+    "entranceFrames": 12,
+    "entranceFps": 12,
+    "wardenStepFrame": 7,
+    "hunterAttackContactFrame": 4,
+    "hunterAttackFps": 16
+  },
+  "bossImmunity": {
+    "warden": [
+      "stun",
+      "knockback"
+    ],
+    "inspector": [
+      "stun",
+      "knockback"
+    ],
+    "hunter": [
+      "stun",
+      "knockback"
+    ]
+  }
+}
